@@ -96,9 +96,9 @@ class GratitudeJournalStore {
       return;
     }
     final secureEntries = await _secure.readAll();
-    for (final key in secureEntries.keys.where(
-      (key) => key.startsWith(_prefix),
-    )) {
+    for (final key in [
+      ...secureEntries.keys.where((key) => key.startsWith(_prefix)),
+    ]) {
       await _secure.delete(key: key);
     }
     await _erasePrefs();
@@ -114,7 +114,9 @@ class GratitudeJournalStore {
 
   Future<void> _erasePrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    for (final key in prefs.getKeys().where((key) => key.startsWith(_prefix))) {
+    for (final key in [
+      ...prefs.getKeys().where((key) => key.startsWith(_prefix)),
+    ]) {
       if (!await prefs.remove(key)) {
         throw StateError('Journal erasure did not complete');
       }

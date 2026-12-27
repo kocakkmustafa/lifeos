@@ -316,7 +316,10 @@ final _cases = <_Case>[
       startDate: '2026-12-01',
     );
   }),
-  _Case('course delete', Kinds042.course, 'delete', _course, (r, c) async {
+  _Case('course delete', Kinds042.studyCourseStart, 'delete', _course, (
+    r,
+    c,
+  ) async {
     await r.courses.softDeleteCourse(c['course']!);
   }),
   _Case(

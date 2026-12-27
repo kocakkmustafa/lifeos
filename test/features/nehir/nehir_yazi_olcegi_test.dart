@@ -93,7 +93,7 @@ void main() {
           );
           await cozumle(t);
           expect(t.takeException(), isNull);
-          expect(find.text('UYKU × RUH HALI'), findsOneWidget);
+          expect(find.text('UYKU × RUH HÂLI'), findsOneWidget);
         },
       );
     }

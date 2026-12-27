@@ -256,7 +256,7 @@ class ConsentCopy {
     taskNames: {
       'ask': 'Sohbet',
       'journal_extract': 'Günlükten kayıt çıkarma',
-      'metrics_extract': 'Ölçülerden kayıt çıkarma',
+      'metrics_extract': 'Ölçümlerden kayıt çıkarma',
     },
     taskOpen: 'Açık',
     taskClosed: 'Kapalı',
@@ -271,7 +271,7 @@ class ConsentCopy {
     outcomeSignedOut: 'Bu izin için önce giriş yapmalısın.',
     outcomeStorageFailed: 'Karar kaydedilemedi; izin açılmadı.',
     outcomeServerPending:
-        'Kaydedildi, ama sunucuya iletilemedi; uygulama yeniden açılınca, yeniden oturum açılınca ya da bu ekran açılınca yeniden denenecek.',
+        'Kaydedildi, ama sunucuya iletilemedi; uygulama yeniden açılınca, yeniden giriş yapılınca ya da bu ekran açılınca yeniden denenecek.',
     outcomeWithdrawnUnsaved:
         'İzin kapatıldı ama kayıt saklanamadı; uygulama yeniden açılınca tekrar kontrol et.',
   );

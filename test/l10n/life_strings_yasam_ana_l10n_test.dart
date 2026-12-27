@@ -41,7 +41,8 @@ const _old = <String, (String, String)>{
   'yasamStringsGoalSafetyNote': (
     'Hedef kurmak tıbbi ya da psikolojik bir değerlendirme değildir. '
         'Kendine zarar vermeyi düşünüyorsan sohbette yardım hattı '
-        "yönlendirmesi çıkar; acildeysen 112'yi ara.",
+        'yönlendirmesi çıkar; acil durumda bulunduğun yerin acil '
+        "numarasını ara (Türkiye'de 112).",
     'Setting a goal is not a medical or psychological assessment. If you '
         'are thinking of harming yourself, chat points you to a helpline; in '
         'an emergency call your local emergency number.',

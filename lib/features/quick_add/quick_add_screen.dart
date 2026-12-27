@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/features/common/state_view.dart';
@@ -25,6 +26,20 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   // kullanıcı yazarken (metin zaten eşitken) imleci ZIPLATMIYORUZ.
   final Map<String, TextEditingController> _valueControllers = {};
   final Map<String, TextEditingController> _noteControllers = {};
+
+  DateTime _now() => ref.read(dayClockProvider)();
+
+  /// The day above the form: the earliest one a row was begun on, else today.
+  /// A filled row of another day says its own.
+  DateTime _formDay(QuickAddState state) {
+    final now = _now();
+    var day = AppDay.dayOf(now);
+    for (final row in state.rows.values) {
+      final own = AppDay.dayOf(row.entryTime(now));
+      if (own.isBefore(day)) day = own;
+    }
+    return day;
+  }
 
   TextEditingController _controllerFor(
     Map<String, TextEditingController> pool,
@@ -60,7 +75,8 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     final pinned = ref.watch(pinnedTrackersProvider);
     final state = ref.watch(quickAddControllerProvider);
     final controller = ref.read(quickAddControllerProvider.notifier);
-    final today = DateTime.now();
+    ref.watch(appDayProvider);
+    final formDay = _formDay(state);
 
     return Scaffold(
       appBar: AppBar(
@@ -73,7 +89,9 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            AppLocalizations.of(context)!.quickAddDateLabel(_formatDate(today)),
+            AppLocalizations.of(
+              context,
+            )!.quickAddDateLabel(_formatDate(formDay)),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 12),
@@ -87,7 +105,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               onPressed: () async {
                 final result = await controller.addAll(
                   trackers: pinned,
-                  date: today,
+                  date: _now(),
                 );
                 if (!context.mounted) return;
                 if (result.writeFailed) {
@@ -137,7 +155,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               itemBuilder: (context, index) {
                 final tracker = pinned[index];
                 final row = state.rows[tracker.id];
-                return _row(context, ref, tracker, row, controller, today);
+                return _row(context, ref, tracker, row, controller, formDay);
               },
             ),
           ],
@@ -152,8 +170,11 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     Tracker tracker,
     QuickAddRowState? row,
     QuickAddController controller,
-    DateTime date,
+    DateTime formDay,
   ) {
+    final ownDay = row != null && row.filled
+        ? AppDay.dayOf(row.entryTime(_now()))
+        : formDay;
     final valueText = row?.value ?? '';
     final noteText = row?.note ?? '';
     final showNote = row?.showNote ?? false;
@@ -183,6 +204,13 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 ),
               ],
             ),
+            if (ownDay != formDay)
+              Text(
+                AppLocalizations.of(
+                  context,
+                )!.quickAddDateLabel(_formatDate(ownDay)),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             const SizedBox(height: 8),
             if (isBoolean)
               SwitchListTile(
@@ -240,7 +268,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 onPressed: () async {
                   final result = await controller.addOne(
                     tracker: tracker,
-                    date: date,
+                    date: row?.entryTime(_now()) ?? _now(),
                   );
                   if (!context.mounted) return;
                   if (result.writeFailed) {

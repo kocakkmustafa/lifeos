@@ -2,6 +2,7 @@
 // corrected, deleted and brought back by its own id, over the REAL start of
 // the write gate and the production service, and by taps on the real screens.
 // Invented values only.
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +71,12 @@ void main() {
   Future<List<(int, String, String?)>> rows() async => [
     for (final l in await sessions()) (l.minutesStudied, l.date, l.note),
   ];
+
+  /// The course is marked deleted, its sessions stand (an older app).
+  Future<void> courseGone() => h.db
+      .update(h.db.courses)
+      .write(CoursesCompanion(deletedAt: Value(DateTime.now().toUtc())));
+
   Future<List<String>> courses() async => [
     for (final c in await CoursesRepository(h.db).getCourses()) c.name,
   ];
@@ -178,8 +185,7 @@ void main() {
   test('a session whose course was gone before comes back', () async {
     await ownCourse();
     await study(45);
-    final repo = CoursesRepository(h.db);
-    await repo.softDeleteCourse((await repo.getCourses()).single.id);
+    await courseGone();
     final before = await rows();
     final r = await change().delete((await sessions()).single.id);
     expect(r.change, RecordChange.done);
@@ -341,8 +347,7 @@ void main() {
         await ownCourse();
         await study(45, on: dayBefore());
         await study(60, on: dayBefore());
-        final repo = CoursesRepository(h.db);
-        await repo.softDeleteCourse((await repo.getCourses()).single.id);
+        await courseGone();
       });
       await open(t, const EducationHistoryScreen());
       final row = yesterday(t);

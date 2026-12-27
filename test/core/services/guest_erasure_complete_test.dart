@@ -1,0 +1,703 @@
+// L2-225 — what a guest's erase leaves on the phone, over the real stores:
+// every table, every box, the settings, the secure storage, the brain, the
+// app's own backups. A store added later is found by the inventory below.
+// Invented data only.
+import 'dart:io';
+
+import 'package:drift/drift.dart'
+    show DriftSqlType, Variable, driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/private_data_erasure.dart';
+import 'package:lifeos/app/di/provider_credential_providers.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/provider_credential_store.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/one_per_person_boxes.dart';
+import 'package:lifeos/core/storage/owned_boxes.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/today_focus_box.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/onboarding_repository.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_store.dart';
+import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
+import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
+import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/account_deletion_safety_fakes.dart';
+import '../../helpers/provider_credential_test_fakes.dart';
+
+const _mark = 'zqx-invented';
+const _line = 'gratitude_2026-01-01_l1';
+const _oldLine = 'gratitude_2026-01-02_l1';
+
+const _financeBoxes = {
+  FinanceRepository.entriesBoxName,
+  FinanceRepository.assetsBoxName,
+  FinanceRepository.snapshotsBoxName,
+  'finance_rules',
+  FinanceBridgeJournal.boxName,
+};
+
+const _entryPerPerson = OnePerPersonBoxes.names;
+
+/// Boxes no guest record stands in, each with the reason it is left alone.
+const _notErased = {
+  'app_health_logs': 'error codes of the app, no content',
+  'app_meta': 'marks of the phone; the setup marks are checked',
+  'secure_settings': 'settings of the phone; the personal keys are checked',
+  'onboarding_flags': 'marks of the setup',
+  'box_cipher_registry': 'which boxes are encrypted',
+  'hive_encryption_migration': 'a mark of the storage',
+};
+
+DailySummary _summary() => DailySummary(
+  health: const DailyHealthData(
+    fitnessProgramName: '',
+    fitnessProgress: 0,
+    isFitnessCompleted: false,
+    caloriesConsumed: TrackedValue(),
+    caloriesGoal: 0,
+    waterIntakeMl: TrackedValue(),
+    nextMeal: '',
+    dietProgress: 0,
+    sleepDuration: TrackedValue(),
+    sleepEfficiency: TrackedValue(),
+    sleepTargetMet: false,
+    stress: ComputedStress(score: 0, label: '', breakdown: []),
+    meds: [],
+  ),
+  education: const DailyEducationData(
+    focusedMinutes: 1,
+    goalMinutes: 60,
+    activeTasks: [],
+    completedTasks: [],
+  ),
+  finance: const DailyFinanceData(
+    todayNetChange: 0,
+    todayIncome: 0,
+    todayExpense: 0,
+    todaySavings: 0,
+    intradayTrend: [],
+  ),
+  life: const DailyLifeData(alignmentScore: 0, aiComment: ''),
+  date: DateTime(2026, 1, 2),
+);
+
+/// The app's own list of programs, the same on every phone.
+const _catalogue = {'programs', 'program_days'};
+
+class _Reminders extends Fake implements RoutineNotificationService {
+  final planned = <String>[_mark];
+  bool failing = false;
+  void Function()? onCancel;
+
+  @override
+  Future<void> cancelAll() async {
+    onCancel?.call();
+    if (failing) throw StateError('synthetic');
+    planned.clear();
+  }
+}
+
+class _Resource implements PrivateDataResource {
+  int invalidated = 0;
+  @override
+  Future<void> closeForErasure() async {}
+  @override
+  Future<void> reopenAfterErasure() async {}
+  @override
+  void invalidatePrivateState() => invalidated++;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const widgetChannel = MethodChannel('home_widget');
+  final cipher = HiveAesCipher(List.generate(32, (i) => (i * 11 + 3) % 256));
+  late Directory dir;
+
+  setUpAll(() {
+    // Every test opens the brain of its own folder anew.
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    void register<T>(TypeAdapter<T> adapter) {
+      if (!Hive.isAdapterRegistered(adapter.typeId)) {
+        Hive.registerAdapter<T>(adapter);
+      }
+    }
+
+    register(DailySummaryAdapter());
+    register(DailyHealthDataAdapter());
+    register(DailyEducationDataAdapter());
+    register(DailyFinanceDataAdapter());
+    register(DailyLifeDataAdapter());
+    register(TrackedValueAdapter());
+    register(ComputedStressAdapter());
+  });
+
+  late ProviderContainer container;
+  late CredentialFixture keys;
+  late _Reminders reminders;
+  late Map<String, Object?> widget;
+  late _Resource resource;
+  late SafetyTraceAuth auth;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('guest_erasure_');
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    ScopeService.setCurrentUserId(null);
+    EncryptedBoxOpener.debugCipherProvider = () async => cipher;
+    await HiveService.initForTesting(dir.path, cipher: cipher);
+    widget = {'summary': _mark, 'date': _mark, 'owner': _mark};
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(widgetChannel, (call) async {
+          if (call.method == 'saveWidgetData') {
+            final args = call.arguments as Map;
+            widget[args['id'] as String] = args['data'];
+          }
+          return true;
+        });
+    keys = CredentialFixture.onlineAccepted();
+    reminders = _Reminders();
+    auth = SafetyTraceAuth([], userId: null);
+    resource = _Resource();
+    PrivateDataResources.register(resource);
+    Future<BrainOpenResult> brain() async => BrainOpenResult(
+      BrainDatabase(NativeDatabase(File('${dir.path}/brain.sqlite'))),
+      BrainStorageMode.inMemoryFallback, // plain test file
+    );
+    container = ProviderContainer(
+      overrides: [
+        ...persistentBrainOverrides((await brain()).db, reopen: brain),
+        authServiceProvider.overrideWithValue(auth),
+        providerCredentialServiceProvider.overrideWithValue(keys.service),
+        routineNotificationServiceProvider.overrideWithValue(reminders),
+        appDatabaseProvider.overrideWith((ref) {
+          final db = AppDatabase.forTesting(
+            NativeDatabase(File('${dir.path}/lifeos_encrypted.sqlite')),
+          );
+          ref.onDispose(db.close);
+          return db;
+        }),
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            supportDir: dir,
+            tempDir: Directory('${dir.path}/cache'),
+          ),
+        ),
+      ],
+    );
+    container.read(privateDataErasureProvider);
+  });
+
+  tearDown(() async {
+    PrivateDataResources.unregister(resource);
+    container.dispose();
+    ScopeService.setCurrentUserId(null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(widgetChannel, null);
+    await Hive.close();
+    EncryptedBoxOpener.debugCipherProvider = null;
+    await dir.delete(recursive: true);
+  });
+
+  AppDatabase db() => container.read(appDatabaseProvider);
+
+  /// One row in every table, of the guest where the table names an owner.
+  Future<void> seedTables() async {
+    await db().customStatement('PRAGMA foreign_keys = OFF');
+    await db().customStatement('PRAGMA ignore_check_constraints = ON');
+    for (final table in db().allTables) {
+      final columns = table.$columns.toList();
+      final values = <Object>[
+        for (final c in columns)
+          if (c.name == 'owner_ref')
+            'guest'
+          else
+            switch (c.type) {
+              DriftSqlType.string => _mark,
+              DriftSqlType.double => 1.0,
+              _ => 1,
+            },
+      ];
+      await db().customInsert(
+        'INSERT OR REPLACE INTO "${table.actualTableName}" '
+        '(${columns.map((c) => '"${c.name}"').join(', ')}) '
+        'VALUES (${columns.map((_) => '?').join(', ')})',
+        variables: [for (final v in values) Variable(v)],
+      );
+    }
+    await db().customStatement('PRAGMA ignore_check_constraints = OFF');
+  }
+
+  Future<List<String>> tablesWithRows() async {
+    final found = <String>[];
+    for (final table in db().allTables) {
+      final name = table.actualTableName;
+      final rows = await db()
+          .customSelect('SELECT 1 FROM "$name" LIMIT 1')
+          .get();
+      if (rows.isNotEmpty) found.add(name);
+    }
+    return found;
+  }
+
+  Future<Box<dynamic>> mapBox(String name) async => Hive.isBoxOpen(name)
+      ? Hive.box<Map>(name)
+      : await EncryptedBoxOpener.open<Map>(name);
+
+  Iterable<dynamic> keysOf(String name) =>
+      OwnedBoxes.byName(name)?.openKeys ??
+      (name == UserProfileStore.boxName
+              ? Hive.box<dynamic>(name)
+              : Hive.box<Map>(name))
+          .keys;
+
+  Iterable<dynamic> keysOfPerson(String name) => !Hive.isBoxOpen(name)
+      ? const []
+      : name == HiveService.restoreIntentBoxName
+      ? Hive.box<Map>(name).keys
+      : Hive.box<dynamic>(name).keys;
+
+  Future<void> seedBoxes(String scope) async {
+    final key = '$scope::$_mark';
+    for (final name in HiveService.allAccountScopedBoxNames) {
+      final owned = OwnedBoxes.byName(name);
+      if (owned == null) {
+        if (name == UserProfileStore.boxName) {
+          await Hive.box<dynamic>(
+            name,
+          ).put(UserProfileStore.scopedKey(scope), {'name': _mark});
+        } else {
+          await (await mapBox(name)).put(key, {'name': _mark});
+        }
+        continue;
+      }
+      final box = await owned.open();
+      var seeded = false;
+      for (final value in <Object>[
+        {'name': _mark},
+        _mark,
+        _summary(),
+      ]) {
+        if (seeded) break;
+        try {
+          await box.put(key, value);
+          seeded = true;
+        } on Object {
+          continue; // the box holds another type
+        }
+      }
+      expect(seeded, isTrue, reason: '$name was not seeded');
+    }
+    final owner = FinanceOwnerRefs.forScope(scope);
+    for (final name in _financeBoxes) {
+      await (await mapBox(name)).put(
+        FinanceOwnerEnvelope.qualifiedKey(owner, _mark),
+        {'id': _mark, FinanceOwnerEnvelope.key: owner},
+      );
+    }
+    final prefs = Hive.isBoxOpen(financePrefsBoxName)
+        ? Hive.box<dynamic>(financePrefsBoxName)
+        : await EncryptedBoxOpener.open<dynamic>(financePrefsBoxName);
+    await prefs.put(FinanceOwnerEnvelope.qualifiedKey(owner, _mark), _mark);
+    for (final name in _entryPerPerson) {
+      final box = name == HiveService.restoreIntentBoxName
+          ? await mapBox(name)
+          : Hive.isBoxOpen(name)
+          ? Hive.box<dynamic>(name)
+          : await EncryptedBoxOpener.open<dynamic>(name);
+      await box.put(
+        scope,
+        name == TodayFocusBox.boxName ? [_mark] : {'name': _mark},
+      );
+    }
+    await HiveService.conflictAudits!.add({
+      'id': '$_mark-$scope',
+      'scope': scope,
+      'entityId': _mark,
+    }, now: DateTime.now().millisecondsSinceEpoch);
+    final main = Hive.box<dynamic>('lifeos');
+    await main.put(JournalStore.key(scope), '[{"text":"$_mark"}]');
+    await main.put(PeopleCardKeys.keyOf(scope), [
+      {'id': _mark, 'name': _mark},
+    ]);
+    final settings = Hive.box<dynamic>('secure_settings');
+    await settings.put(HiveService.chatPendingNotesKeyFor(scope), _mark);
+    await settings.put(HiveService.chatRawDraftsKeyFor(scope), _mark);
+  }
+
+  Future<void> seedWithoutOwner() async {
+    final settings = Hive.box<dynamic>('secure_settings');
+    for (final key in ['user.persona', 'user.persona.dashboards']) {
+      await settings.put(key, _mark);
+    }
+    await settings.put('mentor_persona_id', _mark);
+    await settings.put('health_connected', true);
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in [
+      'user.persona',
+      'streak.pausedSince',
+      'streak.pausedRanges',
+      'brain.storyShareFrom',
+      'notice.told',
+      _oldLine,
+    ]) {
+      await prefs.setString(key, _mark);
+    }
+    await prefs.setBool('memory.learning', false);
+    await prefs.setBool('memory.sensitive.health', true);
+    await prefs.setString('appearance', 'dark');
+    await prefs.setBool('notice.off', true);
+    await const FlutterSecureStorage().write(key: _line, value: _mark);
+    await HiveService.writeAgeDeclaration('adult');
+    await HiveService.writeMedicalDisclaimerAccepted(true);
+  }
+
+  Future<void> addCell(String scope) async {
+    ScopeService.setCurrentUserId(
+      scope == ScopeService.guestScope ? null : scope,
+    );
+    final now = DateTime(2026, 1, 2);
+    await container
+        .read(brainRepositoryProvider)
+        .upsertCell(
+          Cell(
+            id: '$_mark-$scope',
+            family: CellFamily.values.first,
+            domain: LifeDomain.values.first,
+            kind: 'note',
+            label: _mark,
+            occurredAt: now,
+            recordedAt: now,
+            provenance: Provenance.userStated,
+          ),
+        );
+    ScopeService.setCurrentUserId(null);
+  }
+
+  Future<int> guestCells() =>
+      container.read(brainRepositoryProvider).cellCount();
+
+  Future<LocalWipeReceipt> erase() => container
+      .read(accountDeletionServiceProvider)
+      .wipeLocalDevice(documentsDir: dir);
+
+  File seedBackup() {
+    final folder = BackupLifecycle.managedDirectory(dir)..createSync();
+    return File('${folder.path}/b.json')..writeAsStringSync(_mark);
+  }
+
+  /// Every box that still holds the invented mark in a key or a value.
+  List<String> marked() => [
+    for (final name in HiveService.allAccountScopedBoxNames)
+      if (keysOf(name).any((k) => '$k'.startsWith('guest::'))) name,
+    for (final name in _financeBoxes)
+      if ('${Hive.box<Map>(name).toMap()}'.contains(_mark)) name,
+    for (final name in _entryPerPerson)
+      if (keysOfPerson(name).contains(ScopeService.guestScope)) name,
+    if ('${HiveService.conflictAudits?.read()}'.contains(_mark))
+      'conflict_audits',
+    for (final name in [financePrefsBoxName, 'lifeos', 'secure_settings'])
+      if ('${Hive.box<dynamic>(name).toMap()}'.contains(_mark)) name,
+    for (final name in ['app_meta', 'onboarding_flags'])
+      if ('${Hive.box<Map>(name).toMap()}'.contains(_mark)) name,
+  ];
+
+  test(
+    'the boxes with one entry per person go by the names of their owners',
+    () {
+      expect(OnePerPersonBoxes.names, {
+        TodayFocusBox.boxName,
+        ResyncBackupStore.boxName,
+        HiveService.restoreIntentBoxName,
+      });
+    },
+  );
+
+  test('every box the app has is either erased or named here', () {
+    final known = {
+      ...HiveService.allAccountScopedBoxNames,
+      ..._financeBoxes,
+      ..._entryPerPerson,
+      'conflict_audits',
+      financePrefsBoxName,
+      'lifeos',
+      ..._notErased.keys,
+    };
+    final boxes = {
+      for (final e in kLegacyKindMap)
+        if (e.store == LegacyStore.box && !e.name.contains('#')) e.name,
+    };
+    expect(boxes.difference(known), isEmpty);
+  });
+
+  test('a guest alone on the phone: nothing of them is left', () async {
+    await seedTables();
+    await seedBoxes(ScopeService.guestScope);
+    await seedWithoutOwner();
+    await addCell(ScopeService.guestScope);
+    await keys.activate(ProviderId.coinGecko, ['nonsense', 'only'].join('-'));
+    expect(keys.driver.values, isNotEmpty);
+    await OnboardingRepository(db()).complete();
+    final backup = seedBackup();
+    expect(HiveService.readOnboardingCompleted(), isTrue);
+    expect(
+      marked(),
+      containsAll([
+        ...HiveService.allAccountScopedBoxNames,
+        ..._financeBoxes,
+        ..._entryPerPerson,
+        'conflict_audits',
+        financePrefsBoxName,
+        'lifeos',
+        'secure_settings',
+      ]),
+    );
+    expect(await guestCells(), 1);
+    expect(await tablesWithRows(), hasLength(db().allTables.length));
+    final before = resource.invalidated;
+
+    await erase();
+
+    expect((await tablesWithRows()).toSet(), _catalogue);
+    expect(marked(), isEmpty);
+    expect(
+      Hive.box<dynamic>('secure_settings').containsKey('health_connected'),
+      isFalse,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    expect(prefs.getKeys(), {'appearance', 'notice.off'});
+    // Only the marks that a key is no longer in use, one per provider.
+    expect(
+      (await const FlutterSecureStorage().readAll()).keys,
+      everyElement(endsWith('.runtime_revoked')),
+    );
+    expect(keys.driver.values.keys, everyElement(endsWith('.runtime_revoked')));
+    expect(reminders.planned, isEmpty);
+    expect(widget.values, everyElement(isNull));
+    expect(await guestCells(), 0);
+    expect(backup.existsSync(), isFalse);
+    expect(resource.invalidated, greaterThan(before), reason: 'search index');
+  });
+
+  test('the app begins as on its first start', () async {
+    await seedWithoutOwner();
+    await OnboardingRepository(db()).complete();
+    await erase();
+    expect(HiveService.readOnboardingCompleted(), isFalse);
+    expect(HiveService.readOnboardingExitMode(), 'none');
+    // The next start reads the database and must come to the same.
+    await OnboardingRepository(db()).normalize();
+    expect(HiveService.readOnboardingCompleted(), isFalse);
+    expect(HiveService.readOnboardingExitMode(), 'none');
+    expect(HiveService.readAgeDeclaration(), 'adult');
+  });
+
+  test('erasing does not open the age lock', () async {
+    await HiveService.writeAgeDeclaration('under18');
+    await erase();
+    expect(HiveService.readAgeDeclaration(), 'under18');
+  });
+
+  test('new records can be written at once', () async {
+    await seedTables();
+    await erase();
+    await addCell(ScopeService.guestScope);
+    expect(await guestCells(), 1);
+    await OnboardingRepository(db()).complete();
+    expect(HiveService.readOnboardingCompleted(), isTrue);
+  });
+
+  test('an account has records here too: they stay, and so does what '
+      'names no owner', () async {
+    await seedBoxes(ScopeService.guestScope);
+    await seedBoxes('user-b');
+    await seedWithoutOwner();
+    await addCell(ScopeService.guestScope);
+    await addCell('user-b');
+    await OnboardingRepository(db()).complete();
+    final backup = seedBackup();
+
+    await erase();
+
+    for (final name in HiveService.allAccountScopedBoxNames) {
+      expect(keysOf(name), hasLength(1), reason: name);
+      expect(keysOf(name).single, startsWith('user-b::'), reason: name);
+    }
+    for (final name in _entryPerPerson) {
+      expect(keysOfPerson(name), ['user-b'], reason: name);
+    }
+    expect(
+      [for (final a in HiveService.conflictAudits!.read()) a['scope']],
+      ['user-b'],
+    );
+    final main = Hive.box<dynamic>('lifeos');
+    expect(main.containsKey(JournalStore.key('user-b')), isTrue);
+    expect(
+      main.containsKey(JournalStore.key(ScopeService.guestScope)),
+      isFalse,
+    );
+    expect(
+      await container
+          .read(brainStoreProvider)
+          .hasOtherOwners(FinanceOwnerRefs.guest),
+      isTrue,
+    );
+    expect(await guestCells(), 0);
+    expect(backup.existsSync(), isTrue);
+    expect(HiveService.readOnboardingCompleted(), isTrue);
+    expect(
+      (await const FlutterSecureStorage().readAll()).keys,
+      contains(_line),
+    );
+    expect(HiveService.readSecureSetting('mentor_persona_id'), _mark);
+    // They show what the guest's records said.
+    expect(reminders.planned, isEmpty);
+    expect(widget.values, everyElement(isNull));
+  });
+
+  test('an erase that stops half way says so, forgets what was in memory, '
+      'and a second one finishes it', () async {
+    await seedBoxes(ScopeService.guestScope);
+    await seedWithoutOwner();
+    await Hive.box<Map>('app_meta').close();
+    final before = resource.invalidated;
+    await expectLater(erase(), throwsA(anything));
+    expect(resource.invalidated, greaterThan(before));
+    await Hive.close();
+    await HiveService.initForTesting(dir.path, cipher: cipher);
+    await erase();
+    expect(await const FlutterSecureStorage().readAll(), isEmpty);
+    expect(HiveService.readOnboardingCompleted(), isFalse);
+  });
+
+  test('the sentence a water or sleep record was made from goes, alone and '
+      'beside an account', () async {
+    Future<void> say(String owner) async {
+      for (final kind in [CandidateKind.water, CandidateKind.sleep]) {
+        final written = await container
+            .read(captureCandidateStoreProvider)
+            .write(
+              CaptureCandidate(
+                kind: kind,
+                raw: '$_mark ${kind.name}',
+                amount: kind == CandidateKind.water ? 250 : 7,
+                unit: kind == CandidateKind.water ? 'ml' : 'hours',
+                date: DateTime(2026, 1, 2),
+                provenance: SourceProvenance(
+                  source: CaptureSource.userManual,
+                  sourceRef: '$owner-${kind.name}',
+                  createdAt: DateTime(2026, 1, 2),
+                  confidence: 1,
+                ),
+              ).confirm(DateTime(2026, 1, 2)),
+              ownerRef: owner,
+            );
+        expect(written.outcome, CandidateWriteOutcome.written);
+      }
+    }
+
+    // Read again through the provider: the erase renews the database.
+    Future<int> said(String owner) async =>
+        (await container
+                .read(captureCandidateStoreProvider)
+                .confirmedFor(owner))
+            .length;
+
+    const other = 'acct:user-b';
+    await say(FinanceOwnerRefs.guest);
+    expect(await said(FinanceOwnerRefs.guest), 2);
+    await erase();
+    expect(await said(FinanceOwnerRefs.guest), 0);
+
+    await say(FinanceOwnerRefs.guest);
+    await say(other);
+    await erase();
+    expect(await said(FinanceOwnerRefs.guest), 0);
+    expect(await said(other), 2);
+  });
+
+  test('an entry in a box that is not open goes too', () async {
+    await seedBoxes(ScopeService.guestScope);
+    for (final name in _entryPerPerson) {
+      await (name == HiveService.restoreIntentBoxName
+              ? Hive.box<Map>(name)
+              : Hive.box<dynamic>(name))
+          .close();
+    }
+    await erase();
+    for (final name in _entryPerPerson) {
+      expect(Hive.isBoxOpen(name), isTrue, reason: name);
+      expect(keysOfPerson(name), isEmpty, reason: name);
+    }
+  });
+
+  test('a phone that refuses to cancel does not stop the erase', () async {
+    reminders.failing = true;
+    await seedBoxes(ScopeService.guestScope);
+    await erase();
+    expect(marked(), isEmpty);
+  });
+
+  test('somebody signs in after the word, before the first record goes: '
+      'nothing is erased, and the app follows them', () async {
+    await seedBoxes(ScopeService.guestScope);
+    reminders.onCancel = () => auth.userId = 'user-b';
+    await expectLater(erase(), throwsA(isA<AccountOwnerPurgeUnavailable>()));
+    expect(ScopeService.currentUserId(), 'user-b');
+    expect(marked(), containsAll(HiveService.allAccountScopedBoxNames));
+    expect(marked(), contains('lifeos'));
+  });
+
+  for (final (what, seed) in <(String, Future<void> Function())>[
+    (
+      'an asset',
+      () async => (await EncryptedBoxOpener.open<Map>(
+        FinanceRepository.assetsBoxName,
+      )).put(_mark, {'id': _mark, FinanceOwnerEnvelope.key: 'acct:user-b'}),
+    ),
+    (
+      'copies of a new sync',
+      () async => (await EncryptedBoxOpener.open<dynamic>(
+        ResyncBackupStore.boxName,
+      )).put('user-b', {'1': _mark}),
+    ),
+  ]) {
+    test('an account that has only $what here counts: backups and what names '
+        'no owner stay', () async {
+      await seed();
+      await seedWithoutOwner();
+      final backup = seedBackup();
+      await erase();
+      expect(backup.existsSync(), isTrue);
+      expect(HiveService.readSecureSetting('mentor_persona_id'), _mark);
+    });
+  }
+}

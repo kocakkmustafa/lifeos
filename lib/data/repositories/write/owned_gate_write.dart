@@ -77,7 +77,7 @@ const _uuid = Uuid();
 /// Runs [body] (Drift writes of ONE record of the family) behind the gate.
 /// An error thrown by [body] reaches the caller unchanged, after the
 /// transaction was rolled back. A repeated [idempotencyKey] runs nothing and
-/// returns null.
+/// returns null. [onJournal] gets the id of the journal row an undo needs.
 Future<T?> ownedGateWrite<T>(
   AppDatabase db, {
   required String kind,
@@ -88,6 +88,7 @@ Future<T?> ownedGateWrite<T>(
   WriteSource source = WriteSource.ui,
   String? idempotencyKey,
   DateTime? occurredAt,
+  void Function(String journalId)? onJournal,
 }) async {
   final gate = JournaledWriters.current;
   if (gate == null) return db.transaction(body);
@@ -125,6 +126,7 @@ Future<T?> ownedGateWrite<T>(
     }
     throw GateWriteFailed(result.status, result.error);
   }
+  if (result.journalId case final String id) onJournal?.call(id);
   // A duplicate key ran nothing now; the first run stored the same change.
   return result.duplicate ? null : out;
 }

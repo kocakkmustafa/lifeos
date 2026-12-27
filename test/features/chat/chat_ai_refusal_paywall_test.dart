@@ -97,7 +97,7 @@ void main() {
       );
       expect(find.byType(ChatPage), findsOneWidget);
       // Sabit, hatayı gizlemeyen AI-kullanılamıyor mesajı sohbette görünür.
-      expect(find.textContaining('Metniniz korundu'), findsWidgets);
+      expect(find.textContaining('Metnin korundu'), findsWidgets);
     });
   }
 

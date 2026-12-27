@@ -61,7 +61,7 @@ enum TemplateDomain {
   workout('Antrenman', Icons.fitness_center),
   cardio('Kardiyo & Koşu', Icons.directions_run),
   nutrition('Beslenme', Icons.restaurant_menu),
-  supplement('İlaç & Supplement', Icons.medication),
+  supplement('İlaç & Takviye', Icons.medication),
   habit('Alışkanlık', Icons.task_alt),
   meditation('Meditasyon', Icons.self_improvement),
   breathing('Nefes Egzersizi', Icons.air),
@@ -72,7 +72,7 @@ enum TemplateDomain {
   investment('Yatırım Stratejisi', Icons.show_chart),
   debt('Borç Ödeme', Icons.payments_outlined),
   vehicle('Araç Bakımı', Icons.car_repair),
-  gratitude('Şükran & Journal', Icons.menu_book_outlined);
+  gratitude('Şükran & Günlük', Icons.menu_book_outlined);
 
   final String label;
   final IconData icon;
@@ -104,7 +104,7 @@ enum EvidenceLevel {
   cohort('Gözlemsel', 'Kohort / korelasyonel — ilişki var, nedensellik sınırlı'),
   expertConsensus('Uzman Konsensüsü', 'Kılavuz veya otorite görüşü'),
   preliminary('Ön / Mekanistik',
-      'Sınırlı, dolaylı veya mekanistik kanıt — temkinli yaklaşın');
+      'Sınırlı, dolaylı veya mekanistik kanıt — temkinli yaklaş');
 
   final String label;
   final String description;

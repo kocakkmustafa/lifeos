@@ -53,7 +53,7 @@
   "marker.ft4.description": "遊離サイロキシンの濃度。",
   "marker.ft3.name": "遊離T3",
   "marker.ft3.description": "遊離トリヨードサイロニンの濃度。",
-  "marker.tpo_ab.name": "Anti-TPO",
+  "marker.tpo_ab.name": "抗TPO抗体",
   "marker.tpo_ab.description": "甲状腺ペルオキシダーゼ抗体の測定。",
   "marker.testosterone.name": "総テストステロン",
   "marker.testosterone.description": "総テストステロン濃度。",

@@ -213,7 +213,7 @@ void main() {
 
     // sleep × mood güçlü örüntü satırı: tag (okunur kanonik etiket) + yön-cümle +
     // güç değeri (|r|≈1.00) + "Güçlü · N" filtre çipi.
-    expect(find.text('UYKU × RUH HALI'), findsOneWidget);
+    expect(find.text('UYKU × RUH HÂLI'), findsOneWidget);
     expect(find.textContaining('yükselme eğiliminde'), findsOneWidget);
     expect(find.textContaining('Güçlü · 1'), findsOneWidget);
 
@@ -372,7 +372,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    await tester.tap(find.text('UYKU × RUH HALI'));
+    await tester.tap(find.text('UYKU × RUH HÂLI'));
     await tester.pump();
 
     expect(find.textContaining('r için %95 aralığı'), findsOneWidget);
@@ -412,7 +412,7 @@ void main() {
 
     // L2-098: the floor is 14 matched days (was minN 5 → "2 more days").
     expect(find.textContaining('gereken ek gün: 11'), findsOneWidget);
-    expect(find.text('UYKU × RUH HALI'), findsNothing);
+    expect(find.text('UYKU × RUH HÂLI'), findsNothing);
   });
 
   testWidgets(
@@ -450,7 +450,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.text('UYKU × RUH HALI'), findsNothing);
+      expect(find.text('UYKU × RUH HÂLI'), findsNothing);
       expect(find.textContaining('gereken ek gün: 8'), findsOneWidget);
       expect(find.byKey(const ValueKey('insight-confidence')), findsNothing);
       // İlişki cümlesi, "güçlü/olası" hükmü, güçlü sayacı ve güven düzeyi YOK.
@@ -484,7 +484,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.text('UYKU × RUH HALI'), findsNothing);
+      expect(find.text('UYKU × RUH HÂLI'), findsNothing);
       expect(find.byKey(const ValueKey('insight-confidence')), findsNothing);
       expect(find.text('olası'), findsNothing);
       expect(find.text('güçlü'), findsNothing);
@@ -510,7 +510,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('UYKU × RUH HALI'), findsNothing);
+    expect(find.text('UYKU × RUH HÂLI'), findsNothing);
     expect(find.byKey(const ValueKey('insight-confidence')), findsNothing);
     expect(find.textContaining('Orta güven'), findsNothing);
     expect(find.text('güçlü'), findsNothing);

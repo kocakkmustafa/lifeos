@@ -8,6 +8,7 @@ import 'package:lifeos/features/health/domain/services/cardiometabolic_score_ser
 import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/features/health/domain/services/inflammation_watch_service.dart';
 import 'package:lifeos/features/health/domain/services/preventive_screening_service.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
 
 /// Severity levels for health insights.
 enum InsightSeverity { info, nudge, warning, alert }
@@ -70,10 +71,15 @@ class HealthInsight {
 class HealthInsightsService {
   HealthInsightsService._();
 
-  /// Generate insights from the computed health score.
+  /// Generate insights from the health index.
+  ///
+  /// Which score may be shown, and its number, is [UHIv2Result.scoreOf], as on
+  /// the score screen. The stress and the cardiometabolic warning are decided
+  /// by the value before it is drawn toward the middle, so that little data
+  /// does not silence them.
   static List<HealthInsight> generate({
     required AppLocalizations l10n,
-    required ComputedHealthScore healthScore,
+    required UHIv2Result uhi,
     double? sleepDebtHours,
     List<double>? weeklyLoads,
     List<double>? previousWeekLoads,
@@ -132,25 +138,28 @@ class HealthInsightsService {
     }
 
     // Per-dimension insights
-    for (final entry in healthScore.subScores.entries) {
+    for (final entry in uhi.subScores.entries) {
       final dim = entry.key;
       final sub = entry.value;
+      final score = uhi.scoreOf(dim);
+      if (score == null) continue;
 
-      if (sub.value < 40) {
-        insights.add(_lowScoreInsight(l10n, dim, sub, now));
-      } else if (sub.value < 60) {
-        insights.add(_moderateScoreInsight(l10n, dim, sub, now));
+      if (score < 40) {
+        insights.add(_lowScoreInsight(l10n, dim, sub, score, now));
+      } else if (score < 60) {
+        insights.add(_moderateScoreInsight(l10n, dim, sub, score, now));
       }
     }
 
     // Stress-specific insight
-    final stress = healthScore.subScores[HealthDimension.stress];
-    if (stress != null && stress.value < 50) {
+    final stress = uhi.subScores[HealthDimension.stress];
+    final stressScore = uhi.scoreOf(HealthDimension.stress);
+    if (stress != null && stressScore != null && stress.value < 50) {
       insights.add(
         HealthInsight(
           id: 'stress_high',
           title: l10n.healthInsightStressHighTitle,
-          reason: l10n.healthInsightStressHighReason(stress.value.round()),
+          reason: l10n.healthInsightStressHighReason(stressScore),
           dataUsed: ['pss10', 'daily_stress'],
           confidence: stress.confidence,
           actionableSteps: [
@@ -167,13 +176,14 @@ class HealthInsightsService {
     }
 
     // Nutrition compliance nudge
-    final nutrition = healthScore.subScores[HealthDimension.nutrition];
-    if (nutrition != null && nutrition.value < 50) {
+    final nutrition = uhi.subScores[HealthDimension.nutrition];
+    final nutritionScore = uhi.scoreOf(HealthDimension.nutrition);
+    if (nutrition != null && nutritionScore != null && nutritionScore < 50) {
       insights.add(
         HealthInsight(
           id: 'nutrition_compliance',
           title: l10n.healthInsightNutritionTitle,
-          reason: l10n.healthInsightNutritionReason(nutrition.value.round()),
+          reason: l10n.healthInsightNutritionReason(nutritionScore),
           dataUsed: ['calorie_log', 'macro_log'],
           confidence: nutrition.confidence,
           actionableSteps: [
@@ -188,7 +198,7 @@ class HealthInsightsService {
     }
 
     // Cardiometabolic disclaimer
-    final cardio = healthScore.subScores[HealthDimension.cardiometabolic];
+    final cardio = uhi.subScores[HealthDimension.cardiometabolic];
     if (cardio != null && cardio.value < 60) {
       insights.add(
         HealthInsight(
@@ -407,12 +417,13 @@ class HealthInsightsService {
     AppLocalizations l10n,
     HealthDimension dim,
     SubScore sub,
+    int score,
     DateTime now,
   ) {
     return HealthInsight(
       id: '${dim.name}_low',
       title: _lowScoreTitle(l10n, dim),
-      reason: l10n.healthInsightDimensionScoreReason(sub.value.round()),
+      reason: l10n.healthInsightDimensionScoreReason(score),
       dataUsed: sub.sourcesUsed,
       confidence: sub.confidence,
       actionableSteps: _actionsForDimension(l10n, dim),
@@ -425,12 +436,13 @@ class HealthInsightsService {
     AppLocalizations l10n,
     HealthDimension dim,
     SubScore sub,
+    int score,
     DateTime now,
   ) {
     return HealthInsight(
       id: '${dim.name}_moderate',
       title: _moderateScoreTitle(l10n, dim),
-      reason: l10n.healthInsightDimensionScoreReason(sub.value.round()),
+      reason: l10n.healthInsightDimensionScoreReason(score),
       dataUsed: sub.sourcesUsed,
       confidence: sub.confidence,
       actionableSteps: _actionsForDimension(l10n, dim),

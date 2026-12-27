@@ -25,13 +25,9 @@ class NutritionTemplates {
     title: 'Cut — Yağ Yakımı Planı',
     subtitle: '-500 kcal/gün açık · 2g/kg protein',
     description:
-        'TDEE\'nin %15-20 altında kalori. Protein vücut kg başına 2-2.4 g — '
-        'kas korumak için kritik. Karbonhidrat antrenman öncesi/sonrasında. '
-        'Yağ: temel sağlık için 0.8 g/kg.',
+        "TDEE'nin %15-20 altında kalori. Protein vücut kg başına 2-2,4 g — kas korumak için kritik. Karbonhidrat antrenman öncesi/sonrasında. Yağ: temel sağlık için 0,8 g/kg.",
     rationale:
-        'Helms ve Aragon: maksimum 0.5-1% vücut kilosu/hafta kayıp = kas '
-        'kaybı minimum. Yüksek protein hem doygunluk hem TEF (term effect of '
-        'food) hem kas koruması. Sürdürülebilir, klinik kanıtlı.',
+        'Helms ve Aragon: maksimum %0,5-1 vücut kilosu/hafta kayıp = kas kaybı minimum. Yüksek protein hem doygunluk hem besinlerin termik etkisini (TEF) hem kas korumasını sağlar. Sürdürülebilir, klinik kanıtlı.',
     icon: Icons.trending_down,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
@@ -44,12 +40,12 @@ class NutritionTemplates {
           source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '49 RKÇ (1.863 kişi): protein ~1.62 g/kg üzerinde ek kas/kuvvet kazanımı saptanmadı (95% CI 1.03-2.20).',
+              '49 RKÇ (1.863 kişi): protein ~1,62 g/kg üzerinde ek kas/kuvvet kazanımı saptanmadı (95% CI 1,03-2,20).',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/',
         ),
       ],
       caveat:
-          'Şablondaki 2.0-2.4 g/kg hedefi güven aralığının üst sınırından gelir; ~1.6 g/kg çoğu kişi için yeterlidir (kesimde kas korumak için üst uç tercih edilebilir). 65 yaş üstü için 1.0-1.2 g/kg.',
+          'Şablondaki 2,0-2,4 g/kg hedefi güven aralığının üst sınırından gelir; ~1,6 g/kg çoğu kişi için yeterlidir (kesimde kas korumak için üst uç tercih edilebilir). 65 yaş üstü için 1,0-1,2 g/kg.',
       safety:
           'Böbrek hastalığın varsa protein miktarını doktorunla belirle. '
           'Amino asit metabolizma bozukluklarında (ör. fenilketonüri) '
@@ -57,8 +53,8 @@ class NutritionTemplates {
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE − 500 (örn. 2000 kcal)'),
-      TemplateItem(name: 'Protein', detail: '2.0-2.4 g/kg (örn. 155 g)'),
-      TemplateItem(name: 'Yağ', detail: '0.8-1.0 g/kg (örn. 60 g)'),
+      TemplateItem(name: 'Protein', detail: '2,0-2,4 g/kg (örn. 155 g)'),
+      TemplateItem(name: 'Yağ', detail: '0,8-1,0 g/kg (örn. 60 g)'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Kalan kalori (örn. 200 g)'),
       TemplateItem(name: 'Refeed', detail: 'Haftada 1 gün TDEE\'ye çık'),
     ],
@@ -67,14 +63,11 @@ class NutritionTemplates {
   static final _bulkingDiet = const PresetTemplate(
     id: 'bulking_diet',
     title: 'Lean Bulk — Kas Yapımı',
-    subtitle: '+250 kcal/gün fazla · 1.8g/kg protein',
+    subtitle: '+250 kcal/gün fazla · 1,8g/kg protein',
     description:
-        'TDEE üstü %5-10 kalori. Yavaş ama temiz kas yapımı. Karbonhidrat '
-        'serbest. Protein hala yüksek. Yağ orta.',
+        'TDEE üstü %5-10 kalori. Yavaş ama temiz kas yapımı. Karbonhidrat serbest. Protein hâlâ yüksek. Yağ orta.',
     rationale:
-        'Schoenfeld 2017 meta-analizi: kas yapımı için yüksek surplus '
-        'gerekmiyor. Hafif fazla = kas/yağ oranı en iyi. Aylık 0.5-1 kg '
-        'kilo artışı normal — hızlı artış genelde yağ.',
+        'Schoenfeld 2017 meta-analizi: kas yapımı için yüksek kalori fazlası gerekmiyor. Hafif fazla = kas/yağ oranı en iyi. Aylık 0,5-1 kg kilo artışı normal — hızlı artış genelde yağ.',
     icon: Icons.trending_up,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
@@ -87,19 +80,19 @@ class NutritionTemplates {
           source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '~1.62 g/kg protein üzerinde ek kazanım yok; günlük toplam, "anabolik pencere" zamanlamasından daha belirleyici.',
+              '~1,62 g/kg protein üzerinde ek kazanım yok; günlük toplam, "anabolik pencere" zamanlamasından daha belirleyici.',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/',
         ),
       ],
       caveat:
-          'Hafif kalori fazlası (+%5-10) yağ kazanımını sınırlar; aşırı surplus çoğunlukla yağ olarak depolanır.',
+          'Hafif kalori fazlası (+%5-10) yağ kazanımını sınırlar; aşırı kalori fazlası çoğunlukla yağ olarak depolanır.',
       safety:
           'Böbrek hastalığın varsa protein miktarını doktorunla belirle.',
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE + 250 (örn. 2750 kcal)'),
-      TemplateItem(name: 'Protein', detail: '1.8-2.0 g/kg (örn. 140 g)'),
-      TemplateItem(name: 'Yağ', detail: '1.0 g/kg (örn. 70 g)'),
+      TemplateItem(name: 'Protein', detail: '1,8-2,0 g/kg (örn. 140 g)'),
+      TemplateItem(name: 'Yağ', detail: '1,0 g/kg (örn. 70 g)'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Kalan (örn. 380 g)'),
       TemplateItem(name: 'Antrenman günü', detail: '+10% karb'),
     ],
@@ -110,8 +103,8 @@ class NutritionTemplates {
     title: 'Maintenance — Form Koruma',
     subtitle: 'TDEE eşit · Performans + sağlık',
     description:
-        'Yeme kalitesi odaklı. Kalori dengeli, makrolar optimum. Body recomp '
-        '(aynı anda kas + yağ kayb) için ideal.',
+        'Besin kalitesi odaklı. Kalori dengeli, makrolar optimum. Body recomp '
+        '(aynı anda yağ kaybedip kas kazanmak) için ideal.',
     rationale:
         'Sürekli cut/bulk yorucu. Body recomp özellikle yeni başlayan, '
         'eski sporcu veya bayan sporcular için işe yarar.',
@@ -127,19 +120,19 @@ class NutritionTemplates {
           source: 'Morton RW et al. (2018) — British Journal of Sports Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '49 RKÇ: ~1.6 g/kg protein kas/kuvvet için yeterli; üzerinde ek fayda yok.',
+              '49 RKÇ: ~1,6 g/kg protein kas/kuvvet için yeterli; üzerinde ek fayda yok.',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/',
         ),
       ],
       caveat:
-          'Günlük toplam protein alımına öncelik verin; öğün dağılımının önemi (eşit vs. eşitsiz) literatürde hâlâ tartışmalı.',
+          'Günlük toplam protein alımına öncelik ver; öğün dağılımının önemi (eşit vs. eşitsiz) literatürde hâlâ tartışmalı.',
       safety:
           'Böbrek hastalığın varsa protein miktarını doktorunla belirle.',
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE (örn. 2500 kcal)'),
-      TemplateItem(name: 'Protein', detail: '2.0 g/kg'),
-      TemplateItem(name: 'Yağ', detail: '0.8-1.0 g/kg'),
+      TemplateItem(name: 'Protein', detail: '2,0 g/kg'),
+      TemplateItem(name: 'Yağ', detail: '0,8-1,0 g/kg'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Kalan'),
     ],
   );
@@ -149,8 +142,7 @@ class NutritionTemplates {
     title: 'Akdeniz Diyeti',
     subtitle: 'Zeytinyağı · balık · sebze · tam tahıl',
     description:
-        'Zeytin yağı, balık, sebze, tam tahıl, kuruyemiş, baklagiller. '
-        'Kırmızı et haftada 1-2. Şarap orta (opsiyonel). Şeker minimum.',
+        'Zeytinyağı, balık, sebze, tam tahıl, kuruyemiş, baklagiller. Kırmızı et haftada 1-2. Şarap orta (opsiyonel). Şeker minimum.',
     rationale:
         'Kolay bulunan, günlük besinlere dayanan çeşitli bir beslenme '
         'düzeni.',
@@ -159,7 +151,7 @@ class NutritionTemplates {
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yaşam tarzı',
     items: [
-      TemplateItem(name: 'Zeytin yağı', detail: 'Günlük ana yağ kaynağı'),
+      TemplateItem(name: 'Zeytinyağı', detail: 'Günlük ana yağ kaynağı'),
       TemplateItem(name: 'Balık', detail: 'Haftada 2-3 (somon, sardalya)'),
       TemplateItem(name: 'Sebze + meyve', detail: '5+ porsiyon/gün'),
       TemplateItem(name: 'Tam tahıl', detail: 'Bulgur, esmer pirinç, kepek'),
@@ -177,8 +169,7 @@ class NutritionTemplates {
         'Karb <50 g/gün → glikoz tükenir → vücut ketonları kullanır. Yağ %70, '
         'Protein %25, Karb %5. İlk 2 hafta "keto flu" mümkün.',
     rationale:
-        'Hızlı su kaybı + iştah baskılama. Uzun vadede sürdürülebilirlik '
-        'düşük (%50 yıllık drop-off). Lifting performansı düşebilir.',
+        'Hızlı su kaybı + iştah baskılama. Uzun vadede sürdürülebilirlik düşük (yılda yaklaşık %50 bırakma). Ağırlık çalışması performansı düşebilir.',
     icon: Icons.fastfood,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.advanced,
@@ -191,7 +182,7 @@ class NutritionTemplates {
           source: 'Bueno NB et al. (2013) — British Journal of Nutrition 110(7)',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '12 ay+ VLCKD: düşük-yağlıya göre biraz daha fazla kilo kaybı (-0.91 kg) + TG düşüşü/HDL artışı; ANCAK LDL de yükseldi (+0.12 mmol/L).',
+              '12 ay+ VLCKD: düşük-yağlıya göre biraz daha fazla kilo kaybı (-0,91 kg) + TG düşüşü/HDL artışı; ANCAK LDL de yükseldi (+0,12 mmol/L).',
           url: 'https://doi.org/10.1017/S0007114513000548',
         ),
         Citation(
@@ -223,7 +214,7 @@ class NutritionTemplates {
           'eksikliği görülebilir.',
     ),
     items: [
-      TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytin yağı, kuruyemiş'),
+      TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytinyağı, kuruyemiş'),
       TemplateItem(name: 'Protein %25', detail: 'Et, balık, yumurta'),
       TemplateItem(name: 'Karb %5', detail: 'Yeşil yapraklı sebze sadece'),
       TemplateItem(name: 'Elektrolit', detail: 'Besinlerden gelen sodyum, potasyum ve magnezyum'),
@@ -239,7 +230,7 @@ class NutritionTemplates {
         'En yaygın IF protokolü. Genellikle 13:00-21:00 yemek penceresi. '
         'Kahvaltıyı atla, öğleden sonra başla. Sabah sadece su/kahve/çay.',
     rationale:
-        'Sosyal hayata kolay entegre. Antrenman penceresi içinde olmalı.',
+        'Sosyal hayata kolay entegre. Antrenmanın yeme penceresinin içinde olmalı.',
     icon: Icons.access_time,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
@@ -252,7 +243,7 @@ class NutritionTemplates {
           source: 'Chen W et al. (2023) — Frontiers in Nutrition',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '9 RKÇ: TRE kiloyu -1.28 kg, yağ kütlesini -0.72 kg azalttı; açlık glukozunda anlamlı etki yok.',
+              '9 RKÇ: TRE kiloyu 1,28 kg, yağ kütlesini 0,72 kg azalttı; açlık glukozunda anlamlı etki yok.',
           url:
               'https://consensus.app/papers/details/383b673e31625292b1f3d02c67339f05/',
         ),
@@ -275,7 +266,7 @@ class NutritionTemplates {
   static final _plantBased = const PresetTemplate(
     id: 'plant_based',
     title: 'Bitki Bazlı (Plant-Based)',
-    subtitle: 'Vegan/Vegetariyan · Etik + sağlık',
+    subtitle: 'Vegan/Vejetaryen · Etik + sağlık',
     description:
         'Hayvansal protein yok/minimum. Baklagil, tofu, tempeh, seitan, '
         'kuruyemiş ana protein. B12, D3 ve omega-3 için doktoruna danış.',
@@ -289,7 +280,7 @@ class NutritionTemplates {
     items: [
       TemplateItem(name: 'Protein', detail: 'Mercimek, nohut, tofu, tempeh, seitan'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Tam tahıl, kinoa, batates'),
-      TemplateItem(name: 'Yağ', detail: 'Avokado, zeytin yağı, ceviz'),
+      TemplateItem(name: 'Yağ', detail: 'Avokado, zeytinyağı, ceviz'),
       TemplateItem(name: 'Doktoruna ya da eczacına danış', detail: 'B12, D3, omega-3'),
       TemplateItem(name: 'Dikkat', detail: 'Demir, çinko, kalsiyum, iyot',
         note:
@@ -322,7 +313,7 @@ class NutritionTemplates {
           source: 'Lennerz BS et al. (2021) — Current Developments in Nutrition 5(12)',
           level: EvidenceLevel.cohort,
           finding:
-              '2029 kişilik ANKET: BMI 27.2→24.3, yüksek memnuniyet — ama kendi-beyanı, kontrol grubu YOK, seçilim yanlılığı; LDL belirgin yüksek (~172 mg/dL).',
+              '2029 kişilik ANKET: BMI 27,2→24,3, yüksek memnuniyet — ama kendi-beyanı, kontrol grubu YOK, seçilim yanlılığı; LDL belirgin yüksek (~172 mg/dL).',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8684475/',
         ),
         Citation(
@@ -336,7 +327,7 @@ class NutritionTemplates {
       caveat:
           'Kanıtın TAMAMI düşük kalitelidir: randomize kontrollü çalışma YOK; eldeki veriler küçük örneklemli anket/kişisel beyan ve kısa süreli gözlemler — kontrol grubu ve uzun-vadeli takip yok. Bildirilen faydalar muhtemelen seçilim yanlılığından (sadece sürdürebilen memnun kişiler) iyi görünür. Bir "moda diyeti"dir; pozitif anekdotlar nedensellik kanıtı değildir.',
       safety:
-          'Kimler kaçınmalı: böbrek hastalığı/taş öyküsü (yüksek protein+pürin), ailesel/yüksek kolesterol veya kalp-damar hastalığı (LDL ikiye-üçe katlanabilir), gebe/emziren ve çocuklar (folat/kalsiyum/C-vitamini/lif eksikliği — gelişimsel risk), bağışıklığı baskılanmışlar (çiğ/az pişmiş et patojeni), gut. Riskler: belirgin LDL artışı, lif yokluğu (kabızlık, mikrobiyota bozulması), mikrobesin eksikliği (C-vitamini eksikliğinde skorbüt). Başlamadan hekime danışın, lipid/böbrek/mikrobesin izletin. İlaçlarınızı hekim onayı olmadan bırakmayın.',
+          'Kimler kaçınmalı: böbrek hastalığı/taş öyküsü (yüksek protein+pürin), ailesel/yüksek kolesterol veya kalp-damar hastalığı (LDL ikiye-üçe katlanabilir), gebe/emziren ve çocuklar (folat/kalsiyum/C-vitamini/lif eksikliği — gelişimsel risk), bağışıklığı baskılanmışlar (çiğ/az pişmiş et patojeni), gut. Riskler: belirgin LDL artışı, lif yokluğu (kabızlık, mikrobiyota bozulması), mikrobesin eksikliği (C-vitamini eksikliğinde skorbüt). Başlamadan hekime danış, lipid/böbrek/mikrobesin değerlerini izlet. İlaçlarını hekim onayı olmadan bırakma.',
     ),
     items: [
       TemplateItem(name: 'İzin verilen', detail: 'Sığır, kuzu, balık, yumurta, tereyağı'),
@@ -355,9 +346,7 @@ class NutritionTemplates {
         'Antrenman günleri 4-6 g/kg karb, dinlenme günleri 2-3 g/kg. '
         'Protein sabit. Yağ ters orantılı.',
     rationale:
-        'Insulin duyarlılığı ve glikojen yenilenmesi antrenman günlerinde '
-        'maksimum. Off günleri yağ oksidasyonu için optimum. İleri seviye '
-        'sporcular için kompozisyon optimizasyonu.',
+        'İnsülin duyarlılığı ve glikojen yenilenmesi antrenman günlerinde maksimum. Off günleri yağ oksidasyonu için optimum. İleri seviye sporcular için kompozisyon optimizasyonu.',
     icon: Icons.sync_alt,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.advanced,
@@ -391,13 +380,13 @@ class NutritionTemplates {
       caveat:
           'Karb döngüsüne ÖZGÜ, dengi bir diyetle karşılaştıran uzun-süreli kaliteli RKÇ YOK; en yakın analog (dayanıklılıkta karb periyodizasyonu) null sonuçlu. Yağ kaybı görülürse nedeni karbın zamanlaması değil toplam kalori açığı + yeterli proteindir. İnternetteki "%19 insülin duyarlılığı" türü iddialar hakemli kaynakta doğrulanamadı.',
       safety:
-          'Dikkat/kaçınma: insülin veya sülfonilüre kullanan diyabetliler (düşük-karb günlerinde ciddi hipoglisemi — doz için hekim şart), adet gören genç kadınlar ve dayanıklılık sporcuları (düşük enerji → RED-S, adet düzensizliği, kemik kaybı), gebe/emziren, yeme bozukluğu öyküsü, böbrek hastalığı, ailesel hiperkolesterolemi/yüksek-LDL zayıf bireyler. Düşük-karb günlerini sürekli 50 g altına çekmeyin; lif/kalsiyum/D-vitamini/demir/magnezyum/çinko için besin çeşitliliğini koruyun.',
+          'Dikkat/kaçınma: insülin veya sülfonilüre kullanan diyabetliler (düşük-karb günlerinde ciddi hipoglisemi — doz için hekim şart), adet gören genç kadınlar ve dayanıklılık sporcuları (düşük enerji → RED-S, adet düzensizliği, kemik kaybı), gebe/emziren, yeme bozukluğu öyküsü, böbrek hastalığı, ailesel hiperkolesterolemi/yüksek-LDL zayıf bireyler. Düşük-karb günlerini sürekli 50 g altına çekme; lif/kalsiyum/D-vitamini/demir/magnezyum/çinko için besin çeşitliliğini koru.',
     ),
     items: [
       TemplateItem(name: 'Antrenman günü', detail: '+50% karb, -25% yağ'),
       TemplateItem(name: 'Dinlenme günü', detail: '-25% karb, +25% yağ'),
       TemplateItem(name: 'Protein', detail: 'Her gün sabit (2 g/kg)'),
-      TemplateItem(name: 'Yüksek karb timing', detail: 'Antrenman sonrası 2 saat'),
+      TemplateItem(name: 'Yüksek karb zamanı', detail: 'Antrenman sonrası 2 saat'),
     ],
   );
 
@@ -421,7 +410,7 @@ class NutritionTemplates {
     metadata: {'target': '30_plants_week'},
     items: [
       TemplateItem(name: 'Türleri say', detail: 'Ot ve baharatlar da dahil'),
-      TemplateItem(name: 'Kademeli artır', detail: '2-4 haftada (GI için)'),
+      TemplateItem(name: 'Kademeli artır', detail: '2-4 haftada (sindirimin alışsın diye)'),
       TemplateItem(name: 'Çeşitliliğe odaklan', detail: 'Miktardan çok tür'),
     ],
     evidence: EvidenceCard(
@@ -438,7 +427,7 @@ class NutritionTemplates {
       caveat:
           'GÖZLEMSEL (RKÇ değil) — nedensellik kurulmadı. Alfa çeşitlilik, klinik sonuçlar için doğrulanmış bir biyobelirteç değildir. Hızlı lif artışı gaz/şişkinlik yapar; 2-4 haftada kademeli artır.',
       safety:
-          'Hızlı lif artışı GI rahatsızlığa neden olabilir. IBS-D\'de yüksek-FODMAP bitkiler semptomu kötüleştirebilir (diyetisyen). Kronik böbrek hastalığında yüksek-potasyumlu bitkiler tıbbi gözetim gerektirir.',
+          "Hızlı lif artışı sindirim rahatsızlığına neden olabilir. IBS-D'de yüksek-FODMAP bitkiler semptomu kötüleştirebilir (diyetisyene danış). Kronik böbrek hastalığında yüksek-potasyumlu bitkiler tıbbi gözetim gerektirir.",
     ),
   );
 
@@ -476,9 +465,9 @@ class NutritionTemplates {
         ),
       ],
       caveat:
-          'Birincil RKÇ küçük (18 kişi/kol) ve daha büyük bir replikasyon bulguyu şimdiye dek doğrulayamadı. Raf "fermente" etiketli ürünler canlı kültür içermeyebilir (pastörize kombucha, ısıl işlemli turşu). Bireysel yanıtlar büyük farklılık gösterir.',
+          'Birincil RKÇ küçük (18 kişi/kol) ve daha büyük bir replikasyon bulguyu şimdiye dek doğrulayamadı. Raflarda "fermente" etiketiyle satılan ürünler canlı kültür içermeyebilir (pastörize kombucha, ısıl işlemli turşu). Bireysel yanıtlar büyük farklılık gösterir.',
       safety:
-          'Bağışıklığı baskılanmış bireyler (transplant, kemoterapi, ileri HIV) pastörize edilmemiş fermente ürünlerden kaçınmalı (bakteremi/fungemi). SIBO\'da kombucha/mayalı fermentler, histamin intoleransında yüksek-histaminli ürünler semptom yaratabilir.',
+          "Bağışıklığı baskılanmış bireyler (organ nakli, kemoterapi, ileri HIV) pastörize edilmemiş fermente ürünlerden kaçınmalı (bakteremi/fungemi). SIBO'da kombucha/mayalı fermentler, histamin intoleransında yüksek-histaminli ürünler semptom yaratabilir.",
     ),
   );
 }

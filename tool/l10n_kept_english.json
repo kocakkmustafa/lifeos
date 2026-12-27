@@ -298,7 +298,8 @@
      "id",
      "pl",
      "pt",
-     "pt_BR"
+     "pt_BR",
+     "tr"
     ],
     "NASA-TLX (0-100)": [
      "es",
@@ -352,6 +353,7 @@
      "zh_Hans"
     ],
     "Push / Pull / Legs": [
+     "id",
      "pl",
      "tr"
     ],
@@ -412,6 +414,19 @@
      "pt",
      "pt_BR",
      "tr"
+    ],
+    "Z-Report": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "zh",
+     "zh_Hans"
     ],
     "name@example.com": [
      "ar",
@@ -792,6 +807,7 @@
     "{value} d": [
      "es",
      "es_419",
+     "pl",
      "pt",
      "pt_BR"
     ],
@@ -872,8 +888,11 @@
      "pt_BR"
     ],
     "Mar": [
+     "es",
+     "es_419",
      "id",
      "it",
+     "pl",
      "pt",
      "pt_BR",
      "tr"
@@ -1039,12 +1058,7 @@
   },
   "citation": {
    "why": "bibliographic reference of a scientific scale; kept as published",
-   "values": {
-    "Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.": [
-     "zh",
-     "zh_Hans"
-    ]
-   }
+   "values": {}
   },
   "same_word_in_language": {
    "why": "ordinary word or loan word that the language spells exactly like English (Plan, Total, Status, Info, Budget, Note, Date, Type, Name, Text, Online, Backup ...); not a missing translation",
@@ -1112,10 +1126,6 @@
     "Bearish": [
      "id"
     ],
-    "Boolean": [
-     "id",
-     "tr"
-    ],
     "Budget": [
      "de",
      "fr",
@@ -1144,7 +1154,6 @@
      "es",
      "es_419",
      "fr",
-     "id",
      "it",
      "pt",
      "pt_BR"
@@ -1370,8 +1379,7 @@
      "id"
     ],
     "Lipid": [
-     "id",
-     "tr"
+     "id"
     ],
     "Luteal": [
      "id",
@@ -1734,10 +1742,6 @@
     "edit": [
      "id"
     ],
-    "insights": [
-     "pt",
-     "pt_BR"
-    ],
     "no": [
      "es",
      "es_419",
@@ -1750,9 +1754,6 @@
      "fr"
     ],
     "routines": [
-     "fr"
-    ],
-    "{count, plural, =1{1 routine} other{{count} routines}}": [
      "fr"
     ],
     "{n} notes": [

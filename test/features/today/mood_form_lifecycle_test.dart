@@ -19,6 +19,8 @@ import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.d
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
+import '../../helpers/day_turn.dart';
+
 // Yük altında (tam test koşusu) gerçek-zaman korumaları ve test zaman aşımı
 // gevşektir; sahte saat davranışı değişmez. LIFE-QA-10.
 const _loadSafeGuard = Duration(seconds: 30);
@@ -88,8 +90,8 @@ class _Fixture {
   final ProviderContainer container;
   final DateTime day;
 
-  static Future<_Fixture> open() async {
-    final now = DateTime.now();
+  static Future<_Fixture> open([DayTurn? turn]) async {
+    final now = turn?.now ?? DateTime.now();
     final day = DateTime(now.year, now.month, now.day);
     final db = BrainDatabase(NativeDatabase.memory());
     final repo = _ControlledRepository(db);
@@ -102,6 +104,7 @@ class _Fixture {
       // Deliberately observe an error until explicit UI retry in this fixture.
       retry: (_, _) => null,
       overrides: [
+        ...?turn?.overrides,
         brainStoreProvider.overrideWith((ref) {
           ref.onDispose(store.dispose);
           return store;
@@ -135,7 +138,9 @@ class _Fixture {
     ),
   );
 
-  Future<Cell?> mood() => repo.cellById(
+  Future<Cell?> mood() => moodOf(day);
+
+  Future<Cell?> moodOf(DateTime day) => repo.cellById(
     'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
     '${day.day.toString().padLeft(2, '0')}',
   );
@@ -209,12 +214,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late _Fixture fixture;
 
-  void formTest(String name, Future<void> Function(WidgetTester) body) {
+  void formTest(
+    String name,
+    Future<void> Function(WidgetTester) body, {
+    DayTurn Function()? turn,
+  }) {
     testWidgets(name, (tester) async {
       _Fixture? active;
       ScopeService.setCurrentUserId('synthetic-form-owner-a');
       try {
-        active = await tester.runAsync(_Fixture.open);
+        active = await tester.runAsync(() => _Fixture.open(turn?.call()));
         fixture = active!;
         await body(tester);
       } finally {
@@ -536,4 +545,77 @@ void main() {
       expect(fixture.repo.moodWrites, 2);
     },
   );
+
+  group('the day turns while the form is open', () {
+    final evening = DateTime(2026, 11, 18, 23, 50);
+    final next = DateTime(2026, 11, 19, 0, 0, 1);
+    final newDay = DateTime(2026, 11, 19);
+    final formDay = find.byKey(const ValueKey('mood-form-day'));
+    late DayTurn turn;
+    DayTurn begin() => turn = DayTurn(evening);
+
+    Future<void> midnight(WidgetTester tester) async {
+      turn.midnight(next);
+      await tester.pump();
+      await tester.pump();
+      await _until(tester, () => _canSave(tester), reason: 'New day is ready');
+    }
+
+    formTest('an untouched form does not carry the old day over', (
+      tester,
+    ) async {
+      await mount(tester);
+      expect(_text(tester, _journal), 'synthetic original journal');
+      await midnight(tester);
+      expect(_text(tester, _journal), '');
+      expect(_text(tester, _gratitude), '');
+      expect(formDay, findsNothing);
+
+      await _enter(tester, _journal, 'synthetic new day');
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      final old = await tester.runAsync(fixture.mood);
+      expect(old!.data['note'], 'synthetic original journal');
+      expect(old.data['gratitude'], 'synthetic original gratitude');
+      final cell = await tester.runAsync(() => fixture.moodOf(newDay));
+      expect(cell!.data['note'], 'synthetic new day');
+      expect(cell.data.containsKey('gratitude'), isFalse);
+    }, turn: begin);
+
+    formTest('a begun form keeps its text and its day, and says the day', (
+      tester,
+    ) async {
+      await mount(tester);
+      await _enter(tester, _journal, 'synthetic half');
+      await midnight(tester);
+      expect(_text(tester, _journal), 'synthetic half');
+      expect(_text(tester, _gratitude), 'synthetic original gratitude');
+      expect(tester.widget<Text>(formDay).data, contains('November 18'));
+
+      await _enter(tester, _journal, 'synthetic half and the rest');
+      await _tapSave(tester);
+      await _until(
+        tester,
+        () => fixture.repo.moodWrites == 2 && formDay.evaluate().isEmpty,
+        reason: 'Stored, and the form stands on the new day',
+      );
+      final old = await tester.runAsync(fixture.mood);
+      expect(old!.data['note'], 'synthetic half and the rest');
+      expect(old.data['gratitude'], 'synthetic original gratitude');
+      expect(await tester.runAsync(() => fixture.moodOf(newDay)), isNull);
+      expect(tester.takeException(), isNull);
+    }, turn: begin);
+
+    formTest('a saved form moves on with the day', (tester) async {
+      await mount(tester);
+      await _enter(tester, _journal, 'synthetic evening');
+      await _tapSave(tester);
+      await _waitSaved(tester);
+      await midnight(tester);
+      expect(_text(tester, _journal), '');
+      expect(formDay, findsNothing);
+      final old = await tester.runAsync(fixture.mood);
+      expect(old!.data['note'], 'synthetic evening');
+    }, turn: begin);
+  });
 }

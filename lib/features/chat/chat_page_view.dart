@@ -63,6 +63,31 @@ extension _ChatPageView on _ChatPageState {
     );
   }
 
+  /// L2-214: the scaffold is only the part above the composer, so a snack bar
+  /// stands there and never covers the field.
+  Widget _aboveComposer(LayoutWidgetBuilder builder) => Scaffold(
+    backgroundColor: Colors.transparent,
+    resizeToAvoidBottomInset: false,
+    body: LayoutBuilder(builder: builder),
+  );
+
+  /// The page over the room the keyboard leaves, as a Scaffold lays it out.
+  Widget _aboveKeyboard(
+    BuildContext context, {
+    required Color color,
+    required Widget child,
+  }) => Material(
+    color: color,
+    child: Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        child: child,
+      ),
+    ),
+  );
+
   Widget _bubble(BuildContext context, _Who who, Widget child) {
     final p = LifePalette.of(context);
     final user = who == _Who.user;
@@ -141,7 +166,7 @@ extension _ChatPageView on _ChatPageState {
     return _bubble(
       context,
       m.who,
-      m.links.isNotEmpty || m.saved.isNotEmpty
+      m.links.isNotEmpty || m.saved.isNotEmpty || m.toErase
           ? _linkedAnswer(context, m)
           : m.deleteId == null
           ? Text(
@@ -235,9 +260,12 @@ extension _ChatPageView on _ChatPageState {
     for (final x in list) {
       if (!captureCandidateNeedsCurrencyContext(x)) continue;
       final code = captureExplicitCurrencyCode(x.raw, profileCurrency: profile);
-      if (code == null) return NehirB.of(context).currencyUnclear;
+      // The button under this card, by its own label (L2-214).
+      final button = ChatStrings.of(context).fix;
+      final b = NehirB.of(context);
+      if (code == null) return b.currencyUnclear(dugme: button);
       if (code != profile.toUpperCase()) {
-        return NehirB.of(context).currencyMismatchDetail(code, profile);
+        return b.currencyMismatchDetail(code, profile, dugme: button);
       }
     }
     return null;

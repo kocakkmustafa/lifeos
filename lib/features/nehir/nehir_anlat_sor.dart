@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/application/memory/memory_query_service.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
@@ -51,6 +52,19 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
   final _ctrl = TextEditingController();
   bool _busy = false;
 
+  /// Girdideki yarım metne ne zaman başlandı (boş girdide null).
+  DateTime? _basladi;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(() {
+      _basladi = _ctrl.text.trim().isEmpty
+          ? null
+          : _basladi ?? ref.read(dayClockProvider)();
+    });
+  }
+
   @override
   void dispose() {
     _ctrl.dispose();
@@ -77,8 +91,22 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     final b = NehirB.of(context);
     final uygulamaDili = Localizations.localeOf(context).languageCode;
     final dayFirst = captureDayFirstOf(context);
-    final now = DateTime.now();
-    final seciliGun = ref.read(nehirSeciliGunProvider);
+    final bugun = ref.read(appDayProvider.notifier).check();
+    var now = ref.read(dayClockProvider)();
+    final simdi = now;
+    var seciliGun = ref.read(nehirSeciliGunProvider);
+    // Gece yarısından önce başlanmış yarım metin, başlandığı günün
+    // kaydıdır ("dün" de o güne göre okunur); kart günü gösterir. Elle
+    // seçilmiş gün bir tarihtir: dün seçilen "yarın" bugün olsa da kalır.
+    final basladi = _basladi;
+    if (basladi != null && nehirGunu(basladi).isBefore(bugun)) {
+      now = basladi;
+      if (seciliGun == bugun) {
+        final secilen = ref.read(nehirSeciliGunProvider.notifier).secilen;
+        seciliGun = nehirGunu(basladi);
+        if (secilen != null && secilen.isAfter(seciliGun)) seciliGun = secilen;
+      }
+    }
     // L2-053: soru / plan / kayıt / değişiklik / olumsuzluk kararı tek yerde
     // (routeMessage); yalnız kayıt parçaları ayrıştırıcıya gider.
     final ayrim = nehirAyir(
@@ -114,7 +142,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
               ).ask(
                 question: ayrim.soruMetni ?? text,
                 ownerRef: currentCaptureOwnerRef(),
-                now: now,
+                now: simdi,
               );
           yanit.koy(NehirHafizaYaniti(ayrim.soruMetni ?? text, sonuc));
         case NehirNiyet.kapsamDisiSoru:
@@ -578,7 +606,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     final p = LifePalette.of(context);
     final l10n = AppLocalizations.of(context)!;
     final gun = t.yazimGunu;
-    final bugun = nehirBugun();
+    final bugun = ref.watch(appDayProvider);
     final c = t.aday;
     final gelecek =
         gun != null && nehirGelecekKayit(c.kind, gun, DateTime.now());
@@ -601,7 +629,8 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
       ),
     );
     final notlar = <String>[
-      if (t.tarihOneri && gun != null) '(${b.dateIsSelectedDay})',
+      if (t.tarihOneri && gun != null && gun == nehirGunu(widget.secili))
+        '(${b.dateIsSelectedDay})',
     ];
     return NehirAlgilandiCerceve(
       child: Padding(
@@ -628,7 +657,10 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
                 b.dateAskHint,
                 style: LifeType.caption(context).copyWith(color: p.warning),
               ),
-            if (gun != null && widget.secili != bugun && !gelecek)
+            // Gün dönümünden önce başlanmış kayıt da gününü açıkça söyler.
+            if (gun != null &&
+                !gelecek &&
+                (widget.secili != bugun || (t.tarihOneri && gun != bugun)))
               Text(
                 b.willBeSavedOn(s.dateTitle(gun)),
                 key: ValueKey('nehir-onay-kayitgunu-${t.id}'),

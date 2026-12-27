@@ -34,18 +34,26 @@ def entropy(v):
     return -sum(v.count(c) / n * math.log2(v.count(c) / n) for c in set(v))
 
 
-def rand(n, alphabet=ALNUM):
+def rand(n, alphabet=ALNUM, thirds=""):
     # Well above the generic rule's entropy floor (3.5) on every draw, and
-    # mixed classes for the alphanumeric alphabet.
+    # mixed classes for the alphanumeric alphabet. With [thirds] every third
+    # character is one of them.
     while True:
-        v = "".join(secrets.choice(alphabet) for _ in range(n))
+        v = "".join(secrets.choice(thirds if thirds and i % 3 == 2 else alphabet) for i in range(n))
         mixed = alphabet != ALNUM or (any(c.islower() for c in v) and any(c.isupper() for c in v) and any(c.isdigit() for c in v))
         if mixed and entropy(v) >= 3.8:
             return v
 
 
+# The default generic rule skips a value that holds an ordinary word ("site",
+# "vpn", "md5", in hex "dead"), and a random value sometimes spells one. A digit
+# in every third place leaves no room for a word.
+def keyval(n):
+    return rand(n, thirds="6789")
+
+
 def hexval(n):
-    return rand(n, "0123456789abcdef")
+    return rand(n, "0123456789abcdef", thirds=string.digits)
 
 
 class Repo:
@@ -105,16 +113,16 @@ class SecretScanRulesTest(unittest.TestCase):
         self.repo.close()
 
     def test_legal_page_text_keys_are_quiet_but_needed(self):
-        self.repo.commit({"docs/legal/index.html": '<p data-legal-key="%s">x</p>\n' % rand(24)})
+        self.repo.commit({"docs/legal/index.html": '<p data-legal-key="%s">x</p>\n' % keyval(24)})
         self.assertEqual(self.repo.scan(), [])
         self.assertEqual(self.repo.scan(rules=False), [("docs/legal/index.html", "generic-api-key")])
 
     def test_secret_on_legal_page_is_caught(self):
-        self.repo.commit({"docs/legal/index.html": '<p data-legal-key="a.b">x</p>\n<script>const api_key = "%s";</script>\n' % rand(32)})
+        self.repo.commit({"docs/legal/index.html": '<p data-legal-key="a.b">x</p>\n<script>const api_key = "%s";</script>\n' % keyval(32)})
         self.assertEqual(self.repo.scan(), [("docs/legal/index.html", "generic-api-key")])
 
     def test_legal_key_attribute_elsewhere_is_caught(self):
-        self.repo.commit({"docs/other.html": '<p data-legal-key="%s">x</p>\n' % rand(24)})
+        self.repo.commit({"docs/other.html": '<p data-legal-key="%s">x</p>\n' % keyval(24)})
         self.assertEqual(self.repo.scan(), [("docs/other.html", "generic-api-key")])
 
     def test_aws_key_in_legal_key_attribute_is_caught(self):
@@ -139,7 +147,7 @@ class SecretScanRulesTest(unittest.TestCase):
         self.assertEqual(self.repo.scan(), [("lib/core/config/ai_config.dart", "gcp-api-key")])
 
     def test_fresh_generic_secret_in_code_is_caught(self):
-        self.repo.commit({"lib/main.dart": "const supabaseSecretKey = '%s';\n" % rand(40)})
+        self.repo.commit({"lib/main.dart": "const supabaseSecretKey = '%s';\n" % keyval(40)})
         self.assertEqual(self.repo.scan(), [("lib/main.dart", "generic-api-key")])
 
     def test_ignore_list_names_only_commit_fingerprints_with_reasons(self):

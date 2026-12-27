@@ -146,19 +146,20 @@ class AppLocalizationsHi extends AppLocalizations {
       'अपने दिन के अनुसार एकाग्रता के लिए समय तय करें।';
 
   @override
-  String get rutinStringsRoutinesTitle => 'मेरे रूटीन';
+  String get rutinStringsRoutinesTitle => 'मेरी दिनचर्याएँ';
 
   @override
-  String get rutinStringsRoutineScreenTitle => 'रूटीन';
+  String get rutinStringsRoutineScreenTitle => 'दिनचर्या';
 
   @override
   String get rutinStringsRoutinesTodayLabel => 'आज';
 
   @override
-  String get rutinStringsRoutinesTodayCaption => 'रूटीन पूरे हुए';
+  String get rutinStringsRoutinesTodayCaption => 'दिनचर्याएँ पूरी हुईं';
 
   @override
-  String get rutinStringsRoutinesTodayNoRoutine => 'आज के लिए कोई रूटीन नहीं';
+  String get rutinStringsRoutinesTodayNoRoutine =>
+      'आज के लिए कोई दिनचर्या नहीं';
 
   @override
   String get rutinStringsRoutineDoneToday => 'आज पूरा हुआ';
@@ -183,30 +184,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rutinStringsRoutineMarkedDone => 'पूरा हुआ';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => 'रूटीन इनसाइट्स';
+  String get rutinStringsRoutinesInsightsLink => 'दिनचर्या का विश्लेषण';
 
   @override
-  String get rutinStringsRoutinesEmptyTitle => 'अभी कोई रूटीन नहीं';
+  String get rutinStringsRoutinesEmptyTitle => 'अभी कोई दिनचर्या नहीं';
 
   @override
   String get rutinStringsRoutinesEmptyBody =>
-      'आपका कोई सहेजा हुआ रूटीन नहीं है। रूटीन बनने पर वे यहां दिखेंगे।';
+      'आपकी कोई सहेजी हुई दिनचर्या नहीं है। दिनचर्याएँ बनने पर वे यहाँ दिखेंगी।';
 
   @override
-  String get rutinStringsRoutinesCountSuffix => 'रूटीन';
+  String get rutinStringsRoutinesCountSuffix => 'दिनचर्याएँ';
 
   @override
-  String get rutinStringsInsightsTitle => 'रूटीन इनसाइट्स';
+  String get rutinStringsInsightsTitle => 'दिनचर्या का विश्लेषण';
 
   @override
   String get rutinStringsInsightsConsistency => 'निरंतरता';
 
   @override
   String get rutinStringsInsightsConsistencyCaption =>
-      'पिछले 30 दिन, प्रति रूटीन औसत';
+      'पिछले 30 दिन, प्रति दिनचर्या औसत';
 
   @override
-  String get rutinStringsInsightsStatActive => 'सक्रिय रूटीन';
+  String get rutinStringsInsightsStatActive => 'सक्रिय दिनचर्याएँ';
 
   @override
   String get rutinStringsInsightsStatLast30 => 'पिछले 30 दिन';
@@ -216,7 +217,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return 'पिछले 30 दिनों में आपका सबसे ज़्यादा पूरा किया गया रूटीन: $name ($n दिन)।';
+    return 'पिछले 30 दिनों में आपकी सबसे ज़्यादा पूरी की गई दिनचर्या: $name ($n दिन)।';
   }
 
   @override
@@ -236,10 +237,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rutinStringsInsightsHealthTitle => 'स्वास्थ्य डेटा';
 
   @override
-  String get rutinStringsRoutineStreakCaption => 'दिन की स्ट्रीक';
+  String get rutinStringsRoutineStreakCaption => 'दिन का सिलसिला';
 
   @override
-  String get rutinStringsRoutineLongest => 'सबसे लंबी';
+  String get rutinStringsRoutineLongest => 'सबसे लंबा';
 
   @override
   String get rutinStringsRoutineStrength => 'आदत की मज़बूती';
@@ -254,7 +255,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get rutinStringsRoutineFreezeNote =>
-      'एक छूट का दिन इस्तेमाल हुआ; स्ट्रीक जारी है।';
+      'एक छूट का दिन इस्तेमाल हुआ; सिलसिला जारी है।';
 
   @override
   String get rutinStringsRoutineTodayTitle => 'आज';
@@ -269,13 +270,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rutinStringsRoutineKvFrequency => 'आवृत्ति';
 
   @override
-  String get rutinStringsRoutineKvStreakType => 'स्ट्रीक का प्रकार';
+  String get rutinStringsRoutineKvStreakType => 'सिलसिले का प्रकार';
 
   @override
   String get rutinStringsRoutineKvCritical => 'ज़रूरी';
 
   @override
-  String get rutinStringsRoutineKvReminder => 'रिमाइंडर';
+  String get rutinStringsRoutineKvReminder => 'अनुस्मारक';
 
   @override
   String get rutinStringsRoutineKvTracking => 'ट्रैकिंग';
@@ -952,7 +953,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get yourDataHero =>
-      'डिवाइस पर रिकॉर्ड दर्ज करना। मैन्युअल एंट्री ऑफ़लाइन भी काम करती है।';
+      'डिवाइस पर रिकॉर्ड दर्ज करना। मैन्युअल प्रविष्टि ऑफ़लाइन भी काम करती है।';
 
   @override
   String get yourDataWhereTitle => 'यह कहाँ रहता है';
@@ -1282,7 +1283,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get aiReportNoteHint => 'जानकारी जोड़ें (वैकल्पिक)';
 
   @override
-  String get aiReportSubmit => 'रिपोर्ट जमा करें';
+  String get aiReportSubmit => 'रिपोर्ट सहेजें';
 
   @override
   String get aiReportSaved =>
@@ -1361,7 +1362,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsCellCountEmpty =>
-      'आपके ब्रेन में अभी कोई जानकारी वाला सेल नहीं है। “ब्रेन सेटअप” से जानकारी जोड़ें या “Z-Report” में अपने दिन को प्रोसेस करें।';
+      'आपके ब्रेन में अभी कोई जानकारी वाला सेल नहीं है। “ब्रेन सेटअप” से जानकारी जोड़ें या “Z-रिपोर्ट” में अपने दिन को प्रोसेस करें।';
 
   @override
   String brainSettingsCellCount(Object count) {
@@ -1697,7 +1698,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get saglikDetayStringsAnalysisCountWord => 'इनसाइट्स';
+  String get saglikDetayStringsAnalysisCountWord => 'विश्लेषण';
 
   @override
   String get saglikDetayStringsSeverityAlert => 'चेतावनी';
@@ -1721,7 +1722,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saglikDetayStringsProgramMedsTab => 'दवाइयां';
 
   @override
-  String get saglikDetayStringsProgramRoutineTab => 'रूटीन';
+  String get saglikDetayStringsProgramRoutineTab => 'दिनचर्या';
 
   @override
   String get saglikDetayStringsProgramReadOnlyNote =>
@@ -1763,8 +1764,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainCycleStatusBirthControl => 'गर्भनिरोध';
 
   @override
-  String get brainCycleStatusPerimenopause =>
-      'रजोनिवृत्ति से पहले का संक्रमण काल';
+  String get brainCycleStatusPerimenopause => 'पेरिमेनोपॉज़';
 
   @override
   String get brainCycleSyncAction => 'स्वास्थ्य डेटा से अपडेट करें';
@@ -2622,7 +2622,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get financeHubDebtPlansTitle => 'कर्ज़ चुकाने की योजनाएँ';
 
   @override
-  String get financeHubDebtPlansSub => 'स्नोबॉल, अवलांच, ऋण समेकन';
+  String get financeHubDebtPlansSub => 'स्नोबॉल, एवलांच, ऋण समेकन';
 
   @override
   String get financeSectionManagement => 'प्रबंधन';
@@ -3159,7 +3159,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthStringsHealthTitle => 'स्वास्थ्य';
 
   @override
-  String get healthStringsHealthReadiness => 'तैयारी · आज';
+  String get healthStringsHealthReadiness => 'तत्परता · आज';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
@@ -4430,7 +4430,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lifeBreathingPhaseInhale => 'साँस लें';
 
   @override
-  String get lifeBreathingPhaseHold => 'रोकें';
+  String get lifeBreathingPhaseHold => 'साँस रोकें';
 
   @override
   String get lifeBreathingPhaseExhale => 'साँस छोड़ें';
@@ -4807,7 +4807,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get miscProgramCompleteToday => 'आज का दिन पूरा करें';
 
   @override
-  String get miscProgramFinishedBadge => 'पूरे हुए';
+  String get miscProgramFinishedBadge => 'पूरा हुआ';
 
   @override
   String miscProgramDaysCompleted(Object days) {
@@ -4830,7 +4830,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get miscProgramLetterPreparing => 'आपका पत्र तैयार हो रहा है…';
 
   @override
-  String get miscZRaporuTopBarLabel => 'जीवन · Z-Report';
+  String get miscZRaporuTopBarLabel => 'जीवन · Z-रिपोर्ट';
 
   @override
   String miscZRaporuReportCount(Object count) {
@@ -4838,14 +4838,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get miscZRaporuTitle => 'दैनिक Z-Report';
+  String get miscZRaporuTitle => 'दैनिक Z-रिपोर्ट';
 
   @override
   String get miscZRaporuSubtitle => '5 मिनट में अपने दिन का सार लिखें';
 
   @override
   String get miscZRaporuMicroTip =>
-      'अपनी दैनिक Z-Report की नियमितता बढ़ाएँ! आपने पिछले 7 दिनों में 4 रिपोर्ट भेजी हैं।';
+      'अपनी दैनिक Z-रिपोर्ट की नियमितता बढ़ाएँ! आपने पिछले 7 दिनों में 4 रिपोर्ट भेजी हैं।';
 
   @override
   String get miscZRaporuRecording => 'रिकॉर्ड हो रहा है...';
@@ -5524,7 +5524,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'लचीला सिलसिला: 1 बार छोड़ सकते हैं';
 
   @override
-  String get routinesCompleteTodayTooltip => 'आज का दिन पूरा करें';
+  String get routinesCompleteTodayTooltip => 'आज पूरा करें';
 
   @override
   String get routinesDetailTopBarTitle => 'दिनचर्या';
@@ -5548,7 +5548,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get routinesEditButton => 'बदलें';
 
   @override
-  String get routinesCompleteTodayButton => 'आज का दिन पूरा करें';
+  String get routinesCompleteTodayButton => 'आज पूरा करें';
 
   @override
   String get routinesDeleteRoutineButton => 'दिनचर्या मिटाएँ';
@@ -5720,10 +5720,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get routinesDescriptionHint => 'जैसे हर दिन जागने के तुरंत बाद';
 
   @override
-  String get routinesReminderLabel => 'याद दिलाना';
+  String get routinesReminderLabel => 'अनुस्मारक';
 
   @override
-  String get routinesReminderNone => 'कोई रिमाइंडर नहीं (जोड़ें)';
+  String get routinesReminderNone => 'कोई अनुस्मारक नहीं (जोड़ें)';
 
   @override
   String routinesReminderSuggestion(Object time) {
@@ -5894,11 +5894,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRowIdentitySub => 'शारीरिक माप, लक्ष्य, सोने का समय';
 
   @override
-  String get settingsRowArchivedCategoriesTitle => 'संग्रहित श्रेणियाँ';
+  String get settingsRowArchivedCategoriesTitle => 'संग्रहीत श्रेणियाँ';
 
   @override
   String get settingsRowArchivedCategoriesSub =>
-      'संग्रहित की गई चीज़ें देखें और बहाल करें';
+      'संग्रहीत की गई चीज़ें देखें और बहाल करें';
 
   @override
   String get settingsRowMentorPersonaTitle => 'मार्गदर्शक का व्यक्तित्व';
@@ -5907,7 +5907,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRowMentorPersonaSub => 'AI कोच की बातचीत का लहजा चुनें';
 
   @override
-  String get settingsRowAiMemoryTitle => 'AI की याददाश्त';
+  String get settingsRowAiMemoryTitle => 'AI मेमोरी';
 
   @override
   String get settingsRowAiMemorySub =>
@@ -5942,7 +5942,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'अलग-अलग क्षेत्रों के पैटर्न + ब्रेन से निजी सवाल पूछें';
 
   @override
-  String get settingsRowZReportTitle => 'Z-Report (दैनिक)';
+  String get settingsRowZReportTitle => 'Z-रिपोर्ट (दैनिक)';
 
   @override
   String get settingsRowZReportSub =>
@@ -6024,7 +6024,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsRowCategoriesSub =>
-      'सक्रिय और संग्रहित ट्रैकिंग श्रेणियाँ';
+      'सक्रिय और संग्रहीत ट्रैकिंग श्रेणियाँ';
 
   @override
   String get settingsRowTrackersTitle => 'मनमुताबिक माप';
@@ -6076,7 +6076,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get syncBackupsIntro =>
-      'हर दोबारा सिंक से पहले न भेजे गए बदलाव और रोके गए रिकॉर्ड इस डिवाइस पर सहेजे जाते हैं। पुनर्स्थापना उन्हें वापस लिखती और फिर से भेजती है; बैकअप बना रहता है।';
+      'हर दोबारा सिंक से पहले न भेजे गए बदलाव और रोके गए रिकॉर्ड इस डिवाइस पर सहेजे जाते हैं। बहाली उन्हें वापस लिखती और फिर से भेजती है; बैकअप बना रहता है।';
 
   @override
   String get syncBackupsEmpty =>
@@ -6093,16 +6093,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get syncBackupsRestoreAction => 'पुनर्स्थापित करें';
+  String get syncBackupsRestoreAction => 'बहाल करें';
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored रिकॉर्ड पुनर्स्थापित, $skipped छोड़े गए (हमेशा के लिए हटाए गए या माप नहीं मिला)।';
+    return '$restored रिकॉर्ड बहाल, $skipped छोड़े गए (हमेशा के लिए हटाए गए या माप नहीं मिला)।';
   }
 
   @override
   String get syncBackupsConfirmBody =>
-      'पुनर्स्थापना इन रिकॉर्ड के मौजूदा संस्करण को इस डिवाइस पर और सिंक के बाद आपके दूसरे डिवाइस पर बदल देगी। जारी रखें?';
+      'बहाली इन रिकॉर्ड के मौजूदा संस्करण को इस डिवाइस पर और सिंक के बाद आपके दूसरे डिवाइस पर बदल देगी। जारी रखें?';
 
   @override
   String get settingsSyncBackupsRowTitle => 'सिंक बैकअप';
@@ -6248,13 +6248,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => 'तकनीकी जाँच';
 
   @override
-  String get settingsRowDiagnosticsSub => 'ऐप की स्थिति के लॉग, क्रैश रिपोर्ट';
+  String get settingsRowDiagnosticsSub => 'ऐप लॉग, क्रैश रिपोर्ट';
 
   @override
-  String get settingsRowHealthLogsTitle => 'ऐप की स्थिति के लॉग';
+  String get settingsRowHealthLogsTitle => 'ऐप लॉग';
 
   @override
-  String get settingsRowHealthLogsSub => 'ऐप की स्थिति की विस्तृत डायरी';
+  String get settingsRowHealthLogsSub => 'ऐप का विस्तृत तकनीकी लॉग';
 
   @override
   String get settingsRowPrivacyTitle => 'गोपनीयता';
@@ -6447,18 +6447,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी प्रविष्टियों से सीखा गया · वे प्रविष्टियाँ हटने पर हट जाएगा';
 
   @override
-  String get mentorNoticeTitle => 'आपका मेंटर';
+  String get mentorNoticeTitle => 'आपका मार्गदर्शक';
 
   @override
   String get mentorNoticeBody =>
-      'आपके रिकॉर्ड से एक अवलोकन मिला है। ऐप खोलें और “अंतर्दृष्टि” में देखें।';
+      'आपके रिकॉर्ड से एक अवलोकन मिला है। ऐप खोलें और “विश्लेषण” में देखें।';
 
   @override
-  String get settingsMentorNoticeTitle => 'मेंटर सूचना';
+  String get settingsMentorNoticeTitle => 'मार्गदर्शक की सूचना';
 
   @override
   String get settingsMentorNoticeSub =>
-      'आपके पुष्टि किए गए रिकॉर्ड से कोई अवलोकन मिलने पर एक छोटा नोट। अवलोकन और उसका स्रोत आप ऐप में पढ़ते हैं। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपने “रोज़” चुना है और आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
+      'आपके पुष्टि किए गए रिकॉर्ड से कोई अवलोकन मिलने पर एक छोटा नोट। अवलोकन और उसका स्रोत आप ऐप में पढ़ते हैं। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपने “रोज़” चुना है और आपका कोई दिनचर्या अनुस्मारक है, तो यह अलग से नहीं, उसी के अंदर आता है।';
 
   @override
   String get settingsMentorNoticeDaily => 'रोज़';
@@ -6590,7 +6590,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String memoryProposalLine(String sentence) {
-    return 'क्या इसे स्मृति में रखें? $sentence';
+    return 'क्या इसे मेमोरी में रखें? $sentence';
   }
 
   @override
@@ -6601,7 +6601,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get memoryFactPending =>
-      'सुझाया गया, जब तक आप इसे न रखें स्मृति में नहीं';
+      'सुझाया गया, जब तक आप इसे न रखें मेमोरी में नहीं';
 
   @override
   String get memoryFactUnsupported =>
@@ -6609,7 +6609,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get memoryFactKept =>
-      'आपके रिकॉर्ड से सीखा · स्मृति में, आप इसे यहाँ मिटा सकते हैं';
+      'आपके रिकॉर्ड से सीखा · मेमोरी में, आप इसे यहाँ मिटा सकते हैं';
 
   @override
   String get memoryChatKnowsNothing =>
@@ -7256,7 +7256,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lifeHabitsTodayCompleted(Object completed, Object total) {
-    return 'आज $completed/$total पूरे हुए';
+    return 'आज $completed/$total पूरी हुईं';
   }
 
   @override
@@ -7357,7 +7357,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'सप्ताह $week पूरा हो गया और आपने लगभग हर दिन पूरा किया ($days/7)। आप “$program” की लय में ढल रहे हैं — याद रखें कि इस सप्ताह जिस काम को आपने छोड़ दिया, वह पहले कितना मुश्किल लगता था। पिछले सप्ताह यह दूर लग सकता था; अब यह आदत बन रहा है। यह रफ़्तार बहुत अच्छी है।';
+    return 'सप्ताह $week पूरा हो गया और आपने लगभग हर दिन पूरा किया ($days/7)। आप “$program” की लय में ढल रहे हैं — याद रखें कि यह पहले कितना मुश्किल लगता था। पिछले सप्ताह यह दूर लग सकता था; अब यह आदत बन रहा है। यह रफ़्तार बहुत अच्छी है।';
   }
 
   @override
@@ -7417,7 +7417,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String routinesReminderAt(Object time) {
-    return 'रिमाइंडर $time';
+    return 'अनुस्मारक $time';
   }
 
   @override
@@ -7547,7 +7547,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authErrorEmailAlreadyRegistered =>
-      'इस ईमेल से पहले से कोई खाता हो सकता है। लॉग इन करने या पासवर्ड रीसेट करने की कोशिश करें।';
+      'इस ईमेल से पहले से कोई खाता हो सकता है। साइन इन करने या पासवर्ड रीसेट करने की कोशिश करें।';
 
   @override
   String get authErrorLabel => 'त्रुटि';
@@ -7604,11 +7604,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get routineReminderChannelName => 'दिनचर्या के रिमाइंडर';
+  String get routineReminderChannelName => 'दिनचर्या के अनुस्मारक';
 
   @override
   String get routineReminderChannelDesc =>
-      'आपकी दिनचर्याओं के लिए रोज़ के रिमाइंडर';
+      'आपकी दिनचर्याओं के लिए रोज़ के अनुस्मारक';
 
   @override
   String get routineReminderTitle => 'दिनचर्या का समय';
@@ -8040,7 +8040,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get categoriesUnarchived => 'श्रेणी संग्रह से बहाल हुई';
 
   @override
-  String get categoriesArchived => 'श्रेणी संग्रहित हुई';
+  String get categoriesArchived => 'श्रेणी संग्रहीत हुई';
 
   @override
   String get categoriesActionFailed => 'कार्रवाई विफल रही';
@@ -8061,7 +8061,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get categoriesFieldType => 'प्रकार';
 
   @override
-  String get categoriesTypeBoolean => 'बूलियन (हुआ / नहीं हुआ)';
+  String get categoriesTypeBoolean => 'हाँ/नहीं (हुआ / नहीं हुआ)';
 
   @override
   String get categoriesTypeNumeric => 'संख्या (kg, min, ₺, गिनती)';
@@ -8106,7 +8106,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get categoriesCreateFailed => 'श्रेणी नहीं बनाई जा सकी';
 
   @override
-  String get categoriesTypeShortBoolean => 'बूलियन';
+  String get categoriesTypeShortBoolean => 'हाँ/नहीं';
 
   @override
   String get categoriesTypeShortScale => 'मापनी';
@@ -8589,7 +8589,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get authLinkFailedTitle => 'यह लिंक काम नहीं आया';
+  String get authLinkFailedTitle => 'इस लिंक ने काम नहीं किया';
 
   @override
   String get authLinkExpired =>
@@ -8622,7 +8622,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onb2HeroQuote =>
-      'डिवाइस पर रिकॉर्ड दर्ज करना। मैन्युअल एंट्री ऑफ़लाइन भी काम करती है।';
+      'डिवाइस पर रिकॉर्ड दर्ज करना। मैन्युअल प्रविष्टि ऑफ़लाइन भी काम करती है।';
 
   @override
   String get onb2Proof1T => 'स्थानीय रिकॉर्ड';
@@ -8829,7 +8829,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get privacyHookPermissionMicro =>
-      'रिमाइंडर आपके डिवाइस पर तय किए जाते हैं — उनकी कोई जानकारी बाहर नहीं जाती।';
+      'अनुस्मारक आपके डिवाइस पर तय किए जाते हैं — उनकी कोई जानकारी बाहर नहीं जाती।';
 
   @override
   String get onb2NotifDecline => 'अभी नहीं';
@@ -8878,10 +8878,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get todayNowEveningTitle => '5 मिनट में अपने दिन के बारे में बताएँ।';
 
   @override
-  String get todayNowEveningSub => 'Z-Report · आवाज़ या पाठ';
+  String get todayNowEveningSub => 'Z-रिपोर्ट · आवाज़ या पाठ';
 
   @override
-  String get todayNowStartZ => 'Z-Report शुरू करें';
+  String get todayNowStartZ => 'Z-रिपोर्ट शुरू करें';
 
   @override
   String get todayNowTomorrow => 'कल';
@@ -8943,7 +8943,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pw2RowMonthly => 'मासिक सारांश';
 
   @override
-  String get pw2RowVoiceZ => 'आवाज़ की Z-Report';
+  String get pw2RowVoiceZ => 'आवाज़ की Z-रिपोर्ट';
 
   @override
   String get pw2RowAnalytics => 'उन्नत विश्लेषण';
@@ -9008,7 +9008,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get restoreRefusedSignIn =>
-      'अपने LifeOS खाते में साइन इन करें, फिर दोबारा रीस्टोर करें।';
+      'अपने LifeOS खाते में साइन इन करें, फिर दोबारा बहाल करें।';
 
   @override
   String get restoreRefusedNotConfirmed =>
@@ -9438,7 +9438,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count भोजन',
-      one: '1 भोजन',
+      one: '$count भोजन',
     );
     return '$_temp0';
   }
@@ -9790,7 +9790,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get privacyControlTitle => 'आपका नियंत्रण';
 
   @override
-  String get privacyControlBody1 => 'डेटा कभी भी मिटाएँ या संग्रहित करें';
+  String get privacyControlBody1 => 'डेटा कभी भी मिटाएँ या संग्रहीत करें';
 
   @override
   String get privacyControlBody2 => 'अपना डेटा एक्सपोर्ट या बहाल करें';
@@ -9930,10 +9930,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get quickAddAddButton => 'जोड़ें';
 
   @override
-  String get quickAddUndo => 'वापस करें';
+  String get quickAddUndo => 'पूर्ववत करें';
 
   @override
-  String get quickAddUndone => 'वापस किया गया';
+  String get quickAddUndone => 'पूर्ववत किया गया';
 
   @override
   String get educationWeeklyReviewCoachEmpty =>
@@ -10167,7 +10167,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthRoutineNotes => 'नोट';
 
   @override
-  String get healthRoutineReminder => 'याद दिलाना';
+  String get healthRoutineReminder => 'अनुस्मारक';
 
   @override
   String get healthRoutineActive => 'सक्रिय';
@@ -10399,7 +10399,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthTimelinePreventiveTitle => 'निवारक जाँचें';
 
   @override
-  String get healthTimelineDueOverdue => 'देय / समय से लंबित';
+  String get healthTimelineDueOverdue => 'समय आ गया / समय बीत गया';
 
   @override
   String get healthTimelineUpcoming => 'आगामी';
@@ -10491,7 +10491,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackersMenuMoveDown => 'पिन किए गए को नीचे ले जाएँ';
 
   @override
-  String get trackersMenuArchive => 'संग्रह';
+  String get trackersMenuArchive => 'संग्रहीत करें';
 
   @override
   String get trackersMenuUnarchive => 'संग्रह से निकालें';
@@ -10566,7 +10566,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackersButtonSave => 'सहेजें';
 
   @override
-  String get trackersTypeBoolean => 'बूलियन';
+  String get trackersTypeBoolean => 'हाँ/नहीं';
 
   @override
   String get trackersTypeText => 'पाठ';
@@ -10725,7 +10725,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trackerDetailValueText => 'पाठ';
 
   @override
-  String get trackerDetailTypeBoolean => 'बूलियन';
+  String get trackerDetailTypeBoolean => 'हाँ/नहीं';
 
   @override
   String get trackerDetailTypeText => 'पाठ';
@@ -11004,14 +11004,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchErrorTitle => 'खोज लोड नहीं हो सकी';
 
   @override
-  String get healthLogsTitle => 'स्वास्थ्य लॉग';
+  String get healthLogsTitle => 'ऐप लॉग';
 
   @override
   String get healthLogsLoadingTitle => 'लॉग लोड हो रहे हैं';
 
   @override
-  String get healthLogsLoadingMessage =>
-      'हाल के स्वास्थ्य लॉग लाए जा रहे हैं...';
+  String get healthLogsLoadingMessage => 'हाल के ऐप लॉग लाए जा रहे हैं...';
 
   @override
   String get healthLogsErrorTitle => 'लॉग लोड नहीं हो सके';
@@ -11049,7 +11048,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthLogsEmptyTitle => 'अभी कोई लॉग नहीं है';
 
   @override
-  String get healthLogsEmptyMessage => 'स्वास्थ्य लॉग यहाँ दिखेंगे।';
+  String get healthLogsEmptyMessage => 'ऐप लॉग यहाँ दिखेंगे।';
 
   @override
   String get healthLogsEmptyFilterTitle => 'इस फ़िल्टर के लिए कोई लॉग नहीं है';
@@ -11072,11 +11071,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthLogsExportFailed => 'निर्यात विफल रहा';
 
   @override
-  String get healthLogsClearDialogTitle => 'सभी स्वास्थ्य लॉग साफ़ करें?';
+  String get healthLogsClearDialogTitle => 'सभी ऐप लॉग साफ़ करें?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'इससे सभी लॉग स्थायी रूप से हट जाएँगे।';
+      'इससे सभी ऐप लॉग स्थायी रूप से हट जाएँगे।';
 
   @override
   String get healthLogsDialogCancel => 'रद्द करें';
@@ -11525,7 +11524,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get financeSubsPeriodYearly => 'सालाना';
 
   @override
-  String get diagnosticsTopBarLabel => 'सेटिंग · निदान';
+  String get diagnosticsTopBarLabel => 'सेटिंग · तकनीकी जाँच';
 
   @override
   String get diagnosticsTitle => 'तकनीकी जाँच';
@@ -11544,7 +11543,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get diagnosticsExportFailed => 'निर्यात विफल रहा';
 
   @override
-  String get diagnosticsExportSuccess => 'निदान जानकारी निर्यात हो गई';
+  String get diagnosticsExportSuccess => 'तकनीकी जाँच की जानकारी निर्यात हो गई';
 
   @override
   String get diagnosticsLastGenerated => 'पिछली बार बनाया गया';
@@ -11653,7 +11652,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get archivedCatsActionFailedSnack => 'कार्रवाई विफल रही';
 
   @override
-  String get archivedCatsTypeBoolean => 'बूलियन';
+  String get archivedCatsTypeBoolean => 'हाँ/नहीं';
 
   @override
   String get archivedCatsTypeText => 'पाठ';
@@ -12222,8 +12221,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count जाँचें देय हैं',
-      one: '1 जाँच देय है',
+      other: '$count जाँचों का समय हो गया है',
+      one: '$count जाँच का समय हो गया है',
     );
     return '$_temp0';
   }
@@ -12233,8 +12232,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'आपकी $count निवारक जाँचों का समय तय करना देय हो सकता है।',
-      one: 'आपकी 1 निवारक जाँच का समय तय करना देय हो सकता है।',
+      other: 'आपकी $count निवारक जाँचों का समय तय करने की ज़रूरत हो सकती है।',
+      one: 'आपकी $count निवारक जाँच का समय तय करने की ज़रूरत हो सकती है।',
     );
     return '$_temp0';
   }
@@ -12414,7 +12413,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthAnalyticsEmpty =>
-      'विश्लेषण के लिए अभी पर्याप्त स्वास्थ्य डेटा नहीं है। गतिविधि, नींद और पोषण दर्ज करना शुरू करने पर निजी जानकारी यहाँ दिखेगी।';
+      'विश्लेषण के लिए अभी पर्याप्त स्वास्थ्य डेटा नहीं है। गतिविधि, नींद और पोषण दर्ज करना शुरू करने पर आपके डेटा पर आधारित जानकारी यहाँ दिखेगी।';
 
   @override
   String get genericError => 'कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।';
@@ -12913,7 +12912,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count संपत्तियाँ',
-      one: '1 संपत्ति',
+      one: '$count संपत्ति',
     );
     return '$_temp0';
   }
@@ -12923,8 +12922,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count देय',
-      one: '1 देय',
+      other: '$count का समय हो गया',
+      one: '$count का समय हो गया',
     );
     return '$_temp0';
   }
@@ -13042,7 +13041,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get assetsReminderKindService => 'सर्विस';
 
   @override
-  String get assetsReminderKindCustom => 'याद दिलाना';
+  String get assetsReminderKindCustom => 'अनुस्मारक';
 
   @override
   String get assetsReminderWarranty => 'वारंटी समाप्त होने वाली है';
@@ -13051,7 +13050,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get assetsReminderInsurance => 'बीमा नवीनीकरण';
 
   @override
-  String get assetsDueBadge => 'अभी देय';
+  String get assetsDueBadge => 'समय हो गया';
 
   @override
   String assetsDueInDays(int days) {
@@ -13059,7 +13058,7 @@ class AppLocalizationsHi extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days दिन में',
-      one: '1 दिन में',
+      one: '$days दिन में',
     );
     return '$_temp0';
   }
@@ -13070,7 +13069,7 @@ class AppLocalizationsHi extends AppLocalizations {
       km,
       locale: localeName,
       other: '$km km बाकी',
-      one: '1 km बाकी',
+      one: '$km km बाकी',
     );
     return '$_temp0';
   }
@@ -13514,7 +13513,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count पाठ',
-      one: '1 पाठ',
+      one: '$count पाठ',
     );
     return '$_temp0';
   }
@@ -13525,7 +13524,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count दिनचर्याएँ',
-      one: '1 दिनचर्या',
+      one: '$count दिनचर्या',
     );
     return '$_temp0';
   }
@@ -13536,7 +13535,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count व्यायाम',
-      one: '1 व्यायाम',
+      one: '$count व्यायाम',
     );
     return '$_temp0';
   }
@@ -13635,7 +13634,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get v6TodayRecords => 'आज के रिकॉर्ड';
 
   @override
-  String get v6Pending => 'देय अनुस्मारक';
+  String get v6Pending => 'जिन अनुस्मारकों का समय हो गया';
 
   @override
   String get v6JournalFocus => 'नोट जोड़ें';
@@ -13730,7 +13729,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiGatewayPaused =>
-      'AI हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका टेक्स्ट रखा गया है और कुछ भी गिना नहीं गया। आप मैन्युअल एंट्री का उपयोग कर सकते हैं।';
+      'AI हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका टेक्स्ट रखा गया है और कुछ भी गिना नहीं गया। आप मैन्युअल प्रविष्टि का उपयोग कर सकते हैं।';
 
   @override
   String get aiGatewayLimit =>
@@ -14021,7 +14020,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mcpCategoriesLabel => 'श्रेणियाँ';
 
   @override
-  String get mcpCategoryOffHint => 'मेंटर मेमोरी में बंद';
+  String get mcpCategoryOffHint => 'मार्गदर्शक की मेमोरी में बंद';
 
   @override
   String get mcpDurationLabel => 'अवधि';
@@ -14221,7 +14220,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRowCoachingSub => 'कोचिंग का अंदाज़ चुनें';
 
   @override
-  String get settingsRowMemoryTitle => 'याद';
+  String get settingsRowMemoryTitle => 'मेमोरी';
 
   @override
   String get settingsRowMemorySub =>
@@ -14651,7 +14650,7 @@ class AppLocalizationsHi extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days दिन',
-      one: '1 दिन',
+      one: '$days दिन',
     );
     return 'अगले $_temp0';
   }
@@ -14662,7 +14661,7 @@ class AppLocalizationsHi extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days दिन',
-      one: '1 दिन',
+      one: '$days दिन',
     );
     return 'पिछले $_temp0';
   }
@@ -14678,7 +14677,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$topic के $n रिकॉर्ड',
-      one: '$topic का 1 रिकॉर्ड',
+      one: '$topic का $n रिकॉर्ड',
     );
     return '$_temp0';
   }
@@ -14718,18 +14717,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get memoryItemAmount => 'राशि';
 
   @override
-  String get settingsStreakShowTitle => 'स्ट्रीक दिखाएँ';
+  String get settingsStreakShowTitle => 'सिलसिला दिखाएँ';
 
   @override
   String get settingsStreakShowSub =>
-      'डिफ़ॉल्ट रूप से बंद। एक छूटा हुआ दिन स्ट्रीक नहीं तोड़ता।';
+      'डिफ़ॉल्ट रूप से बंद। एक छूटा हुआ दिन सिलसिला नहीं तोड़ता।';
 
   @override
-  String get settingsStreakPauseTitle => 'स्ट्रीक रोकें';
+  String get settingsStreakPauseTitle => 'सिलसिला रोकें';
 
   @override
   String get settingsStreakPauseSub =>
-      'रोके गए दिन आपकी स्ट्रीक न तोड़ते हैं, न गिने जाते हैं। फिर से शुरू करने के लिए बंद करें।';
+      'रोके गए दिन आपका सिलसिला न तोड़ते हैं, न गिने जाते हैं। फिर से शुरू करने के लिए बंद करें।';
 
   @override
   String get todayFocusTitle => 'आज के फ़ोकस क्षेत्र';
@@ -14936,7 +14935,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'आज $count लेन-देन',
-      one: 'आज 1 लेन-देन',
+      one: 'आज $count लेन-देन',
     );
     return '$_temp0';
   }
@@ -14947,7 +14946,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'आज $count स्वास्थ्य रिकॉर्ड',
-      one: 'आज 1 स्वास्थ्य रिकॉर्ड',
+      one: 'आज $count स्वास्थ्य रिकॉर्ड',
     );
     return '$_temp0';
   }
@@ -14958,7 +14957,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count सक्रिय दिनचर्याएँ',
-      one: '1 सक्रिय दिनचर्या',
+      one: '$count सक्रिय दिनचर्या',
     );
     return '$_temp0';
   }
@@ -15010,7 +15009,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'इस सीमा में $count दिन रिकॉर्ड वाले',
-      one: 'इस सीमा में 1 दिन रिकॉर्ड वाला',
+      one: 'इस सीमा में $count दिन रिकॉर्ड वाला',
     );
     return '$_temp0';
   }
@@ -15024,7 +15023,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'स्रोत: $count साझा दिन',
-      one: 'स्रोत: 1 साझा दिन',
+      one: 'स्रोत: $count साझा दिन',
     );
     return '$_temp0';
   }
@@ -15036,7 +15035,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nehirChangesConfStrong => 'भरोसा: उच्च';
 
   @override
-  String get nehirChangesConfCandidate => 'भरोसा: उम्मीदवार';
+  String get nehirChangesConfCandidate => 'भरोसा: अभी पुष्ट नहीं';
 
   @override
   String get nehirChangesRelationLabel => 'संभावित संबंध (कारण नहीं)';
@@ -15107,7 +15106,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lifeStringsRoutinesDone(int done, int total) {
-    return '$done / $total पूरे';
+    return '$done / $total पूरी';
   }
 
   @override
@@ -15125,13 +15124,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get lifeStringsInsights => 'अंतर्दृष्टि';
+  String get lifeStringsInsights => 'विश्लेषण';
 
   @override
   String get lifeStringsPatternsTag => 'पैटर्न';
 
   @override
-  String get lifeStringsInsightTag => 'अंतर्दृष्टि';
+  String get lifeStringsInsightTag => 'विश्लेषण';
 
   @override
   String get lifeStringsSuggestionTag => 'सुझाव';
@@ -15234,7 +15233,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get benStringsDays30 => '30 दिन';
 
   @override
-  String get benStringsArchivedSection => 'संग्रहित';
+  String get benStringsArchivedSection => 'संग्रहीत';
 
   @override
   String get benStringsSupportSection => 'सहायता';
@@ -15387,7 +15386,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get financeForecastRange90 => '90 दिन';
 
   @override
-  String get financeForecastLoad => 'सब्सक्रिप्शन और बिल';
+  String get financeForecastLoad => 'सदस्यताएँ और बिल';
 
   @override
   String get financeForecastIncome => 'अपेक्षित आय';
@@ -15408,7 +15407,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get financeForecastEmptyBody =>
-      'देय तारीख़ वाले सब्सक्रिप्शन या आय और कुछ दिनों का खर्च जोड़ें, तो अनुमान यहाँ दिखेगा।';
+      'देय तारीख़ वाली सदस्यताएँ या आय और कुछ दिनों का खर्च जोड़ें, तो अनुमान यहाँ दिखेगा।';
 
   @override
   String get financeForecastDisclaimer =>
@@ -16036,7 +16035,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatLifestyleExists(String title) {
-    return '“$title” तुम्हारी जीवनशैली सूची में पहले से है; दोबारा नहीं जोड़ा।';
+    return '“$title” आपकी जीवनशैली सूची में पहले से है; दोबारा नहीं जोड़ा।';
   }
 
   @override
@@ -16048,7 +16047,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatEditFixLifestyleUnsupported =>
-      'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाओ और सही जानकारी के साथ दोबारा जोड़ो। मैंने कुछ नहीं बदला।';
+      'मैं चैट से जीवनशैली प्रविष्टि नहीं बदल सकता। उसे हटाएँ और सही जानकारी के साथ दोबारा जोड़ें। मैंने कुछ नहीं बदला।';
 
   @override
   String get backupFileUnusable =>
@@ -16059,7 +16058,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get fullExportIntro =>
-      'अपना सारा डेटा सादी, पढ़ने योग्य फ़ाइलों में एक ZIP फ़ाइल के रूप में पाएँ। यह आपका डेटा पढ़ने और कहीं और ले जाने के लिए है; इसे ऐप में वापस रिस्टोर नहीं किया जा सकता।';
+      'अपना सारा डेटा सादी, पढ़ने योग्य फ़ाइलों में एक ZIP फ़ाइल के रूप में पाएँ। यह आपका डेटा पढ़ने और कहीं और ले जाने के लिए है; इसे ऐप में वापस बहाल नहीं किया जा सकता।';
 
   @override
   String get fullExportWarning =>
@@ -16077,7 +16076,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get fullExportReadme =>
-      'LifeOS - आपके सारे डेटा का पढ़ने योग्य एक्सपोर्ट\n=============================================\nयह ZIP आपके डेटा की सादी, बिना एन्क्रिप्शन वाली कॉपी है, ताकि आप इसे पढ़ सकें और कहीं और ले जा सकें। इसमें स्वास्थ्य और वित्त की जानकारी है: इसे सावधानी से रखें।\n- manifest.json हर फ़ाइल, उसकी पंक्तियों की संख्या और क्या छोड़ा गया व क्यों, सूचीबद्ध करती है।\n- db/<table>.json: हर डेटाबेस टेबल के लिए एक JSON ऐरे।\n- boxes/<box>.json: ऐप के हर स्टोरेज बॉक्स के लिए कुंजी और मान के जोड़ों का एक JSON ऐरे।\n- गोपनीय जानकारी, कुंजियाँ, कैश और सिस्टम रिकॉर्ड शामिल नहीं हैं (manifest देखें)।\n- इस फ़ाइल को ऐप में रिस्टोर नहीं किया जा सकता। इसके लिए एन्क्रिप्टेड ट्रांसफ़र फ़ाइल का उपयोग करें।\n';
+      'LifeOS - आपके सारे डेटा का पढ़ने योग्य एक्सपोर्ट\n=============================================\nयह ZIP आपके डेटा की सादी, बिना एन्क्रिप्शन वाली कॉपी है, ताकि आप इसे पढ़ सकें और कहीं और ले जा सकें। इसमें स्वास्थ्य और वित्त की जानकारी है: इसे सावधानी से रखें।\n- manifest.json हर फ़ाइल, उसकी पंक्तियों की संख्या और क्या छोड़ा गया व क्यों, सूचीबद्ध करती है।\n- db/<table>.json: हर डेटाबेस टेबल के लिए एक JSON ऐरे।\n- boxes/<box>.json: ऐप के हर स्टोरेज बॉक्स के लिए कुंजी और मान के जोड़ों का एक JSON ऐरे।\n- गोपनीय जानकारी, कुंजियाँ, कैश और सिस्टम रिकॉर्ड शामिल नहीं हैं (manifest देखें)।\n- इस फ़ाइल को ऐप में बहाल नहीं किया जा सकता। इसके लिए एन्क्रिप्टेड ट्रांसफ़र फ़ाइल का उपयोग करें।\n';
 
   @override
   String get consentTitle => 'अनुमतियाँ';
@@ -16090,32 +16089,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'तुम जो टेक्स्ट लिखते हो, वह LifeOS सर्वर के ज़रिए AI प्रदाता को भेजा जाता है, ताकि वह जवाब दे सके या उसे प्रविष्टियों में बदल सके। उसमें तुम्हारी लिखी सेहत या दूसरी संवेदनशील जानकारी हो सकती है, और उसे अमेरिका में प्रोसेस किया जाता है। भेजने के बाद उसे वापस नहीं लिया जा सकता।';
+      'आप जो टेक्स्ट लिखते हैं, वह LifeOS सर्वर के ज़रिए AI प्रदाता को भेजा जाता है, ताकि वह जवाब दे सके या उसे प्रविष्टियों में बदल सके। उसमें आपकी लिखी सेहत या दूसरी संवेदनशील जानकारी हो सकती है, और उसे अमेरिका में प्रोसेस किया जाता है। भेजने के बाद उसे वापस नहीं लिया जा सकता।';
 
   @override
-  String get consentAiGrant => 'AI को भेजने की अनुमति दो';
+  String get consentAiGrant => 'AI को भेजने की अनुमति दें';
 
   @override
-  String get consentAiWithdraw => 'AI अनुमति वापस लो';
+  String get consentAiWithdraw => 'AI अनुमति वापस लें';
 
   @override
-  String get consentAiReconsent => 'AI अनुमति दोबारा पक्की करो';
+  String get consentAiReconsent => 'AI अनुमति की दोबारा पुष्टि करें';
 
   @override
   String get consentHealthTitle => 'सेहत का डेटा';
 
   @override
   String get consentHealthBody =>
-      'तुम अपने हेल्थ प्लेटफ़ॉर्म के डेटा को ऐप में प्रोसेस करने की अनुमति देते हो।';
+      'आप अपने हेल्थ प्लेटफ़ॉर्म के डेटा को ऐप में प्रोसेस करने की अनुमति देते हैं।';
 
   @override
-  String get consentHealthGrant => 'सेहत के डेटा की अनुमति दो';
+  String get consentHealthGrant => 'सेहत के डेटा की अनुमति दें';
 
   @override
-  String get consentHealthWithdraw => 'सेहत की अनुमति वापस लो';
+  String get consentHealthWithdraw => 'सेहत की अनुमति वापस लें';
 
   @override
-  String get consentHealthReconsent => 'सेहत की अनुमति दोबारा पक्की करो';
+  String get consentHealthReconsent => 'सेहत की अनुमति की दोबारा पुष्टि करें';
 
   @override
   String get consentCrashTitle => 'क्रैश रिपोर्ट';
@@ -16125,38 +16124,38 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप क्रैश होने पर निजी सामग्री के बिना एक तकनीकी रिपोर्ट भेजी जाती है।';
 
   @override
-  String get consentCrashGrant => 'क्रैश रिपोर्ट की अनुमति दो';
+  String get consentCrashGrant => 'क्रैश रिपोर्ट की अनुमति दें';
 
   @override
-  String get consentCrashWithdraw => 'क्रैश रिपोर्ट की अनुमति वापस लो';
+  String get consentCrashWithdraw => 'क्रैश रिपोर्ट की अनुमति वापस लें';
 
   @override
   String get consentCrashReconsent =>
-      'क्रैश रिपोर्ट की अनुमति दोबारा पक्की करो';
+      'क्रैश रिपोर्ट की अनुमति की दोबारा पुष्टि करें';
 
   @override
   String get consentExternalTitle => 'बाहरी AI पहुँच';
 
   @override
   String get consentExternalBody =>
-      'तुम किसी बाहरी AI टूल को अपने चुने हुए सारांशों तक पहुँचने की अनुमति देते हो।';
+      'आप किसी बाहरी AI टूल को अपने चुने हुए सारांशों तक पहुँचने की अनुमति देते हैं।';
 
   @override
-  String get consentExternalGrant => 'बाहरी पहुँच की अनुमति दो';
+  String get consentExternalGrant => 'बाहरी पहुँच की अनुमति दें';
 
   @override
-  String get consentExternalWithdraw => 'बाहरी पहुँच की अनुमति वापस लो';
+  String get consentExternalWithdraw => 'बाहरी पहुँच की अनुमति वापस लें';
 
   @override
   String get consentExternalReconsent =>
-      'बाहरी पहुँच की अनुमति दोबारा पक्की करो';
+      'बाहरी पहुँच की अनुमति की दोबारा पुष्टि करें';
 
   @override
   String get consentUsageTitle => 'पहले महीने की गिनती';
 
   @override
   String get consentUsageBody =>
-      'इससे हमें पता चलता है कि पहले महीने में LifeOS काम का है या नहीं। हमारे सर्वर पर सिर्फ़ चार निशान जाते हैं: आपकी पहली सहेजी गई एंट्री, और क्या आप अगले दिन, दिन 7 से 13 के बीच और दिन 30 से 36 के बीच ऐप फिर खोलते हैं, हर एक के साथ वह हफ़्ता जब आपने शुरू किया और वह दिन जब निशान हम तक पहुँचा। ये आपके खाते से जुड़े होते हैं और ज़्यादा से ज़्यादा 90 दिन रखे जाते हैं। आपकी गिनती तभी होती है जब आप अपनी पहली एंट्री के दिन तक इसकी अनुमति दें। कोई सामग्री नहीं, कोई रकम नहीं, कोई स्वास्थ्य डेटा नहीं। बंद करने पर, अगली बार जब आपके साइन इन रहते ऐप हमारे सर्वर तक पहुँचता है तब भेजा गया हटा दिया जाता है, और इस खाते की गिनती दोबारा नहीं होती। ऐप दोनों हालत में एक जैसा चलता है।';
+      'इससे हमें पता चलता है कि पहले महीने में LifeOS काम का है या नहीं। हमारे सर्वर पर सिर्फ़ चार निशान जाते हैं: आपकी पहली सहेजी गई प्रविष्टि, और क्या आप अगले दिन, दिन 7 से 13 के बीच और दिन 30 से 36 के बीच ऐप फिर खोलते हैं, हर एक के साथ वह हफ़्ता जब आपने शुरू किया और वह दिन जब निशान हम तक पहुँचा। ये आपके खाते से जुड़े होते हैं और ज़्यादा से ज़्यादा 90 दिन रखे जाते हैं। आपकी गिनती तभी होती है जब आप अपनी पहली प्रविष्टि के दिन तक इसकी अनुमति दें। कोई सामग्री नहीं, कोई रकम नहीं, कोई स्वास्थ्य डेटा नहीं। बंद करने पर, अगली बार जब आपके साइन इन रहते ऐप हमारे सर्वर तक पहुँचता है तब भेजा गया हटा दिया जाता है, और इस खाते की गिनती दोबारा नहीं होती। ऐप दोनों हालत में एक जैसा चलता है।';
 
   @override
   String get consentUsageGrant => 'गिनती की अनुमति दें';
@@ -16165,7 +16164,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get consentUsageWithdraw => 'गिनती रोकें';
 
   @override
-  String get consentUsageReconsent => 'गिनती फिर से पुष्टि करें';
+  String get consentUsageReconsent => 'गिनती की फिर से पुष्टि करें';
 
   @override
   String get consentNotNow => 'अभी नहीं';
@@ -16181,7 +16180,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get consentStatusNeedsReconsent =>
-      'टेक्स्ट बदल गया है, दोबारा पक्का करो';
+      'टेक्स्ट बदल गया है, कृपया दोबारा पुष्टि करें';
 
   @override
   String get consentStatusOtherAccount => 'इस खाते के लिए बंद';
@@ -16215,13 +16214,13 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस सुविधा को सेहत और पैसों की दोनों अनुमतियाँ एक साथ चाहिए; एक भी कम हो तो यह बंद रहती है।';
 
   @override
-  String get consentGrantFinance => 'पैसों से जुड़े टेक्स्ट की अनुमति दो';
+  String get consentGrantFinance => 'पैसों से जुड़े टेक्स्ट की अनुमति दें';
 
   @override
-  String get consentGrantRelationships => 'रिश्तों के नोट की अनुमति दो';
+  String get consentGrantRelationships => 'रिश्तों के नोट की अनुमति दें';
 
   @override
-  String get consentOutcomeSignedOut => 'इस अनुमति के लिए पहले साइन इन करो।';
+  String get consentOutcomeSignedOut => 'इस अनुमति के लिए पहले साइन इन करें।';
 
   @override
   String get consentOutcomeStorageFailed =>
@@ -16233,17 +16232,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get consentOutcomeWithdrawnUnsaved =>
-      'अनुमति बंद कर दी गई, पर रिकॉर्ड सहेजा नहीं जा सका; ऐप दोबारा खुलने पर फिर जाँचो।';
+      'अनुमति बंद कर दी गई, पर रिकॉर्ड सहेजा नहीं जा सका; ऐप दोबारा खुलने पर फिर जाँचें।';
 
   @override
   String get privacyConsentCardTitle => 'अनुमतियाँ';
 
   @override
   String get privacyConsentCardBody =>
-      'देखो और बदलो कि LifeOS AI, सेहत के डेटा, क्रैश रिपोर्ट और बाहरी पहुँच के साथ क्या कर सकता है। हर अनुमति अलग है और तुम्हारे चालू करने तक बंद रहती है।';
+      'देखें और बदलें कि LifeOS AI, सेहत के डेटा, क्रैश रिपोर्ट और बाहरी पहुँच के साथ क्या कर सकता है। हर अनुमति अलग है और आपके चालू करने तक बंद रहती है।';
 
   @override
-  String get privacyConsentCardButton => 'अनुमतियाँ सँभालो';
+  String get privacyConsentCardButton => 'अनुमतियाँ प्रबंधित करें';
 
   @override
   String get appFailureNetworkWhat =>
@@ -16372,10 +16371,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nehirTabToday => 'आज';
 
   @override
-  String get nehirTabDiscover => 'खोजें';
+  String get nehirTabDiscover => 'एक्सप्लोर';
 
   @override
-  String get nehirTabInsights => 'अंतर्दृष्टि';
+  String get nehirTabInsights => 'विश्लेषण';
 
   @override
   String get nehirTabMe => 'मैं';
@@ -16629,12 +16628,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'मुद्रा आपकी प्रोफ़ाइल से मेल नहीं खाती; कुछ भी सहेजा नहीं गया।';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'मुद्रा समझ नहीं आई (समर्थित: TRY, USD, EUR); इसे सहेजा नहीं जाएगा। सुधारें से टेक्स्ट बदलें।';
+  String nehirCurrencyUnclear(String button) {
+    return 'मुद्रा समझ नहीं आई (समर्थित: TRY, USD, EUR); इसे सहेजा नहीं जाएगा। $button से टेक्स्ट बदलें।';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'आपके टेक्स्ट में $textCode है, प्रोफ़ाइल में $profileCode; इकाई बदले बिना इसे सहेजा नहीं जाएगा। सुधारें से राशि या टेक्स्ट बदलें।';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'आपके टेक्स्ट में $textCode है, प्रोफ़ाइल में $profileCode; इकाई बदले बिना इसे सहेजा नहीं जाएगा। $button से राशि या टेक्स्ट बदलें।';
   }
 
   @override
@@ -16703,7 +16707,7 @@ class AppLocalizationsHi extends AppLocalizations {
       seconds,
       locale: localeName,
       other: 'लगभग $seconds सेकंड बाद फिर कोशिश करें।',
-      one: 'लगभग 1 सेकंड बाद फिर कोशिश करें।',
+      one: 'लगभग $seconds सेकंड बाद फिर कोशिश करें।',
     );
     return '$_temp0';
   }
@@ -16714,7 +16718,7 @@ class AppLocalizationsHi extends AppLocalizations {
       minutes,
       locale: localeName,
       other: 'लगभग $minutes मिनट बाद फिर कोशिश करें।',
-      one: 'लगभग 1 मिनट बाद फिर कोशिश करें।',
+      one: 'लगभग $minutes मिनट बाद फिर कोशिश करें।',
     );
     return '$_temp0';
   }
@@ -16750,11 +16754,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guestMemoryTitle =>
-      'अतिथि क्षेत्र की याददाश्त अपने खाते में ले जाएँ?';
+      'अतिथि क्षेत्र की मेमोरी अपने खाते में ले जाएँ?';
 
   @override
   String get guestMemoryWhat =>
-      'जब आप साइन इन किए बिना यह फ़ोन इस्तेमाल कर रहे थे, तब LifeOS ने अतिथि क्षेत्र में एक याददाश्त बनाई: आपकी प्रविष्टियों से बने नोट, उनके आपसी संबंध, और आपके बारे में बातें और विश्लेषण।';
+      'जब आप साइन इन किए बिना यह फ़ोन इस्तेमाल कर रहे थे, तब LifeOS ने अतिथि क्षेत्र में एक मेमोरी बनाई: आपकी प्रविष्टियों से बने नोट, उनके आपसी संबंध, और आपके बारे में बातें और विश्लेषण।';
 
   @override
   String guestMemoryCount(int count) {
@@ -16763,7 +16767,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String guestMemoryStaying(int count) {
-    return 'अतिथि क्षेत्र में रहने वाली प्रविष्टियाँ, क्योंकि आपके खाते में उसी चीज़ की अपनी प्रविष्टि है या उसकी याददाश्त भर चुकी है: $count।';
+    return 'अतिथि क्षेत्र में रहने वाली प्रविष्टियाँ, क्योंकि आपके खाते में उसी चीज़ की अपनी प्रविष्टि है या उसकी मेमोरी भर चुकी है: $count।';
   }
 
   @override
@@ -16785,7 +16789,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guestMemoryMoneyStays =>
-      'पैसों के रिकॉर्ड दोनों ही स्थितियों में अतिथि क्षेत्र में रहते हैं। याददाश्त में मौजूद पैसों की बातें उसके साथ जाती हैं।';
+      'पैसों के रिकॉर्ड दोनों ही स्थितियों में अतिथि क्षेत्र में रहते हैं। मेमोरी में मौजूद पैसों की बातें उसके साथ जाती हैं।';
 
   @override
   String get guestMemoryRecordsHere =>
@@ -16802,8 +16806,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get guestMemoryMove => 'मेरे खाते में ले जाएँ';
 
   @override
-  String get guestMemoryMoved =>
-      'अतिथि क्षेत्र की याददाश्त अब आपके खाते में है।';
+  String get guestMemoryMoved => 'अतिथि क्षेत्र की मेमोरी अब आपके खाते में है।';
 
   @override
   String get guestMemoryUnfinished =>
@@ -16814,7 +16817,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'कुछ भी नहीं ले जाया गया। आप सेटिंग में फिर से कोशिश कर सकते हैं।';
 
   @override
-  String get guestMemoryCardTitle => 'अतिथि क्षेत्र की याददाश्त';
+  String get guestMemoryCardTitle => 'अतिथि क्षेत्र की मेमोरी';
 
   @override
   String pw2TermsPricePeriod(String price) {
@@ -17087,7 +17090,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyTrackerLimit =>
-      'आप सक्रिय मापों की संख्या तक पहुँच गए हैं। दूसरा जोड़ने के लिए एक को संग्रहित करें।';
+      'आप सक्रिय मापों की संख्या तक पहुँच गए हैं। दूसरा जोड़ने के लिए एक को संग्रहीत करें।';
 
   @override
   String storyBubbleExample(String text) {
@@ -17125,7 +17128,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyRoutineFreqDaily => 'हर दिन';
 
   @override
-  String get storyRoutineFreqWeekdays => 'सप्ताह के दिन';
+  String get storyRoutineFreqWeekdays => 'सोमवार से शुक्रवार';
 
   @override
   String get storyRoutineFreqDays => 'कुछ खास दिन';
@@ -17290,7 +17293,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: 'पूर्ववत: $n प्रविष्टियाँ हटाई गईं।',
-      one: 'पूर्ववत: 1 प्रविष्टि हटाई गई।',
+      one: 'पूर्ववत: $n प्रविष्टि हटाई गई।',
     );
     return '$_temp0';
   }
@@ -17384,7 +17387,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyCategoryLimit =>
-      'आप सक्रिय श्रेणियों की संख्या तक पहुँच गए हैं। दूसरी जोड़ने के लिए एक को संग्रहित करें।';
+      'आप सक्रिय श्रेणियों की संख्या तक पहुँच गए हैं। दूसरी जोड़ने के लिए एक को संग्रहीत करें।';
 
   @override
   String get storyPlanCategoryNotFound =>
@@ -17490,7 +17493,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String storyAssetReminderTitle(String name, String due) {
-    return '$name के लिए रिमाइंडर: $due';
+    return '$name के लिए अनुस्मारक: $due';
   }
 
   @override
@@ -17503,7 +17506,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String storyAssetOneReminder(String name) {
-    return '$name के लिए यह रिमाइंडर पहले से है। इसकी तारीख बदलें या रखें; दूसरा नहीं बनाया जाता।';
+    return '$name के लिए यह अनुस्मारक पहले से है। इसकी तारीख बदलें या रखें; दूसरा नहीं बनाया जाता।';
   }
 
   @override
@@ -17607,7 +17610,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recordsPdfGroupToday => 'दिन, नोट्स और सारांश';
 
   @override
-  String get recordsPdfGroupRoutines => 'रूटीन और आदतें';
+  String get recordsPdfGroupRoutines => 'दिनचर्याएँ और आदतें';
 
   @override
   String get recordsPdfGroupGoals => 'लक्ष्य';
@@ -17628,7 +17631,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recordsPdfGroupBelongings => 'सामान और वाहन';
 
   @override
-  String get recordsPdfGroupMemory => 'स्मृति';
+  String get recordsPdfGroupMemory => 'मेमोरी';
 
   @override
   String get recordsPdfGroupRecords => 'रिकॉर्ड';
@@ -17815,7 +17818,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count रिकॉर्ड',
-      one: '1 रिकॉर्ड',
+      one: '$count रिकॉर्ड',
     );
     return 'स्रोत: $_temp0';
   }
@@ -17920,7 +17923,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n भुगतान',
-      one: '1 भुगतान',
+      one: '$n भुगतान',
     );
     return '$_temp0';
   }
@@ -17998,7 +18001,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lifeTextFinUnassigned(String amount) {
-    return 'अनाबंटित: $amount';
+    return 'अनावंटित: $amount';
   }
 
   @override
@@ -18018,7 +18021,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String lifeTextFinWeekShort(int n) {
-    return 'सप्ता$n';
+    return 'सप्ताह $n';
   }
 
   @override
@@ -18029,8 +18032,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n खरीदारी',
-      one: '1 खरीद',
+      other: '$n खरीदारियाँ',
+      one: '$n खरीदारी',
     );
     return '$_temp0';
   }
@@ -18053,7 +18056,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n लक्ष्यों का औसत',
-      one: '1 लक्ष्य का औसत',
+      one: '$n लक्ष्य का औसत',
     );
     return '$_temp0';
   }
@@ -18086,7 +18089,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n संपत्तियाँ',
-      one: '1 संपत्ति',
+      one: '$n संपत्ति',
     );
     return '$_temp0';
   }
@@ -18131,7 +18134,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n सदस्यताएँ · ≈ $yearly प्रति वर्ष',
-      one: '1 सदस्यता · ≈ $yearly प्रति वर्ष',
+      one: '$n सदस्यता · ≈ $yearly प्रति वर्ष',
     );
     return '$_temp0';
   }
@@ -18186,7 +18189,7 @@ class AppLocalizationsHi extends AppLocalizations {
       total,
       locale: localeName,
       other: '$total में से $active नियम चालू हैं',
-      one: '1 में से $active नियम चालू है',
+      one: '$total में से $active नियम चालू है',
     );
     return '$_temp0';
   }
@@ -18244,7 +18247,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n आगामी कार्य',
-      one: '1 आगामी कार्य',
+      one: '$n आगामी कार्य',
     );
     return '$_temp0';
   }
@@ -18261,7 +18264,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n कार्य',
-      one: '1 कार्य',
+      one: '$n कार्य',
     );
     return '$_temp0';
   }
@@ -18309,7 +18312,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n प्रविष्टियाँ',
-      one: '1 प्रविष्टि',
+      one: '$n प्रविष्टि',
     );
     return '$_temp0';
   }
@@ -18320,7 +18323,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n परिणाम',
-      one: '1 परिणाम',
+      one: '$n परिणाम',
     );
     return '$_temp0';
   }
@@ -18343,7 +18346,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n श्रेणियाँ',
-      one: '1 श्रेणी',
+      one: '$n श्रेणी',
     );
     return '$_temp0';
   }
@@ -18361,10 +18364,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lifeTextArchivedIntro =>
-      'संग्रहित श्रेणियाँ छिपी रहती हैं; उनके पुराने रिकॉर्ड बने रहते हैं।';
+      'संग्रहीत श्रेणियाँ छिपी रहती हैं; उनके पुराने रिकॉर्ड बने रहते हैं।';
 
   @override
-  String get lifeTextArchivedEmpty => 'कोई संग्रहित श्रेणी नहीं।';
+  String get lifeTextArchivedEmpty => 'कोई संग्रहीत श्रेणी नहीं।';
 
   @override
   String get lifeTextTrkIntro => 'आप क्या ट्रैक करते हैं और आपके लक्ष्य।';
@@ -18435,7 +18438,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: 'जारी · $n कोर्स',
-      one: 'जारी · 1 कोर्स',
+      one: 'जारी · $n कोर्स',
     );
     return '$_temp0';
   }
@@ -18446,7 +18449,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: 'पढ़ रहे हैं · $n किताबें',
-      one: 'पढ़ रहे हैं · 1 किताब',
+      one: 'पढ़ रहे हैं · $n किताब',
     );
     return '$_temp0';
   }
@@ -18472,7 +18475,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n दिन',
-      one: '1 दिन',
+      one: '$n दिन',
     );
     return '$_temp0';
   }
@@ -18486,7 +18489,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n कोर्स में नियोजित पढ़ाई',
-      one: '1 कोर्स में नियोजित पढ़ाई',
+      one: '$n कोर्स में नियोजित पढ़ाई',
     );
     return '$_temp0';
   }
@@ -18612,7 +18615,7 @@ class AppLocalizationsHi extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days दिन',
-      one: '1 दिन',
+      one: '$days दिन',
     );
     return '$_temp0';
   }
@@ -18628,7 +18631,7 @@ class AppLocalizationsHi extends AppLocalizations {
       total,
       locale: localeName,
       other: '$done/$total दिन पूरे',
-      one: '$done/1 दिन पूरा',
+      one: '$done/$total दिन पूरा',
     );
     return '$_temp0';
   }
@@ -18697,7 +18700,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'दिन $day पूरा हुआ · $count दिनचर्याएँ जोड़ी गईं।',
-      one: 'दिन $day पूरा हुआ · 1 दिनचर्या जोड़ी गई।',
+      one: 'दिन $day पूरा हुआ · $count दिनचर्या जोड़ी गई।',
     );
     return '$_temp0';
   }
@@ -18728,7 +18731,7 @@ class AppLocalizationsHi extends AppLocalizations {
       missed,
       locale: localeName,
       other: '$missed दिन छूटे',
-      one: '1 दिन छूटा',
+      one: '$missed दिन छूटा',
     );
     return '$_temp0';
   }
@@ -18739,7 +18742,7 @@ class AppLocalizationsHi extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n लक्ष्य',
-      one: '1 लक्ष्य',
+      one: '$n लक्ष्य',
     );
     return '$_temp0';
   }
@@ -18758,7 +18761,7 @@ class AppLocalizationsHi extends AppLocalizations {
       days,
       locale: localeName,
       other: 'सबसे नज़दीकी $days दिन में',
-      one: 'सबसे नज़दीकी 1 दिन में',
+      one: 'सबसे नज़दीकी $days दिन में',
     );
     return '$_temp0';
   }
@@ -18782,16 +18785,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lifeTextAssetsDetailInfo => 'विवरण';
 
   @override
-  String get lifeTextCatStateArchived => 'संग्रहित';
+  String get lifeTextCatStateArchived => 'संग्रहीत';
 
   @override
   String get lifeTextCatEntryCount => 'रिकॉर्ड की संख्या';
 
   @override
-  String get lifeTextTrkArchived => 'संग्रहित';
+  String get lifeTextTrkArchived => 'संग्रहीत';
 
   @override
-  String get lifeTextTrkEmptyArchived => 'कोई संग्रहित माप नहीं।';
+  String get lifeTextTrkEmptyArchived => 'कोई संग्रहीत माप नहीं।';
 
   @override
   String get lifeTextTrkNoTarget => 'कोई लक्ष्य नहीं';
@@ -18861,7 +18864,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'ये नंबर उस देश ($country) के लिए हैं जहाँ यह फ़ोन लगता है, मोबाइल नेटवर्क या समय क्षेत्र के अनुसार। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
+    return 'ये नंबर उस देश ($country) के लिए हैं जहाँ मोबाइल नेटवर्क या समय क्षेत्र के अनुसार यह फ़ोन मौजूद लगता है। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
   }
 
   @override
@@ -19063,7 +19066,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get affordTitle => 'क्या मैं इसे खरीद सकता हूँ?';
+  String get affordTitle => 'क्या यह मेरे बजट में है?';
 
   @override
   String get affordIntro =>
@@ -19226,7 +19229,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stripKindOther => 'प्रविष्टि';
 
   @override
-  String get stripFieldEntity => 'से जुड़ा';
+  String get stripFieldEntity => 'संबंधित प्रविष्टि';
 
   @override
   String get stripFieldName => 'नाम';
@@ -19268,7 +19271,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stripFieldBoughtOn => 'खरीदने का दिन';
 
   @override
-  String get stripFieldWarranty => 'वारंटी तक';
+  String get stripFieldWarranty => 'वारंटी की अंतिम तारीख';
 
   @override
   String get stripFieldReminder => 'अनुस्मारक';
@@ -19319,7 +19322,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stripFieldState => 'स्थिति';
 
   @override
-  String get stripFieldCloses => 'पूरा करता कार्य';
+  String get stripFieldCloses => 'पूरा होने वाला कार्य';
 
   @override
   String get stripFieldRoutine => 'दिनचर्या';
@@ -19381,7 +19384,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String stripProblemAsked(String field) {
-    return '$field अभी नहीं बताया गया। देने के लिए टैप करें।';
+    return '$field: अभी नहीं बताया गया। देने के लिए टैप करें।';
   }
 
   @override
@@ -19396,17 +19399,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String stripProblemPast(String field) {
-    return '$field आज के बाद होना चाहिए।';
+    return '$field: आज के बाद का दिन होना चाहिए।';
   }
 
   @override
   String stripProblemTooLong(String field) {
-    return '$field बहुत लंबा है। छोटा करें।';
+    return '$field: टेक्स्ट बहुत लंबा है। इसे छोटा करें।';
   }
 
   @override
   String stripProblemNotPositive(String field) {
-    return '$field शून्य से अधिक होना चाहिए।';
+    return '$field: मान शून्य से अधिक होना चाहिए।';
   }
 
   @override
@@ -19429,7 +19432,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String stripProblemNoSource(String field) {
-    return '$field आपके शब्दों में नहीं मिला। जाँचें।';
+    return '$field: आपके शब्दों में नहीं मिला। जाँचें।';
   }
 
   @override
@@ -19454,7 +19457,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count साल',
-      one: '1 साल',
+      one: '$count साल',
     );
     return '$_temp0';
   }
@@ -19479,7 +19482,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString क़दम',
-      one: '1 क़दम',
+      one: '$countString क़दम',
     );
     return '$_temp0';
   }
@@ -19494,7 +19497,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString कप',
-      one: '1 कप',
+      one: '$countString कप',
     );
     return '$_temp0';
   }
@@ -19524,7 +19527,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString यूनिट',
-      one: '1 यूनिट',
+      one: '$countString यूनिट',
     );
     return '$_temp0';
   }
@@ -19592,7 +19595,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count साल',
-      one: '1 साल',
+      one: '$count साल',
     );
     return '$_temp0';
   }
@@ -20282,7 +20285,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ritualEnded =>
-      'यह रस्म कुछ समय पहले खोली गई थी, इसलिए अब यह जवाब नहीं लेती।';
+      'ये सवाल कुछ समय पहले खोले गए थे, इसलिए अब इनके जवाब नहीं लिए जाते।';
 
   @override
   String get ritualOtherAccount =>
@@ -20322,7 +20325,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsNoticesSub =>
-      'आपके लगाए रिमाइंडर अपने समय पर आते हैं। LifeOS अपनी ओर से हफ्ते में ज़्यादा से ज़्यादा तीन बार लिखता है और रात में नहीं। बंद होने पर कुछ नहीं आता।';
+      'आपके लगाए अनुस्मारक अपने समय पर आते हैं। LifeOS अपनी ओर से हफ्ते में ज़्यादा से ज़्यादा तीन बार लिखता है और रात में नहीं। बंद होने पर कुछ नहीं आता।';
 
   @override
   String get settingsNoticesBlocked =>

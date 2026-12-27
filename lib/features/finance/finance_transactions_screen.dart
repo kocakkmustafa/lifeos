@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/data/database/app_database.dart'
     show FinanceTransactionData;
@@ -98,18 +99,20 @@ class FinanceTransactionsScreen extends ConsumerStatefulWidget {
 
 class _FinanceTransactionsScreenState
     extends ConsumerState<FinanceTransactionsScreen> {
-  late DateTime _month = financeMonthStart(DateTime.now());
+  final _chosen = ChosenDay();
 
   @override
   Widget build(BuildContext context) {
     final s = LifeStrings.of(context);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
-    final now = DateTime.now();
+    final now = ref.watch(appDayProvider);
+    final thisMonth = financeMonthStart(now);
+    final month = _chosen.resolve(thisMonth);
     final months = [
       for (var i = 0; i < 3; i++) DateTime(now.year, now.month - i),
     ];
-    final summary = ref.watch(financeMonthSummaryProvider(_month));
-    final txs = ref.watch(financeMonthTransactionsProvider(_month));
+    final summary = ref.watch(financeMonthSummaryProvider(month));
+    final txs = ref.watch(financeMonthTransactionsProvider(month));
     return LifeScreenScaffold(
       title: s.finTransactions,
       showBack: true,
@@ -129,8 +132,9 @@ class _FinanceTransactionsScreenState
               for (final m in months)
                 LifeChip(
                   label: finMonthName(context, m),
-                  selected: m == _month,
-                  onTap: () => setState(() => _month = m),
+                  selected: m == month,
+                  onTap: () =>
+                      setState(() => _chosen.choose(m, current: thisMonth)),
                 ),
             ],
           ),
@@ -138,7 +142,7 @@ class _FinanceTransactionsScreenState
           finAsync(context, summary, s.finLoadError, (sum) {
             return LifeHeroCard(
               label: s.finMonthRange(
-                finMonthName(context, _month),
+                finMonthName(context, month),
                 1,
                 sum.lastDay,
               ),
@@ -173,7 +177,7 @@ class _FinanceTransactionsScreenState
                         ? s.finYesterday
                         : finDayMonth(
                             context,
-                            DateTime.tryParse(e.key) ?? _month,
+                            DateTime.tryParse(e.key) ?? month,
                           ),
                   ),
                   FinRows(

@@ -9,7 +9,7 @@
 "TellIntentDescription" = "يفتح LifeOS مع الميكروفون لتحكي عن يومك.";
 "TellIntentShortTitle" = "احكِ";
 "SaveIntentTitle" = "احفظ في LifeOS";
-"SaveIntentDescription" = "يضع كلماتك في مربع دردشة LifeOS. لا يُحفظ شيء دون موافقتك.";
+"SaveIntentDescription" = "يضع كلماتك في مربع محادثة LifeOS. لا يُحفظ شيء دون موافقتك.";
 "SaveIntentText" = "الكلمات";
 "SaveIntentShortTitle" = "احفظ";
 "AskIntentTitle" = "اسأل LifeOS";

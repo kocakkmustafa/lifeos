@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/account_scope_provider.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
 import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
@@ -27,17 +28,26 @@ DateTime mondayOf(DateTime d) =>
 /// DST sınırında saat kaydırıp günü bir öne/arkaya atabiliyor (defterdeki
 /// "DST gün yürüyüşü" tuzağı).
 class WeekCursor extends Notifier<DateTime> {
-  @override
-  DateTime build() => mondayOf(DateTime.now());
+  final _week = ChosenDay();
 
-  void prev() => state = DateTime(state.year, state.month, state.day - 7);
+  DateTime get _current => mondayOf(ref.read(appDayProvider));
+
+  @override
+  DateTime build() => _week.resolve(mondayOf(ref.watch(appDayProvider)));
+
+  void _show(DateTime monday) {
+    _week.choose(monday, current: _current);
+    state = monday;
+  }
+
+  void prev() => _show(DateTime(state.year, state.month, state.day - 7));
 
   /// İleri gitmek yalnız içinde bulunulan haftaya KADAR mümkün — gelecek
   /// haftanın özeti diye bir şey yok.
   void next() {
     final candidate = DateTime(state.year, state.month, state.day + 7);
-    if (candidate.isAfter(mondayOf(DateTime.now()))) return;
-    state = candidate;
+    if (candidate.isAfter(_current)) return;
+    _show(candidate);
   }
 }
 
@@ -48,7 +58,7 @@ final weekCursorProvider = NotifierProvider<WeekCursor, DateTime>(
 /// İmleç bu haftada mı (ileri oku pasifleştirmek için).
 final weekCursorAtCurrentProvider = Provider<bool>((ref) {
   final cursor = ref.watch(weekCursorProvider);
-  return !cursor.isBefore(mondayOf(DateTime.now()));
+  return !cursor.isBefore(mondayOf(ref.watch(appDayProvider)));
 });
 
 // ─── Haftalık özet ──────────────────────────────────────────────────────────

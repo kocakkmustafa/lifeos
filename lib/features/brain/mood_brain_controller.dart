@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
-import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -400,10 +400,11 @@ final moodBrainControllerProvider = Provider<MoodBrainController>(
 final moodTodayProvider = FutureProvider<MoodEntry?>(
   (ref) => ref
       .watch(moodBrainControllerProvider)
-      .entryFor(ref.watch(clockProvider).now()),
+      .entryFor(ref.watch(appDayProvider)),
 );
 
 /// Son 30 günün mood geçmişi (geçmiş ekranı / sparkline).
-final moodHistoryProvider = FutureProvider<List<MoodEntry>>(
-  (ref) => ref.watch(moodBrainControllerProvider).history(),
-);
+final moodHistoryProvider = FutureProvider<List<MoodEntry>>((ref) {
+  ref.watch(appDayProvider);
+  return ref.watch(moodBrainControllerProvider).history();
+});

@@ -69,7 +69,7 @@ class UnifiedHealthIndexEngine {
           ),
           trendNotes: [],
           actionSuggestions: [
-            'Start tracking health data to build your index.'
+            'Start tracking health data to build your index.',
           ],
         ),
       );
@@ -96,8 +96,10 @@ class UnifiedHealthIndexEngine {
 
     for (final dim in redistribution.activeWeights.keys) {
       final sub = rawMap[dim]!;
-      final adjusted =
-          ConfidenceCalculator.applyShrinkage(sub.value, sub.confidence);
+      final adjusted = ConfidenceCalculator.applyShrinkage(
+        sub.value,
+        sub.confidence,
+      );
       adjustedScores[dim] = adjusted;
 
       componentResults[dim] = ComponentResult(
@@ -137,8 +139,10 @@ class UnifiedHealthIndexEngine {
     }
 
     // ── Step 7: Total confidence ──
-    final totalConfidence =
-        _computeTotalConfidence(componentResults, redistribution);
+    final totalConfidence = _computeTotalConfidence(
+      componentResults,
+      redistribution,
+    );
 
     // ── Step 8: Explanation tree ──
     final explanation = ExplanationBuilder.build(
@@ -280,6 +284,10 @@ class UHIv2Result {
     required this.autonomicModifier,
     required this.explanation,
   });
+
+  /// The score of [dim] as every screen shows it, or null when none may be
+  /// shown: the confidence limit of [WeightRedistributor] left it out.
+  int? scoreOf(HealthDimension dim) => adjustedSubScores[dim]?.toInt();
 
   /// Convert to backward-compatible ComputedHealthScore.
   ComputedHealthScore toComputedHealthScore() {

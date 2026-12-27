@@ -343,6 +343,8 @@ class _Tok {
   final bool proper;
 }
 
+final _frenchIle = RegExp(r'(?<!\p{L})[Îî]le(?!\p{L})', unicode: true);
+
 /// Parçanın adı. Durdurma/tür sözcükleri YALNIZ uçlardan atılır; ortadan
 /// asla ("The Last of Us", "Once Upon a Time", "Bir Zamanlar Anadolu'da").
 /// null = ad yok / emin değilim (ad sorulur).
@@ -424,7 +426,11 @@ String? _title(String clause, {required bool hobby}) {
     return null;
   }
   // Birden çok ad ("Inception ve Dune"): tek tek yazılmalı.
-  if (toks.any((e) => const {'ve', 'and', '&', 'ile'}.contains(e.f))) {
+  if (toks.any(
+    (e) =>
+        const {'ve', 'and', '&', 'ile'}.contains(e.f) &&
+        !_frenchIle.hasMatch(e.t),
+  )) {
     return null;
   }
   final title = toks.map((e) => e.t).join(' ');
@@ -449,7 +455,9 @@ String _blank(String text, Iterable<RegExpMatch> ms) {
 LocalLifestyleParse parseLocalLifestyle(String text) {
   final f = foldTr(text);
   if (f.trim().isEmpty || !_hasVerb(f)) return const LocalLifestyleParse();
-  if (_block.hasMatch(f) || lifeTextNegated(f) || lifeTextOther(f)) {
+  // "Île" in a title is an island, not the Turkish "ile" (with).
+  final asked = foldTr(text.replaceAll(_frenchIle, 'isle'));
+  if (_block.hasMatch(asked) || lifeTextNegated(f) || lifeTextOther(f)) {
     return const LocalLifestyleParse();
   }
   // Tek parça kuralı: ikinci bir parça (virgül/nokta) varsa hiçbiri yazılmaz.

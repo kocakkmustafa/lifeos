@@ -181,6 +181,22 @@ void main() {
       _expectEntry('ruh hali 3', CaptureType.mood, amount: 3);
       _expectEntry('mood 9', CaptureType.unknown);
     });
+    test('mood is read with and without the circumflex', () {
+      for (final text in [
+        'ruh hâli 3',
+        'Ruh hâli bugün 3',
+        'ruh hâlim 3',
+        'Ruh Hâlim 3',
+        'RUH HÂLIM 3',
+        'RUH HÂLİ 3',
+        'RUH HALİM 3',
+      ]) {
+        _expectEntry(text, CaptureType.mood, amount: 3);
+      }
+      expect(captureFold('ÂâÎîÛû hâlâ kâğıt'), 'aaiiuu hala kagit');
+      // The fold keeps every position.
+      expect(captureFold('ruh hâli').length, 'ruh hâli'.length);
+    });
     test('mood accepts every discrete value without rounding', () {
       for (var mood = 1; mood <= 5; mood++) {
         _expectEntry('mood $mood', CaptureType.mood, amount: mood.toDouble());

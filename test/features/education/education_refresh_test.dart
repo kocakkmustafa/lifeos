@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/day_turn.dart';
+
 void main() {
   late AppDatabase db;
   late CoursesRepository repo;
@@ -28,7 +31,11 @@ void main() {
     await db.customStatement('PRAGMA foreign_keys = ON');
     repo = CoursesRepository(db);
     container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        // The listeners outlive the tree: no real midnight timer.
+        ...DayTurn(DateTime.now()).overrides,
+        appDatabaseProvider.overrideWithValue(db),
+      ],
     );
   });
   tearDown(() async {
@@ -113,13 +120,17 @@ void main() {
       final renamed = await container.read(weeklyReviewStatsProvider.future);
       expect(renamed.subjects.single.name, 'After');
       expect((renamed.totalMinutes, renamed.plannedMinutes), (51, 120));
-      await repo.softDeleteCourse(id);
+      // Its course marked deleted without it, as an older app did.
+      await (db.update(db.courses)..where((t) => t.id.equals(id))).write(
+        CoursesCompanion(deletedAt: Value(DateTime.now().toUtc())),
+      );
       container.invalidate(coursesListProvider);
       await container.read(coursesListProvider.future);
       await container.pump();
       final deleted = await container.read(weeklyReviewStatsProvider.future);
-      expect(deleted.subjects.single.name, id);
-      expect((deleted.totalMinutes, deleted.plannedMinutes), (51, 120));
+      expect(deleted.subjects.single.name, isEmpty);
+      // Its goal is on no screen to change any more: it is not counted.
+      expect((deleted.totalMinutes, deleted.plannedMinutes), (51, 0));
       expect((await db.select(db.studyDailyLogs).get()).length, 1);
     },
   );

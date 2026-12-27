@@ -21,6 +21,7 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart'
     show moodHistoryProvider;
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/health/domain/models/health_dashboard_state.dart';
 import 'package:lifeos/features/health/domain/notifiers/health_dashboard_notifier.dart';
 import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
@@ -127,6 +128,7 @@ final healthRepoV2Provider = Provider<HealthRepositoryV2>((ref) {
 // ─── Workout Providers ───────────────────────────────────────────────────────
 
 final workoutsProvider = FutureProvider<List<WorkoutRecord>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getWorkouts(_filterStart(filter), DateTime.now());
@@ -152,6 +154,7 @@ final personalRecordsProvider = FutureProvider<List<PersonalRecord>>((
 });
 
 final overtrainingRiskProvider = FutureProvider<OvertrainingRisk>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final now = DateTime.now();
   final w1Start = now.subtract(const Duration(days: 7));
@@ -194,6 +197,7 @@ final overtrainingRiskProvider = FutureProvider<OvertrainingRisk>((ref) async {
 // ─── Cardio Provider ─────────────────────────────────────────────────────────
 
 final cardioSessionsProvider = FutureProvider<List<CardioRecord>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getCardioSessions(_filterStart(filter), DateTime.now());
@@ -213,8 +217,7 @@ final nutritionRecordsForDateProvider =
 final nutritionRecordsProvider = FutureProvider<List<NutritionRecord>>((
   ref,
 ) async {
-  final now = DateTime.now();
-  final day = DateTime(now.year, now.month, now.day);
+  final day = ref.watch(appDayProvider);
   return ref.watch(nutritionRecordsForDateProvider(day).future);
 });
 
@@ -253,6 +256,7 @@ final medicationsV2Provider = FutureProvider<List<MedicationRecord>>((
 // ─── Routine ─────────────────────────────────────────────────────────────────
 
 final routineProvider = FutureProvider<RoutineCompletionRecord?>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   return repo.getRoutineCompletion(DateTime.now());
 });
@@ -260,6 +264,7 @@ final routineProvider = FutureProvider<RoutineCompletionRecord?>((ref) async {
 final routineRangeProvider = FutureProvider<List<RoutineCompletionRecord>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getRoutineRange(_filterStart(filter), DateTime.now());
@@ -270,6 +275,7 @@ final routineRangeProvider = FutureProvider<List<RoutineCompletionRecord>>((
 final bodyMeasurementsProvider = FutureProvider<List<BodyMeasurementRecord>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getBodyMeasurements(_filterStart(filter), DateTime.now());
@@ -286,6 +292,7 @@ final moodRecordsProvider = FutureProvider.autoDispose<List<MoodRecord>>((
 ) async {
   ref.watch(moodHistoryProvider);
   ref.watch(appRefreshProvider);
+  ref.watch(appDayProvider);
   final filter = ref.watch(healthTimeFilterProvider);
   final cells = await ref
       .watch(brainServiceProvider)
@@ -310,6 +317,7 @@ final moodRecordsProvider = FutureProvider.autoDispose<List<MoodRecord>>((
 // ─── Sleep Data (Biometric readings) ─────────────────────────────────────────
 
 final sleepDurationsProvider = FutureProvider<List<double>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 14));
   final readings = await repo.getBiometrics(
@@ -321,6 +329,7 @@ final sleepDurationsProvider = FutureProvider<List<double>>((ref) async {
 });
 
 final hrvValuesProvider = FutureProvider<List<double>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 28));
   final readings = await repo.getBiometrics('hrv_rmssd', from, DateTime.now());
@@ -328,6 +337,7 @@ final hrvValuesProvider = FutureProvider<List<double>>((ref) async {
 });
 
 final restingHRValuesProvider = FutureProvider<List<double>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 28));
   final readings = await repo.getBiometrics('resting_hr', from, DateTime.now());
@@ -376,10 +386,12 @@ final breathworkSessionsWeekProvider = StateProvider<int>((ref) {
 
 // ─── User Targets (for nutrition scoring) ────────────────────────────────────
 
-final calorieTargetProvider = StateProvider<double>((ref) => 2200);
-final proteinTargetProvider = StateProvider<double>((ref) => 160);
-final carbsTargetProvider = StateProvider<double>((ref) => 250);
-final fatsTargetProvider = StateProvider<double>((ref) => 75);
+// Null until the person has set one: food is neither scored nor shown against
+// a target nobody chose. No screen sets them yet.
+final calorieTargetProvider = StateProvider<double?>((ref) => null);
+final proteinTargetProvider = StateProvider<double?>((ref) => null);
+final carbsTargetProvider = StateProvider<double?>((ref) => null);
+final fatsTargetProvider = StateProvider<double?>((ref) => null);
 
 /// Günlük su hedefi (ml) — Hive'da kalıcı, kullanıcı hidrasyon ekranından
 /// değiştirir. Varsayılan 2500 = onboarding'in "hedef 2.5 L" ifadesi
@@ -415,6 +427,7 @@ final stepsGoalProvider = StateProvider<double?>((ref) => 10000);
 final evidenceBasedHealthScoreProvider = FutureProvider<ComputedHealthScore>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final profile = ref.watch(healthGoalProfileProvider);
   final now = DateTime.now();
   final weekStart = now.subtract(const Duration(days: 7));
@@ -479,10 +492,14 @@ final evidenceBasedHealthScoreProvider = FutureProvider<ComputedHealthScore>((
       vigorousMinutes: vigorousMin,
       stepsGoal: stepsGoal,
       sources: ['workouts', 'cardio_sessions'],
-      measurementDays: workouts
-          .where((w) => w.date.isAfter(weekStart))
-          .length
-          .clamp(0, 7),
+      // Days, not sessions: two sessions of one day are one day of data.
+      measurementDays: {
+        for (final d in [
+          for (final w in workouts) w.date,
+          for (final c in cardio) c.date,
+        ])
+          if (d.isAfter(weekStart)) DateTime(d.year, d.month, d.day),
+      }.length.clamp(0, 7),
     ),
   );
 
@@ -553,21 +570,27 @@ final evidenceBasedHealthScoreProvider = FutureProvider<ComputedHealthScore>((
   final carbsTarget = ref.watch(carbsTargetProvider);
   final fatsTarget = ref.watch(fatsTargetProvider);
   final hydrationGoal = ref.watch(hydrationGoalMlProvider);
+  final targetsSet = [
+    calTarget,
+    proteinTarget,
+    carbsTarget,
+    fatsTarget,
+  ].every((t) => t != null && t > 0);
 
   subScores.add(
     NutritionScoreService.compute(
       caloriesActual: aggregate.totalCalories.toDouble(),
-      caloriesTarget: calTarget,
+      caloriesTarget: calTarget ?? 0,
       proteinActual: aggregate.totalProteinG,
-      proteinTarget: proteinTarget,
+      proteinTarget: proteinTarget ?? 0,
       carbsActual: aggregate.totalCarbsG,
-      carbsTarget: carbsTarget,
+      carbsTarget: carbsTarget ?? 0,
       fatsActual: aggregate.totalFatG,
-      fatsTarget: fatsTarget,
+      fatsTarget: fatsTarget ?? 0,
       hydrationActualMl: aggregate.totalWaterMl,
       hydrationGoalMl: hydrationGoal,
       sources: ['nutrition_log'],
-      loggedDays: aggregate.totalCalories > 0 ? 1 : 0,
+      loggedDays: targetsSet && aggregate.totalCalories > 0 ? 1 : 0,
     ),
   );
 
@@ -732,13 +755,13 @@ final impactEstimations7DayProvider = FutureProvider<List<ImpactEstimation>>((
 
 final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
   final l10n = _l10nForCurrentLocale(ref);
-  final healthScore = await ref.watch(evidenceBasedHealthScoreProvider.future);
+  final uhi = await ref.watch(uhiV2Provider.future);
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
   final sleepDebt = SleepScoreService.computeSleepDebt(sleepDurations);
 
   final baseInsights = HealthInsightsService.generate(
     l10n: l10n,
-    healthScore: healthScore,
+    uhi: uhi,
     sleepDebtHours: sleepDebt,
   );
 
@@ -903,6 +926,7 @@ final autonomicBalanceProvider = FutureProvider<AutonomicBalanceState>((
 final cardiometabolicRiskProvider = FutureProvider<CardiometabolicRiskModel?>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   // Age and sex are non-modifiable inputs to the risk model. They must come
   // from the real user profile — never fabricated. There is currently no wired
   // profile read reachable from the health providers, so we return null (no
@@ -965,6 +989,7 @@ final _healthUserProfileProvider = FutureProvider<_HealthUserProfile?>((
   // sonuç doğurur).
   // LIFE-245: profil hesaba bağlı; hesap değişiminde (app.dart bump eder)
   // başka hesabın doğum tarihi/cinsiyeti önbellekte kalmasın.
+  ref.watch(appDayProvider);
   ref.watch(appRefreshProvider);
   final p = HiveService.readUserProfile();
   if (p == null) return null;

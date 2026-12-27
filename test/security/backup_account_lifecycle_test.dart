@@ -624,7 +624,9 @@ void main() {
         contains('owner-secret'),
         reason: 'another scope is untouched',
       );
-      expect(localEffectsStarted, isFalse);
+      // L2-225: the stores were closed and opened anew, so nothing of the
+      // guest stays in memory.
+      expect(localEffectsStarted, isTrue);
     },
   );
 

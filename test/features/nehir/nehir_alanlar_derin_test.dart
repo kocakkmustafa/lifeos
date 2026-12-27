@@ -100,7 +100,7 @@ void main() {
     expect(ozet('health'), 'Bugün 1 sağlık kaydı');
     expect(ozet('life'), '3 aktif rutin');
     expect(ozet('education'), '25 dk bugün');
-    expect(ozet('assets'), '4 varlık · 1 vadesi geldi');
+    expect(ozet('assets'), '4 varlık · Vadesi gelen: 1');
     expect(
       find.byKey(const ValueKey('nehir-alan-ozet-discover')),
       findsNothing,
@@ -221,7 +221,8 @@ List<Routine> _rutinler(int n) => [
 
 List<PhysicalAssetData> _varliklar(int n) => [
   for (var i = 0; i < n; i++)
-    PhysicalAssetData(ownerRef: 'guest', 
+    PhysicalAssetData(
+      ownerRef: 'guest',
       id: 'a$i',
       name: 'Varlık $i',
       kind: 'vehicle',
@@ -284,7 +285,7 @@ void gercekOzetTestleri() {
     expect(_ozetMetni(t, 'health'), 'Bugün 1 sağlık kaydı');
     expect(_ozetMetni(t, 'education'), '25 dk bugün');
     expect(_ozetMetni(t, 'life'), '3 aktif rutin');
-    expect(_ozetMetni(t, 'assets'), '2 varlık · 1 vadesi geldi');
+    expect(_ozetMetni(t, 'assets'), '2 varlık · Vadesi gelen: 1');
   });
 
   testWidgets('bir kaynak hata verince diğer satırlar düşmez', (t) async {

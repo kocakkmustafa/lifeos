@@ -1,9 +1,9 @@
 "NSCameraUsageDescription" = "LifeOS kamerayı yalnız sen istediğinde kullanır: fiş taramak için (fiş cihazında okunur, saklanmaz ve yüklenmez) ya da günlüğüne yemek fotoğrafı eklemek için. Bu izin isteğe bağlıdır.";
-"NSMicrophoneUsageDescription" = "LifeOS, sesli günlük ve akşam Z-Raporu için mikrofonu kullanır. Konuşma tanıma, cihazınızın ve işletim sisteminizin sağladığı hizmetleri kullanabilir. Bu izin isteğe bağlıdır.";
-"NSPhotoLibraryUsageDescription" = "LifeOS, günlük kayıtlarınız ve sağlık takibiniz için yemek fotoğrafları seçmenizi sağlar. Bu izin isteğe bağlıdır.";
-"NSSpeechRecognitionUsageDescription" = "LifeOS, sesli günlük ve Z-Raporu kayıtlarınızı metne dönüştürmek için sistemin konuşma tanıma özelliğini kullanır. Kullanılabilirlik ve işleme, cihazınıza ve işletim sistemi ayarlarınıza bağlıdır. Bu izin isteğe bağlıdır.";
+"NSMicrophoneUsageDescription" = "LifeOS, sesli günlük ve akşam Z-Raporu için mikrofonu kullanır. Konuşma tanıma, cihazının ve işletim sisteminin sağladığı hizmetleri kullanabilir. Bu izin isteğe bağlıdır.";
+"NSPhotoLibraryUsageDescription" = "LifeOS, günlük kayıtların ve sağlık takibin için yemek fotoğrafları seçmeni sağlar. Bu izin isteğe bağlıdır.";
+"NSSpeechRecognitionUsageDescription" = "LifeOS, sesli günlük ve Z-Raporu kayıtlarını metne dönüştürmek için sistemin konuşma tanıma özelliğini kullanır. Kullanılabilirlik ve işleme, cihazına ve işletim sistemi ayarlarına bağlıdır. Bu izin isteğe bağlıdır.";
 "NSHealthShareUsageDescription" = "LifeOS, bugünkü adım sayını göstermek ve rutinlerini tamamlamak için adım, uyku ve antrenman verilerini okur. Döngü bilgini sağlık verilerinden güncellersen adet günü verilerini de okur.";
-"NSHealthUpdateUsageDescription" = "LifeOS, özetlerinizi oluşturmak için Apple Sağlık'tan yalnızca veri okur; geri veri yazmaz. Uygulamanın kullandığı sağlık çerçevesi yazma API'leri de içerdiği için bu açıklama gereklidir.";
+"NSHealthUpdateUsageDescription" = "LifeOS, özetlerini oluşturmak için Apple Health'ten yalnızca veri okur; geri veri yazmaz. Uygulamanın kullandığı sağlık çerçevesi yazma API'leri de içerdiği için bu açıklama gereklidir.";
 "NSFaceIDUsageDescription" = "LifeOS, Face ID'yi yalnız Uygulama kilidi açıkken uygulamanın kilidini açmak için kullanır. Yüz verin Apple'ın güvenli donanımından çıkmaz.";
 "TellIntentTitle" = "LifeOS'a anlat";
 "TellIntentDescription" = "Gününü söylemek için LifeOS'u mikrofonla açar.";
@@ -13,6 +13,6 @@
 "SaveIntentText" = "Sözler";
 "SaveIntentShortTitle" = "Kaydet";
 "AskIntentTitle" = "LifeOS'a sor";
-"AskIntentDescription" = "LifeOS'u sorunla açar. Yalnız kendi kayıtlarından, kaynaklarıyla yanıtlar.";
+"AskIntentDescription" = "LifeOS'u sorduğun soruyla açar. Yalnız kendi kayıtlarından, kaynaklarıyla yanıtlar.";
 "AskIntentQuestion" = "Soru";
 "AskIntentShortTitle" = "Sor";

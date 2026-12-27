@@ -18,6 +18,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
@@ -623,7 +624,7 @@ class CycleStatusCard extends ConsumerWidget {
     final session = ref.watch(brainSessionProvider);
     final CyclePhase phase = CycleBrainController.phaseOn(
       profile,
-      DateTime.now(),
+      ref.watch(appDayProvider),
     );
     final String label = _phaseLabel(context, phase);
     final String blurb = _phaseBlurb(context, phase);

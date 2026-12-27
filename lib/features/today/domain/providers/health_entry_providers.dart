@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -19,11 +20,10 @@ final dailyEntryRepositoryProvider = Provider<DailyEntryRepository>((ref) {
   return DailyEntryRepository();
 });
 
-// ─── Selected date (defaults to today) ────────────────────────────
-final todayDateProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
-});
+// ─── Today (moves on at midnight and when the app comes back) ─────
+final todayDateProvider = Provider<DateTime>(
+  (ref) => ref.watch(appDayProvider),
+);
 
 /// L2-080: changes of day entries made through the write gate (a save in the
 /// chat, a correction or deletion in the history, an undo). A provider that

@@ -1282,7 +1282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiReportNoteHint => 'Add details (optional)';
 
   @override
-  String get aiReportSubmit => 'Submit report';
+  String get aiReportSubmit => 'Save report';
 
   @override
   String get aiReportSaved => 'Thanks — your report is saved on this device.';
@@ -6228,13 +6228,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => 'Diagnostics';
 
   @override
-  String get settingsRowDiagnosticsSub => 'App health logs, crash reports';
+  String get settingsRowDiagnosticsSub => 'App logs, crash reports';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Health logs';
+  String get settingsRowHealthLogsTitle => 'App logs';
 
   @override
-  String get settingsRowHealthLogsSub => 'Detailed app health journal';
+  String get settingsRowHealthLogsSub => 'Detailed technical log of the app';
 
   @override
   String get settingsRowPrivacyTitle => 'Privacy';
@@ -7336,7 +7336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'Week $week is done and you checked off almost every day ($days/7). You\'re settling into the rhythm of \"$program\" — don\'t forget how hard the thing you skipped this week used to feel. Last week it may have seemed far off; now it\'s becoming a habit. This pace is wonderful.';
+    return 'Week $week is done and you checked off almost every day ($days/7). You\'re settling into the rhythm of \"$program\" — don\'t forget how hard this used to feel. Last week it may have seemed far off; now it\'s becoming a habit. This pace is wonderful.';
   }
 
   @override
@@ -10969,13 +10969,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchErrorTitle => 'Failed to load search';
 
   @override
-  String get healthLogsTitle => 'Health Logs';
+  String get healthLogsTitle => 'App logs';
 
   @override
   String get healthLogsLoadingTitle => 'Loading logs';
 
   @override
-  String get healthLogsLoadingMessage => 'Fetching recent health logs...';
+  String get healthLogsLoadingMessage => 'Fetching recent app logs...';
 
   @override
   String get healthLogsErrorTitle => 'Failed to load logs';
@@ -11013,7 +11013,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthLogsEmptyTitle => 'No logs yet';
 
   @override
-  String get healthLogsEmptyMessage => 'Health logs will appear here.';
+  String get healthLogsEmptyMessage => 'App logs will appear here.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'No logs for this filter';
@@ -11036,11 +11036,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthLogsExportFailed => 'Export failed';
 
   @override
-  String get healthLogsClearDialogTitle => 'Clear all health logs?';
+  String get healthLogsClearDialogTitle => 'Clear all app logs?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'This will permanently remove all logs.';
+      'This will permanently remove all app logs.';
 
   @override
   String get healthLogsDialogCancel => 'Cancel';
@@ -16579,12 +16579,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The currency does not match your profile; nothing was saved.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use $button to change the text.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Your text says $textCode, your profile is $profileCode; it is not saved unless the unit is changed. Use Fix to change the amount or text.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'Your text says $textCode, your profile is $profileCode; it is not saved unless the unit is changed. Use $button to change the amount or text.';
   }
 
   @override

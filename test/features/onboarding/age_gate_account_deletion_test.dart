@@ -10,6 +10,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/erase_offer.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/onboarding/age_gate_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -72,6 +73,7 @@ void main() {
     WidgetTester t,
     _ScriptedDeletion service, {
     SafetyTraceAuth? auth,
+    bool sessionRead = true,
   }) async {
     await t.runAsync(() async {
       dir = Directory.systemTemp.createTempSync('age_gate_delete_');
@@ -106,6 +108,7 @@ void main() {
         overrides: [
           authServiceProvider.overrideWithValue(auth ?? SafetyTraceAuth([])),
           accountDeletionServiceProvider.overrideWithValue(service),
+          sessionReadProvider.overrideWithValue(() async => sessionRead),
         ],
         child: MaterialApp.router(
           routerConfig: router,
@@ -337,6 +340,18 @@ void main() {
       await t.pumpAndSettle();
       expect(service.localWipes, 0);
       expect(service.calls, 0);
+    });
+
+    testWidgets('not known who is signed in: only the export', (t) async {
+      await pumpLocked(
+        t,
+        _ScriptedDeletion([]),
+        auth: SafetyTraceAuth([], userId: null),
+        sessionRead: false,
+      );
+      expect(find.byKey(const Key('ageGateExport')), findsOneWidget);
+      expect(find.byKey(const Key('ageGateEraseGuestData')), findsNothing);
+      expect(find.byKey(const Key('ageGateDeleteAccount')), findsNothing);
     });
 
     testWidgets('erases only after the typed word, once', (t) async {

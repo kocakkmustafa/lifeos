@@ -686,7 +686,7 @@
   "aiReportReasonUnhelpful": "Unhelpful",
   "aiReportReasonOther": "Other",
   "aiReportNoteHint": "Add details (optional)",
-  "aiReportSubmit": "Submit report",
+  "aiReportSubmit": "Save report",
   "aiReportSaved": "Thanks — your report is saved on this device.",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2728,9 +2728,9 @@
   "settingsRowArchiveSub": "All monthly reports",
   "settingsSectionDiagnostics": "DIAGNOSTICS",
   "settingsRowDiagnosticsTitle": "Diagnostics",
-  "settingsRowDiagnosticsSub": "App health logs, crash reports",
-  "settingsRowHealthLogsTitle": "Health logs",
-  "settingsRowHealthLogsSub": "Detailed app health journal",
+  "settingsRowDiagnosticsSub": "App logs, crash reports",
+  "settingsRowHealthLogsTitle": "App logs",
+  "settingsRowHealthLogsSub": "Detailed technical log of the app",
   "settingsRowPrivacyTitle": "Privacy",
   "settingsRowPrivacySub": "Data controls and optional crash reports",
   "settingsRowPrivacyPolicyTitle": "Privacy policy",
@@ -3385,7 +3385,7 @@
       "missedDays": {}
     }
   },
-  "programsWeeklyLetterHigh": "Week {week} is done and you checked off almost every day ({days}/7). You're settling into the rhythm of \"{program}\" — don't forget how hard the thing you skipped this week used to feel. Last week it may have seemed far off; now it's becoming a habit. This pace is wonderful.",
+  "programsWeeklyLetterHigh": "Week {week} is done and you checked off almost every day ({days}/7). You're settling into the rhythm of \"{program}\" — don't forget how hard this used to feel. Last week it may have seemed far off; now it's becoming a habit. This pace is wonderful.",
   "@programsWeeklyLetterHigh": {
     "placeholders": {
       "week": {},
@@ -5202,9 +5202,9 @@
   "searchCategoryArchived": "Archived",
   "searchCategoryActive": "Active",
   "searchErrorTitle": "Failed to load search",
-  "healthLogsTitle": "Health Logs",
+  "healthLogsTitle": "App logs",
   "healthLogsLoadingTitle": "Loading logs",
-  "healthLogsLoadingMessage": "Fetching recent health logs...",
+  "healthLogsLoadingMessage": "Fetching recent app logs...",
   "healthLogsErrorTitle": "Failed to load logs",
   "healthLogsRetry": "Retry",
   "healthLogsFilterAll": "All",
@@ -5223,7 +5223,7 @@
     }
   },
   "healthLogsEmptyTitle": "No logs yet",
-  "healthLogsEmptyMessage": "Health logs will appear here.",
+  "healthLogsEmptyMessage": "App logs will appear here.",
   "healthLogsEmptyFilterTitle": "No logs for this filter",
   "healthLogsEmptyFilterMessage": "Try another filter.",
   "healthLogsSnackCopied": "Copied",
@@ -5237,8 +5237,8 @@
     }
   },
   "healthLogsExportFailed": "Export failed",
-  "healthLogsClearDialogTitle": "Clear all health logs?",
-  "healthLogsClearDialogBody": "This will permanently remove all logs.",
+  "healthLogsClearDialogTitle": "Clear all app logs?",
+  "healthLogsClearDialogBody": "This will permanently remove all app logs.",
   "healthLogsDialogCancel": "Cancel",
   "healthLogsDialogClear": "Clear",
   "healthLogsSnackCleared": "Logs cleared",
@@ -8647,13 +8647,16 @@
   "@nehirRejectedWrite": {"description": "Message when the write was rejected."},
   "nehirCurrencyMismatch": "The currency does not match your profile; nothing was saved.",
   "@nehirCurrencyMismatch": {"description": "Message when the currency differs from the profile."},
-  "nehirCurrencyUnclear": "Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.",
-  "@nehirCurrencyUnclear": {"description": "Message when the currency cannot be read. TRY, USD, EUR are ISO codes; Fix is the button label."},
-  "nehirCurrencyMismatchDetail": "Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use Fix to change the amount or text.",
+  "nehirCurrencyUnclear": "Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use {button} to change the text.",
+  "@nehirCurrencyUnclear": {"description": "Message when the currency cannot be read. TRY, USD, EUR are ISO codes; button is the label of the button beside the message.", "placeholders": {"button": {"type": "String"}}},
+  "nehirCurrencyMismatchDetail": "Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use {button} to change the amount or text.",
   "@nehirCurrencyMismatchDetail": {
-    "description": "Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); Fix is the button label.",
+    "description": "Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); button is the label of the button beside the message.",
     "placeholders": {
       "textCode": {
+        "type": "String"
+      },
+      "button": {
         "type": "String"
       },
       "profileCode": {

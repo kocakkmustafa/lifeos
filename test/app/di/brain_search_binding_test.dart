@@ -111,7 +111,7 @@ void main() {
         'mood:2026-12-02',
         CellFamily.measurement,
         'mood',
-        'Ruh hali',
+        'Ruh hâli',
         data: {
           'value': 4,
           'note': 'sahilde uzun yürüyüş',
@@ -210,7 +210,7 @@ void main() {
         'mood:2026-12-02',
         CellFamily.measurement,
         'mood',
-        'Ruh hali',
+        'Ruh hâli',
         data: {'value': 2, 'note': 'başkasının notu'},
       ),
     );
@@ -255,7 +255,7 @@ void main() {
           'mood:2026-12-02',
           CellFamily.measurement,
           'mood',
-          'Ruh hali',
+          'Ruh hâli',
           data: {'value': 3, 'note': 'yeniden yazılan yürüyüş'},
           recorded: day.add(const Duration(hours: 5)),
         ),

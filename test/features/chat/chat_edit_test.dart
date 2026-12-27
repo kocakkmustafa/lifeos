@@ -258,6 +258,15 @@ void main() {
       expect(editKindsOf('su kaydını düzelt'), contains(EditKind.water));
     });
 
+    test('the mood is named with and without the circumflex', () {
+      for (final w in [
+        'son ruh hâli kaydını sil',
+        'son ruh hali kaydını sil',
+      ]) {
+        expect(editKindsOf(w), {EditKind.mood}, reason: w);
+      }
+    });
+
     test('silme niyeti', () {
       for (final (t, k) in [
         ('az önceki kaydı sil', EditKind.any),

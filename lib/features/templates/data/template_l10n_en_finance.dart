@@ -21,7 +21,7 @@ const Map<String, String> _enContentFinance = {
   'budget_50_30_20.item.2.name': '20% Savings + Debt',
   'budget_50_30_20.item.2.detail': 'Emergency fund → investing → debt payoff',
   'budget_50_30_20.item.2.note':
-      'If you have high-interest debt, let savings of 50% go to debt.',
+      'If you have high-interest debt, put half of this savings share toward it.',
   'budget_50_30_20.citation.0.finding':
       'The rule was derived from an observational analysis of thousands of US bankruptcies: fixed costs exceeding ~50% are associated with financial failure.',
   'budget_50_30_20.evidence.caveat':
@@ -328,7 +328,7 @@ const Map<String, String> _enContentFinance = {
   'lean_fire.item.0.name': 'Annual expenses',
   'lean_fire.item.0.detail': '₺50-100k',
   'lean_fire.item.1.name': 'Target portfolio',
-  'lean_fire.item.1.detail': '₺1.5M-₺2.5M',
+  'lean_fire.item.1.detail': '₺1.25M-₺2.5M',
   'lean_fire.item.2.name': 'Lifestyle',
   'lean_fire.item.2.detail': 'A small home, an old car, home cooking',
   'lean_fire.item.3.name': 'Savings rate',

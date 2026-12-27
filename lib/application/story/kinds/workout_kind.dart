@@ -110,7 +110,7 @@ final _notMine = _words(
   'uyu[$_l]*|yattım|slept|sleep|nap|'
   'kahve[$_l]*|coffees?|çay|tea|kafein|caffeine|espresso[$_l]*|latte[$_l]*|'
   'cappuccino[$_l]*|americano[$_l]*|macchiato[$_l]*|flat white|mocha[$_l]*|'
-  'mood|modum[$_l]*|moral[$_l]*|ruh hal[$_l]*',
+  'mood|modum[$_l]*|moral[$_l]*|ruh h[aâ]l[$_l]*',
 );
 final _money = RegExp(
   '(?:₺|\\\$|€|£)|(?<![$_l])(?:tl|lira|usd|eur|euro|dollars?|pounds?)(?![$_l])',

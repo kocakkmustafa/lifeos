@@ -94,7 +94,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('BUGÜN NASILSIN?'), findsOneWidget);
-    expect(find.text('Ruh hali'), findsOneWidget);
+    expect(find.text('Ruh hâli'), findsOneWidget);
     expect(find.text('Enerji'), findsOneWidget);
     expect(find.widgetWithText(LifeButton, 'Kaydet'), findsOneWidget);
   });
@@ -117,7 +117,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('BUGÜN'), findsOneWidget);
-    expect(find.text('Ruh halin'), findsOneWidget);
+    expect(find.text('Ruh hâlin'), findsOneWidget);
     expect(find.text('Enerji'), findsOneWidget);
     expect(find.textContaining('iyi'), findsWidgets); // mood 4 → "iyi"
     expect(find.text('düzenle'), findsOneWidget);

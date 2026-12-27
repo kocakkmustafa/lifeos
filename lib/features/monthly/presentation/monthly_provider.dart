@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
@@ -38,14 +39,20 @@ class MonthState {
 }
 
 class MonthCursor extends Notifier<DateTime> {
+  final _month = ChosenDay();
+
+  static DateTime _first(DateTime d) => DateTime(d.year, d.month, 1);
+
   @override
-  DateTime build() {
-    final now = DateTime.now();
-    return DateTime(now.year, now.month, 1);
+  DateTime build() => _month.resolve(_first(ref.watch(appDayProvider)));
+
+  void _show(DateTime month) {
+    _month.choose(month, current: _first(ref.read(appDayProvider)));
+    state = month;
   }
 
-  void prev() => state = DateTime(state.year, state.month - 1, 1);
-  void next() => state = DateTime(state.year, state.month + 1, 1);
+  void prev() => _show(DateTime(state.year, state.month - 1, 1));
+  void next() => _show(DateTime(state.year, state.month + 1, 1));
 }
 
 final monthCursorProvider = NotifierProvider<MonthCursor, DateTime>(

@@ -6,13 +6,13 @@
 "NSHealthUpdateUsageDescription" = "LifeOS lit uniquement les données d’Apple Health pour créer vos résumés : aucune donnée n’y est écrite. Cette description est requise car le framework de santé utilisé par l’application contient également des API d’écriture.";
 "NSFaceIDUsageDescription" = "LifeOS utilise Face ID uniquement pour déverrouiller l’app lorsque le verrouillage est activé. Vos données faciales ne quittent jamais le matériel sécurisé d’Apple.";
 "TellIntentTitle" = "Raconter à LifeOS";
-"TellIntentDescription" = "Ouvre LifeOS avec le micro pour raconter ta journée.";
-"TellIntentShortTitle" = "Raconte";
+"TellIntentDescription" = "Ouvre LifeOS avec le micro pour raconter votre journée.";
+"TellIntentShortTitle" = "Raconter";
 "SaveIntentTitle" = "Enregistrer dans LifeOS";
-"SaveIntentDescription" = "Met tes mots dans le champ du chat LifeOS. Rien n'est enregistré sans ton accord.";
+"SaveIntentDescription" = "Met vos mots dans le champ du chat LifeOS. Rien n'est enregistré sans votre accord.";
 "SaveIntentText" = "Mots";
 "SaveIntentShortTitle" = "Enregistrer";
 "AskIntentTitle" = "Demander à LifeOS";
-"AskIntentDescription" = "Ouvre LifeOS avec ta question. Répond seulement à partir de tes propres données, avec sources.";
+"AskIntentDescription" = "Ouvre LifeOS avec votre question. Répond seulement à partir de vos propres données, avec sources.";
 "AskIntentQuestion" = "Question";
 "AskIntentShortTitle" = "Demander";

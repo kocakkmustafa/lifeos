@@ -1,6 +1,7 @@
 // LIFE-UI-05 — Finans A ekranlarının salt-okur özetleri. Yeni tablo yok:
 // yalnız [FinancePlanningRepository]'nin mevcut okumaları kullanılır.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/data/database/app_database.dart'
     show FinanceTransactionData;
@@ -44,6 +45,7 @@ class FinanceMonthSummary {
 
 final financeMonthSummaryProvider = FutureProvider.autoDispose
     .family<FinanceMonthSummary, DateTime>((ref, month) async {
+      ref.watch(appDayProvider);
       final repo = ref.watch(financePlanningRepoProvider);
       final now = DateTime.now();
       final start = financeMonthStart(month);

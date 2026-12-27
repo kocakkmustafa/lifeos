@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,7 +123,13 @@ final exportFiltersProvider =
 class ExportFiltersNotifier extends Notifier<ExportFilters> {
   @override
   ExportFilters build() {
-    final now = DateTime.now();
+    // "The last 7 (30) days" go along with today; a chosen range stays.
+    ref.listen(appDayProvider, (_, _) {
+      if (state.rangePreset != ExportRangePreset.custom) {
+        setRangePreset(state.rangePreset);
+      }
+    });
+    final now = ref.read(appDayProvider);
     final end = DateTime(now.year, now.month, now.day);
     final start = end.subtract(const Duration(days: 6));
     return ExportFilters(
@@ -148,7 +155,7 @@ class ExportFiltersNotifier extends Notifier<ExportFilters> {
   }
 
   void setRangePreset(ExportRangePreset preset) {
-    final now = DateTime.now();
+    final now = ref.read(appDayProvider);
     final end = DateTime(now.year, now.month, now.day);
     DateTime start = state.startDate;
     if (preset == ExportRangePreset.days7) {

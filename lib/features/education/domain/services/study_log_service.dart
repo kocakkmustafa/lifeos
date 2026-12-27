@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
@@ -172,7 +173,8 @@ class StudyLogService {
     return out;
   }
 
-  /// Kurs → toplam dakika (analitiğin "konu dağılımı" bölümü).
+  /// Kurs adı → toplam dakika (analitiğin "konu dağılımı" bölümü). Kursu
+  /// silinmiş oturumların adı boştur; ekran ona `eduSessionName` der.
   Future<Map<String, int>> minutesByCourse(DateTime start, DateTime end) async {
     final logs = await logsBetween(start, end);
     final courses = await (_db.selectOwn(
@@ -181,7 +183,7 @@ class StudyLogService {
     final nameById = {for (final c in courses) c.id: c.name};
     final out = <String, int>{};
     for (final l in logs) {
-      final name = nameById[l.courseId] ?? l.courseId;
+      final name = nameById[l.courseId] ?? '';
       out[name] = (out[name] ?? 0) + l.minutesStudied;
     }
     return out;
@@ -199,6 +201,7 @@ final studyLogServiceProvider = Provider<StudyLogService>((ref) {
 final todayStudyLogsProvider = FutureProvider<List<StudyDailyLogData>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final now = DateTime.now();
   return ref.watch(studyLogServiceProvider).logsBetween(now, now);
 });
@@ -242,6 +245,7 @@ const kEducationStatsWindowDays = 30;
 final educationRangeStatsProvider = FutureProvider<StudyRangeStats>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final svc = ref.watch(studyLogServiceProvider);
   // LIFE-128: duraklatılmış gün atlanır (ne kırar ne sayılır). Yüklenirken/
   // hatada tercih null → duraklatma yok. İlk await'ten ÖNCE izlenir.
@@ -305,6 +309,7 @@ final educationRangeStatsProvider = FutureProvider<StudyRangeStats>((
 
 /// Son 90 günün gün→dakika haritası (geçmiş ekranının ısı haritası).
 final studyHeatmapProvider = FutureProvider<Map<String, int>>((ref) async {
+  ref.watch(appDayProvider);
   final now = DateTime.now();
   return ref
       .watch(studyLogServiceProvider)

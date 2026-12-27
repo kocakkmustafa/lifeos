@@ -16,9 +16,13 @@ extension LifeStringsEgitimA on LifeStrings {
   String get eduWeekChartLabel => l10n.lifeTextEduWeekChartLabel;
   String get eduWeekHint => l10n.lifeTextEduWeekHint;
   String get eduTodayTitle => l10n.lifeTextEduTodayTitle;
+
+  /// The name of a session's course, the same on every screen: without one
+  /// (the course is gone) the app's word for studying, never an id.
+  String eduSessionName(String? course) =>
+      course == null || course.trim().isEmpty ? l10n.searchWordStudy : course;
   String get eduTodayEmpty => l10n.lifeTextEduTodayEmpty;
-  String eduTodayTotal(String duration) =>
-      l10n.lifeTextEduTodayTotal(duration);
+  String eduTodayTotal(String duration) => l10n.lifeTextEduTodayTotal(duration);
   String get eduMoreTitle => l10n.lifeTextEduMoreTitle;
   String get eduNavCourses => l10n.educationPillCourses;
   String get eduNavBooks => l10n.educationPillBooks;

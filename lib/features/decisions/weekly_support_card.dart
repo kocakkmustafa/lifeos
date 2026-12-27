@@ -12,6 +12,7 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/decision_providers.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/decisions/money_text.dart';
 import 'package:lifeos/core/decisions/weekly_support.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
@@ -40,6 +41,7 @@ final weeklyGoalsProvider = Provider.autoDispose<List<String>>((ref) {
 final weeklySupportProvider = FutureProvider.autoDispose<List<WeeklyGoalView>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final owner = ref.watch(searchOwnerProvider).owner;
   final goals = ref.watch(weeklyGoalsProvider);
   final mask = await ref.watch(searchAreasOnProvider.future);

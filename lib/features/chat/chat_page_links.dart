@@ -172,15 +172,35 @@ extension _ChatLinks on _ChatPageState {
     for (final k in m.links) {
       (lists[savedRecordList(context, k)!] ??= []).add(k);
     }
+    // By the name the row has in Settings; none while it is not known who is
+    // signed in.
+    final l10n = AppLocalizations.of(context)!;
+    final erase = !m.toErase
+        ? null
+        : switch (ref.watch(eraseOfferProvider)) {
+            EraseOffer.guest => l10n.guestEraseDialogTitle,
+            EraseOffer.account => l10n.settingsRowDeleteAccountTitle,
+            EraseOffer.unknown => null,
+          };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(m.text!, style: _msgStyle(context)),
-        const SizedBox(height: 8),
+        if (!m.toErase || erase != null) const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
+            if (erase != null)
+              KeyedSubtree(
+                key: const ValueKey('chat-open-erase'),
+                child: _pill(
+                  context,
+                  erase,
+                  () => unawaited(context.push<void>('/settings')),
+                  filled: false,
+                ),
+              ),
             for (final r in m.saved.take(_maxSaid))
               KeyedSubtree(
                 key: ValueKey('chat-said-${r.recordId}'),

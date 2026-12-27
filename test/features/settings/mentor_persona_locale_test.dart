@@ -84,7 +84,7 @@ void main() {
             expect(find.textContaining('80 kg'), findsNothing);
             expect(find.textContaining('3 gündür'), findsNothing);
             expect(
-              find.text(language == 'en' ? 'Select a style' : 'Bir stil seç'),
+              find.text(language == 'en' ? 'Select a style' : 'Bir üslup seç'),
               findsOneWidget,
             );
             final l10n = lookupAppLocalizations(Locale(language));

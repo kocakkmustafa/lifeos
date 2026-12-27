@@ -63,8 +63,7 @@ const _locales = <_LocaleCase>[
     Locale('tr'),
     'tr',
     'Kapat',
-    'Geri yükleme istendi. Erişim, satın alma doğrulandıktan sonra görünür. '
-        'Bir değişiklik olmazsa mağazada kullandığınız hesabı kontrol edin.',
+    'Geri yükleme istendi. Erişim, satın alma doğrulandıktan sonra görünür. Bir değişiklik olmazsa mağazada kullandığın hesabı kontrol et.',
     'Geri yükleme tamamlandı.',
   ),
   _LocaleCase(

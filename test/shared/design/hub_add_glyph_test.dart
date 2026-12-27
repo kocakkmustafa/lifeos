@@ -16,7 +16,7 @@ void main() {
     'tr': [
       'Görev / Şablon ekle',
       'İşlem / Şablon ekle',
-      'Rutin / log ekle',
+      'Rutin / kayıt ekle',
       'Yaşam ekle',
     ],
   };

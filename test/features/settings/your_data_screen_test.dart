@@ -35,7 +35,7 @@ void main() {
     // 4 bölüm başlığı.
     expect(find.text('NEREDE DURUYOR'), findsOneWidget);
     expect(find.text('AI NE GÖRÜYOR'), findsOneWidget);
-    expect(find.text('NE SENKRONLANIR — YALNIZ SEN AÇARSAN'), findsOneWidget);
+    expect(find.text('NE EŞİTLENİR — YALNIZ SEN AÇARSAN'), findsOneWidget);
     expect(find.text('KENDİN DOĞRULA'), findsOneWidget);
     // Sync is opt-in and limited; this is not a complete-device backup.
     expect(
