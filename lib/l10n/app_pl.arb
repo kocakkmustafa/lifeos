@@ -3786,6 +3786,7 @@
   "settingsSyncBackupsRowTitle": "Kopie synchronizacji",
   "settingsSyncBackupsRowSub": "Rekordy zapisane przed ponowną synchronizacją",
   "settingsSyncQuotaSnack": "Pamięć w chmurze jest pełna. Nowe wpisy i dłuższe zmiany zostają tylko na tym urządzeniu. Aby zwolnić miejsce, trwale usuń kategorie w sekcji Centrum archiwum. Zmiany z innych urządzeń nadal docierają.",
+  "settingsSyncTooLargeSnack": "Jeden wpis jest za duży, aby go zsynchronizować. Zostaje na tym urządzeniu i nie wstrzymuje pozostałych.",
   "settingsSyncQuotaRowSub": "Chmura pełna: nowe wpisy zostają na tym urządzeniu",
   "settingsSyncPausedSub": "Synchronizacja jest u nas wstrzymana. Twoje dane są bezpieczne na tym urządzeniu",
   "settingsSyncPausedSnack": "Synchronizacja jest u nas na jakiś czas wstrzymana. Twoje dane są bezpieczne na tym urządzeniu i nic nie zginęło. Później wznowi się sama.",

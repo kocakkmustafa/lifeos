@@ -2344,6 +2344,7 @@
   "settingsSyncBackupsRowTitle": "Cadangan sinkronisasi",
   "settingsSyncBackupsRowSub": "Catatan yang disimpan sebelum sinkronisasi ulang",
   "settingsSyncQuotaSnack": "Penyimpanan cloud penuh. Catatan baru dan perubahan yang lebih panjang hanya tersimpan di perangkat ini. Untuk memberi ruang, hapus kategori secara permanen di Pusat Arsip. Perubahan dari perangkatmu yang lain tetap masuk.",
+  "settingsSyncTooLargeSnack": "Satu catatan terlalu besar untuk disinkronkan. Catatan itu tetap di perangkat ini dan tidak menghambat yang lain.",
   "settingsSyncQuotaRowSub": "Penyimpanan cloud penuh: catatan baru tetap di perangkat ini",
   "settingsSyncPausedSub": "Sinkronisasi sedang dijeda dari pihak kami. Datamu aman di perangkat ini",
   "settingsSyncPausedSnack": "Sinkronisasi sedang dijeda dari pihak kami untuk sementara. Datamu aman di perangkat ini dan tidak ada yang hilang. Nanti akan berlanjut dengan sendirinya.",

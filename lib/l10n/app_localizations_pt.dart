@@ -6142,6 +6142,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      'Um registro é grande demais para ser sincronizado. Ele fica neste dispositivo e não impede os outros.';
+
+  @override
   String get settingsSyncQuotaRowSub =>
       'Nuvem cheia: os novos registros ficam neste dispositivo';
 
@@ -26588,6 +26592,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsSyncQuotaSnack =>
       'O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.';
+
+  @override
+  String get settingsSyncTooLargeSnack =>
+      'Um registro é grande demais para ser sincronizado. Ele fica neste dispositivo e não impede os outros.';
 
   @override
   String get settingsSyncQuotaRowSub =>

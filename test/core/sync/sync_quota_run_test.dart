@@ -256,9 +256,40 @@ void main() {
     await SyncService.syncNow();
     expect(f.server.rows.keys, [_id(2)]);
     expect(waiting(), isEmpty);
-    expect(SyncSendQueue.read()[_id(1)]!.reason, SyncSendReason.refused);
+    expect(SyncSendQueue.read()[_id(1)]!.reason, SyncSendReason.tooLarge);
     expect(f.status, 'error');
-    expect(f.meta['lastSyncError'], kSyncErrConflict);
+    expect(f.meta['lastSyncError'], kSyncErrRecordTooLarge);
+    // What the sentence says: it stays here, whole; the others go on; made
+    // shorter, it goes too.
+    expect(HiveService.readTracker(_id(1))!['title'], 'x' * 3000);
+    await tracker(3);
+    await SyncService.syncNow();
+    expect(f.server.rows.keys, unorderedEquals([_id(2), _id(3)]));
+    expect(f.meta['lastSyncError'], kSyncErrRecordTooLarge);
+    await tracker(1, title: 'short', ago: -1000);
+    await SyncService.syncNow();
+    expect(f.server.rows.keys, contains(_id(1)));
+    expect(f.status, 'success');
+  });
+
+  test('another fault is told before a record that is too large', () {
+    final queue = SyncSendQueue({})
+      ..wait(
+        _id(1),
+        kind: 'tracker',
+        at: 1,
+        reason: SyncSendReason.tooLarge,
+        now: now,
+      );
+    expect(queue.errorCode, kSyncErrRecordTooLarge);
+    queue.wait(
+      _id(2),
+      kind: 'tracker',
+      at: 1,
+      reason: SyncSendReason.damaged,
+      now: now,
+    );
+    expect(queue.errorCode, kSyncErrStorage);
   });
 
   test('a record away for long that waits for room is not taken for one that '
@@ -310,6 +341,6 @@ void main() {
     );
     expect(of('records=5/4 bytes=250/1000'), SyncSendReason.quota);
     expect(of('records=5/4 bytes=2/1', code: '53400'), SyncSendReason.quota);
-    expect(of('record_bytes=9 limit=5'), SyncSendReason.refused);
+    expect(of('record_bytes=9 limit=5'), SyncSendReason.tooLarge);
   });
 }
