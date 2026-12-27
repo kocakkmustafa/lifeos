@@ -7135,7 +7135,7 @@
   "storyPlanExists": "Anda sudah punya rencana ini. Tidak ada yang baru ditambahkan.",
   "settingsDeleteNotDoneTitle": "Penghapusan akun belum dikonfirmasi",
   "settingsDeleteNotDoneBody": "Penghapusan di server kami gagal atau tidak dapat dikonfirmasi. Catatan Anda di ponsel ini tidak dihapus; hanya kunci yang Anda masukkan sendiri untuk layanan data luar yang dihapus, jadi tambahkan lagi jika Anda memakainya. Akun Anda dan datanya di server kami kemungkinan besar juga masih ada, kecuali server sudah menghapus semuanya atau sebagian sebelum koneksi terputus atau jawabannya tiba. Coba lagi nanti. Jika tetap gagal, tulis ke dukungan.",
-  "settingsDeleteUnconfirmedSnack": "Penghapusan tidak dapat dipastikan. Data Anda di ponsel ini tetap ada: tidak ada yang dihapus sampai server kami mengonfirmasi penghapusan, dan aplikasi menanyakannya lagi saat dibuka berikutnya, selama Anda masih masuk ke akun ini. Coba lagi. Kunci yang Anda masukkan sendiri untuk layanan data luar mungkin sudah dihapus.",
+  "settingsDeleteUnconfirmedSnack": "Penghapusan tidak dapat dipastikan. Datamu di ponsel ini tetap ada: tidak ada yang dihapus sampai server kami mengonfirmasi penghapusan, dan aplikasi menanyakannya lagi saat dibuka berikutnya, selama kamu masih masuk ke akun ini. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.",
   "ageGateEraseGuestData": "Hapus data saya di ponsel ini",
   "guestEraseDialogTitle": "Hapus data di ponsel ini",
   "guestEraseDialogIntro": "Anda belum masuk, jadi tidak ada akun yang bisa dihapus. Catatan Anda hanya ada di ponsel ini. Jika Anda menghapusnya:",

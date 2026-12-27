@@ -17440,7 +17440,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Penghapusan tidak dapat dipastikan. Data Anda di ponsel ini tetap ada: tidak ada yang dihapus sampai server kami mengonfirmasi penghapusan, dan aplikasi menanyakannya lagi saat dibuka berikutnya, selama Anda masih masuk ke akun ini. Coba lagi. Kunci yang Anda masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
+      'Penghapusan tidak dapat dipastikan. Datamu di ponsel ini tetap ada: tidak ada yang dihapus sampai server kami mengonfirmasi penghapusan, dan aplikasi menanyakannya lagi saat dibuka berikutnya, selama kamu masih masuk ke akun ini. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
 
   @override
   String get ageGateEraseGuestData => 'Hapus data saya di ponsel ini';
