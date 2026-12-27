@@ -29,7 +29,7 @@ class SavedRecordActions {
 
   /// What the person said and this record was made from, as it was said: a
   /// correction does not change it. Null: not kept.
-  final String? said;
+  final Future<String?>? said;
 
   /// The number that can be corrected, in [unit].
   final double? value;
@@ -61,9 +61,12 @@ Future<void> openSavedRecord(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              title: Text(record.title),
-              subtitle: record.said == null ? null : Text(record.said!),
+            FutureBuilder(
+              future: record.said,
+              builder: (_, said) => ListTile(
+                title: Text(record.title),
+                subtitle: said.data == null ? null : Text(said.data!),
+              ),
             ),
             if (record.correct != null || record.correctText != null)
               ListTile(
@@ -169,6 +172,10 @@ String _words(RecordChange c, AppLocalizations s, {required String done}) =>
       RecordChange.notDone => s.storyHistoryNotDone,
     };
 
+/// How long a bar with an undo stands; longer with a screen reader.
+Duration undoBarTime(BuildContext context) =>
+    Duration(seconds: MediaQuery.accessibleNavigationOf(context) ? 20 : 6);
+
 void _tell(
   ScaffoldMessengerState messenger,
   String text, {
@@ -184,11 +191,7 @@ void _tell(
         // One with an action would stay, over the menu and the chat field of
         // every screen, until it is touched.
         persist: false,
-        duration: Duration(
-          seconds: MediaQuery.accessibleNavigationOf(messenger.context)
-              ? 20
-              : 6,
-        ),
+        duration: undoBarTime(messenger.context),
       ),
     );
 }

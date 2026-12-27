@@ -6,7 +6,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/app/di/day_entry_words.dart';
 import 'package:lifeos/core/services/lifestyle_repository.dart'
     show lifestyleActivitiesProvider;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
@@ -278,9 +277,7 @@ Future<List<_Found>> _dayEntries(
       if (DateUtils.isSameDay(e.date, day))
         (
           name: '',
-          open: (context, ref) async {
-            final words = await ref.read(dayEntryWordsProvider.future);
-            if (!context.mounted) return;
+          open: (context, ref) {
             final s = LifeStrings.of(context);
             final value = water
                 ? '${e.value.toInt()} ml'
@@ -292,7 +289,6 @@ Future<List<_Found>> _dayEntries(
               title: '${dayEntryDate(context, e.date)} · $value',
               unit: water ? 'ml' : s.hourUnit,
               perUnit: water ? 1 : 60,
-              said: words[e.id],
             );
           },
         ),

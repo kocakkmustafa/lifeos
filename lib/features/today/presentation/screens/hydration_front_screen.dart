@@ -63,7 +63,7 @@ class HydrationFrontScreen extends ConsumerWidget {
           HealthKvRow(
             title: '${e.value.toInt()} ml',
             // The sentence it was made from, as Transactions shows it.
-            subtitle: words[e.id],
+            subtitle: words[e.id]?.split('\n').first,
             value: time(e.createdAt),
             divider: e != list.last,
             onTap: () => openDayEntry(
@@ -72,7 +72,6 @@ class HydrationFrontScreen extends ConsumerWidget {
               e,
               title: '${e.value.toInt()} ml',
               unit: 'ml',
-              said: words[e.id],
             ),
           ),
       ],
