@@ -75,8 +75,7 @@ class GateMoodEntryPort implements MoodEntryPort {
       return const WriteResult(status: WriteStatus.rejected, error: 'value');
     }
     // Decided on the cell stored at the write, inside the brain's one write
-    // at a time; no record lock is held here: the gate takes the record's
-    // lock itself (it is not re-entrant).
+    // at a time and inside the lock of the day's record.
     return _answer(
       () => session.upsertCellKeyed(
         _cellId(day),

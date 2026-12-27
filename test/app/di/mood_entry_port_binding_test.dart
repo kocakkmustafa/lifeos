@@ -4,6 +4,7 @@
 // or a second import adds nothing, undo takes it away, a day that has a
 // mood is a conflict, another owner reads and writes nothing. Without the
 // binding nothing is offered. All entries are invented.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -37,6 +38,7 @@ import 'package:lifeos/domain/sources/source_duplicates.dart'
     show SourceDuplicate;
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart' show ConflictChoice;
+import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -258,6 +260,60 @@ void main() {
     final theirs = await read();
     expect(theirs.items, hasLength(2));
   });
+
+  for (final op in ['a save', 'a deletion']) {
+    test('$op while another writer of the same day holds the record and '
+        'still has to write: neither waits for the other for ever', () async {
+      const id = 'mood:2026-12-05';
+      Cell mood(int v) => Cell(
+        id: id,
+        family: CellFamily.measurement,
+        domain: LifeDomain.health,
+        kind: 'mood',
+        label: 'Ruh hali',
+        occurredAt: DateTime(2026, 12, 5),
+        recordedAt: DateTime(2026, 12, 5, 22),
+        provenance: Provenance.userStated,
+        data: {'value': v, 'source': 'story'},
+      );
+      final repo = store.session.repository;
+      if (op == 'a deletion') await repo.upsertCell(mood(1));
+      final held = Completer<void>();
+      final go = Completer<void>();
+      // As the mood screen writes: the record first, then the cell.
+      final screen = RecordErasureHook.guard<void>([id], () async {
+        held.complete();
+        await go.future;
+        await repo.upsertCell(mood(2));
+      });
+      await held.future;
+      final c = KindWriteContext(
+        ownerRef: owner(),
+        key: 'k-both',
+        recordId: 'r-both',
+        source: WriteSource.ui,
+        occurredAt: DateTime(2026, 12, 5, 21),
+        gate: gate,
+        op: op == 'a save' ? WriteOp.create : WriteOp.delete,
+      );
+      final port = MoodEntryPorts.current!;
+      final said = op == 'a save'
+          ? port.writeMood(c, value: 4, day: '2026-12-05')
+          : port.removeMood(c, day: '2026-12-05');
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      go.complete();
+      await screen.timeout(const Duration(seconds: 5));
+      final r = await said.timeout(const Duration(seconds: 5));
+      if (op == 'a save') {
+        // The day has the other writer's mood by now.
+        expect(r.error, kMoodDayTaken);
+        expect((await moodOf('2026-12-05'))?.data['value'], 2);
+      } else {
+        expect(r.status, WriteStatus.applied);
+        expect(await moodOf('2026-12-05'), isNull);
+      }
+    });
+  }
 
   test('without the binding no mood is offered: counted with its reason, '
       'nothing written', () async {

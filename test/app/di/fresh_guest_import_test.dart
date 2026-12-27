@@ -36,6 +36,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/routine_writes.dart';
+import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -44,6 +45,7 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database_factory.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
+import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -293,6 +295,50 @@ void main() {
     await tester.pump();
     expect(BrainStore.current, isNot(same(again)));
     expect(BrainStore.current, isNotNull);
+  });
+
+  guestTest('the import screen\'s own way saves a mood, an expense and an '
+      'income as the first thing too', (tester) async {
+    final way = container.read(importApplyServiceProvider);
+    final day = DateTime(2026, 12, 6);
+    final r = await real(
+      tester,
+      () async => way.apply(
+        await way.planImport([
+          ImportRow(
+            kind: ImportRowKind.mood,
+            date: day,
+            sourceLine: 1,
+            mood: 4,
+            note: 'A calm day',
+          ),
+          ImportRow(
+            kind: ImportRowKind.financeExpense,
+            date: day,
+            sourceLine: 2,
+            amount: 12.5,
+            category: 'Food',
+          ),
+          ImportRow(
+            kind: ImportRowKind.financeIncome,
+            date: day,
+            sourceLine: 3,
+            amount: 100,
+          ),
+        ]),
+      ),
+    );
+    expect((r.written, r.skippedDuplicates, r.skippedNoTarget), (3, 0, 0));
+    final mood = await real(
+      tester,
+      () => container.read(moodBrainControllerProvider).entryFor(day),
+    );
+    expect((mood?.mood, mood?.note), (4, 'A calm day'));
+    final db = container.read(appDatabaseProvider);
+    expect(
+      await real(tester, () => db.select(db.financeTransactions).get()),
+      hasLength(2),
+    );
   });
 
   for (final MapEntry(key: id, value: file) in files.entries) {

@@ -47,8 +47,8 @@ class _Keys implements SourceRowKeys {
       List<int>.generate(32, (i) => ownerRef.codeUnits.last + i);
 }
 
-/// Mood entries behind the gate (the real day entry writer is not bound
-/// yet in the app: this row is built against this fake, as L2-152).
+/// Mood entries behind the gate (a stand-in for the app's own store, which
+/// `mood_entry_port_binding_test.dart` and `fresh_guest_import_test.dart` use).
 class _Moods implements TxFamily, MeasureEntryPort, MoodEntryPort {
   final rows = <String, Map<String, Object?>>{};
   @override

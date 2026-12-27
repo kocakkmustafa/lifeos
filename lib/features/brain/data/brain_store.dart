@@ -455,14 +455,17 @@ final class BrainSession {
   /// write. [build] gets the cell stored now (null: none) inside the store's
   /// one-write-at-a-time step and gives the cell to write, or null to write
   /// nothing (answered `rejected` with [kCellKeyedRefused]). Null when the
-  /// gate is not bound to this store's database. Never call it inside a
-  /// record lock of [logicalId]: the gate takes that lock itself.
+  /// gate is not bound to this store's database.
+  ///
+  /// The record's lock is taken BEFORE the turn to write, as every other
+  /// writer of a day's cell does (the mood screen, the eraser): the other way
+  /// round two writers of one record could wait for each other for ever.
   Future<WriteResult?> upsertCellKeyed(
     String logicalId,
     Cell? Function(Cell? current) build, {
     required String idempotencyKey,
     WriteSource source = WriteSource.ui,
-  }) => _write(() async {
+  }) => _writeHolding(logicalId, () async {
     final view = _view();
     final now = await view.current(logicalId);
     final cell = build(now == null ? null : view.toLogical(now));
@@ -497,7 +500,7 @@ final class BrainSession {
     bool Function(Cell current) allowed, {
     required String idempotencyKey,
     WriteSource source = WriteSource.ui,
-  }) => _write(() async {
+  }) => _writeHolding(logicalId, () async {
     final view = _view();
     final now = await view.current(logicalId);
     if (now != null && !allowed(view.toLogical(now))) {
@@ -532,6 +535,11 @@ final class BrainSession {
     } catch (_) {}
     checkCurrent();
   }
+
+  /// [_write] inside the lock of the record [logicalId]; the gate's commit
+  /// takes the same lock again without waiting (its own call chain).
+  Future<T> _writeHolding<T>(String logicalId, Future<T> Function() action) =>
+      RecordErasureHook.guard<T>([logicalId], () => _write(action));
 
   /// Like [_run], one write at a time across all sessions of the store.
   Future<T> _write<T>(Future<T> Function() action) => _run(

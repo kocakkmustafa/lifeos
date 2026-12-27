@@ -1,7 +1,7 @@
 /// L2-062 — the measure kind over the health family of L2-044: water, sleep,
-/// caffeine, steps and a workout without a kind (L2-156) of a story become ONE journaled day entry each, in the store the
-/// Today health tiles read, and their totals are read the way the tiles read
-/// them. Bound at start only while the story slice is on.
+/// caffeine, steps and a workout without a kind (L2-156) of a story become
+/// ONE journaled day entry each, in the store the Today health tiles read,
+/// and the totals of water and sleep are read the way the tiles read them. Bound at start only while the story slice is on.
 library;
 
 import 'package:lifeos/application/story/kinds/measure_kind.dart';

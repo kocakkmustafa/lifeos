@@ -1,7 +1,8 @@
 /// L2-100 — keeps the brain's day cells (water, sleep; L2-156: caffeine,
-/// steps, workouts) in line with the day entries saved from a story: at start, after every change made through the
-/// write gate (save, correction, deletion, undo), after an account change and
-/// after an answer about a memory category. One run at a time; a change during a run starts another one.
+/// steps, workouts) in line with the day entries saved from a story: at
+/// start, after every change made through the write gate (save, correction,
+/// deletion, undo), after an account change and after an answer about a
+/// memory category. One run at a time; a change during a run starts another.
 library;
 
 import 'dart:async';
