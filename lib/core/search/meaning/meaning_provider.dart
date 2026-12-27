@@ -85,8 +85,10 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
   final DateTime Function() clock;
   DateTime? _restSince;
 
-  bool get _paused {
-    final at = _restSince;
+  /// End of the last call of all documents that took longer than [limit].
+  DateTime? _slowAllAt;
+
+  bool _within(DateTime? at) {
     if (at == null) return false;
     final since = clock().difference(at);
     // A clock set back does not make the pause longer.
@@ -119,13 +121,24 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
     (e) => e is TimeoutException,
   );
 
+  /// After one that took longer than [limit] the next is not let through for
+  /// [pause]: records that change all the time do not send all documents to a
+  /// slow service again and again. Questions are.
   @override
-  Future<List<Float32List>> embedAll(List<String> texts) =>
-      _embed(texts, (call) async {
+  Future<List<Float32List>> embedAll(List<String> texts) async {
+    if (_within(_slowAllAt)) throw const MeaningRefused();
+    final begun = clock();
+    return _embed(texts, (call) async {
+      try {
         final out = await call;
         if (out.length != texts.length) throw const MeaningIndexFailure();
         return out;
-      }, (_) => true);
+      } finally {
+        final end = clock();
+        _slowAllAt = end.difference(begun) > limit ? end : null;
+      }
+    }, (_) => true);
+  }
 
   /// [wait] takes the answer of the call; [rests] tells after which of its
   /// errors the service is left alone.
@@ -137,10 +150,11 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
     final account = activeAccount();
     final gen = generation();
     if (account == null || !allowed(account)) throw const MeaningRefused();
-    if (_paused || !kNamedCountries.contains(_provider.countryCode)) {
+    if (_within(_restSince) ||
+        !kNamedCountries.contains(_provider.countryCode)) {
       throw const MeaningRefused();
     }
-    final call = _provider.embed(texts, account: account);
+    final call = Future.sync(() => _provider.embed(texts, account: account));
     final ended = call.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     _inFlight.add(ended);
     unawaited(ended.whenComplete(() => _inFlight.remove(ended)));

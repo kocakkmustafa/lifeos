@@ -26,6 +26,7 @@ class _Held implements MeaningProvider {
   final inner = FakeMeaningProvider();
   Completer<void>? hold;
   bool failEmbed = false;
+  bool throwAtOnce = false;
   bool shortAnswer = false;
   bool failForget = false;
   bool hangForget = false;
@@ -45,8 +46,13 @@ class _Held implements MeaningProvider {
   Future<List<Float32List>> embed(
     List<String> texts, {
     required String account,
-  }) async {
+  }) {
     started.add(account);
+    if (throwAtOnce) throw StateError('not ready');
+    return _answer(texts, account);
+  }
+
+  Future<List<Float32List>> _answer(List<String> texts, String account) async {
     final out = await inner.embed(texts, account: account);
     final h = hold;
     if (h != null) await h.future;
@@ -350,12 +356,11 @@ void main() {
     // Not sent again while the call is still open.
     expect(await search('araba'), ['car']);
     expect(provider.started, hasLength(1));
-    // Used once it answers; the question is asked too.
+    // Used once it answers: only the question is asked.
     provider.hold!.complete();
     provider.hold = null;
-    now = now.add(const Duration(minutes: 1));
     expect(await search('otomobil'), ['car']);
-    expect(provider.started.length, greaterThan(1));
+    expect(provider.started, hasLength(2));
   });
 
   test('a clock set back does not keep the service paused', () async {
@@ -459,6 +464,46 @@ void main() {
       expect(index.debugMeaning!.debugVectorCount, 0);
     });
 
+    test('that fail when nobody waits any more: the service rests', () async {
+      await begin();
+      provider.failEmbed = true;
+      await end();
+      provider.failEmbed = false;
+      expect(await search('otomobil'), isEmpty);
+      expect(provider.started, hasLength(1));
+      now = now.add(const Duration(minutes: 1));
+      expect(await search('otomobil'), ['car']);
+    });
+
+    test('and are of a record changed since: not sent again before the pause, '
+        'then used', () async {
+      await begin();
+      now = now.add(const Duration(seconds: 8));
+      await add('oil', 'acct:a', {'title': 'Araba', 'note': 'Lastik'});
+      await search('araba');
+      await end();
+      expect(await search('otomobil'), isEmpty);
+      expect(provider.started, hasLength(1));
+      now = now.add(const Duration(minutes: 1));
+      expect(await search('otomobil'), unorderedEquals(['car', 'oil']));
+      expect(provider.started, hasLength(3));
+    });
+
+    test('and still fit: the question is asked at once', () async {
+      await begin();
+      now = now.add(const Duration(seconds: 8));
+      await end();
+      expect(await search('otomobil'), ['car']);
+      expect(provider.started, hasLength(2));
+    });
+
+    test('an index closed meanwhile keeps nothing', () async {
+      await begin();
+      index.dispose();
+      await end();
+      expect(index.debugMeaning!.debugVectorCount, 0);
+    });
+
     test('a wipe meanwhile: nothing is kept', () async {
       await begin();
       await BackupLifecycle.wipe(() async {});
@@ -469,6 +514,7 @@ void main() {
 
   for (final (name, fail) in [
     ('failed', (_Held p, bool on) => p.failEmbed = on),
+    ('failed at once', (_Held p, bool on) => p.throwAtOnce = on),
     ('came incomplete', (_Held p, bool on) => p.shortAnswer = on),
   ]) {
     test('vectors that $name: the service rests, nothing is sent again '
