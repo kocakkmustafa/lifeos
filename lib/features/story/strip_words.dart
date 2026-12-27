@@ -590,6 +590,7 @@ class StripWords {
       'file:dayone' => 'Day One',
       'file:mindsera' => 'Mindsera',
       'file:monarch' => 'Monarch',
+      'file:stoic' => 'stoic.',
       'file:streaks' => 'Streaks',
       'file:bank_csv' || 'file:bank_pdf' => l.stripSourceBank,
       _ => l.stripSourceFile,
