@@ -271,7 +271,7 @@ void main() {
     HistoryKindCase(
       name: 'open task',
       said: const {
-        "raporu yaz'ı raporu gönder olarak değiştir": {
+        "raporu yaz'ın adını raporu gönder olarak değiştir": {
           'title': 'raporu gönder',
         },
       },
@@ -311,7 +311,7 @@ void main() {
       name: 'routine',
       said: const {
         'change meditate to 15 minutes': {'minutes': Quantity(15, 'min')},
-        'change meditate to breathe': {'name': 'breathe'},
+        'change the name of meditate to breathe': {'name': 'breathe'},
       },
       kinds: () => [RoutineKind()],
       save: (h, k, o) =>
@@ -342,7 +342,7 @@ void main() {
       name: 'study session',
       said: const {
         'change Python to 60 minutes': {'minutes': Quantity(60, 'min')},
-        'make my Python session 1 hour': {'minutes': Quantity(60, 'min')},
+        'make my Python session 60 minutes': {'minutes': Quantity(60, 'min')},
       },
       kinds: () => [StudyKind()],
       prepare: (h, o) => _course(h, 'c-py', 'Python'),
@@ -384,7 +384,7 @@ void main() {
     HistoryKindCase(
       name: 'person',
       said: const {
-        'change Anna to Hanna': {'name': 'Hanna'},
+        'change the name of Anna to Hanna': {'name': 'Hanna'},
       },
       kinds: () => [PersonKind()],
       prepare: _answers,

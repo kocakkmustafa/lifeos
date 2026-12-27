@@ -12,6 +12,7 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
 final _now = DateTime(2026, 12, 24, 12);
+const _body = 'body';
 
 StoryKind _kind(String id) => allListedKinds().firstWhere((k) => k.id == id);
 
@@ -135,6 +136,88 @@ void main() {
     }
   });
 
+  test('sentences a reader found with a wrong value: nothing, or the right '
+      'one', () {
+    final coffee = _saved(ExpenseKind.kindId, 'coffee 5 euros', 'EUR');
+    final chf = _saved(ExpenseKind.kindId, 'coffee 5 CHF', 'CHF');
+    final weight = _saved(_body, 'my weight is 72 kg', 'EUR');
+    final waist = _saved(_body, 'my waist is 85 cm', 'EUR');
+    final cases = <(Proposal, String, String, double?)>[
+      (weight, 'en', 'change my weight to 160 lbs', null),
+      (weight, 'en', 'change my weight to 71.5 kg', 71.5),
+      (waist, 'en', 'change my waist to 32 inches', null),
+      for (final (app, words) in [
+        ('en', 'change the coffee to 3 euros 50'),
+        ('en', 'change the coffee to 3 euros 50 cents'),
+        ('en', 'change the coffee to 3€50'),
+        ('en', 'change the coffee to 3 euros and 50 cents'),
+        ('en', 'change the coffee to 1 250 euros'),
+        ('en', "change the coffee to 1'250 euros"),
+        ('en', "don't change the coffee to 3 euros"),
+        ('en', 'never change the coffee to 3 euros'),
+        ('en', 'change the coffee to 1 euro higher'),
+        ('en', 'change the coffee up 3 euros'),
+        ('en', 'remove 2 euros from the coffee'),
+        ('en', 'update the coffee with a 2 euro tip'),
+        ('en', 'change the 4 euro coffee'),
+        ('en', 'change the 4 euro coffee to 3 euros'),
+        ('en', 'change the coffee to 2 hundred euros'),
+        ('en', 'change the coffee to 2 x 3 euros'),
+        ('en', 'change the coffee to 2 x €3'),
+        ('en', 'change the coffee to between 3 and 4 euros'),
+        ('en', 'change the coffee to 3k'),
+        ('en', 'change the coffee to 3½ euros'),
+        ('en', 'change the coffee: 3 euros too much'),
+        ('en', 'correct the coffee, 3 euros is wrong'),
+        ('en', 'change the coffee machine to 300 euros'),
+        ('en', 'change the coffee 3 euros'),
+        ('fr', 'change le coffee à 3 euros 50'),
+        ('fr', 'ne change pas le coffee à 3 euros'),
+        ('es', 'cambia el coffee a 3 euros con 50'),
+        ('es', 'no cambies el coffee a 3 euros'),
+        ('de', 'ändere den coffee nicht auf 3 Euro'),
+        ('de', 'ändere den coffee um 2 Euro'),
+        ('it', 'non cambiare il coffee a 3 euro'),
+        ('it', 'cambia il coffee a 3 euro e 50'),
+        ('pl', 'nie zmieniaj coffee na 3 euro'),
+        ('zh', '不要把coffee改成3欧元'),
+        ('zh', '把coffee改成3欧元5角'),
+        ('zh', '把coffee改贵3欧元'),
+      ])
+        (coffee, app, words, null),
+      (coffee, 'en', 'change the 5 euro coffee to 3 euros', 3),
+      (coffee, 'en', 'change the coffee to 1,250 euros', 1250),
+      (coffee, 'en', 'change the coffee to 1.250 euros', null),
+      (coffee, 'de', 'ändere den coffee auf 1.250 Euro', 1250),
+      (coffee, 'de', 'ändere den coffee auf 1.250,50 Euro', 1250.5),
+      (chf, 'de', "ändere den coffee auf 1'250 Franken", null),
+      (chf, 'de', "ändere den coffee auf CHF 1'250.50", null),
+      for (final words in [
+        'coffee kaydını 60 lira 50 kuruşa değiştir',
+        'coffee kaydını 60 lira yapma',
+        'coffee kaydını düzelt, 60 lira değil',
+        'coffee 60 lira değil',
+        '40 liralık coffee kaydını düzelt',
+        'coffee kaydını 60 bin lira yap',
+        'coffee kaydını 60 buçuk lira yap',
+        'coffee kaydını yüz 60 lira yap',
+        'coffee kaydını 2 katı yap',
+        'coffeeye 10 lira ekle',
+        'coffeeden 10 lira düş',
+      ])
+        (_saved(ExpenseKind.kindId, 'coffee 5 TRY', 'TRY'), 'tr', words, null),
+    ];
+    for (final (saved, app, words, value) in cases) {
+      final v = _read(words, saved, app: app, editable: {'amount', 'value'});
+      final got = switch (v.values.singleOrNull) {
+        Money(:final minor, :final currency) => fromMinor(minor, currency),
+        Quantity(:final value) => value,
+        _ => v.isEmpty ? null : -1,
+      };
+      expect(got, value, reason: words);
+    }
+  });
+
   test('1,500 is never read as one and a half', () {
     for (final (code, words) in [
       ('INR', 'change the coffee to 1,500 INR'),
@@ -147,7 +230,7 @@ void main() {
     }
   });
 
-  test('another unit gives nothing, a known one is turned into the own', () {
+  test('another unit gives nothing, a known one neither', () {
     final run = _saved(WorkoutKind.kindId, 'ran for 30 minutes', 'USD');
     for (final words in [
       'change the run to 3 miles',
@@ -161,9 +244,17 @@ void main() {
       const Quantity(45, 'min'),
     );
     expect(
-      _read('change the run to 1 hour', run)['minutes'],
-      const Quantity(60, 'min'),
+      _read('change the run to 45', run)['minutes'],
+      const Quantity(45, 'min'),
     );
+    // Nothing is converted: the form opens without a value.
+    for (final words in [
+      'change the run to 1 hour',
+      'change the run to 1 hour 30 minutes',
+      'change the run to 1 hour and 30 minutes',
+    ]) {
+      expect(_read(words, run), isEmpty, reason: words);
+    }
   });
 
   test('a new name as each language says it, or none', () {
@@ -176,25 +267,26 @@ void main() {
     const said = {
       'change Netflix to Netflix family': 'Netflix family',
       'change Netflix to Netflix 4K': 'Netflix 4K',
-      'ändere das Netflix in Kino': 'Kino',
-      'cambia Netflix por Cine': 'Cine',
-      'change Netflix en Cinéma': 'Cinéma',
-      'cambia Netflix in Cinema': 'Cinema',
-      'muda Netflix para Cinema': 'Cinema',
-      'zmień Netflix na Kino': 'Kino',
-      'ubah Netflix menjadi Bioskop': 'Bioskop',
-      "Netflix'i Sinema olarak değiştir": 'Sinema',
-      'Netflix kaydını Sinema olarak değiştir': 'Sinema',
-      'Netflix aboneliğini Sinema olarak düzelt': 'Sinema',
-      'بدل Netflix إلى سينما': 'سينما',
-      'Netflix को सिनेमा में बदलो': 'सिनेमा',
-      'Netflixを映画に変更': '映画',
-      'Netflix를 영화로 바꿔': '영화',
-      '把Netflix改成电影': '电影',
+      'change the name of Netflix to Cinema': 'Cinema',
+      'change Netflix to "Cinema"': 'Cinema',
+      'ändere den Namen von Netflix in Kino': 'Kino',
+      'cambia el nombre de Netflix por Cine': 'Cine',
+      'modifie le nom de Netflix en Cinéma': 'Cinéma',
+      'cambia il nome di Netflix in Cinema': 'Cinema',
+      'muda o nome do Netflix para Cinema': 'Cinema',
+      'zmień nazwę Netflix na Kino': 'Kino',
+      'ubah nama Netflix menjadi Bioskop': 'Bioskop',
+      "Netflix'in adını Sinema olarak değiştir": 'Sinema',
+      "Netflix'i 'Sinema' olarak değiştir": null,
+      'بدل اسم Netflix إلى سينما': 'سينما',
+      'Netflix को "सिनेमा" में बदलो': 'सिनेमा',
+      'Netflixを「映画」に変更': '映画',
+      'Netflix를 "영화"로 바꿔': '영화',
+      '把Netflix改成“电影”': '电影',
     };
     for (final MapEntry(key: words, value: name) in said.entries) {
       expect(_read(words, netflix, editable: both), {
-        'name': name,
+        'name': ?name,
       }, reason: words);
     }
     for (final words in [
@@ -204,6 +296,20 @@ void main() {
       'change Netflix to Cinema yesterday',
       'change Netflix to Cinema and delete the coffee',
       'change Netflix in cash',
+      // A word that is not said to be a name can be anything.
+      'change Netflix to Cinema',
+      'change Netflix to twenty',
+      'change Netflix to free',
+      'change Netflix to paused',
+      'change Netflix to half price',
+      'change Netflix to every two months',
+      'ändere Netflix auf zwölf',
+      'cambia Netflix a doce',
+      "Netflix'i yüz yap",
+      "don't change Netflix to \"Cinema\"",
+      "don't change the name of Netflix to Cinema",
+      'change Netflix to Netflix 12',
+      'change Netflix to Netflix monthly',
       'change Netflix in my plan to Cinema',
       'change Netflix to three dollars',
       'change Netflix to five',
@@ -222,9 +328,10 @@ void main() {
       'USD',
     ).withField('name', 'Studio 54');
     const both = {'name', 'amount'};
-    expect(_read('change Studio 54 to Cinema', studio, editable: both), {
-      'name': 'Cinema',
-    });
+    expect(
+      _read('change the name of Studio 54 to Cinema', studio, editable: both),
+      {'name': 'Cinema'},
+    );
     expect(_read('change Studio 54 to 12 USD', studio, editable: both), {
       'amount': const Money(1200, 'USD'),
     });

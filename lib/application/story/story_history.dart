@@ -349,7 +349,9 @@ class StoryHistory {
     if (items.isEmpty || said.isChange) return saidOf(record, said);
     // Two values of the kind in the words ("3 litre değil 2 litre", water
     // and sleep in one sentence): which one is meant is not guessed.
-    if (items.length != 1) return const {};
+    if (items.length != 1 || !said.isPlainAmount(profileCurrency)) {
+      return const {};
+    }
     // A free text field holds the whole sentence it came from: the words of
     // a correction never replace the record's note.
     return {

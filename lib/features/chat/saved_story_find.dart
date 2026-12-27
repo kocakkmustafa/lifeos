@@ -15,15 +15,24 @@ import 'package:lifeos/features/chat/saved_record_find.dart' show RecordWords;
 typedef SaidRecord = ({HistoryRecord record, Map<String, Object?> said});
 
 /// The records [words] can mean, newest first, and whether the one found is
-/// certain (named by its name, on the day the words say).
+/// certain (named by its name, on the day the words say). The values are read
+/// from [message], everything the person wrote: "3 euros and 50 cents" cut at
+/// the "and" would say 3.
 Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
   StoryHistory history,
   String ownerRef,
   RecordWords words, {
+  required String message,
   String? appLanguage,
 }) async {
   final read = CorrectionWords(
     words.text,
+    ownerRef: ownerRef,
+    now: words.now,
+    appLanguage: appLanguage,
+  );
+  final whole = CorrectionWords(
+    message,
     ownerRef: ownerRef,
     now: words.now,
     appLanguage: appLanguage,
@@ -48,7 +57,7 @@ Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
             if (fit == best || fit < 1000) r,
         ];
   return (
-    found: [for (final r in hits) (record: r, said: history.saidOf(r, read))],
+    found: [for (final r in hits) (record: r, said: history.saidOf(r, whole))],
     sure:
         hits.length == 1 &&
         !words.dayOpen &&

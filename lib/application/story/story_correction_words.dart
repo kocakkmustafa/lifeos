@@ -3,18 +3,18 @@
 /// the device. It reads and decides nothing else: which record is meant is
 /// asked elsewhere, and nothing is written here.
 ///
-/// A value is given only when the words say it in one way. A number counts only
-/// when what stands around it is understood: "2 glasses", "2 dollars more",
-/// "10%", "5 or 7", another currency or a second number give nothing, so the
-/// form opens as the record stands. A number inside a name is no value. The day in the words tells which
-/// record is meant; it never moves the record.
+/// A value is given only when EVERY word of the sentence is understood: the
+/// order, the record, at most its old value, and one new value in the record's
+/// own currency or unit ([correctionShapes]). Anything else, known or not
+/// ("2 dollars more", "3 euros 50", "don't", "1'250"), gives nothing, so the
+/// form opens as the record stands. The day in the words tells which record
+/// is meant; it never moves the record.
 library;
 
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show fromMinor, toMinor;
+import 'package:lifeos/application/story/story_correction_shapes.dart';
 import 'package:lifeos/application/story/story_kind_support.dart' show storyDay;
-import 'package:lifeos/domain/compute/quick_capture_numbers.dart'
-    show readGroupedNumbers;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show
         CaptureType,
@@ -101,6 +101,32 @@ class CorrectionWords {
         ];
       });
 
+  /// Words that are no order ("3 litres", "tutar 300 dolar") hold one plain
+  /// amount and nothing that turns it round, sizes it or adds to it.
+  bool isPlainAmount(String? currency) {
+    final day = _dayAt();
+    final said = day == null ? text : _mark(text, day, ' ');
+    if (_relative.hasMatch(said) || _refused.hasMatch(said)) return false;
+    final numbers = _numberRun.allMatches(said).toList();
+    if (numbers.isEmpty) return true;
+    if (numbers.length > 1) return false;
+    final n = numbers.single;
+    if (correctionNumber(
+          n[0]!,
+          routeBaseLanguage(language),
+          currency,
+          money: true,
+        ) ==
+        null) {
+      return false;
+    }
+    if (RegExp(r'[-−–+~#/*]\s*$').hasMatch(said.substring(0, n.start))) {
+      return false;
+    }
+    final next = _signAfter.firstMatch(said.substring(n.end));
+    return next == null || _known(next[1]!, currency).$1 != null;
+  }
+
   /// The new values for the record that holds [saved]; [editable] as the form
   /// offers them (null = its amounts, numbers and texts).
   Map<String, Object?> valuesFor(
@@ -121,96 +147,293 @@ class CorrectionWords {
       for (final f in saved.fields)
         if (f.value case final Money m) m.currency,
     ].firstOrNull;
-    // The names the record holds are no place to look for a value.
-    var plain = text;
-    for (final f in saved.fields) {
-      final v = switch (f.value) {
-        final String v when f.spec is TextSpec => v.trim(),
-        EntityRef(:final label) => label.trim(),
-        _ => '',
-      };
-      if (!_letter.hasMatch(withoutAmounts(v))) continue;
-      plain = plain.replaceAllMapped(_whole(v), (m) => ' ' * m[0]!.length);
-    }
-    if (_dayAt() case final day?) {
-      plain = plain.replaceRange(
-        day.start,
-        day.end,
-        ' ' * (day.end - day.start),
-      );
-    }
-    final sure =
-        !_relative.hasMatch(plain) &&
-        !_signed.hasMatch(plain) &&
-        _sameCurrency(plain, currency);
     final name = _renamed(fields);
-    if (name.isNotEmpty) {
-      // "Netflix 4K" is a name; "Cinema 12" could be a name or an amount.
-      final n = sure ? _numbered(fields, plain, currency) : null;
-      return n == null || n.isEmpty ? name : const {};
+    if (name.isNotEmpty) return name;
+    final found = <String, Map<String, Object?>>{};
+    for (final lang in correctionShapes.keys) {
+      final v = _shaped(lang, fields, saved, kind, currency);
+      if (v != null) found['$v'] = v;
     }
-    if (!sure) return const {};
-    final read = _read(fields, saved, kind, currency, plain);
-    if (read == null) return const {};
-    if (read.isNotEmpty) return read;
-    final number = _numbered(fields, plain, currency);
-    if (number == null) return const {};
-    return number.isNotEmpty ? number : _dated(fields);
+    // Two languages that read it differently: not guessed.
+    return found.length == 1 ? found.values.single : const {};
   }
 
-  /// The kind's own reading: null when it leaves a number over that is not
-  /// the old value (which one is meant is not guessed), empty when it reads
-  /// nothing new.
-  Map<String, Object?>? _read(
+  /// The sentence as [lang] orders a change, every word understood; null when
+  /// it is not one, empty when it says what the record holds already.
+  Map<String, Object?>? _shaped(
+    String lang,
     List<SourcedField> fields,
     Proposal saved,
     StoryKind kind,
     String? currency,
-    String plain,
   ) {
+    final shape = correctionShapes[lang]!;
+    var said = text;
+    if (_dayAt() case final day?) said = _mark(said, day, kSaidDay);
+    // What the kind itself reads as the choice the record holds ("weight",
+    // "lunch", "a month"); the first number divides the two places.
     final all = readings(kind, currency: currency);
-    if (all.length != 1) return const {};
-    final p = all.single;
-    final first = plain.indexOf(RegExp(r'\d'));
-    final out = <String, Object?>{};
-    for (final f in fields) {
-      final said = p.field(f.key);
-      final v = said?.value;
-      if (said == null || v == null || said.span == null) continue;
-      if (f.spec is TextSpec || v == f.value) continue;
-      // "make lunch 350 g": the choice before the number tells which record is
-      // meant. Behind it ("15 a year") it belongs to the new value.
-      if (f.spec is ChoiceSpec && first >= 0 && said.span!.start < first) {
-        continue;
-      }
-      if (v is Money && v.currency != currency) return null;
-      // Read out of a name the record holds.
-      final at = said.span!;
-      if ((v is Money || v is Quantity) &&
-          at.end <= plain.length &&
-          RegExp(r'\d').hasMatch(text.substring(at.start, at.end)) &&
-          !RegExp(r'\d').hasMatch(plain.substring(at.start, at.end))) {
-        return null;
-      }
-      out[f.key] = v;
-    }
-    if (out.isEmpty) return out;
-    final numbers = _number.allMatches(plain).toList();
-    for (final (i, n) in numbers.indexed) {
-      final at = SourceSpan(n.start, n.end);
-      if (p.fields.any((f) => f.value != null && _covers(f.span, at))) continue;
-      final v = _value(n.group(0)!);
-      if (v == null ||
-          !saved.fields.any((f) => _amount(f) == v) ||
-          !_besideNew(plain, numbers, i)) {
-        return null;
+    if (all.length == 1) {
+      final number = said.indexOf(RegExp(r'\d'));
+      for (final f in all.single.fields) {
+        final at = f.span;
+        if (f.spec is! ChoiceSpec || f.value == null || at == null) continue;
+        if (at.end > said.length || at.end - at.start < 2) continue;
+        if (f.value != saved.field(f.key)?.value) continue;
+        if (RegExp(r'\d').hasMatch(said.substring(at.start, at.end))) continue;
+        said = _mark(
+          said,
+          at,
+          number >= 0 && at.start > number ? kSaidPeriod : kSaidName,
+        );
       }
     }
-    return out;
+    for (final f in saved.fields) {
+      final phrases = _choiceWords['${f.value}'];
+      if (f.spec is! ChoiceSpec || phrases == null) continue;
+      final number = said.indexOf(RegExp(r'\d'));
+      said = said.replaceAllMapped(phrases, (m) {
+        final behind = number >= 0 && m.start > number;
+        // A period stands behind the amount, a name before it.
+        if (behind != (f.key == 'period')) return m[0]!;
+        return (behind ? kSaidPeriod : kSaidName) * m[0]!.length;
+      });
+    }
+    said = _names(said, lang, saved);
+    final values = <_SaidValue>[];
+    said = _marked(said, lang, currency, values);
+    // Marks keep the length while they are set; now each is one sign.
+    said = said.replaceAllMapped(
+      RegExp('([$kSaidDay$kSaidPeriod$kSaidName])(?:\\s*\\1)*'),
+      (m) => m[1]!,
+    );
+    final m = shape.firstMatch(said.trim());
+    if (m == null) return null;
+    _SaidValue? at(String group) {
+      final c = m.groupNames.contains(group) ? m.namedGroup(group) : null;
+      return c == null || c.isEmpty
+          ? null
+          : values[c.codeUnitAt(0) - kSaidValue];
+    }
+
+    if (m.namedGroup('date') != null) return _dated(fields);
+    final to = at('to');
+    if (to == null) return null;
+    if (to.pair case (final a, final b)) {
+      final (up, low) = (saved.field('upper'), saved.field('lower'));
+      if (up?.value is! Quantity || low?.value is! Quantity) return null;
+      if (at('was') != null || at('old') != null || at('not') != null) {
+        return null;
+      }
+      return {
+        for (final (f, v) in [(up!, a), (low!, b)])
+          if (_amount(f) != v && fields.any((x) => x.key == f.key))
+            f.key: Quantity(v, (f.value! as Quantity).unit),
+      };
+    }
+    final fits = [
+      for (final f in fields)
+        if (to.fits(f)) f,
+    ];
+    if (fits.length != 1) return null;
+    final f = fits.single;
+    // The value that is told beside the new one is the one the record holds.
+    for (final old in [at('was'), at('old'), at('not')]) {
+      if (old != null && (!old.fits(f) || old.value != _amount(f))) return null;
+    }
+    final value = switch (f.value) {
+      Money(:final currency) => _moneyOf(to.value, currency),
+      Quantity(:final unit) => Quantity(to.value, unit),
+      _ => null,
+    };
+    if (value == null) return null;
+    return value == f.value ? const {} : {f.key: value};
   }
 
-  static bool _covers(SourceSpan? s, SourceSpan at) =>
-      s != null && s.start <= at.start && at.end <= s.end;
+  static String _mark(String s, SourceSpan at, String mark) =>
+      s.replaceRange(at.start, at.end, mark * (at.end - at.start));
+
+  /// [said] with the words that name the record marked: a name it holds, or a
+  /// word of the text it was saved from, as [lang] writes it in a sentence.
+  String _names(String said, String lang, Proposal saved) {
+    var out = said;
+    final words = <String>{};
+    for (final f in saved.fields) {
+      final v = switch (f.value) {
+        final String v when f.spec is TextSpec => withoutAmounts(v).trim(),
+        EntityRef(:final label) => label.trim(),
+        _ => '',
+      };
+      if (!_letter.hasMatch(v)) continue;
+      if (_unitAfter(v).$1 != null) continue;
+      final held = f.value is String ? (f.value! as String).trim() : v;
+      for (final name in {held, v}) {
+        out = out.replaceAllMapped(
+          _whole(name),
+          (m) => kSaidName * m[0]!.length,
+        );
+      }
+      // "coffee and cake", the foods of a meal: one word is one part of it.
+      if (saved.kindId == 'meal' || _several.hasMatch(v)) continue;
+      for (final w in _word.allMatches(v)) {
+        if (w[0]!.length >= 3 && !_never.hasMatch(w[0]!)) {
+          words.add(routeFold(w[0]!));
+        }
+      }
+    }
+    if (saved.kindId == 'workout') words.addAll(_workoutWords(words));
+    if (saved.field('upper') != null) {
+      words.addAll(const ['tansiyon', 'blood', 'pressure']);
+    }
+    return out.replaceAllMapped(_word, (m) {
+      final w = routeFold(m[0]!);
+      final own = lang == 'tr'
+          ? words.any(
+              (r) =>
+                  [for (var n = r.length; n >= 3; n--) r.substring(0, n)].any(
+                    (stem) =>
+                        w.startsWith(stem) &&
+                        (w == stem && stem == r ||
+                            w != stem &&
+                                _trCase.hasMatch(w.substring(stem.length))),
+                  ),
+            )
+          : words.contains(w);
+      return own ? kSaidName * m[0]!.length : m[0]!;
+    });
+  }
+
+  /// What a workout is called beside the word it was told with.
+  static Set<String> _workoutWords(Set<String> held) => {
+    'workout',
+    'antrenman',
+    'egzersiz',
+    if (held.any({'run', 'ran', 'running', 'jog'}.contains)) ...{
+      'run',
+      'ran',
+      'running',
+    },
+    if (held.any((w) => w.startsWith('kos'))) 'kosu',
+  };
+
+  /// [said] with every number that is one whole amount marked, its currency or
+  /// unit with it. A number that is not stays, and no shape knows a digit.
+  static String _marked(
+    String said,
+    String lang,
+    String? currency,
+    List<_SaidValue> values,
+  ) {
+    final out = StringBuffer();
+    var from = 0;
+    for (final n in _numberRun.allMatches(said)) {
+      if (n.start < from) continue;
+      var before = said.substring(from, n.start);
+      final after = said.substring(n.end);
+      String? code, unit;
+      // A sign or a code before it: "$3", "EUR 3".
+      final lead = _signBefore.firstMatch(before);
+      if (lead != null) {
+        code = _codeOf(lead[1]!, currency);
+        if (code != null) before = before.substring(0, lead.start);
+      }
+      var end = n.end;
+      var suffix = '';
+      final next = _signAfter.firstMatch(after);
+      if (next != null) {
+        final (word, size) = _known(next[1]!, currency);
+        if (word != null) {
+          if (code != null) {
+            out.write(said.substring(from, n.end));
+            from = n.end;
+            continue;
+          }
+          final (u, times) = _unitAfter(word);
+          if (u != null && times == 1) {
+            unit = u;
+          } else if (u == null) {
+            code = _codeOf(word, currency);
+          }
+          if (unit != null || code != null) {
+            end = n.end + next.start + next[0]!.length - next[1]!.length + size;
+            suffix = word;
+          }
+        }
+      }
+      final ending = _numberCase.firstMatch(said.substring(end));
+      if (lang == 'tr' && ending != null) {
+        suffix = ending[0]!;
+        end += ending.end;
+      }
+      final pair = _pair.firstMatch(n[0]!);
+      final value = pair != null
+          ? double.parse(pair[1]!)
+          : correctionNumber(
+              n[0]!,
+              lang,
+              code ?? currency,
+              money: unit == null,
+            );
+      final tied =
+          RegExp(
+            r'[-−–+~#/*]\s*$|[\p{sc=Latin}\p{sc=Arabic}\d.,]$',
+            unicode: true,
+          ).hasMatch(before) ||
+          code != null && currency == null;
+      if (value == null || tied || value <= 0 && pair == null) {
+        out.write(said.substring(from, n.end));
+        from = n.end;
+        continue;
+      }
+      values.add(
+        _SaidValue(
+          value,
+          code,
+          unit,
+          pair == null ? null : (value, double.parse(pair[2]!)),
+        ),
+      );
+      out
+        ..write(before)
+        ..writeCharCode(kSaidValue + values.length - 1);
+      if (lang == 'tr' && _fromCase.hasMatch(suffix)) out.write(kSaidFrom);
+      from = end;
+    }
+    return '$out${said.substring(from)}';
+  }
+
+  /// The currency or unit word [run] begins with, and its length: a script
+  /// without spaces has no edge after it.
+  static (String?, int) _known(String run, String? currency) {
+    bool known(String w) =>
+        _codeOf(w, currency) != null || _unitAfter(w).$1 != null;
+    // "USDに": the letters of one script are the word.
+    final latin = RegExp(r'^\p{sc=Latin}+', unicode: true).firstMatch(run)?[0];
+    if (latin != null) return known(latin) ? (latin, latin.length) : (null, 0);
+    if (!_asian.hasMatch(run))
+      return known(run) ? (run, run.length) : (null, 0);
+    // The shortest word that is one: what follows belongs to the sentence.
+    for (final whole in const ['分钟', '分鐘']) {
+      if (run.startsWith(whole)) return (whole, 2);
+    }
+    for (var n = 1; n <= run.length && n <= 4; n++) {
+      if (known(run.substring(0, n))) return (run.substring(0, n), n);
+    }
+    return (null, 0);
+  }
+
+  /// The currency [word] says; another one than the record's says itself.
+  static String? _codeOf(String word, String? currency) {
+    final plain = word.replaceFirst(RegExp(r"['’]?[dt][ae]n$"), '');
+    for (final w in {word, plain}) {
+      final code = captureExplicitCurrencyCode(
+        '1 $w',
+        profileCurrency: currency,
+      );
+      if (code != null) return _sameCurrency('1 $w', currency) ? code : '?';
+    }
+    return null;
+  }
 
   /// The days a sentence names hold digits that are no value.
   SourceSpan? _dayAt() {
@@ -218,85 +441,6 @@ class CorrectionWords {
     final at = phrase.isEmpty ? -1 : text.indexOf(phrase);
     return at < 0 ? null : SourceSpan(at, at + phrase.length);
   }
-
-  /// The numbers of [said], each put into the one field it can belong to by
-  /// its unit; null when a number fits nowhere or two fit the same place.
-  Map<String, Object?>? _numbered(
-    List<SourcedField> fields,
-    String said,
-    String? currency,
-  ) {
-    final targets = [
-      for (final f in fields)
-        if (_amount(f) != null) f,
-    ];
-    final code = captureExplicitCurrencyCode(said, profileCurrency: currency);
-    final plain = readGroupedNumbers(
-      said,
-      currencies: {?code},
-      languageCode: language,
-    );
-    final numbers = _number.allMatches(plain.text).toList();
-    if (numbers.isEmpty) return const {};
-    if (plain.unclear) return null;
-    final out = <String, Object?>{};
-    for (final (i, n) in numbers.indexed) {
-      final v = _value(n.group(0)!);
-      if (v == null || _tied.hasMatch(plain.text.substring(0, n.start))) {
-        return null;
-      }
-      final rest = plain.text.substring(n.end);
-      final (unit, times) = _unitAfter(rest);
-      final money =
-          unit == null &&
-          code != null &&
-          _hasCurrency(plain.text, n.start, n.end, currency);
-      // A word nobody knows may be the count of a holding ("12 shares"), never
-      // an amount of money or of a unit that has its own words.
-      final counted = unit == null && !money && !_understood(rest);
-      final fits = [
-        for (final f in targets)
-          if (switch (f.value) {
-            Money() =>
-              unit == null &&
-                  !counted &&
-                  (code == null || money) &&
-                  // "1,500" in a currency whose separators nobody tells apart.
-                  !RegExp(r'[.,]\d{3}$').hasMatch(n.group(0)!),
-            Quantity(unit: final u) =>
-              !money &&
-                  (!counted || !_ownWords.contains(u)) &&
-                  _in(u, v, unit, times) != null,
-            _ => false,
-          })
-            f,
-      ];
-      // The old value beside the new one ("5 not 4", "from 5 to 4"); its
-      // currency may be said once, at the new value.
-      if (fits.any((f) => _amount(f) == _said(f, v, unit, times)) ||
-          fits.isEmpty && !counted && unit == null && _isOld(targets, v)) {
-        if (numbers.length > 1 && !_besideNew(plain.text, numbers, i)) {
-          return null;
-        }
-        continue;
-      }
-      if (fits.length != 1 || out.containsKey(fits.single.key)) return null;
-      // "5, not 4" for a record that holds 5: 4 is what it shall not be.
-      if (_denied.hasMatch(plain.text.substring(0, n.start))) return null;
-      final f = fits.single;
-      final value = switch (f.value) {
-        Money(:final currency) => _moneyOf(v, currency),
-        Quantity(unit: final u) => Quantity(_in(u, v, unit, times)!, u),
-        _ => null,
-      };
-      if (value == null) return null;
-      out[f.key] = value;
-    }
-    return out;
-  }
-
-  static bool _isOld(List<SourcedField> targets, double v) =>
-      targets.any((f) => _amount(f) == v);
 
   /// A written date ("01.03.2029") for the one date the record holds besides
   /// its own day: a warranty, a next payment. "Yesterday" names the record.
@@ -344,8 +488,25 @@ class CorrectionWords {
       m ??= RegExp(to, unicode: true, caseSensitive: false).firstMatch(said);
     }
     final name = m?.group(1)?.replaceAll(_quotes, '').trim() ?? '';
+    final old = (f.value as String).trim();
+    final lead = text.substring(0, text.length - rest.length);
+    // "to twenty", "to paused": a name only when the words call it one, stand
+    // in quotes, or give the old name with more.
+    final wider =
+        name.toLowerCase().startsWith('${old.toLowerCase()} ') &&
+        !_relative.hasMatch(name) &&
+        !_valueWord.hasMatch(name.substring(old.length).trim()) &&
+        _word.allMatches(name.substring(old.length)).length <= 3 &&
+        !RegExp(
+          r'(?<![\p{L}\d])\d+(?![\p{L}\d])',
+          unicode: true,
+        ).hasMatch(name);
+    if (!correctionLead(lead, old) ||
+        !(wider || _quoted.hasMatch(said) || correctionNames(lead, said))) {
+      return const {};
+    }
     if (name.isEmpty ||
-        name == (f.value as String).trim() ||
+        name == old ||
         // A second order or another record in the same words.
         _context(null).parts.length > 1 ||
         _changeIn(name, routeFold(name)).isNotEmpty ||
@@ -399,25 +560,10 @@ class CorrectionWords {
     _ => null,
   };
 
-  static double? _said(SourcedField f, double v, String? unit, double times) =>
-      switch (f.value) {
-        Quantity(unit: final u) => _in(u, v, unit, times),
-        _ => v,
-      };
-
   static Money? _moneyOf(double v, String currency) {
     final minor = toMinor(v, currency);
     return minor == null ? null : Money(minor, currency);
   }
-
-  /// [v] said with [unit] in the unit [own] a record keeps; null when the two
-  /// do not measure the same. Hours are kept as hours or as minutes.
-  static double? _in(String own, double v, String? unit, double times) =>
-      unit == null || unit == own || unit == '%' && own == 'percent'
-      ? v * times
-      : own == 'h' && unit == 'min'
-      ? v * times / 60
-      : null;
 }
 
 /// Digits and separators of another script as plain ones, one for one.
@@ -430,13 +576,10 @@ String _plainDigits(String s) =>
       return '${c - zero}';
     });
 
+/// Percent as each script writes it.
+final _percentSigns = String.fromCharCodes(const [0x25, 0x66a, 0xff05]);
+
 final _letter = RegExp(r'\p{L}', unicode: true);
-
-/// A number that hangs on a sign or a Latin letter is no plain value.
-final _tied = RegExp(r'(?:[-−–+/~#]\s*|[A-Za-z])$');
-
-/// "-5", "5-7", "+3"; a time span ("23:00-7:00") is the kind's to read.
-final _signed = RegExp(r'[-−–+]\s*\d+(?![\d.]*:)');
 
 /// Words that say by how much, not what the value becomes.
 final _relative = RegExp(
@@ -461,53 +604,14 @@ final _relative = RegExp(
   caseSensitive: false,
 );
 
-/// What may stand right behind a number that is said without its unit.
-bool _understood(String rest) =>
-    _plainEnd.hasMatch(rest) || _joint.hasMatch(rest);
-final _plainEnd = RegExp(
-  r"^\s*(?:$|[.,;!?。！、)»”]|['’]\p{L}{1,4}(?!\p{L}))",
-  unicode: true,
-);
-final _joint = RegExp(
-  r'^\s*(?:(?:to|into|not|instead|please|'
-  r'zu|auf|in|nicht|statt|ändern|um|bitte|a|en|por|no|à|par|pas|non|invece|'
-  r'para|não|em|na|nie|zamiast|proszę|ke|jadi|menjadi|bukan|'
-  r'değil|yerine|yap\p{L}*|olarak|olsun|düzelt\p{L}*|değiştir\p{L}*|'
-  r'إلى|الى|ليس|بدل|से|को|में|कर[\p{L}\p{M}]*|बदल[\p{L}\p{M}]*|नहीं|thanks|thx|ok|okay)(?![\p{L}\p{M}])|'
-  r'に|へ|から|じゃな|ではな|으로|로|에서|말고|改|换|換|不是|而)',
-  unicode: true,
-  caseSensitive: false,
-);
-
-/// The old value told beside the new one: at most one word joins the two and
-/// it is no "or" / "and"; else the words name a choice or another record.
-bool _besideNew(String said, List<RegExpMatch> numbers, int i) {
-  bool joined(int a, int b) {
-    var between = said.substring(numbers[a].end, numbers[b].start);
-    for (final (re, _, _) in _unitRe) {
-      between = between.replaceFirst(re, '');
-    }
-    final first = _wordAt.firstMatch(between);
-    if (first != null && _isCurrency(first[1]!)) {
-      // "5 liradan 7 liraya": the ending itself says "from".
-      if (RegExp(r'[dt][ae]n$').hasMatch(first[1]!)) return true;
-      between = between.substring(first.end);
-    }
-    between = between.replaceFirst('instead of', 'instead');
-    return _letter.hasMatch(between) &&
-        RegExp(r'[\p{L}\p{M}]+', unicode: true).allMatches(between).length ==
-            1 &&
-        !RegExp(r'[-–/;]').hasMatch(between) &&
-        !_choice.hasMatch(between);
-  }
-
-  return i + 1 < numbers.length && joined(i, i + 1) ||
-      i > 0 && joined(i - 1, i);
-}
-
-final _denied = RegExp(
-  r'(?<!\p{L})(?:not|instead of|nicht|statt|no|non|pas|não|nie|zamiast|bukan|'
-  r'ليس|بدل)\s*$|不是\s*$',
+/// Words that turn a value round, or say a part or a size of it in words.
+final _refused = RegExp(
+  r"(?<![\p{L}\p{M}])(?:not|never|no|don['’]?t|wasn['’]?t|isn['’]?t|without|"
+  r'instead|wrong|hundred|thousand|million|k|tip|about|over|under|nicht|kein\p{L}*|'
+  r'statt|falsch|nie|sin|sans|pas|non|senza|não|nao|sem|bez|bukan|tidak|'
+  r'değil\p{L}*|degil\p{L}*|yanl[ıi]ş|bin|yüz|milyon|buçuk|yarım|kuruş|bahşiş|'
+  r'küsur|olmas[ıi]n|yapma|ليس|غير|بدون|नहीं|मत|बिना)(?![\p{L}\p{M}])|'
+  r'ない|なし|じゃな|아니|안\s|말고|不是|不要|没|沒|½|¼|¾',
   unicode: true,
   caseSensitive: false,
 );
@@ -526,29 +630,98 @@ final _valueWord = RegExp(
   caseSensitive: false,
 );
 
-final _choice = RegExp(
-  r'(?<!\p{L})(?:or|and|oder|und|o|u|y|e|ou|et|lub|albo|i|atau|dan|veya|ve|'
-  r'أو|و|या|और)(?!\p{L})|か|と|또는|이나|하고|或|和|与|還是|还是',
+final _number = RegExp(r'(?<![\d.,:])\d+(?:[.,:]\d+)*');
+
+/// An amount said in the words: its currency or its unit, when told.
+class _SaidValue {
+  const _SaidValue(this.value, this.code, this.unit, this.pair);
+  final double value;
+  final String? code, unit;
+
+  /// "124/79".
+  final (double, double)? pair;
+
+  /// It can be the value of [f]: the same currency or the same unit, or none
+  /// told. Nothing is converted.
+  bool fits(SourcedField f) => switch (f.value) {
+    Money(:final currency) =>
+      unit == null && (code == null || code == currency),
+    Quantity(unit: final own) =>
+      code == null &&
+          (unit == null || unit == own || unit == 'percent' && own == '%'),
+    _ => false,
+  };
+}
+
+final _asian = RegExp(
+  r'^[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]',
+  unicode: true,
+);
+
+/// What a choice a record holds is called in the words, and nothing wider.
+final _choiceWords = <String, RegExp>{
+  for (final (value, words) in const [
+    ('storyMealBreakfast', r'breakfast|kahvalt[ıi](?:y[ıi]|m[ıi])'),
+    ('storyMealLunch', r'lunch|öğle(?:n)?\s+yemeğ(?:in|im)?i'),
+    ('storyMealDinner', r'dinner|akşam\s+yemeğ(?:in|im)?i'),
+    ('storyMealSnack', r'snack|atıştırmal[ıi]ğ(?:ım)?ı'),
+    ('storyBodyWeight', r'weight|kilo(?:m)?u'),
+    ('storyBodyFat', r'body\s+fat|(?:vücut\s+)?yağ\s+oran[ıi]m?[ıi]'),
+    ('storyBodyWaist', r'waist|bel(?:im)?i'),
+    ('storyBodyHips', r'hips?|kalça(?:m[ıi]|y[ıi])'),
+    ('storyBodyChest', r'chest|göğs(?:üm)?ü'),
+    ('storyBodyNeck', r'neck|boyn(?:um)?u'),
+    ('weekly', r'(?:a|per|every|each)\s+week|weekly'),
+    ('monthly', r'(?:a|per|every|each)\s+month|monthly'),
+    ('yearly', r'(?:a|per|every|each)\s+year|yearly'),
+  ])
+    value: RegExp(
+      '(?<![\\p{L}\\p{M}])(?:$words)(?![\\p{L}\\p{M}])',
+      unicode: true,
+      caseSensitive: false,
+    ),
+};
+
+/// More than one thing in one text.
+final _several = RegExp(
+  r'[,;+&/、،]|(?<![\p{L}\p{M}])(?:and|with|ve|ile|und|mit|y|con|et|avec|e|com|'
+  r'i|z|dan|dengan|و|مع|और)(?![\p{L}\p{M}])|と|和|跟|랑|하고',
   unicode: true,
   caseSensitive: false,
 );
 
-final _number = RegExp(r'(?<![\d.,:])\d+(?:[.,:]\d+)*');
+final _word = RegExp(r'[\p{L}\p{M}]+', unicode: true);
 
-/// null for a time or a date.
-double? _value(String s) => RegExp(r'^\d+(?:[.,]\d+)?$').hasMatch(s)
-    ? double.tryParse(s.replaceAll(',', '.'))
-    : null;
+/// Never a name, also when the record was told with it.
+final _never = RegExp(
+  r'^(?:not?|don|the|for|and|more|less|half|without|değil|degil|yok|ama|ve|'
+  r'veya|daha|yarım|bir|iki|üç)$',
+  caseSensitive: false,
+);
 
-/// The currency of the sentence stands beside this number.
-bool _hasCurrency(String text, int start, int end, String? currency) {
-  final before = text.substring(0, start).trimRight();
-  final after = text.substring(end).trimLeft();
-  final sign = RegExp(r'\S+$').firstMatch(before)?.group(0) ?? '';
-  final word = RegExp(r'^\S+').firstMatch(after)?.group(0) ?? '';
-  return _isCurrency(word, currency) ||
-      captureExplicitCurrencyCode('$sign 1', profileCurrency: currency) != null;
-}
+/// The endings of a Turkish noun that is changed, folded: "kahveyi",
+/// "kahvemi", "kahvenin". Not the one of a place to add to ("kahveye").
+final _trCase = RegExp(
+  r'^(?:y?[iıuü]|[iıuü]?m[iıuü]?(?:n[iıuü]n)?|n?[iıuü]n[iıuü]?)$',
+);
+
+/// Every sign a written number can hold: "1'250", "7:30", "3/4".
+final _numberRun = RegExp(r"\d(?:[\d.,:/'’٬]*\d)?");
+final _pair = RegExp(r'^(\d{2,3})/(\d{2,3})$');
+final _signBefore = RegExp(
+  r'(?<![\p{L}\p{Sc}])([A-Za-z]{0,3}\p{Sc}|[A-Z]{3})\s?$',
+  unicode: true,
+);
+final _signAfter = RegExp(
+  "^\\s?((?:[$_percentSigns]|\\p{Sc}|[\\p{L}\\p{M}]+))",
+  unicode: true,
+);
+final _numberCase = RegExp(
+  r"^['’](?:y?[aeıiuü]|n[ae]|[dt][ae]n)(?!\p{L})",
+  unicode: true,
+);
+final _fromCase = RegExp(r'[dt][ae]n$');
+final _quoted = RegExp('["“”„«»「」『』]');
 
 /// Unit words after a number: the unit the kinds keep and its factor. A word
 /// that is not here says no unit.
@@ -565,6 +738,8 @@ const _units = <(String, String, double)>[
     'min',
     60,
   ),
+  (r'percent|yüzde', 'percent', 1),
+  (r'shares?|hisse\p{L}*|adet\p{L}*', 'unit', 1),
   (r'kcal|kalori\p{L}*|calori\p{L}*|kalorien|cal', 'kcal', 1),
   (r'kilometre\p{L}*|kilometers?|km', 'km', 1),
   (r'kilogram\p{L}*|kilos?|kilo\p{L}*|kg', 'kg', 1),
@@ -589,11 +764,8 @@ final _unitRe = [
     ),
 ];
 
-/// The units a word above can say, and percent with its sign.
-final _ownWords = {'h', '%', 'percent', for (final (_, u, _) in _units) u};
-
 (String?, double) _unitAfter(String rest) {
-  if (RegExp(r'^\s*[%٪％]').hasMatch(rest)) return ('%', 1);
+  if (RegExp('^\\s*[$_percentSigns]').hasMatch(rest)) return ('percent', 1);
   for (final (re, unit, times) in _unitRe) {
     if (re.hasMatch(rest)) return (unit, times);
   }

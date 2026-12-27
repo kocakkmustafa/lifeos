@@ -249,7 +249,11 @@ class _CorrectFormState extends State<_CorrectForm> {
           key: key,
           contentPadding: EdgeInsets.zero,
           title: Text(label),
-          subtitle: Text(_said(f, _now(f), s)),
+          subtitle: Text(
+            widget.said[f.key] != null && _picked.containsKey(f.key)
+                ? '${_said(f, _now(f), s)}\n(${_said(f, f.value, s)})'
+                : _said(f, _now(f), s),
+          ),
           trailing: const Icon(Icons.edit_calendar_outlined),
           onTap: () => f.spec is DaySpec ? _pickDay(f) : _pickTime(f),
         );
@@ -265,8 +269,14 @@ class _CorrectFormState extends State<_CorrectForm> {
               : TextInputType.text,
           decoration: InputDecoration(
             labelText: label,
-            // The saved value with its unit: a bare number does not say one.
-            helperText: f.spec is QuantitySpec ? _said(f, f.value, s) : null,
+            // The saved value with its unit: a bare number does not say one,
+            // and beside a value from the chat it shows what changes.
+            helperText: f.spec is QuantitySpec || widget.said[f.key] != null
+                ? switch (f.value) {
+                    final String old when f.spec is TextSpec => old,
+                    final old => _said(f, old, s),
+                  }
+                : null,
             errorText: _bad.contains(f.key) ? s.storyHistoryNotDone : null,
           ),
         );

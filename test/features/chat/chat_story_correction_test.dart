@@ -60,13 +60,16 @@ Future<void> _save(ChatDesk d, String text, {DateTime? at}) async {
 Future<List<HistoryRecord>> _list() =>
     StoryStripSources.history(_owner)!.list(_owner());
 
-Future<({List<SaidRecord> found, bool sure})> _find(String words) =>
-    findSaidRecords(
-      StoryStripSources.history(_owner)!,
-      _owner(),
-      RecordWords(words, now: DateTime.now(), languageCode: 'en'),
-      appLanguage: 'en',
-    );
+Future<({List<SaidRecord> found, bool sure})> _find(
+  String words, {
+  String? message,
+}) => findSaidRecords(
+  StoryStripSources.history(_owner)!,
+  _owner(),
+  RecordWords(words, now: DateTime.now(), languageCode: 'en'),
+  message: message ?? words,
+  appLanguage: 'en',
+);
 
 Finder _pills() => find.byWidgetPredicate(
   (w) =>
@@ -205,6 +208,11 @@ void main() {
       final field = find.byKey(const Key('story_history_field_amount'));
       expect(field, findsOneWidget);
       expect(t.widget<TextField>(field).controller!.text, '3');
+      expect(
+        t.widget<TextField>(field).decoration!.helperText,
+        contains('5'),
+        reason: 'the old value beside the new one',
+      );
       expect(await amount(t), const Money(500, 'USD'), reason: 'not yet');
 
       await t.tap(find.text(en.cancel));
@@ -221,6 +229,23 @@ void main() {
       await t.tap(find.byKey(const Key('story_history_save')));
       await ChatDesk.settle(t, rounds: 40);
       expect(await amount(t), const Money(300, 'USD'));
+      await end(t);
+    });
+
+    testWidgets('more than the order was said: no value, only the way', (
+      t,
+    ) async {
+      await start(t, [('coffee 5 dollars', null)]);
+      await say(t, 'change the coffee to 3 dollars and 50 cents');
+      expect(find.byKey(const Key('story_history_field_amount')), findsNothing);
+      expect(_pills(), findsOneWidget);
+      await t.ensureVisible(_pills());
+      await t.pump();
+      await t.tap(_pills());
+      await ChatDesk.settle(t, rounds: 30);
+      expect(find.byType(StoryHistoryScreen), findsOneWidget);
+      expect(find.byKey(const Key('story_history_field_amount')), findsNothing);
+      expect(await amount(t), const Money(500, 'USD'));
       await end(t);
     });
 
@@ -283,17 +308,19 @@ void main() {
   test('a new name as each language says it, or none', () {
     const said = {
       'change Netflix to Netflix family': 'Netflix family',
-      'ändere das Netflix in Kino': 'Kino',
-      'cambia Netflix por Cine': 'Cine',
-      'change Netflix en Cinéma': 'Cinéma',
-      'cambia Netflix in Cinema': 'Cinema',
-      'muda Netflix para Cinema': 'Cinema',
-      'zmień Netflix na Kino': 'Kino',
-      'ubah Netflix menjadi Bioskop': 'Bioskop',
-      "Netflix'i Sinema olarak değiştir": 'Sinema',
-      'Netflixを映画に変更': '映画',
-      'Netflix를 영화로 바꿔': '영화',
-      '把Netflix改成电影': '电影',
+      'ändere den Namen von Netflix in Kino': 'Kino',
+      'cambia el nombre de Netflix por Cine': 'Cine',
+      'change le nom de Netflix en Cinéma': 'Cinéma',
+      'cambia il nome di Netflix in Cinema': 'Cinema',
+      'muda o nome do Netflix para Cinema': 'Cinema',
+      'zmień nazwę Netflix na Kino': 'Kino',
+      'ubah nama Netflix menjadi Bioskop': 'Bioskop',
+      "Netflix'in adını Sinema olarak değiştir": 'Sinema',
+      'Netflixを「映画」に変更': '映画',
+      'Netflix를 "영화"로 바꿔': '영화',
+      '把Netflix改成“电影”': '电影',
+      // Without a word that calls it a name, a bare word may be anything.
+      'change Netflix to Cinema': null,
       'change Netflix': null,
       'change Netflix to 01.03.2029': null,
       'change HBO to Netflix family': null,
