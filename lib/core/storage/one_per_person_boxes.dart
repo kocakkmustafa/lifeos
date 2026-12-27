@@ -49,12 +49,21 @@ abstract final class OnePerPersonBoxes {
     );
   }
 
-  /// An entry of an account? The guest area does not count: its records are
-  /// asked for where they are. A box on the disk that is not open counts as
-  /// "yes".
-  static Future<bool> holdAccounts() async {
+  /// One that is on the disk and did not open may still hold an entry of
+  /// whoever is erased: the erase must not count as done.
+  static Future<bool> anyUnread() async {
+    for (final name in names) {
+      if (!Hive.isBoxOpen(name) && await Hive.boxExists(name)) return true;
+    }
+    return false;
+  }
+
+  /// An entry of an account other than [scope]? The guest area does not count:
+  /// its records are asked for where they are. A box on the disk that is not
+  /// open counts as "yes".
+  static Future<bool> holdOtherAccounts(String scope) async {
     bool account(Iterable<dynamic> keys) =>
-        keys.any((k) => k != ScopeService.guestScope);
+        keys.any((k) => k != ScopeService.guestScope && k != scope);
     return (Hive.isBoxOpen(_focusBox)
             ? account(Hive.box<dynamic>(_focusBox).keys)
             : await Hive.boxExists(_focusBox)) ||
