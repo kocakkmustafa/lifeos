@@ -1,14 +1,14 @@
 // L2-167: the approval screen names what leaves the phone in the person's
 // language. Every kind the app itself writes as a measurement has the app's
-// own word in every language; a name the person gave stays as given; a kind
-// with neither gives no word, so it does not go.
+// own word in every language; a kind without one gives no word, so it does
+// not go, also when the person named it.
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
+import 'package:lifeos/features/settings/mcp_snapshot_source.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Every kind literal a measurement writer of `lib/` names: `kind: 'x'`,
@@ -100,46 +100,13 @@ void main() {
     });
   }
 
-  test('the stored Turkish name is never the word in another language', () {
-    const stored = {
-      'mood': 'Ruh hali',
-      'energy': 'Enerji',
-      'anxiety': 'Kaygı',
-      'height': 'Boy',
-      'weight': 'Kilo',
-      'cycle_phase': 'Döngü fazı',
-    };
-    final en = lookupAppLocalizations(const Locale('en'));
-    for (final e in stored.entries) {
-      expect(
-        mcpKindWord(en, e.key, storedLabel: e.value, personNamed: true),
-        isNot(e.value),
-        reason: e.key,
-      );
+  test('L2-175: only the app\'s own words; a kind it has no word for, a '
+      'routine the person named too, gives none', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l10n = lookupAppLocalizations(locale);
+      expect(mcpKindWords(l10n, ['mood', 'routine_kosu', 'model_x']), {
+        'mood': l10n.brainMetricMood,
+      }, reason: '$locale');
     }
-  });
-
-  test('a name the person gave stays; an id without a word gives none', () {
-    final de = lookupAppLocalizations(const Locale('de'));
-    expect(
-      mcpKindWord(de, 'routine_kosu', storedLabel: 'Koşu', personNamed: true),
-      'Koşu',
-    );
-    // Not a name the person gave: no word, whatever is stored.
-    expect(mcpKindWord(de, 'model_x', storedLabel: 'Ölçüm'), isNull);
-    expect(mcpKindWord(de, 'routine_x', personNamed: true), isNull);
-    expect(
-      mcpKindWord(de, 'routine_x', storedLabel: 'routine_x', personNamed: true),
-      isNull,
-    );
-    expect(
-      mcpKindWord(de, 'routine_x', storedLabel: '  ', personNamed: true),
-      isNull,
-    );
-    // The app's word wins over a stored name, also the person's.
-    expect(
-      mcpKindWord(de, 'mood', storedLabel: 'Ruh hali', personNamed: true),
-      de.brainMetricMood,
-    );
   });
 }

@@ -24,9 +24,24 @@ const Map<McpCategory, String> kMcpSensitiveKey = {
 /// çıkmaz" der (`brainCycleOptInPrivacy`); sağlık seçilse de paylaşılmaz.
 const Set<String> kMcpNeverShared = {'cycle_phase'};
 
-/// Seçilebilir kategoriler: hassas olanlar yalnız K3'te açıksa.
-Set<McpCategory> allowedMcpCategories(Set<String> enabledSensitive) => {
+/// L2-175: whether the health area can be shared with an outside app at all.
+/// Closed in the first version, also for values the person typed.
+const bool kMcpHealthOpen = false;
+
+/// L2-175: the areas an outside app can be offered; a closed one is not shown
+/// and never in a scope.
+Set<McpCategory> offeredMcpCategories({bool healthOpen = kMcpHealthOpen}) => {
   for (final c in McpCategory.values)
+    if (healthOpen || c != McpCategory.health) c,
+};
+
+/// Seçilebilir kategoriler: hassas olanlar yalnız K3'te açıksa; kapalı alan
+/// ([offeredMcpCategories]) hiçbir zaman.
+Set<McpCategory> allowedMcpCategories(
+  Set<String> enabledSensitive, {
+  bool healthOpen = kMcpHealthOpen,
+}) => {
+  for (final c in offeredMcpCategories(healthOpen: healthOpen))
     if (!kMcpSensitiveKey.containsKey(c) ||
         enabledSensitive.contains(kMcpSensitiveKey[c]))
       c,
@@ -77,9 +92,35 @@ const Set<String> kMcpHealthPlatformSources = {
 bool _fromHealthPlatform(Object? v) =>
     v is String && kMcpHealthPlatformSources.contains(v);
 
+/// L2-175: the ways in through which the person gives a value themselves.
+/// A cell that names any other source (a file of another app, a source added
+/// later) is not shown to come from the person and stays out.
+const Set<String> kMcpOwnSources = {
+  'quick_capture',
+  'mood_checkin',
+  'routine',
+  'z_report_review',
+};
+
+/// L2-175: the mark of a day value that holds an entry read from a source
+/// (a health platform, a file), see `StoryDayCells`.
+const String kCellHoldsImported = 'imported';
+
+/// Whether [c] is not shown to be a value the person gave: read from a
+/// source, holding an entry that was, or fetched from a service.
+bool _notFromPerson(Cell c) {
+  final source = c.data['source'];
+  return c.data[kCellHoldsImported] == true ||
+      (source != null && !kMcpOwnSources.contains(source)) ||
+      c.data['sourceId'] != null ||
+      c.id.startsWith('src:') ||
+      c.provenance == Provenance.apiFetched;
+}
+
 /// L2-167: the kinds whose source chain holds a health platform, so they give
 /// no output at all. A cell counts when it names a platform source itself, or
-/// when it was written by a routine that a platform completes. A routine that
+/// when it was written by a routine that a platform completes. L2-175: so does
+/// one that came from a file or any other source ([kMcpOwnSources]). A routine that
 /// cannot be read any more counts too: what cannot be shown to come from the
 /// person stays out. [routineFromHealth] answers true, false or null
 /// (unknown).
@@ -95,7 +136,7 @@ Future<Set<String>> mcpPlatformHealthKinds(
     if (d['healthSource'] != null ||
         _fromHealthPlatform(d['source']) ||
         _fromHealthPlatform(d['sourceId']) ||
-        kMcpHealthPlatformSources.any((s) => c.id.startsWith('src:$s:'))) {
+        _notFromPerson(c)) {
       out.add(c.kind);
       continue;
     }
@@ -231,10 +272,13 @@ class McpTokenRecord {
   );
 }
 
+/// L2-175: the mark of a metric whose every value the person gave.
+const String kMcpOriginPerson = 'person';
+
 /// Seçili kategorilerin özeti: son [kMcpSnapshotDays] gün, metrik başına
 /// günlük değerler ve yalnız kapsam içindeki metrikleri bağlayan içgörüler
 /// (n, r, gecikme). Kapsam dışı metrik, mentör hafızası ve metin girmez.
-/// A kind goes only with its word in [labels] (see `mcpKindWord`).
+/// A kind goes only with its word in [labels] (see `mcpKindWords`).
 Map<String, Object?> buildMcpSnapshot({
   required Set<McpCategory> categories,
   required Map<String, Map<String, double>> byKindDay,
@@ -292,6 +336,8 @@ Map<String, Object?> buildMcpSnapshot({
     metrics[kind] = {
       'category': category.name,
       'label': label,
+      // L2-175: the server answers only with metrics that carry this mark.
+      'origin': kMcpOriginPerson,
       'days': Map.fromEntries(
         days.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
       ),

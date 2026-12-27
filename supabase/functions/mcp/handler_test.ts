@@ -1,6 +1,7 @@
 import {
   createMcpHandler,
   Dependencies,
+  NEVER_SHARED,
   parseToken,
   RATE_LIMIT_PER_MINUTE,
   Resolved,
@@ -25,11 +26,13 @@ const snapshot = {
     sleep: {
       category: "health",
       label: "Uyku",
+      origin: "person",
       days: { "2026-11-01": 7, "2026-11-02": 6 },
     },
     expense: {
       category: "finance",
       label: "Harcama",
+      origin: "person",
       days: { "2026-11-01": 85 },
     },
   },
@@ -406,4 +409,133 @@ Deno.test("methods that carry no data do not ask again", async () => {
     assert(res.status === 200, method);
   }
   assert(asked.length === 0);
+});
+
+// ── L2-175: only the person's own values, and no answer without its log line ─
+
+Deno.test("a metric that is not marked as the person's own never leaves", async () => {
+  const day = { "2026-11-01": 7777 };
+  const metric = (origin?: unknown) => ({
+    category: "health",
+    label: "Secret",
+    ...(origin === undefined ? {} : { origin }),
+    days: day,
+  });
+  const env = await seal({
+    ...snapshot,
+    metrics: {
+      ...snapshot.metrics,
+      unmarked: metric(),
+      imported: metric("import"),
+      fetched: metric(true),
+      // Marked, but of a kind that never leaves.
+      ...Object.fromEntries(
+        [...NEVER_SHARED].map((k) => [k, metric("person")]),
+      ),
+    },
+    insights: [
+      ...snapshot.insights,
+      ...["unmarked", "imported", "fetched", ...NEVER_SHARED].map((k) => ({
+        a: "sleep",
+        b: k,
+        r: 0.7777,
+        n: 9,
+        lagDays: 0,
+      })),
+    ],
+  });
+  const { handler } = await fixture(env);
+  const seen: string[] = [];
+  for (
+    const [name, args] of [
+      ["list_categories", {}],
+      ["get_daily_metrics", { category: "health" }],
+      ["get_daily_metrics", { category: "health", metric: "unmarked" }],
+      ["get_daily_metrics", { category: "health", metric: "steps" }],
+      ["get_insights", {}],
+    ] as const
+  ) {
+    const res = await handler(call(tool(name, args)));
+    assert(res.status === 200);
+    seen.push(await res.text());
+  }
+  const all = seen.join("\n");
+  assert(/Uyku/.test(all), "the person's own metric still goes");
+  assert(!/7777|Secret|unmarked|imported|fetched/.test(all), all);
+  for (const k of NEVER_SHARED) assert(!all.includes(k), k);
+  assert(NEVER_SHARED.has("cycle_phase") && NEVER_SHARED.has("steps"));
+});
+
+/** The order of the calls of one data answer; [log] and [recheck] may fail or
+ * change what they say from call to call. */
+async function ordered(over: {
+  log?: () => Promise<void>;
+  rechecks?: (string[] | null | Error)[];
+}) {
+  const env = await seal(snapshot);
+  const steps: string[] = [];
+  const logs: unknown[][] = [];
+  const rechecks = [...(over.rechecks ?? [])];
+  const handler = createMcpHandler({
+    resolve: async () => ({
+      keySha256: await sha(key),
+      categories: ["health", "finance"],
+      nonce: env.nonce,
+      ciphertext: env.ciphertext,
+      recentCalls: 0,
+    }),
+    recheck: () => {
+      steps.push("recheck");
+      const next = rechecks.length === 0
+        ? ["health", "finance"]
+        : rechecks.shift() as string[] | null | Error;
+      return next instanceof Error
+        ? Promise.reject(next)
+        : Promise.resolve(next);
+    },
+    log: (...a) => {
+      steps.push(`log ${a[4]}`);
+      logs.push(a);
+      return a[4] === "ok" && over.log ? over.log() : Promise.resolve();
+    },
+  });
+  const res = await handler(
+    call(tool("get_daily_metrics", { category: "health" })),
+  );
+  return { status: res.status, text: await res.text(), steps, logs };
+}
+
+Deno.test("the log line is written before the data leaves, and the access asked last", async () => {
+  const r = await ordered({});
+  assert(r.status === 200 && leaks(r.text), r.text);
+  assert(
+    JSON.stringify(r.steps) === '["recheck","log ok","recheck"]',
+    JSON.stringify(r.steps),
+  );
+  assert(
+    JSON.stringify(r.logs) ===
+      JSON.stringify([[tokenId, "get_daily_metrics", "health", 2, "ok"]]),
+  );
+});
+
+Deno.test("no log line, no answer", async () => {
+  const r = await ordered({ log: () => Promise.reject(new Error("down")) });
+  assert(r.status === 503 && !leaks(r.text), `${r.status} ${r.text}`);
+});
+
+Deno.test("ended, narrowed or unknown while the log line was written: no data", async () => {
+  const whole = ["health", "finance"];
+  for (
+    const [last, status, outcome] of [
+      [null, 401, "denied"],
+      [["finance"], 503, "error"],
+      [new Error("down"), 503, null],
+    ] as const
+  ) {
+    const r = await ordered({
+      rechecks: [whole, last as string[] | null | Error],
+    });
+    assert(r.status === status && !leaks(r.text), `${r.status} ${r.text}`);
+    if (outcome) assert(r.logs.at(-1)?.[4] === outcome);
+  }
 });

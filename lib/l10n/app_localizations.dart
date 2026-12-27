@@ -3484,7 +3484,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpApproveUnnamed.
   ///
   /// In en, this message translates to:
-  /// **'Some records have no name in your language, so they are not shared.'**
+  /// **'Some records are not shared: they have no name in your language, or only one you wrote yourself.'**
   String get mcpApproveUnnamed;
 
   /// No description provided for @educationPillPomodoro.
@@ -24951,6 +24951,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What the app has already read cannot be taken back.'**
   String get mcpApproveIrreversible;
+
+  /// No description provided for @mcpApproveCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} is in this country: {country}. What you allow leaves the app and goes there.'**
+  String mcpApproveCountry(String client, String country);
+
+  /// No description provided for @mcpApproveOwnTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'What {client} receives falls under its own terms, not those of LifeOS.'**
+  String mcpApproveOwnTerms(String client);
+
+  /// No description provided for @mcpApproveTrainingNo.
+  ///
+  /// In en, this message translates to:
+  /// **'By its terms, {client} does not train AI models on this data.'**
+  String mcpApproveTrainingNo(String client);
+
+  /// No description provided for @mcpApproveTrainingYes.
+  ///
+  /// In en, this message translates to:
+  /// **'By its terms, {client} may train AI models on this data.'**
+  String mcpApproveTrainingYes(String client);
+
+  /// No description provided for @mcpApproveTrainingChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'By its terms, you choose in the settings of {client} whether AI models may be trained on this data.'**
+  String mcpApproveTrainingChoice(String client);
+
+  /// No description provided for @mcpApproveTermsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Read its terms'**
+  String get mcpApproveTermsLink;
 
   /// No description provided for @mcpApproveAllow.
   ///

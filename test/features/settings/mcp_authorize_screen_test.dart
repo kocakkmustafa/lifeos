@@ -22,18 +22,28 @@ import 'package:lifeos/shared/design/life_kit.dart';
 
 const _resource = 'https://fixture.invalid/functions/v1/mcp';
 
+/// What the client's terms say of training.
+var _training = McpTraining.choice;
+
 class _Remote implements McpRemote {
   final asked = <String>[];
   final grants = <McpTokenRecord>[];
   @override
   bool get available => true;
   @override
-  Future<String?> clientName({
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
   }) async {
     asked.add(clientId);
-    return clientId == 'known-client' ? 'Known' : null;
+    return clientId == 'known-client'
+        ? McpClientFacts(
+            name: 'Known',
+            country: 'US',
+            terms: Uri.parse('https://client.example/terms'),
+            training: _training,
+          )
+        : null;
   }
 
   @override
@@ -162,6 +172,7 @@ Future<(_Remote, List<Uri>)> _pump(
             remote: remote,
             vault: _Vault(),
             consentGranted: () => consent,
+            isAdult: () => true,
             accountId: () => ref.read(consentAccountIdProvider),
           ),
         ),
@@ -189,11 +200,38 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Sensitive areas start off; the person's own areas are on.
-    final health = tester.widget<LifeChip>(
-      find.byKey(const ValueKey('mcp-approve-area-health')),
+    // L2-175: the country, whose terms hold, training, and the way there.
+    expect(
+      find.text(
+        'Known is in this country: United States. '
+        'What you allow leaves the app and goes there.',
+      ),
+      findsOneWidget,
     );
-    expect(health.selected, isFalse);
+    expect(
+      find.text(
+        'What Known receives falls under its own terms, not those of LifeOS.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'By its terms, you choose in the settings of Known whether AI models '
+        'may be trained on this data.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-terms')));
+    await tester.pumpAndSettle();
+    expect(opened, [Uri.parse('https://client.example/terms')]);
+    opened.clear();
+    // Sensitive areas start off; the person's own areas are on.
+    final finance = tester.widget<LifeChip>(
+      find.byKey(const ValueKey('mcp-approve-area-finance')),
+    );
+    expect(finance.selected, isFalse);
+    // L2-175: the health area is closed and not offered.
+    expect(find.byKey(const ValueKey('mcp-approve-area-health')), findsNothing);
     expect(
       tester
           .widget<LifeChip>(find.byKey(const ValueKey('mcp-approve-area-life')))
@@ -214,11 +252,6 @@ void main() {
     expect(find.text('What goes, day by day: Mood.'), findsOneWidget);
     expect(find.byKey(const ValueKey('mcp-approve-patterns')), findsNothing);
 
-    // Choosing health too still leaves the platform's sleep out.
-    await tester.tap(find.byKey(const ValueKey('mcp-approve-area-health')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Sleep'), findsNothing);
-
     final madeBefore = _made;
     await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
     await tester.pumpAndSettle();
@@ -235,6 +268,37 @@ void main() {
     );
     expect(find.byKey(const ValueKey('mcp-approve-done')), findsOneWidget);
   });
+
+  testWidgets('L2-175: a client that asks for health is not offered it', (
+    tester,
+  ) async {
+    final (remote, opened) = await _pump(
+      tester,
+      link: _link(extra: '&scope=read%3Ahealth%20read%3Alife'),
+    );
+    expect(find.byKey(const ValueKey('mcp-approve-area-health')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants.single.categories, {McpCategory.life});
+    expect(opened, hasLength(1));
+  });
+
+  for (final (training, says) in [
+    (
+      McpTraining.no,
+      'By its terms, Known does not train AI models on this data.',
+    ),
+    (McpTraining.yes, 'By its terms, Known may train AI models on this data.'),
+  ]) {
+    testWidgets('L2-175: training ${training.name} is said as it is', (
+      tester,
+    ) async {
+      _training = training;
+      addTearDown(() => _training = McpTraining.choice);
+      await _pump(tester, link: _link());
+      expect(find.text(says), findsOneWidget);
+    });
+  }
 
   testWidgets('deny answers access_denied; nothing is granted', (tester) async {
     final (remote, opened) = await _pump(tester, link: _link());
@@ -350,6 +414,7 @@ void main() {
               remote: _Remote(),
               vault: _Vault(),
               consentGranted: () => false,
+              isAdult: () => true,
               accountId: () => 'owner-a',
             ),
           ),

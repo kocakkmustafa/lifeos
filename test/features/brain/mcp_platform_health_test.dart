@@ -88,6 +88,41 @@ void main() {
     expect(kinds, containsAll(kMcpPlatformOnlyKinds));
   });
 
+  test('L2-175: a value the person did not give keeps its kind out, in every '
+      'area; the ways of the person stay', () async {
+    Future<Set<String>> out(Cell c) async => (await mcpPlatformHealthKinds([
+      c,
+    ], (_) async => false)).difference(kMcpPlatformOnlyKinds);
+    for (final data in <Map<String, Object?>>[
+      {'source': 'daylio'},
+      {'source': 'some_later_source'},
+      {'source': 7},
+      {'sourceId': 'daylio'},
+      {'source': 'quick_capture', kCellHoldsImported: true},
+    ]) {
+      expect(await out(_cell('c', 'mood', data)), {'mood'}, reason: '$data');
+    }
+    expect(await out(_cell('src:file:1', 'mood', const {})), {'mood'});
+    final fetched = Cell(
+      id: 'c',
+      family: CellFamily.measurement,
+      domain: LifeDomain.finance,
+      kind: 'spending',
+      label: 'spending',
+      occurredAt: _now,
+      recordedAt: _now,
+      provenance: Provenance.apiFetched,
+    );
+    expect(await out(fetched), {'spending'});
+    for (final own in <Object?>[null, ...kMcpOwnSources]) {
+      expect(
+        await out(_cell('c', 'mood', {'source': ?own})),
+        isEmpty,
+        reason: '$own',
+      );
+    }
+  });
+
   test('the routine of a cell is asked once', () async {
     var asked = 0;
     await mcpPlatformHealthKinds(

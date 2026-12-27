@@ -3,6 +3,8 @@
 // but the records): the app's word for a kind it writes, never the name it
 // once stored in Turkish; the name the person gave a routine as given; a raw
 // id without a word is not shown, does not go, and a plain sentence says so.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -98,10 +100,15 @@ class _Remote implements McpRemote {
   @override
   bool get available => true;
   @override
-  Future<String?> clientName({
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
-  }) async => 'Known';
+  }) async => McpClientFacts(
+    name: 'Known',
+    country: 'US',
+    terms: Uri.parse('https://client.example/terms'),
+    training: McpTraining.choice,
+  );
   @override
   Future<void> authorize({
     required McpAuthorizeRequest request,
@@ -202,14 +209,17 @@ void main() {
       final metrics = (summary['metrics']! as Map).cast<String, Map>();
       expect(
         metrics.keys,
-        unorderedEquals(['mood', 'anxiety', 'routine_kosu']),
+        // L2-175: the routine the person named stays here: its name is
+        // their own free text.
+        unorderedEquals(['mood', 'anxiety']),
       );
       final de = lookupAppLocalizations(const Locale('de'));
       expect(metrics['mood']!['label'], de.brainMetricMood);
       expect(metrics['anxiety']!['label'], de.brainMetricAnxiety);
-      expect(metrics['routine_kosu']!['label'], 'Koşu');
+      expect(jsonEncode(summary), isNot(contains('Koşu')));
+      expect(jsonEncode(summary), isNot(contains('routine_kosu')));
       final preview = c.read(mcpPreviewProvider);
-      expect((await preview({McpCategory.life}, 7)).withheld, 3);
+      expect((await preview({McpCategory.life}, 7)).withheld, 4);
       // Nothing withheld when every kind has a word.
       expect((await preview({McpCategory.health}, 7)).withheld, 0);
     },
@@ -243,6 +253,7 @@ void main() {
                 remote: remote,
                 vault: _Vault(),
                 consentGranted: () => true,
+                isAdult: () => true,
                 accountId: () => 'owner-a',
               ),
             ),
@@ -260,15 +271,21 @@ void main() {
       final kinds = tester
           .widget<Text>(find.byKey(const ValueKey('mcp-approve-kinds')))
           .data!;
-      final words = [l10n.brainMetricAnxiety, 'Koşu', l10n.brainMetricMood]
-        ..sort();
+      final words = [l10n.brainMetricAnxiety, l10n.brainMetricMood]..sort();
       expect(kinds, l10n.mcpApproveKinds(words.join(', ')));
       final shown = [
         for (final t in tester.widgetList<Text>(find.byType(Text)))
           t.data ?? '',
       ].join('\n');
       expect(shown, isNot(contains('model_x')));
-      for (final stored in ['Ölçüm', 'Sabah Rutini', 'İlk rutin', 'Eski ad']) {
+      for (final stored in [
+        'Ölçüm',
+        'Sabah Rutini',
+        'İlk rutin',
+        'Eski ad',
+        // As a row of the sample; the word itself begins another one.
+        'Koşu ·',
+      ]) {
         expect(shown, isNot(contains(stored)));
       }
       if (locale.languageCode != 'tr') {

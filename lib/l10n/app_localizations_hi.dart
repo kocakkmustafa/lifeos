@@ -1988,7 +1988,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'कुछ रिकॉर्ड का आपकी भाषा में कोई नाम नहीं है, इसलिए उन्हें साझा नहीं किया जाता।';
+      'कुछ रिकॉर्ड साझा नहीं किए जाते: आपकी भाषा में उनका कोई नाम नहीं है, या सिर्फ़ वह नाम है जो आपने खुद लिखा है।';
 
   @override
   String get educationPillPomodoro => 'पोमोडोरो';
@@ -14123,6 +14123,34 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get mcpApproveIrreversible =>
       'ऐप जो पहले पढ़ चुका है, उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client इस देश में है: $country। आप जिसकी अनुमति देते हैं, वह ऐप से बाहर वहाँ जाता है।';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client को जो मिलता है, उस पर LifeOS की नहीं, उसकी अपनी शर्तें लागू होती हैं।';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'अपनी शर्तों के अनुसार $client इस डेटा से AI मॉडल को प्रशिक्षित नहीं करता।';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'अपनी शर्तों के अनुसार $client इस डेटा से AI मॉडल को प्रशिक्षित कर सकता है।';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'उसकी शर्तों के अनुसार, इस डेटा से AI मॉडल को प्रशिक्षित किया जा सकता है या नहीं, यह आप $client की सेटिंग में चुनते हैं।';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'उसकी शर्तें पढ़ें';
 
   @override
   String get mcpApproveAllow => 'अनुमति दें';

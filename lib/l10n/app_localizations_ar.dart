@@ -1987,7 +1987,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'بعض السجلات ليس لها اسم بلغتك، لذلك لا تتم مشاركتها.';
+      'بعض السجلات لا تتم مشاركتها: ليس لها اسم بلغتك، أو لها فقط اسم كتبته بنفسك.';
 
   @override
   String get educationPillPomodoro => 'بومودورو';
@@ -14102,6 +14102,34 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mcpApproveIrreversible =>
       'لا يمكن استرجاع ما قرأه التطبيق بالفعل.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return 'يقع $client في هذا البلد: $country. ما تسمح به يغادر التطبيق ويُرسل إلى هناك.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'ما يستلمه $client يخضع لشروطه الخاصة، لا لشروط LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'وفقًا لشروطه، لا يدرّب $client نماذج الذكاء الاصطناعي على هذه البيانات.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'وفقًا لشروطه، قد يدرّب $client نماذج الذكاء الاصطناعي على هذه البيانات.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'وفقًا لشروطه، تختار في إعدادات $client ما إذا كان يجوز تدريب نماذج الذكاء الاصطناعي على هذه البيانات.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'قراءة شروطه';
 
   @override
   String get mcpApproveAllow => 'سماح';

@@ -1982,7 +1982,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Some records have no name in your language, so they are not shared.';
+      'Some records are not shared: they have no name in your language, or only one you wrote yourself.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14080,6 +14080,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mcpApproveIrreversible =>
       'What the app has already read cannot be taken back.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client is in this country: $country. What you allow leaves the app and goes there.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'What $client receives falls under its own terms, not those of LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'By its terms, $client does not train AI models on this data.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'By its terms, $client may train AI models on this data.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'By its terms, you choose in the settings of $client whether AI models may be trained on this data.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Read its terms';
 
   @override
   String get mcpApproveAllow => 'Allow';

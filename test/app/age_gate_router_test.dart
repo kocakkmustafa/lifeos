@@ -10,6 +10,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 
 Future<String> _resolve(WidgetTester t, GoRouter r, String path) async {
   await t.pumpWidget(const SizedBox());
@@ -32,6 +33,7 @@ void main() {
     WidgetTester t, {
     bool existing = false,
     bool nehir = false,
+    McpAuthorizeInbox? mcp,
   }) async {
     await t.runAsync(() async {
       dir = Directory.systemTemp.createTempSync('age_gate_router_');
@@ -41,7 +43,11 @@ void main() {
         await HiveService.writeOnboardingCompleted(true);
       }
     });
-    router = buildAppRouter(nehirEnabled: nehir);
+    router = buildAppRouter(
+      nehirEnabled: nehir,
+      mcpEnabled: mcp != null,
+      mcpInbox: mcp,
+    );
     addTearDown(router.dispose);
     addTearDown(() async {
       await Hive.close();
@@ -122,6 +128,23 @@ void main() {
     await t.runAsync(() => HiveService.writeAgeDeclaration('under18'));
     expect(await go(t, '/nehir'), '/age-gate');
     expect(await go(t, '/onboarding/transfer'), '/age-gate');
+  });
+
+  testWidgets('L2-175: a request for external access reaches the approval '
+      'only past the adult gate', (t) async {
+    final inbox = McpAuthorizeInbox();
+    await boot(t, existing: true, mcp: inbox);
+    const link =
+        'https://links.yulalab.com/lifeos/auth/mcp/authorize?client_id=c';
+    expect(await go(t, link), '/age-gate');
+    expect(await go(t, kMcpAuthorizePath), '/age-gate');
+    expect(await go(t, '/settings/mcp'), '/age-gate');
+    await t.runAsync(() => HiveService.writeAgeDeclaration('under18'));
+    expect(await go(t, link), '/age-gate');
+    expect(await go(t, kMcpAuthorizePath), '/age-gate');
+    expect(await go(t, '/settings/mcp'), '/age-gate');
+    await t.runAsync(() => HiveService.writeAgeDeclaration('adult'));
+    expect(await go(t, link), kMcpAuthorizePath);
   });
 
   testWidgets('beyansız /onboarding/transfer da kapıya gider', (t) async {

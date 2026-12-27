@@ -1992,7 +1992,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Beberapa catatan tidak punya nama dalam bahasamu, jadi tidak dibagikan.';
+      'Beberapa catatan tidak dibagikan: catatan itu tidak punya nama dalam bahasamu, atau hanya punya nama yang kamu tulis sendiri.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14149,6 +14149,34 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get mcpApproveIrreversible =>
       'Apa yang sudah dibaca aplikasi tidak bisa ditarik kembali.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client berada di negara ini: $country. Yang kamu izinkan keluar dari aplikasi dan dikirim ke sana.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'Yang diterima $client mengikuti ketentuannya sendiri, bukan ketentuan LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Menurut ketentuannya, $client tidak melatih model AI dengan data ini.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Menurut ketentuannya, $client dapat melatih model AI dengan data ini.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Menurut ketentuannya, kamu yang memilih di pengaturan $client apakah model AI boleh dilatih dengan data ini.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Baca ketentuannya';
 
   @override
   String get mcpApproveAllow => 'Izinkan';

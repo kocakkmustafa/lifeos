@@ -1893,7 +1893,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainMetricSpending => '支出';
 
   @override
-  String get mcpApproveUnnamed => '部分记录在你的语言中没有名称，因此不会被共享。';
+  String get mcpApproveUnnamed => '部分记录不会被共享：它们在你的语言中没有名称，或者只有你自己写的名称。';
 
   @override
   String get educationPillPomodoro => '番茄钟';
@@ -13519,6 +13519,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client 所在国家：$country。你允许共享的内容会离开本应用并发送到那里。';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client 收到的内容适用它自己的条款，而不是 LifeOS 的条款。';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return '根据其条款，$client 不会用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return '根据其条款，$client 可能会用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return '根据其条款，你可以在 $client 的设置中决定是否允许用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String get mcpApproveTermsLink => '阅读其条款';
 
   @override
   String get mcpApproveAllow => '允许';
@@ -21262,7 +21290,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainMetricSpending => '支出';
 
   @override
-  String get mcpApproveUnnamed => '部分记录在你的语言中没有名称，因此不会被共享。';
+  String get mcpApproveUnnamed => '部分记录不会被共享：它们在你的语言中没有名称，或者只有你自己写的名称。';
 
   @override
   String get educationPillPomodoro => '番茄钟';
@@ -32888,6 +32916,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client 所在国家：$country。你允许共享的内容会离开本应用并发送到那里。';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client 收到的内容适用它自己的条款，而不是 LifeOS 的条款。';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return '根据其条款，$client 不会用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return '根据其条款，$client 可能会用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return '根据其条款，你可以在 $client 的设置中决定是否允许用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String get mcpApproveTermsLink => '阅读其条款';
 
   @override
   String get mcpApproveAllow => '允许';

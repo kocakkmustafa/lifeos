@@ -99,6 +99,21 @@ void main() {
   });
 
   group('K3 kapsamı', () {
+    test(
+      'L2-175: the health area is closed, whatever the person turned on',
+      () {
+        const all = {'health', 'finance', 'relationships'};
+        expect(kMcpHealthOpen, isFalse);
+        expect(offeredMcpCategories(), isNot(contains(McpCategory.health)));
+        expect(allowedMcpCategories(all), isNot(contains(McpCategory.health)));
+        // Only the one switch closes it.
+        expect(
+          allowedMcpCategories(all, healthOpen: true),
+          McpCategory.values.toSet(),
+        );
+      },
+    );
+
     test('kapalı hassas kategori seçilemez', () {
       expect(allowedMcpCategories({'finance'}), {
         McpCategory.finance,
@@ -115,8 +130,18 @@ void main() {
         createdAt: _now,
         expiresAt: _now.add(const Duration(days: 7)),
       );
-      expect(r.effectiveCategories({'health'}), r.categories);
       expect(r.effectiveCategories(const {}), {McpCategory.education});
+      // L2-175: a closed area falls out of a grant that named it.
+      expect(r.effectiveCategories({'health'}), {McpCategory.education});
+      final money = McpTokenRecord(
+        tokenId: '0' * 32,
+        label: 'x',
+        categories: {McpCategory.finance, McpCategory.education},
+        createdAt: _now,
+        expiresAt: _now.add(const Duration(days: 7)),
+      );
+      expect(money.effectiveCategories({'finance'}), money.categories);
+      expect(money.effectiveCategories(const {}), {McpCategory.education});
     });
   });
 
@@ -127,6 +152,8 @@ void main() {
       expect(metrics.keys, ['sleep']);
       final sleep = metrics['sleep'] as Map;
       expect(sleep['label'], 'Uyku');
+      // L2-175: what the server asks of every metric.
+      expect(sleep['origin'], kMcpOriginPerson);
       expect(sleep['days'], {'2026-11-01': 7.0});
       // İçgörünün bir ucu kapsam dışında (finans): girmez.
       expect(s['insights'], isEmpty);

@@ -2004,7 +2004,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Algunos registros no tienen nombre en tu idioma, así que no se comparten.';
+      'Algunos registros no se comparten: no tienen nombre en tu idioma o solo tienen uno que escribiste tú.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14223,6 +14223,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get mcpApproveIrreversible =>
       'Lo que la app ya leyó no se puede deshacer.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client está en este país: $country. Lo que permitas sale de la app y va allí.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'Lo que reciba $client queda sujeto a sus propias condiciones, no a las de LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Según sus condiciones, $client no entrena modelos de IA con esos datos.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Según sus condiciones, $client puede entrenar modelos de IA con esos datos.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Según sus condiciones, en los ajustes de $client decides si puede entrenar modelos de IA con esos datos.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Leer sus condiciones';
 
   @override
   String get mcpApproveAllow => 'Permitir';
@@ -22408,7 +22436,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get mcpApproveUnnamed =>
-      'Algunos registros no tienen nombre en tu idioma, así que no se comparten.';
+      'Algunos registros no se comparten: no tienen nombre en tu idioma o solo tienen uno que escribiste tú.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -34627,6 +34655,34 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get mcpApproveIrreversible =>
       'Lo que la app ya leyó no se puede deshacer.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client está en este país: $country. Lo que permitas sale de la app y va allí.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'Lo que reciba $client queda sujeto a sus propias condiciones, no a las de LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Según sus condiciones, $client no entrena modelos de IA con esos datos.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Según sus condiciones, $client puede entrenar modelos de IA con esos datos.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Según sus condiciones, en los ajustes de $client decides si puede entrenar modelos de IA con esos datos.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Leer sus condiciones';
 
   @override
   String get mcpApproveAllow => 'Permitir';

@@ -1926,7 +1926,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainMetricSpending => '지출';
 
   @override
-  String get mcpApproveUnnamed => '일부 기록은 사용자의 언어로 된 이름이 없어 공유되지 않습니다.';
+  String get mcpApproveUnnamed =>
+      '일부 기록은 공유되지 않습니다. 사용자의 언어로 된 이름이 없거나 직접 쓴 이름만 있기 때문입니다.';
 
   @override
   String get educationPillPomodoro => '포모도로';
@@ -13712,6 +13713,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mcpApproveIrreversible => '앱이 이미 읽은 내용은 되돌릴 수 없습니다.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client의 소재 국가: $country. 허용한 내용은 앱을 벗어나 그곳으로 전송됩니다.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client에 전달된 내용에는 LifeOS가 아니라 해당 서비스의 약관이 적용됩니다.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return '약관에 따르면 $client에서는 이 데이터로 AI 모델을 학습시키지 않습니다.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return '약관에 따르면 $client에서 이 데이터로 AI 모델을 학습시킬 수 있습니다.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return '약관에 따르면 이 데이터로 AI 모델을 학습시켜도 되는지 $client 설정에서 직접 선택할 수 있습니다.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => '약관 읽기';
 
   @override
   String get mcpApproveAllow => '허용';

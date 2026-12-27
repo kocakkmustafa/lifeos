@@ -20,7 +20,7 @@ class _Remote implements McpRemote {
   @override
   bool get available => true;
   @override
-  Future<String?> clientName({
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
   }) async => null;
@@ -89,6 +89,7 @@ void main() {
               remote: remote,
               vault: _Vault(),
               consentGranted: () => true,
+              isAdult: () => true,
               accountId: () => 'owner-a',
             ),
           ),
@@ -135,6 +136,7 @@ void _l2177() {
               remote: const DisabledMcpRemote(),
               vault: const SecureMcpKeyVault(),
               consentGranted: () => false,
+              isAdult: () => true,
               accountId: () => null,
             ),
           ),

@@ -1978,7 +1978,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Bazı kayıtların senin dilinde bir adı yok, bu yüzden paylaşılmaz.';
+      'Bazı kayıtlar paylaşılmaz: senin dilinde bir adları yok ya da yalnız senin yazdığın bir ad taşıyorlar.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14042,6 +14042,34 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get mcpApproveIrreversible =>
       'Uygulamanın daha önce okuduğu geri alınamaz.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client şu ülkede: $country. İzin verdiklerin uygulamadan çıkıp oraya gider.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client aldığı veriye LifeOS\'un değil, kendi koşullarını uygular.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Kendi koşullarına göre $client bu veriyle yapay zekâ modeli eğitmez.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Kendi koşullarına göre $client bu veriyle yapay zekâ modeli eğitebilir.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Kendi koşullarına göre, bu veriyle yapay zekâ modeli eğitilip eğitilmeyeceğini $client ayarlarından sen seçersin.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Koşullarını oku';
 
   @override
   String get mcpApproveAllow => 'İzin ver';

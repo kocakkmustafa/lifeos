@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/crypto/mcp_code_grant.dart';
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
+import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
@@ -50,14 +52,64 @@ class McpConsentRequired extends McpUnavailable {
   const McpConsentRequired();
 }
 
+/// L2-175: what the recipient does with what it reads, by its own terms.
+enum McpTraining { no, yes, choice }
+
+/// L2-175: who receives the data, as entered on the server: shown before the
+/// approval. All of it or nothing: a client without a country, terms or the
+/// answer on training is not offered.
+class McpClientFacts {
+  const McpClientFacts({
+    required this.name,
+    required this.country,
+    required this.terms,
+    required this.training,
+  });
+
+  final String name;
+
+  /// ISO 3166 alpha-2 code, one the app has a name for.
+  final String country;
+
+  /// The recipient's own terms, https only.
+  final Uri terms;
+  final McpTraining training;
+
+  /// The server's answer; null when any part is missing or not readable.
+  static McpClientFacts? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final name = json['name'];
+    final country = json['country'];
+    final terms = Uri.tryParse('${json['termsUrl'] ?? ''}');
+    final training = McpTraining.values.asNameMap()[json['training']];
+    if (name is! String ||
+        name.trim().isEmpty ||
+        country is! String ||
+        !kNamedCountries.contains(country) ||
+        terms == null ||
+        terms.scheme != 'https' ||
+        terms.host.isEmpty ||
+        terms.userInfo.isNotEmpty ||
+        training == null) {
+      return null;
+    }
+    return McpClientFacts(
+      name: name,
+      country: country,
+      terms: terms,
+      training: training,
+    );
+  }
+}
+
 /// Sunucu ucu. Gerçek uygulama `lib/app/di/mcp_providers.dart`'da takılır
 /// (yayın bayrağı açıkken); kapalıyken [DisabledMcpRemote].
 abstract class McpRemote {
   bool get available;
 
-  /// L2-167: the client's name when the client is entered and [redirectUri]
-  /// is one of its return addresses; null for every refusal.
-  Future<String?> clientName({
+  /// L2-167: who the client is, when it is entered and [redirectUri] is one
+  /// of its return addresses; null for every refusal.
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
   });
@@ -90,7 +142,7 @@ class DisabledMcpRemote implements McpRemote {
   bool get available => false;
 
   @override
-  Future<String?> clientName({
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
   }) => Future.error(const McpUnavailable());
@@ -205,6 +257,7 @@ class McpConnectService {
     required this.vault,
     required this.consentGranted,
     required this.accountId,
+    required this.isAdult,
     this.store = const McpTokenStore(),
     DateTime Function()? clock,
     this.random,
@@ -216,6 +269,11 @@ class McpConnectService {
 
   /// L2-167: the signed-in account; null without a session.
   final String? Function() accountId;
+
+  /// L2-175: whether the person declared to be an adult on this device. The
+  /// router's age gate is the first lock, this is the second: without it no
+  /// client is named and nothing approved. Ending an access never asks.
+  final bool Function() isAdult;
   final McpRemote remote;
   final McpKeyVault vault;
   final McpTokenStore store;
@@ -228,15 +286,15 @@ class McpConnectService {
   /// retry after a lost answer gets the first one, and no second grant.
   final OneAnswerPerKey<McpApproval> _answers = OneAnswerPerKey();
 
-  /// The client's name for the approval screen, or null when the server does
-  /// not know the client with this return address. Without a consent nothing
-  /// is asked.
-  Future<String?> clientName(McpAuthorizeRequest request) async {
+  /// Who asks, for the approval screen, or null when the server does not know
+  /// the client with this return address. Without a consent nothing is asked.
+  Future<McpClientFacts?> clientFacts(McpAuthorizeRequest request) async {
+    if (!isAdult()) throw const McpUnavailable();
     if (!consentGranted()) throw const McpConsentRequired();
     if (!remote.available || accountId() == null) {
       throw const McpUnavailable();
     }
-    return remote.clientName(
+    return remote.clientFacts(
       clientId: request.clientId,
       redirectUri: request.redirectUri.toString(),
     );
@@ -255,6 +313,7 @@ class McpConnectService {
     required McpSnapshotSource snapshot,
     String? expectedOwner,
   }) async {
+    if (!isAdult()) throw const McpUnavailable();
     // The held answer belongs to one account and is given only while the
     // consent stands; a refused or failed attempt may be tried again.
     if (!consentGranted()) throw const McpConsentRequired();
@@ -572,11 +631,18 @@ final mcpRemoteProvider = Provider<McpRemote>(
   (ref) => const DisabledMcpRemote(),
 );
 
+/// L2-175: the age declaration of this device, read each time it is asked.
+final mcpIsAdultProvider = Provider<bool Function()>(
+  (ref) =>
+      () => HiveService.readAgeDeclaration() == 'adult',
+);
+
 final mcpConnectServiceProvider = Provider<McpConnectService>(
   (ref) => McpConnectService(
     remote: ref.watch(mcpRemoteProvider),
     vault: const SecureMcpKeyVault(),
     accountId: () => ref.read(consentAccountIdProvider),
+    isAdult: ref.watch(mcpIsAdultProvider),
     consentGranted: () => ref
         .read(consentSnapshotProvider)
         .isGranted(

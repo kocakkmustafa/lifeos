@@ -268,9 +268,9 @@ BEGIN
                           -- L2-167: the name of a known outside client for the
                           -- approval screen; reads mcp_private.clients only,
                           -- bound to auth.uid() and the account's consent, writes
-                          -- nothing (mcp_client_lookup_contract.sql). EXECUTE:
+                          -- nothing (mcp_client_facts_contract.sql). EXECUTE:
                           -- authenticated yes, anon/public no (asserted below).
-                          'mcp_client_lookup',
+                          'mcp_client_facts',
                           -- called only by the delete-account edge function with
                           -- the service role; closed-case body, EXECUTE revoked
                           -- from clients (delete_account_cleanup_rpc_contract.sql).
@@ -454,7 +454,7 @@ BEGIN
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
        WHERE ns.nspname = 'public'
          AND p.proname IN ('mcp_authorize', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
-                           'mcp_resolve', 'mcp_redeem', 'mcp_log', 'mcp_client_lookup',
+                           'mcp_resolve', 'mcp_redeem', 'mcp_log', 'mcp_client_facts',
                            'mcp_recheck')) <> 9 THEN
     RAISE EXCEPTION 'expected exactly 9 mcp_* functions in public; update this allowlist with the migration';
   END IF;
@@ -464,7 +464,7 @@ BEGIN
       JOIN pg_namespace ns ON ns.oid = p.pronamespace
      WHERE ns.nspname = 'public'
        AND p.proname IN ('mcp_authorize', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
-                         'mcp_resolve', 'mcp_redeem', 'mcp_log', 'mcp_client_lookup',
+                         'mcp_resolve', 'mcp_redeem', 'mcp_log', 'mcp_client_facts',
                          'mcp_recheck')
        AND has_function_privilege('anon', p.oid, 'EXECUTE')
   ) THEN

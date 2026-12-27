@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,64 +28,16 @@ final mcpLocalizationsProvider = Provider<AppLocalizations>((ref) {
   );
 });
 
-/// The word of every kind in [kinds] that has one ([mcpKindWord]): the app's
-/// own word, or the name the person gave a routine ([personNames]). A kind
-/// left out here does not go.
+/// The word of every kind in [kinds] that the app itself has a word for. A
+/// kind left out here does not go.
+///
+/// L2-175: a name the person wrote (their own routine's) never goes. It is
+/// free text that can tell of a closed area or of a crisis, and nothing here
+/// can judge that for certain; the kind with only such a name stays out.
 Map<String, String> mcpKindWords(
   AppLocalizations l10n,
   Iterable<String> kinds,
-  Map<String, String> personNames,
-) {
-  final words = <String, String>{};
-  for (final kind in kinds) {
-    final word = mcpKindWord(
-      l10n,
-      kind,
-      storedLabel: personNames[kind],
-      personNamed: personNames.containsKey(kind),
-    );
-    if (word != null) words[kind] = word;
-  }
-  return words;
-}
-
-/// L2-167: kind → the name the person gave the routine that writes it, read
-/// from the routine itself (its current name), never from a cell label. A
-/// routine made from a template or by the first-run setup carries a name the
-/// app wrote, so it names nothing here.
-Future<Map<String, String>> mcpPersonNamedKinds(
-  Iterable<Cell> cells,
-  Future<({String name, String? metadataJson})?> Function(String routineId)
-  routineById,
-) async {
-  final names = <String, String>{};
-  final seen = <String>{};
-  for (final c in cells) {
-    final id = c.data['routineId'];
-    if (id is! String || !seen.add('${c.kind}\n$id')) continue;
-    final r = await routineById(id);
-    if (r == null || !mcpRoutineNamedByPerson(r.metadataJson)) continue;
-    final name = r.name.trim();
-    if (name.isEmpty) continue;
-    // Two routines behind one kind: the first name in a stable order.
-    final had = names[c.kind];
-    if (had == null || name.compareTo(had) < 0) names[c.kind] = name;
-  }
-  return names;
-}
-
-/// Whether a routine's name came from the person: not from a template and
-/// not from the first-run setup.
-bool mcpRoutineNamedByPerson(String? metadataJson) {
-  if (metadataJson == null || metadataJson.trim().isEmpty) return true;
-  try {
-    final m = jsonDecode(metadataJson);
-    if (m is! Map) return true;
-    return !m.containsKey('templateSource') && m['source'] != 'onboarding_v2';
-  } on FormatException {
-    return false;
-  }
-}
+) => {for (final kind in kinds) kind: ?canonicalInsightLabel(l10n, kind)};
 
 /// What the approval screen shows and what is sealed: the summary, and how
 /// many kinds of the scope have records but no word, so they do not go. Both
@@ -114,16 +65,9 @@ final mcpPreviewProvider =
               ? null
               : healthHintForMetadata(r.id, r.metadataJson) != null;
         });
-        final names = await mcpPersonNamedKinds(cells, (id) async {
-          final r = await routines.byId(id);
-          return r == null
-              ? null
-              : (name: r.name, metadataJson: r.metadataJson);
-        });
         final words = mcpKindWords(
           ref.read(mcpLocalizationsProvider),
           view.byKindDay.keys,
-          names,
         );
         final now = DateTime.now();
         final summary = await buildMcpSummary(

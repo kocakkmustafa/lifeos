@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:lifeos/app/routes/consent_route_path.dart';
 
 import 'package:lifeos/config/supabase_config.dart';
+import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
@@ -52,7 +53,8 @@ class McpAuthorizeScreen extends ConsumerStatefulWidget {
 class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
   _Stage _stage = _Stage.loading;
   McpAuthorizeRequest? _request;
-  String _client = '';
+  McpClientFacts? _facts;
+  String get _client => _facts?.name ?? '';
 
   /// The account the request was shown to; another one never approves it.
   String? _shownTo;
@@ -85,14 +87,14 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
     final (request, _) = parseMcpAuthorizeRequest(uri, resource: resource);
     if (request == null) return _set(_Stage.refused);
     try {
-      final name = await ref
+      final facts = await ref
           .read(mcpConnectServiceProvider)
-          .clientName(request);
-      if (name == null) return _set(_Stage.refused);
+          .clientFacts(request);
+      if (facts == null) return _set(_Stage.refused);
       final enabled = await ref.read(memoryCategoryPreferencesProvider.future);
       final allowed = allowedMcpCategories(enabled);
       _request = request;
-      _client = name;
+      _facts = facts;
       _shownTo = ref.read(consentAccountIdProvider);
       // Sensitive areas start off; a named area is chosen only if allowed.
       _chosen.addAll({
@@ -197,6 +199,49 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
     McpCategory.life => l10n.settingsDomainLife,
   };
 
+  /// L2-175: where the recipient is, that its own terms hold there, what it
+  /// does with the data for training, and the way to those terms.
+  List<Widget> _recipient(BuildContext context, AppLocalizations l10n) {
+    final facts = _facts!;
+    final country = countryName(l10n, facts.country) ?? facts.country;
+    return [
+      const SizedBox(height: 12),
+      Text(
+        l10n.mcpApproveCountry(facts.name, country),
+        key: const ValueKey('mcp-approve-country'),
+        style: LifeType.body(context),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        l10n.mcpApproveOwnTerms(facts.name),
+        key: const ValueKey('mcp-approve-own-terms'),
+        style: LifeType.body(context),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        switch (facts.training) {
+          McpTraining.no => l10n.mcpApproveTrainingNo(facts.name),
+          McpTraining.yes => l10n.mcpApproveTrainingYes(facts.name),
+          McpTraining.choice => l10n.mcpApproveTrainingChoice(facts.name),
+        },
+        key: const ValueKey('mcp-approve-training'),
+        style: LifeType.body(context),
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: SizedBox(
+          height: kLifeTouchTarget,
+          child: TextButton(
+            key: const ValueKey('mcp-approve-terms'),
+            onPressed: () =>
+                unawaited(ref.read(mcpAnswerLauncherProvider)(facts.terms)),
+            child: Text(l10n.mcpApproveTermsLink),
+          ),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -247,9 +292,10 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
     final enabled =
         ref.watch(memoryCategoryPreferencesProvider).value ?? const {};
     final allowed = allowedMcpCategories(enabled);
+    // L2-175: a closed area is not shown, even when the client asks for it.
     final offered = request.askedCategories.isEmpty
-        ? McpCategory.values.toSet()
-        : request.askedCategories;
+        ? offeredMcpCategories()
+        : offeredMcpCategories().intersection(request.askedCategories);
     Widget label(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
       child: Semantics(
@@ -268,6 +314,7 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
           l10n.mcpApproveWho(_client, request.returnHost),
           style: LifeType.body(context),
         ),
+        ..._recipient(context, l10n),
         label(l10n.mcpCategoriesLabel),
         Wrap(
           spacing: 8,
