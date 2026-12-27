@@ -482,7 +482,7 @@
   "aiReportReasonUnhelpful": "काम का नहीं",
   "aiReportReasonOther": "अन्य",
   "aiReportNoteHint": "जानकारी जोड़ें (वैकल्पिक)",
-  "aiReportSubmit": "रिपोर्ट जमा करें",
+  "aiReportSubmit": "रिपोर्ट सहेजें",
   "aiReportSaved": "धन्यवाद — आपकी रिपोर्ट इस डिवाइस पर सहेज दी गई है।",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2381,9 +2381,9 @@
   "settingsRowArchiveSub": "सभी मासिक रिपोर्ट",
   "settingsSectionDiagnostics": "तकनीकी जाँच",
   "settingsRowDiagnosticsTitle": "तकनीकी जाँच",
-  "settingsRowDiagnosticsSub": "ऐप की स्थिति के लॉग, क्रैश रिपोर्ट",
-  "settingsRowHealthLogsTitle": "ऐप की स्थिति के लॉग",
-  "settingsRowHealthLogsSub": "ऐप की स्थिति की विस्तृत डायरी",
+  "settingsRowDiagnosticsSub": "ऐप लॉग, क्रैश रिपोर्ट",
+  "settingsRowHealthLogsTitle": "ऐप लॉग",
+  "settingsRowHealthLogsSub": "ऐप का विस्तृत तकनीकी लॉग",
   "settingsRowPrivacyTitle": "गोपनीयता",
   "settingsRowPrivacySub": "डेटा के नियंत्रण और वैकल्पिक क्रैश रिपोर्ट",
   "settingsRowPrivacyPolicyTitle": "गोपनीयता नीति",
@@ -2914,7 +2914,7 @@
       "missedDays": {}
     }
   },
-  "programsWeeklyLetterHigh": "सप्ताह {week} पूरा हो गया और आपने लगभग हर दिन पूरा किया ({days}/7)। आप “{program}” की लय में ढल रहे हैं — याद रखें कि इस सप्ताह जिस काम को आपने छोड़ दिया, वह पहले कितना मुश्किल लगता था। पिछले सप्ताह यह दूर लग सकता था; अब यह आदत बन रहा है। यह रफ़्तार बहुत अच्छी है।",
+  "programsWeeklyLetterHigh": "सप्ताह {week} पूरा हो गया और आपने लगभग हर दिन पूरा किया ({days}/7)। आप “{program}” की लय में ढल रहे हैं — याद रखें कि यह पहले कितना मुश्किल लगता था। पिछले सप्ताह यह दूर लग सकता था; अब यह आदत बन रहा है। यह रफ़्तार बहुत अच्छी है।",
   "@programsWeeklyLetterHigh": {
     "placeholders": {
       "week": {},
@@ -4665,9 +4665,9 @@
   "searchCategoryArchived": "संग्रहीत",
   "searchCategoryActive": "सक्रिय",
   "searchErrorTitle": "खोज लोड नहीं हो सकी",
-  "healthLogsTitle": "स्वास्थ्य लॉग",
+  "healthLogsTitle": "ऐप लॉग",
   "healthLogsLoadingTitle": "लॉग लोड हो रहे हैं",
-  "healthLogsLoadingMessage": "हाल के स्वास्थ्य लॉग लाए जा रहे हैं...",
+  "healthLogsLoadingMessage": "हाल के ऐप लॉग लाए जा रहे हैं...",
   "healthLogsErrorTitle": "लॉग लोड नहीं हो सके",
   "healthLogsRetry": "फिर कोशिश करें",
   "healthLogsFilterAll": "सभी",
@@ -4686,7 +4686,7 @@
     }
   },
   "healthLogsEmptyTitle": "अभी कोई लॉग नहीं है",
-  "healthLogsEmptyMessage": "स्वास्थ्य लॉग यहाँ दिखेंगे।",
+  "healthLogsEmptyMessage": "ऐप लॉग यहाँ दिखेंगे।",
   "healthLogsEmptyFilterTitle": "इस फ़िल्टर के लिए कोई लॉग नहीं है",
   "healthLogsEmptyFilterMessage": "दूसरा फ़िल्टर आज़माएँ।",
   "healthLogsSnackCopied": "कॉपी हो गया",
@@ -4700,8 +4700,8 @@
     }
   },
   "healthLogsExportFailed": "निर्यात विफल रहा",
-  "healthLogsClearDialogTitle": "सभी स्वास्थ्य लॉग साफ़ करें?",
-  "healthLogsClearDialogBody": "इससे सभी लॉग स्थायी रूप से हट जाएँगे।",
+  "healthLogsClearDialogTitle": "सभी ऐप लॉग साफ़ करें?",
+  "healthLogsClearDialogBody": "इससे सभी ऐप लॉग स्थायी रूप से हट जाएँगे।",
   "healthLogsDialogCancel": "रद्द करें",
   "healthLogsDialogClear": "साफ़ करें",
   "healthLogsSnackCleared": "लॉग साफ़ हो गए",

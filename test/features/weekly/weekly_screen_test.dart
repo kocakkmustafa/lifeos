@@ -166,7 +166,7 @@ void main() {
     await moveCursor(tester);
 
     expect(find.text('Odak süresi'), findsOneWidget);
-    expect(find.text('2s 20d'), findsOneWidget); // 140 dk
+    expect(find.text('2 sa 20 dk'), findsOneWidget); // 140 dk
   });
 
   testWidgets('hizalama günleri "Hizalama" satırını doldurur', (tester) async {
@@ -261,11 +261,11 @@ void main() {
       await moveCursor(tester);
 
       expect(
-        find.text('HAFTALIK REFLEKSİYON'),
+        find.text('HAFTALIK YANSIMA'),
         findsNothing,
         reason: 'üreticisi koşamayan bölüm vaat üretmemeli',
       );
-      expect(find.textContaining('Henüz refleksiyon yok'), findsNothing);
+      expect(find.textContaining('Henüz yansıma yok'), findsNothing);
     },
   );
 
@@ -284,7 +284,7 @@ void main() {
     );
     await moveCursor(tester);
 
-    expect(find.text('HAFTALIK REFLEKSİYON'), findsOneWidget);
+    expect(find.text('HAFTALIK YANSIMA'), findsOneWidget);
     expect(find.text('Eski build içgörüsü.'), findsOneWidget);
   });
 

@@ -1235,7 +1235,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiReportNoteHint => '詳細を追加（任意）';
 
   @override
-  String get aiReportSubmit => '報告を送信';
+  String get aiReportSubmit => '報告を保存';
 
   @override
   String get aiReportSaved => 'ありがとうございます。報告をこの端末に保存しました。';

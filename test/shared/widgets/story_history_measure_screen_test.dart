@@ -102,7 +102,7 @@ void main() {
     (lang: 'en', text: 'dün 2 litre su içtim', want: '2,000 ml water'),
     (lang: 'tr', text: 'dün gece 7 saat uyudum', want: '7 sa'),
     (lang: 'en', text: 'dün gece 7 saat uyudum', want: '7 h'),
-    (lang: 'ar', text: 'dün gece 7 saat uyudum', want: '7 ساعة'),
+    (lang: 'ar', text: 'dün gece 7 saat uyudum', want: '7 س'),
   ]) {
     testWidgets('${c.lang}: "${c.text}" shows ${c.want}', (t) async {
       await t.runAsync(() => save(c.text));
@@ -110,6 +110,8 @@ void main() {
       final all = shown(t);
       noObjectText(all);
       expect(all, contains(c.want));
+      // The short sign, not the word, which would need a plural form.
+      expect(all.contains('ساعة'), isFalse, reason: all);
     });
   }
 

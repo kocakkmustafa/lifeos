@@ -482,7 +482,7 @@
   "aiReportReasonUnhelpful": "도움이 되지 않음",
   "aiReportReasonOther": "기타",
   "aiReportNoteHint": "자세한 내용 추가(선택 사항)",
-  "aiReportSubmit": "신고 제출",
+  "aiReportSubmit": "신고 저장",
   "aiReportSaved": "감사합니다. 신고 내용을 이 기기에 저장했습니다.",
   "@brainSettingsCellCountReadError": {
     "placeholders": {

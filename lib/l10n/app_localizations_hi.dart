@@ -1282,7 +1282,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get aiReportNoteHint => 'जानकारी जोड़ें (वैकल्पिक)';
 
   @override
-  String get aiReportSubmit => 'रिपोर्ट जमा करें';
+  String get aiReportSubmit => 'रिपोर्ट सहेजें';
 
   @override
   String get aiReportSaved =>
@@ -6248,13 +6248,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => 'तकनीकी जाँच';
 
   @override
-  String get settingsRowDiagnosticsSub => 'ऐप की स्थिति के लॉग, क्रैश रिपोर्ट';
+  String get settingsRowDiagnosticsSub => 'ऐप लॉग, क्रैश रिपोर्ट';
 
   @override
-  String get settingsRowHealthLogsTitle => 'ऐप की स्थिति के लॉग';
+  String get settingsRowHealthLogsTitle => 'ऐप लॉग';
 
   @override
-  String get settingsRowHealthLogsSub => 'ऐप की स्थिति की विस्तृत डायरी';
+  String get settingsRowHealthLogsSub => 'ऐप का विस्तृत तकनीकी लॉग';
 
   @override
   String get settingsRowPrivacyTitle => 'गोपनीयता';
@@ -7357,7 +7357,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'सप्ताह $week पूरा हो गया और आपने लगभग हर दिन पूरा किया ($days/7)। आप “$program” की लय में ढल रहे हैं — याद रखें कि इस सप्ताह जिस काम को आपने छोड़ दिया, वह पहले कितना मुश्किल लगता था। पिछले सप्ताह यह दूर लग सकता था; अब यह आदत बन रहा है। यह रफ़्तार बहुत अच्छी है।';
+    return 'सप्ताह $week पूरा हो गया और आपने लगभग हर दिन पूरा किया ($days/7)। आप “$program” की लय में ढल रहे हैं — याद रखें कि यह पहले कितना मुश्किल लगता था। पिछले सप्ताह यह दूर लग सकता था; अब यह आदत बन रहा है। यह रफ़्तार बहुत अच्छी है।';
   }
 
   @override
@@ -11004,14 +11004,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchErrorTitle => 'खोज लोड नहीं हो सकी';
 
   @override
-  String get healthLogsTitle => 'स्वास्थ्य लॉग';
+  String get healthLogsTitle => 'ऐप लॉग';
 
   @override
   String get healthLogsLoadingTitle => 'लॉग लोड हो रहे हैं';
 
   @override
-  String get healthLogsLoadingMessage =>
-      'हाल के स्वास्थ्य लॉग लाए जा रहे हैं...';
+  String get healthLogsLoadingMessage => 'हाल के ऐप लॉग लाए जा रहे हैं...';
 
   @override
   String get healthLogsErrorTitle => 'लॉग लोड नहीं हो सके';
@@ -11049,7 +11048,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthLogsEmptyTitle => 'अभी कोई लॉग नहीं है';
 
   @override
-  String get healthLogsEmptyMessage => 'स्वास्थ्य लॉग यहाँ दिखेंगे।';
+  String get healthLogsEmptyMessage => 'ऐप लॉग यहाँ दिखेंगे।';
 
   @override
   String get healthLogsEmptyFilterTitle => 'इस फ़िल्टर के लिए कोई लॉग नहीं है';
@@ -11072,11 +11071,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthLogsExportFailed => 'निर्यात विफल रहा';
 
   @override
-  String get healthLogsClearDialogTitle => 'सभी स्वास्थ्य लॉग साफ़ करें?';
+  String get healthLogsClearDialogTitle => 'सभी ऐप लॉग साफ़ करें?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'इससे सभी लॉग स्थायी रूप से हट जाएँगे।';
+      'इससे सभी ऐप लॉग स्थायी रूप से हट जाएँगे।';
 
   @override
   String get healthLogsDialogCancel => 'रद्द करें';

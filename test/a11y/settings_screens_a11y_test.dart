@@ -126,12 +126,12 @@ final _ekranlar = <String, _Pompa>{
     // Son bölümün satırı: tüm liste çizildi.
     () => expect(find.text(_tr.settingsRowPlansTitle), findsOneWidget),
   ),
-  'Verileriniz': _ekran(
+  'Verilerin': _ekran(
     () => const YourDataScreen(),
     () => [],
     () => expect(find.text('Gizlilik politikası'), findsOneWidget),
   ),
-  'Senkron yedekleri': _ekran(
+  'Eşitleme yedekleri': _ekran(
     () => const SyncBackupsScreen(),
     () => [],
     () => expect(find.textContaining('Henüz yedek yok'), findsOneWidget),

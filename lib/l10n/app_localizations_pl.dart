@@ -1292,7 +1292,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get aiReportNoteHint => 'Dodaj szczegóły (opcjonalnie)';
 
   @override
-  String get aiReportSubmit => 'Złóż zgłoszenie';
+  String get aiReportSubmit => 'Zapisz zgłoszenie';
 
   @override
   String get aiReportSaved =>
@@ -7379,7 +7379,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'Tydzień $week zakończony — oznaczono prawie każdy dzień ($days/7). Wchodzisz w rytm programu „$program” — pamiętaj, jak trudne wydawało się kiedyś to, z czego rezygnujesz w tym tygodniu. W zeszłym tygodniu mogło to być odległe; teraz staje się nawykiem. To wspaniałe tempo.';
+    return 'Tydzień $week zakończony — oznaczono prawie każdy dzień ($days/7). Wchodzisz w rytm programu „$program” — pamiętaj, jak trudne kiedyś się to wydawało. W zeszłym tygodniu mogło się to wydawać odległe; teraz staje się nawykiem. To wspaniałe tempo.';
   }
 
   @override

@@ -1238,7 +1238,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aiReportNoteHint => '자세한 내용 추가(선택 사항)';
 
   @override
-  String get aiReportSubmit => '신고 제출';
+  String get aiReportSubmit => '신고 저장';
 
   @override
   String get aiReportSaved => '감사합니다. 신고 내용을 이 기기에 저장했습니다.';

@@ -139,11 +139,11 @@ void main() {
     );
     expect(
       l10n.healthInsightFitnessActionStep1,
-      "Busca realizar 150 min o más de actividad moderada por semana (WHO)",
+      'Busca realizar 150 min o más de actividad moderada por semana (OMS)',
     );
     expect(
       l10n.healthInsightStrengthActionStep1,
-      "Busca entrenar fuerza 2 o más días por semana (WHO)",
+      'Busca entrenar fuerza 2 o más días por semana (OMS)',
     );
     expect(
       l10n.healthInsightSleepActionStep1,

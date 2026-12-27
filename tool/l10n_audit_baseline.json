@@ -5,35 +5,35 @@
    "arb-placeholder": 0,
    "arb-plural": 0,
    "arb-same-as-en": 24,
-   "arb-same-neutral": 14
+   "arb-same-neutral": 12
   },
   "de": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
    "arb-same-as-en": 161,
-   "arb-same-neutral": 17
+   "arb-same-neutral": 15
   },
   "es": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 106,
-   "arb-same-neutral": 19
+   "arb-same-as-en": 110,
+   "arb-same-neutral": 17
   },
   "es_419": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 106,
-   "arb-same-neutral": 19
+   "arb-same-as-en": 110,
+   "arb-same-neutral": 17
   },
   "fr": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 200,
-   "arb-same-neutral": 15
+   "arb-same-as-en": 201,
+   "arb-same-neutral": 13
   },
   "hi": {
    "arb-missing": 0,
@@ -53,7 +53,7 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 123,
+   "arb-same-as-en": 126,
    "arb-same-neutral": 22
   },
   "ja": {
@@ -81,21 +81,21 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 104,
-   "arb-same-neutral": 18
+   "arb-same-as-en": 106,
+   "arb-same-neutral": 19
   },
   "pt_BR": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 104,
-   "arb-same-neutral": 18
+   "arb-same-as-en": 106,
+   "arb-same-neutral": 19
   },
   "tr": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 6,
-   "arb-same-as-en": 76,
+   "arb-same-as-en": 75,
    "arb-same-neutral": 14
   },
   "zh": {
@@ -113,7 +113,7 @@
    "arb-same-neutral": 13
   }
  },
- "arb_keys": 5678,
+ "arb_keys": 5787,
  "code-bilingual": {},
  "code-english-only-table": {
   "lib/features/templates/data/template_l10n.dart": 342
@@ -157,10 +157,10 @@
   "arb-missing": 0,
   "arb-placeholder": 0,
   "arb-plural": 6,
-  "arb-same-as-en": 1403,
+  "arb-same-as-en": 1418,
   "code-bilingual": 0,
   "code-lang-branch": 8,
   "code-lang-table": 6,
-  "code-literal": 233
+  "code-literal": 234
  }
 }

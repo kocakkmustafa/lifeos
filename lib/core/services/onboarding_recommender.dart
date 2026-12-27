@@ -91,7 +91,7 @@ class OnboardingRecommender {
           rationale:
               'Uykuda en güçlü kaldıraç düzenliliktir (Windred 2023): sabit '
               'uyku takvimi + sabah ışığı sirkadiyen ritmi sabitler.'
-              '${prefersStructure ? ' 7 günlük Uyku Reset programı bu temeli adım adım kurar.' : ''}',
+              '${prefersStructure ? ' 7 Günlük Uyku Yenilenmesi programı bu temeli adım adım kurar.' : ''}',
         );
       case OnboardingFocus.fitness:
         return OnboardingRecommendation(

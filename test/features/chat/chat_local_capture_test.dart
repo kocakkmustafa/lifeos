@@ -270,7 +270,7 @@ void main() {
   for (final (lang, text) in [
     ('tr', 'biraz su içtim'),
     ('tr', 'market harcaması yaptım'),
-    ('tr', 'ruh halimi kaydet'),
+    ('tr', 'Kaydet: ruh halim'),
     ('en', 'I spent some money on groceries'),
     ('en', 'slept a lot'),
     ('en', 'log my mood'),

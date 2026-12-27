@@ -71,7 +71,7 @@ class HabitTemplates {
     items: [
       TemplateItem(
         name: '1. Hareket',
-        detail: '2 dk yürüyüş veya 10 push-up',
+        detail: '2 dk yürüyüş veya 10 şınav',
         note: 'Sabah ilk şey. Asıl iş hareketi başlatmak.',
       ),
       TemplateItem(
@@ -97,8 +97,7 @@ class HabitTemplates {
     title: 'Miracle Morning (SAVERS)',
     subtitle: 'Hal Elrod · Sabah 60 dk rutini',
     description:
-        '6 alışkanlık (SAVERS): Silence, Affirmations, Visualization, '
-        'Exercise, Reading, Scribing. Her biri 10 dk. Toplam 60 dk sabah.',
+        '6 alışkanlık (SAVERS): Silence (sessizlik), Affirmations (olumlama), Visualization (görselleştirme), Exercise (egzersiz), Reading (okuma), Scribing (yazma). Her biri 10 dk. Toplam 60 dk sabah.',
     rationale:
         'Erken kalkmak motivasyon değil sistem. 6 alışkanlık tetikleyici '
         'zinciri oluşturur — birini yapmak diğerini başlatır. '
@@ -106,7 +105,7 @@ class HabitTemplates {
     icon: Icons.wb_sunny_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.intermediate,
-    duration: '30 gün challenge',
+    duration: '30 günlük meydan okuma',
     metadata: {'framework': 'SAVERS', 'totalMinutes': 60},
     items: [
       TemplateItem(name: 'S — Silence', detail: '10 dk meditasyon/sessizlik'),
@@ -123,9 +122,7 @@ class HabitTemplates {
     title: '75 Hard Challenge',
     subtitle: 'Andy Frisella · Mental dayanıklılık',
     description:
-        '75 gün boyunca her gün: 2× 45 dk antrenman (1 outdoor), diet, '
-        '4L su, 10 sayfa nonfic okuma, progress foto. Tek gün kaçırırsan '
-        'gün 1\'den başla.',
+        "75 gün boyunca her gün: 2× 45 dk antrenman (1'i açık havada), diyet, 4 L su, 10 sayfa kurgu dışı okuma, gelişim fotoğrafı. Tek gün kaçırırsan gün 1'den başla.",
     rationale:
         'Mental dayanıklılık + disiplin çekirdek programı. Mağlubiyet '
         'kabul edilmiyor — sıfırlama mekanizması davranışı kemikleştiriyor. '
@@ -169,7 +166,7 @@ class HabitTemplates {
       TemplateItem(
         name: '2. Bir diyet',
         detail: 'Seçtiğin diyete %100 sadakat',
-        note: 'Alkol yok. Cheat yok.',
+        note: 'Alkol yok. Kaçamak yok.',
       ),
       TemplateItem(
         name: '3. 4L su',
@@ -182,7 +179,7 @@ class HabitTemplates {
         note: 'Sesli kitap sayılmaz.',
       ),
       TemplateItem(
-        name: '5. Progress foto',
+        name: '5. Gelişim fotoğrafı',
         detail: 'Her gün ayna selfie',
         note: 'Aynı pozisyon, aynı ışık.',
       ),
@@ -192,14 +189,11 @@ class HabitTemplates {
   static final _tinyHabits = const PresetTemplate(
     id: 'tiny_habits',
     title: 'Tiny Habits (BJ Fogg)',
-    subtitle: 'Stanford davranış lab — ufak adımlar',
+    subtitle: 'Stanford davranış laboratuvarı — ufak adımlar',
     description:
-        'Her alışkanlığı ABSOLUTE minimum versiyona indir: "1 push-up", '
-        '"1 sayfa", "1 dakika". Sonra zafer dansı (kutlama) yap.',
+        'Her alışkanlığı MUTLAK en küçük haline indir: "1 şınav", "1 sayfa", "1 dakika". Sonra zafer dansı (kutlama) yap.',
     rationale:
-        'BJ Fogg davranış modeli: B = MAP (Behavior = Motivation × Ability × '
-        'Prompt). Motivasyon dalgalı, prompt zayıf — sadece "ability"\'i '
-        'maksimuma çıkar (= ufak adım). Kutlama dopamin → kalıcılık.',
+        'BJ Fogg davranış modeli: B = MAP (Davranış = Motivasyon × Yapabilirlik × Tetikleyici). Motivasyon dalgalı, tetikleyici zayıf — sadece yapabilirliği en yükseğe çıkar (= ufak adım). Kutlama dopamin → kalıcılık.',
     icon: Icons.water_drop_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
@@ -223,8 +217,8 @@ class HabitTemplates {
     items: [
       TemplateItem(
         name: 'Antrenman',
-        detail: '2 push-up sabah tuvalet sonrası',
-        note: 'Önce: "Tuvaletten çıkınca". Sonra: "1 push-up = zafer dansı"',
+        detail: '2 şınav sabah tuvalet sonrası',
+        note: 'Önce: "Tuvaletten çıkınca". Sonra: "1 şınav = zafer dansı"',
       ),
       TemplateItem(
         name: 'Okuma',
@@ -234,28 +228,24 @@ class HabitTemplates {
       TemplateItem(
         name: 'Diş ipi',
         detail: '1 diş için ipliği geçir',
-        note: 'Her gün 1 diş. Yarın 2 diş istek olursa fazlası bonus.',
+        note: 'Her gün 1 diş. Yarın canın isterse 2 diş; fazlası bonus.',
       ),
       TemplateItem(
         name: 'Su',
         detail: 'Kahveden önce 1 yudum',
-        note: 'Kahve = trigger. Su bardağı kahve makinesi yanında.',
+        note: 'Kahve = tetikleyici. Su bardağı kahve makinesi yanında.',
       ),
     ],
   );
 
   static final _deepWorkRoutine = const PresetTemplate(
     id: 'deep_work',
-    title: 'Deep Work Routine — Cal Newport',
+    title: 'Derin İş Rutini — Cal Newport',
     subtitle: 'Bilişsel ürün için zaman bloğu',
     description:
-        '90 dk kesintisiz odak bloğu × 2-4 günde. Telefon başka oda, '
-        'bildirim kapalı, tek görev. Aralarda 30 dk yürüyüş.',
+        '90 dk kesintisiz odak bloğu, günde 2-4 kez. Telefon başka odada, bildirim kapalı, tek görev. Aralarda 30 dk yürüyüş.',
     rationale:
-        'Cal Newport (Georgetown CS profesörü): bilişsel ekonomide rekabet '
-        'için derin iş şart. Ultradian rhythm: beyin 90 dk\'da en verimli, '
-        'sonra mola gerekli. Bilgi işçileri günde 2-4 saat derin iş = '
-        'üst seviye performans.',
+        "Cal Newport (Georgetown bilgisayar bilimi profesörü): bilişsel ekonomide rekabet için derin iş şart. Ultradiyen ritim: beyin 90 dk'da en verimli, sonra mola gerekli. Bilgi işçileri günde 2-4 saat derin iş = üst seviye performans.",
     icon: Icons.psychology_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.advanced,
@@ -277,37 +267,37 @@ class HabitTemplates {
               'Altmann EM et al. (2014) — J. of Experimental Psychology: General',
           level: EvidenceLevel.rct,
           finding:
-              '4.4 saniyelik kısa kesintiler bile sıralama hatalarını yaklaşık üçe katladı.',
+              '4,4 saniyelik kısa kesintiler bile sıralama hatalarını yaklaşık üçe katladı.',
           url:
               'https://interruptions.net/literature/Altmann-JExpPsycholGen14.pdf',
         ),
       ],
       caveat:
-          'Sık alıntılanan "23 dakikada toparlanma" rakamı hakemli bir yayına değil medya röportajına dayanır — kesintinin maliyeti gerçektir, ama bu kesin sayı güvenilir değildir. "Tam 90 dk ultradian blok" için de kesin kanıt zayıftır.',
+          'Sık alıntılanan "23 dakikada toparlanma" rakamı hakemli bir yayına değil medya röportajına dayanır — kesintinin maliyeti gerçektir, ama bu kesin sayı güvenilir değildir. "Tam 90 dk ultradiyen blok" için de kesin kanıt zayıftır.',
     ),
     items: [
       TemplateItem(
-        name: 'Bloks 1: 09:00-10:30',
+        name: 'Blok 1: 09:00-10:30',
         detail: 'En zor görev',
-        note: 'Cortisol peak\'i — bilişsel maksimum.',
+        note: 'Kortizol zirvesi — bilişsel maksimum.',
       ),
       TemplateItem(
         name: 'Mola: 30 dk yürüyüş',
         detail: 'Açık hava + telefon yok',
-        note: 'Default mode network → yaratıcılık.',
+        note: 'Varsayılan mod ağı → yaratıcılık.',
       ),
       TemplateItem(
-        name: 'Bloks 2: 11:00-12:30',
+        name: 'Blok 2: 11:00-12:30',
         detail: 'İkinci yoğun görev',
-        note: 'Hala yüksek bilişsel performans.',
+        note: 'Hâlâ yüksek bilişsel performans.',
       ),
       TemplateItem(
         name: 'Öğle: 12:30-14:00',
         detail: 'Yemek + dinlenme',
-        note: 'Power nap (20 dk) ops.',
+        note: 'İsteğe bağlı kısa şekerleme (20 dk).',
       ),
       TemplateItem(
-        name: 'Bloks 3 (ops): 14:00-15:30',
+        name: 'Blok 3 (isteğe bağlı): 14:00-15:30',
         detail: 'Daha hafif derin iş',
         note: 'Yazı, planlama, e-posta toplu.',
       ),
@@ -322,9 +312,7 @@ class HabitTemplates {
         'Süper insan rutinlerine alternatif. 60 dakikada beden + zihin + '
         'plan. Hafta içi sürdürülebilir.',
     rationale:
-        'Miracle Morning gibi yoğun rutinler %80 kişi 2 hafta sonra '
-        'bırakıyor. Bu rutin 60 dk maksimum, sürdürülebilir + temel '
-        'faydaları içerir.',
+        "Miracle Morning gibi yoğun rutinleri insanların yaklaşık %80'i 2 hafta sonra bırakıyor. Bu rutin 60 dk maksimum, sürdürülebilir + temel faydaları içerir.",
     icon: Icons.alarm_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
@@ -354,11 +342,11 @@ class HabitTemplates {
           'Sabah ışığının sirkadiyen mekanizması iyi desteklenir; ancak "kaç dakika" gibi kesin reçeteler güçlü RKÇ ile test edilmemiştir. Vardiyalı çalışanlarda sabah vurgusu pratik olmayabilir.',
     ),
     items: [
-      TemplateItem(name: '06:30 Uyanış', detail: 'Alarm dışarıda — kalkmak için yürümeli'),
+      TemplateItem(name: '06:30 Uyanış', detail: 'Alarm yatağından uzakta — kapatmak için yürümen gerekir'),
       TemplateItem(name: '06:35 Güneş ışığı', detail: '10 dk dışarı (Huberman protokolü)'),
       TemplateItem(name: '06:45 1 bardak su', detail: 'Limon isteğe bağlı'),
-      TemplateItem(name: '06:50 Hareket', detail: '15 dk yoga/yürüyüş/mobility'),
-      TemplateItem(name: '07:05 Duş + giyinme', detail: 'Soğuk duş ops. (Huberman)'),
+      TemplateItem(name: '06:50 Hareket', detail: '15 dk yoga/yürüyüş/esneklik'),
+      TemplateItem(name: '07:05 Duş + giyinme', detail: 'Soğuk duş isteğe bağlı (Huberman)'),
       TemplateItem(name: '07:20 Kahvaltı', detail: 'Protein + lif ağırlıklı'),
       TemplateItem(name: '07:30 Günlük planlama', detail: '3 öncelik + 1 derin iş'),
     ],
@@ -372,9 +360,7 @@ class HabitTemplates {
         'Yatmadan 90 dk önce başlayan rutin. Ekran azalır, ışık kısılır, '
         'sıcaklık düşer, zihin yavaşlar.',
     rationale:
-        'Why We Sleep (Walker): mavi ışık melatoninin 50% bastırır. Sıcak '
-        'duş cilt damarlarını genişletir → çekirdek vücut sıcaklığı düşer = '
-        'uyku tetiklenir. Aynı uyku saati = sirkadyan ritim.',
+        'Why We Sleep (Walker): mavi ışık melatonini %50 bastırır. Sıcak duş cilt damarlarını genişletir → çekirdek vücut sıcaklığı düşer = uyku tetiklenir. Aynı uyku saati = sirkadiyen ritim.',
     icon: Icons.bedtime_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
@@ -387,7 +373,7 @@ class HabitTemplates {
           source: 'Haghayegh S et al. (2019) — Sleep Medicine Reviews',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              'Yatmadan ~90 dk önce 40-42.5°C sıcak duş, uyku başlangıç latansını ortalama %36 azalttı (17 çalışma).',
+              'Yatmadan ~90 dk önce 40-42,5°C sıcak duş, uyku başlangıç latansını ortalama %36 azalttı (17 çalışma).',
           url:
               'https://www.sciencedirect.com/science/article/abs/pii/S1087079218301552',
         ),
@@ -402,7 +388,7 @@ class HabitTemplates {
       TemplateItem(name: '21:35 Sıcak duş', detail: 'Cilt damarları açılır'),
       TemplateItem(name: '21:50 Loş ışık', detail: 'Sadece kırmızı/sarı lamba'),
       TemplateItem(name: '22:00 Okuma', detail: 'Fiziksel kitap, kurgu tercih'),
-      TemplateItem(name: '22:20 Şükran journal', detail: '3 madde gün için minnet'),
+      TemplateItem(name: '22:20 Şükran günlüğü', detail: 'Bugün minnet duyduğun 3 şey'),
       TemplateItem(name: '22:30 Yatak', detail: 'Aynı saat her gece'),
     ],
   );
@@ -415,12 +401,11 @@ class HabitTemplates {
         '7 gün boyunca sosyal medya yok. Bildirim minimize. Telefon başka '
         'oda. Çıktığında dopamin sıfırlanır.',
     rationale:
-        'Cal Newport (Digital Minimalism): 30 gün önerse de 7 gün bile '
-        'dopamin baseline sıfırlamak için yeterli.',
+        'Cal Newport (Digital Minimalism): 30 gün önerse de 7 gün bile dopamin taban düzeyini sıfırlamak için yeterli.',
     icon: Icons.phone_disabled_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.advanced,
-    duration: '7 gün challenge',
+    duration: '7 günlük meydan okuma',
     metadata: {'social_media_block': true},
     evidence: EvidenceCard(
       level: EvidenceLevel.systematicReview,
@@ -436,18 +421,15 @@ class HabitTemplates {
           source: 'Böttger T et al. (2023) — Behavioral Sciences',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              'Akıllı telefon varlığının bilişsel performansa etkisi küçük (g=-0.14); hafıza etkisi biraz daha büyük (g=-0.23).',
+              'Akıllı telefon varlığının bilişsel performansa etkisi küçük (g=-0,14); hafıza etkisi biraz daha büyük (g=-0,23).',
           url: 'https://doi.org/10.3390/bs13090751',
         ),
       ],
       caveat:
-          'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel '
-          'kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda '
-          'doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır '
-          '(d=-0.02). Gerçek etki küçük ve bağlama bağlıdır.',
+          'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır (d=-0,02). Gerçek etki küçük ve bağlama bağlıdır.',
     ),
     items: [
-      TemplateItem(name: 'Gün 1', detail: 'Bütün sosyal app sil (geri yüklenebilir)'),
+      TemplateItem(name: 'Gün 1', detail: 'Bütün sosyal medya uygulamalarını sil (geri yüklenebilir)'),
       TemplateItem(name: 'Gün 2-3', detail: 'En zor 48 saat. Sıkıntı normal.'),
       TemplateItem(name: 'Gün 4-5', detail: 'Odak ve uyku iyileşmeye başlar'),
       TemplateItem(name: 'Gün 6-7', detail: 'Net zihin.'),
@@ -491,9 +473,7 @@ class HabitTemplates {
       TemplateItem(
         name: 'Dikkat',
         detail:
-            'Vardiyalı çalışanlar ve jet-lag durumunda katı sabit takvim '
-            'ters etki yapabilir; bu grupta sirkadiyen uyku uzmanına '
-            'danışın.',
+            'Vardiyalı çalışanlar ve jet-lag durumunda katı sabit takvim ters etki yapabilir; bu grupta sirkadiyen uyku uzmanına danış.',
       ),
     ],
   );
@@ -544,7 +524,7 @@ class HabitTemplates {
         ),
       ],
       caveat:
-          'Sirkadiyen mekanizma iyi desteklenir; ancak "10-30 dk doğal ışık" reçetesini doğrudan test eden RCT zayıftır ve Figueiro örneklemi küçüktür.',
+          'Sirkadiyen mekanizma iyi desteklenir; ancak "10-30 dk doğal ışık" reçetesini doğrudan test eden RKÇ zayıftır ve Figueiro örneklemi küçüktür.',
       safety:
           'Fotosensitivite bozukluğu (lupus, porfiri) veya fotosensitizan ilaç (bazı antibiyotik/antidepresan) kullananlar parlak ışıktan önce hekime danışmalı.',
     ),
@@ -634,7 +614,7 @@ class HabitTemplates {
         ),
       ],
       caveat:
-          '"2-3 gün" için kesin RKÇ kanıtı yok; fayda ağırlıklı olarak riskli içicilerde (AUDIT >8). Tek başına kayıt; hedef + geri bildirimle birleştiğinde daha etkilidir.',
+          '"2-3 gün" için kesin RKÇ kanıtı yok; fayda ağırlıklı olarak riskli içicilerde (AUDIT >8). Tek başına kayıt daha zayıftır; hedef + geri bildirimle birleştiğinde daha etkilidir.',
       safety:
           'KRİTİK: Alkol kullanım bozukluğunda ani azaltma yoksunluk krizi (nöbet, deliryum tremens) riski taşır — klinik gözetim zorunludur. Bağımlılık şüphesinde profesyonele danış.',
     ),
@@ -716,9 +696,7 @@ class HabitTemplates {
     title: 'Uyku-Alkol İlişkisini İzle',
     subtitle: 'REM bastırması · kişisel eşik',
     description:
-        'İçki içilen her gece ertesinde uyku kaliteni 0-10 arası kaydet. '
-        '2+ standart içki bile REM uykusunu bastırır; biriken veriyle kişisel '
-        'eşiğini bul.',
+        'İçki içtiğin her gecenin ertesi sabahı uyku kaliteni 0-10 arası kaydet. 2+ standart içki bile REM uykusunu bastırır; biriken veriyle kişisel eşiğini bul.',
     rationale:
         'Düşük doz alkol bile REM süresini ve gecikmesini doz-bağımlı kısaltır; '
         'uyku sorunları nüksetme için bağımsız bir risk faktörüdür.',
@@ -747,7 +725,7 @@ class HabitTemplates {
       caveat:
           'Öznel uyku skoru polisomnografiyle birebir örtüşmeyebilir. Kişisel eşik cinsiyet, vücut ağırlığı, içki türü ve zamanına göre büyük değişir.',
       safety:
-          'Uyku sorunları çok faktörlüdür; ilişki belirlendikten sonra apne/anksiyete gibi nedenler değerlendirilmeli. Karaciğer hastalığı/AUD şüphesinde klinisyene danış.',
+          'Uyku sorunları çok faktörlüdür; ilişki belirlendikten sonra apne/anksiyete gibi nedenler değerlendirilmeli. Karaciğer hastalığı veya alkol kullanım bozukluğu şüphesinde klinisyene danış.',
     ),
   );
 

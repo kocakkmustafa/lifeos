@@ -90,7 +90,6 @@ const kSameAsEnglishByDesign = <String, Set<String>>{
     'healthStringsHealthOutOf100',
     'rutinStringsInsightsStatTotal',
     'rutinStringsRoutineDaysShort',
-    'saglikDetayStringsAnalysisCountWord',
     'saglikStringsHourUnit',
     'saglikStringsMinUnit',
     'yasamStringsMinutesShort',

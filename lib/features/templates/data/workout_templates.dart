@@ -369,9 +369,7 @@ class WorkoutTemplates {
     title: 'StrongLifts 5×5',
     subtitle: 'Başlangıç güç programı — 3 gün/hafta',
     description:
-        'Mehdi Hadim\'in popüler programı. Sadece 5 compound hareket: '
-        'Squat, Bench Press, Deadlift, Overhead Press, Barbell Row. '
-        'Her seans 45 dk. Her seanstan sonra 2.5 kg artırırsın.',
+        "Mehdi Hadim'in popüler programı. Sadece 5 compound hareket: Squat, Bench Press, Deadlift, Overhead Press, Barbell Row. Her seans 45 dk. Her seanstan sonra 2,5 kg artırırsın.",
     rationale:
         'Yeni başlayanlar için optimum. Compound hareketlerle eş zamanlı '
         'tüm kasları aktive eder, sinir sistemini sportif hale getirir, '
@@ -405,7 +403,7 @@ class WorkoutTemplates {
       caveat:
           'Lineer progresyon yalnızca başlangıçta sürer; plato sonrası yük artışı yavaşlar. Progresyon sadece ağırlıkla değil, tekrar/set/dinlenme ile de yapılır.',
       safety:
-          'Hipertansiyonda Valsalva (nefes tutma) manevrasından kaçının; yaralanma sonrası düşük yükle kademeli başlayın.',
+          'Hipertansiyonda Valsalva (nefes tutma) manevrasından kaçın; yaralanma sonrası düşük yükle kademeli başla.',
     ),
     items: [
       TemplateItem(name: 'Workout A: Squat', detail: '5×5'),
@@ -422,13 +420,9 @@ class WorkoutTemplates {
     title: 'Push / Pull / Legs (3 Gün)',
     subtitle: 'Orta seviye — kas grubu bölünmesi',
     description:
-        'Klasik 3-bölünme. Push (göğüs/omuz/triceps), Pull (sırt/biceps), '
-        'Legs (bacak/karın). Her kas grubu haftada 1 kere tam toparlanma '
-        'ile çalışılır.',
+        'Klasik 3-bölünme. Push (göğüs/omuz/triceps), Pull (sırt/biceps), Legs (bacak/karın). Her kas grubu haftada 1 kez, tam toparlanmayla çalışılır.',
     rationale:
-        'Her kas grubu için yüksek frekans + uzun toparlanma. Beginner\'ı '
-        'aşmış, daha fazla volume isteyen orta seviye için ideal. '
-        'Egzersiz çeşitliliği motivasyonu yüksek tutar.',
+        'Her kas grubu için yüksek frekans + uzun toparlanma. Başlangıç seviyesini aşmış, daha fazla hacim isteyen orta seviye için ideal. Egzersiz çeşitliliği motivasyonu yüksek tutar.',
     icon: Icons.fitness_center,
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.intermediate,
@@ -441,7 +435,7 @@ class WorkoutTemplates {
           source: 'Grgic J et al. (2018) — Sports Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '22 çalışma: kuvvet için artan antrenman sıklığı fayda sağladı (ES 0.74→1.08).',
+              '22 çalışma: kuvvet için artan antrenman sıklığı fayda sağladı (ES 0,74→1,08).',
           url: 'https://pubmed.ncbi.nlm.nih.gov/29470825/',
         ),
       ],
@@ -462,12 +456,9 @@ class WorkoutTemplates {
     title: 'PPL 6 Gün — Hipertrofi',
     subtitle: 'İleri seviye — maksimum kas büyümesi',
     description:
-        'Push/Pull/Legs 2 kere haftada. Her kas grubu 2× frekans, yüksek '
-        'volume. 45-90 dk seanslar.',
+        'Push/Pull/Legs haftada 2 kez. Her kas grubu 2× frekans, yüksek hacim. 45-90 dk seanslar.',
     rationale:
-        'Schoenfeld et al. araştırmalarında haftada 2× frekans + yeterli '
-        'volume = en hızlı hipertrofi. Recovery management iyi olan ileri '
-        'seviye için optimum.',
+        'Schoenfeld et al. araştırmalarında haftada 2× frekans + yeterli hacim = en hızlı hipertrofi. Toparlanmasını iyi yöneten ileri seviye için optimum.',
     icon: Icons.fitness_center,
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.advanced,
@@ -511,11 +502,9 @@ class WorkoutTemplates {
     title: 'Upper / Lower (4 Gün)',
     subtitle: 'Güç + hipertrofi dengeli',
     description:
-        '4 gün haftada — Upper (üst vücut), Lower (alt vücut). Her grup '
-        'haftada 2× çalışılır. Hem güç hem büyüme amaçlı.',
+        'Haftada 4 gün — Upper (üst vücut), Lower (alt vücut). Her grup haftada 2× çalışılır. Hem güç hem büyüme amaçlı.',
     rationale:
-        'Recovery ve volume için altın denge. PPL kadar yorgunluk yok, '
-        'full body kadar düşük frekans değil. Çoğu kişinin sweet spot\'u.',
+        'Toparlanma ve hacim için altın denge. PPL kadar yorgunluk yok, tüm vücut programı kadar düşük frekans değil. Çoğu kişi için ideal nokta.',
     icon: Icons.fitness_center,
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.intermediate,
@@ -557,11 +546,9 @@ class WorkoutTemplates {
     title: 'Full Body (3 Gün)',
     subtitle: 'Zaman kısıtlı için optimum',
     description:
-        'Her seans tüm vücut. 1 compound + 1-2 yardımcı her major kas grubu '
-        'için. 60 dk. Pzt-Çar-Cum.',
+        'Her seans tüm vücut. 1 compound + 1-2 yardımcı her büyük kas grubu için. 60 dk. Pzt-Çar-Cum.',
     rationale:
-        'Haftada 3 frekans = hipertrofi için yeterli. Bel zamanı olmayan, '
-        '4+ gün gitemeyenlere ideal. Cardio ve mobilite için boş gün kalır.',
+        'Haftada 3 kez çalışmak hipertrofi için yeterlidir. Zamanı az olan, 4+ gün gidemeyenler için ideal. Cardio ve mobilite için boş gün kalır.',
     icon: Icons.fitness_center,
     domain: TemplateDomain.workout,
     difficulty: TemplateDifficulty.beginner,
@@ -595,8 +582,7 @@ class WorkoutTemplates {
     title: 'Vücut Ağırlığı Başlangıç',
     subtitle: 'Salon yok — evde başla',
     description:
-        'Push-up, Squat, Lunge, Plank, Pull-up. Ekipman: sadece kapı barı '
-        '(opsiyonel). 6 hafta sonra spora geçiş için hazır olursun.',
+        'Push-up, Squat, Lunge, Plank, Pull-up. Ekipman: sadece kapı barı (opsiyonel). 6 hafta sonra salona geçiş için hazır olursun.',
     rationale:
         'Vücut ağırlığı temeli güçlü hareket kalıbı oluşturur. Calisthenics '
         'geçişi için ideal başlangıç.',
@@ -634,8 +620,7 @@ class WorkoutTemplates {
     title: 'Sedanter → 5K Koşu (C25K)',
     subtitle: 'NHS\'in resmi koşu programı — 9 hafta',
     description:
-        'Hiç koşmamış birinden 5K\'ya. Hafta 1: 1 dk koş / 90 sn yürü × 8. '
-        'Hafta 9: 30 dk kesintisiz koş. 3 gün haftada.',
+        "Hiç koşmamış birinden 5K'ya. Hafta 1: 1 dk koş / 90 sn yürü × 8. Hafta 9: 30 dk kesintisiz koş. Haftada 3 gün.",
     rationale:
         '9 haftada >85% tamamlama oranı. Yaralanma riskini minimize ederek '
         'aerobik kapasiteyi sistematik geliştirir.',
@@ -653,19 +638,17 @@ class WorkoutTemplates {
       TemplateItem(
         name: 'Dikkat',
         detail:
-            'Kontrolsüz hipertansiyon veya yakın kardiyak olay geçmişinde '
-            'başlamadan önce tıbbi onay alın.',
+            'Kontrolsüz hipertansiyon veya yakın kardiyak olay geçmişinde başlamadan önce tıbbi onay al.',
       ),
     ],
   );
 
   static final _intervalRunner = const PresetTemplate(
     id: 'interval_runner',
-    title: 'Interval Training (HIIT)',
+    title: 'Aralıklı Antrenman (HIIT)',
     subtitle: 'Hız + VO2max — 4 hafta',
     description:
-        '4×4 Norveç protokolü. 4 dk hızlı (zone 4-5) / 3 dk yavaş × 4 set. '
-        '3 gün haftada. Yağ yakımı + dayanıklılık kombo.',
+        '4×4 Norveç protokolü. 4 dk hızlı (zone 4-5) / 3 dk yavaş × 4 set. Haftada 3 gün. Yağ yakımı + dayanıklılık bir arada.',
     rationale:
         'Tabata + Norveç protokolü. Sürekli kardiyo\'dan 2× daha fazla '
         'VO2max artışı (Helgerud et al. 2007). Zaman verimi en yüksek '
@@ -683,7 +666,7 @@ class WorkoutTemplates {
               'Helgerud J et al. (2007) — Medicine & Science in Sports & Exercise',
           level: EvidenceLevel.rct,
           finding:
-              'RKÇ: 4×4 dk (%90-95 KAH) interval 8 haftada VO2max\'ı ~%13 artırdı; sürekli orta yoğunluk ~%3.2.',
+              "RKÇ: 4×4 dk (%90-95 KAH) interval 8 haftada VO2max'ı ~%13 artırdı; sürekli orta yoğunluk ~%3,2.",
           url:
               'https://www.researchgate.net/publication/6407035_Aerobic_High-Intensity_Intervals_Improve_VO2max_More_Than_Moderate_Training',
         ),
@@ -691,7 +674,7 @@ class WorkoutTemplates {
           source: 'Oliveira PS et al. (2024) — Sports Medicine',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '17 çalışma: polarize/yüksek-yoğunluk dağılımı VO2peak artışında küçük-anlamlı üstünlük (SMD 0.24).',
+              '17 çalışma: polarize/yüksek-yoğunluk dağılımı VO2peak artışında küçük-anlamlı üstünlük (SMD 0,24).',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11329428/',
         ),
       ],
@@ -702,10 +685,10 @@ class WorkoutTemplates {
     ),
     items: [
       TemplateItem(name: 'Isınma', detail: '5 dk hafif tempo'),
-      TemplateItem(name: 'Set 1', detail: '4 dk %85-95 MHR / 3 dk %70'),
-      TemplateItem(name: 'Set 2', detail: '4 dk %85-95 MHR / 3 dk %70'),
-      TemplateItem(name: 'Set 3', detail: '4 dk %85-95 MHR / 3 dk %70'),
-      TemplateItem(name: 'Set 4', detail: '4 dk %85-95 MHR / 3 dk %70'),
+      TemplateItem(name: 'Set 1', detail: "4 dk maks. nabzın %85-95'i / 3 dk %70"),
+      TemplateItem(name: 'Set 2', detail: "4 dk maks. nabzın %85-95'i / 3 dk %70"),
+      TemplateItem(name: 'Set 3', detail: "4 dk maks. nabzın %85-95'i / 3 dk %70"),
+      TemplateItem(name: 'Set 4', detail: "4 dk maks. nabzın %85-95'i / 3 dk %70"),
       TemplateItem(name: 'Soğuma', detail: '5 dk yavaş'),
     ],
   );
@@ -749,7 +732,7 @@ class WorkoutTemplates {
       caveat:
           'Fayda "Zone 2" markasından değil, sürdürülebilir orta yoğunluklu aerobik egzersizden kaynaklanır; daha yüksek yoğunluklar mitokondriyal adaptasyonda tutarlı biçimde üstün olabilir.',
       safety:
-          'Unstabil kardiyak durumlarda kontrendike; aşırı sıcakta uzun seanslar ve aç karnına antrenman ısı/hipoglisemi riski taşır.',
+          'Stabil olmayan kardiyak durumlarda kontrendike; aşırı sıcakta uzun seanslar ve aç karnına antrenman ısı/hipoglisemi riski taşır.',
     ),
   );
 
@@ -787,7 +770,7 @@ class WorkoutTemplates {
       caveat:
           'Birim zamanda HIIT\'e göre daha az VO2max artışı sağlar; zaman kısıtlı bireyler için HIIT daha verimli olabilir.',
       safety:
-          'Unstabil kardiyak hastalık / kontrolsüz hipertansiyonda yüksek etkili MICT (koşu) kontrendike — yüzme/su içi tercih edin; kardiyak hastalarda tıbbi gözetim.',
+          'Stabil olmayan kardiyak hastalık / kontrolsüz hipertansiyonda yüksek etkili MICT (koşu) kontrendike — yüzme/su içi tercih et; kardiyak hastalarda tıbbi gözetim.',
     ),
   );
 
@@ -812,7 +795,7 @@ class WorkoutTemplates {
     },
     items: [
       TemplateItem(
-          name: 'Hedef', detail: '7.000+ (60- yaş: 8-10k · 60+ yaş: 6-8k)'),
+          name: 'Hedef', detail: '7.000+ (60 yaş altı: 8.000-10.000 · 60 yaş ve üzeri: 6.000-8.000)'),
       TemplateItem(
           name: 'Tempo bonusu', detail: '>100 adım/dk hızlı yürüyüş ek fayda'),
       TemplateItem(name: 'Ölçüm', detail: 'Telefon/saat adımsayar'),
@@ -832,7 +815,7 @@ class WorkoutTemplates {
       caveat:
           '"10.000 adım" hedefi bilimsel değil pazarlama kaynaklıdır; adım sayısı egzersiz yoğunluğunu yansıtmaz.',
       safety:
-          'Eklem sorunlarında günlük adımı düşük etkili aktivitelerle (yüzme, bisiklet) tamamlayın.',
+          'Eklem sorunlarında günlük adımı düşük etkili aktivitelerle (yüzme, bisiklet) tamamla.',
     ),
   );
 
@@ -843,9 +826,7 @@ class WorkoutTemplates {
     title: 'Perimenopozda Direnç Antrenmanı',
     subtitle: 'Kademeli kuvvet · haftada 2-3×',
     description:
-        'Haftada 2-3 kez, ≥%70 1RM yüklerde, tüm büyük kas gruplarını hedef '
-        'alan kademeli direnç antrenmanı. En az 48 hafta sürdür; günlük '
-        '1.2-1.6 g/kg protein ile destekle.',
+        'Haftada 2-3 kez, ≥%70 1RM yüklerde, tüm büyük kas gruplarını hedef alan kademeli direnç antrenmanı. En az 48 hafta sürdür; günlük 1,2-1,6 g/kg protein ile destekle.',
     rationale:
         'Yükü kademeli olarak artırırsın.',
     icon: Icons.fitness_center,
@@ -863,7 +844,7 @@ class WorkoutTemplates {
           name: 'Sıklık', detail: 'Haftada 2-3 gün · tüm büyük kas grupları'),
       TemplateItem(
           name: 'Süre', detail: 'En az 48 hafta'),
-      TemplateItem(name: 'Destek', detail: 'Günlük 1.2-1.6 g/kg protein'),
+      TemplateItem(name: 'Destek', detail: 'Günlük 1,2-1,6 g/kg protein'),
       TemplateItem(
         name: 'Dikkat',
         detail:
@@ -906,7 +887,7 @@ class WorkoutTemplates {
           source: 'Niering M et al. (2024) — Sports (Basel)',
           level: EvidenceLevel.systematicReview,
           finding:
-              '22 çalışma (433 kişi): geç foliküler fazda izometrik maksimal kuvvet için orta etki (SMD=0.60) bulundu.',
+              '22 çalışma (433 kişi): geç foliküler fazda izometrik maksimal kuvvet için orta etki (SMD=0,60) bulundu.',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10818650/',
         ),
         Citation(
@@ -914,12 +895,12 @@ class WorkoutTemplates {
               'Colenso-Semple LM et al. (2023) — Frontiers in Sports & Active Living',
           level: EvidenceLevel.systematicReview,
           finding:
-              '5 meta-analizin umbrella derlemesi: yüksek kaliteli çalışmaların %90\'ı kuvvette faz-bazlı anlamlı fark BULMADI.',
+              "5 meta-analizin şemsiye derlemesi: yüksek kaliteli çalışmaların %90'ı kuvvette faz-bazlı anlamlı fark BULMADI.",
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10076834/',
         ),
       ],
       caveat:
-          'TARTIŞMALI: umbrella review mevcut verinin döngüye dayalı reçete için yeterli olmadığını belirtir. Çoğu çalışma 28-gün varsayımı + ovulasyon doğrulanmamış; etki küçük, yöntem kalitesi düşük, bireysel varyasyon yüksek.',
+          'TARTIŞMALI: şemsiye derleme mevcut verinin döngüye dayalı reçete için yeterli olmadığını belirtir. Çoğu çalışma 28-gün varsayımı + ovulasyon doğrulanmamış; etki küçük, yöntem kalitesi düşük, bireysel varyasyon yüksek.',
       safety:
           'PCOS, amenore, düzensiz döngü veya hormonal kontraseptif kullananlarda döngüye dayalı planlama yanıltıcı olabilir ve uygulanmamalıdır.',
     ),

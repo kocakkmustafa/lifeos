@@ -172,7 +172,7 @@ void main() {
           expect(find.textContaining('Sohbette sor'), findsNothing);
           // Eski tuş takımı / kategori ızgarası yok.
           expect(find.byType(GridView), findsNothing);
-          expect(find.text('İşlemi kaydet'), findsNothing);
+          expect(find.text('Kaydet: İşlem'), findsNothing);
           _expectMinFont(tester);
           final link = find.byKey(const ValueKey('life-chat-link'));
           expect(

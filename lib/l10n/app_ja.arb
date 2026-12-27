@@ -482,7 +482,7 @@
   "aiReportReasonUnhelpful": "役に立たない",
   "aiReportReasonOther": "その他",
   "aiReportNoteHint": "詳細を追加（任意）",
-  "aiReportSubmit": "報告を送信",
+  "aiReportSubmit": "報告を保存",
   "aiReportSaved": "ありがとうございます。報告をこの端末に保存しました。",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
