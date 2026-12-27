@@ -6905,11 +6905,14 @@
   "nehirSavedDuplicate": "Catatan ini sudah ada; tidak ditulis ulang.",
   "nehirRejectedWrite": "Tidak dapat menyimpan (nilai tidak valid). Tidak ada yang disimpan.",
   "nehirCurrencyMismatch": "Mata uang tidak cocok dengan profil Anda; tidak ada yang disimpan.",
-  "nehirCurrencyUnclear": "Mata uang tidak dikenali (didukung: TRY, USD, EUR); tidak akan disimpan. Ubah teks lewat Perbaiki.",
-  "nehirCurrencyMismatchDetail": "Teks Anda menyebut {textCode}, profil Anda {profileCode}; tidak disimpan kecuali satuannya diubah. Ubah jumlah atau teks lewat Perbaiki.",
+  "nehirCurrencyUnclear": "Mata uang tidak dikenali (didukung: TRY, USD, EUR); tidak akan disimpan. Ubah teks lewat {button}.",
+  "nehirCurrencyMismatchDetail": "Teks Anda menyebut {textCode}, profil Anda {profileCode}; tidak disimpan kecuali satuannya diubah. Ubah jumlah atau teks lewat {button}.",
   "@nehirCurrencyMismatchDetail": {
     "placeholders": {
       "textCode": {
+        "type": "String"
+      },
+      "button": {
         "type": "String"
       },
       "profileCode": {

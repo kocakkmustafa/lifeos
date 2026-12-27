@@ -10,7 +10,8 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// [title] is the entry as its row shows it. The number is shown and typed in
-/// [unit]; one [unit] is [perUnit] of what the entry stores.
+/// [unit]; one [unit] is [perUnit] of what the entry stores. [said] is the
+/// sentence it was made from (`dayEntryWordsProvider`).
 Future<void> openDayEntry(
   BuildContext context,
   WidgetRef ref,
@@ -18,10 +19,12 @@ Future<void> openDayEntry(
   required String title,
   required String unit,
   double perUnit = 1,
+  String? said,
 }) => openSavedRecord(
   context,
   SavedRecordActions(
     title: title,
+    said: said,
     value: e.value / perUnit,
     unit: unit,
     correct: (v) =>

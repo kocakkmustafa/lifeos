@@ -16628,12 +16628,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'मुद्रा आपकी प्रोफ़ाइल से मेल नहीं खाती; कुछ भी सहेजा नहीं गया।';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'मुद्रा समझ नहीं आई (समर्थित: TRY, USD, EUR); इसे सहेजा नहीं जाएगा। सुधारें से टेक्स्ट बदलें।';
+  String nehirCurrencyUnclear(String button) {
+    return 'मुद्रा समझ नहीं आई (समर्थित: TRY, USD, EUR); इसे सहेजा नहीं जाएगा। $button से टेक्स्ट बदलें।';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'आपके टेक्स्ट में $textCode है, प्रोफ़ाइल में $profileCode; इकाई बदले बिना इसे सहेजा नहीं जाएगा। सुधारें से राशि या टेक्स्ट बदलें।';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'आपके टेक्स्ट में $textCode है, प्रोफ़ाइल में $profileCode; इकाई बदले बिना इसे सहेजा नहीं जाएगा। $button से राशि या टेक्स्ट बदलें।';
   }
 
   @override

@@ -6905,11 +6905,14 @@
   "nehirSavedDuplicate": "Cet enregistrement existait déjà ; il n’a pas été réécrit.",
   "nehirRejectedWrite": "Enregistrement impossible (valeur invalide). Rien n’a été enregistré.",
   "nehirCurrencyMismatch": "La devise ne correspond pas à votre profil ; rien n’a été enregistré.",
-  "nehirCurrencyUnclear": "Devise non reconnue (prises en charge : TRY, USD, EUR) ; rien ne sera enregistré. Modifiez le texte avec Corriger.",
-  "nehirCurrencyMismatchDetail": "Votre texte indique {textCode}, votre profil est en {profileCode} ; rien n’est enregistré sans changer l’unité. Modifiez le montant ou le texte avec Corriger.",
+  "nehirCurrencyUnclear": "Devise non reconnue (prises en charge : TRY, USD, EUR) ; rien ne sera enregistré. Modifiez le texte avec {button}.",
+  "nehirCurrencyMismatchDetail": "Votre texte indique {textCode}, votre profil est en {profileCode} ; rien n’est enregistré sans changer l’unité. Modifiez le montant ou le texte avec {button}.",
   "@nehirCurrencyMismatchDetail": {
     "placeholders": {
       "textCode": {
+        "type": "String"
+      },
+      "button": {
         "type": "String"
       },
       "profileCode": {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/day_entry_words.dart';
 import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/logic/sleep_summary.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
@@ -110,6 +111,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
       for (final e in entries)
         if (!identical(e, shown)) e,
     ];
+    final words = ref.watch(dayEntryWordsProvider).value ?? const {};
     VoidCallback open(DailyEntry e) =>
         () => openDayEntry(
           context,
@@ -119,6 +121,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
               '${dayEntryDate(context, e.date)} · ${s.hoursMinutes(e.value)}',
           unit: s.hourUnit,
           perUnit: 60,
+          said: words[e.id],
         );
 
     final labels = [

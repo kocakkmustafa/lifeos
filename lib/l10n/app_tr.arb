@@ -6773,11 +6773,14 @@
   "nehirSavedDuplicate": "Bu kayıt zaten vardı; tekrar yazılmadı.",
   "nehirRejectedWrite": "Kayıt yazılamadı (değer geçersiz). Hiçbir şey kaydedilmedi.",
   "nehirCurrencyMismatch": "Para birimi profilindekiyle uyuşmuyor; kayıt yazılmadı.",
-  "nehirCurrencyUnclear": "Para birimi anlaşılamadı (desteklenen: TRY, USD, EUR); kayıt yazılmaz. Düzelt ile metni değiştir.",
-  "nehirCurrencyMismatchDetail": "Metinde {textCode}, profilin {profileCode}; birimi değiştirmeden kaydedilmez. Düzelt ile tutarı ya da metni değiştir.",
+  "nehirCurrencyUnclear": "Para birimi anlaşılamadı (desteklenen: TRY, USD, EUR); kayıt yazılmaz. {button} ile metni değiştir.",
+  "nehirCurrencyMismatchDetail": "Metinde {textCode}, profilin {profileCode}; birimi değiştirmeden kaydedilmez. {button} ile tutarı ya da metni değiştir.",
   "@nehirCurrencyMismatchDetail": {
     "placeholders": {
       "textCode": {
+        "type": "String"
+      },
+      "button": {
         "type": "String"
       },
       "profileCode": {

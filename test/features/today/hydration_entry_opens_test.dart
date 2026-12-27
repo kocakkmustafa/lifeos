@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/day_entry_words.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -67,6 +68,7 @@ void main() {
     double scale = 1,
     double width = 390,
     String language = 'en',
+    Map<String, String> words = const {},
   }) async {
     change = _Change();
     t.view.physicalSize = Size(width, 800);
@@ -84,6 +86,7 @@ void main() {
           hydrationGoalMlProvider.overrideWith((ref) => 2500),
           aiSleepMinutesProvider.overrideWith((ref) async => dayLog),
           savedDayEntryChangeProvider.overrideWithValue(change),
+          dayEntryWordsProvider.overrideWith((ref) async => words),
         ],
         child: MaterialApp(
           locale: Locale(language),
@@ -190,6 +193,44 @@ void main() {
     await t.pumpAndSettle();
     expect(change.asked.last, 'undo');
     expect(find.text(en.stripUndone), findsOneWidget);
+  });
+
+  const said = 'I drank 300 ml of water';
+
+  testWidgets('water shows the sentence it was made from, in the list and '
+      'opened; a correction leaves the sentence as it was said', (t) async {
+    await open(
+      t,
+      records: [
+        entry('w1', TrackerTypes.hydrationMl, 18, 500),
+        entry('w0', TrackerTypes.hydrationMl, 16, 250),
+      ],
+      tap: said,
+      words: {'w1': said},
+    );
+    // The row of w1 and the sheet; w0 has none and shows none.
+    expect(find.text(said), findsNWidgets(2));
+    expect(find.text('500 ml'), findsWidgets);
+  });
+
+  testWidgets('a night shows its sentence when it is opened', (t) async {
+    await open(
+      t,
+      screen: const SleepFrontScreen(),
+      records: [entry('s1', TrackerTypes.sleepTstMin, 18, 450)],
+      tap: en.saglikStringsSleepTotal,
+      words: {'s1': 'slept 7.5 hours'},
+    );
+    expect(find.text('slept 7.5 hours'), findsOneWidget);
+  });
+
+  testWidgets('the bar with the undo goes by itself', (t) async {
+    await open(t);
+    await correctTo(t, '500');
+    expect(find.text(en.stripUndo), findsOneWidget);
+    await t.pump(const Duration(seconds: 7));
+    await t.pumpAndSettle();
+    expect(find.text(en.stripUndo), findsNothing);
   });
 
   testWidgets('deleted only after a yes', (t) async {

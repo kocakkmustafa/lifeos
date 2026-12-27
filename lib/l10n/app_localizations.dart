@@ -29098,17 +29098,21 @@ abstract class AppLocalizations {
   /// **'The currency does not match your profile; nothing was saved.'**
   String get nehirCurrencyMismatch;
 
-  /// Message when the currency cannot be read. TRY, USD, EUR are ISO codes; Fix is the button label.
+  /// Message when the currency cannot be read. TRY, USD, EUR are ISO codes; button is the label of the button beside the message.
   ///
   /// In en, this message translates to:
-  /// **'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.'**
-  String get nehirCurrencyUnclear;
+  /// **'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use {button} to change the text.'**
+  String nehirCurrencyUnclear(String button);
 
-  /// Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); Fix is the button label.
+  /// Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); button is the label of the button beside the message.
   ///
   /// In en, this message translates to:
-  /// **'Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use Fix to change the amount or text.'**
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode);
+  /// **'Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use {button} to change the amount or text.'**
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  );
 
   /// Message when writing failed and was rolled back.
   ///

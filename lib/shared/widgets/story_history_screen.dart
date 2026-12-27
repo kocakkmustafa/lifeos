@@ -185,6 +185,9 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(text),
+        // One with an action would stay until it is touched.
+        persist: false,
+        duration: const Duration(seconds: 6),
         action: !undo && r.written && jid != null
             ? SnackBarAction(label: s.stripUndo, onPressed: () => _undo(jid))
             : null,

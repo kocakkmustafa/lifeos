@@ -16736,12 +16736,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'Waluta nie zgadza się z Twoim profilem; nic nie zapisano.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Nie rozpoznano waluty (obsługiwane: TRY, USD, EUR); wpis nie zostanie zapisany. Zmień tekst przez Popraw.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Nie rozpoznano waluty (obsługiwane: TRY, USD, EUR); wpis nie zostanie zapisany. Zmień tekst przez $button.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'W tekście jest $textCode, a w profilu $profileCode; bez zmiany jednostki wpis nie zostanie zapisany. Zmień kwotę lub tekst przez Popraw.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'W tekście jest $textCode, a w profilu $profileCode; bez zmiany jednostki wpis nie zostanie zapisany. Zmień kwotę lub tekst przez $button.';
   }
 
   @override

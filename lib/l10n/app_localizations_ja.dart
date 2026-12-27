@@ -16086,12 +16086,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nehirCurrencyMismatch => '通貨がプロフィールと一致しません。何も保存されていません。';
 
   @override
-  String get nehirCurrencyUnclear =>
-      '通貨を認識できません（対応：TRY、USD、EUR）。保存されません。修正でテキストを変更してください。';
+  String nehirCurrencyUnclear(String button) {
+    return '通貨を認識できません（対応：TRY、USD、EUR）。保存されません。$buttonでテキストを変更してください。';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'テキストは $textCode、プロフィールは $profileCode です。単位を変えないと保存されません。修正で金額かテキストを変更してください。';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'テキストは $textCode、プロフィールは $profileCode です。単位を変えないと保存されません。$buttonで金額かテキストを変更してください。';
   }
 
   @override

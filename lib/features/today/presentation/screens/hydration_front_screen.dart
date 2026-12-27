@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/app/di/day_entry_words.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
@@ -46,6 +47,7 @@ class HydrationFrontScreen extends ConsumerWidget {
             final byDay = b.dateBucket.compareTo(a.dateBucket);
             return byDay != 0 ? byDay : b.createdAt.compareTo(a.createdAt);
           });
+    final words = ref.watch(dayEntryWordsProvider).value ?? const {};
     final earlier = <DateTime, List<DailyEntry>>{};
     for (final e in before) {
       (earlier[e.dateBucket] ??= []).add(e);
@@ -60,6 +62,8 @@ class HydrationFrontScreen extends ConsumerWidget {
         for (final e in list)
           HealthKvRow(
             title: '${e.value.toInt()} ml',
+            // The sentence it was made from, as Transactions shows it.
+            subtitle: words[e.id],
             value: time(e.createdAt),
             divider: e != list.last,
             onTap: () => openDayEntry(
@@ -68,6 +72,7 @@ class HydrationFrontScreen extends ConsumerWidget {
               e,
               title: '${e.value.toInt()} ml',
               unit: 'ml',
+              said: words[e.id],
             ),
           ),
       ],

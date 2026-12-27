@@ -16630,12 +16630,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'العملة لا تطابق ملفك الشخصي؛ لم يُحفظ شيء.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'لم يتم التعرف على العملة (المدعومة: TRY وUSD وEUR)؛ لن يُحفظ. استخدم تصحيح لتغيير النص.';
+  String nehirCurrencyUnclear(String button) {
+    return 'لم يتم التعرف على العملة (المدعومة: TRY وUSD وEUR)؛ لن يُحفظ. استخدم $button لتغيير النص.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'نصك يذكر $textCode وملفك الشخصي $profileCode؛ لن يُحفظ ما لم تتغير الوحدة. استخدم تصحيح لتغيير المبلغ أو النص.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'نصك يذكر $textCode وملفك الشخصي $profileCode؛ لن يُحفظ ما لم تتغير الوحدة. استخدم $button لتغيير المبلغ أو النص.';
   }
 
   @override
