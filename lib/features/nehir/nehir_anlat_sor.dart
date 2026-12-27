@@ -603,7 +603,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     final p = LifePalette.of(context);
     final l10n = AppLocalizations.of(context)!;
     final gun = t.yazimGunu;
-    final bugun = nehirBugun();
+    final bugun = ref.watch(appDayProvider);
     final c = t.aday;
     final gelecek =
         gun != null && nehirGelecekKayit(c.kind, gun, DateTime.now());
@@ -626,7 +626,8 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
       ),
     );
     final notlar = <String>[
-      if (t.tarihOneri && gun != null) '(${b.dateIsSelectedDay})',
+      if (t.tarihOneri && gun != null && gun == nehirGunu(widget.secili))
+        '(${b.dateIsSelectedDay})',
     ];
     return NehirAlgilandiCerceve(
       child: Padding(
@@ -653,7 +654,10 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
                 b.dateAskHint,
                 style: LifeType.caption(context).copyWith(color: p.warning),
               ),
-            if (gun != null && widget.secili != bugun && !gelecek)
+            // Gün dönümünden önce başlanmış kayıt da gününü açıkça söyler.
+            if (gun != null &&
+                !gelecek &&
+                (widget.secili != bugun || (t.tarihOneri && gun != bugun)))
               Text(
                 b.willBeSavedOn(s.dateTitle(gun)),
                 key: ValueKey('nehir-onay-kayitgunu-${t.id}'),
