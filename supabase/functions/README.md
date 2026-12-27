@@ -329,7 +329,9 @@ test switch.
    and what a person read in its own terms when entering it: `country` (ISO
    3166 alpha-2, one the app has a name for), `terms_url` (https) and `training`
    (`yes`, `no`, `choice`). A client with one of the three missing is never
-   offered (L2-175).
+   offered, and the database refuses to keep it switched on (`disabled_at`);
+   the migration that adds the three switches off every client entered
+   before it (L2-175).
 2. The client sends the owner to the app with its id, return address, S256
    challenge, target (`resource`) and scope. After the approval the app makes a
    code and a key (32 random bytes each, base64url without padding for the code),

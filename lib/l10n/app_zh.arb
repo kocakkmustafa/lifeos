@@ -2516,7 +2516,7 @@
   "brainMetricAnxiety": "焦虑",
   "brainMetricHeight": "身高",
   "brainMetricSpending": "支出",
-  "mcpApproveUnnamed": "部分记录不会被共享：它们在你的语言中没有名称，或者只有你自己写的名称。",
+  "mcpApproveUnnamed": "部分记录不会被共享：无法确定它们是由你自己输入的，或者本应用在你的语言中没有它们的名称。",
   "educationPillPomodoro": "番茄钟",
   "educationPillPlan": "计划",
   "educationPillReview": "回顾",

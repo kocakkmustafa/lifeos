@@ -757,7 +757,7 @@
   "brainMetricAnxiety": "Ansiedad",
   "brainMetricHeight": "Estatura",
   "brainMetricSpending": "Gastos",
-  "mcpApproveUnnamed": "Algunos registros no se comparten: no tienen nombre en tu idioma o solo tienen uno que escribiste tú.",
+  "mcpApproveUnnamed": "Algunos registros no se comparten: no es seguro que los hayas introducido tú, o la app no tiene un nombre para ellos en tu idioma.",
   "educationPillPomodoro": "Pomodoro",
   "educationPillPlan": "Plan",
   "educationPillReview": "Revisar",

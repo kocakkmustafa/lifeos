@@ -1997,7 +1997,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Niektóre wpisy nie są udostępniane: nie mają nazwy w Twoim języku albo mają tylko nazwę wpisaną przez Ciebie.';
+      'Niektóre wpisy nie są udostępniane: nie ma pewności, że pochodzą od Ciebie, albo aplikacja nie ma dla nich nazwy w Twoim języku.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';

@@ -1978,7 +1978,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Bazı kayıtlar paylaşılmaz: senin dilinde bir adları yok ya da yalnız senin yazdığın bir ad taşıyorlar.';
+      'Bazı kayıtlar paylaşılmaz: senin girdiğin kesin değil ya da uygulamanın senin dilinde onlar için bir adı yok.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';

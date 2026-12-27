@@ -1992,7 +1992,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Beberapa catatan tidak dibagikan: catatan itu tidak punya nama dalam bahasamu, atau hanya punya nama yang kamu tulis sendiri.';
+      'Beberapa catatan tidak dibagikan: tidak pasti kamu sendiri yang memasukkannya, atau aplikasi tidak punya nama untuknya dalam bahasamu.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';

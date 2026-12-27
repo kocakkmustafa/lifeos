@@ -1987,7 +1987,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'بعض السجلات لا تتم مشاركتها: ليس لها اسم بلغتك، أو لها فقط اسم كتبته بنفسك.';
+      'بعض السجلات لا تتم مشاركتها: ليس مؤكدًا أنك أدخلتها بنفسك، أو ليس لدى التطبيق اسم لها بلغتك.';
 
   @override
   String get educationPillPomodoro => 'بومودورو';

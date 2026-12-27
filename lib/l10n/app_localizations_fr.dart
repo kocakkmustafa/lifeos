@@ -2003,7 +2003,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Certaines données ne sont pas partagées : elles n\'ont pas de nom dans ta langue, ou seulement un nom que tu as écrit.';
+      'Certaines données ne sont pas partagées : il n\'est pas certain que tu les aies saisies toi-même, ou l\'app n\'a pas de nom pour elles dans ta langue.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';

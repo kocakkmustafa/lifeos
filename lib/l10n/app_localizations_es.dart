@@ -2004,7 +2004,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Algunos registros no se comparten: no tienen nombre en tu idioma o solo tienen uno que escribiste tú.';
+      'Algunos registros no se comparten: no es seguro que los hayas introducido tú, o la app no tiene un nombre para ellos en tu idioma.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -22441,7 +22441,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get mcpApproveUnnamed =>
-      'Algunos registros no se comparten: no tienen nombre en tu idioma o solo tienen uno que escribiste tú.';
+      'Algunos registros no se comparten: no es seguro que los hayas introducido tú, o la app no tiene un nombre para ellos en tu idioma.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';

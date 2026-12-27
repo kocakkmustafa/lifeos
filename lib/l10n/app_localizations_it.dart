@@ -2005,7 +2005,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Alcuni dati non vengono condivisi: non hanno un nome nella tua lingua, o ne hanno solo uno scritto da te.';
+      'Alcuni dati non vengono condivisi: non è certo che li abbia inseriti tu, oppure l\'app non ha un nome per loro nella tua lingua.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';

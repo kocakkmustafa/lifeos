@@ -757,7 +757,7 @@
   "brainMetricAnxiety": "Kecemasan",
   "brainMetricHeight": "Tinggi badan",
   "brainMetricSpending": "Pengeluaran",
-  "mcpApproveUnnamed": "Beberapa catatan tidak dibagikan: catatan itu tidak punya nama dalam bahasamu, atau hanya punya nama yang kamu tulis sendiri.",
+  "mcpApproveUnnamed": "Beberapa catatan tidak dibagikan: tidak pasti kamu sendiri yang memasukkannya, atau aplikasi tidak punya nama untuknya dalam bahasamu.",
   "educationPillPomodoro": "Pomodoro",
   "educationPillPlan": "Rencana",
   "educationPillReview": "Tinjau",

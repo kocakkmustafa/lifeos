@@ -73,7 +73,7 @@ void main() {
       _cell('c2', 'workout', {'sourceId': 'health_connect'}),
       _cell('src:healthkit:w1', 'swim', const {}),
       _cell('rt:r-steps:2026-11-01', 'walk', {'routineId': 'r-steps'}),
-      _cell('rt:r-own:2026-11-01', 'mood', {
+      _cell('rt:r-own:2026-11-01', 'routine_own', {
         'routineId': 'r-own',
         'source': 'routine',
       }),
@@ -85,7 +85,7 @@ void main() {
     // A routine that cannot be read any more counts as a platform one.
     expect(kinds, contains('stretch'));
     // The person's own entries stay.
-    expect(kinds, isNot(contains('mood')));
+    expect(kinds, isNot(contains('routine_own')));
     expect(kinds, isNot(contains('water')));
     // Kinds only a platform gives are always in.
     expect(kinds, containsAll(kMcpPlatformOnlyKinds));
@@ -120,6 +120,12 @@ void main() {
     for (final own in kMcpOwnSources) {
       expect(
         await out(_cell('c', 'mood', {'source': own})),
+        // A routine's kind is guessed from its name.
+        own == 'routine' ? {'mood'} : isEmpty,
+        reason: own,
+      );
+      expect(
+        await out(_cell('c', 'no_word', {'source': own})),
         isEmpty,
         reason: own,
       );

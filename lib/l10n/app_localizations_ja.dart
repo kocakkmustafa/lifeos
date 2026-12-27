@@ -1924,7 +1924,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      '一部の記録は共有されません。あなたの言語での名前がないか、あなたが自分で書いた名前しかないためです。';
+      '一部の記録は共有されません。あなた自身が入力したと確認できないか、あなたの言語での名前がアプリにないためです。';
 
   @override
   String get educationPillPomodoro => 'ポモドーロ';

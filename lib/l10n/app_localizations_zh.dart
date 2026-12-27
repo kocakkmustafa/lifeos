@@ -1893,7 +1893,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainMetricSpending => '支出';
 
   @override
-  String get mcpApproveUnnamed => '部分记录不会被共享：它们在你的语言中没有名称，或者只有你自己写的名称。';
+  String get mcpApproveUnnamed =>
+      '部分记录不会被共享：无法确定它们是由你自己输入的，或者本应用在你的语言中没有它们的名称。';
 
   @override
   String get educationPillPomodoro => '番茄钟';
@@ -21295,7 +21296,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainMetricSpending => '支出';
 
   @override
-  String get mcpApproveUnnamed => '部分记录不会被共享：它们在你的语言中没有名称，或者只有你自己写的名称。';
+  String get mcpApproveUnnamed =>
+      '部分记录不会被共享：无法确定它们是由你自己输入的，或者本应用在你的语言中没有它们的名称。';
 
   @override
   String get educationPillPomodoro => '番茄钟';

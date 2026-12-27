@@ -3484,7 +3484,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpApproveUnnamed.
   ///
   /// In en, this message translates to:
-  /// **'Some records are not shared: they have no name in your language, or only one you wrote yourself.'**
+  /// **'Some records are not shared: it is not certain that you entered them yourself, or the app has no name for them in your language.'**
   String get mcpApproveUnnamed;
 
   /// No description provided for @educationPillPomodoro.

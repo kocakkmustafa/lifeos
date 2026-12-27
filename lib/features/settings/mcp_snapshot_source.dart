@@ -40,12 +40,13 @@ Map<String, String> mcpKindWords(
 ) => {for (final kind in kinds) kind: ?canonicalInsightLabel(l10n, kind)};
 
 /// What the approval screen shows and what is sealed: the summary, and how
-/// many kinds of the scope have records but no word, so they do not go. Both
-/// come from one read of the records.
+/// many kinds of the scope have records that do not go, for want of a word or
+/// of a source that is surely the person. Both come from one read of the
+/// records.
 typedef McpPreview = ({Map<String, Object?> summary, int withheld});
 
 /// L2-167: the selected summary of the person's own records, made on the
-/// device, with the count of kinds left out for want of a word. Every kind
+/// device, with the count of kinds left out. Every kind
 /// whose source chain holds a health platform gives no output
 /// ([mcpPlatformHealthKinds]); the rest as [buildMcpSnapshot] says.
 final mcpPreviewProvider =
@@ -84,7 +85,8 @@ final mcpPreviewProvider =
             series: FixedInsightSeriesSource(series),
           ).scanV2(series.keys.toList(), domains: view.domains)).insights,
         );
-        // Every kind the scope would hold if each had a word.
+        // Every kind the scope would hold if each had a word and a known
+        // source.
         final all = buildMcpSnapshot(
           categories: scope,
           byKindDay: view.byKindDay,
@@ -93,7 +95,7 @@ final mcpPreviewProvider =
           insights: const [],
           now: now,
           periodDays: periodDays,
-          excludedKinds: excluded,
+          excludedKinds: kMcpPlatformOnlyKinds,
           kindAreas: view.kindAreas,
           kindArea: {
             for (final k in view.byKindDay.keys)
@@ -101,9 +103,10 @@ final mcpPreviewProvider =
           },
         );
         final kinds = ((all['metrics'] as Map?) ?? const {}).keys;
+        final going = (summary['metrics'] as Map?) ?? const {};
         return (
           summary: summary,
-          withheld: kinds.where((k) => !words.containsKey(k)).length,
+          withheld: kinds.where((k) => !going.containsKey(k)).length,
         );
       };
     });

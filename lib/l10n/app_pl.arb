@@ -2516,7 +2516,7 @@
   "brainMetricAnxiety": "Lęk",
   "brainMetricHeight": "Wzrost",
   "brainMetricSpending": "Wydatki",
-  "mcpApproveUnnamed": "Niektóre wpisy nie są udostępniane: nie mają nazwy w Twoim języku albo mają tylko nazwę wpisaną przez Ciebie.",
+  "mcpApproveUnnamed": "Niektóre wpisy nie są udostępniane: nie ma pewności, że pochodzą od Ciebie, albo aplikacja nie ma dla nich nazwy w Twoim języku.",
   "educationPillPomodoro": "Pomodoro",
   "educationPillPlan": "Plan",
   "educationPillReview": "Podsumowanie",

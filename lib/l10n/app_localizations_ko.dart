@@ -1927,7 +1927,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      '일부 기록은 공유되지 않습니다. 사용자의 언어로 된 이름이 없거나 직접 쓴 이름만 있기 때문입니다.';
+      '일부 기록은 공유되지 않습니다. 직접 입력했는지 확실하지 않거나, 앱에 사용자의 언어로 된 이름이 없기 때문입니다.';
 
   @override
   String get educationPillPomodoro => '포모도로';

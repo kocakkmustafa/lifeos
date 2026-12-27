@@ -41,6 +41,8 @@ final _all = {
   for (final r in [
     _routine('weight', 'Kilo tart', 'life'),
     _routine('read', 'Kitap', 'education'),
+    _routine('pressure', 'Read blood pressure', 'education'),
+    _routine('check', 'Cancer screening', 'life'),
   ])
     r.id: r,
 };
@@ -140,8 +142,16 @@ void main() {
     await spend(2, 'e2');
     expect((await metrics())['spending']!['days'], hasLength(1));
     expect(((await metrics())['spending']!['days']! as Map).values.single, 42);
+    expect(
+      (await c.read(mcpPreviewProvider)({McpCategory.finance}, 7)).withheld,
+      0,
+    );
     await import(expense(4321));
     expect(await metrics(), isNot(contains('spending')));
+    expect(
+      (await c.read(mcpPreviewProvider)({McpCategory.finance}, 7)).withheld,
+      1,
+    );
     // Another entry of their own does not hide the file's amount.
     await spend(1, 'e3');
     expect(await metrics(), isNot(contains('spending')));
@@ -169,8 +179,8 @@ void main() {
     expect(cells.single.data[kCellHoldsImported], isTrue);
   });
 
-  test('a weight kept as a life routine does not go; a reading routine '
-      'does', () async {
+  test('a kind guessed from the name of a routine does not go, and the '
+      'screen is told so', () async {
     final sync = RoutineBrainSync(
       brain: c.read(brainServiceProvider),
       lookupRoutine: (id) async => _all[id],
@@ -185,7 +195,15 @@ void main() {
         isNotNull,
       );
     }
-    expect((await metrics()).keys, ['reading']);
+    final kinds = [
+      for (final cell in await c.read(brainRepositoryProvider).queryCells())
+        cell.kind,
+    ];
+    expect(kinds, containsAll(['weight', 'reading', 'screen_time']));
+    final p = await c.read(mcpPreviewProvider)(offeredMcpCategories(), 7);
+    expect(p.summary['metrics'], isEmpty);
+    // Weight is of a closed area, which is not offered at all.
+    expect(p.withheld, 2);
   });
 
   test('a value of a source removed while the summary is made keeps its kind '

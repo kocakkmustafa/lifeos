@@ -219,7 +219,7 @@ class StoryDayCells {
   /// L2-175: a value that holds an entry of a source says so on the cell; the
   /// mark goes again with that entry.
   static bool _imported(Map<String, double> share, List<DayAmount> day) =>
-      day.any((e) => e.imported && share.containsKey(e.id));
+      day.any((e) => e.imported && share.keys.contains(e.id));
 
   static bool _marked(Cell? c) => c?.data[kCellHoldsImported] == true;
 

@@ -137,6 +137,9 @@ bool _notFromPerson(Cell c) =>
     c.data[kCellHoldsImported] == true ||
     c.data['sourceId'] != null ||
     c.id.startsWith('src:') ||
+    // A routine's kind is guessed from the words of its name, so a day of
+    // another matter can stand under a kind the app has a word for.
+    (c.data['source'] == 'routine' && kMcpKindArea.containsKey(c.kind)) ||
     (c.kind == 'spending' && !_everyAmountKnown(c));
 
 /// L2-175: a day of spending is a sum. It is the person's own only when each

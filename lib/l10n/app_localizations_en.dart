@@ -1982,7 +1982,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Some records are not shared: they have no name in your language, or only one you wrote yourself.';
+      'Some records are not shared: it is not certain that you entered them yourself, or the app has no name for them in your language.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';

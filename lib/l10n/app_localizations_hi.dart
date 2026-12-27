@@ -1988,7 +1988,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'कुछ रिकॉर्ड साझा नहीं किए जाते: आपकी भाषा में उनका कोई नाम नहीं है, या सिर्फ़ वह नाम है जो आपने खुद लिखा है।';
+      'कुछ रिकॉर्ड साझा नहीं किए जाते: यह पक्का नहीं है कि आपने उन्हें खुद दर्ज किया है, या ऐप के पास आपकी भाषा में उनके लिए कोई नाम नहीं है।';
 
   @override
   String get educationPillPomodoro => 'पोमोडोरो';

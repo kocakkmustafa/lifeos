@@ -1999,7 +1999,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Manche Einträge werden nicht geteilt: Sie haben keinen Namen in deiner Sprache oder nur einen, den du selbst geschrieben hast.';
+      'Manche Einträge werden nicht geteilt: Es ist nicht sicher, dass du sie selbst eingegeben hast, oder die App hat in deiner Sprache keinen Namen dafür.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
