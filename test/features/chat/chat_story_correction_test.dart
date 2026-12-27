@@ -1,12 +1,13 @@
 // L2-080 — a correction said in the chat, over the real start and the real
-// chat page, AI off: the chat finds the record the story saved, opens the form
-// with the said values, and writes only after Save. Two that fit are offered,
-// none is said so, another owner's record is never shown. Invented values.
+// chat page, AI off: the chat offers what it found as buttons and opens nothing
+// by itself, also when only one record fits; a tap opens the form, Save writes.
+// None is said so, another owner's record is never shown. Invented values.
 @Timeout(Duration(seconds: 120))
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:lifeos/app/di/body_story_port_binding.dart';
 import 'package:lifeos/app/di/health_story_port_binding.dart';
 import 'package:lifeos/application/story/kinds/health_story_port.dart';
@@ -32,7 +33,12 @@ import 'chat_strip_desk_harness.dart';
 String _owner() => ownerRefForScope(ScopeService.currentScope());
 
 /// Saves the one item of [text] as the strip does; [at] = when it was said.
-Future<void> _save(ChatDesk d, String text, {DateTime? at}) async {
+Future<void> _save(
+  ChatDesk d,
+  String text, {
+  DateTime? at,
+  String app = 'en',
+}) async {
   final now = at ?? DateTime.now();
   final kinds = StoryStripSources.debugKinds!;
   final commit = StoryCommit(
@@ -47,7 +53,7 @@ Future<void> _save(ChatDesk d, String text, {DateTime? at}) async {
       text: text,
       ownerRef: _owner(),
       writtenAt: now,
-      appLanguage: 'en',
+      appLanguage: app,
       profileCurrency: 'USD',
     ),
     kinds.all,
@@ -62,16 +68,13 @@ Future<void> _save(ChatDesk d, String text, {DateTime? at}) async {
 Future<List<HistoryRecord>> _list() =>
     StoryStripSources.history(_owner)!.list(_owner());
 
-Future<({List<HistoryRecord> found, bool sure})> _find(
-  String words, {
-  String? message,
-}) => findSaidRecords(
-  StoryStripSources.history(_owner)!,
-  _owner(),
-  RecordWords(words, now: DateTime.now(), languageCode: 'en'),
-  message: message ?? words,
-  appLanguage: 'en',
-);
+Future<List<HistoryRecord>> _find(String words, {String app = 'en'}) =>
+    findSaidRecords(
+      StoryStripSources.history(_owner)!,
+      _owner(),
+      RecordWords(words, now: DateTime.now(), languageCode: app),
+      appLanguage: app,
+    );
 
 Finder _pills() => find.byWidgetPredicate(
   (w) =>
@@ -99,15 +102,14 @@ void main() {
         await _save(d, 'coffee 5 dollars', at: yesterday);
         await _save(d, 'coffee 4 dollars');
         final r = await _find("make yesterday's coffee 3 dollars");
-        expect(r.sure, isTrue);
-        expect(amountOf(r.found.single), const Money(500, 'USD'));
+        expect(amountOf(r.single), const Money(500, 'USD'));
       });
 
       test("$who: another owner's record is never found", () async {
         ScopeService.setCurrentUserId(user);
         await _save(d, 'coffee 5 dollars');
         ScopeService.setCurrentUserId('user-b');
-        expect((await _find('change the coffee to 3 dollars')).found, isEmpty);
+        expect(await _find('change the coffee to 3 dollars'), isEmpty);
       });
     }
 
@@ -115,14 +117,13 @@ void main() {
       await _save(d, 'coffee 5 dollars', at: yesterday);
       await _save(d, 'coffee 4 dollars');
       final r = await _find('change the coffee to 3 dollars');
-      expect(r.sure, isFalse);
-      expect(r.found, hasLength(2));
+      expect(r, hasLength(2));
     });
 
     test('another day, another name: none', () async {
       await _save(d, 'coffee 5 dollars');
-      expect((await _find("make yesterday's coffee 3 dollars")).found, isEmpty);
-      expect((await _find('change the taxi to 3 dollars')).found, isEmpty);
+      expect(await _find("make yesterday's coffee 3 dollars"), isEmpty);
+      expect(await _find('change the taxi to 3 dollars'), isEmpty);
     });
 
     test('weight has no name: its kind finds it, not the waist', () async {
@@ -131,67 +132,133 @@ void main() {
       await _save(d, 'my weight is 72.4 kg');
       await _save(d, 'my waist is 85 cm');
       final r = await _find('change my weight to 71.9 kg');
-      expect(r.sure, isTrue);
+      expect(r.single.origin.words, contains('weight is 72.4 kg'));
     });
 
     test('an amount alone has no name and beats no named one', () async {
       await _save(d, 'spent 20 dollars');
       await _save(d, 'coffee 5 dollars');
       final r = await _find('make the coffee 3 dollars');
-      expect(r.sure, isTrue);
-      expect(amountOf(r.found.single), const Money(500, 'USD'));
+      expect(amountOf(r.single), const Money(500, 'USD'));
     });
 
-    test('a record without a day is not certain for a said day', () async {
+    test('a record without a day is offered for a said day', () async {
       await _save(
         d,
         'my Netflix subscription is 10 USD a month',
         at: DateTime.now().subtract(const Duration(days: 9)),
       );
-      final r = await _find("make yesterday's Netflix 12 USD");
-      expect(r.found, hasLength(1));
-      expect(r.sure, isFalse);
-      expect((await _find('change Netflix to 12 USD')).sure, isTrue);
+      expect(await _find("make yesterday's Netflix 12 USD"), hasLength(1));
+      expect(await _find('change Netflix to 12 USD'), hasLength(1));
     });
 
     test('a unit names no record', () async {
       await _save(d, 'studied Python for 45 minutes');
-      expect((await _find('change yoga to 50 minutes')).found, isEmpty);
+      expect(await _find('change yoga to 50 minutes'), isEmpty);
     });
 
-    test('another sort of thing is never certain', () async {
-      await _save(d, 'coffee 5 dollars');
-      for (final (words, sure) in [
-        ('change the coffee to 3 dollars', true),
-        ('change the coffee expense to 3 dollars', true),
-        ('change the coffee budget to 300 dollars', false),
-        ('change the coffee subscription to 40 dollars', false),
+    test('a word that only begins alike names another thing', () async {
+      for (final (app, saved, same, other) in [
+        (
+          'tr',
+          'kahve 5 dolar',
+          ['kahveyi 3 dolar yap', 'kahvemi 3 dolar yap', 'kahveleri değiştir'],
+          ['kahverengi ceketi 300 lira yap', 'kahvehaneyi 3 dolar yap'],
+        ),
+        (
+          'tr',
+          'kira 900 dolar',
+          ['kirayı 800 dolar yap', 'kiramı 800 dolar yap'],
+          ['kirazı 50 lira yap', 'kiralık arabayı 500 lira yap'],
+        ),
+        (
+          'en',
+          'coffee 5 dollars',
+          ['change the coffees to 3 dollars', "change the coffee's price"],
+          ['change the coffeemaker to 300 dollars'],
+        ),
+        (
+          'en',
+          'rent 900 dollars',
+          ['change the rent to 800 dollars'],
+          ['change the rental to 80 dollars', 'change the parent gift to 9'],
+        ),
+        (
+          'de',
+          'Kaffee 5 Dollar',
+          ['ändere den Kaffee auf 3 Dollar'],
+          ['ändere das Kaffeebudget auf 300 Dollar'],
+        ),
+        (
+          'pl',
+          'taksówka 5 dolarów',
+          ['zmień taksówka na 3 dolary'],
+          ['zmień taksówkarz na 3 dolary'],
+        ),
       ]) {
-        final r = await _find(words);
-        expect(r.found, hasLength(1), reason: words);
-        expect(r.sure, sure, reason: words);
+        await _save(d, saved, app: app);
+        for (final w in same) {
+          expect(await _find(w, app: app), hasLength(1), reason: w);
+        }
+        for (final w in other) {
+          expect(await _find(w, app: app), isEmpty, reason: w);
+        }
+        await d.tearDown();
+        await d.setUp();
       }
     });
 
-    test('a refusal outside the order: not certain', () async {
-      await _save(d, 'coffee 5 dollars');
-      const order = 'change the coffee to 3 dollars';
-      expect((await _find(order)).sure, isTrue);
-      expect((await _find(order, message: "$order. No, don't.")).sure, isFalse);
+    test('the same in scripts without such endings', () {
+      bool fits(String app, String name, String words) =>
+          RecordWords(
+            words,
+            now: DateTime(2026, 12, 24),
+            languageCode: app,
+          ).fits(name) >
+          0;
+      for (final (app, name, words, same) in [
+        ('zh', 'coffee', '把coffee改成3美元', true),
+        ('ja', 'coffee', 'coffeeを3ドルに変更', true),
+        ('zh', '咖啡', '把咖啡改成3美元', true),
+        ('ja', 'コーヒー', 'コーヒーを3ドルに変更', true),
+        ('ja', 'コーヒー', 'コーヒーメーカーを300ドルに変更', false),
+        ('ko', '커피', '커피를 3달러로 바꿔', true),
+        ('ko', '커피', '커피머신을 300달러로 바꿔', false),
+        ('ar', 'قهوة', 'عدل القهوة إلى 3 دولار', true),
+        ('ar', 'قهوة', 'عدل قهوة إلى 3 دولار', true),
+        ('hi', 'कॉफी', 'कॉफी को 3 डॉलर में बदलो', true),
+      ]) {
+        expect(fits(app, name, words), same, reason: '$name | $words');
+      }
+    });
+
+    test('a tap leads into the form only for a plain order', () {
+      for (final (words, order) in [
+        ('change the coffee to 3 dollars', true),
+        ("change the coffee to 3 dollars. No, don't.", false),
+        ("don't change the coffee to 3 dollars", false),
+        ('delete the coffee', false),
+        ('الغ قهوة', false),
+        // Lunch begins like the Arabic word for cancelling.
+        ('عدل الغداء إلى 3 دولار', true),
+      ]) {
+        expect(
+          ordersChange(words, _owner(), DateTime.now(), appLanguage: 'en'),
+          order,
+          reason: words,
+        );
+      }
     });
 
     test('a swim is not the run', () async {
       bindHealthStoryPort();
       addTearDown(() => HealthStoryPorts.current = null);
       await _save(d, 'swam for 40 minutes');
-      expect((await _find('change the run to 60 minutes')).found, isEmpty);
-      expect(
-        (await _find('change the swim to 60 minutes')).found,
-        hasLength(1),
-      );
+      expect(await _find('change the run to 60 minutes'), isEmpty);
+      expect(await _find('change the swim to 60 minutes'), hasLength(1));
       await _save(d, 'ran for 30 minutes');
       final r = await _find('change the run to 60 minutes');
-      expect(r.found.single.origin.words, 'ran for 30 minutes');
+      expect(r.single.origin.words, 'ran for 30 minutes');
     });
   });
 
@@ -211,47 +278,132 @@ void main() {
       await t.runAsync(d.tearDown);
     }
 
-    Future<void> say(WidgetTester t, String text) async {
+    Future<void> say(WidgetTester t, String text, {int rounds = 40}) async {
       await t.enterText(find.byKey(const ValueKey('chat-input')), text);
       await t.pump();
       await t.tap(find.byKey(const ValueKey('chat-send')));
-      await ChatDesk.settle(t, rounds: 40);
+      await ChatDesk.settle(t, rounds: rounds);
     }
 
     Future<Object?> amount(WidgetTester t) async =>
         amountOf((await t.runAsync(_list))!.single);
 
-    testWidgets('the form opens as the record stands; only Save writes', (
-      t,
-    ) async {
-      await start(t, [('coffee 5 dollars', null)]);
-      final field = find.byKey(const Key('story_history_field_amount'));
-      await say(t, 'change the coffee to 3 dollars');
-      expect(field, findsOneWidget);
-      // No value of the words, right or wrong, stands in it.
-      expect(t.widget<TextField>(field).controller!.text, '5');
-      await t.enterText(field, '3');
-      expect(await amount(t), const Money(500, 'USD'), reason: 'not yet');
-      await t.tap(find.byKey(const Key('story_history_save')));
-      await ChatDesk.settle(t, rounds: 40);
-      expect(await amount(t), const Money(300, 'USD'));
+    testWidgets(
+      'one that fits: a button; the tap opens its form, only Save writes',
+      (t) async {
+        await start(t, [('coffee 5 dollars', null)]);
+        final field = find.byKey(const Key('story_history_field_amount'));
+        await say(t, 'change the coffee to 3 dollars');
+        expect(find.byType(StoryHistoryScreen), findsNothing);
+        expect(find.text(en.routeChangeAsk), findsOneWidget);
+        // The button says what it is, how much and from which day.
+        final label = find.descendant(
+          of: _pills(),
+          matching: find.textContaining('coffee 5 dollars'),
+        );
+        final shown = t.widget<Text>(label).data!;
+        expect(shown, contains(r'$5'));
+        expect(shown, contains(DateFormat.yMMMd('en').format(DateTime.now())));
+        await t.tap(_pills());
+        await ChatDesk.settle(t, rounds: 30);
+        expect(field, findsOneWidget);
+        // No value of the words, right or wrong, stands in it.
+        expect(t.widget<TextField>(field).controller!.text, '5');
+        await t.enterText(field, '3');
+        expect(await amount(t), const Money(500, 'USD'), reason: 'not yet');
+        await t.tap(find.byKey(const Key('story_history_save')));
+        await ChatDesk.settle(t, rounds: 40);
+        expect(await amount(t), const Money(300, 'USD'));
 
-      // Back in the chat the button leads to the record again.
-      await t.pageBack();
-      await t.pump(const Duration(seconds: 1));
-      await ChatDesk.settle(t);
-      expect(_pills(), findsOneWidget);
+        // Back in the chat the button leads to the record again.
+        await t.pageBack();
+        await t.pump(const Duration(seconds: 1));
+        await ChatDesk.settle(t);
+        expect(_pills(), findsOneWidget);
+        await t.tap(_pills());
+        await ChatDesk.settle(t, rounds: 30);
+        expect(find.byType(StoryHistoryScreen), findsOneWidget);
+        await end(t);
+      },
+    );
+
+    // Every way a sentence can go: one fits, two, many, none; an order, a
+    // question, a refusal, a deletion; a name, a day or a sort of thing the
+    // record does not have; other languages.
+    const sentences = [
+      'change the coffee to 3 dollars',
+      'change the coffee',
+      'should I change the coffee to 3 dollars?',
+      "don't change the coffee to 3 dollars",
+      'change the coffee to 3 dollars. Forget it.',
+      'change the coffee to 3 dollars, cancel that',
+      'change everything except the coffee to 3 dollars',
+      'change the taxi to 10 dollars, not the coffee',
+      'change the coffee with Bernard to 3 dollars',
+      "change Friday's coffee to 3 dollars",
+      "change yesterday's coffee to 3 dollars",
+      'change the March coffee to 3 dollars',
+      'change the coffee budget to 300 dollars',
+      'change the coffee machine to 300 dollars',
+      'change the coffeemaker to 300 dollars',
+      'change the taxi to 3 dollars',
+      'delete the coffee',
+      'delete all coffees',
+      'the coffee was 3 dollars, not 5',
+      'coffeeyi 3 dolar yap',
+      'coffeeyi 3 dolar yap, boşver',
+      'coffeeyi sil',
+      'ändere den coffee auf 3 Dollar',
+      'cambia el coffee a 3 dólares',
+      'change le coffee à 3 dollars',
+      '把coffee改成3美元',
+      'coffeeを3ドルに変更',
+    ];
+    for (final (n, from) in [
+      (1, 0),
+      (1, 7),
+      (1, 14),
+      (1, 21),
+      (2, 0),
+      (7, 0),
+    ]) {
+      testWidgets('$n saved, from $from: nothing without a tap', (t) async {
+        await start(t, [
+          for (var i = 0; i < n; i++) ('coffee ${5 + i} dollars', null),
+        ]);
+        Future<List<String>> stored() async => [
+          for (final r in (await t.runAsync(_list))!)
+            '${r.recordId} ${amountOf(r)} ${r.canChange}',
+        ];
+        final before = await stored();
+        expect(before, hasLength(n));
+        for (final words in sentences.skip(from).take(7)) {
+          await say(t, words, rounds: 15);
+          expect(
+            find.byType(StoryHistoryScreen, skipOffstage: false),
+            findsNothing,
+            reason: words,
+          );
+          expect(
+            find.byKey(const Key('story_history_save'), skipOffstage: false),
+            findsNothing,
+            reason: words,
+          );
+          expect(find.byKey(const ValueKey('chat-input')), findsOneWidget);
+          expect(await stored(), before, reason: words);
+        }
+        expect(_pills(), findsWidgets);
+        await end(t);
+      });
+    }
+
+    testWidgets('a deletion tapped shows the record, not its form', (t) async {
+      await start(t, [('coffee 5 dollars', null)]);
+      await say(t, 'delete the coffee');
       await t.tap(_pills());
       await ChatDesk.settle(t, rounds: 30);
       expect(find.byType(StoryHistoryScreen), findsOneWidget);
-      expect(field, findsNothing);
-      await end(t);
-    });
-
-    testWidgets('a refused change opens nothing by itself', (t) async {
-      await start(t, [('coffee 5 dollars', null)]);
-      await say(t, "don't change the coffee to 3 dollars");
-      expect(find.byType(StoryHistoryScreen), findsNothing);
+      expect(find.byKey(const Key('story_history_save')), findsNothing);
       expect(await amount(t), const Money(500, 'USD'));
       await end(t);
     });
@@ -288,6 +440,8 @@ void main() {
     testWidgets('an account switch closes the open form', (t) async {
       await start(t, [('coffee 5 dollars', null)]);
       await say(t, 'change the coffee to 3 dollars');
+      await t.tap(_pills());
+      await ChatDesk.settle(t, rounds: 30);
       expect(find.byKey(const Key('story_history_save')), findsOneWidget);
       ScopeService.setCurrentUserId('user-b');
       await t.pump();
