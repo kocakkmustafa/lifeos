@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/sync/bare_deletion.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
@@ -13,6 +14,9 @@ import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_plan_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+
+export 'package:lifeos/core/sync/bare_deletion.dart'
+    show trackerEntryRestoreSourceKey;
 
 final trackersProvider = Provider<List<Tracker>>((ref) {
   ref.watch(appRefreshProvider);
@@ -64,8 +68,6 @@ final trackerEntriesProvider = Provider<List<TrackerEntry>>((ref) {
 });
 
 // Restore adds a fresh live copy; the original deletion remains authoritative.
-const trackerEntryRestoreSourceKey = 'lifeosRestoredFromEntryId';
-
 final deletedTrackerEntriesProvider =
     Provider.family<AsyncValue<List<TrackerEntry>>, String>((ref, trackerId) {
       ref.watch(appRefreshProvider);
@@ -73,20 +75,29 @@ final deletedTrackerEntriesProvider =
       BackupLifecycle.changes.addListener(invalidate);
       ref.onDispose(() => BackupLifecycle.changes.removeListener(invalidate));
       try {
-        final entries = HiveService.readTrackerEntries()
+        final rows = {
+          for (final raw in HiveService.readTrackerEntries()) raw['id']: raw,
+        };
+        final entries = rows.values
             .map(TrackerEntry.fromMap)
             .where((entry) => entry.trackerId == trackerId)
             .toList();
-        final restored = entries
-            .where((entry) => !entry.isDeleted)
-            .map((entry) => entry.meta?[trackerEntryRestoreSourceKey])
-            .whereType<String>()
-            .toSet();
+        final restored = {
+          for (final copy in entries)
+            if (!copy.isDeleted)
+              if (copy.meta?[trackerEntryRestoreSourceKey] case final String id)
+                if (rows[id] case final raw?
+                    when BareDeletion.isCoveredBy(copy, raw))
+                  id,
+        };
         final deleted =
             entries
                 .where(
                   (entry) =>
                       entry.isDeleted &&
+                      // Its content never came to this device (L2-130): an
+                      // undo here would bring back an empty entry.
+                      !BareDeletion.isBare(entry.toMap()) &&
                       !restored.contains(entry.id) &&
                       !HiveService.isPermanentlyErased(
                         entry.id,
@@ -285,11 +296,13 @@ class TrackerEntryWriter {
       }
 
       String? existingCopy() {
+        final stored = HiveService.readEntry(id);
         for (final raw in HiveService.readTrackerEntries()) {
           final entry = TrackerEntry.fromMap(raw);
           if (!entry.isDeleted &&
               entry.trackerId == trackerId &&
               entry.meta?[trackerEntryRestoreSourceKey] == id &&
+              (stored == null || BareDeletion.isCoveredBy(entry, stored)) &&
               !HiveService.isPermanentlyErased(
                 entry.id,
                 trackerId: trackerId,
