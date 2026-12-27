@@ -327,7 +327,8 @@ void main() {
     ];
     void told() => refreshStoryAreas(c.invalidate, () {});
     await screen().submit(MoodEntry(mood: 4, energy: 3, date: today));
-    expect((await card(), await list()), (4, [4]));
+    expect(await card(), 4);
+    expect(await list(), [4]);
     await screen().submit(MoodEntry(mood: 3, energy: 3, date: today));
     told();
     expect(await card(), 3);
