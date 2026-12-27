@@ -6160,6 +6160,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El almacenamiento en la nube está lleno. Los registros nuevos y los cambios más largos quedan solo en este dispositivo. Para liberar espacio, elimina categorías de forma permanente en el Centro de archivo. Los cambios de tus otros dispositivos siguen llegando.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      'Un registro es demasiado grande para sincronizarse. Se queda en este teléfono y los demás se siguen sincronizando. Si lo acortas, también se enviará.';
+
+  @override
   String get settingsSyncQuotaRowSub =>
       'Nube llena: los registros nuevos quedan en este dispositivo';
 
@@ -26562,6 +26566,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsSyncQuotaSnack =>
       'El almacenamiento en la nube está lleno. Los registros nuevos y los cambios más largos quedan solo en este dispositivo. Para liberar espacio, elimina categorías de forma permanente en el Centro de archivo. Los cambios de tus otros dispositivos siguen llegando.';
+
+  @override
+  String get settingsSyncTooLargeSnack =>
+      'Un registro es demasiado grande para sincronizarse. Se queda en este teléfono y los demás se siguen sincronizando. Si lo acortas, también se enviará.';
 
   @override
   String get settingsSyncQuotaRowSub =>

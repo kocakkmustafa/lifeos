@@ -11105,6 +11105,12 @@ abstract class AppLocalizations {
   /// **'Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.'**
   String get settingsSyncQuotaSnack;
 
+  /// L2-130: after a sync run; one record is larger than the server takes, everything else was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'An entry is too large to be synced. It stays on this phone, and the others keep syncing. If you shorten it, it is sent too.'**
+  String get settingsSyncTooLargeSnack;
+
   /// No description provided for @settingsSyncQuotaRowSub.
   ///
   /// In en, this message translates to:

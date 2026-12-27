@@ -6174,6 +6174,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Lo spazio cloud è pieno. I nuovi dati e le modifiche più lunghe restano solo su questo dispositivo. Per fare spazio, elimina definitivamente delle categorie nel Centro archivi. Le modifiche degli altri tuoi dispositivi continuano ad arrivare.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      'Una voce è troppo grande per essere sincronizzata. Resta su questo telefono e le altre continuano a sincronizzarsi. Se la accorci, verrà inviata anche lei.';
+
+  @override
   String get settingsSyncQuotaRowSub =>
       'Cloud pieno: i nuovi dati restano su questo dispositivo';
 

@@ -6135,6 +6135,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Pamięć w chmurze jest pełna. Nowe wpisy i dłuższe zmiany zostają tylko na tym urządzeniu. Aby zwolnić miejsce, trwale usuń kategorie w sekcji Centrum archiwum. Zmiany z innych urządzeń nadal docierają.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      'Jeden wpis jest za duży, aby go zsynchronizować. Zostaje na tym telefonie, a pozostałe nadal się synchronizują. Jeśli go skrócisz, też zostanie wysłany.';
+
+  @override
   String get settingsSyncQuotaRowSub =>
       'Chmura pełna: nowe wpisy zostają na tym urządzeniu';
 

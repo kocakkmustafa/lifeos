@@ -6087,6 +6087,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bulut alanı doldu. Yeni kayıtlar ve uzayan değişiklikler yalnızca bu cihazda kalıyor. Yer açmak için Arşiv Merkezi içinde kategorileri kalıcı olarak sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      'Bir kayıt eşitlenemeyecek kadar büyük. Bu telefonda kalıyor, diğerleri eşitlenmeye devam ediyor. Kısaltırsan o da gönderilir.';
+
+  @override
   String get settingsSyncQuotaRowSub =>
       'Bulut alanı dolu: yeni kayıtlar bu cihazda kalıyor';
 

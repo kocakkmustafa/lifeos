@@ -6128,6 +6128,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Penyimpanan cloud penuh. Catatan baru dan perubahan yang lebih panjang hanya tersimpan di perangkat ini. Untuk memberi ruang, hapus kategori secara permanen di Pusat Arsip. Perubahan dari perangkatmu yang lain tetap masuk.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      'Satu catatan terlalu besar untuk disinkronkan. Catatan itu tetap di ponsel ini, dan yang lain terus disinkronkan. Jika kamu mempersingkatnya, catatan itu juga akan dikirim.';
+
+  @override
   String get settingsSyncQuotaRowSub =>
       'Penyimpanan cloud penuh: catatan baru tetap di perangkat ini';
 
