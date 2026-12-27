@@ -26,6 +26,7 @@ class _Held implements MeaningProvider {
   final inner = FakeMeaningProvider();
   Completer<void>? hold;
   bool failForget = false;
+  bool hangForget = false;
   final started = <String>[];
 
   @override
@@ -35,7 +36,7 @@ class _Held implements MeaningProvider {
   @override
   String get recipient => inner.recipient;
   @override
-  String get country => inner.country;
+  String get countryCode => inner.countryCode;
 
   @override
   Future<List<Float32List>> embed(
@@ -52,6 +53,7 @@ class _Held implements MeaningProvider {
   @override
   Future<void> forget(String account) async {
     if (failForget) throw StateError('down');
+    if (hangForget) await Completer<void>().future;
     await inner.forget(account);
   }
 }
@@ -63,27 +65,28 @@ void main() {
   late _Held provider;
   late Map<String, bool> consent;
   late Map<String, String> owed;
+  late Set<String> erased;
   late RemoteMeaningEmbedder gate;
   var clock = 0;
+  var now = DateTime.utc(2026, 12, 27);
 
-  Future<void> add(String id, String owner, Map<String, Object?> payload) =>
-      db
-          .into(db.records)
-          .insert(
-            RecordsCompanion.insert(
-              id: id,
-              ownerRef: Value(owner),
-              sourceRef: 'new/$id',
-              kind: 'event',
-              kindVersion: 2,
-              occurredAt: 0,
-              recordedAt: 1,
-              localDay: '2026-12-20',
-              utcOffsetMinutes: 180,
-              source: 'test',
-              payload: jsonEncode(payload),
-            ),
-          );
+  Future<void> add(String id, String owner, Map<String, Object?> payload) => db
+      .into(db.records)
+      .insert(
+        RecordsCompanion.insert(
+          id: id,
+          ownerRef: Value(owner),
+          sourceRef: 'new/$id',
+          kind: 'event',
+          kindVersion: 2,
+          occurredAt: 0,
+          recordedAt: 1,
+          localDay: '2026-12-20',
+          utcOffsetMinutes: 180,
+          source: 'test',
+          payload: jsonEncode(payload),
+        ),
+      );
 
   RemoteMeaningEmbedder embedder() => RemoteMeaningEmbedder(
     provider,
@@ -97,6 +100,8 @@ void main() {
     allowed: (account) =>
         RecordErasureHook.currentOwnerRef() == account &&
         (consent[account] ?? false),
+    limit: const Duration(milliseconds: 40),
+    clock: () => now,
   );
 
   MeaningConsentControl control() => MeaningConsentControl(
@@ -117,6 +122,10 @@ void main() {
     forgotten: (scope, at) async {
       if (owed[scope] == at) owed.remove(scope);
     },
+    owners: () => [...owed.keys],
+    erasedOwed: () async => {...erased},
+    erasedPaid: (account) async => erased.remove(account),
+    limit: const Duration(milliseconds: 40),
   );
 
   Future<List<String>> search(String raw, {String owner = 'acct:a'}) async => [
@@ -144,6 +153,7 @@ void main() {
     provider = _Held();
     consent = {};
     owed = {};
+    erased = {};
     gate = embedder();
     index = SearchIndex(
       source,
@@ -318,10 +328,79 @@ void main() {
       idle: gate.idle,
       owedSince: (_) => null,
       forgotten: (_, _) async {},
+      owners: () => const [],
+      erasedOwed: () async => const {},
+      erasedPaid: (_) async {},
     );
     expect(await c.withdraw(), MeaningConsentOutcome.failed);
     expect(index.debugMeaning!.debugVectorCount, 0);
     expect(provider.inner.forgotten, isEmpty);
+  });
+
+  test('a service that does not answer: the words, after the limit', () async {
+    consent['acct:a'] = true;
+    provider.hold = Completer<void>();
+    expect(await search('araba'), ['car']);
+    expect(provider.started, hasLength(1));
+    expect(index.debugMeaning!.debugVectorCount, 0);
+    // Not asked again at every search while it is late.
+    expect(await search('araba'), ['car']);
+    expect(provider.started, hasLength(1));
+    // Asked again later, and used when it answers.
+    provider.hold!.complete();
+    provider.hold = null;
+    now = now.add(const Duration(minutes: 1));
+    expect(await search('otomobil'), ['car']);
+    expect(provider.started.length, greaterThan(1));
+  });
+
+  test('a clock set back does not keep the service paused', () async {
+    consent['acct:a'] = true;
+    provider.hold = Completer<void>();
+    expect(await search('araba'), ['car']);
+    provider.hold!.complete();
+    provider.hold = null;
+    now = now.subtract(const Duration(days: 1));
+    expect(await search('otomobil'), ['car']);
+  });
+
+  test('a call that hangs does not hold the withdrawal up; the deletion is '
+      'asked for and stays owed until none can arrive after it', () async {
+    consent['acct:a'] = true;
+    provider.hold = Completer<void>();
+    expect(await search('araba'), ['car']); // the limit passed, still open
+    final c = control();
+    expect(await c.withdraw(), MeaningConsentOutcome.forgetPending);
+    expect(provider.inner.forgotten, {'acct:a'});
+    expect(owed.keys, ['a']);
+    provider.hold!.complete();
+    await pumpEventQueue();
+    await c.settleOwed();
+    expect(owed, isEmpty);
+  });
+
+  test('a deletion that is not answered stays owed', () async {
+    consent['acct:a'] = true;
+    provider.hangForget = true;
+    expect(await control().withdraw(), MeaningConsentOutcome.forgetPending);
+    expect(owed.keys, ['a']);
+  });
+
+  test('owed deletions are settled whoever is signed in', () async {
+    consent['acct:a'] = true;
+    provider.failForget = true;
+    final c = control();
+    await c.withdraw();
+    erased.add('acct:gone');
+    ScopeService.setCurrentUserId(null);
+    await c.settleOwed();
+    expect(owed.keys, ['a']);
+    expect(erased, {'acct:gone'});
+    provider.failForget = false;
+    await c.settleOwed();
+    expect(provider.inner.forgotten, {'acct:a', 'acct:gone'});
+    expect(owed, isEmpty);
+    expect(erased, isEmpty);
   });
 
   test('the guest can neither give nor withdraw it', () async {
@@ -337,8 +416,7 @@ void main() {
     Map<String, Map<String, dynamic>> box = {};
     MeaningConsentStore store({bool open = true}) => MeaningConsentStore(
       read: ({scope}) => box[scope] ?? const {},
-      write: (data, {scope}) async =>
-          box[scope!] = {...?box[scope], ...data},
+      write: (data, {scope}) async => box[scope!] = {...?box[scope], ...data},
       isOpen: () => open,
       clock: () => DateTime.utc(2026, 12, 25, 8),
     );
@@ -375,7 +453,10 @@ void main() {
       // A confirmation of another withdrawal does not clear it.
       await s.forgotten(scope: 'a', withdrawnAt: 'other');
       expect(s.forgetPending(scope: 'a'), isTrue);
-      await s.forgotten(scope: 'a', withdrawnAt: s.owedSince(scope: 'a')!);
+      await s.forgotten(
+        scope: 'a',
+        withdrawnAt: s.owedSince(scope: 'a')!,
+      );
       expect(s.forgetPending(scope: 'a'), isFalse);
       expect(s.owedSince(scope: 'a'), isNull);
       expect(s.granted(scope: 'a'), isTrue);

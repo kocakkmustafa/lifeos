@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/search/meaning_forget_debts.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
@@ -674,6 +675,9 @@ class AccountDeletionService {
     _OwnerPurgePlan plan,
     Directory? documentsDir,
   ) => BackupLifecycle.wipe(() async {
+    // L2-190: the consent record goes with the records below; the deletion
+    // the outside meaning service owes for it is kept and asked for after.
+    await MeaningForgetDebts.noteOwner(plan.scope);
     // Compared while the records are still there; asked for again below.
     await LegacyBackupCleanup.compareLeftoverSource(
       documentsDir: documentsDir,

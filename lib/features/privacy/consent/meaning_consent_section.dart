@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/meaning_consent_binding.dart';
+import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/search/meaning/meaning_consent_control.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -72,6 +73,9 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
     final theme = Theme.of(context);
     final on = control.granted;
     final who = control.provider.recipient;
+    final country = countryName(l10n, control.provider.countryCode);
+    // Without the country in the person's language nothing can be agreed to.
+    if (country == null && !control.canWithdraw) return const SizedBox.shrink();
     final note = switch (_last) {
       MeaningConsentOutcome.failed => l10n.meaningConsentFailed,
       MeaningConsentOutcome.forgetPending => l10n.meaningConsentForgetPending(
@@ -87,7 +91,7 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.meaningConsentTitle, style: theme.textTheme.titleSmall),
-            Text(l10n.meaningConsentBody(who, control.provider.country)),
+            if (country != null) Text(l10n.meaningConsentBody(who, country)),
             Text(l10n.meaningConsentHealth),
             Text(l10n.meaningConsentRetention(who)),
             Text(l10n.meaningConsentWithdrawNote(who)),
@@ -108,7 +112,7 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
                     onPressed: _busy ? null : () => _run(control.withdraw),
                     child: Text(l10n.meaningConsentWithdraw),
                   ),
-                if (!on)
+                if (!on && country != null)
                   FilledButton(
                     key: const ValueKey('consent-meaning-grant'),
                     onPressed: _busy ? null : () => _run(control.grant),

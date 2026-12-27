@@ -31,6 +31,10 @@ class MeaningConsentControl {
     required this.idle,
     required this.owedSince,
     required this.forgotten,
+    required this.owners,
+    required this.erasedOwed,
+    required this.erasedPaid,
+    this.limit = const Duration(seconds: 10),
   });
 
   final MeaningProvider provider;
@@ -63,14 +67,26 @@ class MeaningConsentControl {
   /// Clears the owed mark of the withdrawal stored at that time.
   final Future<void> Function(String scope, String withdrawnAt) forgotten;
 
+  /// Owners (scopes) with a consent record on this phone.
+  final List<String> Function() owners;
+
+  /// Accounts whose records left this phone with a deletion still owed.
+  final Future<Set<String>> Function() erasedOwed;
+
+  /// The service confirmed the deletion for that account.
+  final Future<void> Function(String account) erasedPaid;
+
+  /// How long one step of a deletion is waited for; not done by then, it
+  /// stays owed.
+  final Duration limit;
+
   /// The guest cannot give it: a deletion at the service needs an account.
   bool get canAsk => ScopeService.currentScope() != ScopeService.guestScope;
 
   bool get granted => canAsk && isGranted(ScopeService.currentScope());
 
   /// A consent was given, to this text or an older one: it can be withdrawn.
-  bool get canWithdraw =>
-      canAsk && grantedBefore(ScopeService.currentScope());
+  bool get canWithdraw => canAsk && grantedBefore(ScopeService.currentScope());
 
   Future<MeaningConsentOutcome> grant() async {
     final scope = ScopeService.currentScope();
@@ -110,14 +126,43 @@ class MeaningConsentControl {
     await _forget(scope, at);
   }
 
-  Future<bool> _forget(String scope, String at) async {
+  /// Asks for every deletion still owed, whoever is signed in: withdrawals
+  /// not confirmed, and accounts whose records left this phone (an account
+  /// deletion or a wipe). What is not confirmed stays owed. Never throws.
+  Future<void> settleOwed() async {
     try {
-      // Texts already on their way reach the service before the deletion.
-      await idle();
-      await provider.forget(RecordErasureHook.ownerRefOfScope(scope));
+      for (final scope in owners()) {
+        final at = owedSince(scope);
+        if (at != null) await _forget(scope, at);
+      }
+      for (final account in await erasedOwed()) {
+        if (await _ask(account)) await erasedPaid(account);
+      }
+    } catch (_) {
+      // Asked again the next time.
+    }
+  }
+
+  /// True once the service confirmed the deletion for [account].
+  Future<bool> _ask(String account) async {
+    // Texts already on their way reach the service before the deletion. One
+    // that hangs does not hold it up, but may arrive after it: asked again.
+    var all = true;
+    try {
+      await idle().timeout(limit);
+    } catch (_) {
+      all = false;
+    }
+    try {
+      await provider.forget(account).timeout(limit);
     } catch (_) {
       return false;
     }
+    return all;
+  }
+
+  Future<bool> _forget(String scope, String at) async {
+    if (!await _ask(RecordErasureHook.ownerRefOfScope(scope))) return false;
     try {
       await forgotten(scope, at);
     } catch (_) {

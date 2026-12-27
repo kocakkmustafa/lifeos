@@ -37,7 +37,7 @@ class FakeMeaningProvider implements MeaningProvider {
   String get recipient => 'Test service';
 
   @override
-  String get country => 'Test country';
+  String get countryCode => 'DE';
 
   /// Calls made for [account].
   int callsFor(String account) => _calls[account] ?? 0;

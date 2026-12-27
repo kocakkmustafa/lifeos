@@ -21,6 +21,7 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/storage/private_preferences_erasure.dart';
+import 'package:lifeos/data/search/meaning_forget_debts.dart';
 
 class SecureWipeService {
   static final CompletionTracker _wipes = CompletionTracker();
@@ -64,6 +65,9 @@ class SecureWipeService {
       // bir anahtar yazardı. Sürdürülen silme önceki açılışta başlamıştır.
       var deletionStarted = await isResetPending() == true;
       var completed = false;
+      // L2-190: the consent records go below; what the outside meaning
+      // service still owes for their accounts is kept.
+      await MeaningForgetDebts.noteAll();
 
       try {
         try {
