@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/storage/saved_value_change.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -9,10 +10,11 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_yasam_ana.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// `/life/quarterly-plan` — Gümüş Erik Çeyrek planı. Ekran yalnız gösterir:
-/// hafta kahramanı, vizyon, hedefler ve kilometre taşları. Plan kurma,
-/// düzeltme ve silme sohbettedir.
+/// hafta kahramanı, vizyon, hedefler ve kilometre taşları. Plan kurma
+/// sohbettedir; a goal opens to correct its target or delete it (L2-080).
 class QuarterlyPlanScreen extends ConsumerWidget {
   const QuarterlyPlanScreen({super.key});
 
@@ -52,9 +54,7 @@ class QuarterlyPlanScreen extends ConsumerWidget {
                 else
                   ..._planContent(context, plan),
                 const SizedBox(height: LifeTokens.space5),
-                LifeChatLink(
-                  label: s.chatAsk,
-                ),
+                LifeChatLink(label: s.chatAsk),
               ],
             ),
     );
@@ -102,7 +102,7 @@ class QuarterlyPlanScreen extends ConsumerWidget {
         )
       else
         for (final goal in plan.goals) ...[
-          _goalCard(context, goal, week),
+          _goalCard(context, plan.id, goal, week),
           const SizedBox(height: LifeTokens.space3),
         ],
       const SizedBox(height: LifeTokens.space2),
@@ -112,7 +112,30 @@ class QuarterlyPlanScreen extends ConsumerWidget {
     ];
   }
 
-  Widget _goalCard(BuildContext context, QuarterlyGoal goal, int week) {
+  /// The goal as this list opens it.
+  static SavedRecordActions goalRecord(
+    BuildContext context,
+    String planId,
+    QuarterlyGoal goal,
+  ) {
+    final slot = SavedValueSlot.quarterGoal(planId, goal.id);
+    final container = ProviderScope.containerOf(context, listen: false);
+    void changed() => container.invalidate(quarterlyPlanProvider);
+    return SavedRecordActions(
+      title: goal.title,
+      value: goal.targetValue,
+      unit: goal.unit,
+      correct: (n) => slot.correct({'targetValue': n}, changed: changed),
+      delete: () => slot.delete(changed: changed),
+    );
+  }
+
+  Widget _goalCard(
+    BuildContext context,
+    String planId,
+    QuarterlyGoal goal,
+    int week,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final p = LifePalette.of(context);
     final progress = goal.progressFraction;
@@ -125,6 +148,8 @@ class QuarterlyPlanScreen extends ConsumerWidget {
         .toList();
 
     return LifeCard(
+      key: ValueKey('goal-${goal.id}'),
+      onTap: () => openSavedRecord(context, goalRecord(context, planId, goal)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -159,18 +184,22 @@ class QuarterlyPlanScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           LifeBar(value: progress, semanticLabel: goal.title),
           const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                lifePercent((progress * 100).round()),
-                style: LifeType.caption(context),
-              ),
-              Text(
-                l10n.lifeQpPriority(goal.priority),
-                style: LifeType.caption(context),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              children: [
+                Text(
+                  lifePercent((progress * 100).round()),
+                  style: LifeType.caption(context),
+                ),
+                Text(
+                  l10n.lifeQpPriority(goal.priority),
+                  style: LifeType.caption(context),
+                ),
+              ],
+            ),
           ),
           for (final m in near)
             Padding(

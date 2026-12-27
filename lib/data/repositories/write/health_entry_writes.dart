@@ -203,6 +203,15 @@ class HealthEntryWrites {
       ? ownerRef.substring('acct:'.length)
       : '';
 
+  /// The entry [id] of [ownerRef] as it is stored now; null when there is
+  /// none, no gate, or another account is signed in.
+  Future<Map<String, Object?>?> stored(String ownerRef, String id) async {
+    final ex = _executor();
+    final scope = _scope();
+    if (ex == null || _scopeOf(ownerRef) != scope) return null;
+    return ex.read(StoreKind.hive, HealthEntryHiveExecutor.target(scope, id));
+  }
+
   /// ONE journaled write of [w] (see the file head). The scope is taken once,
   /// here; the target carries it.
   Future<WriteResult> write(HealthEntryWrite w) async {

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -41,6 +42,7 @@ import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_raw_drafts.dart';
 import 'package:lifeos/features/chat/chat_session_writes.dart';
+import 'package:lifeos/features/chat/saved_record_find.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart'
     show CandidateWriteOutcome;
@@ -114,6 +116,7 @@ import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:lifeos/shared/widgets/consent_required_card.dart';
 
 part 'chat_page_erase.dart';
+part 'chat_page_links.dart';
 part 'chat_page_local_life.dart';
 part 'chat_page_models.dart';
 part 'chat_page_drafts.dart';
@@ -794,21 +797,30 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (intent.kind != EditKind.any &&
         !(intent.op == EditOp.delete ? kDeletableKinds : kEditableKinds)
             .contains(intent.kind)) {
-      _add(
-        _Msg.text(_Who.assistant, s.editUnsupported(intent.kind, intent.op)),
+      _addLinked(
+        s.editUnsupported(intent.kind, intent.op),
+        text,
+        kind: intent.kind,
+        delete: intent.op == EditOp.delete,
       );
       return true;
     }
     if (intent.op == EditOp.fix) {
       if (intent.kind == EditKind.gratitude) {
-        _add(
-          _Msg.text(_Who.assistant, s.editUnsupported(intent.kind, intent.op)),
+        _addLinked(
+          s.editUnsupported(intent.kind, intent.op),
+          text,
+          kind: intent.kind,
+          delete: intent.op == EditOp.delete,
         );
         return true;
       }
       if (intent.kind == EditKind.habit) {
-        _add(
-          _Msg.text(_Who.assistant, s.editUnsupported(intent.kind, intent.op)),
+        _addLinked(
+          s.editUnsupported(intent.kind, intent.op),
+          text,
+          kind: intent.kind,
+          delete: intent.op == EditOp.delete,
         );
         return true;
       }
@@ -848,7 +860,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ? named
         : editCandidates(pool, kindFilter, intent.folded);
     if (cands.isEmpty) {
-      _add(_Msg.text(_Who.assistant, s.editNone(intent.kind)));
+      _addLinked(
+        s.editNone(intent.kind),
+        text,
+        kind: intent.kind,
+        delete: intent.op == EditOp.delete,
+      );
       return true;
     }
     if (cands.length > 1) {
@@ -938,14 +955,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (del && w.kind == EditKind.habit) {
       final repo = ref.read(habitRepositoryProvider);
       if (repo.getLogsForHabit(w.id).isNotEmpty) {
-        _add(_Msg.text(_Who.assistant, s.editHabitHasLogs));
+        _addLinked(s.editHabitHasLogs, w.label, kind: w.kind);
         return;
       }
     }
     if (del && w.kind == EditKind.goal) {
       final g = (cur as (QuarterlyPlan, QuarterlyGoal)).$2;
       if (g.currentValue != 0 || g.weeklyMilestones.isNotEmpty) {
-        _add(_Msg.text(_Who.assistant, s.editGoalProgress));
+        _addLinked(s.editGoalProgress, w.label, kind: w.kind);
         return;
       }
     }

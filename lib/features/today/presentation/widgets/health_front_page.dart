@@ -56,6 +56,9 @@ class HealthKvRow extends StatelessWidget {
   final Widget? trailing;
   final bool divider;
 
+  /// Opens the record of this row; null: the row only shows.
+  final VoidCallback? onTap;
+
   const HealthKvRow({
     super.key,
     required this.title,
@@ -63,12 +66,13 @@ class HealthKvRow extends StatelessWidget {
     this.value,
     this.trailing,
     this.divider = true,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final p = LifePalette.of(context);
-    return DecoratedBox(
+    final row = DecoratedBox(
       decoration: BoxDecoration(
         border: divider ? Border(bottom: BorderSide(color: p.line)) : null,
       ),
@@ -108,5 +112,13 @@ class HealthKvRow extends StatelessWidget {
         ),
       ),
     );
+    return onTap == null
+        ? row
+        : MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(onTap: onTap, child: row),
+            ),
+          );
   }
 }
