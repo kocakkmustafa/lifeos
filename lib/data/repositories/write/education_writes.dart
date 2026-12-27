@@ -126,6 +126,26 @@ class EducationWrites {
     ),
   );
 
+  /// Inserts [course] and its first session [log] as ONE record: a cut
+  /// leaves neither, an undo takes both back (L2-094).
+  Future<void> insertCourseStart(
+    OwnerAtWrite owner,
+    CoursesCompanion course,
+    StudyDailyLogsCompanion log,
+  ) => ownedGateWrite<void>(
+    _db,
+    kind: Kinds042.studyCourseStart,
+    op: WriteOp.create,
+    recordId: course.id.value,
+    owner: owner,
+    body: () async {
+      await _db
+          .into(_db.courses)
+          .insert(course.copyWith(ownerRef: Value(owner.rowOwner)));
+      await _db.into(_db.studyDailyLogs).insert(log);
+    },
+  );
+
   Future<StudyDailyLogData?> _ownLog(OwnerAtWrite owner, String id) =>
       (selectOf(_db, owner, _db.studyDailyLogs)
             ..where((t) => t.id.equals(id) & owner.owns(_db.studyDailyLogs)))

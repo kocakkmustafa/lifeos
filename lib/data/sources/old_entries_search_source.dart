@@ -25,6 +25,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/write/health_entry_writes.dart'
+    show kHealthEntryPhotoText, kHealthEntryTextOnly;
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
@@ -253,6 +255,10 @@ class OldEntriesSearchSource implements SearchRecordSource {
         }
         hash = (hash ^ 0x1f) * 0x100000001b3;
       }
+      for (final unit in (_photoText(e?['meta']) ?? '').codeUnits) {
+        hash = (hash ^ unit) * 0x100000001b3;
+      }
+      hash = (hash ^ 0x1f) * 0x100000001b3;
     }
     return '$n,$hash';
   }
@@ -436,7 +442,11 @@ class OldEntriesSearchSource implements SearchRecordSource {
         '${date.day.toString().padLeft(2, '0')}';
     final created = DateTime.tryParse('${e['createdAt']}') ?? date;
     final unit = e['unit'];
+    final text = _photoText(e['meta']);
+    if (type == kHealthEntryTextOnly && text == null) return null;
     final payload = switch (type) {
+      // Holds words only; its number says nothing.
+      kHealthEntryTextOnly => <String, Object?>{},
       kOldWaterType => {'metric': 'water_ml', 'unit': 'ml', 'value': value},
       kOldSleepType => {
         'metric': 'sleep_hours',
@@ -456,8 +466,14 @@ class OldEntriesSearchSource implements SearchRecordSource {
       kind: kKindMeasurement,
       day: day,
       at: created.millisecondsSinceEpoch,
-      payload: payload,
+      payload: {...payload, 'note': ?text},
     );
+  }
+
+  /// L2-094: the confirmed text of a photo kept with a day entry.
+  static String? _photoText(Object? meta) {
+    final text = meta is Map ? meta[kHealthEntryPhotoText] : null;
+    return text is String && text.trim().isNotEmpty ? text : null;
   }
 
   /// Where a manual money write keeps its state in a finance day row.

@@ -466,19 +466,25 @@ class FoundRecordDelete {
             ? null
             : () => writes.removeProgress(w, now: now);
       case 'study_daily_logs':
-        return () => StudyStoryWrites(db).removeSession(
-          StudyStoryWrite(
-            gate: gate,
-            owner: owner,
-            key: key,
-            storyRecordId: id,
-            source: WriteSource.ui,
-            occurredAt: now,
-            op: WriteOp.delete,
-            replaces: id,
-          ),
-          now: now,
+        final writes = StudyStoryWrites(db);
+        StudyStoryWrite w(String replaces) => StudyStoryWrite(
+          gate: gate,
+          owner: owner,
+          key: key,
+          storyRecordId: id,
+          source: WriteSource.ui,
+          occurredAt: now,
+          op: WriteOp.delete,
+          replaces: replaces,
         );
+        return () async {
+          // A course this session made goes with it, unless the person keeps
+          // something else on it (L2-094).
+          final made = await writes.courseMadeBy(owner, id);
+          await (made == null
+              ? writes.removeSession(w(id), now: now)
+              : writes.removeStart(w(made), now: now));
+        };
       case 'routine_logs':
         final log =
             await (db.selectOwn(db.routineLogs)

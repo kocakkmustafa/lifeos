@@ -7,6 +7,8 @@ import 'package:lifeos/features/finance/domain/services/budget_engine.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/finance_a_parts.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
+import 'package:lifeos/features/finance/finance_transactions_screen.dart'
+    show finNoteLine;
 import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -259,7 +261,7 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
         final w = ((d.day - 1) ~/ 7);
         if (w < weeks) byWeek[w] += t.amount;
       }
-      final key = t.note.trim();
+      final key = finNoteLine(t.note);
       if (key.isNotEmpty) {
         final cur = merchants[key] ?? (0, 0.0);
         merchants[key] = (cur.$1 + 1, cur.$2 + t.amount);

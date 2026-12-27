@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart'
+    show photoTextEntryOf;
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
@@ -47,24 +49,43 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   bool _submitting = false;
   String? _statusMessage;
 
-  /// Whose photo text stands in the field; null when none does.
-  String? _photoTextOwner;
+  /// Whose words stand in the field; null while it is empty.
+  String? _textOwner;
+
+  /// Whether words of a photo were put into the field since it was empty.
+  bool _photoText = false;
+
+  /// The review sheet is open over this screen.
+  bool _reviewing = false;
 
   @override
   void initState() {
     super.initState();
     ScopeService.changes.addListener(_ownerMayHaveChanged);
     BackupLifecycle.changes.addListener(_ownerMayHaveChanged);
+    _controller.addListener(_textChanged);
   }
 
-  /// L2-094: the text of one account's photo is not shown to the next one,
-  /// nor after a wipe.
+  void _textChanged() {
+    if (_controller.text.isEmpty) {
+      _textOwner = null;
+      _photoText = false;
+    } else {
+      _textOwner ??= currentCaptureOwnerRef();
+    }
+  }
+
+  /// L2-094: what one account wrote, or read from a photo, is not shown to
+  /// the next one, nor after a wipe; the review of it closes too.
   void _ownerMayHaveChanged() {
-    final owner = _photoTextOwner;
+    final owner = _textOwner;
     if (owner == null) return;
     if (owner == currentCaptureOwnerRef() && !BackupLifecycle.isWiping) return;
-    _photoTextOwner = null;
     _controller.clear();
+    if (_reviewing && mounted) {
+      _reviewing = false;
+      Navigator.of(context).pop(false);
+    }
   }
 
   @override
@@ -81,6 +102,11 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     final originalText = _controller.text;
     final text = originalText.trim();
     if (text.isEmpty) return;
+    final owner = _textOwner;
+    // The account changed or a wipe began since: these words are not sent
+    // and not saved for the next one.
+    bool stale() =>
+        owner != currentCaptureOwnerRef() || BackupLifecycle.isWiping;
 
     // Owner rule 2026-10-23: AI is offered only while the provider is live
     // (entry points are hidden otherwise). When it is, the SERVER decides
@@ -88,6 +114,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     // entitlement_required answer opens the paywall below.
     final aiAvailable = await ref.read(aiAvailableProvider.future);
     if (!mounted) return;
+    if (stale()) return;
     if (!aiAvailable) {
       setState(() => _statusMessage = aiGatewayMessage(l10n, 'unavailable'));
       return;
@@ -132,7 +159,12 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
       if (!mounted) return;
 
-      setState(() => _isProcessing = false);
+      setState(() {
+        _isProcessing = false;
+        if (stale()) _statusMessage = null;
+      });
+      if (stale()) return;
+      final keepText = _photoText && ref.read(photoTextKeptProvider);
       // 2. Always review before writing
       bool approved = true;
       String? profile;
@@ -153,15 +185,26 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
           symbol = await ref.read(currencySymbolProvider.future);
         } catch (_) {}
         if (!mounted) return;
+        if (stale()) {
+          setState(() => _statusMessage = null);
+          return;
+        }
+        _reviewing = true;
         approved = await AiConfirmationSheet.show(
           context,
           result,
           source: source,
           currencySymbol: symbol,
+          photoText: keepText ? text : null,
         );
+        _reviewing = false;
       }
 
       if (!mounted) return;
+      if (stale()) {
+        setState(() => _statusMessage = null);
+        return;
+      }
       if (!approved) {
         setState(() {
           _isProcessing = false;
@@ -184,10 +227,13 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         if (sharing != null) parseService.checkApproved(input, sharing);
       }
 
+      var textNotKept = false;
       final count = await applyService.apply(
         result,
         source: source,
         checkCurrent: checkWrite,
+        photoText: keepText ? text : null,
+        onPhotoTextNotKept: () => textNotKept = true,
       );
 
       if (count > 0) {
@@ -219,6 +265,11 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         _statusMessage = '✅ ${l10n.aiJournalStatusApplied(count)}';
       });
 
+      // The sheet said the text is kept; when that failed it stays here.
+      final promised =
+          keepText &&
+          photoTextEntryOf(result, source.check(result).canSave) != null;
+      if (promised && textNotKept) return;
       if (_controller.text == originalText) _controller.clear();
 
       // Auto-dismiss after success
@@ -267,9 +318,9 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   Future<void> _readPhoto() async {
     final text = await openImageTextScreen(context);
     if (!mounted || text == null || text.isEmpty) return;
-    _photoTextOwner = currentCaptureOwnerRef();
     final now = _controller.text.trimRight();
     _controller.text = now.isEmpty ? text : '$now\n$text';
+    _photoText = true;
   }
 
   @override

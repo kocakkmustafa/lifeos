@@ -28,6 +28,7 @@ class _RecordingStudyLogService extends StudyLogService {
     bool createCourseIfMissing = false,
     DateTime? date,
     bool completed = true,
+    String? note,
   }) {
     attempts.add(courseId);
     if (reject) throw StateError('deliberate storage rejection');

@@ -1,196 +1,503 @@
-// L2-094 — the text of a photo and the search. Reading a photo stores
-// nothing, so nothing of it is found; what the person saves from it is a
-// record like any other: found by its words, gone from the index with the
-// next search after the deletion, back when the deletion is taken back, as
-// the restored database holds it, never found for a second owner on the same
-// phone or while its area is off. The phone's reader and the saving are stood
-// in for here (a channel answer, a record row).
+// L2-094 — the text of a photo and the search, through the app's own path:
+// the phone's reader (its channel stood in for), the text the person kept,
+// the app's saving of the confirmed answer, the app's index, the delete of
+// the opened record. No record is written by the test. The text stands once,
+// inside the entry it was sent with, and goes, comes back, changes hands and
+// leaves the phone with that entry.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' hide isNull;
+import 'package:archive/archive.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/found_record_delete.dart';
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
+import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
-import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
+import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
+import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/features/finance/data/finance_export_owner_scope.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 import 'package:lifeos/features/image_text/domain/image_text_session.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'story_binding_harness.dart';
+
 const _channel = MethodChannel('lifeos.image.text');
+const _dayKey = '2026-11-08';
+const _word = 'ışıkgöl';
+
+const _water = AiAction(
+  type: 'health_log',
+  date: _dayKey,
+  data: {'water_ml': 500},
+);
+const _sleepAndWater = AiAction(
+  type: 'health_log',
+  date: _dayKey,
+  data: {'sleep_hours': 7, 'water_ml': 500},
+);
+const _calories = AiAction(
+  type: 'health_log',
+  date: _dayKey,
+  data: {'calories': 640},
+);
+const _money = AiAction(
+  type: 'finance_tx',
+  date: _dayKey,
+  data: {'amount': 350, 'tx_type': 'expense', 'category': 'food'},
+);
+const _study = AiAction(
+  type: 'education_log',
+  date: _dayKey,
+  data: {'minutes_studied': 40, 'course_name': 'Hat'},
+);
+const _alignment = AiAction(
+  type: 'life_alignment',
+  date: _dayKey,
+  data: {'alignment_score': 70},
+);
+
+/// The open box [name] under the type it was opened with.
+Box<Object?> _openBox(String name) {
+  final open = <Box<Object?> Function()>[
+    () => Hive.box<Map>(name),
+    () => Hive.box<String>(name),
+    () => Hive.box<DailySummary>(name),
+    () => Hive.box<dynamic>(name),
+  ];
+  for (final box in open) {
+    try {
+      return box();
+    } on HiveError {
+      continue;
+    }
+  }
+  throw StateError('box $name has a type this test cannot read');
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late Directory root;
-  late AppDatabase db;
+  final h = StoryBindingHarness();
+  final day = DateTime(2026, 11, 8);
   late ProviderContainer container;
+  late BrainDatabase brain;
 
-  ProviderContainer over(AppDatabase db) =>
-      ProviderContainer(overrides: [appDatabaseProvider.overrideWithValue(db)]);
-
-  Future<List<String>> find(String text, {String owner = 'acct:a'}) => container
-      .read(searchIndexProvider)
-      .search(
-        SearchQuery(text: text),
-        owner: owner,
-        enabledMask: SearchSensitive.all,
-      );
-
-  void expectNoWord(String word) {
-    for (final body in container.read(searchIndexProvider).debugBodies()) {
-      expect(searchFold(body), isNot(contains(searchFold(word))));
-    }
-  }
-
-  /// A photo read by the app's own binding of a reading; the text kept.
-  Future<String> readPhoto() async {
-    final photo = File('${root.path}/image_picker_1.jpg')
-      ..writeAsBytesSync([1, 2, 3]);
-    final session = ImageTextSession(
-      photos: ({required gallery}) async => photo.path,
-      reader: imageTextReaderFor(on: true, platform: TargetPlatform.iOS),
-      owner: () => 'u:a',
-      release: (path) => File(path).delete(),
+  Future<void> start() async {
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(h.db),
+        brainStoreProvider.overrideWithValue(BrainStore.bound!),
+      ],
     );
-    expect(await session.pick(gallery: true), ImageTextPick.picked);
-    final read = await session.read();
-    await session.close();
-    expect(photo.existsSync(), isFalse);
-    return keptText((read! as ImageTextRead).lines);
+    container.read(searchIndexProvider);
+    await container.read(memoryCategoryPreferencesProvider.future);
   }
-
-  /// The person sends the text: it is a record of the signed-in owner.
-  Future<void> save(String text, {int revision = 1, bool deleted = false}) => db
-      .into(db.records)
-      .insertOnConflictUpdate(
-        RecordsCompanion.insert(
-          id: 'from-photo',
-          ownerRef: const Value('acct:a'),
-          sourceRef: 'new/from-photo',
-          kind: 'memory',
-          kindVersion: 1,
-          occurredAt: 0,
-          recordedAt: 1,
-          localDay: '2026-12-26',
-          utcOffsetMinutes: 180,
-          source: 'test',
-          revision: Value(revision),
-          deleted: Value(deleted),
-          payload: jsonEncode({'text': text}),
-        ),
-      );
 
   setUp(() async {
-    root = Directory.systemTemp.createTempSync('l2_094_');
-    BackupLifecycle.debugResetForTesting();
+    await h.setUp();
     SharedPreferences.setMockInitialValues({
       for (final c in MemoryCategoryPreferences.categories)
         MemoryCategoryPreferences.key(c): true,
     });
-    ScopeService.setCurrentUserId('a');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           _channel,
           (_) async => ['Işıkgöl konseri', '12 Ocak 20:30'],
         );
-    db = AppDatabase.forTesting(NativeDatabase.memory());
-    container = over(db);
-    await container.read(memoryCategoryPreferencesProvider.future);
+    brain = BrainDatabase(NativeDatabase.memory());
+    BrainStore.bound = BrainStore(
+      repository: DriftBrainRepository(brain),
+      index: DriftSemanticIndex(brain),
+      erase: brain.eraseAll,
+      legacyClaimant: (_) => null,
+    );
+    await start();
   });
 
   tearDown(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
     container.dispose();
-    await db.close();
-    ScopeService.setCurrentUserId(null);
-    root.deleteSync(recursive: true);
+    BrainStore.bound = null;
+    await brain.close();
+    await h.tearDown();
   });
 
-  test('read and not used: no record, no hit, no word in the index', () async {
-    final prefs = (await SharedPreferences.getInstance()).getKeys();
+  String owner() => RecordErasureHook.currentOwnerRef();
+  SearchIndex index() => container.read(searchIndexProvider);
+
+  Future<List<String>> find(String text, {int mask = SearchSensitive.all}) =>
+      index().search(
+        SearchQuery(text: text),
+        owner: owner(),
+        enabledMask: mask,
+      );
+
+  void expectNoWord() {
+    for (final body in index().debugBodies()) {
+      expect(searchFold(body), isNot(contains(searchFold(_word))));
+    }
+  }
+
+  /// A photo read by the app's own binding of a reading; the text kept.
+  Future<String> readPhoto() async {
+    final photo = File('${h.fixture.path}/image_picker_1.jpg')
+      ..writeAsBytesSync([1, 2, 3]);
+    final session = ImageTextSession(
+      photos: ({required gallery}) async => photo.path,
+      reader: imageTextReaderFor(on: true, platform: TargetPlatform.iOS),
+      owner: owner,
+      release: (path) => File(path).delete(),
+    );
+    expect(await session.pick(gallery: true), ImageTextPick.picked);
+    final read = await session.read();
+    await session.close();
+    expect(photo.existsSync(), isFalse, reason: 'the photo is not kept');
+    return keptText((read! as ImageTextRead).lines);
+  }
+
+  /// The person approves [actions]: the app's own saving, as the journal
+  /// screen calls it. The count saved, and whether the text was kept.
+  Future<(int, bool)> send(List<AiAction> actions, {String? text}) async {
+    final result = AiParseResult(confidence: 1, actions: actions);
+    final now = DateTime(2026, 11, 8, 12);
+    final source = AiAnswerSource(text: text ?? '', reference: now, now: now);
+    for (final g in source.check(result).gaps) {
+      source.confirm(g);
+    }
+    var kept = text != null;
+    final n = await container
+        .read(aiEntryApplyServiceProvider)
+        .apply(
+          result,
+          source: source,
+          photoText: text,
+          onPhotoTextNotKept: () => kept = false,
+        );
+    return (n, kept);
+  }
+
+  Future<FoundDeleteResult> delete(String ref) async {
+    final hit = await index().open(
+      ref,
+      owner: owner(),
+      enabledMask: SearchSensitive.all,
+    );
+    expect(hit, isNotNull, reason: ref);
+    final deletes = container.read(foundRecordDeleteProvider);
+    expect(await deletes.offered(hit!), isTrue, reason: ref);
+    return deletes.delete(hit, owner: owner());
+  }
+
+  /// Every place of the stores that still holds the word, readable.
+  Future<List<String>> places() async {
+    final out = <String>[];
+    for (final db in [h.db, brain]) {
+      for (final t in db.allTables) {
+        final rows = await db
+            .customSelect('SELECT * FROM "${t.actualTableName}"')
+            .get();
+        for (final row in rows) {
+          for (final MapEntry(:key, :value) in row.data.entries) {
+            final s = value is Uint8List
+                ? utf8.decode(value, allowMalformed: true)
+                : '$value';
+            if (s.contains('Işıkgöl')) out.add('${t.actualTableName}.$key');
+          }
+        }
+      }
+    }
+    void look(
+      String name,
+      Iterable<Object?> keys,
+      Object? Function(Object?) get,
+    ) {
+      for (final k in keys) {
+        if ('${get(k)}'.contains('Işıkgöl')) out.add('$name/$k');
+      }
+    }
+
+    for (final name in FullExportService.userBoxes) {
+      if (!Hive.isBoxOpen(name)) continue;
+      final box = _openBox(name);
+      look(name, box.keys, (k) => box.get(k));
+    }
+    return out;
+  }
+
+  Future<void> undoLast(String kind) async {
+    final rows = await h.db.select(h.db.writeJournals).get();
+    final last = rows.lastWhere((r) => r.kind == kind);
+    final r = await JournaledWriters.current!.undo(
+      last.journalId,
+      ownerRef: owner(),
+    );
+    expect(r.ok, isTrue, reason: '$r');
+  }
+
+  test('the health entries are among the places looked at', () {
+    expect(FullExportService.userBoxes, contains(HealthEntryStore.boxName));
+  });
+
+  test('read and not sent: nothing of it is kept anywhere', () async {
     expect(await readPhoto(), contains('Işıkgöl'));
-    expect(await find('ışıkgöl'), isEmpty);
-    expectNoWord('ışıkgöl');
-    expect(await db.select(db.records).get(), isEmpty);
-    expect((await SharedPreferences.getInstance()).getKeys(), prefs);
-    expect(root.listSync(), isEmpty, reason: 'and no file');
+    expect(await find(_word), isEmpty);
+    expectNoWord();
+    expect(await places(), isEmpty);
   });
 
-  test('used: found by its words; deleted: hit and words gone; taken back: '
-      'found again', () async {
-    final text = await readPhoto();
-    await save(text);
-    expect(await find('isikgol'), ['from-photo']);
-    await save(text, revision: 2, deleted: true);
-    expect(await find('ışıkgöl'), isEmpty);
-    expectNoWord('ışıkgöl');
-    await save(text, revision: 3);
-    expect(await find('ışıkgöl'), ['from-photo']);
-    await db.delete(db.records).go();
-    expect(await find('ışıkgöl'), isEmpty);
-    expectNoWord('ışıkgöl');
+  test('typed words are never kept as a text', () async {
+    expect(await send([_water, _money, _study]), (3, false));
+    expect(await places(), isEmpty);
+    final metas = [
+      for (final e in container.read(healthEntriesProvider(day))) e.meta,
+    ];
+    expect(metas, [null]);
+  });
+
+  for (final account in ['user-a', null]) {
+    group(account ?? 'a guest', () {
+      setUp(() => ScopeService.setCurrentUserId(account));
+
+      for (final (name, actions, prefix) in [
+        ('water', [_water], 'health:'),
+        ('sleep and water: once', [_sleepAndWater], 'health:'),
+        ('totals of the day only', [_calories], 'health:'),
+        ('money', [_money], 'money:'),
+        ('study', [_study], 'table:study_daily_logs:'),
+        (
+          'several: the health entry, once',
+          [_study, _money, _water],
+          'health:',
+        ),
+        ('money before study', [_study, _money], 'money:'),
+      ]) {
+        test('$name: found by its words in one entry; the entry deleted, no '
+            'word is left', () async {
+          final text = await readPhoto();
+          expect(await send(actions, text: text), (actions.length, true));
+          final hits = await find('isikgol');
+          expect(hits, hasLength(1));
+          expect(hits.single, startsWith(prefix));
+          expect(await places(), hasLength(1), reason: 'kept once');
+          final others = {...await find('food'), ...await find('hat')}
+            ..remove(hits.single);
+          if (actions.length == 1) others.clear();
+
+          expect(await delete(hits.single), FoundDeleteResult.deleted);
+          expect(await find(_word), isEmpty);
+          expectNoWord();
+          expect(await places(), isEmpty);
+          expect(
+            {...await find('food'), ...await find('hat')},
+            others,
+            reason: 'the other entries stay',
+          );
+        });
+      }
+    });
+  }
+
+  test('an alignment only: no entry of its own, so nothing is kept', () async {
+    expect(await send([_alignment], text: await readPhoto()), (1, false));
+    expect(await places(), isEmpty);
+    expect(await find(_word), isEmpty);
+  });
+
+  test('a text without a number changes no sum of the day', () async {
+    await send([_calories], text: await readPhoto());
+    final entry = container.read(healthEntriesProvider(day)).single;
+    expect(entry.value, 0);
+    expect(entry.trackerType, isNot(TrackerTypes.dietKcal));
+    // The day's own total stands and stays when the text goes.
+    await delete('health:${entry.id}');
+    expect(
+      (await h.db.select(h.db.healthDailyLogs).get()).single.caloriesConsumed,
+      640,
+    );
+  });
+
+  test('one area off: its text is never found', () async {
+    await send([_study], text: await readPhoto());
+    expect(await find(_word), hasLength(1));
+    await container
+        .read(memoryCategoryPreferencesProvider.notifier)
+        .setEnabled('health', false);
+    final mask = SearchSensitive.all & ~SearchSensitive.health;
+    expect(await find(_word, mask: mask), isEmpty);
+    expectNoWord();
+  });
+
+  group('the course', () {
+    Future<String> sessionRef() async =>
+        'table:study_daily_logs:'
+        '${(await h.db.select(h.db.studyDailyLogs).get()).first.id}';
+    Future<bool> courseStands() async => (await h.db.select(h.db.courses).get())
+        .any((c) => c.name == 'Hat' && c.deletedAt == null);
+
+    test('made by the entry goes with it; undo brings both and the text '
+        'back', () async {
+      await send([_study], text: await readPhoto());
+      expect(await courseStands(), isTrue);
+      expect(await delete(await sessionRef()), FoundDeleteResult.deleted);
+      expect(await courseStands(), isFalse);
+      expect(await find('hat'), isEmpty);
+      await undoLast('study_course_start');
+      expect(await courseStands(), isTrue);
+      expect(await find(_word), [await sessionRef()]);
+    });
+
+    test('of the same name the person made stays', () async {
+      await container
+          .read(coursesRepositoryProvider)
+          .upsertCourse(name: 'Hat', type: 'course', startDate: _dayKey);
+      await send([_study], text: await readPhoto());
+      expect(await delete(await sessionRef()), FoundDeleteResult.deleted);
+      expect(await courseStands(), isTrue);
+      await undoLast('study_log');
+      expect(await find(_word), hasLength(1));
+    });
+
+    test('stays while another session stands on it', () async {
+      await send([_study], text: await readPhoto());
+      final first = await sessionRef();
+      expect(
+        await container
+            .read(studyLogServiceProvider)
+            .logStudy(minutes: 10, courseName: 'Hat', date: day),
+        isTrue,
+      );
+      expect(await delete(first), FoundDeleteResult.deleted);
+      expect(await courseStands(), isTrue);
+    });
+
+    test('stays after the person changed it', () async {
+      await send([_study], text: await readPhoto());
+      final course = (await h.db.select(h.db.courses).get()).single;
+      // The database keeps whole seconds.
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      await container
+          .read(coursesRepositoryProvider)
+          .upsertCourse(
+            id: course.id,
+            name: 'Hat',
+            type: 'online',
+            startDate: _dayKey,
+          );
+      expect(await delete(await sessionRef()), FoundDeleteResult.deleted);
+      expect(await courseStands(), isTrue);
+    });
+  });
+
+  test('another account on the phone never finds it; its owner still '
+      'does', () async {
+    for (final a in [_water, _money, _study]) {
+      await send([a], text: await readPhoto());
+    }
+    expect(await find(_word), hasLength(3));
+    ScopeService.setCurrentUserId('user-b');
+    expect(await find(_word), isEmpty);
+    expectNoWord();
+    ScopeService.setCurrentUserId('user-a');
+    expect(await find(_word), hasLength(3));
+  });
+
+  test('it is in the person\'s own export, not in another\'s', () async {
+    for (final a in [_water, _money, _study]) {
+      await send([a], text: await readPhoto());
+    }
+    Future<Set<String>> filesWithIt() async {
+      final zip = ZipDecoder().decodeBytes(
+        await FullExportService(
+          databases: {'app_database': h.db},
+          appVersion: 'test',
+          financeScope: FinanceExportOwnerScope.capture,
+        ).buildZip(),
+      );
+      return {
+        for (final f in zip.files)
+          if (f.isFile &&
+              utf8
+                  .decode(f.content as List<int>, allowMalformed: true)
+                  .contains('Işıkgöl'))
+            f.name,
+      };
+    }
+
+    expect(
+      await filesWithIt(),
+      containsAll([
+        'db/finance_transactions.json',
+        'db/study_daily_logs.json',
+        contains('health_daily_entries'),
+      ]),
+    );
+    ScopeService.setCurrentUserId('user-b');
+    expect(await filesWithIt(), isEmpty);
+  });
+
+  test('the account\'s own data cleared: no word is left in the health '
+      'entries', () async {
+    await send([_water], text: await readPhoto());
+    expect(await places(), hasLength(1));
+    await HiveService.clearScopeData('user-a');
+    expect(await places(), isEmpty);
+    expect(await find(_word), isEmpty);
   });
 
   test('another database file restored: the index says what that file '
       'holds, both ways', () async {
-    final text = await readPhoto();
     // One backup before the text, one with it.
-    await db.customStatement("VACUUM INTO '${root.path}/before.db'");
-    await save(text);
-    await db.customStatement("VACUUM INTO '${root.path}/with.db'");
-    expect(await find('ışıkgöl'), ['from-photo']);
+    await h.db.customStatement("VACUUM INTO '${h.fixture.path}/before.db'");
+    await send([_study], text: await readPhoto());
+    await h.db.customStatement("VACUUM INTO '${h.fixture.path}/with.db'");
+    expect(await find(_word), hasLength(1));
 
     Future<void> restore(String name) async {
       await PrivateDataResources.closeAll();
       container.dispose();
-      await db.close();
-      db = AppDatabase.forTesting(NativeDatabase(File('${root.path}/$name')));
-      container = over(db);
-      await container.read(memoryCategoryPreferencesProvider.future);
+      await h.db.close();
+      h.db = AppDatabase.forTesting(
+        NativeDatabase(File('${h.fixture.path}/$name')),
+      );
+      await start();
       PrivateDataResources.invalidateAll();
       await PrivateDataResources.reopenAll();
     }
 
     await restore('before.db');
-    expect(await find('ışıkgöl'), isEmpty);
-    expectNoWord('ışıkgöl');
+    expect(await find(_word), isEmpty);
+    expectNoWord();
     await restore('with.db');
-    expect(await find('ışıkgöl'), ['from-photo']);
+    expect(await find(_word), hasLength(1));
   });
-
-  test('a second owner on the same phone never finds it', () async {
-    await save(await readPhoto());
-    expect(await find('ışıkgöl'), ['from-photo']);
-    ScopeService.setCurrentUserId('b');
-    expect(await find('ışıkgöl', owner: 'acct:b'), isEmpty);
-    expect(await find('ışıkgöl'), isEmpty, reason: 'asked under the old name');
-    expectNoWord('ışıkgöl');
-  });
-
-  test(
-    'its words may be of any area: one area off and it is not found',
-    () async {
-      await save(await readPhoto());
-      expect(await find('ışıkgöl'), ['from-photo']);
-      await container
-          .read(memoryCategoryPreferencesProvider.notifier)
-          .setEnabled('health', false);
-      expect(await find('ışıkgöl'), isEmpty);
-      expectNoWord('ışıkgöl');
-    },
-  );
 
   test('the reading of a photo imports no store: whoever wants to keep the '
       'photo or its text there answers for its deletion in the search', () {

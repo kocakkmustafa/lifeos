@@ -1,0 +1,336 @@
+// L2-094 — the journal screen from the photo sign to the found record: the
+// person picks a photo, corrects a line, sends the text, sees on the card
+// that it is kept with the entry, approves, and the app's index finds it.
+// Words that no photo gave are not kept. What stands in the field belongs to
+// the account that wrote it: an account change while the screen is open
+// takes it away, closes the card and saves nothing.
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/image_text_reader_binding.dart';
+import 'package:lifeos/app/di/old_records_search_binding.dart';
+import 'package:lifeos/app/di/search_index_provider.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/search/search_index.dart';
+import 'package:lifeos/core/search/search_plan.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/today/domain/ai_parse_service.dart';
+import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _channel = MethodChannel('lifeos.image.text');
+const _note = Key('aiConfirm.photoText');
+
+class _Photos implements PhotoCaptureService {
+  _Photos(this.path);
+  final String path;
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<String?> pickFromGallery() async => path;
+  @override
+  Future<String?> takePhoto() async => path;
+}
+
+class _Paths extends PathProviderPlatform {
+  _Paths(this.cache);
+  final Directory cache;
+  @override
+  Future<String?> getTemporaryPath() async => cache.path;
+}
+
+/// The model's answer: one expense of 350 today. [hold] keeps it waiting.
+class _Parse extends AiParseService {
+  _Parse();
+  Completer<void>? hold;
+  final asked = <String>[];
+  @override
+  Future<AiParseResult> parse(AiInput input) async {
+    asked.add(input.rawText);
+    await hold?.future;
+    final d = DateTime.now();
+    return AiParseResult(
+      confidence: .9,
+      actions: [
+        AiAction(
+          type: 'finance_tx',
+          date:
+              '${d.year}-${'${d.month}'.padLeft(2, '0')}-'
+              '${'${d.day}'.padLeft(2, '0')}',
+          data: const {'amount': 350, 'tx_type': 'expense'},
+        ),
+      ],
+    );
+  }
+}
+
+class _Premium extends PremiumService {
+  const _Premium();
+  @override
+  bool hasAccess(PremiumFeature feature) => true;
+}
+
+void main() {
+  late Directory dir;
+  late File photo;
+  late PathProviderPlatform previous;
+  late AppDatabase db;
+  late ProviderContainer container;
+  late _Parse parse;
+  late AppLocalizations labels;
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('l2_094_screen_');
+    photo = File('${dir.path}/image_picker_1.png')..writeAsBytesSync([1, 2]);
+    previous = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _Paths(dir);
+    BackupLifecycle.debugResetForTesting();
+    SharedPreferences.setMockInitialValues({
+      for (final c in MemoryCategoryPreferences.categories)
+        MemoryCategoryPreferences.key(c): true,
+    });
+    ScopeService.setCurrentUserId('user-a');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          _channel,
+          (_) async => ['Isikgol concert', 'spent 35O USD today'],
+        );
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    bindOldRecordSearch();
+    parse = _Parse();
+  });
+
+  tearDown(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, null);
+    PathProviderPlatform.instance = previous;
+    container.dispose();
+    unbindOldRecordSearch();
+    await Hive.close();
+    await db.close();
+    ScopeService.setCurrentUserId(null);
+    BackupLifecycle.debugResetForTesting();
+    dir.deleteSync(recursive: true);
+  });
+
+  Future<void> pump(WidgetTester tester, {bool searchOn = true}) async {
+    // The box of begun erasures, open since the start of the app: while it
+    // cannot be read, the search shows no saved entry.
+    await tester.runAsync(
+      () => Hive.openBox<dynamic>('secure_settings', bytes: Uint8List(0)),
+    );
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        photoCaptureServiceProvider.overrideWithValue(_Photos(photo.path)),
+        imageTextReaderProvider.overrideWithValue(
+          imageTextReaderFor(on: true, platform: TargetPlatform.iOS),
+        ),
+        // The switch of the record search, as a release would turn it on.
+        if (searchOn) photoTextKeptProvider.overrideWithValue(true),
+        aiParseServiceProvider.overrideWithValue(parse),
+        premiumServiceProvider.overrideWithValue(const _Premium()),
+        aiAvailableProvider.overrideWith((ref) async => true),
+        currencyCodeProvider.overrideWith((ref) async => 'USD'),
+        currencySymbolProvider.overrideWith((ref) async => r'$'),
+      ],
+    );
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AiJournalEntryScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    labels = AppLocalizations.of(
+      tester.element(find.byType(AiJournalEntryScreen)),
+    )!;
+  }
+
+  String field(WidgetTester tester) =>
+      tester.widget<TextField>(find.byType(TextField)).controller!.text;
+
+  /// The photo sign, a photo, the wrong figure corrected, "use this text".
+  Future<void> usePhoto(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('imageText.gallery')));
+      for (
+        var i = 0;
+        i < 50 && find.byKey(const Key('imageText.use')).evaluate().isEmpty;
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await tester.pump();
+      }
+    });
+    await tester.enterText(
+      find.byKey(const Key('imageText.line.1')),
+      'spent 350 USD today',
+    );
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(const Key('imageText.use')));
+    await tester.tap(find.byKey(const Key('imageText.use')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> submit(WidgetTester tester) async {
+    await tester.tap(find.text(labels.aiJournalSubmitButton));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> approve(WidgetTester tester) async {
+    await tester.tap(find.text(labels.aiConfirmApplyActions(1)));
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    // The screen closes by itself two seconds after the saving.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  }
+
+  Future<List<String>> notes(WidgetTester tester) async =>
+      (await tester.runAsync(
+        () async => [
+          for (final t in await db.select(db.financeTransactions).get()) t.note,
+        ],
+      ))!;
+
+  testWidgets('photo, correction, card, saved, found by its words', (
+    tester,
+  ) async {
+    await pump(tester);
+    await usePhoto(tester);
+    const text = 'Isikgol concert\nspent 350 USD today';
+    expect(field(tester), text);
+    await submit(tester);
+    expect(parse.asked, [text]);
+    expect(
+      tester.widget<Text>(find.byKey(_note)).data,
+      '${labels.categoriesFieldNote}: $text',
+    );
+    await approve(tester);
+    expect(await notes(tester), [text], reason: 'the corrected text');
+    final hits = await tester.runAsync(() async {
+      await container.read(memoryCategoryPreferencesProvider.future);
+      return container
+          .read(searchIndexProvider)
+          .search(
+            const SearchQuery(text: 'isikgol'),
+            owner: 'acct:user-a',
+            enabledMask: SearchSensitive.all,
+          );
+    });
+    expect(hits, hasLength(1));
+    expect(hits!.single, startsWith('money:'));
+  });
+
+  testWidgets('cancelled on the card: nothing is kept', (tester) async {
+    await pump(tester);
+    await usePhoto(tester);
+    await submit(tester);
+    await tester.tap(find.text(labels.aiConfirmCancel));
+    await tester.pumpAndSettle();
+    expect(await notes(tester), isEmpty);
+    expect(field(tester), isNotEmpty, reason: 'the words stay to be changed');
+  });
+
+  testWidgets('typed words, also after a photo text was taken out, are not '
+      'kept', (tester) async {
+    await pump(tester);
+    await usePhoto(tester);
+    await tester.enterText(find.byType(TextField), '');
+    await tester.enterText(find.byType(TextField), 'spent 350 USD today');
+    await submit(tester);
+    expect(find.byKey(_note), findsNothing);
+    await approve(tester);
+    expect(await notes(tester), ['']);
+  });
+
+  testWidgets('while the record search is off nothing of a photo is kept', (
+    tester,
+  ) async {
+    await pump(tester, searchOn: false);
+    await usePhoto(tester);
+    await submit(tester);
+    expect(find.byKey(_note), findsNothing);
+    await approve(tester);
+    expect(await notes(tester), ['']);
+  });
+
+  testWidgets('the account changes while typed words stand in the field: '
+      'they are gone', (tester) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'a private thought');
+    ScopeService.setCurrentUserId('user-a');
+    await tester.pump();
+    expect(field(tester), 'a private thought', reason: 'the same account');
+    ScopeService.setCurrentUserId('user-b');
+    await tester.pump();
+    expect(field(tester), isEmpty);
+    // The next account's own words are its own.
+    await tester.enterText(find.byType(TextField), 'mine');
+    await tester.pump();
+    expect(field(tester), 'mine');
+  });
+
+  testWidgets('the account changes over the open card: the card closes and '
+      'nothing is saved', (tester) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'spent 350 USD today');
+    await submit(tester);
+    expect(find.text(labels.aiConfirmApplyActions(1)), findsOneWidget);
+    ScopeService.setCurrentUserId('user-b');
+    await tester.pumpAndSettle();
+    expect(find.text(labels.aiConfirmApplyActions(1)), findsNothing);
+    expect(find.byType(AiJournalEntryScreen), findsOneWidget);
+    expect(field(tester), isEmpty);
+    expect(await notes(tester), isEmpty);
+  });
+
+  testWidgets('the account changes while the answer is awaited: no card for '
+      'the next one, and the screen can be used', (tester) async {
+    await pump(tester);
+    parse.hold = Completer<void>();
+    await tester.enterText(find.byType(TextField), 'spent 350 USD today');
+    await tester.tap(find.text(labels.aiJournalSubmitButton));
+    await tester.pump();
+    ScopeService.setCurrentUserId('user-b');
+    await tester.pump();
+    parse.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(labels.aiConfirmApplyActions(1)), findsNothing);
+    expect(await notes(tester), isEmpty);
+    expect(find.text(labels.aiJournalSubmitButton), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+  });
+}

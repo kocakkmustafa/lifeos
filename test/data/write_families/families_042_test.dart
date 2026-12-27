@@ -319,15 +319,22 @@ final _cases = <_Case>[
   _Case('course delete', Kinds042.course, 'delete', _course, (r, c) async {
     await r.courses.softDeleteCourse(c['course']!);
   }),
-  _Case('course named in a study log', Kinds042.course, 'create', _none, (
-    r,
-    _,
-  ) async {
-    expect(
-      await r.studyLog.resolveCourseId(_secret, createIfMissing: true),
-      isNotNull,
-    );
-  }),
+  _Case(
+    'course named in a study log',
+    Kinds042.studyCourseStart,
+    'create',
+    _none,
+    (r, _) async {
+      expect(
+        await r.studyLog.logStudy(
+          minutes: 25,
+          courseName: _secret,
+          createCourseIfMissing: true,
+        ),
+        isTrue,
+      );
+    },
+  ),
   _Case('study log', Kinds042.studyLog, 'create', _course, (r, c) async {
     expect(await r.studyLog.logStudy(minutes: 25, courseId: c['course']), true);
   }),
