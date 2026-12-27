@@ -1301,7 +1301,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Beynin bu cihazda kalır; çevrimiçi AI\'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+      'Beynin bu cihazda kalır; çevrimiçi AI\'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; tıbbi tavsiye ya da yatırım tavsiyesi değildir.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -8588,7 +8588,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2Disclaimer =>
-      'LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.';
+      'LifeOS tıbbi bir uygulama değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.';
 
   @override
   String get onb2DisclaimerAck => 'Anladım';
@@ -10937,13 +10937,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchErrorTitle => 'Arama yüklenemedi';
 
   @override
-  String get healthLogsTitle => 'Sağlık Günlükleri';
+  String get healthLogsTitle => 'Uygulama Günlükleri';
 
   @override
   String get healthLogsLoadingTitle => 'Günlükler yükleniyor';
 
   @override
-  String get healthLogsLoadingMessage => 'Son sağlık günlükleri getiriliyor...';
+  String get healthLogsLoadingMessage =>
+      'Son uygulama günlükleri getiriliyor...';
 
   @override
   String get healthLogsErrorTitle => 'Günlükler yüklenemedi';
@@ -10981,13 +10982,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthLogsEmptyTitle => 'Henüz günlük yok';
 
   @override
-  String get healthLogsEmptyMessage => 'Sağlık günlükleri burada görünecek.';
+  String get healthLogsEmptyMessage => 'Uygulama günlükleri burada görünecek.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'Bu filtre için günlük yok';
 
   @override
-  String get healthLogsEmptyFilterMessage => 'Başka bir filtre deneyin.';
+  String get healthLogsEmptyFilterMessage => 'Başka bir filtre dene.';
 
   @override
   String get healthLogsSnackCopied => 'Kopyalandı';
@@ -11005,11 +11006,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthLogsClearDialogTitle =>
-      'Tüm sağlık günlükleri temizlensin mi?';
+      'Tüm uygulama günlükleri temizlensin mi?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'Bu, tüm günlükleri kalıcı olarak kaldıracak.';
+      'Bu, tüm uygulama günlüklerini kalıcı olarak kaldıracak.';
 
   @override
   String get healthLogsDialogCancel => 'İptal';
@@ -13765,7 +13766,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsAccountOwnerDeletionUnavailable =>
-      'Hesaba özel güvenli silme şu anda doğrulanamıyor. Hesap veya yerel kayıtlar silinmedi.';
+      'Hesaba özel güvenli silme şu anda doğrulanamıyor. Hesap da yerel kayıtlar da silinmedi.';
 
   @override
   String get todayStressComputationHeader =>
@@ -14004,7 +14005,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String mcpApproveWho(String client, String host) {
-    return '$client kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
+    return '$client senin kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
   }
 
   @override
@@ -14121,7 +14122,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get crisisBody =>
-      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Şu anda tehlikedeysen bulunduğun yerin acil numarasını ara (Türkiye\'de 112). Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
 
   @override
   String get crisisFindHelpline => 'Destek hattı bul';
@@ -15061,7 +15062,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get yasamStringsGoalSafetyNote =>
-      'Hedef kurmak tıbbi ya da psikolojik bir değerlendirme değildir. Kendine zarar vermeyi düşünüyorsan sohbette yardım hattı yönlendirmesi çıkar; acildeysen 112\'yi ara.';
+      'Hedef kurmak tıbbi ya da psikolojik bir değerlendirme değildir. Kendine zarar vermeyi düşünüyorsan sohbette yardım hattı yönlendirmesi çıkar; acil durumda bulunduğun yerin acil numarasını ara (Türkiye\'de 112).';
 
   @override
   String get yasamStringsGoalsSaved => 'Kayıtlı hedefler';
@@ -15302,7 +15303,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeForecastIncome => 'Beklenen gelir';
 
   @override
-  String get financeForecastVar => 'Tahmini günlük harcama';
+  String get financeForecastVar => 'Tahmini gündelik harcama';
 
   @override
   String get financeForecastNet => 'Net';
@@ -15333,7 +15334,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get financeForecastRangeNote =>
-      'Son 90 günlük günlük harcamana göre bir aralık. Bu bir tahmindir, gerçekte farklı olabilir.';
+      'Son 90 gündeki gündelik harcamana göre bir aralık. Bu bir tahmindir, gerçekte farklı olabilir.';
 
   @override
   String get chatClose => 'Sohbeti kapat';
@@ -15893,7 +15894,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chatHealthDeleteNote =>
-      'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmak için hekimine danış.';
+      'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmadan önce hekimine danış.';
 
   @override
   String get chatDelTracesRow =>
@@ -16062,7 +16063,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın, her biri başladığın hafta ve bize ulaştığı günle. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız ilk girişinin gününe kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.';
+      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: uygulamaya ilk kaydını eklemiş olman ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın; her biri, başladığın hafta ve bize ulaştığı günle birlikte. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız uygulamaya ilk kaydını eklediğin güne kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.';
 
   @override
   String get consentUsageGrant => 'Sayıma izin ver';
@@ -18716,7 +18717,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get crisisBodyOfficial =>
-      'Bunu yazdığın için teşekkürler. LifeOS acil bir durumda yardım edemez ve bu metin yapay zekâya gönderilmedi. Hemen tehlikedeysen bulunduğun yerin acil numarasını ara.';
+      'Bunu yazdığın için teşekkürler. LifeOS acil bir durumda yardım edemez ve bu metin yapay zekâya gönderilmedi. Şu anda tehlikedeysen bulunduğun yerin acil numarasını ara.';
 
   @override
   String get crisisNoCheckedLine =>
