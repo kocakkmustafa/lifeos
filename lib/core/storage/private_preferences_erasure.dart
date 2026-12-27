@@ -1,13 +1,16 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/privacy/usage_counting.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
-/// Legacy app-owned plaintext namespaces. Current private stores are Hive and
+/// Legacy app-owned plaintext namespaces, and the days of the first month
+/// (L2-220a). Current private stores are Hive and
 /// secure storage; an unmigrated preference must not survive and migrate back.
 abstract final class PrivatePreferencesErasure {
   static bool _privateLegacyKey(String key) =>
       key == 'user.persona' ||
+      key == UsageStateStore.key ||
       key.startsWith('user.persona.') ||
       key.startsWith('gratitude_') ||
       key.startsWith('integrity_') ||

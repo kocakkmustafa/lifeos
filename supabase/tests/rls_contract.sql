@@ -256,6 +256,9 @@ BEGIN
                           -- L2-112: the account's own consent decisions, bound to
                           -- auth.uid() in the body (consent_decisions_contract.sql).
                           'consent_record',
+                          -- L2-220a: one mark of the account's own first month, bound
+                          -- to auth.uid() in the body (usage_counts_contract.sql).
+                          'usage_mark',
                           -- L2-148: alarms and their counters; called only by edge
                           -- functions with the job role. Checked right below.
                           'ops_alarm_take', 'ops_alarm_sent', 'ops_alarm_failed',

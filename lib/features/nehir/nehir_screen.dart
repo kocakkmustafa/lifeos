@@ -1,11 +1,14 @@
 // LIFE-UX-04 adım A — Gün Nehri ekranı (bayrak arkasında, varsayılan KAPALI).
-// Kendi iskelesi ve alt çubuğu vardır; `AppShell`/`LifeMainTabs` değişmez.
+// `/nehir` yolunda kendi alt çubuğu vardır; başlangıç ekranı olarak (`embedded`)
+// `AppShell` içindedir ve alt çubuk kabuğunkidir.
 // Kaynaklar yalnız doğrulanabilir olanlardır: aktif rutinler ve onaylı adaylar.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart'
+    show financeOwnerEpochProvider;
 import 'package:lifeos/features/nehir/nehir_alanlar.dart';
 import 'package:lifeos/features/nehir/nehir_anlat_sor.dart';
 import 'package:lifeos/features/nehir/nehir_ayrinti.dart';
@@ -18,12 +21,32 @@ import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
+import 'package:lifeos/features/nehir/nehir_taslak.dart'
+    show NehirYanitDurumu, nehirYanitProvider;
 import 'package:lifeos/features/nehir/nehir_zaman.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class NehirScreen extends ConsumerWidget {
-  const NehirScreen({super.key});
+  const NehirScreen({super.key, this.embedded = false});
+
+  /// L2-224 c: shown as the start screen inside the app shell, whose bar
+  /// is the one bar: no bar of its own.
+  final bool embedded;
+
+  /// Another account: a fresh input row and an answer of its own. An answer
+  /// still under way for the account before then has no place to arrive.
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ProviderScope(
+    key: ValueKey(ref.watch(financeOwnerEpochProvider)),
+    overrides: [nehirYanitProvider.overrideWith(NehirYanitDurumu.new)],
+    child: _Nehir(embedded: embedded),
+  );
+}
+
+class _Nehir extends ConsumerWidget {
+  const _Nehir({required this.embedded});
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -127,7 +150,8 @@ class NehirScreen extends ConsumerWidget {
                       horizontal: LifeTokens.space1,
                     ),
                     child: NehirAnlatSor(
-                      onAlanlar: () => nehirAlanlariAc(context),
+                      onAlanlar: () =>
+                          nehirAlanlariAc(context, kesfet: !embedded),
                       onHizli: () => nehirHizliKayitAc(context),
                     ),
                   ),
@@ -137,24 +161,28 @@ class NehirScreen extends ConsumerWidget {
           },
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            LifeTokens.space4,
-            LifeTokens.space2,
-            LifeTokens.space4,
-            LifeTokens.space2,
-          ),
-          child: LifeGlass(
-            level: GlassLevel.navigation,
-            padding: const EdgeInsets.symmetric(vertical: LifeTokens.space1),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [_AltCubuk(strings: s)],
+      bottomNavigationBar: embedded
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  LifeTokens.space4,
+                  LifeTokens.space2,
+                  LifeTokens.space4,
+                  LifeTokens.space2,
+                ),
+                child: LifeGlass(
+                  level: GlassLevel.navigation,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: LifeTokens.space1,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [_AltCubuk(strings: s)],
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

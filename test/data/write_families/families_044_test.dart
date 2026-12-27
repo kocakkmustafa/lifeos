@@ -14,6 +14,7 @@ import 'package:lifeos/data/write_families/families_042.dart';
 import 'package:lifeos/data/write_families/families_043.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/domain/write_gate/confirmed_entry_hook.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
 const _secret = 'zz-secret-zz';
@@ -150,6 +151,18 @@ void main() {
     expect(await w.ensureDailyEntry(o, _day, _now, life: true), isTrue);
     expect(await w.ensureDailyEntry(o, _day, _now, finance: true), isFalse);
     expect((await _rows('daily_entries')).single['has_life_entry'], 1);
+  });
+
+  test('the day row the app makes itself is no entry of the person '
+      '(L2-220a)', () async {
+    _bind();
+    var heard = 0;
+    ConfirmedEntryHook.onCreated = () => heard++;
+    addTearDown(() => ConfirmedEntryHook.onCreated = null);
+    expect(await _w().ensureDailyEntry(OwnerAtWrite(_a), _day, _now), isTrue);
+    expect(heard, 0);
+    await _w().insertFinanceTx(_owner(_a), _tx);
+    expect(heard, 1);
   });
 
   for (final step in [TxStep.afterApply, TxStep.afterJournal]) {
