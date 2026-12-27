@@ -47,6 +47,9 @@ const _ownerAware = {
       't.ownerRef.equals(ownerRef)',
   // L2-080: one saved movement corrected or deleted by its id; the read and
   // the write name the owner.
+  // L2-080: reads which captured movements of ONE owner are deleted.
+  'lib/data/repositories/capture_sentence_rows.dart':
+      't.ownerRef.equals(owner) & t.deletedAt.isNotNull()',
   'lib/data/repositories/write/finance_saved_movement_store.dart':
       't.ownerRef.equals(ownerRef)',
   // L2-043: the keyed import run; writes and lookups bind the owner.
