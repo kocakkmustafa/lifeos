@@ -24,8 +24,8 @@ returns jsonb language sql as $$
   select jsonb_build_array(jsonb_build_object('purpose', purpose, 'granted', granted,
     'textVersion', version, 'scopeVersion', 1, 'scope', '[]'::jsonb, 'decidedAt', now() - ago));
 $$;
-insert into mcp_private.clients(client_id, name, redirect_uris)
-  values ('contract-client', 'Contract', array['https://client.example/cb']);
+insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training)
+  values ('contract-client', 'Contract', array['https://client.example/cb'], 'US', 'https://client.example/terms', 'no');
 create function pg_temp.register(token text) returns text language plpgsql as $$
 begin
   perform public.mcp_authorize('contract-client', 'https://client.example/cb', 'https://project.example/mcp',

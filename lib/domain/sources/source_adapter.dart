@@ -54,6 +54,38 @@ class SourceCancelFlag implements SourceCancel {
   bool cancelled = false;
 }
 
+/// Why a source cannot even be asked for access now. Each one has its own
+/// sentence and its own way on; none of them is "could not read".
+enum SourceBlock {
+  /// The permission belongs to an account and nobody is signed in.
+  signIn,
+
+  /// The signed-in person has not given the app's own permission.
+  consent,
+
+  /// This phone has no such store.
+  notHere,
+
+  /// The store is not installed or needs an update.
+  needsUpdate,
+}
+
+/// An adapter whose store may be closed before the platform is asked.
+abstract interface class SourceGate {
+  /// null = it can be asked. Throws when that cannot be told.
+  Future<SourceBlock?> blocked();
+
+  /// Leads to where the store is installed or updated
+  /// ([SourceBlock.needsUpdate]).
+  Future<void> getStore();
+}
+
+/// The platform's own access sheet did not open or broke: nothing is known
+/// about the person's answer, so it is no refusal.
+class SourceSheetFailed implements Exception {
+  const SourceSheetFailed();
+}
+
 abstract interface class SourceAdapter {
   SourceId get sourceId;
   KindRelease get release;

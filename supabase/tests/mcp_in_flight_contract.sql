@@ -21,9 +21,9 @@ end $$;
 insert into auth.users(id, email) values
   ('51111111-1111-1111-1111-111111111111', 'in-flight-a@example.test'),
   ('52222222-2222-2222-2222-222222222222', 'in-flight-b@example.test');
-insert into mcp_private.clients(client_id, name, redirect_uris) values
-  ('in-flight-client', 'In Flight', array['https://client.example/cb']),
-  ('in-flight-other', 'Other', array['https://client.example/cb']);
+insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training) values
+  ('in-flight-client', 'In Flight', array['https://client.example/cb'], 'US', 'https://client.example/terms', 'no'),
+  ('in-flight-other', 'Other', array['https://client.example/cb'], 'US', 'https://client.example/terms', 'no');
 
 create function pg_temp.as_user(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);

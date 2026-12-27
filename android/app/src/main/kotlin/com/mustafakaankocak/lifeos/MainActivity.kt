@@ -105,6 +105,8 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         dropReplayedLink(savedInstanceState) // Flutter adresi super içinde okur.
         pendingQuickLink = takeQuickLink(intent) // L2-163: not a router page
+        // L2-104: two engines must not plan notices at once.
+        ZoneChangedReceiver.endOwn?.invoke()
         super.onCreate(savedInstanceState)
         pendingSharedText = sharedTextFrom(intent)
         // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı
@@ -139,6 +141,9 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // L2-104: the zone of the phone changes while the app lives.
+        zoneChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ZoneChangedReceiver.CHANNEL)
+        ZoneChangedReceiver.openApp = zoneChannel
         // L2-165: quick intents from a Wear OS watch (start only after Dart's `owner`).
         wearBridge = WearIntentBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // L2-163: the Tell link that started the app or waited for Dart; once.
@@ -239,10 +244,14 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
+    private var zoneChannel: MethodChannel? = null
     private var wearBridge: WearIntentBridge? = null
     private var imageTextBridge: ImageTextBridge? = null
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        // Another activity of the app may be the open one by now.
+        if (ZoneChangedReceiver.openApp === zoneChannel) ZoneChangedReceiver.openApp = null
+        zoneChannel = null
         quickChannel?.setMethodCallHandler(null)
         quickChannel = null
         wearBridge?.detach()

@@ -17,8 +17,8 @@ end $$;
 insert into auth.users(id, email) values
   ('41111111-1111-1111-1111-111111111111', 'copy-end-a@example.test'),
   ('42222222-2222-2222-2222-222222222222', 'copy-end-b@example.test');
-insert into mcp_private.clients(client_id, name, redirect_uris)
-  values ('copy-end-client', 'Copy End', array['https://client.example/cb']);
+insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training)
+  values ('copy-end-client', 'Copy End', array['https://client.example/cb'], 'US', 'https://client.example/terms', 'no');
 
 create function pg_temp.token(p_id text, p_user uuid, p_created interval, p_expires interval,
   p_redeemed boolean, p_revoked boolean) returns void language sql as $$

@@ -34,31 +34,34 @@ void main() {
     ScopeService.setCurrentUserId(null);
   });
 
-  Future<void> pump(WidgetTester tester, {bool bound = true}) =>
-      tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            appDatabaseProvider.overrideWithValue(db),
-            if (bound) meaningProviderProvider.overrideWithValue(service),
-            meaningConsentStoreProvider.overrideWithValue(
-              MeaningConsentStore(
-                read: ({scope}) => box[scope] ?? const {},
-                write: (data, {scope}) async =>
-                    box[scope!] = {...?box[scope], ...data},
-                isOpen: () => true,
-              ),
-            ),
-          ],
-          child: const MaterialApp(
-            locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: SingleChildScrollView(child: MeaningConsentSection()),
-            ),
+  Future<void> pump(
+    WidgetTester tester, {
+    bool bound = true,
+    String language = 'en',
+  }) => tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        if (bound) meaningProviderProvider.overrideWithValue(service),
+        meaningConsentStoreProvider.overrideWithValue(
+          MeaningConsentStore(
+            read: ({scope}) => box[scope] ?? const {},
+            write: (data, {scope}) async =>
+                box[scope!] = {...?box[scope], ...data},
+            isOpen: () => true,
           ),
         ),
-      );
+      ],
+      child: MaterialApp(
+        locale: Locale(language),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
+          body: SingleChildScrollView(child: MeaningConsentSection()),
+        ),
+      ),
+    ),
+  );
 
   testWidgets('switched off: not shown', (tester) async {
     await pump(tester, bound: false);
@@ -80,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Not allowed'), findsOneWidget);
     expect(find.textContaining(service.recipient), findsWidgets);
-    expect(find.textContaining(service.country), findsOneWidget);
+    expect(find.textContaining('Germany'), findsOneWidget);
     expect(box, isEmpty);
 
     await tester.tap(find.byKey(const ValueKey('consent-meaning-grant')));
@@ -127,4 +130,44 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('the country is named in the language of the app', (
+    tester,
+  ) async {
+    for (final (language, name) in [
+      ('tr', 'Almanya'),
+      ('de', 'Deutschland'),
+      ('ar', 'ألمانيا'),
+      ('ja', 'ドイツ'),
+    ]) {
+      await pump(tester, language: language);
+      await tester.pumpAndSettle();
+      expect(find.textContaining(name), findsOneWidget, reason: language);
+    }
+  });
+
+  testWidgets('a country the app has no name for: no consent can be given, one '
+      'given before can be withdrawn', (tester) async {
+    service = _Elsewhere();
+    await pump(tester);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('consent-card-meaning')), findsNothing);
+
+    box['a'] = {
+      meaningConsentKey: {'v': meaningConsentVersion, 'granted': true},
+    };
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('XX'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('consent-meaning-withdraw')));
+    await tester.pumpAndSettle();
+    expect(box['a']![meaningConsentKey], containsPair('granted', false));
+    expect(find.byKey(const ValueKey('consent-meaning-grant')), findsNothing);
+  });
+}
+
+class _Elsewhere extends FakeMeaningProvider {
+  @override
+  String get countryCode => 'XX';
 }

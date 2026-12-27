@@ -16,8 +16,8 @@ create function pg_temp.as_user(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
 $$;
 
-insert into mcp_private.clients(client_id, name, redirect_uris)
-  values ('contract-client', 'Contract', array['https://client.example/cb']);
+insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training)
+  values ('contract-client', 'Contract', array['https://client.example/cb'], 'US', 'https://client.example/terms', 'no');
 
 create function pg_temp.approve(token text, categories text[], code text default null)
 returns void language sql as $$

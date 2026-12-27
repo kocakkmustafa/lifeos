@@ -13,6 +13,8 @@ library;
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart'
+    show kCellHoldsImported;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The cell's data key of the story entries' share.
@@ -24,6 +26,10 @@ const kStoryEntrySource = 'story';
 /// The `source` of a day entry saved from the chat's AI card. Like a story's
 /// it is told to the brain by nobody else, so it is settled here too.
 const kAiChatEntrySource = 'ai_chat';
+
+/// L2-175: the mark in a day entry's meta: its value was read from a source
+/// (a health platform, a file), not given by the person.
+const kEntryImported = 'imported';
 
 Map<String, double> _ledgerOf(Cell? cell) {
   final raw = cell?.data[kStoryShare];
@@ -61,6 +67,7 @@ Cell? joinStoryWater(Cell moving, Cell? own) {
           ((moving.data['value'] as num?)?.toDouble() ?? 0) +
           added.values.fold<double>(0, (s, v) => s + v),
       kStoryShare: {...had, ...added},
+      if (own.data[kCellHoldsImported] == true) kCellHoldsImported: true,
     },
   );
 }
@@ -92,6 +99,7 @@ typedef DayAmount = ({
   bool sleep,
   double amount,
   bool story,
+  bool imported,
   DateTime createdAt,
 });
 
@@ -172,11 +180,11 @@ class StoryDayCells {
         if (e.story && (had.containsKey(e.id) || (learn && _afterReset(e))))
           e.id: e.amount,
     };
-    if (_same(had, now)) return;
+    if (_same(had, now) && _marked(cell) == _imported(now, day)) return;
     double sum(Map<String, double> m) => m.values.fold(0, (s, v) => s + v);
     final value = _valueOf(cell) - sum(had) + sum(now);
     if (now.isEmpty && value.abs() < 1e-6) return repo.removeCell(id);
-    await _put(id, cell, value, now);
+    await _put(id, cell, value, now, day);
   }
 
   /// The day's sleep is the last one the person gave, whatever its way in; a
@@ -200,9 +208,20 @@ class StoryDayCells {
     if (!last.story && had.isEmpty) return;
     final hours = last.amount / 60;
     final now = {if (last.story) last.id: hours};
-    if (_same(had, now) && (_valueOf(cell) - hours).abs() < 1e-6) return;
-    await _put(id, cell, hours, now);
+    if (_same(had, now) &&
+        (_valueOf(cell) - hours).abs() < 1e-6 &&
+        _marked(cell) == _imported(now, day)) {
+      return;
+    }
+    await _put(id, cell, hours, now, day);
   }
+
+  /// L2-175: a value that holds an entry of a source says so on the cell; the
+  /// mark goes again with that entry.
+  static bool _imported(Map<String, double> share, List<DayAmount> day) =>
+      day.any((e) => e.imported && share.keys.contains(e.id));
+
+  static bool _marked(Cell? c) => c?.data[kCellHoldsImported] == true;
 
   static double _valueOf(Cell? c) =>
       (c?.data['value'] as num?)?.toDouble() ?? 0;
@@ -218,7 +237,9 @@ class StoryDayCells {
     Cell? cell,
     double value,
     Map<String, double> share,
+    List<DayAmount> day,
   ) {
+    final imported = _imported(share, day);
     final kind = id.substring(0, id.indexOf(':'));
     return repo.upsertCell(
       Cell(
@@ -231,14 +252,20 @@ class StoryDayCells {
         recordedAt: DateTime.now(),
         provenance: cell?.provenance ?? Provenance.userStated,
         confidence: cell?.confidence ?? 1.0,
-        data: <String, Object?>{
-          // The quick capture's mark: its readers and the eraser recompute
-          // such a cell and keep the share of the story.
-          'source': 'quick_capture',
-          ...?cell?.data,
-          'value': value,
-          kStoryShare: share,
-        }..removeWhere((k, _) => k == kStoryShare && share.isEmpty),
+        data:
+            <String, Object?>{
+              // The quick capture's mark: its readers and the eraser recompute
+              // such a cell and keep the share of the story.
+              'source': 'quick_capture',
+              ...?cell?.data,
+              'value': value,
+              kStoryShare: share,
+              kCellHoldsImported: imported,
+            }..removeWhere(
+              (k, _) =>
+                  (k == kStoryShare && share.isEmpty) ||
+                  (k == kCellHoldsImported && !imported),
+            ),
       ),
     );
   }
