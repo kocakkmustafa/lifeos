@@ -14,6 +14,8 @@ library;
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart'
+    show kCellHoldsImported;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The cell's data key of the story entries' share.
@@ -25,6 +27,10 @@ const kStoryEntrySource = 'story';
 /// The `source` of a day entry saved from the chat's AI card. Like a story's
 /// it is told to the brain by nobody else, so it is settled here too.
 const kAiChatEntrySource = 'ai_chat';
+
+/// L2-175: the mark in a day entry's meta: its value was read from a source
+/// (a health platform, a file), not given by the person.
+const kEntryImported = 'imported';
 
 Map<String, double> _ledgerOf(Cell? cell) {
   final raw = cell?.data[kStoryShare];
@@ -62,6 +68,7 @@ Cell? joinStoryWater(Cell moving, Cell? own) {
           ((moving.data['value'] as num?)?.toDouble() ?? 0) +
           added.values.fold<double>(0, (s, v) => s + v),
       kStoryShare: {...had, ...added},
+      if (own.data[kCellHoldsImported] == true) kCellHoldsImported: true,
     },
   );
 }
@@ -103,6 +110,7 @@ typedef DayAmount = ({
   String kind,
   double amount,
   bool story,
+  bool imported,
   DateTime createdAt,
 });
 
@@ -182,11 +190,11 @@ class StoryDayCells {
         if (e.story && (had.containsKey(e.id) || (learn && _afterReset(e))))
           e.id: e.amount,
     };
-    if (_same(had, now)) return;
+    if (_same(had, now) && _marked(cell) == _imported(now, day)) return;
     double sum(Map<String, double> m) => m.values.fold(0, (s, v) => s + v);
     final value = _valueOf(cell) - sum(had) + sum(now);
     if (now.isEmpty && value.abs() < 1e-6) return repo.removeCell(id);
-    await _put(id, cell, value, now);
+    await _put(id, cell, value, now, day);
   }
 
   /// The day's sleep or steps are the last the person gave, whatever the way
@@ -212,6 +220,7 @@ class StoryDayCells {
               cell,
               before.toDouble(),
               const {},
+              day,
               // Its own time again: a repeated undo and redo weigh the same.
               recordedAt: DateTime.fromMillisecondsSinceEpoch(at),
             )
@@ -228,9 +237,20 @@ class StoryDayCells {
     }
     final value = last.kind == 'sleep' ? last.amount / 60 : last.amount;
     final now = {if (last.story) last.id: value};
-    if (_same(had, now) && (_valueOf(cell) - value).abs() < 1e-6) return;
-    await _put(id, cell, value, now, before: before);
+    if (_same(had, now) &&
+        (_valueOf(cell) - value).abs() < 1e-6 &&
+        _marked(cell) == _imported(now, day)) {
+      return;
+    }
+    await _put(id, cell, value, now, day, before: before);
   }
+
+  /// L2-175: a value that holds an entry of a source says so on the cell; the
+  /// mark goes again with that entry.
+  static bool _imported(Map<String, double> share, List<DayAmount> day) =>
+      day.any((e) => e.imported && share.keys.contains(e.id));
+
+  static bool _marked(Cell? c) => c?.data[kCellHoldsImported] == true;
 
   static String _kindOf(String cellId) =>
       cellId.substring(0, cellId.indexOf(':'));
@@ -248,10 +268,12 @@ class StoryDayCells {
     String id,
     Cell? cell,
     double value,
-    Map<String, double> share, {
+    Map<String, double> share,
+    List<DayAmount> day, {
     Cell? before,
     DateTime? recordedAt,
   }) {
+    final imported = _imported(share, day);
     final kind = _kindOf(id);
     return repo.upsertCell(
       Cell(
@@ -276,10 +298,12 @@ class StoryDayCells {
                 _before: _valueOf(before),
                 _beforeAt: before.recordedAt.millisecondsSinceEpoch,
               },
+              kCellHoldsImported: imported,
             }..removeWhere(
               (k, _) =>
-                  share.isEmpty &&
-                  const {kStoryShare, _before, _beforeAt}.contains(k),
+                  (k == kCellHoldsImported && !imported) ||
+                  (share.isEmpty &&
+                      const {kStoryShare, _before, _beforeAt}.contains(k)),
             ),
       ),
     );

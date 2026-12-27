@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/privacy/usage_counting.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/data/search/meaning_forget_debts.dart';
 
 /// Legacy app-owned plaintext namespaces, and the days of the first month
 /// (L2-220a). Current private stores are Hive and
@@ -25,6 +26,8 @@ abstract final class PrivatePreferencesErasure {
     final prefs = await SharedPreferences.getInstance();
     bool selected(String key) =>
         key != FailureJournal.wipeStatePreferenceKey &&
+        // L2-190: a deletion the outside meaning service still owes.
+        key != MeaningForgetDebts.preferenceKey &&
         (fullDevice || _privateLegacyKey(key));
     for (final key in prefs.getKeys().where(selected).toList()) {
       if (!await prefs.remove(key)) {

@@ -56,6 +56,7 @@ HealthReadPort healthReadPortFrom(
   HealthPlatform? platform,
 }) => PackageHealthReadPort(
   platform: platform ?? healthPlatformHere(),
+  signedIn: () => read(consentAccountIdProvider) != null,
   consented: (owner) => healthConsentOf(
     read(consentSnapshotProvider),
     owner,

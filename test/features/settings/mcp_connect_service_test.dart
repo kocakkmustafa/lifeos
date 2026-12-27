@@ -39,10 +39,17 @@ class _Remote implements McpRemote {
   bool get available => true;
 
   @override
-  Future<String?> clientName({
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
-  }) async => clientId == 'known-client' ? 'Known' : null;
+  }) async => clientId == 'known-client'
+      ? McpClientFacts(
+          name: 'Known',
+          country: 'US',
+          terms: Uri.parse('https://client.example/terms'),
+          training: McpTraining.choice,
+        )
+      : null;
 
   @override
   Future<void> authorize({
@@ -120,9 +127,11 @@ McpConnectService _service(
   _Remote remote,
   _Vault vault, {
   bool Function()? consent,
+  bool Function()? adult,
   String? Function()? account,
 }) => McpConnectService(
   consentGranted: consent ?? () => true,
+  isAdult: adult ?? () => true,
   accountId: account ?? () => 'owner-a',
   remote: remote,
   vault: vault,
@@ -256,6 +265,21 @@ void main() {
     },
   );
 
+  test('L2-175: no refresh without the adult answer', () async {
+    final remote = _Remote();
+    final vault = _Vault();
+    await _approve(_service(remote, vault));
+    var made = 0;
+    await _service(remote, vault, adult: () => false).refreshAll(
+      enabledSensitive: const {},
+      snapshot: (scope, d) async {
+        made++;
+        return _snap(scope, d);
+      },
+    );
+    expect(made, 0);
+  });
+
   test('a refresh sends the period that was approved, no more', () async {
     final remote = _Remote();
     final s = _service(remote, _Vault());
@@ -378,15 +402,35 @@ void main() {
     final vault = _Vault();
     final s = McpConnectService(
       consentGranted: () => true,
+      isAdult: () => true,
       accountId: () => 'owner-a',
       remote: const DisabledMcpRemote(),
       vault: vault,
     );
     await expectLater(_approve(s), throwsA(isA<McpUnavailable>()));
-    await expectLater(s.clientName(_request()), throwsA(isA<McpUnavailable>()));
+    await expectLater(
+      s.clientFacts(_request()),
+      throwsA(isA<McpUnavailable>()),
+    );
     expect(vault.keys, isEmpty);
     expect(await const McpTokenStore().list(), isEmpty);
   });
+
+  test(
+    'L2-175: the health area is refused also when its memory is on',
+    () async {
+      final remote = _Remote();
+      await expectLater(
+        _approve(
+          _service(remote, _Vault()),
+          categories: {McpCategory.health},
+          enabled: {'health'},
+        ),
+        throwsArgumentError,
+      );
+      expect(remote.grants, isEmpty);
+    },
+  );
 
   test('boş kapsam ya da desteklenmeyen dönem reddedilir', () async {
     final s = _service(_Remote(), _Vault());
@@ -420,7 +464,7 @@ void main() {
           throwsA(isA<McpConsentRequired>()),
         );
         await expectLater(
-          s.clientName(_request()),
+          s.clientFacts(_request()),
           throwsA(isA<McpConsentRequired>()),
         );
         expect(remote.grants, isEmpty);

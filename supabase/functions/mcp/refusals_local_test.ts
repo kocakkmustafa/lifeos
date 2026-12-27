@@ -63,7 +63,7 @@ let meanwhile: (() => Promise<unknown>) | null = null;
 /** The report of refused calls (L2-148) goes on after the answer. */
 let counting: Promise<unknown> | null = null;
 /** L2-169: work the function hands to the platform to finish after the
- * answer (the log line of a call that was answered). */
+ * answer; its lines about data are written before the answer (L2-175). */
 const afterwards: Promise<unknown>[] = [];
 let serve: (req: Request) => Response | Promise<Response>;
 
@@ -226,11 +226,26 @@ async function approve(
     from: "2026-12-01",
     to: "2026-12-22",
     metrics: {
-      sleep: { category: "health", label: `${PRIVATE} uyku ${user}`, days },
-      spent: { category: "finance", label: `${PRIVATE} para ${user}`, days },
-      mood: { category: "life", label: `${PRIVATE} hal ${user}`, days },
+      reading: {
+        category: "education",
+        label: `${PRIVATE} okuma ${user}`,
+        origin: "person",
+        days,
+      },
+      spending: {
+        category: "finance",
+        label: `${PRIVATE} para ${user}`,
+        origin: "person",
+        days,
+      },
+      screen_time: {
+        category: "life",
+        label: `${PRIVATE} hal ${user}`,
+        origin: "person",
+        days,
+      },
     },
-    insights: [{ a: "sleep", b: "spent", r: 0.5, n: 9, lagDays: 0 }],
+    insights: [{ a: "reading", b: "spending", r: 0.5, n: 9, lagDays: 0 }],
   };
   const copy = await seal(
     key,
@@ -323,9 +338,13 @@ Deno.test({
     await psql(`
       insert into auth.users(id, email) values
         ('${ANA}', 'ana@example.test'), ('${BORA}', 'bora@example.test');
-      insert into mcp_private.clients(client_id, name, redirect_uris) values
-        ('good-client', 'Good', ${list([BACK, "http://127.0.0.1:8123/cb"])}),
-        ('other-client', 'Other', ${list([BACK])})`);
+      insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training) values
+        ('good-client', 'Good', ${
+      list([BACK, "http://127.0.0.1:8123/cb"])
+    }, 'US', 'https://client.example/terms', 'no'),
+        ('other-client', 'Other', ${
+      list([BACK])
+    }, 'US', 'https://client.example/terms', 'no')`);
     await consent(ANA, true);
     await consent(BORA, true);
     await start();
@@ -377,7 +396,7 @@ Deno.test({
         ) {
           const got = await use(c.token, name, args);
           assert(
-            got.status === 200 && !/uyku|para|sleep|spent|health|finance/
+            got.status === 200 && !/okuma|para|reading|spending|health|finance/
               .test(got.text),
             `${name}: ${got.text}`,
           );
@@ -389,8 +408,8 @@ Deno.test({
       await clean();
       const c = await connect(ANA, ["life"]);
       const tries: [string, unknown][] = [
-        ["get_daily_metrics", { category: "health" }],
-        ["get_daily_metrics", { category: ["life", "health"] }],
+        ["get_daily_metrics", { category: "education" }],
+        ["get_daily_metrics", { category: ["life", "education"] }],
         ["get_daily_metrics", {}],
         ["get_insights", { category: "finance" }],
         ["add_entry", { category: "life", text: PRIVATE }],
@@ -415,14 +434,18 @@ Deno.test({
 
     await t.step("a scope taken back closes at the next request", async () => {
       await clean();
-      const c = await connect(ANA, ["life", "health"]);
-      const health = { category: "health" };
-      assert((await use(c.token, "get_daily_metrics", health)).status === 200);
+      const c = await connect(ANA, ["life", "education"]);
+      const learning = { category: "education" };
+      assert(
+        (await use(c.token, "get_daily_metrics", learning)).status === 200,
+      );
       await as(
         ANA,
         `public.mcp_refresh('${c.id}', '{life}', ${c.copy})`,
       );
-      assert((await use(c.token, "get_daily_metrics", health)).status === 403);
+      assert(
+        (await use(c.token, "get_daily_metrics", learning)).status === 403,
+      );
       await as(ANA, `public.mcp_revoke('${c.id}')`);
       refusesToken(await use(c.token), "revoked");
       // The mark alone is enough, also while the stored copy is still there.
@@ -460,24 +483,24 @@ Deno.test({
       "taken back while a call is on its way: the answer is refused (L2-169)",
       async () => {
         await clean();
-        const health = { category: "health" };
+        const learning = { category: "education" };
         // Revoked between the start of the call and its answer.
-        const a = await connect(ANA, ["life", "health"]);
+        const a = await connect(ANA, ["life", "education"]);
         meanwhile = () => as(ANA, `public.mcp_revoke('${a.id}')`);
-        const revoked = await use(a.token, "get_daily_metrics", health);
+        const revoked = await use(a.token, "get_daily_metrics", learning);
         assert(meanwhile === null, "the revocation ran in between");
         refusesToken(revoked, "revoked while on its way");
         // Narrowed in between: the closed area is refused, the other one read.
-        const b = await connect(ANA, ["life", "health"]);
+        const b = await connect(ANA, ["life", "education"]);
         meanwhile = () =>
           as(ANA, `public.mcp_refresh('${b.id}', '{life}', ${b.copy})`);
-        const narrowed = await use(b.token, "get_daily_metrics", health);
+        const narrowed = await use(b.token, "get_daily_metrics", learning);
         assert(narrowed.status === 403, narrowed.text);
         meanwhile = () =>
           as(ANA, `public.mcp_refresh('${b.id}', '{life}', ${b.copy})`);
         const listed = await use(b.token, "list_categories");
         assert(
-          listed.status === 200 && !/health|uyku|sleep/.test(listed.text),
+          listed.status === 200 && !/health|okuma|reading/.test(listed.text),
           listed.text,
         );
         // Consent withdrawn in between.
@@ -674,9 +697,9 @@ Deno.test({
         let said = "";
         try {
           await psql(
-            `set log_min_messages = panic; insert into mcp_private.clients(client_id, name, redirect_uris) values ('open-client', 'x', ${
+            `set log_min_messages = panic; insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training) values ('open-client', 'x', ${
               list([uri])
-            })`,
+            }, 'US', 'https://client.example/terms', 'no')`,
           );
         } catch (e) {
           said = String(e);

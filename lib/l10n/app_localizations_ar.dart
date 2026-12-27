@@ -1987,7 +1987,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'بعض السجلات ليس لها اسم بلغتك، لذلك لا تتم مشاركتها.';
+      'بعض السجلات لا تتم مشاركتها: ليس مؤكدًا أنك أدخلتها بنفسك، أو ليس لدى التطبيق اسم لها بلغتك.';
 
   @override
   String get educationPillPomodoro => 'بومودورو';
@@ -14096,12 +14096,45 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return 'طلب $client مجال الصحة. لا تتم مشاركة سجلات الصحة مع التطبيقات الخارجية.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'لا تتم مشاركة بيانات Apple Health أو Health Connect أبدًا.';
 
   @override
   String get mcpApproveIrreversible =>
       'لا يمكن استرجاع ما قرأه التطبيق بالفعل.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return 'يقع $client في هذا البلد: $country. ما تسمح به يغادر التطبيق ويُرسل إلى هناك.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'ما يستلمه $client يخضع لشروطه الخاصة، لا لشروط LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'وفقًا لشروطه، لا يدرّب $client نماذج الذكاء الاصطناعي على هذه البيانات.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'وفقًا لشروطه، قد يدرّب $client نماذج الذكاء الاصطناعي على هذه البيانات.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'وفقًا لشروطه، تختار في إعدادات $client ما إذا كان يجوز تدريب نماذج الذكاء الاصطناعي على هذه البيانات.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'قراءة شروطه';
 
   @override
   String get mcpApproveAllow => 'سماح';
@@ -19643,7 +19676,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى $recipient في $country: نص السجلات والذكريات المحفوظة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.';
+    return 'للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى $recipient (بلد المعالجة: $country): نص السجلات والذكريات المحفوظة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.';
   }
 
   @override
@@ -20360,4 +20393,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startShowRiver => 'عرض نهر اليوم';
+
+  @override
+  String get healthNeedsSignIn =>
+      'سجّل الدخول أولًا. إذن البيانات الصحية مرتبط بحسابك، ومن دون حساب لا يُطلب شيء ولا يُقرأ شيء.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'اسمح أولًا بالبيانات الصحية في LifeOS. بعد ذلك يسألك $source عمّا يمكن قراءته.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return 'لا يعمل $source على هذا الهاتف. لا يزال بإمكانك إخبار LifeOS عن نومك وتمارينك.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source غير مثبّت أو يحتاج إلى تحديث. افعل ذلك أولًا ثم حاول مرة أخرى.';
+  }
+
+  @override
+  String get healthStoreGet => 'افتح المتجر';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'لم تُفتح شاشة أذونات $source. لم يُقرأ شيء.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'تعذّر فتح نافذة الملفات أو الملف. لم يتغيّر شيء. حاول مرة أخرى أو اختر ملفًا آخر.';
 }

@@ -1926,7 +1926,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainMetricSpending => '지출';
 
   @override
-  String get mcpApproveUnnamed => '일부 기록은 사용자의 언어로 된 이름이 없어 공유되지 않습니다.';
+  String get mcpApproveUnnamed =>
+      '일부 기록은 공유되지 않습니다. 직접 입력했는지 확실하지 않거나, 앱에 사용자의 언어로 된 이름이 없기 때문입니다.';
 
   @override
   String get educationPillPomodoro => '포모도로';
@@ -13707,11 +13708,44 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client에서 건강 영역을 요청했습니다. 건강 기록은 외부 앱과 공유되지 않습니다.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Apple 건강 또는 Health Connect의 데이터는 절대 공유되지 않습니다.';
 
   @override
   String get mcpApproveIrreversible => '앱이 이미 읽은 내용은 되돌릴 수 없습니다.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client의 소재 국가: $country. 허용한 내용은 앱을 벗어나 그곳으로 전송됩니다.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client에 전달된 내용에는 LifeOS가 아니라 해당 서비스의 약관이 적용됩니다.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return '약관에 따르면 $client에서는 이 데이터로 AI 모델을 학습시키지 않습니다.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return '약관에 따르면 $client에서 이 데이터로 AI 모델을 학습시킬 수 있습니다.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return '약관에 따르면 이 데이터로 AI 모델을 학습시켜도 되는지 $client 설정에서 직접 선택할 수 있습니다.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => '약관 읽기';
 
   @override
   String get mcpApproveAllow => '허용';
@@ -19005,7 +19039,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return '기록을 단어뿐 아니라 의미로도 찾을 수 있도록 LifeOS는 $country에 있는 $recipient에 다음을 보냅니다: 검색이 읽을 수 있는 기록과 저장된 기억의 텍스트(켜 둔 영역만), 검색하는 단어, 계정을 나타내는 코드(이름이나 이메일이 아님). 서비스는 텍스트를 숫자로 바꿔 돌려보냅니다. 여기서 동의하기 전에는 아무것도 보내지 않습니다.';
+    return '기록을 단어뿐 아니라 의미로도 찾을 수 있도록 LifeOS는 $recipient(처리 국가: $country)에 다음을 보냅니다: 검색이 읽을 수 있는 기록과 저장된 기억의 텍스트(켜 둔 영역만), 검색하는 단어, 계정을 나타내는 코드(이름이나 이메일이 아님). 서비스는 텍스트를 숫자로 바꿔 돌려보냅니다. 여기서 동의하기 전에는 아무것도 보내지 않습니다.';
   }
 
   @override
@@ -19689,4 +19723,35 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startShowRiver => '하루의 흐름 보기';
+
+  @override
+  String get healthNeedsSignIn =>
+      '먼저 로그인하세요. 건강 데이터 권한은 계정에 속하므로, 계정이 없으면 아무것도 묻거나 읽지 않아요.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '먼저 LifeOS에서 건강 데이터를 허용하세요. 그다음 무엇을 읽어도 되는지 $source에서 물어봐요.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '이 휴대폰에서는 $source를 사용할 수 없어요. 수면과 운동은 LifeOS에 직접 말해도 돼요.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source가 설치되어 있지 않거나 업데이트가 필요해요. 먼저 처리한 뒤 다시 시도하세요.';
+  }
+
+  @override
+  String get healthStoreGet => '스토어 열기';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source 권한 화면이 열리지 않았어요. 아무것도 읽지 않았어요.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      '파일 창이나 파일을 열 수 없었어요. 아무것도 변경되지 않았어요. 다시 시도하거나 다른 파일을 선택하세요.';
 }

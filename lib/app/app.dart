@@ -1,6 +1,7 @@
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/app/app_lock_gate.dart';
+import 'package:lifeos/app/di/meaning_forget_follow.dart';
 import 'package:lifeos/app/di/usage_counting_binding.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
@@ -239,6 +240,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     ref.watch(crashOwnerSyncProvider);
     // L2-220a: counting of the first month; null while it is switched off.
     ref.watch(usageCountingProvider);
+    // L2-190: deletions the outside meaning service still owes; null while
+    // it is switched off.
+    ref.watch(meaningForgetFollowProvider);
     final appearance = ref.watch(appearancePreferencesProvider);
     final locale = ref.watch(localePreferencesProvider).locale;
     return AppearanceScope(

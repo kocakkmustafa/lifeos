@@ -11,8 +11,8 @@ alter default privileges for role postgres grant execute on functions to public;
 insert into auth.users(id, email) values
   ('31111111-1111-1111-1111-111111111111', 'mcp-limit-a@example.test'),
   ('32222222-2222-2222-2222-222222222222', 'mcp-limit-b@example.test');
-insert into mcp_private.clients(client_id, name, redirect_uris)
-  values ('limit-client', 'Limit', array['https://client.example/cb']);
+insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training)
+  values ('limit-client', 'Limit', array['https://client.example/cb'], 'US', 'https://client.example/terms', 'no');
 
 create function pg_temp.as_user(p_user uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);

@@ -24,9 +24,24 @@ const Map<McpCategory, String> kMcpSensitiveKey = {
 /// çıkmaz" der (`brainCycleOptInPrivacy`); sağlık seçilse de paylaşılmaz.
 const Set<String> kMcpNeverShared = {'cycle_phase'};
 
-/// Seçilebilir kategoriler: hassas olanlar yalnız K3'te açıksa.
-Set<McpCategory> allowedMcpCategories(Set<String> enabledSensitive) => {
+/// L2-175: whether the health area can be shared with an outside app at all.
+/// Closed in the first version, also for values the person typed.
+const bool kMcpHealthOpen = false;
+
+/// L2-175: the areas an outside app can be offered; a closed one is not shown
+/// and never in a scope.
+Set<McpCategory> offeredMcpCategories({bool healthOpen = kMcpHealthOpen}) => {
   for (final c in McpCategory.values)
+    if (healthOpen || c != McpCategory.health) c,
+};
+
+/// Seçilebilir kategoriler: hassas olanlar yalnız K3'te açıksa; kapalı alan
+/// ([offeredMcpCategories]) hiçbir zaman.
+Set<McpCategory> allowedMcpCategories(
+  Set<String> enabledSensitive, {
+  bool healthOpen = kMcpHealthOpen,
+}) => {
+  for (final c in offeredMcpCategories(healthOpen: healthOpen))
     if (!kMcpSensitiveKey.containsKey(c) ||
         enabledSensitive.contains(kMcpSensitiveKey[c]))
       c,
@@ -39,6 +54,28 @@ McpCategory? mcpCategoryOfDomain(LifeDomain? domain) => switch (domain) {
   LifeDomain.education => McpCategory.education,
   LifeDomain.life || LifeDomain.vehicle => McpCategory.life,
   null => null,
+};
+
+/// L2-175: the one area each shareable kind belongs to, whatever area its
+/// cells name: a routine of the life area can hold a weight or a sleep value.
+/// A kind that is not here does not go. The server holds the same list
+/// (`KIND_AREA` in `supabase/functions/mcp/handler.ts`).
+const Map<String, McpCategory> kMcpKindArea = {
+  'spending': McpCategory.finance,
+  'reading': McpCategory.education,
+  'screen_time': McpCategory.life,
+  'water': McpCategory.health,
+  'sleep': McpCategory.health,
+  'mood': McpCategory.health,
+  'energy': McpCategory.health,
+  'anxiety': McpCategory.health,
+  'workout': McpCategory.health,
+  'weight': McpCategory.health,
+  'height': McpCategory.health,
+  'calories': McpCategory.health,
+  'caffeine': McpCategory.health,
+  'meditation': McpCategory.health,
+  'gratitude': McpCategory.health,
 };
 
 /// L2-167: the period of data the person chooses on the approval screen.
@@ -77,9 +114,47 @@ const Set<String> kMcpHealthPlatformSources = {
 bool _fromHealthPlatform(Object? v) =>
     v is String && kMcpHealthPlatformSources.contains(v);
 
+/// L2-175: the ways in through which the person gives a value themselves.
+/// A cell that names any other source (a file of another app, a source added
+/// later) is not shown to come from the person and stays out.
+const Set<String> kMcpOwnSources = {
+  'quick_capture',
+  'mood_checkin',
+  'routine',
+  'z_report_review',
+};
+
+/// L2-175: the mark of a day value that holds an entry read from a source
+/// (a health platform, a file), see `StoryDayCells`.
+const String kCellHoldsImported = 'imported';
+
+/// Whether [c] is not shown to be a value the person gave: only a daily value
+/// they stated, through a way in that is known, counts as theirs.
+bool _notFromPerson(Cell c) =>
+    c.family != CellFamily.measurement ||
+    c.provenance != Provenance.userStated ||
+    !kMcpOwnSources.contains(c.data['source']) ||
+    c.data[kCellHoldsImported] == true ||
+    c.data['sourceId'] != null ||
+    c.id.startsWith('src:') ||
+    // A routine's kind is guessed from the words of its name, so a day of
+    // another matter can stand under a kind the app has a word for.
+    (c.data['source'] == 'routine' && kMcpKindArea.containsKey(c.kind)) ||
+    (c.kind == 'spending' && !_everyAmountKnown(c));
+
+/// L2-175: a day of spending is a sum. It is the person's own only when each
+/// amount in it is known by the entry it came from: an amount added without
+/// one (a file, a day from before the list was kept) cannot be told apart.
+bool _everyAmountKnown(Cell c) {
+  final parts = c.data['contributions'];
+  final base = c.data['base'];
+  return parts is Map && (base == null || base == 0);
+}
+
 /// L2-167: the kinds whose source chain holds a health platform, so they give
 /// no output at all. A cell counts when it names a platform source itself, or
-/// when it was written by a routine that a platform completes. A routine that
+/// when it was written by a routine that a platform completes. L2-175: so does
+/// one that came from a file or any other source ([kMcpOwnSources]). A routine that
 /// cannot be read any more counts too: what cannot be shown to come from the
 /// person stays out. [routineFromHealth] answers true, false or null
 /// (unknown).
@@ -95,7 +170,7 @@ Future<Set<String>> mcpPlatformHealthKinds(
     if (d['healthSource'] != null ||
         _fromHealthPlatform(d['source']) ||
         _fromHealthPlatform(d['sourceId']) ||
-        kMcpHealthPlatformSources.any((s) => c.id.startsWith('src:$s:'))) {
+        _notFromPerson(c)) {
       out.add(c.kind);
       continue;
     }
@@ -231,10 +306,13 @@ class McpTokenRecord {
   );
 }
 
+/// L2-175: the mark of a metric whose every value the person gave.
+const String kMcpOriginPerson = 'person';
+
 /// Seçili kategorilerin özeti: son [kMcpSnapshotDays] gün, metrik başına
 /// günlük değerler ve yalnız kapsam içindeki metrikleri bağlayan içgörüler
 /// (n, r, gecikme). Kapsam dışı metrik, mentör hafızası ve metin girmez.
-/// A kind goes only with its word in [labels] (see `mcpKindWord`).
+/// A kind goes only with its word in [labels] (see `mcpKindWords`).
 Map<String, Object?> buildMcpSnapshot({
   required Set<McpCategory> categories,
   required Map<String, Map<String, double>> byKindDay,
@@ -245,6 +323,7 @@ Map<String, Object?> buildMcpSnapshot({
   int periodDays = kMcpSnapshotDays,
   Set<String> excludedKinds = const {},
   Map<String, Set<LifeDomain>> kindAreas = const {},
+  Map<String, McpCategory> kindArea = kMcpKindArea,
 }) {
   if (!kMcpPeriodDays.contains(periodDays)) {
     throw ArgumentError.value(periodDays, 'periodDays');
@@ -261,8 +340,11 @@ Map<String, Object?> buildMcpSnapshot({
   final inScope = <String>{};
   final metrics = <String, Object?>{};
   for (final kind in byKindDay.keys.toList()..sort()) {
-    final category = mcpCategoryOfDomain(domains[kind]);
+    // L2-175: the area of the kind itself, and below the areas of its cells.
+    final category = kindArea[kind];
     if (category == null || !categories.contains(category)) continue;
+    final last = mcpCategoryOfDomain(domains[kind]);
+    if (last == null || !categories.contains(last)) continue;
     // L2-167: a kind written in several areas goes only when every one of
     // them is chosen; its days are not told apart by area.
     final areas = kindAreas[kind] ?? const <LifeDomain>{};
@@ -292,6 +374,8 @@ Map<String, Object?> buildMcpSnapshot({
     metrics[kind] = {
       'category': category.name,
       'label': label,
+      // L2-175: the server answers only with metrics that carry this mark.
+      'origin': kMcpOriginPerson,
       'days': Map.fromEntries(
         days.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
       ),

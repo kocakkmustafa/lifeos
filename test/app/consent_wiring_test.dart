@@ -60,10 +60,15 @@ class _McpRemote implements McpRemote {
   @override
   bool get available => true;
   @override
-  Future<String?> clientName({
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
-  }) async => 'Known';
+  }) async => McpClientFacts(
+    name: 'Known',
+    country: 'US',
+    terms: Uri.parse('https://client.example/terms'),
+    training: McpTraining.choice,
+  );
   @override
   Future<void> authorize({
     required McpAuthorizeRequest request,
@@ -242,6 +247,7 @@ void main() {
             consentRemoteProvider.overrideWithValue(_NoServer()),
             mcpConnectServiceProvider.overrideWith(
               (ref) => McpConnectService(
+                isAdult: () => true,
                 remote: remote,
                 vault: vault,
                 consentGranted: () => true,
@@ -377,6 +383,7 @@ void main() {
         overrides: [
           ...consentOverrides(accountId: 'user-a'),
           mcpRemoteProvider.overrideWithValue(_McpRemote()),
+          mcpIsAdultProvider.overrideWithValue(() => true),
         ],
       );
       addTearDown(container.dispose);
@@ -409,6 +416,7 @@ void main() {
             ),
           ),
           mcpRemoteProvider.overrideWithValue(_McpRemote()),
+          mcpIsAdultProvider.overrideWithValue(() => true),
         ],
       );
       addTearDown(container.dispose);

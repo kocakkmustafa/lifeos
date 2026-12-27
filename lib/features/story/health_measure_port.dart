@@ -12,6 +12,7 @@ import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart' show kEntryImported;
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 import 'package:lifeos/features/today/domain/services/today_compute_service.dart';
@@ -131,7 +132,13 @@ class HealthMeasurePort implements MeasureEntryPort {
           trackerType: row.type,
           value: value.value * row.factor,
           unit: row.unit,
-          meta: fromSource ? const {kHealthEntryFromSource: true} : null,
+          // L2-175: read from a source, whatever its type.
+          meta: c.source == WriteSource.import
+              ? {
+                  if (fromSource) kHealthEntryFromSource: true,
+                  kEntryImported: true,
+                }
+              : null,
           source: 'story',
           createdAt: _clock(),
         ).toJson(),
@@ -179,6 +186,10 @@ class HealthMeasurePort implements MeasureEntryPort {
                 trackerType: row.type,
                 value: v,
                 unit: row.unit,
+                // L2-175: a value replaced by one of a source carries it.
+                meta: c.source == WriteSource.import
+                    ? const {kEntryImported: true}
+                    : null,
                 source: 'story',
                 createdAt: _clock(),
               ).toJson(),

@@ -35,10 +35,10 @@ void main() {
         brainCrossMetricInsightsProvider.overrideWith(
           (ref) async => BrainInsightsView(
             insights: const [],
-            labels: const {'mood': 'Mood'},
-            domains: const {'mood': LifeDomain.life},
+            labels: const {'screen_time': 'Screen time'},
+            domains: const {'screen_time': LifeDomain.life},
             series: const {},
-            byKindDay: {'mood': mood},
+            byKindDay: {'screen_time': mood},
           ),
         ),
       ],

@@ -1,5 +1,6 @@
 // K6-A — salt-okunur MCP: token biçimi, K3 kapsamı, özet, zarf.
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -16,26 +17,26 @@ Map<String, Object?> _snapshot(Set<McpCategory> categories) => buildMcpSnapshot(
   categories: categories,
   byKindDay: {
     'sleep': {'2026-11-01': 7, '2026-07-01': 6},
-    'expense': {'2026-11-01': 85},
+    'spending': {'2026-11-01': 85},
     'reading': {'2026-10-30': 20},
     'cycle_phase': {'2026-11-01': 2},
   },
   domains: const {
     'sleep': LifeDomain.health,
-    'expense': LifeDomain.finance,
+    'spending': LifeDomain.finance,
     'reading': LifeDomain.education,
     'cycle_phase': LifeDomain.health,
   },
   labels: const {
     'sleep': 'Uyku',
-    'expense': 'Harcama',
+    'spending': 'Harcama',
     'reading': 'Okuma',
     'cycle_phase': 'Döngü fazı',
   },
   insights: const [
     CrossMetricInsight(
       metricA: 'sleep',
-      metricB: 'expense',
+      metricB: 'spending',
       r: -0.61234,
       n: 14,
       verdict: CorrelationVerdict.strong,
@@ -99,6 +100,21 @@ void main() {
   });
 
   group('K3 kapsamı', () {
+    test(
+      'L2-175: the health area is closed, whatever the person turned on',
+      () {
+        const all = {'health', 'finance', 'relationships'};
+        expect(kMcpHealthOpen, isFalse);
+        expect(offeredMcpCategories(), isNot(contains(McpCategory.health)));
+        expect(allowedMcpCategories(all), isNot(contains(McpCategory.health)));
+        // Only the one switch closes it.
+        expect(
+          allowedMcpCategories(all, healthOpen: true),
+          McpCategory.values.toSet(),
+        );
+      },
+    );
+
     test('kapalı hassas kategori seçilemez', () {
       expect(allowedMcpCategories({'finance'}), {
         McpCategory.finance,
@@ -115,8 +131,18 @@ void main() {
         createdAt: _now,
         expiresAt: _now.add(const Duration(days: 7)),
       );
-      expect(r.effectiveCategories({'health'}), r.categories);
       expect(r.effectiveCategories(const {}), {McpCategory.education});
+      // L2-175: a closed area falls out of a grant that named it.
+      expect(r.effectiveCategories({'health'}), {McpCategory.education});
+      final money = McpTokenRecord(
+        tokenId: '0' * 32,
+        label: 'x',
+        categories: {McpCategory.finance, McpCategory.education},
+        createdAt: _now,
+        expiresAt: _now.add(const Duration(days: 7)),
+      );
+      expect(money.effectiveCategories({'finance'}), money.categories);
+      expect(money.effectiveCategories(const {}), {McpCategory.education});
     });
   });
 
@@ -127,6 +153,8 @@ void main() {
       expect(metrics.keys, ['sleep']);
       final sleep = metrics['sleep'] as Map;
       expect(sleep['label'], 'Uyku');
+      // L2-175: what the server asks of every metric.
+      expect(sleep['origin'], kMcpOriginPerson);
       expect(sleep['days'], {'2026-11-01': 7.0});
       // İçgörünün bir ucu kapsam dışında (finans): girmez.
       expect(s['insights'], isEmpty);
@@ -135,7 +163,7 @@ void main() {
     test('iki uç da kapsamdaysa içgörü n/r/gecikmeyle girer', () {
       final s = _snapshot({McpCategory.health, McpCategory.finance});
       expect(s['insights'], [
-        {'a': 'sleep', 'b': 'expense', 'r': -0.612, 'n': 14, 'lagDays': 0},
+        {'a': 'sleep', 'b': 'spending', 'r': -0.612, 'n': 14, 'lagDays': 0},
       ]);
       expect(s['categories'], ['finance', 'health']);
     });
@@ -169,5 +197,46 @@ void main() {
       expect(h, hasLength(64));
       expect(h, isNot(contains(base64Url.encode(s.key))));
     });
+  });
+
+  // Read here and not in the server's own tests: those may read no file of
+  // the app.
+  test('the server holds the same closed kinds and areas as the app', () {
+    final server = File('supabase/functions/mcp/handler.ts').readAsStringSync();
+    String block(String name) {
+      final m = RegExp(
+        'export const $name\\b[^=]*= new (?:Set|Map)\\(\\[(.*?)\\]\\);',
+        dotAll: true,
+      ).firstMatch(server);
+      expect(m, isNotNull, reason: name);
+      return m!.group(1)!;
+    }
+
+    Set<String> words(String name) => {
+      for (final m in RegExp('"([a-z_]+)"').allMatches(block(name)))
+        m.group(1)!,
+    };
+    expect(words('NEVER_SHARED'), {
+      ...kMcpNeverShared,
+      ...kMcpPlatformOnlyKinds,
+    });
+    final closed = {
+      for (final c in McpCategory.values)
+        if (!offeredMcpCategories().contains(c)) c,
+    };
+    expect(closed, {McpCategory.health});
+    expect(words('CLOSED_AREAS'), {for (final c in closed) c.name});
+    expect(
+      {
+        for (final m in RegExp(
+          r'\["([a-z_]+)", "([a-z]+)"\]',
+        ).allMatches(block('KIND_AREA')))
+          m.group(1)!: m.group(2)!,
+      },
+      {
+        for (final e in kMcpKindArea.entries)
+          if (!closed.contains(e.value)) e.key: e.value.name,
+      },
+    );
   });
 }
