@@ -24,6 +24,8 @@ void main() {
     turn = DayTurn(now);
     c = ProviderContainer(overrides: turn.overrides);
     addTearDown(c.dispose);
+    // The app is open: some screen shows today.
+    c.listen(appDayProvider, (_, _) {});
   }
 
   // Every provider that says which day a screen shows.
@@ -92,6 +94,45 @@ void main() {
     expect(told, 0);
   });
 
+  for (final MapEntry(key: name, value: day) in days.entries) {
+    test('$name: nobody listens: no timer waits, each look is fresh', () async {
+      final turn = DayTurn(DateTime(2026, 12, 30, 22));
+      final c = ProviderContainer(overrides: turn.overrides);
+      addTearDown(c.dispose);
+      expect(c.read(day), DateTime(2026, 12, 30));
+      await pumpEventQueue();
+      expect(turn.active, isEmpty);
+      // No timer, no way back: only the clock went on.
+      turn.now = DateTime(2026, 12, 31, 8);
+      expect(c.read(day), DateTime(2026, 12, 31));
+      await pumpEventQueue();
+      expect(turn.active, isEmpty);
+      // Somebody listens again after a pause.
+      turn.now = DateTime(2027, 1, 1, 8);
+      final seen = <DateTime>[];
+      final sub = c.listen(day, (_, d) => seen.add(d), fireImmediately: true);
+      expect(turn.active, hasLength(1));
+      turn.midnight(DateTime(2027, 1, 2));
+      expect(sub.read(), DateTime(2027, 1, 2));
+      await pumpEventQueue();
+      expect(seen, [DateTime(2027), DateTime(2027, 1, 2)]);
+      sub.close();
+      expect(turn.active, isEmpty);
+    });
+  }
+
+  test('one listener goes and another comes: the timer waits on', () async {
+    final turn = DayTurn(DateTime(2026, 12, 30, 22));
+    final c = ProviderContainer(overrides: turn.overrides);
+    addTearDown(c.dispose);
+    c.listen(appDayProvider, (_, _) {}).close();
+    c.listen(appDayProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(turn.active, hasLength(1));
+    turn.midnight(DateTime(2026, 12, 31));
+    expect(c.read(appDayProvider), DateTime(2026, 12, 31));
+  });
+
   test('after the end neither the timer nor the way back is left', () {
     start(DateTime(2026, 12, 30, 9));
     c.read(appDayProvider);
@@ -110,6 +151,7 @@ void main() {
       final noonless = DateTime(2026, 1, 1 + i, 0, 30);
       final local = DayTurn(noonless);
       final box = ProviderContainer(overrides: local.overrides);
+      box.listen(appDayProvider, (_, _) {});
       expect(box.read(appDayProvider), DateTime(2026, 1, 1 + i));
       final end = noonless.add(local.active.single.wait);
       expect(end, DateTime(2026, 1, 2 + i), reason: 'day $i');

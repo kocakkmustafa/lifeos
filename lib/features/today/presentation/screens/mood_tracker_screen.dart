@@ -10,6 +10,7 @@ import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
+import 'package:lifeos/features/today/presentation/widgets/mood_recent_notes.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart' show kLifeTouchTarget;
@@ -509,7 +510,6 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
     'other',
   ];
 
-  static const _moodEmojis = ['😞', '😔', '😐', '😊', '😄'];
   List<Color> get _moodColors => [
     LifePalette.of(context).danger,
     LifePalette.of(context).warning,
@@ -627,7 +627,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
           const SizedBox(height: 20),
 
           // Geçmiş günlük notları (kendi yazdıkların + Daylio'dan getirdiklerin)
-          _buildRecentNotes(context),
+          MoodRecentNotes(history: widget.historyState),
 
           // Mood selector
           _buildMoodSelector(context),
@@ -925,7 +925,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               final byDay = <String, int>{};
               for (final e in entries) {
                 if (e.mood == 0) continue;
-                final key = _dayKey(e.date);
+                final key = moodDayKey(e.date);
                 byDay.putIfAbsent(key, () => e.mood.clamp(0, 5));
               }
               if (byDay.isEmpty) {
@@ -941,7 +941,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               final windowData = <int>[];
               for (final d in moodTrendCalendarWindow(now)) {
                 windowDays.add(days[d.weekday - 1]);
-                windowData.add(byDay[_dayKey(d)] ?? 0);
+                windowData.add(byDay[moodDayKey(d)] ?? 0);
               }
 
               // Natural-height text rows surround a fixed 56px plot area.
@@ -958,7 +958,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                         final val = windowData[i];
                         return Expanded(
                           child: Text(
-                            val > 0 ? _moodEmojis[val - 1] : '',
+                            val > 0 ? moodEmojis[val - 1] : '',
                             key: ValueKey('mood-trend-emoji-$i'),
                             textAlign: TextAlign.center,
                             style: const TextStyle(fontSize: 14),
@@ -988,7 +988,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                             key: ValueKey('mood-trend-observation-$i'),
                             container: true,
                             label: windowDays[i],
-                            value: val > 0 ? _moodEmojis[val - 1] : null,
+                            value: val > 0 ? moodEmojis[val - 1] : null,
                             child: Align(
                               alignment: Alignment.bottomCenter,
                               child: Container(
@@ -1040,99 +1040,6 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
             },
           ),
         ],
-      ),
-    );
-  }
-
-  String _dayKey(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-  /// v2 L-034/L-039 — günlük metninin GÖRÜNÜR yüzeyi.
-  ///
-  /// İki kaynak besler: kullanıcının bu ekranda yazdığı günlük/şükran notu ve
-  /// Daylio içe aktarımıyla gelen yılların günlüğü ve günlük kaygı ölçümü.
-  /// Not veya kaygı ölçümü yoksa bölüm tamamen gizlenir.
-  Widget _buildRecentNotes(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final historyAsync = widget.historyState;
-    if (historyAsync.isLoading) return const SizedBox.shrink();
-
-    final entries =
-        historyAsync.value
-            ?.where(
-              (e) =>
-                  (e.note?.isNotEmpty ?? false) ||
-                  (e.gratitude?.isNotEmpty ?? false) ||
-                  e.anxiety != null,
-            )
-            .take(10)
-            .toList() ??
-        const <MoodEntry>[];
-    if (entries.isEmpty) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: GlassSection(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.brainMoodHistoryRecentEntries,
-              style: LifeType.sectionLabel(context),
-            ),
-            const SizedBox(height: 12),
-            for (final e in entries)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (e.mood > 0) ...[
-                      Text(
-                        _moodEmojis[(e.mood - 1).clamp(0, 4)],
-                        style: const TextStyle(fontSize: 18),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${e.date.day.toString().padLeft(2, '0')}.${e.date.month.toString().padLeft(2, '0')}.${e.date.year}',
-                            style: LifeType.caption(context),
-                          ),
-                          if (e.anxiety != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              '${l10n.todayMoodAnxietyLevel}: ${e.anxiety}/10',
-                              key: ValueKey(
-                                'mood-history-anxiety-${_dayKey(e.date)}',
-                              ),
-                              style: LifeType.body(context),
-                            ),
-                          ],
-                          if (e.note != null) ...[
-                            const SizedBox(height: 2),
-                            Text(e.note!, style: LifeType.body(context)),
-                          ],
-                          if (e.gratitude != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              '${l10n.todayMoodGratitudeHeader}: ${e.gratitude}',
-                              style: LifeType.caption(context).copyWith(
-                                color: LifePalette.of(context).inkSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -1190,7 +1097,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
                         children: [
                           ExcludeSemantics(
                             child: Text(
-                              _moodEmojis[i],
+                              moodEmojis[i],
                               style: TextStyle(fontSize: isSelected ? 36 : 28),
                             ),
                           ),

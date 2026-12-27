@@ -34,14 +34,31 @@ final dayResumeHookProvider =
 /// directions (a clock or a time zone set back counts too). Whoever keeps a
 /// result that depends on today watches this; whoever writes a record reads
 /// the clock itself, or asks [AppDay.check] first.
+///
+/// The timer runs only while somebody listens. When nobody does, the next
+/// look reads the clock again, so an old day is never handed out.
 class AppDay extends Notifier<DateTime> {
   Timer? _midnight;
 
   @override
   DateTime build() {
     final now = ref.watch(dayClockProvider)();
+    var idle = false;
     ref.onDispose(() => _midnight?.cancel());
     ref.onDispose(ref.watch(dayResumeHookProvider)(check));
+    ref.onResume(() => idle = false);
+    ref.onCancel(() {
+      idle = true;
+      _midnight?.cancel();
+      scheduleMicrotask(() {
+        if (!ref.mounted) return;
+        if (idle) {
+          ref.invalidateSelf();
+        } else {
+          check();
+        }
+      });
+    });
     _wait(now);
     return dayOf(now);
   }
