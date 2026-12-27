@@ -1,4 +1,4 @@
-// L2-225 — what a guest's erase leaves on the phone, over the real stores:
+// L2-225 — what an erase (a guest's, an account's) leaves on the phone, over the real stores:
 // every table, every box, the settings, the secure storage, the brain, the
 // app's own backups. A store added later is found by the inventory below.
 // Invented data only.
@@ -21,6 +21,8 @@ import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -229,7 +231,7 @@ void main() {
   AppDatabase db() => container.read(appDatabaseProvider);
 
   /// One row in every table, of the guest where the table names an owner.
-  Future<void> seedTables() async {
+  Future<void> seedTables([String owner = 'guest']) async {
     await db().customStatement('PRAGMA foreign_keys = OFF');
     await db().customStatement('PRAGMA ignore_check_constraints = ON');
     for (final table in db().allTables) {
@@ -237,7 +239,7 @@ void main() {
       final values = <Object>[
         for (final c in columns)
           if (c.name == 'owner_ref')
-            'guest'
+            owner
           else
             switch (c.type) {
               DriftSqlType.string => _mark,
@@ -700,4 +702,235 @@ void main() {
       expect(HiveService.readSecureSetting('mentor_persona_id'), _mark);
     });
   }
+
+  group('an account on a phone it shares', () {
+    const own = 'user-a';
+    const other = 'acct:user-b';
+    const theirs = 'zqx-second';
+    final otherKey = FinanceOwnerEnvelope.qualifiedKey(other, theirs);
+
+    /// The boxes with money records, and how one of the other account stands
+    /// in them.
+    final oldRecords = <String, (Object, Object)>{
+      for (final name in _financeBoxes)
+        name: name == FinanceRepository.snapshotsBoxName
+            ? (otherKey, {'total': theirs})
+            : (theirs, {'id': theirs, FinanceOwnerEnvelope.key: other}),
+      financePrefsBoxName: (otherKey, theirs),
+    };
+
+    Future<Box<dynamic>> open(String name) async => name == financePrefsBoxName
+        ? await EncryptedBoxOpener.open<dynamic>(name)
+        : await mapBox(name);
+
+    Future<void> seedOwn() async {
+      await seedTables('acct:$own');
+      await seedBoxes(own);
+      await addCell(own);
+    }
+
+    Future<void> signIn() async {
+      auth.userId = own;
+      ScopeService.setCurrentUserId(own);
+    }
+
+    setUp(() => AccountDeletionService.resetPendingForTesting());
+    tearDown(AccountErasureUi.resetForTesting);
+
+    Future<void> delete() async {
+      await signIn();
+      await container
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe(documentsDir: dir);
+    }
+
+    Future<void> expectOnlyOwnGone(Set<String> boxes) async {
+      for (final name in boxes) {
+        final (key, value) = oldRecords[name]!;
+        final box = await open(name);
+        expect(box.toMap(), {key: value}, reason: name);
+      }
+      for (final name in HiveService.allAccountScopedBoxNames) {
+        expect(
+          keysOf(name).where((k) => '$k'.startsWith('$own::')),
+          isEmpty,
+          reason: name,
+        );
+      }
+      for (final name in oldRecords.keys) {
+        expect('${(await open(name)).toMap()}', isNot(contains(_mark)));
+      }
+      for (final name in _entryPerPerson) {
+        expect(keysOfPerson(name), isEmpty, reason: name);
+      }
+      expect('${HiveService.conflictAudits?.read()}', isNot(contains(_mark)));
+      expect('${Hive.box<dynamic>('lifeos').toMap()}', isNot(contains(_mark)));
+      expect(
+        '${Hive.box<dynamic>('secure_settings').toMap()}',
+        isNot(contains(_mark)),
+      );
+      for (final table in db().allTables) {
+        if (!table.$columns.any((c) => c.name == 'owner_ref')) continue;
+        final rows = await db()
+            .customSelect(
+              'SELECT 1 FROM "${table.actualTableName}" WHERE owner_ref = ?',
+              variables: [const Variable('acct:$own')],
+            )
+            .get();
+        expect(rows, isEmpty, reason: table.actualTableName);
+      }
+    }
+
+    void expectWholePhoneErased() {
+      expect([
+        for (final f in dir.listSync(recursive: true).whereType<File>())
+          if (RegExp(r'\.(hivec?|json)$').hasMatch(f.path)) f.path,
+      ], isEmpty);
+      expect(File('${dir.path}/lifeos_encrypted.sqlite').existsSync(), isFalse);
+    }
+
+    for (final name in oldRecords.keys) {
+      for (final closed in [false, true]) {
+        test('the other one has only an old record in $name '
+            '(${closed ? 'closed' : 'open'}): it stays, and so do the '
+            'backups', () async {
+          await seedOwn();
+          final (key, value) = oldRecords[name]!;
+          await (await open(name)).put(key, value);
+          if (closed) await (await open(name)).close();
+          final backup = seedBackup();
+          await delete();
+          expect(backup.existsSync(), isTrue);
+          await expectOnlyOwnGone({name});
+          expect(auth.userId, isNull);
+        });
+      }
+    }
+
+    test('the other one has only a choice of the day or copies of a new '
+        'sync: that stays', () async {
+      for (final name in [TodayFocusBox.boxName, ResyncBackupStore.boxName]) {
+        await seedOwn();
+        await Hive.box<dynamic>(name).put('user-b', [theirs]);
+        final backup = seedBackup();
+        await Hive.box<dynamic>(name).close();
+        await delete();
+        expect(backup.existsSync(), isTrue, reason: name);
+        final box = await EncryptedBoxOpener.open<dynamic>(name);
+        expect(box.toMap(), {
+          'user-b': [theirs],
+        });
+        await box.clear();
+      }
+    });
+
+    test('the guest area has only an old record: it stays', () async {
+      await seedOwn();
+      final box = await open(FinanceRepository.assetsBoxName);
+      final row = {'id': theirs, FinanceOwnerEnvelope.key: 'guest'};
+      await box.put(theirs, row);
+      final backup = seedBackup();
+      await delete();
+      expect(backup.existsSync(), isTrue);
+      expect((await open(FinanceRepository.assetsBoxName)).toMap(), {
+        theirs: row,
+      });
+    });
+
+    test('a choice made as a guest is nobody else: the whole phone is '
+        'erased', () async {
+      await seedOwn();
+      await (await open(financePrefsBoxName)).put(
+        FinanceOwnerEnvelope.qualifiedKey(
+          FinanceOwnerRefs.guest,
+          'budget_methodology',
+        ),
+        'flat',
+      );
+      seedBackup();
+      await delete();
+      expectWholePhoneErased();
+    });
+
+    test('a deletion that is cut and tried again keeps them', () async {
+      await seedOwn();
+      const name = FinanceRepository.assetsBoxName;
+      final (key, value) = oldRecords[name]!;
+      await (await open(name)).put(key, value);
+      final backup = seedBackup();
+      await db().customStatement(
+        'CREATE TRIGGER cut BEFORE DELETE ON records '
+        "BEGIN SELECT RAISE(ABORT, 'synthetic'); END",
+      );
+      await expectLater(delete(), throwsA(anything));
+      expect(AccountErasureUi.state.value.failed, isTrue);
+      await db().customStatement('DROP TRIGGER cut');
+      await AccountErasureUi.state.value.retry!();
+      expect(backup.existsSync(), isTrue);
+      await expectOnlyOwnGone({name});
+    });
+
+    test('a deletion finished at the next start keeps them', () async {
+      await seedOwn();
+      const name = FinanceRepository.assetsBoxName;
+      final (key, value) = oldRecords[name]!;
+      await (await open(name)).put(key, value);
+      await (await open(name)).close();
+      final backup = seedBackup();
+      await FailureJournal.setWipeState('$accountDeletionGonePrefix$own');
+      await signIn();
+      await container
+          .read(accountDeletionServiceProvider)
+          .resolvePendingDeletion(documentsDir: dir);
+      expect(await FailureJournal.getWipeState(), 'completed');
+      expect(backup.existsSync(), isTrue);
+      await expectOnlyOwnGone({name});
+    });
+
+    for (final account in [true, false]) {
+      test('a box that does not open counts as somebody else '
+          '(${account ? 'account' : 'guest'})', () async {
+        const name = FinanceRepository.assetsBoxName;
+        await seedBoxes(account ? own : ScopeService.guestScope);
+        await (await open(name)).close();
+        final file = File('${dir.path}/$name.hive');
+        final damaged = List.generate(64, (i) => (i * 37 + 5) % 256);
+        file.writeAsBytesSync(damaged);
+        final backup = seedBackup();
+        await expectLater(account ? delete() : erase(), throwsA(anything));
+        expect(file.readAsBytesSync(), damaged);
+        expect(backup.existsSync(), isTrue);
+      });
+    }
+
+    for (final closed in [false, true]) {
+      test('nobody else: the whole phone is erased '
+          '(${closed ? 'closed' : 'open'} boxes)', () async {
+        await seedOwn();
+        // Of nobody known: goes with the last person, as before.
+        await (await open(
+          FinanceRepository.assetsBoxName,
+        )).put('old', {'id': 'old'});
+        if (closed) {
+          for (final name in [
+            FinanceRepository.assetsBoxName,
+            FinanceRepository.snapshotsBoxName,
+            FinanceBridgeJournal.boxName,
+            financePrefsBoxName,
+          ]) {
+            await (await open(name)).close();
+          }
+          for (final name in _entryPerPerson) {
+            await (name == HiveService.restoreIntentBoxName
+                    ? Hive.box<Map>(name)
+                    : Hive.box<dynamic>(name))
+                .close();
+          }
+        }
+        seedBackup();
+        await delete();
+        expectWholePhoneErased();
+      });
+    }
+  });
 }

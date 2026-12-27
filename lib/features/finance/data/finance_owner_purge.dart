@@ -130,9 +130,13 @@ final class FinanceOwnerPurge {
   }
 
   /// Does a finance box hold a row of another named owner? Rows without an
-  /// owner (the unclaimed archive) do not count.
+  /// owner (the unclaimed archive) do not count. A box that is on the disk and
+  /// does not open throws: the caller takes that for "yes". One that is not
+  /// there is not created. A choice made as a guest is no record: whoever
+  /// began without an account and then made one is not two people.
   static Future<bool> boxesHoldOthers(String ownerRef) async {
     for (final name in _rowBoxes) {
+      if (!await _exists(name)) continue;
       final box = await _openMap(name);
       for (final row in box.values) {
         final owner = row[FinanceOwnerEnvelope.key];
@@ -142,11 +146,19 @@ final class FinanceOwnerPurge {
       }
     }
     final own = FinanceOwnerEnvelope.qualifiedKey(ownerRef, '');
+    final guest = FinanceOwnerEnvelope.qualifiedKey(FinanceOwnerRefs.guest, '');
     for (final name in _keyedBoxes) {
+      if (!await _exists(name)) continue;
       final box = name == financePrefsBoxName
           ? await _openDynamic(name)
           : await _openMap(name);
-      if (box.keys.any((k) => '$k'.startsWith('o:') && !'$k'.startsWith(own))) {
+      final prefs = name == financePrefsBoxName;
+      if (box.keys.any(
+        (k) =>
+            '$k'.startsWith('o:') &&
+            !'$k'.startsWith(own) &&
+            !(prefs && '$k'.startsWith(guest)),
+      )) {
         return true;
       }
     }
@@ -166,6 +178,12 @@ final class FinanceOwnerPurge {
     await box.compact();
     return keys.length;
   }
+
+  /// The staging file of the encrypted opener holds records too.
+  static Future<bool> _exists(String name) async =>
+      Hive.isBoxOpen(name) ||
+      await Hive.boxExists(name) ||
+      await Hive.boxExists('${name}__enc');
 
   static Future<Box<Map>> _openMap(String name) async => Hive.isBoxOpen(name)
       ? Hive.box<Map>(name)

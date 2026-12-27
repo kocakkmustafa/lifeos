@@ -706,10 +706,10 @@ class AccountDeletionService {
             .get();
         if (rows.isNotEmpty) return true;
       }
-      // L2-225: for the guest also decides what names no owner.
-      if (plan.userId == null &&
-          (await FinanceOwnerPurge.boxesHoldOthers(plan.financeOwnerRef) ||
-              await OnePerPersonBoxes.holdAccounts())) {
+      // L2-225: somebody may have nothing here but old records in the boxes.
+      await OnePerPersonBoxes.open();
+      if (await FinanceOwnerPurge.boxesHoldOthers(plan.financeOwnerRef) ||
+          await OnePerPersonBoxes.holdOtherAccounts(plan.scope)) {
         return true;
       }
       final store = _container.read(brainStoreProvider);
@@ -740,7 +740,7 @@ class AccountDeletionService {
       documentsDir: documentsDir,
       database: () => _container.read(appDatabaseProvider),
     );
-    if (plan.userId == null) await OnePerPersonBoxes.open();
+    await OnePerPersonBoxes.open();
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
     removed += await _purgeScopeData(plan.scope);
     final userId = plan.userId;
