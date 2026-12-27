@@ -82,6 +82,9 @@ class _Msg {
   /// The saved records of the story the words can mean (story switch).
   final List<HistoryRecord> saved;
 
+  /// A tap on one of [saved] leads into its form, not only to its card.
+  bool savedCorrect = false;
+
   /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
   /// not silinmez.
   final String? deleteId;

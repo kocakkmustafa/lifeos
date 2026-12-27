@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/lifestyle_repository.dart'
     show lifestyleActivitiesProvider;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show CaptureDay, captureDayOf, captureExplicitCurrencyCode;
+import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/routing/route_rules.dart';
 import 'package:lifeos/features/chat/chat_life_providers.dart';
 import 'package:lifeos/features/chat/local_edit_intent.dart';
@@ -81,7 +82,8 @@ const kNamedRecordKinds = [
 /// The words about a record: what was said, and the day it names.
 class RecordWords {
   RecordWords(this.text, {required this.now, String? languageCode})
-    : _day = captureDayOf(text, now: now, languageCode: languageCode),
+    : _appLanguage = languageCode,
+      _day = captureDayOf(text, now: now, languageCode: languageCode),
       _night = captureDayOf(
         text,
         now: now,
@@ -91,6 +93,7 @@ class RecordWords {
 
   final String text;
   final DateTime now;
+  final String? _appLanguage;
   final CaptureDay _day, _night;
 
   DateTime get today => DateTime(now.year, now.month, now.day);
@@ -106,13 +109,18 @@ class RecordWords {
   DateTime get night => _night.date ?? today;
 
   static final _split = RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true);
-  static final _spaced = RegExp(
-    r'^[\p{sc=Latin}\p{sc=Cyrillic}\p{N}]',
+
+  /// A script without spaces stands apart from a Latin name in it
+  /// ("把Netflix改成").
+  static final _edge = RegExp(
+    r'(?<=[\p{sc=Latin}\p{N}])(?=[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\p{sc=Hang}])|'
+    r'(?<=[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}\p{sc=Hang}])(?=[\p{sc=Latin}\p{N}])',
     unicode: true,
   );
+  static String _fold(String s) => foldTr(s).replaceAll(_edge, ' ');
 
   static Set<String> _tokens(String s) => {
-    for (final w in foldTr(s).split(_split))
+    for (final w in _fold(s).split(_split))
       if (w.length >= 4 && !RegExp(r'^\d').hasMatch(w)) w,
   };
 
@@ -138,14 +146,59 @@ class RecordWords {
   };
 
   late final _said = _tokens(text);
-  bool _says(String n) => _said.any((w) => w.startsWith(n));
+  bool _says(String n) =>
+      _said.any((w) => w.startsWith(n) && _ends(n, w.substring(n.length)));
+
+  /// What a language sets behind a word that stays the same word, folded:
+  /// "kahveyi" is the kahve, "kahverengi" and "kirazı" are other things.
+  static final _endings = <String, RegExp>{
+    for (final MapEntry(:key, :value) in const {
+      'tr':
+          '(?:l[ae]r)?(?:[iu]m(?:[iu]z)?|m(?:[iu]z)?|[iu]n(?:[iu]z)?|'
+          'n(?:[iu]z)?|s?[iu])?'
+          '(?:y?[iu]|n[iu]|n?[iu]n|[yn]?[ae]|n?[dt][ae]n?|y?l[ae])?(?:ki)?',
+      'de': 'e|e?n|e?s',
+      'pl': 'a|u|owi|em|om|ie|y|i|e|ów|ę|ą|ami|ach',
+      'id': 'nya|ku|mu',
+    }.entries)
+      key: RegExp('^(?:$value)\$', unicode: true),
+  };
+  static final _plural = RegExp(r'^(?:e?s)?$');
+
+  late final _language = routeBaseLanguage(
+    routeMessage(text, appLanguage: _appLanguage, now: now).language,
+  );
+
+  static RegExp _u(String s) => RegExp(s, unicode: true);
+  static final _hangul = _u(r'\p{sc=Hang}');
+  static final _kana = _u(r'[\p{sc=Kana}ー]');
+  static final _noSpaces = _u(r'[\p{sc=Han}\p{sc=Hira}]');
+  static final _arabic = _u(r'\p{sc=Arab}');
+
+  /// The small words Korean sets behind a noun: "커피를" is the 커피,
+  /// "커피머신" is another thing.
+  static final _particles = _u(
+    r'^들?(?:값)?(?:을|를|은|는|이|가|의|에|도|만|와|과|이?랑|으?로)?(?!\p{sc=Hang})',
+  );
+
+  /// [rest], what follows [name] in the same word, leaves it the same thing.
+  bool _ends(String name, String rest) {
+    if (rest.isEmpty) return true;
+    final last = String.fromCharCode(name.runes.last);
+    if (_noSpaces.hasMatch(last)) return true; // such a word shows no end
+    if (_kana.hasMatch(last)) return !rest.startsWith(_kana);
+    if (_hangul.hasMatch(last)) return _particles.hasMatch(rest);
+    return name.length >= 4 &&
+        (_plural.hasMatch(rest) ||
+            (_endings[_language]?.hasMatch(rest) ?? false));
+  }
 
   /// How well [name] fits the words; 0: not at all. "kahve" fits "kahveyi".
   /// A name said whole fits best, the longer one before the shorter; else at
   /// least half of its telling words must have been said.
   int fits(String name) {
-    final whole = foldTr(name).trim();
-    if (whole.length >= 2 && _holds(foldTr(text), whole)) {
+    final whole = _fold(name).trim();
+    if (whole.length >= 2 && _holds(_fold(text), whole)) {
       return 1000 + whole.length;
     }
     final words = _tokens(name);
@@ -155,15 +208,22 @@ class RecordWords {
     return n * 2 >= telling.length ? n : 0;
   }
 
-  /// [name] stands in [said] from the start of a word; a script without
-  /// spaces between words has no such edge.
-  static bool _holds(String said, String name) {
-    if (!_spaced.hasMatch(name)) return said.contains(name);
-    final end = name.length < 4 ? r'(?:$|[^\p{L}\p{N}])' : '';
-    return RegExp(
-      '(?:^|[^\\p{L}\\p{N}])${RegExp.escape(name)}$end',
-      unicode: true,
-    ).hasMatch(said);
+  /// [name] stands in [said] as whole words, the last with an ending at most
+  /// (none behind a name of three letters); a script that sets no space
+  /// between words has no such edge.
+  bool _holds(String said, String name) {
+    final first = String.fromCharCode(name.runes.first);
+    final before = _noSpaces.hasMatch(first)
+        ? ''
+        : _kana.hasMatch(first)
+        ? r'(?<![\p{sc=Kana}ー])'
+        : _arabic.hasMatch(first)
+        // "The", "and", "to" are written together with the word.
+        ? r'(?<![\p{L}\p{M}\p{N}])[وف]?(?:ال|بال|كال|لل|[بل])?'
+        : r'(?<![\p{L}\p{M}\p{N}])';
+    return _u(
+      '$before${RegExp.escape(name)}([\\p{L}\\p{M}\\p{N}]*)',
+    ).allMatches(said).any((m) => _ends(name, m[1]!));
   }
 }
 

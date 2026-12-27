@@ -42,9 +42,10 @@ extension _ChatLinks on _ChatPageState {
   /// More records than this are not told apart by buttons: the list opens.
   static const _maxSaid = 5;
 
-  /// A correction of a record the story saved: one that is certain opens in
-  /// its form as it stands, several are offered, one button each. The value
-  /// is typed there, never taken from the words.
+  /// A correction of a record the story saved: what fits is offered, one
+  /// button each, also when it is only one. Nothing opens by itself: the
+  /// button says what the record is, and the person sees whether it is meant.
+  /// A tap opens it; the value is typed there, never taken from the words.
   /// False: no record fits; null: the records can not be read now (then
   /// "none" would be untrue). Neither answers. Only Save writes.
   Future<bool?> _addSaid(
@@ -54,13 +55,11 @@ extension _ChatLinks on _ChatPageState {
     ChatStrings s,
   ) async {
     final List<HistoryRecord> found;
-    final bool sure;
     try {
-      (:found, :sure) = await findSaidRecords(
+      found = await findSaidRecords(
         history,
         currentCaptureOwnerRef(),
         _recordWords(words),
-        message: message,
         appLanguage: _language,
       );
     } on Object {
@@ -68,13 +67,15 @@ extension _ChatLinks on _ChatPageState {
     }
     if (!mounted || _flowStale) return true;
     if (found.isEmpty) return false;
-    final m = _Msg.text(_Who.assistant, s.routeChangeAsk, saved: found);
-    _add(m);
-    // Not over another screen the person went to meanwhile.
-    final here = ModalRoute.of(context)?.isCurrent ?? false;
-    if (here && sure) {
-      unawaited(_openSaid(m, found.single, correct: true));
-    }
+    _add(
+      _Msg.text(_Who.assistant, s.routeChangeAsk, saved: found)
+        ..savedCorrect = ordersChange(
+          message,
+          currentCaptureOwnerRef(),
+          ref.read(clockProvider).now(),
+          appLanguage: _language,
+        ),
+    );
     return true;
   }
 
@@ -186,7 +187,7 @@ extension _ChatLinks on _ChatPageState {
                 child: _pill(
                   context,
                   _saidLabel(context, r),
-                  () => unawaited(_openSaid(m, r)),
+                  () => unawaited(_openSaid(m, r, correct: m.savedCorrect)),
                   filled: false,
                 ),
               ),
