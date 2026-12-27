@@ -108,7 +108,8 @@ List<List<String>> _expected(AppLocalizations l, {required bool aiOn}) => [
     l.settingsRowIdentityTitle,
     l.settingsRowSignInTitle,
     l.providerKeysTitle,
-    l.settingsRowDeleteAccountTitle,
+    // L2-225: nobody is signed in here.
+    l.guestEraseDialogTitle,
   ],
   [
     l.settingsRowRoutinesTitle,

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/erase_offer.dart';
 import 'package:lifeos/features/settings/account_deletion_flow.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/store_subscriptions.dart';
@@ -327,8 +330,11 @@ Future<bool> _confirmErasure(
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                // Under each other when large text needs the width.
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx, false),
@@ -339,7 +345,6 @@ Future<bool> _confirmErasure(
                         ).copyWith(color: LifePalette.of(context).inkTertiary),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: canDelete
@@ -369,13 +374,16 @@ Future<bool> _confirmErasure(
   return confirmed == true;
 }
 
-/// Erasing for a person without an account (the guest area), offered on the
-/// age lock where account deletion has nothing to delete. Same typed-word
-/// confirmation as account deletion; nothing is erased before it. Uses the
-/// tested local-only path ([AccountDeletionService.wipeLocalDevice] for the
+/// Erasing for a person without an account (the guest area), offered in
+/// Settings and on the age lock, where account deletion has nothing to
+/// delete. Same typed-word confirmation as account deletion; nothing is
+/// erased before it. Uses the tested local-only path ([AccountDeletionService.wipeLocalDevice] for the
 /// guest area); it may also erase the app's own backups (when no other
 /// owner's data is found on this phone), so the text says "may".
-Future<void> showGuestDataErasure(BuildContext context, WidgetRef ref) async {
+///
+/// Erases only while it is known that nobody is signed in, asked again after
+/// the word was typed. True when the records are gone.
+Future<bool> showGuestDataErasure(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
   final confirmed = await _confirmErasure(
     context,
@@ -388,18 +396,39 @@ Future<void> showGuestDataErasure(BuildContext context, WidgetRef ref) async {
     warning: l10n.settingsDeleteDialogBulletIrreversible,
     button: l10n.guestEraseButton,
   );
-  if (!confirmed || !context.mounted) return;
+  if (!confirmed || !context.mounted) return false;
+  final service = ref.read(accountDeletionServiceProvider);
+  var erased = false;
   String message;
+  // Nothing else can be tapped while the records go.
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final waiting = DialogRoute<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => PopScope(
+      canPop: false,
+      child: Center(
+        child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+      ),
+    ),
+  );
+  unawaited(navigator.push(waiting));
   try {
-    await ref.read(accountDeletionServiceProvider).wipeLocalDevice();
+    if (!await isKnownGuest(ref)) throw const AccountOwnerPurgeUnavailable();
+    // Not `ref` after this: the erase renews what it reads.
+    await service.wipeLocalDevice();
+    erased = true;
     message = l10n.guestErasedSnack;
   } catch (_) {
     // A refusal can also come after the person's own keys were removed:
     // never promise that nothing was erased.
     message = l10n.guestEraseFailedSnack;
+  } finally {
+    if (waiting.isActive) navigator.removeRoute(waiting);
   }
-  if (!context.mounted) return;
+  if (!context.mounted) return erased;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Semantics(liveRegion: true, child: Text(message))),
   );
+  return erased;
 }

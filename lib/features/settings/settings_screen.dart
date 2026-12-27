@@ -17,6 +17,7 @@ import 'package:lifeos/core/export/doctor_report_service.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
+import 'package:lifeos/core/services/erase_offer.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
@@ -123,15 +124,30 @@ class SettingsScreen extends ConsumerWidget {
             ),
             // v2 C dalgası (2026-07-29): Hane satırı söküldü — sunucu tarafı
             // üretime hiç uygulanmadı (L-041); kodda yok, eklenmez.
-            _r(
-              l10n.settingsRowDeleteAccountTitle,
-              l10n.settingsRowDeleteAccountSub,
-              () => showAccountDeletion(
-                context,
-                ref,
-                openSignIn: openSignInForAccountDeletion,
-              ),
-            ),
+            // L2-225: a guest has no account to delete; while it is not known
+            // whether somebody is signed in, nothing is offered.
+            ...switch (ref.watch(eraseOfferProvider)) {
+              EraseOffer.account => [
+                _r(
+                  l10n.settingsRowDeleteAccountTitle,
+                  l10n.settingsRowDeleteAccountSub,
+                  () => showAccountDeletion(
+                    context,
+                    ref,
+                    openSignIn: openSignInForAccountDeletion,
+                  ),
+                ),
+              ],
+              EraseOffer.guest => [
+                _r(l10n.guestEraseDialogTitle, null, () async {
+                  final erased = await showGuestDataErasure(context, ref);
+                  // No screen of before stays open. With no other owner on
+                  // this phone the first start follows.
+                  if (erased && context.mounted) context.go('/');
+                }),
+              ],
+              EraseOffer.unknown => const <_RowBuilder>[],
+            },
           ]),
 
           // ── 2 · Verilerim (eski Veri + AI/Koçluk'tan hafıza/beyin) ──
@@ -835,7 +851,7 @@ class _AppLockRowState extends ConsumerState<_AppLockRow> {
 typedef _RowBuilder = Widget Function(bool divider);
 
 /// Bir [LifeRow] kurucusu; son satırda çizgi çizilmez.
-_RowBuilder _r(String title, String sub, VoidCallback onTap) =>
+_RowBuilder _r(String title, String? sub, VoidCallback onTap) =>
     (divider) =>
         LifeRow(title: title, subtitle: sub, onTap: onTap, divider: divider);
 
