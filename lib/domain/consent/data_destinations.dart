@@ -55,6 +55,10 @@ enum DataFlow {
     DataPlace.externalTool,
   ], ConsentPurpose.externalAccess),
 
+  /// Marks of the first month (first entry, return on day 1, 7, 30), no
+  /// content, to the LifeOS server.
+  usageCount([DataPlace.lifeosServer], ConsentPurpose.usageCount),
+
   /// Cloud sync of supported records to the person's account.
   cloudSync([DataPlace.lifeosServer], null),
 

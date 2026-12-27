@@ -22,6 +22,11 @@ class ImportFileRejected implements Exception {
   final ImportRejectReason reason;
   final String message;
 
+  bool get tooLarge =>
+      reason == ImportRejectReason.fileTooLarge ||
+      reason == ImportRejectReason.archiveTooLargeDeclared ||
+      reason == ImportRejectReason.archiveTooLargeExpanded;
+
   @override
   String toString() => message;
 }

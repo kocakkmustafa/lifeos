@@ -26,7 +26,9 @@ const nehirAlanRotalari = <(String, String)>[
 
 const nehirKesfetRotasi = '/home';
 
-Future<void> nehirAlanlariAc(BuildContext context) {
+/// [kesfet] false: the river is itself what `/home` shows, so that row would
+/// open a second river above it.
+Future<void> nehirAlanlariAc(BuildContext context, {bool kesfet = true}) {
   final router = GoRouter.of(context);
   // `todayStudyLogsProvider` DateTime.now()'ı ilk hesapta yakalar ve
   // `activeRoutinesProvider` autoDispose değildir → gece yarısından sonra eski
@@ -40,6 +42,7 @@ Future<void> nehirAlanlariAc(BuildContext context) {
     showDragHandle: true,
     isScrollControlled: true,
     builder: (sheetContext) => _AlanlarSayfasi(
+      kesfet: kesfet,
       onAc: (rota) {
         Navigator.of(sheetContext).pop();
         router.push(rota);
@@ -51,7 +54,8 @@ Future<void> nehirAlanlariAc(BuildContext context) {
 /// Alanlar derin katmanı: alan satırı + (varsa) mevcut yerel veriden tek satır
 /// özet. Satır dokunuşu mevcut alan rotasını `push` eder; kayıtlar taşınmaz.
 class _AlanlarSayfasi extends ConsumerWidget {
-  const _AlanlarSayfasi({required this.onAc});
+  const _AlanlarSayfasi({required this.onAc, required this.kesfet});
+  final bool kesfet;
   final void Function(String rota) onAc;
 
   @override
@@ -110,11 +114,12 @@ class _AlanlarSayfasi extends ConsumerWidget {
                 serit: renk(k),
                 onTap: () => onAc(rota),
               ),
-            _AlanSatiri(
-              id: 'discover',
-              ad: b.areaDiscover,
-              onTap: () => onAc(nehirKesfetRotasi),
-            ),
+            if (kesfet)
+              _AlanSatiri(
+                id: 'discover',
+                ad: b.areaDiscover,
+                onTap: () => onAc(nehirKesfetRotasi),
+              ),
             Padding(
               padding: const EdgeInsets.all(LifeTokens.space4),
               child: Text(c.areasNote, style: LifeType.caption(context)),

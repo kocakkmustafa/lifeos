@@ -276,11 +276,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> deleteBloodTest(String id) async {
-    final existing = await getBloodTests();
-    existing.removeWhere((b) => b.id == id);
-    await _writeCache(_rangeKey('bloodTests'), {
-      'list': existing.map((b) => b.toJson()).toList(),
-    });
+    await _removeRaw('bloodTests', id);
   }
 
   // ─── Medical Documents ─────────────────────────────────────────────────────
@@ -313,11 +309,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> deleteMedicalDocument(String id) async {
-    final existing = await getMedicalDocuments();
-    existing.removeWhere((d) => d.id == id);
-    await _writeCache(_rangeKey('medDocs'), {
-      'list': existing.map((d) => d.toJson()).toList(),
-    });
+    await _removeRaw('medDocs', id);
   }
 
   // ─── Medications ───────────────────────────────────────────────────────────
@@ -351,11 +343,7 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
 
   @override
   Future<void> deleteMedication(String id) async {
-    final existing = await getMedications();
-    existing.removeWhere((m) => m.id == id);
-    await _writeCache(_rangeKey('medications'), {
-      'list': existing.map((m) => m.toJson()).toList(),
-    });
+    await _removeRaw('medications', id);
   }
 
   // ─── Routine ───────────────────────────────────────────────────────────────
