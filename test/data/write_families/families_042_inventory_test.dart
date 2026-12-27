@@ -56,7 +56,9 @@ const _allowed = <String, (int, String)>{
   // thing or a reminder corrected or deleted from the history, through
   // storyRowChange and the same gatedStoryWrite.
   'lib/data/repositories/write/asset_story_writes.dart': (6, _gate),
-  'lib/data/repositories/write/education_writes.dart': (7, _gate),
+  // L2-094: a course and its first session as one record (2 of the 10), and
+  // the words of its sessions cleared in the delete of a course (1).
+  'lib/data/repositories/write/education_writes.dart': (10, _gate),
   // L2-074: a study session told in a story, inside the gate's run of the
   // strip's write (one transaction with the journal row).
   'lib/data/repositories/write/study_story_writes.dart': (3, _gate),

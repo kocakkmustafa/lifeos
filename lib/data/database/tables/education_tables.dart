@@ -67,6 +67,8 @@ class StudyDailyLogs extends Table {
   TextColumn get courseId => text().references(Courses, #id)();
   IntColumn get minutesStudied => integer()();
   BoolColumn get completed => boolean()();
+  // v29 (L2-094): words kept with the session (the confirmed text of a photo).
+  TextColumn get note => text().nullable()();
 
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

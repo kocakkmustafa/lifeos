@@ -25,6 +25,10 @@
 --       dosyası supabase/rollbacks/ altında, tüm zincir yerelde temiz.
 --   [ ] supabase/drafts/encrypted_sync_tombstone_purge_contract.sql geçer ve
 --       supabase/tests/ altına taşındı; yeni nesneler final_rights_contract.sql'de.
+--   [ ] L2-133: hesabın düz satırları önce kalktı (ops_private.plain_sync_remove);
+--       yoksa silinen kaydın düz satırı onu geri getirir.
+--   [ ] L2-133: ilk şifreli eşitlemesi hiç tamamlanmamış telefonda diriltme koruması
+--       kapalıdır; temizlenen silmeyi görmeden dönerse kaydı yeniden yükler. Önce çözülür.
 --   [ ] pg_cron zamanlaması (aşağıda yorum) ayrı adımda, kapalı başlar.
 -- ============================================================================
 

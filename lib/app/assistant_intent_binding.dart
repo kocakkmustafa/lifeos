@@ -106,8 +106,12 @@ void Function() bindAssistantIntents(
     // Erasing: no answer; the native side drops the intent.
     if (BackupLifecycle.isWiping) return null;
     // The owner's permissions are not readable yet (early start): no
-    // answer, the native side tries the same intent again shortly.
-    if (!store.isOpen()) return null;
+    // answer, the native side tries the same intent again shortly; the
+    // box is opened meanwhile.
+    if (!store.isOpen()) {
+      unawaited(store.ensureOpen());
+      return null;
+    }
     final intent = QuickIntent.fromMessage(call.arguments);
     if (intent == null) return QuickIntentResult.invalid.name;
     return decide(intent, call.arguments).name;

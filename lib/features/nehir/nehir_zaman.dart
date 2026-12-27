@@ -248,7 +248,8 @@ Future<void> nehirTariheGit(BuildContext context) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const _TariheGitSayfasi(),
+    // The last week stays above the bar below, also inside the app shell.
+    builder: (_) => const SafeArea(top: false, child: _TariheGitSayfasi()),
   );
 }
 

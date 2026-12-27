@@ -154,6 +154,12 @@ class DriftWriteJournalStore {
             ),
           );
 
+  /// Every row of [ownerRef], whose account is being deleted: with the
+  /// records goes what an undo would bring back (L2-094). Count of the rows.
+  Future<int> deleteOwner(String ownerRef) => (_db.delete(
+    _db.writeJournals,
+  )..where((t) => t.ownerRef.equals(ownerRef))).go();
+
   /// The row names [recordId] among several records.
   static Expression<bool> _names($WriteJournalsTable t, String recordId) {
     const edge = Constant(kJournalIdSeparator);

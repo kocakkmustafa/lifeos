@@ -480,6 +480,7 @@ void main() {
       await writeTracker(_id(11), ago: const Duration(days: 41));
       await HiveService.updateScopedMeta({
         'lastSyncAtEpochMs': ms(const Duration(days: 40)),
+        kSyncRunAtMetaKey: ms(const Duration(days: 40)),
         kSyncSendQueueMetaKey: {
           _oldId: {...queued, 'at': ms(const Duration(days: 41))},
         },
@@ -747,6 +748,7 @@ void main() {
     await writeEntry(70, note: 'mine', ago: const Duration(days: 2));
     await HiveService.updateScopedMeta({
       'lastSyncAtEpochMs': ms(const Duration(days: 1)),
+      kSyncRunAtMetaKey: ms(const Duration(days: 1)),
     });
     server.put(
       kEncryptedSyncTable,
@@ -804,6 +806,7 @@ void main() {
     );
     await HiveService.updateScopedMeta({
       'lastSyncAtEpochMs': ms(const Duration(days: 40)),
+      kSyncRunAtMetaKey: ms(const Duration(days: 40)),
     });
     await SyncService.syncNow();
     expect(server.rows, isEmpty);

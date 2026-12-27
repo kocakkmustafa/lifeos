@@ -9,12 +9,14 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/usage_counting.dart' show UsageStateStore;
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -437,6 +439,8 @@ class AccountDeletionService {
     final cells = await _container
         .read(brainStoreProvider)
         .purgeOwner(ownerRef);
+    // Last: what the undo of those records would bring back.
+    await DriftWriteJournalStore(db).deleteOwner(ownerRef);
     return rows + own + cells;
   }
 
@@ -685,6 +689,7 @@ class AccountDeletionService {
     if (userId != null && !await _purgeConsent(userId)) {
       throw StateError('consent history purge was not confirmed');
     }
+    if (userId != null) await UsageStateStore.forget(userId);
     await _eraseLeftoverFiles(plan, documentsDir);
     final failed = await _dropStaleRollbackPoint(documentsDir);
     return (removed: removed, rollbackPointFailed: failed);

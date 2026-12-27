@@ -37,6 +37,7 @@ const List<Map<String, Object?>> _kLegacyDriftV2 = [
       'courseId': 'courseId',
       'minutesStudied': 'durationMinutes',
       'completed': 'completed',
+      'note': 'note',
       'createdAt': 'recordedAt',
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',

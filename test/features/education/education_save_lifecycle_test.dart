@@ -54,6 +54,7 @@ class _DelayedLog extends StudyLogService {
     bool createCourseIfMissing = false,
     DateTime? date,
     bool completed = true,
+    String? note,
   }) => gate.run(
     () => super.logStudy(
       minutes: minutes,
@@ -86,6 +87,8 @@ class _DelayedApply extends AiEntryApplyService {
     AiParseResult result, {
     required AiAnswerSource source,
     void Function()? checkCurrent,
+    String? photoText,
+    void Function()? onPhotoTextNotKept,
   }) => gate.run(
     () => super.apply(result, source: source, checkCurrent: checkCurrent),
   );

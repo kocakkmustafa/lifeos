@@ -138,47 +138,10 @@ and `GOOGLE_ALLOWED_ENVIRONMENTS` (production purchases only), `DELETE_ACCOUNT_A
 
 ## Database schema
 
-These functions assume a `public.subscriptions` table exists. Add a migration
-like the following (mirror the conventions in
-`supabase/migrations/20260512_households.sql`):
-
-```sql
-CREATE TABLE IF NOT EXISTS public.subscriptions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
-  store TEXT NOT NULL CHECK (store IN ('apple','google')),
-  product_id TEXT NOT NULL,
-  tier TEXT NOT NULL CHECK (tier IN ('free','plus','pro')),
-  period TEXT NOT NULL CHECK (period IN ('monthly','yearly','lifetime')),
-  status TEXT NOT NULL CHECK (status IN (
-    'active','in_grace_period','on_hold','paused',
-    'cancelled','expired','refunded','revoked'
-  )),
-  original_transaction_id TEXT NOT NULL,
-  latest_transaction_id TEXT,
-  environment TEXT CHECK (environment IN ('Sandbox','Production')),
-  expires_at TIMESTAMPTZ,
-  grace_period_expires_at TIMESTAMPTZ,
-  auto_renew BOOLEAN NOT NULL DEFAULT true,
-  last_notification_type TEXT,
-  last_notification_subtype TEXT,
-  last_notification_at TIMESTAMPTZ,
-  raw_payload JSONB,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (store, original_transaction_id)
-);
-
-CREATE INDEX IF NOT EXISTS subscriptions_user_idx
-  ON public.subscriptions(user_id);
-
-ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
-
--- Users can read their own subscriptions; the Edge Functions write with the
--- service role and bypass RLS.
-CREATE POLICY subscriptions_self_select ON public.subscriptions
-  FOR SELECT USING (user_id = auth.uid());
-```
+The table `public.subscriptions` is made by
+`supabase/migrations/20260623_subscriptions_and_sync_tables.sql` and changed by
+later migrations; nothing has to be written by hand. An account reads its own
+rows, the functions write through the RPCs named under "Authority table".
 
 ### User linkage
 

@@ -15416,6 +15416,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consentExternalReconsent => '重新确认外部访问权限';
 
   @override
+  String get consentUsageTitle => '首月统计';
+
+  @override
+  String get consentUsageBody =>
+      '帮助我们了解 LifeOS 在第一个月是否有用。只有四个标记会发送到我们的服务器：你第一次保存的记录，以及你是否在次日、第 7 至 13 天和第 30 至 36 天再次打开应用，每个都带有你开始的那一周和到达我们服务器的日期。标记与你的账户关联，最多保留 90 天。只有在第一次记录当天或之前允许，才会计入。不含内容、金额或健康数据。关闭后，应用下次在你登录状态下连接到我们的服务器时会删除已发送的内容，此账户也不会再计入。无论开关，应用都照常工作。';
+
+  @override
+  String get consentUsageGrant => '允许统计';
+
+  @override
+  String get consentUsageWithdraw => '停止统计';
+
+  @override
+  String get consentUsageReconsent => '再次确认统计';
+
+  @override
   String get consentNotNow => '暂不';
 
   @override
@@ -19371,6 +19387,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsNoticesBlocked => '你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。';
+
+  @override
+  String get startShowRiver => '显示一日之河';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34785,6 +34804,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get consentExternalReconsent => '重新确认外部访问权限';
 
   @override
+  String get consentUsageTitle => '首月统计';
+
+  @override
+  String get consentUsageBody =>
+      '帮助我们了解 LifeOS 在第一个月是否有用。只有四个标记会发送到我们的服务器：你第一次保存的记录，以及你是否在次日、第 7 至 13 天和第 30 至 36 天再次打开应用，每个都带有你开始的那一周和到达我们服务器的日期。标记与你的账户关联，最多保留 90 天。只有在第一次记录当天或之前允许，才会计入。不含内容、金额或健康数据。关闭后，应用下次在你登录状态下连接到我们的服务器时会删除已发送的内容，此账户也不会再计入。无论开关，应用都照常工作。';
+
+  @override
+  String get consentUsageGrant => '允许统计';
+
+  @override
+  String get consentUsageWithdraw => '停止统计';
+
+  @override
+  String get consentUsageReconsent => '再次确认统计';
+
+  @override
   String get consentNotNow => '暂不';
 
   @override
@@ -38740,4 +38775,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsNoticesBlocked => '你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。';
+
+  @override
+  String get startShowRiver => '显示一日之河';
 }

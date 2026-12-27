@@ -1,8 +1,11 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/day_writes.dart';
+import 'package:lifeos/data/repositories/write/health_entry_writes.dart'
+    show kHealthEntryTextOnly;
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
@@ -10,6 +13,39 @@ import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+
+/// Writes one health day entry where the screens read it; [photoText] is
+/// kept inside that entry.
+typedef HealthEntryMirror =
+    Future<void> Function(
+      String trackerType,
+      double value,
+      String? unit,
+      DateTime date, {
+      String? photoText,
+    });
+
+/// L2-094: the place in [result] of the one entry the text of a photo is
+/// kept with, or null when the sending makes no entry of its own (nothing
+/// that is saved, or a day's alignment only): then the text is not kept.
+/// Health first, then money, then study: a text that belongs to several
+/// stays with the most private one, once.
+int? photoTextEntryOf(AiParseResult result, bool Function(int row) canSave) {
+  int? find(bool Function(AiAction a) fits) {
+    for (final (i, a) in result.actions.indexed) {
+      if (canSave(i) && fits(a)) return i;
+    }
+    return null;
+  }
+
+  return find((a) => a.type == 'health_log') ??
+      find((a) => a.type == 'finance_tx') ??
+      find(
+        (a) =>
+            a.type == 'education_log' &&
+            (a.courseName?.trim().isNotEmpty ?? false),
+      );
+}
 
 /// Applies AI-parsed actions to the database via proper DB operations.
 ///
@@ -26,23 +62,11 @@ class AiEntryApplyService {
   /// işlemi kesinleştikten SONRA, yalnız eylemin kendi taşıdığı su/uyku
   /// değeri bu geri çağrıyla ekranın okuduğu depoya da yazılır (tek kez; ekran
   /// yalnız Hive'ı okur, Drift'ten toplanmaz: çift sayım yok).
-  final Future<void> Function(
-    String trackerType,
-    double value,
-    String? unit,
-    DateTime date,
-  )?
-  _mirrorToScreens;
+  final HealthEntryMirror? _mirrorToScreens;
 
   AiEntryApplyService(
     this._db, {
-    Future<void> Function(
-      String trackerType,
-      double value,
-      String? unit,
-      DateTime date,
-    )?
-    mirrorToScreens,
+    HealthEntryMirror? mirrorToScreens,
     // The parameter is public, the field is private.
     // ignore: prefer_initializing_formals
   }) : _mirrorToScreens = mirrorToScreens;
@@ -54,12 +78,23 @@ class AiEntryApplyService {
   /// against it here, right before the write; an action with a value that has
   /// no source in the person's words (and was not confirmed on the card) is
   /// not written.
+  ///
+  /// L2-094: [photoText] is what the person sent when words of a photo were
+  /// in it. It is kept inside one entry of this sending
+  /// ([photoTextEntryOf]); [onPhotoTextNotKept] is called when it was not.
   Future<int> apply(
     AiParseResult result, {
     required AiAnswerSource source,
     void Function()? checkCurrent,
+    String? photoText,
+    void Function()? onPhotoTextNotKept,
   }) async {
     final verdict = source.check(result);
+    final text = photoText?.trim() ?? '';
+    final textEntry = text.isEmpty
+        ? null
+        : photoTextEntryOf(result, verdict.canSave);
+    var kept = false;
     // L2-061: an empty model date is the day of the clock the card showed
     // the answer with, the same one the check used, not the wall clock.
     final today = _dayStr(source.now);
@@ -87,6 +122,7 @@ class AiEntryApplyService {
         for (final (i, action) in result.actions.indexed) {
           check();
           if (!verdict.canSave(i)) continue;
+          final note = i == textEntry ? text : null;
           try {
             switch (action.type) {
               case 'health_log':
@@ -95,12 +131,14 @@ class AiEntryApplyService {
                 appliedActions.add(action);
                 break;
               case 'education_log':
-                await _applyEducationLog(action, today);
+                await _applyEducationLog(action, today, note);
+                kept = kept || note != null;
                 applied++;
                 appliedActions.add(action);
                 break;
               case 'finance_tx':
-                await _applyFinanceTx(action, financeOwner!, today);
+                await _applyFinanceTx(action, financeOwner!, today, note);
+                kept = kept || note != null;
                 applied++;
                 appliedActions.add(action);
                 break;
@@ -132,18 +170,29 @@ class AiEntryApplyService {
         committed.addAll(appliedActions);
         return applied;
       });
-      await _mirrorHealth(committed, operation.checkCurrent, source.now);
+      final inHealth = await _mirrorHealth(
+        committed,
+        operation.checkCurrent,
+        source.now,
+        textAction: textEntry == null ? null : result.actions[textEntry],
+        text: text,
+      );
+      if (text.isNotEmpty && !kept && !inHealth) onPhotoTextNotKept?.call();
       return count;
     });
   }
 
-  Future<void> _mirrorHealth(
+  /// True when [text] was written with the entry of [textAction].
+  Future<bool> _mirrorHealth(
     List<AiAction> actions,
     void Function() check,
-    DateTime now,
-  ) async {
+    DateTime now, {
+    required AiAction? textAction,
+    required String text,
+  }) async {
     final mirror = _mirrorToScreens;
-    if (mirror == null) return;
+    if (mirror == null) return false;
+    var written = false;
     for (final a in actions) {
       if (a.type != 'health_log') continue;
       final parsed = DateTime.tryParse(a.date);
@@ -151,20 +200,30 @@ class AiEntryApplyService {
       final day = DateTime(d.year, d.month, d.day);
       final water = a.waterMl;
       final sleep = a.sleepHours;
+      Future<void> put(String type, double value, String? unit) async {
+        check();
+        final note = identical(a, textAction) && !written ? text : null;
+        await mirror(type, value, unit, day, photoText: note);
+        if (note != null) written = true;
+      }
+
       try {
         if (water != null && water > 0) {
-          check();
-          await mirror(TrackerTypes.hydrationMl, water.toDouble(), 'ml', day);
+          await put(TrackerTypes.hydrationMl, water.toDouble(), 'ml');
         }
         if (sleep != null && sleep > 0) {
-          check();
-          await mirror(TrackerTypes.sleepTstMin, sleep * 60, 'dk', day);
+          await put(TrackerTypes.sleepTstMin, sleep * 60, 'dk');
+        }
+        // Only totals of the day changed: the text gets an entry of its own.
+        if (identical(a, textAction) && !written) {
+          await put(kHealthEntryTextOnly, 0, null);
         }
       } on Object catch (e) {
         if (e is BackupOperationCancelled) rethrow;
         debugPrint('AiEntryApplyService: ekran köprüsü yazılamadı: $e');
       }
     }
+    return written;
   }
 
   Future<void> _applyHealthLog(
@@ -227,7 +286,11 @@ class AiEntryApplyService {
   /// nedeni). Artık ad → ID çözülür; kurs yoksa kullanıcının kendi
   /// kelimeleriyle oluşturulur. Adsız kayıt yazılamaz (uydurma kurs yok) —
   /// bu durumda [apply] onu uygulanmamış sayar, sessizce "oldu" demez.
-  Future<void> _applyEducationLog(AiAction action, String today) async {
+  Future<void> _applyEducationLog(
+    AiAction action,
+    String today,
+    String? note,
+  ) async {
     final dateStr = action.date.isNotEmpty ? action.date : today;
     final mins = action.minutesStudied ?? 0;
     // Süre 0, negatif ya da bir günden uzun (1440 dk) çalışma kaydı olmaz.
@@ -243,6 +306,7 @@ class AiEntryApplyService {
       minutes: mins,
       courseName: action.courseName,
       createCourseIfMissing: true,
+      note: note,
       date: DateTime.tryParse(dateStr) ?? DateTime.parse(today),
     );
     if (!written) {
@@ -254,6 +318,7 @@ class AiEntryApplyService {
     AiAction action,
     FinanceOwner owner,
     String today,
+    String? note,
   ) async {
     final dateStr = action.date.isNotEmpty ? action.date : today;
     final amt = action.amount ?? 0;
@@ -288,6 +353,7 @@ class AiEntryApplyService {
         type: type,
         amount: amt,
         category: cat,
+        note: note == null ? const Value.absent() : Value(note),
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       ),

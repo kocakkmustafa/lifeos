@@ -37,6 +37,7 @@ class PersonalMetaBubbleMemory implements BubbleMemory {
   const PersonalMetaBubbleMemory({
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
 
   /// [PersonalMetaBox.read]; tests give a failing one.
@@ -44,6 +45,10 @@ class PersonalMetaBubbleMemory implements BubbleMemory {
 
   /// [PersonalMetaBox.write]; tests give a failing one.
   final Future<void> Function(Map<String, dynamic> data, {String? scope}) write;
+
+  /// Before a read: a box that did not open at the start is opened now. While
+  /// it stays closed, [PersonalMetaBox.write] replaces nothing unread.
+  final Future<bool> Function() ensureOpen;
 
   static Future<void> _queue = Future<void>.value();
 
@@ -72,6 +77,7 @@ class PersonalMetaBubbleMemory implements BubbleMemory {
     final scope = scopeOfOwnerRef(ownerRef);
     (_unsaved[ownerRef] ??= <String>{}).add(id);
     final done = _queue.then((_) async {
+      await ensureOpen();
       final stored = _stored(ownerRef);
       final pending = {...?_unsaved[ownerRef]};
       final next = {...stored, ...pending};

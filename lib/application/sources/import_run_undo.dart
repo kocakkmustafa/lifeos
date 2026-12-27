@@ -225,9 +225,14 @@ class PersonalMetaRunUndoStore implements RunUndoStore {
   const PersonalMetaRunUndoStore({
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
   final Map<String, dynamic> Function({String? scope}) read;
   final Future<void> Function(Map<String, dynamic> data, {String? scope}) write;
+
+  /// Before a read: a box that did not open at the start is opened now. While
+  /// it stays closed, [PersonalMetaBox.write] replaces nothing unread.
+  final Future<bool> Function() ensureOpen;
 
   static Future<void> _queue = Future<void>.value();
 
@@ -247,14 +252,19 @@ class PersonalMetaRunUndoStore implements RunUndoStore {
   }
 
   @override
-  Future<RunUndoPlan?> get(String ownerRef, String runId) async =>
-      _own(_rows(scopeOfSourceOwner(ownerRef))[runId], ownerRef);
+  Future<RunUndoPlan?> get(String ownerRef, String runId) async {
+    await ensureOpen();
+    return _own(_rows(scopeOfSourceOwner(ownerRef))[runId], ownerRef);
+  }
 
   @override
-  Future<List<RunUndoPlan>> all(String ownerRef) async => [
-    for (final v in _rows(scopeOfSourceOwner(ownerRef)).values)
-      ?_own(v, ownerRef),
-  ];
+  Future<List<RunUndoPlan>> all(String ownerRef) async {
+    await ensureOpen();
+    return [
+      for (final v in _rows(scopeOfSourceOwner(ownerRef)).values)
+        ?_own(v, ownerRef),
+    ];
+  }
 
   @override
   Future<void> put(RunUndoPlan plan) =>
@@ -270,6 +280,7 @@ class PersonalMetaRunUndoStore implements RunUndoStore {
   ) {
     final scope = scopeOfSourceOwner(ownerRef);
     final done = _queue.then((_) async {
+      await ensureOpen();
       final rows = _rows(scope);
       change(rows);
       await write({importUndoKey: rows}, scope: scope);
