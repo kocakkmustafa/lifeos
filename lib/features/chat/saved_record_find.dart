@@ -146,8 +146,9 @@ class RecordWords {
   };
 
   late final _said = _tokens(text);
-  bool _says(String n) =>
-      _said.any((w) => w.startsWith(n) && _ends(n, w.substring(n.length)));
+  bool _says(String n) => _said.any(
+    (w) => (w.startsWith(n) && _ends(n, w.substring(n.length))) || _turns(n, w),
+  );
 
   /// What a language sets behind a word that stays the same word, folded:
   /// "kahveyi" is the kahve, "kahverengi" and "kirazı" are other things.
@@ -160,7 +161,7 @@ class RecordWords {
       'de': 'e|e?n|e?s|er',
       'en': 'ing|ed',
       'fr': 'x',
-      'ar': 'ي',
+      'ar': 'ي|ك|ه|ها|نا|كم|هم|ات',
       'hi': 'े|ें|ों|ो|ियाँ|ियां|ियों',
       'pl': 'a|u|owi|em|om|ie|y|i|e|ów|ę|ą|ami|ach',
       'id': 'nya|ku|mu',
@@ -168,6 +169,41 @@ class RecordWords {
       key: RegExp('^(?:$value)\$', unicode: true),
   };
   static final _plural = RegExp(r'^(?:e?s)?$');
+
+  /// Languages that change the last letters of the word itself, folded:
+  /// "gelato" is said as "gelati", "refeição" as "refeições".
+  static const _changed = <String, List<(String, String)>>{
+    'ar': [('ة', 'ت')],
+    'es': [('z', 'ces')],
+    'it': [('io', 'i'), ('o', 'i'), ('e', 'i')],
+    'pt': [('ão', 'ões'), ('m', 'ns')],
+  };
+
+  /// The language read from the words, and the app's: a short sentence is
+  /// easily read as another one.
+  late final _languages = {
+    _language,
+    if (_appLanguage case final a?) routeBaseLanguage(a),
+  };
+
+  /// [word] is [name] with its last letters changed. In Arabic they change
+  /// only before "my", "your", "our".
+  bool _turns(String name, String word) {
+    if (name.length < 4) return false;
+    for (final l in _languages) {
+      for (final (end, to) in _changed[l] ?? const <(String, String)>[]) {
+        if (!name.endsWith(end)) continue;
+        final form = name.substring(0, name.length - end.length) + to;
+        if (l != 'ar') {
+          if (word == form) return true;
+        } else if (word.startsWith(form) &&
+            _endings[l]!.hasMatch(word.substring(form.length))) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
 
   late final _language = routeBaseLanguage(
     routeMessage(text, appLanguage: _appLanguage, now: now).language,
