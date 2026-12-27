@@ -1,0 +1,301 @@
+// L2-080 — a correction said in the chat, over the real start and the real
+// chat page, AI off: the chat finds the record the story saved, opens the form
+// with the said values, and writes only after Save. Two that fit are offered,
+// none is said so, another owner's record is never shown. Invented values.
+@Timeout(Duration(seconds: 120))
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/body_story_port_binding.dart';
+import 'package:lifeos/application/story/kinds/body_kind.dart';
+import 'package:lifeos/application/story/kinds/subscription_kind.dart';
+import 'package:lifeos/application/story/story_correction_words.dart';
+import 'package:lifeos/application/story/story_history.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/features/chat/saved_record_find.dart';
+import 'package:lifeos/features/chat/saved_story_find.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart';
+import 'package:lifeos/l10n/app_localizations_en.dart';
+
+import 'chat_strip_desk_harness.dart';
+
+String _owner() => ownerRefForScope(ScopeService.currentScope());
+
+/// Saves the one item of [text] as the strip does; [at] = when it was said.
+Future<void> _save(ChatDesk d, String text, {DateTime? at}) async {
+  final now = at ?? DateTime.now();
+  final kinds = StoryStripSources.debugKinds!;
+  final commit = StoryCommit(
+    kinds: kinds,
+    activeOwner: _owner,
+    isUndone: (_) async => false,
+    gate: () => JournaledWriters.current,
+  );
+  final items = proposeStory(
+    StoryInput(
+      inputId: 'in-$text-${now.microsecondsSinceEpoch}',
+      text: text,
+      ownerRef: _owner(),
+      writtenAt: now,
+      appLanguage: 'en',
+      profileCurrency: 'USD',
+    ),
+    kinds.all,
+    now: now,
+  );
+  expect(items, hasLength(1), reason: text);
+  final ready = await commit.prepare(items.single, now);
+  final r = await commit.choose(ready, ownerRefNow: _owner(), now: now);
+  expect(r.state, StripItemState.saved, reason: '$text ${r.note} ${r.refusal}');
+}
+
+Future<List<HistoryRecord>> _list() =>
+    StoryStripSources.history(_owner)!.list(_owner());
+
+Future<({List<SaidRecord> found, bool sure})> _find(String words) =>
+    findSaidRecords(
+      StoryStripSources.history(_owner)!,
+      _owner(),
+      RecordWords(words, now: DateTime.now(), languageCode: 'en'),
+      appLanguage: 'en',
+    );
+
+Finder _pills() => find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey<String> &&
+      (w.key! as ValueKey<String>).value.startsWith('chat-said-'),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final en = AppLocalizationsEn();
+  final d = ChatDesk();
+
+  Object? amountOf(HistoryRecord r) => r.proposal!.field('amount')?.value;
+
+  group('which record is meant', () {
+    setUp(d.setUp);
+    tearDown(d.tearDown);
+
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+
+    for (final user in [null, 'user-a']) {
+      final who = user == null ? 'guest' : 'account';
+      test('$who: the one of the said day, with its new value', () async {
+        ScopeService.setCurrentUserId(user);
+        await _save(d, 'coffee 5 dollars', at: yesterday);
+        await _save(d, 'coffee 4 dollars');
+        final r = await _find("make yesterday's coffee 3 dollars");
+        expect(r.sure, isTrue);
+        expect(amountOf(r.found.single.record), const Money(500, 'USD'));
+        expect(r.found.single.said, {'amount': const Money(300, 'USD')});
+      });
+
+      test("$who: another owner's record is never found", () async {
+        ScopeService.setCurrentUserId(user);
+        await _save(d, 'coffee 5 dollars');
+        ScopeService.setCurrentUserId('user-b');
+        expect((await _find('change the coffee to 3 dollars')).found, isEmpty);
+      });
+    }
+
+    test('two that fit are not told apart', () async {
+      await _save(d, 'coffee 5 dollars', at: yesterday);
+      await _save(d, 'coffee 4 dollars');
+      final r = await _find('change the coffee to 3 dollars');
+      expect(r.sure, isFalse);
+      expect(r.found, hasLength(2));
+    });
+
+    test('another day, another name: none', () async {
+      await _save(d, 'coffee 5 dollars');
+      expect((await _find("make yesterday's coffee 3 dollars")).found, isEmpty);
+      expect((await _find('change the taxi to 3 dollars')).found, isEmpty);
+    });
+
+    test('weight has no name: its kind finds it, not the waist', () async {
+      bindBodyStoryPort();
+      addTearDown(() => BodyStoryPorts.current = null);
+      await _save(d, 'my weight is 72.4 kg');
+      await _save(d, 'my waist is 85 cm');
+      final r = await _find('change my weight to 71.9 kg');
+      expect(r.sure, isTrue);
+      expect(r.found.single.said, {'value': const Quantity(71.9, 'kg')});
+    });
+
+    test('a unit names no record', () async {
+      await _save(d, 'studied Python for 45 minutes');
+      expect((await _find('change yoga to 50 minutes')).found, isEmpty);
+    });
+
+    test('another currency, two new numbers: no value is filled in', () async {
+      await _save(d, 'coffee 5 dollars');
+      for (final words in [
+        'change the coffee to 3 euros',
+        'change the coffee to 3 or 4 dollars',
+        'change the coffee from 8 to 7 dollars',
+        'delete the coffee',
+      ]) {
+        final r = await _find(words);
+        expect(r.found, hasLength(1), reason: words);
+        expect(r.found.single.said, isEmpty, reason: words);
+      }
+      final old = await _find('change the coffee from 5 to 7 dollars');
+      expect(old.found.single.said, {'amount': const Money(700, 'USD')});
+    });
+  });
+
+  group('in the chat', () {
+    Future<void> start(WidgetTester t, List<(String, DateTime?)> told) async {
+      await t.runAsync(d.setUp);
+      await t.runAsync(() async {
+        for (final (text, at) in told) {
+          await _save(d, text, at: at);
+        }
+      });
+      await d.openChat(t);
+    }
+
+    Future<void> end(WidgetTester t) async {
+      await d.closeChat(t);
+      await t.runAsync(d.tearDown);
+    }
+
+    Future<void> say(WidgetTester t, String text) async {
+      await t.enterText(find.byKey(const ValueKey('chat-input')), text);
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('chat-send')));
+      await ChatDesk.settle(t, rounds: 40);
+    }
+
+    Future<Object?> amount(WidgetTester t) async =>
+        amountOf((await t.runAsync(_list))!.single);
+
+    testWidgets('the form opens filled in; only Save writes', (t) async {
+      await start(t, [('coffee 5 dollars', null)]);
+      await say(t, 'change the coffee to 3 dollars');
+      final field = find.byKey(const Key('story_history_field_amount'));
+      expect(field, findsOneWidget);
+      expect(t.widget<TextField>(field).controller!.text, '3');
+      expect(await amount(t), const Money(500, 'USD'), reason: 'not yet');
+
+      await t.tap(find.text(en.cancel));
+      await ChatDesk.settle(t);
+      expect(await amount(t), const Money(500, 'USD'), reason: 'cancelled');
+
+      // Back in the chat the button leads there again.
+      await t.pageBack();
+      await t.pump(const Duration(seconds: 1));
+      await ChatDesk.settle(t);
+      expect(_pills(), findsOneWidget);
+      await t.tap(_pills());
+      await ChatDesk.settle(t, rounds: 30);
+      await t.tap(find.byKey(const Key('story_history_save')));
+      await ChatDesk.settle(t, rounds: 40);
+      expect(await amount(t), const Money(300, 'USD'));
+      await end(t);
+    });
+
+    testWidgets('two that fit: one button each, nothing opens', (t) async {
+      await start(t, [
+        ('coffee 5 dollars', DateTime.now().subtract(const Duration(days: 1))),
+        ('coffee 4 dollars', null),
+      ]);
+      await say(t, 'change the coffee to 3 dollars');
+      expect(find.byKey(const Key('story_history_save')), findsNothing);
+      expect(_pills(), findsNWidgets(2));
+      await end(t);
+    });
+
+    testWidgets('none fits: said so, nothing offered or written', (t) async {
+      await start(t, [('coffee 5 dollars', null)]);
+      await say(t, 'change the taxi to 3 dollars');
+      expect(_pills(), findsNothing);
+      expect(find.text(en.chatEditNone(en.chatEditAnyKind)), findsOneWidget);
+      expect(await amount(t), const Money(500, 'USD'));
+      await end(t);
+    });
+
+    testWidgets('a deletion is only led to, never done', (t) async {
+      await start(t, [('coffee 5 dollars', null)]);
+      await say(t, 'delete the coffee');
+      expect(find.byKey(const Key('story_history_save')), findsNothing);
+      expect(await amount(t), const Money(500, 'USD'));
+      await end(t);
+    });
+
+    testWidgets('switch off: the plain answer, no story record', (t) async {
+      await start(t, [('coffee 5 dollars', null)]);
+      StoryStripSources.debugKinds = null;
+      await say(t, 'change the coffee to 3 dollars');
+      expect(_pills(), findsNothing);
+      expect(find.text(en.routeChangeAsk), findsOneWidget);
+      StoryStripSources.debugKinds = StoryKinds.forTest(allListedKinds());
+      await end(t);
+    });
+  });
+
+  test('a new name as each language says it, or none', () {
+    const said = {
+      'change Netflix to Netflix family': 'Netflix family',
+      'ändere das Netflix in Kino': 'Kino',
+      'cambia Netflix por Cine': 'Cine',
+      'change Netflix en Cinéma': 'Cinéma',
+      'cambia Netflix in Cinema': 'Cinema',
+      'muda Netflix para Cinema': 'Cinema',
+      'zmień Netflix na Kino': 'Kino',
+      'ubah Netflix menjadi Bioskop': 'Bioskop',
+      "Netflix'i Sinema olarak değiştir": 'Sinema',
+      'Netflixを映画に変更': '映画',
+      'Netflix를 영화로 바꿔': '영화',
+      '把Netflix改成电影': '电影',
+      'change Netflix': null,
+      'change Netflix to 01.03.2029': null,
+      'change HBO to Netflix family': null,
+    };
+    final kind = allListedKinds().firstWhere((k) => k.id == subscriptionKind);
+    final saved = kind
+        .propose(
+          storyContextOf(
+            StoryInput(
+              inputId: 'i',
+              text: 'my Netflix subscription is 10 USD a month',
+              ownerRef: 'guest',
+              writtenAt: DateTime(2026, 12, 24),
+              profileCurrency: 'USD',
+            ),
+            DateTime(2026, 12, 24),
+          ).parts.single,
+          storyContextOf(
+            StoryInput(
+              inputId: 'i',
+              text: 'my Netflix subscription is 10 USD a month',
+              ownerRef: 'guest',
+              writtenAt: DateTime(2026, 12, 24),
+              profileCurrency: 'USD',
+            ),
+            DateTime(2026, 12, 24),
+          ),
+        )
+        .single;
+    for (final MapEntry(key: words, value: name) in said.entries) {
+      expect(
+        CorrectionWords(
+          words,
+          ownerRef: 'guest',
+          now: DateTime(2026, 12, 24),
+          appLanguage: 'en',
+        ).valuesFor(saved, kind, editable: {'name', 'amount'})['name'],
+        name,
+        reason: words,
+      );
+    }
+  });
+}

@@ -135,6 +135,9 @@ void main() {
   historyKindTests([
     HistoryKindCase(
       name: 'tracker',
+      said: const {
+        'change the weight target to 68.5 kg': {'target': Quantity(68.5, 'kg')},
+      },
       kinds: () => [TrackerKind()],
       prepare: (h, o) async => _bindTrackers(h),
       save: (h, k, o) => saveText(h, k, o, 'track my weight in kg, target 70'),
@@ -148,6 +151,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'category',
+      said: const {
+        'change reading to books': {'title': 'books'},
+      },
       kinds: () => [CategoryKind()],
       prepare: (h, o) async => _bindTrackers(h),
       save: (h, k, o) => saveText(h, k, o, 'new category: reading'),
@@ -157,6 +163,11 @@ void main() {
     ),
     HistoryKindCase(
       name: 'plan of a category',
+      said: const {
+        'change finish one book to finish two books': {
+          'title': 'finish two books',
+        },
+      },
       kinds: () => [PlanKind()],
       prepare: _category,
       save: (h, k, o) =>
@@ -171,6 +182,11 @@ void main() {
     ),
     HistoryKindCase(
       name: 'life plan',
+      said: const {
+        'change live by the sea to live in the hills': {
+          'title': 'live in the hills',
+        },
+      },
       kinds: () => [LifePlanKind()],
       save: (h, k, o) =>
           saveText(h, k, o, 'my vision: live by the sea in 10 years'),
@@ -184,6 +200,11 @@ void main() {
     ),
     HistoryKindCase(
       name: 'progress of a life plan',
+      said: const {
+        'change kitchen renovation to 55%': {
+          'percent': Quantity(55, 'percent'),
+        },
+      },
       kinds: () => [LifePlanProgressKind()],
       prepare: _goal,
       save: (h, k, o) => saveText(h, k, o, 'kitchen renovation 40% done'),
@@ -197,6 +218,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'thing',
+      said: const {
+        'change laptop to work laptop': {'name': 'work laptop'},
+      },
       kinds: () => [AssetKind()],
       save: (h, k, o) => saveText(h, k, o, 'I bought a new laptop'),
       fields: const {
@@ -214,6 +238,11 @@ void main() {
     ),
     HistoryKindCase(
       name: 'warranty date of a thing saved elsewhere',
+      said: const {
+        'change the warranty of Corolla to 01.03.2029': {
+          'warranty': '2029-03-01',
+        },
+      },
       kinds: () => [AssetKind()],
       prepare: _car,
       save: (h, k, o) =>
@@ -226,6 +255,7 @@ void main() {
     ),
     HistoryKindCase(
       name: 'reminder of a thing',
+      said: const {},
       kinds: () => [AssetKind()],
       prepare: _car,
       save: (h, k, o) =>

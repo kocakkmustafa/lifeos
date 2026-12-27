@@ -26,6 +26,12 @@ void main() {
   historyKindTests([
     HistoryKindCase(
       name: 'budget',
+      said: const {
+        'change the grocery budget to 450.50 USD': {
+          'amount': Money(45050, 'USD'),
+        },
+        'change grocery to market': {'category': 'market'},
+      },
       kinds: () => [BudgetKind()],
       save: (h, k, o) =>
           saveText(h, k, o, 'set a monthly grocery budget of 400 USD'),
@@ -38,6 +44,10 @@ void main() {
     ),
     HistoryKindCase(
       name: 'savings goal',
+      said: const {
+        'change the car goal to 6000 USD': {'amount': Money(600000, 'USD')},
+        'change car to boat': {'name': 'boat'},
+      },
       kinds: () => [FinanceGoalKind()],
       save: (h, k, o) => saveText(h, k, o, 'save up 5000 USD for a car'),
       fields: const {'name': 'car', 'amount': Money(500000, 'USD')},
@@ -49,6 +59,10 @@ void main() {
     ),
     HistoryKindCase(
       name: 'subscription',
+      said: const {
+        'change Netflix to 15 USD a month': {'amount': Money(1500, 'USD')},
+        'change Netflix to Netflix family': {'name': 'Netflix family'},
+      },
       kinds: () => [SubscriptionKind()],
       save: (h, k, o) =>
           saveText(h, k, o, 'my Netflix subscription is 10 USD a month'),
@@ -73,6 +87,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'holding',
+      said: const {
+        'change ACME to 12 shares': {'quantity': Quantity(12, 'unit')},
+      },
       kinds: () => [PortfolioKind()],
       save: (h, k, o) =>
           saveText(h, k, o, 'I have 10 shares of ACME worth 500 USD'),
@@ -91,6 +108,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'category rule',
+      said: const {
+        'change coffee to espresso': {'pattern': 'espresso'},
+      },
       kinds: kinds070,
       save: (h, k, o) =>
           saveText(h, k, o, 'always put coffee in the food category'),

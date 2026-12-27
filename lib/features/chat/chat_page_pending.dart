@@ -107,6 +107,10 @@ extension _ChatPending on _ChatPageState {
       ..clear()
       ..addAll(now);
     if (!fresh) return;
+    _refreshAreas();
+  }
+
+  void _refreshAreas() {
     final c = ProviderScope.containerOf(context, listen: false);
     refreshStoryAreas(
       c.invalidate,

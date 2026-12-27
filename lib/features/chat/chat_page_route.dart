@@ -60,9 +60,18 @@ extension _ChatRoute on _ChatPageState {
     final change = changes.isEmpty ? null : changes.join('; ');
     if (change != null) {
       // Değişiklik tek kaydı adlandırır ya da sorar; yeni kayıt olmaz.
-      final named = await _handleLocalEdit(change, s);
+      // L2-080: a record the story saved comes first; it opens in its form.
+      final history = StoryStripSources.history(currentCaptureOwnerRef);
+      final said = history == null ? null : await _addSaid(history, change, s);
       if (!mounted) return;
-      if (!named) _addLinked(s.routeChangeAsk, change);
+      final named = said == true || await _handleLocalEdit(change, s);
+      if (!mounted) return;
+      if (!named) {
+        _addLinked(
+          said == null ? s.routeChangeAsk : s.editNone(EditKind.any),
+          change,
+        );
+      }
     }
     if (open(MessageRoute.question).isNotEmpty) {
       _add(_Msg.text(_Who.assistant, s.routeQuestionOffline));

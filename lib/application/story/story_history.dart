@@ -9,6 +9,7 @@
 /// same path ([StoryHistory.correct]), so both give the same record.
 library;
 
+import 'package:lifeos/application/story/story_correction_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
@@ -337,6 +338,15 @@ class StoryHistory {
             i.state != StripItemState.refused)
           i,
     ];
+    // "make yesterday's coffee 3 euros" is no record of its own: its words
+    // are read for this record, as the chat reads them.
+    final said = CorrectionWords(
+      words,
+      ownerRef: record.ownerRef,
+      now: now,
+      appLanguage: appLanguage,
+    );
+    if (items.isEmpty || said.isChange) return saidOf(record, said);
     // Two values of the kind in the words ("3 litre değil 2 litre", water
     // and sleep in one sentence): which one is meant is not guessed.
     if (items.length != 1) return const {};
@@ -347,6 +357,14 @@ class StoryHistory {
         if (f.value != null && f.span != null && f.spec is! TextSpec)
           f.key: f.value,
     };
+  }
+
+  /// The values [words] give [record], by the rules on the device; empty when
+  /// it cannot be corrected or the words say no value for it.
+  Map<String, Object?> saidOf(HistoryRecord record, CorrectionWords words) {
+    final kind = kinds.byId(record.kindId), now = record.proposal;
+    if (kind == null || now == null || !record.canCorrect) return const {};
+    return words.valuesFor(now, kind, editable: record.editable);
   }
 
   /// A correction said in the chat: [fieldsFromWords], then [correct].
