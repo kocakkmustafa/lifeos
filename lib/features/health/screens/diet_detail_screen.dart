@@ -5,10 +5,14 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/widgets/health_ui04.dart';
+import 'package:lifeos/features/today/domain/providers/journal_food_provider.dart';
+import 'package:lifeos/features/today/domain/saved_day_figure_change.dart';
+import 'package:lifeos/features/today/presentation/widgets/day_entry_open.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_health.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// `healthPillMacros` parametreleri yer tutucu adı sırasıyla üretilir:
 /// carbs, fat, protein. Depo alanları bu adlara bağlı kalır.
@@ -23,7 +27,8 @@ String healthPillMacroDetail(AppLocalizations l10n, NutritionRecord record) =>
 /// Yalnız okur: toplam `dailyNutritionAggregateProvider`, öğünler
 /// `nutritionRecordsProvider`. Hedef yoksa oran çubuğu çizilmez. Sohbetin
 /// yazdığı kalori/makro bu kaynakları henüz beslemez (UI-08); bu yüzden
-/// bağlantı "Sohbette sor".
+/// bağlantı "Sohbette sor". L2-080: what the AI journal saved is listed below,
+/// not summed up, so that it can be corrected and deleted.
 class DietDetailScreen extends ConsumerWidget {
   const DietDetailScreen({super.key});
 
@@ -84,9 +89,62 @@ class DietDetailScreen extends ConsumerWidget {
               error: (_, _) => HealthNote(s.loadError),
             ),
           ],
+          const _JournalFood(),
           HealthFooter(chatLabel: s.chatAsk),
         ],
       ),
+    );
+  }
+}
+
+/// The numbers the AI journal saved, each opened by a tap.
+class _JournalFood extends ConsumerWidget {
+  const _JournalFood();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = LifeStrings.of(context);
+    final all = ref.watch(journalFoodProvider).value ?? const <DayFigure>[];
+    if (all.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HealthSectionLabel(AppLocalizations.of(context)!.nehirAiJournal),
+        HealthRows(
+          rows: [
+            for (final f in all)
+              () {
+                final (name, unit) = switch (f.figure) {
+                  HealthDayFigure.calories => (s.calories, 'kcal'),
+                  HealthDayFigure.protein => (s.protein, 'g'),
+                  HealthDayFigure.carbs => (s.carbs, 'g'),
+                  _ => (s.fat, 'g'),
+                };
+                final date = DateTime.tryParse(f.date);
+                final day = date == null ? f.date : dayEntryDate(context, date);
+                return LifeRow(
+                  key: Key('journal_food_${f.date}_${f.figure.name}'),
+                  title: name,
+                  subtitle: day,
+                  value: '${f.value} $unit',
+                  divider: f != all.last,
+                  onTap: () => openSavedRecord(
+                    context,
+                    SavedRecordActions(
+                      title: '$day · $name · ${f.value} $unit',
+                      value: f.value.toDouble(),
+                      unit: unit,
+                      correct: (v) =>
+                          ref.read(savedDayFigureChangeProvider).correct(f, v),
+                      delete: () =>
+                          ref.read(savedDayFigureChangeProvider).delete(f),
+                    ),
+                  ),
+                );
+              }(),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 
 /// Yapay zekâ sohbetinin yazdığı uyku (`healthDailyLogs.sleepHours`, saat),
 /// gün başına dakika olarak. Salt okur; veri yoksa ya da okunamazsa boş harita.
@@ -8,6 +9,8 @@ import 'package:lifeos/app/di/repository_providers.dart';
 /// edilir (chat_page, ai_journal_entry_screen); bayat uyku göstermez.
 final aiSleepMinutesProvider =
     FutureProvider.autoDispose<Map<DateTime, double>>((ref) async {
+      // L2-080: a night deleted from its list takes this copy along.
+      ref.watch(healthEntryChangesProvider);
       try {
         final logs = await ref
             .watch(healthReadRepositoryProvider)
