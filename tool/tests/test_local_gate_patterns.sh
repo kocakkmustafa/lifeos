@@ -263,6 +263,8 @@ python3 -I "$ROOT/tool/tests/test_server_record_retention_alarm.py" || fail=$((f
 python3 -I "$ROOT/tool/tests/test_tracker_forms.py" || fail=$((fail + 1))
 # L2-223: the stop switch in separate sessions, after a restart, and its way back.
 python3 -I "$ROOT/tool/tests/test_service_stop.py" || fail=$((fail + 1))
+# L2-211: one letter to many people: one mail each, nobody twice, no address in the log.
+python3 -I "$ROOT/tool/tests/test_write_to_many.py" || fail=$((fail + 1))
 # L2-223: the table of rights per function is what the code gives (docs/SERVER_RIGHTS.md).
 python3 -I "$ROOT/tool/tests/test_server_rights.py" || fail=$((fail + 1))
 
