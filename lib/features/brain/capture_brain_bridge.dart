@@ -59,11 +59,15 @@ class CaptureBrainBridge {
     String? mutationId,
   }) {
     Future<void> run() => _ingest(type, amount, date, mutationId: mutationId);
-    // L2-100: water and sleep days are also settled from the story entries;
-    // one reader-and-writer of the cell at a time (a caller that holds the
-    // lock already goes on).
+    // L2-100, L2-156: the days of these measures are also settled from the
+    // story entries; one reader-and-writer of the cell at a time (a caller
+    // that holds the lock already goes on).
     return switch (type) {
-      CaptureType.water || CaptureType.sleep => RecordErasureHook.guard<void>([
+      CaptureType.water ||
+      CaptureType.sleep ||
+      CaptureType.caffeine ||
+      CaptureType.workout ||
+      CaptureType.steps => RecordErasureHook.guard<void>([
         'cell:${kindFor(type)}:${_dayKey(date)}',
       ], run),
       _ => run(),

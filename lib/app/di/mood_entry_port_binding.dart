@@ -1,9 +1,9 @@
-/// L2-156 — the day's mood a source record (a Daylio entry) writes: the
-/// brain's mood cell `mood:<yyyy-MM-dd>` the mood screen reads, written as
-/// ONE journaled brain write under the item's key, so a retry answers
-/// duplicate and the next read of the file knows the row (its journal row
-/// and the cell's `sourceRef`). Bound by [bindMoodEntryPort] at start; the
-/// strip that uses it stays off (`kSourceStrip`).
+/// L2-156 — the day's mood a source record (a Daylio entry) or a sentence of
+/// the chat writes: the brain's mood cell `mood:<yyyy-MM-dd>` the mood screen
+/// reads, written as ONE journaled brain write under the item's key, so a
+/// retry answers duplicate and the next read of the file knows the row (its
+/// journal row and the cell's `sourceRef`). Bound by [bindMoodEntryPort] at
+/// start; the strips that use it stay off (`kSourceStrip`, `kStorySlice`).
 library;
 
 // Private fields, named constructor parameters.
@@ -15,13 +15,19 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mood_replacement.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart'
+    show kStoryEntrySource;
 
 /// The cell's data key naming the source row it was written from.
 const kMoodSourceRef = 'sourceRef';
 
+/// The cell's data key naming the chat's record it was written as.
+const kMoodSaidRecord = 'story_record';
+
 class GateMoodEntryPort implements MoodEntryPort {
   GateMoodEntryPort({BrainStore? Function()? store, DateTime Function()? clock})
-    : _store = store ?? (() => BrainStore.bound),
+    : _store = store ?? (() => BrainStore.current),
       _clock = clock ?? DateTime.now;
 
   final BrainStore? Function() _store;
@@ -47,82 +53,157 @@ class GateMoodEntryPort implements MoodEntryPort {
     error: kMeasureNoGate,
   );
 
+  static const _foreign = WriteResult(
+    status: WriteStatus.rejected,
+    error: kMeasureForeignOwner,
+  );
+
   @override
   Future<WriteResult> writeMood(
     KindWriteContext c, {
     required int value,
     required String day,
-    required SourceRecordRef source,
+    SourceRecordRef? source,
     String? note,
   }) async {
     final store = _store();
     if (store == null) return _noGate;
     final session = store.session;
-    if (session.ownerRef != c.ownerRef) {
-      return const WriteResult(
-        status: WriteStatus.rejected,
-        error: kMeasureForeignOwner,
-      );
-    }
+    if (session.ownerRef != c.ownerRef) return _foreign;
     final date = DateTime.tryParse(day);
     if (date == null || value < 1 || value > 5) {
       return const WriteResult(status: WriteStatus.rejected, error: 'value');
     }
-    final id = _cellId(day);
-    final ref = _refOf(source);
-    final text = note?.trim() ?? '';
     // Decided on the cell stored at the write, inside the brain's one write
     // at a time; no record lock is held here: the gate takes the record's
     // lock itself (it is not re-entrant).
-    Cell? build(Cell? existing) {
-      // A create never writes over the day's mood: only the person's
-      // "replace" (an update) does. The row's own retry goes on: the gate
-      // answers its key as a duplicate.
-      if (c.op == WriteOp.create &&
-          existing != null &&
-          existing.data[kMoodSourceRef] != ref) {
-        return null;
-      }
-      final keptNote = existing?.data['note'];
-      return Cell(
-        id: id,
-        family: CellFamily.measurement,
-        domain: LifeDomain.health,
-        kind: 'mood',
-        label: 'Ruh hali',
-        occurredAt: DateTime(date.year, date.month, date.day),
-        recordedAt: _clock(),
-        provenance: Provenance.userStated,
-        data: <String, Object?>{
-          // A replace keeps what the mood screen added (factors, gratitude)
-          // and the day's words when the entry has none.
-          if (existing != null)
-            for (final k in const ['factors', 'gratitude'])
-              if (existing.data[k] != null) k: existing.data[k],
-          'value': value,
-          if (text.isNotEmpty)
-            'note': text
-          else if (keptNote is String && keptNote.trim().isNotEmpty)
-            'note': keptNote,
-          'source': source.sourceId,
-          kMoodSourceRef: ref,
-        },
-      );
-    }
-
-    try {
-      final r = await session.upsertCellKeyed(
-        id,
-        build,
+    return _answer(
+      () => session.upsertCellKeyed(
+        _cellId(day),
+        (existing) => source == null
+            ? _said(c, value, date, day, existing)
+            : _ofSource(c, value, date, day, source, note, existing),
         idempotencyKey: c.key,
         source: c.source,
-      );
+      ),
+      refused: c.correction ? kMoodNotSaid : kMoodDayTaken,
+    );
+  }
+
+  Cell? _ofSource(
+    KindWriteContext c,
+    int value,
+    DateTime date,
+    String day,
+    SourceRecordRef source,
+    String? note,
+    Cell? existing,
+  ) {
+    final ref = _refOf(source);
+    final text = note?.trim() ?? '';
+    // A create never writes over the day's mood: only the person's
+    // "replace" (an update) does. The row's own retry goes on: the gate
+    // answers its key as a duplicate.
+    if (c.op == WriteOp.create &&
+        existing != null &&
+        existing.data[kMoodSourceRef] != ref) {
+      return null;
+    }
+    final keptNote = existing?.data['note'];
+    return _cell(date, day, {
+      // A replace keeps what the mood screen added (factors, gratitude)
+      // and the day's words when the entry has none.
+      if (existing != null)
+        for (final k in const ['factors', 'gratitude'])
+          if (existing.data[k] != null) k: existing.data[k],
+      'value': value,
+      if (text.isNotEmpty)
+        'note': text
+      else if (keptNote is String && keptNote.trim().isNotEmpty)
+        'note': keptNote,
+      'source': source.sourceId,
+      kMoodSourceRef: ref,
+    });
+  }
+
+  /// A mood said in the chat. As the quick capture writes it: only the value
+  /// is told, so the day's words and factors stay and the mood it replaces is
+  /// kept under it. A correction changes nothing but the value.
+  Cell? _said(
+    KindWriteContext c,
+    int value,
+    DateTime date,
+    String day,
+    Cell? existing,
+  ) {
+    if (c.correction) {
+      return existing == null || !_isSaid(existing)
+          ? null
+          : existing.copyWith(data: {...existing.data, 'value': value});
+    }
+    if (c.op == WriteOp.create && existing != null) {
+      // Its own retry: the gate answers the key as a duplicate.
+      return existing.data[kMoodSaidRecord] == c.recordId ? existing : null;
+    }
+    return _cell(
+      date,
+      day,
+      moodDataReplacing(existing, {
+        if (existing != null)
+          for (final k in const ['note', 'gratitude', 'factors'])
+            if (existing.data[k] != null) k: existing.data[k],
+        'value': value,
+        'source': kStoryEntrySource,
+        if (c.op == WriteOp.create) kMoodSaidRecord: c.recordId,
+      }),
+    );
+  }
+
+  Cell _cell(DateTime date, String day, Map<String, Object?> data) => Cell(
+    id: _cellId(day),
+    family: CellFamily.measurement,
+    domain: LifeDomain.health,
+    kind: 'mood',
+    label: 'Ruh hali',
+    occurredAt: DateTime(date.year, date.month, date.day),
+    recordedAt: _clock(),
+    provenance: Provenance.userStated,
+    data: data,
+  );
+
+  static bool _isSaid(Cell cell) => cell.data['source'] == kStoryEntrySource;
+
+  @override
+  Future<WriteResult> removeMood(
+    KindWriteContext c, {
+    required String day,
+  }) async {
+    final store = _store();
+    if (store == null) return _noGate;
+    final session = store.session;
+    if (session.ownerRef != c.ownerRef) return _foreign;
+    return _answer(
+      () => session.removeCellKeyed(
+        _cellId(day),
+        _isSaid,
+        idempotencyKey: c.key,
+        source: c.source,
+      ),
+      refused: kMoodNotSaid,
+    );
+  }
+
+  /// Runs one gate write; [refused] is the error of a refusal decided on the
+  /// cell stored at the write.
+  static Future<WriteResult> _answer(
+    Future<WriteResult?> Function() write, {
+    required String refused,
+  }) async {
+    try {
+      final r = await write();
       if (r == null) return _noGate;
       if (r.status == WriteStatus.rejected && r.error == kCellKeyedRefused) {
-        return const WriteResult(
-          status: WriteStatus.rejected,
-          error: kMoodDayTaken,
-        );
+        return WriteResult(status: WriteStatus.rejected, error: refused);
       }
       return r;
     } on StateError catch (e) {
@@ -150,11 +231,13 @@ class GateMoodEntryPort implements MoodEntryPort {
       day: day,
       value: v.toInt(),
       source: _parseRef(cell.data[kMoodSourceRef]),
+      said: _isSaid(cell),
     );
   }
 }
 
-/// Binds the port; the measure kind then tells and writes a source's mood.
+/// Binds the port; the measure kind then tells and writes a source's mood and
+/// a said one.
 void bindMoodEntryPort() {
   MoodEntryPorts.current = GateMoodEntryPort();
 }

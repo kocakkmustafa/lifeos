@@ -570,6 +570,9 @@ class StripWords {
       BodyKind.kindId when e is BodyRecord => l.stripAlreadySaved(
         quantity(Quantity(e.entry.value, e.entry.unit)),
       ),
+      MeasureKind.kindId when e is SavedMoodRecord => l.stripAlreadySaved(
+        quantity(Quantity(e.mood.value.toDouble(), MeasureType.mood.unit)),
+      ),
       // A task's title and a routine's name are the person's own words.
       TaskKind.kindId || RoutineKind.kindId when e.summary.trim().isNotEmpty =>
         l.stripAlreadySaved(e.summary.trim()),
@@ -597,7 +600,10 @@ class StripWords {
   }
 
   /// False when the kind's writer refuses a second record beside a saved one.
-  bool offersKeepBoth(String kindId) => !_oneRecordKinds.contains(kindId);
+  /// [p]: a day has one mood.
+  bool offersKeepBoth(String kindId, [Proposal? p]) =>
+      !_oneRecordKinds.contains(kindId) &&
+      !(p is MeasureProposal && p.type == MeasureType.mood);
 
   /// False when a replace would write only part of what the card shows: a
   /// thing of the same name takes only a warranty date, so it is not offered

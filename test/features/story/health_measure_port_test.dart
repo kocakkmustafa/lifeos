@@ -398,77 +398,74 @@ void main() {
     expect((await totals())['water.day'], {'ml': 2000});
   });
 
-  test(
-    'measures without a row in this family are refused, nothing written',
-    () async {
-      final port = HealthMeasurePort(HealthEntryWrites(executor: () => cut));
-      final c = KindWriteContext(
+  test('the mood has its own store and is refused here, as is a count of steps '
+      'or caffeine read from a source; nothing written', () async {
+    final port = HealthMeasurePort(HealthEntryWrites(executor: () => cut));
+    final c = KindWriteContext(
+      ownerRef: owner(),
+      key: 'k-steps',
+      recordId: 'r-steps',
+      source: WriteSource.import,
+      occurredAt: now,
+      gate: gate,
+    );
+    for (final t in [
+      MeasureType.caffeine,
+      MeasureType.steps,
+      MeasureType.mood,
+    ]) {
+      final r = await port.writeEntry(
+        c,
+        type: t,
+        value: Quantity(3, t.unit),
+        day: yesterday,
+      );
+      expect(r.status, WriteStatus.rejected, reason: t.name);
+    }
+    final update = await port.writeEntry(
+      KindWriteContext(
         ownerRef: owner(),
-        key: 'k-steps',
-        recordId: 'r-steps',
+        key: 'k-upd',
+        recordId: 'r-upd',
         source: WriteSource.ui,
         occurredAt: now,
         gate: gate,
-      );
-      for (final t in [
-        MeasureType.caffeine,
-        MeasureType.steps,
-        MeasureType.mood,
-        MeasureType.workout,
-      ]) {
-        final r = await port.writeEntry(
-          c,
-          type: t,
-          value: Quantity(3, t.unit),
-          day: yesterday,
-        );
-        expect(r.status, WriteStatus.rejected, reason: t.name);
-      }
-      final update = await port.writeEntry(
-        KindWriteContext(
-          ownerRef: owner(),
-          key: 'k-upd',
-          recordId: 'r-upd',
-          source: WriteSource.ui,
-          occurredAt: now,
-          gate: gate,
-          op: WriteOp.update,
-          replaces: 'r-old',
-        ),
-        type: MeasureType.water,
-        value: const Quantity(200, 'ml'),
-        day: yesterday,
-      );
-      expect(update.error, 'not offered');
-      final noGate = HealthMeasurePort(HealthEntryWrites(executor: () => null));
-      expect(kMeasureNoGate, kHealthEntryNoGate);
-      final ng = await MeasureWriter(noGate).write(
-        item(
-              proposeStory(story('dün 200 ml su içtim'), kinds.all, now: now),
-              MeasureType.water,
-            ).proposal
-            as MeasureProposal,
-        c,
-      );
-      expect(ng.status, StoryWriteStatus.noGate);
-      final wrongUnit = await port.writeEntry(
-        c,
-        type: MeasureType.water,
-        value: const Quantity(2, 'l'),
-        day: yesterday,
-      );
-      expect(wrongUnit.error, 'unit');
-      final badDay = await port.writeEntry(
-        c,
-        type: MeasureType.water,
-        value: const Quantity(200, 'ml'),
-        day: 'dün',
-      );
-      expect(badDay.status, WriteStatus.rejected);
-      expect(Hive.box<Map>(HealthEntryStore.boxName).isEmpty, isTrue);
-      expect(await _rows(exec), isEmpty);
-    },
-  );
+        op: WriteOp.update,
+        replaces: 'r-old',
+      ),
+      type: MeasureType.water,
+      value: const Quantity(200, 'ml'),
+      day: yesterday,
+    );
+    expect(update.error, 'not offered');
+    final noGate = HealthMeasurePort(HealthEntryWrites(executor: () => null));
+    expect(kMeasureNoGate, kHealthEntryNoGate);
+    final ng = await MeasureWriter(noGate).write(
+      item(
+            proposeStory(story('dün 200 ml su içtim'), kinds.all, now: now),
+            MeasureType.water,
+          ).proposal
+          as MeasureProposal,
+      c,
+    );
+    expect(ng.status, StoryWriteStatus.noGate);
+    final wrongUnit = await port.writeEntry(
+      c,
+      type: MeasureType.water,
+      value: const Quantity(2, 'l'),
+      day: yesterday,
+    );
+    expect(wrongUnit.error, 'unit');
+    final badDay = await port.writeEntry(
+      c,
+      type: MeasureType.water,
+      value: const Quantity(200, 'ml'),
+      day: 'dün',
+    );
+    expect(badDay.status, WriteStatus.rejected);
+    expect(Hive.box<Map>(HealthEntryStore.boxName).isEmpty, isTrue);
+    expect(await _rows(exec), isEmpty);
+  });
 }
 
 Future<List<JournalEntry>> _rows(DriftJournalExecutor exec) async => [

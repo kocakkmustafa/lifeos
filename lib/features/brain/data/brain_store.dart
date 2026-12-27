@@ -57,6 +57,16 @@ final class BrainStore {
   /// The open store of the brain database; null when none is open.
   static BrainStore? bound;
 
+  /// Opens the store of the brain database when none is open yet (bound at
+  /// start); it does nothing while the data is being erased.
+  static void Function()? opener;
+
+  /// [bound], opened first when nothing has read it since the start.
+  static BrainStore? get current {
+    if (bound == null) opener?.call();
+    return bound;
+  }
+
   BrainStore._(
     this._repository,
     this._index,
@@ -342,13 +352,14 @@ final class BrainStore {
   void dispose() {
     _disposed = true;
     _generation++;
+    // A disposed store refuses every session: the next asker opens a new one.
+    if (identical(bound, this)) bound = null;
   }
 
   /// Disposal revokes synchronously; a database owner also awaits real IO before
   /// closing/unlinking. It must not wait for an unrelated AI response.
   Future<void> close() async {
     dispose();
-    if (identical(bound, this)) bound = null;
     if (_repository case final DriftBrainRepository r) {
       BrainRows.unbind(r.database);
     }
@@ -472,6 +483,34 @@ final class BrainSession {
           .copyWith(
             data: {...cell.data, BrainCellOwnership.ownerKey: _financeOwnerRef},
           ),
+      idempotencyKey: idempotencyKey,
+      source: source,
+    );
+  });
+
+  /// L2-156 — takes the cell [logicalId] out as ONE journaled deletion under
+  /// [idempotencyKey], which an undo puts back. [allowed] sees the cell
+  /// stored now and answers whether it may go (`rejected` with
+  /// [kCellKeyedRefused] otherwise). Null when the gate is not bound.
+  Future<WriteResult?> removeCellKeyed(
+    String logicalId,
+    bool Function(Cell current) allowed, {
+    required String idempotencyKey,
+    WriteSource source = WriteSource.ui,
+  }) => _write(() async {
+    final view = _view();
+    final now = await view.current(logicalId);
+    if (now != null && !allowed(view.toLogical(now))) {
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: kCellKeyedRefused,
+      );
+    }
+    return BrainSessionWrites.deleteCellKeyed(
+      _store._repository,
+      logicalId: logicalId,
+      ownerRef: _financeOwnerRef,
+      ids: [for (final c in await view.forms(logicalId)) c.id],
       idempotencyKey: idempotencyKey,
       source: source,
     );

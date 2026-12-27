@@ -93,7 +93,7 @@ class _Moods implements TxFamily, MeasureEntryPort, MoodEntryPort {
     KindWriteContext c, {
     required int value,
     required String day,
-    required SourceRecordRef source,
+    SourceRecordRef? source,
     String? note,
   }) => writeEntry(
     c,
@@ -101,6 +101,10 @@ class _Moods implements TxFamily, MeasureEntryPort, MoodEntryPort {
     value: Quantity(value.toDouble(), MeasureType.mood.unit),
     day: day,
   );
+
+  @override
+  Future<WriteResult> removeMood(KindWriteContext c, {required String day}) =>
+      throw UnimplementedError();
 
   @override
   Future<SavedMood?> moodOn(String ownerRef, String day) async => null;
