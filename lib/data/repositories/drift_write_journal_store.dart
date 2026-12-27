@@ -160,6 +160,13 @@ class DriftWriteJournalStore {
     _db.writeJournals,
   )..where((t) => t.ownerRef.equals(ownerRef))).go();
 
+  /// Everything, also rows that name no owner and the marks of done steps.
+  /// Only for an erase after which nobody has records on this phone.
+  Future<void> deleteAll() => _db.transaction(() async {
+    await _db.delete(_db.writeJournals).go();
+    await _db.delete(_db.writeJournalSteps).go();
+  });
+
   /// The row names [recordId] among several records.
   static Expression<bool> _names($WriteJournalsTable t, String recordId) {
     const edge = Constant(kJournalIdSeparator);

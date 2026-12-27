@@ -91,6 +91,23 @@ class ResyncBackupStore {
     await box.flush();
   }
 
+  /// Removes the copies of [scope]; the ones of others stay. Throws when a
+  /// file is on the disk that cannot be opened, as `TodayFocusBox.clearScope`.
+  static Future<int> clearScope(String scope) async {
+    if (!Hive.isBoxOpen(boxName)) {
+      if (!await Hive.boxExists(boxName)) return 0;
+      if (!await EncryptedBoxOpener.isCommitted(boxName)) {
+        throw const HiveWipeIncomplete(1);
+      }
+    }
+    final box = await _open();
+    if (!box.containsKey(scope)) return 0;
+    await box.delete(scope);
+    await box.compact();
+    if (box.containsKey(scope)) throw const HiveWipeIncomplete(1);
+    return 1;
+  }
+
   /// Doğrula-sonra-sil göçü (idempotent): eski kopyası olan her kapsam için
   /// şifreli kutuya yaz → geri oku → eşitse VE kutu defterde şifreli
   /// kayıtlıysa eski kopyayı sil. Şifreli kutuda kapsam kaydı zaten varsa o

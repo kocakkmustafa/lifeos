@@ -828,6 +828,8 @@ void main() {
     _Observation run, {
     required String ownerRef,
     required String scope,
+    // L2-225: reminders and the widget show the guest's records too.
+    bool clearsOutsideApp = false,
   }) {
     // Shared database file and every shared key survive.
     expect(run.after.dbFileExists, isTrue);
@@ -836,11 +838,15 @@ void main() {
       'close-database',
       'delete-database',
       'reset-keys',
-      'clear-widget',
-      'cancel-notifications',
       'hive-scope',
     ]) {
       expect(run.callbacks, isNot(contains(legacy)));
+    }
+    for (final outside in ['clear-widget', 'cancel-notifications']) {
+      expect(
+        run.callbacks,
+        clearsOutsideApp ? contains(outside) : isNot(contains(outside)),
+      );
     }
     expect(run.platformCalls, isEmpty);
     // SQL: only the owner's finance row is removed.
@@ -1434,9 +1440,19 @@ void main() {
         run,
         ownerRef: FinanceOwnerRefs.guest,
         scope: ScopeService.guestScope,
+        clearsOutsideApp: true,
       );
     },
   );
+
+  test('the guest area is not erased while somebody is signed in', () async {
+    ScopeService.setCurrentUserId(null);
+    final run = await runAccountOperation(
+      operation: (service) => service.wipeLocalDevice(documentsDir: dbDir),
+    );
+    expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+    expectUntouched(run);
+  });
 
   for (final mismatch in [
     ('another account', 'user-b', 'user-a'),
@@ -2378,6 +2394,7 @@ void main() {
 
     test('guest erasure removes only the guest scope key', () async {
       final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(), // a guest: nobody is signed in
         operation: (service) async {
           ScopeService.setCurrentUserId(null);
           return service.wipeLocalDevice(userId: null);

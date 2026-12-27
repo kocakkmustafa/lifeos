@@ -129,6 +129,30 @@ final class FinanceOwnerPurge {
     return deleted;
   }
 
+  /// Does a finance box hold a row of another named owner? Rows without an
+  /// owner (the unclaimed archive) do not count.
+  static Future<bool> boxesHoldOthers(String ownerRef) async {
+    for (final name in _rowBoxes) {
+      final box = await _openMap(name);
+      for (final row in box.values) {
+        final owner = row[FinanceOwnerEnvelope.key];
+        if (owner is String && owner.isNotEmpty && owner != ownerRef) {
+          return true;
+        }
+      }
+    }
+    final own = FinanceOwnerEnvelope.qualifiedKey(ownerRef, '');
+    for (final name in _keyedBoxes) {
+      final box = name == financePrefsBoxName
+          ? await _openDynamic(name)
+          : await _openMap(name);
+      if (box.keys.any((k) => '$k'.startsWith('o:') && !'$k'.startsWith(own))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   static Future<int> _deleteAndCompact(
     Box<dynamic> box,
     List<dynamic> keys,

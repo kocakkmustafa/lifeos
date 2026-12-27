@@ -11,6 +11,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/search/meaning_forget_debts.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
+import 'package:lifeos/data/repositories/onboarding_repository.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
@@ -25,15 +26,21 @@ import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
+import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
+import 'package:lifeos/core/storage/one_per_person_boxes.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/private_preferences_erasure.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
+import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
@@ -306,8 +313,8 @@ final class _OwnerPurgePlan {
     }
     // Local-only entry: the requested target must be exactly the current
     // scope (an account must also be the authenticated user).
-    if (requestedUserId != current) return null;
-    if (current != null &&
+    // L2-225: nobody signed in for the guest area.
+    if (requestedUserId != current ||
         container.read(authServiceProvider).currentUser?.id != current) {
       return null;
     }
@@ -320,6 +327,16 @@ final class _OwnerPurgePlan {
     if (BackupLifecycle.isWiping ||
         revision != BackupLifecycle.revision ||
         ScopeService.currentUserId() != userId) {
+      throw const AccountOwnerPurgeUnavailable();
+    }
+  }
+
+  /// L2-225: the guest area is erased only while nobody is signed in. Asked
+  /// again inside the wipe, right before the first record goes.
+  void checkStillGuest(ProviderContainer container) {
+    if (userId == null &&
+        (ScopeService.currentUserId() != null ||
+            container.read(authServiceProvider).currentUser != null)) {
       throw const AccountOwnerPurgeUnavailable();
     }
   }
@@ -490,8 +507,13 @@ class AccountDeletionService {
     throw failure;
   }
 
-  Future<int> _purgeScopeData(String scope) =>
-      _purgeScopeDataOverride?.call(scope) ?? HiveService.clearScopeData(scope);
+  Future<int> _purgeScopeData(String scope) async {
+    final override = _purgeScopeDataOverride;
+    if (override != null) return override(scope);
+    final removed = await HiveService.clearScopeData(scope);
+    // Last: a file of copies that can not be opened keeps no record alive.
+    return removed + await ResyncBackupStore.clearScope(scope);
+  }
 
   /// LIFE-224: hesabın rıza geçmişi (olaylar + eşitleme kaydı) hesapla birlikte
   /// silinir; başka hesapların ve hesapsız kanıtların olayları kalır.
@@ -561,27 +583,52 @@ class AccountDeletionService {
   /// somebody's only copy: it always stays, and the old backup folder goes only
   /// when no other account has data on this phone. Temporary files and
   /// set-aside folders that cannot be deleted are tried again at every start.
-  Future<void> _eraseLeftoverFiles(
+  ///
+  /// Returns whether anybody else has records on this phone.
+  Future<bool> _eraseLeftoverFiles(
     _OwnerPurgePlan plan,
     Directory? documentsDir,
   ) async {
     final support = _supportDirOverride ?? documentsDir;
-    final othersHaveData =
+    final others = await _othersHaveData(plan);
+    final keepBackups =
+        others ||
         await SetAsideFolders.anyUnproven(
           documentsDir: documentsDir,
           supportDir: support,
-        ) ||
-        await _othersHaveData(plan);
+        );
     await AppTempFiles.eraseListed(cacheDir: _tempDirFor(documentsDir));
     await SetAsideFolders.eraseForOwner(
       documentsDir: documentsDir,
       supportDir: support,
     );
-    if (!othersHaveData) {
+    if (!keepBackups) {
       await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
       await LegacyBackupCleanup.deleteLeftoverSource(
         documentsDir: documentsDir,
       );
+    }
+    return others;
+  }
+
+  /// L2-225: what the guest leaves in places that name no owner: gratitude
+  /// lines, personal choices, the rest of the undo history, and that the first
+  /// setup was done. The app then begins as on its first start. The age
+  /// declaration stays: erasing must not open the age lock. So do the consent
+  /// decisions, kept as proof.
+  Future<void> _eraseGuestTraces() async {
+    await const GratitudeJournalStore().deleteAll();
+    await PrivatePreferencesErasure.wipeGuest();
+    final db = _container.read(appDatabaseProvider);
+    await DriftWriteJournalStore(db).deleteAll();
+    await OnboardingRepository(db).forget();
+  }
+
+  /// Reminders planned with the phone and the home-screen widget: they show
+  /// what the records said and outlive them.
+  Future<void> _clearOutsideApp() async {
+    for (final clear in [_cancelNotifications, _clearWidget]) {
+      await clear().timeout(clearLimit, onTimeout: () {});
     }
   }
 
@@ -659,6 +706,12 @@ class AccountDeletionService {
             .get();
         if (rows.isNotEmpty) return true;
       }
+      // L2-225: for the guest also decides what names no owner.
+      if (plan.userId == null &&
+          (await FinanceOwnerPurge.boxesHoldOthers(plan.financeOwnerRef) ||
+              await OnePerPersonBoxes.holdAccounts())) {
+        return true;
+      }
       final store = _container.read(brainStoreProvider);
       return await store.hasOtherOwners(plan.financeOwnerRef);
     } catch (_) {
@@ -678,6 +731,7 @@ class AccountDeletionService {
     _OwnerPurgePlan plan,
     Directory? documentsDir,
   ) => BackupLifecycle.wipe(() async {
+    plan.checkStillGuest(_container);
     // L2-190: the consent record goes with the records below; the deletion
     // the outside meaning service owes for it is kept and asked for after.
     await MeaningForgetDebts.noteOwner(plan.scope);
@@ -686,6 +740,7 @@ class AccountDeletionService {
       documentsDir: documentsDir,
       database: () => _container.read(appDatabaseProvider),
     );
+    if (plan.userId == null) await OnePerPersonBoxes.open();
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
     removed += await _purgeScopeData(plan.scope);
     final userId = plan.userId;
@@ -694,7 +749,8 @@ class AccountDeletionService {
       throw StateError('consent history purge was not confirmed');
     }
     if (userId != null) await UsageStateStore.forget(userId);
-    await _eraseLeftoverFiles(plan, documentsDir);
+    final others = await _eraseLeftoverFiles(plan, documentsDir);
+    if (userId == null && !others) await _eraseGuestTraces();
     final failed = await _dropStaleRollbackPoint(documentsDir);
     return (removed: removed, rollbackPointFailed: failed);
   });
@@ -719,9 +775,7 @@ class AccountDeletionService {
     // swallow their own failures without logging content.
     // The remote account is gone by now: a plugin that never answers must not
     // hold the wipe.
-    for (final clear in [_cancelNotifications, _clearWidget]) {
-      await clear().timeout(clearLimit, onTimeout: () {});
-    }
+    await _clearOutsideApp();
     final userId = plan.userId;
     if (userId != null) await _deleteSyncKeys(userId);
     return SecureWipeService.wipeAllData(
@@ -920,9 +974,7 @@ class AccountDeletionService {
     // names and cannot be told apart by owner here. The remaining owner's
     // reminders are scheduled again when the scope follows the sign-out
     // (account_rows_follow rehydrates them).
-    for (final clear in [_cancelNotifications, _clearWidget]) {
-      await clear().timeout(clearLimit, onTimeout: () {});
-    }
+    await _clearOutsideApp();
     final purged = await _purgeLocal(plan, documentsDir);
     try {
       await _setWipeMarker(_wipeMarkerCompleted);
@@ -1064,6 +1116,28 @@ class AccountDeletionService {
     }
   }
 
+  /// Every private provider starts anew on reopened databases, as after a
+  /// transfer. Never the reason an erase counts as failed.
+  Future<void> _forgetInMemory() async {
+    for (final step in [
+      PrivateDataResources.closeAll,
+      PrivateDataResources.reopenAll,
+    ]) {
+      try {
+        await step();
+      } catch (error) {
+        debugPrint('Guest erasure: stores not reopened (${error.runtimeType})');
+      }
+    }
+    PrivateDataResources.invalidateAll();
+    // Whoever signed in meanwhile was not heard: the app does not listen
+    // during a wipe, and their next record would be written as the guest's.
+    final signedIn = _container.read(authServiceProvider).currentUser?.id;
+    if (signedIn != ScopeService.currentUserId()) {
+      await AccountSwitchBarrier.switchTo(signedIn);
+    }
+  }
+
   /// Local-only owner-targeted purge of the CURRENT scope ([userId] must be
   /// exactly the current account, or null for the guest area).
   Future<LocalWipeReceipt> wipeLocalDevice({
@@ -1088,7 +1162,21 @@ class AccountDeletionService {
       plan.checkBeforeIrreversible();
       final providerCredentials = await _requireProviderCredentialsRemoved();
       plan.checkBeforeIrreversible();
-      final purged = await _purgeLocal(plan, documentsDir);
+      final guest = plan.userId == null;
+      if (guest) {
+        await _clearOutsideApp();
+        plan.checkBeforeIrreversible();
+      }
+      final ({int removed, bool rollbackPointFailed}) purged;
+      try {
+        purged = await _purgeLocal(plan, documentsDir);
+        // Once more: a change of the records may have written them again.
+        if (guest) await _clearOutsideApp();
+      } finally {
+        // The app goes on: what it holds in memory of the records goes too,
+        // and what is left after a failure is read again.
+        if (guest) await _forgetInMemory();
+      }
       return LocalWipeReceipt(
         databaseFilesDeleted: 0,
         secureKeysCleared: false,
