@@ -259,7 +259,7 @@ void main() {
       expect(find.byKey(const ValueKey('nehir-degisimler')), findsOneWidget);
       expect(find.text('Bu aralıkta 6 günde kayıt var'), findsOneWidget);
       // İçgörü satırı başına tam bir kaynak ve bir güven çipi (+ 1 sayım satırı).
-      expect(find.text('UYKU × RUH HALI'), findsOneWidget);
+      expect(find.text('UYKU × RUH HÂLI'), findsOneWidget);
       expect(find.text('Olası ilişki (nedensel değil)'), findsOneWidget);
       // L2-098: the shared data has 16 matched days (a card needs 14); the
       // week above still counts only its own 6 days.
@@ -300,7 +300,7 @@ void main() {
         expect(find.byKey(const ValueKey('nehir-degisimler')), findsNothing);
         expect(find.byKey(const ValueKey('degisim-kaynak')), findsNothing);
         expect(find.text('Olası ilişki (nedensel değil)'), findsNothing);
-        expect(find.text('UYKU × RUH HALI'), findsOneWidget);
+        expect(find.text('UYKU × RUH HÂLI'), findsOneWidget);
 
         // Varsayılan (bayrak parametresi verilmeden) kapalı derlemede AYNI ağaç.
         await t.pumpWidget(

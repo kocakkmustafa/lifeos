@@ -96,7 +96,7 @@ class StudyTemplates {
           source: 'Albulescu P et al. (2022) — PLOS ONE',
           level: EvidenceLevel.systematicReview,
           finding:
-              'Mikro aralar enerjiyi artırır (d=0.36) ve yorgunluğu azaltır (d=0.35); genel performans etkisi anlamlı değil.',
+              'Mikro aralar enerjiyi artırır (d=0,36) ve yorgunluğu azaltır (d=0,35); genel performans etkisi anlamlı değil.',
           url: 'https://doi.org/10.1371/journal.pone.0272460',
         ),
       ],
@@ -112,8 +112,8 @@ class StudyTemplates {
 
   static final _ninetyMinUltradian = const PresetTemplate(
     id: '90min_ultradian',
-    title: '90 dk Ultradian Ritim',
-    subtitle: 'Beyin doğal döngüsü · Tony Schwartz',
+    title: '90 dk Ultradiyen Ritim',
+    subtitle: 'Beynin doğal döngüsü · Tony Schwartz',
     description:
         '90 dk yoğun odak + 20-30 dk mola. Beynin doğal aktivite döngüsü. '
         'Günde 2-4 blok.',
@@ -142,7 +142,7 @@ class StudyTemplates {
           'Uyanık performansın gece NREM-REM döngüsünü yansıttığı veya "tam 90 dakika" iddiası güçlü kanıtla desteklenmez. Sabit zamanlayıcı yerine biyolojik ipuçlarını (yorgunluk, dikkat dağılması) izlemek daha kanıta dayalıdır.',
     ),
     items: [
-      TemplateItem(name: '🧠 90 dk', detail: 'Derin iş — flow hedefi'),
+      TemplateItem(name: '🧠 90 dk', detail: 'Derin iş — akış hedefi'),
       TemplateItem(name: '🚶 25-30 dk', detail: 'Yürüyüş + protein atıştırma'),
       TemplateItem(name: 'Blok 2-4', detail: 'Günde toplam 2-4 blok'),
       TemplateItem(name: 'Gün sonu', detail: 'En zor 5-8 saat derin iş tamamlandı'),
@@ -151,19 +151,16 @@ class StudyTemplates {
 
   static final _flowmodoro = const PresetTemplate(
     id: 'flowmodoro',
-    title: 'Flowmodoro — Flow Korumalı',
+    title: 'Flowmodoro — Akış Korumalı',
     subtitle: 'Mihaly Csikszentmihalyi · esnek',
     description:
-        'Pomodoro\'nun esnek versiyonu. Timer kullanma — flow\'a girdiğin '
-        'sürece çalış. Doğal çıkış noktasında 5-15 dk mola ver.',
+        "Pomodoro'nun esnek versiyonu. Zamanlayıcı kullanma — akışta kaldığın sürece çalış. Doğal çıkış noktasında 5-15 dk mola ver.",
     rationale:
-        'Flow araştırmaları (Csikszentmihalyi): timer flow\'u bozabilir. '
-        'Yaratıcı/programlama gibi flow-dependent işler için klasik '
-        'pomodoro karşı-üretken. Doğal döngü daha verimli.',
+        'Akış araştırmaları (Csikszentmihalyi): zamanlayıcı akışı bozabilir. Yaratıcı/programlama gibi akış gerektiren işlerde klasik pomodoro ters etki yapabilir. Doğal döngü daha verimli.',
     icon: Icons.water_outlined,
     domain: TemplateDomain.pomodoro,
     difficulty: TemplateDifficulty.advanced,
-    duration: 'Esnek (flow süresine bağlı)',
+    duration: 'Esnek (akış süresine bağlı)',
     metadata: {'timer': false, 'flow_dependent': true},
     evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
@@ -183,12 +180,12 @@ class StudyTemplates {
         ),
       ],
       caveat:
-          'Flowmodoro, Pomodoro\'nun akış-duyarlı varyantı (flow bozulana kadar çalış, sonra mola). Bu tekniği DOĞRUDAN test eden hakemli RCT YOK. İki bileşeninin (flow + molaların dikkat yenilemesi) ayrı ayrı temeli var ama bütünün etkinliği kontrollü sınanmadı. Popüler verimlilik bloglarının iddialarını bilimsel kanıtla eşdeğer tutma.',
+          "Flowmodoro, Pomodoro'nun akış-duyarlı varyantı (akış bozulana kadar çalış, sonra mola). Bu tekniği DOĞRUDAN test eden hakemli RKÇ YOK. İki bileşeninin (akış + molaların dikkat yenilemesi) ayrı ayrı temeli var ama bütünün etkinliği kontrollü sınanmadı. Popüler verimlilik bloglarının iddialarını bilimsel kanıtla eşdeğer tutma.",
       safety:
           'Genel nüfus için güvenli. Kesintisiz uzun seanslar yorgunluk/göz/postür sorununa yol açabilir; "akışı koruma" molasız çalışmanın gerekçesi olmamalı.',
     ),
     items: [
-      TemplateItem(name: '🌊 Flow\'a gir', detail: 'Zaman bilinci olmadan çalış'),
+      TemplateItem(name: '🌊 Akışa gir', detail: 'Zaman bilinci olmadan çalış'),
       TemplateItem(
         name: 'Doğal çıkış',
         detail: 'İhtiyaç hissedince dur',
@@ -204,12 +201,9 @@ class StudyTemplates {
     title: 'Animedoro — Ödül Tabanlı',
     subtitle: 'Öğrenciler için motivasyon protokolü',
     description:
-        '40-60 dk çalışma + 20 dk dizi/anime bölümü. Ödül uzun ve net = '
-        'motivasyon. Gen-Z öğrenciler için viral oldu.',
+        '40-60 dk çalışma + 20 dk dizi/anime bölümü. Ödül uzun ve net = motivasyon. Z kuşağı öğrenciler arasında çok yayıldı.',
     rationale:
-        '"Premack principle" — yüksek olasılıklı davranış (dizi) düşük '
-        'olasılıklı davranışı (ders) pekiştirir. Önceden net bir ödül '
-        'dopamine sistemi çalışır. Sınırlı süreli kullan (sınav haftası).',
+        '"Premack ilkesi" — yüksek olasılıklı davranış (dizi) düşük olasılıklı davranışı (ders) pekiştirir. Önceden belli olan net bir ödül dopamin sistemini çalıştırır. Sınırlı süreli kullan (sınav haftası).',
     icon: Icons.movie_outlined,
     domain: TemplateDomain.pomodoro,
     difficulty: TemplateDifficulty.beginner,
@@ -239,14 +233,14 @@ class StudyTemplates {
         ),
       ],
       caveat:
-          'Animedoro\'yu DOĞRUDAN test eden RCT YOK. Yapılandırılmış molaların dikkat faydası için sınırlı deneysel destek var ama uzun ödül molası (~20-45 dk dizi) odaktan kopuşu DERİNLEŞTİRİP yeniden çalışmaya dönüşü zorlaştırabilir. Popüler internet trendi olması bilimsel doğrulama anlamına gelmez.',
+          "Animedoro'yu DOĞRUDAN test eden RKÇ YOK. Yapılandırılmış molaların dikkat faydası için sınırlı deneysel destek var ama uzun ödül molası (~20-45 dk dizi) odaktan kopuşu DERİNLEŞTİRİP yeniden çalışmaya dönüşü zorlaştırabilir. Popüler internet trendi olması bilimsel doğrulama anlamına gelmez.",
       safety:
           'Uzun ödül molasının (20-45 dk dizi) çalışma ritmine zarar verip vermediğini kişisel izle. Ödül çerçevesi dizi-bağımlılığı veya erteleme davranışıyla etkileşebilir; risk bireye göre değişir.',
     ),
     items: [
-      TemplateItem(name: '📚 40-60 dk çalışma', detail: 'Hiçbir distraction yok'),
+      TemplateItem(name: '📚 40-60 dk çalışma', detail: 'Dikkat dağıtan hiçbir şey yok'),
       TemplateItem(name: '📺 20 dk anime/dizi', detail: '1 bölüm'),
-      TemplateItem(name: 'Tekrar', detail: '3-5 cycle'),
+      TemplateItem(name: 'Tekrar', detail: '3-5 döngü'),
     ],
   );
 
@@ -300,7 +294,7 @@ class StudyTemplates {
         ),
       ],
       caveat:
-          'Toplam çalışma süresi eşit tutulsa bile dağıtılmış pratik, toplu çalışmayı (cramming) geçer. Kısa vadeli sınavlarda fayda daha az belirgindir; planlamayı sınavdan haftalar önce başlatmak gerekir.',
+          'Toplam çalışma süresi eşit tutulsa bile dağıtılmış pratik, toplu çalışmayı geçer. Kısa vadeli sınavlarda fayda daha az belirgindir; planlamayı sınavdan haftalar önce başlatmak gerekir.',
     ),
     items: [
       TemplateItem(name: 'Gün 0 (öğren)', detail: 'İlk karşılaşma'),
@@ -314,17 +308,12 @@ class StudyTemplates {
 
   static final _activeRecall = const PresetTemplate(
     id: 'active_recall',
-    title: 'Active Recall — Beyin Patlatma',
+    title: 'Aktif Hatırlama (Active Recall) — Aklındakileri Dök',
     subtitle: 'Pasif okuma yerine aktif geri çağırma',
     description:
-        'Bölümü oku → kitabı kapat → yazılı/sözlü anlat → boşlukları '
-        'kontrol et. Highlighting + tekrar okuma %10, recall %80 öğrenme '
-        'verir.',
+        'Bölümü oku → kitabı kapat → yazılı/sözlü anlat → boşlukları kontrol et. Altını çizme + tekrar okuma %10, aktif hatırlama %80 öğrenme verir.',
     rationale:
-        'Roediger & Karpicke (Science 2008): testing-effect. Geri çağırma '
-        'sinaptik bağları güçlendirir. Highlight \'ı bırak — aktif çağırma '
-        'çok daha güçlü. Tıp öğrencisi pasifte 70 saatte yapılan, aktif '
-        '20 saatte.',
+        'Roediger & Karpicke (Science 2008): test etkisi. Geri çağırma sinaptik bağları güçlendirir. Altını çizmeyi bırak — aktif çağırma çok daha güçlü. Bir tıp öğrencisinin pasif çalışarak 70 saatte yaptığı, aktif çalışarak 20 saatte yapılır.',
     icon: Icons.psychology_alt_outlined,
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
@@ -337,7 +326,7 @@ class StudyTemplates {
           source: 'Adesope OO et al. (2017) — Review of Educational Research',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '217 çalışma: pratik test (geri çağırma) tüm karşılaştırma koşullarından üstün; genel etki g=0.61.',
+              '217 çalışma: pratik test (geri çağırma) tüm karşılaştırma koşullarından üstün; genel etki g=0,61.',
           url:
               'https://journals.sagepub.com/doi/abs/10.3102/0034654316689306',
         ),
@@ -375,9 +364,7 @@ class StudyTemplates {
         'Boşlukları belirle · 4) Basitleştir + analoji ekle. Anlamadığını '
         'fark etmek için en güçlü test.',
     rationale:
-        'Richard Feynman: "Eğer bir 6 yaşına anlatamıyorsan, gerçekten '
-        'anlamamışsındır." Anlatım derin işlem (deep processing) '
-        'gerektirir → bilgi uzun vadeye geçer.',
+        'Richard Feynman: "Eğer 6 yaşındaki birine anlatamıyorsan, gerçekten anlamamışsındır." Anlatım derin işlem gerektirir → bilgi uzun vadeye geçer.',
     icon: Icons.school_outlined,
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
@@ -400,9 +387,9 @@ class StudyTemplates {
           '"Feynman tekniği" markası doğrudan test edilmemiştir; altındaki mekanizma (öz-açıklama / başkasına anlatma) orta düzey kanıta sahiptir. Ön bilgi olmadan yapılan açıklama kafa karışıklığı yaratabilir.',
     ),
     items: [
-      TemplateItem(name: '1. Konuyu yaz', detail: 'Boş kağıdın üstüne'),
+      TemplateItem(name: '1. Konuyu yaz', detail: 'Boş kâğıdın üstüne'),
       TemplateItem(
-        name: '2. 6 yaşına anlat',
+        name: '2. 6 yaşındaki birine anlat',
         detail: 'Jargon kullanma — basit kelimeler',
       ),
       TemplateItem(
@@ -439,7 +426,7 @@ class StudyTemplates {
           source: 'Brunmair M, Richter T (2019) — Psychological Bulletin',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '59 çalışma, 238 etki: iç içe (karışık) çalışma orta düzey genel fayda (g=0.42); benzer kategorileri ayırt etmede en etkili.',
+              '59 çalışma, 238 etki: iç içe (karışık) çalışma orta düzey genel fayda (g=0,42); benzer kategorileri ayırt etmede en etkili.',
           url: 'https://pubmed.ncbi.nlm.nih.gov/31556629/',
         ),
         Citation(
@@ -452,7 +439,7 @@ class StudyTemplates {
         ),
       ],
       caveat:
-          'Genel etki g≈0.42 (bazı alt-koşullarda daha yüksek). Çok fazla konuyu karıştırmak orta düzey öğrencilerde bilişsel aşırı yüklenmeye yol açabilir.',
+          'Genel etki g≈0,42 (bazı alt-koşullarda daha yüksek). Çok fazla konuyu karıştırmak orta düzey öğrencilerde bilişsel aşırı yüklenmeye yol açabilir.',
     ),
     items: [
       TemplateItem(name: 'Blok 1 (60 dk)', detail: 'Ders A'),
@@ -471,9 +458,7 @@ class StudyTemplates {
         'aktif tekrar + soru çözme. Gün 26-30: deneme sınavları + zayıf '
         'noktalar.',
     rationale:
-        'Cramming (tıkanırcasına çalışma) öğrenme değil unutma getirir. '
-        '30 günlük plan spaced repetition + active recall + interleaving '
-        'üçlüsünü kullanır. Uyku ve dinlenme şarttır.',
+        'Son dakikada yığılan çalışma öğrenme değil unutma getirir. 30 günlük plan aralıklı tekrar + aktif hatırlama + karışık çalışma üçlüsünü kullanır. Uyku ve dinlenme şarttır.',
     icon: Icons.event_note_outlined,
     domain: TemplateDomain.study,
     difficulty: TemplateDifficulty.intermediate,
@@ -493,13 +478,13 @@ class StudyTemplates {
         ),
       ],
       caveat:
-          'Plan kanıtı en güçlü iki tekniği (aralıklı tekrar + aktif geri çağırma) interleaving ile birleştirir; "cramming" öğrenme değil unutma getirir. Uyku ve dinlenme planın ayrılmaz parçasıdır.',
+          'Plan kanıtı en güçlü iki tekniği (aralıklı tekrar + aktif hatırlama) karışık çalışma ile birleştirir; son dakikada yığılan çalışma öğrenme değil unutma getirir. Uyku ve dinlenme planın ayrılmaz parçasıdır.',
     ),
     items: [
       TemplateItem(
         name: 'Faz 1: Gün 1-15',
         detail: 'Konu çalışma · 4-6 saat/gün',
-        note: 'Feynman + Active Recall. Anki cards oluştur.',
+        note: 'Feynman + aktif hatırlama. Anki kartları oluştur.',
       ),
       TemplateItem(
         name: 'Faz 2: Gün 16-25',

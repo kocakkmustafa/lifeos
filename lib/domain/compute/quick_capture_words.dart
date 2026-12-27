@@ -180,7 +180,7 @@ final _stepsWords = _kw(
   r'ad[ıi]m(?:[ıi](?:m[ıi])?|day[ıi]m|l[ıi]k)?|steps?|ad[ıi]msayar[ıi]?m?|pedometer',
 );
 final _moodWords = _kw(
-  r'mood|modum[ua]?|mod(?=\s*:?\s*[1-5](?![\d.,]))|ruh hali|ruh halim|moral|moralim',
+  r'mood|modum[ua]?|mod(?=\s*:?\s*[1-5](?![\d.,]))|ruh h[aâ]l[iİ]m?|moral|moralim',
 );
 // "4/5", "4 out of 5", "5 üzerinden 4": uygulamanın 1-5 ölçeği.
 final _moodOfFive = RegExp(

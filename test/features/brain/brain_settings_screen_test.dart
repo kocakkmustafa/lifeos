@@ -89,7 +89,7 @@ void main() {
       );
       expect(
         find.textContaining(
-          'İsteğe bağlı online AI yalnız her istekte onayladığın metni',
+          'İsteğe bağlı çevrimiçi AI yalnız her istekte onayladığın metni',
         ),
         findsOneWidget,
       );

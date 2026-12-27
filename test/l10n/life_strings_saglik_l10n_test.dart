@@ -55,7 +55,7 @@ const _old = <String, (String, String)>{
     'Your average sleep this period is {pct}% below your target.',
   ),
   'saglikStringsSleepInsightMeets': (
-    '{nights} kayıtlı gecenin ortalaması hedefin üzerinde.',
+    '{nights} kayıtlı gecenin ortalaması hedefinde ya da üzerinde.',
     'The average of {nights} recorded nights is at or above your target.',
   ),
   'saglikStringsHourUnit': ('sa', 'h'),

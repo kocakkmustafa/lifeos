@@ -19,7 +19,7 @@ import 'finans_a_harness.dart';
 
 final _screens = <String, Widget Function()>{
   'Finans ana': () => const FinanceScreen(),
-  'Hareketler': () => const FinanceTransactionsScreen(),
+  'İşlemler': () => const FinanceTransactionsScreen(),
   'Hareket ayrıntısı': () =>
       FinanceTransactionDetailScreen(tx: sampleTxs.first),
   'Bütçe': () => const BudgetScreen(),
@@ -37,7 +37,7 @@ final _screens = <String, Widget Function()>{
 };
 
 /// Gider/gelir listesi olan ekranlar: yalnız burada "Sohbette ekle" dürüst.
-const _listScreens = {'Finans ana', 'Hareketler'};
+const _listScreens = {'Finans ana', 'İşlemler'};
 
 void main() {
   for (final e in _screens.entries) {
@@ -88,7 +88,7 @@ void main() {
     await pumpFinansA(t, const FinanceScreen());
     expect(find.text('+38.500 ₺'), findsWidgets);
     expect(find.text('−640 ₺'), findsOneWidget);
-    expect(find.text('Hareketler'), findsOneWidget);
+    expect(find.text('İşlemler'), findsOneWidget);
     expect(find.text('Kategori kuralları'), findsOneWidget);
     // Anahtar kapalıyken nakit akışı satırı yok.
     expect(find.text('Nakit akışı'), findsNothing);
@@ -109,7 +109,7 @@ void main() {
       const FinanceScreen(),
       overrides: finansAOverrides(txs: [], subs: [], goals: []),
     );
-    expect(find.text('Bugün henüz hareket yok.'), findsOneWidget);
+    expect(find.text('Bugün henüz işlem yok.'), findsOneWidget);
     expect(find.text('Henüz hedef yok.'), findsOneWidget);
     expect(find.text('Bu ay yaklaşan ödeme yok.'), findsOneWidget);
     expect(find.textContaining('yakında'), findsNothing);

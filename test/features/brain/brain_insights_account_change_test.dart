@@ -93,7 +93,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    const pattern = 'UYKU × RUH HALI';
+    const pattern = 'UYKU × RUH HÂLI';
     expect(find.text(pattern), findsOneWidget);
 
     await tester.tap(find.text(pattern));

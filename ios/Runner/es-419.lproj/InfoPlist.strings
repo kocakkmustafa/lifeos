@@ -7,7 +7,7 @@
 "NSFaceIDUsageDescription" = "LifeOS usa Face ID solo para desbloquear la app cuando el bloqueo está activado. Tus datos faciales nunca salen del hardware seguro de Apple.";
 "TellIntentTitle" = "Contarle a LifeOS";
 "TellIntentDescription" = "Abre LifeOS con el micrófono para contar tu día.";
-"TellIntentShortTitle" = "Cuenta";
+"TellIntentShortTitle" = "Contar";
 "SaveIntentTitle" = "Guardar en LifeOS";
 "SaveIntentDescription" = "Pone tus palabras en el cuadro del chat de LifeOS. Nada se guarda sin tu sí.";
 "SaveIntentText" = "Palabras";

@@ -108,10 +108,9 @@ void main() {
                 final body = language == 'en'
                     ? 'Manage read access in Apple Health. LifeOS cannot check '
                           'which data types you allowed.'
-                    : 'Okuma erişimini Apple Sağlık\'tan yönet. LifeOS, hangi veri '
-                          'türlerine izin verdiğini doğrulayamaz.';
+                    : "Okuma erişimini Apple Health'ten yönet. LifeOS, hangi veri türlerine izin verdiğini doğrulayamaz.";
                 final connected = language == 'en' ? '✓ Connected' : '✓ Bağlı';
-                final sync = language == 'en' ? 'Sync now' : 'Şimdi senkronla';
+                final sync = language == 'en' ? 'Sync now' : 'Şimdi eşitle';
                 Future<void> showCard() async {
                   await tester.pumpWidget(
                     UncontrolledProviderScope(

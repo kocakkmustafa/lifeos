@@ -65,7 +65,7 @@ const _old = <String, (String, String)>{
   'saglikDetayStringsProgramMedsTab': ('İlaç', 'Meds'),
   'saglikDetayStringsProgramRoutineTab': ('Rutin', 'Routine'),
   'saglikDetayStringsProgramReadOnlyNote': (
-    'Bu ekran kayıtlı programını gösterir. Program değişikliğini sohbetle yapma yakında.',
+    'Bu ekran kayıtlı programını gösterir. Programı sohbetle değiştirme özelliği yakında geliyor.',
     'This screen shows your saved program. Changing it by chat is coming soon.',
   ),
   'saglikDetayStringsProgramActive': ('Etkin', 'Active'),

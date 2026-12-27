@@ -121,9 +121,7 @@ void main() {
     );
     expect(
       tr.sysRecoveryKeyMissingBody(tr.xferFeatureName),
-      'Verileriniz hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\n'
-      'Eski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “Telefon değiştiriyorum” ile taşıma dosyası oluşturun. Ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kurun.\n\n'
-      'Eski telefonunuz artık elinizde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsiniz.',
+      "Verilerin hâlâ bu telefonda, ancak güvenlik anahtarı telefon yedeklenirken ya da değiştirilirken birlikte aktarılmadı.\n\nEski telefonunda uygulamayı güncelle ve Ayarlar'daki “Telefon değiştiriyorum” ile taşıma dosyası oluştur. Ya da bu telefonu şifreli bir bilgisayar yedeğinden yeniden kur.\n\nEski telefonun artık elinde değilse bu veriler açılamaz. Sıfırlayıp yeniden başlayabilirsin.",
     );
   });
 
@@ -143,7 +141,7 @@ void main() {
     expect(
       trBody,
       contains(
-        'Eski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “Telefon değiştiriyorum” ile taşıma dosyası oluşturun.\n\n',
+        'Eski telefonunda uygulamayı güncelle ve Ayarlar\'daki “Telefon değiştiriyorum” ile taşıma dosyası oluştur.\n\n',
       ),
     );
     expect(trBody, isNot(contains('bilgisayar')));

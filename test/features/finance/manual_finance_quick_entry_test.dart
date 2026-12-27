@@ -224,7 +224,7 @@ void main() {
     expect(find.text('Sohbette ekle'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(find.byType(GridView), findsNothing);
-    expect(find.text('İşlemi kaydet'), findsNothing);
+    expect(find.text('Kaydet: İşlem'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

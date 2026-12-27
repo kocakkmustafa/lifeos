@@ -386,7 +386,7 @@ const bloodPanelCopy = <String, BloodPanelCopy>{
     ),
   ),
   "lipid_full": (
-    name: (en: "Extended lipid panel", tr: "Genişletilmiş Lipid"),
+    name: (en: "Extended lipid panel", tr: "Genişletilmiş Lipid Paneli"),
     topic: (en: "lipids", tr: "lipidler"),
     description: (
       en: "Total cholesterol, LDL, HDL, triglycerides and ApoB.",

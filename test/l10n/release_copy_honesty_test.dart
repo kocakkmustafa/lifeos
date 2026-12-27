@@ -33,7 +33,7 @@ void main() {
     },
   );
   test('Turkish settings explanations do not fall back to English phrases', () {
-    expect(tr.settingsRowSyncNowSub, 'Bulutla elle senkronizasyon');
+    expect(tr.settingsRowSyncNowSub, 'Bulutla elle eşitleme');
     expect(
       tr.settingsRowPrivacySub,
       'Veri kontrolleri ve isteğe bağlı çökme raporları',

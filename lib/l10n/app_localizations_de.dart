@@ -1292,7 +1292,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiReportNoteHint => 'Details hinzufügen (optional)';
 
   @override
-  String get aiReportSubmit => 'Meldung abgeben';
+  String get aiReportSubmit => 'Meldung speichern';
 
   @override
   String get aiReportSaved =>
@@ -3245,7 +3245,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthStringsAreaStressSub => 'Stresslevel und Atmung';
 
   @override
-  String get healthStringsAreaChronic => 'Chronische Betreuung';
+  String get healthStringsAreaChronic => 'Chronische Erkrankungen';
 
   @override
   String get healthStringsAreaChronicSub =>
@@ -3745,10 +3745,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthStringsPending => 'Ausstehend';
 
   @override
-  String get healthStringsSupplementStack => 'Supplement-Stack';
+  String get healthStringsSupplementStack => 'Supplement-Kombination';
 
   @override
-  String get healthStringsChronicTitle => 'Chronische Betreuung';
+  String get healthStringsChronicTitle => 'Chronische Erkrankungen';
 
   @override
   String get healthStringsChronicIntro =>
@@ -4122,7 +4122,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lifeFreqDaily => 'Jeden Tag';
 
   @override
-  String get lifeFreqWeekdays => 'Werktags';
+  String get lifeFreqWeekdays => 'Mo–Fr';
 
   @override
   String get lifeFreqWeekends => 'Am Wochenende';
@@ -5185,7 +5185,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingHealthStep2Desc =>
-      'Bestehen Erkrankungen, Allergien oder Medikamente?';
+      'Hast du aktuelle Erkrankungen oder Allergien oder nimmst du Medikamente?';
 
   @override
   String get onboardingHealthAddMedicalItem =>
@@ -6099,14 +6099,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSyncHeldDialogBody =>
-      'Dieses Gerät war über 30 Tage offline, daher wurden einige Einträge, die auf dem Server nicht mehr vorhanden sind, nicht hochgeladen — ein anderes Gerät hat sie vielleicht gelöscht. Beim erneuten Abgleich wird zuerst ein Backup auf diesem Gerät gespeichert, dann der vollständige Stand vom Server geladen (der Server gilt, gelöschte Einträge bleiben gelöscht) und deine ungesendeten Änderungen werden erneut gesendet. Änderungen an anderswo gelöschten Einträgen werden verworfen.';
+      'Dieses Gerät war über 30 Tage offline, daher wurden einige Einträge, die auf dem Server nicht mehr vorhanden sind, nicht hochgeladen — ein anderes Gerät hat sie vielleicht gelöscht. Beim erneuten Abgleich wird zuerst eine Sicherung auf diesem Gerät gespeichert, dann der vollständige Stand vom Server geladen (der Server gilt, gelöschte Einträge bleiben gelöscht) und deine ungesendeten Änderungen werden erneut gesendet. Änderungen an anderswo gelöschten Einträgen werden verworfen.';
 
   @override
   String get settingsSyncResyncAction => 'Erneut abgleichen';
 
   @override
   String settingsSyncResyncDone(Object discarded, Object requeued) {
-    return 'Abgleich abgeschlossen: $requeued Änderungen erneut gesendet, $discarded verworfen, weil der Eintrag anderswo gelöscht wurde. Ein Backup bleibt auf diesem Gerät.';
+    return 'Abgleich abgeschlossen: $requeued Änderungen erneut gesendet, $discarded verworfen, weil der Eintrag anderswo gelöscht wurde. Eine Sicherung bleibt auf diesem Gerät.';
   }
 
   @override
@@ -6114,7 +6114,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncBackupsIntro =>
-      'Vor jedem erneuten Abgleich werden nicht gesendete Änderungen und gehaltene Einträge auf diesem Gerät gesichert. Beim Wiederherstellen werden sie zurückgeschrieben und erneut gesendet; die Sicherung bleibt.';
+      'Vor jedem erneuten Abgleich werden nicht gesendete Änderungen und zurückgehaltene Einträge auf diesem Gerät gesichert. Beim Wiederherstellen werden sie zurückgeschrieben und erneut gesendet; die Sicherung bleibt.';
 
   @override
   String get syncBackupsEmpty =>
@@ -7402,7 +7402,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'Woche $week ist geschafft, und du hast fast jeden Tag abgehakt ($days/7). Du findest in den Rhythmus von „$program“ — vergiss nicht, wie schwer sich das angefühlt hat, was du diese Woche ausgelassen hast. Letzte Woche erschien es vielleicht noch weit weg; jetzt wird es zur Gewohnheit. Dieses Tempo ist wunderbar.';
+    return 'Woche $week ist geschafft, und du hast fast jeden Tag abgehakt ($days/7). Du findest in den Rhythmus von „$program“ — vergiss nicht, wie schwer sich das früher angefühlt hat. Letzte Woche erschien es vielleicht noch weit weg; jetzt wird es zur Gewohnheit. Dieses Tempo ist wunderbar.';
   }
 
   @override
@@ -9308,7 +9308,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String chronicBloodworkSummary(String count, String date) {
-    return '$count erfasste Profile · zuletzt: $date';
+    return 'Erfasste Profile: $count · zuletzt: $date';
   }
 
   @override
@@ -11751,24 +11751,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Ihre Daten sind noch auf diesem Telefon. Geben Sie Speicherplatz frei oder warten Sie einen Moment und versuchen Sie es dann erneut. Wenn das Problem bleibt, wenden Sie sich an den Support.';
+      'Deine Daten sind noch auf diesem Telefon. Gib Speicherplatz frei oder warte einen Moment und versuche es dann erneut. Wenn das Problem bleibt, wende dich an den Support.';
 
   @override
   String get sysRecoveryResetUnfinished =>
-      'Das Zurücksetzen ist nicht abgeschlossen. Einige Daten sind möglicherweise schon gelöscht. Wenn Sie fortfahren, wird der Rest gelöscht.';
+      'Das Zurücksetzen ist nicht abgeschlossen. Einige Daten sind möglicherweise schon gelöscht. Wenn du fortfährst, wird der Rest gelöscht.';
 
   @override
   String get sysRecoveryFaultPersists =>
-      'Die App konnte Ihre Daten bei mehreren Starts nicht öffnen. Die Daten sind noch auf diesem Telefon. Starten Sie zuerst das Telefon neu, aktualisieren Sie die App und versuchen Sie es erneut. Wenn das nicht hilft, wenden Sie sich an den Support oder setzen Sie die App zurück und beginnen Sie neu.';
+      'Die App konnte deine Daten bei mehreren Starts nicht öffnen. Die Daten sind noch auf diesem Telefon. Starte zuerst das Telefon neu, aktualisiere die App und versuche es erneut. Wenn das nicht hilft, wende dich an den Support oder setze die App zurück und beginne neu.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
-    return 'Ihre Daten befinden sich weiterhin auf diesem Telefon, aber der zugehörige Sicherheitsschlüssel wurde beim Sichern oder Wechseln des Telefons nicht mit übertragen.\n\nAktualisieren Sie auf Ihrem alten Telefon die App und erstellen Sie in den Einstellungen mit „$feature“ eine Übertragungsdatei. Oder richten Sie dieses Telefon aus einer verschlüsselten Computer-Sicherung neu ein.\n\nWenn Sie das alte Telefon nicht mehr haben, lassen sich diese Daten nicht öffnen. Sie können zurücksetzen und neu beginnen.';
+    return 'Deine Daten befinden sich weiterhin auf diesem Telefon, aber der zugehörige Sicherheitsschlüssel wurde beim Sichern oder Wechseln des Telefons nicht mit übertragen.\n\nAktualisiere auf deinem alten Telefon die App und erstelle in den Einstellungen mit „$feature“ eine Übertragungsdatei. Oder richte dieses Telefon aus einer verschlüsselten Computer-Sicherung neu ein.\n\nWenn du das alte Telefon nicht mehr hast, lassen sich diese Daten nicht öffnen. Du kannst zurücksetzen und neu beginnen.';
   }
 
   @override
   String sysRecoveryKeyMissingBodyAndroid(String feature) {
-    return 'Ihre Daten befinden sich weiterhin auf diesem Telefon, aber der zugehörige Sicherheitsschlüssel wurde beim Sichern oder Wechseln des Telefons nicht mit übertragen.\n\nAktualisieren Sie auf Ihrem alten Telefon die App und erstellen Sie in den Einstellungen mit „$feature“ eine Übertragungsdatei.\n\nWenn Sie das alte Telefon nicht mehr haben, lassen sich diese Daten nicht öffnen. Sie können zurücksetzen und neu beginnen.';
+    return 'Deine Daten befinden sich weiterhin auf diesem Telefon, aber der zugehörige Sicherheitsschlüssel wurde beim Sichern oder Wechseln des Telefons nicht mit übertragen.\n\nAktualisiere auf deinem alten Telefon die App und erstelle in den Einstellungen mit „$feature“ eine Übertragungsdatei.\n\nWenn du das alte Telefon nicht mehr hast, lassen sich diese Daten nicht öffnen. Du kannst zurücksetzen und neu beginnen.';
   }
 
   @override
@@ -13117,7 +13117,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get assetsReminderKindOilChange => 'Ölwechsel';
 
   @override
-  String get assetsReminderKindInspection => 'Inspektion';
+  String get assetsReminderKindInspection => 'Hauptuntersuchung';
 
   @override
   String get assetsReminderKindTireSeasonal => 'Saisonreifen';
@@ -13170,7 +13170,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assetsApplyTemplatesSub =>
-      'Ergänzt Standarderinnerungen (Ölwechsel, Reifen, Inspektion…) anhand der Antriebsart dieses Fahrzeugs.';
+      'Ergänzt Standarderinnerungen (Ölwechsel, Reifen, Hauptuntersuchung…) anhand der Antriebsart dieses Fahrzeugs.';
 
   @override
   String get assetsApplyTemplatesDone =>
@@ -13204,7 +13204,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get assetsRecordTypeRepair => 'Reparatur';
 
   @override
-  String get assetsRecordTypeInspection => 'Inspektion';
+  String get assetsRecordTypeInspection => 'Hauptuntersuchung';
 
   @override
   String get assetsRecordTypeOther => 'Sonstiges';
@@ -14403,54 +14403,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferSettingsSub =>
-      'Übertragen Sie Ihre Daten mit einer verschlüsselten Datei auf ein neues Telefon';
+      'Übertrage deine Daten mit einer verschlüsselten Datei auf ein neues Telefon';
 
   @override
   String get xferExportIntro =>
-      'Dabei wird eine verschlüsselte Datei mit Ihren Daten und ein Code erstellt. Übertragen Sie die Datei auf Ihr neues Telefon und geben Sie dort den Code ein. Nichts verlässt dieses Telefon, solange Sie die Datei nicht teilen.';
+      'Dabei wird eine verschlüsselte Datei mit deinen Daten und ein Code erstellt. Übertrage die Datei auf dein neues Telefon und gib dort den Code ein. Nichts verlässt dieses Telefon, solange du die Datei nicht teilst.';
 
   @override
   String get xferExportCreate => 'Übertragungsdatei erstellen';
 
   @override
-  String get xferExportWorking => 'Ihre Datei wird vorbereitet…';
+  String get xferExportWorking => 'Deine Datei wird vorbereitet…';
 
   @override
-  String get xferExportCodeTitle => 'Ihr Übertragungscode';
+  String get xferExportCodeTitle => 'Dein Übertragungscode';
 
   @override
   String get xferExportCodeNote =>
-      'Notieren Sie sich diesen Code oder bewahren Sie ihn an einem sicheren Ort auf. Ohne ihn lässt sich die Datei nicht öffnen, und die App speichert ihn nicht. Senden Sie den Code nicht zusammen mit der Datei.';
+      'Notiere dir diesen Code oder bewahre ihn an einem sicheren Ort auf. Ohne ihn lässt sich die Datei nicht öffnen, und die App speichert ihn nicht. Sende den Code nicht zusammen mit der Datei.';
 
   @override
   String get xferExportShare => 'Datei teilen';
 
   @override
   String xferExportErrKeys(String contact) {
-    return 'Der Sicherheitsschlüssel auf diesem Telefon konnte nicht gelesen werden, daher wurde nichts gepackt. Es wurde nichts verändert. Versuchen Sie es erneut; wenn das Problem bestehen bleibt, wenden Sie sich an $contact.';
+    return 'Der Sicherheitsschlüssel auf diesem Telefon konnte nicht gelesen werden, daher wurde nichts gepackt. Es wurde nichts verändert. Versuche es erneut; wenn das Problem bestehen bleibt, wende dich an $contact.';
   }
 
   @override
   String xferExportErrDatabase(String contact) {
-    return 'Ihre Daten konnten zum Packen nicht geöffnet werden. Es wurde nichts verändert. Versuchen Sie es erneut; wenn das Problem bestehen bleibt, wenden Sie sich an $contact.';
+    return 'Deine Daten konnten zum Packen nicht geöffnet werden. Es wurde nichts verändert. Versuche es erneut; wenn das Problem bestehen bleibt, wende dich an $contact.';
   }
 
   @override
   String get xferExportErrConsistency =>
-      'Eine konsistente Kopie Ihrer Daten konnte gerade nicht erstellt werden. Es wurde nichts verändert. Schließen Sie andere Apps und versuchen Sie es erneut.';
+      'Eine konsistente Kopie deiner Daten konnte gerade nicht erstellt werden. Es wurde nichts verändert. Schließe andere Apps und versuche es erneut.';
 
   @override
   String get xferExportErrVerify =>
-      'Die Kopie konnte nicht überprüft werden, daher wurde keine Datei erstellt. Es wurde nichts verändert. Versuchen Sie es erneut.';
+      'Die Kopie konnte nicht überprüft werden, daher wurde keine Datei erstellt. Es wurde nichts verändert. Versuche es erneut.';
 
   @override
   String xferExportErrUnsupported(String contact) {
-    return 'Auf diesem Telefon befindet sich eine Datendatei, die diese Version nicht sicher packen kann, daher wurde die Übertragungsdatei nicht erstellt: Eine Datei mit fehlenden Daten wäre schlimmer als keine. Ihre Daten auf diesem Telefon sind unangetastet. Bitte wenden Sie sich an $contact, dann helfen wir Ihnen beim Übertragen.';
+    return 'Auf diesem Telefon befindet sich eine Datendatei, die diese Version nicht sicher packen kann, daher wurde die Übertragungsdatei nicht erstellt: Eine Datei mit fehlenden Daten wäre schlimmer als keine. Deine Daten auf diesem Telefon sind unangetastet. Bitte wende dich an $contact, dann helfen wir dir beim Übertragen.';
   }
 
   @override
   String xferExportErrOther(String contact) {
-    return 'Die Übertragungsdatei konnte nicht erstellt werden. Es wurde nichts verändert. Versuchen Sie es erneut; wenn das Problem bestehen bleibt, wenden Sie sich an $contact.';
+    return 'Die Übertragungsdatei konnte nicht erstellt werden. Es wurde nichts verändert. Versuche es erneut; wenn das Problem bestehen bleibt, wende dich an $contact.';
   }
 
   @override
@@ -14458,7 +14458,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferRestoreIntro =>
-      'Wählen Sie die Übertragungsdatei, die Sie auf Ihrem alten Telefon erstellt haben, und geben Sie den zugehörigen Code ein. Das funktioniert nur auf einem Telefon, auf dem noch keine LifeOS-Daten vorhanden sind.';
+      'Wähle die Übertragungsdatei, die du auf deinem alten Telefon erstellt hast, und gib den zugehörigen Code ein. Das funktioniert nur auf einem Telefon, auf dem noch keine LifeOS-Daten vorhanden sind.';
 
   @override
   String get xferRestorePickFile => 'Übertragungsdatei auswählen';
@@ -14476,15 +14476,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferRestoreWorking =>
-      'Datei wird geprüft und Ihre Daten werden übertragen…';
+      'Datei wird geprüft und deine Daten werden übertragen…';
 
   @override
   String get xferRestoreErrCodeFormat =>
-      'Das sieht nicht wie ein Übertragungscode aus. Prüfen Sie ihn und versuchen Sie es erneut.';
+      'Das sieht nicht wie ein Übertragungscode aus. Prüfe ihn und versuche es erneut.';
 
   @override
   String get xferRestoreErrWrong =>
-      'Der Code ist falsch oder die Datei ist beschädigt. Auf diesem Telefon wurde nichts verändert. Prüfen Sie den Code und die Datei.';
+      'Der Code ist falsch oder die Datei ist beschädigt. Auf diesem Telefon wurde nichts verändert. Prüfe den Code und die Datei.';
 
   @override
   String get xferRestoreErrNotPackage =>
@@ -14492,11 +14492,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferRestoreErrNewer =>
-      'Diese Datei wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut. Es wurde nichts verändert.';
+      'Diese Datei wurde mit einer neueren Version von LifeOS erstellt. Aktualisiere die App auf diesem Telefon und versuche es erneut. Es wurde nichts verändert.';
 
   @override
   String get xferRestoreErrDamaged =>
-      'Die Datei ist unvollständig oder beschädigt. Kopieren Sie sie erneut vom alten Telefon. Es wurde nichts verändert.';
+      'Die Datei ist unvollständig oder beschädigt. Kopiere sie erneut vom alten Telefon. Es wurde nichts verändert.';
 
   @override
   String get xferRestoreErrHasData =>
@@ -14504,27 +14504,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferRestoreErrStorage =>
-      'Der sichere Speicher des Telefons konnte gerade nicht gelesen werden. Es wurde nichts verändert. Versuchen Sie es gleich noch einmal.';
+      'Der sichere Speicher des Telefons konnte gerade nicht gelesen werden. Es wurde nichts verändert. Versuche es gleich noch einmal.';
 
   @override
   String get xferRestoreErrPlacement =>
-      'Die Übertragung Ihrer Daten wurde unterbrochen. Ihre Dateien sind sicher. Schließen Sie LifeOS vollständig und öffnen Sie es erneut; die Übertragung wird fortgesetzt.';
+      'Die Übertragung deiner Daten wurde unterbrochen. Deine Dateien sind sicher. Schließe LifeOS vollständig und öffne es erneut; die Übertragung wird fortgesetzt.';
 
   @override
   String get xferRestoreErrPending =>
-      'Eine Übertragung ist bereits im Gange. Schließen Sie LifeOS vollständig und öffnen Sie es erneut, um sie fortzusetzen.';
+      'Eine Übertragung ist bereits im Gange. Schließe LifeOS vollständig und öffne es erneut, um sie fortzusetzen.';
 
   @override
   String xferRestoreErrOther(String contact) {
-    return 'Ihre Daten konnten nicht übertragen werden. Es wurde nichts gelöscht. Versuchen Sie es erneut; wenn das Problem bestehen bleibt, wenden Sie sich an $contact.';
+    return 'Deine Daten konnten nicht übertragen werden. Es wurde nichts gelöscht. Versuche es erneut; wenn das Problem bestehen bleibt, wende dich an $contact.';
   }
 
   @override
-  String get xferRestoreDoneTitle => 'Ihre Daten sind auf diesem Telefon';
+  String get xferRestoreDoneTitle => 'Deine Daten sind auf diesem Telefon';
 
   @override
   String get xferRestoreDoneBody =>
-      'Schließen Sie LifeOS vollständig und öffnen Sie es erneut, um fortzufahren.';
+      'Schließe LifeOS vollständig und öffne es erneut, um fortzufahren.';
 
   @override
   String get xferRestoreAsideNote =>
@@ -14535,7 +14535,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferResumeFailedBody =>
-      'LifeOS konnte die Übertragung Ihrer Daten nicht abschließen. Es wurde nichts gelöscht. Sie können es erneut versuchen oder diese Übertragung abbrechen und die App normal öffnen.';
+      'LifeOS konnte die Übertragung deiner Daten nicht abschließen. Es wurde nichts gelöscht. Du kannst es erneut versuchen oder diese Übertragung abbrechen und die App normal öffnen.';
 
   @override
   String get xferResumeAbandon => 'Diese Übertragung abbrechen';
@@ -14638,7 +14638,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String xferLegacyHint(String feature) {
-    return 'Möchten Sie eine Kopie behalten? Erstellen Sie zuerst mit „$feature“ eine verschlüsselte Datei.';
+    return 'Möchtest du eine Kopie behalten? Erstelle zuerst mit „$feature“ eine verschlüsselte Datei.';
   }
 
   @override
@@ -14670,15 +14670,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferLegacyDeleteFailed =>
-      'Die alten Sicherungsdateien konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.';
+      'Die alten Sicherungsdateien konnten nicht gelöscht werden. Bitte versuche es erneut.';
 
   @override
   String get xferDeviceBackupNotice =>
-      'Die Sicherung Ihres Telefons (iCloud oder Google) enthält Ihre LifeOS-Daten nicht. Erstellen Sie vor einem Telefonwechsel hier eine Übertragungsdatei. Einträge des Dankbarkeitstagebuchs sind in dieser Datei noch nicht enthalten.';
+      'Die Sicherung deines Telefons (iCloud oder Google) enthält deine LifeOS-Daten nicht. Erstelle vor einem Telefonwechsel hier eine Übertragungsdatei. Einträge des Dankbarkeitstagebuchs sind in dieser Datei noch nicht enthalten.';
 
   @override
   String xferBackupNotice(String feature) {
-    return 'Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „$feature“ in den Einstellungen.';
+    return 'Neue Klartext-Sicherungen werden nicht mehr erstellt. Um deine Daten zu sichern oder zu übertragen, nutze „$feature“ in den Einstellungen.';
   }
 
   @override
@@ -14723,7 +14723,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get memoryTopicWarranty => 'Garantie';
 
   @override
-  String get memoryPeriodAll => 'Alle Daten';
+  String get memoryPeriodAll => 'Gesamter Zeitraum';
 
   @override
   String get memoryPeriodToday => 'Heute';
@@ -16009,12 +16009,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String chatEditUnsupportedDelete(String kind) {
-    return 'Ich kann $kind nicht im Chat löschen: Er wird an mehreren Stellen gespeichert und lässt sich nicht sicher rückgängig machen. Lösche ihn bitte auf seinem Bildschirm. Ich habe nichts geändert.';
+    return 'Diese Art von Eintrag ($kind) kann ich nicht im Chat löschen: Sie wird an mehreren Stellen gespeichert und lässt sich nicht sicher rückgängig machen. Lösche den Eintrag bitte auf seinem Bildschirm. Ich habe nichts geändert.';
   }
 
   @override
   String chatEditUnsupportedFix(String kind) {
-    return 'Ich kann $kind nicht im Chat korrigieren: Er wird an mehreren Stellen gespeichert und lässt sich nicht sicher rückgängig machen. Korrigiere ihn bitte auf seinem Bildschirm. Ich habe nichts geändert.';
+    return 'Diese Art von Eintrag ($kind) kann ich nicht im Chat korrigieren: Sie wird an mehreren Stellen gespeichert und lässt sich nicht sicher rückgängig machen. Korrigiere den Eintrag bitte auf seinem Bildschirm. Ich habe nichts geändert.';
   }
 
   @override
@@ -16161,32 +16161,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backupFileUnusable =>
-      'Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut.';
+      'Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfe die Datei und versuche es erneut.';
 
   @override
   String get fullExportRowTitle => 'Alle meine Daten herunterladen (lesbar)';
 
   @override
   String get fullExportIntro =>
-      'Erhalten Sie eine ZIP-Datei mit allen Ihren Daten in einfachen, lesbaren Dateien. Sie dient dazu, Ihre Daten zu lesen und woanders zu verwenden; sie lässt sich nicht in die App zurückspielen.';
+      'Du erhältst eine ZIP-Datei mit allen deinen Daten in einfachen, lesbaren Dateien. Sie dient dazu, deine Daten zu lesen und woanders zu verwenden; sie lässt sich nicht in die App zurückspielen.';
 
   @override
   String get fullExportWarning =>
-      'Diese Datei ist nicht verschlüsselt. Sie enthält Ihre Gesundheits- und Finanzdaten. Achten Sie darauf, wo Sie sie speichern und an wen Sie sie senden.';
+      'Diese Datei ist nicht verschlüsselt. Sie enthält deine Gesundheits- und Finanzdaten. Achte darauf, wo du sie speicherst und an wen du sie sendest.';
 
   @override
   String get fullExportButton => 'Datei erstellen und teilen';
 
   @override
-  String get fullExportWorking => 'Ihre Datei wird vorbereitet …';
+  String get fullExportWorking => 'Deine Datei wird vorbereitet…';
 
   @override
   String get fullExportError =>
-      'Die Datei konnte nicht erstellt werden. Es wurde nichts geändert. Bitte versuchen Sie es erneut.';
+      'Die Datei konnte nicht erstellt werden. Es wurde nichts geändert. Bitte versuche es erneut.';
 
   @override
   String get fullExportReadme =>
-      'LifeOS - lesbarer Export aller Ihrer Daten\n=========================================\nDiese ZIP-Datei ist eine einfache, UNVERSCHLÜSSELTE Kopie Ihrer Daten, damit Sie sie lesen und woanders verwenden können. Sie enthält Gesundheits- und Finanzdaten: Bewahren Sie sie sorgfältig auf.\n- manifest.json listet jede Datei, ihre Zeilenzahl und auf, was weggelassen wurde und warum.\n- db/<Tabelle>.json: ein JSON-Array pro Datenbanktabelle.\n- boxes/<Box>.json: ein JSON-Array aus Schlüssel-Wert-Paaren pro App-Speicherbox.\n- Geheimnisse, Schlüssel, Caches und Systemeinträge sind NICHT enthalten (siehe Manifest).\n- Diese Datei lässt sich nicht in die App zurückspielen. Verwenden Sie dafür die verschlüsselte Übertragungsdatei.\n';
+      'LifeOS - lesbarer Export aller deiner Daten\n=========================================\nDiese ZIP-Datei ist eine einfache, UNVERSCHLÜSSELTE Kopie deiner Daten, damit du sie lesen und woanders verwenden kannst. Sie enthält Gesundheits- und Finanzdaten: Bewahre sie sorgfältig auf.\n- manifest.json listet jede Datei, ihre Zeilenzahl und auf, was weggelassen wurde und warum.\n- db/<Tabelle>.json: ein JSON-Array pro Datenbanktabelle.\n- boxes/<Box>.json: ein JSON-Array aus Schlüssel-Wert-Paaren pro App-Speicherbox.\n- Geheimnisse, Schlüssel, Caches und Systemeinträge sind NICHT enthalten (siehe Manifest).\n- Diese Datei lässt sich nicht in die App zurückspielen. Verwende dafür die verschlüsselte Übertragungsdatei.\n';
 
   @override
   String get consentTitle => 'Berechtigungen';
@@ -16588,7 +16588,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nehirSourcePrefix => 'Quelle';
 
   @override
-  String get nehirRoutineSource => 'Gewohnheit';
+  String get nehirRoutineSource => 'Deine Routine';
 
   @override
   String get nehirAreasTitle => 'Bereiche';
@@ -16606,7 +16606,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nehirAreaLife => 'Leben';
 
   @override
-  String get nehirAreaAssets => 'Vermögen';
+  String get nehirAreaAssets => 'Sachwerte';
 
   @override
   String get nehirKindExpense => 'Ausgabe';
@@ -16675,7 +16675,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String nehirPendingTitle(int n) {
-    return '$n warten auf Bestätigung';
+    return 'Wartet auf Bestätigung: $n';
   }
 
   @override
@@ -16961,39 +16961,39 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get rk1Title => 'Ihr Wiederherstellungscode';
+  String get rk1Title => 'Dein Wiederherstellungscode';
 
   @override
   String get rk1Why =>
-      'Mit diesem Code können Sie Ihre synchronisierten Daten auf einem neuen Telefon öffnen, auch wenn Sie das alte nicht mehr haben.';
+      'Mit diesem Code kannst du deine synchronisierten Daten auf einem neuen Telefon öffnen, auch wenn du das alte nicht mehr hast.';
 
   @override
   String get rk1Keep =>
-      'Schreiben Sie den Code auf Papier und bewahren Sie ihn getrennt von Ihrem Telefon auf. Auch ein Passwortmanager, den Sie ohne dieses Telefon öffnen können, ist geeignet.';
+      'Schreibe den Code auf Papier und bewahre ihn getrennt von deinem Telefon auf. Auch ein Passwortmanager, den du ohne dieses Telefon öffnen kannst, ist geeignet.';
 
   @override
   String get rk1Avoid =>
-      'Machen Sie keinen Screenshot, speichern Sie den Code nicht in einer Notiz auf diesem Telefon und senden Sie ihn niemandem. Niemand aus unserem Team wird Sie je danach fragen.';
+      'Mache keinen Screenshot, speichere den Code nicht in einer Notiz auf diesem Telefon und sende ihn niemandem. Niemand aus unserem Team wird dich je danach fragen.';
 
   @override
   String get rk1Lost =>
-      'Wenn Sie den Code verlieren, Ihre Daten sich aber noch auf einem Ihrer Telefone öffnen lassen, erstellen Sie dort einen neuen Code. Haben Sie auch kein solches Telefon mehr, kann niemand Ihre synchronisierten Daten öffnen, auch wir nicht.';
+      'Wenn du den Code verlierst, deine Daten sich aber noch auf einem deiner Telefone öffnen lassen, erstelle dort einen neuen Code. Hast du auch kein solches Telefon mehr, kann niemand deine synchronisierten Daten öffnen, auch wir nicht.';
 
   @override
   String get rk1Seen =>
-      'Jemand könnte Ihren alten Code gesehen haben. Dieser neue Code ersetzt ihn: Was Sie ab jetzt synchronisieren, bleibt für den alten Code verschlossen. Mindestens eine Woche lang öffnet der alte Code zusammen mit der Anmeldung bei Ihrem Konto noch das, was vor heute synchronisiert wurde. Schützen Sie also Ihre Anmeldung. Ihre anderen Telefone werden abgemeldet und synchronisieren nicht mehr, bis Sie sie wieder bestätigen. Daten, die jemand bereits kopiert hat, lassen sich nicht zurückholen.';
+      'Jemand könnte deinen alten Code gesehen haben. Dieser neue Code ersetzt ihn: Was du ab jetzt synchronisierst, bleibt für den alten Code verschlossen. Mindestens eine Woche lang öffnet der alte Code zusammen mit der Anmeldung bei deinem Konto noch das, was vor heute synchronisiert wurde. Schütze also deine Anmeldung. Deine anderen Telefone werden abgemeldet und synchronisieren nicht mehr, bis du sie wieder bestätigst. Daten, die jemand bereits kopiert hat, lassen sich nicht zurückholen.';
 
   @override
   String get rk1Confirm =>
-      'Geben Sie den Code noch einmal ein, damit wir prüfen können, ob Sie ihn richtig notiert haben.';
+      'Gib den Code noch einmal ein, damit wir prüfen können, ob du ihn richtig notiert hast.';
 
   @override
   String get rk1Invalid =>
-      'Das sieht nicht wie ein Wiederherstellungscode aus. Prüfen Sie ihn und versuchen Sie es erneut.';
+      'Das sieht nicht wie ein Wiederherstellungscode aus. Prüfe ihn und versuche es erneut.';
 
   @override
   String get rk1Newer =>
-      'Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.';
+      'Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisiere die App auf diesem Telefon und versuche es erneut.';
 
   @override
   String get syncNeedsPairing =>
@@ -17008,7 +17008,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pairingCompareBody(Object code, Object device) {
-    return '„$device“ möchte deine synchronisierten Daten öffnen. Sag nur Ja, wenn dieses Telefon denselben Code zeigt: $code';
+    return '„$device“ möchte deine synchronisierten Daten öffnen. Sag nur Ja, wenn das andere Telefon denselben Code zeigt: $code';
   }
 
   @override
@@ -17245,7 +17245,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyRoutineFreqDaily => 'Jeden Tag';
 
   @override
-  String get storyRoutineFreqWeekdays => 'Werktags';
+  String get storyRoutineFreqWeekdays => 'Montag bis Freitag';
 
   @override
   String get storyRoutineFreqDays => 'Bestimmte Tage';
@@ -17466,7 +17466,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get storyBudgetLimitOnly =>
-      'Nur das Limit wird gespeichert; deine Ausgaben zählen aus deinen Buchungen.';
+      'Nur das Limit wird gespeichert; deine Ausgaben werden aus deinen Buchungen berechnet.';
 
   @override
   String get storyBudgetMonthOnly =>
@@ -18148,7 +18148,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get lifeTextFinTopMerchants => 'Meiste';
+  String get lifeTextFinTopMerchants => 'Am meisten';
 
   @override
   String lifeTextFinPurchases(int n) {
@@ -18189,7 +18189,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lifeTextFinEtaAt(String when) {
-    return 'In diesem Tempo fertig um $when';
+    return 'In diesem Tempo voraussichtlich fertig: $when';
   }
 
   @override
@@ -18362,7 +18362,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get lifeTextAssetsHeroLabel => 'Dein Vermögen';
+  String get lifeTextAssetsHeroLabel => 'Deine Sachwerte';
 
   @override
   String lifeTextAssetsUpcomingJobs(int n) {
@@ -18379,7 +18379,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lifeTextAssetsNoUpcoming => 'Keine anstehenden Aufgaben';
 
   @override
-  String get lifeTextAssetsEmptyNeutral => 'Noch keine Vermögenswerte.';
+  String get lifeTextAssetsEmptyNeutral => 'Noch keine Sachwerte.';
 
   @override
   String lifeTextAssetsDueCount(int n) {
@@ -18411,18 +18411,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lifeTextAssetsInFinance => 'In Finanzen gebucht';
 
   @override
-  String get lifeTextAssetsNotFound => 'Vermögenswert nicht gefunden.';
+  String get lifeTextAssetsNotFound => 'Sachwert nicht gefunden.';
 
   @override
-  String get lifeTextAssetsGateTitle =>
-      'Vermögenswerte hinzufügen und bearbeiten';
+  String get lifeTextAssetsGateTitle => 'Sachwerte hinzufügen und bearbeiten';
 
   @override
   String get lifeTextAssetsGateBody =>
-      'Vermögenswerte werden auf diesem Bildschirm nicht hinzugefügt oder bearbeitet. Du siehst sie hier; bei Fragen kannst du im Chat nachfragen.';
+      'Sachwerte werden auf diesem Bildschirm nicht hinzugefügt oder bearbeitet. Du siehst sie hier; bei Fragen kannst du im Chat nachfragen.';
 
   @override
-  String get lifeTextLifeCenterHeroLabel => 'Tagesabgleich · heute';
+  String get lifeTextLifeCenterHeroLabel => 'Tägliche Werteausrichtung · heute';
 
   @override
   String get lifeTextLifeCenterEntriesTitle => 'Einträge von heute';
@@ -19000,7 +18999,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get imageTextIntro =>
-      'Das Foto wird auf diesem Telefon gelesen. Es wird nirgendwohin gesendet und gelöscht, wenn du diesen Bildschirm verlässt. Nichts wird gespeichert, bis du den Text selbst sendest.';
+      'Das Foto wird auf diesem Telefon gelesen. Es wird nirgendwohin gesendet. Wenn du diesen Bildschirm verlässt, wird es gelöscht. Nichts wird gespeichert, bis du den Text selbst sendest.';
 
   @override
   String get imageTextUnavailable =>
@@ -19243,7 +19242,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'In dieser Woche keine zeigbaren Einträge.';
 
   @override
-  String get weeklySupportChoose => 'Auswahl ändern';
+  String get weeklySupportChoose => 'Auswahl treffen';
 
   @override
   String get experimentTitle => 'Dein persönliches Experiment';
@@ -19300,7 +19299,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stripKindAsset => 'Deine Dinge';
 
   @override
-  String get stripKindTracker => 'Neuer Messwert';
+  String get stripKindTracker => 'Neue Messung';
 
   @override
   String get stripKindCategory => 'Neue Kategorie';
@@ -20028,7 +20027,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Geht: die Verbindung, ihre Markierungen, deine Wahl von Arten und Zeitraum und was dieser Bildschirm gelesen, aber nicht gespeichert hat.';
+      'Wird entfernt: die Verbindung, ihre Markierungen, deine Wahl von Arten und Zeitraum und was dieser Bildschirm gelesen, aber nicht gespeichert hat.';
 
   @override
   String get healthForgetSystem =>
@@ -20080,7 +20079,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rk1NotWritten =>
-      'Der neue Code wurde nicht gespeichert. Versuchen Sie es erneut. Bis er gespeichert ist, bewahren Sie jeden bisherigen Code auf.';
+      'Der neue Code wurde nicht gespeichert. Versuche es erneut. Bis er gespeichert ist, bewahre jeden bisherigen Code auf.';
 
   @override
   String get syncKeysRowTitle =>
@@ -20327,7 +20326,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthReadNoneHere =>
-      'Dieses Telefon kann keine dieser Gesundheitsarten liefern.';
+      'Dieses Telefon kann keine dieser Arten von Gesundheitsdaten liefern.';
 
   @override
   String get startSimpleIntro =>

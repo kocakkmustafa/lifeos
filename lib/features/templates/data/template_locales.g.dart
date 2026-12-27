@@ -9,7 +9,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'La respiración lenta con exhalación larga aumenta la actividad parasimpática o vagal.',
     '4_7_8_breathing.description':
         'Inhala 4 s, mantén 7 s y exhala 8 s. 4 repeticiones = 1 serie. En la cama, antes de dormir.',
-    '4_7_8_breathing.duration': '60 segundos',
+    '4_7_8_breathing.duration': 'Unos 75 segundos',
     '4_7_8_breathing.evidence.caveat':
         'El mecanismo calmante de exhalar largo es plausible, pero no hay ensayos independientes que prueben directamente el protocolo 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 s por la nariz',
@@ -22,7 +22,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Repite',
     '4_7_8_breathing.rationale':
         'Exhalar 8 s favorece el predominio parasimpático.',
-    '4_7_8_breathing.subtitle': 'Para iniciar el sueño · 60 segundos',
+    '4_7_8_breathing.subtitle': 'Para iniciar el sueño · unos 75 segundos',
     '4_7_8_breathing.title': 'Respiración 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Las micropausas aumentan energía (d=0.36) y reducen fatiga (d=0.35); el efecto global en el rendimiento no es significativo.',
@@ -482,7 +482,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carb_cycling.evidence.caveat':
         'NO hay un ensayo de calidad a largo plazo que compare ESPECÍFICAMENTE el ciclado de carbohidratos con una dieta equivalente. Lo más cercano, su periodización en resistencia, dio resultados nulos. Si se pierde grasa, es por el déficit calórico y suficiente proteína, no por el horario. No se confirmaron en fuentes revisadas por pares afirmaciones en línea como “19% de sensibilidad a la insulina”.',
     'carb_cycling.evidence.safety':
-        'Precaución o evitar: diabetes con insulina o sulfonilureas por hipoglucemia grave en días bajos en carbohidratos y ajuste médico obligatorio; mujeres jóvenes que menstrúan y deportistas de resistencia por RED-S, alteraciones menstruales y pérdida ósea; embarazo, lactancia, trastornos alimentarios, enfermedad renal e hipercolesterolemia familiar o LDL alto en personas delgadas. No mantengas continuamente los días bajos por debajo de 50 g. Conserva variedad para fibra, calcio, vitamina D, hierro, magnesio y zinc.',
+        'Precaución o evitar: diabetes con insulina o sulfonilureas (hipoglucemia grave en los días bajos en carbohidratos; el ajuste médico de la dosis es esencial); mujeres jóvenes que menstrúan y deportistas de resistencia (baja energía → RED-S, alteraciones menstruales y pérdida ósea); embarazo, lactancia, antecedentes de trastorno alimentario, enfermedad renal e hipercolesterolemia familiar o LDL alto en personas delgadas. No mantengas continuamente los días bajos en carbohidratos por debajo de 50 g. Conserva la variedad de alimentos para obtener fibra, calcio, vitamina D, hierro, magnesio y zinc.',
     'carb_cycling.item.0.detail': '+50% de carbohidratos, -25% de grasas',
     'carb_cycling.item.0.name': 'Día de entrenamiento',
     'carb_cycling.item.1.detail': '-25% de carbohidratos, +25% de grasas',
@@ -555,7 +555,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Coast FIRE es un marco de planificación: acumula inversiones temprano y luego evalúa si su crecimiento podría apoyar un objetivo de jubilación posterior. El crecimiento entre los 50-65 años no está garantizado; aún podría ser necesario seguir ahorrando.',
     'coast_fire.duration': '5-10 años de inversión intensa',
     'coast_fire.evidence.caveat':
-        'La aritmética compuesta de Coast FIRE es correcta, pero muy sensible a UN supuesto: el rendimiento real esperado; con más de 30 años, esa sensibilidad se acumula. Usar ~5.2% global (Dimson-Marsh-Staunton) en lugar de 7% real estadounidense reduce aproximadamente a la mitad la riqueza final: el marco se derrumba al cambiar el supuesto. No es un ensayo, sino una prueba retrospectiva.',
+        'La aritmética compuesta de Coast FIRE es correcta, pero muy sensible a UN supuesto: el rendimiento real esperado; con un plazo de 30 años o más, esa sensibilidad se acumula. Usar ~5.2% global (Dimson-Marsh-Staunton) en lugar de 7% real estadounidense reduce aproximadamente a la mitad la riqueza final: el marco se derrumba al cambiar el supuesto. No es un ensayo, sino una prueba retrospectiva.',
     'coast_fire.evidence.safety':
         'Si dejas de aportar pronto y supones un rendimiento optimista equivocado, verás la realidad de un mercado bajista largo o de la inflación 15-20 años después, cuando recuperarte es difícil. Planifica con un rendimiento real prudente, como 5-6%, recalcula periódicamente y deja un margen de seguridad.',
     'coast_fire.item.0.detail': '5-10 años de inversión agresiva',
@@ -715,7 +715,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.evidence.safety':
         'Con problemas articulares, complementa los pasos con actividades de bajo impacto, como natación o ciclismo.',
     'daily_steps.item.0.detail':
-        'Más de 7,000 (edad <60: 8-10k · edad 60+: 6-8k)',
+        '7,000 o más (edad <60: 8-10k · edad 60+: 6-8k)',
     'daily_steps.item.0.name': 'Objetivo',
     'daily_steps.item.1.detail':
         'Caminar rápido a >100 pasos/min agrega beneficio',
@@ -821,7 +821,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'dry_january.item.3.name': 'Precaución',
     'dry_january.rationale':
         'Un mes de pausa es una oportunidad para observar tus propios hábitos con el alcohol.',
-    'dry_january.subtitle': 'Más de 28 días sin alcohol',
+    'dry_january.subtitle': '28 días o más sin alcohol',
     'dry_january.title': 'Abstinencia temporal (Dry January)',
     'earmark_partition.citation.0.finding':
         'Un ensayo de campo aleatorizado con trabajadores de bajos ingresos: etiquetar y dividir el dinero en dos sobres aumentó el ahorro ~72% frente a uno solo.',
@@ -1112,7 +1112,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.item.2.name':
         'Día C: sentadilla frontal, press inclinado y remo en polea',
     'full_body_3x.rationale':
-        'Frecuencia de 3× por semana basta para hipertrofia. Ideal si tienes poco tiempo y no puedes ir más de 4 días. Deja un día libre para cardio y movilidad.',
+        'Frecuencia de 3× por semana basta para hipertrofia. Ideal si tienes poco tiempo y no puedes ir 4 días o más. Deja un día libre para cardio y movilidad.',
     'full_body_3x.subtitle': 'Óptimo para quienes tienen poco tiempo',
     'full_body_3x.title': 'Cuerpo completo (3 días)',
     'gratitude_3.citation.0.finding':
@@ -1172,7 +1172,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'intermittent_fasting.evidence.caveat':
         'Gran parte del beneficio puede deberse a restringir calorías (Chang 2024); puede no afectar HbA1c. Hay pocos datos de seguridad más allá de 12 meses.',
     'intermittent_fasting.evidence.safety':
-        'Contraindicado en embarazo y lactancia. Con diabetes tratada con insulina o sulfonilureas, existe riesgo grave de hipoglucemia: ajustar horarios bajo supervisión médica. Aumenta el riesgo con antecedentes de trastorno alimentario; no se recomienda a niños ni adolescentes.',
+        'Contraindicado en embarazo y lactancia. Con diabetes tratada con insulina o sulfonilureas, existe riesgo grave de hipoglucemia: ajusta los horarios de la medicación bajo supervisión médica. Aumenta el riesgo con antecedentes de trastorno alimentario; no se recomienda a niños ni adolescentes.',
     'intermittent_fasting.item.0.detail': 'Ayuno (agua, café y té permitidos)',
     'intermittent_fasting.item.0.name': '21:00 - 13:00',
     'intermittent_fasting.item.1.detail':
@@ -1228,9 +1228,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Carbohidratos <50 g/día → se agota la glucosa → el cuerpo usa cetonas. Grasa 70%, proteína 25%, carbohidratos 5%. Puede haber “gripe keto” las primeras 2 semanas.',
     'keto.duration': '8-24 semanas',
     'keto.evidence.caveat':
-        'La evidencia es principalmente a corto o mediano plazo, de semanas a 24 meses. Faltan datos de más de 5 años sobre infarto o muerte, y la calidad GRADE es baja o muy baja en la mayoría de resultados. El efecto sobre LDL varía: controlar los lípidos individualmente es esencial. No está probada su SUPERIORIDAD a largo plazo frente a la mediterránea o baja en carbohidratos equilibrada; el beneficio depende sobre todo de bajar de peso y mantenerla.',
+        'La evidencia es principalmente a corto o mediano plazo, de semanas a 24 meses. Faltan datos de más de 5 años sobre infarto o muerte, y la calidad GRADE es baja o muy baja en la mayoría de resultados. El efecto sobre LDL varía: controlar los lípidos individualmente es esencial. No está probada su SUPERIORIDAD a largo plazo frente a la mediterránea o baja en carbohidratos equilibrada; el beneficio depende sobre todo de bajar de peso y de seguir la dieta con constancia.',
     'keto.evidence.safety':
-        'No debe iniciarse sin consultar al médico en diabetes tipo 1 por cetoacidosis; uso de SGLT2, insulina o sulfonilureas por cetoacidosis euglucémica y necesidad de ajuste médico; embarazo o lactancia; pancreatitis aguda; enfermedad hepática o renal avanzada; hipercolesterolemia familiar; antecedentes de trastorno alimentario. En diabetes tipo 2, las dosis pueden cambiar rápido: no la apliques por tu cuenta. Controla los lípidos en sangre al inicio y a las 8-12 semanas; pueden aparecer cálculos renales y falta de fibra, potasio, magnesio y vitamina D.',
+        'No debe iniciarse sin consultar al médico en diabetes tipo 1 por cetoacidosis; uso de inhibidores de SGLT2, insulina o sulfonilureas por cetoacidosis euglucémica y necesidad de ajuste médico de la dosis; embarazo o lactancia; pancreatitis aguda; enfermedad hepática o renal avanzada; hipercolesterolemia familiar; antecedentes de trastorno alimentario. En diabetes tipo 2, las dosis de los medicamentos pueden cambiar rápido: no la apliques por tu cuenta. Controla los lípidos en sangre al inicio y a las 8-12 semanas; pueden aparecer cálculos renales y falta de fibra, potasio, magnesio y vitamina D.',
     'keto.item.0.detail': 'Aguacate, aceite de oliva y frutos secos',
     'keto.item.0.name': 'Grasas 70%',
     'keto.item.1.detail': 'Carne, pescado y huevos',
@@ -1253,12 +1253,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Un estilo de vida minimalista de ₺50-100k/año con la regla de 25× como ejemplo de planificación. No se garantizan la independencia financiera ni un resultado más rápido.',
     'lean_fire.duration': '10-15 años',
     'lean_fire.evidence.caveat':
-        'Lean FIRE no es evidencia empírica, sino un marco ARITMÉTICO: aplicar la regla de 25×/4% a gastos deliberadamente bajos. El punto honesto es que, al tener un colchón absoluto pequeño, el mismo impacto porcentual de inflación, crisis o salud duele más en términos reales; no hay “lujos” que recortar porque los gastos ya están al mínimo. Para más de 50 años, 4% es insuficiente.',
+        'Lean FIRE no es evidencia empírica, sino un marco ARITMÉTICO: aplicar la regla de 25×/4% a gastos deliberadamente bajos. El punto honesto es que, al tener un colchón absoluto pequeño, el mismo impacto porcentual de inflación, crisis o salud duele más en términos reales; no hay “lujos” que recortar porque los gastos ya están al mínimo. Con un horizonte de más de 50 años, 4% es insuficiente.',
     'lean_fire.evidence.safety':
         'Un colchón pequeño puede agotar rápido el portafolio ante gastos grandes inesperados o alta inflación; a menudo no es posible ajustarse más. En un retiro temprano, 3.25-3.5% es más defendible y exige más capital. Para reducir la fragilidad: retiros flexibles, un colchón de efectivo de 1-2 años, ingresos parciales (Barista FIRE) y un fondo aparte de salud y emergencias.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': 'Gastos anuales',
-    'lean_fire.item.1.detail': '₺1.5M-₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M-₺2.5M',
     'lean_fire.item.1.name': 'Portafolio objetivo',
     'lean_fire.item.2.detail':
         'Una casa pequeña, un auto viejo y cocinar en casa',
@@ -1266,7 +1266,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'lean_fire.item.3.detail': '60-70%',
     'lean_fire.item.3.name': 'Tasa de ahorro',
     'lean_fire.rationale':
-        'Un menor gasto previsto puede reducir el monto objetivo de la cartera. Un plazo de jubilación de 10-15 años es solo ilustrativo, no está asegurado; los resultados dependen del gasto, el ahorro y rendimientos inciertos.',
+        'Un menor gasto previsto puede reducir el monto objetivo del portafolio. Un plazo de jubilación de 10-15 años es solo ilustrativo, no está asegurado; los resultados dependen del gasto, el ahorro y rendimientos inciertos.',
     'lean_fire.subtitle': 'Minimalismo · necesitas menos',
     'lean_fire.title': 'Lean FIRE',
     'longevity.description':
@@ -1301,7 +1301,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.citation.0.finding':
         'Dos estudios (n=40, n=50): la progesterona se correlacionó negativamente y de forma significativa con la VFC; esta es menor en períodos de progesterona alta.',
     'luteal_hrv_rest.description':
-        'Registra la VFC con un dispositivo de seguimiento. En la fase lútea, de progesterona alta, si cae claramente por debajo de tu nivel base, elige movimiento ligero o descanso en lugar de entrenamiento intenso.',
+        'Registra la VFC con un dispositivo de seguimiento. En la fase lútea (progesterona alta), si la VFC cae claramente por debajo de tu nivel base, elige movimiento ligero o descanso en lugar de entrenamiento intenso.',
     'luteal_hrv_rest.duration': 'Durante todo el ciclo',
     'luteal_hrv_rest.evidence.caveat':
         'La caída de VFC en fase lútea es un patrón PROMEDIO, no universal. Aún no hay un ensayo directo que guíe el ejercicio; crear el nivel base requiere 2-3 ciclos.',
@@ -1366,12 +1366,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.0.name': 'Aceite de oliva',
     'mediterranean.item.1.detail': '2-3 veces por semana (salmón, sardinas)',
     'mediterranean.item.1.name': 'Pescado',
-    'mediterranean.item.2.detail': 'Más de 5 porciones/día',
+    'mediterranean.item.2.detail': '5 porciones o más/día',
     'mediterranean.item.2.name': 'Verduras y fruta',
     'mediterranean.item.3.detail': 'Bulgur, arroz integral y salvado',
     'mediterranean.item.3.name': 'Cereales integrales',
     'mediterranean.item.4.detail':
-        'Más de 3 veces por semana (lentejas, garbanzos)',
+        '3 veces o más por semana (lentejas, garbanzos)',
     'mediterranean.item.4.name': 'Legumbres',
     'mediterranean.item.5.detail': '1 puñado/día',
     'mediterranean.item.5.name': 'Frutos secos',
@@ -1389,7 +1389,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Esta plantilla ya no está en la lista',
     'menstrual_iron.title': 'Plantilla eliminada',
     'mict_cardio.citation.0.finding':
-        'WHO recomienda 150-300 min semanales de actividad aeróbica moderada.',
+        'La OMS recomienda 150-300 min semanales de actividad aeróbica moderada.',
     'mict_cardio.description':
         '3-5 días por semana, 30-60 min continuos de caminar rápido, nadar o andar en bicicleta a intensidad moderada, 60-75% de FC máxima.',
     'mict_cardio.duration': '3-5 × 30-60 min/semana',
@@ -1733,12 +1733,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_variety_30.citation.0.finding':
         'n>10,000: quienes comían más de 30 especies vegetales semanales mostraron diversidad alfa significativamente mayor que quienes comían ≤10.',
     'plant_variety_30.description':
-        'Busca comer más de 30 especies vegetales distintas por semana: verduras, frutas, legumbres, integrales, frutos secos, semillas, hierbas y especias cuentan POR SEPARADO. Incluso pasar de 10 a 20 se asocia con diversidad del microbioma.',
+        'Busca comer 30 o más especies vegetales distintas por semana: verduras, frutas, legumbres, cereales integrales, frutos secos, semillas, hierbas y especias cuentan POR SEPARADO. Incluso pasar de 10 a 20 se asocia con diversidad del microbioma.',
     'plant_variety_30.duration': 'Semanal',
     'plant_variety_30.evidence.caveat':
         'OBSERVACIONAL, no aleatorizado: no establece causalidad. La diversidad alfa no es un biomarcador validado de resultados clínicos. Subir la fibra rápido provoca gases e hinchazón; aumenta en 2-4 semanas.',
     'plant_variety_30.evidence.safety':
-        'Subir rápido la fibra puede causar molestias digestivas. Con SII con diarrea, los vegetales altos en FODMAP pueden empeorar síntomas: consulta a nutrición. Con enfermedad renal crónica, los vegetales altos en potasio requieren supervisión médica.',
+        'Subir rápido la fibra puede causar molestias digestivas. Con SII con diarrea, los vegetales altos en FODMAP pueden empeorar síntomas: consulta a un nutricionista. Con enfermedad renal crónica, los vegetales altos en potasio requieren supervisión médica.',
     'plant_variety_30.item.0.detail': 'Incluye hierbas y especias',
     'plant_variety_30.item.0.name': 'Cuenta las especies',
     'plant_variety_30.item.1.detail':
@@ -2039,7 +2039,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep_alcohol_link.citation.0.finding':
         'Metaanálisis de 27 estudios: incluso dosis bajas de alcohol (~≤3 bebidas) redujeron significativamente la latencia y duración REM (dosis-respuesta).',
     'sleep_alcohol_link.description':
-        'Califica el sueño de 0 a 10 la mañana después de beber. Incluso más de 2 bebidas estándar suprimen el sueño REM; encuentra tu umbral personal acumulando datos.',
+        'Califica tu sueño de 0 a 10 la mañana después de beber. Incluso 2 bebidas estándar o más suprimen el sueño REM; encuentra tu umbral personal con los datos acumulados.',
     'sleep_alcohol_link.duration': 'Continuo',
     'sleep_alcohol_link.evidence.caveat':
         'La puntuación subjetiva puede no coincidir exactamente con una polisomnografía. El umbral personal varía mucho según sexo, peso, tipo de bebida y horario.',
@@ -2132,7 +2132,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.citation.0.finding':
         'Metaanálisis de 29 ensayos: la reflexión o escritura positiva estructurada aumenta bienestar y optimismo (d≈0.33).',
     'stoic_evening.description':
-        'De Meditations de Marcus Aurelius: ¿qué hice mal hoy?, ¿qué hice bien?, ¿qué aprendí para mañana? Dedica 10 min por escrito o de memoria.',
+        'De las Meditaciones de Marco Aurelio: ¿qué hice mal hoy?, ¿qué hice bien?, ¿qué aprendí para mañana? Dedica 10 min por escrito o de memoria.',
     'stoic_evening.duration': '10 min/noche',
     'stoic_evening.evidence.caveat':
         'Los estudios incluidos son de calidad baja a moderada y mayormente universitarios; hace falta repetición regular para un efecto duradero.',
@@ -2145,7 +2145,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.name': '3. ¿Para mañana?',
     'stoic_evening.rationale':
         'Los estoicos lo usan desde hace 2000 años. Un referente para tomar conciencia de pensamientos y conductas.',
-    'stoic_evening.subtitle': 'Marcus Aurelius · 3 preguntas',
+    'stoic_evening.subtitle': 'Marco Aurelio · 3 preguntas',
     'stoic_evening.title': 'Reflexión estoica nocturna',
     'stronglifts_5x5.citation.0.finding':
         '137 revisiones sistemáticas: se recomendaron ~10 series por grupo muscular a la semana y ≥70% de 1RM para fuerza.',
@@ -2500,7 +2500,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Respiração lenta com expiração longa aumenta a atividade parassimpática (vagal).',
     '4_7_8_breathing.description':
         'Inspire 4 s, segure 7 s, expire 8 s. 4 repetições = 1 série. Na cama antes de dormir.',
-    '4_7_8_breathing.duration': '60 segundos',
+    '4_7_8_breathing.duration': 'Cerca de 75 segundos',
     '4_7_8_breathing.evidence.caveat':
         'O mecanismo calmante da expiração longa é plausível; porém, não há ECR independente do protocolo específico 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 s pelo nariz',
@@ -2513,7 +2513,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Repita',
     '4_7_8_breathing.rationale':
         'Expiração de 8 s desencadeia domínio parassimpático.',
-    '4_7_8_breathing.subtitle': 'Indução do sono · 60 segundos',
+    '4_7_8_breathing.subtitle': 'Indução do sono · cerca de 75 segundos',
     '4_7_8_breathing.title': 'Respiração 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Micropausas aumentam energia (d=0,36) e reduzem fadiga (d=0,35); efeito no desempenho geral não é significativo.',
@@ -2650,7 +2650,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Leia o capítulo → feche o livro → reconte por escrito/em voz alta → confira lacunas. Grifar + reler dá 10%, recordação dá 80% de aprendizado.',
     'active_recall.duration': 'A cada sessão de estudo',
     'active_recall.evidence.caveat':
-        'Formatos de teste parecidos com a prova trazem mais benefício. Gera "sensação de dificuldade" temporária, mas reforça aprendizado longo (estudantes subestimam a técnica).',
+        'Formatos de teste parecidos com o da prova trazem mais benefício. Gera uma "sensação de dificuldade" temporária, mas reforça o aprendizado de longo prazo (estudantes costumam subestimar a técnica).',
     'active_recall.item.0.detail': 'Capítulo/tema, ritmo normal',
     'active_recall.item.0.name': '1. Leia',
     'active_recall.item.1.detail': 'Livro/notas longe',
@@ -2835,7 +2835,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bhag.evidence.caveat':
         'BHAG é estrutura de livro empresarial popular (Collins e Porras 1994), sem teste experimental/ECR próprio — popularidade não é força de evidência. Locke-Latham é forte, mas apoia metas "específicas+difíceis" em tarefas mensuráveis curtas; não generaliza diretamente para visões "audaciosas" de 10-30 anos. Estudos como "Built to Last" têm viés de sobrevivência. Bússola inspiradora, hipótese razoável, não "técnica comprovada".',
     'bhag.evidence.safety':
-        'Metas difíceis demais têm riscos documentados (Ordóñez 2009): negligenciar saúde/relacionamentos por foco estreito, risco distorcido, moral abalada no fracasso, perda de motivação intrínseca e atalhos antiéticos. Uso seguro: apoiar a BHAG com pequenas metas intermediárias e feedback, usar enquadramento de "meta de aprendizado", proteger sono/relacionamentos/saúde. Histórico de ansiedade/depressão pode ampliar o risco de esgotamento.',
+        'Metas difíceis demais têm riscos documentados (Ordóñez 2009): negligenciar saúde/relacionamentos por foco estreito, tomada de risco distorcida, moral abalada no fracasso, perda de motivação intrínseca e atalhos antiéticos. Uso seguro: apoiar a BHAG com pequenas metas intermediárias e feedback, usar enquadramento de "meta de aprendizado", proteger sono/relacionamentos/saúde. Com histórico de ansiedade/depressão, uma meta inalcançável pode ampliar o risco de esgotamento.',
     'bhag.item.0.detail': 'Qual é o propósito da minha vida?',
     'bhag.item.0.name': '1. Declaração de missão',
     'bhag.item.0.note': 'Resposta a "Por que estou aqui?"',
@@ -2970,7 +2970,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carb_cycling.evidence.caveat':
         'NÃO há ECR longo e de qualidade comparando ESPECIFICAMENTE ciclagem a dieta equivalente; o análogo mais próximo (periodização na resistência) foi nulo. Se houver perda de gordura, a causa é déficit calórico total + proteína suficiente, não horário dos carboidratos. Alegações online de "19% de sensibilidade à insulina" não foram confirmadas em fonte revisada por pares.',
     'carb_cycling.evidence.safety':
-        'Cautela/evitar: diabetes com insulina/sulfonilureias (hipoglicemia grave nos dias baixos — ajuste médico essencial), jovens que menstruam e atletas de resistência (baixa energia → RED-S, irregularidade, perda óssea), gravidez/amamentação, histórico alimentar, doença renal, hipercolesterolemia familiar/magros com LDL alto. Não mantenha dias baixos continuamente <50 g; preserve variedade para fibras/cálcio/vitamina D/ferro/magnésio/zinco.',
+        'Cautela/evitar: diabetes com insulina/sulfonilureias (hipoglicemia grave nos dias de pouco carboidrato — ajuste médico da dose é essencial), mulheres jovens que menstruam e atletas de resistência (baixa energia → RED-S, irregularidade menstrual, perda óssea), gravidez/amamentação, histórico de transtorno alimentar, doença renal, hipercolesterolemia familiar/magros com LDL alto. Não mantenha os dias de pouco carboidrato continuamente abaixo de 50 g; preserve a variedade alimentar para fibras/cálcio/vitamina D/ferro/magnésio/zinco.',
     'carb_cycling.item.0.detail': '+50% carboidratos, -25% gordura',
     'carb_cycling.item.0.name': 'Dia de treino',
     'carb_cycling.item.1.detail': '-25% carboidratos, +25% gordura',
@@ -3049,7 +3049,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.item.0.detail': '5-10 anos agressivos',
     'coast_fire.item.0.name': 'Investimento intenso',
     'coast_fire.item.1.detail':
-        'Exemplo com um retorno presumido de 7%: dinheiro atual × (1.07)^anos = meta. Os retornos obtidos variam.',
+        'Exemplo com um retorno presumido de 7%: dinheiro atual × (1,07)^anos = meta. Os retornos obtidos variam.',
     'coast_fire.item.1.name': 'A fórmula Coast',
     'coast_fire.item.2.detail':
         'Revise as despesas correntes e avalie se é necessário continuar poupando.',
@@ -3303,7 +3303,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'dry_january.item.2.detail': 'Anote a data de término',
     'dry_january.item.2.name': 'Complete 28 dias',
     'dry_january.item.3.detail':
-        'CRÍTICO: no transtorno por uso de álcool, abstinência abrupta sem acompanhamento traz risco de crise — é necessária supervisão médica. Escore AUDIT ≥15 exige encaminhamento clínico.',
+        'CRÍTICO: no transtorno por uso de álcool, a abstinência abrupta sem acompanhamento traz risco de crise de abstinência — é necessária supervisão médica. Pontuação AUDIT ≥15 exige encaminhamento clínico.',
     'dry_january.item.3.name': 'Atenção',
     'dry_january.rationale':
         'Um mês de pausa é uma oportunidade de observar seus próprios hábitos com o álcool.',
@@ -3630,7 +3630,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.citation.1.finding':
         'Estudo misto melhorou discriminação conceitual; ainda assim, estudantes acharam erradamente que estudo concentrado era melhor.',
     'interleaving.description':
-        '60 min de matemática → 60 de física → 60 de química. Misture temas em vez de bloquear a mesma matéria.',
+        '60 min de matemática → 60 de física → 60 de química. Misture temas em vez de estudar a mesma matéria em blocos.',
     'interleaving.duration': 'Dias com várias matérias',
     'interleaving.evidence.caveat':
         'Efeito geral g≈0,42 (maior em algumas condições). Misturar temas demais pode sobrecarregar alunos intermediários.',
@@ -3643,7 +3643,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.item.3.detail': 'Matéria A novamente',
     'interleaving.item.3.name': 'Bloco 4 (60 min)',
     'interleaving.rationale':
-        'Rohrer e Pashler (2010): estudo misto dá aprendizado longo 43% melhor que em blocos. Parece difícil no início — sinal de "uso" ao cérebro. Atletas também misturam a ordem das séries.',
+        'Rohrer e Pashler (2010): o estudo misto dá aprendizado de longo prazo 43% melhor que o estudo em blocos. Parece difícil no início — o resultado é um sinal de "uso" para o cérebro. Atletas também misturam a ordem das séries.',
     'interleaving.subtitle': 'Misture em vez de estudar em blocos',
     'interleaving.title': 'Intercalação — prática mista',
     'intermittent_fasting.citation.0.finding':
@@ -3652,7 +3652,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Protocolo mais comum de jejum intermitente. Janela usual de 13:00-21:00. Pule o café da manhã, comece à tarde. De manhã, só água/café/chá.',
     'intermittent_fasting.duration': 'Estilo de vida',
     'intermittent_fasting.evidence.caveat':
-        'Boa parte pode vir da restrição calórica (Chang 2024); pode não afetar HbA1c. Segurança além de 12 meses é limitada.',
+        'Boa parte do benefício pode vir da restrição calórica (Chang 2024); pode não haver efeito na HbA1c. Os dados de segurança além de 12 meses são limitados.',
     'intermittent_fasting.evidence.safety':
         'Contraindicado na gravidez/amamentação. Diabetes com insulina/sulfonilureias: sério risco de hipoglicemia (horários da medicação com supervisão médica). Aumenta risco com histórico de transtorno alimentar; não recomendado a crianças/adolescentes.',
     'intermittent_fasting.item.0.detail': 'Jejum (água, café e chá permitidos)',
@@ -3697,7 +3697,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interval_runner.subtitle': 'Velocidade + VO2max — 4 semanas',
     'interval_runner.title': 'Treinamento intervalado (HIIT)',
     'keto.citation.0.finding':
-        'Mais de 12 meses de dieta cetogênica de muito baixa caloria: perda um pouco maior que baixo teor de gordura (-0,91 kg), queda de TG/alta de HDL; MAS LDL também subiu (+0,12 mmol/L).',
+        '12 meses ou mais de dieta cetogênica com muito baixo carboidrato (VLCKD): perda de peso um pouco maior que com baixo teor de gordura (-0,91 kg) + queda de TG/alta de HDL; MAS o LDL também subiu (+0,12 mmol/L).',
     'keto.citation.1.finding':
         '609 pessoas: em 12 meses NÃO houve diferença de peso entre baixo carboidrato e baixa gordura; menos de 10% sustentaram o critério keto.',
     'keto.citation.2.finding':
@@ -3708,7 +3708,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'A evidência é sobretudo de curto/médio prazo (semanas-24 meses); dados de desfechos graves após 5 anos (infarto/morte) são insuficientes e a qualidade GRADE é baixa/muito baixa para a maioria. O LDL varia entre pessoas — monitoramento individual é essencial. A SUPERIORIDADE de longo prazo sobre mediterrânea/baixo carboidrato equilibrado não está comprovada; o benefício depende de perda de peso + adesão.',
     'keto.evidence.safety':
-        'Não iniciar sem médico: diabetes tipo 1 (cetoacidose), uso de inibidores SGLT2/insulina/sulfonilureias (cetoacidose euglicêmica — ajuste médico de dose), gravidez/amamentação, pancreatite aguda, doença hepática/renal avançada, hipercolesterolemia familiar, histórico de transtorno alimentar. No diabetes tipo 2, doses mudam rápido; não faça por conta própria. Verifique os lípides no sangue no início e em 8-12 semanas; podem ocorrer cálculos renais e falta de fibras, potássio, magnésio e vitamina D.',
+        'Não iniciar sem consultar um médico: diabetes tipo 1 (cetoacidose), uso de inibidores SGLT2/insulina/sulfonilureias (cetoacidose euglicêmica — a dose deve ser ajustada por um médico), gravidez/amamentação, pancreatite aguda, doença hepática/renal avançada, hipercolesterolemia familiar, histórico de transtorno alimentar. No diabetes tipo 2, as doses dos medicamentos podem mudar rapidamente; não faça por conta própria. Verifique os lipídios no sangue no início e em 8-12 semanas; podem ocorrer cálculos renais e falta de fibras, potássio, magnésio e vitamina D.',
     'keto.item.0.detail': 'Abacate, azeite, castanhas',
     'keto.item.0.name': 'Gordura 70%',
     'keto.item.1.detail': 'Carne, peixe, ovos',
@@ -3736,7 +3736,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pouca folga pode esgotar rapidamente a carteira com despesas inesperadas grandes ou inflação alta; muitas vezes não há como apertar o cinto. Na aposentadoria precoce, 3,25-3,5% é mais defensável (= patrimônio maior). Para reduzir a fragilidade: regra flexível de retirada, caixa para 1-2 anos, renda parcial (Barista FIRE), reserva médica/de emergência separada.',
     'lean_fire.item.0.detail': '₺50-100 mil',
     'lean_fire.item.0.name': 'Despesas anuais',
-    'lean_fire.item.1.detail': '₺1,5M-₺2,5M',
+    'lean_fire.item.1.detail': '₺1,25M-₺2,5M',
     'lean_fire.item.1.name': 'Carteira desejada',
     'lean_fire.item.2.detail': 'Casa pequena, carro antigo, comida caseira',
     'lean_fire.item.2.name': 'Estilo de vida',
@@ -3992,7 +3992,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.rationale':
         'Rotinas intensas como Miracle Morning são abandonadas por ~80% após 2 semanas. Esta dura no máximo 60 minutos, é sustentável e abrange os benefícios centrais.',
     'morning_routine_60.subtitle': 'Prática · sustentável',
-    'morning_routine_60.title': 'Rotina matinal — mínimo de 60 min',
+    'morning_routine_60.title': 'Rotina matinal — minimalista, 60 min',
     'morning_stack.description':
         'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma.',
     'morning_stack.duration': 'Conforme seu próprio plano',
@@ -4001,7 +4001,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.1.detail': 'Somente se você já toma',
     'morning_stack.item.1.name': 'Complexo B',
     'morning_stack.item.2.detail': 'Somente se você já toma',
-    'morning_stack.item.2.name': 'Creatina monohidratada',
+    'morning_stack.item.2.name': 'Creatina mono-hidratada',
     'morning_stack.item.3.detail': 'Somente se você já toma',
     'morning_stack.item.3.name': 'Rhodiola',
     'morning_stack.item.4.detail': 'Antes de começar, mudar ou parar',
@@ -4743,13 +4743,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'upper_lower.evidence.caveat':
         'Resultado depende mais do volume semanal e proximidade do esforço (RIR) que da frequência.',
     'upper_lower.item.0.detail': '5-8 repetições',
-    'upper_lower.item.0.name': 'Seg: superiores pesado',
+    'upper_lower.item.0.name': 'Seg: superiores — pesado',
     'upper_lower.item.1.detail': '5-8 repetições',
-    'upper_lower.item.1.name': 'Ter: inferiores pesado',
+    'upper_lower.item.1.name': 'Ter: inferiores — pesado',
     'upper_lower.item.2.detail': '8-12 repetições',
-    'upper_lower.item.2.name': 'Qui: superiores volume',
+    'upper_lower.item.2.name': 'Qui: superiores — volume',
     'upper_lower.item.3.detail': '8-15 repetições',
-    'upper_lower.item.3.name': 'Sex: inferiores volume',
+    'upper_lower.item.3.name': 'Sex: inferiores — volume',
     'upper_lower.rationale':
         'Equilíbrio ideal de recuperação e volume. Menos fadiga que PPL e frequência não tão baixa quanto corpo inteiro. Ponto ideal à maioria.',
     'upper_lower.subtitle': 'Equilíbrio de força + hipertrofia',
@@ -4760,7 +4760,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.item.0.detail': 'Não suprima, observe',
     'urge_surfing.item.0.name': 'Perceba a vontade',
     'urge_surfing.item.1.detail': 'Horário · intensidade (0-10) · gatilho',
-    'urge_surfing.item.1.name': 'Registrar',
+    'urge_surfing.item.1.name': 'Registre',
     'urge_surfing.item.2.detail': 'Espere passar',
     'urge_surfing.item.2.name': 'Observe a onda',
     'urge_surfing.item.2.note': 'A vontade sobe e desce como uma onda.',
@@ -4960,7 +4960,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Langsames Atmen mit langer Ausatmung erhöht die parasympathische (vagale) Aktivität.',
     '4_7_8_breathing.description':
         '4 Sek. einatmen, 7 Sek. halten, 8 Sek. ausatmen. 4 Wiederholungen = 1 Satz. Vor dem Einschlafen im Bett.',
-    '4_7_8_breathing.duration': '60 Sekunden',
+    '4_7_8_breathing.duration': 'Etwa 75 Sekunden',
     '4_7_8_breathing.evidence.caveat':
         'Der beruhigende Mechanismus einer langen Ausatmung ist plausibel; eine unabhängige RCT zum konkreten 4-7-8-Protokoll fehlt jedoch.',
     '4_7_8_breathing.item.0.detail': '4 Sek. durch die Nase',
@@ -4973,7 +4973,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Wiederholen',
     '4_7_8_breathing.rationale':
         '8 Sek. Ausatmen lösen eine parasympathische Dominanz aus.',
-    '4_7_8_breathing.subtitle': 'Einschlafhilfe · 60 Sekunden',
+    '4_7_8_breathing.subtitle': 'Einschlafhilfe · etwa 75 Sekunden',
     '4_7_8_breathing.title': '4-7-8-Atmung (Dr. Weil)',
     '52_17.citation.0.finding':
         'Mikropausen steigern Energie (d=0,36) und senken Müdigkeit (d=0,35); der Effekt auf die Gesamtleistung ist nicht signifikant.',
@@ -5084,7 +5084,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '@enum.domain.nutrition': 'Ernährung',
     '@enum.domain.pomodoro': 'Pomodoro-Variante',
     '@enum.domain.study': 'Lerntechnik',
-    '@enum.domain.supplement': 'Medikamente und Nahrungsergänzungsmittel',
+    '@enum.domain.supplement': 'Medikamente und Nahrungsergänzung',
     '@enum.domain.vehicle': 'Fahrzeugwartung',
     '@enum.domain.workout': 'Training',
     '@enum.evidence.cohort': 'Beobachtungsstudie',
@@ -5512,7 +5512,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.item.0.detail': '5–10 Jahre offensiv',
     'coast_fire.item.0.name': 'Intensiv investieren',
     'coast_fire.item.1.detail':
-        'Beispiel mit einer angenommenen Rendite von 7%: aktuelles Kapital × (1.07)^Jahre = Ziel. Tatsächliche Renditen schwanken.',
+        'Beispiel mit einer angenommenen Rendite von 7 %: aktuelles Kapital × (1,07)^Jahre = Ziel. Tatsächliche Renditen schwanken.',
     'coast_fire.item.1.name': 'Die Coast-Formel',
     'coast_fire.item.2.detail':
         'Überprüfe laufende Ausgaben und ob weiteres Sparen nötig ist.',
@@ -5809,7 +5809,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'envelope.evidence.caveat':
         'Die Evidenz für das Aufteilen ist real, aber stammt aus einer einzelnen kleinen Studie (N=146, eine Bevölkerungsgruppe) und betrifft das SPAREN. Die Annahme „Mit Bargeld gibst du weniger aus“ gilt bei modernen digitalen Zahlungen immer weniger uneingeschränkt (gemischte Evidenz). Der Mechanismus ist plausibel, die Wirkung individuell — keine „nachweislich universelle Lösung“.',
     'envelope.evidence.safety':
-        'Das dient der Ausgabenreduzierung, nicht als Renditeempfehlung. Große Bargeldbestände bergen Diebstahl- und Inflationsrisiken — ein digitaler „Umschlag“ (eine App mit Kategorienbudgets) bietet denselben Aufteilungsvorteil ohne Bargeldrisiko. Ein Umschlag eignet sich nicht für automatisierte Fixkosten (Miete/Rechnungen).',
+        'Das dient der Ausgabenreduzierung und ist keine Renditeempfehlung. Große Bargeldbestände bergen Diebstahl- und Inflationsrisiken — ein digitaler „Umschlag“ (eine App mit Kategorienbudgets) bietet denselben Aufteilungsvorteil ohne Bargeldrisiko. Ein Umschlag eignet sich nicht für automatisierte Fixkosten (Miete/Rechnungen).',
     'envelope.item.0.detail': '₺2.500 — Bargeld/Karte zu Monatsbeginn',
     'envelope.item.0.name': '📩 Lebensmittel',
     'envelope.item.1.detail': '₺1.000',
@@ -6215,7 +6215,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ein kleiner Puffer kann das Portfolio bei unerwartet hohen Ausgaben oder hoher Inflation schnell aufbrauchen; weiteres Sparen ist oft unmöglich. Bei frühem Ruhestand sind 3,25–3,5 % besser vertretbar (= größeres Startvermögen). Zur Verringerung der Anfälligkeit: flexible Entnahmeregel, Liquiditätspuffer für 1–2 Jahre, Teilzeiteinkommen (Barista FIRE), separater Gesundheits-/Notfallfonds.',
     'lean_fire.item.0.detail': '₺50.000–100.000',
     'lean_fire.item.0.name': 'Jahresausgaben',
-    'lean_fire.item.1.detail': '₺1,5–2,5 Mio.',
+    'lean_fire.item.1.detail': '₺1,25–2,5 Mio.',
     'lean_fire.item.1.name': 'Zielportfolio',
     'lean_fire.item.2.detail': 'Kleine Wohnung, altes Auto, selbst kochen',
     'lean_fire.item.2.name': 'Lebensstil',
@@ -6737,8 +6737,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_3day.item.2.detail': 'Beine · Bauch · Gesäß',
     'ppl_3day.item.2.name': 'Beintag',
     'ppl_3day.rationale':
-        'Hohe Häufigkeit + lange Erholung für jede Muskelgruppe. Ideal für Fortgeschrittene, die über das Anfängerniveau hinaus sind und mehr Volumen möchten. Übungsvielfalt hält die Motivation hoch.',
-    'ppl_3day.subtitle': 'Für Fortgeschrittene — Aufteilung nach Muskelgruppen',
+        'Hohe Häufigkeit + lange Erholung für jede Muskelgruppe. Ideal für die Mittelstufe: für alle, die über das Anfängerniveau hinaus sind und mehr Volumen möchten. Übungsvielfalt hält die Motivation hoch.',
+    'ppl_3day.subtitle': 'Für die Mittelstufe — Aufteilung nach Muskelgruppen',
     'ppl_3day.title': 'Drücken / Ziehen / Beine (3 Tage)',
     'ppl_6day.citation.0.finding':
         'Jede Muskelgruppe 2×/Woche zu trainieren erhöhte Kraftzuwächse; PPL an 6 Tagen bietet diese Häufigkeit.',
@@ -6874,7 +6874,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'service_diesel.item.4.name': '100.000 km',
     'service_diesel.rationale':
         'Moderne Diesel haben einen DPF (Partikelfilter). Häufige Kurzstrecken = verstopfter DPF → Warnleuchte. Regelmäßige Autobahnfahrten sind nötig. AGR-Reinigung bei 80.000 km beugt Problemen vor.',
-    'service_diesel.subtitle': 'DPF, EGR und Common Rail beachten',
+    'service_diesel.subtitle': 'DPF, AGR und Common Rail beachten',
     'service_diesel.title': 'Dieselfahrzeug',
     'service_ev.description':
         'Ein Elektro-/Hybridfahrzeug braucht weniger Wartung. Kein Motoröl (reines Elektroauto). Batteriekühlflüssigkeit ist entscheidend. Bremsen halten doppelt so lange (Rekuperation).',
@@ -7105,7 +7105,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.name': '3. Was für morgen?',
     'stoic_evening.rationale':
         'Die Stoiker nutzen es seit 2000 Jahren. Der Goldstandard für das Bewusstsein von Gedanken und Verhalten.',
-    'stoic_evening.subtitle': 'Marcus Aurelius · 3 Fragen',
+    'stoic_evening.subtitle': 'Marc Aurel · 3 Fragen',
     'stoic_evening.title': 'Stoischer Abendrückblick',
     'stronglifts_5x5.citation.0.finding':
         '137 systematische Übersichtsarbeiten: Empfohlen wurden etwa 10 Sätze pro Muskelgruppe pro Woche und ≥70 % 1RM für Kraft.',
@@ -7115,7 +7115,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Mehdi Hadims beliebtes Programm. Nur 5 Grundübungen: Kniebeuge, Bankdrücken, Kreuzheben, Schulterdrücken, Langhantelrudern. Jede Einheit dauert 45 Min. Nach jeder Einheit 2,5 kg hinzufügen.',
     'stronglifts_5x5.duration': '12 Wochen',
     'stronglifts_5x5.evidence.caveat':
-        'Lineare Steigerung hält nur am Anfang an; nach einem Plateau verlangsamt sich die Gewichtszunahme. Steigerung ist nicht nur durch Gewicht, sondern auch durch Wiederholungen/Sätze/Pausen möglich.',
+        'Lineare Steigerung hält nur am Anfang an; nach einem Plateau steigt das Trainingsgewicht langsamer. Steigerung ist nicht nur durch Gewicht, sondern auch durch Wiederholungen/Sätze/Pausen möglich.',
     'stronglifts_5x5.evidence.safety':
         'Bei Bluthochdruck das Valsalva-Manöver (Luftanhalten) vermeiden; nach einer Verletzung langsam mit geringer Last beginnen.',
     'stronglifts_5x5.item.0.detail': '5×5',
@@ -7208,7 +7208,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '2 Liegestütze nach dem morgendlichen Badbesuch',
     'tiny_habits.item.0.name': 'Training',
     'tiny_habits.item.0.note':
-        'Danach: „Wenn ich das Bad verlasse.“ Dann: „1 Liegestütz = Freudentanz.“',
+        'Auslöser: „Wenn ich das Bad verlasse.“ Dann: „1 Liegestütz = Freudentanz.“',
     'tiny_habits.item.1.detail': '1 Absatz, sobald du im Bett liegst',
     'tiny_habits.item.1.name': 'Lesen',
     'tiny_habits.item.1.note':
@@ -7456,7 +7456,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'La respiration lente avec expiration prolongée augmente l’activité parasympathique vagale.',
     '4_7_8_breathing.description':
         'Inspirez 4 s, retenez 7 s, expirez 8 s. Quatre répétitions constituent une série. À pratiquer au lit avant le sommeil.',
-    '4_7_8_breathing.duration': '60 secondes',
+    '4_7_8_breathing.duration': 'Environ 75 secondes',
     '4_7_8_breathing.evidence.caveat':
         'Le mécanisme apaisant d’une longue expiration est plausible, mais aucun essai indépendant ne teste directement le protocole 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 s par le nez',
@@ -7469,7 +7469,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Répéter',
     '4_7_8_breathing.rationale':
         'Une expiration de 8 s favorise la dominance parasympathique.',
-    '4_7_8_breathing.subtitle': 'Pour s’endormir · 60 secondes',
+    '4_7_8_breathing.subtitle': 'Pour s’endormir · environ 75 secondes',
     '4_7_8_breathing.title': 'Respiration 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Les micropauses augmentent l’énergie (d=0,36) et réduisent la fatigue (d=0,35), sans effet significatif sur la performance globale.',
@@ -7516,7 +7516,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '75_hard.citation.1.finding':
         'Pression de la série : des participants ont continué malgré des blessures. Des séries rigides peuvent créer des risques de santé.',
     '75_hard.description':
-        'Chaque jour pendant 75 jours : deux entraînements de 45 min dont un dehors, un régime, 4 L d’eau, 10 pages de documentaire et une photo de progression. Une journée manquée et vous repartez du jour 1.',
+        'Chaque jour pendant 75 jours : deux entraînements de 45 min dont un dehors, un régime, 4 L d’eau, 10 pages d’un livre hors fiction et une photo de progression. Une journée manquée et vous repartez du jour 1.',
     '75_hard.duration': '75 jours (sans pause)',
     '75_hard.evidence.caveat':
         'La règle de recommencer après un oubli n’a pas de preuve dose-réponse. Scientifiquement, manquer une journée ne brise pas une habitude ; une approche stricte « tout ou rien » n’est donc pas nécessaire.',
@@ -7534,7 +7534,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Utilisez une bouteille de 1 L et remplissez-la au fil de la journée.',
     '75_hard.item.3.detail':
         'Un livre de développement personnel ou professionnel',
-    '75_hard.item.3.name': '4. 10 pages de documentaire',
+    '75_hard.item.3.name': '4. 10 pages hors fiction',
     '75_hard.item.3.note': 'Les livres audio ne comptent pas.',
     '75_hard.item.4.detail': 'Un autoportrait quotidien dans le miroir',
     '75_hard.item.4.name': '5. Photo de progression',
@@ -7760,7 +7760,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'avalanche.subtitle': 'Optimum mathématique',
     'avalanche.title': 'Avalanche',
     'barista_fire.citation.0.finding':
-        'Un revenu de transition à temps partiel évite de vendre beaucoup de titres au plus bas lors des baisses : une réduction du risque de séquence des rendements, cohérente en économie financière.',
+        'Un revenu de transition à temps partiel limite la vente de nombreux titres au plus bas lors des baisses : une réduction du risque de séquence des rendements, cohérente en économie financière.',
     'barista_fire.citation.1.finding':
         'Fondement 25×/4% : Barista FIRE réduit le capital nécessaire grâce au revenu à temps partiel.',
     'barista_fire.citation.2.finding':
@@ -7795,7 +7795,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bhag.evidence.caveat':
         'Le BHAG est un cadre populaire de livre de gestion (Collins & Porras 1994), sans preuve expérimentale ou randomisée propre. Sa popularité n’est pas une preuve. La théorie Locke-Latham soutient les objectifs précis et difficiles sur des tâches mesurables à court terme, sans transposition directe aux visions audacieuses à 10–30 ans. Les études Built to Last sont exposées au biais de survivance. Une boussole inspirante et une hypothèse raisonnable, pas une « technique prouvée ».',
     'bhag.evidence.safety':
-        'Les objectifs trop difficiles comportent des risques documentés (Ordóñez 2009) : négligence de la santé ou des relations, prise de risque déformée, effondrement moral à l’échec, perte de motivation intrinsèque et raccourcis contraires à l’éthique. Pour les utiliser prudemment, ajoutez de petits objectifs intermédiaires avec retour d’information, adoptez un cadre d’apprentissage et protégez le sommeil, les relations et la santé. Des antécédents d’anxiété ou de dépression peuvent accroître le risque d’épuisement devant un objectif inaccessible.',
+        'Les objectifs trop difficiles comportent des risques documentés (Ordóñez 2009) : négligence de la santé ou des relations, prise de risque déformée, effondrement du moral en cas d’échec, perte de motivation intrinsèque et raccourcis contraires à l’éthique. Pour les utiliser prudemment, ajoutez de petits objectifs intermédiaires avec retour d’information, adoptez un cadre d’apprentissage et protégez le sommeil, les relations et la santé. Des antécédents d’anxiété ou de dépression peuvent accroître le risque d’épuisement devant un objectif inaccessible.',
     'bhag.item.0.detail': 'Quel est le but de ma vie ?',
     'bhag.item.0.name': '1. Énoncé de mission',
     'bhag.item.0.note': 'Une réponse à « Pourquoi suis-je ici ? »',
@@ -7811,7 +7811,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bhag.subtitle': 'Jim Collins · vision à 10 ans',
     'bhag.title': 'BHAG — grand objectif audacieux',
     'body_scan.citation.0.finding':
-        '14 études : le balayage corporel seul a un faible effet (Hedge\'s g=0,27), adapté au sommeil et à la relaxation.',
+        '14 études : le balayage corporel seul a un faible effet (g de Hedges=0,27), adapté au sommeil et à la relaxation.',
     'body_scan.description':
         '20 à 45 min allongé. Attention systématique de la tête aux pieds. Excellent pour le sommeil et pour relâcher les muscles tendus.',
     'body_scan.duration': '20 à 45 min',
@@ -7923,7 +7923,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carb_cycling.citation.0.finding':
         'Environ 120 sportifs entraînés : la restriction périodique de glucides, ou train-low, n’améliorait pas significativement l’endurance face à un apport élevé.',
     'carb_cycling.citation.1.finding':
-        '41 études, 1379 personnes : chez les individus MINCES, le pauvre en glucides AUGMENTE le LDL d’environ 41 mg/dL, mais le réduit chez les personnes obèses.',
+        '41 études, 1379 personnes : chez les individus MINCES, une alimentation pauvre en glucides AUGMENTE le LDL d’environ 41 mg/dL, mais le réduit chez les personnes obèses.',
     'carb_cycling.citation.2.finding':
         'Peu d’énergie et de glucides accroît les risques de RED-S, d’irrégularités menstruelles et de perte osseuse.',
     'carb_cycling.description':
@@ -7932,7 +7932,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carb_cycling.evidence.caveat':
         'Aucun essai long de qualité ne compare SPÉCIFIQUEMENT le cyclage à un régime équivalent. L’analogue le plus proche, la périodisation des glucides en endurance, donne des résultats nuls. Une perte de graisse vient du déficit calorique total et de protéines suffisantes, pas du calendrier des glucides. Les affirmations en ligne comme « 19% de sensibilité à l’insuline » n’ont pas été confirmées dans une source évaluée par les pairs.',
     'carb_cycling.evidence.safety':
-        'Prudence ou évitement : diabétiques sous insuline/sulfamides (hypoglycémie les jours pauvres en glucides, doses avec médecin), jeunes femmes menstruées et sportifs d’endurance (faible énergie, RED-S, troubles du cycle, perte osseuse), grossesse/allaitement, antécédent de trouble alimentaire, maladie rénale, hypercholestérolémie familiale ou personnes minces avec LDL élevé. Ne maintenez pas continuellement moins de 50 g de glucides. Variez pour les fibres, calcium, vitamine D, fer, magnésium et zinc.',
+        'Prudence ou évitement : diabétiques sous insuline/sulfamides hypoglycémiants (hypoglycémie grave les jours pauvres en glucides, doses à fixer avec un médecin), jeunes femmes menstruées et sportifs d’endurance (faible énergie, RED-S, troubles du cycle, perte osseuse), grossesse/allaitement, antécédent de trouble alimentaire, maladie rénale, hypercholestérolémie familiale ou personnes minces avec LDL élevé. Ne maintenez pas continuellement moins de 50 g de glucides. Variez pour les fibres, calcium, vitamine D, fer, magnésium et zinc.',
     'carb_cycling.item.0.detail': '+50% de glucides, -25% de lipides',
     'carb_cycling.item.0.name': 'Jour d’entraînement',
     'carb_cycling.item.1.detail': '-25% de glucides, +25% de lipides',
@@ -8013,7 +8013,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.item.0.detail': '5 à 10 ans de stratégie dynamique',
     'coast_fire.item.0.name': 'Investissement intensif',
     'coast_fire.item.1.detail':
-        'Illustration avec un rendement supposé de 7 % : capital actuel × (1.07)^années = objectif. Les rendements réalisés varient.',
+        'Illustration avec un rendement supposé de 7 % : capital actuel × (1,07)^années = objectif. Les rendements réalisés varient.',
     'coast_fire.item.1.name': 'Formule Coast',
     'coast_fire.item.2.detail':
         'Réexaminez les dépenses courantes et voyez s’il faut continuer à épargner.',
@@ -8093,7 +8093,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consolidation.subtitle': 'Un seul prêt à faible taux',
     'consolidation.title': 'Regroupement de dettes',
     'couch_to_5k.description':
-        'De jamais courir à un 5 km. Semaine 1 : 1 min de course et 90 s de marche, huit fois. Semaine 9 : 30 min sans arrêt. Trois jours par semaine.',
+        'Pour passer de zéro course à 5 km. Semaine 1 : 1 min de course et 90 s de marche, huit fois. Semaine 9 : 30 min sans arrêt. Trois jours par semaine.',
     'couch_to_5k.duration': '9 semaines',
     'couch_to_5k.item.0.detail': 'Courir 1 min / marcher 90 s × 8',
     'couch_to_5k.item.0.name': 'Semaines 1 et 2',
@@ -8170,7 +8170,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.evidence.safety':
         'Avec des problèmes articulaires, complétez les pas par des activités douces, comme natation et vélo.',
     'daily_steps.item.0.detail':
-        'Au moins 7 000 (moins de 60 ans : 8–10 000 · 60 ans et plus : 6–8 000)',
+        'Au moins 7 000 (moins de 60 ans : 8 000–10 000 · 60 ans et plus : 6 000–8 000)',
     'daily_steps.item.0.name': 'Cible',
     'daily_steps.item.1.detail':
         'Plus de 100 pas/min en marche rapide ajoute un bénéfice',
@@ -8637,9 +8637,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Le protocole de jeûne intermittent le plus courant : fenêtre alimentaire généralement de 13:00 à 21:00. Sauter le petit-déjeuner et commencer l’après-midi. Le matin, seulement eau, café ou thé.',
     'intermittent_fasting.duration': 'Mode de vie',
     'intermittent_fasting.evidence.caveat':
-        'Une grande part du bénéfice peut venir de la restriction calorique (Chang 2024), sans effet sur l’HbA1c. Les données de sécurité après 12 mois sont limitées.',
+        'Une grande part du bénéfice peut venir de la restriction calorique (Chang 2024) ; il se peut qu’il n’y ait aucun effet sur l’HbA1c. Les données de sécurité après 12 mois sont limitées.',
     'intermittent_fasting.evidence.safety':
-        'Contre-indiqué pendant la grossesse et l’allaitement. Chez les diabétiques sous insuline ou sulfamides, risque grave d’hypoglycémie : horaires de traitement sous contrôle médical. Risque accru avec antécédent de trouble alimentaire ; déconseillé aux enfants et adolescents.',
+        'Contre-indiqué pendant la grossesse et l’allaitement. Chez les diabétiques sous insuline ou sulfamides hypoglycémiants, risque grave d’hypoglycémie : horaires de traitement sous contrôle médical. Risque accru avec antécédent de trouble alimentaire ; déconseillé aux enfants et adolescents.',
     'intermittent_fasting.item.0.detail': 'Jeûne (eau, café et thé autorisés)',
     'intermittent_fasting.item.0.name': '21:00–13:00',
     'intermittent_fasting.item.1.detail':
@@ -8683,7 +8683,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interval_runner.subtitle': 'Vitesse et VO2max — 4 semaines',
     'interval_runner.title': 'Entraînement fractionné (HIIT)',
     'keto.citation.0.finding':
-        'VLCKD sur au moins 12 mois : perte de poids légèrement supérieure au pauvre en lipides (-0,91 kg), baisse des TG et hausse du HDL, MAIS hausse du LDL aussi (+0,12 mmol/L).',
+        'VLCKD sur au moins 12 mois : perte de poids légèrement supérieure à celle d’un régime pauvre en lipides (-0,91 kg), baisse des TG et hausse du HDL, MAIS hausse du LDL aussi (+0,12 mmol/L).',
     'keto.citation.1.finding':
         '609 personnes : après 12 mois, AUCUNE différence de poids entre régimes pauvres en glucides et en lipides. Moins de 10% maintenaient les critères cétogènes.',
     'keto.citation.2.finding':
@@ -8694,7 +8694,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'Les preuves concernent surtout quelques semaines à 24 mois. Les données sur les infarctus ou décès après plus de 5 ans sont insuffisantes ; la qualité GRADE est faible ou très faible pour la plupart des critères. L’effet sur le LDL varie : un suivi lipidique individuel est essentiel. Aucune SUPÉRIORITÉ durable sur les régimes méditerranéen ou équilibré pauvre en glucides n’est démontrée. Le bénéfice dépend surtout de la perte de poids et de l’adhésion.',
     'keto.evidence.safety':
-        'Ne pas commencer sans avis médical en cas de diabète de type 1 (acidocétose), de traitement par inhibiteur SGLT2, insuline ou sulfamide (acidocétose euglycémique, dose à ajuster), de grossesse/allaitement, pancréatite aiguë, maladie hépatique ou rénale avancée, hypercholestérolémie familiale ou antécédent de trouble alimentaire. Dans le diabète de type 2, les doses peuvent changer rapidement : pas d’application autonome. Faites contrôler vos lipides sanguins au départ puis à 8–12 semaines ; des calculs rénaux et un manque de fibres, de potassium, de magnésium et de vitamine D peuvent survenir.',
+        'Ne pas commencer sans avis médical en cas de diabète de type 1 (acidocétose), de traitement par inhibiteur SGLT2, insuline ou sulfamide hypoglycémiant (acidocétose euglycémique, dose à ajuster par un médecin), de grossesse/allaitement, pancréatite aiguë, maladie hépatique ou rénale avancée, hypercholestérolémie familiale ou antécédent de trouble alimentaire. Dans le diabète de type 2, les doses peuvent changer rapidement : pas d’application autonome. Faites contrôler vos lipides sanguins au départ puis à 8–12 semaines ; des calculs rénaux et un manque de fibres, de potassium, de magnésium et de vitamine D peuvent survenir.',
     'keto.item.0.detail': 'Avocat, huile d’olive et noix',
     'keto.item.0.name': 'Lipides 70%',
     'keto.item.1.detail': 'Viande, poisson et œufs',
@@ -8722,7 +8722,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Une faible réserve peut épuiser rapidement le portefeuille face à une forte dépense imprévue ou à l’inflation ; se serrer la ceinture est souvent impossible. En retraite précoce, 3,25–3,5% est plus défendable, mais demande davantage de capital. Réduisez la fragilité avec des retraits flexibles, 1 à 2 ans de liquidités, un revenu à temps partiel (Barista FIRE) et un fonds santé/urgence distinct.',
     'lean_fire.item.0.detail': '₺50 000–100 000',
     'lean_fire.item.0.name': 'Dépenses annuelles',
-    'lean_fire.item.1.detail': '₺1,5 à ₺2,5 millions',
+    'lean_fire.item.1.detail': '₺1,25 à ₺2,5 millions',
     'lean_fire.item.1.name': 'Portefeuille cible',
     'lean_fire.item.2.detail':
         'Petit logement, ancienne voiture, cuisine maison',
@@ -8855,7 +8855,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Ce modèle n’est plus dans la liste',
     'menstrual_iron.title': 'Modèle supprimé',
     'mict_cardio.citation.0.finding':
-        'WHO : 150 à 300 min/semaine d’aérobie modérée recommandées.',
+        'OMS : 150 à 300 min/semaine d’aérobie modérée recommandées.',
     'mict_cardio.description':
         'Trois à cinq jours par semaine, 30 à 60 min continues de marche rapide, natation ou vélo à intensité modérée, 60–75 % de FC max.',
     'mict_cardio.duration': '3 à 5 × 30 à 60 min/semaine',
@@ -9245,7 +9245,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_3day.evidence.caveat':
         'Le PPL sur 3 jours sollicite chaque groupe environ une fois par semaine ; l’ACSM recommande au moins deux fois. À volume égal, l’effet propre de la fréquence sur l’hypertrophie est limité ; le total de séries compte davantage.',
     'ppl_3day.evidence.safety':
-        'Avec une blessure musculaire ou articulaire active, rééducation d’abord. Avec ostéoporose ou facteur cardiovasculaire, accord médical.',
+        'Avec une blessure musculaire ou articulaire active, rééducation d’abord. Avec ostéoporose ou facteur de risque cardiovasculaire, accord médical.',
     'ppl_3day.item.0.detail': 'Pectoraux · Épaules · Triceps',
     'ppl_3day.item.0.name': 'Jour de poussée',
     'ppl_3day.item.1.detail': 'Dos · Biceps',
@@ -9436,7 +9436,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'service_generic.item.0.detail': 'Huile et filtre à huile',
     'service_generic.item.0.name': '10 000 km / 1 an',
     'service_generic.item.0.note':
-        'L’entretien le plus fréquent. Ne le manquez pas régulièrement.',
+        'L’entretien le plus fréquent. Faites-le régulièrement, sans en manquer.',
     'service_generic.item.1.detail':
         'Huile, filtre à air et filtre d’habitacle',
     'service_generic.item.1.name': '20 000 km / 2 ans',
@@ -9502,7 +9502,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sitting_breaks.item.2.detail': 'Rester simplement debout ne suffit pas',
     'sitting_breaks.item.2.name': 'Bouger',
     'sitting_breaks.item.3.detail':
-        'En cas d’hypotension orthostatique, levez-vous lentement, surtout chez les personnes âgées ou sous antihypertenseurs. Avec une arthrose du genou ou de la hanche, un mouvement adapté peut remplacer la marche.',
+        'En cas d’hypotension orthostatique, levez-vous lentement, surtout si vous êtes âgé ou sous antihypertenseurs. Avec une arthrose du genou ou de la hanche, un mouvement adapté peut remplacer la marche.',
     'sitting_breaks.item.3.name': 'Attention',
     'sitting_breaks.rationale':
         'Un objectif de mouvement facile à intégrer au quotidien.',
@@ -9960,7 +9960,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zone2_cardio.evidence.caveat':
         'Le bénéfice vient de l’exercice aérobie modéré et durable, pas de la marque Zone 2. Des intensités supérieures peuvent être régulièrement meilleures pour l’adaptation mitochondriale.',
     'zone2_cardio.evidence.safety':
-        'Contre-indiqué en cas d’affection cardiaque instable. Par chaleur extrême, les longues séances et l’entraînement à jeun exposent à la chaleur et à l’hypoglycémie.',
+        'Contre-indiqué en cas d’affection cardiaque instable. Par chaleur extrême, les longues séances et l’entraînement à jeun exposent au coup de chaleur et à l’hypoglycémie.',
     'zone2_cardio.item.0.detail': 'Permet de parler — 60 à 70% de FC max',
     'zone2_cardio.item.0.name': 'Allure',
     'zone2_cardio.item.1.detail': '45 à 90 min par séance',
@@ -9975,7 +9975,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
   'ja': <String, String>{
     '4_7_8_breathing.citation.0.finding': '長く吐くゆっくりした呼吸は、副交感神経（迷走神経）の活動を高めます。',
     '4_7_8_breathing.description': '4秒吸い、7秒止め、8秒吐きます。4回で1セット。就寝前、ベッドで行います。',
-    '4_7_8_breathing.duration': '60秒',
+    '4_7_8_breathing.duration': '約75秒',
     '4_7_8_breathing.evidence.caveat':
         '長い呼気の鎮静作用は妥当ですが、特定の4-7-8法を直接検証した独立RCTはありません。',
     '4_7_8_breathing.item.0.detail': '鼻から4秒',
@@ -9987,7 +9987,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4回',
     '4_7_8_breathing.item.3.name': '繰り返す',
     '4_7_8_breathing.rationale': '8秒の呼気が副交感神経優位を促します。',
-    '4_7_8_breathing.subtitle': '眠りへのきっかけ · 60秒',
+    '4_7_8_breathing.subtitle': '眠りへのきっかけ · 約75秒',
     '4_7_8_breathing.title': '4-7-8呼吸法（Dr. Weil）',
     '52_17.citation.0.finding':
         '短い休憩は活力を高め（d=0.36）、疲労を減らします（d=0.35）。全体の成績への効果は有意ではありません。',
@@ -9995,7 +9995,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '52分集中、17分の完全休憩。生産性記録アプリDeskTimeが、数百万人のデータから導いた最適な比率です。',
     '52_17.duration': '2〜4時間',
     '52_17.evidence.caveat':
-        '「52/17」という比率は、査読済みの根拠ではなく、DeskTimeの企業データに由来します。定期的な休憩の原則には裏づけがありますが、正確な比率は任意です。',
+        '「52/17」という比率は、査読済みの根拠ではなく、DeskTimeの企業データに由来します。定期的な休憩の原則には裏づけがありますが、正確な比率に特別な根拠はありません。',
     '52_17.item.0.detail': '深い集中',
     '52_17.item.0.name': '⚡ 52分',
     '52_17.item.1.detail': '完全休憩 — 画面から離れ、動く',
@@ -10113,7 +10113,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.citation.1.finding':
         '1週間後のテストで、反復想起（約80%）は、反復する受動的な再読（約36%）より、はるかに高い想起率を示しました。',
     'active_recall.description':
-        '章を読む → 本を閉じる → 書くか声に出して説明 → 抜けを確認。線引きや再読は10%、想起は80%の学習につながります。',
+        '章を読む → 本を閉じる → 書くか声に出して説明 → 抜けを確認。マーカーを引くことや再読は10%、想起は80%の学習につながります。',
     'active_recall.duration': '毎回の学習で',
     'active_recall.evidence.caveat':
         '試験と似た形式の練習が最も効果的です。一時的な「難しい感覚」が生じますが、長期学習が強まります。学生はこの方法を過小評価しがちです。',
@@ -10129,7 +10129,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.item.4.detail': '抜けていた部分だけ',
     'active_recall.item.4.name': '5. 読み直す',
     'active_recall.rationale':
-        'RoedigerとKarpicke（Science 2008）のテスト効果。思い出すことがシナプスの結合を強めます。線引きをやめ、より強力な能動的想起へ。医学生が受動的に70時間で学ぶことを、能動的なら20時間で学べます。',
+        'RoedigerとKarpicke（Science 2008）のテスト効果。思い出すことがシナプスの結合を強めます。マーカーを引くのをやめ、より強力なアクティブリコールへ。医学生が受動的に70時間で学ぶことを、能動的なら20時間で学べます。',
     'active_recall.subtitle': '受け身の読み方ではなく、能動的に思い出す',
     'active_recall.title': 'アクティブリコール — 覚えたことを書き出す',
     'alcohol_free_days.citation.0.finding':
@@ -10170,8 +10170,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'all_weather.item.2.name': '15% 中期債',
     'all_weather.item.3.detail': '現物またはETF',
     'all_weather.item.3.name': '7.5% 金',
-    'all_weather.item.4.detail': '幅広い商品ファンド',
-    'all_weather.item.4.name': '7.5% 商品',
+    'all_weather.item.4.detail': '幅広いコモディティファンド',
+    'all_weather.item.4.name': '7.5% コモディティ',
     'all_weather.rationale':
         '資産ごとに市場環境への反応は異なります。この固定配分の例は、低い変動性や安定したリターンを保証するものではありません。相関、金利、手数料が影響します。',
     'all_weather.subtitle': 'Bridgewater · あらゆる相場に',
@@ -10343,7 +10343,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.subtitle': 'ジム不要 — 自宅で開始',
     'bodyweight_beginner.title': '初心者の自重トレーニング',
     'box_breathing.citation.0.finding':
-        'ゆっくりした自発呼吸（毎分約6回）は、迷走神経性HRVを有意に高めます（223研究のメタ分析）。',
+        '意識的に行うゆっくりした呼吸（毎分約6回）は、迷走神経性HRVを有意に高めます（223研究のメタ分析）。',
     'box_breathing.description':
         '4秒吸い、4秒止め、4秒吐き、空のまま4秒止めます。5～10分繰り返します。ストレス時、発表前、就寝前に。',
     'box_breathing.duration': '5〜10分',
@@ -10504,7 +10504,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.subtitle': '十分な投資額に達したら、運用に任せる',
     'coast_fire.title': 'コーストFIRE',
     'coherent_breathing.citation.0.finding':
-        '223研究のメタ分析では、ゆっくりした自発呼吸は迷走神経性HRVを有意に高めます。',
+        '223研究のメタ分析では、意識的に行うゆっくりした呼吸は迷走神経性HRVを有意に高めます。',
     'coherent_breathing.citation.1.finding':
         '約0.1 Hzの共鳴周波数（毎分約6呼吸）は、迷走神経性HRVと圧受容体反射の感度を高めます。',
     'coherent_breathing.description':
@@ -10627,14 +10627,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.subtitle': '議論のある方法 · 任意の補助ツール',
     'cycle_phase_strength.title': '周期の段階に合わせた筋力トレーニング（探索的）',
     'daily_steps.citation.0.finding':
-        '最適な歩数は年齢によります。高齢者では約6～8千歩、若い人では約8～10千歩です。',
+        '最適な歩数は年齢によります。高齢者では約6,000～8,000歩、若い人では約8,000～10,000歩です。',
     'daily_steps.description':
         '毎日少なくとも7,000歩を目指します。60歳未満は8,000～10,000歩、60歳以上は6,000～8,000歩が最適です。電話や時計の歩数計で十分です。',
     'daily_steps.duration': '毎日',
     'daily_steps.evidence.caveat': '「1万歩」という目標は科学ではなく宣伝に由来します。歩数は運動強度を反映しません。',
     'daily_steps.evidence.safety':
         '関節の問題がある場合、日々の歩数に、水泳や自転車など衝撃の少ない活動を組み合わせてください。',
-    'daily_steps.item.0.detail': '7,000歩以上（60歳未満：8～10千歩 · 60歳以上：6～8千歩）',
+    'daily_steps.item.0.detail':
+        '7,000歩以上（60歳未満：8,000～10,000歩 · 60歳以上：6,000～8,000歩）',
     'daily_steps.item.0.name': '目標',
     'daily_steps.item.1.detail': '毎分100歩超の速歩きで、さらに利点',
     'daily_steps.item.1.name': 'ペースによる追加効果',
@@ -10678,7 +10679,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'deep_work.item.0.detail': '最も難しい作業',
     'deep_work.item.0.name': 'ブロック1：09:00～10:30',
     'deep_work.item.0.note': 'コルチゾールのピークで、認知能力が最大に。',
-    'deep_work.item.1.detail': '屋外で、電話なし',
+    'deep_work.item.1.detail': '屋外で、スマートフォンなし',
     'deep_work.item.1.name': '休憩：30分の散歩',
     'deep_work.item.1.note': 'デフォルトモードネットワークが創造性を促します。',
     'deep_work.item.2.detail': '次に負荷の高い作業',
@@ -10844,10 +10845,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '30日前から開始。1～15日目は教材、16～25日目は能動的復習と問題、26～30日目は模試と弱点対策です。',
     'exam_prep_30.duration': '30日間',
     'exam_prep_30.evidence.caveat':
-        '最も根拠の強い2手法（間隔反復と能動的想起）に交互学習を合わせます。「詰め込み」は学習ではなく忘却につながります。睡眠と休息は、計画から切り離せません。',
+        '最も根拠の強い2手法（間隔反復とアクティブリコール）にインターリービングを合わせます。「詰め込み」は学習ではなく忘却につながります。睡眠と休息は、計画から切り離せません。',
     'exam_prep_30.item.0.detail': '教材を学ぶ · 1日4～6時間',
     'exam_prep_30.item.0.name': '第1段階：1～15日目',
-    'exam_prep_30.item.0.note': 'Feynman法と能動的想起。Ankiカードを作ります。',
+    'exam_prep_30.item.0.note': 'ファインマン・テクニックとアクティブリコール。Ankiカードを作ります。',
     'exam_prep_30.item.1.detail': '問題演習 · 1日5～7時間',
     'exam_prep_30.item.1.name': '第2段階：16～25日目',
     'exam_prep_30.item.1.note': '過去問とテーマ別テスト。',
@@ -10858,7 +10859,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'exam_prep_30.item.3.name': '30日目',
     'exam_prep_30.item.3.note': '新しいテーマは扱わず、自信を固めるだけ。',
     'exam_prep_30.rationale':
-        '詰め込みは学習ではなく忘却をもたらします。30日計画は、間隔反復、能動的想起、交互学習を使います。睡眠と休息は不可欠です。',
+        '詰め込みは学習ではなく忘却をもたらします。30日計画は、間隔反復、アクティブリコール、インターリービングの3つを使います。睡眠と休息は不可欠です。',
     'exam_prep_30.subtitle': '体系的な戦略',
     'exam_prep_30.title': '試験対策 — 30日間',
     'expense_journal.citation.0.finding':
@@ -10879,7 +10880,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'expense_journal.rationale':
         'バングラデシュ農村部のRCT（n=2,364）では、家計日記が正式な金融教育と同程度に、貯蓄と借金管理を改善しました。自分で積極的に記録することが、注意と自己認識を高めます。',
     'expense_journal.subtitle': '手動の記録で気づきを',
-    'expense_journal.title': '手書きの支出日記',
+    'expense_journal.title': '手入力の支出日記',
     'fermented_foods.citation.0.finding': '10週間のRCT（n=36）：腸内細菌のα多様性が高まりました。',
     'fermented_foods.description':
         '毎日1～6サービングの発酵食品（ヨーグルト、ケフィア、キムチ、ザワークラウト、コンブチャ）を食べます。1製品を多く食べるより、種類の多さが重要です。',
@@ -10902,7 +10903,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '1) テーマを書く、2) 子どもに教えるつもりで説明、3) 抜けを見つける、4) 簡単にし、たとえを加える。理解していないことに気づく最も強力なテストです。',
     'feynman.duration': '一つのテーマに30〜60分',
     'feynman.evidence.caveat':
-        '「Feynman法」という名称の方法は直接検証されていません。基盤となる自己説明や他者に教える仕組みには、中程度の根拠があります。予備知識なしに説明すると、混乱する場合があります。',
+        '「ファインマン・テクニック」という名称の方法は直接検証されていません。基盤となる自己説明や他者に教える仕組みには、中程度の根拠があります。予備知識なしに説明すると、混乱する場合があります。',
     'feynman.item.0.detail': '白紙の上部に',
     'feynman.item.0.name': '1. テーマを書く',
     'feynman.item.1.detail': '専門用語を避け、簡単な言葉で',
@@ -11132,7 +11133,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '余裕が少ないと、想定外の多額の出費や高インフレで資産が急速に尽きることがあります。さらに節約する余地もないことが多くあります。早期退職では3.25～3.5%の方が妥当です（必要資産は増加）。弱さを減らすには、柔軟な取り崩しルール、1～2年分の現金、パート収入（Barista FIRE）、別枠の医療・緊急資金を用意します。',
     'lean_fire.item.0.detail': '₺50～100k',
     'lean_fire.item.0.name': '年間生活費',
-    'lean_fire.item.1.detail': '₺1.5M～₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M～₺2.5M',
     'lean_fire.item.1.name': '目標資産額',
     'lean_fire.item.2.detail': '小さな家、古い車、自炊',
     'lean_fire.item.2.name': 'ライフスタイル',
@@ -11224,7 +11225,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.subtitle': 'TDEEと均衡 · パフォーマンスと健康',
     'maintain_diet.title': '維持 — 体型を保つ',
     'mediterranean.description':
-        'オリーブ油、魚、野菜、全粒穀物、ナッツ、豆類。赤身肉は週1～2回。ワインは適量（任意）、砂糖は最小限に。',
+        'オリーブ油、魚、野菜、全粒穀物、ナッツ、豆類。赤肉（牛・豚・羊など）は週1～2回。ワインは適量（任意）、砂糖は最小限に。',
     'mediterranean.duration': 'ライフスタイル',
     'mediterranean.item.0.detail': '毎日の主な脂質源',
     'mediterranean.item.0.name': 'オリーブ油',
@@ -11239,7 +11240,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mediterranean.item.5.detail': '1日ひとつかみ',
     'mediterranean.item.5.name': 'ナッツ',
     'mediterranean.item.6.detail': '多くても週1～2回',
-    'mediterranean.item.6.name': '赤身肉',
+    'mediterranean.item.6.name': '赤肉（牛・豚・羊など）',
     'mediterranean.rationale': '手に入りやすい日常の食品を中心にした、多様な食事です。',
     'mediterranean.subtitle': 'オリーブ油・魚・野菜・全粒穀物',
     'mediterranean.title': '地中海式食事法',
@@ -11687,7 +11688,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '29研究・12戦略のメタ分析では、金銭面の自制が支出を減らし、貯蓄を増やしました（d=0.57）。',
     'self_spending_rule.citation.1.finding': '自分で作った戦略は、専門家の戦略より支出を減らしました。',
     'self_spending_rule.description':
-        '専門家のルールを暗記する代わりに、自分で支出にブレーキをかけるルールを作り、支払う瞬間に使います。例：「欲しい物が500 TLを超えてカートに入ったら、まず残高を確認する」「ネット通販のカートは一晩待つ」。自分の言葉で書き、見える場所に置いてください。',
+        '専門家のルールを暗記する代わりに、自分で支出にブレーキをかけるルールを作り、支払う瞬間に使います。例：「500 TLを超える欲しい物をカートに入れたら、まず残高を確認する」「ネット通販のカートは一晩待つ」。自分の言葉で書き、見える場所に置いてください。',
     'self_spending_rule.duration': '継続',
     'self_spending_rule.evidence.caveat':
         'メタ分析には大きな異質性（I²=88%）と出版バイアスがあります。研究の大半は実験室で行われ、実生活の予算への効果はより不確かです。「自分で作る」という知見は、1つの研究グループによるものです。',
@@ -12260,8 +12261,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding':
         'يزيد التنفس البطيء بزفير طويل نشاط الجهاز نظير الودي (المبهمي).',
     '4_7_8_breathing.description':
-        'شهيق 4 ثوانٍ، حبس 7 ثوانٍ، زفير 8 ثوانٍ.4 تكرارات = مجموعة واحدة. في الفراش قبل النوم.',
-    '4_7_8_breathing.duration': '60 ثانية',
+        'شهيق 4 ثوانٍ، حبس 7 ثوانٍ، زفير 8 ثوانٍ. 4 تكرارات = مجموعة واحدة. في الفراش قبل النوم.',
+    '4_7_8_breathing.duration': 'نحو 75 ثانية',
     '4_7_8_breathing.evidence.caveat':
         'آلية تهدئة الزفير الطويل معقولة؛ لكن لا توجد تجربة عشوائية مستقلة تختبر مباشرة بروتوكول 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 ثوانٍ عبر الأنف',
@@ -12274,7 +12275,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'كرّر',
     '4_7_8_breathing.rationale':
         'يحفّز الزفير لمدة 8 ثوانٍ سيطرة الجهاز نظير الودي.',
-    '4_7_8_breathing.subtitle': 'تمهيد للنوم · 60 ثانية',
+    '4_7_8_breathing.subtitle': 'تمهيد للنوم · نحو 75 ثانية',
     '4_7_8_breathing.title': 'تنفّس 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'تزيد الاستراحات الصغيرة الطاقة (d=0.36) وتقلّل الإرهاق (d=0.35)؛ وأثرها في الأداء الإجمالي غير دال.',
@@ -12303,7 +12304,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '60% أسهم + 40% سندات. أساس نظرية المحفظة الحديثة لدى Markowitz. توازن متوسط للمخاطر والعائد.',
     '60_40.duration': 'طويل الأمد',
     '60_40.evidence.caveat':
-        'الأدلة ليست تجربة عشوائية، بل اختبارًا تاريخيًا ونظرية محافظ. انهار اعتقاد «60/40 تنوّع ولن يهبط الاثنان معًا» عام 2022: صار الارتباط موجبًا وانخفضت المحفظة 17.5%. يتوقف الأداء على نظام أسعار الفائدة؛ وفكرة «توازن آمن في كل الظروف» مبالغ فيها. إنها نقطة بداية تُعدّل للعمر والأفق والفائدة.',
+        'الأدلة ليست تجربة عشوائية، بل اختبار تاريخي ونظرية محافظ. انهار اعتقاد «60/40 تنوّع ولن يهبط الاثنان معًا» عام 2022: صار الارتباط موجبًا وانخفضت المحفظة 17.5%. يتوقف الأداء على نظام أسعار الفائدة؛ وفكرة «توازن آمن في كل الظروف» مبالغ فيها. إنها نقطة بداية تُعدّل للعمر والأفق والفائدة.',
     '60_40.evidence.safety':
         'أظهر عام 2022 أن 60/40 قد تخسر 17–25% في سنة، وأن الأسهم والسندات قد تهبط معًا؛ فحماية «السندات توازن» لا تعمل دائمًا. لا تضع فيها مالًا تحتاج إليه قريبًا، وتجنّب التركيز المفرط في بلد واحد (أمريكا وحدها أو BIST وحده).',
     '60_40.item.0.detail': 'صندوق مؤشر (BIST + عالمي)',
@@ -12349,7 +12350,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '90min_ultradian.citation.0.finding':
         'في قياس EEG لمدة 9 ساعات، تذبذبت المتغيرات المعرفية والذاتية كل 90 دقيقة تقريبًا.',
     '90min_ultradian.description':
-        '90 دقيقة تركيز مكثف +20-30 دقيقة استراحة. دورة نشاط الدماغ الطبيعية.2-4 فترات يوميًا.',
+        '90 دقيقة تركيز مكثف + 20-30 دقيقة استراحة. دورة نشاط الدماغ الطبيعية. 2-4 فترات يوميًا.',
     '90min_ultradian.duration': 'من أربع إلى ثماني ساعات',
     '90min_ultradian.evidence.caveat':
         'لا تدعم أدلة قوية ادعاء أن أداء اليقظة يعكس دورة NREM-REM الليلية أو «90 دقيقة بالضبط». اتباع إشارات الجسم (التعب والتشتت) أكثر استنادًا للأدلة من مؤقّت ثابت.',
@@ -12387,7 +12388,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '@enum.evidence.cohort': 'دراسة رصدية',
     '@enum.evidence.expertConsensus': 'توافق خبراء',
     '@enum.evidence.metaAnalysis': 'تحليل تلوي',
-    '@enum.evidence.preliminary': 'أولية /آلية',
+    '@enum.evidence.preliminary': 'أولية / قائمة على الآلية',
     '@enum.evidence.rct': 'تجربة عشوائية مضبوطة',
     '@enum.evidence.systematicReview': 'مراجعة منهجية',
     '@enum.evidenceDescription.cohort':
@@ -12396,7 +12397,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '@enum.evidenceDescription.metaAnalysis':
         'أقوى الأدلة؛ توليف إحصائي لدراسات كثيرة',
     '@enum.evidenceDescription.preliminary':
-        'أدلة محدودة أو غير مباشرة أو آلية؛ تُؤخذ بحذر',
+        'أدلة محدودة أو غير مباشرة أو قائمة على الآلية؛ تُؤخذ بحذر',
     '@enum.evidenceDescription.rct':
         'تجربة عشوائية مضبوطة؛ قوية لإثبات السببية',
     '@enum.evidenceDescription.systematicReview':
@@ -12471,7 +12472,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'all_weather.subtitle': 'Bridgewater · لكل الأسواق',
     'all_weather.title': 'جميع الأحوال (Ray Dalio)',
     'animedoro.citation.0.finding':
-        'مصدر بومودورو؛ كتاب لممارس لا أدلة منهجية محكّمة. أنيميدورو نسخته باستراحة مكافأة.',
+        'مصدر بومودورو؛ كتاب لممارس لا أدلة منهجية محكّمة. Animedoro نسخته باستراحة مكافأة.',
     'animedoro.citation.1.finding':
         'تحافظ الاستراحات المنظمة على الانتباه؛ لكن ذلك للاستراحات القصيرة، أما استراحة «مكافأة» طويلة فمختلفة.',
     'animedoro.citation.2.finding':
@@ -12480,7 +12481,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '40-60 دقيقة دراسة +حلقة مسلسل أو أنمي 20 دقيقة. المكافأة طويلة وواضحة = تحفيز. انتشر بين طلاب الجيل Z.',
     'animedoro.duration': 'من ثلاث إلى خمس ساعات',
     'animedoro.evidence.caveat':
-        'لا توجد تجربة عشوائية تختبر أنيميدورو مباشرة. يوجد دعم تجريبي محدود لفائدة الاستراحات المنظمة للانتباه، لكن استراحة مكافأة طويلة (نحو 20-45 دقيقة مشاهدة) قد تعمّق الانفصال عن التركيز وتصعّب العودة للعمل. الانتشار على الإنترنت لا يعني اعتمادًا علميًا.',
+        'لا توجد تجربة عشوائية تختبر Animedoro مباشرة. يوجد دعم تجريبي محدود لفائدة الاستراحات المنظمة للانتباه، لكن استراحة مكافأة طويلة (نحو 20-45 دقيقة مشاهدة) قد تعمّق الانفصال عن التركيز وتصعّب العودة للعمل. الانتشار على الإنترنت لا يعني اعتمادًا علميًا.',
     'animedoro.evidence.safety':
         'راقب شخصيًا هل تضر استراحة المكافأة الطويلة (20-45 دقيقة مشاهدة) بإيقاع عملك. قد يتفاعل إطار المكافأة مع المشاهدة المتواصلة أو التسويف؛ ويختلف الخطر فرديًا.',
     'animedoro.item.0.detail': 'بلا مشتتات',
@@ -12529,7 +12530,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'AUDIT أداة تحرٍّ لا أداة تشخيص. تختلف وحدة المشروب المعياري حسب البلد (المملكة المتحدة 8 g، الولايات المتحدة 14 g)؛ وينبغي توضيح الوحدة المرجعية للمستخدم.',
     'audit_self_check.evidence.safety':
         'ينبغي إحالة أصحاب درجة ≥15 إلى مختص سريري بدلًا من وضع هدف داخل التطبيق. إذا اشتُبه بالاعتماد، يلزم تقييم مهني.',
-    'audit_self_check.item.0.detail': 'الاختبار المعياري ذو 10 أسئلة',
+    'audit_self_check.item.0.detail': 'الاختبار المعياري ذو الأسئلة العشرة',
     'audit_self_check.item.0.name': 'أكمل AUDIT-10',
     'audit_self_check.item.1.detail': '≥8 استخدام خطر · ≥15 تقييم سريري',
     'audit_self_check.item.1.name': 'فسّر النتيجة',
@@ -12553,7 +12554,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'avalanche.item.2.detail': 'بعد سداد أحدها، انتقل إلى الأعلى فائدة بعده',
     'avalanche.item.2.name': '3. واصل',
     'avalanche.rationale':
-        'ما تقوله الحسابات: سدّد الدين الأعلى تكلفة أولًا. دين بطاقة ائتمان لمدة 5 سنوات بفائدة 25% مقابل قرض لمدة 1 سنة بفائدة 10% → ابدأ بالبطاقة. ويعتمد مقدار التوفير في الفوائد على الأرصدة والمعدلات والرسوم ومبالغ السداد.',
+        'ما تقوله الحسابات: سدّد الدين الأعلى تكلفة أولًا. دين بطاقة ائتمان لمدة 5 سنوات بفائدة 25% مقابل قرض لمدة سنة واحدة بفائدة 10% ← ابدأ بالبطاقة. ويعتمد مقدار التوفير في الفوائد على الأرصدة والمعدلات والرسوم ومبالغ السداد.',
     'avalanche.subtitle': 'الأمثل رياضيًا',
     'avalanche.title': 'الانهيار الجليدي',
     'barista_fire.citation.0.finding':
@@ -12625,7 +12626,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.item.3.detail': 'الجسم كله كوحدة واحدة',
     'body_scan.item.3.name': 'الختام',
     'body_scan.rationale':
-        'التقنية الرئيسية في MBSR (خفض الضغط القائم على اليقظة الذهنية).',
+        'التقنية الرئيسية في MBSR (خفض التوتر القائم على اليقظة الذهنية).',
     'body_scan.subtitle': 'يوغا نيدرا · استرخاء عميق',
     'body_scan.title': 'مسح الجسم',
     'bodyweight_beginner.citation.0.finding':
@@ -12653,7 +12654,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'شهيق 4 ثوانٍ، حبس 4 ثوانٍ، زفير 4 ثوانٍ، ثم حبس بعد الزفير 4 ثوانٍ. كرّر 5-10 دقائق. في لحظات الضغط أو قبل عرض تقديمي أو قبل النوم.',
     'box_breathing.duration': 'من خمس إلى عشر دقائق',
     'box_breathing.evidence.caveat':
-        'أدلة التنفس البطيء عمومًا قوية؛ لكن لا توجد تجربة عشوائية مستقلة تختبر مباشرة بروتوكول «المربع»4-4-4-4؛ وتُنسب الفائدة إلى حد كبير لآلية التنفس البطيء.',
+        'أدلة التنفس البطيء عمومًا قوية؛ لكن لا توجد تجربة عشوائية مستقلة تختبر مباشرة بروتوكول «المربع» 4-4-4-4؛ وتُنسب الفائدة إلى حد كبير لآلية التنفس البطيء.',
     'box_breathing.item.0.detail': '4 ثوانٍ عبر الأنف',
     'box_breathing.item.0.name': '1. شهيق',
     'box_breathing.item.1.detail': '4 ثوانٍ',
@@ -12716,7 +12717,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carb_cycling.citation.0.finding':
         'نحو 120 رياضيًا مدرَّبًا: لم يحسّن التقييد الدوري للكربوهيدرات (train-low) أداء التحمل مقارنة بارتفاع الكربوهيدرات (لا فرق دال).',
     'carb_cycling.citation.1.finding':
-        '41 دراسة،1379 شخصًا: لدى النحفاء، ترفع قلة الكربوهيدرات LDL بنحو 41 mg/dL (وتخفضه لدى المصابين بالسمنة).',
+        '41 دراسة، 1379 شخصًا: لدى النحفاء، ترفع قلة الكربوهيدرات LDL بنحو 41 mg/dL (وتخفضه لدى المصابين بالسمنة).',
     'carb_cycling.citation.2.finding':
         'يزيد انخفاض الطاقة والكربوهيدرات خطر RED-S واضطراب الحيض وفقدان العظام.',
     'carb_cycling.description':
@@ -12741,7 +12742,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.citation.0.finding':
         'استبيان لـ 2,029 شخصًا: BMI من 27.2 إلى 24.3 ورضا مرتفع؛ لكنه تقرير ذاتي بلا مجموعة ضبط ومع تحيّز انتقاء؛ وLDL مرتفع بوضوح (نحو 172 mg/dL).',
     'carnivore.citation.1.finding':
-        'قد توجد فائدة قصيرة الأمد للوزن والشبع، لكن مع ارتفاع LDL (حتى 157→256 mg/dL) وألياف <1 g يوميًا، وخطر نقص فيتامين C/D والكالسيوم والمغنيسيوم واليود والفولات.',
+        'قد توجد فائدة قصيرة الأمد للوزن والشبع، لكن مع ارتفاع LDL (من 157 إلى 256 mg/dL كحد أقصى) وألياف <1 g يوميًا، وخطر نقص فيتامين C/D والكالسيوم والمغنيسيوم واليود والفولات.',
     'carnivore.description':
         'لحوم وسمك وبيض وألبان فقط. بلا خضروات أو فاكهة أو حبوب. تُستخدم عادةً كحمية استبعادية 30-90 يومًا.',
     'carnivore.duration': '30–90 يومًا (بروتوكول)',
@@ -12768,7 +12769,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'classic_pomodoro.citation.1.finding':
         'تجربة عشوائية n=94: لم يوفّر بومودورو تفوقًا دالًا في إنجاز المهام على العمل باستراحات حرة؛ وزاد الإرهاق أسرع.',
     'classic_pomodoro.description':
-        '25 دقيقة تركيز +5 دقائق استراحة.4 بومودورو = مجموعة. استراحة طويلة 15-30 دقيقة بعد المجموعة. البنية الكلاسيكية للعمل الذهني.',
+        '25 دقيقة تركيز + 5 دقائق استراحة. 4 بومودورو = مجموعة. استراحة طويلة 15-30 دقيقة بعد المجموعة. البنية الكلاسيكية للعمل الذهني.',
     'classic_pomodoro.duration': 'ساعتان إلى أربع ساعات عمل',
     'classic_pomodoro.evidence.caveat':
         'رغم شعبيته، فالأدلة ضعيفة؛ ولم تجد أفضل تجربة تفوقًا على الاستراحات الحرة. قد لا تكون 25 دقيقة ثابتة مثلى للعمل عالي العبء المعرفي؛ ويمكن تجربة فترات مرنة 35-50 دقيقة.',
@@ -12785,7 +12786,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'classic_pomodoro.item.7.detail': 'طعام وتواصل ومشية',
     'classic_pomodoro.item.7.name': '🌴25-30 دقيقة استراحة طويلة',
     'classic_pomodoro.rationale':
-        '25 دقيقة: الحد الأدنى 75-90% لمدى تركيز البالغ المتواصل.5 دقائق استراحة: إعادة تهيئة القشرة أمام الجبهية. تبدو الاستراحات القصيرة غير كافية لكنها تعظّم الكفاءة المعرفية.',
+        '25 دقيقة: الحد الأدنى 75-90% لمدى تركيز البالغ المتواصل. 5 دقائق استراحة: إعادة تهيئة القشرة أمام الجبهية. تبدو الاستراحات القصيرة غير كافية لكنها تعظّم الكفاءة المعرفية.',
     'classic_pomodoro.subtitle': 'Francesco Cirillo · الأصل من عام 1992',
     'classic_pomodoro.title': 'بومودورو التقليدي (25/5)',
     'coast_fire.citation.0.finding':
@@ -12818,7 +12819,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.citation.1.finding':
         'يزيد تردد الرنين نحو 0.1 Hz (نحو 6 أنفاس في الدقيقة) HRV المبهمي وحساسية منعكس مستقبلات الضغط.',
     'coherent_breathing.description':
-        'شهيق 5.5 ثوانٍ وزفير 5.5 ثوانٍ.5.5 أنفاس في الدقيقة.5-20 دقيقة يوميًا. يزيد تباين معدل ضربات القلب إلى أقصى حد.',
+        'شهيق 5.5 ثوانٍ وزفير 5.5 ثوانٍ. 5.5 أنفاس في الدقيقة. 5-20 دقيقة يوميًا. يزيد تباين معدل ضربات القلب إلى أقصى حد.',
     'coherent_breathing.duration': 'من 5 إلى 20 دقيقة',
     'coherent_breathing.evidence.safety':
         'تجنّب أنماط فرط التهوية؛ وركّز على الزفير الطويل. استشر مختصًا في مرض الانسداد الرئوي المزمن الشديد أو القصور التنفسي.',
@@ -12831,7 +12832,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coherent_breathing.item.3.detail': 'دون توقّف',
     'coherent_breathing.item.3.name': '5-20 دقيقة متواصلة',
     'coherent_breathing.rationale':
-        'أبحاث Stephen Elliott:5-6 أنفاس في الدقيقة هي الوتيرة المثلى لنشاط المبهم.',
+        'أبحاث Stephen Elliott: 5-6 أنفاس في الدقيقة هي الوتيرة المثلى لنشاط المبهم.',
     'coherent_breathing.subtitle': 'زيادة HRV · التحضير للتأمل',
     'coherent_breathing.title': 'التنفّس المتناغم (5.5/5.5)',
     'consistent_sleep_schedule.description':
@@ -12879,7 +12880,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'consolidation.subtitle': 'قرض واحد منخفض الفائدة',
     'consolidation.title': 'توحيد الديون',
     'couch_to_5k.description':
-        'من شخص لم يجرِ قط إلى 5K. الأسبوع 1: جري دقيقة/مشي 90 ثانية ×8. الأسبوع 9: جري 30 دقيقة متواصلة.3 أيام أسبوعيًا.',
+        'من شخص لم يجرِ قط إلى 5K. الأسبوع 1: جري دقيقة/مشي 90 ثانية × 8. الأسبوع 9: جري 30 دقيقة متواصلة. 3 أيام أسبوعيًا.',
     'couch_to_5k.duration': 'تسعة أسابيع',
     'couch_to_5k.item.0.detail': 'جري دقيقة/مشي 90 ثانية ×8',
     'couch_to_5k.item.0.name': 'الأسبوعان 1-2',
@@ -12895,7 +12896,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'احصل على موافقة طبية قبل البدء عند ارتفاع ضغط غير مضبوط أو حدث قلبي حديث.',
     'couch_to_5k.item.5.name': 'تنبيه',
     'couch_to_5k.rationale':
-        'معدل إكمال>85% خلال 9 أسابيع. يطوّر القدرة الهوائية منهجيًا مع تقليل خطر الإصابة.',
+        'معدل إكمال >85% خلال 9 أسابيع. يطوّر القدرة الهوائية منهجيًا مع تقليل خطر الإصابة.',
     'couch_to_5k.subtitle': 'NHS · من قلة الحركة إلى الركض',
     'couch_to_5k.title': 'من الأريكة إلى ركض 5 كم (C25K)',
     'cutting_diet.citation.0.finding':
@@ -12904,7 +12905,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'سعرات أقل 15-20% من TDEE. بروتين 2-2.4 g لكل kg من وزن الجسم؛ بالغ الأهمية للحفاظ على العضلات. الكربوهيدرات حول التمرين. دهون 0.8 g/kg للصحة الأساسية.',
     'cutting_diet.duration': 'من 8 إلى 16 أسبوعًا',
     'cutting_diet.evidence.caveat':
-        'هدف القالب 2.0-2.4 g/kg مأخوذ من الحد الأعلى لفاصل الثقة؛ ويكفي نحو 1.6 g/kg لمعظم الناس (قد يُفضَّل الحد الأعلى للحفاظ على العضلات أثناء التنشيف).1.0-1.2 g/kg لمن فوق 65 عامًا.',
+        'هدف القالب 2.0-2.4 g/kg مأخوذ من الحد الأعلى لفاصل الثقة؛ ويكفي نحو 1.6 g/kg لمعظم الناس (قد يُفضَّل الحد الأعلى للحفاظ على العضلات أثناء التنشيف). 1.0-1.2 g/kg لمن فوق 65 عامًا.',
     'cutting_diet.evidence.safety':
         'إن كنت مصابًا بمرض في الكلى، فحدّد كمية البروتين مع طبيبك. يُمنع عند اضطرابات استقلاب الأحماض الأمينية (مثل بيلة الفينيل كيتون).',
     'cutting_diet.item.0.detail': 'TDEE − 500 (مثل 2000 kcal)',
@@ -12952,9 +12953,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'daily_steps.evidence.safety':
         'مع مشكلات المفاصل، أكمل خطواتك بأنشطة قليلة الصدمات (سباحة ودراجة).',
     'daily_steps.item.0.detail':
-        '7,000+ (العمر<60:8-10 آلاف ·العمر 60+:6-8 آلاف)',
+        '7,000+ (العمر أقل من 60: 8-10 آلاف · العمر 60 فأكثر: 6-8 آلاف)',
     'daily_steps.item.0.name': 'المستهدف',
-    'daily_steps.item.1.detail': 'مشي سريع>100 خطوة في الدقيقة يضيف فائدة',
+    'daily_steps.item.1.detail': 'مشي سريع >100 خطوة في الدقيقة يضيف فائدة',
     'daily_steps.item.1.name': 'فائدة الوتيرة الإضافية',
     'daily_steps.item.2.detail': 'عداد خطوات الهاتف أو الساعة',
     'daily_steps.item.2.name': 'القياسات',
@@ -13159,7 +13160,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_stack.item.4.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'evening_stack.item.5.detail':
-        'إن كان لديك مرض في الكلى أو مرض مناعي ذاتي أو كنتِ حاملًا، أو كنت تستخدم دواء للغدة الدرقية أو مهدئات أو مثبطات المناعة، فلا تستخدمها دون سؤال طبيبك. إذا ظهر اليرقان، فتوقف فورًا وراجع الطبيب.',
+        'إن كان لديك مرض في الكلى أو مرض مناعي ذاتي أو كان هناك حمل، أو كنت تستخدم دواء للغدة الدرقية أو مهدئات أو مثبطات المناعة، فلا تستخدمها دون سؤال طبيبك. إذا ظهر اليرقان، فتوقف فورًا وراجع الطبيب.',
     'evening_stack.item.5.name': 'تنبيه',
     'evening_stack.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
@@ -13168,7 +13169,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'exam_prep_30.citation.0.finding':
         'في مراجعة 10 تقنيات، نالت الممارسة الموزعة والاختبارات التدريبية أعلى تصنيفين للفائدة؛ وتجمعهما هذه الخطة.',
     'exam_prep_30.description':
-        'ابدأ قبل 30 يومًا. الأيام 1-15: دراسة المادة.16-25: مراجعة نشطة وأسئلة تدريبية.26-30: امتحانات تجريبية ونقاط الضعف.',
+        'ابدأ قبل 30 يومًا. الأيام 1-15: دراسة المادة. 16-25: مراجعة نشطة وأسئلة تدريبية. 26-30: امتحانات تجريبية ونقاط الضعف.',
     'exam_prep_30.duration': '30 يومًا',
     'exam_prep_30.evidence.caveat':
         'تجمع الخطة التقنيتين الأقوى دليلًا (التكرار المتباعد والاسترجاع النشط) مع التداخل؛ فالحشو يؤدي للنسيان لا التعلم. النوم والراحة جزء لا ينفصل عنها.',
@@ -13196,7 +13197,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'سجّل إنفاقك يدويًا في دفتر، ولا تعتمد كليًا على التصنيف الآلي. اكتب يوميًا أو لحظة الإنفاق المبلغ والغرض بإيجاز. الهدف إبقاء الوعي بالإنفاق حاضرًا، لا محاسبة مثالية؛ راجع السجل دقيقة أو دقيقتين أسبوعيًا.',
     'expense_journal.duration': 'يومي',
     'expense_journal.evidence.caveat':
-        'عينة التجربة الأساسية نساء ريفيات منخفضات الدخل؛ والتعميم محدود. تفوّق «اليدوي على الآلي» استنتاج آلي/رصدي؛ والمقارنة العشوائية المباشرة ضعيفة، لذلك صُنّفت الأدلة رصدية. التفاصيل المفرطة قد تسبّب التعب والانسحاب؛ فحافظ على البساطة.',
+        'عينة التجربة الأساسية نساء ريفيات منخفضات الدخل؛ والتعميم محدود. تفوّق «اليدوي على الآلي» استنتاج قائم على الآلية المفترضة/رصدي؛ والمقارنة العشوائية المباشرة ضعيفة، لذلك صُنّفت الأدلة رصدية. التفاصيل المفرطة قد تسبّب التعب والانسحاب؛ فحافظ على البساطة.',
     'expense_journal.item.0.detail': 'المبلغ والغرض منه',
     'expense_journal.item.0.name': 'اكتب لحظة الإنفاق',
     'expense_journal.item.1.detail': 'ليس الهدف محاسبة مثالية',
@@ -13245,7 +13246,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'feynman.rationale':
         'Richard Feynman: «إن لم تستطع شرحه لطفل عمره 6 سنوات، فلم تفهمه حقًا». يتطلب الشرح معالجة عميقة ← تنتقل المعلومات للمدى الطويل.',
     'feynman.subtitle': 'حائز نوبل · علّم لتتعلّم',
-    'feynman.title': 'تقنية فاينمان',
+    'feynman.title': 'تقنية Feynman',
     'fire_25x.citation.0.finding':
         'أصل قاعدة 4%: معدل سحب آمن يقارب 4% لمدة 30 سنة في البيانات الأمريكية التاريخية (SAFEMAX).',
     'fire_25x.citation.1.finding':
@@ -13256,7 +13257,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'قاعدة 25× إرشاد تقريبي للتخطيط: اضرب النفقات السنوية في 25. مثلًا، تقابل نفقات قدرها ₺120,000 سنويًا محفظة بقيمة ₺3,000,000. لا يُضمن أن يستمر السحب السنوي بنسبة 4%؛ فالنتائج تعتمد على أفق الاستثمار والعوائد والتضخم والضرائب والإنفاق.',
     'fire_25x.duration': 'من 15 إلى 25 سنة',
     'fire_25x.evidence.caveat':
-        'قاعدة 4% ليست تجربة عشوائية، بل اختبارًا تاريخيًا أمريكيًا يفترض تشابه المستقبل مع الماضي. نقاط ضعفها: تحيّز الاستثناء الأمريكي (Pfau: معظم الدول أقل من 4%)؛ وخطر تسلسل العوائد، إذ يسبّب السوق السيئ مبكرًا نفاد المال؛ وأنها تخص 30 سنة، بينما يتطلب FIRE 40–50 سنة فأكثر، ما يخفض المعدل الآمن إلى نحو 3.25–3.5% (أي 28–31 ضعفًا، لا 25). العدد 25 هو المعكوس الحسابي لـ 4% فقط.',
+        'قاعدة 4% ليست تجربة عشوائية، بل اختبار تاريخي أمريكي يفترض تشابه المستقبل مع الماضي. نقاط ضعفها: تحيّز الاستثناء الأمريكي (Pfau: معظم الدول أقل من 4%)؛ وخطر تسلسل العوائد، إذ يسبّب السوق السيئ مبكرًا نفاد المال؛ وأنها تخص 30 سنة، بينما يتطلب FIRE 40–50 سنة فأكثر، ما يخفض المعدل الآمن إلى نحو 3.25–3.5% (أي 28–31 ضعفًا، لا 25). العدد 25 هو المعكوس الحسابي لـ 4% فقط.',
     'fire_25x.evidence.safety':
         '4% احتمال تاريخي وليست ضمانًا؛ تبلغ احتمالات الفشل نحو 30% في سيناريوهات Pfau. معدل 4% الثابت مفرط لأفق مبكر أو طويل؛ فكّر في بدء أكثر تحفظًا عند 3.25–3.5%، وإمكان خفض الإنفاق في السوق السيئ (حدود حماية)، واحتياطي نقدي. قد لا ينطبق الاختبار الأمريكي مباشرةً على واقع تضخّم تركيا وعملتها وضرائبها.',
     'fire_25x.item.0.detail': 'النفقات الشهرية × 12',
@@ -13269,18 +13270,18 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fire_25x.item.3.detail': 'صناديق المؤشرات (DCA)',
     'fire_25x.item.3.name': 'الاستثمار',
     'fire_25x.rationale':
-        'Trinity Study (1998): أظهر سحب 4% نجاحًا بنسبة 95% خلال 30 سنة. تقاعد Mr. Money Mustache في الثلاثينيات بهذه القاعدة. احسب أثر الضرائب.',
+        'Trinity Study (1998): أظهر سحب 4% نجاحًا بنسبة 95% خلال 30 سنة. تقاعد Mr. Money Mustache في الثلاثينيات من عمره بهذه القاعدة. احسب أثر الضرائب.',
     'fire_25x.subtitle': 'Trinity Study · سحب 4%',
     'fire_25x.title': 'قاعدة FIRE 25×',
     'flowmodoro.citation.0.finding':
-        'مصدر مفهوم «التدفق»؛ حالة نفسية حقيقية، لكنه لا يختبر تقنية «فلوومودورو».',
+        'مصدر مفهوم «التدفق»؛ حالة نفسية حقيقية، لكنه لا يختبر تقنية «Flowmodoro».',
     'flowmodoro.citation.1.finding':
         'تحافظ الاستراحات القصيرة أو المتباعدة على الانتباه (تعطيل وإعادة تنشيط)؛ دعم تجريبي لفائدة الاستراحات.',
     'flowmodoro.description':
         'نسخة مرنة من بومودورو. لا تستخدم مؤقّتًا؛ اعمل ما دمت في حالة تدفق. خذ استراحة 5-15 دقيقة عند نقطة الخروج الطبيعية.',
     'flowmodoro.duration': 'مرن (بحسب مدة التدفّق)',
     'flowmodoro.evidence.caveat':
-        'فلوومودورو نسخة بومودورو المراعية للتدفق (اعمل حتى ينقطع ثم استرح). لا توجد تجربة عشوائية محكّمة تختبر التقنية مباشرة. لكل مكوّن (التدفق واستعادة الانتباه بالاستراحات) أساس منفصل، لكن فاعلية الجمع لم تُختبَر بضبط. لا تساوِ ادعاءات مدونات الإنتاجية الشائعة بالدليل العلمي.',
+        'Flowmodoro نسخة بومودورو المراعية للتدفق (اعمل حتى ينقطع ثم استرح). لا توجد تجربة عشوائية محكّمة تختبر التقنية مباشرة. لكل مكوّن (التدفق واستعادة الانتباه بالاستراحات) أساس منفصل، لكن فاعلية الجمع لم تُختبَر بضبط. لا تساوِ ادعاءات مدونات الإنتاجية الشائعة بالدليل العلمي.',
     'flowmodoro.evidence.safety':
         'آمن لعموم الناس. قد تؤدي الجلسات الطويلة المتواصلة لإرهاق ومشكلات العين والوضعية؛ فلا تجعل «حماية التدفق» مبررًا للعمل دون استراحات.',
     'flowmodoro.item.0.detail': 'اعمل دون الشعور بالوقت',
@@ -13319,7 +13320,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'full_body_3x.citation.0.finding':
         'يدرّب الجسم الكامل 3 أيام كل مجموعة 3× أسبوعيًا؛ متجاوزًا بارتياح توصية ACSM بـ≥2×.',
     'full_body_3x.description':
-        'كل جلسة للجسم كله. حركة مركبة واحدة و 1-2 مساعدة لكل مجموعة رئيسية.60 دقيقة. الاثنين والأربعاء والجمعة.',
+        'كل جلسة للجسم كله. حركة مركبة واحدة و 1-2 مساعدة لكل مجموعة رئيسية. 60 دقيقة. الاثنين والأربعاء والجمعة.',
     'full_body_3x.duration': 'من 8 إلى 12 أسبوعًا',
     'full_body_3x.evidence.caveat':
         'للتضخم، يهم بلوغ نحو 10 مجموعات أسبوعيًا لكل عضلة؛ وبتوزيعها على 3 أيام يبقى عدد الجلسة قابلًا للإدارة.',
@@ -13354,7 +13355,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.item.2.name': '3. أمر يخصك',
     'gratitude_3.item.2.note': 'لاحظ ما تعتبره أمرًا مسلّمًا به.',
     'gratitude_3.rationale':
-        'Sonja Lyubomirsky (The How of Happiness):6 أسابيع من الممارسة ← زيادة السعادة 25%.',
+        'Sonja Lyubomirsky (The How of Happiness): 6 أسابيع من الممارسة ← زيادة السعادة 25%.',
     'gratitude_3.subtitle': 'تقليدية · خمس دقائق · قائمة على الأدلة',
     'gratitude_3.title': 'ممارسة ثلاثة أوجه للامتنان',
     'immunity.description':
@@ -13385,7 +13386,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interleaving.subtitle': 'نوّع بدل دراسة موضوع واحد متواصلًا',
     'interleaving.title': 'التداخل — تدريب مختلط',
     'intermittent_fasting.citation.0.finding':
-        '9 تجارب عشوائية: قلّل TRE الوزن بمقدار-1.28 kg والكتلة الدهنية-0.72 kg؛ دون أثر دال في الغلوكوز الصائم.',
+        '9 تجارب عشوائية: قلّل TRE الوزن بمقدار -1.28 kg والكتلة الدهنية -0.72 kg؛ دون أثر دال في الغلوكوز الصائم.',
     'intermittent_fasting.description':
         'أشيع بروتوكول للصيام المتقطع IF. عادةً نافذة أكل 13:00-21:00. تخطَّ الفطور وابدأ بعد الظهر. صباحًا ماء أو قهوة أو شاي فقط.',
     'intermittent_fasting.duration': 'نمط الحياة',
@@ -13410,7 +13411,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'interval_runner.citation.1.finding':
         '17 دراسة: لتوزيع مستقطب أو عالي الشدة أفضلية صغيرة دالة في زيادة VO2peak (SMD 0.24).',
     'interval_runner.description':
-        'البروتوكول النرويجي 4×4. 4 دقائق سريعة (المنطقة 4-5)/3 دقائق بطيئة ×4 مجموعات.3 أيام أسبوعيًا. مزيج حرق الدهون والتحمل.',
+        'البروتوكول النرويجي 4×4. 4 دقائق سريعة (المنطقة 4-5) / 3 دقائق بطيئة × 4 مجموعات. 3 أيام أسبوعيًا. مزيج حرق الدهون والتحمل.',
     'interval_runner.duration': 'من أربعة إلى ثمانية أسابيع',
     'interval_runner.evidence.caveat':
         '89% من الأدلة من مشاركين ذكور؛ والاختبار على الخاملين محدود. ينبغي للمبتدئين بناء قاعدة هوائية 8-12 أسبوعًا أولًا، مع بدء أول 2-4 أسابيع عند 75-85% HR.',
@@ -13462,17 +13463,17 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'lean_fire.citation.0.finding':
         'أساس قاعدة 4% (اختبار تاريخي أمريكي، 30 سنة)؛ وهو معدل السحب الذي تستند إليه أنواع FIRE.',
     'lean_fire.citation.1.finding':
-        'للأفق الممتد 50–60 سنة، يقارب المعدل الآمن 3.25–3.5%؛ وتُعد 4%/25× متفائلة طويلًا.',
+        'للأفق الممتد 50–60 سنة، يقارب المعدل الآمن 3.25–3.5%؛ وتُعد 4%/25× متفائلة على أفق طويل.',
     'lean_fire.description':
         'نمط حياة مقتصد بنفقات ₺50-100 ألف سنويًا، مع استخدام قاعدة 25× كمثال للتخطيط. ولا توجد ضمانات بالاستقلال المالي أو بتحقيقه بسرعة أكبر.',
     'lean_fire.duration': 'من 10 إلى 15 سنة',
     'lean_fire.evidence.caveat':
-        'Lean FIRE إطار حسابي لا دليلًا تجريبيًا: تطبيق 25×/4% على إنفاق منخفض عمدًا. خصوصيته أن الاحتياطي المطلق صغير؛ لذا تؤلم صدمة النسبة نفسها (تضخّم أو أزمة أو نفقة صحية) أكثر فعليًا. لا كماليات لتقليصها، فالإنفاق عند الحد الأدنى أصلًا. لأفق يتجاوز 50 سنة، لا تكفي 4%.',
+        'Lean FIRE إطار حسابي لا دليل تجريبي: تطبيق 25×/4% على إنفاق منخفض عمدًا. خصوصيته أن الاحتياطي المطلق صغير؛ لذا تؤلم صدمة النسبة نفسها (تضخّم أو أزمة أو نفقة صحية) أكثر فعليًا. لا كماليات لتقليصها، فالإنفاق عند الحد الأدنى أصلًا. لأفق يتجاوز 50 سنة، لا تكفي 4%.',
     'lean_fire.evidence.safety':
         'قد تستنزف نفقة مفاجئة كبيرة أو تضخّم مرتفع المحفظة سريعًا إذا صغر الاحتياطي؛ وغالبًا لا مجال للتقشّف أكثر. في التقاعد المبكر، 3.25–3.5% أمتن دفاعًا (أي رأسمال أكبر). لتقليل الهشاشة: سحب مرن، واحتياطي نقدي لسنة أو سنتين، ودخل جزئي (Barista FIRE)، وصندوق صحة/طوارئ منفصل.',
     'lean_fire.item.0.detail': '₺50–100 ألف',
     'lean_fire.item.0.name': 'النفقات السنوية',
-    'lean_fire.item.1.detail': '₺1.5–2.5 مليون',
+    'lean_fire.item.1.detail': '₺1.25–2.5 مليون',
     'lean_fire.item.1.name': 'المحفظة المستهدفة',
     'lean_fire.item.2.detail': 'منزل صغير وسيارة قديمة وطبخ منزلي',
     'lean_fire.item.2.name': 'نمط الحياة',
@@ -13508,7 +13509,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.item.4.detail': '3-5 دقائق',
     'loving_kindness.item.4.name': '5. جميع الكائنات',
     'loving_kindness.rationale':
-        'Loving-Kindness Lab لدى Barbara Fredrickson:7 أسابيع من الممارسة ← ارتفاع المشاعر الإيجابية 32%، وتحسن نشاط المبهم، وتقوّي الروابط الاجتماعية.',
+        'Loving-Kindness Lab لدى Barbara Fredrickson: 7 أسابيع من الممارسة ← ارتفاع المشاعر الإيجابية 32%، وتحسن نشاط المبهم، وتقوّي الروابط الاجتماعية.',
     'loving_kindness.subtitle': 'التعاطف والرفق بالذات',
     'loving_kindness.title': 'المحبّة واللطف (ميتا)',
     'luteal_hrv_rest.citation.0.finding':
@@ -13521,7 +13522,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.evidence.safety':
         'قد يكون تفسير HRV بحسب الدورة مضلّلًا في متلازمة تكيّس المبايض أو انقطاع الطمث أو لدى مستخدمات موانع الحمل الهرمونية؛ ولا يُنصح بهذه الممارسة لتلك الفئة.',
     'luteal_hrv_rest.item.0.detail':
-        'بيانات HRV لدورتين أو 3 دورات كاملتين على الأقل',
+        'بيانات HRV لدورتين كاملتين أو 3 دورات كاملة على الأقل',
     'luteal_hrv_rest.item.0.name': 'أنشئ خطًا أساسيًا',
     'luteal_hrv_rest.item.1.detail': 'الانخفاض عن الخط الأساسي إشارة للراحة',
     'luteal_hrv_rest.item.1.name': 'راقب الطور الأصفري',
@@ -13600,7 +13601,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.citation.0.finding':
         'WHO: يُنصح بـ 150-300 دقيقة أسبوعيًا من النشاط الهوائي المعتدل.',
     'mict_cardio.description':
-        '3-5 أيام أسبوعيًا،30-60 دقيقة متواصلة معتدلة (60-75% من أقصى نبض) من المشي السريع أو السباحة أو الدراجة.',
+        '3-5 أيام أسبوعيًا، 30-60 دقيقة متواصلة معتدلة (60-75% من أقصى نبض) من المشي السريع أو السباحة أو الدراجة.',
     'mict_cardio.duration': '3–5 جلسات أسبوعيًا، كل منها 30–60 دقيقة',
     'mict_cardio.evidence.caveat':
         'زيادة VO2max لكل وحدة زمن أقل من HIIT؛ وقد يكون HIIT أكفأ لضيق الوقت.',
@@ -13616,7 +13617,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mict_cardio.subtitle': 'بديل HIIT',
     'mict_cardio.title': 'تمارين قلب مستمرة متوسطة الشدة (MICT)',
     'mindfulness_10day.citation.0.finding':
-        'يقلّل التأمل الكورتيزول بدرجة متوسطة؛ ويتضح الأثر لدى الفئات عالية الضغط.',
+        'يقلّل التأمل الكورتيزول بدرجة متوسطة؛ ويتضح الأثر لدى الفئات عالية التوتر.',
     'mindfulness_10day.description':
         '10 أيام ×10 دقائق. وعي موجّه كل يوم. ابدأ بالوعي بالتنفس ووسّعه يومًا بعد يوم.',
     'mindfulness_10day.duration': 'عشرة أيام × عشر دقائق',
@@ -13633,7 +13634,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'mindfulness_10day.item.3.detail': 'دمج جميع التقنيات',
     'mindfulness_10day.item.3.name': 'اليوم 10',
     'mindfulness_10day.rationale':
-        'Andy Puddicombe (مؤسس Headspace):10×10 هي العتبة الأدنى لبدء التأمل. تظهر تغيرات دماغية في fMRI بعد 8 أسابيع (Sara Lazar، Harvard).10 أيام لتحفيز البداية.',
+        'Andy Puddicombe (مؤسس Headspace): 10×10 هي العتبة الأدنى لبدء التأمل. تظهر تغيرات دماغية في fMRI بعد 8 أسابيع (Sara Lazar، Harvard). 10 أيام لتحفيز البداية.',
     'mindfulness_10day.subtitle': 'بداية بأسلوب Headspace',
     'mindfulness_10day.title': 'اليقظة الذهنية في عشرة أيام',
     'miracle_morning.description':
@@ -13658,7 +13659,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.citation.0.finding':
         'وتيرة الممارسة مؤشر تنبؤ بالفائدة أقوى بنحو 2× من طول الجلسة.',
     'morning_meditation_10.description':
-        '10 دقائق فور النهوض من الفراش.5 دقائق للوعي بالتنفس +3 دقائق لنيّات اليوم +دقيقتان للامتنان.',
+        '10 دقائق فور النهوض من الفراش. 5 دقائق للوعي بالتنفس + 3 دقائق لنيّات اليوم + دقيقتان للامتنان.',
     'morning_meditation_10.duration': 'عشر دقائق',
     'morning_meditation_10.evidence.caveat':
         'نتيجة تفوّق الوتيرة رصدية (لا يمكن ادعاء السببية). الجلسات القصيرة المنتظمة أكثر فاعلية من الطويلة المتباعدة.',
@@ -13669,7 +13670,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 أمور تمتن لها',
     'morning_meditation_10.item.2.name': 'دقيقتان',
     'morning_meditation_10.rationale':
-        'يقل التفكير التفاعلي خلال اليوم ويزداد الفعل المقصود. Tim Ferriss: «لا تمارس لأكثر من 5 ساعات»؛10 دقائق فقط تكفي.',
+        'يقل التفكير التفاعلي خلال اليوم ويزداد الفعل المقصود. Tim Ferriss: «لا تمارس لأكثر من 5 ساعات»؛ 10 دقائق فقط تكفي.',
     'morning_meditation_10.subtitle': 'للتهيؤ لليوم',
     'morning_meditation_10.title': 'تأمل صباحي — عشر دقائق',
     'morning_pages.citation.0.finding':
@@ -13759,7 +13760,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_sunlight.item.0.detail': 'خلال 60 دقيقة من الاستيقاظ',
     'morning_sunlight.item.0.name': 'التوقيت',
     'morning_sunlight.item.1.detail':
-        '10-30 دقيقة (في الجو الغائم:20-30 دقيقة)',
+        '10-30 دقيقة (في الجو الغائم: 20-30 دقيقة)',
     'morning_sunlight.item.1.name': 'المدة',
     'morning_sunlight.item.2.detail': 'بلا نظارات شمسية',
     'morning_sunlight.item.2.name': 'القاعدة',
@@ -13786,13 +13787,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.item.0.detail': 'ماذا أريد؟ طموح ومُلهم',
     'okr.item.0.name': 'الهدف',
     'okr.item.0.note': 'مثل: «الدخول في أكثر مراحل حياتي صحةً»',
-    'okr.item.1.detail': 'نتيجة رقمية#1',
+    'okr.item.1.detail': 'نتيجة رقمية #1',
     'okr.item.1.name': 'KR1',
     'okr.item.1.note': 'مثل: «خفض دهون الجسم من 18% إلى 12%»',
-    'okr.item.2.detail': 'نتيجة رقمية#2',
+    'okr.item.2.detail': 'نتيجة رقمية #2',
     'okr.item.2.name': 'KR2',
     'okr.item.2.note': 'مثل: «سكوات 1RM من 80kg إلى 110kg»',
-    'okr.item.3.detail': 'نتيجة رقمية#3',
+    'okr.item.3.detail': 'نتيجة رقمية #3',
     'okr.item.3.name': 'KR3',
     'okr.item.3.note': 'مثل: «متوسط HRV من 45ms إلى 55ms»',
     'okr.item.4.detail': 'قيّم كل نتيجة رئيسية من 0-100%',
@@ -13861,11 +13862,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': '1.2-1.6 g/kg بروتين يوميًا',
     'perimenopause_resistance.item.3.name': 'الدعم',
     'perimenopause_resistance.item.4.detail':
-        'مع هشاشة العظام أو مشكلات المفاصل، ابدأ بشدة أقل. مع هشاشة عظام غير مشخّصة أو اشتباه هشاشة بنيوية، أجري فحص DEXA قبل البدء بـ≥70% 1RM. ومع ضغط غير مضبوط أو مرض قلبي، يجب تكييف البرنامج بإشراف طبي.',
+        'مع هشاشة العظام أو مشكلات المفاصل، ابدأ بشدة أقل. مع هشاشة عظام غير مشخّصة أو اشتباه هشاشة بنيوية، أجرِ فحص DEXA قبل البدء بـ≥70% 1RM. ومع ضغط غير مضبوط أو مرض قلبي، يجب تكييف البرنامج بإشراف طبي.',
     'perimenopause_resistance.item.4.name': 'تنبيه',
     'perimenopause_resistance.rationale': 'تزيد الأوزان تدريجيًا.',
     'perimenopause_resistance.subtitle': 'قوة تدريجية · 2-3× أسبوعيًا',
-    'perimenopause_resistance.title': 'تمارين المقاومة قبل انقطاع الطمث',
+    'perimenopause_resistance.title':
+        'تمارين المقاومة في مرحلة ما حول انقطاع الطمث',
     'period_ginger.description':
         'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'period_ginger.rationale':
@@ -13893,7 +13895,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'physiological_sigh.citation.0.finding':
         'حسّنت 5 دقائق يوميًا من «التنهد الدوري» (التنهد الفسيولوجي) المزاج والهدوء أكثر من تأمل اليقظة الذهنية (تجربة عشوائية، n=114).',
     'physiological_sigh.description':
-        'خذ شهيقين قصيرين عبر الأنف (الثاني فوق الأول)، ثم زفيرًا طويلًا عبر الفم.1-3 تكرارات = انخفاض فوري للضغط.',
+        'خذ شهيقين قصيرين عبر الأنف (الثاني فوق الأول)، ثم زفيرًا طويلًا عبر الفم. 1-3 تكرارات = انخفاض فوري للتوتر.',
     'physiological_sigh.duration': '30 ثانية',
     'physiological_sigh.evidence.caveat':
         'أُجريت الدراسة عن بُعد واستندت للتقرير الذاتي خلال مدة قصيرة من 28 يومًا؛ وحجم الأثر متواضع.',
@@ -13906,7 +13908,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'physiological_sigh.item.3.detail': 'تكفي مرة واحدة عادةً',
     'physiological_sigh.item.3.name': 'كرّر 1-3 مرات',
     'physiological_sigh.rationale':
-        'Stanford Huberman Lab: منعكس التنهد آلية الجهاز العصبي الذاتي الطبيعية لتخفيف الضغط. تنفتح الحويصلات الرئوية مجددًا ويُطرَد CO2 بسرعة. أسرع طريقة لخفض الضغط.',
+        'Stanford Huberman Lab: منعكس التنهد آلية الجهاز العصبي الذاتي الطبيعية لتخفيف التوتر. تنفتح الحويصلات الرئوية مجددًا ويُطرَد CO2 بسرعة. أسرع طريقة لخفض التوتر.',
     'physiological_sigh.subtitle': 'Huberman · خفض التوتر خلال 30 ثانية',
     'physiological_sigh.title': 'التنهيدة الفسيولوجية',
     'plant_based.description':
@@ -13928,9 +13930,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.subtitle': 'نباتي صرف/نباتي · الأخلاق والصحة',
     'plant_based.title': 'غذاء قائم على النباتات',
     'plant_variety_30.citation.0.finding':
-        'n>10,000: أظهر من يتناولون 30 نوعًا نباتيًا أو أكثر أسبوعيًا تنوع ألفا أعلى بوضوح ممن يتناولون≤10 أنواع.',
+        'n>10,000: أظهر من يتناولون 30 نوعًا نباتيًا أو أكثر أسبوعيًا تنوع ألفا أعلى بوضوح ممن يتناولون ≤10 أنواع.',
     'plant_variety_30.description':
-        'استهدف أكثر من 30 نوعًا نباتيًا مختلفًا أسبوعيًا (تُحسب الخضروات والفاكهة والبقول والحبوب الكاملة والمكسرات والبذور والأعشاب والتوابل منفصلة). حتى الانتقال من 10 إلى 20 يرتبط بتنوع الميكروبيوم.',
+        'استهدف 30 نوعًا نباتيًا مختلفًا أو أكثر أسبوعيًا (تُحسب الخضروات والفاكهة والبقول والحبوب الكاملة والمكسرات والبذور والأعشاب والتوابل منفصلة). حتى الانتقال من 10 إلى 20 يرتبط بتنوع الميكروبيوم.',
     'plant_variety_30.duration': 'أسبوعي',
     'plant_variety_30.evidence.caveat':
         'رصدية وليست تجربة عشوائية؛ لا تثبت السببية. تنوع ألفا ليس مؤشرًا حيويًا معتمدًا للنتائج السريرية. الزيادة السريعة للألياف تسبب الغازات والانتفاخ؛ فزِد تدريجيًا خلال 2-4 أسابيع.',
@@ -14070,7 +14072,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'savings_reminder.subtitle': 'أسبوعي · تذكّر ما تدّخر من أجله',
     'savings_reminder.title': 'تذكير ادخار لهدف محدّد',
     'self_spending_rule.citation.0.finding':
-        'تحليل تجميعي لـ 29 دراسة و 12 استراتيجية: خفّض ضبط النفس المالي الإنفاق وزاد الادخار (d=0.57).',
+        'تحليل تلوي لـ 29 دراسة و 12 استراتيجية: خفّض ضبط النفس المالي الإنفاق وزاد الادخار (d=0.57).',
     'self_spending_rule.citation.1.finding':
         'قلّلت استراتيجيات ابتكرها الأفراد أنفسهم الإنفاق أكثر من استراتيجيات الخبراء.',
     'self_spending_rule.description':
@@ -14087,7 +14089,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'self_spending_rule.item.2.detail': 'توقّف وراجع في اللحظة نفسها',
     'self_spending_rule.item.2.name': 'طبّقها لحظة الإنفاق',
     'self_spending_rule.rationale':
-        'أفاد تحليل تجميعي لـ29 دراسة بانخفاض الإنفاق أو زيادة الادخار مع استراتيجيات ضبط النفس المالي (d=0.57). والأدلة على أن القواعد التي يضعها الشخص بنفسه تعمل بشكل أفضل محدودة؛ وتختلف آثارها في الميزانيات اليومية.',
+        'أفاد تحليل تلوي لـ29 دراسة بانخفاض الإنفاق أو زيادة الادخار مع استراتيجيات ضبط النفس المالي (d=0.57). والأدلة على أن القواعد التي يضعها الشخص بنفسه تعمل بشكل أفضل محدودة؛ وتختلف آثارها في الميزانيات اليومية.',
     'self_spending_rule.subtitle': 'قاعدة تكتبها بنفسك · d=0.57',
     'self_spending_rule.title': 'قاعدتك الخاصة لكبح الإنفاق',
     'service_diesel.description':
@@ -14208,7 +14210,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sitting_breaks.item.0.detail': 'تذكير كل 30 دقيقة',
     'sitting_breaks.item.0.name': 'اضبط مؤقّتًا',
     'sitting_breaks.item.1.detail': 'بخطى خفيفة',
-    'sitting_breaks.item.1.name': 'امشِ2-5 دقائق',
+    'sitting_breaks.item.1.name': 'امشِ 2-5 دقائق',
     'sitting_breaks.item.2.detail': 'الوقوف وحده لا يكفي',
     'sitting_breaks.item.2.name': 'تحرّك',
     'sitting_breaks.item.3.detail':
@@ -14223,7 +14225,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep.subtitle': 'لم يعد هذا القالب في القائمة',
     'sleep.title': 'قالب محذوف',
     'sleep_alcohol_link.citation.0.finding':
-        'تحليل تلوي لـ 27 دراسة: قلّص حتى الكحول بجرعة منخفضة (نحو≤3 مشروبات) زمن بدء نوم REM ومدته بدرجة ملحوظة (استجابة بحسب الجرعة).',
+        'تحليل تلوي لـ 27 دراسة: قلّص حتى الكحول بجرعة منخفضة (نحو ≤3 مشروبات) زمن بدء نوم REM ومدته بدرجة ملحوظة (استجابة بحسب الجرعة).',
     'sleep_alcohol_link.description':
         'قيّم جودة نومك من 0-10 في الصباح التالي لكل ليلة تشرب فيها. حتى مشروبان معياريان أو أكثر يثبطان نوم REM؛ اكتشف عتبتك الشخصية من البيانات المتراكمة.',
     'sleep_alcohol_link.duration': 'مستمر',
@@ -14238,7 +14240,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep_alcohol_link.item.2.detail': 'استخلص النمط من البيانات المتراكمة',
     'sleep_alcohol_link.item.2.name': 'تعرّف على عتبتك',
     'sleep_alcohol_link.rationale':
-        'حتى الجرعات المنخفضة من الكحول تقلّص مدة نوم REM وزمن بدءه بحسب الجرعة؛ ومشكلات النوم عامل خطر مستقل للانتكاس.',
+        'حتى الجرعات المنخفضة من الكحول تقلّص مدة نوم REM وزمن بدئه بحسب الجرعة؛ ومشكلات النوم عامل خطر مستقل للانتكاس.',
     'sleep_alcohol_link.subtitle': 'تثبيط نوم REM · عتبة شخصية',
     'sleep_alcohol_link.title': 'تتبّع علاقة النوم بالكحول',
     'smart_goal.citation.0.finding':
@@ -14317,7 +14319,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.citation.0.finding':
         'تحليل تلوي لـ 29 تجربة عشوائية: يزيد التأمل الإيجابي أو الكتابة المنظمة العافية والتفاؤل (d≈0.33).',
     'stoic_evening.description':
-        'من تأملات Marcus Aurelius: ما الذي أسأت فعله اليوم؟ وما الذي أحسنت فعله؟ وماذا تعلّمت للغد؟10 دقائق كتابةً أو استذكارًا.',
+        'من تأملات Marcus Aurelius: ما الذي أسأت فعله اليوم؟ وما الذي أحسنت فعله؟ وماذا تعلّمت للغد؟ 10 دقائق كتابةً أو استذكارًا.',
     'stoic_evening.duration': 'عشر دقائق مساءً',
     'stoic_evening.evidence.caveat':
         'جودة الدراسات المشمولة منخفضة إلى متوسطة، ومعظم العينات جامعية؛ ويلزم تكرار منتظم لأثر مستدام.',
@@ -14337,7 +14339,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stronglifts_5x5.citation.1.finding':
         '15 تجربة عشوائية: لا تضخم إضافي للتدريب حتى الفشل مقارنة بـRIR 0-3؛ فحجم المجموعات الكلي والقرب من الجهد الأقصى حاسمان.',
     'stronglifts_5x5.description':
-        'برنامج Mehdi Hadim الشائع.5 حركات مركبة فقط: سكوات وضغط صدر ورفعة ميتة وضغط فوق الرأس وتجديف بالبار. كل جلسة 45 دقيقة. تضيف 2.5 kg بعد كل جلسة.',
+        'برنامج Mehdi Hadim الشائع. 5 حركات مركبة فقط: سكوات وضغط صدر ورفعة ميتة وضغط فوق الرأس وتجديف بالبار. كل جلسة 45 دقيقة. تضيف 2.5 kg بعد كل جلسة.',
     'stronglifts_5x5.duration': '12 أسبوعًا',
     'stronglifts_5x5.evidence.caveat':
         'يستمر التقدم الخطي في البداية فقط؛ وتبطؤ زيادة الحمل بعد الثبات. لا يكون التقدم بالوزن فقط، بل بالتكرارات والمجموعات والراحة أيضًا.',
@@ -14450,7 +14452,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'upper_lower.citation.0.finding':
         '22 دراسة: وتيرة 2× أسبوعيًا التوازن الأمثل للقوة؛ ويوفّرها تقسيم علوي/سفلي طبيعيًا.',
     'upper_lower.citation.1.finding':
-        'للتضخم، تكفي راحة≥90 ثانية بين المجموعات؛ ولم تثبت فائدة إضافية فوقها.',
+        'للتضخم، تكفي راحة ≥90 ثانية بين المجموعات؛ ولم تثبت فائدة إضافية فوقها.',
     'upper_lower.description':
         '4 أيام أسبوعيًا؛ علوي وسفلي. تُدرَّب كل مجموعة 2× أسبوعيًا. للقوة والنمو معًا.',
     'upper_lower.duration': '12 أسبوعًا',
@@ -14511,7 +14513,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vegan.subtitle': 'لما تستخدمه بالفعل',
     'vegan.title': 'قائمة مكمّلاتي كنباتي',
     'vipassana.description':
-        'تأمل تقليدي صامت.45 دقيقة صباحًا و 45 دقيقة مساءً. دون دليل صوتي. ملاحظة خالصة لأحاسيس الجسم (Vipassana = «رؤية الأشياء كما هي»).',
+        'تأمل تقليدي صامت. 45 دقيقة صباحًا و 45 دقيقة مساءً. دون دليل صوتي. ملاحظة خالصة لأحاسيس الجسم (Vipassana = «رؤية الأشياء كما هي»).',
     'vipassana.duration': 'مستمر (45 دقيقة × 2)',
     'vipassana.item.0.detail': '45 دقيقة جلوس',
     'vipassana.item.0.name': 'الصباح 06:00',
@@ -14576,16 +14578,16 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'whole_life.subtitle': 'إطار لحياة متوازنة',
     'whole_life.title': 'أهداف الحياة المتكاملة — ثمانية مجالات',
     'wim_hof.citation.0.finding':
-        'تحليل تلوي لـ 11 دراسة: قلّل التعرض للماء البارد بدرجة≤15°C الضغط بدرجة ملحوظة عند الساعة 12 (SMD -1.00).',
+        'تحليل تلوي لـ 11 دراسة: قلّل التعرض للماء البارد بدرجة ≤15°C التوتر بدرجة ملحوظة بعد 12 ساعة (SMD -1.00).',
     'wim_hof.description':
-        '30-40 نفسًا عميقًا سريعًا ← زفير كامل ← حبس النفس (حتى الحاجة للهواء).3-4 جولات.',
+        '30-40 نفسًا عميقًا سريعًا ← زفير كامل ← حبس النفس (حتى الحاجة للهواء). 3-4 جولات.',
     'wim_hof.duration': 'من 10 إلى 15 دقيقة',
     'wim_hof.evidence.caveat':
-        'الأدلة محدودة ببضع تجارب وعينات صغيرة (Grade B)؛ وشملت دراسة واحدة فقط من 11 مشاركات إناثًا. لا ينخفض الضغط فورًا، بل يتضح الأثر بعد نحو 12 ساعة.',
+        'الأدلة محدودة ببضع تجارب وعينات صغيرة (Grade B)؛ وشملت دراسة واحدة فقط من 11 مشاركات إناثًا. لا ينخفض التوتر فورًا، بل يتضح الأثر بعد نحو 12 ساعة.',
     'wim_hof.evidence.safety':
         'تحذير بالغ الأهمية: يجب ألا يُمارَس تنفس فرط التهوية (بما فيه Wim Hof) إطلاقًا داخل الماء أو قربه؛ لخطر الإغماء والغرق (32 بلاغ وفاة على الأقل). يلزم إشراف طبي عند ارتفاع الضغط غير المضبوط أو اضطراب نظم القلب أو الحمل أو ظاهرة رينو.',
     'wim_hof.item.0.detail': 'شهيق عميق وزفير خفيف',
-    'wim_hof.item.0.name': 'الجولة 1:30 نفسًا سريعًا',
+    'wim_hof.item.0.name': 'الجولة 1: 30 نفسًا سريعًا',
     'wim_hof.item.0.note': 'فرط التهوية؛ الدوار طبيعي.',
     'wim_hof.item.1.detail': 'دع الرئتين تفرغان',
     'wim_hof.item.1.name': 'ازفر بالكامل',
@@ -14604,7 +14606,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'winter_prep.duration': 'موسمي',
     'winter_prep.item.0.detail': 'إلزامية تحت 7°C (ديسمبر-مارس)',
     'winter_prep.item.0.name': 'إطارات الشتاء',
-    'winter_prep.item.1.detail': 'تركيز يتحمل حتى-25°C',
+    'winter_prep.item.1.detail': 'تركيز يتحمل حتى -25°C',
     'winter_prep.item.1.name': 'مانع التجمد',
     'winter_prep.item.2.detail': 'الجهد وتيار التشغيل البارد (CCA)',
     'winter_prep.item.2.name': 'اختبار البطارية',
@@ -14649,13 +14651,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zone2_cardio.citation.0.finding':
         'مراجعة 167 مصدرًا: الفائدة من التمرين الهوائي العام؛ ولا دعم لكون مسمى «المنطقة 2» تحديدًا الأمثل للميتوكوندريا.',
     'zone2_cardio.description':
-        '3-5 أيام أسبوعيًا،45-90 دقيقة مشي سريع أو ركوب دراجة أو جري خفيف بوتيرة تسمح بالكلام (60-70% من أقصى نبض). استهدف إجمالي 180-240 دقيقة أسبوعيًا.',
+        '3-5 أيام أسبوعيًا، 45-90 دقيقة مشي سريع أو ركوب دراجة أو جري خفيف بوتيرة تسمح بالكلام (60-70% من أقصى نبض). استهدف إجمالي 180-240 دقيقة أسبوعيًا.',
     'zone2_cardio.duration': '180–240 دقيقة أسبوعيًا',
     'zone2_cardio.evidence.caveat':
         'الفائدة من التمرين الهوائي المعتدل المستدام لا علامة «المنطقة 2»؛ وقد تتفوّق الشدات الأعلى باستمرار في تكيّف الميتوكوندريا.',
     'zone2_cardio.evidence.safety':
         'ممنوع في الحالات القلبية غير المستقرة؛ وفي الحر الشديد تنطوي الجلسات الطويلة والتدريب صائمًا على خطر الحر ونقص السكر.',
-    'zone2_cardio.item.0.detail': 'تجتاز اختبار الكلام؛60-70% من أقصى نبض',
+    'zone2_cardio.item.0.detail': 'تجتاز اختبار الكلام؛ 60-70% من أقصى نبض',
     'zone2_cardio.item.0.name': 'الوتيرة',
     'zone2_cardio.item.1.detail': '45-90 دقيقة للجلسة',
     'zone2_cardio.item.1.name': 'المدة',
@@ -14671,7 +14673,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'La respirazione lenta con espirazione lunga aumenta l\'attività parasimpatica (vagale).',
     '4_7_8_breathing.description':
         'Inspira 4 sec, trattieni 7 sec, espira 8 sec. 4 ripetizioni = 1 serie. A letto prima di dormire.',
-    '4_7_8_breathing.duration': '60 secondi',
+    '4_7_8_breathing.duration': 'Circa 75 secondi',
     '4_7_8_breathing.evidence.caveat':
         'Il meccanismo calmante dell\'espirazione lunga è plausibile; non esiste però uno studio randomizzato indipendente che testi direttamente il protocollo specifico 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 sec dal naso',
@@ -14684,7 +14686,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Ripeti',
     '4_7_8_breathing.rationale':
         'Un\'espirazione di 8 sec favorisce il predominio parasimpatico.',
-    '4_7_8_breathing.subtitle': 'Per favorire il sonno · 60 secondi',
+    '4_7_8_breathing.subtitle': 'Per favorire il sonno · circa 75 secondi',
     '4_7_8_breathing.title': 'Respirazione 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Le micropause aumentano l\'energia (d=0,36) e riducono la stanchezza (d=0,35); l\'effetto sulle prestazioni complessive non è significativo.',
@@ -14798,7 +14800,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '@enum.domain.vehicle': 'Manutenzione del veicolo',
     '@enum.domain.workout': 'Allenamento',
     '@enum.evidence.cohort': 'Osservazionale',
-    '@enum.evidence.expertConsensus': 'Consenso esperto',
+    '@enum.evidence.expertConsensus': 'Consenso di esperti',
     '@enum.evidence.metaAnalysis': 'Metanalisi',
     '@enum.evidence.preliminary': 'Preliminare / Meccanicistico',
     '@enum.evidence.rct': 'RCT',
@@ -15028,7 +15030,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bhag.subtitle': 'Jim Collins · visione a 10 anni',
     'bhag.title': 'BHAG — Obiettivo grande, ambizioso e audace',
     'body_scan.citation.0.finding':
-        '14 studi: la scansione corporea da sola ha un effetto piccolo (Hedge\'s g=0,27); adatta a sonno e rilassamento.',
+        '14 studi: la scansione corporea da sola ha un effetto piccolo (g di Hedges=0,27); adatta a sonno e rilassamento.',
     'body_scan.description':
         '20-45 min da sdraiato. Attenzione sistematica dalla testa ai piedi. Ottimo per il sonno, distende i muscoli tesi.',
     'body_scan.duration': '20-45 min',
@@ -15227,7 +15229,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.item.0.detail': '5-10 anni aggressivi',
     'coast_fire.item.0.name': 'Investimenti intensivi',
     'coast_fire.item.1.detail':
-        'Esempio con un rendimento ipotizzato del 7%: capitale attuale × (1.07)^anni = obiettivo. I rendimenti effettivi variano.',
+        'Esempio con un rendimento ipotizzato del 7%: capitale attuale × (1,07)^anni = obiettivo. I rendimenti effettivi variano.',
     'coast_fire.item.1.name': 'La formula Coast',
     'coast_fire.item.2.detail':
         'Rivedi le spese correnti e valuta se occorre risparmiare ancora.',
@@ -15485,7 +15487,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'dry_january.item.2.detail': 'Annota la data di fine',
     'dry_january.item.2.name': 'Completa 28 giorni',
     'dry_january.item.3.detail':
-        'CRITICO: nel disturbo da uso di alcol, l\'astinenza improvvisa non gestita comporta rischio di crisi; è necessaria la supervisione medica. Chi ha un punteggio AUDIT ≥15 dovrebbe essere indirizzato a un professionista sanitario.',
+        'CRITICO: nel disturbo da uso di alcol, l\'astinenza improvvisa non gestita comporta un rischio di crisi di astinenza; è necessaria la supervisione medica. Chi ha un punteggio AUDIT ≥15 dovrebbe essere indirizzato a un professionista sanitario.',
     'dry_january.item.3.name': 'Attenzione',
     'dry_january.rationale':
         'Un mese di pausa è un’occasione per osservare le tue abitudini nel bere.',
@@ -15544,14 +15546,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'envelope.subtitle': 'La classica disciplina dei contanti',
     'envelope.title': 'Metodo delle buste',
     'ergonomic_setup.description':
-        'Bordo superiore del monitor all\'altezza degli occhi o poco sotto, a 50-70 cm; gomiti circa 90°, polsi neutri; sedia con sostegno lombare, anche circa 90-100°. Abbina all\'esercizio.',
+        'Bordo superiore del monitor all\'altezza degli occhi o poco sotto, a 50-70 cm; gomiti circa 90°, polsi neutri; sedia con sostegno lombare, angolo delle anche di circa 90-100°. Abbina all\'esercizio.',
     'ergonomic_setup.duration': 'Configura una volta e mantieni',
     'ergonomic_setup.item.0.detail':
         'Bordo superiore all\'altezza degli occhi, a 50-70 cm',
     'ergonomic_setup.item.0.name': 'Monitor',
     'ergonomic_setup.item.1.detail': 'Circa 90°, polso neutro',
     'ergonomic_setup.item.1.name': 'Gomito/polso',
-    'ergonomic_setup.item.2.detail': 'Sostegno lombare, anche circa 90-100°',
+    'ergonomic_setup.item.2.detail':
+        'Sostegno lombare, angolo delle anche di circa 90-100°',
     'ergonomic_setup.item.2.name': 'Sedia',
     'ergonomic_setup.item.3.detail':
         'Chi ha una patologia cervicale dovrebbe consultare un fisioterapista prima di modifiche importanti alla postazione.',
@@ -15665,7 +15668,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Le persone immunodepresse (trapianto, chemioterapia, HIV avanzato) dovrebbero evitare fermentati non pastorizzati (batteriemia/fungemia). In SIBO, kombucha e fermentati con lieviti, e nell\'intolleranza all\'istamina, prodotti ricchi di istamina, possono causare sintomi.',
     'fermented_foods.item.0.detail': 'Un assortimento, non un solo tipo',
     'fermented_foods.item.0.name': 'Prodotti diversi',
-    'fermented_foods.item.1.detail': 'Non pastorizzati o trattati termicamente',
+    'fermented_foods.item.1.detail':
+        'Non pastorizzati né trattati termicamente',
     'fermented_foods.item.1.name': 'Cerca colture vive',
     'fermented_foods.item.2.detail': 'Inizia gradualmente',
     'fermented_foods.item.2.name': '1-6 porzioni al giorno',
@@ -15699,12 +15703,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fire_25x.citation.2.finding':
         'Nei dati di 17 paesi, il tasso sostenibile è INFERIORE al 4% nella maggior parte dei paesi: il 4% potrebbe essere un\'eccezione statunitense.',
     'fire_25x.description':
-        'La regola 25× è una guida pratica alla pianificazione: moltiplica le spese annuali per 25. Ad esempio, ₺120000/anno corrispondono a un portafoglio di ₺3000000. Non è garantito che un prelievo annuo del 4% duri nel tempo; i risultati dipendono da orizzonte di investimento, rendimenti, inflazione, imposte e spese.',
+        'La regola 25× è una guida pratica alla pianificazione: moltiplica le spese annuali per 25. Ad esempio, ₺120.000/anno corrispondono a un portafoglio di ₺3.000.000. Non è garantito che un prelievo annuo del 4% duri nel tempo; i risultati dipendono da orizzonte di investimento, rendimenti, inflazione, imposte e spese.',
     'fire_25x.duration': '15-25 anni',
     'fire_25x.evidence.caveat':
         'La regola del 4% non è uno studio randomizzato, ma un backtest storico specifico degli Stati Uniti; presume che il futuro assomigli al passato. Tre debolezze: (1) distorsione dell\'eccezionalismo statunitense (Pfau: la maggior parte dei paesi <4%); (2) il rischio della sequenza dei rendimenti (mercato negativo all\'inizio) è la vera causa dell\'esaurimento; (3) la regola vale per 30 ANNI, mentre FIRE mira a 40-50+ anni, riducendo il tasso sostenibile a circa 3,25-3,5% (circa 28-31x, non 25x). «25x» è solo l\'inverso matematico del 4%.',
     'fire_25x.evidence.safety':
-        'Il 4% non è una garanzia ma una probabilità storica; negli scenari di Pfau c\'è una probabilità di fallimento di circa il 30%. Un 4% fisso è troppo aggressivo su un orizzonte precoce e lungo: valuta un avvio più prudente al 3,25-3,5%, la flessibilità di ridurre le spese nei mercati negativi (limiti di sicurezza) e una riserva liquida. Nella realtà specifica di inflazione, valuta e imposte della Türkiye, il backtest statunitense potrebbe non essere direttamente applicabile.',
+        'Il 4% non è una garanzia ma una probabilità storica; negli scenari di Pfau c\'è una probabilità di fallimento di circa il 30%. Un 4% fisso è troppo aggressivo su un orizzonte precoce e lungo: valuta un avvio più prudente al 3,25-3,5%, la flessibilità di ridurre le spese nei mercati negativi (limiti di sicurezza) e una riserva liquida. Nella realtà specifica di inflazione, valuta e imposte della Turchia, il backtest statunitense potrebbe non essere direttamente applicabile.',
     'fire_25x.item.0.detail': 'Spese mensili × 12',
     'fire_25x.item.0.name': 'Calcola le spese annuali',
     'fire_25x.item.1.detail': 'Dimensione del portafoglio obiettivo',
@@ -15835,7 +15839,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Alterna gli argomenti invece di studiarli in blocchi',
     'interleaving.title': 'Interleaving — Pratica alternata',
     'intermittent_fasting.citation.0.finding':
-        '9 studi randomizzati: TRE ha ridotto il peso di -1,28 kg e la massa grassa di -0,72 kg; nessun effetto significativo sulla glicemia a digiuno.',
+        '9 studi randomizzati: l\'alimentazione a tempo limitato (TRE) ha ridotto il peso di -1,28 kg e la massa grassa di -0,72 kg; nessun effetto significativo sulla glicemia a digiuno.',
     'intermittent_fasting.description':
         'Il protocollo IF più comune. Di solito finestra alimentare 13:00-21:00. Salta la colazione, inizia nel pomeriggio. Al mattino solo acqua, caffè o tè.',
     'intermittent_fasting.duration': 'Stile di vita',
@@ -15930,7 +15934,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Una riserva bassa può esaurire rapidamente il portafoglio con una grande spesa imprevista o un\'inflazione elevata; spesso non si può stringere ancora la cinghia. Nel pensionamento anticipato, il 3,25-3,5% è più difendibile (= capitale maggiore). Per ridurre la fragilità: prelievi flessibili, riserva liquida di 1-2 anni, reddito a tempo parziale (Barista FIRE), fondo sanitario/di emergenza separato.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': 'Spese annuali',
-    'lean_fire.item.1.detail': '₺1,5M-₺2,5M',
+    'lean_fire.item.1.detail': '₺1,25M-₺2,5M',
     'lean_fire.item.1.name': 'Portafoglio obiettivo',
     'lean_fire.item.2.detail': 'Casa piccola, auto vecchia, cucina in casa',
     'lean_fire.item.2.name': 'Stile di vita',
@@ -16060,7 +16064,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'menstrual_iron.subtitle': 'Questo modello non è più nell’elenco',
     'menstrual_iron.title': 'Modello rimosso',
     'mict_cardio.citation.0.finding':
-        'WHO: consigliati 150-300 min/settimana di attività aerobica moderata.',
+        'OMS: consigliati 150-300 min/settimana di attività aerobica moderata.',
     'mict_cardio.description':
         '3-5 giorni alla settimana, 30-60 min continui di camminata veloce, nuoto o ciclismo a intensità moderata (60-75% FC massima).',
     'mict_cardio.duration': '3-5 × 30-60 min/settimana',
@@ -16240,7 +16244,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.citation.0.finding':
         'La fonte che ha reso popolare OKR con esempi Intel/Google: non uno studio randomizzato, ma casi ed esperienza pratica.',
     'okr.citation.1.finding':
-        'Obiettivi specifici e difficili aumentano chiaramente le prestazioni (base teorica), ma non testano la struttura propria degli OKR (cadenza, CFR).',
+        'Obiettivi specifici e difficili aumentano chiaramente le prestazioni (base teorica), ma ciò non mette alla prova la struttura propria degli OKR (cadenza, CFR).',
     'okr.citation.2.finding':
         'La fonte dell\'antenato degli OKR, MBO: teoria gestionale normativa, non test controllato.',
     'okr.description':
@@ -16318,7 +16322,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_cbti.subtitle': 'Questo modello non è più nell’elenco',
     'perimenopause_cbti.title': 'Modello rimosso',
     'perimenopause_resistance.description':
-        'Allenamento di resistenza progressivo 2-3 volte a settimana a ≥70% 1RM per tutti i grandi gruppi muscolari. Continua per almeno 48 settimane, con 1,2-1,6 g/kg di proteine al giorno.',
+        'Allenamento progressivo contro resistenza 2-3 volte a settimana a ≥70% 1RM per tutti i grandi gruppi muscolari. Continua per almeno 48 settimane, con 1,2-1,6 g/kg di proteine al giorno.',
     'perimenopause_resistance.duration': '2-3 × ≥48 settimane',
     'perimenopause_resistance.item.0.detail': '≥70% 1RM, aumento progressivo',
     'perimenopause_resistance.item.0.name': 'Carico',
@@ -16512,7 +16516,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'prebiotic_fiber.item.1.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'prebiotic_fiber.item.2.detail':
-        'Non prenderla se hai una sovracrescita batterica dell’intestino tenue (SIBO). Con sindrome dell’intestino irritabile, chiedi prima al tuo medico.',
+        'Non prenderle se hai una sovracrescita batterica dell’intestino tenue (SIBO). Con sindrome dell’intestino irritabile, chiedi prima al tuo medico.',
     'prebiotic_fiber.item.2.name': 'Attenzione',
     'prebiotic_fiber.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
@@ -16701,7 +16705,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sitting_breaks.item.2.detail': 'Stare solo in piedi non basta',
     'sitting_breaks.item.2.name': 'Muoviti',
     'sitting_breaks.item.3.detail':
-        'Con ipotensione ortostatica, alzati lentamente (soprattutto anziani e chi assume antipertensivi). Nell\'artrosi di ginocchio o anca si può preferire un movimento adattato al cammino.',
+        'Con ipotensione ortostatica, alzati lentamente (soprattutto anziani e chi assume antipertensivi). Nell\'artrosi di ginocchio o anca, al posto del cammino si può preferire un movimento adattato.',
     'sitting_breaks.item.3.name': 'Attenzione',
     'sitting_breaks.rationale':
         'Un obiettivo di movimento facile da inserire nella vita quotidiana.',
@@ -16721,7 +16725,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep_alcohol_link.evidence.caveat':
         'Un punteggio soggettivo del sonno può non corrispondere esattamente alla polisonnografia. La soglia personale varia molto con sesso, peso, tipo e orario della bevanda.',
     'sleep_alcohol_link.evidence.safety':
-        'I problemi del sonno hanno più cause; una volta identificato un legame, vanno valutate cause come apnea e ansia. Se si sospettano malattie epatiche o AUD, consulta un professionista sanitario.',
+        'I problemi del sonno hanno più cause; una volta identificato un legame, vanno valutate cause come apnea e ansia. Se si sospettano malattie epatiche o un disturbo da uso di alcol, consulta un professionista sanitario.',
     'sleep_alcohol_link.item.0.detail': 'Quante bevande standard',
     'sleep_alcohol_link.item.0.name': 'Segna una sera in cui hai bevuto',
     'sleep_alcohol_link.item.1.detail': 'Valuta la qualità da 0-10',
@@ -16902,7 +16906,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'three_fund.evidence.caveat':
         'Le evidenze che «l\'indicizzazione passiva a basso costo è superiore» sono FORTI (non studi randomizzati, ma decenni di dati SPIVA). Tuttavia le proporzioni ESATTE dei tre fondi non sono ottimali, solo un punto di partenza ragionevole: l\'allocazione ideale dipende da età, rischio e valuta. SPIVA non dice «l\'indice rende di più», ma «la maggior parte dei fondi attivi non supera il riferimento». L\'obiettivo è seguire il mercato a BASSO costo, non superarlo.',
     'three_fund.evidence.safety':
-        'I rendimenti passati non garantiscono quelli futuri; nei ribassi possono verificarsi perdite temporanee gravi (-30%/-50%) e una vendita nel panico le rende permanenti. In Türkiye: verifica inflazione elevata, svalutazione della TL, costi elevati (TER) dei fondi/ETF locali e regole su valuta e ritenute; il vantaggio del «basso costo» può essere annullato da commissioni o imposte elevate.',
+        'I rendimenti passati non garantiscono quelli futuri; nei ribassi possono verificarsi perdite temporanee gravi (-30%/-50%) e una vendita nel panico le rende permanenti. In Turchia: verifica inflazione elevata, svalutazione della TL, costi elevati (TER) dei fondi/ETF locali e regole su valuta e ritenute; il vantaggio del «basso costo» può essere annullato da commissioni o imposte elevate.',
     'three_fund.item.0.detail': 'Un fondo indicizzato BIST 100',
     'three_fund.item.0.name': '60% Nazionale',
     'three_fund.item.1.detail': 'Un ETF MSCI World o S&P 500',
@@ -17165,13 +17169,13 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'L\'attività aerobica a intensità bassa-moderata costruisce le basi della salute mitocondriale e della resistenza cardiovascolare; «un ritmo a cui puoi parlare ma non cantare» è la guida pratica.',
     'zone2_cardio.subtitle':
         'Ritmo che permette di parlare · base di resistenza',
-    'zone2_cardio.title': 'Aerobica sostenibile (zona 2)',
+    'zone2_cardio.title': 'Allenamento aerobico sostenibile (zona 2)',
   },
   'ko': <String, String>{
     '4_7_8_breathing.citation.0.finding': '날숨이 긴 느린 호흡은 부교감신경(미주신경) 활동을 높입니다.',
     '4_7_8_breathing.description':
         '4초 들이쉬고, 7초 멈추고, 8초 내쉽니다. 4회 반복이 1세트입니다. 잠들기 전 침대에서 합니다.',
-    '4_7_8_breathing.duration': '60초',
+    '4_7_8_breathing.duration': '약 75초',
     '4_7_8_breathing.evidence.caveat':
         '긴 날숨이 진정에 도움을 주는 원리는 그럴듯하지만 특정 4-7-8 절차를 직접 시험한 독립 RCT는 없습니다.',
     '4_7_8_breathing.item.0.detail': '코로 4초',
@@ -17183,7 +17187,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4회',
     '4_7_8_breathing.item.3.name': '반복',
     '4_7_8_breathing.rationale': '8초 날숨은 부교감신경 우세를 유도합니다.',
-    '4_7_8_breathing.subtitle': '수면 유도 · 60초',
+    '4_7_8_breathing.subtitle': '수면 유도 · 약 75초',
     '4_7_8_breathing.title': '4-7-8 호흡(Dr. Weil)',
     '52_17.citation.0.finding':
         '짧은 휴식은 에너지를 높이고(d=0.36) 피로를 줄이지만(d=0.35), 전체 수행에 대한 효과는 유의하지 않습니다.',
@@ -18343,7 +18347,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '적은 여유분으로는 예상 밖의 큰 지출이나 높은 인플레이션에 포트폴리오가 빠르게 고갈될 수 있습니다. 추가 절약이 불가능한 경우도 많습니다. 조기 은퇴에서는 3.25-3.5%가 더 타당합니다(더 큰 은퇴 자금이 필요). 취약성을 줄이려면 유연한 인출 규칙, 1-2년 현금 여유분, 시간제 수입(Barista FIRE), 별도의 의료/비상금을 고려하세요.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': '연간 지출',
-    'lean_fire.item.1.detail': '₺1.5M-₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M-₺2.5M',
     'lean_fire.item.1.name': '목표 포트폴리오',
     'lean_fire.item.2.detail': '작은 집, 오래된 차, 집에서 요리',
     'lean_fire.item.2.name': '생활 방식',
@@ -19396,7 +19400,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '빠르고 깊은 호흡 30-40회 → 완전히 내쉬기 → 숨 참기(숨이 필요할 때까지). 3-4라운드 진행합니다.',
     'wim_hof.duration': '10-15분',
     'wim_hof.evidence.caveat':
-        '근거는 소수의 RCT와 작은 표본에 한정됩니다(Grade B). 11개 연구 중 여성 참가자를 포함한 것은 1개뿐입니다. 스트레스 감소는 즉각적이지 않고 약 12시간 후 뚜렷해집니다.',
+        '근거는 소수의 RCT와 작은 표본에 한정됩니다(B등급). 11개 연구 중 여성 참가자를 포함한 것은 1개뿐입니다. 스트레스 감소는 즉각적이지 않고 약 12시간 후 뚜렷해집니다.',
     'wim_hof.evidence.safety':
         '중요: Wim Hof를 포함한 과호흡 호흡법은 물속이나 물 근처에서 절대로 하면 안 됩니다. 실신과 익사 위험이 있습니다(최소 32건의 사망 보고). 조절되지 않는 고혈압, 부정맥, 임신 및 레이노병이 있으면 의료진 감독이 필요합니다.',
     'wim_hof.item.0.detail': '깊게 들이쉬고 가볍게 내쉬기',
@@ -19485,7 +19489,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pernapasan lambat dengan embusan panjang meningkatkan aktivitas parasimpatis (vagal).',
     '4_7_8_breathing.description':
         'Tarik napas 4 detik, tahan 7 detik, embuskan 8 detik. 4 pengulangan = 1 set. Di tempat tidur sebelum tidur.',
-    '4_7_8_breathing.duration': '60 detik',
+    '4_7_8_breathing.duration': 'Sekitar 75 detik',
     '4_7_8_breathing.evidence.caveat':
         'Mekanisme menenangkan dari embusan panjang masuk akal; tetapi tidak ada RCT independen yang langsung menguji protokol 4-7-8 khusus.',
     '4_7_8_breathing.item.0.detail': '4 detik melalui hidung',
@@ -19499,7 +19503,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Ulangi',
     '4_7_8_breathing.rationale':
         'Embusan 8 detik memicu dominasi parasimpatis.',
-    '4_7_8_breathing.subtitle': 'Pengantar tidur · 60 detik',
+    '4_7_8_breathing.subtitle': 'Pengantar tidur · sekitar 75 detik',
     '4_7_8_breathing.title': 'Pernapasan 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Jeda mikro meningkatkan energi (d=0,36) dan mengurangi kelelahan (d=0,35); dampak pada kinerja keseluruhan tidak signifikan.',
@@ -20036,7 +20040,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.item.0.detail': 'Agresif selama 5-10 tahun',
     'coast_fire.item.0.name': 'Investasi intensif',
     'coast_fire.item.1.detail':
-        'Ilustrasi dengan asumsi imbal hasil 7%: uang saat ini × (1.07)^tahun = target. Imbal hasil aktual bervariasi.',
+        'Ilustrasi dengan asumsi imbal hasil 7%: uang saat ini × (1,07)^tahun = target. Imbal hasil aktual bervariasi.',
     'coast_fire.item.1.name': 'Rumus coast',
     'coast_fire.item.2.detail':
         'Tinjau pengeluaran saat ini dan apakah menabung lebih lanjut diperlukan.',
@@ -20210,7 +20214,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Beli reksa dana indeks dengan jumlah tetap pada interval teratur (bulanan). Tidak perlu memikirkan apakah pasar sedang di puncak atau dasar. Otomatis.',
     'dca.duration': 'Berkelanjutan (jangka panjang)',
     'dca.evidence.caveat':
-        'PENTING: DCA BUKAN strategi IMBAL HASIL — jika memiliki dana sekaligus, langsung menginvestasikannya menghasilkan lebih banyak pada ~2/3 waktu (Vanguard). Manfaat nyata DCA adalah mengurangi risiko waktu + penyesalan (asuransi psikologis) serta kebiasaan investasi teratur. Investasi rutin dari gaji sudah merupakan DCA alami.',
+        'PENTING: DCA BUKAN strategi IMBAL HASIL — jika memiliki dana sekaligus, langsung menginvestasikannya menghasilkan lebih banyak pada ~2/3 waktu (Vanguard). Manfaat nyata DCA adalah mengurangi risiko waktu + penyesalan (asuransi psikologis) serta membangun kebiasaan investasi teratur. Investasi rutin dari gaji sudah merupakan DCA alami.',
     'dca.evidence.safety':
         'Tidak ada strategi yang MEMBERIKAN perlindungan terhadap kerugian; DCA hanya meratakan biaya rata-rata. "Beli lebih banyak saat turun" hanya berlaku pada indeks luas yang terdiversifikasi dan murah — pada satu saham/kripto, DCA dapat MEMPERBESAR kerugian. Dahulukan dana darurat + pelunasan utang berbunga tinggi.',
     'dca.item.0.detail': '₺500-₺5000 (10-25% pemasukan)',
@@ -20501,7 +20505,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fire_25x.citation.2.finding':
         'Dalam data 17 negara, tingkat aman berada DI BAWAH 4% untuk kebanyakan negara — 4% mungkin pengecualian AS.',
     'fire_25x.description':
-        'Aturan 25× adalah pedoman praktis perencanaan: kalikan pengeluaran tahunan dengan 25. Misalnya, ₺120000/tahun setara dengan portofolio ₺3000000. Penarikan tahunan 4% tidak dijamin akan bertahan; hasil bergantung pada jangka waktu investasi, imbal hasil, inflasi, pajak, dan pengeluaran.',
+        'Aturan 25× adalah pedoman praktis perencanaan: kalikan pengeluaran tahunan dengan 25. Misalnya, ₺120.000/tahun setara dengan portofolio ₺3.000.000. Penarikan tahunan 4% tidak dijamin akan bertahan; hasil bergantung pada jangka waktu investasi, imbal hasil, inflasi, pajak, dan pengeluaran.',
     'fire_25x.duration': '15-25 tahun',
     'fire_25x.evidence.caveat':
         'Aturan 4% bukan RCT melainkan uji balik historis khusus AS; mengasumsikan masa depan menyerupai masa lalu. Tiga kelemahan: (1) bias keistimewaan AS (Pfau: kebanyakan negara <4%); (2) risiko urutan imbal hasil (pasar buruk di awal) adalah penyebab nyata kehabisan dana; (3) aturan ini untuk 30 TAHUN — FIRE menginginkan minimal 40-50 tahun, sehingga tingkat aman turun menjadi ~3,25-3,5% (yakni ~28-31x, bukan 25x). "25x" hanyalah kebalikan matematis dari 4%.',
@@ -20722,7 +20726,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Penyangga rendah dapat menghabiskan portofolio dengan cepat saat ada pengeluaran besar tak terduga atau inflasi tinggi; penghematan sering tidak memungkinkan. Dalam pensiun dini, 3,25-3,5% lebih dapat dipertanggungjawabkan (= dana pensiun lebih besar). Untuk mengurangi kerapuhan: aturan penarikan fleksibel, penyangga kas 1-2 tahun, pendapatan paruh waktu (Barista FIRE), dana kesehatan/darurat terpisah.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': 'Pengeluaran tahunan',
-    'lean_fire.item.1.detail': '₺1,5M-₺2,5M',
+    'lean_fire.item.1.detail': '₺1,25 juta-₺2,5 juta',
     'lean_fire.item.1.name': 'Portofolio sasaran',
     'lean_fire.item.2.detail': 'Rumah kecil, mobil lama, memasak di rumah',
     'lean_fire.item.2.name': 'Gaya Hidup',
@@ -20821,7 +20825,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.subtitle': 'TDEE seimbang · kinerja + kesehatan',
     'maintain_diet.title': 'Pemeliharaan — Pertahankan Bentuk Tubuh',
     'mediterranean.description':
-        'Minyak zaitun, ikan, sayuran, biji-bijian utuh, kacang, polong-polongan. Daging merah 1-2 kali seminggu. Anggur secukupnya (opsional). Gula minimal.',
+        'Minyak zaitun, ikan, sayuran, biji-bijian utuh, kacang, polong-polongan. Daging merah 1-2 kali seminggu. Minuman anggur (wine) secukupnya (opsional). Gula minimal.',
     'mediterranean.duration': 'Gaya Hidup',
     'mediterranean.item.0.detail': 'Sumber lemak harian utama',
     'mediterranean.item.0.name': 'Minyak zaitun',
@@ -20921,7 +20925,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 hal yang disyukuri',
     'morning_meditation_10.item.2.name': '2 menit',
     'morning_meditation_10.rationale':
-        'Pikiran reaktif berkurang sepanjang hari, tindakan berniat meningkat. Tim Ferriss: "jangan lakukan minimal 5 jam" — cukup 10 menit.',
+        'Pikiran reaktif berkurang sepanjang hari, tindakan berniat meningkat. Tim Ferriss: "jangan lakukan 5 jam atau lebih" — cukup 10 menit.',
     'morning_meditation_10.subtitle': 'Untuk menyiapkan hari',
     'morning_meditation_10.title': 'Meditasi Pagi — 10 menit',
     'morning_pages.citation.0.finding':
@@ -20975,7 +20979,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.rationale':
         'Rutinitas intensif seperti Miracle Morning ditinggalkan oleh ~80% orang setelah 2 minggu. Rutinitas ini maksimal 60 menit, berkelanjutan + mencakup manfaat inti.',
     'morning_routine_60.subtitle': 'Praktis · berkelanjutan',
-    'morning_routine_60.title': 'Rutinitas Pagi — minimal 60 menit',
+    'morning_routine_60.title': 'Rutinitas Pagi — versi ringkas 60 menit',
     'morning_stack.description':
         'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi.',
     'morning_stack.duration': 'Sesuai rencana Anda sendiri',
@@ -21185,7 +21189,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.subtitle': 'Vegan/vegetarian · etika + kesehatan',
     'plant_based.title': 'Berbasis Tumbuhan',
     'plant_variety_30.citation.0.finding':
-        'n>10000: yang makan minimal 30 spesies tumbuhan seminggu menunjukkan keragaman alfa jauh lebih tinggi daripada yang makan ≤10 spesies.',
+        'n>10.000: yang makan minimal 30 spesies tumbuhan seminggu menunjukkan keragaman alfa yang secara signifikan lebih tinggi daripada yang makan ≤10 spesies.',
     'plant_variety_30.description':
         'Upayakan minimal 30 spesies tumbuhan berbeda seminggu (sayuran, buah, polong, biji-bijian utuh, kacang, biji, herba, dan rempah dihitung TERPISAH). Bahkan naik dari 10 menjadi 20 berkaitan dengan keragaman mikrobioma.',
     'plant_variety_30.duration': 'Mingguan',
@@ -21308,7 +21312,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'savings_reminder.citation.0.finding':
         'RCT lapangan di tiga negara: pengingat meningkatkan tabungan; pengingat khusus target ~2× lebih efektif daripada yang umum.',
     'savings_reminder.citation.1.finding':
-        'RCT SMS nasional Kolombia: pengingat pesan teks meningkatkan setoran secara bertahan pada anak muda selama 8 bulan.',
+        'RCT SMS nasional Kolombia: pengingat pesan teks meningkatkan setoran secara berkelanjutan pada anak muda selama 8 bulan.',
     'savings_reminder.description':
         'Atur pengingat mingguan tetap: ingat TARGET tabungan minggu itu dengan namanya (mis. "liburan", "dana darurat") dan, jika memungkinkan, lakukan transfer kecil saat itu juga. Gunakan pengingat yang menyertakan NAMA target, bukan "menabung" yang umum.',
     'savings_reminder.duration': 'Mingguan',
@@ -21406,18 +21410,18 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Jadwal perawatan standar yang mengikuti ketentuan garansi produsen. Oli + filter pada 10K, kopling/busi pada 40K, sabuk timing pada 60-80K.',
     'service_generic.duration': 'Jadwal tahunan',
     'service_generic.item.0.detail': 'Oli + filter oli',
-    'service_generic.item.0.name': '10000 km / 1 tahun',
+    'service_generic.item.0.name': '10.000 km / 1 tahun',
     'service_generic.item.0.note':
         'Servis paling sering. Jangan berulang kali melewatkannya.',
     'service_generic.item.1.detail': 'Oli + filter udara + filter kabin',
-    'service_generic.item.1.name': '20000 km / 2 tahun',
+    'service_generic.item.1.name': '20.000 km / 2 tahun',
     'service_generic.item.2.detail': 'Busi + filter bahan bakar + minyak rem',
-    'service_generic.item.2.name': '40000 km',
+    'service_generic.item.2.name': '40.000 km',
     'service_generic.item.3.detail': 'Kit sabuk timing + pompa air',
-    'service_generic.item.3.name': '60000-80000 km',
+    'service_generic.item.3.name': '60.000-80.000 km',
     'service_generic.item.3.note': 'PENTING — kegagalan merusak mesin.',
     'service_generic.item.4.detail': 'Oli transmisi + diferensial',
-    'service_generic.item.4.name': '100000 km',
+    'service_generic.item.4.name': '100.000 km',
     'service_generic.item.5.detail':
         'Tes aki + kampas rem + spooring/balancing',
     'service_generic.item.5.name': 'Setahun sekali',
@@ -21487,7 +21491,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep_alcohol_link.citation.0.finding':
         'Meta-analisis 27 studi: alkohol dosis rendah sekalipun (~≤3 minuman) secara signifikan memperpendek latensi REM dan durasi REM (dosis-respons).',
     'sleep_alcohol_link.description':
-        'Nilai kualitas tidur Anda 0-10 pada pagi setelah setiap malam Anda minum. Bahkan minimal 2 minuman standar menekan tidur REM; temukan ambang pribadi melalui data terkumpul.',
+        'Nilai kualitas tidur Anda 0-10 pada pagi setelah setiap malam Anda minum. Bahkan 2 minuman standar atau lebih menekan tidur REM; temukan ambang pribadi melalui data terkumpul.',
     'sleep_alcohol_link.duration': 'Berkelanjutan',
     'sleep_alcohol_link.evidence.caveat':
         'Skor tidur subjektif mungkin tidak tepat sama dengan polisomnografi. Ambang pribadi sangat bervariasi menurut jenis kelamin, berat badan, jenis, dan waktu minuman.',
@@ -21943,7 +21947,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Wolny oddech z długim wydechem zwiększa aktywność przywspółczulną (nerwu błędnego).',
     '4_7_8_breathing.description':
         'Wdech 4 s, wstrzymanie 7 s, wydech 8 s. Cztery powtórzenia = 1 seria. W łóżku przed snem.',
-    '4_7_8_breathing.duration': '60 sekund',
+    '4_7_8_breathing.duration': 'Około 75 sekund',
     '4_7_8_breathing.evidence.caveat':
         'Uspokajający mechanizm długiego wydechu jest wiarygodny; brak jednak niezależnego RCT bezpośrednio testującego konkretny schemat 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 s przez nos',
@@ -21956,7 +21960,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Powtórz',
     '4_7_8_breathing.rationale':
         'Wydech 8 s wywołuje przewagę przywspółczulną.',
-    '4_7_8_breathing.subtitle': 'Ułatwienie zasypiania · 60 sekund',
+    '4_7_8_breathing.subtitle': 'Ułatwienie zasypiania · około 75 sekund',
     '4_7_8_breathing.title': 'Oddychanie 4-7-8 (dr Weil)',
     '52_17.citation.0.finding':
         'Mikroprzerwy zwiększają energię (d=0,36) i zmniejszają zmęczenie (d=0,35); wpływ na ogólną wydajność nie jest istotny.',
@@ -22319,7 +22323,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.citation.0.finding':
         'Hipertrofia występuje w szerokim zakresie obciążeń (30–85% 1RM) przy wystarczającym wysiłku — progresje z masą ciała też są skuteczne.',
     'bodyweight_beginner.description':
-        'Pompka, przysiad, wykrok, deska, podciąganie. Sprzęt: tylko drążek w drzwiach (opcjonalnie). Po 6 tygodniach jesteś gotowy na przejście na siłownię.',
+        'Pompka, przysiad, wykrok, deska, podciąganie. Sprzęt: tylko drążek w drzwiach (opcjonalnie). Po 6 tygodniach czas na przejście na siłownię.',
     'bodyweight_beginner.duration': '6 tygodni',
     'bodyweight_beginner.evidence.caveat':
         'W treningu z masą ciała przeciążenie uzyskuje się przez utrudnienie ruchu (jedna noga, kąt, tempo); trzeba osiągnąć wystarczający wysiłek (RIR 0–3).',
@@ -22335,7 +22339,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bodyweight_beginner.rationale':
         'Baza z masą własnego ciała buduje mocne wzorce ruchowe. Idealny początek przejścia do kalisteniki.',
     'bodyweight_beginner.subtitle': 'Bez siłowni — zacznij w domu',
-    'bodyweight_beginner.title': 'Masa własnego ciała dla początkujących',
+    'bodyweight_beginner.title':
+        'Ćwiczenia z masą własnego ciała dla początkujących',
     'box_breathing.citation.0.finding':
         'Wolny dobrowolny oddech (około 6 na minutę) istotnie zwiększa HRV związane z nerwem błędnym (metaanaliza 223 badań).',
     'box_breathing.description':
@@ -22354,7 +22359,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'box_breathing.item.4.detail': '5–10 minut',
     'box_breathing.item.4.name': 'Powtórz',
     'box_breathing.rationale':
-        'Aktywuje nerw błędny → przejście w tryb przywspółczulny. SEALs używają przed walką. Tętno spada o 5–10 uderzeń, kortyzol jest tłumiony.',
+        'Aktywuje nerw błędny → przejście w tryb przywspółczulny. Komandosi SEAL stosują tę technikę przed walką. Tętno spada o 5–10 uderzeń, kortyzol jest tłumiony.',
     'box_breathing.subtitle': 'Navy SEAL · cztery równe kroki',
     'box_breathing.title': 'Oddychanie kwadratowe (4-4-4-4)',
     'budget_50_30_20.citation.0.finding':
@@ -22414,7 +22419,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Dni treningowe: węglowodany 4–6 g/kg, dni odpoczynku: 2–3 g/kg. Białko stałe. Tłuszcz odwrotnie proporcjonalny.',
     'carb_cycling.duration': '8–16 tygodni',
     'carb_cycling.evidence.caveat':
-        'NIE MA długoterminowego RCT wysokiej jakości porównującego SPECYFICZNIE cyklowanie węglowodanów z równoważną dietą; najbliższy odpowiednik (periodyzacja węglowodanów w sportach wytrzymałościowych) dał wyniki zerowe. Jeśli dochodzi do utraty tłuszczu, przyczyną nie jest pora węglowodanów, lecz całkowity deficyt kalorii i odpowiednia ilość białka. Twierdzeń internetowych takich jak „19% wrażliwości na insulinę” nie potwierdzono w recenzowanym źródle.',
+        'NIE MA długoterminowego RCT wysokiej jakości porównującego SPECYFICZNIE rotację węglowodanów z równoważną dietą; najbliższy odpowiednik (periodyzacja węglowodanów w sportach wytrzymałościowych) dał wyniki zerowe. Jeśli dochodzi do utraty tłuszczu, przyczyną nie jest pora węglowodanów, lecz całkowity deficyt kalorii i odpowiednia ilość białka. Twierdzeń internetowych takich jak „19% wrażliwości na insulinę” nie potwierdzono w recenzowanym źródle.',
     'carb_cycling.evidence.safety':
         'Ostrożność lub unikanie: osoby z cukrzycą przyjmujące insulinę lub pochodne sulfonylomocznika (poważna hipoglikemia w dni niskowęglowodanowe — dawkowanie wymaga lekarza), miesiączkujące młode kobiety i sportowcy wytrzymałościowi (niska energia → RED-S, zaburzenia miesiączkowania, utrata kości), ciąża lub karmienie, historia zaburzeń odżywiania, choroba nerek, hipercholesterolemia rodzinna i szczupłe osoby z wysokim LDL. Nie utrzymuj stale dni poniżej 50 g węglowodanów; zachowaj różnorodność dla błonnika, wapnia, witaminy D, żelaza, magnezu i cynku.',
     'carb_cycling.item.0.detail': '+50% węglowodanów, −25% tłuszczu',
@@ -22493,7 +22498,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.item.0.detail': '5–10 lat intensywnie',
     'coast_fire.item.0.name': 'Intensywne inwestowanie',
     'coast_fire.item.1.detail':
-        'Przykład przy założonej stopie zwrotu 7%: obecny kapitał × (1.07)^lata = cel. Rzeczywiste stopy zwrotu są zmienne.',
+        'Przykład przy założonej stopie zwrotu 7%: obecny kapitał × (1,07)^lata = cel. Rzeczywiste stopy zwrotu są zmienne.',
     'coast_fire.item.1.name': 'Wzór Coast',
     'coast_fire.item.2.detail':
         'Przeanalizuj bieżące wydatki i to, czy dalsze oszczędzanie jest potrzebne.',
@@ -22966,7 +22971,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Zasada 25× to heurystyka planowania: pomnóż roczne wydatki przez 25. Na przykład 120 000 ₺ rocznie odpowiada portfelowi 3 000 000 ₺. Roczna wypłata 4% nie gwarantuje trwałości portfela; wynik zależy od horyzontu inwestycji, zwrotów, inflacji, podatków i wydatków.',
     'fire_25x.duration': '15–25 lat',
     'fire_25x.evidence.caveat':
-        'Zasada 4% nie jest RCT, lecz testem historycznym specyficznym dla USA; zakłada podobieństwo przyszłości do przeszłości. Trzy słabości: (1) uprzywilejowanie wyjątku USA (Pfau: większość krajów poniżej 4%); (2) ryzyko sekwencji zwrotów (zły rynek na początku) to rzeczywista przyczyna wyczerpania; (3) reguła dotyczy 30 LAT, a FIRE zakłada co najmniej 40–50 lat, co obniża bezpieczną stopę do około 3,25–3,5% (czyli około 28–31×, nie 25×). „25×” jest tylko matematyczną odwrotnością 4%.',
+        'Zasada 4% nie jest RCT, lecz testem historycznym specyficznym dla USA; zakłada podobieństwo przyszłości do przeszłości. Trzy słabości: (1) zniekształcenie wynikające z wyjątkowości rynku USA (Pfau: większość krajów poniżej 4%); (2) ryzyko sekwencji zwrotów (zły rynek na początku) to rzeczywista przyczyna wyczerpania; (3) reguła dotyczy 30 LAT, a FIRE zakłada co najmniej 40–50 lat, co obniża bezpieczną stopę do około 3,25–3,5% (czyli około 28–31×, nie 25×). „25×” jest tylko matematyczną odwrotnością 4%.',
     'fire_25x.evidence.safety':
         '4% nie jest gwarancją, lecz historycznym prawdopodobieństwem; w scenariuszach Pfau ryzyko niepowodzenia wynosi około 30%. Stałe 4% jest zbyt agresywne przy wczesnym/długim horyzoncie — rozważ ostrożniejszy start 3,25–3,5%, elastyczne obniżanie wydatków przy złym rynku i bufor gotówki. Przy tureckiej inflacji, walucie i podatkach test USA może nie mieć bezpośredniego zastosowania.',
     'fire_25x.item.0.detail': 'Miesięczne wydatki × 12',
@@ -23000,7 +23005,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.item.1.note': 'Gdy się zmęczysz, utkniesz lub osiągniesz cel.',
     'flowmodoro.item.2.detail': 'Zależnie od intensywności',
     'flowmodoro.item.2.name': '5–15 min przerwy',
-    'flowmodoro.item.3.detail': 'Gdy będziesz gotowy',
+    'flowmodoro.item.3.detail': 'Gdy znów poczujesz gotowość',
     'flowmodoro.item.3.name': 'Wejdź ponownie',
     'flowmodoro.rationale':
         'Badania flow (Csikszentmihalyi): minutnik może przerwać flow. W pracy zależnej od flow, takiej jak twórczość lub programowanie, klasyczne pomodoro przynosi odwrotny skutek. Naturalny cykl jest wydajniejszy.',
@@ -23052,7 +23057,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'gratitude_3.citation.0.finding':
         'Regularny dziennik wdzięczności zwiększa pozytywne emocje; efekty fizyczne pozostają słabsze.',
     'gratitude_3.description':
-        'Co wieczór zapisz 3 rzeczy, za które czujesz wdzięczność. Bądź KONKRETNY — nie „moja rodzina”, ale „uśmiech mamy przy kolacji”. Szczegół = intensywność emocjonalna.',
+        'Co wieczór zapisz 3 rzeczy, za które czujesz wdzięczność. Pisz KONKRETNIE — nie „moja rodzina”, ale „uśmiech mamy przy kolacji”. Szczegół = intensywność emocjonalna.',
     'gratitude_3.duration': '5 min/wieczorem',
     'gratitude_3.evidence.caveat':
         'Główny efekt dotyczy pozytywnych emocji; samo to nie wystarcza przy depresji.',
@@ -23190,7 +23195,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Mały bufor może szybko wyczerpać portfel przy dużym nieoczekiwanym wydatku lub wysokiej inflacji; zaciskanie pasa często nie jest możliwe. Przy wczesnej emeryturze 3,25–3,5% jest bardziej uzasadnione (wymaga większego kapitału). Ograniczanie kruchości: elastyczne wypłaty, bufor gotówki na 1–2 lata, przychód z części etatu (Barista FIRE), osobny fundusz zdrowotny/awaryjny.',
     'lean_fire.item.0.detail': '50–100 tys. ₺',
     'lean_fire.item.0.name': 'Roczne wydatki',
-    'lean_fire.item.1.detail': '1,5–2,5 mln ₺',
+    'lean_fire.item.1.detail': '1,25–2,5 mln ₺',
     'lean_fire.item.1.name': 'Portfel docelowy',
     'lean_fire.item.2.detail': 'Mały dom, stary samochód, gotowanie w domu',
     'lean_fire.item.2.name': 'Styl życia',
@@ -23209,7 +23214,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'loving_kindness.citation.0.finding':
         '24 badania (n=1759): praktyka życzliwości umiarkowanie zwiększa pozytywne emocje.',
     'loving_kindness.description':
-        '„Obym doświadczał szczęścia, zdrowia i spokoju. Oby życie było lekkie”. Najpierw dla siebie, potem dla bliskich, następnie osób neutralnych, trudnych i wszystkich istot.',
+        '„Niech towarzyszą mi szczęście, zdrowie i spokój. Niech życie będzie lekkie”. Najpierw dla siebie, potem dla bliskich, następnie osób neutralnych, trudnych i wszystkich istot.',
     'loving_kindness.duration': '15–20 min',
     'loving_kindness.evidence.caveat':
         'Wobec aktywnych grup kontrolnych efekt słabnie (Gu 2022, g=0,11 w RCT, nieistotny). Najlepszy wynik uzyskuje się łącznie z innymi formami medytacji.',
@@ -23390,7 +23395,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 powody do wdzięczności',
     'morning_meditation_10.item.2.name': '2 min',
     'morning_meditation_10.rationale':
-        'W ciągu dnia spada reaktywne myślenie, rośnie działanie celowe. Tim Ferriss: „nie rób co najmniej 5 godzin” — wystarczy 10 min.',
+        'W ciągu dnia spada reaktywne myślenie, rośnie działanie celowe. Tim Ferriss: „nie rób tego przez 5 godzin i dłużej” — wystarczy 10 min.',
     'morning_meditation_10.subtitle': 'Na dobry początek dnia',
     'morning_meditation_10.title': 'Poranna medytacja — 10 min',
     'morning_pages.citation.0.finding':
@@ -23699,9 +23704,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_3day.evidence.safety':
         'Przy aktywnym urazie mięśnia lub stawu najpierw rehabilitacja; przy osteoporozie lub czynniku ryzyka sercowo-naczyniowego zgoda lekarza.',
     'ppl_3day.item.0.detail': 'Klatka piersiowa · Barki · Triceps',
-    'ppl_3day.item.0.name': 'Dzień wypychania',
+    'ppl_3day.item.0.name': 'Dzień Push',
     'ppl_3day.item.1.detail': 'Plecy · Biceps',
-    'ppl_3day.item.1.name': 'Dzień przyciągania',
+    'ppl_3day.item.1.name': 'Dzień Pull',
     'ppl_3day.item.2.detail': 'Nogi · Brzuch · Pośladki',
     'ppl_3day.item.2.name': 'Dzień nóg',
     'ppl_3day.rationale':
@@ -24061,20 +24066,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.citation.0.finding':
         'Metaanaliza 29 RCT: ustrukturyzowana pozytywna refleksja/pisanie zwiększa dobrostan i optymizm (d≈0,33).',
     'stoic_evening.description':
-        'Z Meditations Marcusa Aureliusa: Co zrobiłem dziś źle? Co dobrze? Czego nauczyłem się na jutro? 10 min pisemnie lub z pamięci.',
+        'Z „Rozmyślań” Marka Aureliusza: Co poszło mi dziś źle? Co dobrze? Jaka nauka na jutro? 10 min pisemnie lub z pamięci.',
     'stoic_evening.duration': '10 min/wieczorem',
     'stoic_evening.evidence.caveat':
         'Uwzględnione badania są niskiej do umiarkowanej jakości, głównie na próbach studenckich; trwały efekt wymaga regularnych powtórzeń.',
     'stoic_evening.item.0.detail': 'Bez oceniania, sama obserwacja',
-    'stoic_evening.item.0.name': '1. Co zrobiłem źle?',
+    'stoic_evening.item.0.name': '1. Co poszło mi źle?',
     'stoic_evening.item.0.note': 'Nie poczucie winy, lecz zauważanie.',
     'stoic_evening.item.1.detail': 'Chwila, w której udało się wzmocnić siebie',
-    'stoic_evening.item.1.name': '2. Co zrobiłem dobrze?',
+    'stoic_evening.item.1.name': '2. Co poszło mi dobrze?',
     'stoic_evening.item.2.detail': 'Czego nauczył mnie dzisiejszy dzień',
     'stoic_evening.item.2.name': '3. Na jutro?',
     'stoic_evening.rationale':
         'Stoicy stosują to od 2000 lat. Złoty standard świadomości myśli i zachowań.',
-    'stoic_evening.subtitle': 'Marcus Aurelius · 3 pytania',
+    'stoic_evening.subtitle': 'Marek Aureliusz · 3 pytania',
     'stoic_evening.title': 'Stoicka refleksja wieczorna',
     'stronglifts_5x5.citation.0.finding':
         '137 przeglądów systematycznych: zalecano około 10 serii na grupę mięśni tygodniowo i ≥70% 1RM dla siły.',
@@ -24216,7 +24221,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'upper_lower.subtitle': 'Równowaga siły i hipertrofii',
     'upper_lower.title': 'Góra / dół (4 dni)',
     'urge_surfing.description':
-        'Gdy pojawia się pragnienie alkoholu, zapisz czas, intensywność (0–10) i bodziec. Zamiast ulec, obserwuj je jak przemijającą falę. W miarę gromadzenia zapisów wyłaniają się wzorce wyzwalaczy.',
+        'Gdy pojawia się pragnienie alkoholu, zapisz czas, intensywność (0–10) i bodziec. Zamiast ulec, obserwuj je jak przemijającą falę. W miarę gromadzenia zapisów wyłaniają się wzorce bodźców.',
     'urge_surfing.duration': 'W razie potrzeby',
     'urge_surfing.item.0.detail': 'Nie tłum, obserwuj',
     'urge_surfing.item.0.name': 'Zauważ pragnienie',
@@ -24231,7 +24236,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.rationale':
         'Obserwujesz chęć bez oceniania, zamiast ją tłumić.',
     'urge_surfing.subtitle': 'Obserwuj pragnienie jak falę',
-    'urge_surfing.title': 'Urge Surfing — świadomość głodu',
+    'urge_surfing.title': 'Urge Surfing — świadomość pragnienia alkoholu',
     'vegan.description':
         'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz.',
     'vegan.duration': 'Według własnego planu',
@@ -24330,7 +24335,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '30–40 głębokich szybkich oddechów → pełny wydech → wstrzymanie (do potrzeby zaczerpnięcia powietrza). 3–4 rundy.',
     'wim_hof.duration': '10–15 min',
     'wim_hof.evidence.caveat':
-        'Dowody obejmują kilka RCT i małe próby (Grade B); tylko 1 z 11 badań uwzględniało kobiety. Spadek stresu nie jest natychmiastowy, staje się wyraźny około 12 godzin później.',
+        'Dowody obejmują kilka RCT i małe próby (stopień B); tylko 1 z 11 badań uwzględniało kobiety. Spadek stresu nie jest natychmiastowy, staje się wyraźny około 12 godzin później.',
     'wim_hof.evidence.safety':
         'KRYTYCZNE: oddechu hiperwentylacyjnego (także Wima Hofa) NIGDY nie wolno wykonywać w wodzie ani w jej pobliżu — ryzyko omdlenia i utonięcia (co najmniej 32 zgłoszone zgony). Przy niekontrolowanym nadciśnieniu, arytmii, ciąży i chorobie Raynauda potrzebny jest nadzór medyczny.',
     'wim_hof.item.0.detail': 'Głęboki wdech, lekki wydech',
@@ -24416,14 +24421,14 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Wysiłek aerobowy o niskiej lub umiarkowanej intensywności buduje podstawy zdrowia mitochondriów i wydolności sercowo-naczyniowej; praktyczna wskazówka to „tempo, w którym można rozmawiać, ale nie śpiewać”.',
     'zone2_cardio.subtitle':
         'Tempo pozwalające rozmawiać · baza wytrzymałościowa',
-    'zone2_cardio.title': 'Wytrzymała aktywność tlenowa (strefa 2)',
+    'zone2_cardio.title': 'Wysiłek tlenowy możliwy do utrzymania (strefa 2)',
   },
   'hi': <String, String>{
     '4_7_8_breathing.citation.0.finding':
         'लंबी साँस छोड़ने वाला धीमा श्वसन पैरासिम्पैथेटिक (वेगल) गतिविधि बढ़ाता है।',
     '4_7_8_breathing.description':
         '4 सेकंड साँस लें, 7 सेकंड रोकें, 8 सेकंड छोड़ें। 4 दोहराव = 1 सेट। सोने से पहले बिस्तर में।',
-    '4_7_8_breathing.duration': '60 सेकंड',
+    '4_7_8_breathing.duration': 'लगभग 75 सेकंड',
     '4_7_8_breathing.evidence.caveat':
         'लंबी साँस छोड़ने का शांत करने वाला तंत्र संभव है; लेकिन खास 4-7-8 प्रोटोकॉल को सीधे जाँचने वाला स्वतंत्र RCT नहीं।',
     '4_7_8_breathing.item.0.detail': 'नाक से 4 सेकंड',
@@ -24436,7 +24441,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'दोहराएँ',
     '4_7_8_breathing.rationale':
         '8 सेकंड साँस छोड़ने से पैरासिम्पैथेटिक प्रभुत्व शुरू होता है।',
-    '4_7_8_breathing.subtitle': 'नींद की शुरुआत · 60 सेकंड',
+    '4_7_8_breathing.subtitle': 'नींद की शुरुआत · लगभग 75 सेकंड',
     '4_7_8_breathing.title': '4-7-8 श्वसन (Dr. Weil)',
     '52_17.citation.0.finding':
         'छोटे विराम ऊर्जा बढ़ाते (d=0.36) और थकान घटाते हैं (d=0.35); कुल प्रदर्शन पर असर महत्वपूर्ण नहीं।',
@@ -24467,7 +24472,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '60_40.evidence.caveat':
         'साक्ष्य RCT नहीं, ऐतिहासिक बैकटेस्ट + पोर्टफ़ोलियो सिद्धांत हैं। "60/40 विविधता देता है, दोनों एक साथ नहीं गिरेंगे" की धारणा 2022 में टूटी: शेयर-बॉन्ड सहसंबंध सकारात्मक हुआ और पोर्टफ़ोलियो 17.5% गिरा। प्रदर्शन ब्याज दरों की स्थिति पर निर्भर है; "हर हालत में सुरक्षित संतुलन" की धारणा बढ़ा-चढ़ाकर है — यह शुरुआती ढाँचा है जिसे उम्र/अवधि/दरों के अनुसार बदलना चाहिए।',
     '60_40.evidence.safety':
-        '2022 ने दिखाया: 60/40 एक साल में 17–25% खो सकता है और शेयर + बॉन्ड एक साथ गिर सकते हैं — "बॉन्ड संतुलन देते हैं" सुरक्षा हमेशा काम नहीं करती। निकट भविष्य में चाहिए पैसा इस पोर्टफ़ोलियो में न रखें; एक देश में बहुत अधिक निवेश से बचें (केवल अमेरिका या केवल BIST)।',
+        '2022 ने दिखाया: 60/40 एक साल में 17–25% खो सकता है और शेयर + बॉन्ड एक साथ गिर सकते हैं — "बॉन्ड संतुलन देते हैं" वाली सुरक्षा हमेशा काम नहीं करती। जिस पैसे की निकट भविष्य में ज़रूरत हो, उसे इस पोर्टफ़ोलियो में न रखें; एक देश में बहुत अधिक निवेश से बचें (केवल अमेरिका या केवल BIST)।',
     '60_40.item.0.detail': 'इंडेक्स फ़ंड (BIST + वैश्विक)',
     '60_40.item.0.name': '60% शेयर',
     '60_40.item.1.detail': 'सरकारी + कॉर्पोरेट',
@@ -24657,7 +24662,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'animedoro.subtitle': 'छात्रों के लिए प्रेरणा प्रोटोकॉल',
     'animedoro.title': 'Animedoro — पुरस्कार आधारित',
     'atomic_habits.citation.0.finding':
-        'दिनचर्या और समय, दोनों से जुड़े संकेतों ने स्वचालित आदत बढ़ाई; नियमित दोहराव सबसे मज़बूत पूर्वानुमान था।',
+        'दिनचर्या और समय, दोनों से जुड़े संकेतों ने स्वचालित आदत बढ़ाई; नियमित दोहराव सबसे मज़बूत पूर्वसूचक था।',
     'atomic_habits.citation.1.finding':
         'संदर्भ-क्रिया संबंध दोहराव से सीखे जाते हैं; व्यवहार धीरे-धीरे सचेत नियंत्रण से अलग होता है।',
     'atomic_habits.description':
@@ -24709,7 +24714,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सबसे अधिक ब्याज वाले ऋण से शुरू करें। स्नोबॉल जैसा, लेकिन राशि के बजाय ब्याज दर पर आधारित। कुल ब्याज बकाया राशि, दरों, शुल्क और चुकौती पर निर्भर है।',
     'avalanche.duration': '12–48 महीने',
     'avalanche.evidence.caveat':
-        'अवलांच (अधिकतम ब्याज पहले) में गणितीय रूप से सबसे कम ब्याज लगता है, लेकिन लोग स्वाभाविक रूप से ऐसा नहीं करते; सबसे अधिक ब्याज वाला ऋण बहुत बड़ा हो तो प्रेरणा के लिए स्नोबॉल अधिक टिकाऊ हो सकता है। दोनों में से किसी एक पर ध्यान देना, बिखरे प्रयास से बेहतर है।',
+        'एवलांच (अधिकतम ब्याज पहले) में गणितीय रूप से सबसे कम ब्याज लगता है, लेकिन लोग स्वाभाविक रूप से ऐसा नहीं करते; सबसे अधिक ब्याज वाला ऋण बहुत बड़ा हो तो प्रेरणा के लिए स्नोबॉल अधिक टिकाऊ हो सकता है। दोनों में से किसी एक पर ध्यान देना, बिखरे प्रयास से बेहतर है।',
     'avalanche.item.0.detail': 'सबसे अधिक ब्याज ऊपर',
     'avalanche.item.0.name': '1. ऋणों को ब्याज के अनुसार क्रम दें',
     'avalanche.item.1.detail': 'सारा अतिरिक्त पैसा वहाँ दें',
@@ -24720,7 +24725,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'avalanche.rationale':
         'गणित के अनुसार: सबसे महँगा ऋण पहले चुकाएँ। 25% पर 5 साल की क्रेडिट-कार्ड देयता बनाम 10% पर 1 साल का ऋण → पहले कार्ड। ब्याज की बचत बकाया राशि, दरों, शुल्क और चुकौती पर निर्भर है।',
     'avalanche.subtitle': 'गणितीय रूप से सर्वोत्तम',
-    'avalanche.title': 'अवलांच',
+    'avalanche.title': 'एवलांच',
     'barista_fire.citation.0.finding':
         'अंशकालिक आय का पुल पोर्टफ़ोलियो गिरने पर तल पर बहुत से शेयर बेचने को घटाता है (प्रतिफल के क्रम का जोखिम) — वित्तीय अर्थशास्त्र से उचित।',
     'barista_fire.citation.1.finding':
@@ -25339,7 +25344,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '30 दिन पहले शुरू करें। दिन 1–15: सामग्री पढ़ें। दिन 16–25: सक्रिय दोहराव + अभ्यास प्रश्न। दिन 26–30: मॉक परीक्षा + कमज़ोर हिस्से।',
     'exam_prep_30.duration': '30 दिन',
     'exam_prep_30.evidence.caveat':
-        'योजना दो सबसे मज़बूत साक्ष्य वाली तकनीकें (अंतराल दोहराव + सक्रिय स्मरण) मिश्रित अभ्यास के साथ जोड़ती है; "रटना" भूलना लाता है, सीख नहीं। नींद और आराम योजना का अभिन्न हिस्सा हैं।',
+        'योजना दो सबसे मज़बूत साक्ष्य वाली तकनीकें (अंतराल दोहराव + सक्रिय स्मरण) मिश्रित अभ्यास के साथ जोड़ती है; "रटने" से भूलना बढ़ता है, सीखना नहीं। नींद और आराम योजना का अभिन्न हिस्सा हैं।',
     'exam_prep_30.item.0.detail': 'सामग्री पढ़ें · 4–6 घंटे/दिन',
     'exam_prep_30.item.0.name': 'चरण 1: दिन 1–15',
     'exam_prep_30.item.0.note': 'Feynman + सक्रिय स्मरण। Anki कार्ड बनाएँ।',
@@ -25353,7 +25358,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'exam_prep_30.item.3.name': 'दिन 30',
     'exam_prep_30.item.3.note': 'नए विषय नहीं। केवल आत्मविश्वास पक्का करें।',
     'exam_prep_30.rationale':
-        'रटना भूलने लाता है, सीख नहीं। 30 दिन की योजना में अंतराल दोहराव + सक्रिय स्मरण + मिश्रित अभ्यास हैं। नींद और आराम ज़रूरी।',
+        'रटने से भूलना बढ़ता है, सीखना नहीं। 30 दिन की योजना में अंतराल दोहराव + सक्रिय स्मरण + मिश्रित अभ्यास हैं। नींद और आराम ज़रूरी।',
     'exam_prep_30.subtitle': 'व्यवस्थित रणनीति',
     'exam_prep_30.title': 'परीक्षा की तैयारी — 30 दिन',
     'expense_journal.citation.0.finding':
@@ -25383,7 +25388,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'रोज़ किण्वित भोजन के 1–6 हिस्से खाएँ (दही, केफ़िर, किमची, खट्टी गोभी, कोम्बुचा)। एक उत्पाद अधिक खाने से विविधता अधिक महत्वपूर्ण है।',
     'fermented_foods.duration': 'दैनिक',
     'fermented_foods.evidence.caveat':
-        'मुख्य RCT छोटा है (हर समूह में 18) और बड़ा दोहराव अभी पुष्टि नहीं कर पाया। "किण्वित" लिखे उत्पादों में जीवित सूक्ष्मजीव न हों (पाश्चुरीकृत कोम्बुचा, गर्म किए अचार)। निजी प्रतिक्रियाएँ बहुत बदलती हैं।',
+        'मुख्य RCT छोटा है (हर समूह में 18) और बड़ा दोहराव अभी पुष्टि नहीं कर पाया। "किण्वित" लिखे उत्पादों में शायद जीवित सूक्ष्मजीव न हों (पाश्चुरीकृत कोम्बुचा, गर्म किए अचार)। निजी प्रतिक्रियाएँ बहुत बदलती हैं।',
     'fermented_foods.evidence.safety':
         'कमज़ोर प्रतिरक्षा वाले (प्रत्यारोपण, कीमोथेरेपी, उन्नत HIV) बिना पाश्चुरीकृत किण्वित उत्पादों से बचें (रक्त में जीवाणु/कवक संक्रमण)। SIBO में कोम्बुचा/यीस्ट किण्वन और हिस्टामीन असहिष्णुता में अधिक हिस्टामीन उत्पाद लक्षण पैदा कर सकते हैं।',
     'fermented_foods.item.0.detail': 'मिश्रण, एक प्रकार नहीं',
@@ -25446,7 +25451,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.citation.1.finding':
         'छोटे/कम बार विराम ध्यान बनाए रखते हैं (निष्क्रियता-पुनर्सक्रियण) — विराम के लाभ का प्रायोगिक समर्थन।',
     'flowmodoro.description':
-        'Pomodoro का लचीला रूप। टाइमर नहीं — प्रवाह तक काम करें। स्वाभाविक निकलने पर 5–15 मिनट विराम।',
+        'Pomodoro का लचीला रूप। टाइमर इस्तेमाल न करें — जब तक प्रवाह बना रहे, काम करें। प्रवाह स्वाभाविक रूप से टूटने पर 5–15 मिनट विराम लें।',
     'flowmodoro.duration': 'लचीला (प्रवाह की अवधि पर निर्भर)',
     'flowmodoro.evidence.caveat':
         'Flowmodoro, Pomodoro का प्रवाह-संवेदनशील रूप है (प्रवाह टूटने तक काम, फिर विराम)। इसे सीधे जाँचने वाला सहकर्मी-समीक्षित RCT नहीं। दोनों घटकों (प्रवाह + विराम से ध्यान वापसी) का अलग आधार है, पूरे की नियंत्रित प्रभावशीलता नहीं जाँची गई। लोकप्रिय ब्लॉग दावों को वैज्ञानिक साक्ष्य न मानें।',
@@ -25513,7 +25518,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'मुख्य असर सकारात्मक भावना पर है; अवसाद के लिए अकेले पर्याप्त नहीं।',
     'gratitude_3.evidence.safety':
         'तीव्र शोक, सक्रिय आघात या गंभीर अवसाद में ज़बरदस्ती कृतज्ञता भावनाएँ दबा सकती है; ऐसे समय चिकित्सकीय सहयोग सुझाया जाता है।',
-    'gratitude_3.item.0.detail': 'आज आपको मुस्कुराने वाला क्षण',
+    'gratitude_3.item.0.detail': 'वह क्षण जिससे आज आपके चेहरे पर मुस्कान आई',
     'gratitude_3.item.0.name': '1. छोटा क्षण',
     'gratitude_3.item.0.note': 'खास विवरण — भावना, आवाज़, दृश्य।',
     'gratitude_3.item.1.detail': 'व्यक्ति और उसका प्रभाव',
@@ -25559,14 +25564,14 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सबसे आम IF प्रोटोकॉल। आमतौर पर खाने का समय 13:00–21:00। नाश्ता छोड़ें, दोपहर से शुरू करें। सुबह केवल पानी/कॉफ़ी/चाय।',
     'intermittent_fasting.duration': 'जीवनशैली',
     'intermittent_fasting.evidence.caveat':
-        'लाभ का बड़ा हिस्सा कैलोरी घटाने से हो सकता है (Chang 2024); HbA1c पर असर न हो। 12 महीने से आगे सुरक्षा डेटा सीमित।',
+        'लाभ का बड़ा हिस्सा कैलोरी घटाने से हो सकता है (Chang 2024); HbA1c पर शायद कोई असर न हो। 12 महीने से आगे सुरक्षा डेटा सीमित।',
     'intermittent_fasting.evidence.safety':
         'गर्भावस्था/स्तनपान में निषिद्ध। इंसुलिन या सल्फ़ोनिलयूरिया लेने वाले मधुमेह रोगियों में गंभीर हाइपोग्लाइसीमिया जोखिम (दवा का समय चिकित्सकीय निगरानी में)। खानपान विकार के इतिहास में जोखिम बढ़ता है; बच्चों/किशोरों के लिए नहीं सुझाया जाता।',
     'intermittent_fasting.item.0.detail': 'उपवास (पानी, कॉफ़ी, चाय ठीक)',
     'intermittent_fasting.item.0.name': '21:00 – 13:00',
     'intermittent_fasting.item.1.detail': 'पहला भोजन — बड़ा + प्रोटीन प्रधान',
     'intermittent_fasting.item.1.name': '13:00',
-    'intermittent_fasting.item.2.detail': 'नाश्ता या व्यायाम',
+    'intermittent_fasting.item.2.detail': 'हल्का अल्पाहार या व्यायाम',
     'intermittent_fasting.item.2.name': '17:00',
     'intermittent_fasting.item.3.detail': 'अंतिम भोजन — कार्बोहाइड्रेट प्रधान',
     'intermittent_fasting.item.3.name': '20:30',
@@ -25641,7 +25646,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'कम बफ़र में अचानक बड़े खर्च या ऊँची महँगाई से पोर्टफ़ोलियो जल्दी खत्म हो सकता है; और खर्च घटाना अक्सर संभव नहीं। जल्दी सेवानिवृत्ति में 3.25–3.5% अधिक उचित है (= बड़ी जमा राशि)। नाज़ुकता घटाने के लिए: लचीली निकासी, 1–2 साल का नकद बफ़र, अंशकालिक आय (Barista FIRE), अलग स्वास्थ्य/आपातकालीन निधि।',
     'lean_fire.item.0.detail': '₺50–100k',
     'lean_fire.item.0.name': 'सालाना खर्च',
-    'lean_fire.item.1.detail': '₺1.5M–₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M–₺2.5M',
     'lean_fire.item.1.name': 'लक्षित पोर्टफ़ोलियो',
     'lean_fire.item.2.detail': 'छोटा घर, पुरानी कार, घर का खाना',
     'lean_fire.item.2.name': 'जीवनशैली',
@@ -25824,7 +25829,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · 60 मिनट की सुबह की दिनचर्या',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        'अभ्यास की आवृत्ति लाभ का लगभग 2× अधिक मज़बूत पूर्वानुमान है, सत्र की अवधि से।',
+        'सत्र की अवधि की तुलना में अभ्यास की आवृत्ति लाभ का लगभग 2× अधिक मज़बूत पूर्वसूचक है।',
     'morning_meditation_10.description':
         'बिस्तर से उठते ही 10 मिनट। 5 मिनट साँस की जागरूकता + 3 मिनट दैनिक संकल्प + 2 मिनट कृतज्ञता।',
     'morning_meditation_10.duration': '10 मिनट',
@@ -25867,12 +25872,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.citation.0.finding':
         'सुबह की तेज़ रोशनी से जागने पर कॉर्टिसोल प्रतिक्रिया >50% बढ़ी; दोपहर में उतनी ही रोशनी का असर नहीं हुआ।',
     'morning_routine_60.citation.1.finding':
-        'खुद चुने लक्ष्य और जैविक दिनचर्या से मेल खाता समय अधिक मज़बूत आदतें बनाए (n=317)।',
+        'खुद चुने लक्ष्य और जैविक दिनचर्या से मेल खाता समय होने पर आदतें अधिक मज़बूत बनीं (n=317)।',
     'morning_routine_60.description':
         'असाधारण कठिन दिनचर्याओं का विकल्प। 60 मिनट में शरीर + मन + योजना। कामकाज के दिनों में निभाने योग्य।',
     'morning_routine_60.duration': 'निरंतर',
     'morning_routine_60.evidence.caveat':
-        'सुबह की रोशनी के जैविक घड़ी वाले तंत्र का समर्थन मज़बूत है; लेकिन "कितने मिनट" जैसे सटीक निर्देश मज़बूत RCT से नहीं जाँचे गए। पाली में काम करने वालों के लिए सुबह पर ज़ोर व्यावहारिक न हो।',
+        'सुबह की रोशनी के जैविक घड़ी वाले तंत्र का समर्थन मज़बूत है; लेकिन "कितने मिनट" जैसे सटीक निर्देश मज़बूत RCT से नहीं जाँचे गए। पाली में काम करने वालों के लिए सुबह पर ज़ोर शायद व्यावहारिक न हो।',
     'morning_routine_60.item.0.detail':
         'अलार्म कमरे के दूसरी ओर — उठने के लिए चलना पड़े',
     'morning_routine_60.item.0.name': '06:30 जागें',
@@ -25994,7 +25999,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'वेतन आते ही पहले 20% अपने आप बचत खाते में भेजें। बाकी राशि में जीवन चलाएँ। स्वचालन से नियमित बचत में मदद मिल सकती है; खर्च के फ़ैसले फिर भी मायने रखते हैं।',
     'pay_yourself_first.duration': 'निरंतर',
     'pay_yourself_first.evidence.caveat':
-        'कारण संबंधी साक्ष्य (DOL/CLEAR) कम गुणवत्ता के हैं — एक नियोक्ता, कोई यादृच्छिक नियंत्रण समूह नहीं। स्वचालन व्यवहारिक रूप से मज़बूत है, लेकिन संख्यात्मक असर संदर्भ पर निर्भर है।',
+        'कारण संबंधी साक्ष्य (DOL/CLEAR) कम गुणवत्ता के हैं — एक नियोक्ता, कोई यादृच्छिक नियंत्रण समूह नहीं। स्वचालन व्यवहार के स्तर पर मज़बूत है, लेकिन संख्यात्मक असर संदर्भ पर निर्भर है।',
     'pay_yourself_first.evidence.safety':
         'अधिक ब्याज वाला ऋण हो तो पहले ऋण-बचत का गणित देखें — ऋण का ब्याज बचत के प्रतिफल से अधिक हो तो ऋण को प्राथमिकता दें।',
     'pay_yourself_first.item.0.detail': 'अपने आप 20% बचत खाते में',
@@ -26098,7 +26103,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.subtitle': 'वीगन/शाकाहारी · नैतिकता + स्वास्थ्य',
     'plant_based.title': 'वनस्पति-आधारित',
     'plant_variety_30.citation.0.finding':
-        'n>10,000: सप्ताह में 30 या अधिक वनस्पति प्रजातियाँ खाने वालों में ≤10 खाने वालों से अल्फ़ा विविधता महत्वपूर्ण अधिक थी।',
+        'n>10,000: सप्ताह में 30 या अधिक वनस्पति प्रजातियाँ खाने वालों में ≤10 खाने वालों की तुलना में अल्फ़ा विविधता महत्वपूर्ण रूप से अधिक थी।',
     'plant_variety_30.description':
         'सप्ताह में 30 या अधिक अलग वनस्पति प्रजातियाँ खाने का लक्ष्य रखें (सब्ज़ी, फल, दालें, साबुत अनाज, मेवे, बीज, जड़ी-बूटियाँ और मसाले अलग गिने जाते हैं)। 10 से 20 जाना भी सूक्ष्मजीव विविधता से जुड़ा है।',
     'plant_variety_30.duration': 'साप्ताहिक',
@@ -26259,7 +26264,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'self_spending_rule.rationale':
         '29 अध्ययनों के एक मेटा-विश्लेषण में वित्तीय आत्मनियंत्रण रणनीतियों के साथ खर्च कम होने या बचत बढ़ने की बात सामने आई (d=0.57)। खुद बनाए नियम बेहतर काम करते हैं, इस बात के प्रमाण सीमित हैं; रोज़मर्रा के बजट पर असर अलग-अलग होता है।',
     'self_spending_rule.subtitle': 'खुद लिखा हुआ नियम · d=0.57',
-    'self_spending_rule.title': 'खर्च पर अपना रोक लगाने का नियम',
+    'self_spending_rule.title': 'खर्च पर रोक लगाने का अपना नियम',
     'service_diesel.description':
         'डीज़ल इंजन का रखरखाव। DPF पुनर्जनन महत्वपूर्ण, नियमित EGR सफ़ाई। 20K पर ईंधन फ़िल्टर। शहर में अधिक चलाना = समस्या का अधिक जोखिम।',
     'service_diesel.duration': 'सालाना कार्यक्रम',
@@ -26358,7 +26363,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'shopping_list_first.subtitle': 'बिना सोचे की गई खरीद कम करें',
     'shopping_list_first.title': 'पहले सूची, फिर खरीदारी',
     'sit_stand_desk.description':
-        'बैठने-खड़े होने वाली मेज़ सक्रिय रूप से इस्तेमाल करके रोज़ बैठना लगभग 68–88 मिनट घटाएँ। मेज़ से लाभ के लिए व्यवहारिक अनुस्मारक जोड़ें।',
+        'बैठने-खड़े होने वाली मेज़ सक्रिय रूप से इस्तेमाल करके रोज़ बैठना लगभग 68–88 मिनट घटाएँ। मेज़ से लाभ के लिए व्यवहार से जुड़े अनुस्मारक जोड़ें।',
     'sit_stand_desk.duration': 'निरंतर',
     'sit_stand_desk.item.0.detail': 'दिन भर बदलते रहें',
     'sit_stand_desk.item.0.name': 'बैठने और खड़े होने को बदलें',
@@ -26398,15 +26403,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep_alcohol_link.citation.0.finding':
         '27 अध्ययनों का मेटा-विश्लेषण: कम मात्रा की शराब (लगभग ≤3 पेय) ने भी REM विलंब और अवधि महत्वपूर्ण रूप से घटाई (मात्रा-प्रतिक्रिया)।',
     'sleep_alcohol_link.description':
-        'हर शराब पीने वाली रात के अगले दिन सुबह नींद की गुणवत्ता 0–10 पर दें। 2 या अधिक मानक पेय भी REM नींद घटाते हैं; जमा डेटा से अपनी सीमा खोजें।',
+        'हर शराब पीने वाली रात के अगले दिन सुबह नींद की गुणवत्ता को 0–10 में अंक दें। 2 या अधिक मानक पेय भी REM नींद घटाते हैं; जमा डेटा से अपनी सीमा खोजें।',
     'sleep_alcohol_link.duration': 'निरंतर',
     'sleep_alcohol_link.evidence.caveat':
-        'निजी नींद स्कोर पॉलीसोमनोग्राफ़ी से ठीक मेल न खाए। निजी सीमा लिंग, वज़न, पेय के प्रकार और समय से बहुत बदलती है।',
+        'नींद का निजी स्कोर शायद पॉलीसोमनोग्राफ़ी से ठीक मेल न खाए। निजी सीमा लिंग, वज़न, पेय के प्रकार और समय से बहुत बदलती है।',
     'sleep_alcohol_link.evidence.safety':
         'नींद की समस्याओं के कई कारक हैं; संबंध मिलने पर एपनिया/बेचैनी जैसे कारण जाँचने चाहिए। यकृत रोग/AUD का संदेह हो तो चिकित्सक से सलाह लें।',
     'sleep_alcohol_link.item.0.detail': 'कितने मानक पेय',
     'sleep_alcohol_link.item.0.name': 'शराब पीने वाली रात चिह्नित करें',
-    'sleep_alcohol_link.item.1.detail': 'गुणवत्ता 0–10 पर दें',
+    'sleep_alcohol_link.item.1.detail': 'गुणवत्ता को 0–10 में अंक दें',
     'sleep_alcohol_link.item.1.name': 'अगले दिन की नींद',
     'sleep_alcohol_link.item.2.detail': 'जमा डेटा से पैटर्न निकालें',
     'sleep_alcohol_link.item.2.name': 'अपनी सीमा देखें',
@@ -26447,7 +26452,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सबसे छोटे ऋण से शुरू करके उसे जल्दी चुकाएँ। फिर अगले पर ध्यान दें। ब्याज दर के बजाय राशि देखें।',
     'snowball.duration': '6–36 महीने',
     'snowball.evidence.caveat':
-        'किसी RCT ने सीधे स्नोबॉल बनाम अवलांच को यादृच्छिक रूप से नहीं बाँटा; मनोवैज्ञानिक लाभ को प्रेरणा अध्ययनों का समर्थन है, लंबे समय में ऋण-मुक्त होने के नतीजे का नहीं। ब्याज दरें पास हों तो व्यावहारिक अंतर न्यूनतम है।',
+        'किसी RCT ने सीधे स्नोबॉल बनाम एवलांच को यादृच्छिक रूप से नहीं बाँटा; मनोवैज्ञानिक लाभ को प्रेरणा अध्ययनों का समर्थन है, लंबे समय में ऋण-मुक्त होने के नतीजे का नहीं। ब्याज दरें पास हों तो व्यावहारिक अंतर न्यूनतम है।',
     'snowball.item.0.detail': 'राशि + ब्याज दर + न्यूनतम भुगतान',
     'snowball.item.0.name': '1. सभी ऋणों की सूची बनाएँ',
     'snowball.item.1.detail': 'अन्य पर केवल न्यूनतम भुगतान',
@@ -26484,7 +26489,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'spaced_repetition.item.5.detail': 'पाँचवाँ दोहराव (लंबी अवधि)',
     'spaced_repetition.item.5.name': 'दिन 55',
     'spaced_repetition.rationale':
-        'Ebbinghaus भूलने का वक्र (1885): जानकारी घातीय दर से भूलती है। अंतराल देकर दोहराव = दीर्घकालिक याददाश्त में जाना। मेडिकल छात्रों में सबसे आम तरीका (>80% USMLE छात्र)।',
+        'Ebbinghaus भूलने का वक्र (1885): जानकारी घातीय दर से भुलाई जाती है। अंतराल देकर दोहराव = दीर्घकालिक याददाश्त में जाना। मेडिकल छात्रों में सबसे आम तरीका (>80% USMLE छात्र)।',
     'spaced_repetition.subtitle': 'Anki/SuperMemo एल्गोरिदम',
     'spaced_repetition.title': 'अंतराल देकर दोहराव',
     'stoic_evening.citation.0.finding':
@@ -26583,7 +26588,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'three_fund.evidence.caveat':
         '"कम लागत वाला निष्क्रिय इंडेक्स निवेश बेहतर है" के साक्ष्य मज़बूत हैं (RCT नहीं, लेकिन दशकों का SPIVA डेटा)। फिर भी तीन फ़ंडों के सटीक अनुपात सर्वोत्तम नहीं, बस एक उचित प्रारंभिक विकल्प हैं — आदर्श आवंटन उम्र/जोखिम/मुद्रा पर निर्भर है। SPIVA यह नहीं कहता "इंडेक्स अधिक कमाता है"; यह कहता है "अधिकतर सक्रिय फ़ंड बेंचमार्क को नहीं हरा पाते"। अपेक्षा कम लागत में बाज़ार का प्रतिफल पाना है, उससे अधिक नहीं।',
     'three_fund.evidence.safety':
-        'पिछला प्रतिफल भविष्य की गारंटी नहीं है; गिरावट में गंभीर अस्थायी नुकसान (-30%/-50%) हो सकता है और घबराहट में बेचना उसे स्थायी बनाता है। Türkiye में: अधिक महँगाई, TL का अवमूल्यन, स्थानीय फ़ंड/ETF के ऊँचे खर्च अनुपात (TER) और मुद्रा/स्रोत पर कर के नियम देखें — अधिक कमीशन/कर "कम लागत" का लाभ मिटा सकते हैं।',
+        'पिछला प्रतिफल भविष्य की गारंटी नहीं है; गिरावट में गंभीर अस्थायी नुकसान (-30%/-50%) हो सकता है और घबराहट में बेचना उसे स्थायी बनाता है। तुर्किये में: अधिक महँगाई, TL का अवमूल्यन, स्थानीय फ़ंड/ETF के ऊँचे खर्च अनुपात (TER) और मुद्रा/स्रोत पर कर के नियम देखें — अधिक कमीशन/कर "कम लागत" का लाभ मिटा सकते हैं।',
     'three_fund.item.0.detail': 'BIST 100 इंडेक्स फ़ंड',
     'three_fund.item.0.name': '60% घरेलू',
     'three_fund.item.1.detail': 'MSCI World या S&P 500 ETF',
@@ -26757,7 +26762,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.evidence.caveat':
         'साक्ष्य कुछ RCT और छोटे नमूनों तक सीमित हैं (Grade B); 11 में केवल 1 अध्ययन में महिलाएँ थीं। तनाव में कमी तुरंत नहीं, लगभग 12 घंटे बाद स्पष्ट होती है।',
     'wim_hof.evidence.safety':
-        'गंभीर: अति-श्वसन (Wim Hof सहित) कभी पानी में या पास न करें — बेहोशी और डूबने का जोखिम (कम से कम 32 मृत्यु रिपोर्ट)। अनियंत्रित उच्च रक्तचाप, हृदय लय की समस्या, गर्भावस्था और Raynaud\'s में चिकित्सकीय निगरानी चाहिए।',
+        'गंभीर: अति-श्वसन (Wim Hof सहित) पानी में या उसके पास कभी न करें — बेहोशी और डूबने का जोखिम (कम से कम 32 मृत्यु रिपोर्ट)। अनियंत्रित उच्च रक्तचाप, हृदय लय की समस्या, गर्भावस्था और रेनॉड रोग में चिकित्सकीय निगरानी चाहिए।',
     'wim_hof.item.0.detail': 'गहरी साँस लें, हल्के छोड़ें',
     'wim_hof.item.0.name': 'चक्र 1: 30 तेज़ साँसें',
     'wim_hof.item.0.note': 'अति-श्वसन — चक्कर आना सामान्य।',
@@ -26770,7 +26775,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'वही प्रोटोकॉल',
     'wim_hof.item.3.name': 'चक्र 2–4',
     'wim_hof.rationale':
-        'नियंत्रित तनाव → सहनक्षमता। केवल बिस्तर/बैठकर करें — पानी में/गाड़ी चलाते समय निषिद्ध।',
+        'नियंत्रित तनाव → सहनक्षमता। केवल बिस्तर पर/बैठकर करें — पानी में/गाड़ी चलाते समय निषिद्ध।',
     'wim_hof.subtitle': 'तेज़ श्वसन + साँस रोकना',
     'wim_hof.title': 'Wim Hof विधि',
     'winter_prep.description':
@@ -26820,7 +26825,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · हर डॉलर का काम तय है',
     'zero_based.title': 'शून्य-आधारित बजट',
     'zone2_cardio.citation.0.finding':
-        '167 स्रोतों की समीक्षा: लाभ सामान्य एरोबिक व्यायाम से; माइटोकॉन्ड्रिया के लिए खास "ज़ोन 2" सर्वोत्तम है, समर्थन नहीं।',
+        '167 स्रोतों की समीक्षा: लाभ सामान्य एरोबिक व्यायाम से है; माइटोकॉन्ड्रिया के लिए खास "ज़ोन 2" के सर्वोत्तम होने का समर्थन नहीं मिलता।',
     'zone2_cardio.description':
         'सप्ताह में 3–5 दिन, 45–90 मिनट तेज़ चलना, साइकिल या हल्की दौड़, बातचीत योग्य गति (अधिकतम हृदय गति का 60–70%)। साप्ताहिक कुल 180–240 मिनट लक्ष्य।',
     'zone2_cardio.duration': '180–240 मिनट/सप्ताह',
@@ -26843,7 +26848,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
   'zh-Hans': <String, String>{
     '4_7_8_breathing.citation.0.finding': '长呼气的慢呼吸增加副交感（迷走神经）活动。',
     '4_7_8_breathing.description': '吸气 4 秒，屏息 7 秒，呼气 8 秒。重复 4 次为 1 组，睡前在床上进行。',
-    '4_7_8_breathing.duration': '60 秒',
+    '4_7_8_breathing.duration': '约 75 秒',
     '4_7_8_breathing.evidence.caveat': '长呼气的平静机制合理，但没有独立随机试验直接检验具体 4-7-8 方案。',
     '4_7_8_breathing.item.0.detail': '经鼻 4 秒',
     '4_7_8_breathing.item.0.name': '1. 吸气',
@@ -26854,7 +26859,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 次',
     '4_7_8_breathing.item.3.name': '重复',
     '4_7_8_breathing.rationale': '8 秒呼气促进副交感占优势，长呼气带来轻微 CO2 升高，加快入睡。',
-    '4_7_8_breathing.subtitle': '入睡起点 · 60 秒',
+    '4_7_8_breathing.subtitle': '入睡起点 · 约 75 秒',
     '4_7_8_breathing.title': '4-7-8 呼吸（Dr. Weil）',
     '52_17.citation.0.finding': '微休息提高精力（d=0.36）、减少疲劳（d=0.35），对整体表现的影响不显著。',
     '52_17.description': '专注 52 分钟、完全休息 17 分钟，是 DeskTime 根据数百万用户数据推导的最佳比例。',
@@ -27045,7 +27050,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'animedoro.item.2.detail': '3–5 轮',
     'animedoro.item.2.name': '重复',
     'animedoro.rationale':
-        'Premack 原理：高概率行为（看剧）强化低概率行为（学习）。预先明确奖励可激活动力系统，限时使用，如考试周。',
+        'Premack 原理：高概率行为（看剧）强化低概率行为（学习）。预先明确奖励可激活多巴胺系统，限时使用，如考试周。',
     'animedoro.subtitle': '面向学生的激励方案',
     'animedoro.title': 'Animedoro——奖励驱动',
     'atomic_habits.citation.0.finding': '以例行安排或时间为提示均能提高自动性，持续重复是最强预测因素。',
@@ -27456,13 +27461,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '部分研究发现卵泡晚期力量有小到中等优势，但多数高质量研究无显著差异。把它当个人实验，不是规则。',
     'cycle_phase_strength.subtitle': '存在争议 · 可选辅助工具',
     'cycle_phase_strength.title': '按周期阶段安排力量训练（探索性）',
-    'daily_steps.citation.0.finding': '最佳步数依年龄而异，老人约 6–8 千，年轻人约 8–10 千。',
+    'daily_steps.citation.0.finding':
+        '最佳步数依年龄而异，老人约 6,000–8,000 步，年轻人约 8,000–10,000 步。',
     'daily_steps.description':
         '每天至少 7,000 步。60 岁以下 8,000–10,000 步、60 岁及以上 6,000–8,000 步最佳，手机或手表计步已足够。',
     'daily_steps.duration': '每天',
     'daily_steps.evidence.caveat': '“1 万步”目标源自营销，而非科学。步数不反映运动强度。',
     'daily_steps.evidence.safety': '关节问题者可用游泳、骑车等低冲击活动补充步行。',
-    'daily_steps.item.0.detail': '7,000 步以上（<60 岁：8–10 千；60 岁及以上：6–8 千）',
+    'daily_steps.item.0.detail':
+        '7,000 步以上（<60 岁：8,000–10,000 步；60 岁及以上：6,000–8,000 步）',
     'daily_steps.item.0.name': '目标',
     'daily_steps.item.1.detail': '每分钟 >100 步快走有额外益处',
     'daily_steps.item.1.name': '配速加分',
@@ -27927,7 +27934,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '缓冲不足时，意外大额费用或高通胀可迅速耗尽组合，往往无从再节省。提前退休采用 3.25–3.5% 更有依据，但需更多本金。降低脆弱性的方法：灵活提取规则、1–2 年现金缓冲、兼职收入（Barista FIRE）、单独医疗 / 应急基金。',
     'lean_fire.item.0.detail': '₺50–100k',
     'lean_fire.item.0.name': '年度支出',
-    'lean_fire.item.1.detail': '₺1.5M–₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M–₺2.5M',
     'lean_fire.item.1.name': '目标投资组合',
     'lean_fire.item.2.detail': '小房子、旧车、在家做饭',
     'lean_fire.item.2.name': '生活方式',
@@ -28365,7 +28372,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_3day.subtitle': '中级——按肌群分化',
     'ppl_3day.title': '推 / 拉 / 腿（3 天）',
     'ppl_6day.citation.0.finding': '每肌群每周 2 次增加力量，6 天 PPL 提供此频率。',
-    'ppl_6day.citation.1.finding': '67 项研究（2,058 人）：频率持续有益力量，对增肌影响可忽略，训练量决定。',
+    'ppl_6day.citation.1.finding':
+        '67 项研究（2,058 人）：训练频率对力量有持续的益处，对增肌的影响可忽略，起决定作用的是训练量。',
     'ppl_6day.description': '每周两轮推、拉、腿，每肌群每周两次，高训练量，每次 45–90 分钟。',
     'ppl_6day.duration': '12–16 周',
     'ppl_6day.evidence.caveat': '高频只有恢复充足时才有帮助，决定增肌的主要因素是每周总组数。',

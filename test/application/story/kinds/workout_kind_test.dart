@@ -568,6 +568,7 @@ void main() {
         '8000 adımlık yürüyüş yaptım',
         '30 dakika yürüdüm 5000 adım',
         '7 saat uyudum sonra koştum',
+        'koştuktan sonra ruh hâlim 4',
       ]) {
         final kindsOf = items(t).map((i) => i.proposal.kindId);
         expect(kindsOf, isNot(contains('workout')), reason: t);

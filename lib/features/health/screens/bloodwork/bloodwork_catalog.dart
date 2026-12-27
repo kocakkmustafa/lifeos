@@ -672,7 +672,7 @@ const List<BloodPanel> kBloodPanels = [
   ),
   BloodPanel(
     id: 'lipid_full',
-    name: 'Genişletilmiş Lipid',
+    name: 'Genişletilmiş Lipid Paneli',
     tagline: '5 marker · kalp riski',
     description:
         'Klasik lipid panelin ötesinde ApoB ile daha hassas risk değerlendirmesi.',

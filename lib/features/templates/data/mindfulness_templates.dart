@@ -26,7 +26,7 @@ class MindfulnessTemplates {
 
   static final _boxBreathing = const PresetTemplate(
     id: 'box_breathing',
-    title: 'Box Breathing (4-4-4-4)',
+    title: 'Kutu Nefesi (4-4-4-4)',
     subtitle: 'Navy SEAL · dört eşit adım',
     description:
         '4 sn nefes al, 4 sn tut, 4 sn ver, 4 sn boş tut. 5-10 dakika '
@@ -67,7 +67,7 @@ class MindfulnessTemplates {
   static final _fourSevenEight = const PresetTemplate(
     id: '4_7_8_breathing',
     title: '4-7-8 Nefes (Dr. Weil)',
-    subtitle: 'Uyku başlatıcı · 60 saniye',
+    subtitle: 'Uyku başlatıcı · yaklaşık 75 saniye',
     description:
         '4 sn nefes al, 7 sn tut, 8 sn ver. 4 tekrar = 1 set. Yatakta '
         'uyumadan önce.',
@@ -76,7 +76,7 @@ class MindfulnessTemplates {
     icon: Icons.bedtime_outlined,
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
-    duration: '60 saniye',
+    duration: 'yaklaşık 75 saniye',
     metadata: {'inhale': 4, 'hold': 7, 'exhale': 8, 'cycles': 4},
     evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,
@@ -104,14 +104,13 @@ class MindfulnessTemplates {
 
   static final _wimHof = const PresetTemplate(
     id: 'wim_hof',
-    title: 'Wim Hof Method',
+    title: 'Wim Hof Metodu',
     subtitle: 'Hiperventilasyon + nefes tutma',
     description:
         '30-40 derin hızlı nefes → tüm nefesi ver → tut (nefes açlığına '
         'kadar). 3-4 tur.',
     rationale:
-        'Kontrollü stres → resilience. Sadece yatakta/oturarak yap — '
-        'suda/araba kullanırken YASAK.',
+        'Kontrollü stres → dayanıklılık. Sadece yatakta/oturarak yap — suda/araba kullanırken YASAK.',
     icon: Icons.air_outlined,
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.intermediate,
@@ -124,7 +123,7 @@ class MindfulnessTemplates {
           source: 'Cain T et al. (2025) — PLOS ONE',
           level: EvidenceLevel.systematicReview,
           finding:
-              '11 çalışmalık meta-analiz: ≤15°C soğuk su maruziyeti 12. saatte stresi anlamlı azalttı (SMD -1.00).',
+              '11 çalışmalık meta-analiz: ≤15°C soğuk su maruziyeti 12. saatte stresi anlamlı azalttı (SMD -1,00).',
           url:
               'https://consensus.app/papers/details/471a9680e2a9539fb107d5fa262143f1/',
         ),
@@ -204,14 +203,12 @@ class MindfulnessTemplates {
 
   static final _coherentBreathing = const PresetTemplate(
     id: 'coherent_breathing',
-    title: 'Coherent Breathing (5.5/5.5)',
+    title: 'Uyumlu Nefes (Coherent Breathing) (5,5/5,5)',
     subtitle: 'HRV artırma · Meditasyon hazırlık',
     description:
-        '5.5 sn nefes al, 5.5 sn nefes ver. Dakikada 5.5 nefes. 5-20 dk '
-        'her gün. Heart Rate Variability\'yi maksimize eder.',
+        '5,5 sn nefes al, 5,5 sn nefes ver. Dakikada 5,5 nefes. 5-20 dk her gün. Kalp hızı değişkenliğini (HRV) maksimize eder.',
     rationale:
-        'Stephen Elliott araştırması: dakikada 5-6 nefes optimum vagal '
-        'tonu.',
+        'Stephen Elliott araştırması: dakikada 5-6 nefes vagal ton için en uygun aralık.',
     icon: Icons.favorite_border_outlined,
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
@@ -234,18 +231,18 @@ class MindfulnessTemplates {
               'Sévoz-Couche C, Laborde S (2022) — Neurosci. & Biobehavioral Reviews',
           level: EvidenceLevel.systematicReview,
           finding:
-              '~0.1 Hz rezonans frekansı (dakikada ~6 nefes) vagal HRV ve barorefleks duyarlılığını artırır.',
+              '~0,1 Hz rezonans frekansı (dakikada ~6 nefes) vagal HRV ve barorefleks duyarlılığını artırır.',
           url:
               'https://consensus.app/papers/details/2db97cd4953751d6b7e682cae2d37420/',
         ),
       ],
       safety:
-          'Hiperventilasyon varyantlarından kaçının; uzun ekshalasyona odaklanın. Ciddi KOAH/solunum yetmezliğinde uzman görüşü alın.',
+          'Hiperventilasyon varyantlarından kaçın; uzun nefes vermeye odaklan. Ciddi KOAH/solunum yetmezliğinde uzman görüşü al.',
     ),
     items: [
       TemplateItem(name: 'Otur veya yat', detail: 'Rahat pozisyon'),
-      TemplateItem(name: 'Nefes al', detail: '5.5 sn (sayar app kullan)'),
-      TemplateItem(name: 'Nefes ver', detail: '5.5 sn'),
+      TemplateItem(name: 'Nefes al', detail: '5,5 sn (sayaç uygulaması kullan)'),
+      TemplateItem(name: 'Nefes ver', detail: '5,5 sn'),
       TemplateItem(name: 'Sürekli 5-20 dk', detail: 'Hiç durmadan'),
     ],
   );
@@ -264,7 +261,7 @@ class MindfulnessTemplates {
 
   static final _mindfulness10Day = const PresetTemplate(
     id: 'mindfulness_10day',
-    title: '10 Günlük Mindfulness',
+    title: '10 Günlük Farkındalık (Mindfulness)',
     subtitle: 'Headspace tarzı başlangıç',
     description:
         '10 gün × 10 dakika. Her gün rehberli farkındalık. Nefes farkındalığı '
@@ -293,7 +290,7 @@ class MindfulnessTemplates {
       caveat:
           'Etki büyüklükleri orta düzeyde; sağlıklı bireylerde daha mütevazı. Katılımcıların bir kısmı geçici olumsuz etki (anksiyete, depersonalizasyon) bildirmiştir.',
       safety:
-          'Aktif psikoz, tedavi edilmemiş PTSD veya dissosiyatif bozuklukta klinik rehberlik olmadan yoğun pratikten kaçının.',
+          'Aktif psikoz, tedavi edilmemiş TSSB veya dissosiyatif bozuklukta klinik rehberlik olmadan yoğun pratikten kaçın.',
     ),
     items: [
       TemplateItem(name: 'Gün 1-3', detail: 'Nefes farkındalığı'),
@@ -306,15 +303,11 @@ class MindfulnessTemplates {
   static final _vipassana = const PresetTemplate(
     id: 'vipassana',
     title: 'Vipassana — Geleneksel',
-    subtitle: 'S.N. Goenka · 45 dk × 2 günde',
+    subtitle: 'S.N. Goenka · günde 2 kez 45 dk',
     description:
-        'Geleneksel sessiz meditasyon. Sabah 45 dk, akşam 45 dk. Sesli '
-        'rehber yok. Vücut duyumlarına saf gözlem (Vipassana = "öyle '
-        'görmek").',
+        'Geleneksel sessiz meditasyon. Sabah 45 dk, akşam 45 dk. Sesli rehber yok. Vücut duyumlarına saf gözlem (Vipassana = "olduğu gibi görmek").',
     rationale:
-        'Geleneksel Theravada Budist tekniği. 10 günlük inzivada öğrenilir '
-        'ama günlük pratik herkes için. Eşitlik (equanimity) geliştirir — '
-        'reaktivite düşer, dayanıklılık artar.',
+        'Geleneksel Theravada Budist tekniği. 10 günlük inzivada öğrenilir ama günlük pratik herkes için. İç denge (equanimity) geliştirir — reaktivite düşer, dayanıklılık artar.',
     icon: Icons.spa_outlined,
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.advanced,
@@ -338,7 +331,7 @@ class MindfulnessTemplates {
 
   static final _lovingKindness = const PresetTemplate(
     id: 'loving_kindness',
-    title: 'Loving-Kindness (Metta)',
+    title: 'Sevgi-Şefkat Meditasyonu (Metta)',
     subtitle: 'Empati + öz-şefkat',
     description:
         '"Mutlu olayım, sağlıklı olayım, huzurlu olayım, kolay yaşayayım." '
@@ -360,12 +353,12 @@ class MindfulnessTemplates {
           source: 'Zeng X et al. (2015) — Frontiers in Psychology',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '24 çalışma (n=1.759): loving-kindness pratiği pozitif duyguları orta düzeyde artırır.',
+              '24 çalışma (n=1.759): sevgi-şefkat pratiği pozitif duyguları orta düzeyde artırır.',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4630307/',
         ),
       ],
       caveat:
-          'Aktif kontrol gruplarıyla karşılaştırıldığında etki zayıflar (Gu 2022, RKÇ\'lerde g=0.11, anlamsız). En iyi sonuç diğer meditasyon biçimleriyle birlikte alınır.',
+          "Aktif kontrol gruplarıyla karşılaştırıldığında etki zayıflar (Gu 2022, RKÇ'lerde g=0,11, anlamsız). En iyi sonuç diğer meditasyon biçimleriyle birlikte alınır.",
     ),
     items: [
       TemplateItem(
@@ -402,7 +395,7 @@ class MindfulnessTemplates {
               'Gan R et al. (2022) — Applied Psychology: Health & Well-Being',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '14 çalışma: tek başına beden tarama küçük etki (Hedge\'s g=0.27); uyku ve gevşeme için uygun.',
+              "14 çalışma: tek başına beden tarama küçük etki (Hedge's g=0,27); uyku ve gevşeme için uygun.",
           url: 'https://pubmed.ncbi.nlm.nih.gov/35538557/',
         ),
       ],
@@ -427,8 +420,7 @@ class MindfulnessTemplates {
         'Yataktan kalkar kalkmaz 10 dk. 5 dk nefes farkındalığı + 3 dk '
         'gün niyetleri + 2 dk şükran.',
     rationale:
-        'Gün boyu reaktif düşünce azalır, niyetli aksiyon artar. Tim '
-        'Ferriss "5+ saat yapma" — sadece 10 dk yeter.',
+        'Gün boyu reaktif düşünce azalır, bilinçli eylem artar. Tim Ferriss "5+ saat yapma" — sadece 10 dk yeter.',
     icon: Icons.brightness_5_outlined,
     domain: TemplateDomain.meditation,
     difficulty: TemplateDifficulty.beginner,
@@ -519,7 +511,7 @@ class MindfulnessTemplates {
 
   static final _morningPages = const PresetTemplate(
     id: 'morning_pages',
-    title: 'Morning Pages — Julia Cameron',
+    title: 'Sabah Sayfaları — Julia Cameron',
     subtitle: 'Bilinç akışı · 3 sayfa el yazısı',
     description:
         'Sabah uyanır uyanmaz 3 sayfa el yazısı. Filtresiz, durmadan, '
@@ -547,7 +539,7 @@ class MindfulnessTemplates {
       caveat:
           'İlk 1-2 günde geçici duygusal rahatsızlık normaldir.',
       safety:
-          'Aktif PTSD, ağır depresyon veya devam eden travmada klinisyen gözetiminde yapılmalıdır.',
+          'Aktif TSSB, ağır depresyon veya devam eden travmada klinisyen gözetiminde yapılmalıdır.',
     ),
     items: [
       TemplateItem(
@@ -575,8 +567,7 @@ class MindfulnessTemplates {
     title: 'Stoik Akşam Yansıması',
     subtitle: 'Marcus Aurelius · 3 soru',
     description:
-        'Marcus Aurelius\'un Meditations\'tan: Bugün ne kötü yaptım? Ne '
-        'iyi? Yarın için ne öğrendim? 10 dk yazılı veya zihinden.',
+        "Marcus Aurelius'un Düşünceler'inden: Bugün ne kötü yaptım? Ne iyi? Yarın için ne öğrendim? 10 dk yazılı veya zihinden.",
     rationale:
         'Stoacılar 2000 yıldır kullanıyor. Düşünce-davranış farkındalığı '
         'için altın standart.',
@@ -592,7 +583,7 @@ class MindfulnessTemplates {
           source: 'Carrillo A et al. (2019) — PLOS ONE',
           level: EvidenceLevel.metaAnalysis,
           finding:
-              '29 RKÇ meta-analizi: yapılandırılmış olumlu yansıtma/yazma iyi oluşu ve iyimserliği artırır (d≈0.33).',
+              '29 RKÇ meta-analizi: yapılandırılmış olumlu yansıtma/yazma iyi oluşu ve iyimserliği artırır (d≈0,33).',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6756746/',
         ),
       ],

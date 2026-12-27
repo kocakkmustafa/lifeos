@@ -236,8 +236,9 @@ CapturedEntry parseCaptureSegment(
 
 /// Küçük harf + TR harf katlama; konumlar korunur (karakter başına bir).
 String captureFold(String s) {
-  const from = 'İIıŞşĞğÜüÖöÇç’‘–—';
-  const to = "iiissgguuoocc''--";
+  // The circumflex is optional in Turkish ("ruh hâli" ~ "ruh hali").
+  const from = 'İIıŞşĞğÜüÖöÇçÂâÎîÛû’‘–—';
+  const to = "iiissgguuooccaaiiuu''--";
   final b = StringBuffer();
   for (var i = 0; i < s.length; i++) {
     final at = from.indexOf(s[i]);

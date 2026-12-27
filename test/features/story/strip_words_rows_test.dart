@@ -284,7 +284,7 @@ void main() {
     final shown = texts(t);
     expect(shown, contains(l.stripKindFinanceGoal)); // words
     expect(shown, contains(l.storyFinanceGoalApart)); // words
-    expect(shown.where((s) => s.startsWith('Birikim hedefi: ')), hasLength(1));
+    expect(shown.where((s) => s.startsWith('Tasarruf hedefi: ')), hasLength(1));
     readsWords(t);
   });
 
