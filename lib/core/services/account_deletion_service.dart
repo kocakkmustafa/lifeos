@@ -443,7 +443,7 @@ class AccountDeletionService {
   /// Runs the real owner purge (finance rows, own rows, brain cells).
   @visibleForTesting
   Future<int> purgeOwnerRecordsForTest(String ownerRef) =>
-      _purgeFinanceOwner(ownerRef);
+      BackupLifecycle.wipe(() => _purgeFinanceOwner(ownerRef));
 
   OwnerTraces _ownerTraces(AppDatabase db) => OwnerTraces(
     db,

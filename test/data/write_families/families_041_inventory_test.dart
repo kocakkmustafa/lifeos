@@ -128,8 +128,9 @@ const _allowed = <String, (int, int, String)>{
   // switch-over (L2-045).
   'lib/core/storage/gratitude_journal_store.dart': (
     0,
-    2,
-    'secure storage (no gate executor); write and legacy key removal',
+    3,
+    'secure storage (no gate executor); write, legacy key removal and the '
+        "own lines of an erased person on a phone others keep (L2-225)",
   ),
 };
 

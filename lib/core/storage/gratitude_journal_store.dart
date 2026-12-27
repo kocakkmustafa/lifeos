@@ -86,19 +86,27 @@ class GratitudeJournalStore {
     return BackupLifecycle.run((operation) async {
       final marks = OwnMarks.of(scope);
       final written = <String, String?>{};
-      final emptied = <String, String?>{};
+      final emptied = <String>{};
       for (final MapEntry(key: place, value: text) in lines.entries) {
-        final before = (await _read(place) ?? '').trim();
+        final String before;
+        try {
+          before = (await _read(place) ?? '').trim();
+        } catch (_) {
+          // Nobody can say what it replaces: no mark, and the write below
+          // tells whether the line can be kept.
+          emptied.add(place);
+          continue;
+        }
         if (text == before) continue;
         final own = marks[place] == OwnMarks.digest(place, before);
         if (text.isEmpty) {
-          emptied[place] = null;
+          emptied.add(place);
           if (!own) _foreign[place] = before;
         } else if (own || before.isEmpty && _foreign[place] != text) {
           written[place] = OwnMarks.digest(place, text);
         } else {
           // Another's line, changed or put back by an undo: not one's own.
-          emptied[place] = null;
+          emptied.add(place);
         }
       }
       // A mark counts only while its text stands there: before the line.
@@ -108,7 +116,10 @@ class GratitudeJournalStore {
         await _write(place, text);
         operation.checkCurrent();
       }
-      await OwnMarks.note(scope, emptied);
+      await OwnMarks.note(scope, {
+        for (final place in emptied)
+          if (marks[place] != null) place: null,
+      });
     });
   }
 
