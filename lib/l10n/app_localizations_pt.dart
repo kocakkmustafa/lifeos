@@ -186,7 +186,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rutinStringsRoutineMarkedDone => 'Concluída';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => 'Insights das rotinas';
+  String get rutinStringsRoutinesInsightsLink => 'Análises das rotinas';
 
   @override
   String get rutinStringsRoutinesEmptyTitle => 'Nenhuma rotina ainda';
@@ -199,10 +199,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rutinStringsRoutinesCountSuffix => 'rotinas';
 
   @override
-  String get rutinStringsInsightsTitle => 'Insights das rotinas';
+  String get rutinStringsInsightsTitle => 'Análises das rotinas';
 
   @override
-  String get rutinStringsInsightsConsistency => 'Consistência';
+  String get rutinStringsInsightsConsistency => 'Constância';
 
   @override
   String get rutinStringsInsightsConsistencyCaption =>
@@ -552,7 +552,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainTopBarLabel => 'Brain';
 
   @override
-  String get brainCrossPatternsHero => 'Cruze padrões.';
+  String get brainCrossPatternsHero => 'Padrões cruzados.';
 
   @override
   String get appFailureDetailsLabel => 'Detalhes';
@@ -680,6 +680,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count registros',
       one: '1 registro',
+      zero: '$count registros',
     );
     return '$_temp0';
   }
@@ -691,6 +692,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'em $count dias',
       one: 'em 1 dia',
+      zero: 'em $count dias',
     );
     return '$_temp0';
   }
@@ -712,6 +714,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count registros marcados como não ocorreu, contados como 0',
       one: '1 registro marcado como não ocorreu, contado como 0',
+      zero: '$count registros marcados como não ocorreu, contados como 0',
     );
     return '$_temp0';
   }
@@ -751,6 +754,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count registros',
       one: '1 registro',
+      zero: '$count registros',
     );
     return 'Fontes: $_temp0';
   }
@@ -762,6 +766,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'mais $count registros não listados',
       one: 'mais 1 registro não listado',
+      zero: 'mais $count registros não listados',
     );
     return '$_temp0';
   }
@@ -1065,7 +1070,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get captureTypeMood => 'Humor';
 
   @override
-  String get captureTypeBill => 'Fatura';
+  String get captureTypeBill => 'Conta';
 
   @override
   String get captureTypeAppointment => 'Compromisso';
@@ -1269,7 +1274,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Sinalize uma resposta de IA incorreta ou inadequada. Sua denúncia fica salva neste dispositivo; você também pode enviá-la ao suporte por e-mail.';
+      'Sinalize uma resposta de IA incorreta ou inadequada. Seu relato fica salvo neste dispositivo; você também pode enviá-lo ao suporte por e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Incorreto';
@@ -1505,10 +1510,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainZReportMicDenied =>
-      'O acesso ao microfone foi negado, então a gravação não começou. Para permitir, abra os Ajustes, vá nas permissões deste app e ative o microfone — ou escreva seu dia abaixo.';
+      'O acesso ao microfone foi negado, então a gravação não começou. Para permitir, abra as Configurações, vá às permissões deste app e ative o microfone — ou escreva seu dia abaixo.';
 
   @override
-  String get brainZReportMicOpenSettings => 'Abrir ajustes';
+  String get brainZReportMicOpenSettings => 'Abrir configurações';
 
   @override
   String get brainZReportPhotoPrompt =>
@@ -1526,7 +1531,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainZReportAbsentValue => 'não aconteceu';
 
   @override
-  String get brainZReportTopBar => 'Relatório Z';
+  String get brainZReportTopBar => 'Z-Report';
 
   @override
   String get brainZReportTitle => 'Processe seu dia no Brain';
@@ -1536,7 +1541,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'À noite, descreva seu dia em algumas frases — o Brain aprende apenas com os SEUS dados, que ficam no dispositivo. Se você usar a IA online para processá-los, somente o texto que você aprova é enviado.';
 
   @override
-  String get brainZReportVoiceSection => '🎙 RELATO POR VOZ';
+  String get brainZReportVoiceSection => '🎙 RELATÓRIO POR VOZ';
 
   @override
   String get brainZReportVoiceDesc =>
@@ -1571,7 +1576,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Ainda não foi possível extrair algo mensurável deste relato.';
+      'Ainda não foi possível extrair algo mensurável deste relatório.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -1704,7 +1709,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get saglikDetayStringsAnalysisCountWord => 'insights';
+  String get saglikDetayStringsAnalysisCountWord => 'análises';
 
   @override
   String get saglikDetayStringsSeverityAlert => 'Alerta';
@@ -1939,7 +1944,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ainda não há dados. Faça seu primeiro registro.';
 
   @override
-  String get healthRoleCoach => 'TREINADOR';
+  String get healthRoleCoach => 'SEU COACH';
 
   @override
   String get brainMetricWater => 'Água';
@@ -2194,7 +2199,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get educationTaskDetailNoEstimate => 'Sem estimativa';
 
   @override
-  String get educationTaskDetailCompleted => 'Concluído';
+  String get educationTaskDetailCompleted => 'Concluída';
 
   @override
   String get educationTaskDetailInProgress => 'Em andamento';
@@ -2930,7 +2935,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os dados de uso são calculados a partir dos extratos bancários salvos e da frequência com que você abre o app.';
 
   @override
-  String get financeSubsUnusedBadge => 'Não utilizado';
+  String get financeSubsUnusedBadge => 'Não utilizada';
 
   @override
   String get healthTopBarLabel => 'Áreas · Saúde';
@@ -4371,13 +4376,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeGoalPriority => 'Prioridade';
 
   @override
-  String get lifeGoalPriorityLow => 'Baixo';
+  String get lifeGoalPriorityLow => 'Baixa';
 
   @override
-  String get lifeGoalPriorityMedium => 'Médio';
+  String get lifeGoalPriorityMedium => 'Média';
 
   @override
-  String get lifeGoalPriorityHigh => 'Alto';
+  String get lifeGoalPriorityHigh => 'Alta';
 
   @override
   String get lifeGoalPriorityCritical => 'Crítica';
@@ -4823,7 +4828,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get miscProgramCompleteToday => 'Concluir hoje';
 
   @override
-  String get miscProgramFinishedBadge => 'CONCLUÍDAS';
+  String get miscProgramFinishedBadge => 'CONCLUÍDO';
 
   @override
   String miscProgramDaysCompleted(Object days) {
@@ -4955,7 +4960,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get miscWeeklyTopBarLabel => 'Vida · Reflexão';
 
   @override
-  String get miscWeeklyTitle => 'Relatório Z';
+  String get miscWeeklyTitle => 'Z-Report';
 
   @override
   String get miscWeeklySectionEssence => 'ESSÊNCIA DESTA SEMANA';
@@ -5644,7 +5649,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get routinesKindTargetByDate => 'Por data';
 
   @override
-  String get routinesKindAvoid => 'Sair';
+  String get routinesKindAvoid => 'Abandono';
 
   @override
   String get routinesHealthSourceSteps => 'Passos';
@@ -5759,7 +5764,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get routinesReminderUseSuggestion => 'Usar';
 
   @override
-  String get routinesCriticalLabel => 'Rotina essencial';
+  String get routinesCriticalLabel => 'Rotina crítica';
 
   @override
   String get routinesCriticalSub =>
@@ -6098,19 +6103,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get syncBackupsTitle => 'Cópias de sincronização';
+  String get syncBackupsTitle => 'Backups da sincronização';
 
   @override
   String get syncBackupsIntro =>
-      'Antes de cada nova sincronização, as alterações não enviadas e os registos retidos são guardados neste dispositivo. Restaurar volta a escrevê-los e a enviá-los; a cópia permanece.';
+      'Antes de cada ressincronização, as alterações não enviadas e os registros retidos são salvos neste dispositivo. Ao restaurar, eles são gravados de volta e enviados novamente; o backup permanece.';
 
   @override
   String get syncBackupsEmpty =>
-      'Ainda não há cópias. Uma aparecerá na primeira vez que sincronizar de novo.';
+      'Ainda não há backups. Um aparecerá aqui na primeira vez que você ressincronizar.';
 
   @override
   String syncBackupsRunTitle(Object count, Object when) {
-    return '$when · $count registos';
+    return '$when · $count registros';
   }
 
   @override
@@ -6123,19 +6128,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem a sua medição).';
+    return '$restored registros restaurados, $skipped ignorados (excluídos definitivamente ou sem a medição correspondente).';
   }
 
   @override
   String get syncBackupsConfirmBody =>
-      'Restaurar substitui a versão atual destes registos neste dispositivo e, após a sincronização, nos teus outros dispositivos. Continuar?';
+      'Restaurar substitui a versão atual destes registros neste dispositivo e, após a sincronização, nos seus outros dispositivos. Continuar?';
 
   @override
-  String get settingsSyncBackupsRowTitle => 'Cópias de sincronização';
+  String get settingsSyncBackupsRowTitle => 'Backups da sincronização';
 
   @override
   String get settingsSyncBackupsRowSub =>
-      'Registos guardados antes de sincronizar de novo';
+      'Registros salvos antes de ressincronizar';
 
   @override
   String get settingsSyncQuotaSnack =>
@@ -6466,7 +6471,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Esquecer tudo? Os padrões aprendidos não voltarão sozinhos.';
+      'Esquecer tudo o que a memória guardou? Os padrões aprendidos não voltarão sozinhos.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -6477,7 +6482,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mentorNoticeBody =>
-      'Há uma observação a partir dos seus registros. Abra o app e veja em “Percepções”.';
+      'Há uma observação a partir dos seus registros. Abra o app e veja em “Análises”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Aviso do mentor';
@@ -7433,7 +7438,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String routinesCountShown(Object base, Object shown) {
-    return '$base · $shown exibidos';
+    return '$base · $shown exibidas';
   }
 
   @override
@@ -9262,7 +9267,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthEmptyLogCta => 'Adicionar registro';
 
   @override
-  String get chronicTitle => 'Acompanhamento de condições crônicas';
+  String get chronicTitle => 'Condições crônicas';
 
   @override
   String get chronicIntro =>
@@ -9296,7 +9301,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ainda não há exames de sangue registrados. Toque para adicionar seu primeiro painel.';
 
   @override
-  String get healthChronicRowTitle => 'Acompanhamento de condições crônicas';
+  String get healthChronicRowTitle => 'Condições crônicas';
 
   @override
   String get healthChronicRowSub =>
@@ -9481,6 +9486,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count refeições',
       one: '1 refeição',
+      zero: '$count refeições',
     );
     return '$_temp0';
   }
@@ -10039,13 +10045,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthTrainingDurationMin => 'Duração (min)';
 
   @override
-  String get healthTrainingIntensityLow => 'Baixo';
+  String get healthTrainingIntensityLow => 'Baixa';
 
   @override
-  String get healthTrainingIntensityModerate => 'Moderado';
+  String get healthTrainingIntensityModerate => 'Moderada';
 
   @override
-  String get healthTrainingIntensityHigh => 'Alto';
+  String get healthTrainingIntensityHigh => 'Alta';
 
   @override
   String get healthTrainingNotes => 'Notas';
@@ -10319,7 +10325,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String healthStressPss10Completed(String date) {
-    return 'Concluída em: $date';
+    return 'Concluído em: $date';
   }
 
   @override
@@ -10446,7 +10452,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthTimelinePreventiveTitle => 'Exames preventivos';
 
   @override
-  String get healthTimelineDueOverdue => 'No prazo / Atrasados';
+  String get healthTimelineDueOverdue => 'A fazer agora / Atrasados';
 
   @override
   String get healthTimelineUpcoming => 'Próximos';
@@ -10512,10 +10518,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trackersAddTooltip => 'Adicionar medição';
 
   @override
-  String get trackersSegmentActive => 'Ativo';
+  String get trackersSegmentActive => 'Ativas';
 
   @override
-  String get trackersSegmentArchived => 'Arquivados';
+  String get trackersSegmentArchived => 'Arquivadas';
 
   @override
   String get trackersEmptyActive => 'Ainda não há medições.';
@@ -10539,7 +10545,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trackersMenuMoveDown => 'Mover fixado para baixo';
 
   @override
-  String get trackersMenuArchive => 'Arquivo';
+  String get trackersMenuArchive => 'Arquivar';
 
   @override
   String get trackersMenuUnarchive => 'Desarquivar';
@@ -11044,10 +11050,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchAllCategories => 'Todas as categorias';
 
   @override
-  String get searchCategoryArchived => 'Arquivados';
+  String get searchCategoryArchived => 'Arquivada';
 
   @override
-  String get searchCategoryActive => 'Ativo';
+  String get searchCategoryActive => 'Ativa';
 
   @override
   String get searchErrorTitle => 'Falha ao carregar a busca';
@@ -11743,12 +11749,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
-    return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando o celular foi copiado ou trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações. Ou configure este celular novamente a partir de um backup criptografado do computador.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
+    return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando foi feito o backup do celular ou quando ele foi trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações. Ou configure este celular novamente a partir de um backup criptografado do computador.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
   }
 
   @override
   String sysRecoveryKeyMissingBodyAndroid(String feature) {
-    return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando o celular foi copiado ou trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
+    return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando foi feito o backup do celular ou quando ele foi trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
   }
 
   @override
@@ -12006,19 +12012,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainMoodScaleVeryGood => 'muito bem';
 
   @override
-  String get brainEnergyScaleVeryLow => 'muito baixo';
+  String get brainEnergyScaleVeryLow => 'muito baixa';
 
   @override
-  String get brainEnergyScaleLow => 'baixo';
+  String get brainEnergyScaleLow => 'baixa';
 
   @override
-  String get brainEnergyScaleMedium => 'médio';
+  String get brainEnergyScaleMedium => 'média';
 
   @override
-  String get brainEnergyScaleHigh => 'alto';
+  String get brainEnergyScaleHigh => 'alta';
 
   @override
-  String get brainEnergyScaleVeryHigh => 'muito alto';
+  String get brainEnergyScaleVeryHigh => 'muito alta';
 
   @override
   String get brainCycleSaveFailed =>
@@ -12284,6 +12290,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count exames preventivos pendentes',
       one: '1 exame preventivo pendente',
+      zero: '$count exames preventivos pendentes',
     );
     return '$_temp0';
   }
@@ -12296,6 +12303,8 @@ class AppLocalizationsPt extends AppLocalizations {
       other:
           'Você tem $count exames preventivos que podem precisar de agendamento.',
       one: 'Você tem 1 exame preventivo que pode precisar de agendamento.',
+      zero:
+          'Você tem $count exames preventivos que podem precisar de agendamento.',
     );
     return '$_temp0';
   }
@@ -12518,7 +12527,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paywallLabelCrossDomain => 'Análises entre áreas';
 
   @override
-  String get paywallLabelZReport => 'Relatório Z';
+  String get paywallLabelZReport => 'Z-Report';
 
   @override
   String unitMinutesShort(String value) {
@@ -12544,7 +12553,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get routineTypeAvoidLabel => 'Sair';
+  String get routineTypeAvoidLabel => 'Abandono';
 
   @override
   String get bloodCategoryHematology => 'Hematologia';
@@ -12979,6 +12988,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count ativos',
       one: '1 ativo',
+      zero: '$count ativos',
     );
     return '$_temp0';
   }
@@ -12990,6 +13000,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count vencimentos',
       one: '1 vencimento',
+      zero: '$count vencimentos',
     );
     return '$_temp0';
   }
@@ -13125,6 +13136,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'em $days dias',
       one: 'em 1 dia',
+      zero: 'em $days dias',
     );
     return '$_temp0';
   }
@@ -13136,6 +13148,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'faltam $km km',
       one: 'falta 1 km',
+      zero: 'faltam $km km',
     );
     return '$_temp0';
   }
@@ -13581,6 +13594,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count aulas',
       one: '1 aula',
+      zero: '$count aulas',
     );
     return '$_temp0';
   }
@@ -13592,6 +13606,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count rotinas',
       one: '1 rotina',
+      zero: '$count rotinas',
     );
     return '$_temp0';
   }
@@ -13603,6 +13618,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count treinos',
       one: '1 treino',
+      zero: '$count treinos',
     );
     return '$_temp0';
   }
@@ -13809,7 +13825,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado, o texto não pode ser recuperado. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
+    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
   }
 
   @override
@@ -14135,7 +14151,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mcpRevokeWaiting =>
-      'Encerrado neste celular. O servidor será avisado assim que for possível alcançá-lo.';
+      'Encerrada neste celular. O servidor será avisado assim que for possível alcançá-lo.';
 
   @override
   String get mcpRevoke => 'Revogar';
@@ -14186,7 +14202,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String mcpApproveEnds(String client) {
-    return 'O acesso termina 15 minutos depois que $client o retirar, e na hora se você o revogar.';
+    return 'O acesso termina 15 minutos depois que $client o receber, e na hora se você o revogar.';
   }
 
   @override
@@ -14196,7 +14212,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mcpApproveHealthNote =>
-      'Dados do Apple Saúde ou do Health Connect nunca são compartilhados.';
+      'Dados do Apple Health ou do Health Connect nunca são compartilhados.';
 
   @override
   String get mcpApproveIrreversible =>
@@ -14533,8 +14549,9 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '$days dias',
     );
-    return '$kind: atrasado há $_temp0';
+    return '$kind: em atraso há $_temp0';
   }
 
   @override
@@ -14554,6 +14571,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '$days dias',
     );
     return '$kind: em $_temp0';
   }
@@ -14571,6 +14589,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '$days dias',
     );
     return 'A garantia termina em $_temp0';
   }
@@ -14721,10 +14740,11 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias',
-      one: '1 dia',
+      other: 'Próximos $days dias',
+      one: 'Próximo dia',
+      zero: 'Próximos $days dias',
     );
-    return 'Próximos $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -14732,10 +14752,11 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias',
-      one: '1 dia',
+      other: 'Últimos $days dias',
+      one: 'Último dia',
+      zero: 'Últimos $days dias',
     );
-    return 'Últimos $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -14750,6 +14771,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n registros ($topic)',
       one: '1 registro ($topic)',
+      zero: '$n registros ($topic)',
     );
     return '$_temp0';
   }
@@ -14813,7 +14835,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escolha o que você quer ver primeiro em Hoje. Se deixar vazio, Hoje usa a ordem geral.';
 
   @override
-  String get todayFocusAreaBills => 'Faturas';
+  String get todayFocusAreaBills => 'Contas';
 
   @override
   String get todayFocusAreaAppointments => 'Compromissos';
@@ -14841,7 +14863,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nehirAxisNow => 'Agora';
 
   @override
-  String get nehirAxisFuture => 'Em breve';
+  String get nehirAxisFuture => 'A seguir';
 
   @override
   String get nehirAxisDayEnd => 'Fim do dia';
@@ -14905,7 +14927,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nehirAiJournal => 'Diário com IA';
 
   @override
-  String get nehirZReport => 'Relatório Z';
+  String get nehirZReport => 'Z-Report';
 
   @override
   String get nehirQuickTooltip => 'Registro rápido';
@@ -15010,6 +15032,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count transações hoje',
       one: '1 transação hoje',
+      zero: '$count transações hoje',
     );
     return '$_temp0';
   }
@@ -15021,6 +15044,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count registros de saúde hoje',
       one: '1 registro de saúde hoje',
+      zero: '$count registros de saúde hoje',
     );
     return '$_temp0';
   }
@@ -15032,6 +15056,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count rotinas ativas',
       one: '1 rotina ativa',
+      zero: '$count rotinas ativas',
     );
     return '$_temp0';
   }
@@ -15084,6 +15109,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count dias com registros neste período',
       one: '1 dia com registros neste período',
+      zero: '$count dias com registros neste período',
     );
     return '$_temp0';
   }
@@ -15098,6 +15124,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Fonte: $count dias em comum',
       one: 'Fonte: 1 dia em comum',
+      zero: 'Fonte: $count dias em comum',
     );
     return '$_temp0';
   }
@@ -15200,13 +15227,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get lifeStringsInsights => 'Percepções';
+  String get lifeStringsInsights => 'Análises';
 
   @override
   String get lifeStringsPatternsTag => 'Padrão';
 
   @override
-  String get lifeStringsInsightTag => 'Percepção';
+  String get lifeStringsInsightTag => 'Análise';
 
   @override
   String get lifeStringsSuggestionTag => 'Sugestão';
@@ -15960,7 +15987,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatEditBulk =>
-      'Não excluo em massa. Indique um registro (ex.: “delete the last medication”) ou apague todos os dados em Ajustes. Não excluí nada.';
+      'Não excluo em massa. Indique um registro (ex.: “delete the last medication”) ou apague todos os dados em Configurações. Não excluí nada.';
 
   @override
   String get chatEditLastUntracked =>
@@ -15976,12 +16003,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String chatEditUnsupportedDelete(String kind) {
-    return 'Não posso excluir $kind pelo chat: ele é gravado em vários lugares e não pode ser revertido com segurança. Exclua-o na tela correspondente. Não alterei nada.';
+    return 'Não posso excluir este item ($kind) pelo chat: ele é gravado em vários lugares e não pode ser revertido com segurança. Exclua-o na tela correspondente. Não alterei nada.';
   }
 
   @override
   String chatEditUnsupportedFix(String kind) {
-    return 'Não posso corrigir $kind pelo chat: ele é gravado em vários lugares e não pode ser revertido com segurança. Corrija-o na tela correspondente. Não alterei nada.';
+    return 'Não posso corrigir este item ($kind) pelo chat: ele é gravado em vários lugares e não pode ser revertido com segurança. Corrija-o na tela correspondente. Não alterei nada.';
   }
 
   @override
@@ -16165,7 +16192,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não pode ser recuperado.';
+      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não é possível desfazer o envio.';
 
   @override
   String get consentAiGrant => 'Permitir o envio para a IA';
@@ -16377,7 +16404,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownAction =>
-      'Confira sua lista antes de repetir; ela pode já estar salva.';
+      'Confira sua lista antes de repetir; o registro pode já estar salvo.';
 
   @override
   String get appFailureStorageWhat =>
@@ -16570,7 +16597,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nehirAreaLife => 'Vida';
 
   @override
-  String get nehirAreaAssets => 'Bens';
+  String get nehirAreaAssets => 'Ativos';
 
   @override
   String get nehirKindExpense => 'Despesa';
@@ -16785,6 +16812,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Tente de novo em cerca de $seconds segundos.',
       one: 'Tente de novo em cerca de 1 segundo.',
+      zero: 'Tente de novo em cerca de $seconds segundos.',
     );
     return '$_temp0';
   }
@@ -16796,6 +16824,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Tente de novo em cerca de $minutes minutos.',
       one: 'Tente de novo em cerca de 1 minuto.',
+      zero: 'Tente de novo em cerca de $minutes minutos.',
     );
     return '$_temp0';
   }
@@ -17179,10 +17208,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyBubbleClose => 'Fechar sugestão';
 
   @override
-  String get storyOriginTitle => 'Das tuas palavras';
+  String get storyOriginTitle => 'Das suas palavras';
 
   @override
-  String get storyOriginSaid => 'Nas tuas palavras';
+  String get storyOriginSaid => 'Nas suas palavras';
 
   @override
   String get storyOriginFromSource => 'De uma fonte conectada';
@@ -17201,7 +17230,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyRoutineStateDone => 'Feito';
 
   @override
-  String get storyRoutineStateSkipped => 'Ignorado';
+  String get storyRoutineStateSkipped => 'Pulado';
 
   @override
   String get storyRoutineFreqDaily => 'Todos os dias';
@@ -17224,7 +17253,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyRoutineWhich =>
-      'Qual rotina? Nenhuma das tuas corresponde a estas palavras.';
+      'Qual rotina? Nenhuma das suas corresponde a estas palavras.';
 
   @override
   String get stripSave => 'Salvar';
@@ -17373,6 +17402,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Desfeito: $n registros foram removidos.',
       one: 'Desfeito: 1 registro foi removido.',
+      zero: 'Desfeito: $n registros foram removidos.',
     );
     return '$_temp0';
   }
@@ -17395,7 +17425,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String storyFinanceRulePreview(int matching, int already) {
-    return 'Movimentos salvos com estas palavras: $matching. Já nesta categoria: $already.';
+    return 'Transações salvas com estas palavras: $matching. Já nesta categoria: $already.';
   }
 
   @override
@@ -17405,7 +17435,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyFinanceRuleNewOnly =>
-      'Só os movimentos novos recebem esta categoria; os salvos não mudam.';
+      'Só as transações novas recebem esta categoria; as salvas não mudam.';
 
   @override
   String get storyFinanceRuleNoPreview =>
@@ -17417,7 +17447,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyFinanceRuleTooGeneral =>
-      'Diga uma loja ou uma palavra da nota; não se cria regra para todos os movimentos.';
+      'Diga uma loja ou uma palavra da nota; não se cria regra para todas as transações.';
 
   @override
   String storyBudgetTitle(String category, String amount) {
@@ -17426,11 +17456,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyBudgetLimitOnly =>
-      'Só o limite é salvo; seus gastos são contados a partir das suas movimentações.';
+      'Só o limite é salvo; seus gastos são contados a partir das suas transações.';
 
   @override
   String get storyBudgetMonthOnly =>
-      'Os orçamentos são mensais. Informe o valor do mês; nada é convertido por você.';
+      'Os orçamentos são mensais. Informe o valor do mês; não convertemos nada para você.';
 
   @override
   String storyBudgetExists(String category) {
@@ -17900,24 +17930,25 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count registros',
       one: '1 registro',
+      zero: '$count registros',
     );
     return 'Fontes: $_temp0';
   }
 
   @override
-  String get lifeTextFinTransactions => 'Movimentos';
+  String get lifeTextFinTransactions => 'Transações';
 
   @override
   String get lifeTextFinUpcomingTitle => 'Próximos pagamentos';
 
   @override
-  String get lifeTextFinTxDetailTitle => 'Movimento';
+  String get lifeTextFinTxDetailTitle => 'Transação';
 
   @override
   String get lifeTextFinLoadError => 'Não foi possível carregar.';
 
   @override
-  String get lifeTextFinSectionsLabel => 'Secções';
+  String get lifeTextFinSectionsLabel => 'Seções';
 
   @override
   String get lifeTextFinRulesRow => 'Regras de categorias';
@@ -17957,11 +17988,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextFinDueLogged(String title) {
-    return '$title foi registado.';
+    return '$title foi registrado.';
   }
 
   @override
-  String get lifeTextFinGoalsSection => 'Metas de poupança e investimento';
+  String get lifeTextFinGoalsSection => 'Metas de economia e investimento';
 
   @override
   String get lifeTextFinNoGoals => 'Ainda não há metas.';
@@ -17976,14 +18007,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextFinReflectText(String total, String top) {
-    return 'Esta semana gastaste $total; a maior parte foi em $top.';
+    return 'Esta semana você gastou $total; a maior parte foi em $top.';
   }
 
   @override
   String get lifeTextFinYesterday => 'Ontem';
 
   @override
-  String get lifeTextFinNoTxToday => 'Ainda não há movimentos hoje.';
+  String get lifeTextFinNoTxToday => 'Ainda não há transações hoje.';
 
   @override
   String lifeTextFinUpcomingHeader(String total) {
@@ -18005,6 +18036,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n pagamentos',
       one: '1 pagamento',
+      zero: 'nenhum pagamento',
     );
     return '$_temp0';
   }
@@ -18026,7 +18058,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get lifeTextFinNoTxMonth => 'Ainda não há movimentos este mês.';
+  String get lifeTextFinNoTxMonth => 'Ainda não há transações este mês.';
 
   @override
   String get lifeTextFinBudgetImpact => 'Efeito no orçamento';
@@ -18075,7 +18107,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lifeTextFinNoIncomeNote =>
-      'Não há receitas registadas este mês; não é possível calcular uma meta.';
+      'Não há receitas registradas este mês; não é possível calcular uma meta.';
 
   @override
   String get lifeTextFinAllAssigned => 'Todas as receitas estão atribuídas.';
@@ -18115,6 +18147,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n compras',
       one: '1 compra',
+      zero: '$n compras',
     );
     return '$_temp0';
   }
@@ -18126,7 +18159,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lifeTextFinNoCategoryTx =>
-      'Não há movimentos nesta categoria este mês.';
+      'Não há transações nesta categoria este mês.';
 
   @override
   String get lifeTextFinTotalGoalProgress => 'Progresso total das metas';
@@ -18138,6 +18171,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Média de $n metas',
       one: 'Média de 1 meta',
+      zero: 'Média de $n metas',
     );
     return '$_temp0';
   }
@@ -18171,6 +18205,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n ativos',
       one: '1 ativo',
+      zero: '$n ativos',
     );
     return '$_temp0';
   }
@@ -18204,7 +18239,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lifeTextFinValuesUserEntered =>
-      'Os valores baseiam-se no que introduziste.';
+      'Os valores se baseiam no que você informou.';
 
   @override
   String get lifeTextFinMonthlyTotal => 'Total mensal (aprox.)';
@@ -18214,14 +18249,15 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n subscrições · ≈ $yearly por ano',
-      one: '1 subscrição · ≈ $yearly por ano',
+      other: '$n assinaturas · ≈ $yearly por ano',
+      one: '1 assinatura · ≈ $yearly por ano',
+      zero: 'Nenhuma assinatura · ≈ $yearly por ano',
     );
     return '$_temp0';
   }
 
   @override
-  String get lifeTextFinNoSubs => 'Ainda não há subscrições.';
+  String get lifeTextFinNoSubs => 'Ainda não há assinaturas.';
 
   @override
   String get lifeTextFinDueBadge => 'Vence';
@@ -18238,31 +18274,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextFinPerYear => '/ano';
 
   @override
-  String get lifeTextFinanceRecordTitle => 'Registo financeiro';
+  String get lifeTextFinanceRecordTitle => 'Registro financeiro';
 
   @override
   String get lifeTextFinanceRecordTag => 'Como adicionar';
 
   @override
   String get lifeTextFinanceRecordHow =>
-      'Escreve a tua despesa ou receita no chat, por exemplo «Gastei 640 no supermercado». Podes juntar uma foto do recibo com o botão + do chat.';
+      'Escreva sua despesa ou receita no chat, por exemplo “Gastei 640 no supermercado”. Você pode adicionar uma foto do recibo com o botão + do chat.';
 
   @override
-  String get lifeTextFinanceRecordPendingTitle => 'Registos por concluir';
+  String get lifeTextFinanceRecordPendingTitle => 'Registros não concluídos';
 
   @override
   String get lifeTextFinanceRecordPendingNote =>
-      'Um registo anterior pode estar por concluir. Continua para o completar.';
+      'Um registro anterior pode não estar concluído. Continue para completá-lo.';
 
   @override
-  String get lifeTextFinanceRecordResume => 'Concluir registo';
+  String get lifeTextFinanceRecordResume => 'Concluir registro';
 
   @override
   String get lifeTextFinanceRulesScreenTitle => 'Regras de categorias';
 
   @override
   String get lifeTextFinanceRulesIntro =>
-      'Quando um movimento corresponde a uma regra, é colocado automaticamente nessa categoria. As regras são verificadas por ordem; ganha a primeira que corresponder.';
+      'Quando uma transação corresponde a uma regra, ela é colocada automaticamente nessa categoria. As regras são verificadas em ordem; vale a primeira que corresponder.';
 
   @override
   String lifeTextFinanceRulesActiveCount(int active, int total) {
@@ -18271,6 +18307,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$active de $total regras estão ativas',
       one: '$active de 1 regra está ativa',
+      zero: '$active de $total regras estão ativas',
     );
     return '$_temp0';
   }
@@ -18285,7 +18322,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextFinanceRulesOpEquals => 'é igual a';
 
   @override
-  String get lifeTextFinanceRulesOpStartsWith => 'começa por';
+  String get lifeTextFinanceRulesOpStartsWith => 'começa com';
 
   @override
   String get lifeTextFinanceRulesClearsCategory => 'remove a categoria';
@@ -18320,7 +18357,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get lifeTextAssetsHeroLabel => 'Os teus ativos';
+  String get lifeTextAssetsHeroLabel => 'Seus ativos';
 
   @override
   String lifeTextAssetsUpcomingJobs(int n) {
@@ -18329,6 +18366,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n tarefas próximas',
       one: '1 tarefa próxima',
+      zero: '$n tarefas próximas',
     );
     return '$_temp0';
   }
@@ -18346,6 +18384,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n tarefas',
       one: '1 tarefa',
+      zero: '$n tarefas',
     );
     return '$_temp0';
   }
@@ -18366,7 +18405,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextAssetsKvMileage => 'Quilometragem';
 
   @override
-  String get lifeTextAssetsInFinance => 'Registado em Finanças';
+  String get lifeTextAssetsInFinance => 'Registrado em Finanças';
 
   @override
   String get lifeTextAssetsNotFound => 'Ativo não encontrado.';
@@ -18376,7 +18415,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lifeTextAssetsGateBody =>
-      'Neste ecrã não se adicionam nem se editam ativos. Aqui só os vês; se tiveres uma dúvida, pergunta no chat.';
+      'Nesta tela não se adicionam nem se editam ativos. Aqui você só os vê; se tiver alguma dúvida, pergunte no chat.';
 
   @override
   String get lifeTextLifeCenterHeroLabel => 'Alinhamento diário · hoje';
@@ -18394,6 +18433,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n entradas',
       one: '1 entrada',
+      zero: '$n entradas',
     );
     return '$_temp0';
   }
@@ -18405,12 +18445,13 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n resultados',
       one: '1 resultado',
+      zero: '$n resultados',
     );
     return '$_temp0';
   }
 
   @override
-  String get lifeTextCatIntro => 'Como os teus registos são organizados.';
+  String get lifeTextCatIntro => 'Como seus registros são organizados.';
 
   @override
   String get lifeTextCatEmpty => 'Ainda não há categorias.';
@@ -18429,6 +18470,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n categorias',
       one: '1 categoria',
+      zero: 'nenhuma categoria',
     );
     return '$_temp0';
   }
@@ -18437,7 +18479,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextCatNotFound => 'Categoria não encontrada.';
 
   @override
-  String get lifeTextCatDelete => 'Eliminar categoria';
+  String get lifeTextCatDelete => 'Excluir categoria';
 
   @override
   String lifeTextCatRangeDays(int d) {
@@ -18446,33 +18488,33 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lifeTextArchivedIntro =>
-      'As categorias arquivadas ficam ocultas; os registos anteriores mantêm-se.';
+      'As categorias arquivadas ficam ocultas; os registros anteriores são mantidos.';
 
   @override
   String get lifeTextArchivedEmpty => 'Não há categorias arquivadas.';
 
   @override
-  String get lifeTextTrkIntro => 'O que acompanhas e as tuas metas.';
+  String get lifeTextTrkIntro => 'O que você acompanha e suas metas.';
 
   @override
   String lifeTextTrkPinned(int n, int max) {
-    return 'Afixados · $n / $max';
+    return 'Fixadas · $n / $max';
   }
 
   @override
   String get lifeTextTrkMenu => 'Opções';
 
   @override
-  String get lifeTextTrkDeletedTitle => 'Registos eliminados';
+  String get lifeTextTrkDeletedTitle => 'Registros excluídos';
 
   @override
-  String get lifeTextTrkDeletedEmpty => 'Não há registos eliminados.';
+  String get lifeTextTrkDeletedEmpty => 'Não há registros excluídos.';
 
   @override
   String get lifeTextTrkTarget => 'Meta';
 
   @override
-  String get lifeTextTrkLoadFailed => 'Não foi possível carregar os registos.';
+  String get lifeTextTrkLoadFailed => 'Não foi possível carregar os registros.';
 
   @override
   String get lifeTextEduWeekLabel => 'Esta semana · estudo';
@@ -18483,13 +18525,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lifeTextEduWeekHint =>
-      'O total semanal e a divisão por dias vão-se formando aqui à medida que registas estudo.';
+      'O total semanal e a divisão por dia vão se formando aqui à medida que você registra estudo.';
 
   @override
   String get lifeTextEduTodayTitle => 'Estudo de hoje';
 
   @override
-  String get lifeTextEduTodayEmpty => 'Hoje não há estudo registado.';
+  String get lifeTextEduTodayEmpty => 'Nenhum estudo registrado hoje.';
 
   @override
   String lifeTextEduTodayTotal(String duration) {
@@ -18521,6 +18563,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Em curso · $n cursos',
       one: 'Em curso · 1 curso',
+      zero: 'Em curso · nenhum curso',
     );
     return '$_temp0';
   }
@@ -18530,8 +18573,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'A ler · $n livros',
-      one: 'A ler · 1 livro',
+      other: 'Lendo · $n livros',
+      one: 'Lendo · 1 livro',
+      zero: 'Lendo · nenhum livro',
     );
     return '$_temp0';
   }
@@ -18540,15 +18584,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextEduTypeOnline => 'Curso online';
 
   @override
-  String get lifeTextEduTypeSelfStudy => 'Estudo autónomo';
+  String get lifeTextEduTypeSelfStudy => 'Estudo autônomo';
 
   @override
   String get lifeTextEduFocusNoCourses =>
-      'Ainda não há uma disciplina para registar tempo de foco. Adiciona no chat um registo de estudo com o nome de uma disciplina e poderás escolhê-la aqui.';
+      'Ainda não há uma matéria para registrar tempo de foco. Adicione no chat um registro de estudo com o nome de uma matéria e você poderá escolhê-la aqui.';
 
   @override
   String lifeTextEduFocusSessionDots(int done, int total) {
-    return '$done de $total rondas concluídas';
+    return '$done de $total rodadas concluídas';
   }
 
   @override
@@ -18558,6 +18602,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     return '$_temp0';
   }
@@ -18570,18 +18615,19 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Estudo planeado em $n cursos',
-      one: 'Estudo planeado em 1 curso',
+      other: 'Estudo planejado em $n cursos',
+      one: 'Estudo planejado em 1 curso',
+      zero: 'Estudo planejado em $n cursos',
     );
     return '$_temp0';
   }
 
   @override
-  String get lifeTextEduPlanEmpty => 'Não há plano semanal guardado.';
+  String get lifeTextEduPlanEmpty => 'Não há plano semanal salvo.';
 
   @override
   String lifeTextEduReviewVsPlan(String done, String planned) {
-    return '$done estudado de $planned planeado';
+    return '$done estudado de $planned planejado';
   }
 
   @override
@@ -18596,7 +18642,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextEduReviewSubjects => 'Por disciplina';
 
   @override
-  String get lifeTextEduReviewEmpty => 'Não há estudo registado esta semana.';
+  String get lifeTextEduReviewEmpty => 'Não há estudo registrado esta semana.';
 
   @override
   String lifeTextEduSubjectOf(String done, String planned) {
@@ -18632,7 +18678,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextEduAnalyticsBestDay(String day, int minutes) {
-    return 'Estudas mais ao $day, cerca de $minutes min por dia.';
+    return 'O dia em que você mais estuda é $day, cerca de $minutes min por dia.';
   }
 
   @override
@@ -18640,14 +18686,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lifeTextEduAnalyticsEmpty =>
-      'Não há estudo registado nos últimos 30 dias.';
+      'Não há estudo registrado nos últimos 30 dias.';
 
   @override
   String get lifeTextEduHistoryHeatmap => 'Mapa de consistência';
 
   @override
   String lifeTextEduHistoryHeatSummary(int days, String top) {
-    return 'Estudaste em $days dos últimos 90 dias; dia mais ativo: $top.';
+    return 'Você estudou em $days dos últimos 90 dias; dia mais ativo: $top.';
   }
 
   @override
@@ -18660,19 +18706,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextEduHistoryYesterday => 'Ontem';
 
   @override
-  String get lifeTextEduHistoryEmpty => 'Ainda não há estudo registado.';
+  String get lifeTextEduHistoryEmpty => 'Ainda não há estudo registrado.';
 
   @override
   String get lifeTextEduRoutineTitle => 'Rotina semanal';
 
   @override
-  String get lifeTextEduRoutineNone => 'Não há rotina semanal guardada.';
+  String get lifeTextEduRoutineNone => 'Não há rotina semanal salva.';
 
   @override
   String get lifeTextEduRoutineDayEmpty => 'Sem blocos para este dia.';
 
   @override
-  String get lifeTextStudyChatAdd => 'Adicionar um registo de estudo no chat';
+  String get lifeTextStudyChatAdd => 'Adicionar um registro de estudo no chat';
 
   @override
   String get lifeTextProgramDaysSection => 'Dias';
@@ -18689,7 +18735,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lifeTextProgramChatNote =>
-      'Podes fazer perguntas sobre os programas no chat.';
+      'Você pode fazer perguntas sobre os programas no chat.';
 
   @override
   String lifeTextProgramDuration(int days) {
@@ -18698,6 +18744,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '$days dias',
     );
     return '$_temp0';
   }
@@ -18714,6 +18761,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$done/$total dias concluídos',
       one: '$done/1 dia concluído',
+      zero: '$done/$total dias concluídos',
     );
     return '$_temp0';
   }
@@ -18725,7 +18773,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextProgramWeekLetter(int week) {
-    return 'Semana $week · A tua carta';
+    return 'Semana $week · Sua carta';
   }
 
   @override
@@ -18748,27 +18796,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextProgramStartedSnack(String name) {
-    return '«$name» foi iniciado.';
+    return '“$name” foi iniciado.';
   }
 
   @override
   String lifeTextProgramResumedSnack(String name) {
-    return '«$name» foi retomado.';
+    return '“$name” foi retomado.';
   }
 
   @override
   String lifeTextProgramPausedSnack(String name) {
-    return '«$name» está em pausa. Podes retomar quando quiseres.';
+    return '“$name” está em pausa. Você pode retomar quando quiser.';
   }
 
   @override
   String lifeTextProgramRestartedSnack(String name) {
-    return '«$name» foi reiniciado.';
+    return '“$name” foi reiniciado.';
   }
 
   @override
   String lifeTextProgramStoppedSnack(String name) {
-    return '«$name» foi interrompido.';
+    return '“$name” foi interrompido.';
   }
 
   @override
@@ -18783,6 +18831,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Dia $day concluído · $count rotinas adicionadas.',
       one: 'Dia $day concluído · 1 rotina adicionada.',
+      zero: 'Dia $day concluído · $count rotinas adicionadas.',
     );
     return '$_temp0';
   }
@@ -18792,7 +18841,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextProgramAbandonBody(String name) {
-    return '«$name» vai parar. O teu progresso é mantido e podes começar de novo.';
+    return '“$name” vai parar. Seu progresso é mantido e você pode começar de novo.';
   }
 
   @override
@@ -18800,20 +18849,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextProgramPausedNote(String name) {
-    return '«$name» está em pausa. Ao retomar, continua de onde ficaste.';
+    return '“$name” está em pausa. Ao retomar, continua de onde você parou.';
   }
 
   @override
   String get lifeTextProgramRoutineAsk =>
-      'O programa terminou. Podes fazer perguntas no chat.';
+      'O programa terminou. Você pode fazer perguntas no chat.';
 
   @override
   String lifeTextProgramSkippedDays(int missed) {
     String _temp0 = intl.Intl.pluralLogic(
       missed,
       locale: localeName,
-      other: '$missed dias saltados',
-      one: '1 dia saltado',
+      other: '$missed dias pulados',
+      one: '1 dia pulado',
+      zero: '$missed dias pulados',
     );
     return '$_temp0';
   }
@@ -18825,6 +18875,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$n metas',
       one: '1 meta',
+      zero: '$n metas',
     );
     return '$_temp0';
   }
@@ -18835,15 +18886,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get lifeTextAssetsNearestToday => 'O mais próximo é hoje';
+  String get lifeTextAssetsNearestToday => 'a mais próxima é hoje';
 
   @override
   String lifeTextAssetsNearestInDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'O mais próximo em $days dias',
-      one: 'O mais próximo em 1 dia',
+      other: 'a mais próxima em $days dias',
+      one: 'a mais próxima em 1 dia',
+      zero: 'a mais próxima em $days dias',
     );
     return '$_temp0';
   }
@@ -18867,13 +18919,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextAssetsDetailInfo => 'Detalhes';
 
   @override
-  String get lifeTextCatStateArchived => 'Arquivado';
+  String get lifeTextCatStateArchived => 'Arquivada';
 
   @override
-  String get lifeTextCatEntryCount => 'Número de registos';
+  String get lifeTextCatEntryCount => 'Número de registros';
 
   @override
-  String get lifeTextTrkArchived => 'Arquivado';
+  String get lifeTextTrkArchived => 'Arquivada';
 
   @override
   String get lifeTextTrkEmptyArchived => 'Não há medições arquivadas.';
@@ -18894,7 +18946,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lifeTextEduPlanCoursesLabel => 'Cursos';
 
   @override
-  String get lifeTextEduReviewPlanned => 'Planeado';
+  String get lifeTextEduReviewPlanned => 'Planejado';
 
   @override
   String get lifeTextEduAnalyticsStreak => 'Sequência';
@@ -19463,7 +19515,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String stripProblemAsked(String field) {
-    return '$field ainda não foi informado. Toque para informar.';
+    return 'Falta informar: $field. Toque para preencher.';
   }
 
   @override
@@ -19483,7 +19535,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String stripProblemTooLong(String field) {
-    return '$field está longo demais. Encurte.';
+    return '$field: texto longo demais. Encurte.';
   }
 
   @override
@@ -19537,6 +19589,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count anos',
       one: '1 ano',
+      zero: '$count anos',
     );
     return '$_temp0';
   }
@@ -19562,6 +19615,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString passos',
       one: '1 passo',
+      zero: '$countString passos',
     );
     return '$_temp0';
   }
@@ -19577,6 +19631,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString xícaras',
       one: '1 xícara',
+      zero: '$countString xícaras',
     );
     return '$_temp0';
   }
@@ -19607,6 +19662,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$countString unidades',
       one: '1 unidade',
+      zero: '$countString unidades',
     );
     return '$_temp0';
   }
@@ -19639,7 +19695,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyFinanceRuleNoMovements =>
-      'Suas movimentações não podem ser lidas aqui, então esta regra não tem prévia. Nada é salvo.';
+      'Suas transações não podem ser lidas aqui, então esta regra não tem prévia. Nada é salvo.';
 
   @override
   String get stripSourceBank => 'seu extrato bancário';
@@ -19675,6 +19731,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count anos',
       one: '1 ano',
+      zero: '$count anos',
     );
     return '$_temp0';
   }
@@ -20278,8 +20335,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mais $count áreas aparecerão aqui quando você usá-las',
-      one: 'Mais 1 área aparecerá aqui quando você usá-la',
+      other: 'Mais $count áreas aparecerão aqui quando você as usar',
+      one: 'Mais 1 área aparecerá aqui quando você a usar',
+      zero: 'Mais $count áreas aparecerão aqui quando você as usar',
     );
     return '$_temp0';
   }
@@ -20390,7 +20448,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get ritualOffSaid =>
-      'As perguntas da manhã e da noite estão desativadas. Você pode ativá-las em Ajustes.';
+      'As perguntas da manhã e da noite estão desativadas. Você pode ativá-las em Configurações.';
 
   @override
   String get ritualChoiceNotKept =>
@@ -20634,7 +20692,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get rutinStringsRoutineMarkedDone => 'Concluída';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => 'Insights das rotinas';
+  String get rutinStringsRoutinesInsightsLink => 'Análises das rotinas';
 
   @override
   String get rutinStringsRoutinesEmptyTitle => 'Nenhuma rotina ainda';
@@ -20647,10 +20705,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get rutinStringsRoutinesCountSuffix => 'rotinas';
 
   @override
-  String get rutinStringsInsightsTitle => 'Insights das rotinas';
+  String get rutinStringsInsightsTitle => 'Análises das rotinas';
 
   @override
-  String get rutinStringsInsightsConsistency => 'Consistência';
+  String get rutinStringsInsightsConsistency => 'Constância';
 
   @override
   String get rutinStringsInsightsConsistencyCaption =>
@@ -21000,7 +21058,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get brainTopBarLabel => 'Brain';
 
   @override
-  String get brainCrossPatternsHero => 'Cruze padrões.';
+  String get brainCrossPatternsHero => 'Padrões cruzados.';
 
   @override
   String get appFailureDetailsLabel => 'Detalhes';
@@ -21128,6 +21186,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count registros',
       one: '1 registro',
+      zero: '$count registros',
     );
     return '$_temp0';
   }
@@ -21139,6 +21198,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'em $count dias',
       one: 'em 1 dia',
+      zero: 'em $count dias',
     );
     return '$_temp0';
   }
@@ -21160,6 +21220,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count registros marcados como não ocorreu, contados como 0',
       one: '1 registro marcado como não ocorreu, contado como 0',
+      zero: '$count registros marcados como não ocorreu, contados como 0',
     );
     return '$_temp0';
   }
@@ -21199,6 +21260,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count registros',
       one: '1 registro',
+      zero: '$count registros',
     );
     return 'Fontes: $_temp0';
   }
@@ -21210,6 +21272,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'mais $count registros não listados',
       one: 'mais 1 registro não listado',
+      zero: 'mais $count registros não listados',
     );
     return '$_temp0';
   }
@@ -21513,7 +21576,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get captureTypeMood => 'Humor';
 
   @override
-  String get captureTypeBill => 'Fatura';
+  String get captureTypeBill => 'Conta';
 
   @override
   String get captureTypeAppointment => 'Compromisso';
@@ -21717,7 +21780,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get aiReportSubtitle =>
-      'Sinalize uma resposta de IA incorreta ou inadequada. Sua denúncia fica salva neste dispositivo; você também pode enviá-la ao suporte por e-mail.';
+      'Sinalize uma resposta de IA incorreta ou inadequada. Seu relato fica salvo neste dispositivo; você também pode enviá-lo ao suporte por e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Incorreto';
@@ -21953,10 +22016,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainZReportMicDenied =>
-      'O acesso ao microfone foi negado, então a gravação não começou. Para permitir, abra os Ajustes, vá nas permissões deste app e ative o microfone — ou escreva seu dia abaixo.';
+      'O acesso ao microfone foi negado, então a gravação não começou. Para permitir, abra as Configurações, vá às permissões deste app e ative o microfone — ou escreva seu dia abaixo.';
 
   @override
-  String get brainZReportMicOpenSettings => 'Abrir ajustes';
+  String get brainZReportMicOpenSettings => 'Abrir configurações';
 
   @override
   String get brainZReportPhotoPrompt =>
@@ -21974,7 +22037,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get brainZReportAbsentValue => 'não aconteceu';
 
   @override
-  String get brainZReportTopBar => 'Relatório Z';
+  String get brainZReportTopBar => 'Z-Report';
 
   @override
   String get brainZReportTitle => 'Processe seu dia no Brain';
@@ -21984,7 +22047,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'À noite, descreva seu dia em algumas frases — o Brain aprende apenas com os SEUS dados, que ficam no dispositivo. Se você usar a IA online para processá-los, somente o texto que você aprova é enviado.';
 
   @override
-  String get brainZReportVoiceSection => '🎙 RELATO POR VOZ';
+  String get brainZReportVoiceSection => '🎙 RELATÓRIO POR VOZ';
 
   @override
   String get brainZReportVoiceDesc =>
@@ -22019,7 +22082,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainZReportNoMetrics =>
-      'Ainda não foi possível extrair algo mensurável deste relato.';
+      'Ainda não foi possível extrair algo mensurável deste relatório.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -22152,7 +22215,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get saglikDetayStringsAnalysisCountWord => 'insights';
+  String get saglikDetayStringsAnalysisCountWord => 'análises';
 
   @override
   String get saglikDetayStringsSeverityAlert => 'Alerta';
@@ -22387,7 +22450,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Ainda não há dados. Faça seu primeiro registro.';
 
   @override
-  String get healthRoleCoach => 'TREINADOR';
+  String get healthRoleCoach => 'SEU COACH';
 
   @override
   String get brainMetricWater => 'Água';
@@ -22642,7 +22705,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get educationTaskDetailNoEstimate => 'Sem estimativa';
 
   @override
-  String get educationTaskDetailCompleted => 'Concluído';
+  String get educationTaskDetailCompleted => 'Concluída';
 
   @override
   String get educationTaskDetailInProgress => 'Em andamento';
@@ -23378,7 +23441,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Os dados de uso são calculados a partir dos extratos bancários salvos e da frequência com que você abre o app.';
 
   @override
-  String get financeSubsUnusedBadge => 'Não utilizado';
+  String get financeSubsUnusedBadge => 'Não utilizada';
 
   @override
   String get healthTopBarLabel => 'Áreas · Saúde';
@@ -24819,13 +24882,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeGoalPriority => 'Prioridade';
 
   @override
-  String get lifeGoalPriorityLow => 'Baixo';
+  String get lifeGoalPriorityLow => 'Baixa';
 
   @override
-  String get lifeGoalPriorityMedium => 'Médio';
+  String get lifeGoalPriorityMedium => 'Média';
 
   @override
-  String get lifeGoalPriorityHigh => 'Alto';
+  String get lifeGoalPriorityHigh => 'Alta';
 
   @override
   String get lifeGoalPriorityCritical => 'Crítica';
@@ -25271,7 +25334,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get miscProgramCompleteToday => 'Concluir hoje';
 
   @override
-  String get miscProgramFinishedBadge => 'CONCLUÍDAS';
+  String get miscProgramFinishedBadge => 'CONCLUÍDO';
 
   @override
   String miscProgramDaysCompleted(Object days) {
@@ -25403,7 +25466,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get miscWeeklyTopBarLabel => 'Vida · Reflexão';
 
   @override
-  String get miscWeeklyTitle => 'Relatório Z';
+  String get miscWeeklyTitle => 'Z-Report';
 
   @override
   String get miscWeeklySectionEssence => 'ESSÊNCIA DESTA SEMANA';
@@ -26092,7 +26155,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get routinesKindTargetByDate => 'Por data';
 
   @override
-  String get routinesKindAvoid => 'Sair';
+  String get routinesKindAvoid => 'Abandono';
 
   @override
   String get routinesHealthSourceSteps => 'Passos';
@@ -26207,7 +26270,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get routinesReminderUseSuggestion => 'Usar';
 
   @override
-  String get routinesCriticalLabel => 'Rotina essencial';
+  String get routinesCriticalLabel => 'Rotina crítica';
 
   @override
   String get routinesCriticalSub =>
@@ -26546,19 +26609,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get syncBackupsTitle => 'Cópias de sincronização';
+  String get syncBackupsTitle => 'Backups da sincronização';
 
   @override
   String get syncBackupsIntro =>
-      'Antes de cada nova sincronização, as alterações não enviadas e os registos retidos são guardados neste dispositivo. Restaurar volta a escrevê-los e a enviá-los; a cópia permanece.';
+      'Antes de cada ressincronização, as alterações não enviadas e os registros retidos são salvos neste dispositivo. Ao restaurar, eles são gravados de volta e enviados novamente; o backup permanece.';
 
   @override
   String get syncBackupsEmpty =>
-      'Ainda não há cópias. Uma aparecerá na primeira vez que sincronizar de novo.';
+      'Ainda não há backups. Um aparecerá aqui na primeira vez que você ressincronizar.';
 
   @override
   String syncBackupsRunTitle(Object count, Object when) {
-    return '$when · $count registos';
+    return '$when · $count registros';
   }
 
   @override
@@ -26571,19 +26634,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored registos restaurados, $skipped ignorados (eliminados definitivamente ou sem a sua medição).';
+    return '$restored registros restaurados, $skipped ignorados (excluídos definitivamente ou sem a medição correspondente).';
   }
 
   @override
   String get syncBackupsConfirmBody =>
-      'Restaurar substitui a versão atual destes registos neste dispositivo e, após a sincronização, nos teus outros dispositivos. Continuar?';
+      'Restaurar substitui a versão atual destes registros neste dispositivo e, após a sincronização, nos seus outros dispositivos. Continuar?';
 
   @override
-  String get settingsSyncBackupsRowTitle => 'Cópias de sincronização';
+  String get settingsSyncBackupsRowTitle => 'Backups da sincronização';
 
   @override
   String get settingsSyncBackupsRowSub =>
-      'Registos guardados antes de sincronizar de novo';
+      'Registros salvos antes de ressincronizar';
 
   @override
   String get settingsSyncQuotaSnack =>
@@ -26914,7 +26977,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Esquecer tudo? Os padrões aprendidos não voltarão sozinhos.';
+      'Esquecer tudo o que a memória guardou? Os padrões aprendidos não voltarão sozinhos.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -26925,7 +26988,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mentorNoticeBody =>
-      'Há uma observação a partir dos seus registros. Abra o app e veja em “Percepções”.';
+      'Há uma observação a partir dos seus registros. Abra o app e veja em “Análises”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Aviso do mentor';
@@ -27881,7 +27944,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String routinesCountShown(Object base, Object shown) {
-    return '$base · $shown exibidos';
+    return '$base · $shown exibidas';
   }
 
   @override
@@ -29710,7 +29773,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthEmptyLogCta => 'Adicionar registro';
 
   @override
-  String get chronicTitle => 'Acompanhamento de condições crônicas';
+  String get chronicTitle => 'Condições crônicas';
 
   @override
   String get chronicIntro =>
@@ -29744,7 +29807,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Ainda não há exames de sangue registrados. Toque para adicionar seu primeiro painel.';
 
   @override
-  String get healthChronicRowTitle => 'Acompanhamento de condições crônicas';
+  String get healthChronicRowTitle => 'Condições crônicas';
 
   @override
   String get healthChronicRowSub =>
@@ -29929,6 +29992,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count refeições',
       one: '1 refeição',
+      zero: '$count refeições',
     );
     return '$_temp0';
   }
@@ -30487,13 +30551,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthTrainingDurationMin => 'Duração (min)';
 
   @override
-  String get healthTrainingIntensityLow => 'Baixo';
+  String get healthTrainingIntensityLow => 'Baixa';
 
   @override
-  String get healthTrainingIntensityModerate => 'Moderado';
+  String get healthTrainingIntensityModerate => 'Moderada';
 
   @override
-  String get healthTrainingIntensityHigh => 'Alto';
+  String get healthTrainingIntensityHigh => 'Alta';
 
   @override
   String get healthTrainingNotes => 'Notas';
@@ -30767,7 +30831,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String healthStressPss10Completed(String date) {
-    return 'Concluída em: $date';
+    return 'Concluído em: $date';
   }
 
   @override
@@ -30894,7 +30958,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthTimelinePreventiveTitle => 'Exames preventivos';
 
   @override
-  String get healthTimelineDueOverdue => 'No prazo / Atrasados';
+  String get healthTimelineDueOverdue => 'A fazer agora / Atrasados';
 
   @override
   String get healthTimelineUpcoming => 'Próximos';
@@ -30960,10 +31024,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get trackersAddTooltip => 'Adicionar medição';
 
   @override
-  String get trackersSegmentActive => 'Ativo';
+  String get trackersSegmentActive => 'Ativas';
 
   @override
-  String get trackersSegmentArchived => 'Arquivados';
+  String get trackersSegmentArchived => 'Arquivadas';
 
   @override
   String get trackersEmptyActive => 'Ainda não há medições.';
@@ -30987,7 +31051,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get trackersMenuMoveDown => 'Mover fixado para baixo';
 
   @override
-  String get trackersMenuArchive => 'Arquivo';
+  String get trackersMenuArchive => 'Arquivar';
 
   @override
   String get trackersMenuUnarchive => 'Desarquivar';
@@ -31492,10 +31556,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get searchAllCategories => 'Todas as categorias';
 
   @override
-  String get searchCategoryArchived => 'Arquivados';
+  String get searchCategoryArchived => 'Arquivada';
 
   @override
-  String get searchCategoryActive => 'Ativo';
+  String get searchCategoryActive => 'Ativa';
 
   @override
   String get searchErrorTitle => 'Falha ao carregar a busca';
@@ -32191,12 +32255,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
-    return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando o celular foi copiado ou trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações. Ou configure este celular novamente a partir de um backup criptografado do computador.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
+    return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando foi feito o backup do celular ou quando ele foi trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações. Ou configure este celular novamente a partir de um backup criptografado do computador.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
   }
 
   @override
   String sysRecoveryKeyMissingBodyAndroid(String feature) {
-    return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando o celular foi copiado ou trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
+    return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando foi feito o backup do celular ou quando ele foi trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
   }
 
   @override
@@ -32454,19 +32518,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get brainMoodScaleVeryGood => 'muito bem';
 
   @override
-  String get brainEnergyScaleVeryLow => 'muito baixo';
+  String get brainEnergyScaleVeryLow => 'muito baixa';
 
   @override
-  String get brainEnergyScaleLow => 'baixo';
+  String get brainEnergyScaleLow => 'baixa';
 
   @override
-  String get brainEnergyScaleMedium => 'médio';
+  String get brainEnergyScaleMedium => 'média';
 
   @override
-  String get brainEnergyScaleHigh => 'alto';
+  String get brainEnergyScaleHigh => 'alta';
 
   @override
-  String get brainEnergyScaleVeryHigh => 'muito alto';
+  String get brainEnergyScaleVeryHigh => 'muito alta';
 
   @override
   String get brainCycleSaveFailed =>
@@ -32732,6 +32796,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count exames preventivos pendentes',
       one: '1 exame preventivo pendente',
+      zero: '$count exames preventivos pendentes',
     );
     return '$_temp0';
   }
@@ -32744,6 +32809,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       other:
           'Você tem $count exames preventivos que podem precisar de agendamento.',
       one: 'Você tem 1 exame preventivo que pode precisar de agendamento.',
+      zero:
+          'Você tem $count exames preventivos que podem precisar de agendamento.',
     );
     return '$_temp0';
   }
@@ -32966,7 +33033,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get paywallLabelCrossDomain => 'Análises entre áreas';
 
   @override
-  String get paywallLabelZReport => 'Relatório Z';
+  String get paywallLabelZReport => 'Z-Report';
 
   @override
   String unitMinutesShort(String value) {
@@ -32992,7 +33059,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get routineTypeAvoidLabel => 'Sair';
+  String get routineTypeAvoidLabel => 'Abandono';
 
   @override
   String get bloodCategoryHematology => 'Hematologia';
@@ -33427,6 +33494,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count ativos',
       one: '1 ativo',
+      zero: '$count ativos',
     );
     return '$_temp0';
   }
@@ -33438,6 +33506,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count vencimentos',
       one: '1 vencimento',
+      zero: '$count vencimentos',
     );
     return '$_temp0';
   }
@@ -33573,6 +33642,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'em $days dias',
       one: 'em 1 dia',
+      zero: 'em $days dias',
     );
     return '$_temp0';
   }
@@ -33584,6 +33654,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'faltam $km km',
       one: 'falta 1 km',
+      zero: 'faltam $km km',
     );
     return '$_temp0';
   }
@@ -34029,6 +34100,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count aulas',
       one: '1 aula',
+      zero: '$count aulas',
     );
     return '$_temp0';
   }
@@ -34040,6 +34112,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count rotinas',
       one: '1 rotina',
+      zero: '$count rotinas',
     );
     return '$_temp0';
   }
@@ -34051,6 +34124,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count treinos',
       one: '1 treino',
+      zero: '$count treinos',
     );
     return '$_temp0';
   }
@@ -34257,7 +34331,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado, o texto não pode ser recuperado. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
+    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
   }
 
   @override
@@ -34583,7 +34657,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mcpRevokeWaiting =>
-      'Encerrado neste celular. O servidor será avisado assim que for possível alcançá-lo.';
+      'Encerrada neste celular. O servidor será avisado assim que for possível alcançá-lo.';
 
   @override
   String get mcpRevoke => 'Revogar';
@@ -34634,7 +34708,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String mcpApproveEnds(String client) {
-    return 'O acesso termina 15 minutos depois que $client o retirar, e na hora se você o revogar.';
+    return 'O acesso termina 15 minutos depois que $client o receber, e na hora se você o revogar.';
   }
 
   @override
@@ -34644,7 +34718,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mcpApproveHealthNote =>
-      'Dados do Apple Saúde ou do Health Connect nunca são compartilhados.';
+      'Dados do Apple Health ou do Health Connect nunca são compartilhados.';
 
   @override
   String get mcpApproveIrreversible =>
@@ -34981,8 +35055,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '$days dias',
     );
-    return '$kind: atrasado há $_temp0';
+    return '$kind: em atraso há $_temp0';
   }
 
   @override
@@ -35002,6 +35077,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '$days dias',
     );
     return '$kind: em $_temp0';
   }
@@ -35019,6 +35095,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '$days dias',
     );
     return 'A garantia termina em $_temp0';
   }
@@ -35169,10 +35246,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias',
-      one: '1 dia',
+      other: 'Próximos $days dias',
+      one: 'Próximo dia',
+      zero: 'Próximos $days dias',
     );
-    return 'Próximos $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -35180,10 +35258,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days dias',
-      one: '1 dia',
+      other: 'Últimos $days dias',
+      one: 'Último dia',
+      zero: 'Últimos $days dias',
     );
-    return 'Últimos $_temp0';
+    return '$_temp0';
   }
 
   @override
@@ -35198,6 +35277,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n registros ($topic)',
       one: '1 registro ($topic)',
+      zero: '$n registros ($topic)',
     );
     return '$_temp0';
   }
@@ -35261,7 +35341,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Escolha o que você quer ver primeiro em Hoje. Se deixar vazio, Hoje usa a ordem geral.';
 
   @override
-  String get todayFocusAreaBills => 'Faturas';
+  String get todayFocusAreaBills => 'Contas';
 
   @override
   String get todayFocusAreaAppointments => 'Compromissos';
@@ -35289,7 +35369,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nehirAxisNow => 'Agora';
 
   @override
-  String get nehirAxisFuture => 'Em breve';
+  String get nehirAxisFuture => 'A seguir';
 
   @override
   String get nehirAxisDayEnd => 'Fim do dia';
@@ -35353,7 +35433,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nehirAiJournal => 'Diário com IA';
 
   @override
-  String get nehirZReport => 'Relatório Z';
+  String get nehirZReport => 'Z-Report';
 
   @override
   String get nehirQuickTooltip => 'Registro rápido';
@@ -35458,6 +35538,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count transações hoje',
       one: '1 transação hoje',
+      zero: '$count transações hoje',
     );
     return '$_temp0';
   }
@@ -35469,6 +35550,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count registros de saúde hoje',
       one: '1 registro de saúde hoje',
+      zero: '$count registros de saúde hoje',
     );
     return '$_temp0';
   }
@@ -35480,6 +35562,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count rotinas ativas',
       one: '1 rotina ativa',
+      zero: '$count rotinas ativas',
     );
     return '$_temp0';
   }
@@ -35532,6 +35615,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count dias com registros neste período',
       one: '1 dia com registros neste período',
+      zero: '$count dias com registros neste período',
     );
     return '$_temp0';
   }
@@ -35546,6 +35630,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'Fonte: $count dias em comum',
       one: 'Fonte: 1 dia em comum',
+      zero: 'Fonte: $count dias em comum',
     );
     return '$_temp0';
   }
@@ -35648,13 +35733,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get lifeStringsInsights => 'Percepções';
+  String get lifeStringsInsights => 'Análises';
 
   @override
   String get lifeStringsPatternsTag => 'Padrão';
 
   @override
-  String get lifeStringsInsightTag => 'Percepção';
+  String get lifeStringsInsightTag => 'Análise';
 
   @override
   String get lifeStringsSuggestionTag => 'Sugestão';
@@ -36408,7 +36493,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get chatEditBulk =>
-      'Não excluo em massa. Indique um registro (ex.: “delete the last medication”) ou apague todos os dados em Ajustes. Não excluí nada.';
+      'Não excluo em massa. Indique um registro (ex.: “delete the last medication”) ou apague todos os dados em Configurações. Não excluí nada.';
 
   @override
   String get chatEditLastUntracked =>
@@ -36424,12 +36509,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String chatEditUnsupportedDelete(String kind) {
-    return 'Não posso excluir $kind pelo chat: ele é gravado em vários lugares e não pode ser revertido com segurança. Exclua-o na tela correspondente. Não alterei nada.';
+    return 'Não posso excluir este item ($kind) pelo chat: ele é gravado em vários lugares e não pode ser revertido com segurança. Exclua-o na tela correspondente. Não alterei nada.';
   }
 
   @override
   String chatEditUnsupportedFix(String kind) {
-    return 'Não posso corrigir $kind pelo chat: ele é gravado em vários lugares e não pode ser revertido com segurança. Corrija-o na tela correspondente. Não alterei nada.';
+    return 'Não posso corrigir este item ($kind) pelo chat: ele é gravado em vários lugares e não pode ser revertido com segurança. Corrija-o na tela correspondente. Não alterei nada.';
   }
 
   @override
@@ -36613,7 +36698,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get consentAiBody =>
-      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não pode ser recuperado.';
+      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não é possível desfazer o envio.';
 
   @override
   String get consentAiGrant => 'Permitir o envio para a IA';
@@ -36825,7 +36910,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get appFailureOutcomeUnknownAction =>
-      'Confira sua lista antes de repetir; ela pode já estar salva.';
+      'Confira sua lista antes de repetir; o registro pode já estar salvo.';
 
   @override
   String get appFailureStorageWhat =>
@@ -37018,7 +37103,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nehirAreaLife => 'Vida';
 
   @override
-  String get nehirAreaAssets => 'Bens';
+  String get nehirAreaAssets => 'Ativos';
 
   @override
   String get nehirKindExpense => 'Despesa';
@@ -37233,6 +37318,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'Tente de novo em cerca de $seconds segundos.',
       one: 'Tente de novo em cerca de 1 segundo.',
+      zero: 'Tente de novo em cerca de $seconds segundos.',
     );
     return '$_temp0';
   }
@@ -37244,6 +37330,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'Tente de novo em cerca de $minutes minutos.',
       one: 'Tente de novo em cerca de 1 minuto.',
+      zero: 'Tente de novo em cerca de $minutes minutos.',
     );
     return '$_temp0';
   }
@@ -37627,10 +37714,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get storyBubbleClose => 'Fechar sugestão';
 
   @override
-  String get storyOriginTitle => 'Das tuas palavras';
+  String get storyOriginTitle => 'Das suas palavras';
 
   @override
-  String get storyOriginSaid => 'Nas tuas palavras';
+  String get storyOriginSaid => 'Nas suas palavras';
 
   @override
   String get storyOriginFromSource => 'De uma fonte conectada';
@@ -37649,7 +37736,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get storyRoutineStateDone => 'Feito';
 
   @override
-  String get storyRoutineStateSkipped => 'Ignorado';
+  String get storyRoutineStateSkipped => 'Pulado';
 
   @override
   String get storyRoutineFreqDaily => 'Todos os dias';
@@ -37672,7 +37759,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyRoutineWhich =>
-      'Qual rotina? Nenhuma das tuas corresponde a estas palavras.';
+      'Qual rotina? Nenhuma das suas corresponde a estas palavras.';
 
   @override
   String get stripSave => 'Salvar';
@@ -37821,6 +37908,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'Desfeito: $n registros foram removidos.',
       one: 'Desfeito: 1 registro foi removido.',
+      zero: 'Desfeito: $n registros foram removidos.',
     );
     return '$_temp0';
   }
@@ -37843,7 +37931,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String storyFinanceRulePreview(int matching, int already) {
-    return 'Movimentos salvos com estas palavras: $matching. Já nesta categoria: $already.';
+    return 'Transações salvas com estas palavras: $matching. Já nesta categoria: $already.';
   }
 
   @override
@@ -37853,7 +37941,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyFinanceRuleNewOnly =>
-      'Só os movimentos novos recebem esta categoria; os salvos não mudam.';
+      'Só as transações novas recebem esta categoria; as salvas não mudam.';
 
   @override
   String get storyFinanceRuleNoPreview =>
@@ -37865,7 +37953,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyFinanceRuleTooGeneral =>
-      'Diga uma loja ou uma palavra da nota; não se cria regra para todos os movimentos.';
+      'Diga uma loja ou uma palavra da nota; não se cria regra para todas as transações.';
 
   @override
   String storyBudgetTitle(String category, String amount) {
@@ -37874,11 +37962,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyBudgetLimitOnly =>
-      'Só o limite é salvo; seus gastos são contados a partir das suas movimentações.';
+      'Só o limite é salvo; seus gastos são contados a partir das suas transações.';
 
   @override
   String get storyBudgetMonthOnly =>
-      'Os orçamentos são mensais. Informe o valor do mês; nada é convertido por você.';
+      'Os orçamentos são mensais. Informe o valor do mês; não convertemos nada para você.';
 
   @override
   String storyBudgetExists(String category) {
@@ -38348,24 +38436,25 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count registros',
       one: '1 registro',
+      zero: '$count registros',
     );
     return 'Fontes: $_temp0';
   }
 
   @override
-  String get lifeTextFinTransactions => 'Movimentos';
+  String get lifeTextFinTransactions => 'Transações';
 
   @override
   String get lifeTextFinUpcomingTitle => 'Próximos pagamentos';
 
   @override
-  String get lifeTextFinTxDetailTitle => 'Movimento';
+  String get lifeTextFinTxDetailTitle => 'Transação';
 
   @override
   String get lifeTextFinLoadError => 'Não foi possível carregar.';
 
   @override
-  String get lifeTextFinSectionsLabel => 'Secções';
+  String get lifeTextFinSectionsLabel => 'Seções';
 
   @override
   String get lifeTextFinRulesRow => 'Regras de categorias';
@@ -38405,11 +38494,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextFinDueLogged(String title) {
-    return '$title foi registado.';
+    return '$title foi registrado.';
   }
 
   @override
-  String get lifeTextFinGoalsSection => 'Metas de poupança e investimento';
+  String get lifeTextFinGoalsSection => 'Metas de economia e investimento';
 
   @override
   String get lifeTextFinNoGoals => 'Ainda não há metas.';
@@ -38424,14 +38513,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextFinReflectText(String total, String top) {
-    return 'Esta semana gastaste $total; a maior parte foi em $top.';
+    return 'Esta semana você gastou $total; a maior parte foi em $top.';
   }
 
   @override
   String get lifeTextFinYesterday => 'Ontem';
 
   @override
-  String get lifeTextFinNoTxToday => 'Ainda não há movimentos hoje.';
+  String get lifeTextFinNoTxToday => 'Ainda não há transações hoje.';
 
   @override
   String lifeTextFinUpcomingHeader(String total) {
@@ -38453,6 +38542,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n pagamentos',
       one: '1 pagamento',
+      zero: 'nenhum pagamento',
     );
     return '$_temp0';
   }
@@ -38474,7 +38564,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get lifeTextFinNoTxMonth => 'Ainda não há movimentos este mês.';
+  String get lifeTextFinNoTxMonth => 'Ainda não há transações este mês.';
 
   @override
   String get lifeTextFinBudgetImpact => 'Efeito no orçamento';
@@ -38523,7 +38613,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeTextFinNoIncomeNote =>
-      'Não há receitas registadas este mês; não é possível calcular uma meta.';
+      'Não há receitas registradas este mês; não é possível calcular uma meta.';
 
   @override
   String get lifeTextFinAllAssigned => 'Todas as receitas estão atribuídas.';
@@ -38563,6 +38653,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n compras',
       one: '1 compra',
+      zero: '$n compras',
     );
     return '$_temp0';
   }
@@ -38574,7 +38665,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeTextFinNoCategoryTx =>
-      'Não há movimentos nesta categoria este mês.';
+      'Não há transações nesta categoria este mês.';
 
   @override
   String get lifeTextFinTotalGoalProgress => 'Progresso total das metas';
@@ -38586,6 +38677,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'Média de $n metas',
       one: 'Média de 1 meta',
+      zero: 'Média de $n metas',
     );
     return '$_temp0';
   }
@@ -38619,6 +38711,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n ativos',
       one: '1 ativo',
+      zero: '$n ativos',
     );
     return '$_temp0';
   }
@@ -38652,7 +38745,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeTextFinValuesUserEntered =>
-      'Os valores baseiam-se no que introduziste.';
+      'Os valores se baseiam no que você informou.';
 
   @override
   String get lifeTextFinMonthlyTotal => 'Total mensal (aprox.)';
@@ -38662,14 +38755,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n subscrições · ≈ $yearly por ano',
-      one: '1 subscrição · ≈ $yearly por ano',
+      other: '$n assinaturas · ≈ $yearly por ano',
+      one: '1 assinatura · ≈ $yearly por ano',
+      zero: 'Nenhuma assinatura · ≈ $yearly por ano',
     );
     return '$_temp0';
   }
 
   @override
-  String get lifeTextFinNoSubs => 'Ainda não há subscrições.';
+  String get lifeTextFinNoSubs => 'Ainda não há assinaturas.';
 
   @override
   String get lifeTextFinDueBadge => 'Vence';
@@ -38686,31 +38780,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextFinPerYear => '/ano';
 
   @override
-  String get lifeTextFinanceRecordTitle => 'Registo financeiro';
+  String get lifeTextFinanceRecordTitle => 'Registro financeiro';
 
   @override
   String get lifeTextFinanceRecordTag => 'Como adicionar';
 
   @override
   String get lifeTextFinanceRecordHow =>
-      'Escreve a tua despesa ou receita no chat, por exemplo «Gastei 640 no supermercado». Podes juntar uma foto do recibo com o botão + do chat.';
+      'Escreva sua despesa ou receita no chat, por exemplo “Gastei 640 no supermercado”. Você pode adicionar uma foto do recibo com o botão + do chat.';
 
   @override
-  String get lifeTextFinanceRecordPendingTitle => 'Registos por concluir';
+  String get lifeTextFinanceRecordPendingTitle => 'Registros não concluídos';
 
   @override
   String get lifeTextFinanceRecordPendingNote =>
-      'Um registo anterior pode estar por concluir. Continua para o completar.';
+      'Um registro anterior pode não estar concluído. Continue para completá-lo.';
 
   @override
-  String get lifeTextFinanceRecordResume => 'Concluir registo';
+  String get lifeTextFinanceRecordResume => 'Concluir registro';
 
   @override
   String get lifeTextFinanceRulesScreenTitle => 'Regras de categorias';
 
   @override
   String get lifeTextFinanceRulesIntro =>
-      'Quando um movimento corresponde a uma regra, é colocado automaticamente nessa categoria. As regras são verificadas por ordem; ganha a primeira que corresponder.';
+      'Quando uma transação corresponde a uma regra, ela é colocada automaticamente nessa categoria. As regras são verificadas em ordem; vale a primeira que corresponder.';
 
   @override
   String lifeTextFinanceRulesActiveCount(int active, int total) {
@@ -38719,6 +38813,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$active de $total regras estão ativas',
       one: '$active de 1 regra está ativa',
+      zero: '$active de $total regras estão ativas',
     );
     return '$_temp0';
   }
@@ -38733,7 +38828,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextFinanceRulesOpEquals => 'é igual a';
 
   @override
-  String get lifeTextFinanceRulesOpStartsWith => 'começa por';
+  String get lifeTextFinanceRulesOpStartsWith => 'começa com';
 
   @override
   String get lifeTextFinanceRulesClearsCategory => 'remove a categoria';
@@ -38768,7 +38863,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get lifeTextAssetsHeroLabel => 'Os teus ativos';
+  String get lifeTextAssetsHeroLabel => 'Seus ativos';
 
   @override
   String lifeTextAssetsUpcomingJobs(int n) {
@@ -38777,6 +38872,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n tarefas próximas',
       one: '1 tarefa próxima',
+      zero: '$n tarefas próximas',
     );
     return '$_temp0';
   }
@@ -38794,6 +38890,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n tarefas',
       one: '1 tarefa',
+      zero: '$n tarefas',
     );
     return '$_temp0';
   }
@@ -38814,7 +38911,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextAssetsKvMileage => 'Quilometragem';
 
   @override
-  String get lifeTextAssetsInFinance => 'Registado em Finanças';
+  String get lifeTextAssetsInFinance => 'Registrado em Finanças';
 
   @override
   String get lifeTextAssetsNotFound => 'Ativo não encontrado.';
@@ -38824,7 +38921,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeTextAssetsGateBody =>
-      'Neste ecrã não se adicionam nem se editam ativos. Aqui só os vês; se tiveres uma dúvida, pergunta no chat.';
+      'Nesta tela não se adicionam nem se editam ativos. Aqui você só os vê; se tiver alguma dúvida, pergunte no chat.';
 
   @override
   String get lifeTextLifeCenterHeroLabel => 'Alinhamento diário · hoje';
@@ -38842,6 +38939,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n entradas',
       one: '1 entrada',
+      zero: '$n entradas',
     );
     return '$_temp0';
   }
@@ -38853,12 +38951,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n resultados',
       one: '1 resultado',
+      zero: '$n resultados',
     );
     return '$_temp0';
   }
 
   @override
-  String get lifeTextCatIntro => 'Como os teus registos são organizados.';
+  String get lifeTextCatIntro => 'Como seus registros são organizados.';
 
   @override
   String get lifeTextCatEmpty => 'Ainda não há categorias.';
@@ -38877,6 +38976,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n categorias',
       one: '1 categoria',
+      zero: 'nenhuma categoria',
     );
     return '$_temp0';
   }
@@ -38885,7 +38985,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextCatNotFound => 'Categoria não encontrada.';
 
   @override
-  String get lifeTextCatDelete => 'Eliminar categoria';
+  String get lifeTextCatDelete => 'Excluir categoria';
 
   @override
   String lifeTextCatRangeDays(int d) {
@@ -38894,33 +38994,33 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeTextArchivedIntro =>
-      'As categorias arquivadas ficam ocultas; os registos anteriores mantêm-se.';
+      'As categorias arquivadas ficam ocultas; os registros anteriores são mantidos.';
 
   @override
   String get lifeTextArchivedEmpty => 'Não há categorias arquivadas.';
 
   @override
-  String get lifeTextTrkIntro => 'O que acompanhas e as tuas metas.';
+  String get lifeTextTrkIntro => 'O que você acompanha e suas metas.';
 
   @override
   String lifeTextTrkPinned(int n, int max) {
-    return 'Afixados · $n / $max';
+    return 'Fixadas · $n / $max';
   }
 
   @override
   String get lifeTextTrkMenu => 'Opções';
 
   @override
-  String get lifeTextTrkDeletedTitle => 'Registos eliminados';
+  String get lifeTextTrkDeletedTitle => 'Registros excluídos';
 
   @override
-  String get lifeTextTrkDeletedEmpty => 'Não há registos eliminados.';
+  String get lifeTextTrkDeletedEmpty => 'Não há registros excluídos.';
 
   @override
   String get lifeTextTrkTarget => 'Meta';
 
   @override
-  String get lifeTextTrkLoadFailed => 'Não foi possível carregar os registos.';
+  String get lifeTextTrkLoadFailed => 'Não foi possível carregar os registros.';
 
   @override
   String get lifeTextEduWeekLabel => 'Esta semana · estudo';
@@ -38931,13 +39031,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeTextEduWeekHint =>
-      'O total semanal e a divisão por dias vão-se formando aqui à medida que registas estudo.';
+      'O total semanal e a divisão por dia vão se formando aqui à medida que você registra estudo.';
 
   @override
   String get lifeTextEduTodayTitle => 'Estudo de hoje';
 
   @override
-  String get lifeTextEduTodayEmpty => 'Hoje não há estudo registado.';
+  String get lifeTextEduTodayEmpty => 'Nenhum estudo registrado hoje.';
 
   @override
   String lifeTextEduTodayTotal(String duration) {
@@ -38969,6 +39069,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'Em curso · $n cursos',
       one: 'Em curso · 1 curso',
+      zero: 'Em curso · nenhum curso',
     );
     return '$_temp0';
   }
@@ -38978,8 +39079,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'A ler · $n livros',
-      one: 'A ler · 1 livro',
+      other: 'Lendo · $n livros',
+      one: 'Lendo · 1 livro',
+      zero: 'Lendo · nenhum livro',
     );
     return '$_temp0';
   }
@@ -38988,15 +39090,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextEduTypeOnline => 'Curso online';
 
   @override
-  String get lifeTextEduTypeSelfStudy => 'Estudo autónomo';
+  String get lifeTextEduTypeSelfStudy => 'Estudo autônomo';
 
   @override
   String get lifeTextEduFocusNoCourses =>
-      'Ainda não há uma disciplina para registar tempo de foco. Adiciona no chat um registo de estudo com o nome de uma disciplina e poderás escolhê-la aqui.';
+      'Ainda não há uma matéria para registrar tempo de foco. Adicione no chat um registro de estudo com o nome de uma matéria e você poderá escolhê-la aqui.';
 
   @override
   String lifeTextEduFocusSessionDots(int done, int total) {
-    return '$done de $total rondas concluídas';
+    return '$done de $total rodadas concluídas';
   }
 
   @override
@@ -39006,6 +39108,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n dias',
       one: '1 dia',
+      zero: '0 dias',
     );
     return '$_temp0';
   }
@@ -39018,18 +39121,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Estudo planeado em $n cursos',
-      one: 'Estudo planeado em 1 curso',
+      other: 'Estudo planejado em $n cursos',
+      one: 'Estudo planejado em 1 curso',
+      zero: 'Estudo planejado em $n cursos',
     );
     return '$_temp0';
   }
 
   @override
-  String get lifeTextEduPlanEmpty => 'Não há plano semanal guardado.';
+  String get lifeTextEduPlanEmpty => 'Não há plano semanal salvo.';
 
   @override
   String lifeTextEduReviewVsPlan(String done, String planned) {
-    return '$done estudado de $planned planeado';
+    return '$done estudado de $planned planejado';
   }
 
   @override
@@ -39044,7 +39148,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextEduReviewSubjects => 'Por disciplina';
 
   @override
-  String get lifeTextEduReviewEmpty => 'Não há estudo registado esta semana.';
+  String get lifeTextEduReviewEmpty => 'Não há estudo registrado esta semana.';
 
   @override
   String lifeTextEduSubjectOf(String done, String planned) {
@@ -39080,7 +39184,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextEduAnalyticsBestDay(String day, int minutes) {
-    return 'Estudas mais ao $day, cerca de $minutes min por dia.';
+    return 'O dia em que você mais estuda é $day, cerca de $minutes min por dia.';
   }
 
   @override
@@ -39088,14 +39192,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeTextEduAnalyticsEmpty =>
-      'Não há estudo registado nos últimos 30 dias.';
+      'Não há estudo registrado nos últimos 30 dias.';
 
   @override
   String get lifeTextEduHistoryHeatmap => 'Mapa de consistência';
 
   @override
   String lifeTextEduHistoryHeatSummary(int days, String top) {
-    return 'Estudaste em $days dos últimos 90 dias; dia mais ativo: $top.';
+    return 'Você estudou em $days dos últimos 90 dias; dia mais ativo: $top.';
   }
 
   @override
@@ -39108,19 +39212,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextEduHistoryYesterday => 'Ontem';
 
   @override
-  String get lifeTextEduHistoryEmpty => 'Ainda não há estudo registado.';
+  String get lifeTextEduHistoryEmpty => 'Ainda não há estudo registrado.';
 
   @override
   String get lifeTextEduRoutineTitle => 'Rotina semanal';
 
   @override
-  String get lifeTextEduRoutineNone => 'Não há rotina semanal guardada.';
+  String get lifeTextEduRoutineNone => 'Não há rotina semanal salva.';
 
   @override
   String get lifeTextEduRoutineDayEmpty => 'Sem blocos para este dia.';
 
   @override
-  String get lifeTextStudyChatAdd => 'Adicionar um registo de estudo no chat';
+  String get lifeTextStudyChatAdd => 'Adicionar um registro de estudo no chat';
 
   @override
   String get lifeTextProgramDaysSection => 'Dias';
@@ -39137,7 +39241,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get lifeTextProgramChatNote =>
-      'Podes fazer perguntas sobre os programas no chat.';
+      'Você pode fazer perguntas sobre os programas no chat.';
 
   @override
   String lifeTextProgramDuration(int days) {
@@ -39146,6 +39250,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$days dias',
       one: '1 dia',
+      zero: '$days dias',
     );
     return '$_temp0';
   }
@@ -39162,6 +39267,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$done/$total dias concluídos',
       one: '$done/1 dia concluído',
+      zero: '$done/$total dias concluídos',
     );
     return '$_temp0';
   }
@@ -39173,7 +39279,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextProgramWeekLetter(int week) {
-    return 'Semana $week · A tua carta';
+    return 'Semana $week · Sua carta';
   }
 
   @override
@@ -39196,27 +39302,27 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextProgramStartedSnack(String name) {
-    return '«$name» foi iniciado.';
+    return '“$name” foi iniciado.';
   }
 
   @override
   String lifeTextProgramResumedSnack(String name) {
-    return '«$name» foi retomado.';
+    return '“$name” foi retomado.';
   }
 
   @override
   String lifeTextProgramPausedSnack(String name) {
-    return '«$name» está em pausa. Podes retomar quando quiseres.';
+    return '“$name” está em pausa. Você pode retomar quando quiser.';
   }
 
   @override
   String lifeTextProgramRestartedSnack(String name) {
-    return '«$name» foi reiniciado.';
+    return '“$name” foi reiniciado.';
   }
 
   @override
   String lifeTextProgramStoppedSnack(String name) {
-    return '«$name» foi interrompido.';
+    return '“$name” foi interrompido.';
   }
 
   @override
@@ -39231,6 +39337,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: 'Dia $day concluído · $count rotinas adicionadas.',
       one: 'Dia $day concluído · 1 rotina adicionada.',
+      zero: 'Dia $day concluído · $count rotinas adicionadas.',
     );
     return '$_temp0';
   }
@@ -39240,7 +39347,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextProgramAbandonBody(String name) {
-    return '«$name» vai parar. O teu progresso é mantido e podes começar de novo.';
+    return '“$name” vai parar. Seu progresso é mantido e você pode começar de novo.';
   }
 
   @override
@@ -39248,20 +39355,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextProgramPausedNote(String name) {
-    return '«$name» está em pausa. Ao retomar, continua de onde ficaste.';
+    return '“$name” está em pausa. Ao retomar, continua de onde você parou.';
   }
 
   @override
   String get lifeTextProgramRoutineAsk =>
-      'O programa terminou. Podes fazer perguntas no chat.';
+      'O programa terminou. Você pode fazer perguntas no chat.';
 
   @override
   String lifeTextProgramSkippedDays(int missed) {
     String _temp0 = intl.Intl.pluralLogic(
       missed,
       locale: localeName,
-      other: '$missed dias saltados',
-      one: '1 dia saltado',
+      other: '$missed dias pulados',
+      one: '1 dia pulado',
+      zero: '$missed dias pulados',
     );
     return '$_temp0';
   }
@@ -39273,6 +39381,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$n metas',
       one: '1 meta',
+      zero: '$n metas',
     );
     return '$_temp0';
   }
@@ -39283,15 +39392,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get lifeTextAssetsNearestToday => 'O mais próximo é hoje';
+  String get lifeTextAssetsNearestToday => 'a mais próxima é hoje';
 
   @override
   String lifeTextAssetsNearestInDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'O mais próximo em $days dias',
-      one: 'O mais próximo em 1 dia',
+      other: 'a mais próxima em $days dias',
+      one: 'a mais próxima em 1 dia',
+      zero: 'a mais próxima em $days dias',
     );
     return '$_temp0';
   }
@@ -39315,13 +39425,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextAssetsDetailInfo => 'Detalhes';
 
   @override
-  String get lifeTextCatStateArchived => 'Arquivado';
+  String get lifeTextCatStateArchived => 'Arquivada';
 
   @override
-  String get lifeTextCatEntryCount => 'Número de registos';
+  String get lifeTextCatEntryCount => 'Número de registros';
 
   @override
-  String get lifeTextTrkArchived => 'Arquivado';
+  String get lifeTextTrkArchived => 'Arquivada';
 
   @override
   String get lifeTextTrkEmptyArchived => 'Não há medições arquivadas.';
@@ -39342,7 +39452,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get lifeTextEduPlanCoursesLabel => 'Cursos';
 
   @override
-  String get lifeTextEduReviewPlanned => 'Planeado';
+  String get lifeTextEduReviewPlanned => 'Planejado';
 
   @override
   String get lifeTextEduAnalyticsStreak => 'Sequência';
@@ -39911,7 +40021,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String stripProblemAsked(String field) {
-    return '$field ainda não foi informado. Toque para informar.';
+    return 'Falta informar: $field. Toque para preencher.';
   }
 
   @override
@@ -39931,7 +40041,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String stripProblemTooLong(String field) {
-    return '$field está longo demais. Encurte.';
+    return '$field: texto longo demais. Encurte.';
   }
 
   @override
@@ -39985,6 +40095,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count anos',
       one: '1 ano',
+      zero: '$count anos',
     );
     return '$_temp0';
   }
@@ -40010,6 +40121,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$countString passos',
       one: '1 passo',
+      zero: '$countString passos',
     );
     return '$_temp0';
   }
@@ -40025,6 +40137,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$countString xícaras',
       one: '1 xícara',
+      zero: '$countString xícaras',
     );
     return '$_temp0';
   }
@@ -40055,6 +40168,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$countString unidades',
       one: '1 unidade',
+      zero: '$countString unidades',
     );
     return '$_temp0';
   }
@@ -40087,7 +40201,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyFinanceRuleNoMovements =>
-      'Suas movimentações não podem ser lidas aqui, então esta regra não tem prévia. Nada é salvo.';
+      'Suas transações não podem ser lidas aqui, então esta regra não tem prévia. Nada é salvo.';
 
   @override
   String get stripSourceBank => 'seu extrato bancário';
@@ -40123,6 +40237,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       locale: localeName,
       other: '$count anos',
       one: '1 ano',
+      zero: '$count anos',
     );
     return '$_temp0';
   }
@@ -40726,8 +40841,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mais $count áreas aparecerão aqui quando você usá-las',
-      one: 'Mais 1 área aparecerá aqui quando você usá-la',
+      other: 'Mais $count áreas aparecerão aqui quando você as usar',
+      one: 'Mais 1 área aparecerá aqui quando você a usar',
+      zero: 'Mais $count áreas aparecerão aqui quando você as usar',
     );
     return '$_temp0';
   }
@@ -40838,7 +40954,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get ritualOffSaid =>
-      'As perguntas da manhã e da noite estão desativadas. Você pode ativá-las em Ajustes.';
+      'As perguntas da manhã e da noite estão desativadas. Você pode ativá-las em Configurações.';
 
   @override
   String get ritualChoiceNotKept =>

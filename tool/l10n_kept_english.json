@@ -414,6 +414,14 @@
      "pt_BR",
      "tr"
     ],
+    "Z-Report": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
     "name@example.com": [
      "ar",
      "de",
@@ -873,6 +881,8 @@
      "pt_BR"
     ],
     "Mar": [
+     "es",
+     "es_419",
      "id",
      "it",
      "pt",
@@ -1733,10 +1743,6 @@
     "edit": [
      "id"
     ],
-    "insights": [
-     "pt",
-     "pt_BR"
-    ],
     "no": [
      "es",
      "es_419",
@@ -1749,9 +1755,6 @@
      "fr"
     ],
     "routines": [
-     "fr"
-    ],
-    "{count, plural, =1{1 routine} other{{count} routines}}": [
      "fr"
     ],
     "{n} notes": [

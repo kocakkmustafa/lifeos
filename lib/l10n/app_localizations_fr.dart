@@ -246,7 +246,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get rutinStringsRoutineLongest => 'Plus longue';
 
   @override
-  String get rutinStringsRoutineStrength => 'Force de l’habitude';
+  String get rutinStringsRoutineStrength => 'Solidité de l’habitude';
 
   @override
   String get rutinStringsRoutineLast30 => '30 derniers jours';
@@ -396,7 +396,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ageGateIntro =>
-      'Indique ton année et ton mois de naissance. Nous ne conservons que le résultat de cette vérification, jamais ta date de naissance.';
+      'Indiquez votre année et votre mois de naissance. Nous ne conservons que le résultat de cette vérification, jamais votre date de naissance.';
 
   @override
   String get ageGateYearLabel => 'Année de naissance';
@@ -408,11 +408,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ageGateContinue => 'Continuer';
 
   @override
-  String get ageGateLockedTitle => 'LifeOS n\'est pas disponible pour toi';
+  String get ageGateLockedTitle => 'LifeOS n’est pas disponible pour vous';
 
   @override
   String get ageGateLockedBody =>
-      'Merci pour ta franchise. LifeOS est conçu pour les adultes, nous ne pouvons donc pas ouvrir l\'app pour toi. Rien n\'a été supprimé sur cet appareil et tu peux exporter tes données à tout moment.';
+      'Merci pour votre franchise. LifeOS est conçu pour les adultes, nous ne pouvons donc pas ouvrir l’app pour vous. Rien n’a été supprimé sur cet appareil et vous pouvez exporter vos données à tout moment.';
 
   @override
   String get ageGateExportData => 'Exporter mes données';
@@ -922,7 +922,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get routinesSkipTodaySub =>
-      'Votre série et sa solidité sont préservées : c’est un choix, pas un oubli.';
+      'Votre série et la solidité de l’habitude sont préservées : c’est un choix, pas un oubli.';
 
   @override
   String routinesTodaySkippedSnack(Object name) {
@@ -1279,7 +1279,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      'Signale une réponse IA inexacte ou inappropriée. Ton signalement est enregistré sur cet appareil ; tu peux aussi l\'envoyer toi-même au support par e-mail.';
+      'Signalez une réponse IA inexacte ou inappropriée. Votre signalement est enregistré sur cet appareil ; vous pouvez aussi l’envoyer vous-même au support par e-mail.';
 
   @override
   String get aiReportReasonInaccurate => 'Inexact';
@@ -1514,7 +1514,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainZReportMicDenied =>
-      'L\'accès au microphone a été refusé, l\'enregistrement n\'a donc pas démarré. Pour l\'autoriser, ouvre les Réglages, va dans les autorisations de cette app et active le micro — ou écris simplement ta journée ci-dessous.';
+      'L’accès au microphone a été refusé, l’enregistrement n’a donc pas démarré. Pour l’autoriser, ouvrez les Réglages, allez dans les autorisations de cette app et activez le micro — ou écrivez simplement votre journée ci-dessous.';
 
   @override
   String get brainZReportMicOpenSettings => 'Ouvrir les réglages';
@@ -1535,7 +1535,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get brainZReportAbsentValue => 'n\'a pas eu lieu';
 
   @override
-  String get brainZReportTopBar => 'Rapport Z';
+  String get brainZReportTopBar => 'Z-Report';
 
   @override
   String get brainZReportTitle => 'Intégrer votre journée au cerveau';
@@ -1761,7 +1761,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get brainCycleStatusRow => 'État';
+  String get brainCycleStatusRow => 'Statut';
 
   @override
   String get brainCycleRegularityRegular => 'Régulier';
@@ -2003,7 +2003,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Certaines données ne sont pas partagées : il n\'est pas certain que tu les aies saisies toi-même, ou l\'app n\'a pas de nom pour elles dans ta langue.';
+      'Certaines données ne sont pas partagées : il n’est pas certain que vous les ayez saisies vous-même, ou l’app n’a pas de nom pour elles dans votre langue.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -2110,7 +2110,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get educationPomodoroLongBreak => 'pause longue';
 
   @override
-  String get educationPomodoroPause => 'Pause';
+  String get educationPomodoroPause => 'Suspendre';
 
   @override
   String get educationPomodoroResume => 'Reprendre';
@@ -2719,12 +2719,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String financeEntrySaveButton(Object noun) {
-    return 'Enregistrer $noun';
+    return 'Enregistrer : $noun';
   }
 
   @override
   String financeEntryTodaysRecords(Object noun) {
-    return 'ENREGISTREMENTS $noun DU JOUR';
+    return 'ENREGISTREMENTS DU JOUR · $noun';
   }
 
   @override
@@ -3177,16 +3177,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthWellnessScoreMenuSub =>
-      'Disponibilité du jour et détail par domaine';
+      'État de forme du jour et détail par domaine';
 
   @override
-  String get healthReadinessLabel => 'DISPONIBILITÉ';
+  String get healthReadinessLabel => 'ÉTAT DE FORME';
 
   @override
   String get healthStringsHealthTitle => 'Santé';
 
   @override
-  String get healthStringsHealthReadiness => 'Disponibilité · aujourd’hui';
+  String get healthStringsHealthReadiness => 'État de forme · aujourd’hui';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
@@ -3422,7 +3422,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthStatWeight => 'Poids';
 
   @override
-  String get healthStatFat => 'Lipides';
+  String get healthStatFat => 'Masse grasse';
 
   @override
   String get healthStatMuscle => 'Muscle';
@@ -3434,7 +3434,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthWellnessScoreTitle => 'Score de bien-être';
 
   @override
-  String get healthDailyReadinessSubtitle => 'Disponibilité du jour';
+  String get healthDailyReadinessSubtitle => 'État de forme du jour';
 
   @override
   String get healthTotalWellness => 'Bien-être global';
@@ -4401,7 +4401,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lifeGoalPriorityMedium => 'Moyenne';
 
   @override
-  String get lifeGoalPriorityHigh => 'Élevé';
+  String get lifeGoalPriorityHigh => 'Élevée';
 
   @override
   String get lifeGoalPriorityCritical => 'Critique';
@@ -4850,7 +4850,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get miscProgramCompleteToday => 'Terminer aujourd’hui';
 
   @override
-  String get miscProgramFinishedBadge => 'TERMINÉS';
+  String get miscProgramFinishedBadge => 'TERMINÉ';
 
   @override
   String miscProgramDaysCompleted(Object days) {
@@ -4960,7 +4960,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get miscPaywallPurchasePending =>
-      'Votre achat est en attente d’approbation. Vous serez averti une fois confirmé.';
+      'Votre achat est en attente d’approbation. Vous serez averti une fois l’achat confirmé.';
 
   @override
   String miscPaywallRestoreFailed(Object error) {
@@ -4977,13 +4977,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Abonnez-vous pour débloquer tous les domaines et accéder aux analyses avancées.';
 
   @override
-  String get miscPaywallUpgrade => 'Passer à l’offre supérieure';
+  String get miscPaywallUpgrade => 'Mettre à niveau';
 
   @override
   String get miscWeeklyTopBarLabel => 'Vie · Réflexion';
 
   @override
-  String get miscWeeklyTitle => 'Rapport Z';
+  String get miscWeeklyTitle => 'Z-Report';
 
   @override
   String get miscWeeklySectionEssence => 'L’ESSENTIEL DE LA SEMAINE';
@@ -5585,7 +5585,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get routinesDetailTopBarTitle => 'Routine';
 
   @override
-  String get routinesPillCritical => 'Critique';
+  String get routinesPillCritical => 'Essentielle';
 
   @override
   String get routinesPillGentleStreak => 'Série souple';
@@ -5675,7 +5675,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get routinesKindTargetByDate => 'Par date';
 
   @override
-  String get routinesKindAvoid => 'Quitter';
+  String get routinesKindAvoid => 'Arrêter';
 
   @override
   String get routinesHealthSourceSteps => 'Pas';
@@ -6117,14 +6117,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSyncHeldSub =>
-      'Certains enregistrements sont retenus — touche pour examiner';
+      'Certains enregistrements sont retenus — touchez pour examiner';
 
   @override
   String get settingsSyncHeldDialogTitle => 'Enregistrements retenus';
 
   @override
   String get settingsSyncHeldDialogBody =>
-      'Cet appareil est resté hors ligne plus de 30 jours : des enregistrements absents du serveur n\'ont pas été envoyés — un autre appareil les a peut-être supprimés. La resynchronisation crée d\'abord une sauvegarde sur cet appareil, charge ensuite l\'état complet du serveur (le serveur fait foi, ce qui est supprimé le reste) puis renvoie tes modifications non envoyées. Les modifications d\'enregistrements supprimés ailleurs sont écartées.';
+      'Cet appareil est resté hors ligne plus de 30 jours : des enregistrements absents du serveur n’ont pas été envoyés — un autre appareil les a peut-être supprimés. La resynchronisation crée d’abord une sauvegarde sur cet appareil, charge ensuite l’état complet du serveur (le serveur fait foi, ce qui est supprimé le reste) puis renvoie vos modifications non envoyées. Les modifications d’enregistrements supprimés ailleurs sont écartées.';
 
   @override
   String get settingsSyncResyncAction => 'Resynchroniser';
@@ -6139,7 +6139,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncBackupsIntro =>
-      'Avant chaque nouvelle synchronisation, les modifications non envoyées et les enregistrements retenus sont sauvegardés sur cet appareil. La restauration les réécrit et les renvoie ; la sauvegarde reste.';
+      'Avant chaque resynchronisation, les modifications non envoyées et les enregistrements retenus sont sauvegardés sur cet appareil. La restauration les réécrit et les renvoie ; la sauvegarde reste.';
 
   @override
   String get syncBackupsEmpty =>
@@ -6165,7 +6165,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncBackupsConfirmBody =>
-      'La restauration écrase la version actuelle de ces enregistrements sur cet appareil et, après synchronisation, sur tes autres appareils. Continuer ?';
+      'La restauration écrase la version actuelle de ces enregistrements sur cet appareil et, après synchronisation, sur vos autres appareils. Continuer ?';
 
   @override
   String get settingsSyncBackupsRowTitle => 'Sauvegardes de synchronisation';
@@ -6176,7 +6176,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Le stockage cloud est plein. Les nouveaux enregistrements et les modifications plus longues restent uniquement sur cet appareil. Pour libérer de la place, supprime définitivement des catégories dans le Centre d’archives. Les modifications de tes autres appareils continuent d\'arriver.';
+      'Le stockage cloud est plein. Les nouveaux enregistrements et les modifications plus longues restent uniquement sur cet appareil. Pour libérer de la place, supprimez définitivement des catégories dans le Centre d’archives. Les modifications de vos autres appareils continuent d’arriver.';
 
   @override
   String get settingsSyncQuotaRowSub =>
@@ -6200,7 +6200,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'Deux de tes appareils ont modifié la même entrée, ou cet appareil n’a pas pu lire sa propre version. La version qui compte est en premier. L’autre reste ici et disparaît 30 jours après que tu l’as vue.';
+      'Deux de vos appareils ont modifié le même enregistrement, ou cet appareil n’a pas pu lire sa propre version. La version qui compte est en premier. L’autre reste ici et disparaît 30 jours après que vous l’avez vue.';
 
   @override
   String get syncReviewClock =>
@@ -6241,7 +6241,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String syncRefusedUpdateApp(int count) {
-    return 'Enregistrés avec une version plus récente de LifeOS : $count. Mets l’app à jour pour les voir.';
+    return 'Enregistrés avec une version plus récente de LifeOS : $count. Mettez l’app à jour pour les voir.';
   }
 
   @override
@@ -6255,7 +6255,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncUpdateAppSnack =>
-      'Synchronisation terminée. Certaines entrées demandent une version plus récente de LifeOS : mets l’app à jour.';
+      'Synchronisation terminée. Certains enregistrements demandent une version plus récente de LifeOS : mettez l’app à jour.';
 
   @override
   String get settingsRowExportTitle => 'Exporter';
@@ -6264,7 +6264,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsRowExportSub => 'Télécharger en JSON / CSV';
 
   @override
-  String get settingsRowDoctorReportTitle => 'Rapport médical (PDF)';
+  String get settingsRowDoctorReportTitle => 'Rapport pour le médecin (PDF)';
 
   @override
   String get settingsRowDoctorReportSub =>
@@ -6514,18 +6514,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appris de vos entrées · supprimé si ces entrées sont supprimées';
 
   @override
-  String get mentorNoticeTitle => 'Ton mentor';
+  String get mentorNoticeTitle => 'Votre mentor';
 
   @override
   String get mentorNoticeBody =>
-      'Il y a une observation tirée de tes entrées. Ouvre l’app et regarde sous « Analyses ».';
+      'Il y a une observation tirée de vos entrées. Ouvrez l’app et regardez sous « Observations ».';
 
   @override
   String get settingsMentorNoticeTitle => 'Note du mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Une courte note quand il y a une observation tirée de tes entrées confirmées. Tu lis l’observation et sa source dans l’app. Rien n\'est envoyé sans base. Si tu as choisi « Quotidienne » et que tu as un rappel de routine, elle arrive dans ce rappel plutôt qu\'à part.';
+      'Une courte note quand il y a une observation tirée de vos entrées confirmées. Vous lisez l’observation et sa source dans l’app. Rien n’est envoyé sans base. Si vous avez choisi « Quotidienne » et que vous avez un rappel de routine, elle arrive dans ce rappel plutôt qu’à part.';
 
   @override
   String get settingsMentorNoticeDaily => 'Quotidienne';
@@ -6537,7 +6537,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMentorNoticeOff => 'Désactivée';
 
   @override
-  String get mentorAskSectionLabel => 'INTERROGE TES ENTRÉES';
+  String get mentorAskSectionLabel => 'INTERROGEZ VOS ENTRÉES';
 
   @override
   String get mentorAskHelper =>
@@ -6585,12 +6585,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mentorAnswerSource(int days) {
-    return 'Source : $days jours de tes entrées. Une tendance n\'est pas une cause.';
+    return 'Source : $days jours de vos entrées. Une tendance n’est pas une cause.';
   }
 
   @override
   String mentorAnswerNotUnderstood(String list) {
-    return 'Je n\'ai pas pu relier cette question à tes entrées. Tu as des entrées pour : $list.';
+    return 'Je n’ai pas pu relier cette question à vos entrées. Vous avez des entrées pour : $list.';
   }
 
   @override
@@ -6609,7 +6609,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get peopleIntro =>
-      'Quand tu écris sur quelqu\'un, tu peux le lier à une fiche sur l\'écran de confirmation. Les fiches restent sur cet appareil et ne sont jamais envoyées.';
+      'Quand vous écrivez sur quelqu’un, vous pouvez le lier à une fiche sur l’écran de confirmation. Les fiches restent sur cet appareil et ne sont jamais envoyées.';
 
   @override
   String get peopleEmpty => 'Aucune fiche de personne pour l\'instant.';
@@ -6633,7 +6633,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get peopleDeleteBody =>
-      'La fiche et ses liens sont supprimés. Tes notes restent.';
+      'La fiche et ses liens sont supprimés. Vos notes restent.';
 
   @override
   String get relatedRecordsTitle => 'Entrées liées';
@@ -6645,7 +6645,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onThisDaySource =>
-      'Source : tes entrées confirmées de ce jour-là.';
+      'Source : vos entrées confirmées de ce jour-là.';
 
   @override
   String get onThisDayShowFeelings =>
@@ -6683,10 +6683,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appris de vos entrées · en mémoire, vous pouvez l’effacer ici';
 
   @override
-  String get memoryChatKnowsNothing => 'Je n\'ai encore rien appris sur toi.';
+  String get memoryChatKnowsNothing => 'Je n’ai encore rien appris sur vous.';
 
   @override
-  String get memoryChatKnows => 'Voici ce que je sais de toi :';
+  String get memoryChatKnows => 'Voici ce que je sais de vous :';
 
   @override
   String memoryChatForgetAsk(String fact) {
@@ -6700,7 +6700,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryChatChoose =>
-      'Plusieurs éléments correspondent. Lequel veux-tu dire ?';
+      'Plusieurs éléments correspondent. Lequel voulez-vous dire ?';
 
   @override
   String get memoryChatDone =>
@@ -7332,7 +7332,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeHabitsTodayCompleted(Object completed, Object total) {
-    return '$completed/$total terminés aujourd’hui';
+    return '$completed/$total terminées aujourd’hui';
   }
 
   @override
@@ -7626,7 +7626,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authErrorEmailAlreadyRegistered =>
-      'Un compte existe peut-être déjà avec cet e-mail. Essaie de te connecter ou de réinitialiser ton mot de passe.';
+      'Un compte existe peut-être déjà avec cet e-mail. Essayez de vous connecter ou de réinitialiser votre mot de passe.';
 
   @override
   String get authErrorLabel => 'ERREUR';
@@ -7982,7 +7982,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre espace d’apprentissage est prêt.';
 
   @override
-  String get onboardingFlowEducationReviewFocusLabel => 'Concentration';
+  String get onboardingFlowEducationReviewFocusLabel => 'Priorité';
 
   @override
   String get onboardingFlowEducationReviewActiveItems => 'Sujets actifs';
@@ -8962,7 +8962,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get todayNowKickerRoutine => 'MAINTENANT · ROUTINE';
 
   @override
-  String get todayNowKickerBreak => 'MAINTENANT · PRENDRE UNE RESPIRATION';
+  String get todayNowKickerBreak => 'MAINTENANT · RESPIREZ';
 
   @override
   String get todayNowKickerEvening => 'MAINTENANT · FIN DE JOURNÉE';
@@ -9258,7 +9258,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthReadinessEmptyHint =>
-      'Connectez Apple Health ou ajoutez une entrée : votre score de disponibilité et vos indicateurs se construiront ici à partir de vos données réelles.';
+      'Connectez Apple Health ou ajoutez une entrée : votre score de forme et vos indicateurs se construiront ici à partir de vos données réelles.';
 
   @override
   String get healthEmptyToday =>
@@ -9535,7 +9535,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count repas',
-      one: '1 repas',
+      one: '$count repas',
     );
     return '$_temp0';
   }
@@ -10044,7 +10044,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthScoreEmptyMessage =>
-      'Votre score de disponibilité est calculé à partir de vos données de santé réelles. Connectez Apple Health ou saisissez sommeil, activité ou VFC : votre score apparaîtra ici.';
+      'Votre score de forme est calculé à partir de vos données de santé réelles. Connectez Apple Health ou saisissez sommeil, activité ou VFC : votre score apparaîtra ici.';
 
   @override
   String get healthScoreEmptyCta => 'Connecter les données de santé';
@@ -10104,7 +10104,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthTrainingIntensityModerate => 'Modérée';
 
   @override
-  String get healthTrainingIntensityHigh => 'Élevé';
+  String get healthTrainingIntensityHigh => 'Élevée';
 
   @override
   String get healthTrainingNotes => 'Notes';
@@ -10360,7 +10360,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get healthRecoveryReadinessTitle => 'Score de disponibilité';
+  String get healthRecoveryReadinessTitle => 'Score de forme';
 
   @override
   String get healthStressScreenTitle => 'Stress et esprit';
@@ -10571,10 +10571,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackersAddTooltip => 'Ajouter une mesure';
 
   @override
-  String get trackersSegmentActive => 'Actif';
+  String get trackersSegmentActive => 'Actives';
 
   @override
-  String get trackersSegmentArchived => 'Archivés';
+  String get trackersSegmentArchived => 'Archivées';
 
   @override
   String get trackersEmptyActive => 'Aucune mesure pour le moment.';
@@ -10598,7 +10598,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackersMenuMoveDown => 'Descendre l’élément épinglé';
 
   @override
-  String get trackersMenuArchive => 'Archives';
+  String get trackersMenuArchive => 'Archiver';
 
   @override
   String get trackersMenuUnarchive => 'Désarchiver';
@@ -10699,7 +10699,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trackersIconMoney => 'Argent';
 
   @override
-  String get trackersIconRead => 'Lire';
+  String get trackersIconRead => 'Lecture';
 
   @override
   String get trackersIconMood => 'Humeur';
@@ -10869,7 +10869,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String archiveArchivedOn(String date) {
-    return 'Archivé le $date';
+    return 'Archivée $date';
   }
 
   @override
@@ -10989,7 +10989,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String exportCategoryArchivedSuffix(String title) {
-    return '$title (archivé)';
+    return '$title (archivée)';
   }
 
   @override
@@ -11104,7 +11104,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchAllCategories => 'Toutes les catégories';
 
   @override
-  String get searchCategoryArchived => 'Archivés';
+  String get searchCategoryArchived => 'Archivée';
 
   @override
   String get searchCategoryActive => 'Actif';
@@ -12354,7 +12354,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count dépistages à prévoir',
-      one: '1 dépistage à prévoir',
+      one: '$count dépistage à prévoir',
     );
     return '$_temp0';
   }
@@ -12366,7 +12366,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Vous avez $count dépistages préventifs qui pourraient être à programmer.',
-      one: 'Vous avez 1 dépistage préventif qui pourrait être à programmer.',
+      one:
+          'Vous avez $count dépistage préventif qui pourrait être à programmer.',
     );
     return '$_temp0';
   }
@@ -12429,7 +12430,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthInsightFitnessActionStep1 =>
-      'Visez au moins 150 min d’activité modérée par semaine (WHO)';
+      'Visez au moins 150 min d’activité modérée par semaine (OMS)';
 
   @override
   String get healthInsightFitnessActionStep2 =>
@@ -12437,7 +12438,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthInsightStrengthActionStep1 =>
-      'Visez au moins 2 jours de renforcement musculaire par semaine (WHO)';
+      'Visez au moins 2 jours de renforcement musculaire par semaine (OMS)';
 
   @override
   String get healthInsightStrengthActionStep2 =>
@@ -12556,7 +12557,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get genericError => 'Un problème est survenu. Veuillez réessayer.';
 
   @override
-  String get paywallUpgradeCta => 'Passer à l’offre supérieure';
+  String get paywallUpgradeCta => 'Mettre à niveau';
 
   @override
   String paywallFeaturePremiumLabel(String label) {
@@ -12590,7 +12591,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paywallLabelCrossDomain => 'Observations entre domaines';
 
   @override
-  String get paywallLabelZReport => 'Rapport Z';
+  String get paywallLabelZReport => 'Z-Report';
 
   @override
   String unitMinutesShort(String value) {
@@ -12616,7 +12617,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get routineTypeAvoidLabel => 'Quitter';
+  String get routineTypeAvoidLabel => 'Arrêter';
 
   @override
   String get bloodCategoryHematology => 'Hématologie';
@@ -13045,7 +13046,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get routerNotFoundGoHomeButton => 'Aller à l’accueil';
 
   @override
-  String get homeDomainAssets => 'Actifs';
+  String get homeDomainAssets => 'Biens';
 
   @override
   String assetsHomeCount(int count) {
@@ -13053,7 +13054,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count biens',
-      one: '1 bien',
+      one: '$count bien',
     );
     return '$_temp0';
   }
@@ -13064,20 +13065,20 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count échéances',
-      one: '1 échéance',
+      one: '$count échéance',
     );
     return '$_temp0';
   }
 
   @override
-  String get assetsTitle => 'Actifs';
+  String get assetsTitle => 'Biens';
 
   @override
   String get assetsEmpty =>
       'Aucun bien pour le moment. Ajoutez le premier : véhicule, appareil ou tout autre objet à suivre.';
 
   @override
-  String get assetsEmptyCta => 'Ajouter un actif';
+  String get assetsEmptyCta => 'Ajouter un bien';
 
   @override
   String get assetsKindVehicle => 'Véhicule';
@@ -13147,10 +13148,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get assetsSave => 'Enregistrer';
 
   @override
-  String get assetsFormAddTitle => 'Ajouter un actif';
+  String get assetsFormAddTitle => 'Ajouter un bien';
 
   @override
-  String get assetsFormEditTitle => 'Modifier l’actif';
+  String get assetsFormEditTitle => 'Modifier le bien';
 
   @override
   String get assetsValidationNameRequired => 'Le nom est obligatoire';
@@ -13200,7 +13201,7 @@ class AppLocalizationsFr extends AppLocalizations {
       days,
       locale: localeName,
       other: 'dans $days jours',
-      one: 'dans 1 jour',
+      one: 'dans $days jour',
     );
     return '$_temp0';
   }
@@ -13211,7 +13212,7 @@ class AppLocalizationsFr extends AppLocalizations {
       km,
       locale: localeName,
       other: '$km km restants',
-      one: '1 km restant',
+      one: '$km km restant',
     );
     return '$_temp0';
   }
@@ -13472,7 +13473,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String importResultByKind(String parts) {
-    return '$parts écrits';
+    return 'Importé : $parts';
   }
 
   @override
@@ -13657,7 +13658,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count leçons',
-      one: '1 leçon',
+      one: '$count leçon',
     );
     return '$_temp0';
   }
@@ -13668,7 +13669,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count routines',
-      one: '1 routine',
+      one: '$count routine',
     );
     return '$_temp0';
   }
@@ -13679,7 +13680,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count entraînements',
-      one: '1 entraînement',
+      one: '$count entraînement',
     );
     return '$_temp0';
   }
@@ -13910,7 +13911,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiAnswerUnsourcedAmountsNote =>
-      'Les montants de cette réponse ne proviennent pas de tes enregistrements et peuvent être faux. Utilise « Interroger mes enregistrements » pour tes propres données.';
+      'Les montants de cette réponse ne proviennent pas de vos enregistrements et peuvent être faux. Utilisez « Interroger mes enregistrements » pour vos propres données.';
 
   @override
   String get aiGatewayReviewRequired =>
@@ -14148,19 +14149,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mcpSettingsTitle => 'Connecte ton client IA';
+  String get mcpSettingsTitle => 'Connectez votre client IA';
 
   @override
   String get mcpSettingsSub =>
-      'Accès en lecture seule pour ta propre app d\'IA';
+      'Accès en lecture seule pour votre propre app d\'IA';
 
   @override
   String get mcpIntro =>
-      'Donne à ta propre app d\'IA (Claude, ChatGPT, etc.) un accès en lecture seule à un résumé des catégories choisies.';
+      'Donnez à votre propre app d\'IA (Claude, ChatGPT, etc.) un accès en lecture seule à un résumé des catégories que vous choisissez.';
 
   @override
   String get mcpConsent =>
-      'Avec cette connexion, un résumé des catégories choisies est stocké chiffré sur le serveur. Quand ton client IA le demande, le serveur ne l\'ouvre qu\'à ce moment-là et ne le conserve pas. Toute personne ayant le jeton peut lire ce résumé ; ne le partage pas.';
+      'Avec cette connexion, un résumé des catégories que vous choisissez est stocké chiffré sur le serveur. Quand votre client IA le demande, le serveur ne l\'ouvre qu\'à ce moment-là et ne le conserve pas. Toute personne ayant le jeton peut lire ce résumé ; ne le partagez pas.';
 
   @override
   String get mcpLabelField => 'Nom de la connexion';
@@ -14183,14 +14184,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mcpCreate => 'Créer la connexion';
 
   @override
-  String get mcpNoCategory => 'Choisis au moins une catégorie.';
+  String get mcpNoCategory => 'Choisissez au moins une catégorie.';
 
   @override
-  String get mcpTokenOnceTitle => 'Copie ton jeton maintenant';
+  String get mcpTokenOnceTitle => 'Copiez votre jeton maintenant';
 
   @override
   String get mcpTokenOnceBody =>
-      'Ce jeton ne sera plus affiché. Toute personne qui l\'a peut lire le résumé ; ne le partage pas.';
+      'Ce jeton ne sera plus affiché. Toute personne qui l\'a peut lire le résumé ; ne le partagez pas.';
 
   @override
   String get mcpCopy => 'Copier';
@@ -14202,7 +14203,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mcpDone => 'Terminé';
 
   @override
-  String get mcpConnections => 'Tes connexions';
+  String get mcpConnections => 'Vos connexions';
 
   @override
   String mcpExpires(String date) {
@@ -14214,7 +14215,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpRevokeWaiting =>
-      'Arrêté sur ce téléphone. Le serveur sera prévenu dès qu\'il sera joignable.';
+      'Arrêtée sur ce téléphone. Le serveur sera prévenu dès qu\'il sera joignable.';
 
   @override
   String get mcpRevoke => 'Révoquer';
@@ -14239,7 +14240,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mcpApproveWho(String client, String host) {
-    return '$client demande à lire un résumé de tes données. La réponse va à $host.';
+    return '$client demande à lire un résumé de vos données. La réponse va à $host.';
   }
 
   @override
@@ -14267,7 +14268,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mcpApproveEnds(String client) {
-    return 'L\'accès prend fin 15 minutes après que $client l\'a récupéré, et immédiatement si tu le révoques.';
+    return 'L\'accès prend fin 15 minutes après que $client l\'a récupéré, et immédiatement si vous le révoquez.';
   }
 
   @override
@@ -14277,7 +14278,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpApproveHealthNote =>
-      'Les données d\'Apple Santé ou de Health Connect ne sont jamais partagées.';
+      'Les données d\'Apple Health ou de Health Connect ne sont jamais partagées.';
 
   @override
   String get mcpApproveIrreversible =>
@@ -14285,7 +14286,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mcpApproveCountry(String client, String country) {
-    return '$client se trouve dans ce pays : $country. Ce que tu autorises quitte l\'app et y est envoyé.';
+    return '$client se trouve dans ce pays : $country. Ce que vous autorisez quitte l\'app et y est envoyé.';
   }
 
   @override
@@ -14305,7 +14306,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mcpApproveTrainingChoice(String client) {
-    return 'Selon ses conditions, tu choisis dans les réglages de $client si des modèles d\'IA peuvent être entraînés avec ces données.';
+    return 'Selon ses conditions, vous choisissez dans les réglages de $client si des modèles d\'IA peuvent être entraînés avec ces données.';
   }
 
   @override
@@ -14319,7 +14320,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String mcpApproveDone(String client) {
-    return 'Accès accordé. Tu peux revenir à $client.';
+    return 'Accès accordé. Vous pouvez revenir à $client.';
   }
 
   @override
@@ -14328,14 +14329,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpApproveConsent =>
-      'Autorise d\'abord l\'accès des apps externes dans tes réglages de confidentialité.';
+      'Autorisez d\'abord l\'accès des apps externes dans vos réglages de confidentialité.';
 
   @override
-  String get mcpServerAddress => 'Adresse pour ton app d\'IA';
+  String get mcpServerAddress => 'Adresse pour votre app d\'IA';
 
   @override
   String get mcpServerAddressHint =>
-      'Ajoute cette adresse dans ton app d\'IA. Elle demandera ensuite ici ton accord à chaque fois.';
+      'Ajoutez cette adresse dans votre app d\'IA. Elle demandera ensuite ici votre accord à chaque fois.';
 
   @override
   String get aiReportEmailAction => 'Envoyer au support par e-mail';
@@ -14348,15 +14349,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aiReportNoMail(String email) {
-    return 'Aucune app de messagerie trouvée. Écris à $email.';
+    return 'Aucune app de messagerie trouvée. Écrivez à $email.';
   }
 
   @override
-  String get crisisTitle => 'Tu n\'es pas seul';
+  String get crisisTitle => 'Vous n\'êtes pas seul';
 
   @override
   String get crisisBody =>
-      'Merci d\'avoir écrit cela. LifeOS ne peut pas aider en cas d\'urgence, et ce texte n\'a pas été envoyé à l\'IA. Si tu es en danger immédiat, appelle le numéro d\'urgence local. Tu peux trouver ci-dessous une ligne d\'écoute gratuite et confidentielle dans ton pays.';
+      'Merci d\'avoir écrit cela. LifeOS ne peut pas aider en cas d\'urgence, et ce texte n\'a pas été envoyé à l\'IA. Si vous êtes en danger immédiat, appelez le numéro d\'urgence local. Vous pouvez trouver ci-dessous une ligne d\'écoute gratuite et confidentielle dans votre pays.';
 
   @override
   String get crisisFindHelpline => 'Trouver une ligne d\'écoute';
@@ -14368,21 +14369,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsRowCoachingTitle => 'Coaching';
 
   @override
-  String get settingsRowCoachingSub => 'Choisis le ton du coaching';
+  String get settingsRowCoachingSub => 'Choisissez le ton du coaching';
 
   @override
   String get settingsRowMemoryTitle => 'Mémoire';
 
   @override
   String get settingsRowMemorySub =>
-      'Ce que LifeOS retient de tes entrées confirmées';
+      'Ce que LifeOS retient de vos entrées confirmées';
 
   @override
   String get settingsMemoryHeroNoAi => 'Ce que LifeOS retient.';
 
   @override
   String mentorAnswerNoLink(String a, String b) {
-    return 'Pas encore de lien régulier entre $a et $b dans tes entrées.';
+    return 'Pas encore de lien régulier entre $a et $b dans vos entrées.';
   }
 
   @override
@@ -14613,7 +14614,7 @@ class AppLocalizationsFr extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days jours',
-      one: '1 jour',
+      one: '$days jour',
     );
     return '$kind : en retard de $_temp0';
   }
@@ -14634,7 +14635,7 @@ class AppLocalizationsFr extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days jours',
-      one: '1 jour',
+      one: '$days jour',
     );
     return '$kind : dans $_temp0';
   }
@@ -14651,7 +14652,7 @@ class AppLocalizationsFr extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days jours',
-      one: '1 jour',
+      one: '$days jour',
     );
     return 'La garantie se termine dans $_temp0';
   }
@@ -14717,7 +14718,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferLegacyOnlyCopy =>
-      'L’un de ces fichiers contient peut-être des entrées absentes de l’application. Si tu le supprimes, ces entrées seront perdues définitivement.';
+      'L’un de ces fichiers contient peut-être des entrées absentes de l’app. Si vous le supprimez, ces entrées seront perdues définitivement.';
 
   @override
   String get xferLegacyReview => 'Voir';
@@ -14747,7 +14748,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryNotUnderstood =>
-      'Je n\'ai pas compris. Tu peux demander par exemple :';
+      'Je n\'ai pas compris. Vous pouvez demander par exemple :';
 
   @override
   String get memoryExampleBill =>
@@ -14763,11 +14764,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryUnreadable =>
-      'Je n\'ai pas pu lire tes enregistrements pour l\'instant, donc je ne peux pas répondre. Réessaie plus tard.';
+      'Je n\'ai pas pu lire vos enregistrements pour l\'instant, donc je ne peux pas répondre. Réessayez plus tard.';
 
   @override
   String get memoryUnsupported =>
-      'Je ne peux pas encore répondre à cela avec tes enregistrements. Les dépenses, revenus, totaux et données de santé ne sont pas inclus.';
+      'Je ne peux pas encore répondre à cela avec vos enregistrements. Les dépenses, revenus, totaux et données de santé ne sont pas inclus.';
 
   @override
   String get memoryTopicBill => 'facture';
@@ -14836,7 +14837,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n enregistrements de $topic',
-      one: '1 enregistrement de $topic',
+      one: '$n enregistrement de $topic',
     );
     return '$_temp0';
   }
@@ -14846,12 +14847,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String memoryNoneInRange(String topic) {
-    return 'Tu n\'as aucun enregistrement de $topic confirmé sur cette période.';
+    return 'Vous n\'avez aucun enregistrement de $topic confirmé sur cette période.';
   }
 
   @override
   String memoryNoRecords(String topic) {
-    return 'Tu n\'as encore confirmé aucun enregistrement de $topic, donc je ne sais pas.';
+    return 'Vous n\'avez encore confirmé aucun enregistrement de $topic, donc je ne sais pas.';
   }
 
   @override
@@ -14859,7 +14860,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get memoryLimitOnlyConfirmed =>
-      'Seuls les enregistrements que tu as confirmés sont comptés.';
+      'Seuls les enregistrements que vous avez confirmés sont comptés.';
 
   @override
   String get memoryLimitBillNoPayment =>
@@ -14887,17 +14888,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsStreakPauseSub =>
-      'Les jours en pause ne brisent pas ta série et ne comptent pas. Désactive pour reprendre.';
+      'Les jours en pause ne brisent pas votre série et ne comptent pas. Désactivez pour reprendre.';
 
   @override
   String get todayFocusTitle => 'Priorités d\'Aujourd\'hui';
 
   @override
-  String get todayFocusSub => 'Choisis ce qui passe en premier';
+  String get todayFocusSub => 'Choisissez ce qui passe en premier';
 
   @override
   String get todayFocusIntro =>
-      'Choisis ce qu\'Aujourd\'hui doit mettre en avant. Si tu ne choisis rien, l\'ordre général s\'applique.';
+      'Choisissez ce qu\'Aujourd\'hui doit mettre en avant. Si vous ne choisissez rien, l\'ordre général s\'applique.';
 
   @override
   String get todayFocusAreaBills => 'Factures';
@@ -14935,7 +14936,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirAxisDayEnd => 'Fin de journée';
 
   @override
-  String get nehirAxisTimed => 'Horaire';
+  String get nehirAxisTimed => 'À heure fixe';
 
   @override
   String nehirTomorrowRows(int n) {
@@ -14993,7 +14994,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirAiJournal => 'Journal IA';
 
   @override
-  String get nehirZReport => 'Rapport Z';
+  String get nehirZReport => 'Z-Report';
 
   @override
   String get nehirQuickTooltip => 'Saisie rapide';
@@ -15098,7 +15099,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count transactions aujourd’hui',
-      one: '1 transaction aujourd’hui',
+      one: '$count transaction aujourd’hui',
     );
     return '$_temp0';
   }
@@ -15109,7 +15110,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count données de santé aujourd’hui',
-      one: '1 donnée de santé aujourd’hui',
+      one: '$count donnée de santé aujourd’hui',
     );
     return '$_temp0';
   }
@@ -15120,7 +15121,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count routines actives',
-      one: '1 routine active',
+      one: '$count routine active',
     );
     return '$_temp0';
   }
@@ -15172,7 +15173,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count jours avec des enregistrements sur cette période',
-      one: '1 jour avec des enregistrements sur cette période',
+      one: '$count jour avec des enregistrements sur cette période',
     );
     return '$_temp0';
   }
@@ -15186,7 +15187,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Source : $count jours communs',
-      one: 'Source : 1 jour commun',
+      one: 'Source : $count jour commun',
     );
     return '$_temp0';
   }
@@ -15289,13 +15290,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get lifeStringsInsights => 'Analyses';
+  String get lifeStringsInsights => 'Observations';
 
   @override
   String get lifeStringsPatternsTag => 'Tendance';
 
   @override
-  String get lifeStringsInsightTag => 'Analyse';
+  String get lifeStringsInsightTag => 'Observation';
 
   @override
   String get lifeStringsSuggestionTag => 'Suggestion';
@@ -15598,20 +15599,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatGuide =>
-      'Écris, dis ou photographie ce que tu as fait aujourd’hui ; LifeOS l’enregistre. Tu peux aussi poser des questions sur tes enregistrements ici.';
+      'Écrivez, dites ou photographiez ce que vous avez fait aujourd’hui ; LifeOS l’enregistre. Vous pouvez aussi poser des questions sur vos enregistrements ici.';
 
   @override
   String get chatHint => 'Message';
 
   @override
-  String get chatHintAiOff => 'Écris maintenant ; traité plus tard';
+  String get chatHintAiOff => 'Écrivez maintenant ; traité plus tard';
 
   @override
   String get chatAiOffTitle => 'L’IA est désactivée pour le moment';
 
   @override
   String get chatAiOffBody =>
-      'J’ai enregistré ce que tu as écrit comme note. Quand l’IA sera activée, je la transformerai en enregistrement et te demanderai ton accord.';
+      'J’ai enregistré ce que vous avez écrit comme note. Quand l’IA sera activée, je la transformerai en enregistrement et vous demanderai votre accord.';
 
   @override
   String chatPending(int n) {
@@ -15620,7 +15621,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatPendingReady(int n) {
-    return 'L’IA est activée. Dois-je transformer tes $n note(s) en attente en enregistrements ?';
+    return 'L’IA est activée. Dois-je transformer vos $n note(s) en attente en enregistrements ?';
   }
 
   @override
@@ -15640,11 +15641,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatPhotoReceived =>
-      'J’ai reçu ta photo. La lecture d’enregistrements à partir d’images n’est pas encore connectée ; dis-moi ce qu’elle montre et je l’enregistre.';
+      'J’ai reçu votre photo. La lecture d’enregistrements à partir d’images n’est pas encore connectée ; dites-moi ce qu’elle montre et je l’enregistre.';
 
   @override
   String get chatPhotoLost =>
-      'Une photo choisie avant la fermeture de l\'app n\'a pas pu être gardée. Choisis-la à nouveau si tu en as encore besoin.';
+      'Une photo choisie avant la fermeture de l\'app n\'a pas pu être gardée. Choisissez-la à nouveau si vous en avez encore besoin.';
 
   @override
   String get chatTemporaryStart => 'Démarrer une discussion temporaire';
@@ -15679,7 +15680,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatCandidates(int n) {
-    return 'J’ai trouvé $n enregistrement(s). Je les enregistre dès que tu valides :';
+    return 'J’ai trouvé $n enregistrement(s). Je les enregistre dès que vous validez :';
   }
 
   @override
@@ -15695,21 +15696,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatNothingApplied =>
-      'Rien n’a pu être enregistré. Ton texte est conservé ; tu peux réessayer.';
+      'Rien n’a pu être enregistré. Votre texte est conservé ; vous pouvez réessayer.';
 
   @override
-  String get chatFixHint => 'Modifie le message et renvoie-le.';
+  String get chatFixHint => 'Modifiez le message et renvoyez-le.';
 
   @override
   String get chatFixKeptPending =>
-      'La zone contient du texte ; ta note en attente a été conservée.';
+      'La zone contient du texte ; votre note en attente a été conservée.';
 
   @override
   String get chatDeleteNote => 'Supprimer la note';
 
   @override
   String get chatNoRecords =>
-      'Je n’ai pas pu en faire un enregistrement. Peux-tu ajouter un peu plus de détails ?';
+      'Je n’ai pas pu en faire un enregistrement. Pouvez-vous ajouter un peu plus de détails ?';
 
   @override
   String get chatThinking => 'Je réfléchis…';
@@ -15719,7 +15720,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatSaveFailed =>
-      'Je n’ai pas pu enregistrer la note. Ton texte est conservé ; réessaie.';
+      'Je n’ai pas pu enregistrer la note. Votre texte est conservé ; réessayez.';
 
   @override
   String get chatTwinSkipped =>
@@ -15764,17 +15765,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatAskAmount(String names, String example) {
-    return 'J’ai besoin de la quantité exacte pour l’enregistrer ($names). Rien n’a été enregistré ; peux-tu le réécrire avec la quantité ? Exemple : $example';
+    return 'J’ai besoin de la quantité exacte pour l’enregistrer ($names). Rien n’a été enregistré ; pouvez-vous le réécrire avec la quantité ? Exemple : $example';
   }
 
   @override
   String chatRawLine(String raw) {
-    return 'Tu as écrit : « $raw »';
+    return 'Vous avez écrit : « $raw »';
   }
 
   @override
   String get chatHedgeNote =>
-      'La formulation semble incertaine (négation, passé ou futur ?). Vérifie le texte d’origine et ne valide que s’il est correct.';
+      'La formulation semble incertaine (négation, passé ou futur ?). Vérifiez le texte d’origine et ne validez que s’il est correct.';
 
   @override
   String chatLabUnitNote(String unit) {
@@ -15840,7 +15841,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatMedExists(String name) {
-    return '$name est déjà dans ton plan ; non ajouté à nouveau.';
+    return '$name est déjà dans votre plan ; non ajouté à nouveau.';
   }
 
   @override
@@ -15883,7 +15884,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatGoalNoPlan =>
-      'Il n’y a pas de plan trimestriel actif ; crées-en un d’abord (p. ex. create 2026 Q4 plan). Je n’ai rien écrit.';
+      'Il n’y a pas de plan trimestriel actif ; créez-en un d’abord (p. ex. create 2026 Q4 plan). Je n’ai rien écrit.';
 
   @override
   String get chatGoalPlanFull =>
@@ -15934,7 +15935,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatMixedLife(String parts) {
-    return 'Il y a plusieurs entrées dans un seul message ; je n’en ai écrit aucune. Envoie-les séparément : $parts';
+    return 'Il y a plusieurs entrées dans un seul message ; je n’en ai écrit aucune. Envoyez-les séparément : $parts';
   }
 
   @override
@@ -15985,7 +15986,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatPssIntro(String scale) {
-    return 'PSS-10 : pense au dernier mois. Je vais poser 10 questions ; réponds à chacune par un nombre de 0 à 4 ou avec les mots ($scale). Écris \"cancel\" pour arrêter. Ce n’est ni un diagnostic ni une interprétation médicale.';
+    return 'PSS-10 : pensez au dernier mois. Je vais poser 10 questions ; répondez à chacune par un nombre de 0 à 4 ou avec les mots ($scale). Écrivez \"cancel\" pour arrêter. Ce n’est ni un diagnostic ni une interprétation médicale.';
   }
 
   @override
@@ -15995,14 +15996,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatPssInvalid =>
-      'Je n’ai pas pu lire cela comme une réponse ; rien n’a été enregistré. Écris un nombre de 0 à 4 ou l’une des options. Je repose la même question.';
+      'Je n’ai pas pu lire cela comme une réponse ; rien n’a été enregistré. Écrivez un nombre de 0 à 4 ou l’une des options. Je repose la même question.';
 
   @override
   String get chatPssCancelled => 'PSS-10 annulé. Rien n’a été enregistré.';
 
   @override
   String chatPssCardTitle(int total) {
-    return 'PSS-10 terminé. Total : $total/40. Je l’enregistre dès que tu valides :';
+    return 'PSS-10 terminé. Total : $total/40. Je l’enregistre dès que vous validez :';
   }
 
   @override
@@ -16053,28 +16054,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatEditBulk =>
-      'Je ne supprime pas en masse. Indique un seul enregistrement (p. ex. “delete the last medication”) ou efface toutes les données dans Réglages. Je n’ai rien supprimé.';
+      'Je ne supprime pas en masse. Indiquez un seul enregistrement (p. ex. “delete the last medication”) ou effacez toutes les données dans Réglages. Je n’ai rien supprimé.';
 
   @override
   String get chatEditLastUntracked =>
-      'Le dernier enregistrement que j’ai écrit est d’un type que je ne peux pas supprimer depuis le chat (eau, sommeil, dépense, humeur, analyses…) ; je n’en ai supprimé aucun autre. Supprime-le depuis son écran. Je n’ai rien modifié.';
+      'Le dernier enregistrement que j’ai écrit est d’un type que je ne peux pas supprimer depuis le chat (eau, sommeil, dépense, humeur, analyses…) ; je n’en ai supprimé aucun autre. Supprimez-le depuis son écran. Je n’ai rien modifié.';
 
   @override
   String get chatEditMulti =>
-      'Tu as mentionné plusieurs types ; lequel ? Indique un seul type. Je n’ai rien modifié.';
+      'Vous avez mentionné plusieurs types ; lequel ? Indiquez un seul type. Je n’ai rien modifié.';
 
   @override
   String get chatEditNeedKind =>
-      'Que dois-je corriger ? Indique le type (p. ex. “make the goal 12”, “make the dose 10 mg”). Je n’ai rien modifié.';
+      'Que dois-je corriger ? Indiquez le type (p. ex. “make the goal 12”, “make the dose 10 mg”). Je n’ai rien modifié.';
 
   @override
   String chatEditUnsupportedDelete(String kind) {
-    return 'Je ne peux pas supprimer cet élément ($kind) depuis le chat : il est écrit à plusieurs endroits et ne peut pas être annulé en toute sécurité. Supprime-le depuis son écran. Je n’ai rien modifié.';
+    return 'Je ne peux pas supprimer cet élément ($kind) depuis le chat : il est écrit à plusieurs endroits et ne peut pas être annulé en toute sécurité. Supprimez-le depuis son écran. Je n’ai rien modifié.';
   }
 
   @override
   String chatEditUnsupportedFix(String kind) {
-    return 'Je ne peux pas corriger cet élément ($kind) depuis le chat : il est écrit à plusieurs endroits et ne peut pas être annulé en toute sécurité. Corrige-le depuis son écran. Je n’ai rien modifié.';
+    return 'Je ne peux pas corriger cet élément ($kind) depuis le chat : il est écrit à plusieurs endroits et ne peut pas être annulé en toute sécurité. Corrigez-le depuis son écran. Je n’ai rien modifié.';
   }
 
   @override
@@ -16084,17 +16085,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatEditChooseDelete(String list) {
-    return 'Il y a plusieurs enregistrements ; lequel dois-je supprimer ? Réponds par un numéro ou un nom (ou “cancel”) :\n$list';
+    return 'Il y a plusieurs enregistrements ; lequel dois-je supprimer ? Répondez par un numéro ou un nom (ou “cancel”) :\n$list';
   }
 
   @override
   String chatEditChooseFix(String list) {
-    return 'Il y a plusieurs enregistrements ; lequel dois-je corriger ? Réponds par un numéro ou un nom (ou “cancel”) :\n$list';
+    return 'Il y a plusieurs enregistrements ; lequel dois-je corriger ? Répondez par un numéro ou un nom (ou “cancel”) :\n$list';
   }
 
   @override
   String get chatEditChoiceDropped =>
-      'Je n’ai pas compris le choix ; je n’ai rien modifié. Redis-le si tu veux.';
+      'Je n’ai pas compris le choix ; je n’ai rien modifié. Redites-le si vous voulez.';
 
   @override
   String get chatEditCancelled => 'D’accord, annulé ; je n’ai rien modifié.';
@@ -16105,26 +16106,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatEditHabitHasLogs =>
-      'Cette habitude a des jours cochés ; la supprimer les effacerait de façon irréversible. Supprime-la depuis l’écran Habitudes. Je n’y ai pas touché.';
+      'Cette habitude a des jours cochés ; la supprimer les effacerait de façon irréversible. Supprimez-la depuis l’écran Habitudes. Je n’y ai pas touché.';
 
   @override
   String get chatEditGoalProgress =>
-      'Cet objectif a une progression ; le supprimer l’effacerait. Supprime-le depuis l’écran Objectifs. Je n’y ai pas touché.';
+      'Cet objectif a une progression ; le supprimer l’effacerait. Supprimez-le depuis l’écran Objectifs. Je n’y ai pas touché.';
 
   @override
   String get chatEditNeedDose =>
-      'Écris la nouvelle dose avec son unité (p. ex. “make the dose 10 mg”). Je n’ai rien modifié.';
+      'Écrivez la nouvelle dose avec son unité (p. ex. “make the dose 10 mg”). Je n’ai rien modifié.';
 
   @override
   String get chatEditNeedNumber =>
-      'Écris la nouvelle valeur sous la forme d’un seul nombre (p. ex. “make the goal 12”). Je n’ai rien modifié.';
+      'Écrivez la nouvelle valeur sous la forme d’un seul nombre (p. ex. “make the goal 12”). Je n’ai rien modifié.';
 
   @override
   String get chatEditDeleteTitle =>
-      'Confirmes-tu la suppression de cet enregistrement ? Cette action est irréversible :';
+      'Confirmez-vous la suppression de cet enregistrement ? Cette action est irréversible :';
 
   @override
-  String get chatEditFixTitle => 'Confirmes-tu cette modification ?';
+  String get chatEditFixTitle => 'Confirmez-vous cette modification ?';
 
   @override
   String get chatConfirmDelete => 'Supprimer';
@@ -16152,7 +16153,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatHealthDeleteNote =>
-      'Données de santé : supprimées définitivement de ton plan de médicaments. Ce n’est pas un avis médical ; parles-en à ton médecin avant d’arrêter un médicament.';
+      'Données de santé : supprimées définitivement de votre plan de médicaments. Ce n’est pas un avis médical ; parlez-en à votre médecin avant d’arrêter un médicament.';
 
   @override
   String get chatDelTracesRow =>
@@ -16160,7 +16161,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatEditBlocked =>
-      'Je n\'ai rien supprimé : ta propre note ou tes facteurs figurent sur la même entrée. Supprime-la depuis son écran.';
+      'Je n\'ai rien supprimé : votre propre note ou vos facteurs figurent sur la même entrée. Supprimez-la depuis son écran.';
 
   @override
   String get chatEraseUnfinished =>
@@ -16168,7 +16169,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatEraseNotStarted =>
-      'Je n’ai pas pu commencer la suppression, rien n’a été supprimé. Tu peux réessayer.';
+      'Je n’ai pas pu commencer la suppression, rien n’a été supprimé. Vous pouvez réessayer.';
 
   @override
   String get chatEraseGone =>
@@ -16204,7 +16205,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatLifestyleExists(String title) {
-    return '« $title » figure déjà dans ta liste mode de vie ; je ne l\'ai pas rajouté.';
+    return '« $title » figure déjà dans votre liste mode de vie ; je ne l\'ai pas rajouté.';
   }
 
   @override
@@ -16216,7 +16217,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatEditFixLifestyleUnsupported =>
-      'Je ne peux pas modifier une entrée mode de vie depuis le chat. Supprime-la et ajoute-la de nouveau avec les bonnes informations. Je n\'ai rien changé.';
+      'Je ne peux pas modifier une entrée mode de vie depuis le chat. Supprimez-la et ajoutez-la de nouveau avec les bonnes informations. Je n\'ai rien changé.';
 
   @override
   String get backupFileUnusable =>
@@ -16258,7 +16259,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'Le texte que tu écris est envoyé via le serveur LifeOS au fournisseur d\'IA pour te répondre ou le transformer en entrées. Il peut contenir des informations de santé ou d\'autres informations sensibles que tu as écrites, et il est traité aux États-Unis. Une fois envoyé, il ne peut pas être rappelé.';
+      'Le texte que vous écrivez est envoyé via le serveur LifeOS au fournisseur d\'IA pour vous répondre ou le transformer en entrées. Il peut contenir des informations de santé ou d\'autres informations sensibles que vous avez écrites, et il est traité aux États-Unis. Une fois envoyé, il ne peut pas être rappelé.';
 
   @override
   String get consentAiGrant => 'Autoriser l\'envoi à l\'IA';
@@ -16274,7 +16275,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Tu autorises le traitement dans l\'app des données de ta plateforme de santé.';
+      'Vous autorisez le traitement dans l\'app des données de votre plateforme de santé.';
 
   @override
   String get consentHealthGrant => 'Autoriser les données de santé';
@@ -16309,7 +16310,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentExternalBody =>
-      'Tu autorises un outil d\'IA externe à accéder aux résumés que tu choisis.';
+      'Vous autorisez un outil d\'IA externe à accéder aux résumés que vous choisissez.';
 
   @override
   String get consentExternalGrant => 'Autoriser l\'accès externe';
@@ -16327,7 +16328,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'Nous aide à voir si LifeOS est utile le premier mois. Seules quatre marques vont sur notre serveur : ta première entrée enregistrée, et si tu rouvres l\'app le lendemain, entre les jours 7 et 13 et entre les jours 30 et 36, chacune avec la semaine de ton début et le jour où elle nous parvient. Elles sont liées à ton compte et conservées 90 jours au plus. Tu n\'es compté que si tu l\'autorises au plus tard le jour de ta première entrée. Aucun contenu, aucun montant, aucune donnée de santé. Si tu le désactives, ce qui a été envoyé est supprimé la prochaine fois que l\'app joint notre serveur alors que ta session est ouverte, et ce compte n\'est plus compté. L\'app fonctionne de la même façon dans les deux cas.';
+      'Nous aide à voir si LifeOS est utile le premier mois. Seules quatre marques vont sur notre serveur : votre première entrée enregistrée, et si vous rouvrez l\'app le lendemain, entre les jours 7 et 13 et entre les jours 30 et 36, chacune avec la semaine de votre début et le jour où elle nous parvient. Elles sont liées à votre compte et conservées 90 jours au plus. Vous n\'êtes compté que si vous l\'autorisez au plus tard le jour de votre première entrée. Aucun contenu, aucun montant, aucune donnée de santé. Si vous le désactivez, ce qui a été envoyé est supprimé la prochaine fois que l\'app joint notre serveur alors que votre session est ouverte, et ce compte n\'est plus compté. L\'app fonctionne de la même façon dans les deux cas.';
 
   @override
   String get consentUsageGrant => 'Autoriser le comptage';
@@ -16352,7 +16353,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentStatusNeedsReconsent =>
-      'Le texte a changé, confirme à nouveau';
+      'Le texte a changé, confirmez à nouveau';
 
   @override
   String get consentStatusOtherAccount => 'Désactivé pour ce compte';
@@ -16393,7 +16394,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentOutcomeSignedOut =>
-      'Connecte-toi d\'abord pour utiliser cette autorisation.';
+      'Connectez-vous d\'abord pour utiliser cette autorisation.';
 
   @override
   String get consentOutcomeStorageFailed =>
@@ -16405,14 +16406,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentOutcomeWithdrawnUnsaved =>
-      'L\'autorisation a été désactivée mais l\'enregistrement n\'a pas pu être conservé ; vérifie à nouveau à la réouverture de l\'app.';
+      'L\'autorisation a été désactivée mais l\'enregistrement n\'a pas pu être conservé ; vérifiez à nouveau à la réouverture de l\'app.';
 
   @override
   String get privacyConsentCardTitle => 'Autorisations';
 
   @override
   String get privacyConsentCardBody =>
-      'Vois et modifie ce que LifeOS peut faire avec l\'IA, les données de santé, les rapports de plantage et l\'accès externe. Chaque autorisation est séparée et reste désactivée tant que tu ne l\'actives pas.';
+      'Consultez et modifiez ce que LifeOS peut faire avec l\'IA, les données de santé, les rapports de plantage et l\'accès externe. Chaque autorisation est séparée et reste désactivée tant que vous ne l\'activez pas.';
 
   @override
   String get privacyConsentCardButton => 'Gérer les autorisations';
@@ -16472,7 +16473,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownAction =>
-      'Vérifiez votre liste avant de recommencer ; elle est peut-être déjà enregistrée.';
+      'Vérifiez votre liste avant de recommencer ; l\'entrée est peut-être déjà enregistrée.';
 
   @override
   String get appFailureStorageWhat =>
@@ -16553,7 +16554,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirTabDiscover => 'Découvrir';
 
   @override
-  String get nehirTabInsights => 'Aperçus';
+  String get nehirTabInsights => 'Observations';
 
   @override
   String get nehirTabMe => 'Moi';
@@ -16619,7 +16620,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirEmptyDayHint =>
-      'Cela apparaît ici quand tu ajoutes une routine ou confirmes une entrée.';
+      'Cela apparaît ici quand vous ajoutez une routine ou confirmez une entrée.';
 
   @override
   String get nehirEmptyWeek => 'Rien d’enregistré cette semaine';
@@ -16628,7 +16629,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirLoadError => 'Impossible de lire les enregistrements';
 
   @override
-  String get nehirSourceManual => 'Saisi par toi';
+  String get nehirSourceManual => 'Saisi par vous';
 
   @override
   String get nehirSourceImport => 'Importé';
@@ -16709,18 +16710,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirKindUnknown => 'Non reconnu';
 
   @override
-  String get nehirInputHint => 'Raconte ou demande…';
+  String get nehirInputHint => 'Racontez ou demandez…';
 
   @override
   String get nehirSend => 'Envoyer';
 
   @override
   String get nehirNotUnderstood =>
-      'Je n’ai pas compris. Écris une entrée (p. ex. \"450 TL at the market today\") ou une question (p. ex. \"my bills in the next 14 days?\").';
+      'Je n’ai pas compris. Écrivez une entrée (p. ex. \"450 TL at the market today\") ou une question (p. ex. \"my bills in the next 14 days?\").';
 
   @override
   String get nehirOutOfScope =>
-      'Je ne peux pas répondre à partir de tes enregistrements locaux. Tu peux seulement interroger les factures, rendez-vous et garanties confirmés.';
+      'Je ne peux pas répondre à partir de vos enregistrements locaux. Vous pouvez seulement poser des questions sur les factures, rendez-vous et garanties confirmés.';
 
   @override
   String get nehirClose => 'Fermer';
@@ -16729,7 +16730,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirAnswerSources => 'Enregistrements sources';
 
   @override
-  String get nehirAskedLabel => 'Ta question';
+  String get nehirAskedLabel => 'Votre question';
 
   @override
   String get nehirNoWriteNote => 'La question n’a pas été enregistrée.';
@@ -16741,7 +16742,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirPendingNote =>
-      'Les brouillons ne sont pas des enregistrements : tant que tu ne les confirmes pas, ils n’entrent dans aucun récapitulatif. Ils restent à la fermeture de l’appli.';
+      'Les brouillons ne sont pas des enregistrements : tant que vous ne les confirmez pas, ils n’entrent dans aucun récapitulatif. Ils restent à la fermeture de l’app.';
 
   @override
   String get nehirUnderstood => 'Ce que j’ai compris';
@@ -16760,7 +16761,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirDateAskHint =>
-      'Ce type exige une date ; choisis-la avec Corriger.';
+      'Ce type exige une date ; choisissez-la avec Corriger.';
 
   @override
   String get nehirDateIsSelectedDay => 'jour sélectionné';
@@ -16783,11 +16784,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirLowConfidence =>
-      'Confiance faible : vérifie le montant et la date.';
+      'Confiance faible : vérifiez le montant et la date.';
 
   @override
   String get nehirDetectedNotDone =>
-      'Simplement détecté ; ce n’est un enregistrement qu’après ta confirmation.';
+      'Simplement détecté ; ce n’est un enregistrement qu’après votre confirmation.';
 
   @override
   String get nehirTwinTitle => 'Un enregistrement similaire existe déjà.';
@@ -16805,15 +16806,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirCurrencyMismatch =>
-      'La devise ne correspond pas à ton profil ; rien n’a été enregistré.';
+      'La devise ne correspond pas à votre profil ; rien n’a été enregistré.';
 
   @override
   String get nehirCurrencyUnclear =>
-      'Devise non reconnue (prises en charge : TRY, USD, EUR) ; rien ne sera enregistré. Modifie le texte avec Corriger.';
+      'Devise non reconnue (prises en charge : TRY, USD, EUR) ; rien ne sera enregistré. Modifiez le texte avec Corriger.';
 
   @override
   String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Ton texte indique $textCode, ton profil est en $profileCode ; rien n’est enregistré sans changer l’unité. Modifie le montant ou le texte avec Corriger.';
+    return 'Votre texte indique $textCode, votre profil est en $profileCode ; rien n’est enregistré sans changer l’unité. Modifiez le montant ou le texte avec Corriger.';
   }
 
   @override
@@ -16825,7 +16826,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nehirFutureMeasureNote =>
-      'Pas d’entrées sur un jour à venir, seulement des plans : une dépense ou une mesure réelle ne s’enregistre pas sur un jour à venir. Choisis aujourd’hui ou un jour passé.';
+      'Pas d’entrées sur un jour à venir, seulement des plans : une dépense ou une mesure réelle ne s’enregistre pas sur un jour à venir. Choisissez aujourd’hui ou un jour passé.';
 
   @override
   String nehirWillBeSavedOn(String target) {
@@ -16845,7 +16846,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nehirSave => 'Enregistrer';
 
   @override
-  String get nehirInvalidAmount => 'Saisis un nombre valide.';
+  String get nehirInvalidAmount => 'Saisissez un nombre valide.';
 
   @override
   String get nehirDetailTitle => 'Détails de l’entrée';
@@ -16883,7 +16884,7 @@ class AppLocalizationsFr extends AppLocalizations {
       seconds,
       locale: localeName,
       other: 'Réessayez dans environ $seconds secondes.',
-      one: 'Réessayez dans environ 1 seconde.',
+      one: 'Réessayez dans environ $seconds seconde.',
     );
     return '$_temp0';
   }
@@ -16894,7 +16895,7 @@ class AppLocalizationsFr extends AppLocalizations {
       minutes,
       locale: localeName,
       other: 'Réessayez dans environ $minutes minutes.',
-      one: 'Réessayez dans environ 1 minute.',
+      one: 'Réessayez dans environ $minutes minute.',
     );
     return '$_temp0';
   }
@@ -17120,7 +17121,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aiSourceNotInText(String field) {
-    return '$field : absent de ton texte';
+    return '$field : absent de votre texte';
   }
 
   @override
@@ -17134,15 +17135,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get routePlanNotSaved =>
-      'Cela ressemble à un projet, rien n\'a donc été enregistré. Écris-le à nouveau une fois que c\'est fait.';
+      'Cela ressemble à un projet, rien n\'a donc été enregistré. Écrivez-le à nouveau une fois que c\'est fait.';
 
   @override
   String get routeNegationNotSaved =>
-      'Tu as dit que cela n\'a pas eu lieu, rien n\'a donc été enregistré.';
+      'Vous avez dit que cela n\'a pas eu lieu, rien n\'a donc été enregistré.';
 
   @override
   String get routeChangeAsk =>
-      'Pour modifier une entrée précédente, ouvre-la et corrige-la ou supprime-la. Rien de nouveau n\'a été enregistré.';
+      'Pour modifier une entrée précédente, ouvrez-la et corrigez-la ou supprimez-la. Rien de nouveau n\'a été enregistré.';
 
   @override
   String get routeQuestionOffline =>
@@ -17242,7 +17243,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String srcUndone(int count) {
-    return 'Annulés par toi : $count';
+    return 'Annulés par vous : $count';
   }
 
   @override
@@ -17279,10 +17280,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyBubbleClose => 'Fermer la suggestion';
 
   @override
-  String get storyOriginTitle => 'D\'après tes mots';
+  String get storyOriginTitle => 'D\'après vos mots';
 
   @override
-  String get storyOriginSaid => 'Dans tes mots';
+  String get storyOriginSaid => 'Dans vos mots';
 
   @override
   String get storyOriginFromSource => 'D\'une source connectée';
@@ -17325,7 +17326,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyRoutineWhich =>
-      'Quelle routine ? Aucune des tiennes ne correspond à ces mots.';
+      'Quelle routine ? Aucune des vôtres ne correspond à ces mots.';
 
   @override
   String get stripSave => 'Enregistrer';
@@ -17476,7 +17477,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: 'Annulé : $n entrées ont été retirées.',
-      one: 'Annulé : 1 entrée a été retirée.',
+      one: 'Annulé : $n entrée a été retirée.',
     );
     return '$_temp0';
   }
@@ -17486,7 +17487,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatPendingMaybeSaved(String text) {
-    return 'Cette note est peut-être déjà enregistrée (l\'app s\'est fermée pendant l\'enregistrement) : « $text ». Vérifie-la, puis renvoie-la ou supprime-la.';
+    return 'Cette note est peut-être déjà enregistrée (l\'app s\'est fermée pendant l\'enregistrement) : « $text ». Vérifiez-la, puis renvoyez-la ou supprimez-la.';
   }
 
   @override
@@ -17513,15 +17514,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyFinanceRuleNoPreview =>
-      'Pas encore enregistrée : regarde d\'abord l\'aperçu de cette règle.';
+      'Pas encore enregistrée : regardez d\'abord l\'aperçu de cette règle.';
 
   @override
   String get storyFinanceRuleConflict =>
-      'Ces mots vont déjà dans une autre catégorie. Garde d\'abord une seule règle.';
+      'Ces mots vont déjà dans une autre catégorie. Gardez d\'abord une seule règle.';
 
   @override
   String get storyFinanceRuleTooGeneral =>
-      'Indique un magasin ou un mot de la note ; aucune règle n\'est créée pour tous les mouvements.';
+      'Indiquez un magasin ou un mot de la note ; aucune règle n\'est créée pour tous les mouvements.';
 
   @override
   String storyBudgetTitle(String category, String amount) {
@@ -17530,15 +17531,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyBudgetLimitOnly =>
-      'Seule la limite est enregistrée ; tes dépenses sont comptées à partir de tes mouvements.';
+      'Seule la limite est enregistrée ; vos dépenses sont comptées à partir de vos mouvements.';
 
   @override
   String get storyBudgetMonthOnly =>
-      'Les budgets sont mensuels. Indique le montant du mois ; rien n\'est converti à ta place.';
+      'Les budgets sont mensuels. Indiquez le montant du mois ; rien n\'est converti à votre place.';
 
   @override
   String storyBudgetExists(String category) {
-    return '$category a déjà un budget. Remplace-le ou garde-le ; un second n\'est pas créé.';
+    return '$category a déjà un budget. Remplacez-le ou gardez-le ; un second n\'est pas créé.';
   }
 
   @override
@@ -17548,7 +17549,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyFinanceGoalApart =>
-      'Enregistré dans tes objectifs financiers, pas dans tes objectifs de vie.';
+      'Enregistré dans vos objectifs financiers, pas dans vos objectifs de vie.';
 
   @override
   String storyFinanceGoalCurrencyKept(String currency) {
@@ -17557,7 +17558,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String storyFinanceGoalExists(String name) {
-    return '$name a déjà un objectif d\'épargne. Remplace-le ou garde-le ; un second n\'est pas créé.';
+    return '$name a déjà un objectif d\'épargne. Remplacez-le ou gardez-le ; un second n\'est pas créé.';
   }
 
   @override
@@ -17604,11 +17605,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'Tu n\'es pas connecté, il n\'y a donc aucun compte à supprimer. Tes données ne sont que sur ce téléphone. Si tu les effaces :';
+      'Vous n\'êtes pas connecté, il n\'y a donc aucun compte à supprimer. Vos données ne sont que sur ce téléphone. Si vous les effacez :';
 
   @override
   String get guestEraseDialogBulletRecords =>
-      '• Tes données dans l\'app sur ce téléphone sont effacées, ainsi que les clés que tu as saisies toi-même pour des services de données externes.';
+      '• Vos données dans l\'app sur ce téléphone sont effacées, ainsi que les clés que vous avez saisies vous-même pour des services de données externes.';
 
   @override
   String get guestEraseDialogBulletBackups =>
@@ -17619,11 +17620,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestErasedSnack =>
-      'Tes données sur ce téléphone ont été effacées.';
+      'Vos données sur ce téléphone ont été effacées.';
 
   @override
   String get guestEraseFailedSnack =>
-      'L\'effacement n\'est pas allé au bout. Une partie des données a peut-être déjà disparu. Réessaie.';
+      'L\'effacement n\'est pas allé au bout. Une partie des données a peut-être déjà disparu. Réessayez.';
 
   @override
   String get settingsDeleteOtherAccountNow =>
@@ -17640,12 +17641,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String storySubscriptionExists(String name) {
-    return '$name est déjà enregistré. Remplace son montant et son jour ou garde-le ; aucun second n\'est créé.';
+    return '$name est déjà enregistré. Remplacez son montant et son jour ou gardez-le ; aucun second n\'est créé.';
   }
 
   @override
   String get storySubscriptionNoDay =>
-      'Aucun jour de prélèvement indiqué ; il reste vide jusqu\'à ce que tu le donnes.';
+      'Aucun jour de prélèvement indiqué ; il reste vide jusqu\'à ce que vous le donniez.';
 
   @override
   String storyPortfolioTitle(String name, String quantity) {
@@ -17654,16 +17655,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyPortfolioToldValue =>
-      'C\'est le montant que tu as indiqué. LifeOS ne cherche aucun prix du marché.';
+      'C\'est le montant que vous avez indiqué. LifeOS ne cherche aucun prix du marché.';
 
   @override
   String storyPortfolioOtherCurrency(String currency) {
-    return 'Ton portefeuille est tenu en $currency. Indique le montant en $currency ; rien n\'est converti.';
+    return 'Votre portefeuille est tenu en $currency. Indiquez le montant en $currency ; rien n\'est converti.';
   }
 
   @override
   String storyPortfolioExists(String name) {
-    return '$name est déjà dans ton portefeuille. Remplace ce que tu as indiqué ou garde-le ; aucun second n\'est créé.';
+    return '$name est déjà dans votre portefeuille. Remplacez ce que vous avez indiqué ou gardez-le ; aucun second n\'est créé.';
   }
 
   @override
@@ -17683,15 +17684,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyAssetChooseThing =>
-      'Lequel de tes objets est-ce ? Rien n\'est enregistré tant que tu n\'en choisis pas un.';
+      'Lequel de vos objets est-ce ? Rien n\'est enregistré tant que vous n\'en choisissez pas un.';
 
   @override
   String get storyAssetNoThing =>
-      'Aucun de tes objets ne correspond. Ajoute d\'abord l\'objet ; rien n\'a été enregistré.';
+      'Aucun de vos objets ne correspond. Ajoutez d\'abord l\'objet ; rien n\'a été enregistré.';
 
   @override
   String storyAssetOneReminder(String name) {
-    return '$name a déjà ce rappel. Remplace sa date ou garde-la ; un second n\'est pas créé.';
+    return '$name a déjà ce rappel. Remplacez sa date ou gardez-la ; un second n\'est pas créé.';
   }
 
   @override
@@ -17702,14 +17703,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyStudyNameTooLong =>
-      'Ce nom est trop long. Utilise 80 caractères au maximum.';
+      'Ce nom est trop long. Utilisez 80 caractères au maximum.';
 
   @override
   String get srcErrSignRule =>
-      'Choisis comment ce relevé montre l\'argent sortant : avec un moins ou avec un plus.';
+      'Choisissez comment ce relevé montre l\'argent sortant : avec un moins ou avec un plus.';
 
   @override
-  String get srcErrCurrency => 'Choisis la devise de ce relevé.';
+  String get srcErrCurrency => 'Choisissez la devise de ce relevé.';
 
   @override
   String get srcErrEncrypted =>
@@ -17728,11 +17729,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce fichier est trop volumineux. Rien n\'a été lu.';
 
   @override
-  String get srcErrAccount => 'Choisis le compte auquel appartient ce relevé.';
+  String get srcErrAccount =>
+      'Choisissez le compte auquel appartient ce relevé.';
 
   @override
   String get srcErrDateOrder =>
-      'Choisis comment les dates de ce relevé sont écrites : le jour d\'abord ou le mois d\'abord.';
+      'Choisissez comment les dates de ce relevé sont écrites : le jour d\'abord ou le mois d\'abord.';
 
   @override
   String get storyTaskStateOpen => 'À faire';
@@ -17742,22 +17744,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyTaskDayPast =>
-      'Ce jour est antérieur au jour où tu l\'as écrit. Choisis ce jour ou un jour suivant.';
+      'Ce jour est antérieur au jour où vous l\'avez écrit. Choisissez ce jour ou un jour suivant.';
 
   @override
   String get storyTaskDayWeek =>
-      'Ce jour n\'est pas dans la semaine indiquée. Choisis un jour de cette semaine.';
+      'Ce jour n\'est pas dans la semaine indiquée. Choisissez un jour de cette semaine.';
 
   @override
   String get storyTaskCloseOnly =>
-      'Ceci n\'est enregistré que s\'il termine une de tes tâches ouvertes.';
+      'Ceci n\'est enregistré que s\'il termine une de vos tâches ouvertes.';
 
   @override
   String get recordsPdfButton => 'Créer un PDF lisible';
 
   @override
   String get recordsPdfHint =>
-      'Ou obtiens tous tes enregistrements dans un seul PDF à lire ou imprimer : classés par type et par jour, gratuit et non chiffré.';
+      'Ou obtenez tous vos enregistrements dans un seul PDF à lire ou imprimer : classés par type et par jour, gratuit et non chiffré.';
 
   @override
   String get recordsPdfExportRow =>
@@ -17768,7 +17770,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recordsPdfFileIntro =>
-      'Ce fichier contient tes propres enregistrements de LifeOS. Il n\'est pas chiffré : garde-le en lieu sûr.';
+      'Ce fichier contient vos propres enregistrements de LifeOS. Il n\'est pas chiffré : gardez-le en lieu sûr.';
 
   @override
   String recordsPdfCreatedOn(String date) {
@@ -17956,21 +17958,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get assistantSaveSettingSub =>
-      'Ce que tu dis à Siri va dans le champ du chat. Rien n\'est enregistré sans ton accord.';
+      'Ce que vous dites à Siri va dans le champ du chat. Rien n\'est enregistré sans votre accord.';
 
   @override
-  String get assistantMemorySettingTitle => 'Siri peut interroger ta mémoire';
+  String get assistantMemorySettingTitle =>
+      'Siri peut interroger votre mémoire';
 
   @override
   String get assistantMemorySettingSub =>
-      'Ouvre l\'app avec ta question. Les réponses viennent seulement de tes propres données, avec leurs sources, et jamais quand le téléphone est verrouillé.';
+      'Ouvre l\'app avec votre question. Les réponses viennent seulement de vos propres données, avec leurs sources, et jamais quand le téléphone est verrouillé.';
 
   @override
   String get periodAiAsk => 'Laisser l\'IA choisir l\'essentiel';
 
   @override
   String get periodAiLabel =>
-      'Choisi par l\'IA · chaque nombre calculé à partir de tes entrées';
+      'Choisi par l\'IA · chaque nombre calculé à partir de vos entrées';
 
   @override
   String get periodAiNothing => 'Rien ici ne peut être montré avec sa preuve.';
@@ -18006,7 +18009,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count entrées',
-      one: '1 entrée',
+      one: '$count entrée',
     );
     return 'Sources : $_temp0';
   }
@@ -18085,7 +18088,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextFinReflectText(String total, String top) {
-    return 'Cette semaine, tu as dépensé $total ; la plus grosse part allait à $top.';
+    return 'Cette semaine, vous avez dépensé $total ; la plus grosse part allait à $top.';
   }
 
   @override
@@ -18113,7 +18116,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n paiements',
-      one: '1 paiement',
+      one: '$n paiement',
     );
     return '$_temp0';
   }
@@ -18152,7 +18155,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextFinBudgetMonth(String month) {
-    return 'Budget de $month';
+    return 'Budget · $month';
   }
 
   @override
@@ -18223,7 +18226,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n achats',
-      one: '1 achat',
+      one: '$n achat',
     );
     return '$_temp0';
   }
@@ -18246,7 +18249,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: 'Moyenne de $n objectifs',
-      one: 'Moyenne de 1 objectif',
+      one: 'Moyenne de $n objectif',
     );
     return '$_temp0';
   }
@@ -18279,7 +18282,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n actifs',
-      one: '1 actif',
+      one: '$n actif',
     );
     return '$_temp0';
   }
@@ -18313,7 +18316,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lifeTextFinValuesUserEntered =>
-      'Les valeurs reposent sur ce que tu as saisi.';
+      'Les valeurs reposent sur ce que vous avez saisi.';
 
   @override
   String get lifeTextFinMonthlyTotal => 'Total mensuel (approx.)';
@@ -18324,7 +18327,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n abonnements · ≈ $yearly par an',
-      one: '1 abonnement · ≈ $yearly par an',
+      one: '$n abonnement · ≈ $yearly par an',
     );
     return '$_temp0';
   }
@@ -18354,14 +18357,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lifeTextFinanceRecordHow =>
-      'Écris ta dépense ou ton revenu dans le chat, par exemple « Dépensé 640 pour les courses ». Tu peux ajouter une photo du ticket avec le bouton + du chat.';
+      'Écrivez votre dépense ou votre revenu dans le chat, par exemple « Dépensé 640 pour les courses ». Vous pouvez ajouter une photo du ticket avec le bouton + du chat.';
 
   @override
   String get lifeTextFinanceRecordPendingTitle => 'Saisies inachevées';
 
   @override
   String get lifeTextFinanceRecordPendingNote =>
-      'Une saisie précédente est peut-être inachevée. Continue pour la terminer.';
+      'Une saisie précédente est peut-être inachevée. Continuez pour la terminer.';
 
   @override
   String get lifeTextFinanceRecordResume => 'Terminer la saisie';
@@ -18378,8 +18381,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$active règles sur $total sont actives',
-      one: '$active règle sur 1 est active',
+      other: 'Règles actives : $active sur $total',
+      one: 'Règles actives : $active sur $total',
     );
     return '$_temp0';
   }
@@ -18429,7 +18432,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get lifeTextAssetsHeroLabel => 'Tes actifs';
+  String get lifeTextAssetsHeroLabel => 'Vos biens';
 
   @override
   String lifeTextAssetsUpcomingJobs(int n) {
@@ -18437,7 +18440,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n tâches à venir',
-      one: '1 tâche à venir',
+      one: '$n tâche à venir',
     );
     return '$_temp0';
   }
@@ -18446,7 +18449,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lifeTextAssetsNoUpcoming => 'Aucune tâche à venir';
 
   @override
-  String get lifeTextAssetsEmptyNeutral => 'Pas encore d\'actifs.';
+  String get lifeTextAssetsEmptyNeutral => 'Pas encore de biens.';
 
   @override
   String lifeTextAssetsDueCount(int n) {
@@ -18454,7 +18457,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n tâches',
-      one: '1 tâche',
+      one: '$n tâche',
     );
     return '$_temp0';
   }
@@ -18478,14 +18481,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lifeTextAssetsInFinance => 'Enregistré dans Finances';
 
   @override
-  String get lifeTextAssetsNotFound => 'Actif introuvable.';
+  String get lifeTextAssetsNotFound => 'Bien introuvable.';
 
   @override
-  String get lifeTextAssetsGateTitle => 'Ajouter et modifier des actifs';
+  String get lifeTextAssetsGateTitle => 'Ajouter et modifier des biens';
 
   @override
   String get lifeTextAssetsGateBody =>
-      'Les actifs ne s\'ajoutent ni ne se modifient sur cet écran. Tu les vois ici ; pour une question, demande dans le chat.';
+      'Les biens ne s\'ajoutent ni ne se modifient sur cet écran. Vous les voyez ici ; pour une question, demandez dans le chat.';
 
   @override
   String get lifeTextLifeCenterHeroLabel => 'Alignement du jour · aujourd\'hui';
@@ -18503,7 +18506,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n entrées',
-      one: '1 entrée',
+      one: '$n entrée',
     );
     return '$_temp0';
   }
@@ -18514,13 +18517,13 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n résultats',
-      one: '1 résultat',
+      one: '$n résultat',
     );
     return '$_temp0';
   }
 
   @override
-  String get lifeTextCatIntro => 'Comment tes enregistrements sont classés.';
+  String get lifeTextCatIntro => 'Comment vos enregistrements sont classés.';
 
   @override
   String get lifeTextCatEmpty => 'Pas encore de catégories.';
@@ -18537,7 +18540,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n catégories',
-      one: '1 catégorie',
+      one: '$n catégorie',
     );
     return '$_temp0';
   }
@@ -18561,11 +18564,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lifeTextArchivedEmpty => 'Aucune catégorie archivée.';
 
   @override
-  String get lifeTextTrkIntro => 'Ce que tu suis et tes objectifs.';
+  String get lifeTextTrkIntro => 'Ce que vous suivez et vos objectifs.';
 
   @override
   String lifeTextTrkPinned(int n, int max) {
-    return 'Épinglés · $n / $max';
+    return 'Épinglées · $n / $max';
   }
 
   @override
@@ -18593,7 +18596,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lifeTextEduWeekHint =>
-      'Ton total de la semaine et sa répartition par jour se construisent ici au fil de tes séances.';
+      'Votre total de la semaine et sa répartition par jour se construisent ici au fil de vos séances.';
 
   @override
   String get lifeTextEduTodayTitle => 'Étude d\'aujourd\'hui';
@@ -18630,7 +18633,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: 'En cours · $n cours',
-      one: 'En cours · 1 cours',
+      one: 'En cours · $n cours',
     );
     return '$_temp0';
   }
@@ -18641,7 +18644,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: 'En lecture · $n livres',
-      one: 'En lecture · 1 livre',
+      one: 'En lecture · $n livre',
     );
     return '$_temp0';
   }
@@ -18654,7 +18657,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lifeTextEduFocusNoCourses =>
-      'Il n\'y a pas encore de matière à laquelle rattacher du temps de concentration. Ajoute dans le chat une séance d\'étude avec un nom de matière et tu pourras la choisir ici.';
+      'Il n\'y a pas encore de matière à laquelle rattacher du temps de concentration. Ajoutez dans le chat une séance d\'étude avec un nom de matière et vous pourrez la choisir ici.';
 
   @override
   String lifeTextEduFocusSessionDots(int done, int total) {
@@ -18667,7 +18670,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n jours',
-      one: '1 jour',
+      one: '$n jour',
     );
     return '$_temp0';
   }
@@ -18681,7 +18684,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: 'Étude prévue dans $n cours',
-      one: 'Étude prévue dans 1 cours',
+      one: 'Étude prévue dans $n cours',
     );
     return '$_temp0';
   }
@@ -18744,7 +18747,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextEduAnalyticsBestDay(String day, int minutes) {
-    return 'Tu étudies le plus le $day, environ $minutes min par jour.';
+    return 'Vous étudiez le plus le $day, environ $minutes min par jour.';
   }
 
   @override
@@ -18802,7 +18805,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lifeTextProgramChatNote =>
-      'Tu peux poser des questions sur les programmes dans le chat.';
+      'Vous pouvez poser des questions sur les programmes dans le chat.';
 
   @override
   String lifeTextProgramDuration(int days) {
@@ -18810,7 +18813,7 @@ class AppLocalizationsFr extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days jours',
-      one: '1 jour',
+      one: '$days jour',
     );
     return '$_temp0';
   }
@@ -18826,7 +18829,7 @@ class AppLocalizationsFr extends AppLocalizations {
       total,
       locale: localeName,
       other: '$done/$total jours terminés',
-      one: '$done/1 jour terminé',
+      one: '$done/$total jour terminé',
     );
     return '$_temp0';
   }
@@ -18838,7 +18841,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextProgramWeekLetter(int week) {
-    return 'Semaine $week · Ta lettre';
+    return 'Semaine $week · Votre lettre';
   }
 
   @override
@@ -18871,7 +18874,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextProgramPausedSnack(String name) {
-    return '« $name » est en pause. Tu peux reprendre quand tu veux.';
+    return '« $name » est en pause. Vous pouvez reprendre quand vous voulez.';
   }
 
   @override
@@ -18895,7 +18898,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Jour $day terminé · $count routines ajoutées.',
-      one: 'Jour $day terminé · 1 routine ajoutée.',
+      one: 'Jour $day terminé · $count routine ajoutée.',
     );
     return '$_temp0';
   }
@@ -18905,7 +18908,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextProgramAbandonBody(String name) {
-    return '« $name » va s’arrêter. Ta progression est conservée et tu peux recommencer.';
+    return '« $name » va s’arrêter. Votre progression est conservée et vous pouvez recommencer.';
   }
 
   @override
@@ -18913,12 +18916,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextProgramPausedNote(String name) {
-    return '« $name » est en pause. En reprenant, tu repartiras là où tu t’étais arrêté.';
+    return '« $name » est en pause. En reprenant, vous repartirez là où vous vous étiez arrêté.';
   }
 
   @override
   String get lifeTextProgramRoutineAsk =>
-      'Le programme est terminé. Tu peux poser des questions dans le chat.';
+      'Le programme est terminé. Vous pouvez poser des questions dans le chat.';
 
   @override
   String lifeTextProgramSkippedDays(int missed) {
@@ -18926,7 +18929,7 @@ class AppLocalizationsFr extends AppLocalizations {
       missed,
       locale: localeName,
       other: '$missed jours sautés',
-      one: '1 jour sauté',
+      one: '$missed jour sauté',
     );
     return '$_temp0';
   }
@@ -18937,7 +18940,7 @@ class AppLocalizationsFr extends AppLocalizations {
       n,
       locale: localeName,
       other: '$n objectifs',
-      one: '1 objectif',
+      one: '$n objectif',
     );
     return '$_temp0';
   }
@@ -18956,7 +18959,7 @@ class AppLocalizationsFr extends AppLocalizations {
       days,
       locale: localeName,
       other: 'Le plus proche dans $days jours',
-      one: 'Le plus proche dans 1 jour',
+      one: 'Le plus proche dans $days jour',
     );
     return '$_temp0';
   }
@@ -18980,13 +18983,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lifeTextAssetsDetailInfo => 'Détails';
 
   @override
-  String get lifeTextCatStateArchived => 'Archivé';
+  String get lifeTextCatStateArchived => 'Archivée';
 
   @override
   String get lifeTextCatEntryCount => 'Nombre d\'enregistrements';
 
   @override
-  String get lifeTextTrkArchived => 'Archivé';
+  String get lifeTextTrkArchived => 'Archivée';
 
   @override
   String get lifeTextTrkEmptyArchived => 'Aucune mesure archivée.';
@@ -19017,11 +19020,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get crisisBodyOfficial =>
-      'Merci d\'avoir écrit ceci. LifeOS ne peut pas aider en cas d\'urgence, et ce texte n\'a pas été envoyé à l\'IA. Si tu es en danger immédiat, appelle le numéro d\'urgence local.';
+      'Merci d\'avoir écrit ceci. LifeOS ne peut pas aider en cas d\'urgence, et ce texte n\'a pas été envoyé à l\'IA. Si vous êtes en danger immédiat, appelez le numéro d\'urgence local.';
 
   @override
   String get crisisNoCheckedLine =>
-      'Nous n\'avons ici aucune ligne d\'écoute vérifiée pour ton pays. Le numéro d\'urgence local aide à tout moment.';
+      'Nous n\'avons ici aucune ligne d\'écoute vérifiée pour votre pays. Le numéro d\'urgence local aide à tout moment.';
 
   @override
   String crisisCallLine(String name, String number) {
@@ -19055,11 +19058,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchHealthNote =>
-      'Uniquement tes propres entrées, additionnées. Ce n\'est pas une évaluation médicale.';
+      'Uniquement vos propres entrées, additionnées. Ce n\'est pas une évaluation médicale.';
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Ces numéros concernent le pays où ce téléphone semble se trouver ($country), d\'après son réseau mobile ou son fuseau horaire. Si tu es ailleurs, appelle le numéro d\'urgence local.';
+    return 'Ces numéros concernent le pays où ce téléphone semble se trouver ($country), d\'après son réseau mobile ou son fuseau horaire. Si vous êtes ailleurs, appelez le numéro d\'urgence de cet endroit.';
   }
 
   @override
@@ -19070,11 +19073,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get imageTextIntro =>
-      'La photo est lue sur ce téléphone. Elle n\'est envoyée nulle part et elle est supprimée quand tu quittes cet écran. Rien n\'est enregistré tant que tu n\'envoies pas le texte toi-même.';
+      'La photo est lue sur ce téléphone. Elle n\'est envoyée nulle part et elle est supprimée quand vous quittez cet écran. Rien n\'est enregistré tant que vous n\'envoyez pas le texte vous-même.';
 
   @override
   String get imageTextUnavailable =>
-      'Ce téléphone ne peut pas encore lire le texte d\'une photo. Tu peux saisir le texte à la place.';
+      'Ce téléphone ne peut pas encore lire le texte d\'une photo. Vous pouvez saisir le texte à la place.';
 
   @override
   String get imageTextLatinOnly =>
@@ -19082,7 +19085,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get imageTextOtherLetters =>
-      'Sur ce téléphone, seules les lettres latines (A, B, C) peuvent être lues sur une photo, pas les lettres de ta langue. Tu peux saisir le texte à la place.';
+      'Sur ce téléphone, seules les lettres latines (A, B, C) peuvent être lues sur une photo, pas les lettres de votre langue. Vous pouvez saisir le texte à la place.';
 
   @override
   String get imageTextFromGallery => 'Choisir une photo';
@@ -19092,7 +19095,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get imageTextCropHint =>
-      'Fais glisser sur la photo pour n\'en lire qu\'une partie.';
+      'Faites glisser le doigt sur la photo pour n\'en lire qu\'une partie.';
 
   @override
   String get imageTextReadPart => 'Lire cette partie';
@@ -19102,15 +19105,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get imageTextNothingFound =>
-      'Aucun texte trouvé ici. Essaie une autre partie ou une autre photo.';
+      'Aucun texte trouvé ici. Essayez une autre partie ou une autre photo.';
 
   @override
   String get imageTextFailed =>
-      'Cette photo n\'a pas pu être lue. Essaie-en une autre.';
+      'Cette photo n\'a pas pu être lue. Essayez-en une autre.';
 
   @override
   String get imageTextCheckFigures =>
-      'Vérifie les lignes marquées : les erreurs de lecture touchent surtout les chiffres. Tu peux corriger chaque ligne.';
+      'Vérifiez les lignes marquées : les erreurs de lecture touchent surtout les chiffres. Vous pouvez corriger chaque ligne.';
 
   @override
   String get imageTextUse => 'Utiliser ce texte';
@@ -19140,7 +19143,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get srcImportPreviewNote =>
-      'Rien n\'est enregistré tant que tu ne dis pas oui.';
+      'Rien n\'est enregistré tant que vous ne dites pas oui.';
 
   @override
   String srcImportToAdd(int count) {
@@ -19225,7 +19228,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get srcImportReasonEarlierMood => 'une humeur antérieure du même jour';
 
   @override
-  String get srcImportReasonNotMarked => 'rempli par l\'app, pas par toi';
+  String get srcImportReasonNotMarked => 'rempli par l\'app, pas par vous';
 
   @override
   String get srcImportReasonMissed => 'marqué comme manqué';
@@ -19243,11 +19246,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get srcImportSaveStopped =>
-      'L\'enregistrement s\'est arrêté sur une erreur. Ce qui est enregistré reste ; rouvre le fichier pour le voir.';
+      'L\'enregistrement s\'est arrêté sur une erreur. Ce qui est enregistré reste ; rouvrez le fichier pour le voir.';
 
   @override
   String get srcImportUndoStopped =>
-      'L\'annulation s\'est arrêtée sur une erreur. Réessaie.';
+      'L\'annulation s\'est arrêtée sur une erreur. Réessayez.';
 
   @override
   String get srcImportUndoOtherOwner =>
@@ -19258,7 +19261,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String srcImportUndoOpen(int count) {
-    return 'Pas encore retirés : $count. Réessaie d\'annuler.';
+    return 'Pas encore retirés : $count. Réessayez d\'annuler.';
   }
 
   @override
@@ -19266,7 +19269,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get affordIntro =>
-      'Tes propres entrées d\'argent des trois derniers mois complets, à côté du prix que tu saisis. Ce n\'est pas un conseil financier ; c\'est toi qui décides.';
+      'Vos propres entrées d\'argent des trois derniers mois complets, à côté du prix que vous saisissez. Ce n\'est pas un conseil financier ; c\'est vous qui décidez.';
 
   @override
   String get affordPriceLabel => 'Prix';
@@ -19278,7 +19281,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get affordPriceInvalid =>
-      'Saisis un montant, par exemple 120 ou 120,50.';
+      'Saisissez un montant, par exemple 120 ou 120,50.';
 
   @override
   String get affordMoneyIn => 'Entrées';
@@ -19291,18 +19294,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get affordNothing =>
-      'Tes données ne contiennent aucune entrée d\'argent affichable des trois derniers mois complets, ou le domaine finances est désactivé.';
+      'Vos données ne contiennent aucune entrée d\'argent affichable des trois derniers mois complets, ou le domaine finances est désactivé.';
 
   @override
-  String get weeklySupportTitle => 'Ce que tu suis, semaine après semaine';
+  String get weeklySupportTitle => 'Ce que vous suivez, semaine après semaine';
 
   @override
   String get weeklySupportIntro =>
-      'Pour chaque élément choisi, tes propres données des deux dernières semaines complètes côte à côte. Pas d\'objectif, pas de conseil ; c\'est toi qui décides.';
+      'Pour chaque élément choisi, vos propres données des deux dernières semaines complètes côte à côte. Pas d\'objectif, pas de conseil ; c\'est vous qui décidez.';
 
   @override
   String get weeklySupportNoneChosen =>
-      'Choisis ce que tu veux suivre chaque semaine.';
+      'Choisissez ce que vous voulez suivre chaque semaine.';
 
   @override
   String get weeklySupportNothing =>
@@ -19312,11 +19315,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weeklySupportChoose => 'Choisir quoi suivre';
 
   @override
-  String get experimentTitle => 'Ton expérience personnelle';
+  String get experimentTitle => 'Votre expérience personnelle';
 
   @override
   String get experimentIntro =>
-      'Choisis une chose que tu notes et une chose que tu mesures. L\'app place les jours avec la première à côté des autres jours, uniquement à partir de tes données, sur ce téléphone.';
+      'Choisissez une chose que vous notez et une chose que vous mesurez. L\'app place les jours avec la première à côté des autres jours, uniquement à partir de vos données, sur ce téléphone.';
 
   @override
   String get experimentStart => 'Lancer une expérience';
@@ -19329,7 +19332,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get experimentConsent =>
-      'À partir d\'aujourd\'hui, l\'app lit tes données de santé sur ce téléphone pour placer ces deux éléments côte à côte. Rien ne quitte le téléphone. Cela ne montre pas une cause et n\'est pas un avis médical. Tu peux arrêter à tout moment ; rien de l\'expérience n\'est alors conservé.';
+      'À partir d\'aujourd\'hui, l\'app lit vos données de santé sur ce téléphone pour placer ces deux éléments côte à côte. Rien ne quitte le téléphone. Cela ne montre pas une cause et n\'est pas un avis médical. Vous pouvez arrêter à tout moment ; rien de l\'expérience n\'est alors conservé.';
 
   @override
   String get experimentAgree => 'J\'accepte';
@@ -19346,7 +19349,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get experimentNoCause =>
-      'Cela ne montre pas une cause : ce sont seulement tes données côte à côte.';
+      'Cela ne montre pas une cause : ce sont seulement vos données côte à côte.';
 
   @override
   String get experimentStop => 'Arrêter l\'expérience';
@@ -19363,7 +19366,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Non affiché ici : ces données sont désactivées ou ne peuvent pas être lues en entier.';
 
   @override
-  String get stripKindAsset => 'Tes objets';
+  String get stripKindAsset => 'Vos objets';
 
   @override
   String get stripKindTracker => 'Nouvelle mesure';
@@ -19553,7 +19556,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stripEntityChoose =>
-      'Plusieurs de tes entrées portent ce nom. Choisis-en une, ou aucune.';
+      'Plusieurs de vos entrées portent ce nom. Choisissez-en une, ou aucune.';
 
   @override
   String get stripValueUnreadable => 'pas clair';
@@ -19581,17 +19584,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String stripProblemAsked(String field) {
-    return '$field n\'a pas encore été dit. Touche-le pour le donner.';
+    return '$field : pas encore indiqué. Touchez pour le faire.';
   }
 
   @override
   String stripProblemNotADay(String field) {
-    return '$field n\'est pas un jour. Choisis un jour.';
+    return '$field n\'est pas un jour. Choisissez un jour.';
   }
 
   @override
   String stripProblemFuture(String field) {
-    return '$field est après aujourd\'hui. Choisis aujourd\'hui ou un jour antérieur.';
+    return '$field est après aujourd\'hui. Choisissez aujourd\'hui ou un jour antérieur.';
   }
 
   @override
@@ -19601,7 +19604,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String stripProblemTooLong(String field) {
-    return '$field est trop long. Raccourcis-le.';
+    return '$field : texte trop long. Raccourcissez-le.';
   }
 
   @override
@@ -19611,7 +19614,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String stripProblemRange(String field) {
-    return '$field est hors des valeurs enregistrables. Vérifie-le.';
+    return '$field est hors des valeurs enregistrables. Vérifiez cette valeur.';
   }
 
   @override
@@ -19620,17 +19623,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String stripProblemUnit(String field) {
-    return 'L\'unité de $field ne convient pas. Vérifie-la.';
+    return 'L\'unité de $field ne convient pas. Vérifiez-la.';
   }
 
   @override
   String stripProblemChoose(String field) {
-    return 'Choisis $field.';
+    return 'Choisissez $field.';
   }
 
   @override
   String stripProblemNoSource(String field) {
-    return '$field n\'apparaît pas dans tes mots. Vérifie-le.';
+    return '$field n\'apparaît pas dans vos mots. Vérifiez cette valeur.';
   }
 
   @override
@@ -19639,15 +19642,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stripAlreadySavedThatDay =>
-      'Tu as déjà enregistré une entrée semblable ce jour-là.';
+      'Vous avez déjà enregistré une entrée semblable ce jour-là.';
 
   @override
   String get storyFinanceRuleExists =>
-      'Tu as déjà cette règle. Rien de nouveau n\'est ajouté.';
+      'Vous avez déjà cette règle. Rien de nouveau n\'est ajouté.';
 
   @override
   String storyAssetThingExists(String name) {
-    return '$name fait déjà partie de tes objets. Il reste tel quel ; un second n\'est pas créé.';
+    return '$name fait déjà partie de vos objets. Il reste tel quel ; un second n\'est pas créé.';
   }
 
   @override
@@ -19656,7 +19659,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ans',
-      one: '1 an',
+      one: '$count an',
     );
     return '$_temp0';
   }
@@ -19681,7 +19684,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString pas',
-      one: '1 pas',
+      one: '$countString pas',
     );
     return '$_temp0';
   }
@@ -19696,7 +19699,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString tasses',
-      one: '1 tasse',
+      one: '$countString tasse',
     );
     return '$_temp0';
   }
@@ -19726,7 +19729,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString unités',
-      one: '1 unité',
+      one: '$countString unité',
     );
     return '$_temp0';
   }
@@ -19759,10 +19762,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyFinanceRuleNoMovements =>
-      'Tes mouvements ne peuvent pas être lus ici, donc cette règle n\'a pas d\'aperçu. Rien n\'est enregistré.';
+      'Vos mouvements ne peuvent pas être lus ici, donc cette règle n\'a pas d\'aperçu. Rien n\'est enregistré.';
 
   @override
-  String get stripSourceBank => 'ton relevé bancaire';
+  String get stripSourceBank => 'votre relevé bancaire';
 
   @override
   String get stripSourceFile => 'un fichier importé';
@@ -19794,7 +19797,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ans',
-      one: '1 an',
+      one: '$count an',
     );
     return '$_temp0';
   }
@@ -19871,11 +19874,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get correctionLearnPreviewSub =>
-      'Ces entrées enregistrées contiennent les mêmes mots. Décoche celles qui doivent rester telles quelles. Chaque changement peut être annulé seul dans l\'historique.';
+      'Ces entrées enregistrées contiennent les mêmes mots. Décochez celles qui doivent rester telles quelles. Chaque changement peut être annulé seul dans l\'historique.';
 
   @override
   String get correctionLearnPreviewNone =>
-      'Aucune autre entrée enregistrée ne changerait. La règle vaut pour ce que tu racontes à partir de maintenant.';
+      'Aucune autre entrée enregistrée ne changerait. La règle vaut pour ce que vous racontez à partir de maintenant.';
 
   @override
   String correctionLearnNowNew(String from, String to) {
@@ -19884,7 +19887,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String correctionLearnConflict(String value) {
-    return 'Une règle pour les mêmes mots donne déjà $value. Retire-la d\'abord.';
+    return 'Une règle pour les mêmes mots donne déjà $value. Retirez-la d\'abord.';
   }
 
   @override
@@ -19903,11 +19906,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La règle n\'a pas été gardée. Rien n\'a été modifié.';
 
   @override
-  String get correctionRulesTitle => 'Appris de tes corrections';
+  String get correctionRulesTitle => 'Appris de vos corrections';
 
   @override
   String get correctionRulesEmpty =>
-      'Aucune règle pour l\'instant. Après une correction, tu peux choisir « Toujours ».';
+      'Aucune règle pour l\'instant. Après une correction, vous pouvez choisir « Toujours ».';
 
   @override
   String correctionRulesRule(String words, String value) {
@@ -19945,7 +19948,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get correctionLearnWords =>
-      'La règle vaut pour les entrées contenant tous ces mots (touche-en un pour l\'exclure) :';
+      'La règle vaut pour les entrées contenant tous ces mots (touchez-en un pour l\'exclure) :';
 
   @override
   String get countryNameAT => 'Autriche';
@@ -20075,11 +20078,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get healthReadNothing => 'Choisis au moins un type.';
+  String get healthReadNothing => 'Choisissez au moins un type.';
 
   @override
   String get healthPausedNote =>
-      'En pause : rien n\'est lu tant que tu ne choisis pas Lire maintenant.';
+      'En pause : rien n\'est lu tant que vous ne choisissez pas Lire maintenant.';
 
   @override
   String get healthReadCancelled => 'Lecture annulée. Rien n\'en a été gardé.';
@@ -20089,11 +20092,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthForgetStays =>
-      'Reste : les données que tu as déjà enregistrées.';
+      'Reste : les données que vous avez déjà enregistrées.';
 
   @override
   String get healthForgetGoes =>
-      'Part : la connexion, ses marques, ton choix de types et de période, et ce que cet écran a lu sans l\'enregistrer.';
+      'Part : la connexion, ses marques, votre choix de types et de période, et ce que cet écran a lu sans l\'enregistrer.';
 
   @override
   String get healthForgetSystem =>
@@ -20404,7 +20407,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count autres domaines apparaîtront ici quand vous les utiliserez',
-      one: '1 autre domaine apparaîtra ici quand vous l’utiliserez',
+      one: '$count autre domaine apparaîtra ici quand vous l’utiliserez',
     );
     return '$_temp0';
   }
@@ -20536,11 +20539,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsNoticesSub =>
-      'Les rappels que tu règles arrivent à leur heure. De lui-même, LifeOS écrit au plus trois fois par semaine et pas la nuit. Désactivé : rien n’arrive.';
+      'Les rappels que vous réglez arrivent à leur heure. De lui-même, LifeOS écrit au plus trois fois par semaine et pas la nuit. Désactivé : rien n’arrive.';
 
   @override
   String get settingsNoticesBlocked =>
-      'Ton téléphone n’autorise pas les notifications de LifeOS. Tu peux changer cela dans les réglages du téléphone.';
+      'Votre téléphone n’autorise pas les notifications de LifeOS. Vous pouvez changer cela dans les réglages du téléphone.';
 
   @override
   String get startShowRiver => 'Afficher la rivière du jour';
