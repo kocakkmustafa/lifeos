@@ -11,6 +11,7 @@ import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/models/conflict_audit.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
+import 'package:lifeos/core/sync/sync_resync.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
 
 /// Account meta key: the server's number of the last change this device has
@@ -47,13 +48,18 @@ final class SyncConflicts {
     );
   }
 
+  /// No id of a record; gone with the next complete run.
+  static const String restoredMark = 'restored';
+
   final String deviceId;
 
   /// The last complete sync by the clock of this device.
   final int lastRunAt;
   final int? seenChange;
 
-  /// Null before the first run that wrote it.
+  /// Null before the first run that wrote it. After a backup file was restored
+  /// it only holds [restoredMark]: nobody knows then which of its rows the
+  /// server ever had.
   final Map<String, Object?>? sentVersions;
   final SyncSendQueue _queue;
 
@@ -78,6 +84,11 @@ final class SyncConflicts {
     };
   }
 
+  /// The ids this run has read from the server. [resumed]: it goes on after an
+  /// interruption, so an earlier run has read some that are not named here.
+  final arrived = <String>{};
+  bool resumed = false;
+
   int total = 0;
   int autoMerged = 0;
   int deleteWins = 0;
@@ -92,12 +103,35 @@ final class SyncConflicts {
     }
     final at = local['updatedAtEpochMs'];
     final sent = sentVersions;
-    if (sent != null && kind != 'entry') return sent[id] != at;
+    if (sent != null && kind != 'entry') return at is! int || sent[id] != at;
     return at is! int ||
         at > lastRunAt ||
         _queue[id]?.at == at ||
         // The clock of this device was set back since: no time decides that.
         lastRunAt > DateTime.now().millisecondsSinceEpoch;
+  }
+
+  /// Whether [local] is an edit the server does not have, as far as that is
+  /// known without a clock: by its mark, by the send queue, or by the version
+  /// the server had when the last run ended. Such an edit is nowhere else, so
+  /// when it loses somebody has to see it, whoever wrote the other version and
+  /// whenever: a clock that was ahead makes an older version the later one.
+  bool unsentHere(String kind, String id, Map<String, dynamic> local) {
+    final at = local['updatedAtEpochMs'];
+    if (local['localSyncPending'] == true) return true;
+    if (at is int && _queue[id]?.at == at) return true;
+    final sent = sentVersions;
+    // Before the first complete run only [arrived] is known to be there: a file
+    // can have been restored before the person signed in.
+    if (sent == null && lastRunAt <= 0 && !resumed && !arrived.contains(id)) {
+      return true;
+    }
+    // Entries carry the mark, except those of a restored backup file.
+    if (kind == 'entry')
+      return at is! int || (sent?.containsKey(restoredMark) ?? false);
+    // Whoever wrote it: a restored row can name an older phone of the person.
+    if (sent != null) return at is! int || sent[id] != at;
+    return changedHere(kind, id, local);
   }
 
   /// Whether another device wrote the version of [record] since the last pull.
@@ -160,6 +194,7 @@ final class SyncConflicts {
       strategy: readable ? 'later-wins' : 'damaged',
       review:
           !readable ||
+          (takesRemote && unsentHere(kind, id, local)) ||
           (changedHere(kind, id, local) &&
               (record == null || changedThere(record))),
     );
@@ -202,7 +237,13 @@ final class SyncConflicts {
   ) {
     if (local == null) return null;
     final id = '${tombstone['id']}';
-    if (!changedHere(kind, id, local)) return null;
+    if (isReadable(kind, local) &&
+        !changedHere(kind, id, local) &&
+        !unsentHere(kind, id, local) &&
+        // What the person wrote under a tracker stays behind without it.
+        !(kind == 'tracker' && hasRecordsUnder(id))) {
+      return null;
+    }
     return conflictAuditOf(
       kind: kind,
       id: id,
@@ -211,6 +252,37 @@ final class SyncConflicts {
       takesRemote: true,
       strategy: 'delete-wins',
       review: true,
+    );
+  }
+
+  /// Whether an entry or a plan hangs under the tracker [id].
+  static bool hasRecordsUnder(String id) =>
+      HiveService.readTrackerEntries().any(
+        (e) =>
+            (e['trackerId'] ?? e['categoryId']) == id && e['isDeleted'] != true,
+      ) ||
+      HiveService.readTrackerPlans().any(
+        (p) => (p['trackerId'] ?? p['categoryId']) == id,
+      );
+
+  /// "Sync again" deletes [r], stored as [raw], because the server or its
+  /// tracker says so: an edit that was not sent is kept to be looked at.
+  Future<void> keepBeforeDeletion(
+    ResyncLocal r,
+    Map<String, dynamic>? raw,
+    void Function() checkCurrent,
+  ) {
+    final parent = r.parentId;
+    final mark =
+        HiveService.readTombstone(r.id) ??
+        (parent == null ? null : HiveService.readTombstone(parent));
+    return keep(
+      auditOfDeletion(r.kind.name, raw, {
+        'deletedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+        ...?mark,
+        'id': r.id,
+      }),
+      checkCurrent,
     );
   }
 

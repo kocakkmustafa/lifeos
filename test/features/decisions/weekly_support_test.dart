@@ -142,10 +142,9 @@ void main() {
     ScopeService.setCurrentUserId('a');
     await HiveService.initForTesting(dir.path, cipher: HiveAesCipher(_key));
     await Hive.openBox<Map>('ai_memory_facts');
-    // As at start: the personal meta and habit boxes are open before any
+    // As at start: the habit boxes are open before any
     // screen, so no box is first opened in the fake zone of a widget test
     // (the weekly summary reads the habit logs).
-    await PersonalMetaBox.store.open();
     await HabitRepository().ensureBoxOpen();
     prefs();
     db = AppDatabase.forTesting(NativeDatabase.memory());

@@ -36,7 +36,17 @@ final ritualStripProvider =
           (owner, clock) => buildStoryStrip(activeOwner: owner, clock: clock),
     );
 
-enum _Phase { loading, asking, done, settled, skipped, off, ended, otherOwner }
+enum _Phase {
+  loading,
+  asking,
+  done,
+  settled,
+  skipped,
+  off,
+  ended,
+  otherOwner,
+  unreadable,
+}
 
 class RitualScreen extends ConsumerStatefulWidget {
   const RitualScreen({super.key, required this.slot});
@@ -138,8 +148,8 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
       await _mark(RitualDayStatus.started);
       _set(_Phase.asking);
     } on Object {
-      // An unreadable ledger asks nothing (never twice).
-      _set(_Phase.settled);
+      // An unreadable ledger asks nothing (never twice), and says so.
+      _set(_Phase.unreadable);
     }
   }
 
@@ -328,6 +338,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
       trailing:
           _phase == _Phase.loading ||
               _phase == _Phase.otherOwner ||
+              _phase == _Phase.unreadable ||
               _phase == _Phase.ended
           ? null
           : TextButton(
@@ -383,6 +394,8 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
         return [line('ritual-ended', l10n.ritualEnded), back()];
       case _Phase.otherOwner:
         return [line('ritual-other-owner', l10n.ritualOtherAccount), back()];
+      case _Phase.unreadable:
+        return [line('ritual-unreadable', l10n.nehirLoadError), back()];
       case _Phase.asking:
         final q = _questions[_index];
         return [
