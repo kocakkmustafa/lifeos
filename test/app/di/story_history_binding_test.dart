@@ -193,8 +193,8 @@ void main() {
         now: h.now,
       );
       expect(d.status, HistoryStatus.applied, reason: '$d');
-      // Marked, never erased: the undo brings it back.
-      expect(await rows(), [(amount: 250.0, note: text, deleted: true)]);
+      // Marked, never erased: the undo brings it back, its words with it.
+      expect(await rows(), [(amount: 250.0, note: '', deleted: true)]);
       expect(await spend(), <String, num>{});
       expect(await shown(), isEmpty);
       final journals = await journalRows();
@@ -351,6 +351,6 @@ void main() {
     final delAgain = await run('delete:k:1', WriteOp.delete);
     expect((delAgain.status, delAgain.duplicate), (WriteStatus.applied, true));
     expect(await journalRows(), 3);
-    expect(await rows(), [(amount: 300.0, note: 'pazar', deleted: true)]);
+    expect(await rows(), [(amount: 300.0, note: '', deleted: true)]);
   });
 }

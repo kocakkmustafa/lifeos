@@ -293,42 +293,60 @@ class StudyStoryWrites {
     return first.length == 1 ? (first.single, course) : null;
   }
 
-  /// The course that goes with the standing session [logId]: the one it was
-  /// made with, or, that first session deleted before, the one it is the last
-  /// session of. Null when the person made the course (its id is random,
-  /// never derived) or changed it since.
+  /// The course the app made that goes with its last standing session
+  /// [logId]. Null while something else stands on it, or when the person
+  /// made it (its id is random, never derived) or changed it since.
   Future<String?> courseMadeBy(OwnerAtWrite owner, String logId) async {
     final standing = await standingSession(owner, logId);
     if (standing == null) return null;
-    final course = standing.$2, courseId = course.id;
-    final sessions = await _sessionsOf(owner, courseId);
-    final named = firstSessionIdOf(courseId);
-    final derived =
-        Uuid.isValidUUID(fromString: courseId) && courseId[14] == '5';
-    var first = [
-      for (final l in sessions)
-        if (l.id == named) l,
-    ];
-    if (first.isEmpty && derived) {
-      first = [
-        for (final l in sessions)
-          if (l.createdAt.isAtSameMomentAs(course.createdAt)) l,
-      ];
+    final course = standing.$2, id = course.id;
+    if (await _held(owner, course, except: logId)) return null;
+    // The session it was made with says so by its id, or (a story's) was
+    // written at the same moment; it may be deleted already.
+    final named = firstSessionIdOf(id);
+    final derived = Uuid.isValidUUID(fromString: id) && id[14] == '5';
+    final first = (await _sessionsOf(owner, id)).where(
+      (l) =>
+          l.id == named ||
+          (derived && l.createdAt.isAtSameMomentAs(course.createdAt)),
+    );
+    if (first.isEmpty) return null;
+    final unchanged =
+        course.updatedAt.isAtSameMomentAs(course.createdAt) ||
+        // A correction of the telling writes both rows at one moment. A
+        // deleted session tells the moment of its delete instead: the course
+        // then stays, for the person may have changed it.
+        first.any(
+          (l) =>
+              l.deletedAt == null &&
+              l.updatedAt.isAtSameMomentAs(course.updatedAt),
+        );
+    return unchanged ? id : null;
+  }
+
+  /// Whether something keeps [course] without its session [except]: another
+  /// session, a plan row, or something filled in on its screen.
+  Future<bool> _held(
+    OwnerAtWrite owner,
+    CourseData course, {
+    required String except,
+  }) async {
+    if (course.progressPct != 0 ||
+        course.endDate != null ||
+        course.platform != null ||
+        course.certificateUrl != null) {
+      return true;
     }
-    if (first.length != 1) return null;
-    final log = first.single;
-    if (log.id != logId &&
-        (log.deletedAt == null ||
-            sessions.any((l) => l.id != logId && l.deletedAt == null))) {
-      return null;
-    }
-    final changed =
-        !course.updatedAt.isAtSameMomentAs(course.createdAt) &&
-        // A correction of the telling writes both rows at one moment; a
-        // deleted session tells the moment of its delete instead.
-        (log.deletedAt != null ||
-            !course.updatedAt.isAtSameMomentAs(log.updatedAt));
-    return changed ? null : courseId;
+    final sessions = await _sessionsOf(owner, course.id);
+    if (sessions.any((l) => l.id != except && l.deletedAt == null)) return true;
+    final plans =
+        await (selectOf(_db, owner, _db.studyPrograms)
+              ..where(
+                (t) => t.courseId.equals(course.id) & t.deletedAt.isNull(),
+              )
+              ..limit(1))
+            .get();
+    return plans.isNotEmpty;
   }
 
   Future<List<StudyDailyLogData>> _sessionsOf(OwnerAtWrite owner, String id) =>
@@ -433,24 +451,9 @@ class StudyStoryWrites {
             : await standingSession(w.owner, session);
         if (saved == null || saved.$2.id != id) throw const _Refused('gone');
         final (log, course) = saved;
-        final others = (await _sessionsOf(
-          w.owner,
-          id,
-        )).any((l) => l.id != log.id && l.deletedAt == null);
-        final plans =
-            await (selectOf(_db, w.owner, _db.studyPrograms)
-                  ..where((t) => t.courseId.equals(id) & t.deletedAt.isNull())
-                  ..limit(1))
-                .get();
+        final held = await _held(w.owner, course, except: log.id);
         await _writeSession(w, log.id, _removed(now));
-        if (others ||
-            plans.isNotEmpty ||
-            course.progressPct != 0 ||
-            course.endDate != null ||
-            course.platform != null ||
-            course.certificateUrl != null) {
-          return;
-        }
+        if (held) return;
         await _writeCourse(
           w,
           id,

@@ -425,7 +425,7 @@ void main() {
           if (!row.contains('deletedAt:')) continue;
           final file = f.path.split('/').last;
           marks.add(file);
-          if (!row.contains('note:')) leaving.add(file);
+          if (!row.contains('note: const Value(')) leaving.add(file);
         }
       }
       expect(
