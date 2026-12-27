@@ -134,6 +134,10 @@ void main() {
   /// starts finish without waiting for a pump.
   Future<void> tap(WidgetTester t, Finder f) async {
     await until(t, f);
+    // A sheet still sliding in is found but not under the finger yet.
+    for (var i = 0; i < 20 && f.hitTestable().evaluate().isEmpty; i++) {
+      await settle(t, rounds: 2);
+    }
     await t.runAsync(() async {
       await t.tap(f);
       await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -171,6 +175,9 @@ void main() {
   ) async {
     await tap(t, find.byKey(Key('story_history_correct_${r.recordId}')));
     await t.enterText(find.byKey(const Key('story_history_words')), words);
+    await tap(t, find.byKey(const Key('story_history_save')));
+    // Shown in the form first; what is saved is what was seen.
+    await t.pump(const Duration(seconds: 1));
     await tap(t, find.byKey(const Key('story_history_save')));
   }
 

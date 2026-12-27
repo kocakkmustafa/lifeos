@@ -7,10 +7,13 @@ library;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart' show StripItem;
 import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/shared/widgets/story_history_screen.dart'
+    show storyHistoryNow;
 
 /// What the app gives the strip at start; null = not bound.
 abstract final class StoryStripSources {
@@ -39,6 +42,14 @@ abstract final class StoryStripSources {
   /// Whether a surface shows the strip: the slice is on (or a test gave the
   /// kinds of a switched build).
   static bool get sliceOn => kStorySlice || debugKinds != null;
+
+  /// The history of what the story saved, over the kinds a surface shows;
+  /// null while none is live or its sources are not bound.
+  static StoryHistory? history(String Function() activeOwner) =>
+      storyHistoryNow(
+        activeOwner: activeOwner,
+        kinds: debugKinds ?? StoryKinds.live(),
+      );
 
   static void clear() {
     isUndone = null;

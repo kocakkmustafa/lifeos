@@ -868,9 +868,10 @@ void main() {
     test('which answers concern one record', () {
       SyncSendReason? of(String? code) =>
           sendReasonOf(PostgrestException(message: 'synthetic', code: code));
-      for (final code in ['22P02', '22001', '23514', '23505', '413']) {
+      for (final code in ['22P02', '22001', '23514', '23505']) {
         expect(of(code), SyncSendReason.refused, reason: code);
       }
+      expect(of('413'), SyncSendReason.tooLarge);
       for (final code in ['23503', '53400', '42501', 'PT423', '500', null]) {
         expect(of(code), isNull, reason: '$code');
       }

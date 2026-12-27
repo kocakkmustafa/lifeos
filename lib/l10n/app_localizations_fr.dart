@@ -6179,6 +6179,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le stockage cloud est plein. Les nouveaux enregistrements et les modifications plus longues restent uniquement sur cet appareil. Pour libérer de la place, supprimez définitivement des catégories dans le Centre d’archives. Les modifications de vos autres appareils continuent d’arriver.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      'Un enregistrement est trop volumineux pour être synchronisé. Il reste sur cet appareil et ne bloque pas les autres.';
+
+  @override
   String get settingsSyncQuotaRowSub =>
       'Stockage cloud plein : les nouveaux enregistrements restent sur cet appareil';
 

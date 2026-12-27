@@ -24,6 +24,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -34,6 +35,7 @@ import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart' show kStorySumKinds;
 
 final _day = DateTime.utc(2026, 12, 1, 9);
 
@@ -509,46 +511,56 @@ void main() {
       expect(await valueFor(null), 8);
     });
 
-    test("L2-100: a water day joins the account's day of stories, also when "
-        'the move was cut', () async {
-      const water = 'water:2026-12-01';
-      for (final cut in [false, true]) {
-        ScopeService.setCurrentUserId(null);
-        Future<void> put(num value, [Map<String, num>? story]) => container
-            .read(brainStoreProvider)
-            .session
-            .repository
-            .upsertCell(
-              _cell(
-                water,
-                kind: 'water',
-                data: {'value': value, 'story': ?story},
-              ),
-            );
-        await put(250);
-        ScopeService.setCurrentUserId('a');
-        await put(300, {'s-2': 300});
-        expect((await move().offer())!.cells, 1);
-        if (cut) {
-          box
-            ..steps = 0
-            ..dieAt = 1;
-          expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
-          await restart();
-          ScopeService.setCurrentUserId('b');
-          await move().resume();
-        } else {
-          expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+    for (final kind in kStorySumKinds) {
+      test("L2-100, L2-156: a day of $kind joins the account's day of stories "
+          'under its lock, also when the move was cut', () async {
+        final water = '$kind:2026-12-01';
+        final locked = <String>{};
+        final before = RecordErasureHook.locker;
+        addTearDown(() => RecordErasureHook.locker = before);
+        RecordErasureHook.locker = <T>(ids, body) {
+          locked.addAll(ids);
+          return before == null ? body() : before<T>(ids, body);
+        };
+        for (final cut in [false, true]) {
+          ScopeService.setCurrentUserId(null);
+          Future<void> put(num value, [Map<String, num>? story]) => container
+              .read(brainStoreProvider)
+              .session
+              .repository
+              .upsertCell(
+                _cell(
+                  water,
+                  kind: kind,
+                  data: {'value': value, 'story': ?story},
+                ),
+              );
+          await put(250);
+          ScopeService.setCurrentUserId('a');
+          await put(300, {'s-2': 300});
+          expect((await move().offer())!.cells, 1);
+          if (cut) {
+            box
+              ..steps = 0
+              ..dieAt = 1;
+            expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
+            await restart();
+            ScopeService.setCurrentUserId('b');
+            await move().resume();
+          } else {
+            expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+          }
+          expect(await cellsOf(null), isEmpty);
+          ScopeService.setCurrentUserId('a');
+          final repo = container.read(brainStoreProvider).session.repository;
+          final cell = (await repo.cellById(water))!;
+          expect(cell.data['value'], 550);
+          expect(cell.data['story'], {'s-2': 300});
+          await repo.removeCell(water);
         }
-        expect(await cellsOf(null), isEmpty);
-        ScopeService.setCurrentUserId('a');
-        final repo = container.read(brainStoreProvider).session.repository;
-        final cell = (await repo.cellById(water))!;
-        expect(cell.data['value'], 550);
-        expect(cell.data['story'], {'s-2': 300});
-        await repo.removeCell(water);
-      }
-    });
+        expect(locked, contains('cell:$water'));
+      });
+    }
 
     test('moves when nobody touched it, or it was saved unchanged', () async {
       await cutAfterYes();

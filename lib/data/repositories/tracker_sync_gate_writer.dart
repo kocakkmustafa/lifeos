@@ -24,6 +24,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
+import 'package:lifeos/core/sync/bare_deletion.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_erasure_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_gate_writer.dart';
@@ -84,6 +85,7 @@ abstract final class TrackerSyncGateWriter {
     required void Function() verify,
     required bool createdRemotely,
     required bool Function(Map<String, dynamic> stored) isSentVersion,
+    bool contentHereOnly = false,
   }) {
     final scope = HiveService.currentScope();
     return RecordWriteLock.run<void>([id], () async {
@@ -96,6 +98,9 @@ abstract final class TrackerSyncGateWriter {
       final pending = raw['localSyncPending'] == true;
       if (!pending && raw['localSyncCreated'] != true) return;
       final sent = isSentVersion(raw);
+      final row = {...raw};
+      if (sent) row.remove(BareDeletion.contentHereOnlyKey);
+      if (sent && contentHereOnly) row[BareDeletion.contentHereOnlyKey] = true;
       if (!sent && !createdRemotely) return;
       await HiveService.putTrackerRecordInScope(
         entries,
@@ -104,7 +109,7 @@ abstract final class TrackerSyncGateWriter {
         TrackerEntryGateWriter.storedFor(
           scope,
           id,
-          raw,
+          row,
           pendingSync: !sent && pending,
           locallyCreated: false,
         ),

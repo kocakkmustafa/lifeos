@@ -39,6 +39,79 @@ extension _ChatLinks on _ChatPageState {
     }
   }
 
+  /// More records than this are not told apart by buttons: the list opens.
+  static const _maxSaid = 5;
+
+  /// A correction of a record the story saved: what fits is offered, one
+  /// button each, also when it is only one. Nothing opens by itself: the
+  /// button says what the record is, and the person sees whether it is meant.
+  /// A tap opens it; the value is typed there, never taken from the words.
+  /// False: no record fits; null: the records can not be read now (then
+  /// "none" would be untrue). Neither answers. Only Save writes.
+  Future<bool?> _addSaid(
+    StoryHistory history,
+    String words,
+    String message,
+    ChatStrings s,
+  ) async {
+    final List<HistoryRecord> found;
+    try {
+      found = await findSaidRecords(
+        history,
+        currentCaptureOwnerRef(),
+        _recordWords(words),
+        appLanguage: _language,
+      );
+    } on Object {
+      return null;
+    }
+    if (!mounted || _flowStale) return true;
+    if (found.isEmpty) return false;
+    _add(
+      _Msg.text(_Who.assistant, s.routeChangeAsk, saved: found)
+        ..savedCorrect = ordersChange(
+          message,
+          currentCaptureOwnerRef(),
+          ref.read(clockProvider).now(),
+          appLanguage: _language,
+        ),
+    );
+    return true;
+  }
+
+  /// The record's own card, read again for the account signed in now; [r]
+  /// null = the whole list.
+  Future<void> _openSaid(
+    _Msg m,
+    HistoryRecord? r, {
+    bool correct = false,
+  }) async {
+    final history = StoryStripSources.history(currentCaptureOwnerRef);
+    if (history == null || m.opening) return;
+    m.opening = true; // two taps open it once
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => StoryHistoryScreen(
+          history: history,
+          activeOwner: currentCaptureOwnerRef,
+          only: r?.recordId,
+          correct: correct,
+        ),
+      ),
+    );
+    m.opening = false;
+    if (mounted) _refreshAreas(); // corrected, deleted or taken back there
+  }
+
+  String _saidLabel(BuildContext context, HistoryRecord r) {
+    final locale = Localizations.localeOf(context).toString();
+    final w = r.origin.words.trim();
+    return [
+      if (w.isNotEmpty) w.length > 60 ? '${w.substring(0, 60)}…' : w,
+      ...historyRecordValues(r, AppLocalizations.of(context)!, locale),
+    ].join(' · ');
+  }
+
   RecordWords _recordWords(String words) => RecordWords(
     words,
     now: ref.read(clockProvider).now(),
@@ -108,6 +181,26 @@ extension _ChatLinks on _ChatPageState {
           spacing: 8,
           runSpacing: 8,
           children: [
+            for (final r in m.saved.take(_maxSaid))
+              KeyedSubtree(
+                key: ValueKey('chat-said-${r.recordId}'),
+                child: _pill(
+                  context,
+                  _saidLabel(context, r),
+                  () => unawaited(_openSaid(m, r, correct: m.savedCorrect)),
+                  filled: false,
+                ),
+              ),
+            if (m.saved.length > _maxSaid)
+              KeyedSubtree(
+                key: const ValueKey('chat-said-all'),
+                child: _pill(
+                  context,
+                  AppLocalizations.of(context)!.storyHistoryOpen,
+                  () => unawaited(_openSaid(m, null)),
+                  filled: false,
+                ),
+              ),
             for (final MapEntry(key: (title, place), value: kinds)
                 in lists.entries)
               KeyedSubtree(

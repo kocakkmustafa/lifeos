@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/storage/saved_value_change.dart';
+import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/widgets/health_ui04.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -8,6 +10,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_health.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// `/health/pss10` — PSS-10 (Gümüş Erik, UI-04; UI-08d). Anket ekranda değil
 /// sohbette sorulur: ekran kısa bilgi, depodaki son sonuç ve sohbet bağlantısı
@@ -24,7 +27,11 @@ class PSS10Screen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final s = LifeStrings.of(context);
-    final previous = ref.watch(latestPSS10Provider);
+    final all = ref.watch(pss10ResultsProvider).asData?.value ?? const [];
+    final previous = all.lastOrNull;
+    String day(PSS10Result r) => l10n.healthStressPss10Completed(
+      '${r.date.day}/${r.date.month}/${r.date.year}',
+    );
     return LifeScreenScaffold(
       title: l10n.healthPss10ScreenTitle,
       showBack: true,
@@ -43,11 +50,21 @@ class PSS10Screen extends ConsumerWidget {
               rows: [
                 LifeRow(
                   title: l10n.healthStressPss10LatestScore(previous.totalScore),
-                  subtitle: l10n.healthStressPss10Completed(
-                    '${previous.date.day}/${previous.date.month}/${previous.date.year}',
+                  subtitle: day(previous),
+                  divider: all.length > 1,
+                  onTap: () => openSavedRecord(
+                    context,
+                    record(context, previous, day(previous)),
                   ),
-                  divider: false,
                 ),
+                for (final r in all.reversed.skip(1))
+                  LifeRow(
+                    title: day(r),
+                    value: '${r.totalScore}',
+                    divider: r != all.first,
+                    onTap: () =>
+                        openSavedRecord(context, record(context, r, day(r))),
+                  ),
               ],
             ),
           ],
@@ -68,6 +85,23 @@ class PSS10Screen extends ConsumerWidget {
           const SizedBox(height: 16),
           LifeChatLink(label: s.chatAsk),
         ],
+      ),
+    );
+  }
+
+  /// A result as this page opens it. It is the sum of ten answers, so there
+  /// is no number to correct: it is deleted, and the questions asked again.
+  static SavedRecordActions record(
+    BuildContext context,
+    PSS10Result r,
+    String day,
+  ) {
+    final slot = SavedValueSlot.pss10(r.id);
+    final container = ProviderScope.containerOf(context, listen: false);
+    return SavedRecordActions(
+      title: '$day · ${r.totalScore}',
+      delete: () => slot.delete(
+        changed: () => container.invalidate(pss10ResultsProvider),
       ),
     );
   }

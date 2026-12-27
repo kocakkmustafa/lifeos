@@ -5953,6 +5953,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '클라우드 저장 공간이 가득 찼습니다. 새 기록과 더 길어진 변경 사항은 이 기기에만 남습니다. 공간을 만들려면 보관 센터에서 카테고리를 영구적으로 삭제하세요. 다른 기기의 변경 사항은 계속 들어옵니다.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      '기록 하나가 너무 커서 동기화할 수 없습니다. 이 기록은 이 기기에 남으며 다른 기록을 막지 않습니다.';
+
+  @override
   String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참: 새 기록은 이 기기에 남습니다';
 
   @override

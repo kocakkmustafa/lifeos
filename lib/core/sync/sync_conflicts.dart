@@ -5,6 +5,7 @@ library;
 
 import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/bare_deletion.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
 import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
@@ -118,7 +119,10 @@ final class SyncConflicts {
   /// whenever: a clock that was ahead makes an older version the later one.
   bool unsentHere(String kind, String id, Map<String, dynamic> local) {
     final at = local['updatedAtEpochMs'];
-    if (local['localSyncPending'] == true) return true;
+    if (local['localSyncPending'] == true ||
+        local[BareDeletion.contentHereOnlyKey] == true) {
+      return true;
+    }
     if (at is int && _queue[id]?.at == at) return true;
     final sent = sentVersions;
     // Before the first complete run only [arrived] is known to be there: a file

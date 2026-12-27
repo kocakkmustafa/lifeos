@@ -1,7 +1,7 @@
-/// L2-062 — the measure kind over the health family of L2-044: water and
-/// sleep of a story become ONE journaled day entry each, in the store the
-/// Today health tiles read, and their totals are read the way the tiles read
-/// them. Bound at start only while the story slice is on.
+/// L2-062 — the measure kind over the health family of L2-044: water, sleep,
+/// caffeine, steps and a workout without a kind (L2-156) of a story become
+/// ONE journaled day entry each, in the store the Today health tiles read,
+/// and the totals of water and sleep are read the way the tiles read them. Bound at start only while the story slice is on.
 library;
 
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
@@ -34,8 +34,8 @@ class HealthMeasurePort implements MeasureEntryPort {
   /// person gave.
   final DateTime Function() _clock;
 
-  /// The store row and unit of a measure; null when this family has no row
-  /// for it yet (nothing is written, the strip shows it as not saved).
+  /// The store row and unit of a measure; null when it is not a day entry
+  /// ([MeasureType.store]).
   static ({String type, String unit, double factor})? rowOf(MeasureType t) =>
       switch (t) {
         // As the chat's AI entries mirror them (ai_entry_apply_service).
@@ -49,7 +49,25 @@ class HealthMeasurePort implements MeasureEntryPort {
           unit: 'dk',
           factor: 60,
         ),
-        _ => null,
+        // L2-156: the names the record table and the search know them by.
+        MeasureType.caffeine => (
+          type: TrackerTypes.caffeineCount,
+          unit: 'count',
+          factor: 1,
+        ),
+        MeasureType.steps => (
+          type: TrackerTypes.steps,
+          unit: 'count',
+          factor: 1,
+        ),
+        // A workout without a kind.
+        MeasureType.workout => (
+          type: kSourceWorkoutEntryType,
+          unit: 'min',
+          factor: 1,
+        ),
+        // The day's one mood has its own store ([MoodEntryPort]).
+        MeasureType.mood => null,
       };
 
   /// A create writes a new day entry. L2-080: a correction ([WriteOp.update])
@@ -81,7 +99,12 @@ class HealthMeasurePort implements MeasureEntryPort {
         value: value,
       );
     }
-    if (row == null || d == null) {
+    // The phone's own count of steps is not kept as something the person
+    // said (it is a running total, read again and again).
+    final counted =
+        c.source == WriteSource.import &&
+        (type == MeasureType.steps || type == MeasureType.caffeine);
+    if (row == null || d == null || counted) {
       return const WriteResult(
         status: WriteStatus.rejected,
         error: 'not offered',

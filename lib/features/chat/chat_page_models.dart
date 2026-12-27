@@ -21,6 +21,7 @@ class _Msg {
     this.retryId,
     this.links = const [],
     this.linkWords = '',
+    this.saved = const [],
   }) : image = null,
        card = null,
        pendingCount = 0;
@@ -32,6 +33,7 @@ class _Msg {
       card = null,
       links = const [],
       linkWords = '',
+      saved = const [],
       pendingCount = 0;
   _Msg.card(this.card)
     : who = _Who.assistant,
@@ -41,6 +43,7 @@ class _Msg {
       image = null,
       links = const [],
       linkWords = '',
+      saved = const [],
       pendingCount = 0;
   _Msg.aiOff()
     : who = _Who.assistant,
@@ -51,6 +54,7 @@ class _Msg {
       card = null,
       links = const [],
       linkWords = '',
+      saved = const [],
       pendingCount = -1;
   _Msg.pendingPrompt(this.pendingCount)
     : who = _Who.assistant,
@@ -60,6 +64,7 @@ class _Msg {
       image = null,
       links = const [],
       linkWords = '',
+      saved = const [],
       card = null;
 
   final _Who who;
@@ -73,6 +78,12 @@ class _Msg {
   List<EditKind> links;
   final String linkWords;
   bool opening = false;
+
+  /// The saved records of the story the words can mean (story switch).
+  final List<HistoryRecord> saved;
+
+  /// A tap on one of [saved] leads into its form, not only to its card.
+  bool savedCorrect = false;
 
   /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
   /// not silinmez.

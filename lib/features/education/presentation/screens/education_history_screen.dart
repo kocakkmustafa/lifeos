@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/education/widgets/study_record_open.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_egitim.dart';
@@ -131,6 +132,13 @@ class EducationHistoryScreen extends ConsumerWidget {
               ? null
               : s.eduDuration(total),
           divider: w < weekLabels.length - 1,
+          onTap: total <= 0
+              ? null
+              : () => openStudyDays(
+                  context,
+                  start,
+                  DateTime(start.year, start.month, start.day + 6),
+                ),
         ),
       );
     }
@@ -218,6 +226,7 @@ class EducationHistoryScreen extends ConsumerWidget {
                       ? null
                       : s.eduDuration(minutesOf[recent[i]] ?? 0),
                   divider: i < recent.length - 1,
+                  onTap: () => openStudyDays(context, recent[i], recent[i]),
                 ),
             ],
           ),

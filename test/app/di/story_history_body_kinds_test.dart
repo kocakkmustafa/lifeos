@@ -107,6 +107,10 @@ void main() {
   historyKindTests([
     HistoryKindCase(
       name: 'workout',
+      said: const {
+        'change my workout to 45 minutes': {'minutes': Quantity(45, 'min')},
+        'koşuyu 45 dakika yap': {'minutes': Quantity(45, 'min')},
+      },
       kinds: _workout,
       save: (h, k, o) => saveText(h, k, o, '30 dk koştum'),
       fields: const {
@@ -125,6 +129,10 @@ void main() {
     ),
     HistoryKindCase(
       name: 'meal',
+      said: const {
+        'öğle yemeğini 620 kcal yap': {'kcal': Quantity(620, 'kcal')},
+        'change lunch to 350 g': {'grams': Quantity(350, 'g')},
+      },
       kinds: _meal,
       save: (h, k, o) =>
           saveText(h, k, o, 'öğle yemeğinde 500 kcal 300 gram tavuk yedim'),
@@ -145,6 +153,10 @@ void main() {
     ),
     HistoryKindCase(
       name: 'weight',
+      said: const {
+        'kilomu 71,9 yap': {'value': Quantity(71.9, 'kg')},
+        'change my weight to 71.9 kg': {'value': Quantity(71.9, 'kg')},
+      },
       kinds: _body,
       save: (h, k, o) => saveText(h, k, o, 'kilom 72,4'),
       fields: const {
@@ -157,6 +169,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'body fat',
+      said: const {
+        'yağ oranımı 17,9 yap': {'value': Quantity(17.9, '%')},
+      },
       kinds: _body,
       save: (h, k, o) => saveText(h, k, o, 'yağ oranım %18,4'),
       fields: const {
@@ -169,6 +184,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'waist',
+      said: const {
+        'belimi 84,5 cm yap': {'value': Quantity(84.5, 'cm')},
+      },
       kinds: _body,
       save: (h, k, o) => saveText(h, k, o, 'belim 85 cm'),
       fields: const {
@@ -182,6 +200,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'pulse',
+      said: const {
+        'nabzımı 66 yap': {'value': Quantity(66, 'bpm')},
+      },
       kinds: _vitals,
       save: (h, k, o) => saveText(h, k, o, 'nabzım 70'),
       fields: const {
@@ -194,6 +215,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'resting pulse',
+      said: const {
+        'dinlenik nabzımı 56 yap': {'value': Quantity(56, 'bpm')},
+      },
       kinds: _vitals,
       save: (h, k, o) => saveText(h, k, o, 'dinlenik nabzım 58'),
       fields: const {
@@ -206,6 +230,12 @@ void main() {
     ),
     HistoryKindCase(
       name: 'blood pressure',
+      said: const {
+        'tansiyonumu 124/79 olarak düzelt': {
+          'upper': Quantity(124, 'mmHg'),
+          'lower': Quantity(79, 'mmHg'),
+        },
+      },
       kinds: _vitals,
       save: (h, k, o) => saveText(h, k, o, 'tansiyonum 130/85'),
       fields: const {
@@ -432,34 +462,32 @@ void main() {
       expect((await _readings('diastolic_bp')).single.id, 'device-1');
     });
 
-    test(
-      'of the measures only water and sleep can be saved from a story',
-      () async {
-        final said = {
-          MeasureType.caffeine: 'bugün 2 kahve içtim',
-          MeasureType.steps: 'bugün 8000 adım attım',
-          MeasureType.workout: '30 dk koştum',
-        };
-        expect(
-          {
-            for (final t in MeasureType.values)
-              if (HealthMeasurePort.rowOf(t) != null) t,
-          },
-          {MeasureType.water, MeasureType.sleep},
-        );
-        final kinds = StoryKinds.forTest([MeasureKind()]);
-        for (final MapEntry(key: type, value: text) in said.entries) {
-          final item = h.items(kinds, text, id: type.name).single;
-          expect((item.proposal as MeasureProposal).type, type);
-          final r = await h
-              .commit(kinds)
-              .choose(item, ownerRefNow: a, now: h.now);
-          expect(r.journalId, isNull, reason: type.name);
-        }
-        expect(await history(kinds).list(a), isEmpty);
-        expect(await _entries(_today), isEmpty);
-      },
-    );
+    test('every measure but the mood (it has its own store) is a day entry of '
+        'its own type', () async {
+      final said = {
+        MeasureType.caffeine: ('bugün 2 kahve içtim', 'caffeine_count', 2),
+        MeasureType.steps: ('bugün 8000 adım attım', 'steps', 8000),
+        MeasureType.workout: ('30 dk koştum', 'workout_minutes', 30),
+      };
+      expect({
+        for (final t in MeasureType.values)
+          if (HealthMeasurePort.rowOf(t) != null) t,
+      }, MeasureType.values.toSet()..remove(MeasureType.mood));
+      final kinds = StoryKinds.forTest([MeasureKind()]);
+      for (final MapEntry(key: type, value: (text, _, _)) in said.entries) {
+        final item = h.items(kinds, text, id: type.name).single;
+        expect((item.proposal as MeasureProposal).type, type);
+        final r = await h
+            .commit(kinds)
+            .choose(item, ownerRefNow: a, now: h.now);
+        expect(r.journalId, isNotNull, reason: type.name);
+      }
+      expect(await history(kinds).list(a), hasLength(3));
+      expect(
+        {for (final e in await _entries(_today)) e.trackerType: e.value},
+        {for (final (_, type, value) in said.values) type: value},
+      );
+    });
 
     test('the health port is left to the release of the kinds', () {
       expect(HealthStoryPorts.current, isNull);

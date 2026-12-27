@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/features/education/widgets/study_record_open.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_egitim.dart';
@@ -446,6 +447,12 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 s.eduDuration(logs[i].minutesStudied),
               ),
               divider: i < logs.length - 1,
+              onTap: () => openStudyLog(
+                context,
+                id: logs[i].id,
+                minutes: logs[i].minutesStudied,
+                course: nameById[logs[i].courseId],
+              ),
             ),
           const SizedBox(height: 8),
           Align(

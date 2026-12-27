@@ -33,6 +33,7 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
+import 'package:lifeos/data/repositories/write/health_day_writes.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/today/domain/saved_day_entry_change.dart';
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
@@ -381,7 +382,10 @@ final captureRecordEraserProvider = Provider<CaptureRecordEraser>(
 
 /// L2-080: corrects or deletes one saved day entry from its own list.
 final savedDayEntryChangeProvider = Provider<SavedDayEntryChange>(
-  (ref) => SavedDayEntryChange(ref.watch(captureRecordEraserProvider)),
+  (ref) => SavedDayEntryChange(
+    ref.watch(captureRecordEraserProvider),
+    HealthDayWrites(ref.watch(appDatabaseProvider)),
+  ),
 );
 
 /// L2-080: corrects or deletes one saved expense or income from its list.

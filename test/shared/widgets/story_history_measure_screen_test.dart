@@ -86,6 +86,17 @@ void main() {
     await settle(t);
   }
 
+  /// Waits until [done]: how long a read or a write takes depends on the
+  /// machine. When it never comes, the check after it says what is shown.
+  Future<void> until(WidgetTester t, bool Function() done) async {
+    for (var i = 0; i < 400 && !done(); i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 15)),
+      );
+      await t.pump(const Duration(milliseconds: 60));
+    }
+  }
+
   /// Every text on the screen, joined.
   String shown(WidgetTester t) => [
     for (final w in t.widgetList<Text>(find.byType(Text))) w.data ?? '',
@@ -107,6 +118,7 @@ void main() {
     testWidgets('${c.lang}: "${c.text}" shows ${c.want}', (t) async {
       await t.runAsync(() => save(c.text));
       await open(t, c.lang);
+      await until(t, () => shown(t).contains(c.want));
       final all = shown(t);
       noObjectText(all);
       expect(all, contains(c.want));
@@ -176,8 +188,11 @@ void main() {
       await t.runAsync(() => save(c.text));
       await open(t, c.lang);
       final id = (await t.runAsync(() => history().list(a)))!.single.recordId;
-      await tap(t, find.byKey(Key('story_history_correct_$id')));
+      final correct = find.byKey(Key('story_history_correct_$id'));
+      await until(t, () => correct.evaluate().isNotEmpty);
+      await tap(t, correct);
       final field = find.byKey(const Key('story_history_field_value'));
+      await until(t, () => field.evaluate().isNotEmpty);
       expect(field, findsOneWidget);
       // Words are no number: the form stays open and nothing is written.
       await t.enterText(field, 'x');
@@ -185,6 +200,7 @@ void main() {
       expect(field, findsOneWidget);
       await t.enterText(field, c.typed);
       await tap(t, find.byKey(const Key('story_history_save')));
+      await until(t, () => shown(t).contains(c.want));
       expect(shown(t), contains(c.want));
     });
   }

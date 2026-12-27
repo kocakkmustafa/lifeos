@@ -6095,6 +6095,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.';
 
   @override
+  String get settingsSyncTooLargeSnack =>
+      'An entry is too large to be synced. It stays on this device and does not hold up the others.';
+
+  @override
   String get settingsSyncQuotaRowSub =>
       'Cloud storage full: new records stay on this device';
 

@@ -174,8 +174,9 @@ CapturedEntry parseCaptureSegment(
 
 /// Küçük harf + TR harf katlama; konumlar korunur (karakter başına bir).
 String captureFold(String s) {
-  const from = 'İIıŞşĞğÜüÖöÇç’‘–—';
-  const to = "iiissgguuoocc''--";
+  // The circumflex is optional in Turkish ("ruh hâli" ~ "ruh hali").
+  const from = 'İIıŞşĞğÜüÖöÇçÂâÎîÛû’‘–—';
+  const to = "iiissgguuooccaaiiuu''--";
   final b = StringBuffer();
   for (var i = 0; i < s.length; i++) {
     final at = from.indexOf(s[i]);
@@ -1073,7 +1074,7 @@ final _workoutWords = RegExp(
   caseSensitive: false,
 );
 final _stepsWords = _kw(r'adım|adim|steps?');
-final _moodWords = _kw(r'mood|modum[ua]?|ruh hali|ruh halim|moral|moralim');
+final _moodWords = _kw(r'mood|modum[ua]?|ruh h[aâ]lim?|moral|moralim');
 // "4/5", "4 out of 5", "5 üzerinden 4": uygulamanın 1-5 ölçeği.
 final _moodOfFive = RegExp(
   r'(?<![\d.,/])([1-5])\s*(?:/|out of)\s*5(?![\d.,/]*\d)|'

@@ -284,6 +284,10 @@ abstract interface class StudyStoryEditor {
   /// Marks the session deleted; the course a story made goes with it only
   /// when nothing else was kept on it.
   Future<WriteResult> remove(KindWriteContext c);
+
+  /// False when the course of the deleted session [recordId] is gone: it
+  /// would come back into no list.
+  Future<bool> canReturn(String ownerRef, String recordId);
 }
 
 /// The port the app binds when the kind is turned on (release step).

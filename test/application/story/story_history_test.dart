@@ -732,6 +732,32 @@ void main() {
   });
 
   test(
+    'words that turn the amount round or size it: nothing is taken',
+    () async {
+      await save('dün 2 litre su içtim');
+      final h = history();
+      final r = (await h.list(ownerA)).single;
+      for (final words in [
+        '3 litre daha su',
+        '3 litre su değil',
+        '3 buçuk litre su',
+        "1'250 ml su",
+        '3 litre 500 su',
+        // Thousands or a part: open in both ways.
+        '2.500 ml su',
+        '7 saat uyudum',
+        'yaklaşık -3 litre su',
+      ]) {
+        expect(
+          h.fieldsFromWords(r, words, now: now, appLanguage: 'tr'),
+          isEmpty,
+          reason: words,
+        );
+      }
+    },
+  );
+
+  test(
     'an older change is not undone over a later one with the same value',
     () async {
       final id = await save('dün 2 litre su içtim');

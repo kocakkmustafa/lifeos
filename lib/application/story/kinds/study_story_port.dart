@@ -69,17 +69,20 @@ class GateStudyStoryPort implements StudyStoryPort, StudyStoryEditor {
     );
   }
 
-  static StudyStoryWrite _write(KindWriteContext c, OwnerAtWrite owner) =>
-      StudyStoryWrite(
-        gate: c.gate,
-        owner: owner,
-        key: c.key,
-        storyRecordId: c.recordId,
-        source: c.source,
-        occurredAt: c.occurredAt,
-        op: c.op,
-        replaces: c.replaces,
-      );
+  static StudyStoryWrite _write(
+    KindWriteContext c,
+    OwnerAtWrite owner, {
+    String? replaces,
+  }) => StudyStoryWrite(
+    gate: c.gate,
+    owner: owner,
+    key: c.key,
+    storyRecordId: c.recordId,
+    source: c.source,
+    occurredAt: c.occurredAt,
+    op: c.op,
+    replaces: replaces ?? c.replaces,
+  );
 
   @override
   Future<SavedStudy?> saved(String ownerRef, String recordId) async {
@@ -138,11 +141,26 @@ class GateStudyStoryPort implements StudyStoryPort, StudyStoryEditor {
     final now = _clock().toUtc(), w = _write(c, owner);
     final was = await saved(c.ownerRef, c.recordId);
     if (was == null) return _rejected('gone');
+    if (was.ownCourse) {
+      return savedRowRefusal(await _writes.removeStart(w, now: now));
+    }
+    // The last session on a course the app made takes the course along.
+    final made = await _writes.courseMadeBy(owner, c.recordId);
     return savedRowRefusal(
-      was.ownCourse
-          ? await _writes.removeStart(w, now: now)
-          : await _writes.removeSession(w, now: now),
+      made == null
+          ? await _writes.removeSession(w, now: now)
+          : await _writes.removeStart(
+              _write(c, owner, replaces: made),
+              session: c.recordId,
+              now: now,
+            ),
     );
+  }
+
+  @override
+  Future<bool> canReturn(String ownerRef, String recordId) async {
+    final owner = _ownerOf(ownerRef);
+    return owner != null && !await _writes.courseGoneOf(owner, recordId);
   }
 
   @override

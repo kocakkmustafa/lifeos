@@ -118,13 +118,44 @@ List<Map<String, dynamic>> readDayLogInScope(String scope) =>
     ? HiveService._scopedValues(HiveService._dailyLogEntriesBox, scope)
     : const [];
 
+/// L2-093 — takes the first line of [scope]'s day log that [isIt] knows;
+/// answers how many went.
+Future<int> removeDayLogInScope(
+  String scope,
+  bool Function(Map<dynamic, dynamic> entry) isIt,
+) => _removeScoped(HiveService._dailyLogEntriesBox, scope, isIt, first: true);
+
+/// L2-093 — takes the items of [scope]'s medicine stock that [isIt] knows;
+/// answers how many went.
+Future<int> removeSupplementsInScope(
+  String scope,
+  bool Function(Map<dynamic, dynamic> item) isIt,
+) => _removeScoped(HiveService._healthInventoryBox, scope, isIt);
+
+Future<int> _removeScoped(
+  Box<Map> box,
+  String scope,
+  bool Function(Map<dynamic, dynamic> value) isIt, {
+  bool first = false,
+}) async {
+  final found = [
+    for (final key in box.keys)
+      if ('$key'.startsWith(HiveService._scopedKey(scope, '')))
+        if (box.get(key) case final Map value when isIt(value)) key,
+  ];
+  final going = first ? found.take(1).toList() : found;
+  if (going.isEmpty) return 0;
+  await box.deleteAll(going);
+  HiveService._notifyDataChanged();
+  return going.length;
+}
+
 /// L2-041 — günlük listesi (ana kutu, `<kapsam>::journal_entries`), kapsam
 /// AÇIKÇA verilir (yazma kapısının `TrackerHiveExecutor`u kullanır). Liste
 /// tek kayıttır; değer `writeJournalEntries` ile aynı biçimde yazılır.
 List<Map<String, dynamic>>? readJournalListInScope(String scope) {
-  final raw = Hive.box<dynamic>(
-    HiveService._mainBoxName,
-  ).get(JournalStore.key(scope));
+  final raw = Hive.box<dynamic>(HiveService._mainBoxName)
+      .get(JournalStore.key(scope));
   if (raw is! List) return null;
   return [
     for (final item in raw)
@@ -140,27 +171,24 @@ Future<void> putJournalListInScope(
   if (!HiveService._initialized) {
     throw StateError('HiveService not initialised: journal not written');
   }
-  await Hive.box<dynamic>(
-    HiveService._mainBoxName,
-  ).put(JournalStore.key(scope), entries);
+  await Hive.box<dynamic>(HiveService._mainBoxName)
+      .put(JournalStore.key(scope), entries);
   HiveService._notifyDataChanged();
 }
 
 /// [scope]'un günlük listesini siler (yalnız yazma kapısının geri alması:
 /// liste önceden yoktu).
 Future<void> deleteJournalListInScope(String scope) async {
-  await Hive.box<dynamic>(
-    HiveService._mainBoxName,
-  ).delete(JournalStore.key(scope));
+  await Hive.box<dynamic>(HiveService._mainBoxName)
+      .delete(JournalStore.key(scope));
   HiveService._notifyDataChanged();
 }
 
 /// L2-041 — seri "şimdiki durum" türevini [scope]'a yazar
 /// (`writeCurrentUserStatus` ile aynı değer; kapsam çağırandan, bir kez).
 Future<void> putStreakCurrentInScope(String scope, String status) async {
-  await Hive.box<Map>(
-    HiveService._streakUserStatusBoxName,
-  ).put(HiveService._scopedKey(scope, 'current'), {'status': status});
+  await Hive.box<Map>(HiveService._streakUserStatusBoxName)
+      .put(HiveService._scopedKey(scope, 'current'), {'status': status});
   HiveService._notifyDataChanged();
 }
 

@@ -37,6 +37,7 @@ import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/data/guest_pending_erase.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart' show kStorySumKinds;
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// What the question (or the card in Settings) is about.
@@ -299,13 +300,13 @@ class GuestMemoryMove {
       if (!job.brainDone) {
         final erase = await _pendingErase();
         if (erase == null) return false;
-        // L2-100: a water day may be joined with the account's own; its other
-        // writers wait.
+        // L2-100, L2-156: a day that adds up (water, caffeine, a workout) may
+        // be joined with the account's own; its other writers wait.
         await RecordErasureHook.guard<void>(
           [
             for (final id in job.cells?.keys ?? const <String>[])
               if (BrainIdScope.logical(_guest, id) case final day
-                  when day.startsWith('water:'))
+                  when kStorySumKinds.contains(day.split(':').first))
                 'cell:$day',
           ],
           () => _ref
