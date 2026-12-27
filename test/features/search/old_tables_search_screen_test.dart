@@ -16,6 +16,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/di/found_record_delete.dart';
 import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -315,6 +316,36 @@ void main() {
     expect(find.text('Silindi.'), findsNothing);
     expect(find.text('Bu kayıt artık gösterilemiyor.'), findsWidgets);
     expect(find.byKey(const ValueKey('record-delete')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the records are read again while the question is open: the '
+      'answer still deletes the one it was asked about', (tester) async {
+    bindOldRecordSearch();
+    await pumpApp(tester);
+    await type(tester, 'netflix');
+    const hit = ValueKey('record-hit-table:subscriptions:s-1');
+    await tester.tap(find.byKey(hit));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete')));
+    await settle(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(RecordSearchView, skipOffstage: false)),
+    );
+    container.read(appRefreshProvider.notifier).bump();
+    // The view is built without the record while it is read.
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('record-delete'), skipOffstage: false),
+      findsNothing,
+    );
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete-yes')));
+    await settle(tester);
+    expect(find.text('Silindi.'), findsOneWidget);
+    // Back at the hits, without it.
+    expect(find.byType(RecordSearchView), findsNothing);
+    expect(find.byKey(hit), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
