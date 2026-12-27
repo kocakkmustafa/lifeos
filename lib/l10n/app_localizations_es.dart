@@ -3790,7 +3790,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthStringsPssSafety =>
-      'Si te sientes abrumado o sientes que no estás a salvo, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
+      'Si te sientes abrumado o inseguro, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -12255,7 +12255,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Practica la respiración profunda o la respiración 4-7-8';
+      'Practica respiración profunda o cuadrada (patrón 4-7-8)';
 
   @override
   String get healthInsightAutonomicStep2 =>
@@ -13835,7 +13835,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto ya no se puede retirar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
+    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
   }
 
   @override
@@ -16194,7 +16194,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, ya no se puede retirar.';
+      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.';
 
   @override
   String get consentAiGrant => 'Permitir el envío a la IA';
@@ -24277,7 +24277,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthStringsPssSafety =>
-      'Si te sientes abrumado o sientes que no estás a salvo, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
+      'Si te sientes abrumado o inseguro, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -32742,7 +32742,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Practica la respiración profunda o la respiración 4-7-8';
+      'Practica respiración profunda o cuadrada (patrón 4-7-8)';
 
   @override
   String get healthInsightAutonomicStep2 =>
@@ -34322,7 +34322,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto ya no se puede retirar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
+    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
   }
 
   @override
@@ -36681,7 +36681,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get consentAiBody =>
-      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, ya no se puede retirar.';
+      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.';
 
   @override
   String get consentAiGrant => 'Permitir el envío a la IA';

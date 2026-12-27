@@ -3782,7 +3782,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthStringsPssSafety =>
-      'Wenn du dich überfordert oder nicht sicher fühlst, schreib im Chat, dann zeigen wir dir Hilfsangebote. Im Notfall wähle die Notrufnummer deines Landes.';
+      'Wenn du dich überfordert oder unsicher fühlst, schreib im Chat, dann zeigen wir dir Hilfsangebote. Im Notfall wähle die Notrufnummer deines Landes.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -12248,7 +12248,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Übe tiefes Atmen oder die 4-7-8-Atmung';
+      'Übe tiefes Atmen oder Boxatmung (4-7-8-Muster)';
 
   @override
   String get healthInsightAutonomicStep2 =>
@@ -19746,7 +19746,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an $recipient (Land der Verarbeitung: $country): den Text der Einträge und der im Gedächtnis gespeicherten Fakten, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.';
+    return 'Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an $recipient (Land der Verarbeitung: $country): den Text der Einträge und gespeicherten Erinnerungen, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.';
   }
 
   @override

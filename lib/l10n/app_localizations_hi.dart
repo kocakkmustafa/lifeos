@@ -12167,7 +12167,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'गहरी साँस या 4-7-8 साँस का अभ्यास करें';
+      'गहरी साँस या बॉक्स ब्रीदिंग का अभ्यास करें (4-7-8 क्रम)';
 
   @override
   String get healthInsightAutonomicStep2 =>

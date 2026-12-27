@@ -11793,7 +11793,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthInsightAutonomicTitle => '交感神経の活動が上昇';
 
   @override
-  String get healthInsightAutonomicStep1 => '深呼吸や4-7-8呼吸を試しましょう';
+  String get healthInsightAutonomicStep1 => '深呼吸やボックス呼吸（4-7-8のパターン）を試しましょう';
 
   @override
   String get healthInsightAutonomicStep2 => '一時的に高強度のトレーニングを控えましょう';

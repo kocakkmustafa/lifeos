@@ -12125,7 +12125,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'مارس التنفّس العميق أو تنفّس 4-7-8';
+      'مارس التنفّس العميق أو التنفّس المربّع (نمط 4-7-8)';
 
   @override
   String get healthInsightAutonomicStep2 => 'قلّل التدريب عالي الشدة مؤقتًا';

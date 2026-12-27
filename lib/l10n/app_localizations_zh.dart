@@ -11673,7 +11673,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightAutonomicTitle => '交感神经活动升高';
 
   @override
-  String get healthInsightAutonomicStep1 => '练习深呼吸或 4-7-8 呼吸法';
+  String get healthInsightAutonomicStep1 => '练习深呼吸或箱式呼吸（4-7-8 模式）';
 
   @override
   String get healthInsightAutonomicStep2 => '暂时限制高强度训练';
@@ -31124,7 +31124,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightAutonomicTitle => '交感神经活动升高';
 
   @override
-  String get healthInsightAutonomicStep1 => '练习深呼吸或 4-7-8 呼吸法';
+  String get healthInsightAutonomicStep1 => '练习深呼吸或箱式呼吸（4-7-8 模式）';
 
   @override
   String get healthInsightAutonomicStep2 => '暂时限制高强度训练';

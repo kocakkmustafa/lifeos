@@ -12302,7 +12302,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Pratiquez la respiration profonde ou la respiration 4-7-8';
+      'Pratiquez la respiration profonde ou carrée (rythme 4-7-8)';
 
   @override
   String get healthInsightAutonomicStep2 =>

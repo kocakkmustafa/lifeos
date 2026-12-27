@@ -12215,7 +12215,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Ćwicz głęboki oddech lub oddychanie 4-7-8';
+      'Ćwicz głęboki oddech lub oddychanie kwadratowe (schemat 4-7-8)';
 
   @override
   String get healthInsightAutonomicStep2 =>

@@ -11826,7 +11826,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthInsightAutonomicTitle => '교감신경 활동 증가';
 
   @override
-  String get healthInsightAutonomicStep1 => '심호흡 또는 4-7-8 호흡을 연습하세요';
+  String get healthInsightAutonomicStep1 => '심호흡 또는 박스 호흡(4-7-8 패턴)을 연습하세요';
 
   @override
   String get healthInsightAutonomicStep2 => '일시적으로 고강도 훈련을 줄이세요';

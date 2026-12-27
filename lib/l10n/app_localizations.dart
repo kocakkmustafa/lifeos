@@ -21665,7 +21665,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightAutonomicStep1.
   ///
   /// In en, this message translates to:
-  /// **'Practice deep breathing or 4-7-8 breathing'**
+  /// **'Practice deep breathing or box breathing (4-7-8 pattern)'**
   String get healthInsightAutonomicStep1;
 
   /// No description provided for @healthInsightAutonomicStep2.

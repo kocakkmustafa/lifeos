@@ -12128,7 +12128,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Practice deep breathing or 4-7-8 breathing';
+      'Practice deep breathing or box breathing (4-7-8 pattern)';
 
   @override
   String get healthInsightAutonomicStep2 =>

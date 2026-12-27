@@ -12183,7 +12183,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Latih napas dalam atau pernapasan 4-7-8';
+      'Latih napas dalam atau pernapasan kotak (pola 4-7-8)';
 
   @override
   String get healthInsightAutonomicStep2 =>
