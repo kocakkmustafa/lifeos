@@ -159,20 +159,25 @@ class CaptureSentences {
       for (final c in await _rows(owner)) {
         final id = deleted[_keyOf(c)];
         if (id == null) continue;
-        final took = await AccountSwitchBarrier.hold(() async {
-          if (ScopeService.currentScope() != scope) return false;
-          return RecordErasureHook.guard([id], () async {
-            // Unknown counts as standing.
-            if (await _stored(scope, id) != false ||
-                await _table.movementStands(id) ||
-                !await _mayTake(c, owner, id)) {
-              return false;
-            }
-            await _table.remove([c.id]);
-            return true;
+        try {
+          final took = await AccountSwitchBarrier.hold(() async {
+            if (ScopeService.currentScope() != scope) return false;
+            return RecordErasureHook.guard([id], () async {
+              // Unknown counts as standing.
+              if (await _stored(scope, id) != false ||
+                  await _table.movementStands(id) ||
+                  !await _mayTake(c, owner, id)) {
+                return false;
+              }
+              await _table.remove([c.id]);
+              return true;
+            });
           });
-        });
-        if (took) gone++;
+          if (took) gone++;
+        } catch (e) {
+          // One that cannot be judged now does not hold the others back.
+          debugPrint('capture_sentences: sweep: ${e.runtimeType}');
+        }
       }
     } catch (e) {
       debugPrint('capture_sentences: sweep: ${e.runtimeType}');
