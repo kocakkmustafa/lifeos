@@ -298,7 +298,8 @@
      "id",
      "pl",
      "pt",
-     "pt_BR"
+     "pt_BR",
+     "tr"
     ],
     "NASA-TLX (0-100)": [
      "es",
@@ -1113,8 +1114,7 @@
      "id"
     ],
     "Boolean": [
-     "id",
-     "tr"
+     "id"
     ],
     "Budget": [
      "de",
@@ -1370,8 +1370,7 @@
      "id"
     ],
     "Lipid": [
-     "id",
-     "tr"
+     "id"
     ],
     "Luteal": [
      "id",

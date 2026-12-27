@@ -119,8 +119,7 @@ void main() {
     // Upgrading never enables optional cloud connections implicitly.
     expect(
       find.text(
-        'Planın bulut senkronunu kendiliğinden açmaz. '
-        'İsteğe bağlı bağlantılar ayarlarından ayrıca yönetilir.',
+        'Planın bulut eşitlemesini kendiliğinden açmaz. İsteğe bağlı bağlantılar ayarlarından ayrıca yönetilir.',
       ),
       findsOneWidget,
     );

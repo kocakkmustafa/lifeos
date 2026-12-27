@@ -87,7 +87,7 @@
   "marker.calcium.description": "Kalziumkonzentration im Blut.",
   "marker.crp.name": "hs-CRP",
   "marker.crp.description": "Messung des hochsensitiven C-reaktiven Proteins.",
-  "marker.esr.name": "ESR",
+  "marker.esr.name": "BSG (ESR)",
   "marker.esr.description": "Blutsenkungsgeschwindigkeit.",
   "marker.homocysteine.name": "Homocystein",
   "marker.homocysteine.description": "Homocysteinkonzentration im Blut.",

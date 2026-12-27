@@ -314,7 +314,7 @@ const Map<String, Map<String, String>> _bloodworkLocales = {
     'marker.egfr.description': 'Geschätzte glomeruläre Filtrationsrate.',
     'marker.egfr.name': 'eGFR',
     'marker.esr.description': 'Blutsenkungsgeschwindigkeit.',
-    'marker.esr.name': 'ESR',
+    'marker.esr.name': 'BSG (ESR)',
     'marker.estradiol.description': 'Estradiolkonzentration.',
     'marker.estradiol.name': 'Estradiol',
     'marker.ferritin.description': 'Ferritinkonzentration im Blut.',

@@ -79,7 +79,7 @@ void main() {
     // Local AI availability is conditional; optional network use is disclosed.
     // privacyHook3 since 04d1947b: optional online AI needs per-request consent.
     expect(
-      find.textContaining('İsteğe bağlı online AI için bağlantı'),
+      find.textContaining('İsteğe bağlı çevrimiçi AI için bağlantı'),
       findsOneWidget,
     );
     expect(find.textContaining('internete hiç çıkmadan'), findsNothing);

@@ -261,11 +261,11 @@ void main() {
       await moveCursor(tester);
 
       expect(
-        find.text('HAFTALIK REFLEKSİYON'),
+        find.text('HAFTALIK YANSIMA'),
         findsNothing,
         reason: 'üreticisi koşamayan bölüm vaat üretmemeli',
       );
-      expect(find.textContaining('Henüz refleksiyon yok'), findsNothing);
+      expect(find.textContaining('Henüz yansıma yok'), findsNothing);
     },
   );
 
@@ -284,7 +284,7 @@ void main() {
     );
     await moveCursor(tester);
 
-    expect(find.text('HAFTALIK REFLEKSİYON'), findsOneWidget);
+    expect(find.text('HAFTALIK YANSIMA'), findsOneWidget);
     expect(find.text('Eski build içgörüsü.'), findsOneWidget);
   });
 

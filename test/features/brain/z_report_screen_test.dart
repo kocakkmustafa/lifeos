@@ -581,7 +581,7 @@ void main() {
         findsNothing,
       );
       await tester.tap(
-        find.widgetWithText(LifeButton, 'Seçili ölçümleri kaydet'),
+        find.widgetWithText(LifeButton, 'Kaydet: Seçili ölçümler'),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));

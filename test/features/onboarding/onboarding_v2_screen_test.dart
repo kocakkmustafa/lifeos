@@ -119,8 +119,7 @@ void main() {
     expect(find.text('ÖRNEK İÇGÖRÜ'), findsOneWidget);
     expect(
       find.text(
-        'Uykun 6 saatin altına düştüğü haftalarda '
-        'harcamaların %23 artıyor.',
+        'Uykunun 6 saatin altına düştüğü haftalarda harcamaların %23 artıyor.',
       ),
       findsOneWidget,
     );
@@ -183,7 +182,7 @@ void main() {
       // 4: twin kuruluyor — fake seeder GERÇEKTEN çağrıldı
       expect(seeder.seededIntent, OnboardingIntent.sleep);
       expect(find.text('İkinci benliğin kuruluyor.'), findsOneWidget);
-      expect(find.text('Akşam sarma rutini'), findsOneWidget);
+      expect(find.text('Akşam yavaşlama rutini'), findsOneWidget);
       tester
           .widgetList<FilledButton>(find.widgetWithText(FilledButton, 'Hazır'))
           .lastWhere((b) => b.onPressed != null)

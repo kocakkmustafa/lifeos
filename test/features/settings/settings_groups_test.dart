@@ -67,7 +67,7 @@ const _literalGroups = <String, List<String>>{
   'tr': [
     'Hesap',
     'Verilerim',
-    'Gizlilik ve rıza',
+    'Gizlilik ve izinler',
     'Görünüm ve dil',
     'Abonelik',
   ],

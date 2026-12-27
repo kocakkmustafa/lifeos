@@ -42,7 +42,7 @@ const _old = <String, (String, String)>{
   'rutinStringsRoutineLast7': ('son 7 gün {pct}', 'last 7 days {pct}'),
   'rutinStringsRoutineMarkDone': ('Bugün tamamla', 'Complete today'),
   'rutinStringsRoutineMarkDoneFor': (
-    '{name} için bugün tamamla',
+    '{name} rutinini bugün tamamla',
     'Complete {name} today',
   ),
   'rutinStringsRoutineMarkedDone': ('Tamamlandı', 'Completed'),

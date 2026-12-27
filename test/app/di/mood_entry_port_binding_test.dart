@@ -206,7 +206,7 @@ void main() {
         family: CellFamily.measurement,
         domain: LifeDomain.health,
         kind: 'mood',
-        label: 'Ruh hali',
+        label: 'Ruh hâli',
         occurredAt: DateTime(2026, 12, 5),
         recordedAt: DateTime(2026, 12, 5, 22),
         provenance: Provenance.userStated,

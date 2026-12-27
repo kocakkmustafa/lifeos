@@ -26,7 +26,7 @@ const _allTags = [
 /// Eski `LifeStringsRutin` sabitleri (TR, EN), ARB biçiminde
 /// (yer tutucular `{ad}`): ARB değerleri bunlarla birebir.
 const _old = <String, (String, String)>{
-  'rutinStringsRoutineStreakCaption': ('gün seri', 'day streak'),
+  'rutinStringsRoutineStreakCaption': ('günlük seri', 'day streak'),
   'rutinStringsRoutineLongest': ('En uzun', 'Longest'),
   'rutinStringsRoutineStrength': ('Alışkanlık gücü', 'Habit strength'),
   'rutinStringsRoutineLast30': ('Son 30 gün', 'Last 30 days'),

@@ -98,7 +98,7 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expect(find.byType(Slider), findsNothing);
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
-      expect(find.text('Rutin / log ekle'), findsNothing);
+      expect(find.text('Rutin / kayıt ekle'), findsNothing);
     });
 
     // LIFE-148: iki öksüz rota (R14) Sağlık ekranından açılır.

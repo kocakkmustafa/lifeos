@@ -5084,7 +5084,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '@enum.domain.nutrition': 'Ernährung',
     '@enum.domain.pomodoro': 'Pomodoro-Variante',
     '@enum.domain.study': 'Lerntechnik',
-    '@enum.domain.supplement': 'Medikamente und Nahrungsergänzungsmittel',
+    '@enum.domain.supplement': 'Medikamente und Nahrungsergänzung',
     '@enum.domain.vehicle': 'Fahrzeugwartung',
     '@enum.domain.workout': 'Training',
     '@enum.evidence.cohort': 'Beobachtungsstudie',
@@ -5512,7 +5512,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.item.0.detail': '5–10 Jahre offensiv',
     'coast_fire.item.0.name': 'Intensiv investieren',
     'coast_fire.item.1.detail':
-        'Beispiel mit einer angenommenen Rendite von 7%: aktuelles Kapital × (1.07)^Jahre = Ziel. Tatsächliche Renditen schwanken.',
+        'Beispiel mit einer angenommenen Rendite von 7 %: aktuelles Kapital × (1,07)^Jahre = Ziel. Tatsächliche Renditen schwanken.',
     'coast_fire.item.1.name': 'Die Coast-Formel',
     'coast_fire.item.2.detail':
         'Überprüfe laufende Ausgaben und ob weiteres Sparen nötig ist.',
@@ -5809,7 +5809,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'envelope.evidence.caveat':
         'Die Evidenz für das Aufteilen ist real, aber stammt aus einer einzelnen kleinen Studie (N=146, eine Bevölkerungsgruppe) und betrifft das SPAREN. Die Annahme „Mit Bargeld gibst du weniger aus“ gilt bei modernen digitalen Zahlungen immer weniger uneingeschränkt (gemischte Evidenz). Der Mechanismus ist plausibel, die Wirkung individuell — keine „nachweislich universelle Lösung“.',
     'envelope.evidence.safety':
-        'Das dient der Ausgabenreduzierung, nicht als Renditeempfehlung. Große Bargeldbestände bergen Diebstahl- und Inflationsrisiken — ein digitaler „Umschlag“ (eine App mit Kategorienbudgets) bietet denselben Aufteilungsvorteil ohne Bargeldrisiko. Ein Umschlag eignet sich nicht für automatisierte Fixkosten (Miete/Rechnungen).',
+        'Das dient der Ausgabenreduzierung und ist keine Renditeempfehlung. Große Bargeldbestände bergen Diebstahl- und Inflationsrisiken — ein digitaler „Umschlag“ (eine App mit Kategorienbudgets) bietet denselben Aufteilungsvorteil ohne Bargeldrisiko. Ein Umschlag eignet sich nicht für automatisierte Fixkosten (Miete/Rechnungen).',
     'envelope.item.0.detail': '₺2.500 — Bargeld/Karte zu Monatsbeginn',
     'envelope.item.0.name': '📩 Lebensmittel',
     'envelope.item.1.detail': '₺1.000',
@@ -6737,8 +6737,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_3day.item.2.detail': 'Beine · Bauch · Gesäß',
     'ppl_3day.item.2.name': 'Beintag',
     'ppl_3day.rationale':
-        'Hohe Häufigkeit + lange Erholung für jede Muskelgruppe. Ideal für Fortgeschrittene, die über das Anfängerniveau hinaus sind und mehr Volumen möchten. Übungsvielfalt hält die Motivation hoch.',
-    'ppl_3day.subtitle': 'Für Fortgeschrittene — Aufteilung nach Muskelgruppen',
+        'Hohe Häufigkeit + lange Erholung für jede Muskelgruppe. Ideal für die Mittelstufe: für alle, die über das Anfängerniveau hinaus sind und mehr Volumen möchten. Übungsvielfalt hält die Motivation hoch.',
+    'ppl_3day.subtitle': 'Für die Mittelstufe — Aufteilung nach Muskelgruppen',
     'ppl_3day.title': 'Drücken / Ziehen / Beine (3 Tage)',
     'ppl_6day.citation.0.finding':
         'Jede Muskelgruppe 2×/Woche zu trainieren erhöhte Kraftzuwächse; PPL an 6 Tagen bietet diese Häufigkeit.',
@@ -6874,7 +6874,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'service_diesel.item.4.name': '100.000 km',
     'service_diesel.rationale':
         'Moderne Diesel haben einen DPF (Partikelfilter). Häufige Kurzstrecken = verstopfter DPF → Warnleuchte. Regelmäßige Autobahnfahrten sind nötig. AGR-Reinigung bei 80.000 km beugt Problemen vor.',
-    'service_diesel.subtitle': 'DPF, EGR und Common Rail beachten',
+    'service_diesel.subtitle': 'DPF, AGR und Common Rail beachten',
     'service_diesel.title': 'Dieselfahrzeug',
     'service_ev.description':
         'Ein Elektro-/Hybridfahrzeug braucht weniger Wartung. Kein Motoröl (reines Elektroauto). Batteriekühlflüssigkeit ist entscheidend. Bremsen halten doppelt so lange (Rekuperation).',
@@ -7105,7 +7105,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'stoic_evening.item.2.name': '3. Was für morgen?',
     'stoic_evening.rationale':
         'Die Stoiker nutzen es seit 2000 Jahren. Der Goldstandard für das Bewusstsein von Gedanken und Verhalten.',
-    'stoic_evening.subtitle': 'Marcus Aurelius · 3 Fragen',
+    'stoic_evening.subtitle': 'Marc Aurel · 3 Fragen',
     'stoic_evening.title': 'Stoischer Abendrückblick',
     'stronglifts_5x5.citation.0.finding':
         '137 systematische Übersichtsarbeiten: Empfohlen wurden etwa 10 Sätze pro Muskelgruppe pro Woche und ≥70 % 1RM für Kraft.',
@@ -7115,7 +7115,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Mehdi Hadims beliebtes Programm. Nur 5 Grundübungen: Kniebeuge, Bankdrücken, Kreuzheben, Schulterdrücken, Langhantelrudern. Jede Einheit dauert 45 Min. Nach jeder Einheit 2,5 kg hinzufügen.',
     'stronglifts_5x5.duration': '12 Wochen',
     'stronglifts_5x5.evidence.caveat':
-        'Lineare Steigerung hält nur am Anfang an; nach einem Plateau verlangsamt sich die Gewichtszunahme. Steigerung ist nicht nur durch Gewicht, sondern auch durch Wiederholungen/Sätze/Pausen möglich.',
+        'Lineare Steigerung hält nur am Anfang an; nach einem Plateau steigt das Trainingsgewicht langsamer. Steigerung ist nicht nur durch Gewicht, sondern auch durch Wiederholungen/Sätze/Pausen möglich.',
     'stronglifts_5x5.evidence.safety':
         'Bei Bluthochdruck das Valsalva-Manöver (Luftanhalten) vermeiden; nach einer Verletzung langsam mit geringer Last beginnen.',
     'stronglifts_5x5.item.0.detail': '5×5',
@@ -7208,7 +7208,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '2 Liegestütze nach dem morgendlichen Badbesuch',
     'tiny_habits.item.0.name': 'Training',
     'tiny_habits.item.0.note':
-        'Danach: „Wenn ich das Bad verlasse.“ Dann: „1 Liegestütz = Freudentanz.“',
+        'Auslöser: „Wenn ich das Bad verlasse.“ Dann: „1 Liegestütz = Freudentanz.“',
     'tiny_habits.item.1.detail': '1 Absatz, sobald du im Bett liegst',
     'tiny_habits.item.1.name': 'Lesen',
     'tiny_habits.item.1.note':

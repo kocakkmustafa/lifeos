@@ -66,7 +66,7 @@ void main() {
     expect(en.privacyHook3, contains('approval of the exact text'));
     expect(tr.privacyHook3, contains('tam metin onayın'));
     expect(en.onb2Proof3D, contains('When online AI is available'));
-    expect(tr.onb2Proof3D, contains('Online AI kullanılabildiğinde'));
+    expect(tr.onb2Proof3D, contains('Çevrimiçi AI kullanılabildiğinde'));
   });
 
   test('health permission copy preserves platform source and user control', () {
@@ -85,6 +85,6 @@ void main() {
       en.onb2ProFeatures,
       contains('when available, with per-request text approval'),
     );
-    expect(tr.onb2ProFeatures, contains('her istekte metin onaylı online AI'));
+    expect(tr.onb2ProFeatures, contains('her istekte metin onaylı çevrimiçi AI'));
   });
 }

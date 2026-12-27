@@ -166,10 +166,10 @@ void main() {
             isNot(contains(loc.appFailureUnknownAction)),
             reason: 'must not be the restart message',
           );
-          // "Metniniz korundu" / "Your text has been kept"
+          // "Metnin korundu" / "Your text has been kept"
           expect(
             text,
-            contains(lang == 'tr' ? 'Metniniz korundu' : 'text has been kept'),
+            contains(lang == 'tr' ? 'Metnin korundu' : 'text has been kept'),
           );
         });
       }
