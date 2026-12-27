@@ -25,6 +25,8 @@ import 'package:lifeos/data/search/meaning_consent_store.dart';
 class _Held implements MeaningProvider {
   final inner = FakeMeaningProvider();
   Completer<void>? hold;
+  bool failEmbed = false;
+  bool shortAnswer = false;
   bool failForget = false;
   bool hangForget = false;
   String? country;
@@ -48,7 +50,8 @@ class _Held implements MeaningProvider {
     final out = await inner.embed(texts, account: account);
     final h = hold;
     if (h != null) await h.future;
-    return out;
+    if (failEmbed) throw StateError('down');
+    return shortAnswer ? out.sublist(1) : out;
   }
 
   @override
@@ -344,10 +347,10 @@ void main() {
     expect(await search('araba'), ['car']);
     expect(provider.started, hasLength(1));
     expect(index.debugMeaning!.debugVectorCount, 0);
-    // Not asked again at every search while it is late.
+    // Not sent again while the call is still open.
     expect(await search('araba'), ['car']);
     expect(provider.started, hasLength(1));
-    // Asked again later, and used when it answers.
+    // Used once it answers; the question is asked too.
     provider.hold!.complete();
     provider.hold = null;
     now = now.add(const Duration(minutes: 1));
@@ -357,13 +360,130 @@ void main() {
 
   test('a clock set back does not keep the service paused', () async {
     consent['acct:a'] = true;
-    provider.hold = Completer<void>();
     expect(await search('araba'), ['car']);
+    // A question without an answer makes the service rest.
+    provider.hold = Completer<void>();
+    expect(await search('otomobil'), isEmpty);
     provider.hold!.complete();
     provider.hold = null;
+    expect(await search('otomobil'), isEmpty);
     now = now.subtract(const Duration(days: 1));
     expect(await search('otomobil'), ['car']);
   });
+
+  test('a question without an answer: the words after the limit, and the '
+      'service rests', () async {
+    consent['acct:a'] = true;
+    expect(await search('araba'), ['car']);
+    provider.hold = Completer<void>();
+    expect(await search('araba servisi'), ['car']);
+    final asked = provider.started.length;
+    expect(await search('araba servisi'), ['car']);
+    expect(provider.started, hasLength(asked));
+    provider.hold!.complete();
+    provider.hold = null;
+    now = now.add(const Duration(minutes: 1));
+    expect(await search('otomobil'), ['car']);
+    expect(provider.started, hasLength(asked + 1));
+  });
+
+  group('vectors that take longer than the limit', () {
+    /// Begins them and gives the words of the search that did.
+    Future<void> begin() async {
+      consent['acct:a'] = true;
+      provider.hold = Completer<void>();
+      expect(await search('araba'), ['car']);
+      expect(provider.started, ['acct:a']);
+      expect(index.debugMeaning!.building, isTrue);
+    }
+
+    Future<void> end() async {
+      provider.hold!.complete();
+      provider.hold = null;
+      await pumpEventQueue();
+      expect(index.debugMeaning!.building, isFalse);
+    }
+
+    test('are used when they are there, without a second sending', () async {
+      await begin();
+      await end();
+      expect(index.debugMeaning!.debugVectorCount, 1);
+      // No rest: the clock did not move.
+      expect(await search('otomobil'), ['car']);
+      // One document and one question.
+      expect(provider.inner.callsFor('acct:a'), 2);
+      expect(provider.inner.textsFor('acct:a'), 2);
+    });
+
+    test('searches meanwhile give the words and send nothing', () async {
+      await begin();
+      final both = await Future.wait([search('araba'), search('otomobil')]);
+      expect(both, [
+        ['car'],
+        <String>[],
+      ]);
+      expect(provider.started, ['acct:a']);
+      await end();
+      expect(await search('otomobil'), ['car']);
+    });
+
+    test('a record changed meanwhile: made again, one at a time', () async {
+      await begin();
+      await add('oil', 'acct:a', {'title': 'Araba', 'note': 'Lastik'});
+      expect(await search('araba'), unorderedEquals(['car', 'oil']));
+      expect(provider.started, ['acct:a'], reason: 'the first still runs');
+      await end();
+      expect(index.debugMeaning!.debugVectorCount, 0, reason: 'of before');
+      expect(await search('otomobil'), unorderedEquals(['car', 'oil']));
+      expect(index.debugMeaning!.debugVectorCount, 2);
+    });
+
+    test('another account meanwhile: nothing is kept for it', () async {
+      await begin();
+      consent['acct:b'] = true;
+      ScopeService.setCurrentUserId('b');
+      expect(await search('otomobil', owner: 'acct:b'), isEmpty);
+      await end();
+      expect(index.debugMeaning!.debugVectorCount, 0);
+      expect(await search('otomobil', owner: 'acct:b'), ['carB']);
+      expect(provider.inner.textsFor('acct:b'), 2);
+    });
+
+    test('withdrawn meanwhile: nothing is kept, also when given again at '
+        'once', () async {
+      await begin();
+      final c = control();
+      expect(await c.withdraw(), MeaningConsentOutcome.forgetPending);
+      await c.grant();
+      await end();
+      expect(index.debugMeaning!.debugVectorCount, 0);
+    });
+
+    test('a wipe meanwhile: nothing is kept', () async {
+      await begin();
+      await BackupLifecycle.wipe(() async {});
+      await end();
+      expect(index.debugMeaning!.debugVectorCount, 0);
+    });
+  });
+
+  for (final (name, fail) in [
+    ('failed', (_Held p, bool on) => p.failEmbed = on),
+    ('came incomplete', (_Held p, bool on) => p.shortAnswer = on),
+  ]) {
+    test('vectors that $name: the service rests, nothing is sent again '
+        'before', () async {
+      consent['acct:a'] = true;
+      fail(provider, true);
+      expect(await search('araba'), ['car']);
+      expect(await search('araba'), ['car']);
+      expect(provider.started, hasLength(1));
+      expect(index.debugMeaning!.debugVectorCount, 0);
+      fail(provider, false);
+      now = now.add(const Duration(minutes: 1));
+      expect(await search('otomobil'), ['car']);
+    });
+  }
 
   test('a call that hangs does not hold the withdrawal up; the deletion is '
       'asked for and stays owed until none can arrive after it', () async {
