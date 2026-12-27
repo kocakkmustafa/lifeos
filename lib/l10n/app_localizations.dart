@@ -28168,6 +28168,36 @@ abstract class AppLocalizations {
   /// **'Confirm external access permission again'**
   String get consentExternalReconsent;
 
+  /// No description provided for @consentUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting the first month'**
+  String get consentUsageTitle;
+
+  /// No description provided for @consentUsageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps us see whether LifeOS is useful in the first month. Only four marks go to our server: your first saved entry, and whether you open the app again the next day, on days 7 to 13 and on days 30 to 36, each with the week you began and the day it reaches us. They are tied to your account and kept for at most 90 days. You are counted only if you allow it by the day of your first entry. No content, no amounts, no health data. If you turn it off, what was sent is removed the next time the app reaches our server while you are signed in, and this account is not counted again. The app works the same either way.'**
+  String get consentUsageBody;
+
+  /// No description provided for @consentUsageGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow counting'**
+  String get consentUsageGrant;
+
+  /// No description provided for @consentUsageWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting'**
+  String get consentUsageWithdraw;
+
+  /// No description provided for @consentUsageReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm counting again'**
+  String get consentUsageReconsent;
+
   /// No description provided for @consentNotNow.
   ///
   /// In en, this message translates to:
@@ -34803,6 +34833,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.'**
   String get settingsNoticesBlocked;
+
+  /// L2-224 c: button on the full start screen that shows the Day River (the day as one flowing line) as the start screen instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the Day River'**
+  String get startShowRiver;
 }
 
 class _AppLocalizationsDelegate

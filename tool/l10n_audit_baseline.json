@@ -142,7 +142,7 @@
   "lib/features/brain/domain/identity_brain_seeder.dart": 2,
   "lib/features/brain/mood_brain_controller.dart": 1,
   "lib/features/health/domain/services/sleep_score_service.dart": 2,
-  "lib/features/privacy/consent/consent_copy.dart": 5,
+  "lib/features/privacy/consent/consent_copy.dart": 6,
   "lib/features/templates/data/finance_templates.dart": 42,
   "lib/features/templates/data/habit_templates.dart": 38,
   "lib/features/templates/data/mindfulness_templates.dart": 26,

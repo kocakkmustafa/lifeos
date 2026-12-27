@@ -10,6 +10,7 @@ import 'dart:ffi' show Abi;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/search/search_switch.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 import 'package:lifeos/features/image_text/domain/image_text_session.dart';
@@ -38,6 +39,13 @@ final imageTextReaderProvider = Provider<ImageTextReader>(
 /// before any photo is asked for.
 final imageTextEntryProvider = Provider<bool>(
   (ref) => ref.watch(imageTextReaderProvider) is! NoImageTextReader,
+);
+
+/// L2-094: whether the text of a photo is kept with the entry it was sent
+/// with. Only while the search of records is on: it is kept to be found, and
+/// the found record is where the person reads and deletes it.
+final photoTextKeptProvider = Provider<bool>(
+  (ref) => kRecordSearch && ref.watch(imageTextEntryProvider),
 );
 
 /// Makes the reading of one open screen. The screen owns it and lets its

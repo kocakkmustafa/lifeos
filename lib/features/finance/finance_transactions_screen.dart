@@ -40,6 +40,13 @@ String finTxTypeLabel(LifeStrings s, String type) => switch (type) {
   _ => s.finTypeRecord,
 };
 
+/// The first line of a note: a note may hold the whole text of a photo
+/// (L2-094), a row and a heading show one line; its own field shows it all.
+String finNoteLine(String note) => note
+    .split('\n')
+    .map((l) => l.trim())
+    .firstWhere((l) => l.isNotEmpty, orElse: () => '');
+
 String finTxTime(FinanceTransactionData tx) {
   final t = tx.createdAt.toLocal();
   return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -60,7 +67,8 @@ Widget buildFinTxRow(
     symbol: symbol,
     signed: true,
   );
-  final what = tx.note.isEmpty ? finTxTypeLabel(s, tx.type) : tx.note;
+  final note = finNoteLine(tx.note);
+  final what = note.isEmpty ? finTxTypeLabel(s, tx.type) : note;
   return FinRow(
     title: finCategory(context, tx.category),
     subtitle: '$what · ${finTxTime(tx)}',
@@ -230,7 +238,7 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
             caption: [
               if (date != null) finDayMonth(context, date),
               finTxTime(tx),
-              if (tx.note.isNotEmpty) tx.note,
+              if (tx.note.isNotEmpty) finNoteLine(tx.note),
             ].join(' · '),
           ),
           const SizedBox(height: LifeTokens.space4),

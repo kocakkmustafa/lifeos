@@ -55,6 +55,8 @@ class _Apply implements AiEntryApplyService {
     AiParseResult result, {
     required AiAnswerSource source,
     void Function()? checkCurrent,
+    String? photoText,
+    void Function()? onPhotoTextNotKept,
   }) async {
     final h = hold;
     if (h != null) await h.future;

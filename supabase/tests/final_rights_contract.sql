@@ -64,6 +64,9 @@ function ai_gateway_private.trial_address(text) caller-rights
 function ai_gateway_private.trial_keys(uuid) owner-rights
 function ai_gateway_private.trial_owner(uuid) owner-rights
 function ai_gateway_private.trial_used_before(uuid,timestamp with time zone) owner-rights service_role
+function ai_gateway_private.usage_first_month(date) caller-rights
+function ai_gateway_private.usage_mark_fits(text,date,date) caller-rights
+function ai_gateway_private.usage_marks_follow_consent() owner-rights
 function mcp_private.copy_is_valid(text[],text,text) caller-rights
 function mcp_private.end_ended_copies() caller-rights
 function mcp_private.limit_new_tokens() caller-rights
@@ -142,6 +145,7 @@ function public.store_subscription_bind_owner(text,text,uuid) owner-rights servi
 function public.store_subscription_lookup(text,text) owner-rights service_role
 function public.store_subscription_write(jsonb) owner-rights service_role
 function public.subscriptions_reject_stale_notification() caller-rights anon authenticated service_role
+function public.usage_mark(uuid,text,date) owner-rights authenticated
 function public.sync_end_other_sign_ins() owner-rights authenticated
 function public.sync_open() owner-rights authenticated
 function public.sync_pairing_sessions_guard() caller-rights
@@ -271,6 +275,7 @@ table ai_gateway_private.requests service_role=rawd
 table ai_gateway_private.spend_days
 table ai_gateway_private.terminal_receipts service_role=ra
 table ai_gateway_private.totals service_role=r
+table ai_gateway_private.usage_marks
 table ai_gateway_private.trial_key_secret
 table ai_gateway_private.used_trials
 table mcp_private.access_log service_role=r
@@ -334,6 +339,7 @@ trigger trg_sync_recovery_wrappers_current_root BEFORE INSERT ON public.sync_rec
 trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
 trigger trg_sync_root_claims_a_owner BEFORE INSERT ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_owner()
 trigger trg_sync_root_claims_guard BEFORE INSERT OR UPDATE ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_guard()
+trigger usage_marks_follow_consent AFTER INSERT ON ai_gateway_private.consent_decisions FOR EACH ROW WHEN ((new.purpose = 'usage_count'::text)) EXECUTE FUNCTION ai_gateway_private.usage_marks_follow_consent()
 view ai_gateway_private.v_request_counters_by_plan
 view ops_private.plain_sync_rows
 view public.admin_health_summary service_role=r

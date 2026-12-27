@@ -113,7 +113,7 @@ lib/
 ├── core/       DB, services, config, security, integrity, storage, sync
 ├── domain/     Pure entities, repository interfaces, compute services
 ├── data/       Drift tables, DAOs, repository implementations
-└── features/   37 feature modules (health, finance, education, life,
+└── features/   Feature modules (health, finance, education, life,
                 vehicle, today, ai_companion, z_raporu, journal, ...)
 ```
 
@@ -142,18 +142,32 @@ Architectural rules are enforced in CI by `tool/architecture_check.sh`
 
 ### Prerequisites
 
-- Flutter stable channel (tested on Flutter 3.41+, Dart 3.11+)
-- Xcode 15+ (iOS / macOS builds)
-- Android Studio (Android builds, SDK 36, min 26)
+- Flutter 3.47.5, the version CI pins (`.github/workflows/ci.yml`); it brings Dart 3.13
+- `rustup`; the exact Rust version and its targets stand in
+  `rust/crate/rust-toolchain.toml` and are fetched with the first build
+- Xcode with the iOS 16 SDK or newer and CocoaPods (iOS / macOS builds)
+- Android Studio with JDK 25, SDK 37 and the NDK named in
+  `android/app/build.gradle.kts` (Android builds; the app runs from SDK 26)
+- Python 3.12 or newer, for the scripts under `tool/`
+- For the local gate (`tool/ci_local.sh`): ripgrep and Node, without which it fails;
+  gitleaks, osv-scanner and cargo-deny, without which it is incomplete
+- Only for work on the server: PostgreSQL 17 or newer (`initdb` and `psql`), Deno,
+  the Supabase CLI and Docker (`supabase/local/README.md`)
 
 ### Install
 
 ```bash
 git clone git@github.com:kocakkmustafa/lifeos.git
 cd lifeos
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+flutter pub get --enforce-lockfile
+bash tool/ci_local_rust_pubget.sh "$PWD"   # rust/ is a package of its own
 ```
+
+Generated files are tracked. After a change to a Drift table, a Hive or a
+Freezed model run `dart run build_runner build`, after a change to
+`lib/l10n/app_*.arb` run `flutter gen-l10n`, and commit what they change.
+Without the second line above `flutter analyze` reports errors in `rust/`.
+Whoever takes over the project goes on with [docs/HANDOVER.md](docs/HANDOVER.md).
 
 ### Run
 
@@ -220,13 +234,15 @@ differ. The macOS project has no such stop; only its CI command is checked.
 ### Test
 
 ```bash
-flutter analyze
+flutter analyze --fatal-warnings --no-fatal-infos
 flutter test
-flutter test integration_test/ --dart-define=E2E=true
+flutter test integration_test/ --dart-define=E2E=true   # needs a device or simulator
 ```
 
-CI runs all three on every PR and main push (`.github/workflows/ci.yml`,
-`.github/workflows/architecture.yml`).
+CI runs the first two on every PR and main push, with the gates of
+`.github/workflows/architecture.yml` and `.github/workflows/gate-extras.yml`.
+No job runs `integration_test/`. `bash tool/ci_local.sh` runs the same checks on
+this machine (`--quick` leaves out the tests and builds).
 
 ## Subscriptions
 
@@ -308,8 +324,8 @@ Sentry is wired in with privacy-first defaults:
 | `lib/core/` | DB, services, config, error handling, security, integrity |
 | `lib/domain/` | Pure domain models, repository interfaces, compute |
 | `lib/data/` | Repository implementations, Drift tables, DAOs |
-| `lib/features/` | 37 feature modules |
-| `lib/l10n/` | ARB translation files (10 locales) |
+| `lib/features/` | Feature modules |
+| `lib/l10n/` | ARB translation files (14 languages and three aliases) and the code made from them |
 | `test/` | Unit & widget tests |
 | `integration_test/` | E2E integration tests |
 | `supabase/migrations/` | Production schema migrations + RLS policies |
