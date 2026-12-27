@@ -8,8 +8,10 @@
 /// question; an answer no entry names belongs to a check-in (`routine`).
 /// So a file that looks different is refused as a whole, never guessed at.
 ///
-/// Nothing is lost in silence: every row or file that is not taken is counted
-/// with its reason. Pictures and formatting are not read.
+/// Every entry, answer or file that is not taken is counted with its reason,
+/// and so is a text of which a part could not be read. Not kept and not
+/// counted: formatting, the ids of questions and tags the backup does not
+/// explain, and the rows of the tables in [_helpers].
 library;
 
 import 'dart:convert';
@@ -75,9 +77,13 @@ const _entriesFile = 'journal-entries.json';
 const _answersFile = 'answers.json';
 const _tagsFile = 'tags.json';
 
-/// Named so that nothing of the export is dropped without a word; what they
-/// hold is used elsewhere (the picture itself is counted, not its row).
+/// Tables that hold no words of a journal: tag names (used), the list of
+/// pictures (each picture file is counted itself) and check-in plans.
 const _helpers = {_tagsFile, 'assets.json', 'routines.json'};
+
+/// A check-in repeats every day under one `routine`. Answers of one routine
+/// further apart than this belong to different check-ins.
+const _checkInGapMs = 12 * 60 * 60 * 1000;
 
 /// The end of the year 9999.
 const _maxMs = 253402300799999;
@@ -93,22 +99,39 @@ final _picture = RegExp(
 );
 
 class _Answer {
-  _Answer(this.uuid, this.row, this.ms, this.routine, this.tags, this.text);
+  _Answer({
+    required this.uuid,
+    required this.row,
+    required this.ms,
+    required this.routine,
+    required this.tags,
+    required this.text,
+    required this.reason,
+  });
   final String uuid;
   final int row;
-  final int ms;
+
+  /// Null for a time that is none; an entry that names the answer has its own.
+  final int? ms;
   final String? routine;
   final List<String> tags;
 
   /// The question and the answer; null when it says nothing.
   final String? text;
+
+  /// Why [text] is null; null too when that is counted already.
+  final String? reason;
 }
 
-/// Reads the backup's files (name -> text).
-StoicParse parseStoic(Map<String, String> files) {
+/// Reads the backup's JSON files (name -> text); [others] names its other
+/// files, which are not read.
+StoicParse parseStoic(
+  Map<String, String> files, {
+  List<String> others = const [],
+}) {
   final rejects = <StoicRowReject>[];
   final tables = <String, List<Object?>>{};
-  for (final name in files.keys.toList()..sort()) {
+  for (final name in [...files.keys, ...others]..sort()) {
     final base = name.substring(name.lastIndexOf('/') + 1);
     if (name.startsWith('__MACOSX/') ||
         name.contains('/__MACOSX/') ||
@@ -116,7 +139,7 @@ StoicParse parseStoic(Map<String, String> files) {
       continue; // added by the system, no part of the backup
     }
     if (base == _entriesFile || base == _answersFile || base == _tagsFile) {
-      final rows = _rows(files[name]!);
+      final rows = _rows(files[name] ?? '');
       // Not a list, or two tables of one name: another format than the known.
       if (rows == null || tables.containsKey(base)) {
         return const StoicParse(error: StoicError.wrongFormat);
@@ -134,73 +157,90 @@ StoicParse parseStoic(Map<String, String> files) {
 
   final tagNames = <String, String>{
     for (final t in tables[_tagsFile] ?? const [])
-      if (t is Map && t['uuid'] is String)
-        if (_string(t['name']) ?? _string(t['title']) case final String n)
-          t['uuid'] as String: n,
+      if (t is Map)
+        if (_id(t['uuid']) case final String id)
+          if (_string(t['name']) ?? _string(t['title']) case final String n)
+            id: n,
   };
   List<String> tagsOf(Object? v) => [
     if (v is List)
       for (final t in v)
-        if (t is String) tagNames[t] ?? (_uuid.hasMatch(t) ? null : t),
+        if (_string(t) case final String n)
+          tagNames[_id(n)] ?? (_uuid.hasMatch(n) ? null : n),
   ].nonNulls.toList();
 
   final answers = <String, _Answer>{};
-  final numbers = <String>{};
   _eachRow(_answersFile, tables[_answersFile], rejects, (row, uuid, ms, r) {
-    final answer = _string(r['text']) ?? _runs(r['attributedText']);
+    final (:text, :lost) = _words(r);
+    if (lost) {
+      rejects.add(StoicRowReject(_answersFile, row, StoicReject.notRead));
+    }
     var question = _string(r['question']);
     if (question != null && _uuid.hasMatch(question)) question = null;
     final number =
-        answer != null && question == null && _bareNumber.hasMatch(answer);
-    if (number) numbers.add(uuid);
+        text != null && question == null && _bareNumber.hasMatch(text);
     answers[uuid] = _Answer(
-      uuid,
-      row,
-      ms,
-      _string(r['routine']),
-      tagsOf(r['tags']),
-      answer == null || number
+      uuid: uuid,
+      row: row,
+      ms: ms,
+      routine: _id(r['routine']),
+      tags: tagsOf(r['tags']),
+      text: text == null || number
           ? null
           : question == null
-          ? answer
-          : '$question\n$answer',
+          ? text
+          : '$question\n$text',
+      reason: number
+          ? StoicReject.numberWithoutQuestion
+          : lost
+          ? null
+          : StoicReject.emptyEntry,
     );
   });
 
   final entries = <StoicEntry>[];
   final used = <String>{};
-  void emptyAnswer(_Answer a) => rejects.add(
-    StoicRowReject(
-      _answersFile,
-      a.row,
-      numbers.contains(a.uuid)
-          ? StoicReject.numberWithoutQuestion
-          : StoicReject.emptyEntry,
-    ),
-  );
+  void wordless(_Answer a) {
+    if (a.reason case final String why) {
+      rejects.add(StoicRowReject(_answersFile, a.row, why));
+    }
+  }
 
   _eachRow(_entriesFile, tables[_entriesFile], rejects, (row, uuid, ms, r) {
-    final parts = <String>[?_string(r['text'])];
+    if (ms == null) {
+      // Its answers stay: each has a time of its own.
+      rejects.add(StoicRowReject(_entriesFile, row, StoicReject.badDate));
+      return;
+    }
+    var counted = false;
+    void reject(String why) {
+      counted = true;
+      rejects.add(StoicRowReject(_entriesFile, row, why));
+    }
+
+    final (:text, :lost) = _words(r);
+    if (lost) reject(StoicReject.notRead);
+    final parts = <String>[?text];
     final tags = {...tagsOf(r['tags'])};
     final named = r['answers'];
+    if (named != null && named is! List) reject(StoicReject.notRead);
     for (final id in named is List ? named : const []) {
-      final a = answers[id];
+      final a = answers[_id(id)];
       if (a == null) {
-        rejects.add(
-          StoicRowReject(_entriesFile, row, StoicReject.missingAnswer),
-        );
-        continue;
-      }
-      if (!used.add(a.uuid)) continue;
-      tags.addAll(a.tags);
-      if (a.text case final String t) {
-        parts.add(t);
+        reject(StoicReject.missingAnswer);
+      } else if (!used.add(a.uuid)) {
+        reject(StoicReject.repeated); // kept where it was named first
       } else {
-        emptyAnswer(a);
+        tags.addAll(a.tags);
+        if (a.text case final String t) {
+          parts.add(t);
+        } else {
+          wordless(a);
+        }
       }
     }
     if (parts.isEmpty) {
-      rejects.add(StoicRowReject(_entriesFile, row, StoicReject.emptyEntry));
+      if (!counted) reject(StoicReject.emptyEntry);
       return;
     }
     entries.add(
@@ -210,37 +250,47 @@ StoicParse parseStoic(Map<String, String> files) {
         row: row,
         ms: ms,
         text: parts.join('\n\n'),
-        tags: tags.toList(),
+        tags: List.unmodifiable(tags),
       ),
     );
   });
 
   // What no entry names: one entry per check-in, or per answer without one.
-  final groups = <String, List<_Answer>>{};
+  final byRoutine = <String, List<(int, _Answer)>>{};
   for (final a in answers.values) {
     if (used.contains(a.uuid)) continue;
     if (a.text == null) {
-      emptyAnswer(a);
-      continue;
+      wordless(a);
+    } else if (a.ms case final int ms) {
+      (byRoutine[a.routine ?? 'answer ${a.uuid}'] ??= []).add((ms, a));
+    } else {
+      rejects.add(StoicRowReject(_answersFile, a.row, StoicReject.badDate));
     }
-    final id = a.routine == null ? 'answer:${a.uuid}' : 'routine:${a.routine}';
-    (groups[id] ??= []).add(a);
   }
-  for (final MapEntry(key: id, value: group) in groups.entries) {
-    group.sort((a, b) {
-      final c = a.ms.compareTo(b.ms);
-      return c != 0 ? c : a.row.compareTo(b.row);
+  for (final all in byRoutine.values) {
+    all.sort((a, b) {
+      final c = a.$1.compareTo(b.$1);
+      return c != 0 ? c : a.$2.row.compareTo(b.$2.row);
     });
-    entries.add(
-      StoicEntry(
-        id: id,
-        file: _answersFile,
-        row: group.first.row,
-        ms: group.first.ms,
-        text: [for (final a in group) a.text!].join('\n\n'),
-        tags: {for (final a in group) ...a.tags}.toList(),
-      ),
-    );
+    var start = 0;
+    for (var i = 1; i <= all.length; i++) {
+      if (i < all.length && all[i].$1 - all[i - 1].$1 <= _checkInGapMs) {
+        continue;
+      }
+      final group = [for (final (_, a) in all.sublist(start, i)) a];
+      final first = group.first;
+      entries.add(
+        StoicEntry(
+          id: 'answer:${first.uuid}',
+          file: _answersFile,
+          row: first.row,
+          ms: all[start].$1,
+          text: [for (final a in group) a.text!].join('\n\n'),
+          tags: List.unmodifiable({for (final a in group) ...a.tags}),
+        ),
+      );
+      start = i;
+    }
   }
   if (entries.isEmpty && rejects.isEmpty) {
     return const StoicParse(error: StoicError.empty);
@@ -258,45 +308,54 @@ List<Object?>? _rows(String text) {
   }
 }
 
-/// Calls [take] for every row with a new uuid and a real time; counts others.
+/// Calls [take] for every row with a new uuid, with its time or null when that
+/// is none; counts the others.
 void _eachRow(
   String file,
   List<Object?>? rows,
   List<StoicRowReject> rejects,
-  void Function(int row, String uuid, int ms, Map<Object?, Object?> r) take,
+  void Function(int row, String uuid, int? ms, Map<Object?, Object?> r) take,
 ) {
   final seen = <String>{};
   for (final (i, r) in (rows ?? const []).indexed) {
-    void reject(String why) => rejects.add(StoicRowReject(file, i + 1, why));
-    if (r is! Map) {
-      reject(StoicReject.badRow);
-      continue;
-    }
-    final uuid = _string(r['uuid']);
-    final time = r['timestamp'];
-    if (uuid == null) {
-      reject(StoicReject.badRow);
-    } else if (time is! num || !time.isFinite || time < 0 || time > _maxMs) {
-      reject(StoicReject.badDate);
+    final uuid = r is Map ? _id(r['uuid']) : null;
+    if (r is! Map || uuid == null) {
+      rejects.add(StoicRowReject(file, i + 1, StoicReject.badRow));
     } else if (!seen.add(uuid)) {
-      reject(StoicReject.repeated);
+      rejects.add(StoicRowReject(file, i + 1, StoicReject.repeated));
     } else {
-      take(i + 1, uuid, time.toInt(), r);
+      final t = r['timestamp'];
+      final real = t is num && t.isFinite && t >= 0 && t <= _maxMs;
+      take(i + 1, uuid, real ? t.toInt() : null, r);
     }
   }
 }
 
-/// The text of a formatted answer without its formatting.
-String? _runs(Object? v) {
-  final runs = v is Map ? v['runs'] : null;
-  if (runs is! List) return null;
-  return _string(
-    [
-      for (final r in runs)
-        if (r is Map && r['text'] is String) r['text'] as String,
-    ].join(),
-  );
+/// The words of a row without their formatting. [lost]: something else stood
+/// there too (another text beside it, or a part that is no text).
+({String? text, bool lost}) _words(Map<Object?, Object?> r) {
+  final plain = r['text'];
+  final formatted = r['attributedText'];
+  final runs = formatted is Map ? formatted['runs'] : null;
+  var lost =
+      (plain != null && plain is! String) ||
+      (formatted != null && runs is! List);
+  final joined = StringBuffer();
+  for (final run in runs is List ? runs : const []) {
+    if (run is Map && run['text'] is String) {
+      joined.write(run['text']);
+    } else {
+      lost = true;
+    }
+  }
+  final a = _string(plain);
+  final b = _string(joined.toString());
+  if (a != null && b != null && a != b) lost = true;
+  return (text: a ?? b, lost: lost);
 }
+
+/// A uuid as it is compared: the backup may write one in both cases.
+String? _id(Object? v) => _string(v)?.toLowerCase();
 
 /// Trimmed, line ends as `\n`; null for no or empty text.
 String? _string(Object? v) {

@@ -5,13 +5,22 @@
 /// Every entry is a record with a keyed id ([fileRowIds]) made of its uuid in
 /// the backup, so a newer backup gives the same entry the same id. The backup
 /// names no time zone: an entry counts for the day it was on this phone's
-/// clock. No kind writes a journal entry yet: every record is counted
-/// `no_target_yet`, never written. Read only; a broken, wrong or empty file
-/// changes nothing and says why.
+/// clock. The reader was tried on no real backup, so it offers no journal
+/// entry yet: every record is counted `no_target_yet`, never written. Read
+/// only; a broken, wrong or empty file changes nothing and says why.
+///
+/// To switch it on, `recogniseSourceFile` has to tell this backup from a Day
+/// One export first: today it takes every ZIP with a JSON file for one.
 library;
 
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
 import 'package:lifeos/application/sources/bank_statement_adapter.dart'
     show BankStatementPorts;
+import 'package:lifeos/application/sources/dayone_adapter.dart'
+    show kDayOneMaxOtherFiles;
 import 'package:lifeos/application/sources/file_adapters.dart'
     show FileReadError, FileRowReject;
 import 'package:lifeos/application/sources/mindsera_adapter.dart'
@@ -68,17 +77,9 @@ class StoicAdapter implements SourceAdapter {
     );
     final file = r.file;
     if (file == null) return nothing(error: FileReadError.noFile);
-    final Map<String, String> files;
-    try {
-      files = ImportFileGuard.readArchiveTextEntries(file.bytes);
-    } on ImportFileRejected catch (e) {
-      return nothing(
-        error: e.reason == ImportRejectReason.malformedArchive
-            ? FileReadError.unreadable
-            : FileReadError.tooLarge,
-      );
-    }
-    final parse = parseStoic(files);
+    final opened = _unpack(file.bytes);
+    if (opened.error != null) return nothing(error: opened.error);
+    final parse = parseStoic(opened.json, others: opened.others);
     if (parse.error != null) return nothing(error: parse.error);
     if (cancel.cancelled) return nothing();
     final keyPort = keys ?? BankStatementPorts.keys;
@@ -130,12 +131,68 @@ class StoicAdapter implements SourceAdapter {
     );
   }
 
-  /// No kind writes a journal entry yet.
+  /// Nothing is offered before a real backup was read once.
   @override
   Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) => null;
 
   @override
   String rejectReason(SourceRecord rec) => FileRowReject.noTarget;
+}
+
+/// The JSON files of the backup and the names of its other files, which are
+/// never unpacked: a journal may hold thousands of pictures.
+({Map<String, String> json, List<String> others, String? error}) _unpack(
+  Uint8List bytes,
+) {
+  ({Map<String, String> json, List<String> others, String? error}) failed(
+    String e,
+  ) => (json: const {}, others: const [], error: e);
+  if (bytes.lengthInBytes > ImportFileGuard.maxFileBytes) {
+    return failed(FileReadError.tooLarge);
+  }
+  final decoder = ZipDecoder();
+  final Archive archive;
+  try {
+    archive = decoder.decodeBytes(bytes);
+  } on Object {
+    return failed(FileReadError.unreadable);
+  }
+  // Of two files with one name the archive keeps one without a word.
+  final names = [for (final h in decoder.directory.fileHeaders) h.filename];
+  if (names.toSet().length != names.length) {
+    return failed(FileReadError.wrongFormat);
+  }
+  final json = <String, String>{};
+  final others = <String>[];
+  var total = 0;
+  for (final f in archive.where((f) => f.isFile)) {
+    final base = f.name.substring(f.name.lastIndexOf('/') + 1);
+    if (!base.toLowerCase().endsWith('.json') || base.startsWith('.')) {
+      if (others.length >= kDayOneMaxOtherFiles) {
+        return failed(FileReadError.tooLarge);
+      }
+      others.add(f.name);
+      continue;
+    }
+    // The size the archive names and the real one both count.
+    if (json.length >= ImportFileGuard.maxArchiveEntries ||
+        total + f.size > ImportFileGuard.maxTotalUncompressedBytes) {
+      return failed(FileReadError.tooLarge);
+    }
+    final List<int> data;
+    try {
+      data = f.content;
+    } on Object {
+      return failed(FileReadError.unreadable);
+    }
+    total += data.length > f.size ? data.length : f.size;
+    if (total > ImportFileGuard.maxTotalUncompressedBytes) {
+      return failed(FileReadError.tooLarge);
+    }
+    json[f.name] = utf8.decode(data, allowMalformed: true);
+  }
+  if (json.isEmpty && others.isEmpty) return failed(FileReadError.unreadable);
+  return (json: json, others: others, error: null);
 }
 
 DateTime _phoneClock(int ms) => DateTime.fromMillisecondsSinceEpoch(ms);

@@ -202,6 +202,195 @@ void main() {
     );
   });
 
+  test('a check-in of every day is one entry a day, whatever the order; its id '
+      'does not move when later days follow', () async {
+    Map<String, Object?> a(String id, int day, int hour, [String r = 'R1']) => {
+      'uuid': id,
+      'timestamp': _ms(day, hour),
+      'routine': r,
+      'text': id,
+    };
+    final two = [
+      a('b1', 6, 7),
+      a('a2', 5, 8),
+      a('a1', 5, 7),
+      a('x', 5, 7, 'r2'),
+    ];
+    final r = await readAs(_zip({'answers.json': two}));
+    expect(
+      [for (final x in r.records) (x.day, x.text)],
+      [('2026-12-05', 'a1\n\na2'), ('2026-12-06', 'b1'), ('2026-12-05', 'x')],
+    );
+    final later = await readAs(
+      _zip({
+        'answers.json': [a('c1', 7, 7, 'r1'), ...two],
+      }),
+    );
+    expect(ids(later), containsAll(ids(r)));
+    expect(later.records, hasLength(4));
+    // Twelve hours are one check-in, a millisecond more is the next.
+    for (final (more, n) in [(0, 1), (1, 2)]) {
+      final edge = await readAs(
+        _zip({
+          'answers.json': [
+            a('p', 5, 1),
+            {...a('q', 5, 13), 'timestamp': _ms(5, 13) + more},
+          ],
+        }),
+      );
+      expect(edge.records, hasLength(n));
+    }
+  });
+
+  test('a part that is not read, an answer named twice and an answer with a '
+      'bad time are counted or kept, never dropped in silence', () async {
+    Map<String, Object?> runs(List<Object?> v) => {'runs': v};
+    final r = await readAs(
+      _zip({
+        'answers.json': [
+          {
+            'uuid': 'A1',
+            'timestamp': _ms(5, 9),
+            'text': 'plain',
+            'attributedText': runs([
+              {'text': 'other'},
+            ]),
+          },
+          {'uuid': 'a2', 'timestamp': _ms(5, 9), 'text': 7},
+          {
+            'uuid': 'a3',
+            'timestamp': _ms(5, 9),
+            'attributedText': runs([
+              {'text': 'words'},
+              {'attachment': 1},
+            ]),
+          },
+          {'uuid': 'a4', 'timestamp': null, 'text': 'no time'},
+          {
+            'uuid': 'a5',
+            'timestamp': _ms(5, 9),
+            'text': 'same',
+            'attributedText': runs([
+              {'text': 'same'},
+            ]),
+          },
+        ],
+        'journal-entries.json': [
+          {
+            'uuid': 'e1',
+            'timestamp': _ms(5, 9),
+            'answers': [' a1', 'A4'],
+          },
+          {
+            'uuid': 'e2',
+            'timestamp': _ms(5, 9),
+            'answers': ['a1'],
+          },
+          {'uuid': 'e3', 'timestamp': _ms(5, 9), 'text': 'T', 'answers': 'a5'},
+          {
+            'uuid': 'e4',
+            'timestamp': 'x',
+            'answers': ['a5'],
+          },
+        ],
+      }),
+    );
+    expect(
+      [for (final x in r.records) x.text],
+      ['plain\n\nno time', 'T', 'words', 'same'],
+    );
+    expect(
+      [for (final x in r.rejects) (x.detail, x.line, x.reason)],
+      unorderedEquals([
+        ('answers.json', 1, StoicReject.notRead),
+        ('answers.json', 2, StoicReject.notRead),
+        ('answers.json', 3, StoicReject.notRead),
+        ('journal-entries.json', 2, StoicReject.repeated),
+        ('journal-entries.json', 3, StoicReject.notRead),
+        ('journal-entries.json', 4, StoicReject.badDate),
+      ]),
+    );
+  });
+
+  test('times at the edges, a byte order mark, tag names and a backup with '
+      'entries only', () async {
+    final r = await readAs(
+      _zip({
+        'journal-entries.json':
+            '\uFEFF${jsonEncode([
+              {
+                'uuid': 'e1',
+                'timestamp': _ms(5, 9) + 0.5,
+                'text': 'T',
+                'tags': ['T1', _q, 'own'],
+              },
+              {'uuid': 'e2', 'timestamp': 0, 'text': 'T'},
+              {'uuid': 'e3', 'timestamp': 253402300800000, 'text': 'T'},
+            ])}',
+        'tags.json': [
+          {'uuid': 't1', 'title': 'Nature'},
+        ],
+        'x/__MACOSX/answers.json': 'system file',
+      }),
+    );
+    expect(r.records.single.start, clock(_ms(5, 9)));
+    final tags = r.records.single.fields['tags']! as List;
+    expect(tags, ['Nature', 'own']);
+    expect(() => tags.add('x'), throwsUnsupportedError);
+    expect(
+      [for (final x in r.rejects) (x.line, x.reason)],
+      unorderedEquals([
+        (2, FileRowReject.outsidePeriod),
+        (3, StoicReject.badDate),
+      ]),
+    );
+    // The clock of the machine, when no other is given.
+    final own = await StoicAdapter(
+      keys: keys,
+    ).read(req(_zip(_backup())), SourceCancelFlag());
+    expect(
+      own.records.first.start,
+      DateTime.fromMillisecondsSinceEpoch(_ms(5, 9)),
+    );
+  });
+
+  test('many pictures do not refuse the backup; a damaged one and one with two '
+      'files of one name are refused', () async {
+    final many = await readAs(
+      _zip({..._backup(), for (var i = 0; i < 300; i++) 'assets/$i.jpg': 'p'}),
+    );
+    expect(many.records, hasLength(4));
+    expect(
+      many.rejects.where((x) => x.reason == StoicReject.pictureNotRead),
+      hasLength(300),
+    );
+
+    final good = _zip(_backup()).bytes;
+    for (var cut = 1; cut < good.length; cut += 97) {
+      final r = await readAs(
+        SourceFile(name: 's.zip', bytes: Uint8List.sublistView(good, 0, cut)),
+      );
+      expect(r.records, isEmpty, reason: 'cut at $cut');
+      expect(r.error, isNotNull, reason: 'cut at $cut');
+    }
+    // Bytes changed inside: refused or read, never thrown.
+    for (var at = 0; at < good.length; at += 13) {
+      final bad = Uint8List.fromList(good)..[at] ^= 0xFF;
+      await readAs(SourceFile(name: 's.zip', bytes: bad));
+    }
+
+    // Two names of one length, the second renamed to the first in the bytes.
+    final twice = latin1
+        .decode(_zip({'answers.json': '[]', 'answerz.json': '[]'}).bytes)
+        .replaceAll('answerz.json', 'answers.json');
+    expect(
+      (await readAs(
+        SourceFile(name: 's.zip', bytes: latin1.encode(twice)),
+      )).error,
+      FileReadError.wrongFormat,
+    );
+  });
+
   test('a file that looks different is refused as a whole', () async {
     for (final (files, error) in [
       ({'data.csv': 'date,text'}, FileReadError.wrongFormat),
@@ -239,11 +428,19 @@ void main() {
     expect((r.cancelled, r.error, r.records.length), (true, null, 0));
   });
 
-  test('off: in the list with release off, not in the live registry, and no '
-      'kind takes an entry yet', () async {
+  test('off: in the list with release off, not in the live registry, and '
+      'nothing is offered yet', () async {
     final listed = adapters158.singleWhere((a) => a.sourceId == kStoicSourceId);
     expect(listed.release, KindRelease.off);
     expect(Sources.live().byId(kStoicSourceId), isNull);
+    expect(
+      Sources.liveFrom(
+        stripOn: true,
+        sliceOn: true,
+        listed: adapters158,
+      ).byId(kStoicSourceId),
+      isNull,
+    );
     final r = await readAs(_zip(_backup()));
     expect(adapter.toProposal(r.records.first, const []), isNull);
     expect(adapter.rejectReason(r.records.first), FileRowReject.noTarget);
