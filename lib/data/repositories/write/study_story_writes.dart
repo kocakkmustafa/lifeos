@@ -293,23 +293,41 @@ class StudyStoryWrites {
     return first.length == 1 ? (first.single, course) : null;
   }
 
-  /// The course the standing session [logId] was made with, or null when the
-  /// person made it (its id is random, never derived) or changed it since.
+  /// The course that goes with the standing session [logId]: the one it was
+  /// made with, or, that first session deleted before, the one it is the last
+  /// session of. Null when the person made the course (its id is random,
+  /// never derived) or changed it since.
   Future<String?> courseMadeBy(OwnerAtWrite owner, String logId) async {
     final standing = await standingSession(owner, logId);
     if (standing == null) return null;
-    final courseId = standing.$2.id;
+    final course = standing.$2, courseId = course.id;
+    final sessions = await _sessionsOf(owner, courseId);
+    final named = firstSessionIdOf(courseId);
     final derived =
-        logId == firstSessionIdOf(courseId) ||
-        (Uuid.isValidUUID(fromString: courseId) && courseId[14] == '5');
-    if (!derived) return null;
-    final start = await standingStart(owner, courseId);
-    if (start == null || start.$1.id != logId) return null;
-    final (log, course) = start;
+        Uuid.isValidUUID(fromString: courseId) && courseId[14] == '5';
+    var first = [
+      for (final l in sessions)
+        if (l.id == named) l,
+    ];
+    if (first.isEmpty && derived) {
+      first = [
+        for (final l in sessions)
+          if (l.createdAt.isAtSameMomentAs(course.createdAt)) l,
+      ];
+    }
+    if (first.length != 1) return null;
+    final log = first.single;
+    if (log.id != logId &&
+        (log.deletedAt == null ||
+            sessions.any((l) => l.id != logId && l.deletedAt == null))) {
+      return null;
+    }
     final changed =
         !course.updatedAt.isAtSameMomentAs(course.createdAt) &&
-        // A correction of the telling writes both rows at one moment.
-        !course.updatedAt.isAtSameMomentAs(log.updatedAt);
+        // A correction of the telling writes both rows at one moment; a
+        // deleted session tells the moment of its delete instead.
+        (log.deletedAt != null ||
+            !course.updatedAt.isAtSameMomentAs(log.updatedAt));
     return changed ? null : courseId;
   }
 
@@ -397,16 +415,23 @@ class StudyStoryWrites {
 
   /// Marks the first session of the course [w.replaces] deleted, and the
   /// course too when the person kept nothing else on it: no other session,
-  /// no plan row, nothing filled in on its screen.
-  Future<WriteResult> removeStart(StudyStoryWrite w, {required DateTime now}) {
+  /// no plan row, nothing filled in on its screen. [session] names the
+  /// course's last session when the first one is deleted already.
+  Future<WriteResult> removeStart(
+    StudyStoryWrite w, {
+    String? session,
+    required DateTime now,
+  }) {
     final id = w.replaces!;
     return _run(
       w,
       kind: kStudyCourseStartKind,
       recordId: id,
       body: () async {
-        final saved = await standingStart(w.owner, id);
-        if (saved == null) throw const _Refused('gone');
+        final saved = session == null
+            ? await standingStart(w.owner, id)
+            : await standingSession(w.owner, session);
+        if (saved == null || saved.$2.id != id) throw const _Refused('gone');
         final (log, course) = saved;
         final others = (await _sessionsOf(
           w.owner,

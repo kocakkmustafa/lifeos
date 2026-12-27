@@ -515,12 +515,12 @@ class FoundRecordDelete {
           replaces: replaces,
         );
         return () async {
-          // A course this session made goes with it, unless the person keeps
-          // something else on it (L2-094).
+          // A course the app made goes with its first or last session, unless
+          // the person keeps something else on it (L2-094).
           final made = await writes.courseMadeBy(owner, id);
           final r = await (made == null
               ? writes.removeSession(w(id), now: now)
-              : writes.removeStart(w(made), now: now));
+              : writes.removeStart(w(made), session: id, now: now));
           if (r.journalId case final String journalId when r.ok) {
             _undo['table:$table:$id'] = (
               journalId: journalId,
