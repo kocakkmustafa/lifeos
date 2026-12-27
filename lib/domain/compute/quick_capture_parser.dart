@@ -1010,7 +1010,7 @@ final _currency = RegExp(
   // "200 Australian dollars", "50 Kanada doları": yeri söylenen dolar.
   '(?<![$_ltr])(?:$_placePattern)\\s+(?:dollars?|dolar[$_ltr]*)(?![$_ltr])|'
   // Adıyla yazılan birimler yalnız sayıdan sonra ("yen" Türkçede addır).
-  '(?<=\\d\\s?)(?:yen|yuan|rmb|rupees?|rupi|zlot[$_ltr]*|reais)(?![$_ltr])|'
+  '(?<=\\d\\s?)(?:yen|yuan|rmb|rupees?|rupi|zlot[$_ltr]*)(?![$_ltr])|'
   // "14 İsviçre frangı", "700 Czech koruna": yeriyle adı söylenen birim.
   '(?<![$_ltr])(?:$_namedMoneyPattern)(?![$_ltr])|'
   '(?<![$_ltr])(tl|liras|lira(?:l[ıi]k|ya|y[ıi]|dan|yd[ıi])?|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
