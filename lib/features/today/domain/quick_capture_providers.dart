@@ -463,7 +463,7 @@ class CaptureEraseRecovery {
   }
 
   /// L2-080: sentences whose record was deleted without them. Not waited for;
-  /// at the start of the app the write gate has to be up first (BootScreen).
+  /// at the start of the app the write gate does it when it is up.
   void _sweepSentences() {
     try {
       unawaited(_ref.read(captureSentencesProvider).sweep());

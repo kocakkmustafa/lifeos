@@ -324,6 +324,16 @@ void main() {
       expect(await words(), 1);
     });
 
+    test('the start of the app takes them, after the write gate', () async {
+      await tell(said['water']!);
+      final left = (await rows()).single;
+      await deleteFromList('water');
+      await h.db.into(h.db.captureCandidates).insert(left);
+      WriteGateRuntime.resetForTest();
+      await startWriteGateRuntime(h.db, diag: (_) {});
+      expect(await rows(), isEmpty);
+    });
+
     test('before the write gate is up nothing is taken', () async {
       await tell(said['expense']!);
       final left = (await rows()).single;
