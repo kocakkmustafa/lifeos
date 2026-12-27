@@ -131,7 +131,7 @@ Set<EditKind> _kinds(String f, String raw) {
   if (med) k.add(EditKind.med);
   // "şu" katlanınca "su" olur: su sözcüğü ÖZGÜN metinde aranır.
   if (RegExp(
-    r'(?:^|[^\p{L}])(?:su(?:yu\p{L}*)?|bardak\w*|water|glass\w*)(?:$|[^\p{L}])',
+    r'(?:^|[^\p{L}])(?:su|bardak\w*|water|glass\w*)(?:$|[^\p{L}])',
     unicode: true,
     caseSensitive: false,
   ).hasMatch(raw)) {

@@ -536,7 +536,12 @@ void main() {
         // Not under a course that is still gone: it would be in no list.
         final early = (await told())[order[0]]!;
         final no = await history(k).undo(early, gone[0], ownerRefNow: a);
-        expect(no.status, HistoryStatus.interfered);
+        // The first session stands for the course, and that was deleted since;
+        // the other session itself was changed by nobody.
+        expect(
+          no.status,
+          firstLast ? HistoryStatus.interfered : HistoryStatus.rejected,
+        );
         expect((await told())[order[0]]!.state, HistoryState.deleted);
 
         // The last deletion is taken back first, each on its own record.

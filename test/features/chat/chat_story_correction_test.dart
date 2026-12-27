@@ -244,6 +244,7 @@ void main() {
         ("change the coffee to 3 dollars. No, don't.", false),
         ("don't change the coffee to 3 dollars", false),
         ('delete the coffee', false),
+        ('change the coffee to 3 dollars, I canceled it', false),
         ('الغ قهوة', false),
         ('ألغ القهوة', false),
         // Lunch begins like the Arabic word for cancelling.
@@ -268,6 +269,10 @@ void main() {
       ]) {
         final r = await _find(words, app: app);
         expect([for (final x in r) x.origin.words], [saved], reason: words);
+      }
+      // Another drink, or a price: not the water that was drunk.
+      for (final words in ['maden suyunu 30 lira yap', 'suyu 30 lira yap']) {
+        expect(await _find(words, app: 'tr'), isEmpty, reason: words);
       }
     });
 
