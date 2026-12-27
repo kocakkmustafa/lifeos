@@ -573,6 +573,50 @@ void main() {
     });
   });
 
+  test('the last session deleted takes the course a story made along, both '
+      'told at one moment; undo brings them back', () async {
+    for (final (i, text) in [
+      'studied Python for 45 minutes',
+      'studied Python for 25 minutes',
+    ].indexed) {
+      final saved = await commit().choose(
+        item(text, id: 'in-$i'),
+        ownerRefNow: owner(),
+      );
+      expect(saved.state, StripItemState.saved);
+    }
+    final course = (await courses()).single.id;
+    expect(await logs(), hasLength(2));
+
+    Future<WriteResult> remove(String id) => port.remove(
+      KindWriteContext(
+        ownerRef: owner(),
+        key: 'delete-$id',
+        recordId: id,
+        source: WriteSource.ui,
+        occurredAt: now,
+        gate: gate,
+        op: WriteOp.delete,
+        replaces: id,
+      ),
+    );
+    Future<List<StudyDailyLogData>> standing() async => [
+      for (final l in await logs())
+        if (l.deletedAt == null) l,
+    ];
+
+    expect((await remove((await standing()).first.id)).ok, isTrue);
+    expect((await courses()).single.deletedAt, isNull);
+    final last = await remove((await standing()).single.id);
+    expect(last.ok, isTrue);
+    expect(await standing(), isEmpty);
+    expect((await courses()).single.deletedAt, isNotNull);
+
+    expect((await gate.undo(last.journalId!, ownerRef: owner())).ok, isTrue);
+    expect((await courses()).single.deletedAt, isNull);
+    expect((await standing()).single.courseId, course);
+  });
+
   test('an undo after a later session of the course is refused', () async {
     final saved = await commit().choose(
       item('studied Python for 45 minutes'),
