@@ -60,6 +60,13 @@ const _allowed = <String, (int, int, String)>{
     'gate: one journaled movement of a story, its correction and deletion, '
         'each inside gate.run',
   ),
+  // L2-080: correction and deletion from the list share one update, run only
+  // inside `gate.run` (one TxWrite with owner and idempotency key).
+  'lib/data/repositories/write/finance_saved_movement_store.dart': (
+    1,
+    0,
+    'gate: one saved movement corrected or marked deleted, inside gate.run',
+  ),
   'lib/data/repositories/write/finance_import_run_store.dart': (
     1,
     0,
@@ -91,9 +98,11 @@ const _allowed = <String, (int, int, String)>{
   // Undo journal of the bridged finance cell (its own box, local only).
   'lib/features/finance/data/finance_bridge_journal.dart': (
     0,
-    4,
-    'local bridge journal of the correlation cell, and the per-owner mark up '
-        'to which story expenses were settled (a time, not a record)',
+    5,
+    'local bridge journal of the correlation cell, the per-owner mark up '
+        'to which story expenses were settled (a time, not a record), and the '
+        'mark of a changed movement whose day has still to follow (id and '
+        'day, no amount)',
   ),
   // Settings (currency, methodology): not a record (contract section 0).
   'lib/features/finance/data/finance_prefs_store.dart': (

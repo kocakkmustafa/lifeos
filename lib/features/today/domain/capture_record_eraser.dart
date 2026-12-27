@@ -371,6 +371,17 @@ class CaptureRecordEraser {
         : _recomputeSleep(_d(day)));
   }
 
+  /// L2-080: the spending of [day] counts the expense [id] by its own id.
+  Future<bool> countsSpending(DateTime day, String id) async {
+    final c = await _s.brainCell(_s.spendingCellId(_d(day)));
+    final counted = c?.data['contributions'];
+    return counted is Map && counted.containsKey(id);
+  }
+
+  /// L2-080: takes the expense [id] out of the spending of [day], once.
+  Future<void> dropSpending(DateTime day, String id) =>
+      _removeSpending(_d(day), id, null);
+
   /// Kalan hızlı-kayıt girişleri (en yeni sonda).
   Future<List<DailyEntry>> _quickEntries(
     DateTime day,

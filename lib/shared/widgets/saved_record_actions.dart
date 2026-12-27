@@ -32,7 +32,7 @@ class SavedRecordActions {
   final Future<RecordChangeAnswer> Function() delete;
 }
 
-enum _Choice { correct, delete }
+enum SavedRecordChoice { correct, delete }
 
 /// Opens [record]: correct or delete.
 Future<void> openSavedRecord(
@@ -40,8 +40,7 @@ Future<void> openSavedRecord(
   SavedRecordActions record,
 ) async {
   final s = AppLocalizations.of(context)!;
-  final messenger = ScaffoldMessenger.of(context);
-  final choice = await showModalBottomSheet<_Choice>(
+  final choice = await showModalBottomSheet<SavedRecordChoice>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
@@ -56,13 +55,13 @@ Future<void> openSavedRecord(
                 key: const Key('saved_record_correct'),
                 leading: const Icon(Icons.edit_outlined),
                 title: Text(s.storyHistoryCorrect),
-                onTap: () => Navigator.of(sheet).pop(_Choice.correct),
+                onTap: () => Navigator.of(sheet).pop(SavedRecordChoice.correct),
               ),
             ListTile(
               key: const Key('saved_record_delete'),
               leading: const Icon(Icons.delete_outline),
               title: Text(s.delete),
-              onTap: () => Navigator.of(sheet).pop(_Choice.delete),
+              onTap: () => Navigator.of(sheet).pop(SavedRecordChoice.delete),
             ),
           ],
         ),
@@ -70,16 +69,28 @@ Future<void> openSavedRecord(
     ),
   );
   if (choice == null || !context.mounted) return;
+  await changeSavedRecord(context, record, choice);
+}
+
+/// Asks for the new number, or for the yes, then changes [record]. True when
+/// the change stands: the page of the record shows an old state then.
+Future<bool> changeSavedRecord(
+  BuildContext context,
+  SavedRecordActions record,
+  SavedRecordChoice choice,
+) async {
+  final s = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.of(context);
   final Future<RecordChangeAnswer> Function() run;
   switch (choice) {
-    case _Choice.correct:
+    case SavedRecordChoice.correct:
       final n = await showDialog<double>(
         context: context,
         builder: (_) => _NumberDialog(record: record),
       );
-      if (n == null || n == record.value) return;
+      if (n == null || n == record.value) return false;
       run = () => record.correct!(n);
-    case _Choice.delete:
+    case SavedRecordChoice.delete:
       final yes = await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
@@ -98,7 +109,7 @@ Future<void> openSavedRecord(
           ],
         ),
       );
-      if (yes != true) return;
+      if (yes != true) return false;
       run = record.delete;
   }
   RecordChangeAnswer answer;
@@ -126,6 +137,7 @@ Future<void> openSavedRecord(
             },
           ),
   );
+  return answer.change == RecordChange.done;
 }
 
 String _words(RecordChange c, AppLocalizations s, {required String done}) =>

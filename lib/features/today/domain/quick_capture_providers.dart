@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,7 +32,10 @@ import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
+import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/today/domain/saved_day_entry_change.dart';
+import 'package:lifeos/features/today/domain/saved_money_change.dart';
 
 /// v2 L3 — apply-service'in PROD kablolaması: sink'ler, kullanıcının zaten
 /// gördüğü yüzeylerin gerçek notifier'larına bağlanır (Today-Hive finans +
@@ -379,6 +384,27 @@ final savedDayEntryChangeProvider = Provider<SavedDayEntryChange>(
   (ref) => SavedDayEntryChange(ref.watch(captureRecordEraserProvider)),
 );
 
+/// L2-080: corrects or deletes one saved expense or income from its list.
+final savedMoneyChangeProvider = Provider<SavedMoneyChange>((ref) {
+  final brain = ref.watch(brainServiceProvider);
+  return SavedMoneyChange(
+    store: FinanceSavedMovementStore(ref.watch(appDatabaseProvider)),
+    repo: ref.watch(financeRepoProvider),
+    journal: FinanceBridgeJournal(),
+    eraser: ref.watch(captureRecordEraserProvider),
+    spend: (value, day, id) => CaptureBrainBridge.fromService(
+      brain,
+    ).ingest(CaptureType.expense, value, day, mutationId: id),
+    changed: (day) {
+      // An undo may come after the screens of the change are gone.
+      if (!ref.mounted) return;
+      ref.read(financeEntriesProvider(day).notifier).refresh();
+      invalidateFinanceProviders(ref.invalidate);
+      ref.read(appRefreshProvider.notifier).bump();
+    },
+  );
+});
+
 /// YENİ-66c: yarım kalmış kayıt silmelerini tamamlayan açılış adımı.
 final captureEraseRecoveryProvider = Provider<CaptureEraseRecovery>(
   CaptureEraseRecovery.new,
@@ -398,11 +424,25 @@ class CaptureEraseRecovery {
   /// [AccountSwitchBarrier.timeout] ile sınırlıdır (açılış kilitlenmez; iş
   /// arkada sürer, bitince ekranlar tazelenir).
   Future<void> start() async {
-    AccountSwitchBarrier.onSwitched = _runIfPending;
+    AccountSwitchBarrier.onSwitched = () {
+      _finishMoney();
+      _runIfPending();
+    };
+    _finishMoney();
     await _runIfPending()?.timeout(
       AccountSwitchBarrier.timeout,
       onTimeout: () => _report('timeout', const []),
     );
+  }
+
+  /// L2-080: a correction from the list that was cut before the day's list
+  /// and spending followed. Not waited for: the movement itself is right.
+  void _finishMoney() {
+    try {
+      unawaited(_ref.read(savedMoneyChangeProvider).finishPending());
+    } catch (e) {
+      _report('failed', ['${e.runtimeType}']);
+    }
   }
 
   Future<void>? _runIfPending() =>

@@ -3,6 +3,21 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
+/// L2-080: the changed movement [id] of [day], and which derived rows held it
+/// before the change: the day's list, the day's spending in the brain.
+final class FinanceFollowMark {
+  const FinanceFollowMark({
+    required this.id,
+    required this.day,
+    required this.inList,
+    required this.inBrain,
+  });
+  final String id;
+  final DateTime day;
+  final bool inList;
+  final bool inBrain;
+}
+
 /// AD-06: durable record of one finance fan-out (Hive entry + Drift
 /// transaction + Brain spending contribution), written and flushed BEFORE the
 /// first sink side effect and completed only after every sink acknowledged.
@@ -85,6 +100,46 @@ class FinanceBridgeJournal {
 
   Future<Map<dynamic, dynamic>?> row(String mutationId) async =>
       (await _box()).get(mutationId);
+
+  /// L2-080: written before a saved movement is changed from its list, taken
+  /// away when the rows derived from it follow ([FinanceFollowMark]).
+  Future<void> markFollow(FinanceFollowMark mark, FinanceOwner owner) async {
+    final box = await _box();
+    owner.check();
+    await box.put(
+      '$_followPrefix${mark.id}',
+      FinanceOwnerEnvelope.stamp({
+        'kind': 'follow',
+        'record': mark.id,
+        'day': mark.day.toIso8601String(),
+        'inList': mark.inList,
+        'inBrain': mark.inBrain,
+      }, owner.ref),
+    );
+    await box.flush();
+  }
+
+  Future<void> clearFollow(String id, FinanceOwner owner) =>
+      remove('$_followPrefix$id', owner);
+
+  /// This owner's changes whose derived rows may not follow yet.
+  Future<List<FinanceFollowMark>> follows(FinanceOwner owner) async {
+    // Asked at every start: a box that is not there is not made for it.
+    if (!Hive.isBoxOpen(boxName) && !await Hive.boxExists(boxName)) return [];
+    return [
+      for (final row in (await _box()).values)
+        if (row['kind'] == 'follow' &&
+            FinanceOwnerEnvelope.owns(row, owner.ref))
+          FinanceFollowMark(
+            id: row['record'] as String,
+            day: DateTime.parse(row['day'] as String),
+            inList: row['inList'] == true,
+            inBrain: row['inBrain'] == true,
+          ),
+    ];
+  }
+
+  static const _followPrefix = 'follow:';
 
   /// L2-043: time (journal `ts`) up to which this owner's story expenses
   /// were settled; 0 when never. Moved forward only after a finished settle.
