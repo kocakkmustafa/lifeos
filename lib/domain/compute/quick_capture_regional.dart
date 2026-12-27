@@ -150,6 +150,8 @@ bool _poundOnly(String text) {
 // ¥ hem JPY hem CNY için kullanılır: profil bu ikisinden biriyse o alınır,
 // değilse eşleşmez (YENİ-70 tasarım notu §4).
 const _yenOrYuan = 'JPY|CNY';
+// "60 rupees": birden çok ülkenin parası.
+const _anyRupee = 'INR|PKR|LKR|NPR';
 
 // Sıfır ondalıklı birimler: ayraçlı sayı ("¥1,500", "₩15.000") binlik mi
 // ondalık mı bilinemez; tutar uydurulmaz, parça anlaşılmadı kalır.
@@ -185,9 +187,9 @@ Set<String> _explicitCurrencyCodes(String raw) => {
                 .value,
           'yen' => 'JPY',
           'yuan' || 'rmb' => 'CNY',
-          final w when w.startsWith('rup') => 'INR|PKR|LKR|NPR',
+          final w when w.startsWith('rup') => _anyRupee,
           final w when w.startsWith('zlot') => 'PLN',
-              'tl' || 'try' || '₺' => 'TRY',
+          'tl' || 'try' || '₺' => 'TRY',
           'usd' || 'dollar' || 'dollars' || 'bucks' || r'$' => 'USD',
           'eur' || '€' => 'EUR',
           'jpy' => 'JPY',

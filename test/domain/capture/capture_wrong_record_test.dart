@@ -358,4 +358,186 @@ void main() {
       });
     }
   });
+
+  group('a second look: everyday words that only sound like a record', () {
+    for (final (lang, text, want) in [
+      (
+        'tr',
+        'Kendi paramla aldım 500 lira kulaklık',
+        'expense 500 TRY $_today',
+      ),
+      ('tr', 'Paraşüt aldım 900 TL', 'expense 900 TRY $_today'),
+      (
+        'tr',
+        'Kapıda ödemeyle aldım 350 lira tişört',
+        'expense 350 TRY $_today',
+      ),
+      ('tr', 'Kargo bana ulaştı, 75 lira ödedim', 'expense 75 TRY $_today'),
+      ('tr', 'Siparişim bana geldi 320 TL', 'expense 320 TRY $_today'),
+      ('tr', 'pizza bana 250 liraya geldi', 'expense 250 TRY $_today'),
+      (
+        'tr',
+        'piyango bileti aldım 100 lira boş çıktı',
+        'expense 100 TRY $_today',
+      ),
+      ('tr', 'eve gelirken 50 liralık ekmek aldım', 'expense 50 TRY $_today'),
+      ('tr', 'dedem bana 500 lira harçlık verdi', 'income 500 TRY $_today'),
+      ('tr', 'patron 2000 lira prim verdi', 'income 2000 TRY $_today'),
+      ('en', r'my dad sent me $200', 'income 200 USD $_today'),
+      ('en', 'client paid my invoice 300 dollars', 'income 300 USD $_today'),
+      ('en', 'i paid my fee 50 dollars', 'expense 50 USD $_today'),
+      ('en', 'taxi brought me home for 20 dollars', 'expense 20 USD $_today'),
+      ('en', r'paycheck landed $2000', 'income 2000 USD $_today'),
+      ('en', r"McDonald's kids meal $8", 'expense 8 USD $_today'),
+      ('en', r"Joe's cat food $12", 'expense 12 USD $_today'),
+      ('en', r"Sam's mom paid me $40", 'income 40 USD $_today'),
+      ('en', r'Mexican dollar store $5', 'expense 5 USD $_today'),
+      ('en', 'fifty Hong Kong dollars for dinner', 'expense 50 HKD $_today'),
+      ('en', r'Groceries paid $90', 'expense 90 USD $_today'),
+      ('en', 'new shoes bought for 80 dollars', 'expense 80 USD $_today'),
+      (
+        'en',
+        r'I said yes and bought a jacket for $80',
+        'expense 80 USD $_today',
+      ),
+      ('en', r'Sticker pack $5', 'expense 5 USD $_today'),
+      ('en', r'One day pass $30', 'expense 30 USD $_today'),
+      ('en', r"Ruby Tuesday's dinner $40", 'expense 40 USD $_today'),
+      ('en', 'lunch, 5 quid', 'expense 5 GBP $_today'),
+      ('en', 'two pounds fifty for apples', 'expense 2.5 GBP $_today'),
+      ('en', r'Paid $15 for parking until 6pm', 'expense 15 USD $_today'),
+      ('en', r'paid rent this month $900', 'expense 900 USD $_today'),
+      ('tr', 'Eve kadar taksi 180 lira ödedim', 'expense 180 TRY $_today'),
+      ('tr', '2 kilo kadar kiraz aldım 150 lira', 'expense 150 TRY $_today'),
+      ('tr', 'Lazer işlemine 1200 lira verdim', 'expense 1200 TRY $_today'),
+      (
+        'tr',
+        'Bu ayın on bin lira kirasını ödedim',
+        'expense 10000 TRY $_today',
+      ),
+      ('tr', 'bu ayın ikinci kahvesi 90 TL', 'expense 90 TRY $_today'),
+      ('tr', 'ayın dördünde 300 lira verdim', 'expense 300 TRY 2026-12-04'),
+      (
+        'tr',
+        'geçen ayın yirmi dördünde 300 lira verdim',
+        'expense 300 TRY 2026-11-24',
+      ),
+      ('tr', 'koltukta 40 dakika kestirdim', 'sleep 0.67 $_today'),
+      ('en', 'fell asleep at 11, slept 7 hours', 'sleep 7 $_today'),
+      ('en', 'surfed 90 minutes', 'workout 90 $_today'),
+      ('en', 'squash 40 minutes', 'workout 40 $_today'),
+      ('en', 'Quickly walked 20 minutes', 'workout 20 $_today'),
+      ('en', 'Ran a half marathon in 120 minutes', 'workout 120 $_today'),
+      ('en', 'Walked 30 minutes at quarter past five', 'workout 30 $_today'),
+      ('tr', '12500 adım attım 450 kalori yaktım', 'steps 12500 $_today'),
+      ('en', '8000 steps at 6.30 pm', 'steps 8000 $_today'),
+      ('tr', 'telefon 2.940 adım saymış', 'steps 2940 $_today'),
+      ('tr', 'İki şekerli çay içtim', 'caffeine 1 $_today'),
+      ('tr', 'On numara kahve içtim', 'caffeine 1 $_today'),
+      ('en', 'had coffee on the balcony', 'caffeine 1 $_today'),
+      ('en', 'had coffee with a few friends', 'caffeine 1 $_today'),
+      ('en', '2 coffees before the meeting', 'caffeine 2 $_today'),
+      ('en', "I'm in a meeting tomorrow at 10", 'appointment 2026-12-15'),
+      (
+        'en',
+        'Meeting on the 3rd floor tomorrow at 10',
+        'appointment 2026-12-15',
+      ),
+      ('tr', "Randevu saat 3'ünde yarın", 'appointment 2026-12-15'),
+      ('en', 'doctor on January 1', 'appointment 2027-01-01'),
+      (
+        'tr',
+        "önümüzdeki ayın 25'inde dişçi randevusu",
+        'appointment 2027-01-25',
+      ),
+      ('en', 'appointment on the 20th of next month', 'appointment 2027-01-20'),
+      ('en', 'appointment on the 23rd of January', 'appointment 2027-01-23'),
+      ('tr', 'Eğitim faturası 5000 TL 20 Aralık', 'bill 5000 TRY 2026-12-20'),
+      (
+        'en',
+        r'United Healthcare bill $200 due December 20',
+        'bill 200 USD 2026-12-20',
+      ),
+    ]) {
+      test(text, () => expect(readAsApp(text, lang).records, [want]));
+    }
+
+    for (final (lang, text, kind) in [
+      ('tr', 'Bana 500 liraya verdi telefonu', 'expense'),
+      ('tr', 'Elektrik bana 800 lira geldi', 'expense'),
+      ('tr', 'Garson bana 450 liralık hesap verdi', 'expense'),
+      ('tr', 'Şirket 5000 lira vergi ödedi', 'expense'),
+      ('tr', "patron Ali'ye 500 TL prim verdi", 'expense'),
+      ('tr', 'İade kargosu geldi 60 lira ödedim', 'expense'),
+      ('tr', 'Genelde gittiğim kafede 90 TL', 'expense'),
+      ('tr', 'Bu ay toplam 5000 lira harcadım', 'expense'),
+      ('tr', 'her ayın beşinde 500 lira aidat ödedim', 'expense'),
+      ('tr', 'elektrik süpürgesi 3000 lira kadar tuttu', 'expense'),
+      ('en', r'My car payment cleared $400', 'expense'),
+      ('en', 'got reimbursed for lunch 30 dollars', 'expense'),
+      ('en', r'put $200 in the bank', 'expense'),
+      ('en', r'spent $300 this month', 'expense'),
+      ('en', r'This month I spent $2000', 'expense'),
+      ('en', r'Average burger $9', 'expense'),
+      ('en', 'made 3 pounds of jam for 20 dollars', 'expense'),
+      ('en', 'Paid 20 dollars 30 for lunch', 'expense'),
+      ('en', '60 rupees for tea', 'expense'),
+      ('en', r'client finally paid $300', 'expense'),
+      ('en', "Tom's phone counted 9,000 steps", 'steps'),
+      ('tr', 'kardeşimin telefonu 9.000 adım saymış', 'steps'),
+      ('tr', 'çok kahve içtim', 'caffeine'),
+      ('en', 'a third of an hour of yoga', 'workout'),
+      ('tr', "annemin kirası 20 Aralık'a kadar 5000 TL", 'bill'),
+      ('en', "my brother's rent 500 dollars due December 20", 'bill'),
+    ]) {
+      test('asked: $text', () {
+        final got = readAsApp(text, lang);
+        expect(got.records, isEmpty);
+        expect(got.asked, [kind]);
+      });
+    }
+
+    for (final (lang, text) in [
+      ('tr', 'Sınav için 3 saat çalıştım'),
+      ('tr', 'Saçımı kestirdim, 30 dakika'),
+      ('tr', 'Fidana 2 litre su diktim'),
+      ('tr', 'Doktor Strange yarın sinemada'),
+      ('tr', 'Yarın kuaförüm kapalı'),
+      ('tr', 'yarın görüşmek üzere'),
+      ('tr', 'yarın doktora dersi var'),
+      ('en', 'Surfed the web 2 hours'),
+      ('en', 'Roast squash 40 minutes'),
+      ('en', 'Lifting the couch took 20 minutes'),
+      ('en', 'Took 20 minutes to fall asleep'),
+      ('en', 'Baby asleep 2 hours'),
+      ('en', 'Emptied 3 liters of water from the tank'),
+      ('en', r'average rent here is $2000'),
+      ('en', r"Tom's sister paid $40"),
+      ('en', 'slept seven and three quarter hours'),
+      ('en', 'Exam results tomorrow'),
+      ('en', "My sister's interview is tomorrow"),
+      ('en', 'eye exam January 5 2020'),
+      ('en', 'Tax return deadline is Friday'),
+    ]) {
+      test('no record: $text', () {
+        final got = readAsApp(text, lang);
+        expect(got.records, isEmpty);
+        expect(got.asked, isEmpty);
+      });
+    }
+
+    test('only the candidate parser cuts between two deeds', () {
+      const text = 'ran 40 minutes then had a coffee';
+      expect(splitCaptureSegments(text, englishAnd: true), [text]);
+      expect(
+        splitCaptureSegments(text, englishAnd: true, twoDeeds: true),
+        hasLength(2),
+      );
+      // A long text without marks is not read again at every verb.
+      final long = List.filled(60, 'walked 5 minutes then').join(' ');
+      expect(splitCaptureSegments(long, englishAnd: true, twoDeeds: true), [
+        long,
+      ]);
+    });
+  });
 }

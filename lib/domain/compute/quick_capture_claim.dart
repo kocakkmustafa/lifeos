@@ -80,12 +80,19 @@ const _personEn =
     r'(?:my|our|his|her)\s+(?:\p{L}+\s+)?(?:mom|mum|mother|dad|father|wife|husband|'
     r'partner|girlfriend|boyfriend|friend|brother|sister|son|daughter|kids?|'
     r'boss|roommate|flatmate|neighbou?r|cousin|uncle|aunt|grandma|grandpa|'
-    r'colleague|coworker|cat|dog|baby)|he|she|they|mom|mum|dad|the (?:baby|dog|cat|kids)|'
-    // "neighbor's kid", "Tom's sister": her sahip adıyla.
-    r"(?:(?:my|our|the)\s+)?\p{L}+'s\s+(?:mom|mum|mother|dad|father|wife|husband|partner|girlfriend|boyfriend|friend|brother|sister|son|daughter|kids?|boss|roommate|neighbou?r|cousin|uncle|aunt|grandma|grandpa|cat|dog|baby)";
+    r'colleague|coworker|cat|dog|baby)|he|she|they|mom|mum|dad|the (?:baby|dog|cat|kids)';
+// "neighbor's kid ran 5 km", "Tom's sister paid $40": her sahip adıyla, ama
+// yalnız bir iş yaptıysa ("Joe's cat food $12" alışveriştir) ve kullanıcıya
+// değilse ("Sam's mom paid me").
+final _othersKin = _re(
+  r"(?:(?:my|our|the)\s+)?\p{L}+'s\s+(?:mom|mum|mother|dad|father|wife|husband|partner|girlfriend|boyfriend|friend|brother|sister|son|daughter|kids?|boss|roommate|neighbou?r|cousin|uncle|aunt|grandma|grandpa|cat|dog|baby)\s+"
+  r'(?:\p{L}+ly\s+)?(?:\p{L}{2,}(?<!e)ed|spent|paid|bought|ran|walked|slept|drank|ate|had|got|made|took|went|gave|sent|won|lost|swam|did|is|was|has|needs|wants)(?!\s+(?:me|us|my))',
+);
 final _otherEn = RegExp(
   r'(?:^|[.;,]\s*|(?:yesterday|today|tonight|this morning|last night),?\s+)'
-  '(?:$_personEn)\\s+(?!and\\s+i(?!\\p{L}))\\p{L}+',
+  '(?:$_personEn)\\s+(?!and\\s+i(?!\\p{L}))'
+  // "my dad sent me $200": para kullanıcıya geldi.
+  '(?!(?:sent|gave|paid|tipped|handed|transferred|wired|slipped)\\s+me\\s+(?:back\\s+)?[\$€£]?\\d)\\p{L}+',
   unicode: true,
 );
 final _question = RegExp(
@@ -101,20 +108,29 @@ final _othersVerb = _re(
 );
 // Söyleyen de emin değil ya da başkasının sözü.
 final _hedged = _re(
-  // Söylenen fiyat ödenen para değildir: "tag said $40", "etiketi 800 lira".
-  r'(?:price )?tag|sticker|listed (?:at|for)|register|etiket\p{L}*|said|says|'
-  r'somewhere|between \d[\d.,]* and|(?:ile|ila) \d[\d.,]* arasi\p{L}*|'
+  r'somewhere(?= (?:between|around))|between \d[\d.,]* and|(?:ile|ila) \d[\d.,]* arasi\p{L}*|'
   r'galiba|sanirim|saniyorum|herhalde|muhtemelen|hatirlamiyorum|emin degil\p{L}*|'
   r"i think|i guess|i believe|not sure|probably|don't remember|"
   r'dedi|dediler|istedi|istediler|quoted|asked for|wanted',
 );
+
+// Söylenen fiyat ödenen para değildir: "tag said $40", "etiketi 800 lira".
+// Tutar sözün hemen ardından gelir; "said yes and bought a jacket for $80" değil.
+final _shownPrice = _re(
+  r'(?:(?:price )?tag|sticker|listed (?:at|for)|register|etiket(?:i|inde|te)|said|says)'
+  r'(?=(?:\s+(?!(?:pack|printer|sheet|i|we)(?!\p{L}))\p{L}+){0,2}\s+[$€₺£]?\d)',
+);
+bool _foreign(String? languageCode) =>
+    languageCode != null && languageCode != 'tr' && languageCode != 'en';
 
 // İngilizcede fiilin öznesi: "the staff meeting ran 2 hours", "Tom walked
 // 9000 steps" kişinin kendisi değildir. Fiilden hemen önce kişi, bağlaç,
 // zaman ya da zarf yoksa özne başkasıdır; sorulur.
 final _enDeed = RegExp(
   r"(?<![\p{L}'])(\p{L}+)\s+(?:did|walked|ran|slept|drank|swam|hiked|biked|cycled|"
-  r'jogged|rowed|lifted|napped|spent|paid(?! (?:me|my|our|out))|bought|earned|ate|lasted|went on)'
+  r'jogged|rowed|lifted|napped|spent|paid(?! (?:me|my|our|out))|'
+  // "shoes bought for $80": alınan şey, alan değil.
+  r'bought(?!\s+(?:for\s+)?[$€₺£]?\d)|earned|ate|lasted|went on)'
   r'(?!\p{L})',
   unicode: true,
 );
@@ -123,7 +139,8 @@ final _enBeforeDeed = _re(
   r"i|we|and|then|just|also|so|but|now|again|later|first|even|still|once|"
   r'today|yesterday|tonight|morning|afternoon|evening|night|noon|midday|'
   r'(?:mon|tues|wednes|thurs|fri|satur|sun)day|week|weekend|month|day|days|'
-  r'ago|earlier|already|only|almost|half|am|pm|together|alone|'
+  r'ago|earlier|already|only|almost|half|am|pm|together|alone|outside|inside|'
+  r'outdoors|indoors|groceries|wash|parking|gas|gym|'
   // "got paid", "rent paid": özne değil, edilgen ya da ödenen şey.
   r'got|get|was|were|been|be|have|all|bills?|rent|tax(?:es)?|tuition|fees?|'
   r'fines?|dues|insurance|mortgage|loan|invoice|tickets?|lunch|dinner|taxi|cab|'
@@ -131,7 +148,9 @@ final _enBeforeDeed = _re(
   r'steps?|km|miles?',
 );
 final _enAdverb = RegExp(
-  r'(?<=\p{L}\s)(?:just|also|already|even|only|\p{L}{2,}ly)\s+(?=(?:did|walked|ran|'
+  r'(?:(?<=\p{L}\s)(?:just|also|already|even|only|\p{L}{2,}ly)|'
+  // Cümle başında "Emily", "Kelly" ad olabilir: kapalı liste.
+  r'^(?:just|also|already|only|quickly|slowly|barely|finally|really|nearly|easily|briefly|hardly|mostly|actually|roughly))\s+(?=(?:did|walked|ran|'
   r'slept|drank|swam|spent|paid|bought|earned|ate)(?!\p{L}))',
   unicode: true,
 );
@@ -153,31 +172,33 @@ bool _someoneElseDid(String f) {
 
 // Türkçe ve İngilizcede soru, olumsuzluk ya da kişi olan bu sözcükler başka
 // dillerde sıradandır: "mi salario", "no restaurante", "per due".
-final _foreignWords = _re('mi|no|per|son|or|hic|due');
+final _foreignWords = _re('mi|no|per|son|or|hic|due|avans');
 
 String _foldFor(String raw, String? languageCode) {
   final f = captureFold(raw);
-  return languageCode == null || languageCode == 'tr' || languageCode == 'en'
-      ? f
-      : f.replaceAll(_foreignWords, ' ');
+  return _foreign(languageCode) ? f.replaceAll(_foreignWords, ' ') : f;
 }
 
 /// Kayıt mı, plan / olumsuz / başkasınınki mi?
 CaptureClaim captureClaimOf(String raw, {String? languageCode}) {
   final f = _foldFor(raw, languageCode);
-  if (_question.hasMatch(f) || _otherEn.hasMatch(f) || _otherTr.hasMatch(f)) {
+  if (_question.hasMatch(f) ||
+      _otherEn.hasMatch(f) ||
+      _othersKin.hasMatch(f) ||
+      _otherTr.hasMatch(f)) {
     return CaptureClaim.notMine;
   }
   if (_negated.hasMatch(f) && !_notNegated.hasMatch(f)) {
     return CaptureClaim.notMine;
   }
   if (_plan.hasMatch(f)) return CaptureClaim.planned;
-  final foreign =
-      languageCode != null && languageCode != 'tr' && languageCode != 'en';
-  if (_hedged.hasMatch(f)) return CaptureClaim.ask;
+  final foreign = _foreign(languageCode);
+  if (_hedged.hasMatch(f) || (!foreign && _shownPrice.hasMatch(f))) {
+    return CaptureClaim.ask;
+  }
   // "kiracı kirayı gönderdi", "patron prim verdi": fiil başkasının, para
   // kullanıcının.
-  final others = _othersVerb.hasMatch(f) && !_cameToMe.hasMatch(f);
+  final others = _othersVerb.hasMatch(f) && !_moneyToMe(f);
   return others || (!foreign && _someoneElseDid(f))
       ? CaptureClaim.ask
       : CaptureClaim.made;
@@ -204,9 +225,9 @@ final _paidVerb = _re(
   r'spent|paid|bought|cost|gave|sent|ordered|donated|tipped|grabbed|'
   r'purchased|dropped|blew|splurged|topped up|filled up|'
   r'wired|handed(?! me)(?: over)?|(?:shelled|forked) out|coughed up|chipped in|'
-  r'(?:threw|put|chucked)(?=.*(?<!\p{L})(?:into|in the|towards?)(?!\p{L}))|robbed me of|'
+  r'(?:threw|put|chucked)(?!.*(?<!\p{L})(?:bank|savings?|account|aside)(?!\p{L}))(?=.*(?<!\p{L})(?:into|in the|towards?)(?!\p{L}))|robbed me of|'
   r'charged (?:me|my)|(?:took|ate|swallowed)(?=.*(?<!\p{L})(?:off me|of mine|from me)(?!\p{L}))|'
-  r'got (?:(?:my|the|an?|our) )?(?:\p{L}+ ){0,3}\p{L}+(?<!e)ed(?= for )|'
+  r'got (?:(?:my|the|an?|our) )?(?:\p{L}+ ){0,3}(?!reimburs|refund|compensat|reward|tipp|paid)\p{L}+(?<!e)ed(?= for )|'
   r'got (?:lunch|dinner|breakfast|groceries|gas|takeout|snacks|coffee)|'
   r'had|ate|went on|picked up|was|were|came to|got to|'
   r'took (?:(?:an?|the) )?(?:cab|taxi|uber|bus|train|ferry|flight|metro|tram)',
@@ -214,12 +235,14 @@ final _paidVerb = _re(
 // Kullanıcıya gelen: "client paid my invoice", "Etsy paid out … to me",
 // "patron prim verdi", "hesabıma 1200 euro yolladı".
 const _toMe =
-    r'paid (?:my|our) (?:invoice|salary|wages?|fee|commission)|'
-    r'paid(?=.*(?<!\p{L})(?:to me|into my)(?!\p{L}))|'
-    r'(?:made|brought|earned|netted|handed|mailed|gave|sent|tipped|wired|transferred|slipped) me(?: in)?|'
-    r'(?:rent|payment|pay|check|cheque|refund|money|salary|dividend|invoice|commission|bonus|'
+    r'(?<=\p{L}\s)(?<!(?:^|\s)(?:i|we|just|and|have|already|then|today)\s)paid (?:my|our) (?:invoice|salary|wages?|fee|commission)|'
+    r'paid(?=.*(?<!\p{L})to me(?!\p{L}))|paid out(?=.*(?<!\p{L})into my(?!\p{L}))|'
+    r'brought me(?: in)?(?=\s+(?:about\s+)?[$€£]?\d)|(?:made|earned|netted|handed|mailed|gave|sent|tipped|wired|transferred|slipped) me(?: in)?|'
+    r'(?<!rent )(?:pay|check|cheque|refund|money|salary|dividend|commission|bonus|'
     r'paycheck|royalty|royaltie|tip|deposit)s?(?: \p{L}+)? (?:came in|came through|landed|arrived|cleared|hit my)|'
-    r'(?:ucret|para|odeme|alacag|yevmiye|hakedis)\p{L}* aldi[mk]|'
+    // "my car payment cleared": çıkan para da olabilir.
+    r'(?<!(?:car|loan|mortgage|house|card|bill|my rent) )(?:rent|payment|invoice)s?(?: \p{L}+)? (?:came in|landed|arrived|hit my)|'
+    r'(?:ucret(?:im|imi|i)?|para(?:m|mi|yi)?|odeme(?:m|mi|yi)?|alacag(?:i|im|imi)|alacak|yevmiye(?:m|mi|yi)?|hakedis(?:i|im|imi)?) aldi[mk]|'
     r'(?:piyango|loto|sayisal|iddaa|kazi kazan)\p{L}*(?=.*(?<!\p{L})cikti(?!\p{L}))|'
     r'won(?= (?:[$€£]\s?)?\d)|'
     r'tahsil et(?:tim|tik)|kazancim|'
@@ -227,15 +250,25 @@ const _toMe =
     r'(?:geldi|yatti|ulasti|cikti|gonderdi|yolladi|verdi|girdi) (?:bana|hesabima|cebime)|'
     r'(?:odemem|alacagim|hakedisim|ucretim|telifim)(?=.*(?:geldi|ulasti|yatti|gecti|odendi))|'
     r'(?:mesaim|ucretim|yevmiyem) odendi|'
-    r'(?:kiraci\p{L}*|patron\p{L}*|musteri\p{L}*|isveren\p{L}*|sirket\p{L}*)(?=.*(?<!\p{L})(?:gonderdi|yolladi|verdi|yatirdi|odedi)(?!\p{L}))|'
+    r'(?:kiraci|patron|musteri|isveren|sirket)(?:m|im|si|mi?z|imiz|ler|lar)?(?=.*(?<!\p{L})(?:gonderdi|yolladi|verdi|yatirdi)(?!\p{L}))|'
+    r'kiraci\p{L}*(?=.*kira\p{L}*\s.*(?<!\p{L})odedi(?!\p{L}))|'
     r'(?:dollars?|bucks|euros?|pounds?|\d) came in';
 final _cameToMe = _re(_toMe);
+// Gelen şey para değil hesap, ceza ya da siparişse, para bir fiyatsa ("bana
+// 500 liraya verdi") ya da kişi ödediğini söylüyorsa gelir değildir.
+final _notToMe = _re(
+  r"(?:elektrik|dogalgaz|su|internet|telefon)(?=\s+(?:bana|faturasi|odeme\p{L}*))|(?!\p{L}*(?:lira|tl)y)\p{L}{3,}(?:'?y[ae]|'[ae])(?=\s+[$€₺£]?\d)|bilet\p{L}* aldi[mk]|bos cikti|fatura\p{L}*|ceza\p{L}*|"
+  r'hesa(?:p|bi)|hesap(?:lik)?|siparis\p{L}*|kargo\p{L}*|paket\p{L}*|vergi\p{L}*|borc(?:u|umu|unu)? cikardi|'
+  r'(?:\d\s*)(?:lira|tl|dolar|euro)[^\s\p{L}\d]?y?[ae]|'
+  r'the (?:bill|check|tab)|a (?:bill|fine|ticket)|'
+  r'ode(?:dim|dik)|harca(?:dim|dik)|satin aldi[mk]|i paid|spent|bought',
+);
+bool _moneyToMe(String f) => _cameToMe.hasMatch(f) && !_notToMe.hasMatch(f);
 final _earnedVerb = _re(
-  '$_toMe|'
   r'kazan(?:dim|dik)|elime(?=.*gec(?:ti|mis))|(?!(?:\p{L}*market|elektrik|dogalgaz|su|internet|telefon|magaza|restoran|kasap|manav|firin)(?:lar|ler)?[dt][ae]n)\p{L}{2,}[^\s\p{L}\d]?[dt][ae]n(?=\s+geldi|.*(?:tl|lira|dolar|euro|avro|usd|eur|[$€₺]|para|odeme|kira|maas|havale|\d)\s+geldi)|earned|'
   // "made $200" kazançtır; "made a $200 payment", "made 20 cakes" değil.
   '(?<!\\p{L})made(?!.*$_payThing)(?=\\s+(?:(?:an?|extra|another|about|over|around|some|like)\\s+)*'
-  r'(?:money|cash|profit|usd|eur|[$€₺£]|\d[\d.,]*k?\s*(?:tl|lira|usd|eur|dollars?|bucks|euros?|pounds?|quid)))|received|sold|sattim|sattik|'
+  r'(?:money|cash|profit|usd|eur|[$€₺£]|\d[\d.,]*k?\s*(?:tl|lira|usd|eur|dollars?|bucks|euros?|pounds?(?!\p{L}|\s+of)|quid)))|received|sold|sattim|sattik|'
   r'(?:got|been|was) paid|paid me|gave me|sent me',
 );
 final _cameIn = _re(
@@ -246,12 +279,24 @@ final _cameIn = _re(
 final _gave = _re(
   r'left|tipped|gave(?! me)|paid(?! me)|ver(?:dim|dik)|birak(?:tim|tik)',
 );
+final _paymentMoved = _re(
+  r'(?:rent|payment|invoice)s? (?:cleared|came through|came in|arrived|landed)',
+);
 final _orderCame = _re(r'(?:siparis|kargo|paket)\p{L}*(?=.*geldi)');
 // Açıkça ödendiği söylenen parada anlamı değiştirmeyen sözler:
 // "trafik cezasını ödedim", "kirayı yatırdım bu ay".
 final _mildDoubt = _re(
-  r'ceza\p{L}*|fines?|bu (?:ay|hafta|yil)|this (?:month|week|year)|hesa[pb]\p{L}*|account|'
+  r'ceza\p{L}*|fines?|hesa[pb]\p{L}*|account|'
   r'indirim\p{L}*|discount|kampanya\p{L}*|aylik|yillik|haftalik|monthly|yearly|weekly',
+);
+final _thisPeriod = _re(r'bu (?:ay|hafta)|this (?:month|week)');
+final _owed = _re(_owedThing);
+// Kendi hesabına yatırdığı para harcama da gelir de sayılmaz.
+final _ownAccount = _re(r'hesabima|into my (?:\p{L}+ )?account');
+// Ödenmiş parada sınır değil yer, zaman ya da neden: "eve kadar taksi 180 lira
+// ödedim", "paid $15 for parking until 6pm". "500 lira kadar" ise yaklaşıktır.
+final _paidLimit = _re(
+  r'(?<!(?:lira|tl|dolar|euro|\d)\p{L}*\s)kadar|until|due|islem\p{L}*|vade\p{L}*',
 );
 final _clearlyPaid = _re(
   r'harca(?:dim|dik)|ode(?:dim|dik|ndi)|yatirdim|cebimden|benden|'
@@ -284,7 +329,7 @@ final _moneyDoubt = _re(
 );
 // Prim, burs, bahşiş: alındıysa gelirdir, verildiyse gider.
 final _incomeThing = _re(
-  r'prim|ikramiye|avans|hakedis|gelir\p{L}*|(?:cash |salary )?advance|burs|harclik|bahsis|yevmiye|temettu|komisyon|bonus|tips?|allowance|'
+  r'prim|ikramiye|avans|hakedis|gelir(?:im|i|imiz|ler|leri)?|(?:cash |salary )?advance|burs|harclik|bahsis|yevmiye|temettu|komisyon|bonus|tips?|allowance|'
   r'dividends?|scholarship|commission|pensions?|emekli\s+maas\p{L}*',
 );
 final _gotIt = _re(
@@ -312,7 +357,9 @@ final _tookOnly = _re(r'aldim|aldik');
 
 // Bütçe ve fiyat bilgisi: kimse bir şey ödemedi.
 final _priceFact = _re(
-  r'butce\p{L}*|budget\p{L}*|fiyat\p{L}*|price[sd]?|costs|rate|olmus|'
+  r'butce\p{L}*|budget\p{L}*|fiyat\p{L}*|price[sd]?|costs|rate|olmus',
+);
+final _usual = _re(
   r'averag(?:e|es|ed|ing)|typically|usually|normally|ortalama\p{L}*|genelde|genellikle',
 );
 // Toplam: ödendiği söyleniyorsa tutardır ("toplam 615 lira tuttu").
@@ -400,16 +447,32 @@ MoneyMeaning captureMoneyMeaning(
 }) {
   final f = _foldFor(raw, languageCode);
   if (_signedMoney.hasMatch(f)) return MoneyMeaning.ask;
-  final earned = _earnedVerb.hasMatch(f);
+  final earned = _earnedVerb.hasMatch(f) || _moneyToMe(f);
   final paid = _paidVerb.hasMatch(f);
   if (_priceFact.hasMatch(f)) {
     return earned || paid ? MoneyMeaning.ask : MoneyMeaning.none;
   }
+  if (_usual.hasMatch(f) && (languageCode == null || !_foreign(languageCode))) {
+    // "average rent is $2000" bilgidir; "average burger $9" bir alışveriş olabilir.
+    return _states.hasMatch(f) && !earned && !paid
+        ? MoneyMeaning.none
+        : MoneyMeaning.ask;
+  }
+  final clearly = _clearlyPaid.hasMatch(f);
   var doubt = f.replaceAll(_listEnd, ' ');
-  if (_clearlyPaid.hasMatch(f) || earned) {
+  if ((clearly && !_ownAccount.hasMatch(f)) || earned) {
     doubt = doubt.replaceAll(_mildDoubt, ' ');
+    // "bu ay kirayı yatırdım" bugündür; "bu ay toplam 5000 harcadım" bir ayın
+    // toplamı: gün açık.
+    if (_owed.hasMatch(f) && !_sum.hasMatch(f)) {
+      doubt = doubt.replaceAll(_thisPeriod, ' ');
+    }
+  }
+  if (clearly || _re('verdim|aldim').hasMatch(f)) {
+    doubt = doubt.replaceAll(_paidLimit, ' ');
   }
   if (_refundCame.hasMatch(f) &&
+      !clearly &&
       !_moneyDoubt.hasMatch(doubt.replaceAll(_refund, ' '))) {
     return MoneyMeaning.income;
   }
@@ -440,6 +503,10 @@ MoneyMeaning captureMoneyMeaning(
     return MoneyMeaning.income;
   }
   if (_orderCame.hasMatch(f)) return MoneyMeaning.out;
+  // "garson bana 450 liralık hesap verdi", "my car payment cleared": sorulur.
+  if (!paid && (_cameToMe.hasMatch(f) || _paymentMoved.hasMatch(f))) {
+    return MoneyMeaning.ask;
+  }
   if (!paid && _re(r'got|geldi|yatti').hasMatch(f)) return MoneyMeaning.ask;
   if (paid) {
     final took = _tookOnly.hasMatch(f) && _things(f) <= 1;
@@ -454,8 +521,7 @@ MoneyMeaning captureMoneyMeaning(
   // Neye verildiği söylenmeyen çıplak tutar ("350 TL") yön de söylemez.
   if (words == 0) return MoneyMeaning.ask;
   // Fiiller TR/EN: başka dilde uzun cümle bilinmeyen fiil sayılmaz.
-  final foreign =
-      languageCode != null && languageCode != 'tr' && languageCode != 'en';
+  final foreign = _foreign(languageCode);
   return words <= 4 || foreign ? MoneyMeaning.out : MoneyMeaning.ask;
 }
 
@@ -509,6 +575,16 @@ final _billPaid = _re(
   r'paid|settled|cleared|took care of|charged',
 );
 
+/// "settled the electricity bill", "faturayı hallettim": yapılmış iş.
+bool captureBillSettled(String raw) => _billSettled.hasMatch(
+  captureFold(raw).replaceAll(RegExp(r'\bto be paid\b|\bunpaid\b'), ' '),
+);
+final _billSettled = _re(
+  r'ode(?:dim|dik|ndi)|yatir(?:dim|dik)|kapat(?:tim|tik)|hallet(?:tim|tik)|'
+  r'paid|settled|cleared|took care of|charged|sorted|handled|dealt with|'
+  r'cancel(?:led|ed)|disputed|called|aradim|sordum|itiraz ettim',
+);
+
 /// "has to be paid", "not paid yet": fatura hâlâ bekliyor.
 bool capturePaid(String raw) {
   final f = captureFold(raw);
@@ -534,22 +610,25 @@ final _due = _re(
 );
 const _lastDay =
     r'due|deadline|payable|last day|(?:must|has to|needs? to) be paid|'
-    r'son odeme|son gun\p{L}*|son tarih\p{L}*|vade\p{L}*|en gec|kadar|doluyor|'
+    r'son odeme|son gun\p{L}*|son tarih\p{L}*|vade\p{L}*|en gec|'
+    // "20 Aralık'a kadar" son gündür, "100 lira kadar" yaklaşık.
+    r'(?<!(?:lira|tl|dolar|euro|kilo|saat|\d)\p{L}*\s)kadar|doluyor|'
     r'dolacak|yatmali|odenmeli';
 const _owedThing =
-    r'bills?|fatura\p{L}*|rent|tax(?:es)?|mortgage|insurance|premium|tuition|loan|dues|fees?|'
+    r'bills?|fatura\p{L}*|rent|tax(?:es)?(?! returns?)|mortgage|insurance|premium|tuition|loan|dues|fees?|'
     r'(?:car|loan|card|credit card|house) payment|credit card|membership|'
-    r'kira\p{L}*|aidat\p{L}*|taksi(?:t|d)\p{L}*|vergi\p{L}*|sigorta\p{L}*|prim\p{L}*|'
-    r'borc\p{L}*|kredi\p{L}*|abonelik\p{L}*|harc\p{L}{0,3}|okul ucreti|'
-    r'ekstre\p{L}*|kasko\p{L}*|dogalgaz\p{L}*|elektrik|electricity|utilities';
-bool capturePaymentDue(String raw) => _due.hasMatch(captureFold(raw));
+    r'kira(?:m|mi|miz|si|sini|yi|ya|nin|lar)?|aidat\p{L}*|taksi(?:t|d)\p{L}*|vergi\p{L}*|sigorta\p{L}*|prim(?:i|im|imi|ini)?|'
+    r'borc\p{L}*|kredi\p{L}*|abonelik\p{L}*|harc(?:i|im|imi|ini)?|okul ucreti|'
+    r'ekstre\p{L}*|kasko\p{L}*|dogalgaz\p{L}*|elektrik(?! supurge)|electricity|utilities';
+bool capturePaymentDue(String raw, {String? languageCode}) =>
+    _due.hasMatch(_foldFor(raw, languageCode));
 
 // ── Ölçümler ─────────────────────────────────────────────────────────────
 
 final _drank = _re(
-  r'ic(?:tim|tik|misim|iyorum|ip)|bitirdim|devirdim|yuvarladim|yudumladim|icildi|diktim|'
+  r'ic(?:tim|tik|misim|iyorum)|icip(?=\s*(?:[.,!]|$|(?:cik|git|gel|uyu|yat|otur|kalk|devam)))|icildi(?=\s+bugun)|bitirdim|devirdim|yuvarladim|yudumladim|(?:bardak|sise|surahi|fincan|kafaya)\p{L}*(?=.*(?<!\p{L})diktim)|'
   r'down(?=\s*(?:[.,!]|$|since|so far|today|already))|in me|'
-  r'sipped|gulped|knocked back|emptied|drained|'
+  r'sipped|gulped|knocked back|(?:emptied|drained)(?!.* from )(?=.*(?:glass|bottle|cup|mug))|'
   r'drank|drunk|drinking|had|finished|downed|chugged',
 );
 bool captureDrank(String raw) => _drank.hasMatch(captureFold(raw));
@@ -612,7 +691,24 @@ final _device = _re(
   r'telefon\p{L}*|saat(?:im|e|in)|bileklik\p{L}*|adimsayar\p{L}*|'
   r'phone|watch|fitbit|pedometer|tracker|garmin',
 );
-bool captureDeviceCounted(String raw) => _device.hasMatch(captureFold(raw));
+bool captureDeviceCounted(String raw) {
+  final f = captureFold(raw);
+  // "kardeşimin telefonu", "Tom's phone", "sanırım telefonum …": sayılmaz.
+  return _device.hasMatch(f) &&
+      !_hedged.hasMatch(f) &&
+      !_someones.hasMatch(f) &&
+      !_othersDevice.hasMatch(f);
+}
+
+bool captureOthersDevice(String raw) =>
+    _othersDevice.hasMatch(captureFold(raw));
+final _othersDevice = _re(
+  r"\p{L}+'s (?:phone|watch|fitbit|tracker|garmin)|(?:his|her|their) (?:phone|watch|fitbit|tracker)|"
+  r"\p{L}+'?n?[iu]n (?:telefonu|saati|bilekligi|adimsayari)",
+);
+
+/// "annemin kirası", "my brother's rent": başkasının borcu olabilir.
+bool captureSomeoneElses(String raw) => _someones.hasMatch(captureFold(raw));
 bool captureStepped(String raw) => _stepped.hasMatch(captureFold(raw));
 
 /// "The class is 60 minutes", "10 minutes away": bilgi, yapılan spor değil.
