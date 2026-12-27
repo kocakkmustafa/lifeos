@@ -1,5 +1,6 @@
 // K6-A — salt-okunur MCP: token biçimi, K3 kapsamı, özet, zarf.
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -196,5 +197,46 @@ void main() {
       expect(h, hasLength(64));
       expect(h, isNot(contains(base64Url.encode(s.key))));
     });
+  });
+
+  // Read here and not in the server's own tests: those may read no file of
+  // the app.
+  test('the server holds the same closed kinds and areas as the app', () {
+    final server = File('supabase/functions/mcp/handler.ts').readAsStringSync();
+    String block(String name) {
+      final m = RegExp(
+        'export const $name\\b[^=]*= new (?:Set|Map)\\(\\[(.*?)\\]\\);',
+        dotAll: true,
+      ).firstMatch(server);
+      expect(m, isNotNull, reason: name);
+      return m!.group(1)!;
+    }
+
+    Set<String> words(String name) => {
+      for (final m in RegExp('"([a-z_]+)"').allMatches(block(name)))
+        m.group(1)!,
+    };
+    expect(words('NEVER_SHARED'), {
+      ...kMcpNeverShared,
+      ...kMcpPlatformOnlyKinds,
+    });
+    final closed = {
+      for (final c in McpCategory.values)
+        if (!offeredMcpCategories().contains(c)) c,
+    };
+    expect(closed, {McpCategory.health});
+    expect(words('CLOSED_AREAS'), {for (final c in closed) c.name});
+    expect(
+      {
+        for (final m in RegExp(
+          r'\["([a-z_]+)", "([a-z]+)"\]',
+        ).allMatches(block('KIND_AREA')))
+          m.group(1)!: m.group(2)!,
+      },
+      {
+        for (final e in kMcpKindArea.entries)
+          if (!closed.contains(e.value)) e.key: e.value.name,
+      },
+    );
   });
 }

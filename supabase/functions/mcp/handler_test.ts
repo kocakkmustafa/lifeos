@@ -1,8 +1,6 @@
 import {
-  CLOSED_AREAS,
   createMcpHandler,
   Dependencies,
-  KIND_AREA,
   NEVER_SHARED,
   parseToken,
   RATE_LIMIT_PER_MINUTE,
@@ -579,34 +577,4 @@ Deno.test("a closed area is not given out, whatever the access and the copy say"
     call(tool("get_daily_metrics", { category: "health" })),
   );
   assert(asked.status === 403 && !/7777/.test(await asked.text()));
-});
-
-Deno.test("the lists are the app's own", async () => {
-  const dart = await Deno.readTextFile(
-    new URL(
-      "../../../lib/features/brain/domain/mcp_access.dart",
-      import.meta.url,
-    ),
-  );
-  const block = (name: string) => {
-    const m = new RegExp(`${name} = \\{([^}]*)\\}`).exec(dart);
-    assert(m, name);
-    return m[1];
-  };
-  const names = (t: string) => [...t.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
-  const same = (a: Iterable<string>, b: Iterable<string>) =>
-    JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
-  assert(same(NEVER_SHARED, [
-    ...names(block("kMcpNeverShared")),
-    ...names(block("kMcpPlatformOnlyKinds")),
-  ]));
-  const areas = [
-    ...block("kMcpKindArea").matchAll(/'([a-z_]+)': McpCategory\.([a-z]+)/g),
-  ].map((m) => [m[1], m[2]]);
-  assert(areas.length > KIND_AREA.size);
-  assert(same(
-    areas.filter(([, a]) => !CLOSED_AREAS.has(a)).map((x) => x.join()),
-    [...KIND_AREA].map((x) => x.join()),
-  ));
-  assert(/kMcpHealthOpen = false/.test(dart) && same(CLOSED_AREAS, ["health"]));
 });
