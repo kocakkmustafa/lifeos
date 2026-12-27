@@ -17,11 +17,15 @@ import 'package:lifeos/application/sources/file_adapters.dart';
 import 'package:lifeos/application/sources/import_run_undo.dart';
 import 'package:lifeos/application/sources/source_file_import.dart';
 import 'package:lifeos/application/sources/streaks_adapter.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart'
+    show kMoodDayTaken;
 import 'package:lifeos/domain/compute/import_parsers/dayone_parser.dart'
     show DayOneReject;
 import 'package:lifeos/domain/compute/import_parsers/streaks_parser.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart' show SourceFile;
 import 'package:lifeos/domain/sources/source_types.dart';
+import 'package:lifeos/features/story/confirm_strip_view.dart'
+    show stripNoteText;
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -55,6 +59,12 @@ String sourceRejectText(AppLocalizations l10n, String reason) =>
       kStreaksSameDay => l10n.srcImportReasonSameDay,
       _ => l10n.srcImportReasonOther,
     };
+
+/// The person's words for a reason a chosen record was not saved.
+String sourceNotSavedText(AppLocalizations l10n, NotSavedReason r) =>
+    r.refusal == kMoodDayTaken
+    ? l10n.stripAlreadySavedThatDay
+    : stripNoteText(l10n, r.note) ?? l10n.stripFailed;
 
 enum _Stage { ask, busy, questions, preview, saved, undone, failed }
 
@@ -400,6 +410,17 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
           context,
           l10n.srcImportNotSaved(s.notSaved),
           key: const ValueKey('src-not-saved'),
+        ),
+      for (final MapEntry(key: reason, value: n) in s.notSavedBy.entries)
+        Padding(
+          padding: const EdgeInsets.only(left: 12, bottom: LifeTokens.space2),
+          child: Text(
+            '$n · ${sourceNotSavedText(l10n, reason)}',
+            key: ValueKey(
+              'src-not-saved-${reason.refusal ?? reason.note.name}',
+            ),
+            style: LifeType.caption(context),
+          ),
         ),
       if (_undoStopped)
         _text(

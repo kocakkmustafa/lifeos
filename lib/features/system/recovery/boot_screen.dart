@@ -14,6 +14,7 @@ import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
+import 'package:lifeos/app/di/brain_store_opening.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/app/di/health_read_port_binding.dart';
@@ -209,6 +210,12 @@ class _BootScreenState extends ConsumerState<BootScreen>
       // YENİ-66c: yarım kalmış kayıt silmeleri ilk ekrandan ve kapıdan önce
       // tamamlanır (fırlatmaz, bekleme sınırlı).
       if (mounted) await ref.read(captureEraseRecoveryProvider).start();
+      // L2-156: the gate's recovery and an import need the brain's store.
+      if (mounted) {
+        bindBrainStoreOpening(
+          ProviderScope.containerOf(context, listen: false),
+        );
+      }
       // LIFE-099c2b1: Hive + Drift açık; kapı saklama + Recovery'si ARKA
       // PLANDA koşar (açılışı beklemez/düşürmez; hata içeride yakalanır).
       unawaited(startWriteGateRuntime(db));

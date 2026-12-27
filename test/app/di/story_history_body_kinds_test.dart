@@ -432,34 +432,32 @@ void main() {
       expect((await _readings('diastolic_bp')).single.id, 'device-1');
     });
 
-    test(
-      'of the measures only water and sleep can be saved from a story',
-      () async {
-        final said = {
-          MeasureType.caffeine: 'bugün 2 kahve içtim',
-          MeasureType.steps: 'bugün 8000 adım attım',
-          MeasureType.workout: '30 dk koştum',
-        };
-        expect(
-          {
-            for (final t in MeasureType.values)
-              if (HealthMeasurePort.rowOf(t) != null) t,
-          },
-          {MeasureType.water, MeasureType.sleep},
-        );
-        final kinds = StoryKinds.forTest([MeasureKind()]);
-        for (final MapEntry(key: type, value: text) in said.entries) {
-          final item = h.items(kinds, text, id: type.name).single;
-          expect((item.proposal as MeasureProposal).type, type);
-          final r = await h
-              .commit(kinds)
-              .choose(item, ownerRefNow: a, now: h.now);
-          expect(r.journalId, isNull, reason: type.name);
-        }
-        expect(await history(kinds).list(a), isEmpty);
-        expect(await _entries(_today), isEmpty);
-      },
-    );
+    test('every measure but the mood (it has its own store) is a day entry of '
+        'its own type', () async {
+      final said = {
+        MeasureType.caffeine: ('bugün 2 kahve içtim', 'caffeine_count', 2),
+        MeasureType.steps: ('bugün 8000 adım attım', 'steps', 8000),
+        MeasureType.workout: ('30 dk koştum', 'workout_minutes', 30),
+      };
+      expect({
+        for (final t in MeasureType.values)
+          if (HealthMeasurePort.rowOf(t) != null) t,
+      }, MeasureType.values.toSet()..remove(MeasureType.mood));
+      final kinds = StoryKinds.forTest([MeasureKind()]);
+      for (final MapEntry(key: type, value: (text, _, _)) in said.entries) {
+        final item = h.items(kinds, text, id: type.name).single;
+        expect((item.proposal as MeasureProposal).type, type);
+        final r = await h
+            .commit(kinds)
+            .choose(item, ownerRefNow: a, now: h.now);
+        expect(r.journalId, isNotNull, reason: type.name);
+      }
+      expect(await history(kinds).list(a), hasLength(3));
+      expect(
+        {for (final e in await _entries(_today)) e.trackerType: e.value},
+        {for (final (_, type, value) in said.values) type: value},
+      );
+    });
 
     test('the health port is left to the release of the kinds', () {
       expect(HealthStoryPorts.current, isNull);

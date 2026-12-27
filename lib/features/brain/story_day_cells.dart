@@ -1,5 +1,6 @@
-/// L2-100 — what a water or sleep entry saved from a story adds to the
-/// brain's day cell, the row the insights read. DERIVED from the stored day
+/// L2-100 — what a measure saved from a story as a day entry (water, sleep;
+/// L2-156: caffeine, steps, a workout) adds to the brain's day cell, the row
+/// the insights read. DERIVED from the stored day
 /// entries, never written beside them: [StoryDayCells.settle] compares the
 /// entries with the cells and changes only what differs, so a repeat, a cut
 /// between entry and cell, an undo, a correction and a deletion are all the
@@ -90,13 +91,23 @@ abstract final class StoryShareReset {
   }
 }
 
-/// One stored water or sleep entry of the active account: a story's (the
-/// chat's AI card counts as one), or a
-/// quick capture's ([story] false).
+/// The day cells the story's entries of a day are added up in.
+const kStorySumKinds = {'water', 'caffeine', 'workout'};
+
+/// The day cells that hold the last value given for the day.
+const kStoryLastKinds = {'sleep', 'steps'};
+
+/// The cell's data key of the steps a story's entry took the place of.
+const _before = 'story_before';
+const _beforeAt = 'story_before_at';
+
+/// One stored entry of the active account: a story's (the chat's AI card
+/// counts as one), or a quick capture's ([story] false). [kind] is the cell's
+/// ([kStorySumKinds], [kStoryLastKinds]).
 typedef DayAmount = ({
   String id,
   String day,
-  bool sleep,
+  String kind,
   double amount,
   bool story,
   bool imported,
@@ -114,8 +125,8 @@ class StoryDayCells {
 
   final BrainRepository repo;
 
-  /// All water (ml) and sleep (minutes) entries of the active account, read
-  /// again at every cell.
+  /// All entries of these kinds of the active account in the unit they are
+  /// kept in (sleep in minutes), read again at every cell.
   final Future<List<DayAmount>> Function() entries;
 
   /// Learning is on and the health memory answered yes. Off: nothing is
@@ -135,7 +146,7 @@ class StoryDayCells {
       for (final e in all)
         if (e.story && _afterReset(e)) _cellId(e),
     };
-    for (final kind in const ['water', 'sleep']) {
+    for (final kind in const {...kStorySumKinds, ...kStoryLastKinds}) {
       for (final c in await repo.queryCells(
         family: CellFamily.measurement,
         kind: kind,
@@ -155,9 +166,9 @@ class StoryDayCells {
             if (_cellId(e) == id) e,
         ];
         checkCurrent();
-        id.startsWith('water:')
-            ? await _water(id, cell, day, learn)
-            : await _sleep(id, cell, day, learn);
+        kStorySumKinds.contains(_kindOf(id))
+            ? await _sum(id, cell, day, learn)
+            : await _last(id, cell, day, learn);
       });
     }
   }
@@ -165,10 +176,9 @@ class StoryDayCells {
   bool _afterReset(DayAmount e) =>
       learnFrom == null || e.createdAt.isAfter(learnFrom!);
 
-  static String _cellId(DayAmount e) =>
-      '${e.sleep ? 'sleep' : 'water'}:${e.day}';
+  static String _cellId(DayAmount e) => '${e.kind}:${e.day}';
 
-  Future<void> _water(
+  Future<void> _sum(
     String id,
     Cell? cell,
     List<DayAmount> day,
@@ -187,9 +197,9 @@ class StoryDayCells {
     await _put(id, cell, value, now, day);
   }
 
-  /// The day's sleep is the last one the person gave, whatever its way in; a
-  /// cell without a story entry in it is left to its own writers.
-  Future<void> _sleep(
+  /// The day's sleep or steps are the last the person gave, whatever the way
+  /// in; a cell without a story entry in it is left to its own writers.
+  Future<void> _last(
     String id,
     Cell? cell,
     List<DayAmount> day,
@@ -201,19 +211,38 @@ class StoryDayCells {
         if (had.containsKey(e.id) || (_afterReset(e) && (learn || !e.story))) e,
     ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     if (known.isEmpty) {
-      if (had.isNotEmpty) await repo.removeCell(id);
-      return;
+      if (had.isEmpty) return;
+      final before = cell?.data[_before];
+      final at = cell?.data[_beforeAt];
+      return before is num && at is int
+          ? _put(
+              id,
+              cell,
+              before.toDouble(),
+              const {},
+              day,
+              // Its own time again: a repeated undo and redo weigh the same.
+              recordedAt: DateTime.fromMillisecondsSinceEpoch(at),
+            )
+          : repo.removeCell(id);
     }
     final last = known.last;
     if (!last.story && had.isEmpty) return;
-    final hours = last.amount / 60;
-    final now = {if (last.story) last.id: hours};
+    Cell? before;
+    if (last.kind == 'steps' && had.isEmpty && cell != null) {
+      // Steps told another way leave no entry, only the cell: the later of
+      // the two is the day's, and the earlier one comes back after an undo.
+      if (cell.recordedAt.isAfter(last.createdAt)) return;
+      before = cell;
+    }
+    final value = last.kind == 'sleep' ? last.amount / 60 : last.amount;
+    final now = {if (last.story) last.id: value};
     if (_same(had, now) &&
-        (_valueOf(cell) - hours).abs() < 1e-6 &&
+        (_valueOf(cell) - value).abs() < 1e-6 &&
         _marked(cell) == _imported(now, day)) {
       return;
     }
-    await _put(id, cell, hours, now, day);
+    await _put(id, cell, value, now, day, before: before);
   }
 
   /// L2-175: a value that holds an entry of a source says so on the cell; the
@@ -222,6 +251,9 @@ class StoryDayCells {
       day.any((e) => e.imported && share.keys.contains(e.id));
 
   static bool _marked(Cell? c) => c?.data[kCellHoldsImported] == true;
+
+  static String _kindOf(String cellId) =>
+      cellId.substring(0, cellId.indexOf(':'));
 
   static double _valueOf(Cell? c) =>
       (c?.data['value'] as num?)?.toDouble() ?? 0;
@@ -237,10 +269,12 @@ class StoryDayCells {
     Cell? cell,
     double value,
     Map<String, double> share,
-    List<DayAmount> day,
-  ) {
+    List<DayAmount> day, {
+    Cell? before,
+    DateTime? recordedAt,
+  }) {
     final imported = _imported(share, day);
-    final kind = id.substring(0, id.indexOf(':'));
+    final kind = _kindOf(id);
     return repo.upsertCell(
       Cell(
         id: id,
@@ -249,7 +283,7 @@ class StoryDayCells {
         kind: kind,
         label: cell?.label ?? kind,
         occurredAt: DateTime.parse(id.substring(id.indexOf(':') + 1)),
-        recordedAt: DateTime.now(),
+        recordedAt: recordedAt ?? DateTime.now(),
         provenance: cell?.provenance ?? Provenance.userStated,
         confidence: cell?.confidence ?? 1.0,
         data:
@@ -260,11 +294,16 @@ class StoryDayCells {
               ...?cell?.data,
               'value': value,
               kStoryShare: share,
+              if (before != null) ...{
+                _before: _valueOf(before),
+                _beforeAt: before.recordedAt.millisecondsSinceEpoch,
+              },
               kCellHoldsImported: imported,
             }..removeWhere(
               (k, _) =>
-                  (k == kStoryShare && share.isEmpty) ||
-                  (k == kCellHoldsImported && !imported),
+                  (k == kCellHoldsImported && !imported) ||
+                  (share.isEmpty &&
+                      const {kStoryShare, _before, _beforeAt}.contains(k)),
             ),
       ),
     );
