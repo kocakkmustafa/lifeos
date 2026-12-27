@@ -62,6 +62,13 @@ List<ResolvedDay> resolveCaptureDays(
   ];
 }
 
+// "3 gün önce, 450 TL harcadım": the 3 belongs to the day, not to an amount.
+final _ago = RegExp(
+  r'\d+\s+(?:gün|gun|hafta|days?|weeks?)\s+(?:önce|once|evvel|ago)(?!\p{L})',
+  unicode: true,
+  caseSensitive: false,
+);
+
 /// Miktar yorumu güvenli mi. `parseCaptureCandidates` günü bilinmeyen satırın
 /// güvenini de düşürür; günü kendisi okuyan yüzey onu saymaz.
 /// [now]: metnin yazıldığı gün (varsayılan duvar saati).
@@ -76,7 +83,10 @@ bool captureAmountSure(
   var parts = parseQuickCapture(c.raw, languageCode: languageCode, now: now);
   // "balık aldım, 420 lira tuttu" tek adaydır: virgül onu yeniden bölmez.
   if (parts.length > 1 &&
-      parts.where((e) => RegExp(r'\d').hasMatch(e.raw)).length <= 1) {
+      parts
+              .where((e) => RegExp(r'\d').hasMatch(e.raw.replaceAll(_ago, ' ')))
+              .length <=
+          1) {
     parts = parseQuickCapture(
       c.raw.replaceAll(RegExp(r',(?!\d)'), ' '),
       languageCode: languageCode,
