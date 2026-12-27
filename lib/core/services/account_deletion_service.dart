@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/search/meaning_forget_debts.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
@@ -439,6 +440,8 @@ class AccountDeletionService {
     final cells = await _container
         .read(brainStoreProvider)
         .purgeOwner(ownerRef);
+    // Last: what the undo of those records would bring back.
+    await DriftWriteJournalStore(db).deleteOwner(ownerRef);
     return rows + own + cells;
   }
 

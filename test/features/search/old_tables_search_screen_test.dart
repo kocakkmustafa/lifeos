@@ -9,9 +9,11 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/app/di/found_record_delete.dart';
 import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
@@ -36,7 +38,10 @@ late AppDatabase db;
 
 final int _t = DateTime.utc(2026, 12, 1, 9).millisecondsSinceEpoch ~/ 1000;
 
-Future<void> pumpApp(WidgetTester tester) async {
+Future<void> pumpApp(
+  WidgetTester tester, {
+  List<Override> more = const [],
+}) async {
   final router = GoRouter(
     initialLocation: '/search',
     routes: [
@@ -62,6 +67,7 @@ Future<void> pumpApp(WidgetTester tester) async {
         searchDataProvider.overrideWith(
           (ref) async => const SearchData(categories: [], entries: []),
         ),
+        ...more,
       ],
       child: MaterialApp.router(
         locale: const Locale('tr'),
@@ -85,6 +91,25 @@ Future<void> settle(WidgetTester tester) async {
 Future<void> type(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField).first, text);
   await settle(tester);
+}
+
+/// Answers as after the delete of a study session: it can be taken back.
+class _Undoable extends FoundRecordDelete {
+  _Undoable(super._ref);
+  bool back = true;
+  final undone = <(String, String)>[];
+  @override
+  bool undoable(SearchHit hit) => true;
+  @override
+  Future<FoundDeleteResult> delete(
+    SearchHit hit, {
+    required String owner,
+  }) async => FoundDeleteResult.deleted;
+  @override
+  Future<bool> undo(SearchHit hit, {required String owner}) async {
+    undone.add((hit.ref, owner));
+    return back;
+  }
 }
 
 void main() {
@@ -290,6 +315,53 @@ void main() {
     expect(find.text('Silindi.'), findsNothing);
     expect(find.text('Bu kayıt artık gösterilemiyor.'), findsWidgets);
     expect(find.byKey(const ValueKey('record-delete')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a delete that can be taken back offers it: a tap brings the '
+      'record back, a second answer says when it could not', (tester) async {
+    bindOldRecordSearch();
+    late _Undoable deletes;
+    await pumpApp(
+      tester,
+      more: [
+        foundRecordDeleteProvider.overrideWith(
+          (ref) => deletes = _Undoable(ref),
+        ),
+      ],
+    );
+    const hit = ValueKey('record-hit-table:subscriptions:s-1');
+    for (final back in [true, false]) {
+      await type(tester, 'netflix');
+      await tester.tap(find.byKey(hit));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('record-delete')));
+      await settle(tester);
+      deletes.back = back;
+      await tester.tap(find.byKey(const ValueKey('record-delete-yes')));
+      await settle(tester);
+      await tester.tap(find.text('Geri al'));
+      await settle(tester);
+      expect(deletes.undone, [('table:subscriptions:s-1', 'acct:a')]);
+      deletes.undone.clear();
+      expect(find.text('Geri alındı'), back ? findsOneWidget : findsNothing);
+      ScaffoldMessenger.of(
+        tester.element(find.byType(Scaffold).first),
+      ).clearSnackBars();
+      await settle(tester);
+    }
+    // The offer goes by itself.
+    await type(tester, 'netflix');
+    await tester.tap(find.byKey(hit));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete-yes')));
+    await settle(tester);
+    expect(find.text('Geri al'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Geri al'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

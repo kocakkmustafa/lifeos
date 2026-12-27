@@ -94,6 +94,13 @@ class EducationWrites {
                   ..where((t) => t.id.equals(id) & owner.owns(_db.courses)))
                 .write(change);
         if (n != 1) throw const NotOwnedRecord();
+        if (op != WriteOp.delete) return;
+        // L2-094: with the course its sessions leave every screen; the words
+        // kept with them may not stay behind.
+        await (updateOf(_db, owner, _db.studyDailyLogs)..where(
+              (t) => t.courseId.equals(id) & owner.owns(_db.studyDailyLogs),
+            ))
+            .write(const StudyDailyLogsCompanion(note: Value(null)));
       },
     ),
   );
@@ -124,6 +131,26 @@ class EducationWrites {
         await _db.into(_db.studyDailyLogs).insert(row, mode: mode);
       },
     ),
+  );
+
+  /// Inserts [course] and its first session [log] as ONE record: a cut
+  /// leaves neither, an undo takes both back (L2-094).
+  Future<void> insertCourseStart(
+    OwnerAtWrite owner,
+    CoursesCompanion course,
+    StudyDailyLogsCompanion log,
+  ) => ownedGateWrite<void>(
+    _db,
+    kind: Kinds042.studyCourseStart,
+    op: WriteOp.create,
+    recordId: course.id.value,
+    owner: owner,
+    body: () async {
+      await _db
+          .into(_db.courses)
+          .insert(course.copyWith(ownerRef: Value(owner.rowOwner)));
+      await _db.into(_db.studyDailyLogs).insert(log);
+    },
   );
 
   Future<StudyDailyLogData?> _ownLog(OwnerAtWrite owner, String id) =>

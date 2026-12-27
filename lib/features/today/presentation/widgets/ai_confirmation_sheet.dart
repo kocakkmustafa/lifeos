@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
+import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart'
+    show photoTextEntryOf;
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -21,11 +23,16 @@ class AiConfirmationSheet extends StatefulWidget {
   /// The user's finance profile currency symbol; empty shows the bare amount
   /// (never an assumed `$`).
   final String currencySymbol;
+
+  /// L2-094: the sent text when it holds words of a photo: it is kept as the
+  /// note of one of the entries, and the sheet shows it there. Null: not kept.
+  final String? photoText;
   const AiConfirmationSheet({
     super.key,
     required this.result,
     required this.source,
     this.currencySymbol = '',
+    this.photoText,
   });
 
   /// Show the sheet and return true if user approves.
@@ -34,6 +41,7 @@ class AiConfirmationSheet extends StatefulWidget {
     AiParseResult result, {
     required AiAnswerSource source,
     String currencySymbol = '',
+    String? photoText,
   }) async {
     final approved = await showModalBottomSheet<bool>(
       context: context,
@@ -43,6 +51,7 @@ class AiConfirmationSheet extends StatefulWidget {
         result: result,
         source: source,
         currencySymbol: currencySymbol,
+        photoText: photoText,
       ),
     );
     return approved ?? false;
@@ -75,6 +84,10 @@ class _AiConfirmationSheetState extends State<AiConfirmationSheet> {
     final open = verdict.gaps.any(
       (g) => !g.blocked && !verdict.refused.contains(g.row),
     );
+
+    final noteOf = widget.photoText == null
+        ? null
+        : photoTextEntryOf(result, verdict.canSave);
 
     return Container(
       decoration: BoxDecoration(
@@ -144,6 +157,20 @@ class _AiConfirmationSheetState extends State<AiConfirmationSheet> {
                 action: a,
                 notes: aiSourceNotes(l10n, verdict, i),
               ),
+              if (i == noteOf)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    '${l10n.categoriesFieldNote}: ${widget.photoText}',
+                    key: const Key('aiConfirm.photoText'),
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: LifePalette.of(context).inkSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
               Wrap(
                 spacing: 8,
                 children: [

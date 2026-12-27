@@ -640,6 +640,16 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(legacyCopyRuns);
         }
       }
+      // v28 → v29: a study session may keep words (L2-094). Only adds one
+      // empty column; repeats safely after a cut.
+      if (from < 29) {
+        final columns = await customSelect(
+          'PRAGMA table_info("study_daily_logs")',
+        ).get();
+        if (columns.every((c) => c.read<String>('name') != 'note')) {
+          await m.addColumn(studyDailyLogs, studyDailyLogs.note);
+        }
+      }
     },
     beforeOpen: (details) async {
       // Enable foreign key enforcement on every connection.

@@ -6745,6 +6745,15 @@ class $StudyDailyLogsTable extends StudyDailyLogs
       'CHECK ("completed" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -6785,6 +6794,7 @@ class $StudyDailyLogsTable extends StudyDailyLogs
     courseId,
     minutesStudied,
     completed,
+    note,
     createdAt,
     updatedAt,
     deletedAt,
@@ -6841,6 +6851,12 @@ class $StudyDailyLogsTable extends StudyDailyLogs
     } else if (isInserting) {
       context.missing(_completedMeta);
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -6892,6 +6908,10 @@ class $StudyDailyLogsTable extends StudyDailyLogs
         DriftSqlType.bool,
         data['${effectivePrefix}completed'],
       )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -6920,6 +6940,7 @@ class StudyDailyLogData extends DataClass
   final String courseId;
   final int minutesStudied;
   final bool completed;
+  final String? note;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
@@ -6929,6 +6950,7 @@ class StudyDailyLogData extends DataClass
     required this.courseId,
     required this.minutesStudied,
     required this.completed,
+    this.note,
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
@@ -6941,6 +6963,9 @@ class StudyDailyLogData extends DataClass
     map['course_id'] = Variable<String>(courseId);
     map['minutes_studied'] = Variable<int>(minutesStudied);
     map['completed'] = Variable<bool>(completed);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -6956,6 +6981,7 @@ class StudyDailyLogData extends DataClass
       courseId: Value(courseId),
       minutesStudied: Value(minutesStudied),
       completed: Value(completed),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -6975,6 +7001,7 @@ class StudyDailyLogData extends DataClass
       courseId: serializer.fromJson<String>(json['courseId']),
       minutesStudied: serializer.fromJson<int>(json['minutesStudied']),
       completed: serializer.fromJson<bool>(json['completed']),
+      note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -6989,6 +7016,7 @@ class StudyDailyLogData extends DataClass
       'courseId': serializer.toJson<String>(courseId),
       'minutesStudied': serializer.toJson<int>(minutesStudied),
       'completed': serializer.toJson<bool>(completed),
+      'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -7001,6 +7029,7 @@ class StudyDailyLogData extends DataClass
     String? courseId,
     int? minutesStudied,
     bool? completed,
+    Value<String?> note = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -7010,6 +7039,7 @@ class StudyDailyLogData extends DataClass
     courseId: courseId ?? this.courseId,
     minutesStudied: minutesStudied ?? this.minutesStudied,
     completed: completed ?? this.completed,
+    note: note.present ? note.value : this.note,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -7023,6 +7053,7 @@ class StudyDailyLogData extends DataClass
           ? data.minutesStudied.value
           : this.minutesStudied,
       completed: data.completed.present ? data.completed.value : this.completed,
+      note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -7037,6 +7068,7 @@ class StudyDailyLogData extends DataClass
           ..write('courseId: $courseId, ')
           ..write('minutesStudied: $minutesStudied, ')
           ..write('completed: $completed, ')
+          ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
@@ -7051,6 +7083,7 @@ class StudyDailyLogData extends DataClass
     courseId,
     minutesStudied,
     completed,
+    note,
     createdAt,
     updatedAt,
     deletedAt,
@@ -7064,6 +7097,7 @@ class StudyDailyLogData extends DataClass
           other.courseId == this.courseId &&
           other.minutesStudied == this.minutesStudied &&
           other.completed == this.completed &&
+          other.note == this.note &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
@@ -7075,6 +7109,7 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
   final Value<String> courseId;
   final Value<int> minutesStudied;
   final Value<bool> completed;
+  final Value<String?> note;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
@@ -7085,6 +7120,7 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
     this.courseId = const Value.absent(),
     this.minutesStudied = const Value.absent(),
     this.completed = const Value.absent(),
+    this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -7096,6 +7132,7 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
     required String courseId,
     required int minutesStudied,
     required bool completed,
+    this.note = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.deletedAt = const Value.absent(),
@@ -7113,6 +7150,7 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
     Expression<String>? courseId,
     Expression<int>? minutesStudied,
     Expression<bool>? completed,
+    Expression<String>? note,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
@@ -7124,6 +7162,7 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
       if (courseId != null) 'course_id': courseId,
       if (minutesStudied != null) 'minutes_studied': minutesStudied,
       if (completed != null) 'completed': completed,
+      if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -7137,6 +7176,7 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
     Value<String>? courseId,
     Value<int>? minutesStudied,
     Value<bool>? completed,
+    Value<String?>? note,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
@@ -7148,6 +7188,7 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
       courseId: courseId ?? this.courseId,
       minutesStudied: minutesStudied ?? this.minutesStudied,
       completed: completed ?? this.completed,
+      note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -7173,6 +7214,9 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
     if (completed.present) {
       map['completed'] = Variable<bool>(completed.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -7196,6 +7240,7 @@ class StudyDailyLogsCompanion extends UpdateCompanion<StudyDailyLogData> {
           ..write('courseId: $courseId, ')
           ..write('minutesStudied: $minutesStudied, ')
           ..write('completed: $completed, ')
+          ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
@@ -35043,6 +35088,7 @@ typedef $$StudyDailyLogsTableCreateCompanionBuilder =
       required String courseId,
       required int minutesStudied,
       required bool completed,
+      Value<String?> note,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<DateTime?> deletedAt,
@@ -35055,6 +35101,7 @@ typedef $$StudyDailyLogsTableUpdateCompanionBuilder =
       Value<String> courseId,
       Value<int> minutesStudied,
       Value<bool> completed,
+      Value<String?> note,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
@@ -35114,6 +35161,11 @@ class $$StudyDailyLogsTableFilterComposer
 
   ColumnFilters<bool> get completed => $composableBuilder(
     column: $table.completed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -35185,6 +35237,11 @@ class $$StudyDailyLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -35246,6 +35303,9 @@ class $$StudyDailyLogsTableAnnotationComposer
 
   GeneratedColumn<bool> get completed =>
       $composableBuilder(column: $table.completed, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -35315,6 +35375,7 @@ class $$StudyDailyLogsTableTableManager
                 Value<String> courseId = const Value.absent(),
                 Value<int> minutesStudied = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -35325,6 +35386,7 @@ class $$StudyDailyLogsTableTableManager
                 courseId: courseId,
                 minutesStudied: minutesStudied,
                 completed: completed,
+                note: note,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
@@ -35337,6 +35399,7 @@ class $$StudyDailyLogsTableTableManager
                 required String courseId,
                 required int minutesStudied,
                 required bool completed,
+                Value<String?> note = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -35347,6 +35410,7 @@ class $$StudyDailyLogsTableTableManager
                 courseId: courseId,
                 minutesStudied: minutesStudied,
                 completed: completed,
+                note: note,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
