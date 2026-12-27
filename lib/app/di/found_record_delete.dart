@@ -172,11 +172,7 @@ class FoundRecordDelete {
       AccountSwitchBarrier.hold(() async {
         if (RecordErasureHook.currentOwnerRef() != owner) return false;
         try {
-          if (await _captureOf(entryId) case final String told) {
-            await _ref
-                .read(captureEraseStoresProvider)
-                .removeCandidate(told, owner);
-          }
+          await _ref.read(captureSentencesProvider).take(owner, entryId);
           return true;
         } catch (e) {
           debugPrint('found_record_capture: ${e.runtimeType}');
@@ -221,12 +217,22 @@ class FoundRecordDelete {
             debugPrint('found_record_delete: ${e.runtimeType}');
             if (begun) out = FoundDeleteResult.unfinished;
           }
-          if (out != null) return out;
           // Read again: the store's word alone is not enough, and a delete
           // that threw may have taken the record all the same.
-          return ownerNow() && await read() == null
+          out ??= ownerNow() && await read() == null
               ? FoundDeleteResult.deleted
               : FoundDeleteResult.notDone;
+          // Words told as a guest, before the record moved to the account.
+          if (out == FoundDeleteResult.deleted && ownerNow()) {
+            final at = _split(hit.ref);
+            if (at != null &&
+                const {'health', 'money', 'moneyday'}.contains(at.$1)) {
+              await _ref
+                  .read(captureSentencesProvider)
+                  .takeAfterDelete(owner, at.$2);
+            }
+          }
+          return out;
         } catch (e) {
           debugPrint('found_record_delete: ${e.runtimeType}');
           return FoundDeleteResult.notDone;
@@ -378,6 +384,7 @@ class FoundRecordDelete {
                 .repo
                 .cellById(rest);
             if (now?.recordedAt != cell.recordedAt) {
+              await _takeMoodWords(cell);
               return FoundDeleteResult.deleted;
             }
           }
@@ -726,6 +733,7 @@ class FoundRecordDelete {
         if (await _moodCaptureOf(cell) case final String told) {
           await stores.removeCandidate(told, owner);
         }
+        await _takeMoodWords(cell);
         final before = replacedMood(cell);
         if (before == null) {
           await stores.removeBrainCellLocked(cell.id);
@@ -882,13 +890,20 @@ class FoundRecordDelete {
   /// capture's key, so its words go with the entry.
   Future<String?> _captureOf(String entryId) async {
     final owner = RecordErasureHook.currentOwnerRef();
-    for (final c in await _captures(owner)) {
-      final ref = c.sourceRef?.trim();
-      if (ref == null || ref.isEmpty) continue;
-      final key = surfaceKey(owner, ref);
-      if (entryId == key || entryId.startsWith('$key-')) return c.id;
+    return (await _ref.read(captureSentencesProvider).of(owner, entryId))
+        .where((c) => c.ownerRef == owner)
+        .firstOrNull
+        ?.id;
+  }
+
+  /// The words of the mood [cell], also when it was told as a guest and moved
+  /// into the account since: its key names one telling.
+  Future<void> _takeMoodWords(Cell cell) async {
+    if (cell.data[kMoodCaptureKey] case final String key) {
+      await _ref
+          .read(captureSentencesProvider)
+          .takeKey(RecordErasureHook.currentOwnerRef(), key);
     }
-    return null;
   }
 
   /// The capture the mood [cell] was told in: the cell names its key.

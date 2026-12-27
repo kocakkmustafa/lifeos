@@ -2,7 +2,8 @@
 /// id, from the list that shows it: one journaled write through the gate, the
 /// day's brain cell follows, and the change can be taken back. The AI journal
 /// keeps the same number a second time in the day's health row, which fills
-/// a night without an entry: that copy goes along. Another
+/// a night without an entry: that copy goes along, and so does the sentence
+/// the entry was made from. Another
 /// account's entry is never touched, and without a gate nothing is written.
 ///
 /// This is not the whole erasure ([CaptureRecordEraser.erase]), which keeps
@@ -12,6 +13,8 @@ library;
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/database/app_database.dart'
+    show CaptureCandidateRow;
 import 'package:lifeos/data/repositories/write/health_day_writes.dart';
 import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
@@ -21,6 +24,7 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:uuid/uuid.dart';
 
 /// A number of the day's row that went along with its entry.
@@ -33,10 +37,15 @@ typedef _Copy = ({
 });
 
 class SavedDayEntryChange {
-  SavedDayEntryChange(this._eraser, this._day, {HealthEntryWrites? writes})
-    : _writes = writes ?? HealthEntryWrites();
+  SavedDayEntryChange(
+    this._eraser,
+    this._day,
+    this._sentences, {
+    HealthEntryWrites? writes,
+  }) : _writes = writes ?? HealthEntryWrites();
 
   final HealthDayWrites _day;
+  final CaptureSentences _sentences;
   final CaptureRecordEraser _eraser;
   final HealthEntryWrites _writes;
   static const _uuid = Uuid();
@@ -71,6 +80,7 @@ class SavedDayEntryChange {
       final kind = _kindOf(e);
       final before = kind == null ? null : await _eraser.dayCell(kind, e.date);
       _Copy? copy;
+      var said = const <CaptureCandidateRow>[];
       final r = await RecordErasureHook.guard<WriteResult?>([e.id], () async {
         // The list may be older than the store: a record that is gone is not
         // "deleted", and only the value of a standing one changes.
@@ -89,6 +99,9 @@ class SavedDayEntryChange {
           ),
         );
         if (!w.ok) await _undoCopy(copy, scope);
+        if (w.ok && value == null) {
+          said = await _sentences.takeAfterDelete(owner, e.id);
+        }
         return w;
       });
       final jid = r?.journalId;
@@ -98,7 +111,7 @@ class SavedDayEntryChange {
       if (kind != null) await _eraser.settleDay(kind, e.date);
       return RecordChangeAnswer(
         RecordChange.done,
-        undo: () => _undo(e, jid, scope, owner, before, copy),
+        undo: () => _undo(e, jid, scope, owner, before, copy, said),
       );
     });
   }
@@ -174,14 +187,22 @@ class SavedDayEntryChange {
     String owner,
     Cell? before,
     _Copy? copy,
+    List<CaptureCandidateRow> said,
   ) => AccountSwitchBarrier.hold(() async {
     final gate = JournaledWriters.current;
     if (gate == null || ScopeService.currentScope() != scope) {
       return RecordChange.notDone;
     }
-    final r = await RecordErasureHook.guard<UndoResult>([
-      e.id,
-    ], () => gate.undo(journalId, ownerRef: owner));
+    final r = await RecordErasureHook.guard<UndoResult>(
+      [e.id],
+      () => _sentences.bringBack(
+        said,
+        () => gate.undo(journalId, ownerRef: owner),
+        owner: owner,
+        entryId: e.id,
+        stands: () async => await _writes.stored(owner, e.id) != null,
+      ),
+    );
     switch (r.status) {
       case UndoStatus.undone:
       case UndoStatus.duplicate:

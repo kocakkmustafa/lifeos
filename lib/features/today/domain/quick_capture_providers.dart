@@ -32,6 +32,7 @@ import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/data/repositories/write/health_day_writes.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
@@ -380,11 +381,17 @@ final captureRecordEraserProvider = Provider<CaptureRecordEraser>(
   ),
 );
 
+/// L2-080: the sentences saved records were made from.
+final captureSentencesProvider = Provider<CaptureSentences>(
+  (ref) => CaptureSentences(ref.watch(appDatabaseProvider)),
+);
+
 /// L2-080: corrects or deletes one saved day entry from its own list.
 final savedDayEntryChangeProvider = Provider<SavedDayEntryChange>(
   (ref) => SavedDayEntryChange(
     ref.watch(captureRecordEraserProvider),
     HealthDayWrites(ref.watch(appDatabaseProvider)),
+    ref.watch(captureSentencesProvider),
   ),
 );
 
@@ -396,6 +403,7 @@ final savedMoneyChangeProvider = Provider<SavedMoneyChange>((ref) {
     repo: ref.watch(financeRepoProvider),
     journal: FinanceBridgeJournal(),
     eraser: ref.watch(captureRecordEraserProvider),
+    sentences: ref.watch(captureSentencesProvider),
     spend: (value, day, id) => CaptureBrainBridge.fromService(
       brain,
     ).ingest(CaptureType.expense, value, day, mutationId: id),
@@ -431,12 +439,14 @@ class CaptureEraseRecovery {
     AccountSwitchBarrier.onSwitched = () {
       _finishMoney();
       _runIfPending();
+      _sweepSentences();
     };
     _finishMoney();
     await _runIfPending()?.timeout(
       AccountSwitchBarrier.timeout,
       onTimeout: () => _report('timeout', const []),
     );
+    _sweepSentences();
   }
 
   /// L2-080: a correction from the list that was cut before the day's list
@@ -444,6 +454,15 @@ class CaptureEraseRecovery {
   void _finishMoney() {
     try {
       unawaited(_ref.read(savedMoneyChangeProvider).finishPending());
+    } catch (e) {
+      _report('failed', ['${e.runtimeType}']);
+    }
+  }
+
+  /// L2-080: sentences whose record was deleted without them. Not waited for.
+  void _sweepSentences() {
+    try {
+      unawaited(_ref.read(captureSentencesProvider).sweep());
     } catch (e) {
       _report('failed', ['${e.runtimeType}']);
     }

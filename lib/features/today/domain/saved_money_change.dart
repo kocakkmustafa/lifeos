@@ -13,6 +13,8 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/database/app_database.dart'
+    show CaptureCandidateRow;
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -23,6 +25,7 @@ import 'package:lifeos/features/finance/data/repositories/finance_repository.dar
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_spending_fanout.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:uuid/uuid.dart';
 
 class SavedMoneyChange {
@@ -31,6 +34,7 @@ class SavedMoneyChange {
     required this._repo,
     required this._journal,
     required this._eraser,
+    required this._sentences,
     required this._spend,
     required this._changed,
   });
@@ -39,6 +43,7 @@ class SavedMoneyChange {
   final FinanceRepository _repo;
   final FinanceBridgeJournal _journal;
   final CaptureRecordEraser _eraser;
+  final CaptureSentences _sentences;
 
   /// Adds one contribution to the spending of a day, once per id.
   final SpendingBrainIngest _spend;
@@ -72,6 +77,7 @@ class SavedMoneyChange {
     id,
     (gate, owner, key) =>
         _store.remove(gate, ownerRef: owner.ref, key: key, id: id),
+    takesWords: true,
   );
 
   Future<RecordChangeAnswer> _change(
@@ -81,8 +87,9 @@ class SavedMoneyChange {
       FinanceOwner owner,
       String key,
     )
-    write,
-  ) {
+    write, {
+    bool takesWords = false,
+  }) {
     // The account whose list was tapped, taken before any wait: its key, for
     // a captured owner refuses to be read after a switch.
     final ref = FinanceOwner.tryCapture()?.ref;
@@ -110,11 +117,14 @@ class SavedMoneyChange {
           await _journal.clearFollow(id, owner);
           return no;
         }
+        final said = takesWords
+            ? await _sentences.takeAfterDelete(ref, id)
+            : const <CaptureCandidateRow>[];
         await _follow(mark, owner);
         _changed(day);
         return RecordChangeAnswer(
           RecordChange.done,
-          undo: () => _undo(mark, jid, ref),
+          undo: () => _undo(mark, jid, ref, said),
         );
       }),
     );
@@ -124,6 +134,7 @@ class SavedMoneyChange {
     FinanceFollowMark mark,
     String journalId,
     String ref,
+    List<CaptureCandidateRow> said,
   ) => AccountSwitchBarrier.hold(
     () => RecordErasureHook.guard([mark.id], () async {
       final gate = JournaledWriters.current;
@@ -135,7 +146,13 @@ class SavedMoneyChange {
       // spending did not follow yet: it goes only when they do.
       final owed = (await _journal.follows(now)).any((m) => m.id == mark.id);
       if (!owed) await _journal.markFollow(mark, now);
-      final r = await gate.undo(journalId, ownerRef: now.ref);
+      final r = await _sentences.bringBack(
+        said,
+        () => gate.undo(journalId, ownerRef: now.ref),
+        owner: ref,
+        entryId: mark.id,
+        stands: () async => await _store.standing(ref, mark.id) != null,
+      );
       switch (r.status) {
         case UndoStatus.undone:
         case UndoStatus.duplicate:
