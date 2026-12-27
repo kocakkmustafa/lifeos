@@ -176,6 +176,7 @@ class Run:
         if self.moment is None:
             self.start(clients)
         answers = [(p.communicate()[0].strip(), p.returncode) for p in clients + [self.watcher]]
+        self.ended_early = sum(code == 0 for _, code in answers[:-1])
         if not may_fail:
             broken = [text for text, code in answers if code]
             self.check(not broken, f"every client ended normally {broken[:1]}")
@@ -343,6 +344,10 @@ class Run:
                    f"ramp: held and spent stay within {budget} while it runs (most {peak_used}) and after it ({used})")
 
     # The interruptions ----------------------------------------------------------------------
+    HELD = ("select count(*) from ai_gateway_private.requests r join load_probe.log l on l.request = r.request_id"
+            " where l.shape = 'crash' and l.worker between 9 and 11 and r.state = 'pending'"
+            " and r.count_estimate_tokens is not null")
+
     def cut(self):
         """Six clients lose their connection while the provider works."""
         self.policy()
@@ -368,35 +373,59 @@ class Run:
         """The server process dies under load and starts again."""
         self.policy()
         self.go("crash", 20)
-        clients = [self.ai("crash", w, 70 + w, 20, 0.05, 0.3) for w in range(1, 9)]
-        clients += [self.sync("crash", 80 + w, 120 + w // 2, 200, 0.02) for w in range(4)]
+        endless = 1_000_000  # Nobody finishes: only the death of the server ends a client.
+        clients = [self.ai("crash", w, 70 + w, endless, 0.05, 0.3) for w in range(1, 9)]
+        # Three calls whose provider never answers: they are open at the death however late it comes. The short
+        # calls above are all between two requests again and again, so one seen open may be settled a moment later.
+        clients += [self.ai("crash", w, 70 + w, 1, 0, 3600) for w in range(9, 12)]
+        clients += [self.sync("crash", 80 + w, 120 + w // 2, endless, 0.02) for w in range(4)]
         self.start(clients)
-        # The process dies while a call runs: not before one is open and a write is stored, so the end state has something to show.
-        seen_open = self.db.sql(f"select pg_sleep_until('{self.moment}'::timestamptz + interval '2.5 seconds');"
-                                "do $$ begin for i in 1..1000 loop exit when exists (select 1 from ai_gateway_private.requests"
-                                " where state = 'pending') and exists (select 1 from load_probe.log where shape = 'crash'"
-                                " and outcome = 'stored'); perform pg_sleep(0.02); end loop; end $$;"
-                                "select count(*) from ai_gateway_private.requests where state = 'pending'")
+        # The server itself says when: the three are open, and calls were settled and writes stored beside them.
+        ready = (f"({self.HELD}) = 3"
+                 " and (select count(*) from load_probe.log where shape = 'crash' and settled) >= 8"
+                 " and (select count(*) from load_probe.log where shape = 'crash' and outcome = 'stored') >= 8")
+        self.db.sql("do $$ declare stop_at timestamptz := clock_timestamp() + interval '120 seconds'; begin"
+                    f" while clock_timestamp() < stop_at loop exit when {ready};"
+                    " perform pg_sleep(0.02); end loop; end $$")
+        # None of the three can go back, so this second look says why the wait ended.
+        self.check(self.db.sql(f"select {ready}") == "t", "crash: the moment to kill came within 120 seconds")
         subprocess.run([self.db.tools / "pg_ctl", "-D", self.db.dir / "pg", "-m", "immediate", "stop"],
                        env=self.db.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         self.finish(clients, may_fail=True)
         self.db.start()
+        self.check(self.ended_early == 0, f"crash: every client was at work when the server died ({self.ended_early} had ended)")
         self.heard_is_kept(at_most=True)
         seen = self.counts("crash")
         open_now = int(self.db.sql("select count(*) from ai_gateway_private.requests where state = 'pending'"))
-        writes = seen.get(("sync", "stored"), (0, 0))[0]
-        self.check(open_now > 0 and writes > 0, f"crash: the server died with {open_now} requests open (seen just before: {seen_open.split()[-1]}) and after {writes} writes")
+        held = int(self.db.sql(self.HELD))
+        settled, writes = seen.get(("ai", "reserved"), (0, 0))[1], seen.get(("sync", "stored"), (0, 0))[0]
+        self.check(held == 3 and open_now >= 3 and settled >= 8 and writes >= 8,
+                   f"crash: the server died with {open_now} requests open (the {held} of 3 held ones among them),"
+                   f" after {settled} settled and {writes} writes")
         wrong = self.books()
         self.check(not wrong, f"crash: client and server agree after the restart {wrong[:3]}")
-        closed = self.close_left_open()
-        self.check(closed == open_now and not self.books(), f"crash: {closed} left open are closed, the books close")
+        left = self.db.sql("select string_agg(quote_literal(request_id), ',') from ai_gateway_private.requests where state = 'pending'")
+        closed, again = self.close_left_open(), self.close_left_open()
+        # A call the provider may have been paid for is charged its estimate; one that died before that costs nothing.
+        charged, freed = (int(n) for n in self.db.sql(
+            "select count(*) filter (where state = 'uncertain' and count_estimate_tokens is not null and cost_nano_usd = reserved_nano_usd)"
+            " || ' ' || count(*) filter (where state = 'released' and count_estimate_tokens is null and cost_nano_usd = 0)"
+            f" from ai_gateway_private.requests where request_id in ({left or 'null'})").split())
+        held_paid = int(self.db.sql(
+            "select count(*) from ai_gateway_private.requests r join load_probe.log l on l.request = r.request_id"
+            " where l.shape = 'crash' and l.worker between 9 and 11 and r.state = 'uncertain'"
+            " and r.cost_nano_usd = r.reserved_nano_usd"))
+        self.check(held_paid == 3, f"crash: each of the 3 held ones is charged its estimate ({held_paid})")
+        self.check(closed == open_now == charged + freed and charged >= 3 and again == 0 and not self.books(),
+                   f"crash: {closed} left open are closed ({charged} charged the estimate, {freed} never sent and free),"
+                   f" {again} closed a second time, the books close")
         self.report["crash"] = {"counts_before_crash": {f"{k} {o}": n for (k, o), (n, _) in sorted(seen.items())},
                                 "left_open": open_now, "closed_later": closed}
 
 
 def prepare(db):
     db.sql(PROBE)
-    accounts = list(range(1, 9)) + list(range(21, 34)) + list(range(41, 51)) + list(range(60, 67)) + list(range(71, 79))
+    accounts = list(range(1, 9)) + list(range(21, 34)) + list(range(41, 51)) + list(range(60, 67)) + list(range(71, 82))
     records = list(range(100, 102)) + [110] + list(range(120, 122))
     db.sql("".join(
         f"insert into auth.users(id,email,created_at) values ('{u}','load{n}@example.test',now() - interval '1 day');"

@@ -97,8 +97,9 @@ yolunu (ayır, tahmin, sağlayıcı yerine bekleme, kapat) ve şifreli eşitleme
 Üç biçim: `steady` (sınırların çok altında, hiçbir şey reddedilmez), `spike` (aynı anda, toplam açık istek sınırının üstünde:
 fazlası belgelenmiş yanıtla reddedilir, sınırdan fazla açık istek olmaz; çağrısı süren bir hesabın ikinci isteğine ayrıca bir kez bilerek 3 saniyelik bekleme söylendiği görülür), `ramp` (istemciler tek tek katılır, günün bütçesi
 dolunca fazlası reddedilir, bütçe aşılmaz). İki kesinti: `cut` (bağlantı sağlayıcı beklerken kopar; açık istekler kapatma
-işiyle bir kez, tahminiyle ücretlenir) ve `crash` (sunucu süreci yük altında öldürülür ve yeniden başlar; istemcinin duyduğu
-ile sunucunun tuttuğu uyuşur, defterler sıfırda kapanır). Sayılar ve son durumlarla yargılanır, sürelerle değil; süreler ve
+işiyle bir kez, tahminiyle ücretlenir) ve `crash` (sunucu süreci yük altında öldürülür ve yeniden başlar; öldürme anını bir
+bekleme süresi değil sunucunun kendisi söyler: üç çağrı açık tutulur, yanında kapanan çağrılar ve yazımlar görülmüştür; istemcinin
+duyduğu ile sunucunun tuttuğu uyuşur, açık kalan her çağrı bir kez kapanır, defterler sıfırda kapanır). Sayılar ve son durumlarla yargılanır, sürelerle değil; süreler ve
 kuyruk tepesi `--report <dosya>` ile ayrıca, **SENTETİK** diye yazılır (bu makine, uydurma hesaplar, sağlayıcı yok): barındırılan
 hizmetin ölçümü değildir. Ağır iştir: elle koşarken `agir-is-kilidi calistir --` ile. `ci_local_extra.sh sql` içinde koşar.
 
