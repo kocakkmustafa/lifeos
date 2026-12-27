@@ -73,7 +73,7 @@ class TrackerDto {
   }
 
   Tracker toLocal() {
-    final updatedAt = _parseIso(updatedAtIso);
+    final updatedAt = plainVersionTime(updatedAtIso);
     final createdAt = _parseIso(createdAtIso, fallback: updatedAt);
     final valueTypeEnum = _valueTypeFromDb(valueType);
     return Tracker(
@@ -165,10 +165,11 @@ class TrackerEntryDto {
   }
 
   TrackerEntry toLocal() {
-    final updatedAt = _parseIso(updatedAtIso);
+    final updatedAt = plainVersionTime(updatedAtIso);
     final createdAt = _parseIso(createdAtIso, fallback: updatedAt);
     final occurredAt = _parseDate(occurredAtIso) ?? DateTime.now();
-    final entryDate = _parseDate(entryDateIso) ??
+    final entryDate =
+        _parseDate(entryDateIso) ??
         DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
     return TrackerEntry(
       id: id,
@@ -190,14 +191,46 @@ class TrackerEntryDto {
 
 int _parseIso(String? value, {int fallback = 0}) {
   if (value == null) return fallback;
-  final dt = DateTime.tryParse(value);
-  if (dt == null) return fallback;
-  return dt.millisecondsSinceEpoch;
+  return _parseDate(value)?.millisecondsSinceEpoch ?? fallback;
 }
 
+/// The time of a plain version (L2-133). The apps stored the clock on the wall
+/// of the phone without its zone ([_iso]), and the server keeps that as UTC. No
+/// phone knows the zone it was written in, so it counts from the first moment
+/// this clock was seen anywhere (UTC+14): on every phone the same time, never
+/// later than an edit or a deletion that was made after it.
+int plainVersionTime(String? value) {
+  final t = value == null ? null : DateTime.tryParse(value);
+  if (t == null) return 0;
+  final wall = t.isUtc
+      ? t
+      : DateTime.utc(
+          t.year,
+          t.month,
+          t.day,
+          t.hour,
+          t.minute,
+          t.second,
+          t.millisecond,
+        );
+  return wall.subtract(const Duration(hours: 14)).millisecondsSinceEpoch;
+}
+
+/// When something happened, for the eye: the clock on the wall as that of this
+/// phone.
 DateTime? _parseDate(String? value) {
-  if (value == null) return null;
-  return DateTime.tryParse(value);
+  final t = value == null ? null : DateTime.tryParse(value);
+  if (t == null || !t.isUtc) return t;
+  return DateTime(
+    t.year,
+    t.month,
+    t.day,
+    t.hour,
+    t.minute,
+    t.second,
+    t.millisecond,
+    t.microsecond,
+  );
 }
 
 String _iso(int epochMs) =>

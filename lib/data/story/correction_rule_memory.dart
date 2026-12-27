@@ -21,6 +21,7 @@ class PersonalMetaCorrectionRuleStore implements CorrectionRuleStore {
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
     this.isOpen = _boxOpen,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
 
   /// [PersonalMetaBox.read]; tests give their own.
@@ -32,6 +33,9 @@ class PersonalMetaCorrectionRuleStore implements CorrectionRuleStore {
   /// Closed, a read gives nothing and a write would replace every rule: no
   /// change runs then.
   final bool Function() isOpen;
+
+  /// Asked when the box is closed; false = it does not open now.
+  final Future<bool> Function() ensureOpen;
 
   static bool _boxOpen() => Hive.isBoxOpen(PersonalMetaBox.boxName);
 
@@ -47,7 +51,7 @@ class PersonalMetaCorrectionRuleStore implements CorrectionRuleStore {
   @override
   Future<List<CorrectionRule>> rules(String ownerRef) async {
     await _queue; // a change in flight is read after it stands
-    if (!isOpen()) return const [];
+    if (!isOpen() && !await ensureOpen()) return const [];
     return [
       for (final v in _stored(storyScopeOf(ownerRef)).values)
         if (CorrectionRule.fromJson(v) case final r?)
@@ -66,7 +70,9 @@ class PersonalMetaCorrectionRuleStore implements CorrectionRuleStore {
   Future<void> _change(String ownerRef, void Function(Map<String, Object?>) f) {
     final scope = storyScopeOf(ownerRef);
     final done = _queue.then((_) async {
-      if (!isOpen()) throw StateError('Personal meta box is not open.');
+      if (!isOpen() && !await ensureOpen()) {
+        throw StateError('Personal meta box is not open.');
+      }
       final rows = _stored(scope);
       f(rows);
       await write({correctionRulesKey: rows}, scope: scope);

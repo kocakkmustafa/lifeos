@@ -255,14 +255,20 @@ python3 -I "$ROOT/tool/tests/test_sync_root_claim_owner.py" || fail=$((fail + 1)
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_keep_format.py" || fail=$((fail + 1))
 # L2-130: the stored amount of an account and the limit on it, side by side.
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_usage_quota.py" || fail=$((fail + 1))
+# L2-133: how much plain sync data is stored encrypted, and a removal that only rehearses.
+python3 -I "$ROOT/tool/tests/test_plain_sync_data_state.py" || fail=$((fail + 1))
 # L2-140: the retention job passes over rows a second session holds and takes them next time.
 python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
 # L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.
 python3 -I "$ROOT/tool/tests/test_server_record_retention_alarm.py" || fail=$((fail + 1))
 # L2-006: an older form of the tracker tables and a fresh build end alike, no row lost.
 python3 -I "$ROOT/tool/tests/test_tracker_forms.py" || fail=$((fail + 1))
+# L2-220a: marks of the first month only with consent, gone with it; the way back; each protection counts.
+python3 -I "$ROOT/tool/tests/test_usage_counts.py" || fail=$((fail + 1))
 # L2-223: the stop switch in separate sessions, after a restart, and its way back.
 python3 -I "$ROOT/tool/tests/test_service_stop.py" || fail=$((fail + 1))
+# L2-211: one letter to many people: one mail each, nobody twice, no address in the log.
+python3 -I "$ROOT/tool/tests/test_write_to_many.py" || fail=$((fail + 1))
 # L2-223: the table of rights per function is what the code gives (docs/SERVER_RIGHTS.md).
 python3 -I "$ROOT/tool/tests/test_server_rights.py" || fail=$((fail + 1))
 

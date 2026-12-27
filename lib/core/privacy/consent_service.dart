@@ -424,7 +424,11 @@ class ConsentService {
     // Kapıyı kapatan DELETE'i bekletmemek için ondan sonra.
     if (account != null) {
       final recorded = await _sendDecisions(account);
-      if (purpose == ConsentPurpose.externalAccess) serverOk = recorded;
+      // R5 too: what was counted goes only with the record on the server.
+      if (purpose == ConsentPurpose.externalAccess ||
+          purpose == ConsentPurpose.usageCount) {
+        serverOk = recorded;
+      }
     }
     final outcome = !local.saved
         ? ConsentOutcome.withdrawnUnsaved
@@ -460,6 +464,8 @@ class ConsentService {
         case ConsentPurpose.externalAccess:
           if (slow && !enabled) await effects.externalWithdrawn();
         case ConsentPurpose.aiTransfer:
+        // R5: the server removes the marks with the withdrawal record.
+        case ConsentPurpose.usageCount:
           break;
       }
     } catch (_) {
@@ -732,5 +738,12 @@ class ConsentService {
     final synced = await _reconcile(account);
     await _sendDecisions(account);
     return synced;
+  }
+
+  /// Brings the signed-in account's decisions to the server's record; true
+  /// when it has them. No call when they are there already.
+  Future<bool> sendDecisions() async {
+    final account = accountId();
+    return account != null && await _sendDecisions(account);
   }
 }

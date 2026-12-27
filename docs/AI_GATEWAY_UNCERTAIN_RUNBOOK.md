@@ -4,7 +4,7 @@ Audience: the backend operator. Running any step below against production is an 
 
 An `uncertain` request is one where the provider outcome is unknown (timeout, lost response). Its estimated reserve stays charged and it stops new requests of that account, only of that account and for at most ten minutes. See `docs/AI_GATEWAY.md` for the model.
 
-All calls use the `service_role` key from a trusted backend shell. `anon` and `authenticated` cannot call any of them.
+All calls use the `service_role` key from a trusted backend shell. The owner of the database can run the same lines in the SQL editor. `:'name'` is a value of `psql`; in the editor write the value itself in quotes. `anon` and `authenticated` cannot call any of them.
 
 ## 1. Read the queue
 

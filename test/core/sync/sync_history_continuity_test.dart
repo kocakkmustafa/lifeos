@@ -1437,6 +1437,9 @@ void main() {
         'lastSyncAtEpochMs': now
             .subtract(const Duration(days: 60))
             .millisecondsSinceEpoch,
+        'syncRunAtEpochMs': now
+            .subtract(const Duration(days: 60))
+            .millisecondsSinceEpoch,
       });
       await serve([441, 442, 443]);
       dropAfter(2);
@@ -1822,6 +1825,9 @@ void main() {
       'lastSyncAtEpochMs': DateTime.now()
           .subtract(longAgo)
           .millisecondsSinceEpoch,
+      'syncRunAtEpochMs': DateTime.now()
+          .subtract(longAgo)
+          .millisecondsSinceEpoch,
     });
     DateTime beforeCursor() =>
         DateTime.now().subtract(const Duration(days: 90));
@@ -2018,6 +2024,9 @@ void main() {
           'lastSyncAtEpochMs': DateTime.now()
               .subtract(const Duration(days: 29))
               .millisecondsSinceEpoch,
+          'syncRunAtEpochMs': DateTime.now()
+              .subtract(const Duration(days: 29))
+              .millisecondsSinceEpoch,
         });
         await seedLocal(
           409,
@@ -2069,6 +2078,9 @@ void main() {
       await HiveService.updateScopedMeta({
         'encryptedSyncEnabled': true,
         'lastSyncAtEpochMs': DateTime.now()
+            .subtract(const Duration(days: 1))
+            .millisecondsSinceEpoch,
+        'syncRunAtEpochMs': DateTime.now()
             .subtract(const Duration(days: 1))
             .millisecondsSinceEpoch,
       });
@@ -2129,6 +2141,9 @@ void main() {
       await HiveService.updateScopedMeta({
         'encryptedSyncEnabled': true,
         'lastSyncAtEpochMs': DateTime.now()
+            .subtract(const Duration(days: 60))
+            .millisecondsSinceEpoch,
+        'syncRunAtEpochMs': DateTime.now()
             .subtract(const Duration(days: 60))
             .millisecondsSinceEpoch,
       });
@@ -2268,6 +2283,9 @@ void main() {
           'lastSyncAtEpochMs': DateTime.now()
               .subtract(const Duration(days: 60))
               .millisecondsSinceEpoch,
+          'syncRunAtEpochMs': DateTime.now()
+              .subtract(const Duration(days: 60))
+              .millisecondsSinceEpoch,
         });
         final old = TrackerDto.fromRow({
           'id': _tracker,
@@ -2342,6 +2360,9 @@ void main() {
         await HiveService.updateScopedMeta({
           'encryptedSyncEnabled': true,
           'lastSyncAtEpochMs': DateTime.now()
+              .subtract(const Duration(days: 60))
+              .millisecondsSinceEpoch,
+          'syncRunAtEpochMs': DateTime.now()
               .subtract(const Duration(days: 60))
               .millisecondsSinceEpoch,
         });

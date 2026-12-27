@@ -3,6 +3,7 @@
 library;
 
 import 'package:lifeos/application/sources/mindsera_adapter.dart';
+import 'package:lifeos/application/sources/stoic_adapter.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
 
-const List<SourceAdapter> adapters158 = [MindseraAdapter()];
+const List<SourceAdapter> adapters158 = [MindseraAdapter(), StoicAdapter()];

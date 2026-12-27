@@ -18,6 +18,7 @@ class ExperimentStore {
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
     this.isOpen = _boxOpen,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
 
   /// [PersonalMetaBox.read]; tests give their own.
@@ -28,6 +29,10 @@ class ExperimentStore {
 
   /// Whether the box is open; closed = no experiment.
   final bool Function() isOpen;
+
+  /// Before a stop: it needs no earlier reading, so a closed box is opened
+  /// first and the stop is never refused as unread.
+  final Future<bool> Function() ensureOpen;
 
   static bool _boxOpen() => Hive.isBoxOpen(PersonalMetaBox.boxName);
 
@@ -47,6 +52,8 @@ class ExperimentStore {
       write({experimentsKey: plan.toStored()}, scope: scope);
 
   /// Stops the experiment of [scope]: nothing of it is kept.
-  Future<void> stop({required String scope}) =>
-      write({experimentsKey: const <String, Object>{}}, scope: scope);
+  Future<void> stop({required String scope}) async {
+    if (!isOpen()) await ensureOpen();
+    await write({experimentsKey: const <String, Object>{}}, scope: scope);
+  }
 }

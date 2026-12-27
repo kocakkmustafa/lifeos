@@ -148,6 +148,20 @@ class PersonalMetaBox {
     return _open();
   }
 
+  /// Opens the box when that is safe and says whether it is open now. Never
+  /// throws. Runs at every start and after an erase, also on a phone that has
+  /// no such box yet: many stores read at once and only ask whether the box is
+  /// open. A store calls it again when it finds the box closed.
+  static Future<bool> ensureOpen() async {
+    if (Hive.isBoxOpen(boxName)) return true;
+    try {
+      await store.open();
+    } catch (e) {
+      debugPrint('PersonalMetaBox: not open: ${e.runtimeType}');
+    }
+    return Hive.isBoxOpen(boxName);
+  }
+
   static Future<Box<dynamic>> _open() =>
       EncryptedBoxOpener.open<dynamic>(boxName);
 
@@ -180,6 +194,10 @@ class PersonalMetaBox {
   /// olan anahtar yeniden yazılmaz. Anahtar yoksa ya da kutu şifreli kayıtlı
   /// değilse fırlatır (hiçbir şey yazılmaz).
   /// Kişisel anahtarlar [scope]'a (varsayılan: çağrı anındaki kapsam) yazılır.
+  ///
+  /// Kutu çağrı anında kapalıysa çağıran kutudaki değeri görmemiştir: başka
+  /// bir değer varsa üzerine yazılmaz, fırlatır. Kutu artık açıktır; yeniden
+  /// okuyup yazan başarır.
   static Future<void> write(Map<String, dynamic> data, {String? scope}) async {
     final owner = scope ?? ScopeService.currentScope();
     (int, bool) state() => (OwnedBox.moves.value, OwnedBox.ownsBare(owner));
@@ -204,6 +222,16 @@ class PersonalMetaBox {
     final box = await _open();
     if (!await EncryptedBoxOpener.isCommitted(boxName)) {
       throw StateError('Personal meta box is not encrypted; nothing written.');
+    }
+    if (!open) {
+      for (final e in entries.entries) {
+        final stored = personalKeys.contains(e.key)
+            ? store.get(owner, e.key)
+            : box.get(e.key);
+        if (stored != null && !_deepEq(stored, e.value)) {
+          throw StateError('Personal meta was not read; nothing written.');
+        }
+      }
     }
     var wrote = false;
     for (final e in entries.entries) {

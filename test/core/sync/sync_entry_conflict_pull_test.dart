@@ -18,6 +18,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -201,6 +202,8 @@ void main() {
     'encryptedSyncEnabled': true,
     'lastSyncUserId': 'user-a',
     'lastSyncAtEpochMs': now + at,
+    // An encrypted run ended here: no copies of an older app are left (L2-133).
+    kSyncRunAtMetaKey: now + at,
   });
 
   Future<Row> sealed(

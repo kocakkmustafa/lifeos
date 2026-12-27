@@ -23,6 +23,9 @@ BEGIN
     -- Client RPCs. Each body binds the caller through auth.uid().
     ('authenticated', 'public.erase_tracker_records(uuid[],uuid[],uuid[])'),
     ('authenticated', 'public.consent_record(uuid,jsonb)'),
+    -- L2-220a: one mark of the first month for the caller's own account, only
+    -- while its consent to counting is on; no content.
+    ('authenticated', 'public.usage_mark(uuid,text,date)'),
     ('authenticated', 'public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text)'),
     ('authenticated', 'public.mcp_refresh(text,text[],text,text)'),
     ('authenticated', 'public.mcp_revoke(text)'),

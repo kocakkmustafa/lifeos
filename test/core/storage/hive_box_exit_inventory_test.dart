@@ -97,7 +97,7 @@ const Map<String, String> _plainExceptions = {
       'auth_e2e_user_exception_test.dart sabitler) ve gerçek kimlik '
       'taşımaz: gerekçeli sistem istisnası. Hesap kapsamlı kalanlar tür '
       'gerekçesiyle (kod okunarak): `syncEnabled`, `encryptedSyncEnabled`, '
-      '`trackerErasurePending` bool; `lastSyncAtEpochMs`, '
+      '`trackerErasurePending`, `syncOldCopiesTimed` bool; `lastSyncAtEpochMs`, '
       '`syncQuotaBlockedAtEpochMs`, `syncRunAtEpochMs` (son eksiksiz '
       'eşitlemenin saati) zaman damgası; `encryptedPullAfter` yarıda '
       'kalan çekimin sunucu sıra sayısı, `encryptedPullRefused` onun tür '

@@ -298,7 +298,9 @@ void main() {
 
   test('off: the list file holds the Mindsera adapter with release off; the '
       'live registry gives none while the switch is off', () {
-    expect([for (final a in adapters158) a.sourceId], [kMindseraSourceId]);
+    expect([
+      for (final a in adapters158) a.sourceId,
+    ], contains(kMindseraSourceId));
     expect(adapters158.every((a) => a.release == KindRelease.off), isTrue);
     expect(Sources.live().byId(kMindseraSourceId), isNull);
   });

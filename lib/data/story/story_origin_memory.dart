@@ -31,6 +31,7 @@ class PersonalMetaOriginStore implements StoryOriginStore {
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
     this.isOpen = _boxOpen,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
 
   /// [PersonalMetaBox.read]; tests give their own.
@@ -42,6 +43,9 @@ class PersonalMetaOriginStore implements StoryOriginStore {
   /// Whether the box is open. Closed, a read gives nothing and a write after
   /// it would replace every entry: no change runs then.
   final bool Function() isOpen;
+
+  /// Asked when the box is closed; false = it does not open now.
+  final Future<bool> Function() ensureOpen;
 
   static bool _boxOpen() => Hive.isBoxOpen(PersonalMetaBox.boxName);
 
@@ -79,7 +83,9 @@ class PersonalMetaOriginStore implements StoryOriginStore {
   ) {
     final scope = storyScopeOf(ownerRef);
     final done = _queue.then((_) async {
-      if (!isOpen()) throw StateError('Personal meta box is not open.');
+      if (!isOpen() && !await ensureOpen()) {
+        throw StateError('Personal meta box is not open.');
+      }
       final (stories, refs) = _stored(scope);
       if (!f(stories, refs)) return;
       // A story no entry points at any more goes with its last entry.
@@ -130,6 +136,7 @@ class PersonalMetaOriginStore implements StoryOriginStore {
   @override
   Future<StoryOriginRef?> of(String ownerRef, String journalId) async {
     await _queue;
+    if (!isOpen()) await ensureOpen();
     final (stories, refs) = _stored(storyScopeOf(ownerRef));
     final r = refs[journalId];
     final story = r == null ? null : stories[r['input']];
