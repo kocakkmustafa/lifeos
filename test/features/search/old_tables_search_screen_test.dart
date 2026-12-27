@@ -333,6 +333,12 @@ void main() {
       tester.element(find.byType(RecordSearchView, skipOffstage: false)),
     );
     container.read(appRefreshProvider.notifier).bump();
+    // The view is built without the record while it is read.
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('record-delete'), skipOffstage: false),
+      findsNothing,
+    );
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('record-delete-yes')));
     await settle(tester);

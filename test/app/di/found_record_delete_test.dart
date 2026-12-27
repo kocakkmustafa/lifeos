@@ -1240,6 +1240,29 @@ void main() {
     expect(await repo.cellById('mood:$dayKey'), isNull);
   });
 
+  test('the words of one capture go for a delete made elsewhere, never with '
+      'another account in front', () async {
+    await tell('markete 85 lira verdim');
+    await tell('eczaneye 40 lira verdim');
+    final id = (await h.db.select(h.db.financeTransactions).get())
+        .singleWhere((t) => t.amount == 85)
+        .id;
+    final a = owner();
+    final account = ScopeService.currentUserId();
+    ScopeService.setCurrentUserId('user-z');
+    expect(await deletes().forgetCapture(id, owner: a), isFalse);
+    expect(await captures(), hasLength(2));
+    // The id of another account's entry names nothing here.
+    expect(await deletes().forgetCapture(id, owner: owner()), isTrue);
+    expect(await captures(), hasLength(2));
+    ScopeService.setCurrentUserId(account);
+    expect(await deletes().forgetCapture(id, owner: a), isTrue);
+    expect(await captures(), ['eczaneye 40 lira verdim']);
+    expect(await deletes().forgetCapture(id, owner: a), isTrue, reason: 'none');
+    // Only the words: the entry itself is the caller's.
+    expect(await h.db.select(h.db.financeTransactions).get(), hasLength(2));
+  });
+
   test('gratitude lines of an older form do not come back', () async {
     await HiveService.writeAppMeta({HealthEntryStore.adoptedByKey: 'user-a'});
     await const GratitudeJournalStore().writeDay(dayKey, ['güneş', '', '']);

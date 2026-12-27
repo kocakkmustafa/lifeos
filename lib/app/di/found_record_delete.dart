@@ -162,6 +162,27 @@ class FoundRecordDelete {
         }
       });
 
+  /// The words of the capture that the entry [entryId] of [owner] came from
+  /// go now. For a delete made elsewhere, once its undo is over: after this
+  /// the entry can only come back without them. True when they are gone or
+  /// there were none; false when it is not [owner]'s turn or they could not
+  /// be removed, so that the caller asks again.
+  Future<bool> forgetCapture(String entryId, {required String owner}) =>
+      AccountSwitchBarrier.hold(() async {
+        if (RecordErasureHook.currentOwnerRef() != owner) return false;
+        try {
+          if (await _captureOf(entryId) case final String told) {
+            await _ref
+                .read(captureEraseStoresProvider)
+                .removeCandidate(told, owner);
+          }
+          return true;
+        } catch (e) {
+          debugPrint('found_record_capture: ${e.runtimeType}');
+          return false;
+        }
+      });
+
   static DateTime _date(int day) =>
       DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100);
 
