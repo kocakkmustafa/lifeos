@@ -177,7 +177,7 @@ class _Hero extends ConsumerWidget {
       for (final d in dims.take(3))
         LifeHeroStat(
           healthDimensionLabel(l10n, d),
-          (uhi!.adjustedSubScores[d] ?? 0).toInt().toString(),
+          '${uhi!.scoreOf(d) ?? '—'}',
         ),
     ];
 

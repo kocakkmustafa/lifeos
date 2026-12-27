@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 import 'package:lifeos/features/health/domain/services/health_insights_service.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
 import 'package:lifeos/features/health/presentation/widgets/health_detail_parts.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -22,6 +25,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
     final s = LifeStrings.of(context);
     final p = LifePalette.of(context);
     final insightsAsync = ref.watch(healthInsightsProvider);
+    final uhi = ref.watch(uhiV2Provider).valueIfRead;
 
     return LifeScreenScaffold(
       title: l10n.healthAnalyticsScreenTitle,
@@ -49,7 +53,7 @@ class HealthAnalyticsScreen extends ConsumerWidget {
                 ),
               )
             else
-              ..._sections(context, insights, l10n, s),
+              ..._sections(insights, uhi, l10n, s),
             const SizedBox(height: 20),
             LifeChatLink(label: s.chatAsk),
             const SizedBox(height: 12),
@@ -62,8 +66,8 @@ class HealthAnalyticsScreen extends ConsumerWidget {
   }
 
   List<Widget> _sections(
-    BuildContext context,
     List<HealthInsight> insights,
+    UHIv2Result? uhi,
     AppLocalizations l10n,
     LifeStrings s,
   ) {
@@ -82,6 +86,11 @@ class HealthAnalyticsScreen extends ConsumerWidget {
           (i) => i.id.contains('nutrition') || i.id.contains('cardiometabolic'),
         )
         .toList();
+    // "None detected" is said only of what was scored.
+    String none(String text, List<HealthDimension> of) =>
+        of.any((d) => uhi?.scoreOf(d) != null)
+        ? text
+        : l10n.lifeTrendNotEnoughData;
     return [
       LifeHeroCard(
         label: s.analysisHeroLabel,
@@ -91,13 +100,18 @@ class HealthAnalyticsScreen extends ConsumerWidget {
       const SizedBox(height: 16),
       _Section(
         title: l10n.healthAnalyticsPerformanceTitle,
-        emptyText: l10n.healthAnalyticsNoPerformanceIssues,
+        emptyText: none(l10n.healthAnalyticsNoPerformanceIssues, const [
+          HealthDimension.fitness,
+          HealthDimension.strength,
+        ]),
         items: training,
       ),
       const SizedBox(height: 16),
       _Section(
         title: l10n.healthAnalyticsDeficiencyTitle,
-        emptyText: l10n.healthAnalyticsNoDeficiencies,
+        emptyText: none(l10n.healthAnalyticsNoDeficiencies, const [
+          HealthDimension.nutrition,
+        ]),
         items: nutrition,
       ),
     ];

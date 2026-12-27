@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/exports/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/lifecenter/domain/services/alignment_compute_service.dart';
 import 'package:lifeos/features/lifecenter/presentation/alignment_suggestion_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_saglik.dart';
 import 'package:lifeos/shared/design/life_strings_varlik_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -29,6 +31,8 @@ class LifeCenterScreen extends ConsumerWidget {
     final alignment = ref.watch(alignmentScoreProvider(date));
     final entries = ref.watch(lifeCenterEntriesProvider(date));
     final score = alignment.score;
+    double? of(AlignmentArea area, double value) =>
+        alignment.noData.contains(area) ? null : value;
     final suggestion = alignmentSuggestionText(l10n, alignment.suggestion);
 
     return LifeScreenScaffold(
@@ -52,23 +56,27 @@ class LifeCenterScreen extends ConsumerWidget {
               children: [
                 _AreaRow(
                   label: l10n.lifeCenterScoreHealth,
-                  value: alignment.healthScore,
+                  value: of(AlignmentArea.health, alignment.healthScore),
                 ),
                 _AreaRow(
-                  label: l10n.lifeCenterScoreSleep,
-                  value: alignment.sleepScore,
+                  // Time asleep of the time in bed, not how long the night was.
+                  label: '${l10n.lifeCenterScoreSleep} · ${s.sleepEfficiency}',
+                  value: of(AlignmentArea.sleep, alignment.sleepScore),
                 ),
                 _AreaRow(
                   label: l10n.lifeCenterScoreFinance,
-                  value: alignment.financeScore,
+                  value: of(AlignmentArea.finance, alignment.financeScore),
                 ),
                 _AreaRow(
                   label: l10n.lifeCenterScoreEducation,
-                  value: alignment.educationScore,
+                  value: of(AlignmentArea.education, alignment.educationScore),
                 ),
                 _AreaRow(
                   label: l10n.lifeCenterScoreLifeCenter,
-                  value: alignment.lifeCenterScore,
+                  value: of(
+                    AlignmentArea.lifeCenter,
+                    alignment.lifeCenterScore,
+                  ),
                   last: true,
                 ),
               ],
@@ -112,14 +120,19 @@ class LifeCenterScreen extends ConsumerWidget {
 /// ve büyük yazıda etiket/yüzde alt alta sarar.
 class _AreaRow extends StatelessWidget {
   final String label;
-  final double value;
+
+  /// Null: nothing was recorded, so there is no number and no bar.
+  final double? value;
   final bool last;
   const _AreaRow({required this.label, required this.value, this.last = false});
 
   @override
   Widget build(BuildContext context) {
     final p = LifePalette.of(context);
-    final pct = (value.clamp(0.0, 1.0) * 100).round();
+    final value = this.value;
+    final text = value == null
+        ? '—'
+        : lifePercent((value.clamp(0.0, 1.0) * 100).round());
     return Padding(
       padding: EdgeInsets.only(bottom: last ? 0 : 14),
       child: Column(
@@ -132,15 +145,17 @@ class _AreaRow extends StatelessWidget {
             children: [
               Text(label, style: LifeType.body(context)),
               Text(
-                lifePercent(pct),
+                text,
                 style: LifeType.numInline(
                   context,
                 ).copyWith(color: p.inkSecondary, fontWeight: FontWeight.w600),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          LifeBar(value: value, semanticLabel: '$label ${lifePercent(pct)}'),
+          if (value != null) ...[
+            const SizedBox(height: 8),
+            LifeBar(value: value, semanticLabel: '$label $text'),
+          ],
         ],
       ),
     );

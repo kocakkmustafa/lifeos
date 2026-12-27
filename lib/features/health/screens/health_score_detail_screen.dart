@@ -212,7 +212,7 @@ class _DimRow extends StatelessWidget {
                 ),
               ),
               Text(
-                adjusted.toInt().toString(),
+                '${uhi.scoreOf(dim) ?? '—'}',
                 style: LifeType.numInline(
                   context,
                 ).copyWith(fontWeight: FontWeight.w600),
@@ -222,7 +222,7 @@ class _DimRow extends StatelessWidget {
           const SizedBox(height: 6),
           LifeBar(
             value: (adjusted / 100).clamp(0.0, 1.0),
-            semanticLabel: '$label ${adjusted.toInt()}',
+            semanticLabel: '$label ${uhi.scoreOf(dim) ?? '—'}',
           ),
           const SizedBox(height: 6),
           Text(
