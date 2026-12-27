@@ -64,6 +64,9 @@ const _ownerAware = {
   // screens read the rows.
   'lib/data/sources/saved_movements.dart':
       "OwnedRows.condition('finance_transactions', scope)",
+  // L2-067: only reads the movements told of a thing; the query names the
+  // owner and leaves deleted rows out.
+  'lib/data/sources/thing_costs_source.dart': 't.ownerRef.equals(owner)',
   // L2-093: only reads, for the search; the query names the owner and leaves
   // deleted rows out.
   'lib/data/sources/old_entries_search_source.dart':

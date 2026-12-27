@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/domain/recurring_service.dart';
+import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/finance_a_parts.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
@@ -271,7 +273,11 @@ class _GoalsCard extends ConsumerWidget {
     final ratio = g.targetAmount <= 0 ? 0.0 : g.currentAmount / g.targetAmount;
     return Consumer(
       builder: (context, ref, _) {
-        final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+        final profile = ref.watch(currencySymbolProvider).value ?? r'$';
+        // A goal keeps the currency it was told in.
+        final symbol = g.currencyTold
+            ? CurrencyService.symbol(g.currency)
+            : profile;
         final eta = finGoalEta(g, now);
         final text = g.targetAmount - g.currentAmount <= 0
             ? s.finEtaDone
@@ -303,8 +309,9 @@ class _LastMonthCard extends ConsumerWidget {
     }
     final now = DateTime.now();
     final prev = DateTime(now.year, now.month - 1);
-    final entries = sum.prevMonthByCategory.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final entries = foldUntoldCategories(
+      sum.prevMonthByCategory,
+    ).entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     final top = entries.take(3).toList();
     final max = top.first.value <= 0 ? 1.0 : top.first.value;
     return Column(
@@ -320,7 +327,7 @@ class _LastMonthCard extends ConsumerWidget {
           rows: [
             for (var i = 0; i < top.length; i++)
               FinRow(
-                title: top[i].key,
+                title: finCategory(context, top[i].key),
                 value: formatFinanceMoney(top[i].value, symbol: symbol),
                 bar: top[i].value / max,
                 divider: i != top.length - 1,
@@ -352,7 +359,10 @@ class _ReflectionCard extends ConsumerWidget {
         tag: s.finReflectTag,
         text: s.finReflectText(
           formatFinanceMoney(data.total, symbol: symbol),
-          data.topCategory ?? '—',
+          switch (data.topCategory) {
+            final top? => finCategory(context, top),
+            null => '—',
+          },
         ),
       ),
     );

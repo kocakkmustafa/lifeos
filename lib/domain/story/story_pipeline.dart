@@ -251,16 +251,31 @@ List<StripItem> proposeStory(
         itemId = '$base:$n';
       }
     }
+    // The id stays the place of the first words, whatever is shown first.
+    final shown = _led(g, input);
     items.add(
       _itemOf(
         itemId,
-        [for (final f in g) StripAlternative(f.proposal, input)],
-        first.kind,
+        [for (final f in shown) StripAlternative(f.proposal, input)],
+        shown.first.kind,
         ctx,
       ),
     );
   }
   return items;
+}
+
+/// The readings of one item in the order they are shown ([KindLeads]).
+List<_Found> _led(List<_Found> g, StoryInput input) {
+  final first = g.first.proposal;
+  final lead = g.indexWhere(
+    (f) =>
+        f.row == null &&
+        f.kind is KindLeads &&
+        (f.kind as KindLeads).leads(f.proposal, first, input),
+  );
+  if (lead <= 0 || !first.fields.any((f) => f.asked)) return g;
+  return [g[lead], ...g.take(lead), ...g.skip(lead + 1)];
 }
 
 /// Builds an item with the shown alternative checked and validated.

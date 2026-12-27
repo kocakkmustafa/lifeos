@@ -20,7 +20,7 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | expense | typed | 3/3 +1 | 3/3 +1 | 3/3 +1 | 0/3 +1 | 3/3 +4 | 3/3 +1 | 0/3 | 3/3 +2 | 3/3 +2 | 0/3 | 0/3 +1 | 3/3 +2 | 0/3 | 3/3 +2 |
 | expense | mixed | 0/1 +1 | 0/1 +1 | 0/0 +2 | · | 0/0 +2 | 0/0 +2 | · | 0/0 +2 | 0/0 +2 | · | · | 0/0 +3 | · | 0/0 +2 |
-| measure | typed | 3/3 +1 | 3/3 +1 | 1/3 | 2/3 | 2/3 | 2/3 | 2/3 | 0/3 | 1/3 | 1/3 | 2/3 | 1/3 | 2/3 | 2/3 |
+| measure | typed | 3/3 | 3/3 | 1/3 | 2/3 | 2/3 | 2/3 | 2/3 | 0/3 | 1/3 | 1/3 | 2/3 | 1/3 | 2/3 | 2/3 |
 | measure | mixed | · | 0/0 +1 | · | · | · | · | · | · | · | · | · | · | · | · |
 | asset | typed | 1/2 | 2/2 | 1/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
 | asset | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
@@ -30,7 +30,7 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 | category | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | tracker_plan | typed | 1/2 | 2/2 | 2/2 +1 | 0/2 | 0/2 | 2/2 +1 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 2/2 +1 | 0/2 | 0/2 |
 | tracker_plan | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| finance_rule | typed | 1/2 | 1/2 | 1/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| finance_rule | typed | 2/2 | 2/2 | 1/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
 | finance_rule | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | finance_budget | typed | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
 | finance_budget | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
@@ -77,8 +77,8 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 
 | language | samples | right | right % (95 % interval) | proposals | wrong or extra proposals |
 |---|---|---|---|---|---|
-| tr | 46 | 31 | 67.4 (53.0–79.1) | 37 | 10 |
-| en | 46 | 34 | 73.9 (59.7–84.4) | 40 | 8 |
+| tr | 46 | 32 | 69.6 (55.2–80.9) | 37 | 9 |
+| en | 46 | 35 | 76.1 (62.1–86.1) | 40 | 7 |
 | es | 52 | 22 | 42.3 (29.9–55.8) | 24 | 7 |
 | pt-BR | 52 | 12 | 23.1 (13.7–36.1) | 5 | 2 |
 | de | 52 | 18 | 34.6 (23.2–48.2) | 27 | 14 |
@@ -98,9 +98,9 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 
 | language | path | proposals | wrong | wrong % (95 % interval) |
 |---|---|---|---|---|
-| tr | typed | 36 | 9 | 25.0 (13.8–41.1) |
+| tr | typed | 36 | 8 | 22.2 (11.7–38.1) |
 | tr | mixed | 1 | 1 | 100.0 (20.7–100.0) |
-| en | typed | 37 | 5 | 13.5 (5.9–28.0) |
+| en | typed | 37 | 4 | 10.8 (4.3–24.7) |
 | en | mixed | 3 | 3 | 100.0 (43.8–100.0) |
 | es | typed | 22 | 5 | 22.7 (10.1–43.4) |
 | es | mixed | 2 | 2 | 100.0 (34.2–100.0) |
@@ -127,12 +127,11 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 | zh-Hans | typed | 7 | 2 | 28.6 (8.2–64.1) |
 | zh-Hans | mixed | 2 | 2 | 100.0 (34.2–100.0) |
 
-## Open failures (498 of 716)
+## Open failures (496 of 716)
 
 - `tr-asset-1` (typed): "Yeni bir buzdolabı aldım, 2 yıl garantili" · expected asset · got task
 - `tr-tracker-2` (typed): "Kitap sayfası için bir takip aç, birim sayfa" · expected tracker · got nothing
 - `tr-tracker_plan-1` (typed): "Okuma için haftalık plan: bir kitap bitir" · expected tracker_plan · got task
-- `tr-finance_rule-2` (typed): "Starbucks harcamalarını bundan sonra kahve kategorisine yaz" · expected finance_rule · got measure
 - `tr-finance_goal-2` (typed): "Yeni bilgisayar hedefi: 40.000 lira" · expected finance_goal · got nothing
 - `tr-finance_subscription-2` (typed): "Spotify'a aylık 99 lira ödüyorum, her ayın 5'inde" · expected finance_subscription · got expense
 - `tr-study-2` (typed): "Bugün 2 saat matematik çalıştım" · expected study · got nothing
@@ -146,7 +145,6 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 - `tr-mixed-7` (mixed): "Kahveye 60 değil 65 TL vermişim" · expected expense · got nothing
 - `en-tracker-2` (typed): "Start a tracker for pages read, unit pages" · expected tracker · got task
 - `en-category-2` (typed): "Add a yoga category" · expected category · got workout
-- `en-finance_rule-1` (typed): "Always put Starbucks under coffee" · expected finance_rule · got measure
 - `en-finance_goal-2` (typed): "New laptop goal: 1,500 dollars" · expected finance_goal · got nothing
 - `en-finance_subscription-2` (typed): "I pay 9.99 a month for Spotify, on the 5th" · expected finance_subscription · got nothing
 - `en-workout-2` (typed): "Did 3 sets of 10 squats at the gym" · expected workout · got routine

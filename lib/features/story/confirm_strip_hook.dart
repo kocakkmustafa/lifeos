@@ -70,7 +70,10 @@ StoryRoutedHook confirmStripHook({
   );
   final taken = {
     for (final i in items)
-      if (i.proposal.partIndex >= 0) i.proposal.partIndex,
+      if (i.proposal.partIndex >= 0) ...{
+        i.proposal.partIndex,
+        ...i.proposal.moreParts,
+      },
   };
   if (taken.isEmpty) return null;
   return StoryTaken(untakenText(routed, taken) ?? '', taken);

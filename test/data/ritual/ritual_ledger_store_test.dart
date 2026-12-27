@@ -140,6 +140,31 @@ void main() {
     },
   );
 
+  test('a closed box is opened first, once per need, and then read', () async {
+    boxes['a'] = {
+      ritualDaysKey: {'off': true, 'days': <String, dynamic>{}},
+    };
+    open = false;
+    var asked = 0;
+    final l = PersonalMetaRitualLedger(
+      read: ({String? scope}) => {...?boxes[scope]},
+      write: (data, {String? scope}) async =>
+          (boxes[scope!] ??= {}).addAll(data),
+      isOpen: () => open,
+      ensureOpen: () async {
+        asked++;
+        return open = true;
+      },
+    );
+    expect(await l.isOff('acct:a'), isTrue);
+    expect(await l.isOff('acct:a'), isTrue);
+    expect(asked, 1);
+    open = false;
+    await l.setOff('acct:a', false);
+    expect(await l.isOff('acct:a'), isFalse);
+    expect(asked, 2);
+  });
+
   test('a stored value of another shape reads as nothing', () async {
     boxes['a'] = {
       ritualDaysKey: {
