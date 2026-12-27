@@ -32,7 +32,7 @@ Closes #
 
 <!-- Bu PR'ın doğru çalıştığını nasıl doğruladın? -->
 
-- [ ] `flutter analyze` → 0 error
+- [ ] `flutter analyze --fatal-warnings --no-fatal-infos` → temiz
 - [ ] `flutter test` → tüm yeşil
 - [ ] Lokal smoke test: …
 - [ ] (UI değişikliği varsa) ekran görüntüleri ekledim

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/app/di/found_record_delete.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
@@ -204,18 +205,10 @@ class RecordSearchView extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  // r7: where it stands in the app, one tap away.
-                  if (searchHitPlace(hit.ref, hit.day) case final String place)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: LifeChip(
-                        key: const ValueKey('record-open-place'),
-                        label: l10n.searchRecordOpenPlace,
-                        icon: Icons.open_in_new,
-                        selected: false,
-                        onTap: () => context.push(place),
-                      ),
-                    ),
+                  // Where it is listed and can be changed, one tap away.
+                  if (searchHitPlace(hit.ref) case final String place)
+                    _OpenPlace(id: id, place: place),
+                  _DeleteRecord(id: id, hit: hit),
                   for (final entity in hit.entities)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -234,6 +227,145 @@ class RecordSearchView extends ConsumerWidget {
                     ),
                 ],
         ),
+      ),
+    );
+  }
+}
+
+/// Opens the screen that lists the record.
+class _OpenPlace extends ConsumerStatefulWidget {
+  const _OpenPlace({required this.id, required this.place});
+
+  final String id;
+  final String place;
+
+  @override
+  ConsumerState<_OpenPlace> createState() => _OpenPlaceState();
+}
+
+class _OpenPlaceState extends ConsumerState<_OpenPlace> {
+  bool _busy = false;
+
+  /// Reads the record once more: deleted in the meantime, the view says so
+  /// and no screen without it is opened. Back from there it is read again:
+  /// it may have been changed or deleted.
+  Future<void> _go() async {
+    if (_busy) return;
+    _busy = true;
+    final container = ProviderScope.containerOf(context, listen: false);
+    void again() => container
+      ..invalidate(openedRecordProvider(widget.id))
+      ..invalidate(recordHitsProvider);
+    try {
+      final there = await ref.refresh(openedRecordProvider(widget.id).future);
+      if (there == null || !mounted) return;
+      await context.push(widget.place);
+      again();
+    } catch (_) {
+      // Not readable now: the view shows it, nothing is opened.
+      again();
+    } finally {
+      _busy = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: LifeChip(
+      key: const ValueKey('record-open-place'),
+      label: AppLocalizations.of(context)!.searchRecordOpenPlace,
+      icon: Icons.open_in_new,
+      selected: false,
+      onTap: _go,
+    ),
+  );
+}
+
+/// Deletes the opened record after a question; nothing where the app cannot
+/// take this one record alone.
+class _DeleteRecord extends ConsumerStatefulWidget {
+  const _DeleteRecord({required this.id, required this.hit});
+
+  final String id;
+  final SearchHit hit;
+
+  @override
+  ConsumerState<_DeleteRecord> createState() => _DeleteRecordState();
+}
+
+class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
+  bool _busy = false;
+
+  Future<void> _delete() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final hit = widget.hit;
+    // The owner the record is shown under, not the one after the question.
+    final owner = ref.read(searchOwnerProvider).owner;
+    setState(() => _busy = true);
+    try {
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: Text(l10n.financeDeleteConfirmTitle),
+          content: Text(
+            FoundRecordDelete.takesMore(hit)
+                ? l10n.assetsDeleteConfirmBody
+                : l10n.financeDeleteConfirmBody,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(d).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              key: const ValueKey('record-delete-yes'),
+              onPressed: () => Navigator.of(d).pop(true),
+              child: Text(l10n.delete),
+            ),
+          ],
+        ),
+      );
+      if (yes != true || !mounted) return;
+      final result = await ref
+          .read(foundRecordDeleteProvider)
+          .delete(hit, owner: owner);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(switch (result) {
+            FoundDeleteResult.deleted => l10n.chatDeletedOk,
+            FoundDeleteResult.gone => l10n.searchRecordGone,
+            FoundDeleteResult.unfinished => l10n.chatEraseUnfinished,
+            FoundDeleteResult.notDone => l10n.storyHistoryNotDone,
+          }),
+        ),
+      );
+      // Back to the hits, which are asked again.
+      if (mounted && result == FoundDeleteResult.deleted && router.canPop()) {
+        router.pop();
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(foundRecordDeletableProvider(widget.id)).asData?.value !=
+        true) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: LifeChip(
+        key: const ValueKey('record-delete'),
+        label: AppLocalizations.of(context)!.delete,
+        icon: Icons.delete_outline,
+        selected: false,
+        onTap: _delete,
       ),
     );
   }
