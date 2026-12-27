@@ -25,7 +25,7 @@ class ResyncBackupStore {
   /// Eski (1.6.x) yer: `app_meta.scopes[<kapsam>][legacyMetaKey]`.
   static const String legacyMetaKey = 'syncResyncBackup';
 
-  static Future<Box<dynamic>> _open() =>
+  static Future<Box<dynamic>> open() =>
       EncryptedBoxOpener.open<dynamic>(boxName);
 
   /// Eşzamanlı okuma (Ayarlar satırı). Yeni kutuda geçerli kapsamın kaydı
@@ -74,7 +74,7 @@ class ResyncBackupStore {
         await Hive.boxExists(boxName)) {
       throw StateError('Resync backup box is unregistered; nothing written.');
     }
-    final box = await _open();
+    final box = await open();
     // Defterde şifreli kayıtlı değilse (açıcı anahtarı alamadı) yazılmaz.
     if (!await EncryptedBoxOpener.isCommitted(boxName)) {
       throw StateError('Resync backup box is not encrypted; nothing written.');
@@ -100,7 +100,7 @@ class ResyncBackupStore {
         throw const HiveWipeIncomplete(1);
       }
     }
-    final box = await _open();
+    final box = await open();
     if (!box.containsKey(scope)) return 0;
     await box.delete(scope);
     await box.compact();
@@ -135,7 +135,7 @@ class ResyncBackupStore {
     // sessizce siler.
     final registered = await EncryptedBoxOpener.isCommitted(boxName);
     if (!registered && legacy.isEmpty) return;
-    final box = await _open();
+    final box = await open();
     // Açıcı anahtarı alamadıysa kutuyu düz açmıştır: hiçbir şey yazılmaz.
     if (!await EncryptedBoxOpener.isCommitted(boxName)) return;
     for (final e in legacy.entries) {

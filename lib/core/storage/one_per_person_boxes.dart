@@ -36,12 +36,12 @@ abstract final class OnePerPersonBoxes {
     await attempt(
       Hive.boxExists(TodayFocusBox.boxName),
       TodayFocusBox.boxName,
-      () => EncryptedBoxOpener.open<dynamic>(TodayFocusBox.boxName),
+      TodayFocusBox.open,
     );
     await attempt(
       Hive.boxExists(ResyncBackupStore.boxName),
       ResyncBackupStore.boxName,
-      () => EncryptedBoxOpener.open<dynamic>(ResyncBackupStore.boxName),
+      ResyncBackupStore.open,
     );
     await attempt(
       Hive.boxExists(HiveService.restoreIntentBoxName),

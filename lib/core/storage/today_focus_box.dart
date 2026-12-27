@@ -25,7 +25,7 @@ class TodayFocusBox {
   /// Eski (1.6.x) yer: `app_meta.scopes[<kapsam>][legacyMetaKey]`.
   static const String legacyMetaKey = 'todayFocusAreas';
 
-  static Future<Box<dynamic>> _open() =>
+  static Future<Box<dynamic>> open() =>
       EncryptedBoxOpener.open<dynamic>(boxName);
 
   /// Eşzamanlı okuma: yeni kutuda geçerli kapsamın kaydı varsa o; yoksa
@@ -49,7 +49,7 @@ class TodayFocusBox {
         await Hive.boxExists(boxName)) {
       throw StateError('Today focus box is unregistered; nothing written.');
     }
-    final box = await _open();
+    final box = await open();
     if (!await EncryptedBoxOpener.isCommitted(boxName)) {
       throw StateError('Today focus box is not encrypted; nothing written.');
     }
@@ -103,7 +103,7 @@ class TodayFocusBox {
     };
     final registered = await EncryptedBoxOpener.isCommitted(boxName);
     if (!registered && legacy.isEmpty) return;
-    final box = await _open();
+    final box = await open();
     if (!await EncryptedBoxOpener.isCommitted(boxName)) return;
     for (final e in legacy.entries) {
       // Liste olmayan değer bilgi taşımaz (okuma zaten boş küme verir).
