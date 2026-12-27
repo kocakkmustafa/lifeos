@@ -99,15 +99,15 @@ class _Undoable extends FoundRecordDelete {
   bool back = true;
   final undone = <(String, String)>[];
   @override
-  String? get undoable => 'j-1';
+  bool undoable(SearchHit hit) => true;
   @override
   Future<FoundDeleteResult> delete(
     SearchHit hit, {
     required String owner,
   }) async => FoundDeleteResult.deleted;
   @override
-  Future<bool> undo(String journalId, {required String owner}) async {
-    undone.add((journalId, owner));
+  Future<bool> undo(SearchHit hit, {required String owner}) async {
+    undone.add((hit.ref, owner));
     return back;
   }
 }
@@ -342,7 +342,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('Geri al'));
       await settle(tester);
-      expect(deletes.undone, [('j-1', 'acct:a')]);
+      expect(deletes.undone, [('table:subscriptions:s-1', 'acct:a')]);
       deletes.undone.clear();
       expect(find.text('Geri alındı'), back ? findsOneWidget : findsNothing);
       ScaffoldMessenger.of(
@@ -350,6 +350,18 @@ void main() {
       ).clearSnackBars();
       await settle(tester);
     }
+    // The offer goes by itself.
+    await type(tester, 'netflix');
+    await tester.tap(find.byKey(hit));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete-yes')));
+    await settle(tester);
+    expect(find.text('Geri al'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Geri al'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

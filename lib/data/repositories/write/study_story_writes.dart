@@ -254,6 +254,17 @@ class StudyStoryWrites {
     return log == null || course == null ? null : (log, course);
   }
 
+  /// Whether the course of the owner's session [logId], itself deleted or
+  /// not, stands.
+  Future<bool> courseStandsOf(OwnerAtWrite owner, String logId) async {
+    final log = await (selectOf(
+      _db,
+      owner,
+      _db.studyDailyLogs,
+    )..where((t) => t.id.equals(logId))).getSingleOrNull();
+    return log != null && await _standingCourse(owner, log.courseId) != null;
+  }
+
   Future<CourseData?> _standingCourse(OwnerAtWrite owner, String id) =>
       (selectOf(_db, owner, _db.courses)
             ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))

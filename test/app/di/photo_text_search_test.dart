@@ -205,6 +205,9 @@ void main() {
     return (n, kept);
   }
 
+  /// The record the last [delete] took.
+  late SearchHit deleted;
+
   Future<FoundDeleteResult> delete(String ref) async {
     final hit = await index().open(
       ref,
@@ -214,6 +217,7 @@ void main() {
     expect(hit, isNotNull, reason: ref);
     final deletes = container.read(foundRecordDeleteProvider);
     expect(await deletes.offered(hit!), isTrue, reason: ref);
+    deleted = hit;
     return deletes.delete(hit, owner: owner());
   }
 
@@ -254,10 +258,10 @@ void main() {
   }
 
   /// The undo the app offers right after the delete.
-  Future<void> undoDelete() async {
+  Future<void> undoDelete({bool back = true}) async {
     final deletes = container.read(foundRecordDeleteProvider);
-    expect(deletes.undoable, isNotNull);
-    expect(await deletes.undo(deletes.undoable!, owner: owner()), isTrue);
+    expect(deletes.undoable(deleted), isTrue);
+    expect(await deletes.undo(deleted, owner: owner()), back);
   }
 
   test('the health entries are among the places looked at', () {
@@ -436,12 +440,31 @@ void main() {
       await send([_study], text: await readPhoto());
       expect(await delete(await sessionRef()), FoundDeleteResult.deleted);
       final deletes = container.read(foundRecordDeleteProvider);
-      final id = deletes.undoable!;
+      expect(deletes.undoable(deleted), isTrue);
       final a = owner();
       ScopeService.setCurrentUserId('user-b');
-      expect(await deletes.undo(id, owner: a), isFalse);
-      expect(await deletes.undo(id, owner: owner()), isFalse);
+      expect(await deletes.undo(deleted, owner: a), isFalse);
+      expect(await deletes.undo(deleted, owner: owner()), isFalse);
       expect(await courseStands(), isFalse);
+    });
+
+    test('deleted after its session: the session does not come back '
+        'under it', () async {
+      await container
+          .read(coursesRepositoryProvider)
+          .upsertCourse(name: 'Hat', type: 'course', startDate: _dayKey);
+      await send([_study], text: await readPhoto());
+      expect(await delete(await sessionRef()), FoundDeleteResult.deleted);
+      final session = deleted;
+      final course = (await h.db.select(h.db.courses).get()).single;
+      expect(
+        await delete('table:courses:${course.id}'),
+        FoundDeleteResult.deleted,
+      );
+      deleted = session;
+      await undoDelete(back: false);
+      expect(await places(), isEmpty);
+      expect(await find(_word), isEmpty);
     });
 
     test('stays after the person changed it', () async {
