@@ -67,7 +67,7 @@ class MindfulnessTemplates {
   static final _fourSevenEight = const PresetTemplate(
     id: '4_7_8_breathing',
     title: '4-7-8 Nefes (Dr. Weil)',
-    subtitle: 'Uyku başlatıcı · 60 saniye',
+    subtitle: 'Uyku başlatıcı · yaklaşık 75 saniye',
     description:
         '4 sn nefes al, 7 sn tut, 8 sn ver. 4 tekrar = 1 set. Yatakta '
         'uyumadan önce.',
@@ -76,7 +76,7 @@ class MindfulnessTemplates {
     icon: Icons.bedtime_outlined,
     domain: TemplateDomain.breathing,
     difficulty: TemplateDifficulty.beginner,
-    duration: '60 saniye',
+    duration: 'yaklaşık 75 saniye',
     metadata: {'inhale': 4, 'hold': 7, 'exhale': 8, 'cycles': 4},
     evidence: EvidenceCard(
       level: EvidenceLevel.preliminary,

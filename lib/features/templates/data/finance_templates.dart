@@ -68,7 +68,7 @@ class FinanceTemplates {
       TemplateItem(
         name: '%20 Tasarruf + Borç',
         detail: 'Acil fon → yatırım → borç ödeme',
-        note: 'Yüksek faizli borç varsa, tasarruf %50 → borç gitsin.',
+        note: 'Yüksek faizli borcun varsa bu tasarruf payının yarısını borca ayır.',
       ),
     ],
   );
@@ -766,7 +766,7 @@ class FinanceTemplates {
     ),
     items: [
       TemplateItem(name: 'Yıllık gider', detail: '₺50-100 bin'),
-      TemplateItem(name: 'Hedef portföy', detail: '₺1,5M-₺2,5M'),
+      TemplateItem(name: 'Hedef portföy', detail: '₺1,25M-₺2,5M'),
       TemplateItem(name: 'Yaşam', detail: 'Küçük ev, eski araba, ev yemeği'),
       TemplateItem(name: 'Tasarruf oranı', detail: '%60-70'),
     ],

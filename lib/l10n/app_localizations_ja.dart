@@ -4646,7 +4646,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscCancel => 'キャンセル';
 
   @override
-  String get miscProgramAbandonConfirm => 'やめる';
+  String get miscProgramAbandonConfirm => '終了する';
 
   @override
   String miscProgramStoppedSnack(Object name) {
@@ -19235,7 +19235,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthReadCancelled => '読み込みを取り消しました。何も保持していません。';
 
   @override
-  String get healthForgetTitle => 'このソースを忘れますか？';
+  String get healthForgetTitle => 'このソースを削除しますか？';
 
   @override
   String get healthForgetStays => '残るもの：すでに保存した記録。';

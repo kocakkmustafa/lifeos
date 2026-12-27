@@ -6454,7 +6454,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryUnanswered =>
-      'Bez odpowiedzi: pamięć niczego się z tej kategorii nie uczy, dopóki jej nie włączysz.';
+      'Bez odpowiedzi: nic się stąd nie uczy, dopóki tego nie włączysz.';
 
   @override
   String get settingsMemoryReset => 'Resetuj pamięć';
@@ -11715,7 +11715,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Twoje dane nadal są na tym telefonie. Zwolnij miejsce lub odczekaj chwilę, a potem spróbuj ponownie. Jeśli problem się powtarza, skontaktuj się z pomocą techniczną.';
+      'Twoje dane nadal są na tym telefonie. Zwolnij miejsce lub odczekaj chwilę, a potem spróbuj ponownie. Jeśli problem się powtarza, skontaktuj się z pomocą.';
 
   @override
   String get sysRecoveryResetUnfinished =>
@@ -11723,16 +11723,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sysRecoveryFaultPersists =>
-      'Aplikacja nie mogła otworzyć Twoich danych przy kilku uruchomieniach. Dane nadal są na tym telefonie. Najpierw uruchom telefon ponownie, zaktualizuj aplikację i spróbuj jeszcze raz. Jeśli to nie pomoże, skontaktuj się z pomocą techniczną albo zresetuj dane i zacznij od nowa.';
+      'Aplikacja nie mogła otworzyć Twoich danych przy kilku uruchomieniach. Dane nadal są na tym telefonie. Najpierw uruchom telefon ponownie, zaktualizuj aplikację i spróbuj jeszcze raz. Jeśli to nie pomoże, skontaktuj się z pomocą albo zresetuj dane i zacznij od nowa.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
-    return 'Twoje dane nadal są na tym telefonie, ale ich klucz zabezpieczeń nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nNa starym telefonie zaktualizuj aplikację i utwórz plik przenoszenia za pomocą „$feature” w Ustawieniach. Możesz też skonfigurować ten telefon ponownie z zaszyfrowanej kopii zapasowej z komputera.\n\nJeśli nie masz już starego telefonu, tych danych nie można otworzyć. Możesz zresetować aplikację i zacząć od nowa.';
+    return 'Twoje dane nadal są na tym telefonie, ale ich klucz zabezpieczeń nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nNa starym telefonie zaktualizuj aplikację i utwórz plik przenoszenia za pomocą „$feature” w Ustawieniach. Możesz też skonfigurować ten telefon ponownie z zaszyfrowanej kopii zapasowej z komputera.\n\nJeśli stary telefon nie jest już dostępny, tych danych nie można otworzyć. Możesz zresetować aplikację i zacząć od nowa.';
   }
 
   @override
   String sysRecoveryKeyMissingBodyAndroid(String feature) {
-    return 'Twoje dane nadal są na tym telefonie, ale ich klucz zabezpieczeń nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nNa starym telefonie zaktualizuj aplikację i utwórz plik przenoszenia za pomocą „$feature” w Ustawieniach.\n\nJeśli nie masz już starego telefonu, tych danych nie można otworzyć. Możesz zresetować aplikację i zacząć od nowa.';
+    return 'Twoje dane nadal są na tym telefonie, ale ich klucz zabezpieczeń nie został przeniesiony razem z nimi podczas tworzenia kopii zapasowej lub zmiany telefonu.\n\nNa starym telefonie zaktualizuj aplikację i utwórz plik przenoszenia za pomocą „$feature” w Ustawieniach.\n\nJeśli stary telefon nie jest już dostępny, tych danych nie można otworzyć. Możesz zresetować aplikację i zacząć od nowa.';
   }
 
   @override
@@ -12527,7 +12527,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String unitDaysShort(String value) {
-    return '$value d.';
+    return '$value d';
   }
 
   @override
@@ -14150,7 +14150,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mcpAccessLog => 'Dziennik dostępu';
 
   @override
-  String get mcpAccessLogEmpty => 'Nie było jeszcze dostępu.';
+  String get mcpAccessLogEmpty => 'Brak dostępu.';
 
   @override
   String mcpAccessEntry(String tool, String category, int count) {
@@ -14384,7 +14384,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get xferExportIntro =>
-      'Zostanie utworzony zaszyfrowany plik z Twoimi danymi oraz kod. Przenieś plik na nowy telefon i tam wpisz kod. Nic nie opuści tego telefonu, dopóki nie udostępnisz pliku.';
+      'Zostanie utworzony zaszyfrowany plik z Twoimi danymi oraz kod. Przenieś plik na nowy telefon i tam wpisz kod. Nic nie opuści tego telefonu, dopóki plik nie zostanie udostępniony.';
 
   @override
   String get xferExportCreate => 'Utwórz plik przenoszenia';
@@ -15232,7 +15232,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get lifeStringsPatternsTag => 'Wzorzec';
 
   @override
-  String get lifeStringsInsightTag => 'Wniosek';
+  String get lifeStringsInsightTag => 'Spostrzeżenie';
 
   @override
   String get lifeStringsSuggestionTag => 'Sugestia';
@@ -16257,7 +16257,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'Pomaga nam sprawdzić, czy LifeOS przydaje się w pierwszym miesiącu. Na nasz serwer trafiają tylko cztery znaczniki: Twój pierwszy zapisany wpis i to, czy otwierasz aplikację ponownie następnego dnia, w dniach od 7 do 13 i w dniach od 30 do 36, każdy z tygodniem Twojego początku i dniem, w którym do nas dotarł. Są powiązane z Twoim kontem i przechowywane najwyżej 90 dni. Liczymy Cię tylko wtedy, gdy zezwolisz na to najpóźniej w dniu pierwszego wpisu. Bez treści, bez kwot, bez danych o zdrowiu. Gdy to wyłączysz, wysłane znaczniki zostaną usunięte, gdy aplikacja następnym razem połączy się z naszym serwerem, a ty będziesz na swoim koncie, i to konto nie będzie już liczone. Aplikacja działa tak samo w obu przypadkach.';
+      'Pomaga nam sprawdzić, czy LifeOS przydaje się w pierwszym miesiącu. Na nasz serwer trafiają tylko cztery znaczniki: Twój pierwszy zapisany wpis i to, czy otwierasz aplikację ponownie następnego dnia, w dniach od 7 do 13 i w dniach od 30 do 36, każdy z tygodniem Twojego początku i dniem, w którym do nas dotarł. Są powiązane z Twoim kontem i przechowywane najwyżej 90 dni. Liczymy Cię tylko wtedy, gdy zezwolisz na to najpóźniej w dniu pierwszego wpisu. Bez treści, bez kwot, bez danych o zdrowiu. Gdy to wyłączysz, wysłane znaczniki zostaną usunięte, gdy aplikacja następnym razem połączy się z naszym serwerem, a Ty będziesz na swoim koncie, i to konto nie będzie już liczone. Aplikacja działa tak samo w obu przypadkach.';
 
   @override
   String get consentUsageGrant => 'Zezwól na liczenie';
@@ -16972,11 +16972,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get rk1Lost =>
-      'Jeśli zgubisz kod, ale Twoje dane nadal otwierają się na jednym z Twoich telefonów, utwórz tam nowy kod. Jeśli takiego telefonu też nie masz, nikt nie otworzy Twoich zsynchronizowanych danych, nawet my.';
+      'Jeśli zgubisz kod, ale Twoje dane nadal otwierają się na jednym z używanych telefonów, utwórz tam nowy kod. Jeśli takiego telefonu też nie ma, nikt nie otworzy Twoich zsynchronizowanych danych, nawet my.';
 
   @override
   String get rk1Seen =>
-      'Ktoś mógł zobaczyć Twój stary kod. Nowy kod go zastępuje: tego, co zsynchronizujesz od teraz, stary kod nie otworzy. Przez co najmniej tydzień stary kod razem z logowaniem do konta nadal otwiera to, co zsynchronizowano przed dzisiejszym dniem, dlatego dbaj o bezpieczeństwo logowania. Twoje pozostałe telefony zostają wylogowane i przestają synchronizować, dopóki ponownie ich nie zatwierdzisz. Danych, które ktoś już skopiował, nie da się odebrać.';
+      'Ktoś mógł zobaczyć Twój stary kod. Nowy kod go zastępuje: tego, co zsynchronizujesz od teraz, stary kod nie otworzy. Przez co najmniej tydzień stary kod razem z logowaniem do konta nadal otwiera to, co zsynchronizowano przed dzisiejszym dniem, dlatego dbaj o bezpieczeństwo logowania. Twoje pozostałe telefony zostają wylogowane i przestają synchronizować, dopóki nie zostaną ponownie zatwierdzone. Danych, które ktoś już skopiował, nie da się odebrać.';
 
   @override
   String get rk1Confirm =>
@@ -18297,7 +18297,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get lifeTextFinanceRecordHow =>
-      'Wpisz wydatek lub przychód na czacie, na przykład „640 na zakupy”. Zdjęcie paragonu dodasz przyciskiem + na czacie.';
+      'Wpisz wydatek lub przychód na czacie, na przykład „640 zł na zakupy”. Zdjęcie paragonu dodasz przyciskiem + na czacie.';
 
   @override
   String get lifeTextFinanceRecordPendingTitle => 'Niedokończone wpisy';
@@ -19268,7 +19268,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get weeklySupportIntro =>
-      'Dla każdej wybranej rzeczy Twoje własne wpisy z ostatnich dwóch pełnych tygodni obok siebie. Bez celów i porad; ty decydujesz, co robić.';
+      'Dla każdej wybranej rzeczy Twoje własne wpisy z ostatnich dwóch pełnych tygodni obok siebie. Bez celów i porad; Ty decydujesz, co robić.';
 
   @override
   String get weeklySupportNoneChosen =>
@@ -20068,7 +20068,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthForgetTitle => 'Zapomnieć to źródło?';
 
   @override
-  String get healthForgetStays => 'Zostaje: wpisy, które są już zapisane.';
+  String get healthForgetStays => 'Zostaje: wpisy już zapisane przez Ciebie.';
 
   @override
   String get healthForgetGoes =>

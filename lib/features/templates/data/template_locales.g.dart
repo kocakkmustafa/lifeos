@@ -9,7 +9,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'La respiración lenta con exhalación larga aumenta la actividad parasimpática o vagal.',
     '4_7_8_breathing.description':
         'Inhala 4 s, mantén 7 s y exhala 8 s. 4 repeticiones = 1 serie. En la cama, antes de dormir.',
-    '4_7_8_breathing.duration': '60 segundos',
+    '4_7_8_breathing.duration': 'Unos 75 segundos',
     '4_7_8_breathing.evidence.caveat':
         'El mecanismo calmante de exhalar largo es plausible, pero no hay ensayos independientes que prueben directamente el protocolo 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 s por la nariz',
@@ -22,7 +22,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Repite',
     '4_7_8_breathing.rationale':
         'Exhalar 8 s favorece el predominio parasimpático.',
-    '4_7_8_breathing.subtitle': 'Para iniciar el sueño · 60 segundos',
+    '4_7_8_breathing.subtitle': 'Para iniciar el sueño · unos 75 segundos',
     '4_7_8_breathing.title': 'Respiración 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Las micropausas aumentan energía (d=0.36) y reducen fatiga (d=0.35); el efecto global en el rendimiento no es significativo.',
@@ -1258,7 +1258,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Un colchón pequeño puede agotar rápido el portafolio ante gastos grandes inesperados o alta inflación; a menudo no es posible ajustarse más. En un retiro temprano, 3.25-3.5% es más defendible y exige más capital. Para reducir la fragilidad: retiros flexibles, un colchón de efectivo de 1-2 años, ingresos parciales (Barista FIRE) y un fondo aparte de salud y emergencias.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': 'Gastos anuales',
-    'lean_fire.item.1.detail': '₺1.5M-₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M-₺2.5M',
     'lean_fire.item.1.name': 'Portafolio objetivo',
     'lean_fire.item.2.detail':
         'Una casa pequeña, un auto viejo y cocinar en casa',
@@ -2500,7 +2500,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Respiração lenta com expiração longa aumenta a atividade parassimpática (vagal).',
     '4_7_8_breathing.description':
         'Inspire 4 s, segure 7 s, expire 8 s. 4 repetições = 1 série. Na cama antes de dormir.',
-    '4_7_8_breathing.duration': '60 segundos',
+    '4_7_8_breathing.duration': 'Cerca de 75 segundos',
     '4_7_8_breathing.evidence.caveat':
         'O mecanismo calmante da expiração longa é plausível; porém, não há ECR independente do protocolo específico 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 s pelo nariz',
@@ -2513,7 +2513,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Repita',
     '4_7_8_breathing.rationale':
         'Expiração de 8 s desencadeia domínio parassimpático.',
-    '4_7_8_breathing.subtitle': 'Indução do sono · 60 segundos',
+    '4_7_8_breathing.subtitle': 'Indução do sono · cerca de 75 segundos',
     '4_7_8_breathing.title': 'Respiração 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Micropausas aumentam energia (d=0,36) e reduzem fadiga (d=0,35); efeito no desempenho geral não é significativo.',
@@ -3736,7 +3736,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pouca folga pode esgotar rapidamente a carteira com despesas inesperadas grandes ou inflação alta; muitas vezes não há como apertar o cinto. Na aposentadoria precoce, 3,25-3,5% é mais defensável (= patrimônio maior). Para reduzir a fragilidade: regra flexível de retirada, caixa para 1-2 anos, renda parcial (Barista FIRE), reserva médica/de emergência separada.',
     'lean_fire.item.0.detail': '₺50-100 mil',
     'lean_fire.item.0.name': 'Despesas anuais',
-    'lean_fire.item.1.detail': '₺1,5M-₺2,5M',
+    'lean_fire.item.1.detail': '₺1,25M-₺2,5M',
     'lean_fire.item.1.name': 'Carteira desejada',
     'lean_fire.item.2.detail': 'Casa pequena, carro antigo, comida caseira',
     'lean_fire.item.2.name': 'Estilo de vida',
@@ -4960,7 +4960,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Langsames Atmen mit langer Ausatmung erhöht die parasympathische (vagale) Aktivität.',
     '4_7_8_breathing.description':
         '4 Sek. einatmen, 7 Sek. halten, 8 Sek. ausatmen. 4 Wiederholungen = 1 Satz. Vor dem Einschlafen im Bett.',
-    '4_7_8_breathing.duration': '60 Sekunden',
+    '4_7_8_breathing.duration': 'Etwa 75 Sekunden',
     '4_7_8_breathing.evidence.caveat':
         'Der beruhigende Mechanismus einer langen Ausatmung ist plausibel; eine unabhängige RCT zum konkreten 4-7-8-Protokoll fehlt jedoch.',
     '4_7_8_breathing.item.0.detail': '4 Sek. durch die Nase',
@@ -4973,7 +4973,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Wiederholen',
     '4_7_8_breathing.rationale':
         '8 Sek. Ausatmen lösen eine parasympathische Dominanz aus.',
-    '4_7_8_breathing.subtitle': 'Einschlafhilfe · 60 Sekunden',
+    '4_7_8_breathing.subtitle': 'Einschlafhilfe · etwa 75 Sekunden',
     '4_7_8_breathing.title': '4-7-8-Atmung (Dr. Weil)',
     '52_17.citation.0.finding':
         'Mikropausen steigern Energie (d=0,36) und senken Müdigkeit (d=0,35); der Effekt auf die Gesamtleistung ist nicht signifikant.',
@@ -6215,7 +6215,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ein kleiner Puffer kann das Portfolio bei unerwartet hohen Ausgaben oder hoher Inflation schnell aufbrauchen; weiteres Sparen ist oft unmöglich. Bei frühem Ruhestand sind 3,25–3,5 % besser vertretbar (= größeres Startvermögen). Zur Verringerung der Anfälligkeit: flexible Entnahmeregel, Liquiditätspuffer für 1–2 Jahre, Teilzeiteinkommen (Barista FIRE), separater Gesundheits-/Notfallfonds.',
     'lean_fire.item.0.detail': '₺50.000–100.000',
     'lean_fire.item.0.name': 'Jahresausgaben',
-    'lean_fire.item.1.detail': '₺1,5–2,5 Mio.',
+    'lean_fire.item.1.detail': '₺1,25–2,5 Mio.',
     'lean_fire.item.1.name': 'Zielportfolio',
     'lean_fire.item.2.detail': 'Kleine Wohnung, altes Auto, selbst kochen',
     'lean_fire.item.2.name': 'Lebensstil',
@@ -7456,7 +7456,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'La respiration lente avec expiration prolongée augmente l’activité parasympathique vagale.',
     '4_7_8_breathing.description':
         'Inspirez 4 s, retenez 7 s, expirez 8 s. Quatre répétitions constituent une série. À pratiquer au lit avant le sommeil.',
-    '4_7_8_breathing.duration': '60 secondes',
+    '4_7_8_breathing.duration': 'Environ 75 secondes',
     '4_7_8_breathing.evidence.caveat':
         'Le mécanisme apaisant d’une longue expiration est plausible, mais aucun essai indépendant ne teste directement le protocole 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 s par le nez',
@@ -7469,7 +7469,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Répéter',
     '4_7_8_breathing.rationale':
         'Une expiration de 8 s favorise la dominance parasympathique.',
-    '4_7_8_breathing.subtitle': 'Pour s’endormir · 60 secondes',
+    '4_7_8_breathing.subtitle': 'Pour s’endormir · environ 75 secondes',
     '4_7_8_breathing.title': 'Respiration 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Les micropauses augmentent l’énergie (d=0,36) et réduisent la fatigue (d=0,35), sans effet significatif sur la performance globale.',
@@ -8722,7 +8722,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Une faible réserve peut épuiser rapidement le portefeuille face à une forte dépense imprévue ou à l’inflation ; se serrer la ceinture est souvent impossible. En retraite précoce, 3,25–3,5% est plus défendable, mais demande davantage de capital. Réduisez la fragilité avec des retraits flexibles, 1 à 2 ans de liquidités, un revenu à temps partiel (Barista FIRE) et un fonds santé/urgence distinct.',
     'lean_fire.item.0.detail': '₺50 000–100 000',
     'lean_fire.item.0.name': 'Dépenses annuelles',
-    'lean_fire.item.1.detail': '₺1,5 à ₺2,5 millions',
+    'lean_fire.item.1.detail': '₺1,25 à ₺2,5 millions',
     'lean_fire.item.1.name': 'Portefeuille cible',
     'lean_fire.item.2.detail':
         'Petit logement, ancienne voiture, cuisine maison',
@@ -9975,7 +9975,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
   'ja': <String, String>{
     '4_7_8_breathing.citation.0.finding': '長く吐くゆっくりした呼吸は、副交感神経（迷走神経）の活動を高めます。',
     '4_7_8_breathing.description': '4秒吸い、7秒止め、8秒吐きます。4回で1セット。就寝前、ベッドで行います。',
-    '4_7_8_breathing.duration': '60秒',
+    '4_7_8_breathing.duration': '約75秒',
     '4_7_8_breathing.evidence.caveat':
         '長い呼気の鎮静作用は妥当ですが、特定の4-7-8法を直接検証した独立RCTはありません。',
     '4_7_8_breathing.item.0.detail': '鼻から4秒',
@@ -9987,7 +9987,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4回',
     '4_7_8_breathing.item.3.name': '繰り返す',
     '4_7_8_breathing.rationale': '8秒の呼気が副交感神経優位を促します。',
-    '4_7_8_breathing.subtitle': '眠りへのきっかけ · 60秒',
+    '4_7_8_breathing.subtitle': '眠りへのきっかけ · 約75秒',
     '4_7_8_breathing.title': '4-7-8呼吸法（Dr. Weil）',
     '52_17.citation.0.finding':
         '短い休憩は活力を高め（d=0.36）、疲労を減らします（d=0.35）。全体の成績への効果は有意ではありません。',
@@ -11133,7 +11133,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '余裕が少ないと、想定外の多額の出費や高インフレで資産が急速に尽きることがあります。さらに節約する余地もないことが多くあります。早期退職では3.25～3.5%の方が妥当です（必要資産は増加）。弱さを減らすには、柔軟な取り崩しルール、1～2年分の現金、パート収入（Barista FIRE）、別枠の医療・緊急資金を用意します。',
     'lean_fire.item.0.detail': '₺50～100k',
     'lean_fire.item.0.name': '年間生活費',
-    'lean_fire.item.1.detail': '₺1.5M～₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M～₺2.5M',
     'lean_fire.item.1.name': '目標資産額',
     'lean_fire.item.2.detail': '小さな家、古い車、自炊',
     'lean_fire.item.2.name': 'ライフスタイル',
@@ -12262,7 +12262,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'يزيد التنفس البطيء بزفير طويل نشاط الجهاز نظير الودي (المبهمي).',
     '4_7_8_breathing.description':
         'شهيق 4 ثوانٍ، حبس 7 ثوانٍ، زفير 8 ثوانٍ. 4 تكرارات = مجموعة واحدة. في الفراش قبل النوم.',
-    '4_7_8_breathing.duration': '60 ثانية',
+    '4_7_8_breathing.duration': 'نحو 75 ثانية',
     '4_7_8_breathing.evidence.caveat':
         'آلية تهدئة الزفير الطويل معقولة؛ لكن لا توجد تجربة عشوائية مستقلة تختبر مباشرة بروتوكول 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 ثوانٍ عبر الأنف',
@@ -12275,7 +12275,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'كرّر',
     '4_7_8_breathing.rationale':
         'يحفّز الزفير لمدة 8 ثوانٍ سيطرة الجهاز نظير الودي.',
-    '4_7_8_breathing.subtitle': 'تمهيد للنوم · 60 ثانية',
+    '4_7_8_breathing.subtitle': 'تمهيد للنوم · نحو 75 ثانية',
     '4_7_8_breathing.title': 'تنفّس 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'تزيد الاستراحات الصغيرة الطاقة (d=0.36) وتقلّل الإرهاق (d=0.35)؛ وأثرها في الأداء الإجمالي غير دال.',
@@ -13473,7 +13473,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'قد تستنزف نفقة مفاجئة كبيرة أو تضخّم مرتفع المحفظة سريعًا إذا صغر الاحتياطي؛ وغالبًا لا مجال للتقشّف أكثر. في التقاعد المبكر، 3.25–3.5% أمتن دفاعًا (أي رأسمال أكبر). لتقليل الهشاشة: سحب مرن، واحتياطي نقدي لسنة أو سنتين، ودخل جزئي (Barista FIRE)، وصندوق صحة/طوارئ منفصل.',
     'lean_fire.item.0.detail': '₺50–100 ألف',
     'lean_fire.item.0.name': 'النفقات السنوية',
-    'lean_fire.item.1.detail': '₺1.5–2.5 مليون',
+    'lean_fire.item.1.detail': '₺1.25–2.5 مليون',
     'lean_fire.item.1.name': 'المحفظة المستهدفة',
     'lean_fire.item.2.detail': 'منزل صغير وسيارة قديمة وطبخ منزلي',
     'lean_fire.item.2.name': 'نمط الحياة',
@@ -14673,7 +14673,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'La respirazione lenta con espirazione lunga aumenta l\'attività parasimpatica (vagale).',
     '4_7_8_breathing.description':
         'Inspira 4 sec, trattieni 7 sec, espira 8 sec. 4 ripetizioni = 1 serie. A letto prima di dormire.',
-    '4_7_8_breathing.duration': '60 secondi',
+    '4_7_8_breathing.duration': 'Circa 75 secondi',
     '4_7_8_breathing.evidence.caveat':
         'Il meccanismo calmante dell\'espirazione lunga è plausibile; non esiste però uno studio randomizzato indipendente che testi direttamente il protocollo specifico 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 sec dal naso',
@@ -14686,7 +14686,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Ripeti',
     '4_7_8_breathing.rationale':
         'Un\'espirazione di 8 sec favorisce il predominio parasimpatico.',
-    '4_7_8_breathing.subtitle': 'Per favorire il sonno · 60 secondi',
+    '4_7_8_breathing.subtitle': 'Per favorire il sonno · circa 75 secondi',
     '4_7_8_breathing.title': 'Respirazione 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Le micropause aumentano l\'energia (d=0,36) e riducono la stanchezza (d=0,35); l\'effetto sulle prestazioni complessive non è significativo.',
@@ -15934,7 +15934,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Una riserva bassa può esaurire rapidamente il portafoglio con una grande spesa imprevista o un\'inflazione elevata; spesso non si può stringere ancora la cinghia. Nel pensionamento anticipato, il 3,25-3,5% è più difendibile (= capitale maggiore). Per ridurre la fragilità: prelievi flessibili, riserva liquida di 1-2 anni, reddito a tempo parziale (Barista FIRE), fondo sanitario/di emergenza separato.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': 'Spese annuali',
-    'lean_fire.item.1.detail': '₺1,5M-₺2,5M',
+    'lean_fire.item.1.detail': '₺1,25M-₺2,5M',
     'lean_fire.item.1.name': 'Portafoglio obiettivo',
     'lean_fire.item.2.detail': 'Casa piccola, auto vecchia, cucina in casa',
     'lean_fire.item.2.name': 'Stile di vita',
@@ -17175,7 +17175,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.citation.0.finding': '날숨이 긴 느린 호흡은 부교감신경(미주신경) 활동을 높입니다.',
     '4_7_8_breathing.description':
         '4초 들이쉬고, 7초 멈추고, 8초 내쉽니다. 4회 반복이 1세트입니다. 잠들기 전 침대에서 합니다.',
-    '4_7_8_breathing.duration': '60초',
+    '4_7_8_breathing.duration': '약 75초',
     '4_7_8_breathing.evidence.caveat':
         '긴 날숨이 진정에 도움을 주는 원리는 그럴듯하지만 특정 4-7-8 절차를 직접 시험한 독립 RCT는 없습니다.',
     '4_7_8_breathing.item.0.detail': '코로 4초',
@@ -17187,7 +17187,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4회',
     '4_7_8_breathing.item.3.name': '반복',
     '4_7_8_breathing.rationale': '8초 날숨은 부교감신경 우세를 유도합니다.',
-    '4_7_8_breathing.subtitle': '수면 유도 · 60초',
+    '4_7_8_breathing.subtitle': '수면 유도 · 약 75초',
     '4_7_8_breathing.title': '4-7-8 호흡(Dr. Weil)',
     '52_17.citation.0.finding':
         '짧은 휴식은 에너지를 높이고(d=0.36) 피로를 줄이지만(d=0.35), 전체 수행에 대한 효과는 유의하지 않습니다.',
@@ -18347,7 +18347,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '적은 여유분으로는 예상 밖의 큰 지출이나 높은 인플레이션에 포트폴리오가 빠르게 고갈될 수 있습니다. 추가 절약이 불가능한 경우도 많습니다. 조기 은퇴에서는 3.25-3.5%가 더 타당합니다(더 큰 은퇴 자금이 필요). 취약성을 줄이려면 유연한 인출 규칙, 1-2년 현금 여유분, 시간제 수입(Barista FIRE), 별도의 의료/비상금을 고려하세요.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': '연간 지출',
-    'lean_fire.item.1.detail': '₺1.5M-₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M-₺2.5M',
     'lean_fire.item.1.name': '목표 포트폴리오',
     'lean_fire.item.2.detail': '작은 집, 오래된 차, 집에서 요리',
     'lean_fire.item.2.name': '생활 방식',
@@ -19489,7 +19489,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pernapasan lambat dengan embusan panjang meningkatkan aktivitas parasimpatis (vagal).',
     '4_7_8_breathing.description':
         'Tarik napas 4 detik, tahan 7 detik, embuskan 8 detik. 4 pengulangan = 1 set. Di tempat tidur sebelum tidur.',
-    '4_7_8_breathing.duration': '60 detik',
+    '4_7_8_breathing.duration': 'Sekitar 75 detik',
     '4_7_8_breathing.evidence.caveat':
         'Mekanisme menenangkan dari embusan panjang masuk akal; tetapi tidak ada RCT independen yang langsung menguji protokol 4-7-8 khusus.',
     '4_7_8_breathing.item.0.detail': '4 detik melalui hidung',
@@ -19503,7 +19503,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Ulangi',
     '4_7_8_breathing.rationale':
         'Embusan 8 detik memicu dominasi parasimpatis.',
-    '4_7_8_breathing.subtitle': 'Pengantar tidur · 60 detik',
+    '4_7_8_breathing.subtitle': 'Pengantar tidur · sekitar 75 detik',
     '4_7_8_breathing.title': 'Pernapasan 4-7-8 (Dr. Weil)',
     '52_17.citation.0.finding':
         'Jeda mikro meningkatkan energi (d=0,36) dan mengurangi kelelahan (d=0,35); dampak pada kinerja keseluruhan tidak signifikan.',
@@ -20726,7 +20726,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Penyangga rendah dapat menghabiskan portofolio dengan cepat saat ada pengeluaran besar tak terduga atau inflasi tinggi; penghematan sering tidak memungkinkan. Dalam pensiun dini, 3,25-3,5% lebih dapat dipertanggungjawabkan (= dana pensiun lebih besar). Untuk mengurangi kerapuhan: aturan penarikan fleksibel, penyangga kas 1-2 tahun, pendapatan paruh waktu (Barista FIRE), dana kesehatan/darurat terpisah.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': 'Pengeluaran tahunan',
-    'lean_fire.item.1.detail': '₺1,5 juta-₺2,5 juta',
+    'lean_fire.item.1.detail': '₺1,25 juta-₺2,5 juta',
     'lean_fire.item.1.name': 'Portofolio sasaran',
     'lean_fire.item.2.detail': 'Rumah kecil, mobil lama, memasak di rumah',
     'lean_fire.item.2.name': 'Gaya Hidup',
@@ -21947,7 +21947,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Wolny oddech z długim wydechem zwiększa aktywność przywspółczulną (nerwu błędnego).',
     '4_7_8_breathing.description':
         'Wdech 4 s, wstrzymanie 7 s, wydech 8 s. Cztery powtórzenia = 1 seria. W łóżku przed snem.',
-    '4_7_8_breathing.duration': '60 sekund',
+    '4_7_8_breathing.duration': 'Około 75 sekund',
     '4_7_8_breathing.evidence.caveat':
         'Uspokajający mechanizm długiego wydechu jest wiarygodny; brak jednak niezależnego RCT bezpośrednio testującego konkretny schemat 4-7-8.',
     '4_7_8_breathing.item.0.detail': '4 s przez nos',
@@ -21960,7 +21960,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'Powtórz',
     '4_7_8_breathing.rationale':
         'Wydech 8 s wywołuje przewagę przywspółczulną.',
-    '4_7_8_breathing.subtitle': 'Ułatwienie zasypiania · 60 sekund',
+    '4_7_8_breathing.subtitle': 'Ułatwienie zasypiania · około 75 sekund',
     '4_7_8_breathing.title': 'Oddychanie 4-7-8 (dr Weil)',
     '52_17.citation.0.finding':
         'Mikroprzerwy zwiększają energię (d=0,36) i zmniejszają zmęczenie (d=0,35); wpływ na ogólną wydajność nie jest istotny.',
@@ -23195,7 +23195,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Mały bufor może szybko wyczerpać portfel przy dużym nieoczekiwanym wydatku lub wysokiej inflacji; zaciskanie pasa często nie jest możliwe. Przy wczesnej emeryturze 3,25–3,5% jest bardziej uzasadnione (wymaga większego kapitału). Ograniczanie kruchości: elastyczne wypłaty, bufor gotówki na 1–2 lata, przychód z części etatu (Barista FIRE), osobny fundusz zdrowotny/awaryjny.',
     'lean_fire.item.0.detail': '50–100 tys. ₺',
     'lean_fire.item.0.name': 'Roczne wydatki',
-    'lean_fire.item.1.detail': '1,5–2,5 mln ₺',
+    'lean_fire.item.1.detail': '1,25–2,5 mln ₺',
     'lean_fire.item.1.name': 'Portfel docelowy',
     'lean_fire.item.2.detail': 'Mały dom, stary samochód, gotowanie w domu',
     'lean_fire.item.2.name': 'Styl życia',
@@ -24428,7 +24428,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'लंबी साँस छोड़ने वाला धीमा श्वसन पैरासिम्पैथेटिक (वेगल) गतिविधि बढ़ाता है।',
     '4_7_8_breathing.description':
         '4 सेकंड साँस लें, 7 सेकंड रोकें, 8 सेकंड छोड़ें। 4 दोहराव = 1 सेट। सोने से पहले बिस्तर में।',
-    '4_7_8_breathing.duration': '60 सेकंड',
+    '4_7_8_breathing.duration': 'लगभग 75 सेकंड',
     '4_7_8_breathing.evidence.caveat':
         'लंबी साँस छोड़ने का शांत करने वाला तंत्र संभव है; लेकिन खास 4-7-8 प्रोटोकॉल को सीधे जाँचने वाला स्वतंत्र RCT नहीं।',
     '4_7_8_breathing.item.0.detail': 'नाक से 4 सेकंड',
@@ -24441,7 +24441,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.name': 'दोहराएँ',
     '4_7_8_breathing.rationale':
         '8 सेकंड साँस छोड़ने से पैरासिम्पैथेटिक प्रभुत्व शुरू होता है।',
-    '4_7_8_breathing.subtitle': 'नींद की शुरुआत · 60 सेकंड',
+    '4_7_8_breathing.subtitle': 'नींद की शुरुआत · लगभग 75 सेकंड',
     '4_7_8_breathing.title': '4-7-8 श्वसन (Dr. Weil)',
     '52_17.citation.0.finding':
         'छोटे विराम ऊर्जा बढ़ाते (d=0.36) और थकान घटाते हैं (d=0.35); कुल प्रदर्शन पर असर महत्वपूर्ण नहीं।',
@@ -25646,7 +25646,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'कम बफ़र में अचानक बड़े खर्च या ऊँची महँगाई से पोर्टफ़ोलियो जल्दी खत्म हो सकता है; और खर्च घटाना अक्सर संभव नहीं। जल्दी सेवानिवृत्ति में 3.25–3.5% अधिक उचित है (= बड़ी जमा राशि)। नाज़ुकता घटाने के लिए: लचीली निकासी, 1–2 साल का नकद बफ़र, अंशकालिक आय (Barista FIRE), अलग स्वास्थ्य/आपातकालीन निधि।',
     'lean_fire.item.0.detail': '₺50–100k',
     'lean_fire.item.0.name': 'सालाना खर्च',
-    'lean_fire.item.1.detail': '₺1.5M–₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M–₺2.5M',
     'lean_fire.item.1.name': 'लक्षित पोर्टफ़ोलियो',
     'lean_fire.item.2.detail': 'छोटा घर, पुरानी कार, घर का खाना',
     'lean_fire.item.2.name': 'जीवनशैली',
@@ -26848,7 +26848,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
   'zh-Hans': <String, String>{
     '4_7_8_breathing.citation.0.finding': '长呼气的慢呼吸增加副交感（迷走神经）活动。',
     '4_7_8_breathing.description': '吸气 4 秒，屏息 7 秒，呼气 8 秒。重复 4 次为 1 组，睡前在床上进行。',
-    '4_7_8_breathing.duration': '60 秒',
+    '4_7_8_breathing.duration': '约 75 秒',
     '4_7_8_breathing.evidence.caveat': '长呼气的平静机制合理，但没有独立随机试验直接检验具体 4-7-8 方案。',
     '4_7_8_breathing.item.0.detail': '经鼻 4 秒',
     '4_7_8_breathing.item.0.name': '1. 吸气',
@@ -26859,7 +26859,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.3.detail': '4 次',
     '4_7_8_breathing.item.3.name': '重复',
     '4_7_8_breathing.rationale': '8 秒呼气促进副交感占优势，长呼气带来轻微 CO2 升高，加快入睡。',
-    '4_7_8_breathing.subtitle': '入睡起点 · 60 秒',
+    '4_7_8_breathing.subtitle': '入睡起点 · 约 75 秒',
     '4_7_8_breathing.title': '4-7-8 呼吸（Dr. Weil）',
     '52_17.citation.0.finding': '微休息提高精力（d=0.36）、减少疲劳（d=0.35），对整体表现的影响不显著。',
     '52_17.description': '专注 52 分钟、完全休息 17 分钟，是 DeskTime 根据数百万用户数据推导的最佳比例。',
@@ -27934,7 +27934,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '缓冲不足时，意外大额费用或高通胀可迅速耗尽组合，往往无从再节省。提前退休采用 3.25–3.5% 更有依据，但需更多本金。降低脆弱性的方法：灵活提取规则、1–2 年现金缓冲、兼职收入（Barista FIRE）、单独医疗 / 应急基金。',
     'lean_fire.item.0.detail': '₺50–100k',
     'lean_fire.item.0.name': '年度支出',
-    'lean_fire.item.1.detail': '₺1.5M–₺2.5M',
+    'lean_fire.item.1.detail': '₺1.25M–₺2.5M',
     'lean_fire.item.1.name': '目标投资组合',
     'lean_fire.item.2.detail': '小房子、旧车、在家做饭',
     'lean_fire.item.2.name': '生活方式',
