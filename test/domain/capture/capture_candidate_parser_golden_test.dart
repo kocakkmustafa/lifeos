@@ -96,7 +96,7 @@ const _goldenTr = <(String, List<String>)>[
   ('kafein 2', ['caffeine|2|adet|-|ok']),
   (
     'garanti 1 Ocak 2030, fatura 2 Ocak',
-    ['warranty|-|-|2030-01-01|ok', 'bill|-|-|2027-01-02|review'],
+    ['warranty|-|-|2030-01-01|ok', 'bill|-|-|2027-01-02|ok'],
   ),
 ];
 
@@ -174,7 +174,7 @@ const _goldenEn = <(String, List<String>)>[
   ('caffeine 2', ['caffeine|2|adet|-|ok']),
   (
     'warranty Jan 1 2030, bill Jan 2',
-    ['warranty|-|-|2030-01-01|ok', 'bill|-|-|2027-01-02|review'],
+    ['warranty|-|-|2030-01-01|ok', 'bill|-|-|2027-01-02|ok'],
   ),
 ];
 

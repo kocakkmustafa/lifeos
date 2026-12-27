@@ -263,6 +263,79 @@ void main() {
     expect(got.records, ['appointment 2026-12-20']);
   });
 
+  // The kinds of fault the seventh set showed, in other sentences.
+  group('the day, the money and the person that were said', () {
+    for (final (lang, text, want) in [
+      (
+        'en',
+        'paid 60 Australian dollars for the reef tour',
+        'expense 60 AUD $_today',
+      ),
+      ('en', 'eleven Canadian dollars for poutine', 'expense 11 CAD $_today'),
+      ('en', 'four pounds eighty for a sandwich', 'expense 4.8 GBP $_today'),
+      ('tr', 'magnete 9 İsviçre frangı verdim', 'expense 9 CHF $_today'),
+      ('tr', '20 Avustralya doları harcadım', 'expense 20 AUD $_today'),
+      ('en', "Friday's pizza cost 24 dollars", 'expense 24 USD 2026-12-11'),
+      ('tr', 'cumanın kahvesi 95 TL tuttu', 'expense 95 TRY 2026-12-11'),
+      ('tr', 'işten 2.000 TL avans aldım', 'income 2000 TRY $_today'),
+      (
+        'en',
+        'my client paid my invoice, 700 dollars',
+        'income 700 USD $_today',
+      ),
+      ('tr', 'patron 1.500 TL ikramiye verdi', 'income 1500 TRY $_today'),
+      ('tr', 'dedem bana 200 lira harçlık verdi', 'income 200 TRY $_today'),
+      (
+        'tr',
+        'araba taksiti 4.000 TL ayın 22\'sine kadar',
+        'bill 4000 TRY 2026-12-22',
+      ),
+      ('en', 'mortgage 900 dollars due December 30', 'bill 900 USD 2026-12-30'),
+      ('en', 'swam for three quarters of an hour', 'workout 45 $_today'),
+      ('en', 'three lattes before noon', 'caffeine 3 $_today'),
+      ('en', 'optician tomorrow at 11', 'appointment 2026-12-15'),
+      ('en', 'played badminton for 50 minutes', 'workout 50 $_today'),
+      ('en', 'drank an espresso before the meeting', 'caffeine 1 $_today'),
+      ('tr', 'mod 4', 'mood 4 $_today'),
+    ]) {
+      test(text, () => expect(readAsApp(text, lang).records, [want]));
+    }
+
+    test('two deeds without a mark between them are two records', () {
+      expect(readAsApp('40 dk koştum sonra 3 bardak su içtim', 'tr').records, [
+        'workout 40 $_today',
+        'water 750 $_today',
+      ]);
+      // A day said once would be lost for the second part.
+      expect(
+        readAsApp('dün 40 dk koştum sonra 3 bardak su içtim', 'tr').records,
+        isEmpty,
+      );
+    });
+  });
+
+  group('open: never a ready record', () {
+    for (final (lang, text) in [
+      ('en', '90 Jamaican dollars for lunch'),
+      ('en', 'daycare averages 1200 dollars'),
+      ('tr', 'kira ortalama 15.000 TL'),
+      ('en', 'zelle 60 dollars Mark'),
+      ('tr', 'dolar hesabı 300 TL işlem'),
+      ('tr', 'birkaç çay içtim'),
+      ('en', 'a couple of lattes today'),
+      ('en', "my cousin's kid did 9,000 steps"),
+      ('en', 'the board meeting ran 3 hours'),
+      ('en', 'the yoga class lasts 60 minutes'),
+      ('tr', 'usta 900 istedi 700 lira ödedim galiba'),
+      ('en', 'paid somewhere between 20 and 30 dollars'),
+      ('en', 'Thurs 45 minutes of yoga'),
+      ('tr', '6,400 adım'),
+      ('en', '6.400 steps'),
+    ]) {
+      test(text, () => expect(readAsApp(text, lang).records, isEmpty));
+    }
+  });
+
   group('Turkish and English words do not judge other languages', () {
     for (final (lang, text, kind) in [
       ('es', 'Mi salario 1200 €', 'income'),
