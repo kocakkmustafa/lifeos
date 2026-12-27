@@ -4,21 +4,45 @@
 /// place are no photo text any more.
 library;
 
+/// A stretch [from]..[to] of the text; [letters] it had when it was read.
+typedef _Mark = ({int from, int to, int letters});
+
 class PhotoTextMarks {
   String _text = '';
 
   /// The stretches that came from photos, in order, not overlapping.
-  List<(int, int)> _marks = const [];
+  List<_Mark> _marks = const [];
 
-  /// Fewer letters than this left of a stretch an edit went into: its words
-  /// are gone (a word typed over them can share a letter by chance).
-  static const _leastLeft = 3;
+  static final _space = RegExp(r'\s');
+  static int _letters(String s) => s.replaceAll(_space, '').length;
+  bool _blank(int i) => _space.hasMatch(_text[i]);
 
-  /// The words that came from photos, or null when none are left.
+  /// The words that came from photos, or null when none are left. Letters
+  /// that stand right at a photo's word correct it (35 to 350); a word set
+  /// apart from it is the person's own.
   String? get text {
-    final parts = [
-      for (final (from, to) in _marks) _text.substring(from, to).trim(),
-    ].where((t) => t.isNotEmpty);
+    final parts = <String>[];
+    var last = 0;
+    for (final m in _marks) {
+      var from = m.from;
+      var to = m.to;
+      if (from >= to) continue;
+      if (!_blank(from)) {
+        while (from > last && !_blank(from - 1)) {
+          from--;
+        }
+      }
+      if (!_blank(to - 1)) {
+        while (to < _text.length && !_blank(to)) {
+          to++;
+        }
+      }
+      if (from < last) from = last;
+      if (from >= to) continue;
+      last = to;
+      final words = _text.substring(from, to).trim();
+      if (words.isNotEmpty) parts.add(words);
+    }
     return parts.isEmpty ? null : parts.join('\n');
   }
 
@@ -41,35 +65,43 @@ class PhotoTextMarks {
     }
     final tail = was.length - same;
     final delta = now.length - was.length;
-    // Letters typed right onto a photo's word correct it (35 to 350); a word
-    // set apart from it is the person's own.
+    // Typed over the first or last words of a stretch: the word that stands
+    // right at what is left belongs to it.
     final typed = now.substring(head, tail + delta);
     final after = RegExp(r'^\S*').stringMatch(typed)!.length;
     final before = RegExp(r'\S*$').stringMatch(typed)!.length;
     _marks = [
-      for (final (from, to) in _marks)
-        if (tail <= from)
-          (from + delta - (tail == from ? before : 0), to + delta)
-        else if (head >= to)
-          (from, to + (head == to ? after : 0))
-        else if (_left(was, from, to, head, tail))
+      for (final m in _marks)
+        if (tail <= m.from)
+          (from: m.from + delta, to: m.to + delta, letters: m.letters)
+        else if (head >= m.to)
+          m
+        else if (_left(was, m, head, tail))
           (
-            // Cut at the front: the typed words stand before what is left.
-            from <= head ? from : tail + delta,
-            // Cut at the end: they stand after it.
-            to >= tail ? to + delta : head,
+            from: head > m.from ? m.from : tail + delta - before,
+            to: tail < m.to ? m.to + delta : head + after,
+            letters: m.letters,
           ),
     ];
   }
 
-  static bool _left(String was, int from, int to, int head, int tail) {
+  /// Whether enough of [m] is left beside the edit: at least half of it, or
+  /// three letters. A word typed over it can share a letter by chance.
+  static bool _left(String was, _Mark m, int head, int tail) {
     final left =
-        (head > from ? was.substring(from, head) : '') +
-        (tail < to ? was.substring(tail, to) : '');
-    return left.replaceAll(RegExp(r'\s'), '').length >= _leastLeft;
+        (head > m.from ? _letters(was.substring(m.from, head)) : 0) +
+        (tail < m.to ? _letters(was.substring(tail, m.to)) : 0);
+    return left > 0 && (left >= 3 || left * 2 >= m.letters);
   }
 
   /// The last [length] characters of the text came from a photo.
-  void addedAtEnd(int length) =>
-      _marks = [..._marks, (_text.length - length, _text.length)];
+  void addedAtEnd(int length) {
+    final from = _text.length - length;
+    _marks = [
+      for (final m in _marks)
+        if (m.from < from)
+          (from: m.from, to: m.to < from ? m.to : from, letters: m.letters),
+      (from: from, to: _text.length, letters: _letters(_text.substring(from))),
+    ];
+  }
 }

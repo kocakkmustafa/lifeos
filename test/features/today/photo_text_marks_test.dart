@@ -7,6 +7,38 @@ void main() {
     ..edited('$before$text')
     ..addedAtEnd(text.length);
 
+  /// [words] typed letter by letter into [text] at [at].
+  void type(PhotoTextMarks m, String text, int at, String words) {
+    for (var i = 1; i <= words.length; i++) {
+      m.edited(text.replaceRange(at, at, words.substring(0, i)));
+    }
+  }
+
+  test('typed letter by letter before and after it stays out', () {
+    const text = 'Lake concert';
+    final front = photo(text);
+    type(front, text, 0, 'My 3 days ');
+    expect(front.text, text);
+    final end = photo(text);
+    type(end, text, text.length, ' was my idea');
+    expect(end.text, text);
+  });
+
+  test('a short text corrected stays', () {
+    expect((photo('5 km')..edited('6 km')).text, '6 km');
+    expect((photo('Süt')..edited('Sut')).text, 'Sut');
+  });
+
+  test('a second photo after the first was cut is not taken twice', () {
+    final m = photo('abc def')
+      ..edited('abc ')
+      ..edited('abc\nsecond')
+      ..addedAtEnd('second'.length);
+    expect(m.text, 'abc\nsecond');
+    m.edited('abcxsecond');
+    expect(m.text!.replaceAll('\n', ''), 'abcxsecond');
+  });
+
   test('typed words alone are none', () {
     expect((PhotoTextMarks()..edited('my own words')).text, isNull);
   });
