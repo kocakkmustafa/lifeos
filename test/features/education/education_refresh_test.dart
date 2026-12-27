@@ -129,7 +129,8 @@ void main() {
       await container.pump();
       final deleted = await container.read(weeklyReviewStatsProvider.future);
       expect(deleted.subjects.single.name, isEmpty);
-      expect((deleted.totalMinutes, deleted.plannedMinutes), (51, 120));
+      // Its goal is on no screen to change any more: it is not counted.
+      expect((deleted.totalMinutes, deleted.plannedMinutes), (51, 0));
       expect((await db.select(db.studyDailyLogs).get()).length, 1);
     },
   );

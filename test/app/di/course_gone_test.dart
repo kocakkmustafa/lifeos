@@ -183,6 +183,29 @@ void main() {
     expect(await today(), isEmpty);
   });
 
+  test('two courses of one name stood before: the undo brings back the one '
+      'deleted', () async {
+    ScopeService.setCurrentUserId('user-a');
+    final id = await studied('Algebra');
+    await course('algebra');
+    final before = await all();
+    final hit = await open('table:courses:$id');
+    await deletes().delete(hit, owner: owner());
+    expect(await deletes().undo(hit, owner: owner()), isTrue);
+    expect(await all(), before);
+  });
+
+  test('the weekly review does not count the goal of a course that is '
+      'gone', () async {
+    ScopeService.setCurrentUserId('user-a');
+    await leaveAlone(await studied('Algebra'));
+    final week = await container.read(weeklyReviewStatsProvider.future);
+    expect(week.totalMinutes, 105);
+    expect(week.plannedMinutes, 0);
+    expect(week.completion, isNull);
+    expect([for (final s in week.subjects) s.name], ['']);
+  });
+
   group('on the screens', () {
     Future<void> settle(WidgetTester t) async {
       for (var i = 0; i < 12; i++) {

@@ -756,12 +756,18 @@ class FoundRecordDelete {
     'courses' => () async {
       final courses = _ref.read(coursesRepositoryProvider);
       final name = (await courses.getCourse(id))?.name;
+      // Two courses of one name stood already: the undo restores just that.
+      final twin =
+          name != null &&
+          (await courses.getCourses()).any(
+            (c) => c.id != id && studyNameKey(c.name) == studyNameKey(name),
+          );
       await courses.softDeleteCourse(
         id,
         onJournal: (journalId) => _undo['table:$table:$id'] = (
           journalId: journalId,
           log: null,
-          course: name,
+          course: twin ? null : name,
           stood: true,
         ),
       );
