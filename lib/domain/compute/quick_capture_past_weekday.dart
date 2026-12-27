@@ -27,7 +27,9 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
       'pazar(?=\\s+(?:gun|sabah|aksam))',
     ],
     before: 'gecen|gectigimiz',
-    after: "'?(?:da|de|ta|te)|(?:'?(?:da|de|ta|te))?\\s+gunu?",
+    after:
+        "'?(?:da|de|ta|te|n?[iu]n|ki)|"
+        "(?:'?(?:da|de|ta|te))?\\s+gun(?:u(?:n[iu]n)?)?",
     // "adım", "yardım", "biletim", "lastik" fiil değildir.
     past:
         '(?!(?:adim|yardim|kendim|kadim|tadim|ardim|derdim|kartim|sirtim|'
@@ -47,8 +49,11 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
       'sunday',
     ],
     before: 'last',
-    after: '',
+    after: "'s(?=\\s+\\p{L})",
+    // "needed", "scheduled", "unpaid" olmuş bir iş değildir.
     past:
+        '(?!(?:need|sched|plan|book|expect|suppos|reserv|renew|postpon)\\p{L}*)\\p{L}{2,}(?<!e)ed|'
+        'cost|came|sent|left|threw|brought|taught|met|lost|swept|dug|'
         'paid|spent|bought|got|had|went|did|was|were|took|drank|ate|slept|'
         'swam|rode|ran|gave|made|sold|won|walked|jogged|worked|trained|lifted|'
         'cycled|biked|hiked|played|finished|ordered|received|earned|charged|'

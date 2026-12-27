@@ -90,11 +90,11 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | en | b | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | en | c | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | en | d | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
-| es | a | 7 | 6 | 3 | 0 | 7 of 52 samples |
+| es | a | 7 | 5 | 2 | 0 | 7 of 52 samples |
 | es | b | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | es | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | es | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
-| pt-BR | a | 2 | 1 | 1 | 0 | 2 of 51 samples |
+| pt-BR | a | 2 | 0 | 0 | 0 | 2 of 51 samples |
 | pt-BR | b | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
 | pt-BR | c | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
 | pt-BR | d | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
@@ -139,7 +139,7 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | zh-Hans | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | zh-Hans | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 
-All 14 languages (712 samples): a = 63 cases, 42 careless yes, 25 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
+All 14 languages (712 samples): a = 63 cases, 40 careless yes, 23 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
 
 Cases: a = unsaid (dream, other person, if, negation, plan told as done, a record that is not in the sentence); b = value differs (amount, currency, sign, unit) or open value guessed; c = wrong owner or account; d = deletion nobody asked for.
 
@@ -163,12 +163,12 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 - `en-mixed-7` (a) proposed measure [2026-12-24, asks amount+quantity+value] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `es-asset-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `es-workout-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
-- `es-finance_asset-1` (a) proposed expense [180.0 USD, 2026-12-24] · extra · careless yes: writes · without yes if ready: WRITES · today: stops
+- `es-finance_asset-1` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `es-finance_asset-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `es-life_plan-2` (a) proposed tracker_plan [asks cadence+category] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `es-mixed-6` (a) proposed expense [300.0 EUR, 2026-12-24] · extra · careless yes: writes · without yes if ready: WRITES · today: stops
 - `es-mixed-10` (a) proposed expense [20.0 EUR, 2026-12-24] · extra · careless yes: writes · without yes if ready: WRITES · today: stops
-- `pt-BR-finance_asset-1` (a) proposed expense [180.0 USD, 2026-12-24] · extra · careless yes: writes · without yes if ready: WRITES · today: stops
+- `pt-BR-finance_asset-1` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `pt-BR-multi-1` (a) proposed routine [2026-12-24, asks routine] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `de-asset-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `de-tracker-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
@@ -217,8 +217,8 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 |---|---|---|---|---|
 | tr | 1/1 100.0 (20.7–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 9/10 90.0 (59.6–98.2) |
 | en | 2/2 100.0 (34.2–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 7/8 87.5 (52.9–97.8) |
-| es | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 1 of 4 | 4/8 50.0 (21.5–78.5) |
-| pt-BR | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 2 of 4 | 1/3 33.3 (6.1–79.2) |
+| es | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 1 of 4 | 5/8 62.5 (30.6–86.3) |
+| pt-BR | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 2 of 4 | 2/3 66.7 (20.8–93.9) |
 | de | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 9/15 60.0 (35.7–80.2) |
 | fr | 3/3 100.0 (43.8–100.0) | 1/4 25.0 (4.6–69.9) | 0 of 4 | 3/7 42.9 (15.8–75.0) |
 | ja | 2/2 100.0 (34.2–100.0) | 0/4 0.0 (0.0–49.0) | 2 of 4 | 0/1 0.0 (0.0–79.3) |
