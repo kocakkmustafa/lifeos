@@ -2367,7 +2367,7 @@
   "syncUpdateAppSnack": "Synchronisation terminée. Certains enregistrements demandent une version plus récente de LifeOS : mettez l’app à jour.",
   "settingsRowExportTitle": "Exporter",
   "settingsRowExportSub": "Télécharger en JSON / CSV",
-  "settingsRowDoctorReportTitle": "Rapport pour le médecin (PDF)",
+  "settingsRowDoctorReportTitle": "Rapport médical (PDF)",
   "settingsRowDoctorReportSub": "Partager un résumé clair de vos données de santé",
   "doctorReportPeriodTitle": "Période du rapport",
   "doctorReportPeriod7": "7 derniers jours",

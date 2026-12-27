@@ -6675,7 +6675,7 @@
   "xferExportCreate": "Crear archivo de traslado",
   "xferExportWorking": "Preparando tu archivo…",
   "xferExportCodeTitle": "Tu código de traslado",
-  "xferExportCodeNote": "Anota este código o guárdalo en un lugar seguro. El archivo no se puede abrir sin él, y la app no lo guarda. No envíes el código junto con el archivo.",
+  "xferExportCodeNote": "Anota este código o guárdalo en un sitio seguro. El archivo no se puede abrir sin él, y la app no lo guarda. No envíes el código junto con el archivo.",
   "xferExportShare": "Compartir el archivo",
   "xferExportErrKeys": "No se pudo leer la clave de seguridad de este teléfono, por lo que no se empaquetó nada. No se cambió nada. Inténtalo de nuevo; si sigue ocurriendo, comunícate con {contact}.",
   "xferExportErrDatabase": "No se pudieron abrir tus datos para empaquetarlos. No se cambió nada. Inténtalo de nuevo; si sigue ocurriendo, comunícate con {contact}.",

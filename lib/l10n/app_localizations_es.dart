@@ -14420,7 +14420,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get xferExportCodeNote =>
-      'Anota este código o guárdalo en un lugar seguro. El archivo no se puede abrir sin él, y la app no lo guarda. No envíes el código junto con el archivo.';
+      'Anota este código o guárdalo en un sitio seguro. El archivo no se puede abrir sin él, y la app no lo guarda. No envíes el código junto con el archivo.';
 
   @override
   String get xferExportShare => 'Compartir el archivo';
@@ -34907,7 +34907,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get xferExportCodeNote =>
-      'Anota este código o guárdalo en un lugar seguro. El archivo no se puede abrir sin él, y la app no lo guarda. No envíes el código junto con el archivo.';
+      'Anota este código o guárdalo en un sitio seguro. El archivo no se puede abrir sin él, y la app no lo guarda. No envíes el código junto con el archivo.';
 
   @override
   String get xferExportShare => 'Compartir el archivo';

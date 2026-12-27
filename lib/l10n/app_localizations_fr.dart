@@ -6264,7 +6264,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsRowExportSub => 'Télécharger en JSON / CSV';
 
   @override
-  String get settingsRowDoctorReportTitle => 'Rapport pour le médecin (PDF)';
+  String get settingsRowDoctorReportTitle => 'Rapport médical (PDF)';
 
   @override
   String get settingsRowDoctorReportSub =>

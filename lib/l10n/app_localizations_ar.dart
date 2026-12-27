@@ -213,7 +213,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return 'أكثر روتين أكملته في آخر 30 يومًا: $name ($n يومًا).';
+    return 'أكثر روتين أكملته في آخر 30 يومًا: $name (عدد الأيام: $n).';
   }
 
   @override
@@ -226,7 +226,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rutinStringsInsightsModuleValue(int count, String pct) {
-    return '$count إكمالًا · $pct';
+    return 'مرات الإكمال: $count · $pct';
   }
 
   @override
@@ -300,7 +300,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rutinStringsHeatmapSummary(int done, int skipped) {
-    return 'في آخر 12 أسبوعًا: $done يومًا تم، $skipped تم تخطيها.';
+    return 'في آخر 12 أسبوعًا: الأيام المكتملة $done، والأيام التي تم تخطيها $skipped.';
   }
 
   @override
@@ -322,7 +322,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rutinStringsWeeklySummary(int total, int best) {
-    return '$total يومًا مكتملًا في 12 أسبوعًا. أفضل أسبوع: $best أيام.';
+    return 'الأيام المكتملة في 12 أسبوعًا: $total. الأيام المكتملة في أفضل أسبوع: $best.';
   }
 
   @override
@@ -578,7 +578,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
-    return 'رصدتُ $total علاقة — منها $strong إشارة قوية. أيّها تريد استكشافها؟';
+    return 'العلاقات التي رصدتُها: $total — منها إشارات قوية: $strong. أيّها تريد استكشافها؟';
   }
 
   @override
@@ -765,12 +765,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count سجل آخر غير مدرجة',
-      many: '$count سجلًا آخر غير مدرجة',
+      other: '$count سجل آخر غير مدرج',
+      many: '$count سجلًا آخر غير مدرج',
       few: '$count سجلات أخرى غير مدرجة',
       two: 'سجلان آخران غير مدرجين ($count)',
       one: '$count سجل آخر غير مدرج',
-      zero: '$count سجل آخر غير مدرجة',
+      zero: '$count سجل آخر غير مدرج',
     );
     return '$_temp0';
   }
@@ -792,7 +792,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainInsightConfInsufficient(Object n) {
-    return 'بيانات غير كافية ($n يومًا) — لا يُزعم وجود علاقة';
+    return 'بيانات غير كافية (عدد الأيام: $n) — لا يُزعم وجود علاقة';
   }
 
   @override
@@ -839,12 +839,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
-    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع بعد $days أيام.';
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع بعد $days من الأيام.';
   }
 
   @override
   String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
-    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض بعد $days أيام.';
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض بعد $days من الأيام.';
   }
 
   @override
@@ -857,7 +857,7 @@ class AppLocalizationsAr extends AppLocalizations {
     Object lowDays,
     Object lowMean,
   ) {
-    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" بعد $days أيام $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
+    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" بعد $days من الأيام $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
   }
 
   @override
@@ -886,7 +886,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLockSettingSub =>
-      'اطلب Face ID أو بصمة الإصبع أو رمز مرور الجهاز عند فتح LifeOS.';
+      'يطلب LifeOS بصمة الإصبع أو Face ID أو رمز مرور الجهاز عند فتحه.';
 
   @override
   String get brainStreakForgivenessNote =>
@@ -921,7 +921,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get routinesSkipTodaySub =>
-      'لا يضر ذلك بسلسلة الاستمرار أو قوتها؛ فهو اختيار وليس تفويتًا.';
+      'لا يضر ذلك بسلسلة الاستمرار ولا بقوة العادة؛ فهو اختيار وليس تفويتًا.';
 
   @override
   String routinesTodaySkippedSnack(Object name) {
@@ -1368,7 +1368,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainSettingsCellCountEmpty =>
-      'لا توجد خلايا معرفة في عقلك بعد. زوّده بمعلومات من «إعداد العقل» أو عالج يومك باستخدام «Z-Report».';
+      'لا توجد خلايا معرفة في عقلك بعد. زوّده بمعلومات من «إعداد العقل» أو عالج يومك باستخدام «تقرير Z».';
 
   @override
   String brainSettingsCellCount(Object count) {
@@ -1730,7 +1730,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saglikDetayStringsProgramReadOnlyNote =>
-      'تعرض هذه الشاشة برنامجك المحفوظ. تغييره عبر الدردشة قادم قريبًا.';
+      'تعرض هذه الشاشة برنامجك المحفوظ. تغييره عبر المحادثة قادم قريبًا.';
 
   @override
   String get saglikDetayStringsProgramActive => 'نشط';
@@ -1868,7 +1868,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainStreakRestart(Object days) {
-    return 'ابدأ من جديد — أفضل سلسلة لك كانت $days يومًا 💪';
+    return 'ابدأ من جديد — أطول سلسلة لك بالأيام: $days 💪';
   }
 
   @override
@@ -1876,7 +1876,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainStreakDays(Object count) {
-    return '$count يومًا';
+    return 'عدد الأيام: $count';
   }
 
   @override
@@ -2080,7 +2080,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String educationPomodoroSessionHeadline(Object session, Object minutes) {
-    return 'الجلسة $session · تبقّى $minutes دقيقة.';
+    return 'الجلسة $session · المتبقّي $minutes د.';
   }
 
   @override
@@ -2193,7 +2193,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String educationTaskDetailMinutesWorkedToday(Object minutes) {
-    return 'درست اليوم $minutes دقيقة';
+    return 'وقت الدراسة اليوم: $minutes د';
   }
 
   @override
@@ -2228,7 +2228,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String saglikStringsSleepAvgLabel(int days) {
-    return 'آخر $days ليالٍ · المتوسط';
+    return 'الليالي الأخيرة ($days) · المتوسط';
   }
 
   @override
@@ -2239,7 +2239,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String saglikStringsSleepChartTitle(int days) {
-    return 'آخر $days ليالٍ';
+    return 'الليالي الأخيرة ($days)';
   }
 
   @override
@@ -2267,7 +2267,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saglikStringsSleepEmpty =>
-      'لا سجلات نوم بعد. يمكنك إخبار الدردشة.';
+      'لا سجلات نوم بعد. يمكنك إخبار المحادثة.';
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
@@ -2276,7 +2276,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String saglikStringsSleepInsightMeets(int nights) {
-    return 'متوسط $nights ليالٍ مسجلة يساوي هدفك أو يزيد عليه.';
+    return 'متوسط الليالي المسجلة ($nights) يساوي هدفك أو يزيد عليه.';
   }
 
   @override
@@ -2338,12 +2338,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent٪ · تمت الدراسة لمدة $minutes دقيقة';
+    return '$percent٪ · وقت الدراسة $minutes د';
   }
 
   @override
   String educationTaskDetailSnackSaved(Object minutes, Object percent) {
-    return '$minutes دقيقة · تم حفظ $percent٪';
+    return '$minutes د · تم حفظ $percent٪';
   }
 
   @override
@@ -2360,7 +2360,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String educationTrackerDetailBehindByMinutes(Object minutes) {
-    return 'أقل من الهدف بـ $minutes دقيقة';
+    return 'أقل من الهدف بمقدار $minutes د';
   }
 
   @override
@@ -2438,7 +2438,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String educationWeeklyReviewStudyTotal(Object hours) {
-    return 'تمت دراسة $hours';
+    return 'مدة الدراسة: $hours';
   }
 
   @override
@@ -2494,7 +2494,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get educationAnalyticsFootnote =>
-      'تأخذ نسبة التركيز في الحسبان المقاطعات واستخدام الهاتف أثناء بومودورو. تعتمد شدة كل ساعة على آخر 90 يومًا المتحرّكة.';
+      'تأخذ نسبة التركيز في الحسبان المقاطعات واستخدام الهاتف أثناء بومودورو. تعتمد شدة كل ساعة على نافذة متحرّكة من 90 يومًا.';
 
   @override
   String get educationWeeklyPlanAppBar => 'التعليم · الخطة الأسبوعية';
@@ -2667,7 +2667,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get financeEntryNounSavings => 'المدّخرات';
 
   @override
-  String get financeEntryNounRecord => 'تسجيل';
+  String get financeEntryNounRecord => 'سجل';
 
   @override
   String get financeEntryTodaysTotal => 'إجمالي اليوم';
@@ -3147,7 +3147,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthStringsHealthTitle => 'الصحة';
 
   @override
-  String get healthStringsHealthReadiness => 'الجاهزية · اليوم';
+  String get healthStringsHealthReadiness => 'الاستعداد · اليوم';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
@@ -3236,7 +3236,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthStringsSessionsValue(int n) {
-    return '$n جلسات';
+    return 'الجلسات: $n';
   }
 
   @override
@@ -3465,7 +3465,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthHowDataQuality(Object active, Object total, Object percent) {
-    return 'تتوافر بيانات كافية في $active من $total مجالًا · متوسط الثقة $percent٪';
+    return 'المجالات التي تتوافر لها بيانات كافية: $active من $total · متوسط الثقة $percent٪';
   }
 
   @override
@@ -3647,12 +3647,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String homeMetricSleep(Object hours) {
-    return 'النوم $hours ساعة';
+    return 'النوم $hours س';
   }
 
   @override
   String homeMetricStreak(Object days) {
-    return 'سلسلة استمرار $days يومًا';
+    return 'سلسلة الاستمرار بالأيام: $days';
   }
 
   @override
@@ -3745,15 +3745,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthStringsPssBody =>
-      'تجيب عن PSS-10 في الدردشة: أطرح عليك الأسئلة العشرة واحدًا تلو الآخر وأعرض عليك المجموع في النهاية لتوافق عليه. للبدء، اكتب في الدردشة \"لنجرِ PSS-10\". هذا ليس تشخيصًا ولا تفسيرًا طبيًا.';
+      'تجيب عن PSS-10 في المحادثة: أطرح عليك الأسئلة العشرة واحدًا تلو الآخر وأعرض عليك المجموع في النهاية لتوافق عليه. للبدء، اكتب في المحادثة \"لنجرِ PSS-10\". هذا ليس تشخيصًا ولا تفسيرًا طبيًا.';
 
   @override
   String get healthStringsPssSafety =>
-      'إذا شعرت بإرهاق شديد أو بأنك غير آمن، فاكتب في الدردشة وسنعرض عليك خيارات الدعم. في حالة الطوارئ اتصل برقم الطوارئ المحلي.';
+      'إذا شعرت بإرهاق شديد أو بأنك غير آمن، فاكتب في المحادثة وسنعرض عليك خيارات الدعم. في حالة الطوارئ اتصل برقم الطوارئ المحلي.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
-    return '$minutes دقيقة اليوم';
+    return 'اليوم: $minutes د';
   }
 
   @override
@@ -4347,13 +4347,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lifeGoalPriority => 'الأولوية';
 
   @override
-  String get lifeGoalPriorityLow => 'منخفض';
+  String get lifeGoalPriorityLow => 'منخفضة';
 
   @override
   String get lifeGoalPriorityMedium => 'متوسطة';
 
   @override
-  String get lifeGoalPriorityHigh => 'مرتفع';
+  String get lifeGoalPriorityHigh => 'مرتفعة';
 
   @override
   String get lifeGoalPriorityCritical => 'حرجة';
@@ -4561,7 +4561,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lifeProjectStatus => 'الحالة';
 
   @override
-  String get lifeProjectCompleted => 'مكتملة';
+  String get lifeProjectCompleted => 'مكتمل';
 
   @override
   String get lifeProjectInProgress => 'قيد التنفيذ';
@@ -4684,7 +4684,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String miscProgramDurationDays(Object days) {
-    return '$days يومًا';
+    return 'المدة بالأيام: $days';
   }
 
   @override
@@ -4799,7 +4799,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get miscProgramCompleteToday => 'إكمال اليوم';
 
   @override
-  String get miscProgramFinishedBadge => 'مكتملة';
+  String get miscProgramFinishedBadge => 'مكتمل';
 
   @override
   String miscProgramDaysCompleted(Object days) {
@@ -4822,7 +4822,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get miscProgramLetterPreparing => 'جارٍ تحضير رسالتك…';
 
   @override
-  String get miscZRaporuTopBarLabel => 'الحياة · Z-Report';
+  String get miscZRaporuTopBarLabel => 'الحياة · تقرير Z';
 
   @override
   String miscZRaporuReportCount(Object count) {
@@ -4830,14 +4830,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get miscZRaporuTitle => 'تقرير Z-Report اليومي';
+  String get miscZRaporuTitle => 'تقرير Z اليومي';
 
   @override
   String get miscZRaporuSubtitle => 'لخّص يومك في خمس دقائق';
 
   @override
   String get miscZRaporuMicroTip =>
-      'عزّز انتظام تقارير Z-Report اليومية! أرسلت أربعة تقارير خلال الأيام السبعة الماضية.';
+      'عزّز انتظام تقارير Z اليومية! أرسلت أربعة تقارير خلال الأيام السبعة الماضية.';
 
   @override
   String get miscZRaporuRecording => 'جارٍ التسجيل...';
@@ -5353,7 +5353,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingFinanceLevelLow => 'منخفض';
 
   @override
-  String get onboardingFinanceLevelMedium => 'متوسطة';
+  String get onboardingFinanceLevelMedium => 'متوسط';
 
   @override
   String get onboardingFinanceLevelHigh => 'مرتفع';
@@ -5519,7 +5519,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routinesDetailTopBarTitle => 'روتين';
 
   @override
-  String get routinesPillCritical => 'حرجة';
+  String get routinesPillCritical => 'بالغ الأهمية';
 
   @override
   String get routinesPillGentleStreak => 'سلسلة استمرار مرنة';
@@ -5590,7 +5590,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get routinesBuilderIdentityHint =>
-      'مثل: أريد أن أكون شخصًا صحيًا ومنضبطًا';
+      'مثل: أريد أن أكون شخصًا يتمتع بالصحة والانضباط';
 
   @override
   String get routinesBuilderTrackTypeLabel => 'كيف تتتبّعه؟';
@@ -5608,7 +5608,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get routinesKindTargetByDate => 'بحسب التاريخ';
 
   @override
-  String get routinesKindAvoid => 'إنهاء';
+  String get routinesKindAvoid => 'إقلاع';
 
   @override
   String get routinesHealthSourceSteps => 'الخطوات';
@@ -5679,7 +5679,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get routinesHealthStepsExplainer =>
-      'يضع Apple Health / Health Connect علامة إكمال هذا الروتين تلقائيًا عندما تتجاوز خطواتك اليومية 7,000. يُطلَب الإذن على الجهاز.';
+      'يضع Apple Health / Health Connect علامة إكمال على هذا الروتين تلقائيًا عندما تتجاوز خطواتك اليومية 7,000. يُطلَب الإذن على الجهاز.';
 
   @override
   String get routinesHealthSleepExplainer =>
@@ -5928,7 +5928,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'أنماط عابرة للمجالات وطرح أسئلة شخصية على العقل';
 
   @override
-  String get settingsRowZReportTitle => 'Z-Report (يومي)';
+  String get settingsRowZReportTitle => 'تقرير Z (يومي)';
 
   @override
   String get settingsRowZReportSub =>
@@ -6051,7 +6051,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String settingsSyncResyncDone(Object discarded, Object requeued) {
-    return 'اكتملت إعادة المزامنة: أُعيد إرسال $requeued تغييرًا، وأُهمل $discarded لأن السجل حُذف في مكان آخر. تبقى نسخة احتياطية على هذا الجهاز.';
+    return 'اكتملت إعادة المزامنة. التغييرات التي أُعيد إرسالها: $requeued، والتغييرات التي أُهملت لأن السجل حُذف في مكان آخر: $discarded. تبقى نسخة احتياطية على هذا الجهاز.';
   }
 
   @override
@@ -6059,7 +6059,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get syncBackupsIntro =>
-      'قبل كل إعادة مزامنة تُحفظ على هذا الجهاز التغييرات غير المرسلة والسجلات المحتجزة. تعيدها الاستعادة وترسلها من جديد، وتبقى النسخة الاحتياطية.';
+      'قبل كل إعادة مزامنة تُحفظ على هذا الجهاز التغييرات غير المرسلة والسجلات المعلّقة. تعيدها الاستعادة وترسلها من جديد، وتبقى النسخة الاحتياطية.';
 
   @override
   String get syncBackupsEmpty =>
@@ -6067,7 +6067,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String syncBackupsRunTitle(Object count, Object when) {
-    return '$when · $count سجلًا';
+    return '$when · السجلات: $count';
   }
 
   @override
@@ -6080,7 +6080,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String syncBackupsRestored(Object restored, Object skipped) {
-    return 'تمت استعادة $restored سجلًا وتخطي $skipped (محذوفة نهائيًا أو بلا قياسها).';
+    return 'السجلات المستعادة: $restored، والسجلات التي تم تخطيها: $skipped (محذوفة نهائيًا أو بلا قياسها).';
   }
 
   @override
@@ -6466,7 +6466,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String baseline,
     int baselineDays,
   ) {
-    return '$label: المتوسط $recent في آخر 7 أيام ($recentDays أيام)، و$baseline في الثلاثين يومًا السابقة ($baselineDays أيام).';
+    return '$label: المتوسط $recent في آخر 7 أيام (عدد الأيام: $recentDays)، و$baseline في الثلاثين يومًا السابقة (عدد الأيام: $baselineDays).';
   }
 
   @override
@@ -6475,7 +6475,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String recent,
     int recentDays,
   ) {
-    return '$label: المتوسط $recent في آخر 7 أيام ($recentDays أيام)؛ لا توجد بيانات سابقة للمقارنة.';
+    return '$label: المتوسط $recent في آخر 7 أيام (عدد الأيام: $recentDays)؛ لا توجد بيانات سابقة للمقارنة.';
   }
 
   @override
@@ -6484,7 +6484,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String baseline,
     int baselineDays,
   ) {
-    return '$label: لا سجلات في آخر 7 أيام؛ المتوسط $baseline في الثلاثين يومًا السابقة ($baselineDays أيام).';
+    return '$label: لا سجلات في آخر 7 أيام؛ المتوسط $baseline في الثلاثين يومًا السابقة (عدد الأيام: $baselineDays).';
   }
 
   @override
@@ -6494,7 +6494,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mentorAnswerSource(int days) {
-    return 'المصدر: $days يومًا من سجلاتك. النمط ليس سببًا.';
+    return 'المصدر: سجلاتك (عدد الأيام: $days). النمط ليس سببًا.';
   }
 
   @override
@@ -6675,7 +6675,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsProfileGenderFemale => 'أنثى';
 
   @override
-  String get settingsProfileGenderOther => 'أخرى';
+  String get settingsProfileGenderOther => 'آخر';
 
   @override
   String get settingsProfileFieldBloodType => 'فصيلة الدم';
@@ -6760,7 +6760,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String todayStreakDays(Object days) {
-    return '$days يومًا';
+    return 'الأيام: $days';
   }
 
   @override
@@ -6945,7 +6945,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String todayMinutesShort(Object count) {
-    return '$count دقيقة';
+    return '$count د';
   }
 
   @override
@@ -7218,12 +7218,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount عادة نشطة · سلسلة تسجيل $streak يومًا',
-      many: '$habitCount عادة نشطة · سلسلة تسجيل $streak يومًا',
-      few: '$habitCount عادات نشطة · سلسلة تسجيل $streak يومًا',
-      two: 'عادتان نشطتان · سلسلة تسجيل $streak يومًا',
-      one: 'عادة واحدة نشطة · سلسلة تسجيل $streak يومًا',
-      zero: 'لا عادات نشطة · سلسلة تسجيل $streak يومًا',
+      other: '$habitCount عادة نشطة · أيام التسجيل المتتالية: $streak',
+      many: '$habitCount عادة نشطة · أيام التسجيل المتتالية: $streak',
+      few: '$habitCount عادات نشطة · أيام التسجيل المتتالية: $streak',
+      two: 'عادتان نشطتان · أيام التسجيل المتتالية: $streak',
+      one: 'عادة واحدة نشطة · أيام التسجيل المتتالية: $streak',
+      zero: 'لا عادات نشطة · أيام التسجيل المتتالية: $streak',
     );
     return '$_temp0';
   }
@@ -7265,7 +7265,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'خلال $years سنة · معدل سحب آمن 4٪';
+    return 'عدد السنوات المتبقية: $years · معدل سحب آمن 4٪';
   }
 
   @override
@@ -7310,7 +7310,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String programsDurationDays(Object days) {
-    return '$days يومًا';
+    return 'المدة بالأيام: $days';
   }
 
   @override
@@ -7321,7 +7321,7 @@ class AppLocalizationsAr extends AppLocalizations {
     Object consistency,
     Object missedSuffix,
   ) {
-    return 'اكتمل مسارك في «$programName». أنجزت $completed/$total يومًا (انتظام $consistency٪)$missedSuffix.';
+    return 'اكتمل مسارك في «$programName». الأيام المنجزة: $completed/$total (انتظام $consistency٪)$missedSuffix.';
   }
 
   @override
@@ -7356,7 +7356,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String routinesInsightTopRoutine(Object name, Object count) {
-    return '$name · $count مرة خلال آخر 30 يومًا';
+    return '$name · عدد المرات في آخر 30 يومًا: $count';
   }
 
   @override
@@ -8031,7 +8031,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoriesFieldType => 'النوع';
 
   @override
-  String get categoriesTypeBoolean => 'منطقي (منجز / غير منجز)';
+  String get categoriesTypeBoolean => 'نعم/لا (منجز / غير منجز)';
 
   @override
   String get categoriesTypeNumeric => 'عددي (كغ، دقيقة، ₺، عدد)';
@@ -8076,7 +8076,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoriesCreateFailed => 'تعذّر إنشاء الفئة';
 
   @override
-  String get categoriesTypeShortBoolean => 'منطقي';
+  String get categoriesTypeShortBoolean => 'نعم/لا';
 
   @override
   String get categoriesTypeShortScale => 'مقياس';
@@ -8252,7 +8252,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingAgeLabel => 'العمر';
 
   @override
-  String get onboardingUnitYears => 'سنوات';
+  String get onboardingUnitYears => 'سنة';
 
   @override
   String get onboardingHeightLabel => 'الطول';
@@ -8389,7 +8389,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingSleepTargetLabel => 'مدة النوم المستهدفة';
 
   @override
-  String get onboardingUnitHours => 'ساعة';
+  String get onboardingUnitHours => 'س';
 
   @override
   String get onboardingScheduleLabel => 'الجدول';
@@ -8840,10 +8840,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayNowEveningTitle => 'احكِ يومك في خمس دقائق.';
 
   @override
-  String get todayNowEveningSub => 'Z-Report · صوت أو نص';
+  String get todayNowEveningSub => 'تقرير Z · صوت أو نص';
 
   @override
-  String get todayNowStartZ => 'بدء Z-Report';
+  String get todayNowStartZ => 'بدء تقرير Z';
 
   @override
   String get todayNowTomorrow => 'غدًا';
@@ -8905,7 +8905,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pw2RowMonthly => 'ملخّص شهري';
 
   @override
-  String get pw2RowVoiceZ => 'Z-Report صوتي';
+  String get pw2RowVoiceZ => 'تقرير Z صوتي';
 
   @override
   String get pw2RowAnalytics => 'تحليلات متقدمة';
@@ -9144,7 +9144,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthPillMinutesKcal(Object kcal, Object minutes) {
-    return '$minutes دقيقة · $kcal سعرة حرارية';
+    return '$minutes د · $kcal سعرة حرارية';
   }
 
   @override
@@ -9154,7 +9154,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthPillSleepDuration(Object hours, Object minutes) {
-    return 'نوم $hours ساعة و$minutes دقيقة';
+    return 'النوم $hours س $minutes د';
   }
 
   @override
@@ -9374,7 +9374,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthTrainingSessionsCount(int count, int minutes) {
-    return 'عدد الجلسات: $count · $minutes دقيقة';
+    return 'عدد الجلسات: $count · $minutes د';
   }
 
   @override
@@ -9977,7 +9977,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthTrainingPerWeekShort => 'مرة/أسبوع';
 
   @override
-  String get healthTrainingMinutesShort => 'دقيقة';
+  String get healthTrainingMinutesShort => 'د';
 
   @override
   String get healthNutritionEmpty =>
@@ -10056,7 +10056,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthMedsName => 'الاسم';
 
   @override
-  String get healthMedsTypeMedication => 'الأدوية';
+  String get healthMedsTypeMedication => 'دواء';
 
   @override
   String get healthMedsTypeSupplement => 'مكمّل';
@@ -10162,7 +10162,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthRecoverySevenDayAvg(String hours) {
-    return 'متوسط سبعة أيام: $hours ساعة';
+    return 'متوسط سبعة أيام: $hours س';
   }
 
   @override
@@ -10176,7 +10176,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthRecoverySleepDebtValue(String hours) {
-    return 'أقل من هدف AASM بـ $hours ساعة';
+    return 'أقل من هدف AASM بمقدار $hours س';
   }
 
   @override
@@ -10447,7 +10447,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackersMenuMoveDown => 'نقل المثبّت إلى الأسفل';
 
   @override
-  String get trackersMenuArchive => 'الأرشيف';
+  String get trackersMenuArchive => 'أرشفة';
 
   @override
   String get trackersMenuUnarchive => 'إزالة من الأرشيف';
@@ -10522,7 +10522,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackersButtonSave => 'حفظ';
 
   @override
-  String get trackersTypeBoolean => 'منطقي';
+  String get trackersTypeBoolean => 'نعم/لا';
 
   @override
   String get trackersTypeText => 'نص';
@@ -10680,7 +10680,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trackerDetailValueText => 'نص';
 
   @override
-  String get trackerDetailTypeBoolean => 'منطقي';
+  String get trackerDetailTypeBoolean => 'نعم/لا';
 
   @override
   String get trackerDetailTypeText => 'نص';
@@ -10716,7 +10716,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String archiveArchivedOn(String date) {
-    return 'مؤرشف في $date';
+    return 'الأرشفة: $date';
   }
 
   @override
@@ -10808,12 +10808,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String archiveDateDaysAgo(int count) {
-    return 'قبل $count يومًا';
+    return 'قبل $count من الأيام';
   }
 
   @override
   String archiveDateOn(int year, int month, int day) {
-    return 'في $month/$day/$year';
+    return 'في $day/$month/$year';
   }
 
   @override
@@ -11112,17 +11112,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String templatesMetaHours(int hours) {
-    return '$hours ساعة';
+    return '$hours س';
   }
 
   @override
   String templatesMetaWeeks(int weeks) {
-    return '$weeks أسبوعًا';
+    return 'الأسابيع: $weeks';
   }
 
   @override
   String templatesMetaDaysPerWeek(int days) {
-    return '$days يومًا / أسبوع';
+    return '$days أيام / أسبوع';
   }
 
   @override
@@ -11414,7 +11414,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String financeGoalsEtaMonths(int months, String amount) {
-    return 'نحو $months شهرًا · $amount/شهر';
+    return 'الأشهر المتبقية: نحو $months · $amount/شهر';
   }
 
   @override
@@ -11606,7 +11606,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get archivedCatsActionFailedSnack => 'فشل الإجراء';
 
   @override
-  String get archivedCatsTypeBoolean => 'منطقي';
+  String get archivedCatsTypeBoolean => 'نعم/لا';
 
   @override
   String get archivedCatsTypeText => 'نص';
@@ -11870,12 +11870,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String recoveryRecLowSleep(String hours) {
-    return 'نمت $hours ساعة فقط الليلة الماضية';
+    return 'نمت $hours س فقط الليلة الماضية';
   }
 
   @override
   String recoveryRecSleepDebt(String hours) {
-    return 'دين نوم متراكم قدره $hours ساعة';
+    return 'دين نوم متراكم قدره $hours س';
   }
 
   @override
@@ -11983,7 +11983,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthInsightSleepDebtReason(String hours) {
-    return 'رُصد دين نوم قدره $hours ساعة خلال الأسبوع الماضي. توصي AASM بسبع ساعات أو أكثر كل ليلة.';
+    return 'رُصد دين نوم قدره $hours س خلال الأسبوع الماضي. توصي AASM بسبع ساعات أو أكثر كل ليلة.';
   }
 
   @override
@@ -12283,8 +12283,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ركّز أولًا على بلوغ أهداف البروتين';
 
   @override
-  String get healthInsightStressActionStep1 =>
-      'راجع سجلات الضغط النفسي الأخيرة لديك';
+  String get healthInsightStressActionStep1 => 'راجع سجلات توترك الأخيرة';
 
   @override
   String get healthInsightStressActionStep2 =>
@@ -12433,10 +12432,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get routineTypeAvoidLabel => 'إنهاء';
+  String get routineTypeAvoidLabel => 'الإقلاع';
 
   @override
-  String get bloodCategoryHematology => 'أمراض الدم';
+  String get bloodCategoryHematology => 'صورة الدم';
 
   @override
   String get bloodCategoryMetabolic => 'الأيض';
@@ -12954,7 +12953,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get assetsFieldMake => 'الشركة المصنّعة';
 
   @override
-  String get assetsFieldModel => 'النموذج';
+  String get assetsFieldModel => 'الطراز';
 
   @override
   String get assetsFieldModelYear => 'سنة الطراز';
@@ -13621,7 +13620,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get v6Tasks => 'المهام';
 
   @override
-  String get v6Inventory => 'الموجودات';
+  String get v6Inventory => 'المخزون';
 
   @override
   String get v6Study => 'الدراسة';
@@ -13832,7 +13831,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get todayStressComputationHeader =>
-      'مؤشر الإجهاد — طريقة الحساب\n\nالدرجة = Σ (الوزن × القيمة المعيارية) × 100';
+      'مؤشر التوتر — طريقة الحساب\n\nالدرجة = Σ (الوزن × القيمة المعيارية) × 100';
 
   @override
   String todayStressComputationFactor(
@@ -13878,12 +13877,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiSummarySleep(String value) {
-    return '$value ساعة نوم';
+    return '$value س نوم';
   }
 
   @override
   String aiSummaryCardio(String value) {
-    return '$value دقيقة كارديو';
+    return '$value د كارديو';
   }
 
   @override
@@ -13902,7 +13901,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiSummaryStudy(String minutes) {
-    return '📚 دراسة: $minutes دقيقة';
+    return '📚 دراسة: $minutes د';
   }
 
   @override
@@ -14005,7 +14004,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mcpDurationDays(int days) {
-    return '$days يوماً';
+    return 'المدة بالأيام: $days';
   }
 
   @override
@@ -14056,7 +14055,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · $count عنصر';
+    return '$tool · $category · العناصر: $count';
   }
 
   @override
@@ -14260,7 +14259,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiShareHistoryNote(int count) {
-    return 'تُرسَل أيضًا آخر $count رسائل من هذه المحادثة (أسئلتك وردود الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.';
+    return 'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.';
   }
 
   @override
@@ -14472,10 +14471,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get todayPriorityWarrantyToday => 'تنتهي الضمانة اليوم';
+  String get todayPriorityWarrantyToday => 'ينتهي الضمان اليوم';
 
   @override
-  String get todayPriorityWarrantyTomorrow => 'تنتهي الضمانة غدًا';
+  String get todayPriorityWarrantyTomorrow => 'ينتهي الضمان غدًا';
 
   @override
   String todayPriorityWarrantyInDays(int days) {
@@ -14489,7 +14488,7 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'يوم واحد',
       zero: '$days يوم',
     );
-    return 'تنتهي الضمانة بعد $_temp0';
+    return 'ينتهي الضمان بعد $_temp0';
   }
 
   @override
@@ -14750,7 +14749,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayFocusAreaWarranties => 'الضمانات';
 
   @override
-  String get todayFocusGeneralHint => 'لا اختيار: يستخدم اليوم الترتيب العام.';
+  String get todayFocusGeneralHint =>
+      'لم تختر شيئًا: تستخدم شاشة «اليوم» الترتيب العام.';
 
   @override
   String get todayFocusSave => 'حفظ';
@@ -14759,7 +14759,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayFocusSaved => 'تم حفظ محاور التركيز';
 
   @override
-  String get todayFocusOnbTitle => 'ما الذي يجب أن يبرزه اليوم؟ (اختياري)';
+  String get todayFocusOnbTitle =>
+      'ما الذي تريد أن تعرضه شاشة «اليوم» أولًا؟ (اختياري)';
 
   @override
   String get nehirAxisPast => 'الماضي';
@@ -14778,7 +14779,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'غدًا · $n عناصر';
+    return 'غدًا · العناصر: $n';
   }
 
   @override
@@ -14912,7 +14913,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nehirAmendKeepsOld => 'تبقى القيمة القديمة في سجل التعديلات.';
 
   @override
-  String get nehirAmendSaved => 'تم حفظ التصحيح؛ القيمة القديمة في السجل.';
+  String get nehirAmendSaved =>
+      'تم حفظ التصحيح؛ القيمة القديمة في سجل التعديلات.';
 
   @override
   String get nehirAmendFailed => 'تعذّر حفظ التصحيح؛ السجل لم يتغير.';
@@ -15063,16 +15065,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nehirChangesMismatchLabel => 'تناقض';
 
   @override
-  String get lifeStringsChatAdd => 'أضف في الدردشة';
+  String get lifeStringsChatAdd => 'أضف في المحادثة';
 
   @override
-  String get lifeStringsChatReply => 'ردّ في الدردشة';
+  String get lifeStringsChatReply => 'ردّ في المحادثة';
 
   @override
-  String get lifeStringsChatFix => 'صحّح في الدردشة';
+  String get lifeStringsChatFix => 'صحّح في المحادثة';
 
   @override
-  String get lifeStringsChatAsk => 'اسأل في الدردشة';
+  String get lifeStringsChatAsk => 'اسأل في المحادثة';
 
   @override
   String get lifeStringsNotMedical => 'هذه ليست نصيحة طبية.';
@@ -15109,7 +15111,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeStringsTasksValue(int done, int total) {
-    return '$done / $total مهام';
+    return 'المهام: $done / $total';
   }
 
   @override
@@ -15158,11 +15160,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yasamStringsGoalIntroBody =>
-      'تحديد الأهداف عبر الدردشة قادم قريبًا. حاليًا تعرض هذه الشاشة أهدافك المحفوظة.';
+      'تحديد الأهداف عبر المحادثة قادم قريبًا. حاليًا تعرض هذه الشاشة أهدافك المحفوظة.';
 
   @override
   String get yasamStringsGoalSafetyNote =>
-      'تحديد هدف ليس تقييمًا طبيًا أو نفسيًا. إذا كنت تفكر في إيذاء نفسك، فستوجّهك الدردشة إلى خط مساعدة؛ وفي حالة الطوارئ اتصل برقم الطوارئ المحلي.';
+      'تحديد هدف ليس تقييمًا طبيًا أو نفسيًا. إذا كنت تفكر في إيذاء نفسك، فستوجّهك المحادثة إلى خط مساعدة؛ وفي حالة الطوارئ اتصل برقم الطوارئ المحلي.';
 
   @override
   String get yasamStringsGoalsSaved => 'الأهداف المحفوظة';
@@ -15269,7 +15271,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String yasamStringsGratitudeNoteCount(int n) {
-    return '$n ملاحظات';
+    return 'الملاحظات: $n';
   }
 
   @override
@@ -15318,7 +15320,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yasamStringsJournalOutdoor => 'الوقت في الهواء الطلق';
 
   @override
-  String get yasamStringsJournalSocial => 'التواصل الاجتماعي';
+  String get yasamStringsJournalSocial => 'اللقاءات الاجتماعية';
 
   @override
   String get yasamStringsJournalStress => 'مستوى التوتر';
@@ -15382,7 +15384,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yasamStringsTemplatesChatHint =>
-      'تطبيق القالب عبر الدردشة قادم قريبًا.';
+      'تطبيق القالب عبر المحادثة قادم قريبًا.';
 
   @override
   String get financeForecastTitle => 'الأيام الـ30/90 القادمة';
@@ -15458,7 +15460,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatPending(int n) {
-    return '$n ملاحظة معلّقة';
+    return 'الملاحظات المعلّقة: $n';
   }
 
   @override
@@ -15688,7 +15690,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatHabitFreqWeekly(int n) {
-    return '$n أيام في الأسبوع';
+    return 'عدد الأيام أسبوعيًا: $n';
   }
 
   @override
@@ -15917,7 +15919,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatEditNone(String kind) {
-    return 'لم أجد $kind كتبته من المحادثة في هذه الجلسة. لم أغيّر شيئًا.';
+    return 'لم أجد في هذه الجلسة شيئًا كتبتُه من المحادثة من هذا النوع: $kind. لم أغيّر شيئًا.';
   }
 
   @override
@@ -16296,7 +16298,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appFailureOutcomeUnknownAction =>
-      'راجع قائمتك قبل التكرار؛ قد تكون محفوظة بالفعل.';
+      'راجع قائمتك قبل التكرار؛ فقد يكون السجل محفوظًا بالفعل.';
 
   @override
   String get appFailureStorageWhat =>
@@ -16735,16 +16737,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String smartQuestionShift(String metric) {
-    return 'تبدو قيمة «$metric» اليوم مختلفة عن المعتاد. يمكنك إضافة ملاحظة في الدردشة.';
+    return 'تبدو قيمة «$metric» اليوم مختلفة عن المعتاد. يمكنك إضافة ملاحظة في المحادثة.';
   }
 
   @override
   String smartQuestionGap(String metric) {
-    return 'لم يُسجَّل «$metric» اليوم بعد، رغم تسجيله في معظم الأيام. يمكن إضافته في الدردشة.';
+    return 'لم يُسجَّل «$metric» اليوم بعد، رغم تسجيله في معظم الأيام. يمكن إضافته في المحادثة.';
   }
 
   @override
-  String get smartQuestionAnswer => 'افتح الدردشة';
+  String get smartQuestionAnswer => 'افتح المحادثة';
 
   @override
   String get smartQuestionDismiss => 'ليس الآن';
@@ -16842,7 +16844,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiDailyLimitNote(int count) {
-    return 'حتى $count طلبًا للذكاء الاصطناعي يوميًا.';
+    return 'الحد الأقصى لطلبات الذكاء الاصطناعي يوميًا: $count.';
   }
 
   @override
@@ -16934,7 +16936,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiSourceFieldPerson => 'الشخص';
 
   @override
-  String get aiSourceFieldDay => 'اليوم';
+  String get aiSourceFieldDay => 'التاريخ';
 
   @override
   String get aiSourceFieldTime => 'الوقت';
@@ -17060,7 +17062,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String srcUndone(int count) {
-    return 'ألغيتها أنت: $count';
+    return 'تراجعتَ عنها: $count';
   }
 
   @override
@@ -17124,7 +17126,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyRoutineFreqDaily => 'كل يوم';
 
   @override
-  String get storyRoutineFreqWeekdays => 'أيام الأسبوع';
+  String get storyRoutineFreqWeekdays => 'أيام العمل';
 
   @override
   String get storyRoutineFreqDays => 'أيام محددة';
@@ -17257,7 +17259,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stripFieldAmount => 'المبلغ';
 
   @override
-  String get stripFieldDay => 'اليوم';
+  String get stripFieldDay => 'التاريخ';
 
   @override
   String get stripFieldTime => 'الوقت';
@@ -17678,7 +17680,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String searchTabRecords(int count) {
-    return 'السجل ($count)';
+    return 'السجل الزمني ($count)';
   }
 
   @override
@@ -17765,7 +17767,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get assistantSaveSettingSub =>
-      'ما تقوله لـ Siri يذهب إلى مربع الدردشة. لا يُحفظ شيء دون موافقتك.';
+      'ما تقوله لـ Siri يذهب إلى مربع المحادثة. لا يُحفظ شيء دون موافقتك.';
 
   @override
   String get assistantMemorySettingTitle => 'يمكن لـ Siri سؤال ذاكرتك';
@@ -17981,7 +17983,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeTextFinBudgetOverText(String cat, String amount) {
-    return '$cat تجاوزت الميزانية بمقدار $amount.';
+    return 'تجاوزت فئة $cat الميزانية بمقدار $amount.';
   }
 
   @override
@@ -18169,7 +18171,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lifeTextFinPerYear => '/سنة';
 
   @override
-  String get lifeTextFinanceRecordTitle => 'قيد مالي';
+  String get lifeTextFinanceRecordTitle => 'سجل مالي';
 
   @override
   String get lifeTextFinanceRecordTag => 'طريقة الإضافة';
@@ -18179,14 +18181,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'اكتب مصروفك أو دخلك في المحادثة، مثل «أنفقت 640 على البقالة». يمكنك إضافة صورة الإيصال بزر + في المحادثة.';
 
   @override
-  String get lifeTextFinanceRecordPendingTitle => 'قيود غير مكتملة';
+  String get lifeTextFinanceRecordPendingTitle => 'سجلات غير مكتملة';
 
   @override
   String get lifeTextFinanceRecordPendingNote =>
-      'قد يكون هناك قيد سابق غير مكتمل. تابع لإكماله.';
+      'قد يكون هناك سجل سابق غير مكتمل. تابع لإكماله.';
 
   @override
-  String get lifeTextFinanceRecordResume => 'إكمال القيد';
+  String get lifeTextFinanceRecordResume => 'إكمال السجل';
 
   @override
   String get lifeTextFinanceRulesScreenTitle => 'قواعد الفئات';
@@ -18297,7 +18299,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lifeTextAssetsKvPurchaseCost => 'تكلفة الشراء';
 
   @override
-  String get lifeTextAssetsKvWarranty => 'تنتهي الضمانة';
+  String get lifeTextAssetsKvWarranty => 'انتهاء الضمان';
 
   @override
   String get lifeTextAssetsKvSerial => 'الرقم التسلسلي';
@@ -18319,24 +18321,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا تُضاف الأصول ولا تُعدَّل في هذه الشاشة. تراها هنا، ويمكنك السؤال في المحادثة إن كان لديك سؤال.';
 
   @override
-  String get lifeTextLifeCenterHeroLabel => 'الانسجام اليومي · اليوم';
+  String get lifeTextLifeCenterHeroLabel => 'التوافق اليومي · اليوم';
 
   @override
-  String get lifeTextLifeCenterEntriesTitle => 'مدخلات اليوم';
+  String get lifeTextLifeCenterEntriesTitle => 'سجلات اليوم';
 
   @override
-  String get lifeTextLifeCenterEntriesEmpty => 'لا مدخلات لهذا اليوم.';
+  String get lifeTextLifeCenterEntriesEmpty => 'لا سجلات لهذا اليوم.';
 
   @override
   String lifeTextLifeCenterEntryCount(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n مدخل',
-      many: '$n مدخلًا',
-      few: '$n مدخلات',
-      two: 'مدخلان',
-      one: 'مدخل واحد',
+      other: '$n سجل',
+      many: '$n سجلًا',
+      few: '$n سجلات',
+      two: 'سجلان',
+      one: 'سجل واحد',
     );
     return '$_temp0';
   }
@@ -18497,11 +18499,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lifeTextEduFocusNoCourses =>
-      'لا يوجد موضوع لتسجيل وقت التركيز عليه بعد. أضف سجل دراسة باسم موضوع في المحادثة وستتمكن من اختياره هنا.';
+      'لا توجد مادة لتسجيل وقت التركيز عليها بعد. أضف سجل دراسة باسم مادة في المحادثة وستتمكن من اختيارها هنا.';
 
   @override
   String lifeTextEduFocusSessionDots(int done, int total) {
-    return 'اكتملت $done من $total جولات';
+    return 'الجولات المكتملة: $done من $total';
   }
 
   @override
@@ -18552,7 +18554,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lifeTextEduReviewStudied => 'تمت دراسته';
 
   @override
-  String get lifeTextEduReviewSubjects => 'حسب الموضوع';
+  String get lifeTextEduReviewSubjects => 'حسب المادة';
 
   @override
   String get lifeTextEduReviewEmpty => 'لا دراسة مسجّلة هذا الأسبوع.';
@@ -18590,11 +18592,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeTextEduAnalyticsBestDay(String day, int minutes) {
-    return 'تدرس أكثر يوم $day، بنحو $minutes دقيقة يوميًا.';
+    return 'أكثر أيام دراستك: $day، بنحو $minutes د يوميًا.';
   }
 
   @override
-  String get lifeTextEduAnalyticsSubjects => 'توزيع المواضيع';
+  String get lifeTextEduAnalyticsSubjects => 'توزيع المواد';
 
   @override
   String get lifeTextEduAnalyticsEmpty => 'لا دراسة مسجّلة في آخر 30 يومًا.';
@@ -18871,7 +18873,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lifeTextEduReviewPlanned => 'مخطَّط';
 
   @override
-  String get lifeTextEduAnalyticsStreak => 'تتابع الأيام';
+  String get lifeTextEduAnalyticsStreak => 'سلسلة الاستمرار';
 
   @override
   String get lifeTextProgramActiveSection => 'قيد التقدّم';
@@ -19043,7 +19045,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String srcImportUndone(int count) {
-    return 'أُعيدت: $count';
+    return 'تم التراجع عن: $count';
   }
 
   @override
@@ -19104,14 +19106,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get srcImportUndoStopped => 'توقف التراجع بسبب خطأ. حاول مرة أخرى.';
 
   @override
-  String get srcImportUndoOtherOwner => 'تغيّر الحساب. لم يُسترجع شيء.';
+  String get srcImportUndoOtherOwner => 'تغيّر الحساب. لم يتم التراجع عن شيء.';
 
   @override
-  String get srcImportNothingUndone => 'لم يكن هناك ما يُسترجع.';
+  String get srcImportNothingUndone => 'لم يكن هناك ما يمكن التراجع عنه.';
 
   @override
   String srcImportUndoOpen(int count) {
-    return 'لم يُسترجع بعد: $count. حاول التراجع مرة أخرى.';
+    return 'لم يتم التراجع عنها بعد: $count. حاول التراجع مرة أخرى.';
   }
 
   @override
@@ -19143,7 +19145,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get affordNothing =>
-      'لا توجد في سجلاتك قيود مالية لآخر ثلاثة أشهر كاملة يمكن عرضها، أو أن مجال المال متوقف.';
+      'لا توجد في سجلاتك سجلات مالية لآخر ثلاثة أشهر كاملة يمكن عرضها، أو أن مجال المال متوقف.';
 
   @override
   String get weeklySupportTitle => 'ما تتابعه أسبوعًا بأسبوع';
@@ -19430,7 +19432,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String stripProblemAsked(String field) {
-    return 'لم يُذكر $field بعد. انقر عليه لإدخاله.';
+    return 'لم يُذكر الحقل «$field» بعد. انقر عليه لإدخاله.';
   }
 
   @override
@@ -19450,17 +19452,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String stripProblemTooLong(String field) {
-    return '$field طويل جدًا. اجعله أقصر.';
+    return 'الحقل «$field» طويل جدًا. اجعله أقصر.';
   }
 
   @override
   String stripProblemNotPositive(String field) {
-    return 'يجب أن يكون $field أكبر من صفر.';
+    return 'يجب أن تكون قيمة «$field» أكبر من صفر.';
   }
 
   @override
   String stripProblemRange(String field) {
-    return '$field خارج القيم التي يمكن حفظها. تحقق منه.';
+    return 'الحقل «$field» خارج القيم التي يمكن حفظها. تحقق منه.';
   }
 
   @override
@@ -19514,12 +19516,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String stripUnitMinutes(String value) {
-    return '$value دقيقة';
+    return '$value د';
   }
 
   @override
   String stripUnitHours(String value) {
-    return '$value ساعة';
+    return '$value س';
   }
 
   @override
@@ -20249,7 +20251,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startSimpleIntro =>
-      'ابدأ بالحديث عن يومك في الدردشة. سيظهر هنا المزيد كلما استخدمت التطبيق.';
+      'ابدأ بالحديث عن يومك في المحادثة. سيظهر هنا المزيد كلما استخدمت التطبيق.';
 
   @override
   String startHiddenAreas(int count) {
@@ -20337,7 +20339,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ritualNothingTaken =>
-      'لا يوجد هنا ما يُحفظ. يمكنك قوله في الدردشة في أي وقت.';
+      'لا يوجد هنا ما يُحفظ. يمكنك قوله في المحادثة في أي وقت.';
 
   @override
   String get ritualSettled => 'لا يوجد ما يُسأل الآن.';
@@ -20349,7 +20351,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ritualIsOff => 'أسئلة الصباح والمساء متوقفة.';
 
   @override
-  String get ritualEnded => 'فُتح هذا الطقس منذ مدة، لذا لم يعد يقبل إجابات.';
+  String get ritualEnded =>
+      'فُتحت هذه الأسئلة منذ مدة، لذا لم تعد تقبل إجابات.';
 
   @override
   String get ritualOtherAccount =>
