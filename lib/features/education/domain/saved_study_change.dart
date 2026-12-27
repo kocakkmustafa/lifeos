@@ -1,0 +1,138 @@
+/// L2-080 — corrects or deletes ONE saved study session by its own id, from
+/// the list that shows it, and takes that change back. The same journaled
+/// writes as the story's; a course that was made with the session goes and
+/// comes back with it, unless something else is kept on it.
+library;
+
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/repositories/write/study_story_writes.dart';
+import 'package:lifeos/domain/capture/saved_record_change.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:uuid/uuid.dart';
+
+/// Made at the tap: it stays with the account whose list was tapped.
+class SavedStudyChange {
+  SavedStudyChange(AppDatabase db, {required this._changed})
+    : _writes = StudyStoryWrites(db),
+      _tapped = OwnerAtWrite.now().ownerRef;
+
+  final StudyStoryWrites _writes;
+  final String _tapped;
+
+  /// Told after a change stands, so that open screens read again.
+  final void Function() _changed;
+
+  static const _uuid = Uuid();
+
+  /// One session is at most a day long.
+  static const maxMinutes = 1440;
+
+  /// The store keeps whole minutes: a part of one is refused, never rounded.
+  Future<RecordChangeAnswer> correct(String id, double minutes) =>
+      minutes <= 0 || minutes > maxMinutes || minutes % 1 != 0
+      ? Future.value(const RecordChangeAnswer.notDone())
+      : _change(id, WriteOp.update, (w) async {
+          final now = DateTime.now().toUtc();
+          final was = await _writes.standingSession(w(id).owner, id);
+          if (was == null) return null;
+          return (
+            result: await _writes.updateSession(
+              w(id),
+              minutes: minutes.toInt(),
+              day: was.$1.date,
+              now: now,
+            ),
+            // A session under a course is all that is changed.
+            courseWent: false,
+          );
+        });
+
+  Future<RecordChangeAnswer> delete(String id) =>
+      _change(id, WriteOp.delete, (w) async {
+        final now = DateTime.now().toUtc();
+        final made = await _writes.courseMadeBy(w(id).owner, id);
+        return (
+          result: made == null
+              ? await _writes.removeSession(w(id), now: now)
+              : await _writes.removeStart(w(made), now: now),
+          courseWent: made != null,
+        );
+      });
+
+  /// The gate and the owner while the account of the tap is still in.
+  (JournaledWriter, OwnerAtWrite)? _now() {
+    final gate = JournaledWriters.current;
+    final owner = OwnerAtWrite.now();
+    return gate == null || owner.ownerRef != _tapped ? null : (gate, owner);
+  }
+
+  Future<RecordChangeAnswer> _change(
+    String id,
+    WriteOp op,
+    Future<({WriteResult result, bool courseWent})?> Function(
+      StudyStoryWrite Function(String replaces) w,
+    )
+    write,
+  ) => AccountSwitchBarrier.hold(
+    () => RecordErasureHook.guard([id], () async {
+      const no = RecordChangeAnswer.notDone();
+      final at = _now();
+      if (at == null) return no;
+      final (gate, owner) = at;
+      final key = 'list-study-${_uuid.v4()}';
+      final done = await write(
+        (replaces) => StudyStoryWrite(
+          gate: gate,
+          owner: owner,
+          key: key,
+          storyRecordId: id,
+          source: WriteSource.ui,
+          occurredAt: DateTime.now(),
+          op: op,
+          replaces: replaces,
+        ),
+      );
+      final journalId = done?.result.journalId;
+      if (done == null || !done.result.ok || journalId == null) return no;
+      _changed();
+      return RecordChangeAnswer(
+        RecordChange.done,
+        undo: () => _undo(id, journalId, courseWent: done.courseWent),
+      );
+    }),
+  );
+
+  Future<RecordChange> _undo(
+    String id,
+    String journalId, {
+    required bool courseWent,
+  }) => AccountSwitchBarrier.hold(
+    () => RecordErasureHook.guard([id], () async {
+      final at = _now();
+      if (at == null) return RecordChange.notDone;
+      final (gate, owner) = at;
+      // A session does not come back under a course deleted since.
+      if (!courseWent && !await _writes.courseStandsOf(owner, id)) {
+        return RecordChange.changedSince;
+      }
+      final r = await gate.undo(journalId, ownerRef: owner.ownerRef);
+      switch (r.status) {
+        case UndoStatus.undone:
+        case UndoStatus.duplicate:
+          _changed();
+          return RecordChange.done;
+        case UndoStatus.interfered:
+          return RecordChange.changedSince;
+        case UndoStatus.foreignOwner:
+        case UndoStatus.expired:
+        case UndoStatus.unknown:
+        case UndoStatus.failed:
+          return RecordChange.notDone;
+      }
+    }),
+  );
+}

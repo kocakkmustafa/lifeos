@@ -1,4 +1,4 @@
-// L2-080 — lab value, medicine, habit, today's mark, goal, gratitude line and
+// L2-080 — lab value, medicine, stress result, habit, today's mark, goal, gratitude line and
 // a film are corrected, deleted and brought back by their own id, over the
 // REAL start of the write gate, the stores and the record lock. Invented
 // values only.
@@ -85,6 +85,28 @@ final _kinds = <_Kind>[
           as List?),
     ],
     correct: (s, changed) => s.correct({'dose': '250 mg'}, changed: changed),
+  ),
+  _Kind(
+    'stress result',
+    seed: () async {
+      await HealthRecordsStore.store.open();
+      await HealthRecordsStore.store.put(_scope, 'pss10_list', {
+        'list': [
+          for (final id in ['p1', 'p2'])
+            {
+              'id': id,
+              'date': '2026-12-24T09:00:00.000',
+              'responses': List.filled(10, 2),
+              'totalScore': 20,
+            },
+        ],
+      });
+    },
+    slot: () => SavedValueSlot.pss10('p1'),
+    all: () async => [
+      ...?(HealthRecordsStore.store.get(_scope, 'pss10_list')?['list']
+          as List?),
+    ],
   ),
   _Kind(
     'goal',
