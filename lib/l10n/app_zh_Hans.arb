@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "以及这段时间内它们之间发现的规律。",
   "mcpApproveSampleFailed": "无法生成摘要，因此现在无法分享任何内容。",
   "mcpApproveEnds": "{client} 取走访问权 15 分钟后访问结束；你撤销时立即结束。",
+  "mcpApproveHealthClosed": "{client} 请求了健康领域。健康记录不会与外部应用共享。",
   "mcpApproveHealthNote": "来自 Apple 健康或 Health Connect 的数据绝不会被共享。",
   "mcpApproveIrreversible": "应用已经读取的内容无法收回。",
   "mcpApproveCountry": "{client} 所在国家：{country}。你允许共享的内容会离开本应用并发送到那里。",

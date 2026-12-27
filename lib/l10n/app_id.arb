@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "Juga pola yang ditemukan di antaranya pada periode ini.",
   "mcpApproveSampleFailed": "Ringkasan tidak dapat dibuat, jadi saat ini tidak ada yang bisa dibagikan.",
   "mcpApproveEnds": "Akses berakhir 15 menit setelah {client} mengambilnya, dan langsung jika kamu mencabutnya.",
+  "mcpApproveHealthClosed": "{client} meminta area kesehatan. Catatan kesehatan tidak dibagikan ke aplikasi luar.",
   "mcpApproveHealthNote": "Data dari Apple Health atau Health Connect tidak pernah dibagikan.",
   "mcpApproveIrreversible": "Apa yang sudah dibaca aplikasi tidak bisa ditarik kembali.",
   "mcpApproveCountry": "{client} berada di negara ini: {country}. Yang kamu izinkan keluar dari aplikasi dan dikirim ke sana.",

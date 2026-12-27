@@ -14143,6 +14143,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client meminta area kesehatan. Catatan kesehatan tidak dibagikan ke aplikasi luar.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Data dari Apple Health atau Health Connect tidak pernah dibagikan.';
 

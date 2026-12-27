@@ -3,6 +3,8 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart'
+    show kCellHoldsImported;
 import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -101,6 +103,10 @@ class CaptureBrainBridge {
       final share = storyShareOf(existing);
       if (existing?.data[kStoryShare] case final story?) {
         extra[kStoryShare] = story;
+      }
+      // L2-175: a sum that holds a value read from a source keeps saying so.
+      if (existing?.data[kCellHoldsImported] == true) {
+        extra[kCellHoldsImported] = true;
       }
       if (mutationId == null) {
         value += previous;

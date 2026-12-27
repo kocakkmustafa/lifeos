@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "이 기간에 이들 사이에서 찾은 패턴도 함께 공유됩니다.",
   "mcpApproveSampleFailed": "요약을 만들 수 없어서 지금은 아무것도 공유할 수 없습니다.",
   "mcpApproveEnds": "접근은 {client}이(가) 가져간 뒤 15분 후에 끝나며, 취소하면 즉시 끝납니다.",
+  "mcpApproveHealthClosed": "{client}에서 건강 영역을 요청했습니다. 건강 기록은 외부 앱과 공유되지 않습니다.",
   "mcpApproveHealthNote": "Apple 건강 또는 Health Connect의 데이터는 절대 공유되지 않습니다.",
   "mcpApproveIrreversible": "앱이 이미 읽은 내용은 되돌릴 수 없습니다.",
   "mcpApproveCountry": "{client}의 소재 국가: {country}. 허용한 내용은 앱을 벗어나 그곳으로 전송됩니다.",

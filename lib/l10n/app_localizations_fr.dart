@@ -14271,6 +14271,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client a demandé le domaine Santé. Les données de santé ne sont pas partagées avec des applis externes.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Les données d\'Apple Santé ou de Health Connect ne sont jamais partagées.';
 

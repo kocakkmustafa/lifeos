@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "Dazu die Muster, die in diesem Zeitraum zwischen ihnen gefunden wurden.",
   "mcpApproveSampleFailed": "Die Zusammenfassung konnte nicht erstellt werden, daher kann jetzt nichts geteilt werden.",
   "mcpApproveEnds": "Der Zugriff endet 15 Minuten, nachdem {client} ihn abgeholt hat, und sofort, wenn du ihn widerrufst.",
+  "mcpApproveHealthClosed": "{client} hat den Bereich Gesundheit angefragt. Gesundheitsdaten werden nicht mit fremden Apps geteilt.",
   "mcpApproveHealthNote": "Daten aus Apple Health oder Health Connect werden nie geteilt.",
   "mcpApproveIrreversible": "Was die App bereits gelesen hat, lässt sich nicht zurücknehmen.",
   "mcpApproveCountry": "{client} sitzt in diesem Land: {country}. Was du erlaubst, verlässt die App und geht dorthin.",

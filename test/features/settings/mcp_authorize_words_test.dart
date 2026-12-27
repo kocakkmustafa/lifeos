@@ -1,8 +1,8 @@
 // L2-167: the approval screen names every kind that leaves the phone in the
 // person's language, through the app's own summary source (nothing injected
 // but the records): the app's word for a kind it writes, never the name it
-// once stored in Turkish; the name the person gave a routine as given; a raw
-// id without a word is not shown, does not go, and a plain sentence says so.
+// once stored in Turkish; a name the person wrote and a raw id without a word
+// are not shown, do not go, and a plain sentence says so.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -151,16 +151,16 @@ String _day(int back) => DateTime.now()
 BrainInsightsView _view() => BrainInsightsView(
   insights: const [],
   labels: const {
-    'mood': 'Ruh hali',
-    'anxiety': 'Kaygı',
+    'screen_time': 'Ekran süresi',
+    'reading': 'Okuma',
     'routine_kosu': 'Eski ad',
     'routine_sabah': 'Sabah Rutini',
     'routine_ilk': 'İlk rutin',
     'model_x': 'Ölçüm',
   },
   domains: const {
-    'mood': LifeDomain.life,
-    'anxiety': LifeDomain.life,
+    'screen_time': LifeDomain.life,
+    'reading': LifeDomain.education,
     'routine_kosu': LifeDomain.life,
     'routine_sabah': LifeDomain.life,
     'routine_ilk': LifeDomain.life,
@@ -168,8 +168,8 @@ BrainInsightsView _view() => BrainInsightsView(
   },
   series: const {},
   byKindDay: {
-    'mood': {_day(0): 4},
-    'anxiety': {_day(1): 3},
+    'screen_time': {_day(0): 4},
+    'reading': {_day(1): 3},
     'routine_kosu': {_day(2): 1},
     'routine_sabah': {_day(2): 1},
     'routine_ilk': {_day(3): 1},
@@ -205,17 +205,18 @@ void main() {
       addTearDown(c.dispose);
       final summary = await c.read(mcpSnapshotSourceProvider)({
         McpCategory.life,
+        McpCategory.education,
       }, 7);
       final metrics = (summary['metrics']! as Map).cast<String, Map>();
       expect(
         metrics.keys,
         // L2-175: the routine the person named stays here: its name is
         // their own free text.
-        unorderedEquals(['mood', 'anxiety']),
+        unorderedEquals(['screen_time', 'reading']),
       );
       final de = lookupAppLocalizations(const Locale('de'));
-      expect(metrics['mood']!['label'], de.brainMetricMood);
-      expect(metrics['anxiety']!['label'], de.brainMetricAnxiety);
+      expect(metrics['screen_time']!['label'], de.brainMetricScreenTime);
+      expect(metrics['reading']!['label'], de.brainMetricReading);
       expect(jsonEncode(summary), isNot(contains('Koşu')));
       expect(jsonEncode(summary), isNot(contains('routine_kosu')));
       final preview = c.read(mcpPreviewProvider);
@@ -271,7 +272,8 @@ void main() {
       final kinds = tester
           .widget<Text>(find.byKey(const ValueKey('mcp-approve-kinds')))
           .data!;
-      final words = [l10n.brainMetricAnxiety, l10n.brainMetricMood]..sort();
+      final words = [l10n.brainMetricReading, l10n.brainMetricScreenTime]
+        ..sort();
       expect(kinds, l10n.mcpApproveKinds(words.join(', ')));
       final shown = [
         for (final t in tester.widgetList<Text>(find.byType(Text)))
@@ -289,8 +291,8 @@ void main() {
         expect(shown, isNot(contains(stored)));
       }
       if (locale.languageCode != 'tr') {
-        expect(shown, isNot(contains('Ruh hali')));
-        expect(shown, isNot(contains('Kaygı')));
+        expect(shown, isNot(contains('Ekran süresi')));
+        expect(shown, isNot(contains('Okuma')));
       }
       expect(find.byKey(const ValueKey('mcp-approve-unnamed')), findsOneWidget);
       expect(find.text(l10n.mcpApproveUnnamed), findsOneWidget);

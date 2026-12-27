@@ -14194,6 +14194,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client prosi o obszar zdrowia. Zapisy o zdrowiu nie są udostępniane zewnętrznym aplikacjom.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Dane z Apple Zdrowie ani Health Connect nigdy nie są udostępniane.';
 

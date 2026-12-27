@@ -180,7 +180,7 @@ class StoryDayCells {
         if (e.story && (had.containsKey(e.id) || (learn && _afterReset(e))))
           e.id: e.amount,
     };
-    if (_same(had, now)) return;
+    if (_same(had, now) && _marked(cell) == _imported(now, day)) return;
     double sum(Map<String, double> m) => m.values.fold(0, (s, v) => s + v);
     final value = _valueOf(cell) - sum(had) + sum(now);
     if (now.isEmpty && value.abs() < 1e-6) return repo.removeCell(id);
@@ -208,9 +208,20 @@ class StoryDayCells {
     if (!last.story && had.isEmpty) return;
     final hours = last.amount / 60;
     final now = {if (last.story) last.id: hours};
-    if (_same(had, now) && (_valueOf(cell) - hours).abs() < 1e-6) return;
+    if (_same(had, now) &&
+        (_valueOf(cell) - hours).abs() < 1e-6 &&
+        _marked(cell) == _imported(now, day)) {
+      return;
+    }
     await _put(id, cell, hours, now, day);
   }
+
+  /// L2-175: a value that holds an entry of a source says so on the cell; the
+  /// mark goes again with that entry.
+  static bool _imported(Map<String, double> share, List<DayAmount> day) =>
+      day.any((e) => e.imported && share.containsKey(e.id));
+
+  static bool _marked(Cell? c) => c?.data[kCellHoldsImported] == true;
 
   static double _valueOf(Cell? c) =>
       (c?.data['value'] as num?)?.toDouble() ?? 0;
@@ -228,9 +239,7 @@ class StoryDayCells {
     Map<String, double> share,
     List<DayAmount> day,
   ) {
-    // L2-175: a value that holds an entry of a source says so on the cell; it
-    // goes again with that entry.
-    final imported = day.any((e) => e.imported && share.containsKey(e.id));
+    final imported = _imported(share, day);
     final kind = id.substring(0, id.indexOf(':'));
     return repo.upsertCell(
       Cell(

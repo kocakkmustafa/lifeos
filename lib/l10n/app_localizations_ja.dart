@@ -13661,6 +13661,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client は健康の分野を求めました。健康の記録は外部アプリと共有されません。';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Apple ヘルスケアや Health Connect のデータは共有されません。';
 

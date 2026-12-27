@@ -24940,6 +24940,12 @@ abstract class AppLocalizations {
   /// **'The access ends 15 minutes after {client} picks it up, and at once when you revoke it.'**
   String mcpApproveEnds(String client);
 
+  /// No description provided for @mcpApproveHealthClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} asked for the health area. Health records are not shared with outside apps.'**
+  String mcpApproveHealthClosed(String client);
+
   /// No description provided for @mcpApproveHealthNote.
   ///
   /// In en, this message translates to:

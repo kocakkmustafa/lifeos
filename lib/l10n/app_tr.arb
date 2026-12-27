@@ -5984,6 +5984,7 @@
   "mcpApprovePatterns": "Bu dönemde aralarında bulunan örüntüler de gider.",
   "mcpApproveSampleFailed": "Özet hazırlanamadı, bu yüzden şu an hiçbir şey paylaşılamaz.",
   "mcpApproveEnds": "Erişim, {client} onu aldıktan 15 dakika sonra, sen iptal edersen hemen biter.",
+  "mcpApproveHealthClosed": "{client} sağlık alanını istedi. Sağlık kayıtları dış uygulamalarla paylaşılmaz.",
   "mcpApproveHealthNote": "Apple Sağlık ya da Health Connect'ten gelen veri hiçbir zaman paylaşılmaz.",
   "mcpApproveIrreversible": "Uygulamanın daha önce okuduğu geri alınamaz.",
   "mcpApproveCountry": "{client} şu ülkede: {country}. İzin verdiklerin uygulamadan çıkıp oraya gider.",

@@ -13515,6 +13515,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client 请求了健康领域。健康记录不会与外部应用共享。';
+  }
+
+  @override
   String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
 
   @override
@@ -32909,6 +32914,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String mcpApproveEnds(String client) {
     return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client 请求了健康领域。健康记录不会与外部应用共享。';
   }
 
   @override

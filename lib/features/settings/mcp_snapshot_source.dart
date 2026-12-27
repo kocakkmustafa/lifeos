@@ -53,11 +53,13 @@ final mcpPreviewProvider =
       return (scope, periodDays) async {
         // Read again each time: a record removed since the last read is not
         // in the summary.
+        // L2-175: every cell of any family is checked, before and after the
+        // days are read, so one removed or added in between still counts.
+        final repo = ref.read(brainRepositoryProvider);
+        final before = await repo.queryCells();
         ref.invalidate(brainCrossMetricInsightsProvider);
         final view = await ref.read(brainCrossMetricInsightsProvider.future);
-        final cells = await ref
-            .read(brainRepositoryProvider)
-            .queryCells(family: CellFamily.measurement);
+        final cells = [...before, ...await repo.queryCells()];
         final routines = ref.read(routineRepositoryProvider);
         final excluded = await mcpPlatformHealthKinds(cells, (id) async {
           final r = await routines.byId(id);
@@ -93,6 +95,10 @@ final mcpPreviewProvider =
           periodDays: periodDays,
           excludedKinds: excluded,
           kindAreas: view.kindAreas,
+          kindArea: {
+            for (final k in view.byKindDay.keys)
+              k: ?kMcpKindArea[k] ?? mcpCategoryOfDomain(view.domains[k]),
+          },
         );
         final kinds = ((all['metrics'] as Map?) ?? const {}).keys;
         return (

@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "وكذلك الأنماط التي وُجدت بينها في هذه الفترة.",
   "mcpApproveSampleFailed": "تعذّر إعداد الملخص، لذا لا يمكن مشاركة أي شيء الآن.",
   "mcpApproveEnds": "ينتهي الوصول بعد 15 دقيقة من استلام {client} له، وفورًا إذا ألغيته.",
+  "mcpApproveHealthClosed": "طلب {client} مجال الصحة. لا تتم مشاركة سجلات الصحة مع التطبيقات الخارجية.",
   "mcpApproveHealthNote": "لا تتم مشاركة بيانات Apple Health أو Health Connect أبدًا.",
   "mcpApproveIrreversible": "لا يمكن استرجاع ما قرأه التطبيق بالفعل.",
   "mcpApproveCountry": "يقع {client} في هذا البلد: {country}. ما تسمح به يغادر التطبيق ويُرسل إلى هناك.",

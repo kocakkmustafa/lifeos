@@ -114,10 +114,10 @@ Future<Map<String, Object?>> _source(Set<McpCategory> scope, int days) async {
     categories: scope,
     byKindDay: {
       'sleep': {day(0): 7},
-      'mood': {day(0): 4, day(20): 2},
+      'screen_time': {day(0): 4, day(20): 2},
     },
-    domains: const {'sleep': LifeDomain.health, 'mood': LifeDomain.life},
-    labels: const {'sleep': 'Sleep', 'mood': 'Mood'},
+    domains: const {'sleep': LifeDomain.health, 'screen_time': LifeDomain.life},
+    labels: const {'sleep': 'Sleep', 'screen_time': 'Screen time'},
     insights: const [],
     now: now,
     periodDays: days,
@@ -139,9 +139,11 @@ Future<(_Remote, List<Uri>)> _pump(
   WidgetTester tester, {
   required Uri? link,
   bool consent = true,
+  double width = 402,
+  double height = 1600,
 }) async {
   SharedPreferences.setMockInitialValues({});
-  tester.view.physicalSize = const Size(402, 1600);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -244,12 +246,12 @@ void main() {
       find.text('Data from Apple Health or Health Connect is never shared.'),
       findsOneWidget,
     );
-    // The sample: 7 days, the person's mood only.
+    // The sample: 7 days, the person's screen time only.
     expect(find.byKey(const ValueKey('mcp-approve-sample')), findsOneWidget);
-    expect(find.textContaining('Mood ·'), findsOneWidget);
+    expect(find.textContaining('Screen time ·'), findsOneWidget);
     expect(find.textContaining('Sleep'), findsNothing);
     // Every kind that goes is named, not only the sample rows.
-    expect(find.text('What goes, day by day: Mood.'), findsOneWidget);
+    expect(find.text('What goes, day by day: Screen time.'), findsOneWidget);
     expect(find.byKey(const ValueKey('mcp-approve-patterns')), findsNothing);
 
     final madeBefore = _made;
@@ -384,6 +386,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(remote.grants, isEmpty);
     expect(opened, isEmpty);
+  });
+
+  testWidgets('L2-175: a request for the closed area alone says so and can '
+      'only be refused', (tester) async {
+    final (remote, opened) = await _pump(
+      tester,
+      link: _link(extra: '&scope=read%3Ahealth'),
+    );
+    expect(
+      find.text(
+        'Known asked for the health area. Health records are not shared with '
+        'outside apps.',
+      ),
+      findsOneWidget,
+    );
+    for (final gone in ['allow', 'period-7', 'sample-empty']) {
+      expect(find.byKey(ValueKey('mcp-approve-$gone')), findsNothing);
+    }
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-deny')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, isEmpty);
+    expect(opened.single.queryParameters['error'], 'access_denied');
+  });
+
+  testWidgets('L2-175: asked for a closed and an open area, the closed one is '
+      'named and the other can be given', (tester) async {
+    await _pump(
+      tester,
+      link: _link(extra: '&scope=read%3Ahealth%20read%3Alife'),
+    );
+    expect(
+      find.byKey(const ValueKey('mcp-approve-health-closed')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('mcp-approve-area-life')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mcp-approve-allow')), findsOneWidget);
+  });
+
+  testWidgets('L2-175: at the largest text the buttons grow with their words', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 3.1;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester, link: _link(), width: 320, height: 30000);
+    for (final key in ['terms', 'deny', 'allow']) {
+      final button = find.byKey(ValueKey('mcp-approve-$key'));
+      final words = find.descendant(of: button, matching: find.byType(Text));
+      expect(
+        tester.getSize(button).height,
+        greaterThanOrEqualTo(tester.getSize(words).height),
+      );
+      expect(tester.getSize(words).height, greaterThan(48));
+      final box = tester.getRect(button);
+      final text = tester.getRect(words);
+      expect(box.top <= text.top && box.bottom >= text.bottom, isTrue);
+    }
   });
 
   testWidgets('L2-177: without the consent the way leads to the consent '

@@ -14036,6 +14036,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client sağlık alanını istedi. Sağlık kayıtları dış uygulamalarla paylaşılmaz.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Apple Sağlık ya da Health Connect\'ten gelen veri hiçbir zaman paylaşılmaz.';
 

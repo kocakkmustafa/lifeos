@@ -14190,6 +14190,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client pediu a área de saúde. Os registros de saúde não são compartilhados com apps externos.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Dados do Apple Saúde ou do Health Connect nunca são compartilhados.';
 
@@ -34580,6 +34585,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String mcpApproveEnds(String client) {
     return 'O acesso termina 15 minutos depois que $client o retirar, e na hora se você o revogar.';
+  }
+
+  @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client pediu a área de saúde. Os registros de saúde não são compartilhados com apps externos.';
   }
 
   @override

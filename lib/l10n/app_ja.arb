@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "この期間にそれらの間で見つかったパターンも共有されます。",
   "mcpApproveSampleFailed": "要約を作成できなかったため、今は何も共有できません。",
   "mcpApproveEnds": "アクセスは {client} が受け取ってから15分後に終わり、取り消せばすぐに終わります。",
+  "mcpApproveHealthClosed": "{client} は健康の分野を求めました。健康の記録は外部アプリと共有されません。",
   "mcpApproveHealthNote": "Apple ヘルスケアや Health Connect のデータは共有されません。",
   "mcpApproveIrreversible": "アプリがすでに読んだ内容は取り消せません。",
   "mcpApproveCountry": "{client} の所在国：{country}。許可した内容はアプリの外に出て、そこへ送られます。",

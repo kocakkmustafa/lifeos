@@ -225,8 +225,8 @@ insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label,
    now() - interval '1 day', now() + interval '10 days', now() - interval '5 minutes');
 -- Tokens that were never revoked: their end is the expiry. Such a token carries its grant
 -- (20261223130000) and lives at most 20 minutes; these were redeemed.
-insert into mcp_private.clients(client_id, name, redirect_uris)
-values ('fixture-client-140', 'Fixture', array['https://client.example.invalid/back']);
+insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training)
+values ('fixture-client-140', 'Fixture', array['https://client.example.invalid/back'], 'US', 'https://client.example/terms', 'no');
 insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, created_at, expires_at, revoked_at,
   client_id, redirect_uri, resource, code_challenge, code_sha256, redeemed_at)
 select v.token_id, '14000000-0000-4000-8000-000000000001', v.key, array['life'], v.label,

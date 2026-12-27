@@ -16,26 +16,26 @@ Map<String, Object?> _snapshot(Set<McpCategory> categories) => buildMcpSnapshot(
   categories: categories,
   byKindDay: {
     'sleep': {'2026-11-01': 7, '2026-07-01': 6},
-    'expense': {'2026-11-01': 85},
+    'spending': {'2026-11-01': 85},
     'reading': {'2026-10-30': 20},
     'cycle_phase': {'2026-11-01': 2},
   },
   domains: const {
     'sleep': LifeDomain.health,
-    'expense': LifeDomain.finance,
+    'spending': LifeDomain.finance,
     'reading': LifeDomain.education,
     'cycle_phase': LifeDomain.health,
   },
   labels: const {
     'sleep': 'Uyku',
-    'expense': 'Harcama',
+    'spending': 'Harcama',
     'reading': 'Okuma',
     'cycle_phase': 'Döngü fazı',
   },
   insights: const [
     CrossMetricInsight(
       metricA: 'sleep',
-      metricB: 'expense',
+      metricB: 'spending',
       r: -0.61234,
       n: 14,
       verdict: CorrelationVerdict.strong,
@@ -162,7 +162,7 @@ void main() {
     test('iki uç da kapsamdaysa içgörü n/r/gecikmeyle girer', () {
       final s = _snapshot({McpCategory.health, McpCategory.finance});
       expect(s['insights'], [
-        {'a': 'sleep', 'b': 'expense', 'r': -0.612, 'n': 14, 'lagDays': 0},
+        {'a': 'sleep', 'b': 'spending', 'r': -0.612, 'n': 14, 'lagDays': 0},
       ]);
       expect(s['categories'], ['finance', 'health']);
     });

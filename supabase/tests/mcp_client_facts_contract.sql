@@ -15,11 +15,7 @@ $$;
 insert into mcp_private.clients(client_id, name, redirect_uris, disabled_at, country, terms_url, training) values
   ('lookup-client', 'Lookup Client', array['https://client.example/cb', 'http://127.0.0.1:4100/cb'], null,
    'US', 'https://client.example/terms', 'choice'),
-  ('lookup-off', 'Switched Off', array['https://off.example/cb'], now(), 'US', 'https://off.example/terms', 'no'),
-  -- L2-175: one part missing each; never offered.
-  ('no-country', 'No Country', array['https://client.example/cb'], null, null, 'https://client.example/terms', 'no'),
-  ('no-terms', 'No Terms', array['https://client.example/cb'], null, 'US', null, 'no'),
-  ('no-training', 'No Training', array['https://client.example/cb'], null, 'US', 'https://client.example/terms', null);
+  ('lookup-off', 'Switched Off', array['https://off.example/cb'], now(), 'US', 'https://off.example/terms', 'no');
 
 -- L2-175: a part that cannot be read as what it is does not get in.
 do $$
@@ -29,7 +25,13 @@ begin
     $q$update mcp_private.clients set country = 'usa' where client_id = 'lookup-client'$q$,
     $q$update mcp_private.clients set terms_url = 'http://client.example/terms' where client_id = 'lookup-client'$q$,
     $q$update mcp_private.clients set terms_url = 'https://a@client.example/' where client_id = 'lookup-client'$q$,
-    $q$update mcp_private.clients set training = 'maybe' where client_id = 'lookup-client'$q$]
+    $q$update mcp_private.clients set training = 'maybe' where client_id = 'lookup-client'$q$,
+    -- A client that is switched on has every part; one without is off.
+    $q$update mcp_private.clients set country = null where client_id = 'lookup-client'$q$,
+    $q$update mcp_private.clients set terms_url = null where client_id = 'lookup-client'$q$,
+    $q$update mcp_private.clients set training = null where client_id = 'lookup-client'$q$,
+    $q$insert into mcp_private.clients(client_id, name, redirect_uris)
+       values ('no-facts', 'No Facts', array['https://client.example/cb'])$q$]
   loop
     begin
       execute bad;
@@ -76,10 +78,6 @@ do $$ begin
   assert public.mcp_client_facts('lookup-client', 'https://client.example/cb') =
     '{"name":"Lookup Client","country":"US","termsUrl":"https://client.example/terms","training":"choice"}'::jsonb;
   assert public.mcp_client_facts('lookup-client', 'http://127.0.0.1:4100/cb') ->> 'name' = 'Lookup Client';
-  -- L2-175: a client with a part missing is not offered.
-  assert public.mcp_client_facts('no-country', 'https://client.example/cb') is null;
-  assert public.mcp_client_facts('no-terms', 'https://client.example/cb') is null;
-  assert public.mcp_client_facts('no-training', 'https://client.example/cb') is null;
   -- Every wrong part: the same null.
   assert public.mcp_client_facts('lookup-client', 'https://client.example/cb/') is null;
   assert public.mcp_client_facts('lookup-client', 'https://client.example/cb?x=1') is null;

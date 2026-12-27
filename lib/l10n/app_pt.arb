@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "Também os padrões encontrados entre eles neste período.",
   "mcpApproveSampleFailed": "Não foi possível preparar o resumo, então nada pode ser compartilhado agora.",
   "mcpApproveEnds": "O acesso termina 15 minutos depois que {client} o retirar, e na hora se você o revogar.",
+  "mcpApproveHealthClosed": "{client} pediu a área de saúde. Os registros de saúde não são compartilhados com apps externos.",
   "mcpApproveHealthNote": "Dados do Apple Saúde ou do Health Connect nunca são compartilhados.",
   "mcpApproveIrreversible": "O que o app já leu não pode ser desfeito.",
   "mcpApproveCountry": "{client} fica neste país: {country}. O que você permitir sai do app e vai para lá.",

@@ -229,8 +229,8 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
       ),
       Align(
         alignment: AlignmentDirectional.centerStart,
-        child: SizedBox(
-          height: kLifeTouchTarget,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
           child: TextButton(
             key: const ValueKey('mcp-approve-terms'),
             onPressed: () =>
@@ -269,8 +269,8 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
       children: [
         Text(l10n.mcpApproveConsent, style: LifeType.body(context)),
         const SizedBox(height: 12),
-        SizedBox(
-          height: kLifeTouchTarget,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
           child: OutlinedButton(
             key: const ValueKey('mcp-approve-consent-open'),
             onPressed: () => GoRouter.of(context).push(consentCenterPath),
@@ -315,123 +315,140 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
           style: LifeType.body(context),
         ),
         ..._recipient(context, l10n),
-        label(l10n.mcpCategoriesLabel),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final c in McpCategory.values)
-              if (offered.contains(c))
-                LifeChip(
-                  key: ValueKey('mcp-approve-area-${c.name}'),
-                  label: _categoryName(l10n, c),
-                  selected: _chosen.contains(c),
-                  onTap: allowed.contains(c)
-                      ? () => setState(() {
-                          _chosen.contains(c)
-                              ? _chosen.remove(c)
-                              : _chosen.add(c);
-                          _refreshSample();
-                        })
-                      : null,
-                ),
-          ],
-        ),
-        if (!offered.every(allowed.contains))
+        // L2-175: asked for a closed area: said plainly; nothing else to give
+        // leaves only the refusal.
+        if (request.askedCategories.any(
+          (c) => !offeredMcpCategories().contains(c),
+        ))
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: 16),
             child: Text(
-              l10n.mcpCategoryOffHint,
-              style: LifeType.caption(context),
+              l10n.mcpApproveHealthClosed(_client),
+              key: const ValueKey('mcp-approve-health-closed'),
+              style: LifeType.body(context),
             ),
           ),
-        label(l10n.mcpPeriodLabel),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final d in kMcpPeriodDays)
-              LifeChip(
-                key: ValueKey('mcp-approve-period-$d'),
-                label: l10n.mcpDurationDays(d),
-                selected: _period == d,
-                onTap: () => setState(() {
-                  _period = d;
-                  _refreshSample();
-                }),
+        if (offered.isNotEmpty) ...[
+          label(l10n.mcpCategoriesLabel),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final c in McpCategory.values)
+                if (offered.contains(c))
+                  LifeChip(
+                    key: ValueKey('mcp-approve-area-${c.name}'),
+                    label: _categoryName(l10n, c),
+                    selected: _chosen.contains(c),
+                    onTap: allowed.contains(c)
+                        ? () => setState(() {
+                            _chosen.contains(c)
+                                ? _chosen.remove(c)
+                                : _chosen.add(c);
+                            _refreshSample();
+                          })
+                        : null,
+                  ),
+            ],
+          ),
+          if (!offered.every(allowed.contains))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l10n.mcpCategoryOffHint,
+                style: LifeType.caption(context),
               ),
-          ],
-        ),
-        label(l10n.mcpApproveSample),
-        FutureBuilder<Map<String, Object?>>(
-          future: _sample,
-          builder: (context, snap) {
-            final rows = snap.hasData ? mcpSampleRows(snap.data!) : const [];
-            if (_sample != null && !snap.hasData && !snap.hasError) {
-              return const LinearProgressIndicator();
-            }
-            if (snap.hasError) {
-              return Text(
-                l10n.mcpApproveSampleFailed,
-                key: const ValueKey('mcp-approve-sample-failed'),
-                style: LifeType.caption(context),
-              );
-            }
-            if (rows.isEmpty) {
-              return Text(
-                l10n.mcpApproveSampleEmpty,
-                key: const ValueKey('mcp-approve-sample-empty'),
-                style: LifeType.caption(context),
-              );
-            }
-            final shared = mcpSharedKinds(snap.data!);
-            return Column(
-              key: const ValueKey('mcp-approve-sample'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Every kind that goes, not only those of the sample rows.
-                Text(
-                  l10n.mcpApproveKinds(shared.labels.join(', ')),
-                  key: const ValueKey('mcp-approve-kinds'),
-                  style: LifeType.body(context),
-                ),
-                if (shared.patterns)
-                  Text(
-                    l10n.mcpApprovePatterns,
-                    key: const ValueKey('mcp-approve-patterns'),
-                    style: LifeType.caption(context),
-                  ),
-                const SizedBox(height: 8),
-                for (final r in rows)
-                  Text(
-                    '${r.label} · ${r.date} · ${r.value}',
-                    style: LifeType.caption(context),
-                  ),
-              ],
-            );
-          },
-        ),
-        // L2-167: a kind without a word in the person's language does not go,
-        // and the screen says so in a plain sentence.
-        if ((_shown?.withheld ?? 0) > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              l10n.mcpApproveUnnamed,
-              key: const ValueKey('mcp-approve-unnamed'),
-              style: LifeType.caption(context),
             ),
+          label(l10n.mcpPeriodLabel),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final d in kMcpPeriodDays)
+                LifeChip(
+                  key: ValueKey('mcp-approve-period-$d'),
+                  label: l10n.mcpDurationDays(d),
+                  selected: _period == d,
+                  onTap: () => setState(() {
+                    _period = d;
+                    _refreshSample();
+                  }),
+                ),
+            ],
           ),
+          label(l10n.mcpApproveSample),
+          FutureBuilder<Map<String, Object?>>(
+            future: _sample,
+            builder: (context, snap) {
+              final rows = snap.hasData ? mcpSampleRows(snap.data!) : const [];
+              if (_sample != null && !snap.hasData && !snap.hasError) {
+                return const LinearProgressIndicator();
+              }
+              if (snap.hasError) {
+                return Text(
+                  l10n.mcpApproveSampleFailed,
+                  key: const ValueKey('mcp-approve-sample-failed'),
+                  style: LifeType.caption(context),
+                );
+              }
+              if (rows.isEmpty) {
+                return Text(
+                  l10n.mcpApproveSampleEmpty,
+                  key: const ValueKey('mcp-approve-sample-empty'),
+                  style: LifeType.caption(context),
+                );
+              }
+              final shared = mcpSharedKinds(snap.data!);
+              return Column(
+                key: const ValueKey('mcp-approve-sample'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Every kind that goes, not only those of the sample rows.
+                  Text(
+                    l10n.mcpApproveKinds(shared.labels.join(', ')),
+                    key: const ValueKey('mcp-approve-kinds'),
+                    style: LifeType.body(context),
+                  ),
+                  if (shared.patterns)
+                    Text(
+                      l10n.mcpApprovePatterns,
+                      key: const ValueKey('mcp-approve-patterns'),
+                      style: LifeType.caption(context),
+                    ),
+                  const SizedBox(height: 8),
+                  for (final r in rows)
+                    Text(
+                      '${r.label} · ${r.date} · ${r.value}',
+                      style: LifeType.caption(context),
+                    ),
+                ],
+              );
+            },
+          ),
+          // L2-167: a kind without a word in the person's language does not go,
+          // and the screen says so in a plain sentence.
+          if ((_shown?.withheld ?? 0) > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l10n.mcpApproveUnnamed,
+                key: const ValueKey('mcp-approve-unnamed'),
+                style: LifeType.caption(context),
+              ),
+            ),
+        ],
         const SizedBox(height: 16),
-        Text(l10n.mcpApproveEnds(_client), style: LifeType.body(context)),
-        const SizedBox(height: 8),
-        Text(l10n.mcpApproveHealthNote, style: LifeType.caption(context)),
-        const SizedBox(height: 8),
-        Text(l10n.mcpApproveIrreversible, style: LifeType.caption(context)),
+        if (offered.isNotEmpty) ...[
+          Text(l10n.mcpApproveEnds(_client), style: LifeType.body(context)),
+          const SizedBox(height: 8),
+          Text(l10n.mcpApproveHealthNote, style: LifeType.caption(context)),
+          const SizedBox(height: 8),
+          Text(l10n.mcpApproveIrreversible, style: LifeType.caption(context)),
+        ],
         const SizedBox(height: 20),
         Row(
           children: [
             Expanded(
-              child: SizedBox(
-                height: kLifeTouchTarget,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
                 child: OutlinedButton(
                   key: const ValueKey('mcp-approve-deny'),
                   onPressed: _deny,
@@ -439,18 +456,22 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: SizedBox(
-                height: kLifeTouchTarget,
-                child: FilledButton(
-                  key: const ValueKey('mcp-approve-allow'),
-                  // Only once the summary that goes has been shown.
-                  onPressed: _shown == null ? null : _allow,
-                  child: Text(l10n.mcpApproveAllow),
+            if (offered.isNotEmpty) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: kLifeTouchTarget,
+                  ),
+                  child: FilledButton(
+                    key: const ValueKey('mcp-approve-allow'),
+                    // Only once the summary that goes has been shown.
+                    onPressed: _shown == null ? null : _allow,
+                    child: Text(l10n.mcpApproveAllow),
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ],

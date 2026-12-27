@@ -13708,6 +13708,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client에서 건강 영역을 요청했습니다. 건강 기록은 외부 앱과 공유되지 않습니다.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Apple 건강 또는 Health Connect의 데이터는 절대 공유되지 않습니다.';
 

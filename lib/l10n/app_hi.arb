@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "इस अवधि में इनके बीच मिले पैटर्न भी।",
   "mcpApproveSampleFailed": "सारांश नहीं बन सका, इसलिए अभी कुछ भी साझा नहीं किया जा सकता।",
   "mcpApproveEnds": "{client} के इसे लेने के 15 मिनट बाद पहुँच खत्म हो जाती है, और आप रद्द करें तो तुरंत।",
+  "mcpApproveHealthClosed": "{client} ने स्वास्थ्य क्षेत्र माँगा है। स्वास्थ्य रिकॉर्ड बाहरी ऐप के साथ साझा नहीं किए जाते।",
   "mcpApproveHealthNote": "Apple Health या Health Connect का डेटा कभी साझा नहीं होता।",
   "mcpApproveIrreversible": "ऐप जो पहले पढ़ चुका है, उसे वापस नहीं लिया जा सकता।",
   "mcpApproveCountry": "{client} इस देश में है: {country}। आप जिसकी अनुमति देते हैं, वह ऐप से बाहर वहाँ जाता है।",

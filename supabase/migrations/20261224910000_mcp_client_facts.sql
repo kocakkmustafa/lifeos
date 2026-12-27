@@ -7,13 +7,22 @@
 -- conditions as before (signed-in account, current consent for external access,
 -- client entered and not switched off, return address compared as a whole), and
 -- only when every part is filled in; otherwise the same null for every reason.
--- A client entered without them is therefore never offered. Nothing is written.
+-- A client that is switched on must have all three, so an approval, an exchange
+-- and a read (all of them ask for a client that is not switched off) hold it
+-- too, not only the screen. One entered before without them is switched off
+-- here; it is switched on again together with its facts.
 
 alter table mcp_private.clients
   add column country text check (country ~ '^[A-Z]{2}$'),
   add column terms_url text check (
     char_length(terms_url) <= 500 and terms_url ~ '^https://[A-Za-z0-9.-]+(/[!-~]*)?$'),
   add column training text check (training in ('no', 'yes', 'choice'));
+
+update mcp_private.clients set disabled_at = now() where disabled_at is null;
+
+alter table mcp_private.clients add constraint clients_open_with_facts check (
+  disabled_at is not null
+  or (country is not null and terms_url is not null and training is not null));
 
 comment on column mcp_private.clients.country is 'ISO 3166 alpha-2 code of the country the recipient is in';
 comment on column mcp_private.clients.terms_url is 'the recipient''s own terms, read by a person when the client is entered';

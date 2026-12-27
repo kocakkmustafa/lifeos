@@ -184,9 +184,21 @@ export const NEVER_SHARED: ReadonlySet<string> = new Set([
   "active_energy",
 ]);
 
+// L2-175: areas that are closed for outside apps whatever an access says, and
+// the one area each kind belongs to (the app's kMcpKindArea without the closed
+// area). A kind that is not here, or that a copy files under another area, is
+// not given out.
+export const CLOSED_AREAS: ReadonlySet<string> = new Set(["health"]);
+export const KIND_AREA: ReadonlyMap<string, string> = new Map([
+  ["spending", "finance"],
+  ["reading", "education"],
+  ["screen_time", "life"],
+]);
+
 function inScope(snap: Snapshot, categories: string[]) {
   return Object.entries(snap.metrics).filter(([kind, m]) =>
     categories.includes(m.category) && m.origin === "person" &&
+    KIND_AREA.get(kind) === m.category && !CLOSED_AREAS.has(m.category) &&
     !NEVER_SHARED.has(kind)
   );
 }
@@ -431,7 +443,9 @@ export function createMcpHandler(
           await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");
           return unauthorized();
         }
-        const scope = resolved.categories.filter((c) => still.includes(c));
+        const scope = resolved.categories.filter((c) =>
+          still.includes(c) && !CLOSED_AREAS.has(c)
+        );
         const out = runTool(name, args, snap, scope);
         if (!out) {
           await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");

@@ -490,7 +490,7 @@ class McpConnectService {
     required Set<String> enabledSensitive,
     required McpSnapshotSource snapshot,
   }) async {
-    if (!consentGranted() || !remote.available) return;
+    if (!consentGranted() || !remote.available || !isAdult()) return;
     final now = _clock();
     for (final r in await list()) {
       if (!r.isActive(now)) continue;

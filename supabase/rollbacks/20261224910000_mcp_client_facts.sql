@@ -1,10 +1,12 @@
 -- Way back of 20261224910000_mcp_client_facts.sql: the lookup by name comes
 -- back as 20261224705000_mcp_client_lookup.sql made it. An app that asks for
 -- the facts then refuses every request. The country, terms and training of the
--- entered clients are dropped with their columns.
+-- entered clients are dropped with their columns; a client the migration
+-- switched off stays off until somebody switches it on.
 drop function if exists public.mcp_client_facts(text, text);
 
 alter table mcp_private.clients
+  drop constraint if exists clients_open_with_facts,
   drop column if exists country,
   drop column if exists terms_url,
   drop column if exists training;

@@ -6101,6 +6101,7 @@
   "mcpApprovePatterns": "Także wzorce znalezione między nimi w tym okresie.",
   "mcpApproveSampleFailed": "Nie udało się przygotować podsumowania, więc teraz nie można niczego udostępnić.",
   "mcpApproveEnds": "Dostęp kończy się 15 minut po tym, jak {client} go odbierze, a od razu, gdy go cofniesz.",
+  "mcpApproveHealthClosed": "{client} prosi o obszar zdrowia. Zapisy o zdrowiu nie są udostępniane zewnętrznym aplikacjom.",
   "mcpApproveHealthNote": "Dane z Apple Zdrowie ani Health Connect nigdy nie są udostępniane.",
   "mcpApproveIrreversible": "Tego, co aplikacja już odczytała, nie da się cofnąć.",
   "mcpApproveCountry": "{client} znajduje się w tym kraju: {country}. To, na co pozwolisz, opuszcza aplikację i trafia tam.",

@@ -56,6 +56,28 @@ McpCategory? mcpCategoryOfDomain(LifeDomain? domain) => switch (domain) {
   null => null,
 };
 
+/// L2-175: the one area each shareable kind belongs to, whatever area its
+/// cells name: a routine of the life area can hold a weight or a sleep value.
+/// A kind that is not here does not go. The server holds the same list
+/// (`KIND_AREA` in `supabase/functions/mcp/handler.ts`).
+const Map<String, McpCategory> kMcpKindArea = {
+  'spending': McpCategory.finance,
+  'reading': McpCategory.education,
+  'screen_time': McpCategory.life,
+  'water': McpCategory.health,
+  'sleep': McpCategory.health,
+  'mood': McpCategory.health,
+  'energy': McpCategory.health,
+  'anxiety': McpCategory.health,
+  'workout': McpCategory.health,
+  'weight': McpCategory.health,
+  'height': McpCategory.health,
+  'calories': McpCategory.health,
+  'caffeine': McpCategory.health,
+  'meditation': McpCategory.health,
+  'gratitude': McpCategory.health,
+};
+
 /// L2-167: the period of data the person chooses on the approval screen.
 /// The access itself always ends [kMcpAccessMinutes] after the client fetched
 /// its token; there is no long-lived key any more.
@@ -106,15 +128,24 @@ const Set<String> kMcpOwnSources = {
 /// (a health platform, a file), see `StoryDayCells`.
 const String kCellHoldsImported = 'imported';
 
-/// Whether [c] is not shown to be a value the person gave: read from a
-/// source, holding an entry that was, or fetched from a service.
-bool _notFromPerson(Cell c) {
-  final source = c.data['source'];
-  return c.data[kCellHoldsImported] == true ||
-      (source != null && !kMcpOwnSources.contains(source)) ||
-      c.data['sourceId'] != null ||
-      c.id.startsWith('src:') ||
-      c.provenance == Provenance.apiFetched;
+/// Whether [c] is not shown to be a value the person gave: only a daily value
+/// they stated, through a way in that is known, counts as theirs.
+bool _notFromPerson(Cell c) =>
+    c.family != CellFamily.measurement ||
+    c.provenance != Provenance.userStated ||
+    !kMcpOwnSources.contains(c.data['source']) ||
+    c.data[kCellHoldsImported] == true ||
+    c.data['sourceId'] != null ||
+    c.id.startsWith('src:') ||
+    (c.kind == 'spending' && !_everyAmountKnown(c));
+
+/// L2-175: a day of spending is a sum. It is the person's own only when each
+/// amount in it is known by the entry it came from: an amount added without
+/// one (a file, a day from before the list was kept) cannot be told apart.
+bool _everyAmountKnown(Cell c) {
+  final parts = c.data['contributions'];
+  final base = c.data['base'];
+  return parts is Map && (base == null || base == 0);
 }
 
 /// L2-167: the kinds whose source chain holds a health platform, so they give
@@ -289,6 +320,7 @@ Map<String, Object?> buildMcpSnapshot({
   int periodDays = kMcpSnapshotDays,
   Set<String> excludedKinds = const {},
   Map<String, Set<LifeDomain>> kindAreas = const {},
+  Map<String, McpCategory> kindArea = kMcpKindArea,
 }) {
   if (!kMcpPeriodDays.contains(periodDays)) {
     throw ArgumentError.value(periodDays, 'periodDays');
@@ -305,8 +337,11 @@ Map<String, Object?> buildMcpSnapshot({
   final inScope = <String>{};
   final metrics = <String, Object?>{};
   for (final kind in byKindDay.keys.toList()..sort()) {
-    final category = mcpCategoryOfDomain(domains[kind]);
+    // L2-175: the area of the kind itself, and below the areas of its cells.
+    final category = kindArea[kind];
     if (category == null || !categories.contains(category)) continue;
+    final last = mcpCategoryOfDomain(domains[kind]);
+    if (last == null || !categories.contains(last)) continue;
     // L2-167: a kind written in several areas goes only when every one of
     // them is chosen; its days are not told apart by area.
     final areas = kindAreas[kind] ?? const <LifeDomain>{};

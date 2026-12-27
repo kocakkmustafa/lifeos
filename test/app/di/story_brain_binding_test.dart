@@ -175,6 +175,59 @@ void main() {
       source: WriteSource.import,
     );
     expect((await cell(sleep))!.data[kCellHoldsImported], isTrue);
+    // A normal quick entry on top keeps what the sum holds.
+    await CaptureBrainBridge(
+      store.session.repository,
+      (_) async {},
+    ).ingest(CaptureType.water, 50, day);
+    expect(await value(water), 450);
+    expect((await cell(water))!.data[kCellHoldsImported], isTrue);
+  });
+
+  test(
+    'L2-175: the same amount given again by a source is marked too',
+    () async {
+      Quantity ml(double v) => Quantity(v, MeasureType.water.unit);
+      await write(WriteOp.create, 'own', ml(300));
+      await write(WriteOp.update, 'own', ml(300), source: WriteSource.import);
+      expect(await value(water), 300);
+      expect((await cell(water))!.data[kCellHoldsImported], isTrue);
+      Quantity night() => Quantity(420, MeasureType.sleep.unit);
+      await write(WriteOp.create, 'n', night(), type: MeasureType.sleep);
+      expect((await cell(sleep))!.data, isNot(contains(kCellHoldsImported)));
+      await write(
+        WriteOp.update,
+        'n',
+        night(),
+        type: MeasureType.sleep,
+        source: WriteSource.import,
+      );
+      expect((await cell(sleep))!.data[kCellHoldsImported], isTrue);
+    },
+  );
+
+  test('L2-175: two water days joined keep the mark of either', () {
+    Cell c(num value, Map<String, num> story, {bool imported = false}) => Cell(
+      id: water,
+      family: CellFamily.measurement,
+      domain: LifeDomain.health,
+      kind: 'water',
+      label: 'water',
+      occurredAt: day,
+      recordedAt: day,
+      provenance: Provenance.userStated,
+      data: {
+        'value': value,
+        'story': story,
+        if (imported) kCellHoldsImported: true,
+      },
+    );
+    Object? mark(Cell moving, Cell own) =>
+        joinStoryWater(moving, own)!.data[kCellHoldsImported];
+    final plain = c(200, {'s-1': 200});
+    expect(mark(c(300, {}), plain), isNull);
+    expect(mark(c(300, {}), c(200, {'s-1': 200}, imported: true)), isTrue);
+    expect(mark(c(300, {'s-2': 300}, imported: true), plain), isTrue);
   });
 
   test(

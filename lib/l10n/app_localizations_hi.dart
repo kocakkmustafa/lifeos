@@ -14117,6 +14117,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client ने स्वास्थ्य क्षेत्र माँगा है। स्वास्थ्य रिकॉर्ड बाहरी ऐप के साथ साझा नहीं किए जाते।';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Apple Health या Health Connect का डेटा कभी साझा नहीं होता।';
 

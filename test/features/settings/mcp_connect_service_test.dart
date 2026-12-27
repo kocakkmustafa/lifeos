@@ -127,10 +127,11 @@ McpConnectService _service(
   _Remote remote,
   _Vault vault, {
   bool Function()? consent,
+  bool Function()? adult,
   String? Function()? account,
 }) => McpConnectService(
   consentGranted: consent ?? () => true,
-  isAdult: () => true,
+  isAdult: adult ?? () => true,
   accountId: account ?? () => 'owner-a',
   remote: remote,
   vault: vault,
@@ -263,6 +264,21 @@ void main() {
       expect(await const McpTokenStore().list(), isEmpty);
     },
   );
+
+  test('L2-175: no refresh without the adult answer', () async {
+    final remote = _Remote();
+    final vault = _Vault();
+    await _approve(_service(remote, vault));
+    var made = 0;
+    await _service(remote, vault, adult: () => false).refreshAll(
+      enabledSensitive: const {},
+      snapshot: (scope, d) async {
+        made++;
+        return _snap(scope, d);
+      },
+    );
+    expect(made, 0);
+  });
 
   test('a refresh sends the period that was approved, no more', () async {
     final remote = _Remote();

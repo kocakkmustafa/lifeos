@@ -6942,6 +6942,14 @@
       }
     }
   },
+  "mcpApproveHealthClosed": "{client} asked for the health area. Health records are not shared with outside apps.",
+  "@mcpApproveHealthClosed": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
   "mcpApproveHealthNote": "Data from Apple Health or Health Connect is never shared.",
   "mcpApproveIrreversible": "What the app has already read cannot be taken back.",
   "mcpApproveCountry": "{client} is in this country: {country}. What you allow leaves the app and goes there.",
