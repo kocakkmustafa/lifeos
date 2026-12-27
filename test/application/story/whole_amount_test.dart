@@ -68,6 +68,7 @@ void main() {
       ('en', 'an hour of yoga', Quantity(60, 'min')),
       ('tr', 'yirmi beş dakika yoga yaptım', Quantity(25, 'min')),
       ('en', 'hiked for three hours', Quantity(180, 'min')),
+      ('en', 'boxing class, 55 minutes, arms are dead', Quantity(55, 'min')),
       ('en', r'Rent paid today, $1,850', Money(185000, 'USD')),
       ('en', 'passport renewal fee, 130 USD', Money(13000, 'USD')),
     ]) {

@@ -13,7 +13,7 @@ void main() {
     'test/fixtures/capture/amount_measurement_1.json',
   );
   for (final (name, read, right, wrong, unclear, missed) in [
-    ('story card', amountsOnCard, 126, 0, 27, 35),
+    ('story card', amountsOnCard, 127, 0, 26, 35),
     ('quick entry', amountsOfQuickEntry, 115, 1, 36, 36),
   ]) {
     test('$name: not worse than measured', () {

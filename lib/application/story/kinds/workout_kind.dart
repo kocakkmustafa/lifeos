@@ -310,6 +310,32 @@ List<(WorkoutCategory, RegExpMatch, _Duration?)> _workoutsIn(
   return [for (final (i, a) in acts.indexed) (a.$1, a.$2, timeOf[i])];
 }
 
+/// "boxing class, 55 minutes, arms are dead": the clause behind a short
+/// activity is only its time. Places are those of the segment [s], which
+/// stands at [at] in [text].
+_Duration? _timeBehind(String s, String text, int at) {
+  if (s.trim().split(RegExp(r'\s+')).length > 4) return null;
+  final m = _clauseBehind.firstMatch(text.substring(at + s.length));
+  if (m == null) return null;
+  final time = _durationsIn(m.group(2)!);
+  if (time.length != 1 ||
+      time.single.start != 0 ||
+      time.single.end != m.group(2)!.length) {
+    return null;
+  }
+  final from = s.length + m.group(1)!.length;
+  return (
+    minutes: time.single.minutes,
+    start: from,
+    end: from + time.single.end,
+    conversion: time.single.conversion,
+  );
+}
+
+final _clauseBehind = RegExp(
+  r'^(\s*,\s*)([^,.;!?]*[^\s,.;!?])\s*(?=[,.;!?]|$)',
+);
+
 class WorkoutProposal extends Proposal {
   const WorkoutProposal({
     required this.partIndex,
@@ -575,7 +601,11 @@ class WorkoutKind implements StoryKind, KindDuplicates, KindLeads {
         out.add(_unplaced(part, ctx));
         continue;
       }
-      for (final (cat, act, dur) in found) {
+      final behind = found.length == 1 && found.single.$3 == null && !timed
+          ? _timeBehind(seg, ctx.input.text, part.start + at)
+          : null;
+      for (final (cat, act, own) in found) {
+        final dur = own ?? behind;
         if (timed && dur == null) continue;
         out.add(_proposal(seg, part.start + at, cat, act, dur, part, ctx));
       }
