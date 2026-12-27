@@ -91,6 +91,12 @@ const Map<String, String> _dynamicBoxes = {
       'encrypted twin <name>__enc of a scanned box',
   'features/finance/data/finance_owner_purge.dart:name':
       'loop over registered box names; each is scanned at its declaration',
+  "features/finance/data/finance_owner_purge.dart:'\${name}__enc'":
+      'L2-225: boxExists of the encrypted twin <name>__enc of a scanned box',
+  'core/storage/one_per_person_boxes.dart:name':
+      'L2-225: loop over its own three constants, each scanned where it is '
+      'opened; isBoxOpen and boxExists ask whether one stayed closed, nothing '
+      'is read or written here',
   'data/repositories/hive_data_executor.dart:n':
       'loop over registered box names; each is scanned at its declaration',
   'data/repositories/hive_data_executor.dart:name':
@@ -272,7 +278,9 @@ const Map<String, int> _unresolvedCounts = {
   'core/services/account_deletion_service.dart:name': 2,
   'core/services/account_deletion_service.dart:\'\${name}__enc\'': 1,
   'data/repositories/write/health_entry_writes.dart:n': 2,
-  'features/finance/data/finance_owner_purge.dart:name': 6,
+  'features/finance/data/finance_owner_purge.dart:name': 8,
+  "features/finance/data/finance_owner_purge.dart:'\${name}__enc'": 1,
+  'core/storage/one_per_person_boxes.dart:name': 2,
   'data/repositories/hive_data_executor.dart:n': 2,
   'data/repositories/hive_data_executor.dart:name': 1,
   'data/sources/secure_source_row_keys.dart:name': 2,
