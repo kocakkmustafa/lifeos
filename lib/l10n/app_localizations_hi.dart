@@ -1988,7 +1988,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'कुछ रिकॉर्ड का आपकी भाषा में कोई नाम नहीं है, इसलिए उन्हें साझा नहीं किया जाता।';
+      'कुछ रिकॉर्ड साझा नहीं किए जाते: यह पक्का नहीं है कि आपने उन्हें खुद दर्ज किया है, या ऐप के पास आपकी भाषा में उनके लिए कोई नाम नहीं है।';
 
   @override
   String get educationPillPomodoro => 'पोमोडोरो';
@@ -14117,12 +14117,45 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client ने स्वास्थ्य क्षेत्र माँगा है। स्वास्थ्य रिकॉर्ड बाहरी ऐप के साथ साझा नहीं किए जाते।';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Apple Health या Health Connect का डेटा कभी साझा नहीं होता।';
 
   @override
   String get mcpApproveIrreversible =>
       'ऐप जो पहले पढ़ चुका है, उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client इस देश में है: $country। आप जिसकी अनुमति देते हैं, वह ऐप से बाहर वहाँ जाता है।';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client को जो मिलता है, उस पर LifeOS की नहीं, उसकी अपनी शर्तें लागू होती हैं।';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'अपनी शर्तों के अनुसार $client इस डेटा से AI मॉडल को प्रशिक्षित नहीं करता।';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'अपनी शर्तों के अनुसार $client इस डेटा से AI मॉडल को प्रशिक्षित कर सकता है।';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'उसकी शर्तों के अनुसार, इस डेटा से AI मॉडल को प्रशिक्षित किया जा सकता है या नहीं, यह आप $client की सेटिंग में चुनते हैं।';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'उसकी शर्तें पढ़ें';
 
   @override
   String get mcpApproveAllow => 'अनुमति दें';
@@ -19577,7 +19610,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS $country में $recipient को ये भेजता है: उन रिकॉर्ड और सहेजी गई यादों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।';
+    return 'रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS $recipient (प्रोसेसिंग का देश: $country) को ये भेजता है: उन रिकॉर्ड और सहेजी गई यादों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।';
   }
 
   @override
@@ -20293,4 +20326,35 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get startShowRiver => 'दिन की धारा दिखाएँ';
+
+  @override
+  String get healthNeedsSignIn =>
+      'पहले साइन इन करें। स्वास्थ्य डेटा की अनुमति आपके खाते से जुड़ी है; खाते के बिना न कुछ पूछा जाता है, न पढ़ा जाता है।';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'पहले LifeOS में स्वास्थ्य डेटा की अनुमति दें। उसके बाद $source पूछेगा कि क्या पढ़ा जा सकता है।';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source इस फ़ोन पर काम नहीं करता। आप फिर भी LifeOS को अपनी नींद और वर्कआउट के बारे में बता सकते हैं।';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source इंस्टॉल नहीं है या उसे अपडेट चाहिए। पहले वह करें, फिर दोबारा कोशिश करें।';
+  }
+
+  @override
+  String get healthStoreGet => 'स्टोर खोलें';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source की अनुमति स्क्रीन नहीं खुली। कुछ भी नहीं पढ़ा गया।';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'फ़ाइल विंडो या फ़ाइल नहीं खुल सकी। कुछ भी नहीं बदला गया। दोबारा कोशिश करें या कोई दूसरी फ़ाइल चुनें।';
 }

@@ -21,10 +21,15 @@ class _Remote implements McpRemote {
   @override
   bool get available => true;
   @override
-  Future<String?> clientName({
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
-  }) async => 'Known';
+  }) async => McpClientFacts(
+    name: 'Known',
+    country: 'US',
+    terms: Uri.parse('https://client.example/terms'),
+    training: McpTraining.choice,
+  );
   @override
   Future<void> authorize({
     required McpAuthorizeRequest request,
@@ -87,6 +92,7 @@ void main() {
         remote: remote,
         vault: vault,
         consentGranted: () => true,
+        isAdult: () => true,
         accountId: () => owner,
         clock: () => now,
         random: Random(3),

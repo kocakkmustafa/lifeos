@@ -9,6 +9,7 @@ import 'package:lifeos/app/di/meaning_remote_binding.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/search/meaning/meaning_consent_control.dart';
 import 'package:lifeos/core/search/meaning/meaning_provider.dart';
+import 'package:lifeos/data/search/meaning_forget_debts.dart';
 
 final meaningConsentControlProvider = Provider<MeaningConsentControl?>((ref) {
   final provider = ref.watch(meaningProviderProvider);
@@ -27,5 +28,8 @@ final meaningConsentControlProvider = Provider<MeaningConsentControl?>((ref) {
     },
     owedSince: (scope) => consent.owedSince(scope: scope),
     forgotten: (scope, at) => consent.forgotten(scope: scope, withdrawnAt: at),
+    owners: MeaningForgetDebts.ownersWithRecord,
+    erasedOwed: MeaningForgetDebts.read,
+    erasedPaid: MeaningForgetDebts.paid,
   );
 });

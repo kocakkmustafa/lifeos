@@ -377,6 +377,7 @@ const Map<String, String> kNotSearched = {
   'setting/integrity_retry_count': _exempt,
   'setting/integrity_stuck_starts': _exempt,
   'setting/integrity_wipe_state': _exempt,
+  'setting/meaning_forget_owed': _exempt,
   'setting/leftover_source_proven': _exempt,
   'setting/lifeos_db_active_key_id': _exempt,
   'setting/lifeos_db_key_<id>': _exempt,

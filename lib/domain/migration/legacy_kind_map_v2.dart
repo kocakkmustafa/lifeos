@@ -340,4 +340,10 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
   // L2-088: which start screen `/home` shows first (a device setting of the
   // screen, no record; nothing stored means the former start screen).
   LegacyKindEntry.exempt(_s, 'start.screen', 'screen preference'),
+  // L2-190: accounts whose records left the phone with a deletion still owed.
+  LegacyKindEntry.exempt(
+    _s,
+    'meaning_forget_owed',
+    'accounts the outside meaning service must still forget; stays in place',
+  ),
 ];

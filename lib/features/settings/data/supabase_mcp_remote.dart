@@ -7,7 +7,7 @@ import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 
 /// L2-167: [McpRemote] through the account's own session: the functions of
 /// `supabase/migrations/20261223130000_mcp_code_grant.sql` and
-/// `20261224705000_mcp_client_lookup.sql`. Every call needs the session of
+/// `20261224910000_mcp_client_facts.sql`. Every call needs the session of
 /// [accountId]; another or no session sends nothing.
 class SupabaseMcpRemote implements McpRemote {
   const SupabaseMcpRemote(this.client, this.accountId);
@@ -48,16 +48,15 @@ class SupabaseMcpRemote implements McpRemote {
   bool get available => client() != null;
 
   @override
-  Future<String?> clientName({
+  Future<McpClientFacts?> clientFacts({
     required String clientId,
     required String redirectUri,
-  }) async {
-    final name = await _call<Object?>('mcp_client_lookup', {
+  }) async => McpClientFacts.fromJson(
+    await _call<Object?>('mcp_client_facts', {
       'p_client_id': clientId,
       'p_redirect_uri': redirectUri,
-    });
-    return name is String && name.isNotEmpty ? name : null;
-  }
+    }),
+  );
 
   @override
   Future<void> authorize({

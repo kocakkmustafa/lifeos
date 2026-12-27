@@ -1,6 +1,7 @@
 import {
   createMcpHandler,
   Dependencies,
+  NEVER_SHARED,
   parseToken,
   RATE_LIMIT_PER_MINUTE,
   Resolved,
@@ -20,20 +21,22 @@ const snapshot = {
   version: 1,
   from: "2026-08-05",
   to: "2026-11-02",
-  categories: ["finance", "health"],
+  categories: ["education", "finance"],
   metrics: {
-    sleep: {
-      category: "health",
-      label: "Uyku",
+    reading: {
+      category: "education",
+      label: "Okuma",
+      origin: "person",
       days: { "2026-11-01": 7, "2026-11-02": 6 },
     },
-    expense: {
+    spending: {
       category: "finance",
       label: "Harcama",
+      origin: "person",
       days: { "2026-11-01": 85 },
     },
   },
-  insights: [{ a: "sleep", b: "expense", r: -0.6, n: 14, lagDays: 0 }],
+  insights: [{ a: "reading", b: "spending", r: -0.6, n: 14, lagDays: 0 }],
 };
 
 async function seal(obj: unknown, id = tokenId, k = key) {
@@ -71,7 +74,7 @@ async function fixture(
   const env = await seal(snapshot);
   const row: Resolved = store ?? {
     keySha256: await sha(key),
-    categories: ["health", "finance"],
+    categories: ["education", "finance"],
     nonce: env.nonce,
     ciphertext: env.ciphertext,
     recentCalls: 0,
@@ -155,9 +158,9 @@ Deno.test("initialize ve tools/list: yalnız okuma araçları", async () => {
 });
 
 Deno.test("kapsam veritabanından: daralan kategori zarfta olsa da okunmaz", async () => {
-  const { handler, logs } = await fixture({ categories: ["health"] });
+  const { handler, logs } = await fixture({ categories: ["education"] });
   const ok = await (await handler(
-    call(tool("get_daily_metrics", { category: "health" })),
+    call(tool("get_daily_metrics", { category: "education" })),
   )).json();
   assert(ok.result.structuredContent.rows.length === 2);
   const denied = await (await handler(
@@ -175,7 +178,7 @@ Deno.test("kapsam veritabanından: daralan kategori zarfta olsa da okunmaz", asy
       cats.result.structuredContent.categories.map((c: { category: string }) =>
         c.category
       ),
-    ) === '["health"]',
+    ) === '["education"]',
   );
   assert(JSON.stringify(logs.map((l) => l[4])) === '["ok","denied","ok","ok"]');
   // Günlükte içerik yok: yalnız token, araç, kategori, sayı, sonuç.
@@ -185,16 +188,16 @@ Deno.test("kapsam veritabanından: daralan kategori zarfta olsa da okunmaz", asy
 Deno.test("tarih aralığı ve metrik süzgeci", async () => {
   const { handler } = await fixture();
   const r = await (await handler(call(tool("get_daily_metrics", {
-    category: "health",
-    metric: "sleep",
+    category: "education",
+    metric: "reading",
     from: "2026-11-02",
     to: "2026-11-02",
   })))).json();
   assert(
     JSON.stringify(r.result.structuredContent.rows) ===
       JSON.stringify([{
-        metric: "sleep",
-        label: "Uyku",
+        metric: "reading",
+        label: "Okuma",
         date: "2026-11-02",
         value: 6,
       }]),
@@ -253,17 +256,17 @@ Deno.test("Dart istemcisinin mühürlediği zarf sunucuda açılır (birlikte ç
     resolve: () =>
       Promise.resolve({
         keySha256: f.keySha256,
-        categories: ["health"],
+        categories: ["education"],
         nonce: f.nonce,
         ciphertext: f.ciphertext,
         recentCalls: 0,
       }),
-    recheck: () => Promise.resolve(["health"]),
+    recheck: () => Promise.resolve(["education"]),
     log: () => Promise.resolve(),
   };
   const res = await createMcpHandler(deps)(
     call(
-      tool("get_daily_metrics", { category: "health" }),
+      tool("get_daily_metrics", { category: "education" }),
       `Bearer ${f.token}`,
     ),
   );
@@ -272,8 +275,8 @@ Deno.test("Dart istemcisinin mühürlediği zarf sunucuda açılır (birlikte ç
   assert(
     JSON.stringify(body.result.structuredContent.rows) ===
       JSON.stringify([{
-        metric: "sleep",
-        label: "Uyku",
+        metric: "reading",
+        label: "Okuma",
         date: "2026-11-01",
         value: 7,
       }]),
@@ -286,7 +289,7 @@ Deno.test("Dart istemcisinin mühürlediği zarf sunucuda açılır (birlikte ç
  * request was resolved: the state the answer meets is [after]. */
 async function inFlight(
   after: string[] | null | Error,
-  granted = ["health", "finance"],
+  granted = ["education", "finance"],
 ) {
   const env = await seal(snapshot);
   const row: Resolved = {
@@ -319,13 +322,13 @@ async function inFlight(
   return { handler: createMcpHandler(deps), logs, asked };
 }
 
-const leaks = (text: string) => /Uyku|Harcama|sleep|expense/.test(text);
+const leaks = (text: string) => /Okuma|Harcama|reading|spending/.test(text);
 
 Deno.test("revoked while the call was on its way: refused, nothing leaves", async () => {
   for (
     const [name, args] of [
       ["list_categories", {}],
-      ["get_daily_metrics", { category: "health" }],
+      ["get_daily_metrics", { category: "education" }],
       ["get_insights", {}],
     ] as const
   ) {
@@ -347,7 +350,7 @@ Deno.test("revoked while the call was on its way: refused, nothing leaves", asyn
 Deno.test("narrowed while the call was on its way: only what is left is answered", async () => {
   const { handler } = await inFlight(["finance"]);
   const closed = await handler(
-    call(tool("get_daily_metrics", { category: "health" })),
+    call(tool("get_daily_metrics", { category: "education" })),
   );
   const closedText = await closed.text();
   assert(closed.status === 403 && !leaks(closedText), closedText);
@@ -359,7 +362,7 @@ Deno.test("narrowed while the call was on its way: only what is left is answered
     JSON.stringify(body.result.structuredContent.categories) ===
       JSON.stringify([{
         category: "finance",
-        metrics: [{ metric: "expense", label: "Harcama" }],
+        metrics: [{ metric: "spending", label: "Harcama" }],
       }]),
     JSON.stringify(body),
   );
@@ -369,8 +372,8 @@ Deno.test("narrowed while the call was on its way: only what is left is answered
 });
 
 Deno.test("the second look never widens the access", async () => {
-  // Granted: health. The copy holds finance too; the second look names it.
-  const { handler } = await inFlight(["health", "finance"], ["health"]);
+  // Granted: education. The copy holds finance too; the second look names it.
+  const { handler } = await inFlight(["education", "finance"], ["education"]);
   const res = await handler(
     call(tool("get_daily_metrics", { category: "finance" })),
   );
@@ -378,7 +381,7 @@ Deno.test("the second look never widens the access", async () => {
   assert(res.status === 403 && !leaks(text), `${res.status} ${text}`);
   const list = await (await handler(call(tool("list_categories")))).json();
   assert(
-    !/Harcama|expense/.test(JSON.stringify(list)),
+    !/Harcama|spending/.test(JSON.stringify(list)),
     JSON.stringify(list),
   );
 });
@@ -386,7 +389,7 @@ Deno.test("the second look never widens the access", async () => {
 Deno.test("the second look fails: no answer, the caller may try again", async () => {
   const { handler, logs } = await inFlight(new Error("database_unavailable"));
   const res = await handler(
-    call(tool("get_daily_metrics", { category: "health" })),
+    call(tool("get_daily_metrics", { category: "education" })),
   );
   const text = await res.text();
   assert(res.status === 503 && !leaks(text), `${res.status} ${text}`);
@@ -406,4 +409,172 @@ Deno.test("methods that carry no data do not ask again", async () => {
     assert(res.status === 200, method);
   }
   assert(asked.length === 0);
+});
+
+// ── L2-175: only the person's own values, and no answer without its log line ─
+
+Deno.test("a metric that is not marked as the person's own never leaves", async () => {
+  const day = { "2026-11-01": 7777 };
+  const metric = (origin?: unknown) => ({
+    category: "education",
+    label: "Secret",
+    ...(origin === undefined ? {} : { origin }),
+    days: day,
+  });
+  const env = await seal({
+    ...snapshot,
+    metrics: {
+      ...snapshot.metrics,
+      unmarked: metric(),
+      imported: metric("import"),
+      fetched: metric(true),
+      // Marked, but filed under another area than its own, or of no area.
+      sleep: metric("person"),
+      screen_time: metric("person"),
+      some_kind: metric("person"),
+      // Marked, but of a kind that never leaves.
+      ...Object.fromEntries(
+        [...NEVER_SHARED].map((k) => [k, metric("person")]),
+      ),
+    },
+    insights: [
+      ...snapshot.insights,
+      ...["unmarked", "imported", "fetched", "sleep", ...NEVER_SHARED].map((
+        k,
+      ) => ({
+        a: "reading",
+        b: k,
+        r: 0.7777,
+        n: 9,
+        lagDays: 0,
+      })),
+    ],
+  });
+  const { handler } = await fixture(env);
+  const seen: string[] = [];
+  for (
+    const [name, args] of [
+      ["list_categories", {}],
+      ["get_daily_metrics", { category: "education" }],
+      ["get_daily_metrics", { category: "education", metric: "unmarked" }],
+      ["get_daily_metrics", { category: "education", metric: "steps" }],
+      ["get_insights", {}],
+    ] as const
+  ) {
+    const res = await handler(call(tool(name, args)));
+    assert(res.status === 200);
+    seen.push(await res.text());
+  }
+  const all = seen.join("\n");
+  assert(/Okuma/.test(all), "the person's own metric still goes");
+  assert(!/7777|Secret|unmarked|imported|fetched/.test(all), all);
+  for (const k of NEVER_SHARED) assert(!all.includes(k), k);
+  assert(NEVER_SHARED.has("cycle_phase") && NEVER_SHARED.has("steps"));
+});
+
+/** The order of the calls of one data answer; [log] and [recheck] may fail or
+ * change what they say from call to call. */
+async function ordered(over: {
+  log?: () => Promise<void>;
+  rechecks?: (string[] | null | Error)[];
+}) {
+  const env = await seal(snapshot);
+  const steps: string[] = [];
+  const logs: unknown[][] = [];
+  const rechecks = [...(over.rechecks ?? [])];
+  const handler = createMcpHandler({
+    resolve: async () => ({
+      keySha256: await sha(key),
+      categories: ["education", "finance"],
+      nonce: env.nonce,
+      ciphertext: env.ciphertext,
+      recentCalls: 0,
+    }),
+    recheck: () => {
+      steps.push("recheck");
+      const next = rechecks.length === 0
+        ? ["education", "finance"]
+        : rechecks.shift() as string[] | null | Error;
+      return next instanceof Error
+        ? Promise.reject(next)
+        : Promise.resolve(next);
+    },
+    log: (...a) => {
+      steps.push(`log ${a[4]}`);
+      logs.push(a);
+      return a[4] === "ok" && over.log ? over.log() : Promise.resolve();
+    },
+  });
+  const res = await handler(
+    call(tool("get_daily_metrics", { category: "education" })),
+  );
+  return { status: res.status, text: await res.text(), steps, logs };
+}
+
+Deno.test("the log line is written before the data leaves, and the access asked last", async () => {
+  const r = await ordered({});
+  assert(r.status === 200 && leaks(r.text), r.text);
+  assert(
+    JSON.stringify(r.steps) === '["recheck","log ok","recheck"]',
+    JSON.stringify(r.steps),
+  );
+  assert(
+    JSON.stringify(r.logs) ===
+      JSON.stringify([[tokenId, "get_daily_metrics", "education", 2, "ok"]]),
+  );
+});
+
+Deno.test("no log line, no answer", async () => {
+  const r = await ordered({ log: () => Promise.reject(new Error("down")) });
+  assert(r.status === 503 && !leaks(r.text), `${r.status} ${r.text}`);
+});
+
+Deno.test("ended, narrowed or unknown while the log line was written: no data", async () => {
+  const whole = ["education", "finance"];
+  for (
+    const [last, status, outcome] of [
+      [null, 401, "denied"],
+      [["finance"], 503, "error"],
+      [new Error("down"), 503, null],
+    ] as const
+  ) {
+    const r = await ordered({
+      rechecks: [whole, last as string[] | null | Error],
+    });
+    assert(r.status === status && !leaks(r.text), `${r.status} ${r.text}`);
+    if (outcome) assert(r.logs.at(-1)?.[4] === outcome);
+  }
+});
+
+Deno.test("a closed area is not given out, whatever the access and the copy say", async () => {
+  const env = await seal({
+    ...snapshot,
+    metrics: {
+      ...snapshot.metrics,
+      sleep: {
+        category: "health",
+        label: "Secret",
+        origin: "person",
+        days: { "2026-11-01": 7777 },
+      },
+    },
+  });
+  const all = ["health", "education", "finance"];
+  const handler = createMcpHandler({
+    resolve: async () => ({
+      keySha256: await sha(key),
+      categories: all,
+      recentCalls: 0,
+      ...env,
+    }),
+    recheck: () => Promise.resolve(all),
+    log: () => Promise.resolve(),
+  });
+  const listed = await (await handler(call(tool("list_categories", {}))))
+    .text();
+  assert(/Okuma/.test(listed) && !/health|Secret|sleep/.test(listed), listed);
+  const asked = await handler(
+    call(tool("get_daily_metrics", { category: "health" })),
+  );
+  assert(asked.status === 403 && !/7777/.test(await asked.text()));
 });

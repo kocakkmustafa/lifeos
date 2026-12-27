@@ -71,6 +71,14 @@ class _Net {
 
   /// L2-169: false is a phone without a connection.
   bool online = true;
+
+  /// L2-175: what the server says of the client.
+  Object? facts = {
+    'name': 'Known Client',
+    'country': 'US',
+    'termsUrl': 'https://client.example/terms',
+    'training': 'choice',
+  };
   SupabaseClient client() => SupabaseClient(
     'https://fixture.invalid',
     'anon-part',
@@ -79,8 +87,8 @@ class _Net {
       final name = req.url.pathSegments.last;
       calls.add((name, jsonDecode(req.body) as Map<String, dynamic>));
       return switch (name) {
-        'mcp_client_lookup' => http.Response(
-          '"Known Client"',
+        'mcp_client_facts' => http.Response(
+          jsonEncode(facts),
           200,
           headers: {'content-type': 'application/json'},
           request: req,
@@ -96,9 +104,11 @@ Future<ProviderContainer> _container({
   required String account,
   bool enabled = true,
   bool binding = true,
+  bool adult = true,
 }) async {
   final container = ProviderContainer(
     overrides: [
+      mcpIsAdultProvider.overrideWithValue(() => adult),
       // The start's own list; its server side for external access is the
       // same mcpRemoteOverride, given here with the test's switch and client.
       ..._startWithoutMcp(),
@@ -221,8 +231,12 @@ void main() {
     final c = await _container(client: client, account: _ownerA);
     final service = c.read(mcpConnectServiceProvider);
 
-    expect(await service.clientName(_request()), 'Known Client');
-    expect(net.calls.single.$1, 'mcp_client_lookup');
+    final facts = (await service.clientFacts(_request()))!;
+    expect(facts.name, 'Known Client');
+    expect(facts.country, 'US');
+    expect(facts.terms, Uri.parse('https://client.example/terms'));
+    expect(facts.training, McpTraining.choice);
+    expect(net.calls.single.$1, 'mcp_client_facts');
     expect(net.calls.single.$2, {
       'p_client_id': 'known-client',
       'p_redirect_uri': 'https://client.example/cb',
@@ -265,11 +279,55 @@ void main() {
     final c = await _container(client: client, account: _ownerB);
     await expectLater(_approve(c), throwsA(isA<McpUnavailable>()));
     await expectLater(
-      c.read(mcpConnectServiceProvider).clientName(_request()),
+      c.read(mcpConnectServiceProvider).clientFacts(_request()),
       throwsA(isA<McpUnavailable>()),
     );
     expect(net.calls, isEmpty);
     expect(await const McpTokenStore().list(), isEmpty);
+  });
+
+  test('L2-175: a client without its country, its terms or its answer on '
+      'training is not offered', () async {
+    final net = _Net();
+    final client = net.client();
+    addTearDown(client.dispose);
+    await client.auth.setInitialSession(_session(_ownerA));
+    final c = await _container(client: client, account: _ownerA);
+    final whole = net.facts! as Map<String, String>;
+    for (final bad in <Object?>[
+      null,
+      'Known Client',
+      for (final k in whole.keys) {...whole}..remove(k),
+      {...whole, 'name': ' '},
+      {...whole, 'country': 'ZZ'},
+      {...whole, 'country': 'us'},
+      {...whole, 'termsUrl': 'http://client.example/terms'},
+      {...whole, 'termsUrl': 'https://a@client.example/terms'},
+      {...whole, 'termsUrl': 'https://'},
+      {...whole, 'training': 'perhaps'},
+    ]) {
+      net.facts = bad;
+      expect(
+        await c.read(mcpConnectServiceProvider).clientFacts(_request()),
+        isNull,
+        reason: '$bad',
+      );
+    }
+  });
+
+  test('L2-175: without the adult answer nothing is asked and nothing '
+      'approved', () async {
+    final net = _Net();
+    final client = net.client();
+    addTearDown(client.dispose);
+    await client.auth.setInitialSession(_session(_ownerA));
+    final c = await _container(client: client, account: _ownerA, adult: false);
+    await expectLater(
+      c.read(mcpConnectServiceProvider).clientFacts(_request()),
+      throwsA(isA<McpUnavailable>()),
+    );
+    await expectLater(_approve(c), throwsA(isA<McpUnavailable>()));
+    expect(net.calls, isEmpty);
   });
 
   test('no session: nothing is sent', () async {

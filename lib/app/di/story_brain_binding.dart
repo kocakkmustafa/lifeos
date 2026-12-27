@@ -134,6 +134,10 @@ DayAmount? _amountOf(Map raw) {
     sleep: sleep,
     amount: value.toDouble(),
     story: story,
+    imported: switch (raw['meta']) {
+      final Map m => m[kEntryImported] == true,
+      _ => false,
+    },
     createdAt: createdAt,
   );
 }

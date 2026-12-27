@@ -39,7 +39,13 @@ type Snapshot = {
   to: string;
   metrics: Record<
     string,
-    { category: string; label: string; days: Record<string, number> }
+    {
+      category: string;
+      label: string;
+      /** L2-175: "person" when every value was given by the person. */
+      origin?: string;
+      days: Record<string, number>;
+    }
   >;
   insights: { a: string; b: string; r: number; n: number; lagDays: number }[];
 };
@@ -165,9 +171,35 @@ const challenge = (resource?: string) =>
 const rpcError = (id: unknown, code: number, message: string, status = 200) =>
   json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, status);
 
+// L2-175: kinds that never leave, whatever a copy says: the cycle phase, and
+// what only a health platform can measure. The same lists as the app's
+// (kMcpNeverShared, kMcpPlatformOnlyKinds in mcp_access.dart).
+export const NEVER_SHARED: ReadonlySet<string> = new Set([
+  "cycle_phase",
+  "steps",
+  "heart_rate",
+  "resting_heart_rate",
+  "hrv",
+  "blood_oxygen",
+  "active_energy",
+]);
+
+// L2-175: areas that are closed for outside apps whatever an access says, and
+// the one area each kind belongs to (the app's kMcpKindArea without the closed
+// area). A kind that is not here, or that a copy files under another area, is
+// not given out.
+export const CLOSED_AREAS: ReadonlySet<string> = new Set(["health"]);
+export const KIND_AREA: ReadonlyMap<string, string> = new Map([
+  ["spending", "finance"],
+  ["reading", "education"],
+  ["screen_time", "life"],
+]);
+
 function inScope(snap: Snapshot, categories: string[]) {
-  return Object.entries(snap.metrics).filter(([, m]) =>
-    categories.includes(m.category)
+  return Object.entries(snap.metrics).filter(([kind, m]) =>
+    categories.includes(m.category) && m.origin === "person" &&
+    KIND_AREA.get(kind) === m.category && !CLOSED_AREAS.has(m.category) &&
+    !NEVER_SHARED.has(kind)
   );
 }
 
@@ -261,15 +293,6 @@ export async function readLimitedBody(
 
 const WINDOW_MS = 60_000;
 
-/** L2-169: lets the platform finish [work] after the answer has gone out;
- * elsewhere it runs on by itself. [work] never fails (safeLog). */
-function afterAnswer(work: Promise<void>): void {
-  const runtime = (globalThis as {
-    EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void };
-  }).EdgeRuntime;
-  runtime?.waitUntil?.(work);
-}
-
 export function createMcpHandler(
   deps: Dependencies,
   now: () => number = Date.now,
@@ -295,7 +318,8 @@ export function createMcpHandler(
     return true;
   };
   const limitLogged = new Map<string, number>();
-  // A failing log RPC (timeout included) never drops the request.
+  // For lines about calls that give no data: a failing log RPC (timeout
+  // included) never drops the request.
   const safeLog = async (...a: Parameters<Dependencies["log"]>) => {
     try {
       await deps.log(...a);
@@ -419,7 +443,9 @@ export function createMcpHandler(
           await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");
           return unauthorized();
         }
-        const scope = resolved.categories.filter((c) => still.includes(c));
+        const scope = resolved.categories.filter((c) =>
+          still.includes(c) && !CLOSED_AREAS.has(c)
+        );
         const out = runTool(name, args, snap, scope);
         if (!out) {
           await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");
@@ -436,11 +462,27 @@ export function createMcpHandler(
             { "WWW-Authenticate": 'Bearer error="insufficient_scope"' },
           );
         }
-        // Nothing waits between the last check and the answer: the log line
-        // is finished after it has gone out.
-        afterAnswer(
-          safeLog(token.tokenId, name, out.category, out.count, "ok"),
-        );
+        // L2-175: no data leaves without its line in the person's access log:
+        // written first, and when it cannot be written there is no answer.
+        // The access may have ended while it was written, so it is asked a
+        // last time; nothing waits between that and the answer.
+        let last: string[] | null;
+        try {
+          await deps.log(token.tokenId, name, out.category, out.count, "ok");
+          last = await deps.recheck(token.tokenId);
+        } catch {
+          console.error("mcp: no answer without a log line and a last check");
+          return json({ error: "unavailable" }, 503);
+        }
+        if (last === null) {
+          await safeLog(token.tokenId, name, null, 0, "denied");
+          return unauthorized();
+        }
+        if (scope.some((c) => !last.includes(c))) {
+          // Narrowed in between: the caller asks again and gets what is left.
+          await safeLog(token.tokenId, name, null, 0, "error");
+          return json({ error: "unavailable" }, 503);
+        }
         return json({
           jsonrpc: "2.0",
           id,

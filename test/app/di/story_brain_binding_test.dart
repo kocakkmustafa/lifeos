@@ -27,6 +27,7 @@ import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
@@ -102,6 +103,32 @@ void main() {
     return repo.listEntriesByDate(day).single;
   }
 
+  /// One write of the story port, as the strip makes it for [source].
+  Future<void> write(
+    WriteOp op,
+    String id,
+    Quantity q, {
+    MeasureType type = MeasureType.water,
+    WriteSource source = WriteSource.ui,
+  }) async {
+    final r = await MeasureEntryPorts.current!.writeEntry(
+      KindWriteContext(
+        ownerRef: a,
+        key: 'k-${op.name}-$id-${q.value}',
+        recordId: id,
+        source: source,
+        occurredAt: h.now,
+        gate: JournaledWriters.current!,
+        op: op,
+        replaces: op == WriteOp.create ? null : id,
+      ),
+      type: type,
+      value: q,
+      day: '2026-12-23',
+    );
+    expect(r.error, isNull);
+  }
+
   Future<void> change(WriteOp op, String id, Quantity q) async {
     final r = await MeasureEntryPorts.current!.writeEntry(
       KindWriteContext(
@@ -120,6 +147,88 @@ void main() {
     );
     expect(r.error, isNull);
   }
+
+  test('L2-175: a day value that holds an entry of a source says so, until '
+      'that entry is gone; what the person said does not', () async {
+    Quantity ml(double v) => Quantity(v, MeasureType.water.unit);
+    await write(WriteOp.create, 'own', ml(300));
+    expect((await cell(water))!.data, isNot(contains(kCellHoldsImported)));
+    await write(WriteOp.create, 'src', ml(200), source: WriteSource.import);
+    expect((await cell(water))!.data[kCellHoldsImported], isTrue);
+    expect(await value(water), 500);
+    expect(
+      await mcpPlatformHealthKinds([(await cell(water))!], (_) async => false),
+      contains('water'),
+    );
+    await write(WriteOp.delete, 'src', ml(200));
+    expect((await cell(water))!.data, isNot(contains(kCellHoldsImported)));
+    expect(await value(water), 300);
+    // The person's own value replaced by the one of a source.
+    await write(WriteOp.update, 'own', ml(400), source: WriteSource.import);
+    expect((await cell(water))!.data[kCellHoldsImported], isTrue);
+    // Sleep too.
+    await write(
+      WriteOp.create,
+      'night',
+      Quantity(420, MeasureType.sleep.unit),
+      type: MeasureType.sleep,
+      source: WriteSource.import,
+    );
+    expect((await cell(sleep))!.data[kCellHoldsImported], isTrue);
+    // A normal quick entry on top keeps what the sum holds.
+    await CaptureBrainBridge(
+      store.session.repository,
+      (_) async {},
+    ).ingest(CaptureType.water, 50, day);
+    expect(await value(water), 450);
+    expect((await cell(water))!.data[kCellHoldsImported], isTrue);
+  });
+
+  test(
+    'L2-175: the same amount given again by a source is marked too',
+    () async {
+      Quantity ml(double v) => Quantity(v, MeasureType.water.unit);
+      await write(WriteOp.create, 'own', ml(300));
+      await write(WriteOp.update, 'own', ml(300), source: WriteSource.import);
+      expect(await value(water), 300);
+      expect((await cell(water))!.data[kCellHoldsImported], isTrue);
+      Quantity night() => Quantity(420, MeasureType.sleep.unit);
+      await write(WriteOp.create, 'n', night(), type: MeasureType.sleep);
+      expect((await cell(sleep))!.data, isNot(contains(kCellHoldsImported)));
+      await write(
+        WriteOp.update,
+        'n',
+        night(),
+        type: MeasureType.sleep,
+        source: WriteSource.import,
+      );
+      expect((await cell(sleep))!.data[kCellHoldsImported], isTrue);
+    },
+  );
+
+  test('L2-175: two water days joined keep the mark of either', () {
+    Cell c(num value, Map<String, num> story, {bool imported = false}) => Cell(
+      id: water,
+      family: CellFamily.measurement,
+      domain: LifeDomain.health,
+      kind: 'water',
+      label: 'water',
+      occurredAt: day,
+      recordedAt: day,
+      provenance: Provenance.userStated,
+      data: {
+        'value': value,
+        'story': story,
+        if (imported) kCellHoldsImported: true,
+      },
+    );
+    Object? mark(Cell moving, Cell own) =>
+        joinStoryWater(moving, own)!.data[kCellHoldsImported];
+    final plain = c(200, {'s-1': 200});
+    expect(mark(c(300, {}), plain), isNull);
+    expect(mark(c(300, {}), c(200, {'s-1': 200}, imported: true)), isTrue);
+    expect(mark(c(300, {'s-2': 300}, imported: true), plain), isTrue);
+  });
 
   test(
     'a saved water counts once, again after a retry and a new start',
@@ -334,6 +443,7 @@ void main() {
             sleep: false,
             amount: 100.0,
             story: true,
+            imported: false,
             createdAt: at,
           ),
       ],

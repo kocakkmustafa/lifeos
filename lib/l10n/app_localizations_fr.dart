@@ -2003,7 +2003,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Certaines données n\'ont pas de nom dans ta langue, elles ne sont donc pas partagées.';
+      'Certaines données ne sont pas partagées : il n\'est pas certain que tu les aies saisies toi-même, ou l\'app n\'a pas de nom pour elles dans ta langue.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14271,12 +14271,45 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client a demandé le domaine Santé. Les données de santé ne sont pas partagées avec des applis externes.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Les données d\'Apple Santé ou de Health Connect ne sont jamais partagées.';
 
   @override
   String get mcpApproveIrreversible =>
       'Ce que l\'app a déjà lu ne peut pas être repris.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client se trouve dans ce pays : $country. Ce que tu autorises quitte l\'app et y est envoyé.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'Ce que $client reçoit relève de ses propres conditions, pas de celles de LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Selon ses conditions, $client n\'entraîne pas de modèles d\'IA avec ces données.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Selon ses conditions, $client peut entraîner des modèles d\'IA avec ces données.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Selon ses conditions, tu choisis dans les réglages de $client si des modèles d\'IA peuvent être entraînés avec ces données.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Lire ses conditions';
 
   @override
   String get mcpApproveAllow => 'Autoriser';
@@ -19784,7 +19817,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Pour retrouver vos entrées par leur sens et pas seulement par leurs mots, LifeOS envoie à $recipient, en $country : le texte des entrées et des souvenirs conservés que la recherche peut lire (uniquement les domaines que vous avez activés), les mots que vous recherchez et un code pour votre compte (ni votre nom ni votre e-mail). Le service transforme les textes en nombres et les renvoie. Rien n\'est envoyé avant votre accord ici.';
+    return 'Pour retrouver vos entrées par leur sens et pas seulement par leurs mots, LifeOS envoie à $recipient (pays de traitement : $country) : le texte des entrées et des souvenirs conservés que la recherche peut lire (uniquement les domaines que vous avez activés), les mots que vous recherchez et un code pour votre compte (ni votre nom ni votre e-mail). Le service transforme les textes en nombres et les renvoie. Rien n\'est envoyé avant votre accord ici.';
   }
 
   @override
@@ -20511,4 +20544,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Afficher la rivière du jour';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Connectez-vous d\'abord. L\'autorisation pour les données de santé est liée à votre compte ; sans compte, rien n\'est demandé ni lu.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Autorisez d\'abord les données de santé dans LifeOS. Ensuite, $source vous demandera ce qui peut être lu.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source ne fonctionne pas sur ce téléphone. Vous pouvez quand même parler à LifeOS de votre sommeil et de vos entraînements.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source n\'est pas installé ou doit être mis à jour. Faites-le d\'abord, puis réessayez.';
+  }
+
+  @override
+  String get healthStoreGet => 'Ouvrir la boutique';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'L\'écran d\'autorisation de $source ne s\'est pas ouvert. Rien n\'a été lu.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'La fenêtre des fichiers ou le fichier n\'a pas pu être ouvert. Rien n\'a été modifié. Réessayez ou choisissez un autre fichier.';
 }
