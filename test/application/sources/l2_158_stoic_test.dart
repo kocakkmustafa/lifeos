@@ -242,6 +242,120 @@ void main() {
     }
   });
 
+  test('a check-in that repeats within half a day never joins two days; one '
+      'that goes on over midnight stays one', () async {
+    Future<List<(String, String)>> read(
+      List<int> times, [
+      DateTime Function(int)? at,
+    ]) async {
+      final r =
+          await StoicAdapter(
+            keys: keys,
+            clock:
+                at ??
+                (ms) => DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true),
+          ).read(
+            req(
+              _zip({
+                'answers.json': [
+                  for (final (i, t) in times.indexed)
+                    {
+                      'uuid': 'n$i',
+                      'timestamp': t,
+                      'routine': 'r',
+                      'text': 't$i',
+                    },
+                ],
+              }),
+            ),
+            SourceCancelFlag(),
+          );
+      return [for (final x in r.records) (x.day, x.text!)];
+    }
+
+    int at(int day, int hour, int minute) =>
+        DateTime.utc(2026, 12, day, hour, minute).millisecondsSinceEpoch;
+    // Evening and morning, ten and fourteen hours apart.
+    expect(await read([at(5, 22, 0), at(6, 8, 0), at(6, 19, 0), at(7, 6, 0)]), [
+      ('2026-12-05', 't0'),
+      ('2026-12-06', 't1\n\nt2'),
+      ('2026-12-07', 't3'),
+    ]);
+    expect(await read([at(5, 23, 50), at(6, 0, 10)]), [
+      ('2026-12-05', 't0\n\nt1'),
+    ]);
+    // An hour is still the same sitting, a minute more is the next day.
+    expect(await read([at(5, 23, 30), at(6, 0, 30)]), hasLength(1));
+    expect(await read([at(5, 23, 30), at(6, 0, 31)]), hasLength(2));
+    // An answer every hour for two days is one check-in a day.
+    final hourly = await read([for (var h = 0; h < 48; h++) at(5, h, 0)]);
+    expect([for (final x in hourly) x.$1], ['2026-12-05', '2026-12-06']);
+    // Nor does a night of answers grow over half a day.
+    final night = await read([for (var h = 20; h < 40; h++) at(5, h, 0)]);
+    expect([for (final x in night) x.$1], ['2026-12-05', '2026-12-06']);
+    expect(night.first.$2.split('\n\n'), hasLength(13));
+    // The day is the one of the person's clock, not of UTC.
+    expect(
+      await read(
+        [at(5, 20, 0), at(6, 4, 0)],
+        (ms) => DateTime.fromMillisecondsSinceEpoch(
+          ms,
+          isUtc: true,
+        ).add(const Duration(hours: 9)),
+      ),
+      [('2026-12-06', 't0\n\nt1')],
+    );
+  });
+
+  test('a time in another unit is refused with its reason, never dated 1970 '
+      'or read as something else', () async {
+    final ms = _ms(5, 9);
+    for (final (t, taken) in [
+      (ms, true),
+      (ms ~/ 1000, false), // seconds
+      (ms / 1000, false),
+      (253402300799, false), // the last second of the year 9999
+      (ms * 1000, false), // microseconds
+      (ms * 1000000, false),
+    ]) {
+      final r = await StoicAdapter(keys: keys, clock: clock).read(
+        SourceReadRequest(
+          from: DateTime(1970),
+          to: DateTime(2026, 12, 19),
+          types: const {kFileJournalEntry},
+          ownerRef: 'owner-1',
+          file: _zip({
+            'journal-entries.json': [
+              {'uuid': 'e1', 'timestamp': t, 'text': 'T'},
+            ],
+            'answers.json': [
+              {'uuid': 'a1', 'timestamp': t, 'text': 'U', 'routine': 'r'},
+            ],
+          }),
+        ),
+        SourceCancelFlag(),
+      );
+      expect(r.error, isNull);
+      expect(
+        [for (final x in r.records) x.day],
+        [
+          if (taken) ...['2026-12-05', '2026-12-05'],
+        ],
+        reason: '$t',
+      );
+      expect(
+        [for (final x in r.rejects) (x.detail, x.reason)],
+        unorderedEquals([
+          if (!taken) ...[
+            ('journal-entries.json', StoicReject.badDate),
+            ('answers.json', StoicReject.badDate),
+          ],
+        ]),
+        reason: '$t',
+      );
+    }
+  });
+
   test('a part that is not read, an answer named twice and an answer with a '
       'bad time are counted or kept, never dropped in silence', () async {
     Map<String, Object?> runs(List<Object?> v) => {'runs': v};
@@ -337,13 +451,9 @@ void main() {
     final tags = r.records.single.fields['tags']! as List;
     expect(tags, ['Nature', 'own']);
     expect(() => tags.add('x'), throwsUnsupportedError);
-    expect(
-      [for (final x in r.rejects) (x.line, x.reason)],
-      unorderedEquals([
-        (2, FileRowReject.outsidePeriod),
-        (3, StoicReject.badDate),
-      ]),
-    );
+    expect([
+      for (final x in r.rejects) (x.line, x.reason),
+    ], unorderedEquals([(2, StoicReject.badDate), (3, StoicReject.badDate)]));
     // The clock of the machine, when no other is given.
     final own = await StoicAdapter(
       keys: keys,
