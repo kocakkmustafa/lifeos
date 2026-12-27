@@ -23,7 +23,11 @@ class Server:
     """Takes mails; [answers] holds what it raises for an address."""
 
     def __init__(self, answers=None):
-        self.answers, self.mails, self.closed = answers or {}, [], False
+        self.answers, self.mails, self.closed, self.gone_after = answers or {}, [], False, None
+
+    def noop(self):
+        if len(self.mails) == self.gone_after:
+            raise smtplib.SMTPServerDisconnected("gone")
 
     def send_message(self, m, from_addr, to_addrs):
         if error := self.answers.get(to_addrs[0]):
@@ -57,12 +61,12 @@ class WriteToMany(unittest.TestCase):
 
     def test_one_mail_each_and_nobody_sees_another(self):
         s = Server()
-        self.assertEqual(self.send(s)["sent"], 3)
+        self.assertEqual(self.send(s)["sent"], [1, 2, 3])
         self.assertEqual([to for _, to, _ in s.mails], [[A], [B], [C]])
         for _, to, m in s.mails:
             others = {A, B, C} - set(to)
             self.assertFalse([o for o in others if o in m.as_string()])
-            self.assertIsNone(m["Cc"] or m["Bcc"])
+            self.assertEqual((m["To"], m["Cc"], m["Bcc"]), (to[0], None, None))
             self.assertEqual((m["Subject"], m.get_content()), LETTER)
         self.assertTrue(s.closed)
 
@@ -72,34 +76,65 @@ class WriteToMany(unittest.TestCase):
         self.assertFalse([x for x in ("one.example", "two.example", "a@") if x in text])
         self.assertEqual(self.log.stat().st_mode & 0o777, 0o600)
         s = Server()
-        self.assertEqual(self.send(s, [A.upper(), B, C]), {"sent": 1, "before": 2, "refused": 0, "unsure": 0, "waiting": 0})
+        r = self.send(s, [A.upper(), B, C])
+        self.assertEqual((r["before"], r["sent"]), ([1, 2], [3]))
         self.assertEqual([to for _, to, _ in s.mails], [[C]])
-        # Another letter goes to everybody.
-        self.assertEqual(self.send(Server(), letter=("Other", "x\n"))["sent"], 3)
 
-    def test_a_refused_address_does_not_stop_the_others(self):
-        no = smtplib.SMTPRecipientsRefused({B: (550, b"b@two.example unknown")})
-        self.assertEqual(self.send(Server({B: no}))["refused"], 1)
-        self.assertEqual(self.send(Server())["before"], 2)
+    def test_a_corrected_letter_does_not_go_out_with_the_old_log(self):
+        self.send(Server(), [A])
+        s = Server()
+        with self.assertRaisesRegex(W.Stop, "another letter"):
+            self.send(s, letter=(LETTER[0], LETTER[1] + "x\n"))
+        self.assertEqual(s.mails, [])
 
-    def test_a_limit_stops_and_the_next_run_goes_on(self):
-        for limit in (smtplib.SMTPRecipientsRefused({B: (450, b"later")}), smtplib.SMTPDataError(421, b"limit"),
-                      smtplib.SMTPSenderRefused(550, b"daily limit", "us@lab.example")):
-            with self.subTest(limit=limit):
+    def test_a_second_run_beside_the_first_stops(self):
+        s = Server()
+        with open(self.log, "a", encoding="utf-8") as held:
+            W.fcntl.flock(held, W.fcntl.LOCK_EX)
+            with self.assertRaisesRegex(W.Stop, "another run"):
+                self.send(s)
+        self.assertEqual(s.mails, [])
+
+    def test_a_wrong_address_does_not_stop_the_others_and_stays_out(self):
+        no = smtplib.SMTPRecipientsRefused({B: (550, b"5.1.1 b@two.example unknown")})
+        r = self.send(Server({B: no}))
+        self.assertEqual((r["sent"], r["no such address"]), ([1, 3], [2]))
+        s = Server()
+        r = self.send(s)
+        self.assertEqual((r["before"], r["no such address"], s.mails), ([1, 3], [2], []))
+
+    def test_another_answer_is_tried_again_after_the_others(self):
+        for no in (smtplib.SMTPRecipientsRefused({A: (550, b"5.4.5 daily limit")}), smtplib.SMTPDataError(552, b"full"),
+                   smtplib.SMTPRecipientsRefused({A: (450, b"later")})):
+            with self.subTest(no=no):
                 self.log.unlink(missing_ok=True)
-                c = self.send(Server({B: limit}))
-                self.assertEqual((c["sent"], c["waiting"]), (1, 2))
+                r = self.send(Server({A: no}))
+                self.assertEqual((r["sent"], r["waiting"]), ([2, 3], [1]))
                 s = Server()
-                self.assertEqual(self.send(s)["sent"], 2)
-                self.assertEqual([to for _, to, _ in s.mails], [[B], [C]])
+                self.assertEqual(self.send(s, [A, B, C, "d@four.example"])["sent"], [4, 1])
+
+    def test_a_limit_for_all_stops_after_three(self):
+        people = [f"p{i}@x.example" for i in range(6)]
+        limit = smtplib.SMTPSenderRefused(550, b"5.4.5 daily limit", "us@lab.example")
+        s = Server({p: limit for p in people[1:]})
+        r = self.send(s, people)
+        self.assertEqual((r["sent"], r["waiting"]), ([1], [2, 3, 4, 5, 6]))
+        self.assertEqual(self.log.read_text().count("\ttry"), 4)
+        self.assertEqual(len(self.send(Server(), people)["sent"]), 5)
 
     def test_a_break_in_the_middle_is_said_and_not_repeated(self):
-        c = self.send(Server({B: smtplib.SMTPServerDisconnected("gone")}))
-        self.assertEqual((c["sent"], c["unsure"], c["waiting"]), (1, 1, 1))
+        r = self.send(Server({B: smtplib.SMTPServerDisconnected("gone")}))
+        self.assertEqual((r["sent"], r["unsure"], r["waiting"]), ([1], [2], [3]))
         s = Server()
-        c = self.send(s)
-        self.assertEqual((c["sent"], c["unsure"]), (1, 1))
+        r = self.send(s)
+        self.assertEqual((r["sent"], r["unsure"]), ([3], [2]))
         self.assertEqual([to for _, to, _ in s.mails], [[C]])
+
+    def test_a_break_between_two_mails_makes_nobody_unsure(self):
+        s = Server()
+        s.gone_after = 1
+        r = self.send(s)
+        self.assertEqual((r["sent"], r["unsure"], r["waiting"]), ([1], [], [2, 3]))
 
     def test_without_send_nothing_leaves(self):
         rc, out, _ = self.run_main()
@@ -113,6 +148,7 @@ class WriteToMany(unittest.TestCase):
         for say, kw in {
             "open place": {"letter": "Subject: Hi\n\nOn [day] it began.\n"},
             "Subject": {"letter": "Hi\n\nText.\n"},
+            "cannot be sent": {"letter": "Subject: H\u2028i\n\nText.\n"},
             "line 2": {"to": f"{A}\n{B}, {C}\n"},
             "no address": {"to": "\n"},
             "not confirmed": {"ask": "3", "env": env},
@@ -128,11 +164,37 @@ class WriteToMany(unittest.TestCase):
         (self.dir / ".git").mkdir()
         rc, _, err = self.run_main()
         self.assertEqual(rc, 64)
-        self.assertIn("git folder", err)
+        self.assertIn("addresses lie in a git folder", err)
+        with self.assertRaisesRegex(W.Stop, "log lies in a git folder"):
+            W.read_log(self.log, LETTER)
+        with tempfile.TemporaryDirectory() as other:
+            (Path(other) / "to.txt").symlink_to(self.dir / "to.txt")
+            with self.assertRaisesRegex(W.Stop, "git folder"):
+                W.read_people(Path(other) / "to.txt")
+
+    def test_the_end_says_who_was_not_reached_by_place(self):
+        env = {"WRITE_HOST": "mail.example", "WRITE_USER": "u", "WRITE_FROM": "us@lab.example"}
+        no = smtplib.SMTPRecipientsRefused({B: (550, b"5.1.1 unknown")})
+        for answers, code, says in (({B: no}, 1, "no such address, places in the list without empty and repeated lines: 2"),
+                                    ({}, 0, "sent 2")):
+            with self.subTest(says), mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(W.smtplib, "SMTP_SSL") as ssl, contextlib.redirect_stdout(io.StringIO()) as out:
+                self.log.unlink(missing_ok=True)
+                ssl.return_value = server = Server(answers)
+                server.login = lambda *_: None
+                rc = W.main(["--letter", self.file("l.txt", "Subject: Hi\n\nText.\n"), "--to", self.file("to.txt", f"{A}\n{B}"),
+                             "--log", str(self.log), "--send", "--pause", "0"], ask=lambda _: "2", password=lambda _: "x")
+                self.assertEqual(rc, code)
+                self.assertIn(says, out.getvalue())
 
     def test_a_failed_sign_in_shows_no_answer_of_the_server(self):
         env = {"WRITE_HOST": "mail.example", "WRITE_USER": "u", "WRITE_FROM": "us@lab.example"}
-        error = smtplib.SMTPAuthenticationError(535, b"us@lab.example is wrong")
+        for error in (smtplib.SMTPAuthenticationError(535, b"us@lab.example is wrong"),
+                      UnicodeEncodeError("ascii", "lab.example", 0, 1, "not in range")):
+            with self.subTest(error=error):
+                self.sign_in_fails(env, error)
+
+    def sign_in_fails(self, env, error):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
                 mock.patch.dict(os.environ, env, clear=True), \

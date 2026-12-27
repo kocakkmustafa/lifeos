@@ -113,8 +113,9 @@ address; they are reached by a notice on the site and the next version's notes.
    `select email from auth.users where email is not null and email_confirmed_at is not null and deleted_at is null order by email;`
    (all accounts; narrow it with `and id in (...)`). Save them, one per line without a
    heading, in a folder outside every git folder.
-4. Look at it without sending:
-   `python3 -I supabase/ops/write_to_many.py --letter letter.txt --to people.txt --log sent.tsv`
+4. Look at it without sending, from the root of this repository:
+   `python3 -I supabase/ops/write_to_many.py --letter ~/letter/letter.txt --to ~/letter/people.txt --log ~/letter/sent.tsv`
+   (the three files in one folder outside every git folder; the log is made by the script).
 5. Read the sending limit of the mailbox today at its provider. More people than
    that: the script stops when the provider says no and goes on the next day with
    the same command.
@@ -123,9 +124,14 @@ address; they are reached by a notice on the site and the next version's notes.
    another log file, with `--send`. It has to arrive in the inbox, not in spam, and
    the answer address has to be right.
 7. The real list with `--send`. The script asks for the number of people.
-8. Read the last line. `refused`: the address does not exist. `unsure`: the
-   connection broke; look into the sent folder before writing by hand.
-9. Delete the list of addresses, take back the password. The log holds no address
-   and stays as proof.
+8. Read the last lines; they name people by their place in the list. `waiting`: run
+   the same command again later. `no such address`: the server says so; that person needs
+   another way. `unsure`: the connection broke, the letter may have arrived; a second one
+   by hand is better than none. Read the mailbox for returned mail for two days:
+   `sent` only means that the server took it.
+9. A mistake in the letter that is already out: write a new letter that says so, with a new
+   log. The old log refuses a changed text, so that nobody gets nearly the same mail twice.
+10. Delete the list of addresses, take back the password. The log holds no address, but
+    whoever has the letter can ask it for one: keep it private, as proof.
 
 Each person gets a mail of their own. Never put the list into "To" or "Cc" of one mail.

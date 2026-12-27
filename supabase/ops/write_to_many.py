@@ -6,7 +6,7 @@
 --letter  a text file: first line "Subject: ...", an empty line, then the text. A place left open ("[...]") stops it.
 --to      one address per line. Must lie outside every git folder.
 --log     what was sent, as digests, never as addresses. The same letter goes to nobody twice: with the same log
-          the script goes on where it stopped. Must lie outside every git folder too.
+          the script goes on where it stopped. One log per letter. Must lie outside every git folder too.
 --send    really sends. Without it the letter and the number of people are shown and nothing leaves.
 
 Every person gets a mail of their own, so nobody sees another address. The mail server comes from the environment:
@@ -16,6 +16,7 @@ Exit: 0 all done or only shown · 1 stopped, or somebody was not reached · 64 w
 import argparse
 import email.message
 import email.utils
+import fcntl
 import getpass
 import hashlib
 import os
@@ -43,6 +44,8 @@ def read_letter(path):
     subject = head.removeprefix("Subject:").strip()
     if not head.startswith("Subject:") or not subject or not text.strip():
         raise Stop('the letter needs "Subject: ..." in its first line, then the text')
+    if not subject.isprintable():
+        raise Stop("the subject holds a sign that cannot be sent")
     if OPEN_PLACE.search(head + text):
         raise Stop(f"the letter still has an open place: {OPEN_PLACE.search(head + text).group(0)[:40]}")
     return subject, text.strip() + "\n"
@@ -63,20 +66,23 @@ def read_people(path):
     return list(people.values())
 
 
+def digest(*parts):
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
+
+
 def mark(letter, address):
     """Names one person and one letter in the log without saying who."""
-    return hashlib.sha256("\n".join([*letter, address.lower()]).encode()).hexdigest()
+    return digest(*letter, address.lower())
 
 
-def read_log(path):
+def read_log(path, letter):
+    """What became of each mark. A log belongs to one letter: a corrected text would go to everybody again."""
     if in_git(path):
         raise Stop("the log lies in a git folder; put it outside of it")
-    state = {}
-    if Path(path).exists():
-        for line in Path(path).read_text(encoding="utf-8").splitlines():
-            key, _, word = line.partition("\t")
-            state[key] = word
-    return state
+    lines = Path(path).read_text(encoding="utf-8").splitlines() if Path(path).exists() else []
+    if lines and lines[0] != f"letter\t{digest(*letter)}":
+        raise Stop("this log belongs to another letter; whoever is in it has got that one. A new letter needs a new log")
+    return dict(line.split("\t", 1) for line in lines[1:])
 
 
 def mail(letter, sender, address):
@@ -86,67 +92,85 @@ def mail(letter, sender, address):
     m["Subject"] = letter[0]
     m["Date"] = email.utils.formatdate()
     m["Message-ID"] = email.utils.make_msgid(domain=sender.rpartition("@")[2])
-    m.set_content(letter[1])
+    m.set_content(letter[1], cte="quoted-printable")
     return m
 
 
-def send_all(letter, people, log, sender, connect, pause):
-    """The number of people by what became of them. A line is written before each mail and after it: when the
-    connection breaks in between, the person counts as "unsure" and is not written to again by itself."""
-    state = read_log(log)
-    count = {"sent": 0, "before": 0, "refused": 0, "unsure": 0, "waiting": 0}
-    left = []
-    for address in people:
-        word = state.get(mark(letter, address))
-        slot = {None: None, "wait": None, "sent": "before", "refused": "refused"}.get(word, "unsure")
-        if slot:
-            count[slot] += 1
-        else:
-            left.append(address)
-    if not left:
-        return count
-    with open(log, "a", encoding="utf-8") as out:
-        os.chmod(log, 0o600)
+def no_such_address(error):
+    """Only the server's own word for a wrong address (5.1.x) is final; a limit comes as 5xx too."""
+    if not isinstance(error, smtplib.SMTPRecipientsRefused):
+        return False
+    code, text = next(iter(error.recipients.values()))
+    return 500 <= code < 600 and re.match(rb"5\.1\.\d", text) is not None
 
-        def note(address, word):
-            out.write(f"{mark(letter, address)}\t{word}\n")
+
+def send_all(letter, people, log, sender, connect, pause):
+    """The places of the people in the list by what became of them. A line is written before each mail and after it:
+    when the connection breaks in between, the person is "unsure" and is not written to again by itself."""
+    with open(log, "a", encoding="utf-8") as out:
+        try:
+            fcntl.flock(out, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise Stop("another run writes to this log") from None
+        os.chmod(log, 0o600)
+        state = read_log(log, letter)
+        result = {"sent": [], "before": [], "no such address": [], "unsure": [], "waiting": []}
+        left = []
+        for place, address in enumerate(people, 1):
+            word = state.get(mark(letter, address))
+            if word in (None, "wait"):
+                left.append((word == "wait", place, address))
+            else:
+                result[{"sent": "before", "refused": "no such address"}.get(word, "unsure")].append(place)
+        if not left:
+            return result
+        left.sort()  # whoever failed last time comes last, so that one person never holds up the others
+
+        def note(line):
+            out.write(line + "\n")
             out.flush()
             os.fsync(out.fileno())
 
         server = connect()
+        if not state and out.tell() == 0:
+            note(f"letter\t{digest(*letter)}")
+        failed_in_a_row = 0
         try:
-            for i, address in enumerate(left):
-                if i:
-                    time.sleep(pause)
-                note(address, "try")
+            for i, (_, place, address) in enumerate(left):
+                try:
+                    if i:
+                        time.sleep(pause)
+                    server.noop()  # a connection that is gone shows here, before the person counts as tried
+                except (OSError, smtplib.SMTPException):
+                    result["waiting"] += [p for _, p, _ in left[i:]]
+                    break
+                key = mark(letter, address)
+                note(f"{key}\ttry")
                 try:
                     server.send_message(mail(letter, sender, address), from_addr=sender, to_addrs=[address])
-                except smtplib.SMTPRecipientsRefused as e:
-                    code = next(iter(e.recipients.values()))[0]
-                    if 500 <= code < 600:
-                        note(address, "refused")
-                        count["refused"] += 1
-                        continue
-                    note(address, "wait")
-                    count["waiting"] = len(left) - i
-                    break
-                except smtplib.SMTPResponseException:
-                    # The server answered, so this mail was not taken: a limit of the day, or the sender is refused.
-                    note(address, "wait")
-                    count["waiting"] = len(left) - i
-                    break
+                except (smtplib.SMTPRecipientsRefused, smtplib.SMTPResponseException) as e:
+                    # The server answered, so this mail was not taken.
+                    final = no_such_address(e)
+                    note(f"{key}\t{'refused' if final else 'wait'}")
+                    result["no such address" if final else "waiting"].append(place)
+                    failed_in_a_row = 0 if final else failed_in_a_row + 1
+                    if failed_in_a_row == 3:  # not these people: a limit, or the sender is refused
+                        result["waiting"] += [p for _, p, _ in left[i + 1:]]
+                        break
                 except (OSError, smtplib.SMTPException):
-                    count["unsure"] += 1
-                    count["waiting"] = len(left) - i - 1
+                    result["unsure"].append(place)
+                    result["waiting"] += [p for _, p, _ in left[i + 1:]]
                     break
-                note(address, "sent")
-                count["sent"] += 1
+                else:
+                    note(f"{key}\tsent")
+                    result["sent"].append(place)
+                    failed_in_a_row = 0
         finally:
             try:
                 server.quit()
             except (OSError, smtplib.SMTPException):
                 pass
-    return count
+    return result
 
 
 def main(argv, ask=input, password=getpass.getpass):
@@ -159,9 +183,11 @@ def main(argv, ask=input, password=getpass.getpass):
     a = p.parse_args(argv)
     try:
         letter, people = read_letter(a.letter), read_people(a.to)
-        state = read_log(a.log)
+        state = read_log(a.log, letter)
         new = sum(state.get(mark(letter, x)) in (None, "wait") for x in people)
         print(f"Subject: {letter[0]}\n\n{letter[1]}\nPeople: {len(people)}, still to write to: {new}")
+        if a.pause < 0:
+            raise Stop("--pause is a number of seconds")
         if not a.send:
             print("Nothing was sent. Add --send to send it.")
             return 0
@@ -180,17 +206,23 @@ def main(argv, ask=input, password=getpass.getpass):
         return server
 
     try:
-        count = send_all(letter, people, a.log, sender, connect, a.pause)
-    except (OSError, smtplib.SMTPException) as e:
-        # The text of a server's answer can hold an address: only its kind is shown.
-        print(f"Stopped before the first mail: {type(e).__name__}", file=sys.stderr)
+        result = send_all(letter, people, a.log, sender, connect, a.pause)
+    except Stop as e:
+        print(f"Stopped, nothing was sent: {e}", file=sys.stderr)
+        return 64
+    except (OSError, smtplib.SMTPException, UnicodeError) as e:
+        # The text of a server's answer can hold an address, the one of a sign-in a password: only the kind is shown.
+        print(f"Stopped: {type(e).__name__}. Run it without --send to see how many are left.", file=sys.stderr)
         return 1
-    print(" · ".join(f"{k} {v}" for k, v in count.items()))
-    if count["waiting"]:
+    print(" · ".join(f"{k} {len(v)}" for k, v in result.items()))
+    for k in ("no such address", "unsure", "waiting"):
+        if result[k]:
+            print(f"{k}, places in the list without empty and repeated lines: {', '.join(map(str, sorted(result[k])))}")
+    if result["waiting"]:
         print("Not finished. Run the same command again later, with the same log.")
-    if count["unsure"]:
-        print('Unsure: the connection broke in the middle. Look into the "Sent" folder before writing to them by hand.')
-    return 1 if count["waiting"] or count["unsure"] or count["refused"] else 0
+    if result["unsure"]:
+        print("Unsure: the connection broke in the middle, so the letter may have arrived or not.")
+    return 1 if result["waiting"] or result["unsure"] or result["no such address"] else 0
 
 
 if __name__ == "__main__":
