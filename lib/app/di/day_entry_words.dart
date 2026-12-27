@@ -36,8 +36,8 @@ final dayEntryWordsProvider = FutureProvider.autoDispose<Map<String, String>>((
     ref.onDispose(() => unawaited(told.cancel()));
     final store = ref.watch(captureCandidateStoreProvider);
     // An entry told as a guest keeps its id when it moves into the account,
-    // and its words keep their first owner: a list that shows such an entry
-    // finds them by that id, no other list has it.
+    // and its words keep their first owner. A list asks by the ids of its own
+    // entries: only one that holds the moved entry finds them.
     return {
       if (owner != _guest)
         ...dayEntryWords(await store.confirmedFor(_guest), _guest),

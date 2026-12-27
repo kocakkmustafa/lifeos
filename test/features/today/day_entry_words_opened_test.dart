@@ -143,4 +143,48 @@ void main() {
     expect(find.text(said), findsOneWidget);
     await close(t, box);
   });
+
+  test('an account finds its own sentences and those of moved entries; the '
+      'guest finds none of an account', () async {
+    final own = withCaptureKey(
+      CaptureCandidate(
+        kind: CandidateKind.water,
+        raw: 'I drank 300 ml',
+        amount: 300,
+        unit: 'ml',
+        status: CandidateStatus.confirmed,
+        provenance: SourceProvenance(
+          source: CaptureSource.userManual,
+          createdAt: at,
+          confidence: 1,
+          userConfirmed: true,
+          confirmedAt: at,
+        ),
+      ),
+      ownerRef: FinanceOwnerRefs.forScope('account-one'),
+    );
+    final one = FinanceOwnerRefs.forScope('account-one');
+    await store.write(own, ownerRef: one);
+    final water =
+        '${surfaceKey(one, own.provenance.effectiveRef!)}'
+        '-${TrackerTypes.hydrationMl}';
+
+    Future<Map<String, String>> of(String? user) async {
+      ScopeService.setCurrentUserId(user);
+      final box = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          captureCandidateStoreProvider.overrideWithValue(store),
+        ],
+      );
+      addTearDown(box.dispose);
+      final keep = box.listen(dayEntryWordsProvider, (_, _) {});
+      addTearDown(keep.close);
+      return box.read(dayEntryWordsProvider.future);
+    }
+
+    expect(await of('account-one'), {night.id: said, water: 'I drank 300 ml'});
+    expect(await of(null), {night.id: said});
+    expect((await of('account-two')).keys, isNot(contains(water)));
+  });
 }

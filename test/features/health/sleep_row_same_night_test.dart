@@ -60,6 +60,21 @@ void main() {
     }
   }
 
+  /// What the Discover card reads: the figure of the day.
+  double discover(List<DailyEntry> nights) {
+    final box = ProviderContainer(
+      overrides: [
+        dailyEntryRepositoryProvider.overrideWithValue(
+          MemoryEntries()..records.addAll(nights),
+        ),
+      ],
+    );
+    addTearDown(box.dispose);
+    final keep = box.listen(healthAggregatesProvider(day), (_, _) {});
+    addTearDown(keep.close);
+    return box.read(healthAggregatesProvider(day)).sleepTstMinutes;
+  }
+
   final first = day.add(const Duration(minutes: 1));
   final second = day.add(const Duration(minutes: 2));
   final sets = {
@@ -80,6 +95,7 @@ void main() {
           find.descendant(of: row, matching: find.text('6h 0m')),
           findsOneWidget,
         );
+        expect(discover(list), 360);
         await show(t, const SleepFrontScreen(), list);
         // The figure of the last night, above the list with the other one.
         final figures = t
