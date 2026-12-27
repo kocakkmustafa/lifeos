@@ -24,6 +24,7 @@ part 'quick_capture_day_words.dart';
 part 'quick_capture_past_weekday.dart';
 part 'quick_capture_measures.dart';
 part 'quick_capture_regional.dart';
+part 'quick_capture_whole.dart';
 part 'quick_capture_words.dart';
 
 enum CaptureType {
@@ -131,7 +132,8 @@ List<String> splitCaptureSegments(
     final parts = seg.split(' and ');
     var cur = parts.first;
     for (final p in parts.skip(1)) {
-      if (digit.hasMatch(readSpelledNumbers(p).text) &&
+      if (!_openBetween.hasMatch(cur) &&
+          digit.hasMatch(readSpelledNumbers(p).text) &&
           digit.hasMatch(readSpelledNumbers(cur).text) &&
           captureJoinedAmounts('$cur and $p').isEmpty) {
         out.add(cur.trim());
@@ -144,6 +146,13 @@ List<String> splitCaptureSegments(
   }
   return twoDeeds ? [for (final s in out) ..._splitTwoDeeds(s)] : out;
 }
+
+// "between 40 and 50 pounds" is one saying.
+final _openBetween = RegExp(
+  r'(?<!\p{L})between(?:\s+\S+){1,4}$',
+  unicode: true,
+  caseSensitive: false,
+);
 
 // "koştum sonra 2 bardak su içtim", "ran 40 minutes then had a coffee",
 // "8 saat uyudum ruh halim 5": iki iş arasında ayırıcı olmayabilir.
@@ -1075,11 +1084,15 @@ CapturedEntry _parseSegment(
     openDay: scan.open,
     languageCode: languageCode,
   );
+  final money = e.type == CaptureType.expense || e.type == CaptureType.income;
   // "bugün 20 dün 30 lira": ikinci miktar sessizce kaybolmaz, sorulur.
   final lost =
       spelled.unclear ||
-      (scan.conflict && _numbers.allMatches(text).length > 1);
-  final money = e.type == CaptureType.expense || e.type == CaptureType.income;
+      (scan.conflict && _numbers.allMatches(text).length > 1) ||
+      (e.type != CaptureType.unknown &&
+          e.type != CaptureType.mood &&
+          e.amount != null &&
+          !captureValueWhole(source, e.amount!, money: money));
   // "lost 2 pounds": ağırlıktır, para değil.
   if (money && _poundOnly(text) && _weightWords.hasMatch(text)) {
     return CapturedEntry(type: CaptureType.unknown, raw: source);

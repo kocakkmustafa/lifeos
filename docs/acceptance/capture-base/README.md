@@ -3,9 +3,11 @@
 What the quick entry makes of a typed sentence with rules alone: offline, no
 AI request, no key, no cost.
 
-**Goal:** at least 98 % of the records made are right. **State: met on the
-newest set (`fresh9`, 98.6 %, 204 of 207), measured once on frozen rules it was
-not used for.** The set before it (`fresh8`) had 97.4 % (223 of 229), the one
+**Goal:** at least 98 % of the records made are right. **State: met on
+`fresh9` (98.6 %, 204 of 207), measured once on the frozen rules of
+`142de8d5b`.** That figure belongs to those rules, not to today's: they were
+changed afterwards (see "Amounts read to their end") and `fresh9` has been read.
+The set before it (`fresh8`) had 97.4 % (223 of 229), the one
 before that (`fresh7`) 93.7 % (209 of 223).
 
 How sure that is: one set of about 210 to 230 records says the share only within
@@ -38,7 +40,7 @@ records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 | `fresh6` | 385 | new, written and labelled apart; **unread, no repair used it** |
 | `fresh7` | 335 | new, unseen until its one measurement; then read and used for a repair |
 | `fresh8` | 294 | new, unseen until its one measurement; then read and used for a repair |
-| `fresh9` | 280 | new, unseen until its one measurement; **no repair used it** |
+| `fresh9` | 280 | new, unseen until its one measurement; its three wrong records were then read and used for a repair |
 
 Every sentence was labelled twice, without sight of the rules or of the other
 labels. The readers were our own (AI sessions), no outside person took part.
@@ -79,7 +81,7 @@ before its one measurement.
 `fresh9` by language: Turkish 95 of 96, English 109 of 111. By kind: expense 79
 of 80, caffeine 14 of 15, steps 13 of 14, all others without a wrong record.
 
-What is left in `fresh9`. Wrong and offered as ready, so the app does not ask:
+What was wrong in `fresh9` and offered as ready with those rules (today asked):
 
 - a habit of another person ("a neighbour's child walks so many steps a day"): 1
 - a number of cups said apart from the drink: 1
@@ -205,12 +207,25 @@ amount carries; a price right after a plan to buy is asked. Still open:
 Each round found new wordings: lists of words reached the goal on the ninth set,
 but each new set still holds a few sentences they have not met.
 
+## Amounts read to their end
+
+A number that is read only in part must not become an amount. When digits, a
+smaller unit, a fraction word, a second number, a price per piece, a discount or
+a correction stands beside the value and is not understood, the app asks. This
+holds for every kind of record, on the story card and in the quick entry
+(`lib/domain/compute/quick_capture_whole.dart`; examples in
+`test/application/story/whole_amount_test.dart`).
+
+On the sets known by now no record became wrong by it, and the few that were
+wrong in `later`, `fresh2` and `fresh9` are asked or right. The price: `fresh5`
+and `fresh6` have one right record less, `fresh9` two questions more.
+
 ## The test that keeps the number
 
 `test/domain/capture/base_measurement_test.dart` is red when precision of the
 known sentences falls below 98 % (per language and per kind), when `fresh6`
-falls below 272 of 282, `fresh5` below 284 of 287 or `fresh9` below 204 of 207, when the app asks about
-more than 20 % of the records said in any part or in all of them together, or
+falls below 271 of 280, `fresh5` below 283 of 285 or `fresh9` below 100 %,
+when the app asks about more than 20 % of the records said in any part or in all of them together, or
 when any part has fewer right records, more questions or more missed records
 than measured. With the rules from before
 the first repair 11 of its then 12 tests were red; that run was not repeated

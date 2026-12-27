@@ -104,7 +104,20 @@ final _othersVerb = _re(
   r"(?!(?:gumus|hummus|humus|altmis|yetmis|dolmus|\p{L}*yemis)(?!\p{L}))\p{L}{2,}(?:mis|mus)(?:ler|lar)?|"
   r'(?:harca|kazan|iste|gonder|yuru)(?:di|du)|ode(?:di|mis)|ic(?:ti|tiler)|'
   r'uyu(?:du|dular)|kos(?:tu|tular)|yatir(?:di|dilar)|'
-  r'(?:harca|kazan|gonder)(?:dilar|diler)',
+  r'(?:harca|kazan|gonder)(?:dilar|diler)|'
+  // "günde 15 bin adım atıyor": the third person, now.
+  r'(?:at|yuru|kos|ic|uyu|harci|harca|kazan|ode|yi|yuz|tart)[iu]?yor(?:lar|mus)?',
+);
+
+// A person named by whose they are ("komşunun oğlu", "Ayşe'nin kızı") or by
+// the verb ("the neighbour walks 12000 steps").
+final _thirdPerson = _re(
+  r"\p{L}+[^\s\p{L}\d]?[iu]n\s+(?:oglu|kizi|karisi|kocasi|esi|kardesi|ablasi|"
+  r'abisi|annesi|babasi|arkadasi|cocugu|torunu|kedisi|kopegi)'
+  r'(?!\s+(?:icin|ile|gibi|birlikte))|'
+  r'(?<=\p{L}\s)(?<!(?<!\p{L})(?:my|of|few|long|short|and|two|three)\s)'
+  r'(?:walks|sleeps|spends|earns|drinks|runs|swims|weighs|burns)'
+  r'(?=\s+(?:about\s+|around\s+|over\s+|almost\s+)?[$€£₺]?\d)',
 );
 // Söyleyen de emin değil ya da başkasının sözü.
 final _hedged = _re(
@@ -128,7 +141,9 @@ bool _foreign(String? languageCode) =>
 // zaman ya da zarf yoksa özne başkasıdır; sorulur.
 final _enDeed = RegExp(
   r"(?<![\p{L}'])(\p{L}+)\s+(?:did|walked|ran|slept|drank|swam|hiked|biked|cycled|"
-  r'jogged|rowed|lifted|napped|spent|paid(?! (?:me|my|our|out))|'
+  // "the shop paid out $87": to whom is not said.
+  r'jogged|rowed|lifted|napped|spent|paid(?! (?:me|my|our)(?!\p{L}))'
+  r'(?! out(?=.*(?<!\p{L})(?:to me|to us|into (?:my|our))(?!\p{L})))|'
   // "shoes bought for $80": alınan şey, alan değil.
   r'bought(?!\s+(?:for\s+)?[$€₺£]?\d)|earned|ate|lasted|went on)'
   r'(?!\p{L})',
@@ -193,7 +208,8 @@ CaptureClaim captureClaimOf(String raw, {String? languageCode}) {
   }
   if (_plan.hasMatch(f)) return CaptureClaim.planned;
   final foreign = _foreign(languageCode);
-  if (_hedged.hasMatch(f) || (!foreign && _shownPrice.hasMatch(f))) {
+  if (_hedged.hasMatch(f) ||
+      (!foreign && (_shownPrice.hasMatch(f) || _thirdPerson.hasMatch(f)))) {
     return CaptureClaim.ask;
   }
   // "kiracı kirayı gönderdi", "patron prim verdi": fiil başkasının, para

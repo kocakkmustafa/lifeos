@@ -2,8 +2,17 @@
 library;
 
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart'
+    show captureCupsApart;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureDayOf, splitCaptureSegments;
+    show
+        CaptureType,
+        captureChangedBeside,
+        captureDayOf,
+        captureOldPrice,
+        captureValueWhole,
+        parseCaptureSegment,
+        splitCaptureSegments;
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart';
@@ -207,7 +216,7 @@ List<StripItem> proposeStory(
       for (final (ki, kind) in kinds.indexed) {
         if (!kindReads(kind, part.route)) continue;
         for (final p in kind.propose(part, ctx)) {
-          found.add(_Found(p, kind, ki));
+          found.add(_Found(_onlyWhole(p, part, ctx), kind, ki));
         }
       }
     }
@@ -220,7 +229,14 @@ List<StripItem> proposeStory(
         if (pi == _notReadable) continue;
         final p = kind.fromModel(row, pi, ctx);
         if (p == null) continue;
-        found.add(_Found(p, kind, ki, row: ri));
+        found.add(
+          _Found(
+            pi < 0 ? p : _onlyWhole(p, ctx.parts[pi], ctx),
+            kind,
+            ki,
+            row: ri,
+          ),
+        );
         break;
       }
     }
@@ -263,6 +279,103 @@ List<StripItem> proposeStory(
     );
   }
   return items;
+}
+
+double _major(Money m) => switch (m.currency) {
+  'JPY' || 'KRW' || 'IDR' => m.minor.toDouble(),
+  'BHD' || 'IQD' || 'JOD' || 'KWD' || 'LYD' || 'OMR' || 'TND' => m.minor / 1000,
+  _ => m.minor / 100,
+};
+
+// To the next sign that ends a clause; not at one inside or before a number.
+final _clauseRest = RegExp(r'^(?:[^.,;!?\n]|[.,](?=\d)|,(?=\s*\d))*');
+final _sameClause = RegExp(r'^(?:[^.,;!?\n]|[.,](?=\d))*');
+final _clauseStart = RegExp(r'(?:[^.,;!?\n]|[.,](?=\d)|(?<=\d)[.,]$)*$');
+
+/// A number read only in part is no value: when something beside it in the
+/// words is left over ("3 euros 50" as 3), the field is asked. For every kind.
+Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
+  final text = ctx.input.text;
+  final placed = part.start >= 0 && p.span.start < p.span.end;
+  // A kind may stop its words in the middle of a number ("1h" of "1h30"):
+  // the clause is read, not only what the kind took.
+  final end = placed
+      ? p.span.end + _clauseRest.firstMatch(text.substring(p.span.end))!.end
+      : 0;
+  final from = placed
+      ? _clauseStart.firstMatch(text.substring(0, p.span.start))!.start
+      : 0;
+  final words = placed ? text.substring(from, end) : part.text;
+  final ahead = placed ? text.substring(0, from) : '';
+  final own = {
+    for (final f in p.fields)
+      if (f.value case final Quantity q) q.value,
+  };
+  // A record that keeps what its price means ("each", "worth") says it itself.
+  final each =
+      p.field('role') != null ||
+      p.kindId == 'finance_budget' ||
+      p.kindId == 'finance_subscription';
+  // The clauses beside, and whether each is a record of its own.
+  (String, {bool own})? clause(Iterable<String> all) {
+    final c = all.where((s) => RegExp(r'[\p{L}\d]', unicode: true).hasMatch(s));
+    if (c.isEmpty) return null;
+    return (
+      c.first,
+      own:
+          parseCaptureSegment(
+            c.first,
+            languageCode: ctx.input.appLanguage,
+            now: ctx.input.writtenAt,
+          ).type !=
+          CaptureType.unknown,
+    );
+  }
+
+  final rest = placed ? text.substring(p.span.end) : '';
+  // Without the clause behind it: "my lesson, 40 minutes" says one number.
+  final alone = placed
+      ? text.substring(from, p.span.end + _sameClause.firstMatch(rest)!.end)
+      : words;
+  final next = clause(
+    splitCaptureSegments(
+      rest.substring(_sameClause.firstMatch(rest)!.end),
+      englishAnd: true,
+    ),
+  );
+  final last = clause(splitCaptureSegments(ahead, englishAnd: true).reversed);
+  var out = p;
+  for (final f in p.fields) {
+    final (double value, bool money)? said = switch (f.value) {
+      final Money m => (_major(m), true),
+      final Quantity q => (q.value, false),
+      _ => null,
+    };
+    if (said == null) continue;
+    if (!captureValueWhole(
+          words,
+          said.$1,
+          money: said.$2,
+          each: each,
+          own: own,
+        ) ||
+        captureChangedBeside(
+          alone,
+          money: said.$2,
+          before: last,
+          after: next,
+        ) ||
+        (said.$2 && captureOldPrice(ahead, words)) ||
+        (f.value == const Quantity(1, 'count') &&
+            placed &&
+            captureCupsApart(p.span.of(text), [
+              ...splitCaptureSegments(text.substring(0, p.span.start)),
+              ...splitCaptureSegments(text.substring(p.span.end)),
+            ]))) {
+      out = out.withField(f.key, null);
+    }
+  }
+  return out;
 }
 
 /// The readings of one item in the order they are shown ([KindLeads]).

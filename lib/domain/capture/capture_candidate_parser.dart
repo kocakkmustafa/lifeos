@@ -38,6 +38,17 @@ List<CaptureCandidate> parseCaptureCandidates(
     ),
   );
   final out = <CaptureCandidate>[];
+  (String, {bool own}) beside(int i) => (
+    segments[i],
+    own:
+        _documentKinds(segments[i], languageCode: languageCode).isNotEmpty ||
+        parseCaptureSegment(
+              segments[i],
+              languageCode: languageCode,
+              now: now,
+            ).type !=
+            CaptureType.unknown,
+  );
   for (var i = 0; i < segments.length; i++) {
     final seg = segments[i];
     final ref = sourceRef == null || sourceRef.trim().isEmpty
@@ -67,9 +78,26 @@ List<CaptureCandidate> parseCaptureCandidates(
         source: source,
         sourceRef: ref,
       );
-      if (entry.type == CaptureType.expense &&
-          i > 0 &&
-          capturePlanClouds(segments[i - 1], seg)) {
+      final money =
+          entry.type == CaptureType.expense || entry.type == CaptureType.income;
+      if ((entry.type == CaptureType.expense &&
+              i > 0 &&
+              capturePlanClouds(segments[i - 1], seg)) ||
+          // "coffee 5 euros, 1 euro discount": what was paid is asked.
+          (entry.type != CaptureType.unknown &&
+              entry.type != CaptureType.mood &&
+              captureChangedBeside(
+                seg,
+                money: money,
+                before: i == 0 ? null : beside(i - 1),
+                after: i + 1 < segments.length ? beside(i + 1) : null,
+              )) ||
+          (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
+          (entry.type == CaptureType.caffeine &&
+              captureCupsApart(seg, [
+                ...segments.take(i),
+                ...segments.skip(i + 1),
+              ]))) {
         cand = CaptureCandidate(
           kind: cand.kind,
           raw: cand.raw,
@@ -467,6 +495,26 @@ final _cupWords = RegExp(
   r'(?<![a-z])(?:coffees?|teas?|kahve[a-z]*|cay[a-z]{0,3}|lattes?|espressos?)(?![a-z])',
 );
 
+/// "tea, 3 mugs so far", "finished my second coffee, so 2 cups today": how
+/// many is said apart from the drink. Then the count is asked, not taken as one.
+bool captureCupsApart(String drink, List<String> others) {
+  String plain(String s) => captureFold(readSpelledNumbers(s).text);
+  if (RegExp(r'\d').hasMatch(plain(drink))) return false;
+  return others
+      .map(plain)
+      .any((o) => _countedCups.hasMatch(o) && !_otherDrink.hasMatch(o));
+}
+
+final _countedCups = RegExp(
+  r'\d\s*(?:(?:big|small|large|more|buyuk|kucuk|tane|full)\s+)?'
+  r'(?:cups?|mugs?|glass(?:es)?|pots?|refills?|shots?|fincan|bardak|kupa|demlik)(?![a-z])|'
+  r'\d\s*(?:of them|tanesini|tane\s+ictim|tane\s+oldu)(?![a-z])',
+);
+final _otherDrink = RegExp(
+  r'(?<![a-z])(?:water|milk|juice|wine|beer|soup|rice|flour|sugar|su(?:yu)?|'
+  r'sut|ayran|sarap|bira|corba|pirinc|un|seker)(?![a-z])',
+);
+
 List<String> _mergeBareQuantities(List<String> segments) {
   String plain(String s) => captureFold(readSpelledNumbers(s).text).trim();
   final out = <String>[];
@@ -680,7 +728,10 @@ CaptureCandidate _documentCandidate(
       lower(0.5);
     } else if (toks.length == 1) {
       final money = _parseMoney(toks.single);
-      if (money.value != null && money.value!.isFinite && money.value! > 0) {
+      if (money.value != null &&
+          money.value!.isFinite &&
+          money.value! > 0 &&
+          captureValueWhole(raw, money.value!, money: true)) {
         amount = money.value;
         unit = _unitOf(folded, raw);
         // "2.700 TL" Türkçede, "$2,700" İngilizcede tek türlü okunur.

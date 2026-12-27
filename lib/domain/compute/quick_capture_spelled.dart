@@ -176,7 +176,11 @@ class _Reader {
       } else if (v == 100) {
         // "twelve hundred dollars" 1200'dür; "twenty hundred" değildir.
         final teens =
-            table == _enWords && total == 0 && group > 10 && group % 10 != 0;
+            table == _enWords &&
+            total == 0 &&
+            group > 10 &&
+            group < 100 &&
+            group % 10 != 0;
         if ((group > 9 && !teens) || (table == _enWords && group == 0)) {
           clash = true;
           break;
@@ -485,19 +489,44 @@ String _clock(String hour, String? minute, String half) {
   return '${'$h'.padLeft(2, '0')}:${minute ?? '00'}';
 }
 
+// "ikiyüz elli", "onbeş bin": Turkish number words written together.
+const _trPart =
+    r'(?:b[iİ]r|[iİ]k[iİ]|[üu][çc]|d[öo]rt|be[şs]|alt[ıiI](?!m)|yed[iİ]|sek[iİ]z|'
+    r'dokuz|on|y[iİ]rm[iİ]|otuz|k[ıiI]rk|ell[iİ]|altm[ıiI][şs]|yetm[iİ][şs]|'
+    r'seksen|doksan|y[üu]z|b[iİ]n)';
+final _trGlued = _re('(?<!\\p{L})(?:$_trPart){2,}(?=(?:bu[çc]uk)?(?!\\p{L}))');
+final _trOne = _re(_trPart);
+String _ungluedTr(String raw) => raw.replaceAllMapped(
+  _trGlued,
+  (m) => _trOne.allMatches(m[0]!).map((p) => p[0]!).join(' '),
+);
+
 const _joiner = r'\s*(?:,|&|\bve\b|\band\b)?\s*';
 const _cents = r'(?:kuruş(?:a|luk)?|kurus(?:a|luk)?|kr|sent|cents?)(?!\p{L})';
 const _major =
-    r'(?:tl|try|lira|dolar|euro|avro|dollars?|bucks?|usd|eur|pounds?|quid|'
+    r'(?:tl|try|liras?|dolar|euros?|avro|dollars?|bucks?|usd|eur|pounds?|quid|'
     r'sterlin)(?!\p{L})';
 const _paidOrEnd =
-    r"(?=\s*[.!]?\s*$|(?<=(?:pounds?|quid)\s+\d{2})\s+(?:on|for|at)\s|\s+(?:verdim|ödedim|odedim|tuttu|harcadım|harcadim|gitti|bayıldım))";
+    r"(?=\s*[.!]?\s*$|(?<=(?:pounds?|quid)\s+\d{2})\s+(?:on|for|at)\s|\s+(?:verdim|ödedim|odedim|tuttu|harcadım|harcadim|gitti|bayıldım)|"
+    r"\s+(?:a|per|every|each)\s+(?:month|year|week|day)(?!\p{L})|\s+(?:monthly|yearly|weekly)(?!\p{L}))";
 // "1.250 lira 50 kuruş": ayraçlı sayı bütün okunur.
 const _whole = r'(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+)';
 final _moneyTail = _re('$_whole\\s*($_major)$_joiner(\\d{1,2})\\s*$_cents');
 final _signTail = _re('([\$€₺£])\\s*$_whole$_joiner(\\d{1,2})\\s*$_cents');
 final _looseTail = _re('$_whole\\s*($_major)\\s+(\\d{2})$_paidOrEnd');
 final _looseBeside = _re('\\d\\s*$_major\\s+\\d{2}\\s+(?:on|for|at)\\s');
+// "3€50": the sign stands where the point would.
+final _signInside = _re(r'(?<![\d.,])(\d{1,6})([€£₺$])(\d{2})(?![\d.,]*\d)');
+// "1'250 euros": the Swiss way to group thousands.
+final _apostrophes = _re(r"(?<![\d.,'’])(\d{1,3})((?:['’]\d{3})+)(?!\d)");
+// "1h30", "2h 05": minutes behind the hours without their own unit.
+final _hourGlued = _re(
+  r'(?<![\d.,\p{L}])(\d{1,2})\s?h\s?([0-5]\d)(?!\d|[.,:]\d|\s*(?:dk|dak|dakika|minutes?|mins?|m|km|h|k)(?!\p{L}))',
+);
+// "3 point 5 km", "3 virgül 5 litre".
+final _pointWord = _re(
+  r'(?<![\d.,])(\d+)\s+(?:point|virgül|virgul|nokta)\s+(\d{1,2})(?![\d.,]*\d)',
+);
 final _hourWord = r'(?:saat|sa|hours?|hrs?|h)(?!\p{L})';
 final _hourHalf = _re(
   '(?<![\\d.,])(\\d+)\\s*($_hourWord)\\s+(?:and\\s+(?:a\\s+)?half|bu[çc]uk)(?!\\p{L})',
@@ -540,7 +569,7 @@ List<(int, int)> captureJoinedAmounts(String raw) {
 
 /// [raw] metnindeki yazıyla ve parça parça sayıları rakamla yazar.
 ({String text, bool unclear}) readSpelledNumbers(String raw) {
-  final r = _Reader(raw);
+  final r = _Reader(_ungluedTr(raw));
   var s = r.read();
   String cents(String major, String minor) =>
       '${major.replaceAll(RegExp('[.,]'), '')}.${minor.padLeft(2, '0')}';
@@ -549,6 +578,13 @@ List<(int, int)> captureJoinedAmounts(String raw) {
         _ampmRange,
         (m) => '${_clock(m[1]!, m[2], m[3]!)}-${_clock(m[4]!, m[5], m[6]!)}',
       )
+      .replaceAllMapped(
+        _apostrophes,
+        (m) => '${m[1]}${m[2]!.replaceAll(RegExp("['’]"), '')}',
+      )
+      .replaceAllMapped(_signInside, (m) => '${m[2]}${m[1]}.${m[3]}')
+      .replaceAllMapped(_pointWord, (m) => '${m[1]}.${m[2]}')
+      .replaceAllMapped(_hourGlued, (m) => '${m[1]} h ${int.parse(m[2]!)} dk')
       .replaceAllMapped(_moneyTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')
       .replaceAllMapped(_signTail, (m) => '${m[1]}${cents(m[2]!, m[3]!)}')
       .replaceAllMapped(_looseTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')
