@@ -615,7 +615,9 @@ void main() {
       // kayıt başına 12 + ad uzunluğu bayt: 7 × 12 + 122 = +206 bayt.
       // YENİ-10c: `app_health_logs` ve `conflict_audits` de deftere işlenir
       // (2 × 27 bayt: 12 + ad uzunluğu 15): 958 + 54 = 1012.
-      expect(filled['box_cipher_registry.hive'], 1012);
+      // L2-102: açılış `app_meta_personal` kutusunu da açar; deftere bir kayıt
+      // daha işlenir (12 + ad uzunluğu 17 = 29 bayt): 1012 + 29 = 1041.
+      expect(filled['box_cipher_registry.hive'], 1041);
       // LIFE-245: açılış, profil/seri sahiplenme işaretini tek bir app_meta
       // çerçevesi olarak yazar (+681 bayt, ölçüm 2880); bu ARTIK beklenen tek
       // fazladan yazımdır (işaret her kurulumda bir kez, kurulum durumudur).
@@ -629,7 +631,8 @@ void main() {
       expect(filled['app_meta.hive'], closeTo(4413, 64));
       // YENİ-10c: günlük kutusu artık şifreli (çerçeve başına dolgu): 5729 → ~5906.
       expect(filled['app_health_logs.hive'], closeTo(5906, 64));
-      expect(all.length, 39); // YENİ-10a: +boş `user_profile.hive`
+      // YENİ-10a: +boş `user_profile.hive`; L2-102: +boş `app_meta_personal.hive`
+      expect(all.length, 40);
     }, timeout: slow);
 
     test('(ii-d) kullanıcının KENDİ ayarı secure_settings\'te + hata sayacı '

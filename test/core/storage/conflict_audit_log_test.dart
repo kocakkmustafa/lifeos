@@ -130,8 +130,8 @@ void main() {
     expect(log.read(), hasLength(4));
   });
 
-  test('after 30 days a record goes that nobody has to look at or that was '
-      'seen; an open one stays', () async {
+  test('30 days after it was seen a record goes; what nobody was shown '
+      'stays', () async {
     await log.add(audit('other', 'x'), now: 0);
     final seen = audit('seen', 'x', review: true);
     await log.add(seen, now: 0);
@@ -140,11 +140,26 @@ void main() {
     await log.add(audit('n1', 'x'), now: kUndoLimitMs);
     expect(notes(), containsAll(['other', 'seen', 'open']));
     await log.add(audit('n2', 'x'), now: kUndoLimitMs + 1);
-    expect(notes(), isNot(contains('other')));
     expect(notes(), contains('seen'));
-    await log.add(audit('n3', 'x'), now: kUndoLimitMs + 1001);
+    expect(notes(), contains('other'));
+    // From here on the room for the others is full.
+    await log.removeExpired(now: kUndoLimitMs + 1001);
     expect(notes(), isNot(contains('seen')));
-    expect(notes(), contains('open'));
+    expect(notes(), containsAll(['open', 'other']));
+  });
+
+  test('a clock that jumps ahead or is set back takes nothing that nobody was '
+      'shown, and the oldest stays the oldest', () async {
+    const year = 365 * 24 * 60 * 60 * 1000;
+    await log.add(audit('a', 'x'), now: year);
+    await log.add(audit('b', 'x', review: true), now: year);
+    await log.removeExpired(now: 9 * year);
+    expect(notes()..sort(), ['a', 'b']);
+    for (final (i, n) in ['c', 'd', 'e'].indexed) {
+      await log.add(audit(n, 'x'), now: i);
+    }
+    expect(notes(), containsAll(['c', 'd', 'e', 'b']));
+    expect(notes(), isNot(contains('a')));
   });
 
   test('the list of older app versions is read, split once and loses '
@@ -163,7 +178,7 @@ void main() {
       now: DateTime.now().millisecondsSinceEpoch,
     );
     expect(box.containsKey('audits'), isFalse);
-    expect(notes().toSet(), {'new', 'old1'}, reason: 'old2 is out of date');
+    expect(notes().toSet(), {'new', 'old1', 'old2'});
   });
 
   test('a stop between the two writes of the split leaves no second '

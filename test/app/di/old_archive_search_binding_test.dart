@@ -139,7 +139,7 @@ void main() {
     for (final MapEntry(key: words, value: ref) in found.entries) {
       expect(await search(words), [ref], reason: words);
       // No screen shows it: the opened record is its place.
-      expect(searchHitPlace(ref, 20250304), isNull, reason: ref);
+      expect(searchHitPlace(ref), isNull, reason: ref);
     }
     // Every part of the reader is proved here.
     expect({for (final ref in found.values) ref.split(':')[1]}, kArchiveParts);

@@ -27,6 +27,7 @@ class PersonalMetaSourceStatusStore implements SourceStatusStore {
   const PersonalMetaSourceStatusStore({
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
 
   /// [PersonalMetaBox.read]; tests give their own.
@@ -34,6 +35,10 @@ class PersonalMetaSourceStatusStore implements SourceStatusStore {
 
   /// [PersonalMetaBox.write]; tests give their own.
   final Future<void> Function(Map<String, dynamic> data, {String? scope}) write;
+
+  /// Before a read: a box that did not open at the start is opened now. While
+  /// it stays closed, [PersonalMetaBox.write] replaces nothing unread.
+  final Future<bool> Function() ensureOpen;
 
   static Future<void> _queue = Future<void>.value();
 
@@ -49,6 +54,7 @@ class PersonalMetaSourceStatusStore implements SourceStatusStore {
 
   @override
   Future<SourceStatus?> get(String ownerRef, SourceId sourceId) async {
+    await ensureOpen();
     final j = _rows(scopeOfSourceOwner(ownerRef))[sourceId];
     return j is Map
         ? sourceStatusFromJson({
@@ -64,6 +70,7 @@ class PersonalMetaSourceStatusStore implements SourceStatusStore {
   ) {
     final scope = scopeOfSourceOwner(ownerRef);
     final done = _queue.then((_) async {
+      await ensureOpen();
       final rows = _rows(scope);
       change(rows);
       await write({sourceStatusKey: rows}, scope: scope);

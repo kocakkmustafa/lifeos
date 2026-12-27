@@ -21,7 +21,6 @@ import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/story/story_origin_memory.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
@@ -55,7 +54,6 @@ class ChatDesk {
       fixture.path,
       cipher: HiveAesCipher(List.generate(32, (i) => (i * 7 + 5) % 256)),
     );
-    await PersonalMetaBox.store.open();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await startWriteGateRuntime(db, diag: (_) {});
     // Every listed kind, as the switched build of the desk had them.

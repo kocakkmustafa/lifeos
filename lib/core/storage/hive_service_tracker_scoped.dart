@@ -206,3 +206,25 @@ List<Map<String, dynamic>> readFinanceDayRowsOf(String ownerRef) {
       if (FinanceOwnerEnvelope.owns(v, ownerRef)) Map<String, dynamic>.from(v),
   ];
 }
+
+/// L2-132: which of the restored rows the server had is not known; until a sync
+/// is complete, one that loses counts as an edit that was not sent
+/// (`SyncConflicts.restoredMark`). It goes into the slice of [scope], the owner
+/// of the restored rows, whoever is signed in by now, and only when that owner
+/// has synced: before the first run every row counts as not sent anyway. Then
+/// the restore is over.
+Future<void> _endRestore(Box<Map> intents, String scope) async {
+  final meta = HiveService.readAppMeta() ?? {};
+  final scopes = Map<String, dynamic>.from((meta['scopes'] as Map?) ?? {});
+  final slice = Map<String, dynamic>.from((scopes[scope] as Map?) ?? {});
+  final synced = slice['lastSyncAtEpochMs'];
+  if ((synced is int && synced > 0) || slice['syncSentVersions'] is Map) {
+    scopes[scope] = {
+      ...slice,
+      'syncSentVersions': <String, int>{'restored': 0},
+    };
+    await HiveService.writeAppMeta({...meta, 'scopes': scopes});
+  }
+  await intents.delete(scope);
+  await intents.flush();
+}

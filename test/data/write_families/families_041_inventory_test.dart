@@ -88,11 +88,11 @@ const _allowed = <String, (int, int, String)>{
         'refuses, under the record lock',
   ),
   'lib/data/repositories/tracker_sync_gate_writer.dart': (
-    3,
+    4,
     0,
     'sync pull: direct only without a gate, decided under the record lock; '
         'sync send: only the marks of the sent version go, no content '
-        '(L2-131)',
+        '(L2-131); only the time of a copy an older app left (L2-133)',
   ),
   // 2 = the direct way of the plan (put, delete), used without a gate or
   // where the gate refuses; 1 = the derived "current status" setting (not a
