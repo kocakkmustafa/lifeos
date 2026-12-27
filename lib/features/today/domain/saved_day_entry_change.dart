@@ -33,9 +33,12 @@ class SavedDayEntryChange {
     _ => null,
   };
 
-  /// [value] in the unit the entry is stored in. The rest of [e] stays.
+  /// [value] in the unit the entry is stored in. The rest of [e] stays. A
+  /// night longer than a day is no value, as when it is first told.
   Future<RecordChangeAnswer> correct(DailyEntry e, double value) =>
-      !value.isFinite || value <= 0
+      !value.isFinite ||
+          value <= 0 ||
+          (_kindOf(e) == EraseKind.sleep && value > 24 * 60)
       ? Future.value(const RecordChangeAnswer.notDone())
       : _change(e, WriteOp.update, e.copyWith(value: value).toJson());
 

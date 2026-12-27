@@ -147,6 +147,14 @@ void main() {
     expect(entries(TrackerTypes.hydrationMl).single.value, 300);
   });
 
+  test('sleep longer than a day: nothing is written', () async {
+    await tell('7 saat uyudum');
+    final e = entries(TrackerTypes.sleepTstMin).single;
+    final change = c.read(savedDayEntryChangeProvider);
+    expect((await change.correct(e, 1441)).change, RecordChange.notDone);
+    expect(entries(TrackerTypes.sleepTstMin).single.value, 420);
+  });
+
   test("another account: neither the entry nor its undo is touched", () async {
     await tell('300 ml su içtim');
     final change = c.read(savedDayEntryChangeProvider);
