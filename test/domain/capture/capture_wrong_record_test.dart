@@ -11,6 +11,10 @@ const _today = '2026-12-14';
 void main() {
   group('the record is the one that was said', () {
     for (final (lang, text, want) in [
+      ('en', r'my tenant sent the rent, $900', 'income 900 USD $_today'),
+      ('tr', 'kiracı 12000 lira gönderdi', 'income 12000 TRY $_today'),
+      ('en', r'saw a movie for $15', 'expense 15 USD $_today'),
+      ('en', 'spent 20 pounds on lunch', 'expense 20 GBP $_today'),
       ('tr', '1.250 lira 50 kuruş ödedim', 'expense 1250.5 TRY $_today'),
       ('en', r'Made a payment of $200', 'expense 200 USD $_today'),
       ('en', r'Made a donation of $50', 'expense 50 USD $_today'),

@@ -1147,6 +1147,7 @@ CapturedEntry _judged(
       _unreadPart.hasMatch(captureFold(text))) {
     sure = false;
   }
+  if (money && _oneDecimalPounds.hasMatch(text)) sure = false;
   if (money && !quickCaptureIncomeWords.hasMatch(source)) {
     final meaning = captureMoneyMeaning(
       plain,

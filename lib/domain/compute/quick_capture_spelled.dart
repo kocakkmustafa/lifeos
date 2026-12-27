@@ -79,6 +79,9 @@ const _sizes = {
   'm': 1000000,
 };
 
+/// Sizes said as a word: a part of one is no whole one ("yarım milyon").
+const _wordSizes = {'bin', 'thousand', 'milyon', 'million'};
+
 const _fractions = {'½': 0.5, '¼': 0.25, '¾': 0.75};
 
 const _moneyWord =
@@ -219,6 +222,8 @@ class _Reader {
     k++;
     if (at(k) == 'of') k++;
     if (at(k) == 'an' || at(k) == 'a') k++;
+    // "a quarter of a million dollars": the size is read with it.
+    if (_wordSizes.contains(at(k))) return (count / 4, k, false, true);
     // "çeyrek altın", "a quarter past nine": miktar değil.
     // "seven and three quarter hours": bütün saatler kaybolmasın, sorulur.
     final more = at(i - 1) == 'and' && _number(i - 2);
@@ -393,6 +398,12 @@ class _Reader {
         end += 2;
         spelledOut = true;
       }
+      // "iki buçuk bin lira", "half a million dollars".
+      if (value % 1 != 0 && spelledOut && _wordSizes.contains(at(end))) {
+        value *= _sizes[at(end)]!;
+        end++;
+        if (_number(end)) clash = true;
+      }
       // "10 A\$" Avustralya dolarıdır, "bir dolar" değil.
       final money =
           _moneyAt(end) ||
@@ -432,12 +443,26 @@ class _Reader {
           before == 'ten' && RegExp('[\u2019\x27]').hasMatch(at(i - 2));
       final loose =
           money &&
-          !suffix &&
-          !(before == '-' && !glued(i)) &&
-          (_trWords.containsKey(joined) &&
-                  (joined != 'bir' || (spelledOut && value < 10)) ||
-              _enWords.containsKey(joined) && joined != 'a' && joined != 'an' ||
-              (before == 'on' && _enWords.containsKey(at(i))));
+              !suffix &&
+              !(before == '-' && !glued(i)) &&
+              // "half million dollars": not a whole one.
+              (value >= 1000 &&
+                  !isDigits(i) &&
+                  const {
+                    'half',
+                    'quarter',
+                    'yarim',
+                    'ceyrek',
+                  }.contains(before)) ||
+          money &&
+              !suffix &&
+              !(before == '-' && !glued(i)) &&
+              (_trWords.containsKey(joined) &&
+                      (joined != 'bir' || (spelledOut && value < 10)) ||
+                  _enWords.containsKey(joined) &&
+                      joined != 'a' &&
+                      joined != 'an' ||
+                  (before == 'on' && _enWords.containsKey(at(i))));
       if (clash || loose || _range(i, end)) {
         unclear = true;
         i = end;

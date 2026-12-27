@@ -6,6 +6,7 @@ import 'package:lifeos/domain/capture/capture_candidate_parser.dart'
     show captureCupsApart;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show
+        captureOnlyTakenBack,
         CaptureType,
         captureChangedBeside,
         captureDayOf,
@@ -330,11 +331,14 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
   (String, {bool own})? clause(Iterable<String> all) {
     final c = all.where((s) => RegExp(r'[\p{L}\d]', unicode: true).hasMatch(s));
     if (c.isEmpty) return null;
+    final back = c.length > 1 && captureOnlyTakenBack(c.first);
+    final near = back ? c.elementAt(1) : c.first;
     return (
-      c.first,
+      // "spent \$30, no wait, \$36": the correction is read with its number.
+      back ? '${c.first}, $near' : near,
       own:
           parseCaptureSegment(
-            c.first,
+            near,
             languageCode: ctx.input.appLanguage,
             now: ctx.input.writtenAt,
           ).type !=

@@ -90,7 +90,16 @@ List<CaptureCandidate> parseCaptureCandidates(
                 seg,
                 money: money,
                 before: i == 0 ? null : beside(i - 1),
-                after: i + 1 < segments.length ? beside(i + 1) : null,
+                after: i + 1 >= segments.length
+                    ? null
+                    : i + 2 < segments.length &&
+                          captureOnlyTakenBack(segments[i + 1])
+                    // "spent \$30, no wait, \$36".
+                    ? (
+                        '${segments[i + 1]}, ${segments[i + 2]}',
+                        own: beside(i + 2).own,
+                      )
+                    : beside(i + 1),
               )) ||
           (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
           (entry.type == CaptureType.caffeine &&

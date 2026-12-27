@@ -58,6 +58,59 @@ void main() {
     });
   });
 
+  group('the number that was meant', () {
+    for (final (lang, text, want) in const [
+      ('en', r'a quarter of a million dollars landed', Money(25000000, 'USD')),
+      ('tr', 'telefona iki buçuk bin lira verdim', Money(250000, 'TRY')),
+      ('en', 'three quarters of an hour of pilates', Quantity(45, 'min')),
+      ('en', 'a quarter of an hour of yoga', Quantity(15, 'min')),
+      ('tr', 'üç çeyrek saat yüzdüm', Quantity(45, 'min')),
+      ('en', 'an hour of yoga', Quantity(60, 'min')),
+      ('tr', 'yirmi beş dakika yoga yaptım', Quantity(25, 'min')),
+      ('en', 'hiked for three hours', Quantity(180, 'min')),
+      ('en', r'Rent paid today, $1,850', Money(185000, 'USD')),
+      ('en', 'passport renewal fee, 130 USD', Money(13000, 'USD')),
+    ]) {
+      test('[$lang] $text', () => expect(_shown(lang, text), [want]));
+    }
+
+    test('a run stays a run beside a glass of water', () {
+      expect(_shown('tr', 'sabah 45 dakika koştum sonra 2 bardak su içtim'), [
+        const Quantity(45, 'min'),
+        const Quantity(500, 'ml'),
+      ]);
+    });
+  });
+
+  group('asked: corrected, planned, only seen or said in part', () {
+    for (final (lang, text, wrong) in const [
+      ('en', r'spent $30, no wait, $36 at the pharmacy', Money(3000, 'USD')),
+      ('en', r'spent $30, hang on, $36', Money(3000, 'USD')),
+      ('tr', 'markete 300 lira, yok dur, 350 lira verdim', Money(30000, 'TRY')),
+      ('en', r'salary came in, $3 400', Money(300, 'USD')),
+      ('en', r'lunch was $1 200', Money(100, 'USD')),
+      (
+        'en',
+        'planned 60 minutes of cycling, quit after 40',
+        Quantity(60, 'min'),
+      ),
+      ('en', 'just shy of 8000 steps', Quantity(8000, 'steps')),
+      (
+        'tr',
+        'yemek 400 lira tuttu üstüne bahşiş de bıraktım',
+        Money(40000, 'TRY'),
+      ),
+      ('en', r'saw a couch for $900, way too expensive', Money(90000, 'USD')),
+      ('tr', 'bir koltuk gördüm 9000 lira', Money(900000, 'TRY')),
+      ('en', '155.6 pounds before breakfast', Money(15560, 'GBP')),
+      ('en', 'scale says 142 pounds', Money(14200, 'GBP')),
+    ]) {
+      test('[$lang] $text', () {
+        expect(_shown(lang, text), isNot(contains(wrong)));
+      });
+    }
+  });
+
   group('no amount on the card while something is left over', () {
     for (final (lang, text) in const [
       // Money.

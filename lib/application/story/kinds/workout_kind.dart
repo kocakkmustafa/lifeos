@@ -13,6 +13,8 @@ import 'dart:math' as math;
 import 'package:lifeos/application/story/kinds/health_story_port.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
+import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
+    show readSpelledNumbers;
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show splitCaptureSegments;
@@ -78,7 +80,7 @@ final _activities = <(WorkoutCategory, RegExp)>[
       'swimming|bisiklet[$_l]*|bike|biked|biking|bike ride|cycled|cycling|'
       'kardiyo|cardio|hike|hiked|hiking|rowed|rowing|treadmill|elliptical|'
       'eliptik|spinning|spin class|zumba|ip atla[$_l]*|jump(?:ed|ing)? rope|'
-      'skipping rope|hiit|tabata|boks|boxing|kick ?boks|kickboxing',
+      'skipping rope|climb(?:ed|ing)|bouldering|hiit|tabata|boks|boxing|kick ?boks|kickboxing',
     ),
   ),
   (
@@ -95,7 +97,7 @@ final _activities = <(WorkoutCategory, RegExp)>[
     _words(
       'spor|antrenman|workout|worked out|egzersiz|exercise|exercised|gym|'
       'fitness|tenis|tennis|basketbol|basketball|futbol|football|soccer|'
-      'voleybol|volleyball|hal[ıi] saha',
+      'voleybol|volleyball|hal[ıi] saha|top oyna[$_l]*',
     ),
   ),
 ];
@@ -125,7 +127,28 @@ final _duration = RegExp(
   '\\s*$_minUnit)?|($_num)\\s*$_minUnit)',
   caseSensitive: false,
 );
+
+/// A time said in words, whole or in part ("kırk beş dakika", "1 saat yirmi
+/// dakika"); "bir" and "an" alone are in [_durationWords].
+const _spelledNumber =
+    '(?:(?:bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|'
+    'altmış|yetmiş|seksen|doksan|yüz|two|three|four|five|six|seven|eight|nine|'
+    'ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|'
+    'eighty|ninety|one hundred|a hundred)(?:[ -]|(?![$_l])))+'
+    '(?:buçuk\\s+|and a half\\s+)?';
+final _spelledDuration = RegExp(
+  '(?<![$_l\\d.,])(?<!\\d\\s)(?:$_num\\s*|$_spelledNumber)'
+  '(?:$_hourUnit(?:\\s*(?:and\\s+|ve\\s+)?'
+  '(?:$_num\\s*|$_spelledNumber)$_minUnit)?|$_minUnit)',
+  caseSensitive: false,
+);
+
 final _durationWords = <(RegExp, double)>[
+  // The part before the whole: "three quarters of an hour" is no hour.
+  (_words("three[ -]quarters? of an hour|üç çeyrek saat"), 45),
+  (_words('(?:a )?quarter of an hour|çeyrek saat|ceyrek saat'), 15),
+  (_words('an hour and a quarter|one and a quarter hours?'), 75),
+  (_words('an hour and three quarters'), 105),
   (
     _words(
       'bir buçuk saat|bir bucuk saat|an hour and a half|'
@@ -136,6 +159,15 @@ final _durationWords = <(RegExp, double)>[
   (_words('yarım saat|yarim saat|half an hour'), 30),
   (_words('bir saat|an hour|one hour'), 60),
 ];
+
+final _thenWord = RegExp(
+  '(?<![$_l])(?:and then|then|(?:ondan |bundan )?sonra|ard[ıi]ndan)(?![$_l])',
+  caseSensitive: false,
+);
+final _partBefore = RegExp(
+  '(?:thirds?|half|quarters?|part|most)\\s+of\\s+\$',
+  caseSensitive: false,
+);
 
 /// A time followed by these words is a point in time ("2 saat önce", "an
 /// hour ago"), not the length of the workout.
@@ -172,7 +204,21 @@ typedef _Duration = ({
 List<_Duration> _durationsIn(String s) {
   final out = <_Duration>[];
   bool free(int a, int b) => !out.any((d) => a < d.end && d.start < b);
+  for (final m in _spelledDuration.allMatches(s)) {
+    final read = readSpelledNumbers(m.group(0)!);
+    if (read.unclear || read.text == m.group(0)) continue;
+    final d = _duration.firstMatch(read.text);
+    if (d == null || d.group(0)!.length != read.text.trim().length) continue;
+    final h = _parse(d.group(1)), mm = _parse(d.group(2));
+    out.add((
+      minutes: _parse(d.group(3)) ?? h! * 60 + (mm ?? 0),
+      start: m.start,
+      end: m.end,
+      conversion: SourceConversion.wordsToNumber,
+    ));
+  }
   for (final m in _duration.allMatches(s)) {
+    if (!free(m.start, m.end)) continue;
     final h = _parse(m.group(1)), mm = _parse(m.group(2));
     final onlyMin = _parse(m.group(3));
     final minutes = onlyMin ?? (h == null ? null : h * 60 + (mm ?? 0));
@@ -188,6 +234,8 @@ List<_Duration> _durationsIn(String s) {
   }
   for (final (re, minutes) in _durationWords) {
     for (final w in re.allMatches(s)) {
+      // "a third of an hour", "nearly an hour and ten": not the whole time.
+      if (_partBefore.hasMatch(s.substring(0, w.start))) continue;
       if (!free(w.start, w.end)) continue;
       out.add((
         minutes: minutes,
@@ -459,7 +507,7 @@ class WorkoutTotal implements KindTotal {
   );
 }
 
-class WorkoutKind implements StoryKind, KindDuplicates {
+class WorkoutKind implements StoryKind, KindDuplicates, KindLeads {
   WorkoutKind({HealthStoryPort? port, this.release = KindRelease.off})
     : _port = port;
 
@@ -492,12 +540,30 @@ class WorkoutKind implements StoryKind, KindDuplicates {
 
   HealthStoryPort? get _bound => _port ?? HealthStoryPorts.current;
 
+  /// "yarım saat ip atladım": the workout is told in full, which routine it
+  /// was is not; the routine stays behind "Other reading".
+  @override
+  bool leads(Proposal own, Proposal other, StoryInput input) =>
+      other.kindId == 'routine' &&
+      (other.field('routine')?.asked ?? false) &&
+      own is WorkoutProposal &&
+      own.minutes.value != null &&
+      own.activity.value != null;
+
   @override
   List<Proposal> propose(StoryPart part, StoryContext ctx) {
     if (part.language != 'tr' && part.language != 'en') return const [];
     final out = <Proposal>[];
     var from = 0;
-    for (final seg in splitCaptureSegments(part.text, englishAnd: true)) {
+    for (final (seg, timed) in [
+      for (final s in splitCaptureSegments(part.text, englishAnd: true))
+        // "45 dakika koştum sonra 2 bardak su içtim": the water is no reason
+        // to drop a run told with its own time.
+        if (_notMine.hasMatch(s))
+          for (final c in s.split(_thenWord)) (c, true)
+        else
+          (s, false),
+    ]) {
       final at = part.text.indexOf(seg, from);
       if (at >= 0) from = at + seg.length;
       // Money, a watched game and the words of another measure (steps,
@@ -510,6 +576,7 @@ class WorkoutKind implements StoryKind, KindDuplicates {
         continue;
       }
       for (final (cat, act, dur) in found) {
+        if (timed && dur == null) continue;
         out.add(_proposal(seg, part.start + at, cat, act, dur, part, ctx));
       }
     }
