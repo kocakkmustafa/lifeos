@@ -1,4 +1,5 @@
 import 'package:lifeos/core/safety/crisis_signal.dart' show CrisisPause;
+import 'package:lifeos/core/safety/device_country.dart' show readDeviceZone;
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
@@ -328,12 +329,18 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     }
   }
 
+  /// The zone the phone is in now. The phone itself is asked: the plugin can
+  /// go on giving the zone of the app's start, and planned in that one every
+  /// notice keeps its old moment. Its answer is only the second choice.
+  static Future<String> _zoneNow() async =>
+      await readDeviceZone() ??
+      await AwesomeNotifications().getLocalTimeZoneIdentifier();
+
   /// The plugin keeps the zone of the app's start; after a journey notices
   /// are planned by the clock the person now lives by.
   static Future<void> _readZone() async {
     try {
-      AwesomeNotifications.localTimeZoneIdentifier =
-          await AwesomeNotifications().getLocalTimeZoneIdentifier();
+      AwesomeNotifications.localTimeZoneIdentifier = await _zoneNow();
     } catch (e) {
       _log.fine('time zone not read: ${e.runtimeType}');
     }
@@ -346,12 +353,52 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     Object? allowed, zone;
     try {
       allowed = await AwesomeNotifications().isNotificationAllowed();
-      zone = await AwesomeNotifications().getLocalTimeZoneIdentifier();
+      zone = await _zoneNow();
     } catch (e) {
       _log.fine('situation not read: ${e.runtimeType}');
     }
-    return '$allowed|$zone|${now.timeZoneOffset.inMinutes}|'
+    return '$allowed|$zone|${offsetOf(now).inMinutes}|'
         '${now.year}-${now.month}-${now.day}';
+  }
+
+  /// L2-104 — the phone changed its zone while the app is closed (Android
+  /// tells it): every planned notice keeps its hour on the new clock. Works
+  /// without the encrypted database, from what the system holds; the next
+  /// start of the app plans everything anew. A single one whose hour has
+  /// passed there is taken away, not sent late.
+  static Future<void> movePlanned() async {
+    if (await _off()) return;
+    final zone = await readDeviceZone();
+    if (zone == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    final now = clock();
+    for (final n in await AwesomeNotifications().listScheduledNotifications()) {
+      final id = n.content?.id;
+      final plan = n.schedule;
+      if (id == null || plan is! NotificationCalendar) continue;
+      if (plan.timeZone == zone) continue;
+      if ((plan.year, plan.month, plan.day)
+          case (final int year, final int month, final int day)
+          when !DateTime(
+            year,
+            month,
+            day,
+            plan.hour ?? 0,
+            plan.minute ?? 0,
+            plan.second ?? 0,
+          ).isAfter(now)) {
+        await AwesomeNotifications().cancelSchedule(id);
+        continue;
+      }
+      // The same number replaces the old plan; if it fails, that one stays.
+      await AwesomeNotifications().createNotification(
+        content: n.content!,
+        schedule: plan..timeZone = zone,
+        actionButtons: n.actionButtons,
+      );
+    }
+    await NoticeStore.toNewClock(prefs, now: now);
+    await NoticeStore.setPlanOffset(prefs, offsetOf(now), now: now);
   }
 
   @override
@@ -449,6 +496,12 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   @visibleForTesting
   static DateTime Function() clock = DateTime.now;
 
+  /// The offset of the phone's zone; another one after a journey and when
+  /// summer time begins or ends.
+  @visibleForTesting
+  static Duration Function(DateTime) offsetOf = _offset;
+  static Duration _offset(DateTime d) => d.timeZoneOffset;
+
   /// Days with a date the person set, also those the system is not told of
   /// yet: only the nearest is planned, but invitations keep off all of them.
   List<DateTime> _financeDays = const [];
@@ -503,7 +556,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     await _readZone();
     // Every invitation chooses anew below, in the order of this method.
     await NoticeStore.forgetPlanned(prefs, now: clock());
-    await NoticeStore.setPlanOffset(prefs, clock().timeZoneOffset);
+    await NoticeStore.setPlanOffset(prefs, offsetOf(clock()), now: clock());
 
     final rows = await _db.selectOwn(_db.routines).get();
     int scheduled = 0;
@@ -593,6 +646,12 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     // yedek — bildirim hiçbir şey KAYDETMEZ, spesifik varlık adı vermez.
     try {
       final now = clock();
+      final prefs = await SharedPreferences.getInstance();
+      // After a journey west a morning that was told can lie ahead once more.
+      final come = {
+        for (final t in NoticeStore.times(prefs, now: now))
+          if (t.id == _assetDueNotifId && t.come) t.at,
+      };
       final days = <DateTime>[];
       DateTime? earliest;
       void consider(String? iso) {
@@ -600,6 +659,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         final d = DateTime.tryParse(iso);
         if (d == null || !_dueAt(d).isAfter(now)) return;
         days.add(_dueAt(d));
+        if (come.contains(_dueAt(d))) return;
         if (earliest == null || d.isBefore(earliest!)) earliest = d;
       }
 
@@ -765,11 +825,12 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         if (d == null) continue;
         final due = _dueAt(d);
         final bill = noticeIdOf('${owner.ref}|${s.id}|${s.nextChargeDate}');
-        if (due.isAfter(now)) {
-          days.add(due);
-        } else if (told.contains(bill) ||
+        if (due.isAfter(now)) days.add(due);
+        // After a journey west its morning can lie ahead once more.
+        if (told.contains(bill)) continue;
+        if (!due.isAfter(now) &&
             due.isBefore(DateTime(now.year, now.month, now.day - 13))) {
-          // Told once; from then on the card in the app shows it.
+          // From then on the card in the app shows it.
           continue;
         }
         final at = financeDueFireTime(now: now, dueDate: d);

@@ -77,9 +77,16 @@ DateTime? invitationTime(
 /// [reminder] (`HH:mm`, every day) last came before [pressed]. A press after
 /// midnight on last evening's reminder is last evening's. [planned] is the
 /// same moment by the clock the reminder was planned in; after a journey the
-/// reading that lies nearer behind the reminder counts. Without a readable
-/// time: the day of the press.
-DateTime reminderDayOf(DateTime pressed, DateTime planned, String? reminder) {
+/// reading that lies nearer behind the reminder counts. [before]: the same
+/// moment by the clock everything was planned in until so many minutes ago; it
+/// counts when no reminder came by the new plan yet. Without a readable time:
+/// the day of the press.
+DateTime reminderDayOf(
+  DateTime pressed,
+  DateTime planned,
+  String? reminder, {
+  ({DateTime at, int minutesAgo})? before,
+}) {
   final parts = reminder?.split(':') ?? const <String>[];
   final h = parts.length == 2 ? int.tryParse(parts[0]) : null;
   final m = parts.length == 2 ? int.tryParse(parts[1]) : null;
@@ -87,7 +94,8 @@ DateTime reminderDayOf(DateTime pressed, DateTime planned, String? reminder) {
     return DateTime(pressed.year, pressed.month, pressed.day);
   }
   int since(DateTime d) => (d.hour * 60 + d.minute - h * 60 - m) % 1440;
-  final by = since(planned) < since(pressed) ? planned : pressed;
-  final before = by.hour * 60 + by.minute < h * 60 + m;
-  return DateTime(by.year, by.month, by.day - (before ? 1 : 0));
+  var by = since(planned) < since(pressed) ? planned : pressed;
+  if (before != null && since(by) >= before.minutesAgo) by = before.at;
+  final early = by.hour * 60 + by.minute < h * 60 + m;
+  return DateTime(by.year, by.month, by.day - (early ? 1 : 0));
 }

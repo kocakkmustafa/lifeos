@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/account_rows_follow.dart';
+import 'package:lifeos/app/notices_zone_changed.dart';
 import 'package:lifeos/app/reminder_done.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -39,6 +40,7 @@ class NoticesFollow {
       _life = AppLifecycleListener(onResume: _again);
       ScopeService.changes.addListener(_onAccount);
       AwesomeRoutineNotificationService.onDonePressed = _again;
+      kNoticeZoneChannel.setMethodCallHandler((_) async => _again());
       final db = _container.read(appDatabaseProvider);
       _rows = db
           .tableUpdates(
@@ -82,6 +84,7 @@ class NoticesFollow {
     ScopeService.changes.removeListener(_onAccount);
     if (AwesomeRoutineNotificationService.onDonePressed == _again) {
       AwesomeRoutineNotificationService.onDonePressed = null;
+      kNoticeZoneChannel.setMethodCallHandler(null);
     }
   }
 

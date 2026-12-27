@@ -139,6 +139,9 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // L2-104: the zone of the phone changes while the app lives.
+        ZoneChangedReceiver.openApp =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ZoneChangedReceiver.CHANNEL)
         // L2-165: quick intents from a Wear OS watch (start only after Dart's `owner`).
         wearBridge = WearIntentBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // L2-163: the Tell link that started the app or waited for Dart; once.
@@ -243,6 +246,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var imageTextBridge: ImageTextBridge? = null
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        ZoneChangedReceiver.openApp = null
         quickChannel?.setMethodCallHandler(null)
         quickChannel = null
         wearBridge?.detach()

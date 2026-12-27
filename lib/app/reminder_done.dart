@@ -37,6 +37,7 @@ Future<void> writeRemindersDone(ProviderContainer container) async {
       press.pressed,
       press.planned,
       AwesomeRoutineNotificationService.reminderTimeOf(routine.metadataJson),
+      before: press.before,
     );
     String two(int n) => '$n'.padLeft(2, '0');
     final key = '${day.year}-${two(day.month)}-${two(day.day)}';

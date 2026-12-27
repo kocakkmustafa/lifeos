@@ -118,6 +118,28 @@ void main() {
     );
   });
 
+  test('"Done" on a reminder that came before everything was planned by '
+      'the new clock', () {
+    // Came at 21:00 in Tokyo; planned again in London at 13:00, an hour and a
+    // half later by the watch, pressed ten minutes after that.
+    final pressed = DateTime(2027, 1, 6, 13, 40);
+    final before = (at: DateTime(2027, 1, 6, 22, 40), minutesAgo: 10);
+    expect(
+      reminderDayOf(pressed, pressed, '21:00', before: before),
+      DateTime(2027, 1, 6),
+    );
+    // One came by the new clock since: that one is meant.
+    expect(
+      reminderDayOf(
+        DateTime(2027, 1, 7, 8),
+        DateTime(2027, 1, 7, 8),
+        '21:00',
+        before: (at: DateTime(2027, 1, 7, 17), minutesAgo: 1110),
+      ),
+      DateTime(2027, 1, 6),
+    );
+  });
+
   test('"Done" belongs to the day the reminder came', () {
     expect(
       reminderDayOf(

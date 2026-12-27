@@ -152,6 +152,16 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/lifeos_today_widget_info" />
         </receiver>
+        <!-- L2-104: planned notices follow the phone into another time zone,
+             also while the app is closed. Only the system can send this one;
+             it needs no permission.
+             Guard: test/platform/android_zone_changed_test.dart. -->
+        <receiver android:name=".ZoneChangedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <!-- FK7 — hızlı ayarlar "Anlat" kutucuğu (widget ile aynı yol). -->
         <service android:name=".TellTileService"
             android:label="@string/lifeos_tell_widget_name"
