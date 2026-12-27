@@ -1211,7 +1211,8 @@ void main() {
       }
 
       final at = timestamp.millisecondsSinceEpoch;
-      await put(at - 1000, 'Eski');
+      // A plain time counts from the first zone it was seen in (L2-133).
+      await put(plainVersionTime(timestamp.toIso8601String()) - 1000, 'Eski');
       var reached = false;
       bindGate(
         onIntent: () async {

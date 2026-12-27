@@ -102,7 +102,9 @@ class Alarms(unittest.TestCase):
           for c in select table_schema s, table_name t, string_agg(format('%1$I = %1$I - interval ''{minutes} minutes''',
                           column_name), ', ') as moves
                      from information_schema.columns
-                    where data_type = 'timestamp with time zone' and (table_schema in ('ops_private', 'cron')
+                     join information_schema.tables using (table_schema, table_name)
+                    where table_type = 'BASE TABLE' and data_type = 'timestamp with time zone'
+                      and (table_schema in ('ops_private', 'cron')
                           or (table_schema, table_name) = ('public', 'sync_pairing_sessions'))
                     group by 1, 2 loop
             execute format('update %I.%I set %s', c.s, c.t, c.moves);

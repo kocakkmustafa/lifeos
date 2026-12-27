@@ -39,6 +39,7 @@ What makes room is a category removed for good in the Archive Center: its rows l
 - Only rows with `record_type = 'tombstone'` go; a live record never does.
 - The waiting time is measured by the server's own clock (`server_deleted_at`), not by the `deleted_at` a device writes.
 - At least **37 days**: the offline limit of the app, 30 days (`kSyncOfflineGuardThreshold`, `lib/core/sync/sync_offline_guard.dart`), and 7 days on top. If one changes, the other changes too.
+- Old plain rows of `trackers` and `tracker_entries` are removed first (`ops_private.plain_sync_remove`, L2-133). A plain row whose deletion is gone would bring the record back.
 - Only the owner of the database can call it. The daily job is a separate step and starts switched off.
 
 ## 6. Checked and not checked
