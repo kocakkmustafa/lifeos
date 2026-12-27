@@ -2344,6 +2344,7 @@
   "settingsSyncBackupsRowTitle": "Copias de sincronización",
   "settingsSyncBackupsRowSub": "Registros guardados antes de volver a sincronizar",
   "settingsSyncQuotaSnack": "El almacenamiento en la nube está lleno. Los registros nuevos y los cambios más largos quedan solo en este dispositivo. Para liberar espacio, elimina categorías de forma permanente en el Centro de archivo. Los cambios de tus otros dispositivos siguen llegando.",
+  "settingsSyncTooLargeSnack": "Un registro es demasiado grande para sincronizarse. Se queda en este dispositivo y no detiene a los demás.",
   "settingsSyncQuotaRowSub": "Nube llena: los registros nuevos quedan en este dispositivo",
   "settingsSyncPausedSub": "La sincronización está en pausa por nuestra parte. Tus datos están seguros en este dispositivo",
   "settingsSyncPausedSnack": "La sincronización está en pausa por nuestra parte durante un tiempo. Tus datos están seguros en este dispositivo y no se perdió nada. Continuará sola más tarde.",
