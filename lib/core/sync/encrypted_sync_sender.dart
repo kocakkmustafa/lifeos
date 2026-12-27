@@ -21,6 +21,7 @@ import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/domain/category_models.dart' as models;
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/bare_deletion.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
 import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
@@ -92,9 +93,13 @@ final class PulledVersions {
         row.version.payload,
       );
 
-  bool holds(SyncSendRecord record) =>
-      _byId[record.id] ==
-      _of(record.kind, record.at, record.deviceId, record.payload);
+  bool holds(SyncSendRecord record) {
+    final there = _byId[record.id];
+    if (there == null) return false;
+    return [record.payload, ?record.bare].any(
+      (form) => there == _of(record.kind, record.at, record.deviceId, form),
+    );
+  }
 }
 
 /// One stored record in the form it is sent in.
@@ -118,6 +123,20 @@ final class SyncSendRecord {
   final String? parentId;
   final bool pending;
   final models.TrackerEntry? entry;
+
+  /// The form without content for the deletion of an entry; null for all else.
+  Map<String, dynamic>? get bare => switch (entry) {
+    final e? when e.isDeleted => BareDeletion.of(e),
+    _ => null,
+  };
+
+  /// Whether the server has this very deletion without its content.
+  bool isBareOn(EncryptedSyncCandidate there) =>
+      bare != null &&
+      there.row['record_type'] == kind &&
+      there.version.updatedAt.millisecondsSinceEpoch == at &&
+      there.version.deviceId == deviceId &&
+      BareDeletion.isBare(there.version.payload);
 
   static SyncSendRecord tracker(Map<String, dynamic> raw, String device) {
     final t = models.Tracker.fromMap(raw);
@@ -526,25 +545,29 @@ final class EncryptedSyncSender {
     var newerFormat = false;
     final EncryptedSyncWriteOutcome outcome;
     final time = DateTime.fromMillisecondsSinceEpoch(record.at);
+    Future<EncryptedSyncWriteOutcome> send(Map<String, dynamic> payload) =>
+        repository.upsertRecord(
+          payload: payload,
+          key: key,
+          context: SyncRecordContext(
+            userId: userId,
+            recordType: record.kind,
+            id: record.id,
+            schemaVersion: SyncRecordFormat.knownVersions[record.kind]!,
+            keyVersion: keyVersion,
+            updatedAt: time,
+          ),
+          deviceId: record.deviceId,
+          deletedAt: record.kind == 'tombstone' ? time : null,
+          onNewerFormat: () => newerFormat = true,
+          isSameVersion: record.isBareOn,
+          beforeReplace: (there) => _keepReplaced(record, there),
+          keyResolver: (owner, version) => runLocal(
+            () => SyncKeyService.getReadKeyForVersion(owner, version),
+          ),
+        );
     try {
-      outcome = await repository.upsertRecord(
-        payload: record.payload,
-        key: key,
-        context: SyncRecordContext(
-          userId: userId,
-          recordType: record.kind,
-          id: record.id,
-          schemaVersion: SyncRecordFormat.knownVersions[record.kind]!,
-          keyVersion: keyVersion,
-          updatedAt: time,
-        ),
-        deviceId: record.deviceId,
-        deletedAt: record.kind == 'tombstone' ? time : null,
-        onNewerFormat: () => newerFormat = true,
-        beforeReplace: (there) => _keepReplaced(record, there),
-        keyResolver: (owner, version) =>
-            runLocal(() => SyncKeyService.getReadKeyForVersion(owner, version)),
-      );
+      outcome = await _whole(record, send);
     } catch (error) {
       // A run whose account is gone may look like an unreadable record.
       checkCurrent();
@@ -565,6 +588,26 @@ final class EncryptedSyncSender {
     if (deletes && outcome == EncryptedSyncWriteOutcome.replaced) {
       queue.roomFreed();
     }
+  }
+
+  /// Sends [record] whole. A deletion that has no room is sent once more without
+  /// the content: the other devices must learn of it, however long the entry.
+  Future<EncryptedSyncWriteOutcome> _whole(
+    SyncSendRecord record,
+    Future<EncryptedSyncWriteOutcome> Function(Map<String, dynamic>) send,
+  ) async {
+    final bare = record.bare;
+    try {
+      return await send(record.payload);
+    } catch (error) {
+      checkCurrent();
+      final reason = sendReasonOf(error);
+      if (bare == null ||
+          reason != SyncSendReason.tooLarge && reason != SyncSendReason.quota) {
+        rethrow;
+      }
+    }
+    return send(bare);
   }
 
   /// L2-132: a version this device never took in is kept before it is replaced

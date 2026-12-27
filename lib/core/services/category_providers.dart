@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/sync/bare_deletion.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
@@ -87,6 +88,9 @@ final deletedTrackerEntriesProvider =
                 .where(
                   (entry) =>
                       entry.isDeleted &&
+                      // Its content never came to this device (L2-130): an
+                      // undo here would bring back an empty entry.
+                      !BareDeletion.isBare(entry.toMap()) &&
                       !restored.contains(entry.id) &&
                       !HiveService.isPermanentlyErased(
                         entry.id,
