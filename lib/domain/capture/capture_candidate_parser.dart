@@ -87,6 +87,7 @@ List<CaptureCandidate> parseCaptureCandidates(
           source: source,
           sourceRef: ref,
           dayFirst: dayFirst,
+          languageCode: languageCode,
         ),
       );
     }
@@ -132,6 +133,43 @@ final _kwReceipt = RegExp(
   '$_b(dekont[a-z]*|makbuz[a-z]*|fis(?:i|im|imiz|ler|leri|e|te)?|receipts?)$_e',
 );
 final _kwBill = RegExp('$_b(fatura[a-z]*|bills?|invoices?)$_e');
+
+/// Randevu sözü olmadan randevu: yalnız ileri bir gün söylenince ve para,
+/// plan ya da olmuş bir iş yoksa ("dentist tomorrow at 9", "vize görüşmesi
+/// 5 Ocak'ta", "Jan 7 eye exam").
+final _kwVisit = RegExp(
+  '$_b(dentist|doctors?|physio|therapist|orthodontist|optician|gynecologist|'
+  'dermatologist|(?:my )?(?:accountant|lawyer|notary)|eye (?:exam|test|doctor)|'
+  'exam|check-?up|haircut|interview|conference|consultation|viewing|'
+  'gorusmes?i?[a-z]*|mulakat[a-z]*|muayene[a-z]*|disci[a-z]*|doktor[a-z]*|'
+  'bulusma[a-z]*|kuafor[a-z]*|noter[a-z]*|veteriner[a-z]*)$_e',
+);
+// "before the meeting", "toplantıda": başka bir işin zamanı, randevu değil.
+final _duringMeeting = RegExp(
+  '$_b(?:(?:before|after|during|in|at) (?:the |my |a |our )?(?:[a-z]+ )?meetings?|'
+  'toplanti(?:da|dan|larda|dayken|nin)|toplanti (?:oncesi|sonrasi|sirasinda))$_e',
+);
+final _anyDeed = RegExp(
+  '$_b(?:[a-z]+[dt][iu][mk]|[a-z]{2,}(?<!e)ed(?<!booked)(?<!scheduled)|went|had|'
+  'was|were|took|saw|gittim|vardi|oldu|bitti)$_e',
+);
+
+// "14,500 steps on Wednesday at the conference": yer, randevu değil.
+final _atVisit = RegExp(
+  '$_b(?:at|after|before|during|from|to) (?:the|my|a|an) (?:[a-z]+ )?${_kwVisit.pattern}',
+);
+
+bool _visitAhead(String raw, String f) =>
+    _kwVisit.hasMatch(f.replaceAll(_atVisit, ' ')) &&
+    !_anyDeed.hasMatch(f) &&
+    !_hasMoney.hasMatch(f) &&
+    captureClaimOf(raw) == CaptureClaim.made &&
+    _scanDates(
+      f,
+      today: DateTime(2000),
+      past: false,
+      dayFirst: true,
+    ).dates.any((d) => d.isAfter(DateTime(2000)));
 final _kwAppointment = RegExp(
   '$_b(randevu[a-z]*|gorusmem|mulakatim|job interview|appointments?|appts?|toplanti[a-z]*|meetings?)$_e',
 );
@@ -146,7 +184,9 @@ List<CandidateKind> _documentKinds(String raw) {
     if (_kwReceipt.hasMatch(f)) CandidateKind.receipt,
     if (!paid && (_kwBill.hasMatch(f) || capturePaymentDue(raw)))
       CandidateKind.bill,
-    if (_kwAppointment.hasMatch(f) && !captureMeetingOver(raw))
+    if ((_kwAppointment.hasMatch(f.replaceAll(_duringMeeting, ' ')) &&
+            !captureMeetingOver(raw)) ||
+        _visitAhead(raw, f))
       CandidateKind.appointment,
   ];
 }
@@ -193,6 +233,11 @@ final _inDays = RegExp(
 final _nextWeekday = RegExp(
   '$_b(?:onumuzdeki|gelecek|haftaya|next)\\s+'
   '(?:${captureAlternatives(captureWeekdays.keys)})',
+);
+// "ayın 28'ine", "on the 29th", "by the 20th": bu ay geçtiyse gelecek ay.
+final _dayOfMonth = RegExp(
+  "$_b(?:(?:bu )?ayin\\s+(\\d{1,2})(?!\\d)(?:'?[a-z]{1,5})?|"
+  "the\\s+(\\d{1,2})(?:st|nd|rd|th)|(\\d{1,2})'(?:i|u|si)?n[dt]?[ae](?:n|ki)?)$_e",
 );
 final _relPat = RegExp(
   '$_b(obur gun|day after tomorrow|bugun|today|yarin|tomorrow|tmrw|dun|yesterday)$_e',
@@ -294,6 +339,18 @@ _DateScan _scanDates(
         : withYear(null, mon, day);
   }
 
+  take(_dayOfMonth, (m) {
+    final d = int.parse(m[1] ?? m[2] ?? m[3]!);
+    scan.inferred = true;
+    for (var off = 0; off < 3; off++) {
+      final month = DateTime(today.year, today.month + (past ? -off : off));
+      final dt = captureDate(month.year, month.month, d);
+      if (dt != null && (past ? !dt.isAfter(today) : !dt.isBefore(today))) {
+        return dt;
+      }
+    }
+    return null;
+  });
   take(_numFull, (m) => numeric(m, hasYear: true));
   // 12.11.26: yıl belirsiz (2026 mı 1926 mı) → uydurma yok, sorulur.
   take(_numTwoDigitYear, (m) => null);
@@ -335,19 +392,33 @@ final _bareMoney = RegExp(
   '^(?:(?:toplam|total|it was|(?:it )?(?:came to|cost)(?: me)?|(?:i )?paid|'
   '(?:i )?spent|(?:the )?total was|hesap|odedim|harcadim)\\s+)?'
   '(?:$_moneyUnit\\s*$_amountPat|$_amountPat\\s*$_moneyUnit)'
-  '(?:\\s+(?:tuttu|total|odedim|verdim|gitti|harcadim))?[\\s.!]*\$',
+  '(?:\\s+(?:tuttu|total|odedim|verdim|gitti|harcadim|aldim|kazandim))?[\\s.!]*\$',
 );
 const _timeUnit = r'(?:saat|sa|dakika|dakka|dk|hours?|hrs?|h|minutes?|mins?)';
 final _bareTime = RegExp(
-  '^(?:(?:toplam|total|it (?:was|took|lasted))\\s+)?'
-  '(?:$_amountPat\\s*$_timeUnit\\s*)+(?:surdu|total|in total)?[\\s.!]*\$',
+  '^(?:(?:toplam|total|it (?:was|took|lasted)|(?:we |i )(?:played|did))\\s+)?'
+  '(?:$_amountPat\\s*$_timeUnit\\s*)+(?:surdu|total|in total|straight)?[\\s.!]*\$',
 );
 final _timedWords = RegExp(
   r'(?<![a-z])(?:uyu|yat|kos|yuru|yuz|slept|ran|walked|swam|run|walk|swim|'
-  'yoga|pilates|gym|spor|antrenman|workout|bisiklet|biked|cycled|jogged|hiked)',
+  'yoga|pilates|gym|spor|antrenman|workout|bisiklet|biked|cycled|jogged|hiked|'
+  'oyna(?:dim|dik)|played|squash|pickleball|stretch|danced|skated|climbed|kardiyo|'
+  'cardio|treadmill|napped|dozed|overslept|asleep|kestir|eliptik|zumba|boks|boxing|'
+  'tabata|hiit|rowed|lifted|trained|kurek|tenis|tennis)',
+);
+final _agoWords = RegExp(
+  r'\d+ (?:(?:days?|weeks?) ago|(?:gun|hafta) (?:once|evvel))(?![a-z])',
 );
 final _hasMoney = RegExp('$_moneyUnit\\s*\\d|\\d\\s*$_moneyUnit(?![a-z])');
 final _hasTime = RegExp('\\d\\s*$_timeUnit(?![a-z])');
+
+final _bareCups = RegExp(
+  '^(?:so |yani |toplam |total )?\\d{1,2}\\s*(?:cups?|mugs?|fincan|bardak|kupa|tane)'
+  '(?:\\s+(?:for me|today|total|bugun|ictim|toplam))?[\\s.!]*\$',
+);
+final _cupWords = RegExp(
+  r'(?<![a-z])(?:coffees?|teas?|kahve[a-z]*|cay[a-z]{0,3}|lattes?|espressos?)(?![a-z])',
+);
 
 List<String> _mergeBareQuantities(List<String> segments) {
   String plain(String s) => captureFold(readSpelledNumbers(s).text).trim();
@@ -361,13 +432,19 @@ List<String> _mergeBareQuantities(List<String> segments) {
       final money =
           _bareMoney.hasMatch(now) &&
           !_hasMoney.hasMatch(before) &&
-          (document || !RegExp(r'\d').hasMatch(before)) &&
+          (document ||
+              !RegExp(r'\d').hasMatch(before.replaceAll(_agoWords, ' '))) &&
           RegExp('[a-z]').hasMatch(before);
       final time =
           _bareTime.hasMatch(now) &&
           !_hasTime.hasMatch(before) &&
           _timedWords.hasMatch(before);
-      if (money || time) {
+      // "Had tea with Nora, two cups for me", "Black tea x3".
+      final cups =
+          _bareCups.hasMatch(now) &&
+          !RegExp(r'\d').hasMatch(before) &&
+          _cupWords.hasMatch(before);
+      if (money || time || cups) {
         out[out.length - 1] = '${out.last}, $s';
         continue;
       }
@@ -376,6 +453,10 @@ List<String> _mergeBareQuantities(List<String> segments) {
   }
   return out;
 }
+
+final _lastDayWords = RegExp(
+  '$_b(?:due(?:\\s+(?:on|by))?|by|on|the|son (?:odeme|gun)(?:\\s+tarihi)?|vadesi|kadar)$_e',
+);
 
 /// Yalnızca tarih/saat içeren parça ("12 Kasım", "14:30"): komşu belge
 /// parçasına katılır; böylece "12 Kasım, 14:30 randevu" tek aday olur.
@@ -391,6 +472,8 @@ List<String> _mergeDateOnlySegments(List<String> segments) {
     }
     final rest = scan.rest
         .replaceAll(captureTimePattern, ' ')
+        // "gas bill, 38 bucks, due Wednesday", "…, son ödeme 21 Aralık".
+        .replaceAll(_lastDayWords, ' ')
         .replaceAll(RegExp(r"[\s.,;:'/-]"), '');
     return rest.isEmpty;
   }
@@ -420,6 +503,10 @@ List<String> _mergeDateOnlySegments(List<String> segments) {
   }
   return out;
 }
+
+final _billCame = RegExp(
+  '$_b(?:arrived|received|issued|expected|billed|was|had|got|aldim|aldik)$_e',
+);
 
 // Tutar olmayan sayılar: belge numarası (#4521, no 12) ve adet/süre
 // ("3 aylık", "12 items").
@@ -484,6 +571,7 @@ CaptureCandidate _documentCandidate(
   required CaptureSource source,
   required String? sourceRef,
   required bool? dayFirst,
+  String? languageCode,
 }) {
   final kind = kinds.first;
   final spelled = readSpelledNumbers(captureDashAsSpace(raw));
@@ -512,7 +600,9 @@ CaptureCandidate _documentCandidate(
     if (scan.inferred) {
       // Çıkarılan yıl bugünkü yıldan farklıysa (ör. "3 Kasım", Kasım geçmiş →
       // gelecek yıl) şaşırtıcıdır: varsayılan seçili gelmez, kullanıcı görür.
-      lower(date.year == today.year ? 0.8 : 0.6);
+      // Yakındaki gün ("5 Ocak", Aralık ortasında) şaşırtıcı değildir.
+      final near = date.difference(today).inDays.abs() <= 60;
+      lower(date.year == today.year || near ? 0.8 : 0.6);
     }
     if (scan.ambiguous) lower(0.6);
   } else {
@@ -520,6 +610,11 @@ CaptureCandidate _documentCandidate(
   }
 
   // Tutar: yalnız fatura/dekont; tarih ve saat ayıklandıktan sonra.
+  // "settled the …", "faturayı hallettim": yapılmış iş, bekleyen fatura değil.
+  if (kind == CandidateKind.bill &&
+      _anyDeed.hasMatch(folded.replaceAll(_billCame, ' '))) {
+    lower(0.5);
+  }
   double? amount;
   String? unit;
   if (kind == CandidateKind.bill || kind == CandidateKind.receipt) {
@@ -536,7 +631,13 @@ CaptureCandidate _documentCandidate(
       if (money.value != null && money.value!.isFinite && money.value! > 0) {
         amount = money.value;
         unit = _unitOf(folded, raw);
-        if (money.ambiguous) lower(0.6);
+        // "2.700 TL" Türkçede, "$2,700" İngilizcede tek türlü okunur.
+        final own = switch (languageCode) {
+          'tr' => toks.single.contains('.'),
+          'en' => toks.single.contains(','),
+          _ => false,
+        };
+        if (money.ambiguous && !own) lower(0.6);
       } else {
         lower(0.5);
       }

@@ -133,7 +133,49 @@ List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
     }
     if (cur.trim().isNotEmpty) out.add(cur.trim());
   }
-  return out;
+  return [for (final s in out) ..._splitTwoDeeds(s)];
+}
+
+// "koştum sonra 2 bardak su içtim", "ran 40 minutes then had a coffee",
+// "8 saat uyudum ruh halim 5": iki iş arasında ayırıcı olmayabilir.
+final _deedEnd = RegExp(
+  r'\p{L}+(?:d[ıiuü]|t[ıiuü])[mk](\s+(?:daha\s+)?sonra(?:\s+da)?)?\s+(?=\S)|'
+  r',?\s+(?:and\s+)?(?:then|after that)\s+(?=\S)',
+  unicode: true,
+  caseSensitive: false,
+);
+
+/// İki yanı da kendi başına AYRI türde ve emin okunan cümleyi böler. Gün
+/// söyleyen cümle bölünmez: gün yalnız bir parçada kalırdı.
+List<String> _splitTwoDeeds(String s) {
+  for (final m in _deedEnd.allMatches(s)) {
+    final then =
+        s.substring(m.start, m.end).trimLeft().startsWith(',') ||
+        RegExp(
+          '^\\s*(?:and\\s+)?(?:then|after)',
+          caseSensitive: false,
+        ).hasMatch(m[0]!);
+    final left = s
+        .substring(0, then ? m.start : m.end - (m[1]?.length ?? 0) - 1)
+        .trim();
+    final right = s.substring(m.end).trim();
+    if (left.isEmpty || right.isEmpty) continue;
+    final now = DateTime(2000, 1, 3);
+    final a = _parseSegment(left, null, now);
+    final b = _parseSegment(right, null, now);
+    if (a.type == CaptureType.unknown ||
+        b.type == CaptureType.unknown ||
+        a.type == b.type ||
+        !a.confident ||
+        !b.confident ||
+        a.amount == null ||
+        b.amount == null ||
+        captureDayOf(s, now: now).elsewhere) {
+      continue;
+    }
+    return [left, ..._splitTwoDeeds(right)];
+  }
+  return [s];
 }
 
 /// Tek bir parçayı sınıflar ([parseQuickCapture] ile aynı kural seti).
@@ -408,7 +450,7 @@ final _dayPastVague = _dayRe(
       "(?:'\\p{L}+)?(?:\\s+gun\\p{L}*)?|gun\\p{L}*|hafta\\p{L}*|"
       'ay(?:in|ki|da)?|yil\\p{L}*|sene\\p{L}*|gece\\p{L}*|aksam\\p{L}*)|'
       'last\\s+(?:$_weekdayPat|week|weekend|month|year)|'
-      'the\\s+other\\s+(?:day|night)|gecenlerde|gecende|recently|'
+      'the\\s+other\\s+(?:day|night|week|weekend|month)|gecenlerde|gecende|recently|'
       '(?:a\\s+(?:long\\s+)?while|some\\s+time|ages)\\s+(?:back|ago)|'
       'gecen\\s+hafta\\s+sonu\\p{L}*|'
       '(?:on|over|at)\\s+the\\s+weekend',
@@ -454,6 +496,9 @@ final _dayVague = _dayRe(
   '(?:the\\s+)?day\\s+after\\s+tomorrow|obur\\s+gun|'
   "yarin(?!\\s+icin)|(?<!for\\s)(?:tomorrow|tmrw)(?!'s)|"
   "(?:$_trMonthPat)(?:'?[dt][ae]|\\s+ayi\\p{L}*)|"
+  // Kısaltılmış gün adı ("thurs", "çrş") ve günü açık söz: sorulur.
+  'thurs?|tues?|weds|(?:on|last)\\s+(?:mon|wed|fri|sat|sun)|pzt|crs|prs|cmt|'
+  'sometime|some\\s+day|one\\s+day|gunun\\s+birinde|'
   '(?:in|during|last)\\s+(?:$_enMonthPat)',
 );
 final _dayToday = _dayRe(
@@ -465,7 +510,7 @@ final _dayToday = _dayRe(
 // "salı pazarı", tek başına "pazar" (alışveriş yeri) ve "TGI Fridays" gün
 // değildir.
 final _dayWeekday = _dayRe(
-  "($_weekdayPat)(?!'s)(?:'?(?:da|de|ta|te|ya|ye|den|dan|ki|si|leri|lari))?"
+  "(?<!tgi\\s)($_weekdayPat)(?!'s(?!\\s+\\p{L}))(?:'s|'?(?:da|de|ta|te|ya|ye|yi|den|dan|ki|si|n?[iu]n|leri|lari))?"
   '(?:\\s+gun\\p{L}*)?(?!\\s+pazar(?:i|lari)?(?!\\p{L}))|'
   '(pazar)\\s+(?:gun\\p{L}*|sabah\\p{L}*|aksam\\p{L}*|gecesi|kahvalti\\p{L}*|'
   'ogle\\p{L}*|brunch\\p{L}*|kosu\\p{L}*|yuruyus\\p{L}*)',
@@ -962,7 +1007,13 @@ RegExp _kw(String alts) =>
 // başına "$"tan önce denenir ki USD sayılmasın. "Rp" ayrı ve büyük/küçük
 // harfe duyarlıdır (aşağıda [_rupiah]).
 final _currency = RegExp(
-  '(?<![$_ltr])(tl|lira(?:l[ıi]k|ya|y[ıi]|dan|yd[ıi])?|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
+  // "200 Australian dollars", "50 Kanada doları": yeri söylenen dolar.
+  '(?<![$_ltr])(?:$_placePattern)\\s+(?:dollars?|dolar[$_ltr]*)(?![$_ltr])|'
+  // Adıyla yazılan birimler yalnız sayıdan sonra ("yen" Türkçede addır).
+  '(?<=\\d\\s?)(?:yen|yuan|rmb|rupees?|rupi|zlot[$_ltr]*|reais)(?![$_ltr])|'
+  // "14 İsviçre frangı", "700 Czech koruna": yeriyle adı söylenen birim.
+  '(?<![$_ltr])(?:$_namedMoneyPattern)(?![$_ltr])|'
+  '(?<![$_ltr])(tl|liras|lira(?:l[ıi]k|ya|y[ıi]|dan|yd[ıi])?|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
   'jpy|krw|inr|brl|idr|pln|cny|$_listedCodePattern|sterlin[$_ltr]*|quid)(?![$_ltr])|'
   // L2-059: "pound" ağırlık da olabilir; yalnız sayıdan hemen sonra ve
   // "of" gelmiyorsa para sayılır; ağırlık sözü varsa para değildir ([_poundOnly]).
@@ -991,7 +1042,9 @@ bool _hasCurrency(String raw) =>
 // Known currency markers outside the parser's vocabulary must not fall
 // through to a bare amount or a caffeine count.
 final _unsupportedCurrency = RegExp(
-  '(?<![$_ltr])(rub|ars|clp|twd|uyu)(?![$_ltr])|'
+  '(?<![$_ltr])(rub|ars|clp|twd|uyu|rubles?|ruble|roubles?)(?![$_ltr])|'
+  // Listede olmayan bir yerin doları ("Jamaican dollars") ABD doları değildir.
+  '(?<![$_ltr])(?!(?:$_placePattern)\\s)(?:[a-z]+(?:an|ese|ian)|fiji|taiwan|hong)\\s+(?:dollars?)(?![$_ltr])|'
   // L2-060: "lei" leu da İtalyanca zamir de olabilir. Okunan tek biçim
   // "<sayı> de lei"dir; öbür her "lei" (çıplak, bitişik, başka boşlukla)
   // sorulur, tutar ne ilk sayı ne profilin birimi diye yazılır.
@@ -1010,24 +1063,29 @@ final _groupedNumber = RegExp(r'\d[.,]\d{3}(?!\d)');
 /// ¥ belirsizdir: [profileCurrency] JPY ya da CNY ise o döner, değilse null.
 /// Yalnız gösterim içindir; tutar dönüştürülmez.
 String? captureExplicitCurrencyCode(String raw, {String? profileCurrency}) {
-  if (_unsupportedCurrency.hasMatch(raw)) return null;
-  final codes = _explicitCurrencyCodes(raw);
+  // "six pounds": birim ancak sayı rakamla yazılınca görünür.
+  final text = readSpelledNumbers(raw).text;
+  if (_unsupportedCurrency.hasMatch(text)) return null;
+  final codes = _explicitCurrencyCodes(text);
   if (codes.length != 1) return null;
-  return _resolveSign(codes.single, profileCurrency, raw);
+  return _resolveSign(codes.single, profileCurrency, text);
 }
 
 bool captureNeedsCurrencyContext(CapturedEntry entry) =>
     (entry.type == CaptureType.expense || entry.type == CaptureType.income) &&
-    (_hasCurrency(entry.raw) || _unsupportedCurrency.hasMatch(entry.raw));
+    (_hasCurrency(entry.raw) ||
+        _unsupportedCurrency.hasMatch(entry.raw) ||
+        _hasCurrency(readSpelledNumbers(entry.raw).text));
 
 /// Bare finance values keep the selected-profile convention. Explicit markers
 /// require a known, matching profile code; no amount conversion is performed.
 bool captureCurrencyMatches(CapturedEntry entry, String? currencyCode) {
   if (!captureNeedsCurrencyContext(entry)) return true;
-  if (_unsupportedCurrency.hasMatch(entry.raw)) return false;
-  final codes = _explicitCurrencyCodes(entry.raw);
+  final text = readSpelledNumbers(entry.raw).text;
+  if (_unsupportedCurrency.hasMatch(text)) return false;
+  final codes = _explicitCurrencyCodes(text);
   if (codes.length != 1 || currencyCode == null) return false;
-  return _resolveSign(codes.single, currencyCode, entry.raw) ==
+  return _resolveSign(codes.single, currencyCode, text) ==
       currencyCode.toUpperCase();
 }
 
@@ -1052,13 +1110,25 @@ final _incomeWords = _kw(
   r'kazandım|kazandim|kazandık|earned',
 );
 final _sleepWords = RegExp(
-  '(?<![$_ltr])(uyu[$_ltr]*|uyku|sleep|slept)|$quickCaptureSleepPattern',
+  '(?<![$_ltr])(uyu[$_ltr]*|uyku(?:m|yu|dan)?|sleep|slept|asleep|napped|dozed|snoozed|'
+  'overslept|shut-?eye|kestir(?:dim|dik)|s[ıi]zd[ıi]m|out cold)(?![$_ltr])|$quickCaptureSleepPattern',
   caseSensitive: false,
 );
 final _waterWords = _kw(r'su|water|(?<=(?:litre|lt|ml|bardak|şişe)\s)suyu');
 final _caffeineWords = _kw(
   r'kahve(?:si|m)?|coffees?|kafein|caffeine|espressos?|çay|cay|teas?|latte|'
-  r'cappuccinos?|americanos?|lattes|macchiatos?|flat whites?',
+  r'cappuccinos?|americanos?|lattes|macchiatos?|flat whites?|cortados?|mochas?|'
+  r'kahvem[ıi]|kahveyi|çay[ıi]m[ıi]?|earl grey|matcha',
+);
+
+/// Tek fincan olmadığını söyleyen, ama rakama çevrilmeyen söz.
+final _cupsUnsaid = _dayRe(
+  'birkac|bir\\s+kac|bir\\s+suru|cok(?:ca)?|bircok|onlarca|epey\\p{L}*|fazla\\p{L}*|az|bol|'
+  'iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|cift(?!\\s+shot)|'
+  'several|some|few|couple|many|much|lots?|bunch|too|multiple|countless|both|'
+  'two|three|four|five|six|seven|eight|nine|ten|dozen|half|'
+  'coffees|teas|lattes|espressos|cappuccinos|americanos|macchiatos|'
+  '(?:kahve|cay)(?:ler|lar)\\p{L}*',
 );
 final _workoutWords = RegExp(
   '(?<![$_ltr])(koş[$_ltr]*|kos[$_ltr]*|run|ran|yürü[$_ltr]*|yuru[$_ltr]*|walk[$_ltr]*|antrenman|workout|spor|egzersiz|exercise|gym|'
@@ -1068,12 +1138,23 @@ final _workoutWords = RegExp(
   'weight training|crossfit|hiit|treadmill|stretching|esneme|spin class|'
   'stationary bike|bike ride|a[ğg][ıi]rl[ıi]k [cç]al[ıi][sş]t[ıi]m|ip atla[$_ltr]*|'
   'jump(?:ed|ing)? rope|skipping rope|boks|boxing|kick ?boks|kickboxing|spinning|zumba|tabata|elliptical|eliptik|hal[ıi] saha ma[çc][ıi] (?=.*yapt[ıi][mk])|'
-  '(?:basketbol|futbol|tenis|voleybol|hal[ıi] saha) oynad[ıi]m|'
-  'played (?:basketball|football|soccer|tennis|volleyball))(?![$_ltr])',
+  'hal[ıi] saha oynad[ıi][mk]|'
+  'played (?:basketball|football|soccer|tennis|volleyball|badminton|golf|hockey|rugby)|'
+  'squash|pickleball|padel|tai chi|barre|karate|judo|lift(?:ing|ed)(?: weights?)?|weights|'
+  'strolled|skat(?:ed|ing)|climb(?:ed|ing)|bouldering|danc(?:ed|ing)|stretch(?:ed)?|calisthenics|'
+  'paddled|kayak(?:ed|ing)|ski(?:ed|ing)|surf(?:ed|ing)|'
+  'kardiyo[$_ltr]*|antrenman[$_ltr]*|eliptik[$_ltr]*|zumba[$_ltr]*|pilates[$_ltr]*|'
+  'kula[çc] att[ıi]m|k[üu]rek (?:[çc]ek[$_ltr]*|makine[$_ltr]*)|squat|[şs][ıi]nav|mekik|'
+  'top oynad[ıi][mk]|dans ettim|t[ıi]rman[ıi][şs][$_ltr]*|'
+  '(?:basketbol|futbol|tenis|voleybol|badminton|squash|padel) (?:oyna|[çc]al[ıi][şs])[$_ltr]*)(?![$_ltr])',
   caseSensitive: false,
 );
-final _stepsWords = _kw(r'adım|adim|steps?');
-final _moodWords = _kw(r'mood|modum[ua]?|ruh hali|ruh halim|moral|moralim');
+final _stepsWords = _kw(
+  r'ad[ıi]m(?:[ıi](?:m[ıi])?|day[ıi]m|l[ıi]k)?|steps?|ad[ıi]msayar[ıi]?m?|pedometer',
+);
+final _moodWords = _kw(
+  r'mood|modum[ua]?|mod(?=\s*:?\s*[1-5](?![\d.,]))|ruh hali|ruh halim|moral|moralim',
+);
 // "4/5", "4 out of 5", "5 üzerinden 4": uygulamanın 1-5 ölçeği.
 final _moodOfFive = RegExp(
   r'(?<![\d.,/])([1-5])\s*(?:/|out of)\s*5(?![\d.,/]*\d)|'
@@ -1201,7 +1282,20 @@ CapturedEntry _judged(
     return CapturedEntry(type: CaptureType.unknown, raw: e.raw);
   }
   var type = e.type;
-  var sure = e.confident && (claim == CaptureClaim.made || asksDay);
+  var sure =
+      e.confident &&
+      (claim == CaptureClaim.made ||
+          asksDay ||
+          (claim == CaptureClaim.ask &&
+              type == CaptureType.steps &&
+              captureDeviceCounted(source)));
+  // Okunmadan kalan bir sayı sözü ("a third of an hour", "iki saat küsur")
+  // miktarı değiştirir: sorulur.
+  if (!money &&
+      type != CaptureType.mood &&
+      _unreadPart.hasMatch(captureFold(text))) {
+    sure = false;
+  }
   if (money && !quickCaptureIncomeWords.hasMatch(source)) {
     final meaning = captureMoneyMeaning(
       plain,
@@ -1216,7 +1310,23 @@ CapturedEntry _judged(
   }
   if (type == CaptureType.caffeine && sure) sure = _caffeineSure(plain);
   if (type == CaptureType.sleep && sure) sure = _sleepSure(plain);
-  if (type == CaptureType.steps && sure) sure = _stepsSure(plain);
+  if (type == CaptureType.steps && sure) {
+    // "5,600 adım", "3.200 steps": ayraç öbür dilin binliği; 5,6 da olabilir.
+    sure =
+        _stepsSure(plain) &&
+        // "12 bin adımı geçtim, tam 12.340": hangisi?
+        _numbers
+                .allMatches(text)
+                .where(
+                  (m) =>
+                      (double.tryParse(m[0]!) ?? 0) >= 100 ||
+                      m[0]!.contains('.'),
+                )
+                .length <=
+            1 &&
+        !(languageCode == 'tr' && _commaGroup.hasMatch(plain)) &&
+        !(languageCode == 'en' && _dotGroup.hasMatch(plain));
+  }
   // İki sayı ("mood 5 ... 3", "2 kahve 3 çay"): hangisi, belli değil.
   if ((type == CaptureType.mood || type == CaptureType.caffeine) &&
       _numbers.allMatches(text).length > 1) {
@@ -1234,6 +1344,12 @@ CapturedEntry _judged(
     confident: sure,
   );
 }
+
+final _commaGroup = RegExp(r'(?<![\d.,])\d{1,3},\d{3}(?![\d.,]*\d)');
+final _dotGroup = RegExp(r'(?<![\d.,])\d{1,3}\.\d{3}(?![\d.,]*\d)');
+final _unreadPart = _dayRe(
+  'half|quarters?|thirds?|bucuk|ceyrek|yarim|kusur|odd|dozens?|birkac|several|couple',
+);
 
 // "10 üzerinden 7", "4/10": bu uygulamanın 1-5 ölçeği değildir.
 final _otherMoodScale = RegExp(
@@ -1417,6 +1533,15 @@ CapturedEntry _parseUndated(String raw) {
         amount: n,
         unit: 'tl',
         raw: raw,
+      );
+    }
+    if (n == null && _cupsUnsaid.hasMatch(captureFold(raw))) {
+      // "birkaç kahve", "three iced coffees": sayı söylendi ama okunmadı.
+      return CapturedEntry(
+        type: CaptureType.caffeine,
+        unit: 'adet',
+        raw: raw,
+        confident: false,
       );
     }
     if (n == null || n <= 0) {

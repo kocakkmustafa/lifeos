@@ -40,6 +40,42 @@ final _listedCodePattern = captureListedCurrencyCodes
 /// Çıplak "\$" ve "dollar" yerin dolarıdır: profil bunlardan biriyse o alınır.
 const _dollarPlaces = {'USD', 'CAD', 'AUD', 'NZD', 'SGD', 'HKD', 'MXN'};
 
+/// Adıyla söylenen dolarlar (küçük harfle; boşluk tek sayılır).
+const _placeCodes = {
+  'australian': 'AUD', 'aussie': 'AUD', 'avustralya': 'AUD', //
+  'canadian': 'CAD', 'kanada': 'CAD', //
+  'new zealand': 'NZD', 'kiwi': 'NZD', 'yeni zelanda': 'NZD', //
+  'singapore': 'SGD', 'singapur': 'SGD', 'hong kong': 'HKD', //
+  'us': 'USD', 'american': 'USD', 'amerikan': 'USD', 'abd': 'USD', //
+};
+final _placePattern = _placeCodes.keys
+    .map((k) => k.replaceAll(' ', r'\s+'))
+    .join('|');
+
+/// Yeriyle söylenen öbür birimler: (kalıp, kod). Yer söylenmezse ("francs",
+/// "kron") hangisi olduğu belli değildir, okunmaz.
+final _namedMoney = [
+  (r'(?:swiss|[iİ]svi[cç]re)\s+fran(?:cs?|g[ıi]|k)[a-zığüşöç]*', 'CHF'),
+  (r'(?:hungarian\s+)?forint[a-zığüşöç]*', 'HUF'),
+  (r'(?:korean|kore)\s+won[a-zığüşöç]*', 'KRW'),
+  (r'(?:japanese|japon)\s+yen[a-zığüşöç]*', 'JPY'),
+  (r'(?:czech|[çcÇ]ek)\s+(?:korun|kron|crown)[a-zığüşöç]*', 'CZK'),
+  (r'(?:mexican|meksika)\s+peso[a-zığüşöç]*', 'MXN'),
+  (r'(?:indian|hint)\s+rup[a-zığüşöç]*', 'INR'),
+  (r'(?:swedish|[iİ]sve[çc])\s+(?:kron|crown)[a-zığüşöç]*', 'SEK'),
+  (r'(?:norwegian|norve[çc])\s+(?:kron|crown)[a-zığüşöç]*', 'NOK'),
+  (r'(?:danish|danimarka)\s+(?:kron|crown)[a-zığüşöç]*', 'DKK'),
+];
+final _namedMoneyPattern = _namedMoney.map((e) => e.$1).join('|');
+final _namedMoneyWhole = [
+  for (final (pattern, code) in _namedMoney)
+    (RegExp('^(?:$pattern)\$', caseSensitive: false), code),
+];
+String? _namedMoneyCode(String sign) => _namedMoneyWhole
+    .where((e) => e.$1.hasMatch(sign))
+    .map((e) => e.$2)
+    .firstOrNull;
+
 /// Ağırlık sözcüğü: "lost 2 pounds", "I weigh 150 pounds" para değildir.
 final _weightWords = RegExp(
   r'(?<![a-zA-Z])(?:lost|lose|losing|gained|gain|gaining|weigh[a-z]*|'
@@ -70,7 +106,8 @@ String? _resolveSign(String code, String? profileCurrency, String raw) {
       profile != null &&
       _dollarPlaces.contains(profile) &&
       !RegExp(
-        r'(?<![a-zA-Z])us(?:d(?![a-zA-Z])|\$)',
+        r'(?<![a-zA-Z])(?:us(?:d(?![a-zA-Z])|\$|\s+dollar)|american\s+dollar|'
+        r'(?:amerikan|abd)\s+dolar)',
         caseSensitive: false,
       ).hasMatch(raw)) {
     return profile;
@@ -139,34 +176,46 @@ bool captureBareDollarSign(String raw) {
 
 Set<String> _explicitCurrencyCodes(String raw) => {
   for (final match in _currency.allMatches(raw))
-    switch (match.group(0)!.trim().toLowerCase()) {
-      'tl' || 'try' || '₺' => 'TRY',
-      'usd' || 'dollar' || 'dollars' || 'bucks' || r'$' => 'USD',
-      'eur' || '€' => 'EUR',
-      'jpy' => 'JPY',
-      'krw' || '₩' => 'KRW',
-      'inr' || '₹' => 'INR',
-      'brl' || r'r$' => 'BRL',
-      'idr' => 'IDR',
-      'pln' || 'zł' => 'PLN',
-      'cny' || '元' => 'CNY',
-      '¥' || '￥' => _yenOrYuan,
-      '£' || 'quid' => 'GBP',
-      r'us$' => 'USD',
-      r'c$' || r'ca$' => 'CAD',
-      r'a$' || r'au$' => 'AUD',
-      r'nz$' => 'NZD',
-      r'hk$' => 'HKD',
-      r's$' || r'sg$' => 'SGD',
-      r'mx$' => 'MXN',
-      final w when w.startsWith('sterlin') || w.startsWith('pound') => 'GBP',
-      final w when captureListedCurrencyCodes.contains(w.toUpperCase()) =>
-        w.toUpperCase(),
-      final w when w.startsWith('lira') => 'TRY',
-      final w when w.startsWith('dolar') => 'USD',
-      final w when w.startsWith('euro') || w.startsWith('avro') => 'EUR',
-      _ => throw StateError('Unrecognized currency regex match'),
-    },
+    _namedMoneyCode(match.group(0)!.trim()) ??
+        switch (match.group(0)!.trim().toLowerCase()) {
+          final w
+              when _placeCodes.keys.any((k) => _named(w).startsWith('$k ')) =>
+            _placeCodes.entries
+                .firstWhere((e) => _named(w).startsWith('${e.key} '))
+                .value,
+          'yen' => 'JPY',
+          'yuan' || 'rmb' => 'CNY',
+          final w when w.startsWith('rup') => 'INR|PKR|LKR|NPR',
+          final w when w.startsWith('zlot') => 'PLN',
+          'reais' => 'BRL',
+          'tl' || 'try' || '₺' => 'TRY',
+          'usd' || 'dollar' || 'dollars' || 'bucks' || r'$' => 'USD',
+          'eur' || '€' => 'EUR',
+          'jpy' => 'JPY',
+          'krw' || '₩' => 'KRW',
+          'inr' || '₹' => 'INR',
+          'brl' || r'r$' => 'BRL',
+          'idr' => 'IDR',
+          'pln' || 'zł' => 'PLN',
+          'cny' || '元' => 'CNY',
+          '¥' || '￥' => _yenOrYuan,
+          '£' || 'quid' => 'GBP',
+          r'us$' => 'USD',
+          r'c$' || r'ca$' => 'CAD',
+          r'a$' || r'au$' => 'AUD',
+          r'nz$' => 'NZD',
+          r'hk$' => 'HKD',
+          r's$' || r'sg$' => 'SGD',
+          r'mx$' => 'MXN',
+          final w when w.startsWith('sterlin') || w.startsWith('pound') =>
+            'GBP',
+          final w when captureListedCurrencyCodes.contains(w.toUpperCase()) =>
+            w.toUpperCase(),
+          final w when w.startsWith('lira') => 'TRY',
+          final w when w.startsWith('dolar') => 'USD',
+          final w when w.startsWith('euro') || w.startsWith('avro') => 'EUR',
+          _ => throw StateError('Unrecognized currency regex match'),
+        },
   if (_rupiah.hasMatch(raw)) 'IDR',
   for (final m in _localSign.allMatches(raw)) _localCode(m[0]!),
 };
@@ -221,6 +270,8 @@ String _localCode(String sign) => switch (sign
   'pesos' => 'MXN|ARS|CLP|COP|PHP|UYU|DOP',
   _ => 'USD', // dólar, dólares: [_resolveSign] yerin dolarını seçer
 };
+
+String _named(String sign) => sign.replaceAll(RegExp(r'\s+'), ' ');
 
 /// Listede olmayan yerel kodlar (SEK, CZK, HUF, ZAR, CHF listede): binlik
 /// görünümlü sayı onlarda da sorulur.

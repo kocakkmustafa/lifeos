@@ -83,17 +83,33 @@ const _fractions = {'½': 0.5, '¼': 0.25, '¾': 0.75};
 
 const _moneyWord =
     r'tl|try|lira\p{L}*|dolar\p{L}*|euro\p{L}*|avro\p{L}*|dollars?|bucks?|usd|'
-    r'eur|gbp|pounds?|sterlin';
+    r'eur|gbp|pounds?|sterlin|quid|liras|yen|yuan|rupees?|rupi|zlot\p{L}*|'
+    r'korun\p{L}*|forint\p{L}*|francs?|frang\p{L}*|frank|pesos?|kron\p{L}*';
+
+/// Yeri söyleyen sözcük para adından önce gelir: "two hundred Canadian
+/// dollars", "yüz Kanada doları".
+final _place = RegExp(
+  r'^(?:australian|aussie|canadian|american|us|singapore|swiss|mexican|'
+  r'turkish|british|avustralya|kanada|amerikan|abd|singapur|isvicre|ingiliz|'
+  r'korean|kore|japanese|japon|czech|cek|meksika|indian|hint|swedish|isvec|'
+  r'norwegian|norvec|danish|danimarka)$',
+  // "Japon yeni", "Kore wonu": yalnız yeriyle para.
+);
 const _centWord = r'kurus\p{L}*|kr|sent|cents?';
 const _measureWord =
     r'saat\p{L}*|sa|dk|dakika\p{L}*|dakka|saniye\p{L}*|sn|hours?|hrs?|h|minutes?|'
     r'mins?|seconds?|secs?|bardak|fincan|kupa|sise|litre|lt|ml|cl|kilo|kg|km|'
-    r'adim|kahve|cay|espresso|glass(?:es)?|cups?|mugs?|shots?|bottles?|'
+    r'adim\p{L}{0,3}|kahve|cay|espresso|glass(?:es)?|cups?|mugs?|shots?|bottles?|'
+    r'lattes?|americanos?|cappuccinos?|macchiatos?|mochas?|cortados?|flat|'
     r'lit(?:er|re)s?|steps?|coffees?|teas?|espressos?|kilos?|miles?';
 final _money = RegExp('^(?:$_moneyWord|$_centWord)\$', unicode: true);
 final _unit = RegExp('^(?:$_measureWord)\$', unicode: true);
 final _span = RegExp(r'^(?:gun|hafta|ay|yil|days?|weeks?|months?|years?)$');
-final _moodBefore = RegExp(r'^(?:mood|moral\p{L}*|hal\p{L}*|mod\p{L}{0,2})$');
+final _moodBefore = RegExp(
+  r'^(?:mood|moral\p{L}*|hal\p{L}*|mod\p{L}{0,2})$',
+  unicode: true,
+);
+final _moodLink = RegExp(r'^(?:score|level|rating|is|was|as|down|puani|:|=)$');
 final _token = RegExp(r'\p{L}+|\d+(?:[.,]\d+)*|\S', unicode: true);
 final _plain = RegExp(r'^\d+(?:[.,]\d{1,2})?$');
 
@@ -155,7 +171,10 @@ class _Reader {
         room = 1000;
         if (table == _enWords) room = 100;
       } else if (v == 100) {
-        if (group > 9 || (table == _enWords && group == 0)) {
+        // "twelve hundred dollars" 1200'dür; "twenty hundred" değildir.
+        final teens =
+            table == _enWords && total == 0 && group > 10 && group % 10 != 0;
+        if ((group > 9 && !teens) || (table == _enWords && group == 0)) {
           clash = true;
           break;
         }
@@ -178,11 +197,31 @@ class _Reader {
     return ((total + group).toDouble(), i, clash);
   }
 
+  /// "three quarters of an hour", "a quarter of an hour", "çeyrek saat".
+  (double, int, bool, bool)? _quarter(int i) {
+    var k = i;
+    var count = 1;
+    if (const {'a', 'one', 'bir'}.contains(at(k))) {
+      k++;
+    } else if (at(k) == 'three' || at(k) == 'uc') {
+      k++;
+      count = 3;
+    }
+    if (at(k) == '-') k++;
+    if (!const {'quarter', 'quarters', 'ceyrek'}.contains(at(k))) return null;
+    k++;
+    if (at(k) == 'of') k++;
+    if (at(k) == 'an' || at(k) == 'a') k++;
+    // "çeyrek altın", "a quarter past nine": miktar değil.
+    return _unit.hasMatch(at(k)) ? (count / 4, k, false, true) : null;
+  }
+
   /// [i]'den başlayan sayı ifadesi: (değer, son, tutarsız, sözcük mü).
   (double, int, bool, bool)? phrase(int i) {
     final frac = _fractions[at(i)];
     if (frac != null) return (frac, i + 1, false, true);
     if (at(i) == 'yarim') return (0.5, i + 1, false, true);
+    if (_quarter(i) case final q?) return q;
     if (at(i) == 'half' && (at(i + 1) == 'a' || at(i + 1) == 'an')) {
       return (0.5, i + 2, false, true);
     }
@@ -256,8 +295,14 @@ class _Reader {
         RegExp(r'^(?:adim|steps?)').hasMatch(at(letter + 1));
   }
 
-  bool _isUnit(int i) =>
+  bool _moneyAt(int i) =>
       _money.hasMatch(at(i)) ||
+      (_place.hasMatch(at(i)) &&
+          (_money.hasMatch(at(i + 1)) ||
+              RegExp(r'^(?:yeni|won)').hasMatch(at(i + 1))));
+
+  bool _isUnit(int i) =>
+      _moneyAt(i) ||
       _unit.hasMatch(at(i)) ||
       RegExp(r'^[$€₺£]$').hasMatch(at(i));
 
@@ -271,6 +316,15 @@ class _Reader {
             unicode: true,
           ).hasMatch(at(end)));
 
+  /// "mood four", "mood is a five", "put my mood down as four".
+  bool _afterMood(int i) {
+    var k = i - 1;
+    while (k > i - 4 && _moodLink.hasMatch(at(k))) {
+      k--;
+    }
+    return _moodBefore.hasMatch(at(k));
+  }
+
   bool _number(int i) =>
       isDigits(i) ||
       at(i) != 'a' &&
@@ -279,7 +333,7 @@ class _Reader {
 
   /// "yedi sekiz saat", "six or seven hours": hangisi olduğu belli değil.
   bool _range(int i, int end) {
-    if (!_money.hasMatch(at(end)) && !_unit.hasMatch(at(end))) return false;
+    if (!_moneyAt(end) && !_unit.hasMatch(at(end))) return false;
     final before = at(i - 1);
     if (before == 'or' ||
         before == 'to' ||
@@ -327,7 +381,7 @@ class _Reader {
       }
       // "10 A\$" Avustralya dolarıdır, "bir dolar" değil.
       final money =
-          _money.hasMatch(at(end)) ||
+          _moneyAt(end) ||
           // "a $120 jacket": işaret sonraki sayınındır.
           (at(end) == r'$' &&
               !isDigits(end + 1) &&
@@ -343,7 +397,7 @@ class _Reader {
           _unit.hasMatch(at(end)) ||
           signBefore ||
           (_span.hasMatch(at(end)) && !single) ||
-          (_moodBefore.hasMatch(before) && _endsMood(i, end));
+          (_afterMood(i) && _endsMood(i, end));
       if (!next) {
         // "two $50 shirts": tanesi mi, hepsi mi, belli değil.
         if (!single &&
@@ -392,7 +446,7 @@ class _Reader {
             !c.$3 &&
             c.$1 >= 10 &&
             c.$1 < 100 &&
-            const {'', '.', '!'}.contains(at(c.$2))) {
+            const {'', '.', '!', 'on', 'for', 'at'}.contains(at(c.$2))) {
           out
             ..write(source.substring(copied, tokens[end + 1].start))
             ..write(_write(c.$1));
@@ -419,11 +473,12 @@ String _clock(String hour, String? minute, String half) {
 }
 
 const _joiner = r'\s*(?:,|&|\bve\b|\band\b)?\s*';
-const _cents = r'(?:kuruş|kurus|kr|sent|cents?)(?!\p{L})';
+const _cents = r'(?:kuruş(?:a|luk)?|kurus(?:a|luk)?|kr|sent|cents?)(?!\p{L})';
 const _major =
-    r'(?:tl|try|lira|dolar|euro|avro|dollars?|bucks?|usd|eur)(?!\p{L})';
+    r'(?:tl|try|lira|dolar|euro|avro|dollars?|bucks?|usd|eur|pounds?|quid|'
+    r'sterlin)(?!\p{L})';
 const _paidOrEnd =
-    r"(?=\s*[.!]?\s*$|\s+(?:verdim|ödedim|odedim|tuttu|harcadım|harcadim|gitti|bayıldım))";
+    r"(?=\s*[.!]?\s*$|\s+(?:on|for|at)\s|\s+(?:verdim|ödedim|odedim|tuttu|harcadım|harcadim|gitti|bayıldım))";
 // "1.250 lira 50 kuruş": ayraçlı sayı bütün okunur.
 const _whole = r'(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+)';
 final _moneyTail = _re('$_whole\\s*($_major)$_joiner(\\d{1,2})\\s*$_cents');
