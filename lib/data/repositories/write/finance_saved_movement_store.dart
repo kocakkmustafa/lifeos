@@ -3,15 +3,17 @@
 /// another owner, a deleted or a missing one is refused inside the gate's
 /// transaction and nothing is written.
 ///
-/// Story movements (`stx-`) have their own store with their own history, and
-/// imported rows belong to their import run: both are not touched here.
+/// A story movement (`stx-`) is one too: its derived rows follow the movement
+/// whoever changed it. Imported rows belong to their import run and are not
+/// touched here.
 library;
 
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/finance/finance_mappers.dart';
-import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
+import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart'
+    show FinanceStoryConflict;
 import 'package:lifeos/data/write_families/families_043.dart';
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
@@ -24,9 +26,7 @@ final class FinanceSavedMovementStore {
 
   /// True for a movement this store may change.
   static bool covers(String id, String type) =>
-      (type == 'income' || type == 'expense') &&
-      financeStoryDayOf(id) == null &&
-      !isFinanceImportTxId(id);
+      (type == 'income' || type == 'expense') && !isFinanceImportTxId(id);
 
   /// The standing movement [id] of [ownerRef]; null when it is gone, deleted
   /// or another owner's.

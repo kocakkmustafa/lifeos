@@ -312,6 +312,13 @@ void main() {
     expect(find.text('at /today/mood'), findsOneWidget);
   });
 
+  testWidgets('a movement of a story opens while the story is off', (t) async {
+    await chat(t, txs: [tx('stx-${iso(yesterday)}:k', 'coffee')]);
+    await say(t, "make yesterday's coffee 3 euros");
+    await press(t, 'expense');
+    expect(correct(), findsOneWidget);
+  });
+
   testWidgets('two expenses fit alike: the list, never one of them', (t) async {
     await chat(t, txs: [tx('a', 'coffee'), tx('b', 'coffee')]);
     await say(t, "make yesterday's coffee 3 euros");

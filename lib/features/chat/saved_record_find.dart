@@ -15,6 +15,8 @@ import 'package:lifeos/domain/routing/route_rules.dart';
 import 'package:lifeos/features/chat/chat_life_providers.dart';
 import 'package:lifeos/features/chat/local_edit_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
+import 'package:lifeos/features/finance/domain/finance_story_expense.dart'
+    show storyRecordIdOfTx;
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
 import 'package:lifeos/features/health/presentation/screens/meds_management_screen.dart';
@@ -28,10 +30,11 @@ import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
 import 'package:lifeos/features/life/screens/gratitude_journal_screen.dart';
 import 'package:lifeos/features/life/screens/lifestyle_activities_screen.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
-    show savedMoodChangeProvider;
+    show currentCaptureOwnerRef, savedMoodChangeProvider;
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
 import 'package:lifeos/features/today/presentation/screens/mood_list_screen.dart'
     show openSavedMood;
@@ -428,6 +431,8 @@ Future<List<_Found>> _money(
           DateTime(words.now.year, words.now.month - 1),
         ];
   final out = <_Found>[];
+  // Offered, the story's own history leads to what the story saved.
+  final inHistory = StoryStripSources.history(currentCaptureOwnerRef) != null;
   for (final month in months) {
     // Held while it loads: nobody else watches it from the chat.
     final held = container.listen(
@@ -438,6 +443,7 @@ Future<List<_Found>> _money(
       for (final tx in await held.read()) {
         if (tx.type != type ||
             !SavedMoneyChange.covers(tx.id, tx.type) ||
+            inHistory && storyRecordIdOfTx(tx.id) != null ||
             !_onDay(words, DateTime.tryParse(tx.date))) {
           continue;
         }

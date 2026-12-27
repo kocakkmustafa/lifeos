@@ -9,6 +9,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -17,6 +18,7 @@ import 'package:lifeos/data/database/app_database.dart'
     show CaptureCandidateRow;
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
+import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
@@ -24,8 +26,11 @@ import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_spending_fanout.dart';
+import 'package:lifeos/features/finance/domain/finance_story_expense.dart'
+    show storyRecordIdOfTx;
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
+import 'package:lifeos/features/today/domain/story_words.dart';
 import 'package:uuid/uuid.dart';
 
 class SavedMoneyChange {
@@ -54,8 +59,9 @@ class SavedMoneyChange {
   static const _uuid = Uuid();
   final _looked = <String>{};
 
-  /// True for a record this class can change; a story record has its own
-  /// history, an imported row belongs to its import.
+  /// True for a record this class can change; an imported row belongs to its
+  /// import. While the story's own history is offered, a screen leaves the
+  /// story's movements to it.
   static bool covers(String id, String type) =>
       FinanceSavedMovementStore.covers(id, type);
 
@@ -104,6 +110,9 @@ class SavedMoneyChange {
         final day = tx == null ? null : DateTime.tryParse(tx.date);
         if (tx == null || day == null || !covers(id, tx.type)) return no;
         if (await _unfinished(id, owner)) return no;
+        final story = takesWords
+            ? await storyWordsOf(ref, {?storyRecordIdOfTx(id)})
+            : const <String, StoryOriginRef>{};
         final mark = FinanceFollowMark(
           id: id,
           day: day,
@@ -124,7 +133,7 @@ class SavedMoneyChange {
         _changed(day);
         return RecordChangeAnswer(
           RecordChange.done,
-          undo: () => _undo(mark, jid, ref, said),
+          undo: () => _undo(mark, jid, ref, said, story),
         );
       }),
     );
@@ -135,6 +144,7 @@ class SavedMoneyChange {
     String journalId,
     String ref,
     List<CaptureCandidateRow> said,
+    StoryWords story,
   ) => AccountSwitchBarrier.hold(
     () => RecordErasureHook.guard([mark.id], () async {
       final gate = JournaledWriters.current;
@@ -146,12 +156,19 @@ class SavedMoneyChange {
       // spending did not follow yet: it goes only when they do.
       final owed = (await _journal.follows(now)).any((m) => m.id == mark.id);
       if (!owed) await _journal.markFollow(mark, now);
-      final r = await _sentences.bringBack(
-        said,
-        () => gate.undo(journalId, ownerRef: now.ref),
-        owner: ref,
-        entryId: mark.id,
-        stands: () async => await _store.standing(ref, mark.id) != null,
+      Future<bool> stands() async =>
+          await _store.standing(ref, mark.id) != null;
+      final r = await bringStoryWordsBack(
+        ref,
+        story,
+        () => _sentences.bringBack(
+          said,
+          () => gate.undo(journalId, ownerRef: now.ref),
+          owner: ref,
+          entryId: mark.id,
+          stands: stands,
+        ),
+        stands: stands,
       );
       switch (r.status) {
         case UndoStatus.undone:
@@ -238,6 +255,10 @@ class SavedMoneyChange {
       if (m.inBrain) {
         await _eraser.dropSpending(m.day, m.id);
         if (tx != null) await _spend(tx.amount, m.day, m.id);
+      }
+      // The sentence of a story goes with its movement.
+      if (storyRecordIdOfTx(m.id) case final String record when tx == null) {
+        await StoryOriginStores.current?.forgetRecord(owner.ref, record);
       }
       await _journal.clearFollow(m.id, owner);
     } catch (e) {
