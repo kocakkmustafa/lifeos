@@ -19039,7 +19039,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return '기록을 단어뿐 아니라 의미로도 찾을 수 있도록 LifeOS는 $country에 있는 $recipient에 다음을 보냅니다: 검색이 읽을 수 있는 기록과 저장된 기억의 텍스트(켜 둔 영역만), 검색하는 단어, 계정을 나타내는 코드(이름이나 이메일이 아님). 서비스는 텍스트를 숫자로 바꿔 돌려보냅니다. 여기서 동의하기 전에는 아무것도 보내지 않습니다.';
+    return '기록을 단어뿐 아니라 의미로도 찾을 수 있도록 LifeOS는 $recipient(처리 국가: $country)에 다음을 보냅니다: 검색이 읽을 수 있는 기록과 저장된 기억의 텍스트(켜 둔 영역만), 검색하는 단어, 계정을 나타내는 코드(이름이나 이메일이 아님). 서비스는 텍스트를 숫자로 바꿔 돌려보냅니다. 여기서 동의하기 전에는 아무것도 보내지 않습니다.';
   }
 
   @override

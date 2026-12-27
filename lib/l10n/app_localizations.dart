@@ -33679,7 +33679,7 @@ abstract class AppLocalizations {
   /// Consent center, meaning consent: what is sent, to whom and where. recipient = company name, country = where the texts are handled.
   ///
   /// In en, this message translates to:
-  /// **'To find records by what they mean, not only by their words, LifeOS sends to {recipient} in {country}: the text of the records and kept memory facts the search may read (only the areas you turned on), the words you search for, and a code for your account (not your name or email). The service turns the texts into numbers and sends them back. Nothing is sent before you agree here.'**
+  /// **'To find records by what they mean, not only by their words, LifeOS sends to {recipient} (country of processing: {country}): the text of the records and kept memory facts the search may read (only the areas you turned on), the words you search for, and a code for your account (not your name or email). The service turns the texts into numbers and sends them back. Nothing is sent before you agree here.'**
   String meaningConsentBody(String recipient, String country);
 
   /// Consent center, meaning consent: the texts may hold health details; this is the separate explicit consent.

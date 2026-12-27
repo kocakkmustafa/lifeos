@@ -19769,7 +19769,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Per trovare le tue voci in base al significato e non solo alle parole, LifeOS invia a $recipient, in $country: il testo delle voci e dei ricordi conservati che la ricerca può leggere (solo le aree che hai attivato), le parole che cerchi e un codice del tuo account (non il tuo nome né la tua email). Il servizio trasforma i testi in numeri e li rimanda indietro. Nulla viene inviato prima che tu accetti qui.';
+    return 'Per trovare le tue voci in base al significato e non solo alle parole, LifeOS invia a $recipient (paese di trattamento: $country): il testo delle voci e dei ricordi conservati che la ricerca può leggere (solo le aree che hai attivato), le parole che cerchi e un codice del tuo account (non il tuo nome né la tua email). Il servizio trasforma i testi in numeri e li rimanda indietro. Nulla viene inviato prima che tu accetti qui.';
   }
 
   @override

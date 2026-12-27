@@ -19510,7 +19510,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Kayıtları yalnız kelimeleriyle değil anlamıyla da bulmak için LifeOS, $country ülkesindeki $recipient hizmetine şunları gönderir: aramanın okuyabildiği kayıtların ve saklanan hafıza bilgilerinin metni (yalnız açtığınız alanlar), aradığınız kelimeler ve hesabınızı belirten bir kod (adınız ya da e-postanız değil). Hizmet metinleri sayılara çevirip geri yollar. Burada onay vermeden hiçbir şey gönderilmez.';
+    return 'Kayıtları yalnız kelimeleriyle değil anlamıyla da bulmak için LifeOS, $recipient (işlendiği ülke: $country) hizmetine şunları gönderir: aramanın okuyabildiği kayıtların ve saklanan hafıza bilgilerinin metni (yalnız açtığınız alanlar), aradığınız kelimeler ve hesabınızı belirten bir kod (adınız ya da e-postanız değil). Hizmet metinleri sayılara çevirip geri yollar. Burada onay vermeden hiçbir şey gönderilmez.';
   }
 
   @override

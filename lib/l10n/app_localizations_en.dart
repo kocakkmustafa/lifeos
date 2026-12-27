@@ -19552,7 +19552,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'To find records by what they mean, not only by their words, LifeOS sends to $recipient in $country: the text of the records and kept memory facts the search may read (only the areas you turned on), the words you search for, and a code for your account (not your name or email). The service turns the texts into numbers and sends them back. Nothing is sent before you agree here.';
+    return 'To find records by what they mean, not only by their words, LifeOS sends to $recipient (country of processing: $country): the text of the records and kept memory facts the search may read (only the areas you turned on), the words you search for, and a code for your account (not your name or email). The service turns the texts into numbers and sends them back. Nothing is sent before you agree here.';
   }
 
   @override

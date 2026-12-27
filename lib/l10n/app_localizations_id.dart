@@ -19651,7 +19651,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient di $country: teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya area yang kamu aktifkan), kata yang kamu cari, dan sebuah kode untuk akunmu (bukan nama atau emailmu). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum kamu setuju di sini.';
+    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient (negara pemrosesan: $country): teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya area yang kamu aktifkan), kata yang kamu cari, dan sebuah kode untuk akunmu (bukan nama atau emailmu). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum kamu setuju di sini.';
   }
 
   @override

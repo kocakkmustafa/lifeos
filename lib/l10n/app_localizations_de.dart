@@ -19747,7 +19747,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an $recipient in $country: den Text der Einträge und gespeicherten Erinnerungen, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.';
+    return 'Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an $recipient (Land der Verarbeitung: $country): den Text der Einträge und gespeicherten Erinnerungen, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.';
   }
 
   @override

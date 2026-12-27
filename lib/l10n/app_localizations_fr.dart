@@ -19817,7 +19817,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Pour retrouver vos entrées par leur sens et pas seulement par leurs mots, LifeOS envoie à $recipient, en $country : le texte des entrées et des souvenirs conservés que la recherche peut lire (uniquement les domaines que vous avez activés), les mots que vous recherchez et un code pour votre compte (ni votre nom ni votre e-mail). Le service transforme les textes en nombres et les renvoie. Rien n\'est envoyé avant votre accord ici.';
+    return 'Pour retrouver vos entrées par leur sens et pas seulement par leurs mots, LifeOS envoie à $recipient (pays de traitement : $country) : le texte des entrées et des souvenirs conservés que la recherche peut lire (uniquement les domaines que vous avez activés), les mots que vous recherchez et un code pour votre compte (ni votre nom ni votre e-mail). Le service transforme les textes en nombres et les renvoie. Rien n\'est envoyé avant votre accord ici.';
   }
 
   @override

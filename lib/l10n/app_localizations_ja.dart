@@ -18970,7 +18970,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return '記録を言葉だけでなく意味でも見つけられるように、LifeOS は $country の $recipient に次のものを送ります:検索が読める記録と保存された記憶のテキスト(オンにした分野のみ)、あなたが検索する言葉、アカウントを示すコード(名前やメールアドレスではありません)。サービスはテキストを数値に変えて返します。ここで同意するまで何も送られません。';
+    return '記録を言葉だけでなく意味でも見つけられるように、LifeOS は $recipient(処理する国:$country)に次のものを送ります:検索が読める記録と保存された記憶のテキスト(オンにした分野のみ)、あなたが検索する言葉、アカウントを示すコード(名前やメールアドレスではありません)。サービスはテキストを数値に変えて返します。ここで同意するまで何も送られません。';
   }
 
   @override

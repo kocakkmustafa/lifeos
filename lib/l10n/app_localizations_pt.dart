@@ -19697,7 +19697,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Para encontrar seus registros pelo que significam, e não só pelas palavras, o LifeOS envia para $recipient, em $country: o texto dos registros e das memórias guardadas que a busca pode ler (só as áreas que você ativou), as palavras que você busca e um código da sua conta (não seu nome nem seu e-mail). O serviço transforma os textos em números e os devolve. Nada é enviado antes de você concordar aqui.';
+    return 'Para encontrar seus registros pelo que significam, e não só pelas palavras, o LifeOS envia para $recipient (país de tratamento: $country): o texto dos registros e das memórias guardadas que a busca pode ler (só as áreas que você ativou), as palavras que você busca e um código da sua conta (não seu nome nem seu e-mail). O serviço transforma os textos em números e os devolve. Nada é enviado antes de você concordar aqui.';
   }
 
   @override
@@ -40145,7 +40145,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Para encontrar seus registros pelo que significam, e não só pelas palavras, o LifeOS envia para $recipient, em $country: o texto dos registros e das memórias guardadas que a busca pode ler (só as áreas que você ativou), as palavras que você busca e um código da sua conta (não seu nome nem seu e-mail). O serviço transforma os textos em números e os devolve. Nada é enviado antes de você concordar aqui.';
+    return 'Para encontrar seus registros pelo que significam, e não só pelas palavras, o LifeOS envia para $recipient (país de tratamento: $country): o texto dos registros e das memórias guardadas que a busca pode ler (só as áreas que você ativou), as palavras que você busca e um código da sua conta (não seu nome nem seu e-mail). O serviço transforma os textos em números e os devolve. Nada é enviado antes de você concordar aqui.';
   }
 
   @override

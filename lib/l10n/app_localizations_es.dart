@@ -19735,7 +19735,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Para encontrar tus registros por lo que significan y no solo por sus palabras, LifeOS envía a $recipient, en $country: el texto de los registros y de los recuerdos guardados que la búsqueda puede leer (solo las áreas que activaste), las palabras que buscas y un código de tu cuenta (no tu nombre ni tu correo). El servicio convierte los textos en números y los devuelve. No se envía nada antes de que aceptes aquí.';
+    return 'Para encontrar tus registros por lo que significan y no solo por sus palabras, LifeOS envía a $recipient (país de tratamiento: $country): el texto de los registros y de los recuerdos guardados que la búsqueda puede leer (solo las áreas que activaste), las palabras que buscas y un código de tu cuenta (no tu nombre ni tu correo). El servicio convierte los textos en números y los devuelve. No se envía nada antes de que aceptes aquí.';
   }
 
   @override
@@ -40222,7 +40222,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Para encontrar tus registros por lo que significan y no solo por sus palabras, LifeOS envía a $recipient, en $country: el texto de los registros y de los recuerdos guardados que la búsqueda puede leer (solo las áreas que activaste), las palabras que buscas y un código de tu cuenta (no tu nombre ni tu correo). El servicio convierte los textos en números y los devuelve. No se envía nada antes de que aceptes aquí.';
+    return 'Para encontrar tus registros por lo que significan y no solo por sus palabras, LifeOS envía a $recipient (país de tratamiento: $country): el texto de los registros y de los recuerdos guardados que la búsqueda puede leer (solo las áreas que activaste), las palabras que buscas y un código de tu cuenta (no tu nombre ni tu correo). El servicio convierte los textos en números y los devuelve. No se envía nada antes de que aceptes aquí.';
   }
 
   @override

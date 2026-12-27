@@ -18761,7 +18761,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return '为了按含义而不只是按字词找到记录,LifeOS 会向位于$country的$recipient发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。';
+    return '为了按含义而不只是按字词找到记录,LifeOS 会向$recipient(处理所在国家:$country)发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。';
   }
 
   @override
@@ -38212,7 +38212,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return '为了按含义而不只是按字词找到记录,LifeOS 会向位于$country的$recipient发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。';
+    return '为了按含义而不只是按字词找到记录,LifeOS 会向$recipient(处理所在国家:$country)发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。';
   }
 
   @override
