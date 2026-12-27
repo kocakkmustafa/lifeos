@@ -251,6 +251,13 @@ Future<void> _addMeds(WidgetTester tester) async {
 
 void main() {
   group('ayrıştırıcı (saf)', () {
+    test('a drink with its own name is not the water', () {
+      for (final w in ['maden suyunu 30 lira yap', 'portakal suyunu düzelt']) {
+        expect(editKindsOf(w), isNot(contains(EditKind.water)), reason: w);
+      }
+      expect(editKindsOf('su kaydını düzelt'), contains(EditKind.water));
+    });
+
     test('silme niyeti', () {
       for (final (t, k) in [
         ('az önceki kaydı sil', EditKind.any),

@@ -9,6 +9,8 @@ import 'package:lifeos/application/story/story_correction_words.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kind_support.dart'
     show parseStoryDay;
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureExplicitCurrencyCode;
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/chat/local_edit_intent.dart'
     show EditKind, editKindsOf;
@@ -42,7 +44,10 @@ Future<List<HistoryRecord>> findSaidRecords(
     now: words.now,
     appLanguage: appLanguage,
   );
-  final kinds = editKindsOf(words.text);
+  final kinds = {
+    ...editKindsOf(words.text),
+    if (_theWater(words.text)) EditKind.water,
+  };
   final named = <(HistoryRecord, int)>[], byKind = <HistoryRecord>[];
   for (final r in await history.list(ownerRef)) {
     if (r.ownerRef != ownerRef || !r.canChange) continue;
@@ -139,6 +144,17 @@ bool _sameThing(StoryHistory history, HistoryRecord r, CorrectionWords words) {
   }
   return same;
 }
+
+/// "suyu 700 ml yap", "dünkü suyumu düzelt": the water, by its case ending.
+/// Behind another word it is a thing with its own name ("maden suyunu",
+/// "portakal suyu"), and with a price it is something bought.
+bool _theWater(String text) =>
+    captureExplicitCurrencyCode(text) == null &&
+    RegExp(
+      r'^\s*(?:(?:dün|bugün)(?:kü)?\s+)?(?:içtiğim\s+)?suyu\p{L}*(?!\p{L})',
+      unicode: true,
+      caseSensitive: false,
+    ).hasMatch(text);
 
 /// Water and sleep hold nothing but an amount: the word itself names them.
 bool _sameMeasure(HistoryRecord r, Set<EditKind> kinds) =>

@@ -660,8 +660,8 @@ class StoryHistory {
   }
 
   /// Takes back the change [journalId] of [record] through the gate's undo
-  /// with the owner key. A later change of the record makes it `interfered`
-  /// and nothing is written.
+  /// with the owner key. A later change of the record makes it `interfered`,
+  /// a row under a deleted course `rejected`; nothing is written then.
   Future<HistoryResult> undo(
     HistoryRecord record,
     String journalId, {
@@ -693,10 +693,11 @@ class StoryHistory {
       if (reader is StoryRowReader) {
         final fact = await journal(journalId);
         // A row that names another record brings that one back as well.
+        // `rejected`: nobody changed the row itself since.
         if (fact?.op == WriteOp.delete &&
             fact?.recordId == record.recordId &&
             !await reader.canReturn(owner, record.recordId)) {
-          return const HistoryResult(HistoryStatus.interfered);
+          return const HistoryResult(HistoryStatus.rejected);
         }
         if (_activeOwner() != owner) {
           return const HistoryResult(HistoryStatus.foreignOwner);
