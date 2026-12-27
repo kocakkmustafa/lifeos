@@ -96,13 +96,15 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     final simdi = now;
     var seciliGun = ref.read(nehirSeciliGunProvider);
     // Gece yarısından önce başlanmış yarım metin, başlandığı günün
-    // kaydıdır ("dün" de o güne göre okunur); kart günü gösterir.
+    // kaydıdır ("dün" de o güne göre okunur); kart günü gösterir. Elle
+    // seçilmiş gün bir tarihtir: dün seçilen "yarın" bugün olsa da kalır.
     final basladi = _basladi;
-    if (basladi != null &&
-        seciliGun == bugun &&
-        nehirGunu(basladi).isBefore(bugun)) {
+    if (basladi != null && nehirGunu(basladi).isBefore(bugun)) {
       now = basladi;
-      seciliGun = nehirGunu(basladi);
+      if (seciliGun == bugun &&
+          !ref.read(nehirSeciliGunProvider.notifier).secildi(bugun)) {
+        seciliGun = nehirGunu(basladi);
+      }
     }
     // L2-053: soru / plan / kayıt / değişiklik / olumsuzluk kararı tek yerde
     // (routeMessage); yalnız kayıt parçaları ayrıştırıcıya gider.

@@ -157,6 +157,51 @@ void main() {
     expect(yuzey.gunler, [_gun(-6)]);
   });
 
+  // A day somebody chose is a date, not a distance from today.
+  for (final once in [true, false]) {
+    testWidgets('tomorrow, chosen ${once ? 'before' : 'after'} the text was '
+        'begun, stays that date', (t) async {
+      await ac(t);
+      void sec() =>
+          kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(0));
+      if (once) sec();
+      await settleAsync(t);
+      await t.enterText(_girdi, '500 ml su içtim');
+      if (!once) sec();
+      await settleAsync(t);
+      gun.midnight(_gun(0));
+      await settleAsync(t);
+      await _gonder(t);
+      expect(_kartGunu(t), startsWith(nehirTr.dateTitle(_gun(0))));
+      await _onayla(t);
+      expect(yuzey.gunler, [_gun(0)]);
+    });
+  }
+
+  testWidgets('today, chosen before midnight, is the day the text was begun', (
+    t,
+  ) async {
+    await ac(t);
+    kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(-1));
+    await t.enterText(_girdi, '500 ml su içtim');
+    gun.midnight(_gun(0));
+    await settleAsync(t);
+    await _gonder(t);
+    expect(_kartGunu(t), nehirTr.dateTitle(_gun(-1)));
+  });
+
+  testWidgets('an older day chosen after midnight: "yesterday" is still read '
+      'from the day the text was begun', (t) async {
+    await ac(t);
+    await t.enterText(_girdi, 'dün 50 lira harcadım');
+    gun.midnight(_gun(0));
+    await settleAsync(t);
+    kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(-1));
+    await settleAsync(t);
+    await _gonder(t);
+    expect(_kartGunu(t), nehirTr.dateTitle(_gun(-2)));
+  });
+
   group('the journal box at the end of the day:', () {
     final kutu = find.byKey(const ValueKey('nehir-gunluk-girdi'));
     final gunSatiri = find.byKey(const ValueKey('nehir-gunluk-gun'));

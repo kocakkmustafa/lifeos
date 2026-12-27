@@ -93,6 +93,7 @@ final appDayProvider = NotifierProvider<AppDay, DateTime>(AppDay.new);
 /// along. Kept as year, month and day, so a time zone does not shift it.
 class ChosenDay {
   (int, int, int)? _chosen;
+  (int, int, int)? _picked;
 
   /// What to show, when [current] is the one that holds today.
   DateTime resolve(DateTime current) {
@@ -105,6 +106,11 @@ class ChosenDay {
   }
 
   void choose(DateTime day, {required DateTime current}) {
-    _chosen = day == current ? null : (day.year, day.month, day.day);
+    _picked = (day.year, day.month, day.day);
+    _chosen = day == current ? null : _picked;
   }
+
+  /// Whether [day] itself was the last choice: a tomorrow chosen before
+  /// midnight still is after it, a today somebody only went along to is not.
+  bool picked(DateTime day) => _picked == (day.year, day.month, day.day);
 }
