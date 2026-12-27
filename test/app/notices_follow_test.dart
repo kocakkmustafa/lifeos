@@ -29,6 +29,7 @@ import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/routine_writes.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/domain/compute/notice_budget.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -207,8 +208,11 @@ void main() {
           ),
           (_) {},
         );
-    await container.read(noticesFollowProvider).onReturn();
+    for (var i = 0; i < 100 && zones().isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
     expect(zones(), {'Asia/Tokyo'});
+    await container.read(noticesFollowProvider).onReturn();
   });
 
   test('a new zone keeps the off switch and a press that waits', () async {
@@ -441,10 +445,7 @@ void main() {
     test('the system refuses the new plan: the old one stays', () async {
       zone = 'Asia/Tokyo';
       refuses = true;
-      await expectLater(
-        AwesomeRoutineNotificationService.movePlanned(),
-        throwsA(anything),
-      );
+      await AwesomeRoutineNotificationService.movePlanned();
       expect(held.keys, containsAll([id, bill]));
       expect(schedule(id)['timeZone'], 'Europe/Istanbul');
     });
@@ -462,28 +463,106 @@ void main() {
     });
   });
 
-  test('"Done" on a reminder of the old clock, pressed after the new plan: '
-      'its own day', () async {
-    final prefs = await SharedPreferences.getInstance();
-    final changed = DateTime.utc(2027, 1, 6, 13, 30);
-    await NoticeStore.setPlanOffset(
-      prefs,
-      const Duration(hours: 9),
-      now: changed.subtract(const Duration(days: 5)),
-    );
-    await NoticeStore.setPlanOffset(prefs, Duration.zero, now: changed);
-    await NoticeStore.addDone(
-      prefs,
-      id,
-      changed.add(const Duration(minutes: 10)),
-    );
-    final press = NoticeStore.done(prefs).single;
-    expect(press.before!.at, DateTime(2027, 1, 6, 22, 40));
-    expect(press.before!.minutesAgo, 10);
-    await NoticeStore.dropDone(prefs, press.key);
-    // A day later only the new clock counts.
-    await NoticeStore.addDone(prefs, id, changed.add(const Duration(days: 1)));
-    expect(NoticeStore.done(prefs).single.before, isNull);
+  group('"Done" pressed on a reminder that came by another clock:', () {
+    /// The day the log gets: planned by [clocks] (zone, offset, from) in turn,
+    /// the reminder is set for [reminder], pressed at [pressed] (UTC).
+    Future<DateTime> dayOf(
+      List<(String, int, DateTime)> clocks,
+      String reminder,
+      DateTime pressed,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      for (final (zone, hours, from) in clocks) {
+        await NoticeStore.setPlanOffset(
+          prefs,
+          Duration(hours: hours),
+          zone: zone,
+          now: from,
+        );
+      }
+      await NoticeStore.addDone(prefs, id, pressed);
+      final press = NoticeStore.done(prefs).single;
+      return reminderDayOf(
+        press.pressed,
+        press.planned,
+        reminder,
+        clocks: press.clocks,
+      );
+    }
+
+    final long = DateTime.utc(2026, 12, 1);
+
+    test('west after it came', () async {
+      expect(
+        await dayOf(
+          [
+            ('Asia/Tokyo', 9, long),
+            ('Europe/London', 0, DateTime.utc(2027, 1, 6, 13, 30)),
+          ],
+          '21:00',
+          DateTime.utc(2027, 1, 6, 13, 40),
+        ),
+        DateTime(2027, 1, 6),
+      );
+    });
+
+    test('there and back over a border', () async {
+      expect(
+        await dayOf(
+          [
+            ('Europe/Istanbul', 3, long),
+            ('Europe/Sofia', 2, DateTime.utc(2027, 1, 6, 5, 20)),
+            ('Europe/Istanbul', 3, DateTime.utc(2027, 1, 6, 5, 45)),
+          ],
+          '08:00',
+          DateTime.utc(2027, 1, 6, 5, 50),
+        ),
+        DateTime(2027, 1, 6),
+      );
+    });
+
+    test('two flights', () async {
+      expect(
+        await dayOf(
+          [
+            ('Asia/Tokyo', 9, long),
+            ('Asia/Dubai', 4, DateTime.utc(2027, 1, 7, 0, 30)),
+            ('Europe/London', 0, DateTime.utc(2027, 1, 7, 3)),
+          ],
+          '08:00',
+          DateTime.utc(2027, 1, 7, 3, 10),
+        ),
+        DateTime(2027, 1, 7),
+      );
+    });
+
+    test('summer time began in the night: the same zone', () async {
+      expect(
+        await dayOf(
+          [
+            ('Europe/Berlin', 1, long),
+            ('Europe/Berlin', 2, DateTime.utc(2027, 3, 28, 6, 20)),
+          ],
+          '08:00',
+          DateTime.utc(2027, 3, 28, 6, 40),
+        ),
+        DateTime(2027, 3, 28),
+      );
+    });
+
+    test('one that came by the new clock counts by it', () async {
+      expect(
+        await dayOf(
+          [
+            ('Asia/Tokyo', 9, long),
+            ('Europe/London', 0, DateTime.utc(2027, 1, 6, 13, 30)),
+          ],
+          '21:00',
+          DateTime.utc(2027, 1, 7, 8),
+        ),
+        DateTime(2027, 1, 6),
+      );
+    });
   });
 
   test('a due date told at nine is not told again where it is not nine '

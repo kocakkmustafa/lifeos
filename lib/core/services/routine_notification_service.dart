@@ -372,7 +372,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     if (zone == null) return;
     final prefs = await SharedPreferences.getInstance();
     final now = clock();
-    for (final n in await AwesomeNotifications().listScheduledNotifications()) {
+    final held = await AwesomeNotifications().listScheduledNotifications();
+    // First what is remembered: cut in between, no bill counts as told.
+    await NoticeStore.toNewClock(prefs, now: now);
+    for (final n in held) {
       final id = n.content?.id;
       final plan = n.schedule;
       if (id == null || plan is! NotificationCalendar) continue;
@@ -391,14 +394,17 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         continue;
       }
       // The same number replaces the old plan; if it fails, that one stays.
-      await AwesomeNotifications().createNotification(
-        content: n.content!,
-        schedule: plan..timeZone = zone,
-        actionButtons: n.actionButtons,
-      );
+      try {
+        await AwesomeNotifications().createNotification(
+          content: n.content!,
+          schedule: plan..timeZone = zone,
+          actionButtons: n.actionButtons,
+        );
+      } catch (e) {
+        _log.warning('a plan stays on the old clock: ${e.runtimeType}');
+      }
     }
-    await NoticeStore.toNewClock(prefs, now: now);
-    await NoticeStore.setPlanOffset(prefs, offsetOf(now), now: now);
+    await NoticeStore.setPlanOffset(prefs, offsetOf(now), zone: zone, now: now);
   }
 
   @override
@@ -556,7 +562,12 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     await _readZone();
     // Every invitation chooses anew below, in the order of this method.
     await NoticeStore.forgetPlanned(prefs, now: clock());
-    await NoticeStore.setPlanOffset(prefs, offsetOf(clock()), now: clock());
+    await NoticeStore.setPlanOffset(
+      prefs,
+      offsetOf(clock()),
+      zone: AwesomeNotifications.localTimeZoneIdentifier,
+      now: clock(),
+    );
 
     final rows = await _db.selectOwn(_db.routines).get();
     int scheduled = 0;

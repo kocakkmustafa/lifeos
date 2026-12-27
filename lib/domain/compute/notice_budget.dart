@@ -73,19 +73,22 @@ DateTime? invitationTime(
   return null;
 }
 
+/// Offset in minutes the reminders were planned by, from this moment on.
+typedef PlanClock = ({int offset, DateTime from});
+
 /// The local day a press on "Done" belongs to: the day the reminder of
 /// [reminder] (`HH:mm`, every day) last came before [pressed]. A press after
 /// midnight on last evening's reminder is last evening's. [planned] is the
 /// same moment by the clock the reminder was planned in; after a journey the
-/// reading that lies nearer behind the reminder counts. [before]: the same
-/// moment by the clock everything was planned in until so many minutes ago; it
-/// counts when no reminder came by the new plan yet. Without a readable time:
-/// the day of the press.
+/// reading that lies nearer behind the reminder counts. Without a readable
+/// time: the day of the press. [clocks]: what the reminders were planned by
+/// lately, newest first, when that changed; then the day follows from when the
+/// reminder really came.
 DateTime reminderDayOf(
   DateTime pressed,
   DateTime planned,
   String? reminder, {
-  ({DateTime at, int minutesAgo})? before,
+  List<PlanClock> clocks = const [],
 }) {
   final parts = reminder?.split(':') ?? const <String>[];
   final h = parts.length == 2 ? int.tryParse(parts[0]) : null;
@@ -94,8 +97,24 @@ DateTime reminderDayOf(
     return DateTime(pressed.year, pressed.month, pressed.day);
   }
   int since(DateTime d) => (d.hour * 60 + d.minute - h * 60 - m) % 1440;
-  var by = since(planned) < since(pressed) ? planned : pressed;
-  if (before != null && since(by) >= before.minutesAgo) by = before.at;
+  // Each clock ruled from its start to the start of the next one.
+  var until = pressed.toUtc();
+  for (final clock in clocks) {
+    final there = until.add(Duration(minutes: clock.offset));
+    final came = there.subtract(
+      Duration(
+        minutes: since(there),
+        seconds: there.second,
+        milliseconds: there.millisecond,
+      ),
+    );
+    final at = came.subtract(Duration(minutes: clock.offset));
+    if (at.isAfter(clock.from)) {
+      return DateTime(came.year, came.month, came.day);
+    }
+    until = clock.from;
+  }
+  final by = since(planned) < since(pressed) ? planned : pressed;
   final early = by.hour * 60 + by.minute < h * 60 + m;
   return DateTime(by.year, by.month, by.day - (early ? 1 : 0));
 }

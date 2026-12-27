@@ -24,6 +24,8 @@ class ZoneChangedReceiver : BroadcastReceiver() {
             it.invokeMethod("changed", null)
             return
         }
+        // Two changes in a row: the newer zone counts.
+        endOwn?.invoke()
         val app = context.applicationContext
         val pending = goAsync()
         val main = Handler(Looper.getMainLooper())
@@ -32,9 +34,11 @@ class ZoneChangedReceiver : BroadcastReceiver() {
         fun end() {
             if (over) return
             over = true
+            endOwn = null
             engine?.destroy()
             pending.finish()
         }
+        endOwn = { end() }
         try {
             val loader = FlutterInjector.instance().flutterLoader()
             loader.startInitialization(app)
@@ -78,5 +82,8 @@ class ZoneChangedReceiver : BroadcastReceiver() {
 
         /** Set while the app has an engine; used on the main thread only. */
         var openApp: MethodChannel? = null
+
+        /** Ends the engine of its own; the app that opens plans by itself. */
+        var endOwn: (() -> Unit)? = null
     }
 }

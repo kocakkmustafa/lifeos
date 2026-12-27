@@ -61,6 +61,14 @@ void main() {
       lessThan(receiver.indexOf('goAsync()')),
     );
     final activity = File('$_kt/MainActivity.kt').readAsStringSync();
-    expect(activity, contains('ZoneChangedReceiver.openApp = null'));
+    expect(
+      activity,
+      contains('if (ZoneChangedReceiver.openApp === zoneChannel)'),
+    );
+    expect(
+      activity.indexOf('ZoneChangedReceiver.endOwn?.invoke()'),
+      allOf(isNonNegative, lessThan(activity.indexOf('super.onCreate('))),
+      reason: 'the engine of its own is gone before the app has one',
+    );
   });
 }

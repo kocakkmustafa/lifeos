@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/domain/compute/notice_budget.dart' show PlanClock;
+
 /// One notice of the app's own, planned or come.
 typedef PlannedNotice = ({int id, DateTime at, int instant, bool come});
 
@@ -12,7 +14,7 @@ abstract final class NoticeStore {
   static const _timesKey = 'notice.times';
   static const _toldKey = 'notice.told';
   static const _offsetKey = 'notice.offset';
-  static const _offsetBeforeKey = 'notice.offsetBefore';
+  static const _clocksKey = 'notice.clocks';
   static const _donePrefix = 'notice.done.';
 
   /// A press nobody could write is given up after this time.
@@ -144,24 +146,53 @@ abstract final class NoticeStore {
   ).toIso8601String();
 
   /// Offset of the zone the reminders are planned in: after a journey they
-  /// come by the old clock until they are planned again. The one before stays
-  /// with the moment of the change: a notice of then may still be on the
-  /// screen.
+  /// come by the old clock until they are planned again. The clocks of the last
+  /// two days stay, newest first: a notice of then may still be on the screen.
+  /// Summer time in the same [zone] is no other clock: the system follows it.
   static Future<void> setPlanOffset(
     SharedPreferences prefs,
     Duration offset, {
+    required String zone,
     required DateTime now,
   }) async {
+    final ms = now.millisecondsSinceEpoch;
     final was = prefs.getInt(_offsetKey);
-    if (was == offset.inMinutes) return;
-    if (was != null) {
-      await prefs.setString(
-        _offsetBeforeKey,
-        '$was|${now.millisecondsSinceEpoch}',
-      );
+    var clocks = _clocks(prefs);
+    if (clocks.isEmpty) {
+      // From before this was kept: the zone is not known.
+      clocks = [(offset: was ?? offset.inMinutes, from: 0, zone: '')];
     }
+    final (offset: before, from: _, zone: name) = clocks.first;
+    if (name == zone || (name.isEmpty && before == offset.inMinutes)) {
+      clocks[0] = (
+        offset: offset.inMinutes,
+        from: clocks.first.from,
+        zone: zone,
+      );
+    } else {
+      clocks.insert(0, (offset: offset.inMinutes, from: ms, zone: zone));
+    }
+    final kept = <String>[];
+    for (final c in clocks.take(12)) {
+      kept.add('${c.offset}|${c.from}|${c.zone}');
+      // What ended before that is never asked for.
+      if (ms - c.from > 2 * Duration.millisecondsPerDay) break;
+    }
+    await prefs.setStringList(_clocksKey, kept);
     await prefs.setInt(_offsetKey, offset.inMinutes);
   }
+
+  static List<({int offset, int from, String zone})> _clocks(
+    SharedPreferences prefs,
+  ) => [
+    for (final line in prefs.getStringList(_clocksKey) ?? const <String>[])
+      if (line.split('|') case [final offset, final from, final zone])
+        if ((int.tryParse(offset), int.tryParse(from)) case (
+          final int offset,
+          final int from,
+        ))
+          (offset: offset, from: from, zone: zone),
+  ];
 
   /// The clock changed and the system was told to keep every planned notice
   /// at its hour on the new one: the moments follow. What that hour has
@@ -206,39 +237,26 @@ abstract final class NoticeStore {
   ) {
     final offset = prefs.getInt(_offsetKey) ?? pressed.timeZoneOffset.inMinutes;
     final planned = pressed.toUtc().add(Duration(minutes: offset));
-    var before = '';
-    if ((prefs.getString(_offsetBeforeKey) ?? '').split('|') case [
-      final a,
-      final b,
-    ]) {
-      if ((int.tryParse(a), int.tryParse(b)) case (
-        final int was,
-        final int changed,
-      )) {
-        final ago = (pressed.millisecondsSinceEpoch - changed) ~/ 60000;
-        // A day later every reminder has come by the new clock.
-        if (ago < Duration.minutesPerDay) {
-          final at = pressed.toUtc().add(Duration(minutes: was));
-          before = '|${_wall(at)}|$ago';
-        }
-      }
-    }
+    final clocks = _clocks(prefs);
+    final lately = clocks.length < 2
+        ? ''
+        : '|${clocks.map((c) => '${c.offset},${c.from}').join(';')}';
     return prefs.setString(
       '$_donePrefix$id.${pressed.millisecondsSinceEpoch}',
-      '${_wall(pressed)}|${_wall(planned)}$before',
+      '${_wall(pressed)}|${_wall(planned)}$lately',
     );
   }
 
   /// Presses not written yet: `pressed` by the clock of the person,
-  /// `planned` by the clock the reminder was planned in, `before` by the one
-  /// everything was planned in until so many minutes before the press.
+  /// `planned` by the clock the reminder was planned in, `clocks` what the
+  /// reminders were planned by lately when that changed, newest first.
   static List<
     ({
       String key,
       int id,
       DateTime pressed,
       DateTime planned,
-      ({DateTime at, int minutesAgo})? before,
+      List<PlanClock> clocks,
     })
   >
   done(SharedPreferences prefs) => [
@@ -258,19 +276,21 @@ abstract final class NoticeStore {
               id: id,
               pressed: pressed,
               planned: planned,
-              before: switch (more) {
-                [final at, final ago] => switch ((
-                  DateTime.tryParse(at),
-                  int.tryParse(ago),
-                )) {
-                  (final DateTime at, final int ago) => (
-                    at: at,
-                    minutesAgo: ago,
-                  ),
-                  _ => null,
-                },
-                _ => null,
-              },
+              clocks: [
+                for (final c in more.expand((m) => m.split(';')))
+                  if (c.split(',') case [final offset, final from])
+                    if ((int.tryParse(offset), int.tryParse(from)) case (
+                      final int offset,
+                      final int from,
+                    ))
+                      (
+                        offset: offset,
+                        from: DateTime.fromMillisecondsSinceEpoch(
+                          from,
+                          isUtc: true,
+                        ),
+                      ),
+              ],
             ),
   ];
 
