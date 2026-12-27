@@ -44,7 +44,8 @@ class StoryCommit {
        _origins = origins ?? (() => StoryOriginStores.current);
 
   /// L2-063: where each saved record came from (null = not kept). A failure
-  /// of this store never changes the answer of a write or an undo.
+  /// of this store never changes the answer of a write or an undo; a link
+  /// that could not be kept is said on the saved item ([StripItem.linkLost]).
   final StoryOriginStore? Function() _origins;
 
   /// Reads the journal: an undo row exists for this journal id. A repeated
@@ -146,14 +147,14 @@ class StoryCommit {
     // restart cannot rebuild their choices); an entry of an earlier write of
     // this key stays. Any answer without a record takes it back.
     final planned = storyJournalId(writeKey);
-    final added = await _remember(
+    final entry = await _remember(
       owner,
       item.copyWith(journalId: planned),
       recordId: recordId,
       onlyIfMissing: true,
     );
     Future<void> takeBack() async {
-      if (added) await _forget(owner, planned);
+      if (entry == _Entry.added) await _forget(owner, planned);
     }
 
     final r = await kind.writer.write(
@@ -190,17 +191,22 @@ class StoryCommit {
               : StripNote.none,
         );
         await _settle(kind, owner, p);
-        if (jid != planned) {
-          // A gate with its own journal ids: the entry moves to that id.
-          await _remember(
+        var kept = entry;
+        if (jid != planned || kept == _Entry.missing) {
+          // A gate with its own journal ids: the entry moves to that id. One
+          // that could not be kept before the write is tried once more, from
+          // the item the person chose; an entry that stands is never replaced.
+          kept = await _remember(
             owner,
             saved,
             recordId: r.recordId ?? recordId,
             onlyIfMissing: true,
           );
-          await takeBack();
         }
-        return saved;
+        if (jid != planned) await takeBack();
+        return saved.copyWith(
+          linkLost: kept == _Entry.missing && _linkOf(p) != null,
+        );
       case StoryWriteStatus.noGate:
         await takeBack();
         return item.copyWith(note: StripNote.noGate);
@@ -251,37 +257,38 @@ class StoryCommit {
 
   /// Keeps the way back to the words of a saved [item] under its journal id.
   /// One entry per journal id; [onlyIfMissing] never replaces the entry of an
-  /// earlier write. True when this call added it.
-  Future<bool> _remember(
+  /// earlier write. A failure is the answer [_Entry.missing], never thrown.
+  Future<_Entry> _remember(
     String owner,
     StripItem item, {
     String? recordId,
     bool onlyIfMissing = false,
   }) async {
     final store = _origins(), jid = item.journalId;
-    if (store == null || jid == null) return false;
+    if (store == null || jid == null) return _Entry.missing;
     // Only into the scope signed in now: never a guest entry after a claim,
     // never an account that signed out meanwhile.
-    if (_activeOwner() != owner) return false;
-    final p = item.proposal;
+    if (_activeOwner() != owner) return _Entry.missing;
     try {
-      if (onlyIfMissing && await store.of(owner, jid) != null) return false;
-      if (_activeOwner() != owner) return false;
+      if (onlyIfMissing && await store.of(owner, jid) != null) {
+        return _Entry.stood;
+      }
+      if (_activeOwner() != owner) return _Entry.missing;
       await store.put(
         owner,
         jid,
-        originRefOf(
-          item,
-          entity: p is ExpenseProposal ? p.entityRef : null,
-          recordId: recordId,
-        ),
+        originRefOf(item, entity: _linkOf(item.proposal), recordId: recordId),
       );
-      return true;
+      return _Entry.added;
     } on Object {
       // Missing, never wrong: the write goes on without its entry.
-      return false;
+      return _Entry.missing;
     }
   }
+
+  /// The person, account, place or thing the record is linked to.
+  static EntityRef? _linkOf(Proposal p) =>
+      p is ExpenseProposal ? p.entityRef : null;
 
   /// Forgets the entry of an undone write; a failure is repaired by the next
   /// restore (it forgets every undone key it meets).
@@ -627,6 +634,10 @@ class StoryCommit {
     );
   }
 }
+
+/// The entry of a write in the origin store: put by this call, there from an
+/// earlier one, or not kept.
+enum _Entry { added, stood, missing }
 
 /// The owner of a restored [item]: the source read's owner for a source
 /// item, else the story's.
