@@ -3613,7 +3613,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthStringsPssBody =>
-      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“let\'s do PSS-10”。这不是诊断或医学解读。';
+      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“我们来做 PSS-10”。这不是诊断或医学解读。';
 
   @override
   String get healthStringsPssSafety =>
@@ -4178,7 +4178,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeGoalUnit => '单位';
 
   @override
-  String get lifeGoalUnitHint => 'km、\$、书…';
+  String get lifeGoalUnitHint => 'km、\$、本…';
 
   @override
   String get lifeGoalDeadline => '截止日期';
@@ -5852,7 +5852,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncBackupsIntro =>
-      '每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
 
   @override
   String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
@@ -9995,10 +9995,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAnalyticsNoPerformanceIssues => '未发现表现问题';
 
   @override
-  String get healthAnalyticsDeficiencyTitle => '营养缺乏检测';
+  String get healthAnalyticsDeficiencyTitle => '缺乏检测';
 
   @override
-  String get healthAnalyticsNoDeficiencies => '未发现营养缺乏';
+  String get healthAnalyticsNoDeficiencies => '未发现缺乏情况';
 
   @override
   String get healthAnalyticsInjuryTitle => '受伤预测';
@@ -11670,7 +11670,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightSystemStrainStep2 => '考虑安排休息日或主动恢复日';
 
   @override
-  String get healthInsightSystemStrainStep3 => '减少咖啡因和刺激性物质的摄入';
+  String get healthInsightSystemStrainStep3 => '减少咖啡因和其他兴奋性物质的摄入';
 
   @override
   String get healthInsightAutonomicTitle => '交感神经活动升高';
@@ -13588,7 +13588,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiReportIncludeAnswer => '附上回答内容';
 
   @override
-  String get aiReportEmailSubject => 'LifeOS AI 回答举报';
+  String get aiReportEmailSubject => 'LifeOS AI 回答报告';
 
   @override
   String aiReportNoMail(String email) {
@@ -23068,7 +23068,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthStringsPssBody =>
-      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“let\'s do PSS-10”。这不是诊断或医学解读。';
+      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“我们来做 PSS-10”。这不是诊断或医学解读。';
 
   @override
   String get healthStringsPssSafety =>
@@ -23633,7 +23633,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeGoalUnit => '单位';
 
   @override
-  String get lifeGoalUnitHint => 'km、\$、书…';
+  String get lifeGoalUnitHint => 'km、\$、本…';
 
   @override
   String get lifeGoalDeadline => '截止日期';
@@ -25307,7 +25307,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncBackupsIntro =>
-      '每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
 
   @override
   String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
@@ -29450,10 +29450,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthAnalyticsNoPerformanceIssues => '未发现表现问题';
 
   @override
-  String get healthAnalyticsDeficiencyTitle => '营养缺乏检测';
+  String get healthAnalyticsDeficiencyTitle => '缺乏检测';
 
   @override
-  String get healthAnalyticsNoDeficiencies => '未发现营养缺乏';
+  String get healthAnalyticsNoDeficiencies => '未发现缺乏情况';
 
   @override
   String get healthAnalyticsInjuryTitle => '受伤预测';
@@ -31125,7 +31125,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightSystemStrainStep2 => '考虑安排休息日或主动恢复日';
 
   @override
-  String get healthInsightSystemStrainStep3 => '减少咖啡因和刺激性物质的摄入';
+  String get healthInsightSystemStrainStep3 => '减少咖啡因和其他兴奋性物质的摄入';
 
   @override
   String get healthInsightAutonomicTitle => '交感神经活动升高';
@@ -33043,7 +33043,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiReportIncludeAnswer => '附上回答内容';
 
   @override
-  String get aiReportEmailSubject => 'LifeOS AI 回答举报';
+  String get aiReportEmailSubject => 'LifeOS AI 回答报告';
 
   @override
   String aiReportNoMail(String email) {

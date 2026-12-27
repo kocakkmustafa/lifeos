@@ -28373,7 +28373,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_3day.title': '推 / 拉 / 腿（3 天）',
     'ppl_6day.citation.0.finding': '每肌群每周 2 次增加力量，6 天 PPL 提供此频率。',
     'ppl_6day.citation.1.finding':
-        '67 项研究（2,058 人）：频率持续有益力量，对增肌的影响可忽略，起决定作用的是训练量。',
+        '67 项研究（2,058 人）：训练频率对力量有持续的益处，对增肌的影响可忽略，起决定作用的是训练量。',
     'ppl_6day.description': '每周两轮推、拉、腿，每肌群每周两次，高训练量，每次 45–90 分钟。',
     'ppl_6day.duration': '12–16 周',
     'ppl_6day.evidence.caveat': '高频只有恢复充足时才有帮助，决定增肌的主要因素是每周总组数。',
