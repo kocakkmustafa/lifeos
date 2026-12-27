@@ -130,7 +130,8 @@ void main() {
     expect(find.text(said), findsOneWidget);
     Navigator.of(t.element(find.text(said))).pop();
     await t.pumpAndSettle();
-    expect(box.read(dayEntryWordsProvider.exist), isFalse);
+    // ignore: deprecated_member_use, its successor is not in this version
+    expect(box.exists(dayEntryWordsProvider), isFalse);
     await close(t, box);
   });
 
