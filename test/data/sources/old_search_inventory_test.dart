@@ -392,6 +392,7 @@ const Map<String, String> kNotSearched = {
   'setting/memory_facts.last_purge_at': _exempt,
   'setting/mentor.notice.frequency': _exempt,
   'setting/mentor_persona_id': _exempt,
+  'setting/notice.clocks': _exempt,
   'setting/notice.done.<press>': _exempt,
   'setting/notice.off': _exempt,
   'setting/notice.offset': _exempt,

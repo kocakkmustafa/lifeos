@@ -41,6 +41,23 @@ Future<String?> readDeviceCountry({
   return countryOfNetwork(answer['network']) ?? countryOfZone(answer['zone']);
 }
 
+/// L2-104 — the time zone id the phone is in now, read on this call, or null
+/// when it does not say.
+Future<String?> readDeviceZone({
+  MethodChannel channel = kDeviceCountryChannel,
+  Duration timeout = const Duration(seconds: 1),
+}) async {
+  try {
+    final answer = await channel
+        .invokeMapMethod<String, Object?>('where')
+        .timeout(timeout);
+    final zone = answer?['zone'];
+    return zone is String && zone.trim().isNotEmpty ? zone.trim() : null;
+  } on Object {
+    return null;
+  }
+}
+
 final RegExp _iso = RegExp(r'^[A-Za-z]{2}$');
 
 /// The network's country as Android gives it (lower case), or null.

@@ -29,10 +29,12 @@ import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/routine_writes.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/domain/compute/notice_budget.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 const _channel = MethodChannel('awesome_notifications');
+const _device = MethodChannel('lifeos.device.country');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +46,9 @@ void main() {
   late List<MethodCall> calls;
   late bool allowed;
   late String zone;
+
+  /// The zone the notice plugin gives: on Android the one of the app's start.
+  late String pluginZone;
 
   List<int> planned() => [
     for (final c in calls)
@@ -81,7 +86,9 @@ void main() {
     );
     calls = [];
     allowed = true;
-    zone = 'Europe/Istanbul';
+    zone = pluginZone = 'Europe/Istanbul';
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_device, (_) async => {'zone': zone});
     AwesomeNotificationsPlatform.operatingSystem = 'ios';
     AwesomeNotificationsPlatform.resetInstance();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -89,7 +96,7 @@ void main() {
           calls.add(call);
           return switch (call.method) {
             'isNotificationAllowed' => allowed,
-            'getLocalTimeZoneIdentifier' => zone,
+            'getLocalTimeZoneIdentifier' => pluginZone,
             _ => true,
           };
         });
@@ -105,6 +112,8 @@ void main() {
     AwesomeRoutineNotificationService.clock = DateTime.now;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_device, null);
     AwesomeNotificationsPlatform.operatingSystem = realSystem;
     AwesomeNotificationsPlatform.resetInstance();
     JournaledWriters.current = null;
@@ -150,16 +159,84 @@ void main() {
     expect(planned(), isEmpty);
   });
 
-  test('a new time zone: planned again in it', () async {
+  Set<Object?> zones() => {
+    for (final c in calls)
+      if (c.method == 'createNewNotification')
+        ((c.arguments as Map)['schedule'] as Map)['timeZone'],
+  };
+
+  test('a new time zone while the app lives: planned again in it, once, '
+      'though the plugin still gives the old one', () async {
     final follow = await started();
+    for (final there in ['Europe/London', 'Asia/Tokyo']) {
+      zone = there;
+      calls.clear();
+      await follow.onReturn();
+      expect(zones(), {there});
+      expect(planned().where((n) => n == id).toSet(), {id});
+      calls.clear();
+      await follow.onReturn();
+      expect(planned(), isEmpty, reason: 'once');
+    }
+  });
+
+  test('summer time begins: planned again, once', () async {
+    addTearDown(
+      () =>
+          AwesomeRoutineNotificationService.offsetOf = (d) => d.timeZoneOffset,
+    );
+    var offset = const Duration(hours: 1);
+    AwesomeRoutineNotificationService.offsetOf = (_) => offset;
+    final follow = await started();
+    offset = const Duration(hours: 2);
+    await follow.onReturn();
+    expect(planned(), contains(id));
+    calls.clear();
+    await follow.onReturn();
+    expect(planned(), isEmpty);
+  });
+
+  test('the system tells the open app of a new zone: planned again without '
+      'a return', () async {
+    await started();
+    zone = 'Asia/Tokyo';
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          'lifeos.notice.zone',
+          const StandardMethodCodec().encodeMethodCall(
+            const MethodCall('changed'),
+          ),
+          (_) {},
+        );
+    for (var i = 0; i < 100 && zones().isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(zones(), {'Asia/Tokyo'});
+    await container.read(noticesFollowProvider).onReturn();
+  });
+
+  test('a new zone keeps the off switch and a press that waits', () async {
+    final follow = await started();
+    final prefs = await SharedPreferences.getInstance();
+    ScopeService.setCurrentUserId('person-b');
+    await follow.onReturn();
+    await press(DateTime.now());
+    await NoticeStore.setOff(prefs, off: true);
+    calls.clear();
     zone = 'Asia/Tokyo';
     await follow.onReturn();
-    final zones = {
-      for (final c in calls)
-        if (c.method == 'createNewNotification')
-          ((c.arguments as Map)['schedule'] as Map)['timeZone'],
-    };
-    expect(zones, {'Asia/Tokyo'});
+    expect(planned(), isEmpty);
+    expect(NoticeStore.isOff(prefs), isTrue);
+    expect(NoticeStore.done(prefs), hasLength(1));
+  });
+
+  test('the phone does not give its zone: the one of the plugin', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_device, null);
+    final follow = await started();
+    pluginZone = 'Asia/Tokyo';
+    await follow.onReturn();
+    expect(zones(), {'Asia/Tokyo'});
   });
 
   test('off cancels everything and nothing plans again; on plans at '
@@ -274,6 +351,267 @@ void main() {
     expect((await plan())[bill], DateTime(2027, 1, 7, 9));
     await replanAt(DateTime(2027, 1, 7, 10));
     expect((await plan())[bill], DateTime(2027, 1, 20, 9));
+  });
+
+  group('the zone changes while the app is closed:', () {
+    /// What the system holds: every plan by its number, the last one counts.
+    late Map<int, Map<Object?, Object?>> held;
+    bool refuses = false;
+
+    setUp(() async {
+      held = {};
+      refuses = false;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_channel, (call) async {
+            calls.add(call);
+            switch (call.method) {
+              case 'createNewNotification':
+                if (refuses) throw PlatformException(code: 'x');
+                final n = call.arguments as Map<Object?, Object?>;
+                held[(n['content']! as Map)['id'] as int] = n;
+              case 'cancelSchedule' || 'cancelNotification':
+                held.remove(call.arguments);
+              case 'listAllSchedules':
+                return held.values.toList();
+              case 'getLocalTimeZoneIdentifier':
+                return pluginZone;
+            }
+            return true;
+          });
+      await bills(['2027-01-07']);
+      await replanAt(wednesday);
+      calls.clear();
+    });
+
+    Map<Object?, Object?> schedule(int n) => held[n]!['schedule']! as Map;
+
+    test('every plan keeps its hour on the new clock, its texts and its '
+        'button', () async {
+      final before = {...held};
+      expect(before.keys, containsAll([id, bill]));
+      zone = 'Asia/Tokyo';
+      await AwesomeRoutineNotificationService.movePlanned();
+      expect(held.keys.toSet(), before.keys.toSet());
+      for (final n in held.keys) {
+        expect(schedule(n)['timeZone'], 'Asia/Tokyo');
+        for (final part in ['year', 'month', 'day', 'hour', 'minute']) {
+          final was = before[n]!['schedule']! as Map;
+          expect(schedule(n)[part], was[part], reason: '$n $part');
+        }
+        for (final part in ['title', 'body', 'channelKey']) {
+          expect(
+            (held[n]!['content']! as Map)[part],
+            (before[n]!['content']! as Map)[part],
+          );
+        }
+      }
+      expect(
+        ((held[id]!['actionButtons']! as List).single as Map)['key'],
+        kReminderDoneKey,
+      );
+      // A second call finds nothing to do.
+      calls.clear();
+      await AwesomeRoutineNotificationService.movePlanned();
+      expect(planned(), isEmpty);
+    });
+
+    test('a single one whose hour has passed there is not sent late, and '
+        'its bill is not taken as told', () async {
+      zone = 'Asia/Tokyo';
+      AwesomeRoutineNotificationService.clock = () => DateTime(2027, 1, 7, 10);
+      // Planned for a moment that is still to come by the old clock.
+      final prefs = await SharedPreferences.getInstance();
+      final later = DateTime(2027, 1, 7, 15).millisecondsSinceEpoch;
+      for (final key in ['notice.told', 'notice.times']) {
+        await prefs.setStringList(key, [
+          for (final line in prefs.getStringList(key)!)
+            if (key == 'notice.told' || line.startsWith('$bill|'))
+              '${line.substring(0, line.lastIndexOf('|'))}|$later'
+            else
+              line,
+        ]);
+      }
+      await AwesomeRoutineNotificationService.movePlanned();
+      expect(held.keys, isNot(contains(bill)));
+      expect(held.keys, contains(id), reason: 'the daily one goes on');
+      expect((await plan())[bill], isNull);
+      AwesomeRoutineNotificationService.clock = () => DateTime(2027, 1, 7, 16);
+      expect(
+        NoticeStore.told(prefs, now: AwesomeRoutineNotificationService.clock()),
+        isEmpty,
+      );
+    });
+
+    test('the system refuses the new plan: the old one stays', () async {
+      zone = 'Asia/Tokyo';
+      refuses = true;
+      await AwesomeRoutineNotificationService.movePlanned();
+      expect(held.keys, containsAll([id, bill]));
+      expect(schedule(id)['timeZone'], 'Europe/Istanbul');
+    });
+
+    test('switched off, or the zone is not known: nothing is done', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await NoticeStore.setOff(prefs, off: true);
+      zone = 'Asia/Tokyo';
+      await AwesomeRoutineNotificationService.movePlanned();
+      await NoticeStore.setOff(prefs, off: false);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_device, null);
+      await AwesomeRoutineNotificationService.movePlanned();
+      expect(planned(), isEmpty);
+    });
+  });
+
+  group('"Done" pressed on a reminder that came by another clock:', () {
+    /// The day the log gets: planned by [clocks] (zone, offset, from) in turn,
+    /// the reminder is set for [reminder], pressed at [pressed] (UTC).
+    Future<DateTime> dayOf(
+      List<(String, int, DateTime)> clocks,
+      String reminder,
+      DateTime pressed,
+    ) async {
+      final prefs = await SharedPreferences.getInstance();
+      for (final (zone, hours, from) in clocks) {
+        await NoticeStore.setPlanOffset(
+          prefs,
+          Duration(hours: hours),
+          zone: zone,
+          now: from,
+        );
+      }
+      await NoticeStore.addDone(prefs, id, pressed);
+      final press = NoticeStore.done(prefs).single;
+      return reminderDayOf(
+        press.pressed,
+        press.planned,
+        reminder,
+        clocks: press.clocks,
+      );
+    }
+
+    final long = DateTime.utc(2026, 12, 1);
+
+    test('west after it came', () async {
+      expect(
+        await dayOf(
+          [
+            ('Asia/Tokyo', 9, long),
+            ('Europe/London', 0, DateTime.utc(2027, 1, 6, 13, 30)),
+          ],
+          '21:00',
+          DateTime.utc(2027, 1, 6, 13, 40),
+        ),
+        DateTime(2027, 1, 6),
+      );
+    });
+
+    test('there and back over a border', () async {
+      expect(
+        await dayOf(
+          [
+            ('Europe/Istanbul', 3, long),
+            ('Europe/Sofia', 2, DateTime.utc(2027, 1, 6, 5, 20)),
+            ('Europe/Istanbul', 3, DateTime.utc(2027, 1, 6, 5, 45)),
+          ],
+          '08:00',
+          DateTime.utc(2027, 1, 6, 5, 50),
+        ),
+        DateTime(2027, 1, 6),
+      );
+    });
+
+    test('two flights', () async {
+      expect(
+        await dayOf(
+          [
+            ('Asia/Tokyo', 9, long),
+            ('Asia/Dubai', 4, DateTime.utc(2027, 1, 7, 0, 30)),
+            ('Europe/London', 0, DateTime.utc(2027, 1, 7, 3)),
+          ],
+          '08:00',
+          DateTime.utc(2027, 1, 7, 3, 10),
+        ),
+        DateTime(2027, 1, 7),
+      );
+    });
+
+    test('summer time began in the night: the same zone', () async {
+      expect(
+        await dayOf(
+          [
+            ('Europe/Berlin', 1, long),
+            ('Europe/Berlin', 2, DateTime.utc(2027, 3, 28, 6, 20)),
+          ],
+          '08:00',
+          DateTime.utc(2027, 3, 28, 6, 40),
+        ),
+        DateTime(2027, 3, 28),
+      );
+    });
+
+    test('one that came by the new clock counts by it', () async {
+      expect(
+        await dayOf(
+          [
+            ('Asia/Tokyo', 9, long),
+            ('Europe/London', 0, DateTime.utc(2027, 1, 6, 13, 30)),
+          ],
+          '21:00',
+          DateTime.utc(2027, 1, 7, 8),
+        ),
+        DateTime(2027, 1, 6),
+      );
+    });
+  });
+
+  test('a due date told at nine is not told again where it is not nine '
+      'yet', () async {
+    await db
+        .into(db.physicalAssets)
+        .insert(
+          PhysicalAssetsCompanion.insert(
+            id: 'asset-1',
+            name: 'Bike',
+            warrantyUntil: const Value('2027-01-07'),
+            createdAt: wednesday,
+            updatedAt: wednesday,
+          ),
+        );
+    await db.customStatement(
+      "UPDATE physical_assets SET owner_ref = "
+      "(SELECT owner_ref FROM routines WHERE id = 'rtn-x')",
+    );
+    await replanAt(wednesday);
+    expect((await plan())[asset], DateTime(2027, 1, 7, 9));
+    final west = DateTime(2027, 1, 7, 3);
+    final prefs = await SharedPreferences.getInstance();
+    final came = west.subtract(const Duration(hours: 1));
+    await prefs.setStringList('notice.times', [
+      '$asset|2027-01-07T09:00:00.000|${came.millisecondsSinceEpoch}',
+    ]);
+    await replanAt(west);
+    expect((await plan())[asset], isNull);
+  });
+
+  test('a bill told at nine is not told again where it is not nine '
+      'yet', () async {
+    await bills(['2027-01-07']);
+    await replanAt(wednesday);
+    expect((await plan())[bill], DateTime(2027, 1, 7, 9));
+    // Told in the east; in the west the same morning is still to come.
+    final prefs = await SharedPreferences.getInstance();
+    final west = DateTime(2027, 1, 7, 3);
+    final came = west.subtract(const Duration(hours: 1));
+    for (final key in ['notice.told', 'notice.times']) {
+      await prefs.setStringList(key, [
+        for (final line in prefs.getStringList(key)!)
+          '${line.substring(0, line.lastIndexOf('|'))}|'
+              '${came.millisecondsSinceEpoch}',
+      ]);
+    }
+    await replanAt(west);
+    expect((await plan())[bill], isNull);
   });
 
   test('opened before nine every day: an unpaid bill still comes', () async {
@@ -601,6 +939,47 @@ void main() {
     ScopeService.setCurrentUserId('person-a');
     await follow.onReturn();
     expect(await logs(), hasLength(1));
+  });
+
+  test('settings of another phone say this zone was already planned: '
+      'everything is planned all the same', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('notice.clocks', ['180|0|$zone']);
+    await prefs.setInt('notice.offset', 180);
+    final notices = container.read(routineNotificationServiceProvider);
+    await notices.rehydrateAll();
+    expect(planned(), contains(id));
+    expect(zones(), {zone});
+  });
+
+  test('the clocks of a journey: only the zone of now by its name; they stay '
+      'when an account leaves and go with a full erasure', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final now = DateTime.now();
+    for (final (i, there) in ['Europe/Oslo', 'Asia/Tokyo'].indexed) {
+      await NoticeStore.setPlanOffset(
+        prefs,
+        Duration(hours: 1 + 8 * i),
+        zone: there,
+        now: now.add(Duration(minutes: i)),
+      );
+    }
+    List<String>? kept() => prefs.getStringList('notice.clocks');
+    expect(kept(), hasLength(2));
+    expect(kept()!.first, endsWith('|Asia/Tokyo'));
+    expect(kept()!.join(), isNot(contains('Oslo')));
+    // The way back is a change again, not the clock of before.
+    await NoticeStore.setPlanOffset(
+      prefs,
+      const Duration(hours: 1),
+      zone: 'Europe/Oslo',
+      now: now.add(const Duration(minutes: 5)),
+    );
+    expect(kept(), hasLength(3));
+    await container.read(routineNotificationServiceProvider).cancelAll();
+    expect(kept(), hasLength(3));
+    await AwesomeRoutineNotificationService.cancelEverything();
+    expect(kept(), isNull);
   });
 
   test('a full erasure takes the store with it', () async {
