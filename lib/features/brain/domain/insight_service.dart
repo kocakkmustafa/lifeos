@@ -205,7 +205,25 @@ class BrainInsightService {
     for (final kind in metricKinds) {
       seriesByKind[kind] = await _series.dailySeries(kind);
     }
+    return scanSeries(
+      metricKinds,
+      seriesByKind,
+      minN: minN,
+      domains: domains,
+      maxPending: maxPending,
+    );
+  }
 
+  /// L2-222: the calculation of [scanV2] alone, on series already read. Pure
+  /// and without a repository, so it can run in a background isolate.
+  /// [seriesByKind] holds a series for every kind of [metricKinds].
+  static InsightScan scanSeries(
+    List<String> metricKinds,
+    Map<String, Map<String, double>> seriesByKind, {
+    int minN = 5,
+    Map<String, LifeDomain> domains = const {},
+    int maxPending = 3,
+  }) {
     // L2-222: day keys are read once per series, not once per test.
     final daysByKind = {
       for (final e in seriesByKind.entries) e.key: DaySeries.of(e.value),

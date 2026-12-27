@@ -19,6 +19,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/insight_scan_runner.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart' show BrainSession;
 import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
@@ -111,6 +113,7 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   ref,
 ) async {
   final repo = ref.watch(brainRepositoryProvider);
+  final session = ref.watch(brainSessionProvider);
   final cells = await repo.queryCells(family: CellFamily.measurement);
 
   final kinds = <String>{...kTrackedMetricKinds};
@@ -144,12 +147,19 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
     series[kind] = [for (final d in days) dayMap[d]!];
   });
 
-  final scan = await BrainInsightService(
-    repo,
-    series: FixedInsightSeriesSource(byKindDay),
-  ).scanV2(kinds.toList(), domains: domains);
+  // L2-222: the calculation does not hold up the screen.
+  final scan = await ref.read(insightScanRunnerProvider)((
+    kinds: kinds.toList(),
+    byKindDay: byKindDay,
+    domains: domains,
+  ));
+  // The account may have changed or the records may be erased by now: nothing
+  // of the old ones is shown or offered to the memory. Not an error, which
+  // would leave a reader of the old future waiting through the retries; the
+  // provider reads again for the new session.
+  if (!session.isCurrent) return BrainInsightsView.empty;
   // Hafıza türetmesi ekranı bekletmez; hata/yavaşlık içgörüyü etkilemez.
-  unawaited(_syncMentorMemory(ref, scan.insights, domains));
+  unawaited(_syncMentorMemory(ref, session, scan.insights, domains));
   return BrainInsightsView(
     insights: scan.insights,
     pending: scan.pending,
@@ -186,6 +196,7 @@ final recentlyDerivedFactsProvider =
 
 Future<void> _syncMentorMemory(
   Ref ref,
+  BrainSession session,
   List<CrossMetricInsight> insights,
   Map<String, LifeDomain> domains,
 ) async {
@@ -193,6 +204,7 @@ Future<void> _syncMentorMemory(
     // Sağlayıcı değil doğrudan okuma: tercih okunamazsa hata catch'te kalır,
     // sağlayıcı hatası olarak bölgeye sızmaz.
     final prefs = await SharedPreferences.getInstance();
+    if (!session.isCurrent) return;
     // L2-096: all learning off = nothing new and nothing derived before is
     // changed; a category not answered yet adds nothing and keeps what it
     // stored. The memory screen still shows and erases what is stored.
