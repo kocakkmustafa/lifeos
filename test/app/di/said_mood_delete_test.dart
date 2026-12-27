@@ -313,8 +313,8 @@ void main() {
     expect(await store.session.index.size(), 0);
   });
 
-  test('after a deletion the mood of today is read again: the check-in, not '
-      'the said mood that is gone', () async {
+  test('when the chat has its lists read again, the mood of today and the '
+      'mood list are read again too', () async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final c = ProviderContainer(
