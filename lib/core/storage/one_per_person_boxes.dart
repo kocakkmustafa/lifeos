@@ -3,18 +3,17 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/storage/resync_backup_store.dart';
-import 'package:lifeos/core/storage/today_focus_box.dart';
 
 /// Boxes with one entry per person, whose key is the person: they show that
 /// somebody else used this phone.
 abstract final class OnePerPersonBoxes {
-  static const names = {
-    TodayFocusBox.boxName,
-    ResyncBackupStore.boxName,
-    HiveService.restoreIntentBoxName,
-  };
+  // Written out, so that the box inventories can read them in the source; a
+  // test holds them equal to the names of the classes that own the boxes.
+  static const String _focusBox = 'today_focus';
+  static const String _resyncBox = 'resync_backups';
+  static const String _intentBox = 'restore_intent_v1';
+
+  static const names = {_focusBox, _resyncBox, _intentBox};
 
   /// Opens those that are on the disk: an entry in a closed box would be
   /// neither erased nor seen. Unreadable or unregistered ones stay closed.
@@ -34,19 +33,19 @@ abstract final class OnePerPersonBoxes {
     }
 
     await attempt(
-      Hive.boxExists(TodayFocusBox.boxName),
-      TodayFocusBox.boxName,
-      TodayFocusBox.open,
+      Hive.boxExists(_focusBox),
+      _focusBox,
+      () => EncryptedBoxOpener.open<dynamic>(_focusBox),
     );
     await attempt(
-      Hive.boxExists(ResyncBackupStore.boxName),
-      ResyncBackupStore.boxName,
-      ResyncBackupStore.open,
+      Hive.boxExists(_resyncBox),
+      _resyncBox,
+      () => EncryptedBoxOpener.open<dynamic>(_resyncBox),
     );
     await attempt(
-      Hive.boxExists(HiveService.restoreIntentBoxName),
-      HiveService.restoreIntentBoxName,
-      () => EncryptedBoxOpener.open<Map>(HiveService.restoreIntentBoxName),
+      Hive.boxExists(_intentBox),
+      _intentBox,
+      () => EncryptedBoxOpener.open<Map>(_intentBox),
     );
   }
 
@@ -56,14 +55,14 @@ abstract final class OnePerPersonBoxes {
   static Future<bool> holdAccounts() async {
     bool account(Iterable<dynamic> keys) =>
         keys.any((k) => k != ScopeService.guestScope);
-    return (Hive.isBoxOpen(TodayFocusBox.boxName)
-            ? account(Hive.box<dynamic>(TodayFocusBox.boxName).keys)
-            : await Hive.boxExists(TodayFocusBox.boxName)) ||
-        (Hive.isBoxOpen(ResyncBackupStore.boxName)
-            ? account(Hive.box<dynamic>(ResyncBackupStore.boxName).keys)
-            : await Hive.boxExists(ResyncBackupStore.boxName)) ||
-        (Hive.isBoxOpen(HiveService.restoreIntentBoxName)
-            ? account(Hive.box<Map>(HiveService.restoreIntentBoxName).keys)
-            : await Hive.boxExists(HiveService.restoreIntentBoxName));
+    return (Hive.isBoxOpen(_focusBox)
+            ? account(Hive.box<dynamic>(_focusBox).keys)
+            : await Hive.boxExists(_focusBox)) ||
+        (Hive.isBoxOpen(_resyncBox)
+            ? account(Hive.box<dynamic>(_resyncBox).keys)
+            : await Hive.boxExists(_resyncBox)) ||
+        (Hive.isBoxOpen(_intentBox)
+            ? account(Hive.box<Map>(_intentBox).keys)
+            : await Hive.boxExists(_intentBox));
   }
 }

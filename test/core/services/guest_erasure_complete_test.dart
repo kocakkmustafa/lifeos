@@ -429,6 +429,17 @@ void main() {
       if ('${Hive.box<Map>(name).toMap()}'.contains(_mark)) name,
   ];
 
+  test(
+    'the boxes with one entry per person go by the names of their owners',
+    () {
+      expect(OnePerPersonBoxes.names, {
+        TodayFocusBox.boxName,
+        ResyncBackupStore.boxName,
+        HiveService.restoreIntentBoxName,
+      });
+    },
+  );
+
   test('every box the app has is either erased or named here', () {
     final known = {
       ...HiveService.allAccountScopedBoxNames,
