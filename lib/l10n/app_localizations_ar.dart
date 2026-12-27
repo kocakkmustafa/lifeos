@@ -1290,7 +1290,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiReportNoteHint => 'إضافة تفاصيل (اختياري)';
 
   @override
-  String get aiReportSubmit => 'إرسال البلاغ';
+  String get aiReportSubmit => 'حفظ البلاغ';
 
   @override
   String get aiReportSaved => 'شكرًا — حُفظ بلاغك على هذا الجهاز.';
@@ -6226,13 +6226,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => 'التشخيصات';
 
   @override
-  String get settingsRowDiagnosticsSub => 'سجلات حالة التطبيق وتقارير الأعطال';
+  String get settingsRowDiagnosticsSub =>
+      'سجلات التطبيق التقنية وتقارير الأعطال';
 
   @override
-  String get settingsRowHealthLogsTitle => 'سجلات الحالة';
+  String get settingsRowHealthLogsTitle => 'سجلات التطبيق التقنية';
 
   @override
-  String get settingsRowHealthLogsSub => 'سجل تفصيلي لحالة التطبيق';
+  String get settingsRowHealthLogsSub => 'سجل تقني تفصيلي للتطبيق';
 
   @override
   String get settingsRowPrivacyTitle => 'الخصوصية';
@@ -10959,13 +10960,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchErrorTitle => 'فشل تحميل البحث';
 
   @override
-  String get healthLogsTitle => 'سجلات الحالة';
+  String get healthLogsTitle => 'سجلات التطبيق التقنية';
 
   @override
   String get healthLogsLoadingTitle => 'جارٍ تحميل السجلات';
 
   @override
-  String get healthLogsLoadingMessage => 'جارٍ جلب سجلات الحالة الأخيرة...';
+  String get healthLogsLoadingMessage =>
+      'جارٍ جلب سجلات التطبيق التقنية الأخيرة...';
 
   @override
   String get healthLogsErrorTitle => 'فشل تحميل السجلات';
@@ -11003,7 +11005,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthLogsEmptyTitle => 'لا توجد سجلات بعد';
 
   @override
-  String get healthLogsEmptyMessage => 'ستظهر سجلات الحالة هنا.';
+  String get healthLogsEmptyMessage => 'ستظهر سجلات التطبيق التقنية هنا.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'لا توجد سجلات لهذا المرشح';
@@ -11026,11 +11028,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthLogsExportFailed => 'فشل التصدير';
 
   @override
-  String get healthLogsClearDialogTitle => 'هل تريد مسح جميع سجلات الحالة؟';
+  String get healthLogsClearDialogTitle =>
+      'هل تريد مسح جميع سجلات التطبيق التقنية؟';
 
   @override
   String get healthLogsClearDialogBody =>
-      'سيؤدي هذا إلى إزالة جميع السجلات نهائيًا.';
+      'سيؤدي هذا إلى إزالة جميع سجلات التطبيق التقنية نهائيًا.';
 
   @override
   String get healthLogsDialogCancel => 'إلغاء';
@@ -12122,7 +12125,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'مارس التنفّس العميق أو التنفّس المربّع (نمط 4-7-8)';
+      'مارس التنفّس العميق أو تنفّس 4-7-8';
 
   @override
   String get healthInsightAutonomicStep2 => 'قلّل التدريب عالي الشدة مؤقتًا';

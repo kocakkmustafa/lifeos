@@ -1297,7 +1297,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiReportNoteHint => 'Ajouter des précisions (facultatif)';
 
   @override
-  String get aiReportSubmit => 'Envoyer le signalement';
+  String get aiReportSubmit => 'Enregistrer le signalement';
 
   @override
   String get aiReportSaved =>
@@ -6309,14 +6309,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsRowDiagnosticsSub =>
-      'Journaux de santé de l’application, rapports de plantage';
+      'Journaux de l’app, rapports de plantage';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Journaux de santé';
+  String get settingsRowHealthLogsTitle => 'Journaux de l’app';
 
   @override
-  String get settingsRowHealthLogsSub =>
-      'Journal détaillé de l’état de l’application';
+  String get settingsRowHealthLogsSub => 'Journal technique détaillé de l’app';
 
   @override
   String get settingsRowPrivacyTitle => 'Confidentialité';
@@ -7433,7 +7432,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'La semaine $week est terminée et vous avez validé presque tous les jours ($days/7). Vous prenez le rythme de « $program » : souvenez-vous à quel point l’étape passée cette semaine paraissait difficile auparavant. La semaine dernière, elle semblait peut-être lointaine ; elle devient maintenant une habitude. Ce rythme est formidable.';
+    return 'La semaine $week est terminée et vous avez validé presque tous les jours ($days/7). Vous prenez le rythme de « $program » : souvenez-vous à quel point cela paraissait difficile auparavant. La semaine dernière, cela semblait peut-être encore loin ; cela devient maintenant une habitude. Ce rythme est formidable.';
   }
 
   @override
@@ -11113,14 +11112,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchErrorTitle => 'Échec du chargement de la recherche';
 
   @override
-  String get healthLogsTitle => 'Journaux de santé';
+  String get healthLogsTitle => 'Journaux de l’app';
 
   @override
   String get healthLogsLoadingTitle => 'Chargement des journaux';
 
   @override
   String get healthLogsLoadingMessage =>
-      'Récupération des journaux de santé récents…';
+      'Récupération des journaux récents de l’app…';
 
   @override
   String get healthLogsErrorTitle => 'Échec du chargement des journaux';
@@ -11159,7 +11158,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthLogsEmptyMessage =>
-      'Les journaux de santé apparaîtront ici.';
+      'Les journaux de l’app apparaîtront ici.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'Aucun journal pour ce filtre';
@@ -11184,11 +11183,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthLogsClearDialogTitle =>
-      'Effacer tous les journaux de santé ?';
+      'Effacer tous les journaux de l’app ?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'Cette action supprimera définitivement tous les journaux.';
+      'Cette action supprimera définitivement tous les journaux de l’app.';
 
   @override
   String get healthLogsDialogCancel => 'Annuler';
@@ -12303,7 +12302,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Pratiquez la respiration profonde ou carrée (rythme 4-7-8)';
+      'Pratiquez la respiration profonde ou la respiration 4-7-8';
 
   @override
   String get healthInsightAutonomicStep2 =>

@@ -1235,7 +1235,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiReportNoteHint => '詳細を追加（任意）';
 
   @override
-  String get aiReportSubmit => '報告を送信';
+  String get aiReportSubmit => '報告を保存';
 
   @override
   String get aiReportSaved => 'ありがとうございます。報告をこの端末に保存しました。';
@@ -11793,7 +11793,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthInsightAutonomicTitle => '交感神経の活動が上昇';
 
   @override
-  String get healthInsightAutonomicStep1 => '深呼吸やボックス呼吸（4-7-8のパターン）を試しましょう';
+  String get healthInsightAutonomicStep1 => '深呼吸や4-7-8呼吸を試しましょう';
 
   @override
   String get healthInsightAutonomicStep2 => '一時的に高強度のトレーニングを控えましょう';

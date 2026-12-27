@@ -1296,7 +1296,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aiReportNoteHint => 'Agrega detalles (opcional)';
 
   @override
-  String get aiReportSubmit => 'Enviar reporte';
+  String get aiReportSubmit => 'Guardar reporte';
 
   @override
   String get aiReportSaved =>
@@ -6290,14 +6290,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsRowDiagnosticsSub =>
-      'Registros de la app, reportes de fallos';
+      'Registros técnicos, reportes de fallos';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Registros de estado';
+  String get settingsRowHealthLogsTitle => 'Registros técnicos';
 
   @override
-  String get settingsRowHealthLogsSub =>
-      'Diario detallado del estado de la app';
+  String get settingsRowHealthLogsSub => 'Registro técnico detallado de la app';
 
   @override
   String get settingsRowPrivacyTitle => 'Privacidad';
@@ -11076,14 +11075,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchErrorTitle => 'No se pudo cargar la búsqueda';
 
   @override
-  String get healthLogsTitle => 'Registros de estado';
+  String get healthLogsTitle => 'Registros técnicos';
 
   @override
   String get healthLogsLoadingTitle => 'Cargando registros';
 
   @override
   String get healthLogsLoadingMessage =>
-      'Obteniendo registros recientes de estado...';
+      'Obteniendo registros técnicos recientes...';
 
   @override
   String get healthLogsErrorTitle => 'No se pudieron cargar los registros';
@@ -11122,7 +11121,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthLogsEmptyMessage =>
-      'Los registros de estado aparecerán aquí.';
+      'Los registros técnicos de la app aparecerán aquí.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'No hay registros con este filtro';
@@ -11147,11 +11146,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthLogsClearDialogTitle =>
-      '¿Borrar todos los registros de estado?';
+      '¿Borrar todos los registros técnicos?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'Esto eliminará permanentemente todos los registros.';
+      'Esto eliminará permanentemente todos los registros técnicos de la app.';
 
   @override
   String get healthLogsDialogCancel => 'Cancelar';
@@ -12256,7 +12255,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Practica respiración profunda o cuadrada (patrón 4-7-8)';
+      'Practica la respiración profunda o la respiración 4-7-8';
 
   @override
   String get healthInsightAutonomicStep2 =>
@@ -21784,7 +21783,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get aiReportNoteHint => 'Agrega detalles (opcional)';
 
   @override
-  String get aiReportSubmit => 'Enviar reporte';
+  String get aiReportSubmit => 'Guardar reporte';
 
   @override
   String get aiReportSaved =>
@@ -26778,14 +26777,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsRowDiagnosticsSub =>
-      'Registros de la app, reportes de fallos';
+      'Registros técnicos, reportes de fallos';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Registros de estado';
+  String get settingsRowHealthLogsTitle => 'Registros técnicos';
 
   @override
-  String get settingsRowHealthLogsSub =>
-      'Diario detallado del estado de la app';
+  String get settingsRowHealthLogsSub => 'Registro técnico detallado de la app';
 
   @override
   String get settingsRowPrivacyTitle => 'Privacidad';
@@ -31564,14 +31562,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get searchErrorTitle => 'No se pudo cargar la búsqueda';
 
   @override
-  String get healthLogsTitle => 'Registros de estado';
+  String get healthLogsTitle => 'Registros técnicos';
 
   @override
   String get healthLogsLoadingTitle => 'Cargando registros';
 
   @override
   String get healthLogsLoadingMessage =>
-      'Obteniendo registros recientes de estado...';
+      'Obteniendo registros técnicos recientes...';
 
   @override
   String get healthLogsErrorTitle => 'No se pudieron cargar los registros';
@@ -31610,7 +31608,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthLogsEmptyMessage =>
-      'Los registros de estado aparecerán aquí.';
+      'Los registros técnicos de la app aparecerán aquí.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'No hay registros con este filtro';
@@ -31635,11 +31633,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthLogsClearDialogTitle =>
-      '¿Borrar todos los registros de estado?';
+      '¿Borrar todos los registros técnicos?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'Esto eliminará permanentemente todos los registros.';
+      'Esto eliminará permanentemente todos los registros técnicos de la app.';
 
   @override
   String get healthLogsDialogCancel => 'Cancelar';
@@ -32744,7 +32742,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Practica respiración profunda o cuadrada (patrón 4-7-8)';
+      'Practica la respiración profunda o la respiración 4-7-8';
 
   @override
   String get healthInsightAutonomicStep2 =>

@@ -1297,7 +1297,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aiReportNoteHint => 'Aggiungi dettagli (facoltativo)';
 
   @override
-  String get aiReportSubmit => 'Invia segnalazione';
+  String get aiReportSubmit => 'Salva segnalazione';
 
   @override
   String get aiReportSaved =>
@@ -7416,7 +7416,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'La settimana $week è finita e hai completato quasi ogni giorno ($days/7). Stai prendendo il ritmo di «$program»: non dimenticare quanto sembrava difficile ciò che questa settimana hai saltato. La scorsa settimana poteva sembrarti lontano; ora sta diventando un\'abitudine. Questo ritmo è ottimo.';
+    return 'La settimana $week è finita e hai completato quasi ogni giorno ($days/7). Stai prendendo il ritmo di «$program»: non dimenticare quanto prima ti sembrava difficile. La scorsa settimana poteva sembrarti lontano; ora sta diventando un\'abitudine. Questo ritmo è ottimo.';
   }
 
   @override
@@ -12266,7 +12266,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Pratica la respirazione profonda o quadrata (schema 4-7-8)';
+      'Pratica la respirazione profonda o la respirazione 4-7-8';
 
   @override
   String get healthInsightAutonomicStep2 =>

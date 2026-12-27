@@ -479,7 +479,7 @@
   "aiReportReasonUnhelpful": "Yararsız",
   "aiReportReasonOther": "Diğer",
   "aiReportNoteHint": "Detay ekle (isteğe bağlı)",
-  "aiReportSubmit": "Raporu gönder",
+  "aiReportSubmit": "Raporu kaydet",
   "aiReportSaved": "Teşekkürler — raporun bu cihazda saklandı.",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -5209,7 +5209,7 @@
   "healthInsightSystemStrainStep2": "Bir dinlenme veya aktif toparlanma günü düşün",
   "healthInsightSystemStrainStep3": "Kafein ve uyarıcı alımını azalt",
   "healthInsightAutonomicTitle": "Sempatik Aktivite Artmış",
-  "healthInsightAutonomicStep1": "Derin nefes veya kutu nefesi (4-7-8 düzeni) uygulayın",
+  "healthInsightAutonomicStep1": "Derin nefes veya 4-7-8 nefesi uygula",
   "healthInsightAutonomicStep2": "Yüksek yoğunluklu antrenmanı geçici olarak sınırla",
   "healthInsightAutonomicStep3": "Parasempatik aktivasyona odaklan: doğa yürüyüşleri, meditasyon",
   "healthInsightCardioRiskTitle": "Kardiyometabolik Risk Artmış",

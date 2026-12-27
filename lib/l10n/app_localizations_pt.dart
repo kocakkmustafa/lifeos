@@ -1292,7 +1292,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aiReportNoteHint => 'Adicione detalhes (opcional)';
 
   @override
-  String get aiReportSubmit => 'Enviar relato';
+  String get aiReportSubmit => 'Salvar relato';
 
   @override
   String get aiReportSaved =>
@@ -6276,15 +6276,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => 'Diagnóstico';
 
   @override
-  String get settingsRowDiagnosticsSub =>
-      'Logs de integridade do app, relatórios de falhas';
+  String get settingsRowDiagnosticsSub => 'Logs do app, relatórios de falhas';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Logs de integridade';
+  String get settingsRowHealthLogsTitle => 'Logs do app';
 
   @override
-  String get settingsRowHealthLogsSub =>
-      'Diário detalhado de integridade do app';
+  String get settingsRowHealthLogsSub => 'Log técnico detalhado do app';
 
   @override
   String get settingsRowPrivacyTitle => 'Privacidade';
@@ -7388,7 +7386,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'A semana $week terminou e você marcou quase todos os dias ($days/7). Você está entrando no ritmo de \"$program\" — não esqueça como antes parecia difícil aquilo que deixou para trás nesta semana. Na semana passada podia parecer distante; agora está virando hábito. Esse ritmo é maravilhoso.';
+    return 'A semana $week terminou e você marcou quase todos os dias ($days/7). Você está entrando no ritmo de \"$program\" — não esqueça como isso antes parecia difícil. Na semana passada podia parecer distante; agora está virando hábito. Esse ritmo é maravilhoso.';
   }
 
   @override
@@ -11059,14 +11057,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchErrorTitle => 'Falha ao carregar a busca';
 
   @override
-  String get healthLogsTitle => 'Logs de integridade';
+  String get healthLogsTitle => 'Logs do app';
 
   @override
   String get healthLogsLoadingTitle => 'Carregando logs';
 
   @override
-  String get healthLogsLoadingMessage =>
-      'Buscando logs recentes de integridade...';
+  String get healthLogsLoadingMessage => 'Buscando logs recentes do app...';
 
   @override
   String get healthLogsErrorTitle => 'Falha ao carregar logs';
@@ -11104,8 +11101,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthLogsEmptyTitle => 'Ainda não há logs';
 
   @override
-  String get healthLogsEmptyMessage =>
-      'Os logs de integridade aparecerão aqui.';
+  String get healthLogsEmptyMessage => 'Os logs do app aparecerão aqui.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'Nenhum log para este filtro';
@@ -11128,12 +11124,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthLogsExportFailed => 'Falha na exportação';
 
   @override
-  String get healthLogsClearDialogTitle =>
-      'Limpar todos os logs de integridade?';
+  String get healthLogsClearDialogTitle => 'Limpar todos os logs do app?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'Isso removerá permanentemente todos os logs.';
+      'Isso removerá permanentemente todos os logs do app.';
 
   @override
   String get healthLogsDialogCancel => 'Cancelar';
@@ -12238,7 +12233,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Pratique respiração profunda ou quadrada (padrão 4-7-8)';
+      'Pratique a respiração profunda ou a respiração 4-7-8';
 
   @override
   String get healthInsightAutonomicStep2 =>
@@ -21798,7 +21793,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get aiReportNoteHint => 'Adicione detalhes (opcional)';
 
   @override
-  String get aiReportSubmit => 'Enviar relato';
+  String get aiReportSubmit => 'Salvar relato';
 
   @override
   String get aiReportSaved =>
@@ -26782,15 +26777,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get settingsRowDiagnosticsTitle => 'Diagnóstico';
 
   @override
-  String get settingsRowDiagnosticsSub =>
-      'Logs de integridade do app, relatórios de falhas';
+  String get settingsRowDiagnosticsSub => 'Logs do app, relatórios de falhas';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Logs de integridade';
+  String get settingsRowHealthLogsTitle => 'Logs do app';
 
   @override
-  String get settingsRowHealthLogsSub =>
-      'Diário detalhado de integridade do app';
+  String get settingsRowHealthLogsSub => 'Log técnico detalhado do app';
 
   @override
   String get settingsRowPrivacyTitle => 'Privacidade';
@@ -27894,7 +27887,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'A semana $week terminou e você marcou quase todos os dias ($days/7). Você está entrando no ritmo de \"$program\" — não esqueça como antes parecia difícil aquilo que deixou para trás nesta semana. Na semana passada podia parecer distante; agora está virando hábito. Esse ritmo é maravilhoso.';
+    return 'A semana $week terminou e você marcou quase todos os dias ($days/7). Você está entrando no ritmo de \"$program\" — não esqueça como isso antes parecia difícil. Na semana passada podia parecer distante; agora está virando hábito. Esse ritmo é maravilhoso.';
   }
 
   @override
@@ -31565,14 +31558,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get searchErrorTitle => 'Falha ao carregar a busca';
 
   @override
-  String get healthLogsTitle => 'Logs de integridade';
+  String get healthLogsTitle => 'Logs do app';
 
   @override
   String get healthLogsLoadingTitle => 'Carregando logs';
 
   @override
-  String get healthLogsLoadingMessage =>
-      'Buscando logs recentes de integridade...';
+  String get healthLogsLoadingMessage => 'Buscando logs recentes do app...';
 
   @override
   String get healthLogsErrorTitle => 'Falha ao carregar logs';
@@ -31610,8 +31602,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthLogsEmptyTitle => 'Ainda não há logs';
 
   @override
-  String get healthLogsEmptyMessage =>
-      'Os logs de integridade aparecerão aqui.';
+  String get healthLogsEmptyMessage => 'Os logs do app aparecerão aqui.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'Nenhum log para este filtro';
@@ -31634,12 +31625,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthLogsExportFailed => 'Falha na exportação';
 
   @override
-  String get healthLogsClearDialogTitle =>
-      'Limpar todos os logs de integridade?';
+  String get healthLogsClearDialogTitle => 'Limpar todos os logs do app?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'Isso removerá permanentemente todos os logs.';
+      'Isso removerá permanentemente todos os logs do app.';
 
   @override
   String get healthLogsDialogCancel => 'Cancelar';
@@ -32744,7 +32734,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Pratique respiração profunda ou quadrada (padrão 4-7-8)';
+      'Pratique a respiração profunda ou a respiração 4-7-8';
 
   @override
   String get healthInsightAutonomicStep2 =>

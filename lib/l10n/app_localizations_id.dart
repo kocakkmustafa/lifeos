@@ -1287,7 +1287,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get aiReportNoteHint => 'Tambahkan detail (opsional)';
 
   @override
-  String get aiReportSubmit => 'Kirim laporan';
+  String get aiReportSubmit => 'Simpan laporan';
 
   @override
   String get aiReportSaved =>
@@ -6256,14 +6256,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => 'Diagnostik';
 
   @override
-  String get settingsRowDiagnosticsSub =>
-      'Log kesehatan aplikasi, laporan kerusakan';
+  String get settingsRowDiagnosticsSub => 'Log aplikasi, laporan kerusakan';
 
   @override
-  String get settingsRowHealthLogsTitle => 'Log kesehatan';
+  String get settingsRowHealthLogsTitle => 'Log aplikasi';
 
   @override
-  String get settingsRowHealthLogsSub => 'Jurnal kesehatan aplikasi terperinci';
+  String get settingsRowHealthLogsSub => 'Log teknis aplikasi terperinci';
 
   @override
   String get settingsRowPrivacyTitle => 'Privasi';
@@ -7365,7 +7364,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return 'Minggu $week selesai dan Anda menandai hampir setiap hari ($days/7). Anda mulai terbiasa dengan irama \"$program\" — jangan lupakan betapa sulitnya hal yang Anda lewatkan minggu ini dulu terasa. Minggu lalu mungkin tampak jauh; kini mulai menjadi kebiasaan. Laju ini luar biasa.';
+    return 'Minggu $week selesai dan Anda menandai hampir setiap hari ($days/7). Anda mulai terbiasa dengan irama \"$program\" — jangan lupakan betapa sulitnya ini dulu terasa. Minggu lalu mungkin tampak jauh; kini mulai menjadi kebiasaan. Laju ini luar biasa.';
   }
 
   @override
@@ -11016,13 +11015,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchErrorTitle => 'Gagal memuat pencarian';
 
   @override
-  String get healthLogsTitle => 'Log Kesehatan';
+  String get healthLogsTitle => 'Log aplikasi';
 
   @override
   String get healthLogsLoadingTitle => 'Memuat log';
 
   @override
-  String get healthLogsLoadingMessage => 'Mengambil log kesehatan terbaru...';
+  String get healthLogsLoadingMessage => 'Mengambil log aplikasi terbaru...';
 
   @override
   String get healthLogsErrorTitle => 'Gagal memuat log';
@@ -11060,7 +11059,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthLogsEmptyTitle => 'Belum ada log';
 
   @override
-  String get healthLogsEmptyMessage => 'Log kesehatan akan muncul di sini.';
+  String get healthLogsEmptyMessage => 'Log aplikasi akan muncul di sini.';
 
   @override
   String get healthLogsEmptyFilterTitle => 'Tidak ada log untuk filter ini';
@@ -11083,11 +11082,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthLogsExportFailed => 'Ekspor gagal';
 
   @override
-  String get healthLogsClearDialogTitle => 'Hapus semua log kesehatan?';
+  String get healthLogsClearDialogTitle => 'Hapus semua log aplikasi?';
 
   @override
   String get healthLogsClearDialogBody =>
-      'Ini akan menghapus semua log secara permanen.';
+      'Ini akan menghapus semua log aplikasi secara permanen.';
 
   @override
   String get healthLogsDialogCancel => 'Batal';
@@ -12184,7 +12183,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Latih napas dalam atau pernapasan kotak (pola 4-7-8)';
+      'Latih napas dalam atau pernapasan 4-7-8';
 
   @override
   String get healthInsightAutonomicStep2 =>

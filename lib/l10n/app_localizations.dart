@@ -2230,7 +2230,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiReportSubmit.
   ///
   /// In en, this message translates to:
-  /// **'Submit report'**
+  /// **'Save report'**
   String get aiReportSubmit;
 
   /// No description provided for @aiReportSaved.
@@ -11330,19 +11330,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowDiagnosticsSub.
   ///
   /// In en, this message translates to:
-  /// **'App health logs, crash reports'**
+  /// **'App logs, crash reports'**
   String get settingsRowDiagnosticsSub;
 
   /// No description provided for @settingsRowHealthLogsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Health logs'**
+  /// **'App logs'**
   String get settingsRowHealthLogsTitle;
 
   /// No description provided for @settingsRowHealthLogsSub.
   ///
   /// In en, this message translates to:
-  /// **'Detailed app health journal'**
+  /// **'Detailed technical log of the app'**
   String get settingsRowHealthLogsSub;
 
   /// No description provided for @settingsRowPrivacyTitle.
@@ -13204,7 +13204,7 @@ abstract class AppLocalizations {
   /// No description provided for @programsWeeklyLetterHigh.
   ///
   /// In en, this message translates to:
-  /// **'Week {week} is done and you checked off almost every day ({days}/7). You\'re settling into the rhythm of \"{program}\" — don\'t forget how hard the thing you skipped this week used to feel. Last week it may have seemed far off; now it\'s becoming a habit. This pace is wonderful.'**
+  /// **'Week {week} is done and you checked off almost every day ({days}/7). You\'re settling into the rhythm of \"{program}\" — don\'t forget how hard this used to feel. Last week it may have seemed far off; now it\'s becoming a habit. This pace is wonderful.'**
   String programsWeeklyLetterHigh(Object week, Object days, Object program);
 
   /// No description provided for @programsWeeklyLetterMid.
@@ -19636,7 +19636,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthLogsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Health Logs'**
+  /// **'App logs'**
   String get healthLogsTitle;
 
   /// No description provided for @healthLogsLoadingTitle.
@@ -19648,7 +19648,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthLogsLoadingMessage.
   ///
   /// In en, this message translates to:
-  /// **'Fetching recent health logs...'**
+  /// **'Fetching recent app logs...'**
   String get healthLogsLoadingMessage;
 
   /// No description provided for @healthLogsErrorTitle.
@@ -19720,7 +19720,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthLogsEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Health logs will appear here.'**
+  /// **'App logs will appear here.'**
   String get healthLogsEmptyMessage;
 
   /// No description provided for @healthLogsEmptyFilterTitle.
@@ -19762,13 +19762,13 @@ abstract class AppLocalizations {
   /// No description provided for @healthLogsClearDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Clear all health logs?'**
+  /// **'Clear all app logs?'**
   String get healthLogsClearDialogTitle;
 
   /// No description provided for @healthLogsClearDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'This will permanently remove all logs.'**
+  /// **'This will permanently remove all app logs.'**
   String get healthLogsClearDialogBody;
 
   /// No description provided for @healthLogsDialogCancel.
@@ -21665,7 +21665,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightAutonomicStep1.
   ///
   /// In en, this message translates to:
-  /// **'Practice deep breathing or box breathing (4-7-8 pattern)'**
+  /// **'Practice deep breathing or 4-7-8 breathing'**
   String get healthInsightAutonomicStep1;
 
   /// No description provided for @healthInsightAutonomicStep2.

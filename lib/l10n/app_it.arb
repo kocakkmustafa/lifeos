@@ -482,7 +482,7 @@
   "aiReportReasonUnhelpful": "Non utile",
   "aiReportReasonOther": "Altro",
   "aiReportNoteHint": "Aggiungi dettagli (facoltativo)",
-  "aiReportSubmit": "Invia segnalazione",
+  "aiReportSubmit": "Salva segnalazione",
   "aiReportSaved": "Grazie: la segnalazione è salvata su questo dispositivo.",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2914,7 +2914,7 @@
       "missedDays": {}
     }
   },
-  "programsWeeklyLetterHigh": "La settimana {week} è finita e hai completato quasi ogni giorno ({days}/7). Stai prendendo il ritmo di «{program}»: non dimenticare quanto sembrava difficile ciò che questa settimana hai saltato. La scorsa settimana poteva sembrarti lontano; ora sta diventando un'abitudine. Questo ritmo è ottimo.",
+  "programsWeeklyLetterHigh": "La settimana {week} è finita e hai completato quasi ogni giorno ({days}/7). Stai prendendo il ritmo di «{program}»: non dimenticare quanto prima ti sembrava difficile. La scorsa settimana poteva sembrarti lontano; ora sta diventando un'abitudine. Questo ritmo è ottimo.",
   "@programsWeeklyLetterHigh": {
     "placeholders": {
       "week": {},
@@ -5301,7 +5301,7 @@
   "healthInsightSystemStrainStep2": "Valuta una giornata di riposo o recupero attivo",
   "healthInsightSystemStrainStep3": "Riduci l'assunzione di caffeina e stimolanti",
   "healthInsightAutonomicTitle": "Attività simpatica elevata",
-  "healthInsightAutonomicStep1": "Pratica la respirazione profonda o quadrata (schema 4-7-8)",
+  "healthInsightAutonomicStep1": "Pratica la respirazione profonda o la respirazione 4-7-8",
   "healthInsightAutonomicStep2": "Limita temporaneamente l'allenamento ad alta intensità",
   "healthInsightAutonomicStep3": "Concentrati sull'attivazione parasimpatica: passeggiate nella natura, meditazione",
   "healthInsightCardioRiskTitle": "Rischio cardiometabolico elevato",

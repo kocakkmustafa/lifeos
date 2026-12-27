@@ -482,7 +482,7 @@
   "aiReportReasonUnhelpful": "Pouco útil",
   "aiReportReasonOther": "Outro",
   "aiReportNoteHint": "Adicione detalhes (opcional)",
-  "aiReportSubmit": "Enviar relato",
+  "aiReportSubmit": "Salvar relato",
   "aiReportSaved": "Obrigado — seu relato foi salvo neste dispositivo.",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2381,9 +2381,9 @@
   "settingsRowArchiveSub": "Todos os relatórios mensais",
   "settingsSectionDiagnostics": "DIAGNÓSTICO",
   "settingsRowDiagnosticsTitle": "Diagnóstico",
-  "settingsRowDiagnosticsSub": "Logs de integridade do app, relatórios de falhas",
-  "settingsRowHealthLogsTitle": "Logs de integridade",
-  "settingsRowHealthLogsSub": "Diário detalhado de integridade do app",
+  "settingsRowDiagnosticsSub": "Logs do app, relatórios de falhas",
+  "settingsRowHealthLogsTitle": "Logs do app",
+  "settingsRowHealthLogsSub": "Log técnico detalhado do app",
   "settingsRowPrivacyTitle": "Privacidade",
   "settingsRowPrivacySub": "Controles de dados e relatórios de falhas opcionais",
   "settingsRowPrivacyPolicyTitle": "Política de privacidade",
@@ -2914,7 +2914,7 @@
       "missedDays": {}
     }
   },
-  "programsWeeklyLetterHigh": "A semana {week} terminou e você marcou quase todos os dias ({days}/7). Você está entrando no ritmo de \"{program}\" — não esqueça como antes parecia difícil aquilo que deixou para trás nesta semana. Na semana passada podia parecer distante; agora está virando hábito. Esse ritmo é maravilhoso.",
+  "programsWeeklyLetterHigh": "A semana {week} terminou e você marcou quase todos os dias ({days}/7). Você está entrando no ritmo de \"{program}\" — não esqueça como isso antes parecia difícil. Na semana passada podia parecer distante; agora está virando hábito. Esse ritmo é maravilhoso.",
   "@programsWeeklyLetterHigh": {
     "placeholders": {
       "week": {},
@@ -4667,9 +4667,9 @@
   "searchCategoryArchived": "Arquivada",
   "searchCategoryActive": "Ativa",
   "searchErrorTitle": "Falha ao carregar a busca",
-  "healthLogsTitle": "Logs de integridade",
+  "healthLogsTitle": "Logs do app",
   "healthLogsLoadingTitle": "Carregando logs",
-  "healthLogsLoadingMessage": "Buscando logs recentes de integridade...",
+  "healthLogsLoadingMessage": "Buscando logs recentes do app...",
   "healthLogsErrorTitle": "Falha ao carregar logs",
   "healthLogsRetry": "Tentar novamente",
   "healthLogsFilterAll": "Todos",
@@ -4688,7 +4688,7 @@
     }
   },
   "healthLogsEmptyTitle": "Ainda não há logs",
-  "healthLogsEmptyMessage": "Os logs de integridade aparecerão aqui.",
+  "healthLogsEmptyMessage": "Os logs do app aparecerão aqui.",
   "healthLogsEmptyFilterTitle": "Nenhum log para este filtro",
   "healthLogsEmptyFilterMessage": "Tente outro filtro.",
   "healthLogsSnackCopied": "Copiado",
@@ -4702,8 +4702,8 @@
     }
   },
   "healthLogsExportFailed": "Falha na exportação",
-  "healthLogsClearDialogTitle": "Limpar todos os logs de integridade?",
-  "healthLogsClearDialogBody": "Isso removerá permanentemente todos os logs.",
+  "healthLogsClearDialogTitle": "Limpar todos os logs do app?",
+  "healthLogsClearDialogBody": "Isso removerá permanentemente todos os logs do app.",
   "healthLogsDialogCancel": "Cancelar",
   "healthLogsDialogClear": "Limpar",
   "healthLogsSnackCleared": "Logs limpos",
@@ -5301,7 +5301,7 @@
   "healthInsightSystemStrainStep2": "Considere um dia de descanso ou recuperação ativa",
   "healthInsightSystemStrainStep3": "Reduza a ingestão de cafeína e estimulantes",
   "healthInsightAutonomicTitle": "Atividade simpática elevada",
-  "healthInsightAutonomicStep1": "Pratique respiração profunda ou quadrada (padrão 4-7-8)",
+  "healthInsightAutonomicStep1": "Pratique a respiração profunda ou a respiração 4-7-8",
   "healthInsightAutonomicStep2": "Limite temporariamente treinos de alta intensidade",
   "healthInsightAutonomicStep3": "Foque na ativação parassimpática: caminhadas na natureza, meditação",
   "healthInsightCardioRiskTitle": "Risco cardiometabólico elevado",

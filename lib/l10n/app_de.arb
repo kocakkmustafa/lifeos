@@ -482,7 +482,7 @@
   "aiReportReasonUnhelpful": "Nicht hilfreich",
   "aiReportReasonOther": "Sonstiges",
   "aiReportNoteHint": "Details hinzufügen (optional)",
-  "aiReportSubmit": "Meldung abgeben",
+  "aiReportSubmit": "Meldung speichern",
   "aiReportSaved": "Danke — deine Meldung wurde auf diesem Gerät gespeichert.",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2914,7 +2914,7 @@
       "missedDays": {}
     }
   },
-  "programsWeeklyLetterHigh": "Woche {week} ist geschafft, und du hast fast jeden Tag abgehakt ({days}/7). Du findest in den Rhythmus von „{program}“ — vergiss nicht, wie schwer sich das angefühlt hat, was du diese Woche ausgelassen hast. Letzte Woche erschien es vielleicht noch weit weg; jetzt wird es zur Gewohnheit. Dieses Tempo ist wunderbar.",
+  "programsWeeklyLetterHigh": "Woche {week} ist geschafft, und du hast fast jeden Tag abgehakt ({days}/7). Du findest in den Rhythmus von „{program}“ — vergiss nicht, wie schwer sich das früher angefühlt hat. Letzte Woche erschien es vielleicht noch weit weg; jetzt wird es zur Gewohnheit. Dieses Tempo ist wunderbar.",
   "@programsWeeklyLetterHigh": {
     "placeholders": {
       "week": {},
@@ -5301,7 +5301,7 @@
   "healthInsightSystemStrainStep2": "Erwäge einen Ruhe- oder aktiven Erholungstag",
   "healthInsightSystemStrainStep3": "Reduziere Koffein und andere anregende Stoffe",
   "healthInsightAutonomicTitle": "Erhöhte sympathische Aktivität",
-  "healthInsightAutonomicStep1": "Übe tiefes Atmen oder Boxatmung (4-7-8-Muster)",
+  "healthInsightAutonomicStep1": "Übe tiefes Atmen oder die 4-7-8-Atmung",
   "healthInsightAutonomicStep2": "Begrenze hochintensives Training vorübergehend",
   "healthInsightAutonomicStep3": "Konzentriere dich auf parasympathische Aktivierung: Spaziergänge in der Natur, Meditation",
   "healthInsightCardioRiskTitle": "Erhöhtes kardiometabolisches Risiko",

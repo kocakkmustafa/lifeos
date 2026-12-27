@@ -482,7 +482,7 @@
   "aiReportReasonUnhelpful": "Tidak membantu",
   "aiReportReasonOther": "Lainnya",
   "aiReportNoteHint": "Tambahkan detail (opsional)",
-  "aiReportSubmit": "Kirim laporan",
+  "aiReportSubmit": "Simpan laporan",
   "aiReportSaved": "Terima kasih — laporan Anda disimpan di perangkat ini.",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -2381,9 +2381,9 @@
   "settingsRowArchiveSub": "Semua laporan bulanan",
   "settingsSectionDiagnostics": "DIAGNOSTIK",
   "settingsRowDiagnosticsTitle": "Diagnostik",
-  "settingsRowDiagnosticsSub": "Log kesehatan aplikasi, laporan kerusakan",
-  "settingsRowHealthLogsTitle": "Log kesehatan",
-  "settingsRowHealthLogsSub": "Jurnal kesehatan aplikasi terperinci",
+  "settingsRowDiagnosticsSub": "Log aplikasi, laporan kerusakan",
+  "settingsRowHealthLogsTitle": "Log aplikasi",
+  "settingsRowHealthLogsSub": "Log teknis aplikasi terperinci",
   "settingsRowPrivacyTitle": "Privasi",
   "settingsRowPrivacySub": "Kontrol data dan laporan kerusakan opsional",
   "settingsRowPrivacyPolicyTitle": "Kebijakan privasi",
@@ -2914,7 +2914,7 @@
       "missedDays": {}
     }
   },
-  "programsWeeklyLetterHigh": "Minggu {week} selesai dan Anda menandai hampir setiap hari ({days}/7). Anda mulai terbiasa dengan irama \"{program}\" — jangan lupakan betapa sulitnya hal yang Anda lewatkan minggu ini dulu terasa. Minggu lalu mungkin tampak jauh; kini mulai menjadi kebiasaan. Laju ini luar biasa.",
+  "programsWeeklyLetterHigh": "Minggu {week} selesai dan Anda menandai hampir setiap hari ({days}/7). Anda mulai terbiasa dengan irama \"{program}\" — jangan lupakan betapa sulitnya ini dulu terasa. Minggu lalu mungkin tampak jauh; kini mulai menjadi kebiasaan. Laju ini luar biasa.",
   "@programsWeeklyLetterHigh": {
     "placeholders": {
       "week": {},
@@ -4667,9 +4667,9 @@
   "searchCategoryArchived": "Diarsipkan",
   "searchCategoryActive": "Aktif",
   "searchErrorTitle": "Gagal memuat pencarian",
-  "healthLogsTitle": "Log Kesehatan",
+  "healthLogsTitle": "Log aplikasi",
   "healthLogsLoadingTitle": "Memuat log",
-  "healthLogsLoadingMessage": "Mengambil log kesehatan terbaru...",
+  "healthLogsLoadingMessage": "Mengambil log aplikasi terbaru...",
   "healthLogsErrorTitle": "Gagal memuat log",
   "healthLogsRetry": "Coba Lagi",
   "healthLogsFilterAll": "Semua",
@@ -4688,7 +4688,7 @@
     }
   },
   "healthLogsEmptyTitle": "Belum ada log",
-  "healthLogsEmptyMessage": "Log kesehatan akan muncul di sini.",
+  "healthLogsEmptyMessage": "Log aplikasi akan muncul di sini.",
   "healthLogsEmptyFilterTitle": "Tidak ada log untuk filter ini",
   "healthLogsEmptyFilterMessage": "Coba filter lain.",
   "healthLogsSnackCopied": "Disalin",
@@ -4702,8 +4702,8 @@
     }
   },
   "healthLogsExportFailed": "Ekspor gagal",
-  "healthLogsClearDialogTitle": "Hapus semua log kesehatan?",
-  "healthLogsClearDialogBody": "Ini akan menghapus semua log secara permanen.",
+  "healthLogsClearDialogTitle": "Hapus semua log aplikasi?",
+  "healthLogsClearDialogBody": "Ini akan menghapus semua log aplikasi secara permanen.",
   "healthLogsDialogCancel": "Batal",
   "healthLogsDialogClear": "Hapus",
   "healthLogsSnackCleared": "Log dihapus",
@@ -5301,7 +5301,7 @@
   "healthInsightSystemStrainStep2": "Pertimbangkan hari istirahat atau pemulihan aktif",
   "healthInsightSystemStrainStep3": "Kurangi asupan kafein dan stimulan",
   "healthInsightAutonomicTitle": "Aktivitas Simpatis Meningkat",
-  "healthInsightAutonomicStep1": "Latih napas dalam atau pernapasan kotak (pola 4-7-8)",
+  "healthInsightAutonomicStep1": "Latih napas dalam atau pernapasan 4-7-8",
   "healthInsightAutonomicStep2": "Batasi latihan intensitas tinggi untuk sementara",
   "healthInsightAutonomicStep3": "Fokus pada aktivasi parasimpatis: berjalan di alam, meditasi",
   "healthInsightCardioRiskTitle": "Risiko Kardiometabolik Meningkat",

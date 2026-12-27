@@ -1281,7 +1281,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aiReportNoteHint => 'Detay ekle (isteğe bağlı)';
 
   @override
-  String get aiReportSubmit => 'Raporu gönder';
+  String get aiReportSubmit => 'Raporu kaydet';
 
   @override
   String get aiReportSaved => 'Teşekkürler — raporun bu cihazda saklandı.';
@@ -12093,7 +12093,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthInsightAutonomicStep1 =>
-      'Derin nefes veya kutu nefesi (4-7-8 düzeni) uygulayın';
+      'Derin nefes veya 4-7-8 nefesi uygula';
 
   @override
   String get healthInsightAutonomicStep2 =>

@@ -1217,7 +1217,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiReportNoteHint => '添加详情（可选）';
 
   @override
-  String get aiReportSubmit => '提交报告';
+  String get aiReportSubmit => '保存报告';
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
@@ -6011,13 +6011,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowDiagnosticsTitle => '诊断';
 
   @override
-  String get settingsRowDiagnosticsSub => '应用运行日志、崩溃报告';
+  String get settingsRowDiagnosticsSub => '应用日志、崩溃报告';
 
   @override
-  String get settingsRowHealthLogsTitle => '运行健康日志';
+  String get settingsRowHealthLogsTitle => '应用日志';
 
   @override
-  String get settingsRowHealthLogsSub => '详细的应用运行健康记录';
+  String get settingsRowHealthLogsSub => '详细的应用技术日志';
 
   @override
   String get settingsRowPrivacyTitle => '隐私';
@@ -7087,7 +7087,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return '第 $week 周结束了，你几乎每天都完成了（$days/7）。你正在适应“$program”的节奏，别忘了这周没做的那件事以前有多难。上周可能还觉得遥远，现在正在变成习惯。这样的节奏很棒。';
+    return '第 $week 周结束了，你几乎每天都完成了（$days/7）。你正在适应“$program”的节奏，别忘了这件事以前有多难。上周可能还觉得遥远，现在正在变成习惯。这样的节奏很棒。';
   }
 
   @override
@@ -10561,13 +10561,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchErrorTitle => '无法加载搜索';
 
   @override
-  String get healthLogsTitle => '运行健康日志';
+  String get healthLogsTitle => '应用日志';
 
   @override
   String get healthLogsLoadingTitle => '正在加载日志';
 
   @override
-  String get healthLogsLoadingMessage => '正在获取最近的运行健康日志…';
+  String get healthLogsLoadingMessage => '正在获取最近的应用日志…';
 
   @override
   String get healthLogsErrorTitle => '无法加载日志';
@@ -10605,7 +10605,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthLogsEmptyTitle => '暂无日志';
 
   @override
-  String get healthLogsEmptyMessage => '运行健康日志会显示在这里。';
+  String get healthLogsEmptyMessage => '应用日志会显示在这里。';
 
   @override
   String get healthLogsEmptyFilterTitle => '此筛选条件下暂无日志';
@@ -10628,10 +10628,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthLogsExportFailed => '导出失败';
 
   @override
-  String get healthLogsClearDialogTitle => '清除全部运行健康日志？';
+  String get healthLogsClearDialogTitle => '清除全部应用日志？';
 
   @override
-  String get healthLogsClearDialogBody => '这将永久移除全部日志。';
+  String get healthLogsClearDialogBody => '这将永久移除全部应用日志。';
 
   @override
   String get healthLogsDialogCancel => '取消';
@@ -11673,7 +11673,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightAutonomicTitle => '交感神经活动升高';
 
   @override
-  String get healthInsightAutonomicStep1 => '练习深呼吸或箱式呼吸（4-7-8 模式）';
+  String get healthInsightAutonomicStep1 => '练习深呼吸或 4-7-8 呼吸法';
 
   @override
   String get healthInsightAutonomicStep2 => '暂时限制高强度训练';
@@ -20668,7 +20668,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiReportNoteHint => '添加详情（可选）';
 
   @override
-  String get aiReportSubmit => '提交报告';
+  String get aiReportSubmit => '保存报告';
 
   @override
   String get aiReportSaved => '谢谢，报告已保存在此设备上。';
@@ -25462,13 +25462,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowDiagnosticsTitle => '诊断';
 
   @override
-  String get settingsRowDiagnosticsSub => '应用运行日志、崩溃报告';
+  String get settingsRowDiagnosticsSub => '应用日志、崩溃报告';
 
   @override
-  String get settingsRowHealthLogsTitle => '运行健康日志';
+  String get settingsRowHealthLogsTitle => '应用日志';
 
   @override
-  String get settingsRowHealthLogsSub => '详细的应用运行健康记录';
+  String get settingsRowHealthLogsSub => '详细的应用技术日志';
 
   @override
   String get settingsRowPrivacyTitle => '隐私';
@@ -26538,7 +26538,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String programsWeeklyLetterHigh(Object week, Object days, Object program) {
-    return '第 $week 周结束了，你几乎每天都完成了（$days/7）。你正在适应“$program”的节奏，别忘了这周没做的那件事以前有多难。上周可能还觉得遥远，现在正在变成习惯。这样的节奏很棒。';
+    return '第 $week 周结束了，你几乎每天都完成了（$days/7）。你正在适应“$program”的节奏，别忘了这件事以前有多难。上周可能还觉得遥远，现在正在变成习惯。这样的节奏很棒。';
   }
 
   @override
@@ -30012,13 +30012,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get searchErrorTitle => '无法加载搜索';
 
   @override
-  String get healthLogsTitle => '运行健康日志';
+  String get healthLogsTitle => '应用日志';
 
   @override
   String get healthLogsLoadingTitle => '正在加载日志';
 
   @override
-  String get healthLogsLoadingMessage => '正在获取最近的运行健康日志…';
+  String get healthLogsLoadingMessage => '正在获取最近的应用日志…';
 
   @override
   String get healthLogsErrorTitle => '无法加载日志';
@@ -30056,7 +30056,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthLogsEmptyTitle => '暂无日志';
 
   @override
-  String get healthLogsEmptyMessage => '运行健康日志会显示在这里。';
+  String get healthLogsEmptyMessage => '应用日志会显示在这里。';
 
   @override
   String get healthLogsEmptyFilterTitle => '此筛选条件下暂无日志';
@@ -30079,10 +30079,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthLogsExportFailed => '导出失败';
 
   @override
-  String get healthLogsClearDialogTitle => '清除全部运行健康日志？';
+  String get healthLogsClearDialogTitle => '清除全部应用日志？';
 
   @override
-  String get healthLogsClearDialogBody => '这将永久移除全部日志。';
+  String get healthLogsClearDialogBody => '这将永久移除全部应用日志。';
 
   @override
   String get healthLogsDialogCancel => '取消';
@@ -31124,7 +31124,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightAutonomicTitle => '交感神经活动升高';
 
   @override
-  String get healthInsightAutonomicStep1 => '练习深呼吸或箱式呼吸（4-7-8 模式）';
+  String get healthInsightAutonomicStep1 => '练习深呼吸或 4-7-8 呼吸法';
 
   @override
   String get healthInsightAutonomicStep2 => '暂时限制高强度训练';

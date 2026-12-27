@@ -482,7 +482,7 @@
   "aiReportReasonUnhelpful": "도움이 되지 않음",
   "aiReportReasonOther": "기타",
   "aiReportNoteHint": "자세한 내용 추가(선택 사항)",
-  "aiReportSubmit": "신고 제출",
+  "aiReportSubmit": "신고 저장",
   "aiReportSaved": "감사합니다. 신고 내용을 이 기기에 저장했습니다.",
   "@brainSettingsCellCountReadError": {
     "placeholders": {
@@ -5301,7 +5301,7 @@
   "healthInsightSystemStrainStep2": "휴식일이나 활동적 회복일을 고려하세요",
   "healthInsightSystemStrainStep3": "카페인과 자극제 섭취를 줄이세요",
   "healthInsightAutonomicTitle": "교감신경 활동 증가",
-  "healthInsightAutonomicStep1": "심호흡 또는 박스 호흡(4-7-8 패턴)을 연습하세요",
+  "healthInsightAutonomicStep1": "심호흡 또는 4-7-8 호흡을 연습하세요",
   "healthInsightAutonomicStep2": "일시적으로 고강도 훈련을 줄이세요",
   "healthInsightAutonomicStep3": "자연 속 산책, 명상 등 부교감신경 활성화에 집중하세요",
   "healthInsightCardioRiskTitle": "심혈관·대사 위험 증가",

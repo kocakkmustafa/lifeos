@@ -104,7 +104,7 @@ void main() {
     expect(find.text('AI yanıtını bildir'), findsWidgets);
 
     LifeButton submit() => tester.widget<LifeButton>(
-      find.widgetWithText(LifeButton, 'Raporu gönder'),
+      find.widgetWithText(LifeButton, 'Raporu kaydet'),
     );
 
     expect(submit().onPressed, isNull); // gated: no reason chosen
