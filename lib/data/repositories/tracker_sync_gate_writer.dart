@@ -112,6 +112,33 @@ abstract final class TrackerSyncGateWriter {
     });
   }
 
+  /// L2-133: gives a copy of an older app the time of its version ([at]; null
+  /// leaves it). Under the lock of the record, without a journal row: the
+  /// content stays as it is and there is nothing to undo.
+  static Future<void> retime(
+    String box,
+    String id, {
+    required void Function() verify,
+    required int? Function(Map<String, dynamic> stored) at,
+  }) {
+    final scope = HiveService.currentScope();
+    return RecordWriteLock.run<void>([id], () async {
+      verify();
+      if (HiveService.currentScope() != scope) {
+        throw const BackupOperationCancelled();
+      }
+      final raw = HiveService.readTrackerRecordInScope(box, scope, id);
+      final time = raw == null ? null : at(raw);
+      if (raw == null || time == null || time == raw['updatedAtEpochMs']) {
+        return;
+      }
+      await HiveService.putTrackerRecordInScope(box, scope, id, {
+        ...raw,
+        'updatedAtEpochMs': time,
+      });
+    });
+  }
+
   static Future<bool> _run(
     String box,
     String id,

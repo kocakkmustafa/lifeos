@@ -5,10 +5,10 @@ Yeni Supabase projesi açılmaz (K-39; ek ücret), canlı bağlantı bilgisi kul
 
 ## Kurulum (tek komut)
 
-Ağır iştir; ağır iş sırasıyla koşulur:
+Ağır iştir (dakikalar, birkaç GB); yanında başka ağır iş koşulmaz:
 
 ```
-python3 <kök>/holding/bin/yula-is.py agir -- bash supabase/local/lifeos-local-stack.sh up
+bash supabase/local/lifeos-local-stack.sh up
 ```
 
 `up` sırasıyla: `supabase/config.toml`'u denetler (dosya depoda izlenir ve tek kaynaktır; betik onu üretmez
@@ -101,6 +101,14 @@ işiyle bir kez, tahminiyle ücretlenir) ve `crash` (sunucu süreci yük altınd
 ile sunucunun tuttuğu uyuşur, defterler sıfırda kapanır). Sayılar ve son durumlarla yargılanır, sürelerle değil; süreler ve
 kuyruk tepesi `--report <dosya>` ile ayrıca, **SENTETİK** diye yazılır (bu makine, uydurma hesaplar, sağlayıcı yok): barındırılan
 hizmetin ölçümü değildir. Ağır iştir: elle koşarken `agir-is-kilidi calistir --` ile. `ci_local_extra.sh sql` içinde koşar.
+
+`supabase/local/sync_capacity.py` (L2-147) şifreli eşitlemeyi kendi geçici kümesinde 1.000, ardından 1.500 uydurma cihazla yürür
+(iki cihaz bir hesap; küçük bir bağlantı havuzundan, her istek kendi hesabının haklarıyla). Yargı son
+durumdandır: saklandı denen kayıt yerinde, hiçbir sürüm görülmeden ezilmemiş, değişim numarasını izleyen her cihaz sonunda her
+kaydı almış, başka hesabın satırı hiç dönmemiş, sunucunun saydığı miktar gerçek miktar. Süreler **SENTETİK** yazılır.
+Burada olmayanlar: ağ, API katmanı, sunucu boyu, Realtime, telefondaki şifreleme, oturum açma ve eşleştirme, tek istekte çok
+kayıt, uzun süre; istek karışımı ve havuz varsayımdır. Barındırılan hizmetin kapasite kanıtı değildir. Seçenekler: `--rounds`,
+`--report`. Ağır iştir: elle koşarken `agir-is-kilidi calistir --` ile. `ci_local_extra.sh sql` içinde koşar.
 
 ## Ayarlar
 

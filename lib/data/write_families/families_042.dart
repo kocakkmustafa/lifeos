@@ -154,7 +154,13 @@ List<TxFamily> families042(AppDatabase db) => [
   _HealthDayFamily(db),
 ];
 
-Map<String, Object?> _json(DataClass d) => d.toJson();
+/// A study session without a note reads as before the note came (local
+/// schema 29), so what was written before the update can still be undone.
+Map<String, Object?> _json(DataClass d) {
+  final json = d.toJson();
+  if (d is StudyDailyLogData && d.note == null) json.remove('note');
+  return json;
+}
 
 /// The gate's own read of ONE record, whatever its owner: [TxFamily.read]
 /// and [TxFamily.restore] run inside the gate's transaction and must see the

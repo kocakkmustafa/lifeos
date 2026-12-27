@@ -23,17 +23,17 @@ git clone git@github.com:<username>/lifeos.git
 cd lifeos
 
 # 2. Dependencies
-flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+flutter pub get --enforce-lockfile
+bash tool/ci_local_rust_pubget.sh "$PWD"   # rust/ ayrı bir pakettir
+# Üretilen dosyalar depodadır; Drift/Hive/Freezed modeli değişince: dart run build_runner build
 
-# 3. Lokal env (gerekiyorsa)
-cp .env.example .env
-# .env dosyasına SUPABASE_URL, SUPABASE_ANON_KEY ekle
+# 3. Çalıştır (ayarsız: bulut kapalı, uygulama tamamen çevrimdışı)
+flutter run
 
-# 4. Çalıştır
+# 4. Kendi Supabase projenle (gerekiyorsa)
+cp .env.example .env   # SUPABASE_URL ve SUPABASE_ANON_KEY değerlerini yaz
+bash scripts/run_device.sh -d <cihaz>   # .env'i okur; `flutter run` kendisi okumaz
 # Ayar adlarının tek listesi: tool/policy/build_settings.json (listede olmayan ad derlemeyi durdurur)
-flutter run --dart-define=SUPABASE_URL=$SUPABASE_URL \
-            --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
 ```
 
 ## Geliştirme akışı
@@ -87,7 +87,7 @@ Bu komut **0 satır döndürmelidir.**
 
 ## Kod stili
 
-- **Lint kuralları**: `analysis_options.yaml` — `flutter_lints: ^5.0.0` aktif
+- **Lint kuralları**: `analysis_options.yaml` — `flutter_lints` aktif (sürüm `pubspec.yaml`)
 - **Format**: `dart format .`
 - **Yorumlar**: WHAT değil WHY. İyi isimlendirilmiş kodun yorum gerektirmesi gerekmez.
 - **Dosya başına maksimum**: ~500 satır. Daha fazlaysa böl.
@@ -100,7 +100,7 @@ Bu komut **0 satır döndürmelidir.**
 ```bash
 flutter test                                         # tüm unit + widget testleri
 flutter test test/architecture_test.dart             # mimari kontrolleri
-flutter test integration_test/ --dart-define=E2E=true # E2E
+flutter test integration_test/ --dart-define=E2E=true # E2E, cihaz ya da simülatör ister; CI koşmaz
 ```
 
 ### Test piramidi
@@ -121,7 +121,7 @@ flutter test integration_test/ --dart-define=E2E=true # E2E
 
 ### CI yeşili için minimum
 
-- [ ] `flutter analyze` → 0 error
+- [ ] `flutter analyze --fatal-warnings --no-fatal-infos` → temiz (bilgi satırları düşürmez)
 - [ ] `flutter test` → tüm yeşil
 - [ ] Architecture check: 0 violation
 - [ ] Smoke build (debug APK + AAB stub keystore + iOS no-codesign): 3'ü de yeşil

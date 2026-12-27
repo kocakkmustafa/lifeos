@@ -348,10 +348,10 @@ void main() {
   });
 
   group('schema 28 (L2-045): the progress table of the copy', () {
-    test('28 is the target', () => expect(appSchemaVersion, 28));
+    test('29 is the target', () => expect(appSchemaVersion, 29));
 
     // A 27 file: the fixture of 26 taken to the target, then the one table of
-    // 28 removed and the version set back (28 only adds that table).
+    // 28 and the one column of 29 (L2-094) removed and the version set back.
     File file27() {
       final file = _oldFile(dir, 26);
       return file;
@@ -362,6 +362,7 @@ void main() {
       await _open(file);
       final db = raw.sqlite3.open(file.path);
       db.execute('DROP TABLE legacy_copy_runs');
+      db.execute('ALTER TABLE study_daily_logs DROP COLUMN note');
       db.execute('PRAGMA user_version = 27');
       db.execute(
         "INSERT INTO legacy_holds (id, owner_ref, source_ref, legacy_store, "
@@ -383,7 +384,7 @@ void main() {
         await _open(file);
         final after = raw.sqlite3.open(file.path);
         addTearDown(after.close);
-        expect(after.select('PRAGMA user_version').single.values.single, 28);
+        expect(after.select('PRAGMA user_version').single.values.single, 29);
         expect(_rows(after, cols), rows);
         expect(after.select('SELECT * FROM legacy_copy_runs'), isEmpty);
         expect(after.select('SELECT id FROM legacy_holds').single.values, [
@@ -411,14 +412,14 @@ void main() {
       await _open(file);
       final after = raw.sqlite3.open(file.path);
       addTearDown(after.close);
-      expect(after.select('PRAGMA user_version').single.values.single, 28);
+      expect(after.select('PRAGMA user_version').single.values.single, 29);
       expect(after.select('SELECT id FROM legacy_copy_runs').single.values, [
         'x',
       ]);
     });
 
     test(
-      'a reader of 27 still opens a 28 file: no column it reads changed',
+      'a reader of 27 still opens a file of today: no column it reads changed',
       () async {
         final file = await real27();
         final at27 = raw.sqlite3.open(file.path);
@@ -429,7 +430,10 @@ void main() {
         addTearDown(at28.close);
         final cols28 = _columns(at28);
         for (final t in cols27.keys) {
-          expect(cols28[t], cols27[t], reason: t);
+          expect(cols28[t], [
+            ...cols27[t]!,
+            if (t == 'study_daily_logs') 'note',
+          ], reason: t);
         }
         expect(cols28.keys.toSet().difference(cols27.keys.toSet()), {
           'legacy_copy_runs',

@@ -40,6 +40,14 @@ const kHealthEntryNoGate = 'no_gate';
 /// number): the stored value is 0 and a reader maps it to none.
 const kHealthEntryValueAbsent = 'valueAbsent';
 
+/// L2-094: the confirmed text of a photo, in the `meta` of the entry it was
+/// sent with. It goes and comes back with that entry.
+const kHealthEntryPhotoText = 'photoText';
+
+/// Type of an entry that holds only such a text: the sending changed the
+/// day's totals and made no entry of its own. It carries no number.
+const kHealthEntryTextOnly = 'photo_text';
+
 typedef HealthBoxOpener = Future<Box<Map>> Function();
 typedef HealthBoxExists = Future<bool> Function(String boxName);
 

@@ -64,21 +64,26 @@ RitualDayStatus _statusNamed(Object? v) {
   return RitualDayStatus.none;
 }
 
-/// The ledger in the personal meta box. Reading a closed box throws (the
-/// caller counts that as "not due": asking nothing is safer than asking
-/// twice). Changes run one after another; a change whose write failed is
-/// still kept for the rest of the process, so a failed write never makes
-/// the app ask again, and it is written with the next change of the owner.
+/// The ledger in the personal meta box. A closed box is opened first; one
+/// that does not open throws (the caller counts that as "not due": asking
+/// nothing is safer than asking twice). Changes run one after another; a
+/// change whose write failed is still kept for the rest of the process, so a
+/// failed write never makes the app ask again, and it is written with the
+/// next change of the owner.
 class PersonalMetaRitualLedger implements RitualLedger {
   const PersonalMetaRitualLedger({
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
     this.isOpen = _boxOpen,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
 
   final Map<String, dynamic> Function({String? scope}) read;
   final Future<void> Function(Map<String, dynamic> data, {String? scope}) write;
   final bool Function() isOpen;
+
+  /// Asked when the box is closed; false = it cannot be read now.
+  final Future<bool> Function() ensureOpen;
 
   static bool _boxOpen() => Hive.isBoxOpen(PersonalMetaBox.boxName);
 
@@ -96,14 +101,16 @@ class PersonalMetaRitualLedger implements RitualLedger {
   /// Forgets what this process kept for owners (an erase).
   static void forgetUnsaved() => _unsaved.clear();
 
-  Map<String, dynamic> _stored(String ownerRef) {
-    if (!isOpen()) throw StateError('ritual ledger is not readable');
+  Future<Map<String, dynamic>> _stored(String ownerRef) async {
+    if (!isOpen() && !await ensureOpen()) {
+      throw StateError('ritual ledger is not readable');
+    }
     final raw = read(scope: _scopeOf(ownerRef))[ritualDaysKey];
     return raw is Map ? _copy(raw) : <String, dynamic>{};
   }
 
-  Map<String, dynamic> _value(String ownerRef) =>
-      _unsaved[ownerRef] ?? _stored(ownerRef);
+  Future<Map<String, dynamic>> _value(String ownerRef) async =>
+      _unsaved[ownerRef] ?? await _stored(ownerRef);
 
   static Map<String, dynamic> _copy(Map raw) {
     final days = raw['days'];
@@ -118,8 +125,11 @@ class PersonalMetaRitualLedger implements RitualLedger {
     };
   }
 
-  Map<String, dynamic>? _day(String ownerRef, DateTime localDate) {
-    final days = _value(ownerRef)['days'];
+  Future<Map<String, dynamic>?> _day(
+    String ownerRef,
+    DateTime localDate,
+  ) async {
+    final days = (await _value(ownerRef))['days'];
     final day = days is Map ? days[ritualDateKey(localDate)] : null;
     return day is Map ? Map<String, dynamic>.from(day) : null;
   }
@@ -129,14 +139,14 @@ class PersonalMetaRitualLedger implements RitualLedger {
     String ownerRef,
     DateTime localDate,
     RitualSlot slot,
-  ) async => _statusNamed(_day(ownerRef, localDate)?[slot.name]);
+  ) async => _statusNamed((await _day(ownerRef, localDate))?[slot.name]);
 
   @override
   Future<Set<RitualQuestion>> answered(
     String ownerRef,
     DateTime localDate,
   ) async {
-    final asked = _day(ownerRef, localDate)?['asked'];
+    final asked = (await _day(ownerRef, localDate))?['asked'];
     return {
       if (asked is List)
         for (final n in asked) ?ritualQuestionNamed(n?.toString()),
@@ -144,7 +154,8 @@ class PersonalMetaRitualLedger implements RitualLedger {
   }
 
   @override
-  Future<bool> isOff(String ownerRef) async => _value(ownerRef)['off'] == true;
+  Future<bool> isOff(String ownerRef) async =>
+      (await _value(ownerRef))['off'] == true;
 
   @override
   Future<void> setOff(String ownerRef, bool off) => _change(ownerRef, (v) {
@@ -191,7 +202,7 @@ class PersonalMetaRitualLedger implements RitualLedger {
   ) {
     final scope = _scopeOf(ownerRef);
     final done = _queue.then((_) async {
-      final value = _copy(_value(ownerRef));
+      final value = _copy(await _value(ownerRef));
       edit(value);
       final days = value['days'] as Map<String, dynamic>;
       final keys = days.keys.toList()..sort();

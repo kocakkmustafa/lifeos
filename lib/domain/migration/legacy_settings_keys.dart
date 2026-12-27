@@ -33,6 +33,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'syncRunAtEpochMs',
     'syncSeenChange',
     'syncSentVersions',
+    'syncOldCopiesTimed',
     'syncPullRefusals',
     'trackerErasurePending',
     'lastBackupPath',

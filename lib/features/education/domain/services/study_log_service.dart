@@ -9,7 +9,8 @@ import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/education_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
-import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
+import 'package:lifeos/data/repositories/write/study_story_writes.dart'
+    show firstSessionIdOf;
 
 /// v2 L-028/L-030/L-040 — çalışma süresinin TEK YAZAR yolu.
 ///
@@ -42,12 +43,9 @@ class StudyLogService {
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   /// Kurs ADINI mevcut bir kurs ID'sine çözer (büyük/küçük harf duyarsız,
-  /// soft-delete hariç). Eşleşme yoksa ve [createIfMissing] ise kursu
-  /// KULLANICININ KENDİ KELİMELERİYLE oluşturur — uydurma/çeviri isim yok,
-  /// dolayısıyla dil sızıntısı da yok.
+  /// soft-delete hariç).
   Future<String?> resolveCourseId(
     String? courseName, {
-    bool createIfMissing = false,
     OwnerAtWrite? owner,
   }) async {
     final name = courseName?.trim() ?? '';
@@ -64,23 +62,7 @@ class StudyLogService {
       if (c.id == name) return c.id; // zaten ID verilmişse aynen kabul
       if (c.name.trim().toLowerCase() == lower) return c.id;
     }
-    if (!createIfMissing) return null;
-
-    final id = _uuid.v4();
-    final now = DateTime.now().toUtc();
-    await _writes.upsertCourse(
-      who,
-      CoursesCompanion.insert(
-        id: id,
-        name: name,
-        type: 'self_study',
-        startDate: dayKey(DateTime.now()),
-        createdAt: now,
-        updatedAt: now,
-      ),
-      op: WriteOp.create,
-    );
-    return id;
+    return null;
   }
 
   /// Bir çalışma oturumunu kalıcı yazar.
@@ -88,6 +70,11 @@ class StudyLogService {
   /// [courseId] doğrudan verilebilir (ekrandaki seçici) ya da [courseName]
   /// çözülür. Hedef kurs bulunamazsa **yazmaz ve `false` döner** — sessiz
   /// yutma YOK; çağıran kullanıcıya durumu söyleyebilir.
+  ///
+  /// L2-094: with [createCourseIfMissing] a course that is not there is made
+  /// in the person's own words TOGETHER with this session, one record, so the
+  /// session's deletion and its undo know the course came with it. [note] is
+  /// kept with the session.
   Future<bool> logStudy({
     required int minutes,
     String? courseId,
@@ -95,6 +82,7 @@ class StudyLogService {
     bool createCourseIfMissing = false,
     DateTime? date,
     bool completed = true,
+    String? note,
   }) async {
     if (minutes <= 0) return false;
     // One owner for the lookup, a course made here and the log.
@@ -109,24 +97,50 @@ class StudyLogService {
               .getSingleOrNull();
       if (exists == null) resolved = null;
     }
-    resolved ??= await resolveCourseId(
-      courseName,
-      createIfMissing: createCourseIfMissing,
-      owner: owner,
-    );
-    if (resolved == null) return false;
-
+    resolved ??= await resolveCourseId(courseName, owner: owner);
     final now = DateTime.now();
+    final day = dayKey(date ?? now);
+    if (resolved == null) {
+      final name = courseName?.trim() ?? '';
+      if (name.isEmpty || !createCourseIfMissing) return false;
+      final id = _uuid.v4();
+      final at = now.toUtc();
+      await _writes.insertCourseStart(
+        owner,
+        CoursesCompanion.insert(
+          id: id,
+          name: name,
+          type: 'self_study',
+          startDate: dayKey(now),
+          createdAt: at,
+          updatedAt: at,
+        ),
+        StudyDailyLogsCompanion.insert(
+          // Says which session the course came with.
+          id: firstSessionIdOf(id),
+          date: day,
+          courseId: id,
+          minutesStudied: minutes,
+          completed: completed,
+          note: Value(note),
+          createdAt: at,
+          updatedAt: at,
+        ),
+      );
+      return true;
+    }
+
     // The course is checked again inside the write (owner taken once): a
     // course deleted or of another person in between writes nothing.
     return _writes.insertStudyLog(
       owner,
       StudyDailyLogsCompanion.insert(
         id: _uuid.v4(),
-        date: dayKey(date ?? now),
+        date: day,
         courseId: resolved,
         minutesStudied: minutes,
         completed: completed,
+        note: Value(note),
         createdAt: now.toUtc(),
         updatedAt: now.toUtc(),
       ),

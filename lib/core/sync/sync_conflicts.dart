@@ -318,6 +318,18 @@ final class SyncConflicts {
     );
   }
 
+  /// Whether this device has the version of [at], so a plain row of that time
+  /// says nothing new: another phone may have read its other times differently
+  /// (L2-133).
+  static bool hasVersion(String kind, String id, int at) {
+    final local = kind == 'tracker'
+        ? HiveService.readTracker(id)
+        : HiveService.readEntry(id);
+    return local != null &&
+        local['updatedAtEpochMs'] == at &&
+        isReadable(kind, local);
+  }
+
   /// A damaged row cannot be compared: the version of the server counts, and
   /// the row stays in the records as it was.
   static bool isReadable(String kind, Map<String, dynamic> local) {

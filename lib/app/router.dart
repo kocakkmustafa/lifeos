@@ -33,6 +33,8 @@ import 'package:lifeos/features/trackers/trackers_screen.dart';
 import 'package:lifeos/features/trackers/tracker_detail_screen.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/features/home/home_screen.dart';
+import 'package:lifeos/features/home/start_screen_choice.dart'
+    show kProgressiveStart;
 // Legacy journal_screen.dart removed; /journal now redirects to /today.
 import 'package:lifeos/features/lifecenter/presentation/screens/lifecenter_screen.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
@@ -72,11 +74,19 @@ import 'package:lifeos/shared/design/motion.dart';
 
 final router = buildAppRouter();
 
+/// Where the app opens: the river on its own route only while no start screen
+/// can be chosen (L2-224 c).
+String _startPath(bool river, bool startChoice) =>
+    river && !startChoice ? '/nehir' : '/home';
+
 /// [nehirEnabled] LIFE-UX-04: bayrak kapalıyken (varsayılan) rota tablosu ve
 /// açılış hedefi eskisiyle birebir aynıdır; açıkken yalnız `/nehir` eklenir ve
 /// üç `/home` açılış hedefi `/nehir`'e gider. Testte bayrak parametreyle verilir.
 GoRouter buildAppRouter({
   bool nehirEnabled = kNehirPrototype,
+  // L2-224 c: with the start screen choice built in, the app opens at `/home`,
+  // which shows what the person chose; the river is one of the choices.
+  bool startChoice = kProgressiveStart,
   bool cashflowForecastEnabled = kCashflowForecast,
   bool mcpEnabled = McpConfig.enabled,
   bool unlinkedScreens = kUnlinkedScreens,
@@ -84,7 +94,7 @@ GoRouter buildAppRouter({
   AuthLinkInbox? linkInbox,
   McpAuthorizeInbox? mcpInbox,
 }) => GoRouter(
-  initialLocation: nehirEnabled ? '/nehir' : '/home',
+  initialLocation: _startPath(nehirEnabled, startChoice),
   errorBuilder: (context, state) =>
       // Yalnız yol: sorgu ve parça bir oturum jetonu taşıyabilir.
       _RouteNotFoundScreen(location: state.uri.path),
@@ -138,7 +148,7 @@ GoRouter buildAppRouter({
       }
       return null;
     } else if (path == '/age-gate') {
-      return nehirEnabled ? '/nehir' : '/home';
+      return _startPath(nehirEnabled, startChoice);
     }
     if (ageDeclaration == null) return null;
 
@@ -155,7 +165,7 @@ GoRouter buildAppRouter({
     // 4. If completed → block auto-open of /onboarding root
     //    BUT allow /onboarding/* sub-routes for "Update Setup" (edit mode)
     if (completed && path == '/onboarding') {
-      return nehirEnabled ? '/nehir' : '/home';
+      return _startPath(nehirEnabled, startChoice);
     }
 
     // 5. If NOT completed → check exit mode
@@ -176,7 +186,10 @@ GoRouter buildAppRouter({
     return null;
   },
   routes: [
-    GoRoute(path: '/', redirect: (_, _) => nehirEnabled ? '/nehir' : '/home'),
+    GoRoute(
+      path: '/',
+      redirect: (_, _) => _startPath(nehirEnabled, startChoice),
+    ),
     GoRoute(path: '/auth', builder: (_, _) => const AuthScreen()),
     GoRoute(
       path: '/reset-password',

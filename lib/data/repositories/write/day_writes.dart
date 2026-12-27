@@ -20,7 +20,8 @@ import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/write_families/families_042.dart';
 import 'package:lifeos/data/write_families/families_043.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
-import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
+import 'package:lifeos/domain/write_gate/write_types.dart'
+    show WriteOp, WriteSource;
 
 class DayWrites {
   DayWrites(this._db, {bool Function(String scope)? ownsBare})
@@ -168,6 +169,8 @@ class DayWrites {
       op: WriteOp.create,
       recordId: Kinds044.dailyEntryId(owner.scope, date),
       owner: owner,
+      // The app's own row, not an entry of the person.
+      source: WriteSource.automatic,
       body: () async {
         final saved = await (selectOf(
           _db,

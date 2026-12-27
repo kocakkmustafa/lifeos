@@ -10,8 +10,8 @@ Sadece **en son major sürüm** güvenlik düzeltmeleri alır.
 
 | Sürüm | Durum |
 | --- | --- |
-| 1.0.x | ✅ Aktif destek |
-| 0.x   | ❌ Destek bitti |
+| Mağazadaki en yeni sürüm | ✅ Aktif destek |
+| Daha eskisi | ❌ Güncelleme gerekir |
 
 ## Güvenlik Açığı Bildirme
 
