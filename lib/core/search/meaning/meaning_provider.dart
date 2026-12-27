@@ -80,6 +80,8 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
   /// After a question that was not answered in time, or a failed call of all
   /// documents, the service is left alone for this long: not every search
   /// waits for [limit] again, or sends all documents again.
+  /// After a slow call of all documents only the next such call waits for it
+  /// ([embedAll]).
   final Duration pause;
 
   final DateTime Function() clock;
