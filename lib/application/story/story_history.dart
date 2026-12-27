@@ -97,6 +97,11 @@ abstract class StoryRowReader implements StoryRecordReader {
   /// Whether the deleted record would stand again after an undo that brings
   /// back it alone; false when what it belongs to is gone.
   Future<bool> canReturn(String ownerRef, String recordId) async => true;
+
+  /// A deletion of [recordId] puts back what stood there before the story
+  /// (the day's mood): it can be deleted from here although the story only
+  /// changed what was there.
+  bool putsBack(String recordId) => false;
 }
 
 /// A field of a reader's proposal: the value the record holds now.
@@ -157,7 +162,8 @@ class HistoryRecord {
   /// every one the kind's check accepts.
   final Set<String>? editable;
 
-  /// The first write that stands made the record. False: the story only
+  /// The first write that stands made the record, or a deletion puts back
+  /// what was there ([StoryRowReader.putsBack]). False: the story only
   /// changed a record saved elsewhere; its change can be undone, but the
   /// record is never deleted from here.
   final bool made;
@@ -272,7 +278,7 @@ class StoryHistory {
     for (final MapEntry(key: recordId, value: writes) in byRecord.entries) {
       _order(writes);
       final first = writes.first, last = writes.last;
-      final state = switch (last.$3.op) {
+      var state = switch (last.$3.op) {
         WriteOp.delete => HistoryState.deleted,
         WriteOp.update => HistoryState.changed,
         WriteOp.create => HistoryState.saved,
@@ -282,6 +288,11 @@ class StoryHistory {
       if (state != HistoryState.deleted && reader != null) {
         try {
           now = await reader.current(ownerRef, recordId);
+          // A deletion that put back what stood there before (the day's mood
+          // of the mood screen): nothing of the story is left.
+          if (now == null && _deletedBy(last.$1) != null) {
+            state = HistoryState.deleted;
+          }
         } on Object {
           now = null; // shown by its words; no change offered
         }
@@ -302,7 +313,10 @@ class StoryHistory {
           editable: reader is StoryRowReader && now != null
               ? reader.editable(now)
               : null,
-          made: reader is! StoryRowReader || first.$3.op == WriteOp.create,
+          made:
+              reader is! StoryRowReader ||
+              first.$3.op == WriteOp.create ||
+              reader.putsBack(recordId),
         ),
       );
     }

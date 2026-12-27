@@ -259,13 +259,21 @@ abstract interface class MoodEntryPort {
     String? note,
   });
 
-  /// ONE journaled deletion of a said mood of [day], undoable. A mood that
-  /// was changed on the mood screen since is not the said one: refused.
+  /// ONE journaled deletion of a said mood of [day], undoable; the mood it
+  /// took the place of stands again. A mood that was changed on the mood
+  /// screen since is not the said one: refused.
   Future<WriteResult> removeMood(KindWriteContext c, {required String day});
 
   /// The mood saved for [ownerRef] on [day]; null when none (or another
   /// owner is active).
   Future<SavedMood?> moodOn(String ownerRef, String day);
+}
+
+/// A [MoodEntryPort] that also keeps what is derived from the day's mood.
+abstract interface class MoodSettler {
+  /// After a write or an undo of the mood of [day]; never throws the write
+  /// away.
+  Future<void> settleMood(String ownerRef, String day);
 }
 
 /// A create refused because the day has a mood already.
@@ -386,9 +394,13 @@ class MeasureWriter implements KindWriter {
     return storyResultOf(r, c.recordId);
   }
 
-  /// A day entry has no derived rows.
+  /// A day entry has no derived rows; the day's mood has its place in the
+  /// search by meaning.
   @override
-  Future<void> settle(String ownerRef, String day) async {}
+  Future<void> settle(String ownerRef, String day) async {
+    final Object? port = _moods ?? MoodEntryPorts.current;
+    if (port is MoodSettler) await port.settleMood(ownerRef, day);
+  }
 }
 
 class MeasureTotal implements KindTotal {

@@ -7,6 +7,8 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart'
     show kCellHoldsImported;
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart'
+    show kStoryEntrySource;
 
 /// Günlük ruh hali + enerji girdisi (1..5). [factors] etkileyen faktör etiketleri.
 ///
@@ -220,21 +222,45 @@ class MoodBrainController {
     final incoming = note?.trim() ?? '';
     final kept = _keep(null, existing.data['note']);
     if (kept != null || incoming.isEmpty) return;
-    final cell = Cell(
-      id: existing.id,
-      family: existing.family,
-      domain: existing.domain,
-      kind: existing.kind,
-      label: existing.label,
-      occurredAt: existing.occurredAt,
-      recordedAt: DateTime.now(),
-      provenance: existing.provenance,
-      confidence: existing.confidence,
-      data: <String, Object?>{...existing.data, 'note': incoming},
-    );
+    final cell = _withFileNote(existing, mood, incoming, DateTime.now());
     await _brain.repo.upsertCell(cell);
     await _brain.indexAndLink(cell);
   }
+
+  /// [cell] with the file's [note]. Under a mood said in the chat the file's
+  /// entry is kept as well: when the said one is deleted, the day is what it
+  /// would be without it, and the note does not go along.
+  static Cell _withFileNote(Cell cell, int mood, String note, DateTime at) {
+    var data = <String, Object?>{...cell.data, 'note': note};
+    if (cell.data['source'] == kStoryEntrySource) {
+      final before = replacedMood(cell);
+      data = moodDataReplacing(
+        before == null
+            ? _at(cell, at, {
+                'value': mood.clamp(1, 5),
+                'note': note,
+                'source': 'quick_capture',
+                kCellHoldsImported: true,
+              })
+            : _withFileNote(before, mood, note, before.recordedAt),
+        data..remove(kReplacedMood),
+      );
+    }
+    return _at(cell, at, data);
+  }
+
+  static Cell _at(Cell c, DateTime at, Map<String, Object?> data) => Cell(
+    id: c.id,
+    family: c.family,
+    domain: c.domain,
+    kind: c.kind,
+    label: c.label,
+    occurredAt: c.occurredAt,
+    recordedAt: at,
+    provenance: c.provenance,
+    confidence: c.confidence,
+    data: data,
+  );
 
   /// Bugün girildi mi? Girildiyse [MoodEntry], yoksa null (ekran "bugünkü mood"
   /// özetini / boş durumu buna göre çizer).
