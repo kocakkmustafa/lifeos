@@ -156,6 +156,16 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(t.takeException(), isNull);
+    // An empty screen counts only when its records were really read.
+    final read = ProviderScope.containerOf(t.element(find.byWidget(screen)));
+    if (screen is! DietDetailScreen) {
+      final uhi = read.read(uhiV2Provider);
+      expect((uhi.hasValue, uhi.hasError), (true, false));
+    }
+    if (screen is HealthAnalyticsScreen) {
+      final insights = read.read(healthInsightsProvider);
+      expect((insights.hasValue, insights.hasError), (true, false));
+    }
     final texts = [
       for (final w in t.widgetList<Text>(find.byType(Text)))
         w.data ?? w.textSpan?.toPlainText() ?? '',
@@ -223,6 +233,30 @@ void main() {
     );
     expect(texts, isNot(contains(en.healthAnalyticsNoPerformanceIssues)));
     expect(texts, isNot(contains(en.healthAnalyticsNoDeficiencies)));
+    expect(texts, contains(en.lifeTrendNotEnoughData));
+  });
+
+  testWidgets('only a part of the section was scored: not called free of '
+      'problems', (t) async {
+    // Five days of an hour's training and short nights, no strength session.
+    final texts = await show(
+      t,
+      const HealthAnalyticsScreen(),
+      _Records(
+        workouts: [
+          for (final d in [1, 2, 3, 4, 5])
+            WorkoutRecord(
+              date: _ago(d),
+              type: WorkoutType.cardio,
+              durationMinutes: 60,
+            ),
+        ],
+        biometrics: {
+          'sleep_duration_hours': [5, 5, 5, 5, 5, 5, 5],
+        },
+      ),
+    );
+    expect(texts, isNot(contains(en.healthAnalyticsNoPerformanceIssues)));
     expect(texts, contains(en.lifeTrendNotEnoughData));
   });
 

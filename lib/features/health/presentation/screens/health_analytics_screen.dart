@@ -86,9 +86,9 @@ class HealthAnalyticsScreen extends ConsumerWidget {
           (i) => i.id.contains('nutrition') || i.id.contains('cardiometabolic'),
         )
         .toList();
-    // "None detected" is said only of what was scored.
+    // "None detected" is said only when all of the section was scored.
     String none(String text, List<HealthDimension> of) =>
-        of.any((d) => uhi?.scoreOf(d) != null)
+        of.every((d) => uhi?.scoreOf(d) != null)
         ? text
         : l10n.lifeTrendNotEnoughData;
     return [
