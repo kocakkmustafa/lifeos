@@ -449,8 +449,9 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
               divider: i < logs.length - 1,
               onTap: () => openStudyLog(
                 context,
-                logs[i],
-                nameById[logs[i].courseId] ?? logs[i].courseId,
+                id: logs[i].id,
+                minutes: logs[i].minutesStudied,
+                course: nameById[logs[i].courseId],
               ),
             ),
           const SizedBox(height: 8),

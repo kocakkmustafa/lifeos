@@ -5,9 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:lifeos/core/database/database_provider.dart';
-import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/features/education/domain/saved_study_change.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
@@ -17,29 +15,35 @@ import 'package:lifeos/shared/design/life_strings_egitim_a.dart';
 import 'package:lifeos/shared/design/life_strings_saglik.dart';
 import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
-/// The session [log] on [course]: its minutes, its deletion.
+/// The session [id] on [course]: its [minutes], its deletion. Without a
+/// [course] that still stands it can only be deleted.
 Future<void> openStudyLog(
-  BuildContext context,
-  StudyDailyLogData log,
-  String course,
-) {
+  BuildContext context, {
+  required String id,
+  required int minutes,
+  required String? course,
+}) {
   final s = LifeStrings.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
-  final change = SavedStudyChange(
-    container.read(appDatabaseProvider),
+  final change = container.read(savedStudyChangeProvider)(
     changed: () => invalidateEducationProviders(container.invalidate),
   );
   return openSavedRecord(
     context,
     SavedRecordActions(
-      title: '$course · ${s.eduDuration(log.minutesStudied)}',
-      value: log.minutesStudied.toDouble(),
+      title: [?course, s.eduDuration(minutes)].join(' · '),
+      value: minutes.toDouble(),
       unit: s.minUnit,
-      correct: (minutes) => change.correct(log.id, minutes),
-      delete: () => change.delete(log.id),
+      correct: course == null ? null : (to) => change.correct(id, to),
+      delete: () => change.delete(id),
     ),
   );
 }
+
+typedef _Session = ({String id, String course, String date, int minutes});
+
+/// One tap opens one list: a second while it is read does nothing.
+var _opening = false;
 
 /// The sessions from [start] to [end]: the only one opens, of several one is
 /// chosen first.
@@ -48,13 +52,20 @@ Future<void> openStudyDays(
   DateTime start,
   DateTime end,
 ) async {
+  if (_opening) return;
+  _opening = true;
   final container = ProviderScope.containerOf(context, listen: false);
-  final List<StudyDailyLogData> logs;
+  final account = ScopeService.generation;
+  final List<_Session> logs;
   final Map<String, String> names;
   try {
-    logs = await container
-        .read(studyLogServiceProvider)
-        .logsBetween(start, end);
+    logs = [
+      for (final l
+          in await container
+              .read(studyLogServiceProvider)
+              .logsBetween(start, end))
+        (id: l.id, course: l.courseId, date: l.date, minutes: l.minutesStudied),
+    ];
     names = {
       for (final c
           in await container.read(coursesRepositoryProvider).getCourses())
@@ -67,16 +78,19 @@ Future<void> openStudyDays(
       );
     }
     return;
+  } finally {
+    _opening = false;
   }
-  if (logs.isEmpty || !context.mounted) return;
-  String name(StudyDailyLogData l) => names[l.courseId] ?? l.courseId;
+  bool stale() => !context.mounted || ScopeService.generation != account;
+  if (logs.isEmpty || !context.mounted || stale()) return;
+  String name(_Session l) => names[l.course] ?? l.course;
   var log = logs.length == 1 ? logs.single : null;
   if (log == null) {
     final s = LifeStrings.of(context);
     final date = DateFormat.MMMEd(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    log = await showModalBottomSheet<StudyDailyLogData>(
+    log = await showModalBottomSheet<_Session>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -93,7 +107,7 @@ Future<void> openStudyDays(
                   final DateTime d => date.format(d),
                   null => null,
                 },
-                value: s.eduDuration(l.minutesStudied),
+                value: s.eduDuration(l.minutes),
                 onTap: () => Navigator.of(sheet).pop(l),
               ),
           ],
@@ -101,6 +115,11 @@ Future<void> openStudyDays(
       ),
     );
   }
-  if (log == null || !context.mounted) return;
-  await openStudyLog(context, log, name(log));
+  if (log == null || !context.mounted || stale()) return;
+  await openStudyLog(
+    context,
+    id: log.id,
+    minutes: log.minutes,
+    course: names[log.course],
+  );
 }

@@ -408,24 +408,9 @@ class StudyStoryWrites {
         final saved = await standingStart(w.owner, id);
         if (saved == null) throw const _Refused('gone');
         final (log, course) = saved;
-        final others = (await _sessionsOf(
-          w.owner,
-          id,
-        )).any((l) => l.id != log.id && l.deletedAt == null);
-        final plans =
-            await (selectOf(_db, w.owner, _db.studyPrograms)
-                  ..where((t) => t.courseId.equals(id) & t.deletedAt.isNull())
-                  ..limit(1))
-                .get();
+        final alone = await _nothingElseOn(w.owner, course, log.id);
         await _writeSession(w, log.id, _removed(now));
-        if (others ||
-            plans.isNotEmpty ||
-            course.progressPct != 0 ||
-            course.endDate != null ||
-            course.platform != null ||
-            course.certificateUrl != null) {
-          return;
-        }
+        if (!alone) return;
         await _writeCourse(
           w,
           id,
@@ -433,6 +418,40 @@ class StudyStoryWrites {
         );
       },
     );
+  }
+
+  /// The person kept nothing on [course] but the session [logId].
+  Future<bool> _nothingElseOn(
+    OwnerAtWrite owner,
+    CourseData course,
+    String logId,
+  ) async {
+    if (course.progressPct != 0 ||
+        course.endDate != null ||
+        course.platform != null ||
+        course.certificateUrl != null) {
+      return false;
+    }
+    final sessions = await _sessionsOf(owner, course.id);
+    if (sessions.any((l) => l.id != logId && l.deletedAt == null)) return false;
+    final plans =
+        await (selectOf(_db, owner, _db.studyPrograms)
+              ..where(
+                (t) => t.courseId.equals(course.id) & t.deletedAt.isNull(),
+              )
+              ..limit(1))
+            .get();
+    return plans.isEmpty;
+  }
+
+  /// The course that goes with the session [logId]: made with it, and holding
+  /// nothing else. Null when the session goes alone.
+  Future<CourseData?> courseGoingWith(OwnerAtWrite owner, String logId) async {
+    final id = await courseMadeBy(owner, logId);
+    final course = id == null ? null : await _standingCourse(owner, id);
+    return course != null && await _nothingElseOn(owner, course, logId)
+        ? course
+        : null;
   }
 
   Future<void> _writeCourse(

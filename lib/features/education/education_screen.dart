@@ -199,8 +199,9 @@ class _TodayCard extends ConsumerWidget {
               divider: i < rows.length - 1,
               onTap: () => openStudyLog(
                 context,
-                rows[i],
-                names[rows[i].courseId] ?? rows[i].courseId,
+                id: rows[i].id,
+                minutes: rows[i].minutesStudied,
+                course: names[rows[i].courseId],
               ),
             ),
           const SizedBox(height: 8),

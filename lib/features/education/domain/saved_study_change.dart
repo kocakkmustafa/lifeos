@@ -46,20 +46,25 @@ class SavedStudyChange {
               day: was.$1.date,
               now: now,
             ),
-            // A session under a course is all that is changed.
-            courseWent: false,
+            stood: true,
+            went: null,
           );
         });
 
   Future<RecordChangeAnswer> delete(String id) =>
       _change(id, WriteOp.delete, (w) async {
         final now = DateTime.now().toUtc();
-        final made = await _writes.courseMadeBy(w(id).owner, id);
+        final owner = w(id).owner;
+        final stood = await _writes.courseStandsOf(owner, id);
+        // Alone unless the course goes too: what is done on the course later
+        // is then no reason to refuse the undo.
+        final course = await _writes.courseGoingWith(owner, id);
         return (
-          result: made == null
+          result: course == null
               ? await _writes.removeSession(w(id), now: now)
-              : await _writes.removeStart(w(made), now: now),
-          courseWent: made != null,
+              : await _writes.removeStart(w(course.id), now: now),
+          stood: stood,
+          went: course?.name,
         );
       });
 
@@ -73,7 +78,7 @@ class SavedStudyChange {
   Future<RecordChangeAnswer> _change(
     String id,
     WriteOp op,
-    Future<({WriteResult result, bool courseWent})?> Function(
+    Future<({WriteResult result, bool stood, String? went})?> Function(
       StudyStoryWrite Function(String replaces) w,
     )
     write,
@@ -101,7 +106,7 @@ class SavedStudyChange {
       _changed();
       return RecordChangeAnswer(
         RecordChange.done,
-        undo: () => _undo(id, journalId, courseWent: done.courseWent),
+        undo: () => _undo(id, journalId, stood: done.stood, went: done.went),
       );
     }),
   );
@@ -109,14 +114,24 @@ class SavedStudyChange {
   Future<RecordChange> _undo(
     String id,
     String journalId, {
-    required bool courseWent,
+    required bool stood,
+    required String? went,
   }) => AccountSwitchBarrier.hold(
     () => RecordErasureHook.guard([id], () async {
       final at = _now();
       if (at == null) return RecordChange.notDone;
       final (gate, owner) = at;
-      // A session does not come back under a course deleted since.
-      if (!courseWent && !await _writes.courseStandsOf(owner, id)) {
+      if (went != null) {
+        // A course of that name was made since: not two of one name.
+        final name = went.trim().toLowerCase();
+        for (final c in await _writes.activeCourses(owner)) {
+          if (c.name.trim().toLowerCase() == name) {
+            return RecordChange.changedSince;
+          }
+        }
+      } else if (stood && !await _writes.courseStandsOf(owner, id)) {
+        // A session does not come back under a course deleted since; one whose
+        // course was gone before comes back as it was.
         return RecordChange.changedSince;
       }
       final r = await gate.undo(journalId, ownerRef: owner.ownerRef);

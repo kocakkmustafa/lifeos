@@ -161,6 +161,37 @@ void main() {
     expect(await rows(), isEmpty);
   });
 
+  test('a session whose course was gone before comes back', () async {
+    await ownCourse();
+    await study(45);
+    final repo = CoursesRepository(h.db);
+    await repo.softDeleteCourse((await repo.getCourses()).single.id);
+    final before = await rows();
+    final r = await change().delete((await sessions()).single.id);
+    expect(r.change, RecordChange.done);
+    expect(await r.undo!(), RecordChange.done);
+    expect(await rows(), before);
+  });
+
+  test('work on the course meanwhile does not hold the session', () async {
+    await study(45);
+    await study(60);
+    final r = await change().delete((await sessions()).first.id);
+    await study(20);
+    expect(await r.undo!(), RecordChange.done);
+    expect([for (final r in await rows()) r.$1], [20, 45, 60]);
+  });
+
+  test('a course of the name made since: not two of one name', () async {
+    await study(45);
+    final r = await change().delete((await sessions()).single.id);
+    expect(await courses(), isEmpty);
+    await study(20, course: 'algebra');
+    expect(await r.undo!(), RecordChange.changedSince);
+    expect(await courses(), ['algebra']);
+    expect([for (final r in await rows()) r.$1], [20]);
+  });
+
   test('of another account neither session nor undo is touched', () async {
     await study(45);
     final id = (await sessions()).single.id;
@@ -287,6 +318,28 @@ void main() {
       await press(t, key('saved_record_delete'));
       await press(t, key('saved_record_delete_yes'));
       expect([for (final r in (await t.runAsync(rows))!) r.$1], [60]);
+      await leave(t);
+    });
+
+    testWidgets('history: two quick taps open one list; no course, no '
+        'correction', (t) async {
+      await t.runAsync(() async {
+        await ownCourse();
+        await study(45, on: dayBefore());
+        await study(60, on: dayBefore());
+        final repo = CoursesRepository(h.db);
+        await repo.softDeleteCourse((await repo.getCourses()).single.id);
+      });
+      await open(t, const EducationHistoryScreen());
+      final row = yesterday(t);
+      await t.ensureVisible(row);
+      await t.tap(row);
+      await t.tap(row);
+      await settle(t);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await press(t, find.text('45 min').last);
+      expect(key('saved_record_delete'), findsOneWidget);
+      expect(key('saved_record_correct'), findsNothing);
       await leave(t);
     });
 
