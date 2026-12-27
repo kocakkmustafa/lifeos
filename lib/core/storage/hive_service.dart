@@ -680,6 +680,9 @@ class HiveService {
   }
 
   /// Reads a raw value by [key], or `null` if missing.
+  static Iterable<String> get secureSettingKeys =>
+      _secureSettingsBox.keys.whereType<String>();
+
   static Object? readSecureSetting(String key) {
     try {
       return _secureSettingsBox.get(key);

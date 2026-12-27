@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/search/meaning_forget_debts.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -20,6 +21,7 @@ import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/usage_counting.dart' show UsageStateStore;
 import 'package:lifeos/core/services/home_widget_service.dart';
+import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
@@ -443,23 +445,29 @@ class AccountDeletionService {
   Future<int> purgeOwnerRecordsForTest(String ownerRef) =>
       _purgeFinanceOwner(ownerRef);
 
+  OwnerTraces _ownerTraces(AppDatabase db) => OwnerTraces(
+    db,
+    cellKeys: (owner) =>
+        _container.read(brainStoreProvider).captureKeysOf(owner),
+  );
+
   Future<int> _purgeFinanceOwner(String ownerRef) async {
     final override = _purgeFinanceOwnerOverride;
     if (override != null) return override(ownerRef);
     final db = _container.read(appDatabaseProvider);
+    final scope = ownerRef == FinanceOwnerRefs.guest
+        ? ScopeService.guestScope
+        : ownerRef.replaceFirst('acct:', '');
+    // First: the records still tell which of the traces are this person's.
+    final traces = await _ownerTraces(db).erase(scope);
     final rows = await FinanceOwnerPurge(db).purge(ownerRef);
-    final own = await OwnedRows.deleteOf(
-      db,
-      ownerRef == FinanceOwnerRefs.guest
-          ? ScopeService.guestScope
-          : ownerRef.replaceFirst('acct:', ''),
-    );
+    final own = await OwnedRows.deleteOf(db, scope);
     final cells = await _container
         .read(brainStoreProvider)
         .purgeOwner(ownerRef);
     // Last: what the undo of those records would bring back.
     await DriftWriteJournalStore(db).deleteOwner(ownerRef);
-    return rows + own + cells;
+    return traces + rows + own + cells;
   }
 
   Future<void> _cancelNotifications() async {
@@ -689,10 +697,31 @@ class AccountDeletionService {
               ))) {
         return true;
       }
+      // Text said in the chat that is not saved yet is somebody's too.
+      if (HiveService.secureSettingKeys.any(
+        (k) =>
+            (k.startsWith('${HiveService.chatPendingNotesBaseKey}::') ||
+                k.startsWith(HiveService.chatRawDraftsKeyFor(''))) &&
+            !k.endsWith('::${plan.scope}'),
+      )) {
+        return true;
+      }
       final db = _container.read(appDatabaseProvider);
+      // Sentences this account told as a guest are not another person's.
+      final claimed = await _ownerTraces(db).claimedSentences(plan.scope);
+      final told = await db
+          .customSelect(
+            'SELECT "id" FROM "capture_candidates" '
+            'WHERE owner_ref NOT IN (?, ?)',
+            variables: [
+              Variable.withString(plan.financeOwnerRef),
+              Variable.withString(FinanceOwnerRefs.unclaimed),
+            ],
+          )
+          .get();
+      if (told.any((r) => !claimed.contains(r.read<String>('id')))) return true;
       for (final table in [
         ...financeRollbackTables,
-        'capture_candidates',
         'pending_capture_drafts',
         ...OwnedRows.roots.keys,
       ]) {

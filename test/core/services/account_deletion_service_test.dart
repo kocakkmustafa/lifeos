@@ -712,6 +712,11 @@ void main() {
                 key,
         ]);
       }
+      // Unsent chat text of the others is a record of theirs too (L2-225).
+      await Hive.box<dynamic>('secure_settings').deleteAll([
+        for (final scope in ['user-a', 'user-b', 'guest'])
+          if (scope != onlyOwner) HiveService.chatPendingNotesKeyFor(scope),
+      ]);
       await database.customStatement(
         "DELETE FROM finance_transactions WHERE owner_ref NOT IN (?, '')",
         ['acct:$onlyOwner'],

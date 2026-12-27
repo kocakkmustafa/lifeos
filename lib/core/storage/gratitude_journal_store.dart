@@ -3,7 +3,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/security/ios_simulator_keychain.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/own_marks.dart';
 
 /// Owns the existing device-local journal namespace in both storage formats.
 /// No account attribution or key migration is inferred for these legacy rows.
@@ -29,7 +31,10 @@ class GratitudeJournalStore {
   static final Map<String, String> _simMemory = {};
 
   @visibleForTesting
-  static void resetSimMemory() => _simMemory.clear();
+  static void resetSimMemory() {
+    _simMemory.clear();
+    _foreign.clear();
+  }
 
   Future<bool> _sim() => iosSimulatorKeychainUnavailable(_secure);
 
@@ -74,14 +79,72 @@ class GratitudeJournalStore {
 
   Future<void> writeDay(String day, List<String> values) {
     if (values.length != 3) throw ArgumentError('Expected three journal lines');
-    final snapshot = List<String>.unmodifiable(values);
+    final lines = {
+      for (final (i, v) in values.indexed) _key(day, i + 1): v.trim(),
+    };
+    final scope = ScopeService.currentScope();
     return BackupLifecycle.run((operation) async {
-      for (var index = 0; index < snapshot.length; index++) {
+      final marks = OwnMarks.of(scope);
+      final written = <String, String?>{};
+      final emptied = <String, String?>{};
+      for (final MapEntry(key: place, value: text) in lines.entries) {
+        final before = (await _read(place) ?? '').trim();
+        if (text == before) continue;
+        final own = marks[place] == OwnMarks.digest(place, before);
+        if (text.isEmpty) {
+          emptied[place] = null;
+          if (!own) _foreign[place] = before;
+        } else if (own || before.isEmpty && _foreign[place] != text) {
+          written[place] = OwnMarks.digest(place, text);
+        } else {
+          // Another's line, changed or put back by an undo: not one's own.
+          emptied[place] = null;
+        }
+      }
+      // A mark counts only while its text stands there: before the line.
+      await OwnMarks.note(scope, written);
+      for (final MapEntry(key: place, value: text) in lines.entries) {
         operation.checkCurrent();
-        await _write(_key(day, index + 1), snapshot[index].trim());
+        await _write(place, text);
         operation.checkCurrent();
       }
+      await OwnMarks.note(scope, emptied);
     });
+  }
+
+  /// Lines of another person (or of nobody known) emptied in this run, by
+  /// place: an undo that puts the text back does not make it one's own.
+  static final Map<String, String> _foreign = {};
+
+  /// L2-225: the lines [scope] wrote and nobody changed since. Called only
+  /// inside a wipe, while others keep their records on this phone.
+  Future<int> deleteOwn(String scope) async {
+    if (!BackupLifecycle.isWiping) {
+      throw StateError('Journal erasure requires a wipe boundary');
+    }
+    var deleted = 0;
+    for (final MapEntry(key: place, value: mark) in (await OwnMarks.forErase(
+      scope,
+    )).entries) {
+      if (!place.startsWith(_prefix)) continue;
+      final text = await _read(place);
+      if (text == null ||
+          text.isEmpty ||
+          OwnMarks.digest(place, text) != mark ||
+          OwnMarks.othersHave(scope, place, mark)) {
+        continue;
+      }
+      if (await _sim()) {
+        _simMemory.removeWhere((key, _) => key == place);
+      } else {
+        await _secure.delete(key: place);
+      }
+      if (await _read(place) != null) {
+        throw StateError('Journal erasure did not complete');
+      }
+      deleted++;
+    }
+    return deleted;
   }
 
   /// Called only inside a wipe, after its existing readers/writers drain.

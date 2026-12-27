@@ -30,18 +30,20 @@ abstract final class OwnedBoxes {
   static OwnedBox<dynamic>? byName(String name) =>
       all.where((b) => b.name == name).firstOrNull;
 
+  /// The keys of the open box [name] with keys by scope.
+  static Iterable<dynamic> keysOf(String name) =>
+      byName(name)?.openKeys ??
+      (name == UserProfileStore.boxName
+              ? Hive.box<dynamic>(name)
+              : Hive.box<Map>(name))
+          .keys;
+
   /// Does the open box [name] with keys by scope hold a record of anybody
   /// but [scope]? Each store reads its box with its own type; Hive refuses
   /// any other.
   static bool holdsOthers(String name, String scope) {
     final owned = byName(name);
-    final keys =
-        owned?.openKeys ??
-        (name == UserProfileStore.boxName
-                ? Hive.box<dynamic>(name)
-                : Hive.box<Map>(name))
-            .keys;
-    return keys.any(
+    return keysOf(name).any(
       (k) =>
           '$k'.contains('::') && !'$k'.startsWith('$scope::') ||
           (owned?.isBareOfOthers(k, scope) ?? false),

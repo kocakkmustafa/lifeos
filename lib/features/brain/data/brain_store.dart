@@ -1,10 +1,12 @@
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/domain/capture/surface_key.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -214,6 +216,15 @@ final class BrainStore {
         final stamp = BrainCellOwnership.stampOf(cell);
         return stamp != null && stamp != ownerRef;
       });
+
+  /// The capture keys the cells of [ownerRef] carry (a mood, also one it
+  /// replaced; caffeine, workout, steps): which told sentences became a
+  /// record of that owner. Not bound to a session, like the erase that asks.
+  Future<Set<String>> captureKeysOf(String ownerRef) async => {
+    for (final cell in await _repository.queryCells())
+      if (BrainCellOwnership.stampOf(cell) == ownerRef)
+        ...surfaceKeysIn(jsonEncode(cell.data)),
+  };
 
   /// Moves every non-finance cell of [from] with its relations and vectors to
   /// [to], in one storage step ([planBrainOwnerMove] holds the rules). Like a

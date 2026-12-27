@@ -6,8 +6,11 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
+import 'package:lifeos/domain/capture/surface_key.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
+
+export 'package:lifeos/domain/capture/surface_key.dart' show surfaceKey;
 
 /// Onaylanan toplu girdinin sonucu. [outcomes] girişle aynı sırada; atlanan
 /// (onaysız/eksik/yazılamayan) adayda null.
@@ -306,14 +309,6 @@ List<String> _draftParts(CaptureCandidate c) => [
   c.raw,
   c.fingerprint,
 ];
-
-/// L2-040 — the key the old surfaces get for the capture [key] of
-/// [ownerRef]: ids derived from it are owner-bound (a finance entry id is
-/// one key of a box all owners share) and safe as store keys.
-String surfaceKey(String ownerRef, String key) {
-  final digest = sha256.convert(utf8.encode(jsonEncode([ownerRef, key])));
-  return 'cap-${digest.toString().substring(0, 40)}';
-}
 
 /// [c] with its [captureKey] as the source reference (unchanged when it has
 /// its own reference).
