@@ -23,6 +23,7 @@ import 'package:lifeos/features/chat/saved_record_find.dart';
 import 'package:lifeos/features/chat/saved_story_find.dart';
 import 'package:lifeos/features/story/story_strip_assembly.dart';
 import 'package:lifeos/l10n/app_localizations_en.dart';
+import 'package:lifeos/shared/widgets/story_history_screen.dart';
 
 import 'chat_strip_desk_harness.dart';
 
@@ -130,6 +131,26 @@ void main() {
       expect(r.found.single.said, {'value': const Quantity(71.9, 'kg')});
     });
 
+    test('an amount alone has no name and beats no named one', () async {
+      await _save(d, 'spent 20 dollars');
+      await _save(d, 'coffee 5 dollars');
+      final r = await _find('make the coffee 3 dollars');
+      expect(r.sure, isTrue);
+      expect(amountOf(r.found.single.record), const Money(500, 'USD'));
+    });
+
+    test('a record without a day is not certain for a said day', () async {
+      await _save(
+        d,
+        'my Netflix subscription is 10 USD a month',
+        at: DateTime.now().subtract(const Duration(days: 9)),
+      );
+      final r = await _find("make yesterday's Netflix 12 USD");
+      expect(r.found, hasLength(1));
+      expect(r.sure, isFalse);
+      expect((await _find('change Netflix to 12 USD')).sure, isTrue);
+    });
+
     test('a unit names no record', () async {
       await _save(d, 'studied Python for 45 minutes');
       expect((await _find('change yoga to 50 minutes')).found, isEmpty);
@@ -227,7 +248,24 @@ void main() {
       await start(t, [('coffee 5 dollars', null)]);
       await say(t, 'delete the coffee');
       expect(find.byKey(const Key('story_history_save')), findsNothing);
+      expect(_pills(), findsOneWidget);
       expect(await amount(t), const Money(500, 'USD'));
+      await end(t);
+    });
+
+    testWidgets('an account switch closes the open form', (t) async {
+      await start(t, [('coffee 5 dollars', null)]);
+      await say(t, 'change the coffee to 3 dollars');
+      expect(find.byKey(const Key('story_history_save')), findsOneWidget);
+      ScopeService.setCurrentUserId('user-b');
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      await ChatDesk.settle(t);
+      expect(find.byKey(const Key('story_history_save')), findsNothing);
+      expect(find.byType(StoryHistoryScreen), findsNothing);
+      expect(_pills(), findsNothing);
+      expect(find.textContaining('coffee 5'), findsNothing);
+      ScopeService.setCurrentUserId(null);
       await end(t);
     });
 

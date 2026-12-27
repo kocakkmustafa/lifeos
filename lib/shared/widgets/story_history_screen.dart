@@ -13,6 +13,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -98,13 +99,33 @@ class StoryHistoryScreen extends StatefulWidget {
 
 class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
   late Future<List<HistoryRecord>> _records;
+  late final String _owner;
   bool _busy = false;
 
   @override
   void initState() {
     super.initState();
+    _owner = widget.activeOwner();
+    BackupLifecycle.changes.addListener(_ownerChanged);
     _records = _read();
     if (widget.said.isNotEmpty) unawaited(_openSaid());
+  }
+
+  @override
+  void dispose() {
+    BackupLifecycle.changes.removeListener(_ownerChanged);
+    super.dispose();
+  }
+
+  /// Another account signed in: the list and an open form of the one before
+  /// close, nothing of it stays on the screen.
+  void _ownerChanged() {
+    if (!mounted || widget.activeOwner() == _owner) return;
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isActive || route.isFirst) return;
+    Navigator.of(context)
+      ..popUntil((r) => r == route)
+      ..pop();
   }
 
   Future<List<HistoryRecord>> _read() async {

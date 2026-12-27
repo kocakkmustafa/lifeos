@@ -65,18 +65,22 @@ extension _ChatLinks on _ChatPageState {
     }
     if (!mounted || _flowStale) return true;
     if (found.isEmpty) return false;
-    _add(_Msg.text(_Who.assistant, s.routeChangeAsk, saved: found));
-    if (sure && found.single.said.isNotEmpty) {
-      unawaited(_openSaid(found.single));
+    final m = _Msg.text(_Who.assistant, s.routeChangeAsk, saved: found);
+    _add(m);
+    // Not over another screen the person went to meanwhile.
+    final here = ModalRoute.of(context)?.isCurrent ?? false;
+    if (here && sure && found.single.said.isNotEmpty) {
+      unawaited(_openSaid(m, found.single));
     }
     return true;
   }
 
   /// The record's own card, read again for the account signed in now; [r]
   /// null = the whole list.
-  Future<void> _openSaid(SaidRecord? r) async {
+  Future<void> _openSaid(_Msg m, SaidRecord? r) async {
     final history = StoryStripSources.history(currentCaptureOwnerRef);
-    if (history == null) return;
+    if (history == null || m.opening) return;
+    m.opening = true; // two taps open it once
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => StoryHistoryScreen(
@@ -87,6 +91,7 @@ extension _ChatLinks on _ChatPageState {
         ),
       ),
     );
+    m.opening = false;
     if (mounted) _refreshAreas(); // corrected, deleted or taken back there
   }
 
@@ -174,7 +179,7 @@ extension _ChatLinks on _ChatPageState {
                 child: _pill(
                   context,
                   _saidLabel(context, r.record),
-                  () => unawaited(_openSaid(r)),
+                  () => unawaited(_openSaid(m, r)),
                   filled: false,
                 ),
               ),
@@ -184,7 +189,7 @@ extension _ChatLinks on _ChatPageState {
                 child: _pill(
                   context,
                   AppLocalizations.of(context)!.storyHistoryOpen,
-                  () => unawaited(_openSaid(null)),
+                  () => unawaited(_openSaid(m, null)),
                   filled: false,
                 ),
               ),

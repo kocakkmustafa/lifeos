@@ -52,6 +52,7 @@ Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
     sure:
         hits.length == 1 &&
         !words.dayOpen &&
+        (words.day == null || _dated(words) || _day(hits.single) != null) &&
         (named.isNotEmpty || !_hasName(hits.single)),
   );
 }
@@ -61,12 +62,16 @@ Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
 Iterable<String> _names(HistoryRecord r) sync* {
   for (final f in r.proposal!.fields) {
     final v = f.value;
-    if (f.spec is TextSpec && v is String && v.trim().isNotEmpty) yield v;
+    if (f.spec is TextSpec && v is String && _letters(withoutAmounts(v))) {
+      yield v;
+    }
     if (v is EntityRef) yield v.label;
   }
   final words = withoutAmounts(r.origin.words).trim();
-  if (words.isNotEmpty) yield words;
+  if (_letters(words)) yield words;
 }
+
+bool _letters(String s) => RegExp(r'\p{L}', unicode: true).hasMatch(s);
 
 bool _hasName(HistoryRecord r) => r.proposal!.fields.any(
   (f) =>
@@ -76,11 +81,12 @@ bool _hasName(HistoryRecord r) => r.proposal!.fields.any(
 );
 
 /// The day the words name is the record's day. A record that also holds
-/// another date (a warranty, a next payment) may get that one from the words.
+/// another date (a warranty, a next payment) may get that one from the words,
+/// written with its year; "yesterday's Netflix" is the one of yesterday.
 bool _onDay(HistoryRecord r, RecordWords words) {
   if (words.dayOpen) return true;
   final fields = r.proposal!.fields;
-  final own = parseStoryDay(r.proposal!.field('day')?.value as String?);
+  final own = _day(r);
   final said = words.day;
   if (said == null || own == null) return true;
   if (own == said) return true;
@@ -89,8 +95,17 @@ bool _onDay(HistoryRecord r, RecordWords words) {
       fields.any((f) => f.value is Quantity && _hours(f.value! as Quantity))) {
     return own == words.night;
   }
-  return fields.any((f) => f.key != 'day' && f.spec is DaySpec);
+  return _dated(words) &&
+      fields.any((f) => f.key != 'day' && f.spec is DaySpec);
 }
+
+/// null: a record without a day of its own (a subscription, a category).
+DateTime? _day(HistoryRecord r) =>
+    parseStoryDay(r.proposal!.field('day')?.value as String?);
+
+/// A date written with its year may be a new value, not the record's day.
+bool _dated(RecordWords words) =>
+    RegExp(r'(?<!\d)\d{4}(?!\d)').hasMatch(words.text);
 
 bool _hours(Quantity q) => q.unit == 'h';
 
