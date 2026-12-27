@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:hive_ce/hive.dart';
+
 /// Deletes the temporary folder of a test that started real writers.
 ///
 /// A database or box that was just closed can still finish a file on another
@@ -17,6 +19,26 @@ Future<void> deleteWhenQuiet(
     } on FileSystemException {
       if (clock.elapsed > limit) rethrow;
       await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+  }
+}
+
+/// Closes Hive after a test that started the real app.
+///
+/// A reader of the app that is still under way opens a box again while it is
+/// being closed: the first close then takes the lock file of the second box,
+/// and the second box would stay open into the next test, over a folder that
+/// is gone. This closes until no box comes back. Only a lock file that is
+/// already gone is no error.
+Future<void> closeHiveWhenQuiet({
+  Duration quiet = const Duration(milliseconds: 200),
+}) async {
+  for (var i = 0; i < 3; i++) {
+    if (i > 0) await Future<void>.delayed(quiet);
+    try {
+      await Hive.close();
+    } on PathNotFoundException catch (e) {
+      if (!(e.path ?? '').endsWith('.lock')) rethrow;
     }
   }
 }
