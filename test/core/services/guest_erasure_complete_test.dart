@@ -5,11 +5,14 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart'
-    show DriftSqlType, Variable, driftRuntimeOptions;
+    show DriftSqlType, Value, Variable, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+// Only a fake of the phone's own storage, one test.
+// ignore: depend_on_referenced_packages
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
@@ -23,13 +26,18 @@ import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
+import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/gratitude_journal_store.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/one_per_person_boxes.dart';
+import 'package:lifeos/core/storage/own_marks.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
@@ -38,6 +46,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/onboarding_repository.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
+import 'package:lifeos/domain/capture/surface_key.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -134,6 +143,61 @@ class _Resource implements PrivateDataResource {
   Future<void> reopenAfterErasure() async {}
   @override
   void invalidatePrivateState() => invalidated++;
+}
+
+/// Reads as the phone does and refuses to write.
+class _OneLine extends FlutterSecureStorage {
+  const _OneLine({required this.failWrite});
+  final bool failWrite;
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (failWrite) throw PlatformException(code: 'synthetic');
+  }
+}
+
+/// The phone's secure storage with one entry that does not open.
+class _Unreadable extends FlutterSecureStoragePlatform {
+  _Unreadable(this._real, this._key);
+  final FlutterSecureStoragePlatform _real;
+  final String _key;
+  @override
+  Future<String?> read({
+    required String key,
+    required Map<String, String> options,
+  }) async => key == _key
+      ? throw PlatformException(code: 'synthetic')
+      : _real.read(key: key, options: options);
+  @override
+  Future<void> write({
+    required String key,
+    required String value,
+    required Map<String, String> options,
+  }) => _real.write(key: key, value: value, options: options);
+  @override
+  Future<void> delete({
+    required String key,
+    required Map<String, String> options,
+  }) => _real.delete(key: key, options: options);
+  @override
+  Future<bool> containsKey({
+    required String key,
+    required Map<String, String> options,
+  }) => _real.containsKey(key: key, options: options);
+  @override
+  Future<Map<String, String>> readAll({required Map<String, String> options}) =>
+      _real.readAll(options: options);
+  @override
+  Future<void> deleteAll({required Map<String, String> options}) =>
+      _real.deleteAll(options: options);
 }
 
 void main() {
@@ -951,5 +1015,464 @@ void main() {
         expectWholePhoneErased();
       });
     }
+
+    group('what stands under another name or none', () {
+      const store = GratitudeJournalStore();
+      const day = '2026-02-01';
+      const plain = FlutterSecureStorage();
+      String line(int n) => 'gratitude_${day}_l$n';
+      String recordKey(String ref) => surfaceKey(FinanceOwnerRefs.guest, ref);
+
+      /// A sentence told as a guest, by its [ref].
+      Future<void> tellAsGuest(String ref) async {
+        final written = await container
+            .read(captureCandidateStoreProvider)
+            .write(
+              CaptureCandidate(
+                kind: CandidateKind.water,
+                raw: ref,
+                amount: 250,
+                unit: 'ml',
+                date: DateTime(2026, 1, 2),
+                provenance: SourceProvenance(
+                  source: CaptureSource.userManual,
+                  sourceRef: ref,
+                  createdAt: DateTime(2026, 1, 2),
+                  confidence: 1,
+                ),
+              ).confirm(DateTime(2026, 1, 2)),
+              ownerRef: FinanceOwnerRefs.guest,
+            );
+        expect(written.outcome, CandidateWriteOutcome.written);
+      }
+
+      Future<Set<String>> told() async => {
+        for (final c
+            in await container
+                .read(captureCandidateStoreProvider)
+                .confirmedFor(FinanceOwnerRefs.guest))
+          c.raw,
+      };
+
+      Future<void> putEntry(String scope, String ref) async {
+        final id = '${recordKey(ref)}-hydration_ml';
+        await (await mapBox(
+          HealthEntryStore.boxName,
+        )).put('$scope::$id', {'id': id});
+      }
+
+      /// A mood, coffee, workout or step count carries the key in its data.
+      Future<void> putCell(String scope, String ref) async {
+        ScopeService.setCurrentUserId(
+          scope == ScopeService.guestScope ? null : scope,
+        );
+        await container
+            .read(brainRepositoryProvider)
+            .upsertCell(
+              Cell(
+                id: 'cell-$scope-$ref',
+                family: CellFamily.values.first,
+                domain: LifeDomain.values.first,
+                kind: 'note',
+                label: ref,
+                data: {
+                  'refs': [recordKey(ref)],
+                },
+                occurredAt: DateTime(2026, 1, 2),
+                recordedAt: DateTime(2026, 1, 2),
+                provenance: Provenance.userStated,
+              ),
+            );
+        ScopeService.setCurrentUserId(null);
+      }
+
+      Future<void> putMovement(
+        String owner,
+        String ref, {
+        bool deleted = false,
+      }) => db()
+          .into(db().financeTransactions)
+          .insert(
+            FinanceTransactionsCompanion.insert(
+              id: recordKey(ref),
+              ownerRef: Value(owner),
+              date: '2026-01-02',
+              type: 'expense',
+              amount: 1,
+              category: 'food',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+              deletedAt: Value(deleted ? DateTime(2026, 1, 3) : null),
+            ),
+          );
+
+      /// Records that moved into the account, each told as a guest.
+      Future<void> tellClaimed() async {
+        await tellAsGuest('entry');
+        await putEntry(own, 'entry');
+        await tellAsGuest('cell');
+        await putCell(own, 'cell');
+        await tellAsGuest('deleted');
+        await putMovement('acct:$own', 'deleted', deleted: true);
+      }
+
+      /// Told by whoever uses the phone without an account.
+      Future<void> tellGuests() async {
+        await tellAsGuest('guest entry');
+        await putEntry(ScopeService.guestScope, 'guest entry');
+        await tellAsGuest('guest cell');
+        await putCell(ScopeService.guestScope, 'guest cell');
+        await tellAsGuest('guest movement');
+        await putMovement(FinanceOwnerRefs.guest, 'guest movement');
+        // Both hold the record: a move that kept the guest's copy.
+        await tellAsGuest('both');
+        await putEntry(own, 'both');
+        await putEntry(ScopeService.guestScope, 'both');
+        await tellAsGuest('both, a cell');
+        await putEntry(own, 'both, a cell');
+        await putCell(ScopeService.guestScope, 'both, a cell');
+        await tellAsGuest('both, a movement');
+        await putEntry(own, 'both, a movement');
+        await putMovement(FinanceOwnerRefs.guest, 'both, a movement');
+        await tellAsGuest('no record');
+      }
+
+      const guests = {
+        'guest entry',
+        'guest cell',
+        'guest movement',
+        'both',
+        'both, a cell',
+        'both, a movement',
+        'no record',
+      };
+
+      test('the sentences of records that moved into the account go with it; '
+          'the ones of the guest stay', () async {
+        await seedOwn();
+        await db().delete(db().captureCandidates).go();
+        await tellClaimed();
+        await tellGuests();
+        expect(await told(), {'entry', 'cell', 'deleted', ...guests});
+        await delete();
+        expect(await told(), guests);
+      });
+
+      test('day records that cannot be read: nothing is taken and the '
+          'deletion does not count as done', () async {
+        await seedOwn();
+        await tellAsGuest('no record');
+        await (await mapBox(HealthEntryStore.boxName)).close();
+        await expectLater(delete(), throwsA(anything));
+        expect(await told(), {'no record'});
+        expect(
+          keysOf(HiveService.allAccountScopedBoxNames.first),
+          contains('$own::$_mark'),
+        );
+      });
+
+      test('they are nobody else: the whole phone is erased', () async {
+        await seedOwn();
+        await tellClaimed();
+        final backup = seedBackup();
+        await delete();
+        expect(backup.existsSync(), isFalse);
+        expectWholePhoneErased();
+      });
+
+      test('a sentence of the guest alone keeps the phone', () async {
+        await seedOwn();
+        await tellClaimed();
+        await tellAsGuest('no record');
+        final backup = seedBackup();
+        await delete();
+        expect(backup.existsSync(), isTrue);
+        expect(await told(), {'no record'});
+      });
+
+      test('a deletion that is cut takes them the second time', () async {
+        await seedOwn();
+        await tellClaimed();
+        await tellGuests();
+        await db().customStatement(
+          'CREATE TRIGGER cut BEFORE DELETE ON capture_candidates '
+          "WHEN OLD.owner_ref = 'guest' "
+          "BEGIN SELECT RAISE(ABORT, 'synthetic'); END",
+        );
+        await expectLater(delete(), throwsA(anything));
+        // What tells whose they are is still there.
+        expect(
+          (await mapBox(HealthEntryStore.boxName)).keys,
+          contains('$own::${recordKey('entry')}-hydration_ml'),
+        );
+        await db().customStatement('DROP TRIGGER cut');
+        await AccountErasureUi.state.value.retry!();
+        expect(AccountErasureUi.state.value.failed, isFalse);
+        expect(await told(), guests);
+      });
+
+      Future<void> write(String? user, List<String> lines) async {
+        ScopeService.setCurrentUserId(user);
+        await store.writeDay(day, lines);
+        ScopeService.setCurrentUserId(null);
+      }
+
+      for (final guest in [true, false]) {
+        final (me, them) = guest ? (null, 'user-b') : (own, null);
+        Future<void> eraseMe() async => guest ? await erase() : await delete();
+
+        test('gratitude lines (${guest ? 'guest' : 'account'}): the own ones '
+            'go, the ones of others, of nobody known and the ones somebody '
+            'changed stay', () async {
+          await seedBoxes(ScopeService.guestScope);
+          await seedBoxes('user-b');
+          await seedBoxes(own);
+          await plain.write(key: line(3), value: 'of before');
+          await write(me, ['mine', '', 'of before']);
+          await write(them, ['mine', 'theirs', 'of before']);
+          await store.writeDay('2026-02-02', ['', '', '']);
+          ScopeService.setCurrentUserId(me);
+          await store.writeDay('2026-02-03', ['begun by me', '', '']);
+          ScopeService.setCurrentUserId(them);
+          await store.writeDay('2026-02-03', ['changed by them', '', '']);
+          ScopeService.setCurrentUserId(null);
+
+          ScopeService.setCurrentUserId(them);
+          await store.writeDay('2026-02-04', ['begun by them', '', '']);
+          ScopeService.setCurrentUserId(me);
+          await store.writeDay('2026-02-04', ['changed by me', '', '']);
+          ScopeService.setCurrentUserId(null);
+
+          await eraseMe();
+
+          expect((await store.readDay('2026-02-04')).first, 'changed by me');
+          expect(await store.readDay(day), ['', 'theirs', 'of before']);
+          expect((await store.readDay('2026-02-03')).first, 'changed by them');
+        });
+
+        test("a line of others put back by an undo stays theirs "
+            '(${guest ? 'guest' : 'account'} erased)', () async {
+          await seedBoxes(ScopeService.guestScope);
+          await seedBoxes('user-b');
+          await seedBoxes(own);
+          // One of somebody known, one written before owners were noted.
+          await plain.write(key: line(2), value: 'of before');
+          await write(them, ['theirs', 'of before', '']);
+          await write(me, ['', '', '']);
+          await write(me, ['theirs', 'of before', '']);
+          await eraseMe();
+          expect(await store.readDay(day), ['theirs', 'of before', '']);
+        });
+
+        test(
+          'words written after the same ones of others were deleted stay '
+          'when those are erased (${guest ? 'guest' : 'account'} erased)',
+          () async {
+            await seedBoxes(ScopeService.guestScope);
+            await seedBoxes('user-b');
+            await seedBoxes(own);
+            await write(me, ['same', '', '']);
+            await write(them, ['', '', '']);
+            await write(them, ['same', '', '']);
+            await eraseMe();
+            expect((await store.readDay(day)).first, 'same');
+          },
+        );
+
+        test('a correction that could not be saved leaves the line the own '
+            '(${guest ? 'guest' : 'account'} erased)', () async {
+          await seedBoxes(ScopeService.guestScope);
+          await seedBoxes('user-b');
+          await seedBoxes(own);
+          await write(me, ['mine', '', '']);
+          ScopeService.setCurrentUserId(me);
+          await expectLater(
+            const GratitudeJournalStore(
+              secure: _OneLine(failWrite: true),
+            ).writeDay(day, ['corrected', '', '']),
+            throwsA(anything),
+          );
+          ScopeService.setCurrentUserId(null);
+          await eraseMe();
+          expect((await store.readDay(day)).first, '');
+        });
+
+        test('the same words written by both, one after the other, stay '
+            '(${guest ? 'guest' : 'account'} erased)', () async {
+          await seedBoxes(ScopeService.guestScope);
+          await seedBoxes('user-b');
+          await seedBoxes(own);
+          await write(me, ['same', '', '']);
+          await write(them, ['', '', '']);
+          GratitudeJournalStore.resetSimMemory(); // the app starts again
+          await write(them, ['same', '', '']);
+          await eraseMe();
+          expect((await store.readDay(day)).first, 'same');
+        });
+
+        test("the mentor's manner (${guest ? 'guest' : 'account'}): the own "
+            'choice goes, the one of others stays', () async {
+          Future<void> choose(String? user, MentorPersona persona) async {
+            ScopeService.setCurrentUserId(user);
+            await MentorPersonaService.setPersona(persona);
+            ScopeService.setCurrentUserId(null);
+          }
+
+          for (final (mine, theirs, left) in [
+            (MentorPersona.tough, null, MentorPersona.calm),
+            (MentorPersona.tough, MentorPersona.stoic, MentorPersona.stoic),
+            (MentorPersona.tough, MentorPersona.tough, MentorPersona.tough),
+          ]) {
+            AccountDeletionService.resetPendingForTesting();
+            await seedBoxes(ScopeService.guestScope);
+            await seedBoxes('user-b');
+            await seedBoxes(own);
+            await HiveService.deleteSecureSetting('mentor_persona_id');
+            await choose(me, mine);
+            if (theirs != null) await choose(them, theirs);
+            await eraseMe();
+            expect(MentorPersonaService.currentSync(), left);
+          }
+        });
+      }
+
+      test('a line that cannot be read holds back only itself, and the '
+          'deletion does not count as done until it went', () async {
+        await seedBoxes('user-b');
+        await seedBoxes(own);
+        await write(own, ['mine', '', '']);
+        final real = FlutterSecureStoragePlatform.instance;
+        FlutterSecureStoragePlatform.instance = _Unreadable(real, line(1));
+        await expectLater(delete(), throwsA(anything));
+        for (final name in HiveService.allAccountScopedBoxNames) {
+          if (name == PersonalMetaBox.boxName) continue;
+          expect(
+            keysOf(name).where((k) => '$k'.startsWith('$own::')),
+            isEmpty,
+            reason: name,
+          );
+        }
+        FlutterSecureStoragePlatform.instance = real;
+        expect(await plain.read(key: line(1)), 'mine');
+        await AccountErasureUi.state.value.retry!();
+        expect(AccountErasureUi.state.value.failed, isFalse);
+        expect(await plain.read(key: line(1)), isNull);
+        expect(OwnMarks.of(own), isEmpty);
+      });
+
+      test('a line written and deleted leaves nothing that counts as a '
+          'person', () async {
+        await write(null, ['mine', '', '']);
+        await write(null, ['', '', '']);
+        expect(OwnedBoxes.holdsOthers(PersonalMetaBox.boxName, own), isFalse);
+      });
+
+      Future<void> journal(String id, String owner, String recordId) => db()
+          .into(db().writeJournals)
+          .insert(
+            WriteJournalsCompanion.insert(
+              journalId: id,
+              ts: 1,
+              source: 'user',
+              origin: 'manual',
+              kind: 'health_entry',
+              op: 'update',
+              recordId: recordId,
+              occurredAt: 1,
+              status: 'applied',
+              stepCount: 1,
+              schemaVersion: 1,
+              inverseEnc: Uint8List.fromList([1, 2, 3]),
+              ownerRef: Value(owner),
+            ),
+          );
+
+      Future<Map<String, bool>> kept() async => {
+        for (final r in await db().select(db().writeJournals).get())
+          r.journalId: r.inverseEnc.isNotEmpty,
+      };
+
+      test(
+        'undo data that names no owner goes with the record it names',
+        () async {
+          await putEntry(ScopeService.guestScope, 'mine');
+          await putEntry('user-b', 'theirs');
+          await putEntry(ScopeService.guestScope, 'both');
+          await putEntry('user-b', 'both');
+          await putMovement(FinanceOwnerRefs.guest, 'money');
+          await putMovement(other, 'their money');
+          String id(String ref) => '${recordKey(ref)}-hydration_ml';
+          await journal('mine', '', id('mine'));
+          await journal('theirs', '', id('theirs'));
+          await journal('both', '', id('both'));
+          await journal('money', '', recordKey('money'));
+          await journal('their money', '', recordKey('their money'));
+          await journal('unknown', '', 'gone');
+          await erase();
+          expect(await kept(), {
+            'mine': false,
+            'theirs': true,
+            'both': true,
+            'money': false,
+            'their money': true,
+            'unknown': true,
+          });
+        },
+      );
+
+      test('undo data the guest left of a record that moved goes with the '
+          'account', () async {
+        await seedBoxes('user-b');
+        await putEntry(own, 'moved');
+        await putEntry(ScopeService.guestScope, 'guest');
+        String id(String ref) => '${recordKey(ref)}-hydration_ml';
+        await journal('moved', 'guest', id('moved'));
+        await journal('guest', 'guest', id('guest'));
+        await journal('theirs', other, id('theirs'));
+        await delete();
+        expect(await kept(), {'moved': false, 'guest': true, 'theirs': true});
+      });
+
+      for (final key in [
+        HiveService.chatPendingNotesKeyFor('user-b'),
+        HiveService.chatRawDraftsKeyFor('user-b'),
+      ]) {
+        test('the other one has only unsent chat text here '
+            '(${key.split('::').first}): it stays', () async {
+          await seedOwn();
+          await Hive.box<dynamic>('secure_settings').put(key, theirs);
+          final backup = seedBackup();
+          await delete();
+          expect(backup.existsSync(), isTrue);
+          expect(HiveService.readSecureSetting(key), theirs);
+        });
+      }
+
+      test('a "yes" of before the first deletion holds: what was closed then '
+          'and turns out to be the own does not take the backups', () async {
+        await seedOwn();
+        await OwnedBoxes.byName(HealthEntryStore.boxName)?.openBox.close();
+        if (Hive.isBoxOpen(PersonalMetaBox.boxName)) {
+          await PersonalMetaBox.store.openBox.close();
+        }
+        final backup = seedBackup();
+        await delete();
+        expect(backup.existsSync(), isTrue);
+      });
+
+      test('a box that has only its staging file is not read', () async {
+        for (final name in _entryPerPerson) {
+          await (name == HiveService.restoreIntentBoxName &&
+                  Hive.isBoxOpen(name)
+              ? Hive.box<Map>(name).deleteFromDisk()
+              : Hive.deleteBoxFromDisk(name));
+        }
+        expect(await OnePerPersonBoxes.anyUnread(), isFalse);
+        File(
+          '${dir.path}/${TodayFocusBox.boxName}__enc.hive',
+        ).writeAsBytesSync([1]);
+        expect(await OnePerPersonBoxes.anyUnread(), isTrue);
+      });
+    });
   });
 }

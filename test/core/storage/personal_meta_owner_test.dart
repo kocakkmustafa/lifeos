@@ -119,9 +119,13 @@ void main() {
       'rule-$id': {'id': 'rule-$id', 'owner': 'o', 'kind': 'expense'},
     },
     'meaning_consent': {'v': 'meaning-v1', 'granted': true, 'at': id},
+    'own_marks': {'gratitude_2026-12-24_l1': 'digest-$id'},
     'ritual_days': {
       'days': {
-        '2026-12-24': {'morning': 'finished', 'asked': ['spend', id]},
+        '2026-12-24': {
+          'morning': 'finished',
+          'asked': ['spend', id],
+        },
       },
     },
   };

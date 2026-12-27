@@ -679,6 +679,9 @@ class HiveService {
         File('$dir/$_secureSettingsBoxName.hivec').existsSync();
   }
 
+  static Iterable<String> get secureSettingKeys =>
+      _secureSettingsBox.keys.whereType<String>();
+
   /// Reads a raw value by [key], or `null` if missing.
   static Object? readSecureSetting(String key) {
     try {

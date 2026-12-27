@@ -53,7 +53,12 @@ abstract final class OnePerPersonBoxes {
   /// whoever is erased: the erase must not count as done.
   static Future<bool> anyUnread() async {
     for (final name in names) {
-      if (!Hive.isBoxOpen(name) && await Hive.boxExists(name)) return true;
+      // The staging file of the encrypted opener holds an entry too.
+      if (!Hive.isBoxOpen(name) &&
+          (await Hive.boxExists(name) ||
+              await Hive.boxExists('${name}__enc'))) {
+        return true;
+      }
     }
     return false;
   }

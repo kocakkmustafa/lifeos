@@ -349,6 +349,9 @@ const Map<String, String> kNotSearched = {
   'setting/debugPremiumOverride': _exempt,
   'setting/start.screen': _exempt,
   'setting/ritual_days': _ritualDays,
+  'setting/own_marks':
+      'which places without an owner the person wrote, each with a digest; '
+      'never a word (the gratitude lines themselves are searched)',
   // ---- keys of the secure settings, secure storage and preferences
   'setting/chat_pending_notes_v1': _draft,
   'setting/consent.records.v1': _proof,

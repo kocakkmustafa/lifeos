@@ -97,6 +97,13 @@ const Map<String, String> _dynamicBoxes = {
       'L2-225: loop over its own three constants, each scanned where it is '
       'opened; isBoxOpen and boxExists ask whether one stayed closed, nothing '
       'is read or written here',
+  "core/storage/one_per_person_boxes.dart:'\${name}__enc'":
+      'L2-225: boxExists of the encrypted twin <name>__enc of a scanned box',
+  'core/services/owner_traces.dart:name':
+      'L2-225: loop over registered box names; isBoxOpen, then only the keys '
+      'are read, through the owned boxes',
+  "core/services/owner_traces.dart:'\${box}__enc'":
+      'L2-225: boxExists of the encrypted twin of the day records box',
   'data/repositories/hive_data_executor.dart:n':
       'loop over registered box names; each is scanned at its declaration',
   'data/repositories/hive_data_executor.dart:name':
@@ -208,6 +215,8 @@ const Map<String, String> _dynamicKeys = {
   'data/sources/secure_source_row_keys.dart:name':
       'lifeos_source_row_key.<owner>',
   'core/storage/gratitude_journal_store.dart:key': 'gratitude_<day>_l<n>',
+  // L2-225: the place an owner mark names, read only behind the same prefix.
+  'core/storage/gratitude_journal_store.dart:place': 'gratitude_<day>_l<n>',
   'core/services/memory_category_preferences.dart:key':
       'memory.sensitive.<category>',
   'core/search/search_document.dart:MemoryCategoryPreferences.key':
@@ -281,6 +290,9 @@ const Map<String, int> _unresolvedCounts = {
   'features/finance/data/finance_owner_purge.dart:name': 8,
   "features/finance/data/finance_owner_purge.dart:'\${name}__enc'": 1,
   'core/storage/one_per_person_boxes.dart:name': 2,
+  "core/storage/one_per_person_boxes.dart:'\${name}__enc'": 1,
+  'core/services/owner_traces.dart:name': 1,
+  "core/services/owner_traces.dart:'\${box}__enc'": 1,
   'data/repositories/hive_data_executor.dart:n': 2,
   'data/repositories/hive_data_executor.dart:name': 1,
   'data/sources/secure_source_row_keys.dart:name': 2,
@@ -304,6 +316,7 @@ const Map<String, int> _unresolvedCounts = {
   // L2-225: one more delete and its read-back, of names the map knows.
   'core/storage/private_preferences_erasure.dart:key': 3,
   'core/storage/gratitude_journal_store.dart:key': 6,
+  'core/storage/gratitude_journal_store.dart:place': 1,
   'core/integrity/failure_journal.dart:key': 8,
   'core/services/memory_category_preferences.dart:key': 3,
   'core/services/notice_store.dart:\'\$_donePrefix\$id.\${pressed.millisecondsSinceEpoch}\'':

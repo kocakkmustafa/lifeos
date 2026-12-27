@@ -90,6 +90,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'meaning_consent',
     // L2-102: kişinin sabah ve akşam ritüeli günleri ve kapatma seçimi.
     'ritual_days',
+    'own_marks',
   ],
   'app_meta#device_marks': [
     'schemaVersion',
