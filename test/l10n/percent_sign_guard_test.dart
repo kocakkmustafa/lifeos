@@ -38,6 +38,7 @@ const _allowed = <String, (int, String)>{
   'lib/data/sources/thing_costs_source.dart': (1, _sql),
   'lib/data/write_families/families_043.dart': (3, _sql),
   'lib/domain/ai/amount_like_text.dart': (1, _unit),
+  'lib/domain/compute/quick_capture_whole.dart': (1, _unit),
   'lib/domain/model_check/model_answer_sources.dart': (1, _unit),
   'lib/features/chat/local_edit_intent.dart': (1, _unit),
   'lib/features/chat/local_life_intent.dart': (1, _unit),

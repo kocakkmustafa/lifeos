@@ -18,29 +18,37 @@ const _unclearLimit = 0.20;
 /// `fresh6` was written and labelled apart (`fresh5` before it was seen
 /// three times and keeps its floor), measured once on frozen rules and
 /// NOT used for a repair: the honest number for sentences the rules were not
-/// made with. It is below the goal. Raise the floor, never lower it. A red test
-/// prints its totals only, so that nobody repairs with it by accident.
+/// made with at that time (95.1 %, below the goal; today's rules read more of
+/// it). `fresh9` had 98.6 %, 204 of 207, with the rules of 142de8d5b; its
+/// sentences have been read since, so it is a known set now. Raise a floor of
+/// precision, never lower it. A red test prints the totals of `fresh6` only, so
+/// that nobody repairs with it by accident.
 const _unseen = 'fresh6';
 
 /// Measured counts: records right (at least), asked about, overlooked and
 /// needless questions (at most). Better is welcome: then write it here.
+///
+/// Since a number read only in part is asked and never shown, `fresh5` and
+/// `fresh6` have one right record less and `fresh9` two questions more; no set
+/// has a wrong record more.
 const _measured = {
   'first': (right: 68, unclear: 2, missed: 3, needless: 3),
   'later': (right: 27, unclear: 0, missed: 0, needless: 0),
-  'fresh1': (right: 100, unclear: 6, missed: 4, needless: 1),
-  'fresh2': (right: 118, unclear: 6, missed: 5, needless: 4),
-  'fresh3': (right: 171, unclear: 18, missed: 4, needless: 13),
-  'fresh4': (right: 161, unclear: 18, missed: 13, needless: 9),
-  // One wrong record of this part became a question (a price right after a
-  // plan to buy is asked): needless 4 -> 5, right and unclear are better.
-  'fresh5': (right: 249, unclear: 72, missed: 44, needless: 5),
-  'fresh6': (right: 250, unclear: 44, missed: 20, needless: 2),
+  'fresh1': (right: 105, unclear: 5, missed: 0, needless: 1),
+  'fresh2': (right: 126, unclear: 2, missed: 1, needless: 2),
+  'fresh3': (right: 178, unclear: 13, missed: 2, needless: 12),
+  'fresh4': (right: 178, unclear: 9, missed: 5, needless: 6),
+  'fresh5': (right: 283, unclear: 56, missed: 31, needless: 5),
+  'fresh6': (right: 271, unclear: 30, missed: 14, needless: 1),
+  'fresh7': (right: 267, unclear: 15, missed: 7, needless: 5),
+  'fresh8': (right: 226, unclear: 20, missed: 10, needless: 1),
+  'fresh9': (right: 204, unclear: 21, missed: 11, needless: 2),
 };
 
 void main() {
   final all = loadBaseExamples('test/fixtures/capture/base_measurement.json');
   final known = all
-      .where((e) => e.part != _unseen && e.part != 'fresh5')
+      .where((e) => !const {_unseen, 'fresh5', 'fresh9'}.contains(e.part))
       .toList();
 
   test('the 217 examples and their later additions are all in the set', () {
@@ -72,8 +80,12 @@ void main() {
     }
   });
 
-  for (final (part, floor) in [(_unseen, 250 / 263), ('fresh5', 230 / 239)]) {
-    test('[$part] unseen once: not below its measured precision', () {
+  for (final (part, floor) in [
+    (_unseen, 271 / 280),
+    ('fresh5', 283 / 285),
+    ('fresh9', 1.0),
+  ]) {
+    test('[$part] not below its measured precision', () {
       final r = measureBase(all.where((e) => e.part == part));
       expect(
         r.total.precision,
