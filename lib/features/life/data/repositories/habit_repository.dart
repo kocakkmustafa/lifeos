@@ -75,14 +75,14 @@ class HabitRepository {
 
   Future<void> deleteHabit(String id) => _lifetime.run(() async {
     await _ensureBoxOpen();
-    await _habits.delete(id);
-    // Also remove all logs for this habit
+    // Its logs first: cut short, the habit still stands and is deleted again.
     final keysToDelete = _logs.keys
         .where((k) => k.toString().startsWith('${id}_'))
         .toList();
     for (final key in keysToDelete) {
       await _logs.delete(key);
     }
+    await _habits.delete(id);
     debugPrint('HabitRepo: Deleted habit and its logs');
   });
 

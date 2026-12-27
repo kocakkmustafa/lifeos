@@ -166,7 +166,8 @@ class FoundRecordDelete {
   /// go now. For a delete made elsewhere, once its undo is over: after this
   /// the entry can only come back without them. True when they are gone or
   /// there were none; false when it is not [owner]'s turn or they could not
-  /// be removed, so that the caller asks again.
+  /// be removed, so that the caller asks again. Not for a mood: its id is its
+  /// day, and its cell alone names the capture.
   Future<bool> forgetCapture(String entryId, {required String owner}) =>
       AccountSwitchBarrier.hold(() async {
         if (RecordErasureHook.currentOwnerRef() != owner) return false;
@@ -199,19 +200,17 @@ class FoundRecordDelete {
   Future<FoundDeleteResult> delete(SearchHit hit, {required String owner}) =>
       AccountSwitchBarrier.hold(() async {
         final index = _ref.read(searchIndexProvider);
-        Future<bool> there() async =>
-            await index.open(
-              hit.ref,
-              owner: owner,
-              enabledMask: SearchSensitive.all,
-            ) !=
-            null;
+        Future<SearchHit?> read() =>
+            index.open(hit.ref, owner: owner, enabledMask: SearchSensitive.all);
         bool ownerNow() => RecordErasureHook.currentOwnerRef() == owner;
         // The eraser has written down what is left to do.
         var begun = false;
         _undo.remove(hit.ref);
         try {
-          if (!ownerNow() || !await there()) return FoundDeleteResult.gone;
+          final now = ownerNow() ? await read() : null;
+          if (now == null) return FoundDeleteResult.gone;
+          // Written anew while the question stood: not what the person saw.
+          if (now.body != hit.body) return FoundDeleteResult.notDone;
           final run = await _deleter(hit);
           // The account may have changed while it was read.
           if (run == null || !ownerNow()) return FoundDeleteResult.notDone;
@@ -225,7 +224,7 @@ class FoundRecordDelete {
           if (out != null) return out;
           // Read again: the store's word alone is not enough, and a delete
           // that threw may have taken the record all the same.
-          return ownerNow() && !await there()
+          return ownerNow() && await read() == null
               ? FoundDeleteResult.deleted
               : FoundDeleteResult.notDone;
         } catch (e) {
@@ -321,7 +320,8 @@ class FoundRecordDelete {
             (await _ref.read(captureEraseStoresProvider).healthEntries(day))
                 .where((e) => e.id == rest)
                 .firstOrNull;
-        // An older form the day's list does not read: no sum was made of it.
+        // An older form the day's list does not read; the sums of a day are
+        // counted when they are read.
         if (entry == null) {
           return plain(
             () => _ref.read(dailyEntryRepositoryProvider).deleteEntry(rest),
@@ -620,8 +620,20 @@ class FoundRecordDelete {
   ) async {
     final sep = at.lastIndexOf(':');
     if (sep <= 0) return null;
-    final metric = at.substring(sep + 1);
     final id = at.substring(0, sep);
+    final cleared = switch (at.substring(sep + 1)) {
+      'water_ml' => const HealthDailyLogsCompanion(waterMl: Value(0)),
+      'sleep_hours' => const HealthDailyLogsCompanion(sleepHours: Value(0)),
+      'calories' => const HealthDailyLogsCompanion(caloriesConsumed: Value(0)),
+      'protein_g' => const HealthDailyLogsCompanion(protein: Value(0)),
+      'carbs_g' => const HealthDailyLogsCompanion(carbs: Value(0)),
+      'fats_g' => const HealthDailyLogsCompanion(fats: Value(0)),
+      'cardio_minutes' => const HealthDailyLogsCompanion(
+        cardioMinutes: Value(0),
+      ),
+      _ => null,
+    };
+    if (cleared == null) return null;
     final db = _ref.read(appDatabaseProvider);
     final owner = OwnerAtWrite.now();
     final row =
@@ -633,18 +645,10 @@ class FoundRecordDelete {
     return plain(
       () => DayWrites(db).upsertHealthDay(owner, row.date, (saved) {
         if (saved == null || saved.id != id) throw const NotOwnedRecord();
-        final row = saved.toCompanion(true);
-        final cleared = switch (metric) {
-          'water_ml' => row.copyWith(waterMl: const Value(0)),
-          'sleep_hours' => row.copyWith(sleepHours: const Value(0)),
-          'calories' => row.copyWith(caloriesConsumed: const Value(0)),
-          'protein_g' => row.copyWith(protein: const Value(0)),
-          'carbs_g' => row.copyWith(carbs: const Value(0)),
-          'fats_g' => row.copyWith(fats: const Value(0)),
-          'cardio_minutes' => row.copyWith(cardioMinutes: const Value(0)),
-          _ => throw ArgumentError.value(metric, 'metric'),
-        };
-        return cleared.copyWith(updatedAt: Value(DateTime.now().toUtc()));
+        return saved
+            .copyWithCompanion(cleared)
+            .toCompanion(true)
+            .copyWith(updatedAt: Value(DateTime.now().toUtc()));
       }),
     );
   }

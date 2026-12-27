@@ -889,16 +889,35 @@ void main() {
                 updatedAt: day,
               ),
             );
-        var left = 7;
-        for (final metric in [
-          'water_ml',
-          'sleep_hours',
-          'calories',
-          'protein_g',
-          'carbs_g',
-          'fats_g',
-          'cardio_minutes',
-        ]) {
+        // Every number the reader shows, taken from its own list.
+        final list = RegExp(r'_dayLogMetrics = \[(.*?)\];', dotAll: true)
+            .firstMatch(
+              File(
+                'lib/data/sources/old_entries_search_source.dart',
+              ).readAsStringSync(),
+            )!
+            .group(1)!;
+        final metrics = [
+          for (final m in RegExp(r"\('\w+', '(\w+)', '\w+'\)").allMatches(list))
+            m.group(1)!,
+        ];
+        expect(metrics, hasLength("('".allMatches(list).length));
+        // Written anew while the question stands: not what the person saw.
+        final seen = await open('health:log:l-1:water_ml');
+        await h.db
+            .update(h.db.healthDailyLogs)
+            .write(const HealthDailyLogsCompanion(waterMl: Value(2500)));
+        index().drop();
+        expect(
+          await deletes().delete(seen, owner: owner()),
+          FoundDeleteResult.notDone,
+        );
+        expect(
+          (await h.db.select(h.db.healthDailyLogs).getSingle()).waterMl,
+          2500,
+        );
+        var left = metrics.length;
+        for (final metric in metrics) {
           final ref = 'health:log:l-1:$metric';
           final hit = await open(ref);
           expect(await deletes().offered(hit), isTrue, reason: ref);
