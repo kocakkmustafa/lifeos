@@ -6143,7 +6143,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'Um registro é grande demais para ser sincronizado. Ele fica neste celular, e os outros continuam sendo sincronizados. Se você o encurtar, ele também será enviado.';
+      'Um registro é grande demais para ser sincronizado. Ele fica neste dispositivo e não impede os outros.';
 
   @override
   String get settingsSyncQuotaRowSub =>
@@ -26512,7 +26512,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'Um registro é grande demais para ser sincronizado. Ele fica neste celular, e os outros continuam sendo sincronizados. Se você o encurtar, ele também será enviado.';
+      'Um registro é grande demais para ser sincronizado. Ele fica neste dispositivo e não impede os outros.';
 
   @override
   String get settingsSyncQuotaRowSub =>

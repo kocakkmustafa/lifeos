@@ -6117,7 +6117,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'एक रिकॉर्ड सिंक होने के लिए बहुत बड़ा है। वह इसी फ़ोन पर रहता है और बाकी सिंक होते रहते हैं। उसे छोटा करने पर वह भी भेजा जाएगा।';
+      'एक रिकॉर्ड सिंक होने के लिए बहुत बड़ा है। वह इसी डिवाइस पर रहता है और बाकी को नहीं रोकता।';
 
   @override
   String get settingsSyncQuotaRowSub =>

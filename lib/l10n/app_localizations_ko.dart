@@ -5953,7 +5953,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      '기록 하나가 너무 커서 동기화할 수 없습니다. 이 기록은 이 휴대폰에 남고 나머지는 계속 동기화됩니다. 짧게 줄이면 이 기록도 전송됩니다.';
+      '기록 하나가 너무 커서 동기화할 수 없습니다. 이 기록은 이 기기에 남으며 다른 기록을 막지 않습니다.';
 
   @override
   String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참: 새 기록은 이 기기에 남습니다';

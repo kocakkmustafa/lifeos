@@ -6129,7 +6129,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'Satu catatan terlalu besar untuk disinkronkan. Catatan itu tetap di ponsel ini, dan yang lain terus disinkronkan. Jika kamu mempersingkatnya, catatan itu juga akan dikirim.';
+      'Satu catatan terlalu besar untuk disinkronkan. Catatan itu tetap di perangkat ini dan tidak menghambat yang lain.';
 
   @override
   String get settingsSyncQuotaRowSub =>

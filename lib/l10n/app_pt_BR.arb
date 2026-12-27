@@ -2344,7 +2344,7 @@
   "settingsSyncBackupsRowTitle": "Cópias de sincronização",
   "settingsSyncBackupsRowSub": "Registos guardados antes de sincronizar de novo",
   "settingsSyncQuotaSnack": "O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.",
-  "settingsSyncTooLargeSnack": "Um registro é grande demais para ser sincronizado. Ele fica neste celular, e os outros continuam sendo sincronizados. Se você o encurtar, ele também será enviado.",
+  "settingsSyncTooLargeSnack": "Um registro é grande demais para ser sincronizado. Ele fica neste dispositivo e não impede os outros.",
   "settingsSyncQuotaRowSub": "Nuvem cheia: os novos registros ficam neste dispositivo",
   "settingsSyncPausedSub": "A sincronização está pausada do nosso lado. Seus dados estão seguros neste aparelho",
   "settingsSyncPausedSnack": "A sincronização está pausada do nosso lado por um tempo. Seus dados estão seguros neste aparelho e nada foi perdido. Ela continuará sozinha mais tarde.",

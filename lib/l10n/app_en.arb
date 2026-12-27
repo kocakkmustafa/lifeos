@@ -2671,7 +2671,7 @@
   "settingsSyncBackupsRowTitle": "Sync backups",
   "settingsSyncBackupsRowSub": "Records saved before re-syncing",
   "settingsSyncQuotaSnack": "Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.",
-  "settingsSyncTooLargeSnack": "An entry is too large to be synced. It stays on this phone, and the others keep syncing. If you shorten it, it is sent too.",
+  "settingsSyncTooLargeSnack": "An entry is too large to be synced. It stays on this device and does not hold up the others.",
   "@settingsSyncTooLargeSnack": {"description": "L2-130: after a sync run; one record is larger than the server takes, everything else was sent."},
   "settingsSyncQuotaRowSub": "Cloud storage full: new records stay on this device",
   "settingsSyncPausedSub": "Sync is paused on our side. Your data is safe on this device",

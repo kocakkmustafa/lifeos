@@ -11108,7 +11108,7 @@ abstract class AppLocalizations {
   /// L2-130: after a sync run; one record is larger than the server takes, everything else was sent.
   ///
   /// In en, this message translates to:
-  /// **'An entry is too large to be synced. It stays on this phone, and the others keep syncing. If you shorten it, it is sent too.'**
+  /// **'An entry is too large to be synced. It stays on this device and does not hold up the others.'**
   String get settingsSyncTooLargeSnack;
 
   /// No description provided for @settingsSyncQuotaRowSub.

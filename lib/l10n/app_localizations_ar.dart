@@ -6099,7 +6099,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'أحد السجلات أكبر من أن تتم مزامنته. يبقى على هذا الهاتف، وتستمر مزامنة السجلات الأخرى. إذا اختصرته فسيُرسل أيضًا.';
+      'أحد السجلات أكبر من أن تتم مزامنته. يبقى على هذا الجهاز ولا يعيق السجلات الأخرى.';
 
   @override
   String get settingsSyncQuotaRowSub =>

@@ -2344,7 +2344,7 @@
   "settingsSyncBackupsRowTitle": "同期バックアップ",
   "settingsSyncBackupsRowSub": "再同期の前に保存されたレコード",
   "settingsSyncQuotaSnack": "クラウドの容量がいっぱいです。新しい記録と長くなった変更はこの端末にだけ残ります。空きを作るには、アーカイブセンターでカテゴリを完全に削除してください。ほかの端末での変更は引き続き届きます。",
-  "settingsSyncTooLargeSnack": "1 件の記録が大きすぎて同期できません。この記録はこのスマートフォンに残り、ほかの記録の同期は続きます。短くすると、この記録も送信されます。",
+  "settingsSyncTooLargeSnack": "1 件の記録が大きすぎて同期できません。この記録はこの端末に残り、ほかの記録の同期を妨げません。",
   "settingsSyncQuotaRowSub": "クラウド容量がいっぱい：新しい記録はこの端末に残ります",
   "settingsSyncPausedSub": "同期はこちら側で一時停止中です。データはこの端末に安全に保存されています",
   "settingsSyncPausedSnack": "同期はこちら側でしばらく一時停止しています。データはこの端末に安全に保存されており、何も失われていません。後で自動的に再開します。",

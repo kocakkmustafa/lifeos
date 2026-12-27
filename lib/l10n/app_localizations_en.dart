@@ -6096,7 +6096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'An entry is too large to be synced. It stays on this phone, and the others keep syncing. If you shorten it, it is sent too.';
+      'An entry is too large to be synced. It stays on this device and does not hold up the others.';
 
   @override
   String get settingsSyncQuotaRowSub =>

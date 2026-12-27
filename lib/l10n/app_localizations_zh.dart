@@ -5889,8 +5889,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '云存储已满。新记录和变长的更改只保存在此设备上。要腾出空间，请在归档中心中永久删除分类。其他设备上的更改仍会同步过来。';
 
   @override
-  String get settingsSyncTooLargeSnack =>
-      '有一条记录太大，无法同步。它会保留在这部手机上，其他记录会继续同步。缩短后，它也会被发送。';
+  String get settingsSyncTooLargeSnack => '有一条记录太大，无法同步。它会保留在此设备上，不影响其他记录。';
 
   @override
   String get settingsSyncQuotaRowSub => '云存储已满：新记录保存在此设备上';
@@ -25262,8 +25261,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '云存储已满。新记录和变长的更改只保存在此设备上。要腾出空间，请在归档中心中永久删除分类。其他设备上的更改仍会同步过来。';
 
   @override
-  String get settingsSyncTooLargeSnack =>
-      '有一条记录太大，无法同步。它会保留在这部手机上，其他记录会继续同步。缩短后，它也会被发送。';
+  String get settingsSyncTooLargeSnack => '有一条记录太大，无法同步。它会保留在此设备上，不影响其他记录。';
 
   @override
   String get settingsSyncQuotaRowSub => '云存储已满：新记录保存在此设备上';

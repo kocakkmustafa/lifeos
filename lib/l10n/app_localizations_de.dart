@@ -6155,7 +6155,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'Ein Eintrag ist zu groß für die Synchronisierung. Er bleibt auf diesem Telefon, die anderen werden weiter synchronisiert. Wenn du ihn kürzt, wird auch er gesendet.';
+      'Ein Eintrag ist zu groß für die Synchronisierung. Er bleibt auf diesem Gerät und hält die anderen nicht auf.';
 
   @override
   String get settingsSyncQuotaRowSub =>

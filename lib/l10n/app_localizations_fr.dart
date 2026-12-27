@@ -6180,7 +6180,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'Un enregistrement est trop volumineux pour être synchronisé. Il reste sur ce téléphone et les autres continuent de se synchroniser. Si vous le raccourcissez, il sera envoyé aussi.';
+      'Un enregistrement est trop volumineux pour être synchronisé. Il reste sur cet appareil et ne bloque pas les autres.';
 
   @override
   String get settingsSyncQuotaRowSub =>

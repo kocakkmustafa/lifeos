@@ -6088,7 +6088,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'Bir kayıt eşitlenemeyecek kadar büyük. Bu telefonda kalıyor, diğerleri eşitlenmeye devam ediyor. Kısaltırsan o da gönderilir.';
+      'Bir kayıt eşitlenemeyecek kadar büyük. Bu cihazda kalıyor ve diğerlerini durdurmuyor.';
 
   @override
   String get settingsSyncQuotaRowSub =>

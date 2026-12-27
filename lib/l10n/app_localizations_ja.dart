@@ -5945,7 +5945,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      '1 件の記録が大きすぎて同期できません。この記録はこのスマートフォンに残り、ほかの記録の同期は続きます。短くすると、この記録も送信されます。';
+      '1 件の記録が大きすぎて同期できません。この記録はこの端末に残り、ほかの記録の同期を妨げません。';
 
   @override
   String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい：新しい記録はこの端末に残ります';

@@ -6175,7 +6175,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSyncTooLargeSnack =>
-      'Una voce è troppo grande per essere sincronizzata. Resta su questo telefono e le altre continuano a sincronizzarsi. Se la accorci, verrà inviata anche lei.';
+      'Una voce è troppo grande per essere sincronizzata. Resta su questo dispositivo e non blocca le altre.';
 
   @override
   String get settingsSyncQuotaRowSub =>
