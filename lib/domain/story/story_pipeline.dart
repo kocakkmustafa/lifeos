@@ -395,6 +395,10 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
 /// The readings of one item in the order they are shown ([KindLeads]).
 List<_Found> _led(List<_Found> g, StoryInput input) {
   final first = g.first.proposal;
+  final before = g.indexWhere((f) => _keepsOther(f, g.first));
+  if (before > 0) {
+    return [g[before], ...g.take(before), ...g.skip(before + 1)];
+  }
   final lead = g.indexWhere(
     (f) =>
         f.row == null &&
@@ -600,10 +604,17 @@ List<_Found> _withoutReplaced(List<_Found> found) => [
           o.row == null &&
           f.row == null &&
           o.kind.replaces.contains(f.proposal.kindId) &&
+          !_keepsOther(o, f) &&
           _overlap(o.proposal, f.proposal),
     ))
       f,
 ];
+
+bool _keepsOther(_Found own, _Found other) =>
+    own.row == null &&
+    other.row == null &&
+    own.kind is KindKeepsOther &&
+    (own.kind as KindKeepsOther).keepsOther(own.proposal, other.proposal);
 
 bool _overlap(Proposal a, Proposal b) {
   if (a.partIndex < 0 || b.partIndex < 0) return false;

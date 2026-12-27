@@ -18,7 +18,7 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 
 | kind | path | tr | en | es | pt-BR | de | fr | ja | ar | it | ko | id | pl | hi | zh-Hans |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| expense | typed | 3/3 +1 | 3/3 +1 | 3/3 +1 | 0/3 +1 | 3/3 +4 | 3/3 +1 | 0/3 | 3/3 +2 | 3/3 +2 | 0/3 | 0/3 +1 | 3/3 +2 | 0/3 | 3/3 +2 |
+| expense | typed | 3/3 | 3/3 +1 | 3/3 +1 | 0/3 +1 | 3/3 +4 | 3/3 +1 | 0/3 | 3/3 +2 | 3/3 +2 | 0/3 | 0/3 +1 | 3/3 +2 | 0/3 | 3/3 +2 |
 | expense | mixed | 0/1 +1 | 0/1 +1 | 0/0 +2 | · | 0/0 +2 | 0/0 +2 | · | 0/0 +2 | 0/0 +2 | · | · | 0/0 +3 | · | 0/0 +2 |
 | measure | typed | 3/3 | 3/3 | 1/3 | 2/3 | 2/3 | 2/3 | 2/3 | 0/3 | 1/3 | 1/3 | 2/3 | 1/3 | 2/3 | 2/3 |
 | measure | mixed | · | 0/0 +1 | · | · | · | · | · | · | · | · | · | · | · | · |
@@ -36,7 +36,7 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 | finance_budget | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | finance_goal | typed | 1/2 | 1/2 | 2/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
 | finance_goal | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
-| finance_subscription | typed | 1/2 | 1/2 | 1/2 | 0/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| finance_subscription | typed | 2/2 | 1/2 | 1/2 | 0/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
 | finance_subscription | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | study | typed | 1/2 | 2/2 | 1/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
 | study | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
@@ -77,7 +77,7 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 
 | language | samples | right | right % (95 % interval) | proposals | wrong or extra proposals |
 |---|---|---|---|---|---|
-| tr | 46 | 32 | 69.6 (55.2–80.9) | 37 | 9 |
+| tr | 46 | 33 | 71.7 (57.5–82.7) | 37 | 8 |
 | en | 46 | 35 | 76.1 (62.1–86.1) | 40 | 7 |
 | es | 52 | 22 | 42.3 (29.9–55.8) | 24 | 7 |
 | pt-BR | 52 | 12 | 23.1 (13.7–36.1) | 5 | 2 |
@@ -98,7 +98,7 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 
 | language | path | proposals | wrong | wrong % (95 % interval) |
 |---|---|---|---|---|
-| tr | typed | 36 | 8 | 22.2 (11.7–38.1) |
+| tr | typed | 36 | 7 | 19.4 (9.8–35.0) |
 | tr | mixed | 1 | 1 | 100.0 (20.7–100.0) |
 | en | typed | 37 | 4 | 10.8 (4.3–24.7) |
 | en | mixed | 3 | 3 | 100.0 (43.8–100.0) |
@@ -127,13 +127,12 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 | zh-Hans | typed | 7 | 2 | 28.6 (8.2–64.1) |
 | zh-Hans | mixed | 2 | 2 | 100.0 (34.2–100.0) |
 
-## Open failures (496 of 716)
+## Open failures (495 of 716)
 
 - `tr-asset-1` (typed): "Yeni bir buzdolabı aldım, 2 yıl garantili" · expected asset · got task
 - `tr-tracker-2` (typed): "Kitap sayfası için bir takip aç, birim sayfa" · expected tracker · got nothing
 - `tr-tracker_plan-1` (typed): "Okuma için haftalık plan: bir kitap bitir" · expected tracker_plan · got task
 - `tr-finance_goal-2` (typed): "Yeni bilgisayar hedefi: 40.000 lira" · expected finance_goal · got nothing
-- `tr-finance_subscription-2` (typed): "Spotify'a aylık 99 lira ödüyorum, her ayın 5'inde" · expected finance_subscription · got expense
 - `tr-study-2` (typed): "Bugün 2 saat matematik çalıştım" · expected study · got nothing
 - `tr-workout-1` (typed): "Sabah 5 km koştum" · expected workout · got routine
 - `tr-workout-2` (typed): "Spor salonunda 3 set 10 tekrar squat yaptım" · expected workout · got task

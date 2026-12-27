@@ -21,6 +21,10 @@ import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 /// tarihlerin gün/ay sırasıdır (TR true, EN false); iki sıra da geçerliyse aday
 /// "gözden geçir" olarak işaretlenir.
 ///
+/// [askRepeats]: a payment that comes back ("ayda 40 TL") is asked, for a
+/// reader that knows no subscription. False where the subscription is a
+/// reading of its own (the story card).
+///
 /// [sourceRef] verilirse birden çok aday için `ref#i` olarak çoğaltılır; böylece
 /// aynı toplu girdinin kendi parçaları birbirini "aynı kaynak" saymaz.
 List<CaptureCandidate> parseCaptureCandidates(
@@ -30,6 +34,7 @@ List<CaptureCandidate> parseCaptureCandidates(
   String? sourceRef,
   bool? dayFirst = true,
   String? languageCode,
+  bool askRepeats = true,
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final segments = _mergeDateOnlySegments(
@@ -101,6 +106,9 @@ List<CaptureCandidate> parseCaptureCandidates(
                       )
                     : beside(i + 1),
               )) ||
+          (askRepeats &&
+              entry.type == CaptureType.expense &&
+              captureRepeats(seg, bareRenewal: false)) ||
           (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
           (entry.type == CaptureType.caffeine &&
               captureCupsApart(seg, [

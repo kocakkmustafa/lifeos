@@ -370,6 +370,7 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
       now: ctx.now,
       dayFirst: ctx.input.dayFirst,
       languageCode: part.language,
+      askRepeats: false,
     );
     final out = <Proposal>[];
     var from = 0;
@@ -412,6 +413,7 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
       now: ctx.now,
       dayFirst: ctx.input.dayFirst,
       languageCode: part.language,
+      askRepeats: false,
     );
     // One candidate: the reader joined them, so the part is only an amount.
     if (whole.length != 1) return null;
