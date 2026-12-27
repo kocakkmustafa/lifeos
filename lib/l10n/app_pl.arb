@@ -6744,6 +6744,11 @@
   "consentExternalGrant": "Zezwól na dostęp zewnętrzny",
   "consentExternalWithdraw": "Cofnij zgodę na dostęp zewnętrzny",
   "consentExternalReconsent": "Potwierdź ponownie zgodę na dostęp zewnętrzny",
+  "consentUsageTitle": "Liczenie pierwszego miesiąca",
+  "consentUsageBody": "Pomaga nam sprawdzić, czy LifeOS przydaje się w pierwszym miesiącu. Na nasz serwer trafiają tylko cztery znaczniki: twój pierwszy zapisany wpis i to, czy otwierasz aplikację ponownie następnego dnia, w dniach od 7 do 13 i w dniach od 30 do 36, każdy z tygodniem twojego początku i dniem, w którym do nas dotarł. Są powiązane z twoim kontem i przechowywane najwyżej 90 dni. Liczymy cię tylko wtedy, gdy zezwolisz na to najpóźniej w dniu pierwszego wpisu. Bez treści, bez kwot, bez danych o zdrowiu. Gdy to wyłączysz, wysłane znaczniki zostaną usunięte, gdy aplikacja następnym razem połączy się z naszym serwerem, a ty będziesz na swoim koncie, i to konto nie będzie już liczone. Aplikacja działa tak samo w obu przypadkach.",
+  "consentUsageGrant": "Zezwól na liczenie",
+  "consentUsageWithdraw": "Zatrzymaj liczenie",
+  "consentUsageReconsent": "Potwierdź liczenie ponownie",
   "consentNotNow": "Nie teraz",
   "consentStatusNotAsked": "Wyłączone",
   "consentStatusGranted": "Włączone",
@@ -7891,5 +7896,6 @@
   "ritualSettingsSub": "Kilka krótkich pytań w Dziś, rano i wieczorem. Pominięcie jest zawsze w porządku.",
   "settingsNoticesTitle": "Powiadomienia",
   "settingsNoticesSub": "Ustawione przypomnienia przychodzą o swojej porze. Sam z siebie LifeOS pisze najwyżej trzy razy w tygodniu i nie w nocy. Wyłączone: nic nie przychodzi.",
-  "settingsNoticesBlocked": "Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu."
+  "settingsNoticesBlocked": "Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu.",
+  "startShowRiver": "Pokaż rzekę dnia"
 }

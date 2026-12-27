@@ -6612,6 +6612,11 @@
   "consentExternalGrant": "Dış erişime izin ver",
   "consentExternalWithdraw": "Dış erişim iznini geri çek",
   "consentExternalReconsent": "Dış erişim iznini yeniden onayla",
+  "consentUsageTitle": "İlk ayın sayımı",
+  "consentUsageBody": "LifeOS'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın, her biri başladığın hafta ve bize ulaştığı günle. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız ilk girişinin gününe kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.",
+  "consentUsageGrant": "Sayıma izin ver",
+  "consentUsageWithdraw": "Sayımı durdur",
+  "consentUsageReconsent": "Sayımı yeniden onayla",
   "consentNotNow": "Şimdi değil",
   "consentStatusNotAsked": "Kapalı",
   "consentStatusGranted": "Açık",
@@ -7759,5 +7764,6 @@
   "ritualSettingsSub": "Sabah ve akşam Bugün'de birkaç kısa soru. Geçmek her zaman serbest.",
   "settingsNoticesTitle": "Bildirimler",
   "settingsNoticesSub": "Kurduğun hatırlatmalar saatinde gelir. LifeOS kendiliğinden haftada en çok üç kez yazar, gece yazmaz. Kapalıyken hiçbir şey gelmez.",
-  "settingsNoticesBlocked": "Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin."
+  "settingsNoticesBlocked": "Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin.",
+  "startShowRiver": "Gün Nehri'ni göster"
 }

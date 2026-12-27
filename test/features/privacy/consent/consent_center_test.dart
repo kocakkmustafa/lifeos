@@ -49,6 +49,8 @@ class _Harness {
     Set<AiDataClass> aiScope = const {},
     this.account = 'user-a',
     ConsentSnapshot? initial,
+    // Every row is offered here; the switch itself has its own test below.
+    this.counting = true,
   }) : store = InMemoryConsentStore(
          initial:
              initial ??
@@ -85,13 +87,19 @@ class _Harness {
         child: MaterialApp(
           home: Scaffold(
             body: SingleChildScrollView(
-              child: ConsentCenter(copy: copy, onNotNow: () => notNow++),
+              child: ConsentCenter(
+                copy: copy,
+                onNotNow: () => notNow++,
+                counting: counting,
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  final bool counting;
 
   String status(ConsentPurpose p) =>
       (find.byKey(ValueKey('consent-status-${p.code}')).evaluate().single.widget
@@ -119,6 +127,35 @@ ConsentSnapshot _stale(ConsentPurpose p, String? account) => ConsentSnapshot([
 ]);
 
 void main() {
+  testWidgets('L2-220a: counting switched off, R5 is not offered', (
+    tester,
+  ) async {
+    final off = _Harness(counting: false);
+    await off.pump(tester);
+    expect(find.byKey(const ValueKey('consent-card-R5')), findsNothing);
+    expect(find.byKey(const ValueKey('consent-card-R4')), findsOneWidget);
+  });
+
+  testWidgets('L2-220a: counting switched off, a given R5 can still be taken '
+      'back', (tester) async {
+    final given = _Harness(
+      counting: false,
+      granted: {ConsentPurpose.usageCount},
+    );
+    await given.pump(tester);
+    expect(find.byKey(const ValueKey('consent-R5-withdraw')), findsOneWidget);
+    await _tap(tester, 'consent-R5-withdraw');
+    expect(
+      given.store
+          .read()
+          .entry(ConsentPurpose.usageCount, accountId: 'user-a')!
+          .granted,
+      isFalse,
+    );
+    // Taken back, the row is gone again.
+    expect(find.byKey(const ValueKey('consent-card-R5')), findsNothing);
+  });
+
   testWidgets('L2-177: every consent card says where its data goes, before '
       'it is given', (tester) async {
     final h = _Harness();

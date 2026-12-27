@@ -16227,6 +16227,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'Confirmar de nuevo el permiso de acceso externo';
 
   @override
+  String get consentUsageTitle => 'Conteo del primer mes';
+
+  @override
+  String get consentUsageBody =>
+      'Nos ayuda a ver si LifeOS es útil el primer mes. Solo cuatro marcas llegan a nuestro servidor: tu primera entrada guardada y si vuelves a abrir la app al día siguiente, entre los días 7 y 13 y entre los días 30 y 36, cada una con la semana en que empezaste y el día en que nos llega. Están vinculadas a tu cuenta y se guardan 90 días como máximo. Solo se te cuenta si lo permites a más tardar el día de tu primera entrada. Sin contenido, sin montos, sin datos de salud. Si lo desactivas, lo enviado se borra la próxima vez que la app llegue a nuestro servidor con tu sesión iniciada, y esta cuenta no se vuelve a contar. La app funciona igual en ambos casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir el conteo';
+
+  @override
+  String get consentUsageWithdraw => 'Detener el conteo';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar de nuevo el conteo';
+
+  @override
   String get consentNotNow => 'Ahora no';
 
   @override
@@ -20410,6 +20426,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.';
+
+  @override
+  String get startShowRiver => 'Mostrar el río del día';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -36635,6 +36654,22 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Confirmar de nuevo el permiso de acceso externo';
 
   @override
+  String get consentUsageTitle => 'Conteo del primer mes';
+
+  @override
+  String get consentUsageBody =>
+      'Nos ayuda a ver si LifeOS es útil el primer mes. Solo cuatro marcas llegan a nuestro servidor: tu primera entrada guardada y si vuelves a abrir la app al día siguiente, entre los días 7 y 13 y entre los días 30 y 36, cada una con la semana en que empezaste y el día en que nos llega. Están vinculadas a tu cuenta y se guardan 90 días como máximo. Solo se te cuenta si lo permites a más tardar el día de tu primera entrada. Sin contenido, sin montos, sin datos de salud. Si lo desactivas, lo enviado se borra la próxima vez que la app llegue a nuestro servidor con tu sesión iniciada, y esta cuenta no se vuelve a contar. La app funciona igual en ambos casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir el conteo';
+
+  @override
+  String get consentUsageWithdraw => 'Detener el conteo';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar de nuevo el conteo';
+
+  @override
   String get consentNotNow => 'Ahora no';
 
   @override
@@ -40818,4 +40853,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsNoticesBlocked =>
       'Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.';
+
+  @override
+  String get startShowRiver => 'Mostrar el río del día';
 }

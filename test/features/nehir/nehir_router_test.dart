@@ -92,6 +92,15 @@ void main() {
       expect(nehir.isError, isFalse);
     });
 
+    testWidgets('with the start screen choice the app opens at /home, which '
+        'shows what was chosen (L2-224 c)', (t) async {
+      final r = buildAppRouter(nehirEnabled: true, startChoice: true);
+      addTearDown(r.dispose);
+      expect(r.routeInformationProvider.value.uri.path, '/home');
+      expect((await _coz(t, r, '/')).uri.path, '/home');
+      expect((await _coz(t, r, '/nehir')).isError, isFalse);
+    });
+
     testWidgets(
       'Alanlar girişlerinin 5 rotası + Keşfet gerçek router\'da var',
       (t) async {
