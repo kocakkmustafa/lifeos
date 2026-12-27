@@ -55,7 +55,7 @@ class MiscTemplates {
       TemplateItem(
         name: '60,000-80,000 km',
         detail: 'Triger seti + su devirdaim pompası',
-        note: 'KRİTİK — kopuş motor patlatır.',
+        note: 'KRİTİK — koparsa motoru dağıtır.',
       ),
       TemplateItem(
         name: '100,000 km',
@@ -73,11 +73,9 @@ class MiscTemplates {
     title: 'Benzinli Araç',
     subtitle: 'Detaylı benzinli motor bakımı',
     description:
-        'Benzinli motorlar için spesifik bakım. Buji 30-40K, hava filtresi '
-        '20K\'da. Premium yakıt katma faydası tartışmalı.',
+        "Benzinli motorlar için spesifik bakım. Buji 30-40K, hava filtresi 20K'da. Premium yakıt kullanmanın faydası tartışmalı.",
     rationale:
-        'Buji aşınması = ateşleme problemi = %15 yakıt verimi düşüş. Hava '
-        'filtresi temizliği = doğrudan yakıt tüketimi ile bağlantılı.',
+        'Buji aşınması = ateşleme problemi = yakıt veriminde %15 düşüş. Hava filtresi temizliği = doğrudan yakıt tüketimi ile bağlantılı.',
     icon: Icons.local_gas_station_outlined,
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
@@ -101,9 +99,7 @@ class MiscTemplates {
         'düzenli. Yakıt filtresi 20K\'da. Şehir içi yoğun kullanım = '
         'sorun riski yüksek.',
     rationale:
-        'Modern dizeller DPF (partikül filtre) ile geliyor. Sık kısa '
-        'mesafe = DPF tıkanır → arıza lambası. Düzenli otoyol gerek. '
-        'EGR temizliği 80K\'da problem önler.',
+        "Modern dizeller DPF (partikül filtre) ile geliyor. Sık kısa mesafe = DPF tıkanır → arıza lambası. Düzenli otoyol sürüşü gerekir. EGR temizliği 80K'da problem önler.",
     icon: Icons.local_shipping_outlined,
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.intermediate,
@@ -124,15 +120,12 @@ class MiscTemplates {
 
   static final _hybridEvService = const PresetTemplate(
     id: 'service_ev',
-    title: 'Hybrid / Elektrikli',
+    title: 'Hibrit / Elektrikli',
     subtitle: 'Batarya odaklı bakım',
     description:
-        'EV/Hybrid daha az bakım gerektirir. Motor yağ yok (saf EV). '
-        'Batarya soğutma sıvısı kritik. Fren ömrü 2× uzun (regen).',
+        'EV/hibrit daha az bakım gerektirir. Motor yağı yok (saf EV). Batarya soğutma sıvısı kritik. Fren ömrü 2× uzun (regen).',
     rationale:
-        'EV bakım maliyeti benzinliye göre %40 az. Ancak batarya termal '
-        'yönetimi şart — hot/cold araç ömrünü kısaltır. Yıllık batarya '
-        'sağlık kontrolü.',
+        'EV bakım maliyeti benzinliye göre %40 az. Ancak batarya termal yönetimi şart — aşırı sıcak ve aşırı soğuk araç ömrünü kısaltır. Yıllık batarya sağlık kontrolü.',
     icon: Icons.electric_car_outlined,
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.intermediate,
@@ -140,7 +133,7 @@ class MiscTemplates {
     metadata: {'fuel': 'ev_hybrid'},
     items: [
       TemplateItem(name: '15K km', detail: 'Lastik rotasyonu + fren kontrol'),
-      TemplateItem(name: '30K km', detail: 'Klima filtresi + cabin filter'),
+      TemplateItem(name: '30K km', detail: 'Klima filtresi + polen filtresi'),
       TemplateItem(
         name: '50K km',
         detail: 'Batarya termal yönetim kontrolü',
@@ -148,7 +141,7 @@ class MiscTemplates {
       ),
       TemplateItem(
         name: '80K km',
-        detail: 'Şanzıman yağı (hybrid)',
+        detail: 'Şanzıman yağı (hibrit)',
       ),
       TemplateItem(
         name: 'Yıllık',
@@ -165,9 +158,7 @@ class MiscTemplates {
         'Ekim sonu / Kasım başı yapılacak kontroller. Antifriz, akü, '
         'lastik, sileceği unutma.',
     rationale:
-        '0°C\'nin altında akü kapasitesi %50 düşer. Antifriz seviyesi '
-        'düşükse motor donar = blok çatlaması = pert. Kış lastiği '
-        '7°C\'altında yaz lastiğinden 2× tutuş.',
+        "0°C'nin altında akü kapasitesi %50 düşer. Antifriz seviyesi düşükse motor donar = blok çatlaması = pert. Kış lastiği 7°C'nin altında yaz lastiğinden 2× iyi tutunur.",
     icon: Icons.ac_unit_outlined,
     domain: TemplateDomain.vehicle,
     difficulty: TemplateDifficulty.beginner,
@@ -176,7 +167,7 @@ class MiscTemplates {
     items: [
       TemplateItem(
         name: 'Kış lastiği',
-        detail: '7°C\'altında zorunlu (Aralık-Mart)',
+        detail: "7°C'nin altında zorunlu (Aralık-Mart)",
       ),
       TemplateItem(
         name: 'Antifriz',
@@ -206,8 +197,7 @@ class MiscTemplates {
     title: 'Yaz Hazırlığı (Mart-Nisan)',
     subtitle: 'Tatil rotaları öncesi',
     description:
-        'Yaz başında ve uzun yolculuk öncesi kontroller. Klima, lastik, '
-        'fren — sıcaklık ve uzun mesafe stres.',
+        'Yaz başında ve uzun yolculuk öncesi kontroller. Klima, lastik, fren — sıcak ve uzun mesafe araca yük bindirir.',
     rationale:
         'Yaz kazaları %30 daha fazla — sürücü yorgun, lastik daha çok '
         'aşınır, klima arızası yorgunluğu artırır. Tatile çıkmadan kapsamlı '
@@ -278,11 +268,11 @@ class MiscTemplates {
           'Bireysel bağlamda genel güvenli; ancak "Achievable" vurgusu hedefleri gereğinden kolay tutmayı meşrulaştırabilir — gerçek ilerleme için hedefi yeterince zor tut.',
     ),
     items: [
-      TemplateItem(name: 'S — Specific', detail: 'Ne tam olarak başaracaksın?'),
-      TemplateItem(name: 'M — Measurable', detail: 'Nasıl ölçeceksin?'),
-      TemplateItem(name: 'A — Achievable', detail: 'Gerçekçi mi?'),
-      TemplateItem(name: 'R — Relevant', detail: 'Hayatınla bağlantılı mı?'),
-      TemplateItem(name: 'T — Time-bound', detail: 'Ne zamana kadar?'),
+      TemplateItem(name: 'S — Specific (spesifik)', detail: 'Ne tam olarak başaracaksın?'),
+      TemplateItem(name: 'M — Measurable (ölçülebilir)', detail: 'Nasıl ölçeceksin?'),
+      TemplateItem(name: 'A — Achievable (ulaşılabilir)', detail: 'Gerçekçi mi?'),
+      TemplateItem(name: 'R — Relevant (alakalı)', detail: 'Hayatınla bağlantılı mı?'),
+      TemplateItem(name: 'T — Time-bound (zaman sınırlı)', detail: 'Ne zamana kadar?'),
     ],
   );
 
@@ -295,9 +285,7 @@ class MiscTemplates {
         'sonuçlar). 3 ayda 1 kere değerlendir. Hedef %70 tamamlanma '
         'optimum.',
     rationale:
-        'Andy Grove (Intel) yarattı, John Doerr Google\'a getirdi. Şu an '
-        'tech şirketlerinin standardı. Vizyon + ölçüm dengesi. Birey '
-        'hayatına da uygulanabilir.',
+        "Andy Grove (Intel) yarattı, John Doerr Google'a getirdi. Şu an teknoloji şirketlerinin standardı. Vizyon + ölçüm dengesi. Birey hayatına da uygulanabilir.",
     icon: Icons.flag_outlined,
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.intermediate,
@@ -310,7 +298,7 @@ class MiscTemplates {
           source: 'Doerr J (2018) — Measure What Matters',
           level: EvidenceLevel.expertConsensus,
           finding:
-              'OKR\'ı Intel/Google örnekleriyle popülerleştiren kaynak — RCT değil, vaka çalışması/uygulayıcı deneyimi.',
+              "OKR'ı Intel/Google örnekleriyle popülerleştiren kaynak — RKÇ değil, vaka çalışması/uygulayıcı deneyimi.",
           url: 'https://www.whatmatters.com',
         ),
         Citation(
@@ -328,9 +316,9 @@ class MiscTemplates {
         ),
       ],
       caveat:
-          'OKR doğrudan RCT ile test edilmemiş. Kanıt iki katman: (1) Locke-Latham\'ın genel hedef kuramı güçlü ama OKR\'ın özel yapısını (hizalama, kadans, CFR) test etmez; (2) Doerr/Google vaka çalışmaları seçim önyargılı (başarılılar OKR kullandığını raporlar). Etkinlik büyük ölçüde örgüt kültürü + liderlik + kadans disiplinine bağlı.',
+          "OKR doğrudan RKÇ ile test edilmemiş. Kanıt iki katman: (1) Locke-Latham'ın genel hedef kuramı güçlü ama OKR'ın özel yapısını (hizalama, kadans, CFR) test etmez; (2) Doerr/Google vaka çalışmaları seçim önyargılı (başarılılar OKR kullandığını raporlar). Etkinlik büyük ölçüde örgüt kültürü + liderlik + kadans disiplinine bağlı.",
       safety:
-          'Bireysel: agresif "stretch" OKR\'lar gerçekçi olmayan beklentiyle tükenmişliğe yol açabilir. Ölçülemeyen değerlerin (etik, psikolojik güvenlik) yok sayılma riski; aşırı dış-hedef odağı iç motivasyonu zedeleyebilir (self-determination theory).',
+          "Bireysel: aşırı zorlayıcı OKR'lar gerçekçi olmayan beklentiyle tükenmişliğe yol açabilir. Ölçülemeyen değerlerin (etik, psikolojik güvenlik) yok sayılma riski; aşırı dış-hedef odağı iç motivasyonu zedeleyebilir (öz-belirleme kuramı).",
     ),
     items: [
       TemplateItem(
@@ -366,12 +354,9 @@ class MiscTemplates {
     title: 'BHAG — Big Hairy Audacious Goal',
     subtitle: 'Jim Collins · 10 yıllık vizyon',
     description:
-        'Cesur, kıllı, korkutucu büyük hedef. 10-30 yıl ileriye. Bugünden '
-        'ulaşılması imkânsız görünür. Tüm enerji yönlendirir.',
+        'Büyük, cüretkâr, göz korkutan bir hedef. 10-30 yıl ileriye. Bugünden ulaşılması imkânsız görünür. Tüm enerjini yönlendirir.',
     rationale:
-        'Collins & Porras (Built to Last): vizyoner şirketler BHAG belirler. '
-        'Microsoft\'un "her masaya bir bilgisayar" — 1975\'te imkansız, '
-        '2000\'de gerçek. Bireye uygulanan vizyon ekseni.',
+        'Collins & Porras (Built to Last): vizyoner şirketler BHAG belirler. Microsoft\'un "her masaya bir bilgisayar" — 1975\'te imkânsız, 2000\'de gerçek. Bireye uygulanan vizyon ekseni.',
     icon: Icons.rocket_launch_outlined,
     domain: TemplateDomain.goal,
     difficulty: TemplateDifficulty.expert,
@@ -399,14 +384,14 @@ class MiscTemplates {
           source: 'Ordóñez, Schweitzer, Galinsky & Bazerman (2009) — Academy of Management Perspectives',
           level: EvidenceLevel.expertConsensus,
           finding:
-              'Stretch hedeflerin belgelenmiş zararları: etik-dışı davranış, çarpık risk alma, dar odak, iç motivasyon kaybı.',
+              'Aşırı zorlu hedeflerin belgelenmiş zararları: etik-dışı davranış, çarpık risk alma, dar odak, iç motivasyon kaybı.',
           url: 'https://journals.aom.org/doi/10.5465/amp.2009.37007999',
         ),
       ],
       caveat:
-          'BHAG popüler bir iş-kitabı çerçevesidir (Collins & Porras 1994), kendi başına deneysel/RCT kanıtıyla test edilmemiş — popülerliği kanıt gücü değil. Dayandığı Locke-Latham kuramı güçlü ama o kanıt ölçülebilir, kısa-vadeli görevlerde "spesifik+zor" hedefleri destekler; 10-30 yıllık "cüretkâr" vizyonlara doğrudan genellenemez. "Built to Last" tarzı çalışmalar survivorship bias\'a açıktır. İlham verici bir pusula, ama "kanıtlanmış teknik" değil makul bir hipotez.',
+          'BHAG popüler bir iş-kitabı çerçevesidir (Collins & Porras 1994), kendi başına deneysel/RKÇ kanıtıyla test edilmemiş — popülerliği kanıt gücü değil. Dayandığı Locke-Latham kuramı güçlü ama o kanıt ölçülebilir, kısa-vadeli görevlerde "spesifik+zor" hedefleri destekler; 10-30 yıllık "cüretkâr" vizyonlara doğrudan genellenemez. "Built to Last" tarzı çalışmalar hayatta kalma yanlılığına açıktır. İlham verici bir pusula, ama "kanıtlanmış teknik" değil makul bir hipotez.',
       safety:
-          'Aşırı zorlu "stretch" hedeflerin belgelenmiş riskleri var (Ordóñez 2009): dar odak nedeniyle sağlık/ilişki gibi alanların ihmali, çarpık risk alma, başarısızlıkta moral çöküşü ve iç motivasyon kaybı, etik-dışı kısayollar. Güvenli kullanım: BHAG\'ı küçük geri-bildirimli ara hedeflerle destekle, "öğrenme hedefi" çerçevesi kullan, hedef-dışı alanlar (uyku/ilişki/sağlık) için koruma sınırı belirle. Kaygı/depresyon geçmişinde ulaşılamaz hedef tükenmişlik riskini büyütebilir.',
+          'Aşırı zorlu hedeflerin belgelenmiş riskleri var (Ordóñez 2009): dar odak nedeniyle sağlık/ilişki gibi alanların ihmali, çarpık risk alma, başarısızlıkta moral çöküşü ve iç motivasyon kaybı, etik-dışı kısayollar. Güvenli kullanım: BHAG\'ı küçük geri-bildirimli ara hedeflerle destekle, "öğrenme hedefi" çerçevesi kullan, hedef-dışı alanlar (uyku/ilişki/sağlık) için koruma sınırı belirle. Kaygı/depresyon geçmişinde ulaşılamaz hedef tükenmişlik riskini büyütebilir.',
     ),
     items: [
       TemplateItem(
@@ -432,7 +417,7 @@ class MiscTemplates {
 
   static final _wholeLife = const PresetTemplate(
     id: 'whole_life',
-    title: 'Whole Life Goals — 8 Alan',
+    title: 'Bütün Yaşam Hedefleri — 8 Alan',
     subtitle: 'Dengeli yaşam çerçevesi',
     description:
         'Hayatı 8 alana böl: Sağlık, Kariyer, Finans, İlişki, Aile, '
@@ -465,7 +450,7 @@ class MiscTemplates {
         ),
       ],
       caveat:
-          'Yaşam Çarkı (Wheel of Life) 1960\'larda bir koçluk aracı olarak geliştirildi, akademik ölçek değil. "8 alanda denge" önermesini doğrudan test eden RCT/prospektif kohort YOK. Araştırma çok-alanlı iyi-oluşu destekler ama "dengenin" tek bir alanda yüksek performansın yerini tuttuğuna dair güçlü kanıt yok. Bir öz-keşif aracı, kanıtlanmış bir reçete değil.',
+          'Yaşam Çarkı (Wheel of Life) 1960\'larda bir koçluk aracı olarak geliştirildi, akademik ölçek değil. "8 alanda denge" önermesini doğrudan test eden RKÇ/prospektif kohort YOK. Araştırma çok-alanlı iyi-oluşu destekler ama "dengenin" tek bir alanda yüksek performansın yerini tuttuğuna dair güçlü kanıt yok. Bir öz-keşif aracı, kanıtlanmış bir reçete değil.',
       safety:
           'Klinik depresyon/anksiyete/travma geçmişinde yaşam alanlarını puanlamak utanç/suçluluk tetikleyebilir. Yalnızca öz-keşif ve motivasyon için kullanılmalı; terapi yerine geçmez.',
     ),
