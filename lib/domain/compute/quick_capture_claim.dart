@@ -101,6 +101,8 @@ final _othersVerb = _re(
 );
 // Söyleyen de emin değil ya da başkasının sözü.
 final _hedged = _re(
+  // Söylenen fiyat ödenen para değildir: "tag said $40", "etiketi 800 lira".
+  r'(?:price )?tag|sticker|listed (?:at|for)|register|etiket\p{L}*|said|says|'
   r'somewhere|between \d[\d.,]* and|(?:ile|ila) \d[\d.,]* arasi\p{L}*|'
   r'galiba|sanirim|saniyorum|herhalde|muhtemelen|hatirlamiyorum|emin degil\p{L}*|'
   r"i think|i guess|i believe|not sure|probably|don't remember|"

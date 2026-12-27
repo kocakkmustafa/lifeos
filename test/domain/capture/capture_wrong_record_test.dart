@@ -297,6 +297,11 @@ void main() {
       ('en', 'played badminton for 50 minutes', 'workout 50 $_today'),
       ('en', 'drank an espresso before the meeting', 'caffeine 1 $_today'),
       ('tr', 'mod 4', 'mood 4 $_today'),
+      // The eighth set: a day of the month said in words.
+      ('tr', 'ayın üçünde 300 lira verdim', 'expense 300 TRY 2026-12-03'),
+      ('tr', 'ayın on birinde 40 dk koştum', 'workout 40 2026-12-11'),
+      ('tr', 'ayın onunda maaş yattı 30 bin TL', 'income 30000 TRY 2026-12-10'),
+      ('en', 'spent 40 dollars on the fifth', 'expense 40 USD 2026-12-05'),
     ]) {
       test(text, () => expect(readAsApp(text, lang).records, [want]));
     }
@@ -330,6 +335,9 @@ void main() {
       ('en', 'paid somewhere between 20 and 30 dollars'),
       ('en', 'Thurs 45 minutes of yoga'),
       ('tr', '6,400 adım'),
+      ('en', r'sticker said $15, cashier said $18'),
+      ('tr', 'etiketi 200 lira, kasada 240 dediler, aldım'),
+      ('en', 'left 20 dollars on the second shelf'),
       ('en', '6.400 steps'),
     ]) {
       test(text, () => expect(readAsApp(text, lang).records, isEmpty));

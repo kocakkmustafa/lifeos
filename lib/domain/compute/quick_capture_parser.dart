@@ -560,6 +560,37 @@ final _dayOfMonth = _dayRe(
   '(?:on\\s+)?(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)\\s+of\\s+(?:(last)|this)'
   '\\s+month|(on\\s+)?the\\s+(\\d{1,2})(?:st|nd|rd|th)',
 );
+// "ayın ikisinde", "ayın on beşinde", "on the third": gün yazıyla.
+const _trUnits = [
+  'bir', 'iki', 'uc', 'dort', 'bes', 'alti', 'yedi', 'sekiz', 'dokuz', //
+];
+const _enOrdinals = [
+  'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', //
+  'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth',
+  'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth',
+  'nineteenth', 'twentieth',
+];
+final _daySpelledOfMonth = _dayRe(
+  '(?:((?:gecen|gectigimiz)\\s+)|bu\\s+)?ayin\\s+(on|yirmi|otuz)?\\s*'
+  "(${_trUnits.join('|')})?(?:'?(?:nc[iu]|inc[iu]|unc[iu])?(?:s?[iu]|n[iu]n?|y?[iu])?"
+  '(?:nd[ae]n?|n[ae]|n[iu])?)|'
+  'on\\s+the\\s+(?:(twenty|thirty)[\\s-]+)?(${_enOrdinals.join('|')}|thirtieth)',
+);
+int? _spelledDay(RegExpMatch m) {
+  if (m[5] != null) {
+    final unit = m[5] == 'thirtieth' ? 30 : _enOrdinals.indexOf(m[5]!) + 1;
+    return switch (m[4]) {
+      'twenty' => unit < 10 ? 20 + unit : null,
+      'thirty' => unit == 1 ? 31 : null,
+      _ => unit,
+    };
+  }
+  final tens = const {'on': 10, 'yirmi': 20, 'otuz': 30}[m[2]] ?? 0;
+  final unit = m[3] == null ? 0 : _trUnits.indexOf(m[3]!) + 1;
+  final day = tens + unit;
+  return day >= 1 && day <= 31 ? day : null;
+}
+
 final _nightWord = _dayRe(
   'gece|night|nacht|noche|noite|notte|malam|nocy|noc|ليلة|الليل',
   '|晚上|夜|밤',
@@ -929,6 +960,14 @@ class _DayScan {
     }
     _take(_dayNumeric, _numeric);
     _take(_dayOfMonth, _ofMonth);
+    _take(_daySpelledOfMonth, (m) {
+      final d = _spelledDay(m);
+      if (d == null) return false;
+      // "on the second floor": sıra da olabilir, sorulur.
+      if (m[5] != null && !_free(m.end)) return open = true;
+      _add(_recentDay(d, lastMonth: m[1] != null));
+      return true;
+    });
     _take(_cjkDay, (m) {
       final d = int.parse(m[1]!);
       if (d < 1 || d > 31) return false;
