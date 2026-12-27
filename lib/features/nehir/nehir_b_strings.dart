@@ -67,7 +67,9 @@ class NehirB {
     String metinKodu,
     String profilKodu, {
     String? dugme,
-  }) => l.nehirCurrencyMismatchDetail(metinKodu, profilKodu, dugme ?? fix);
+  }) =>
+      // Üretilen çağrının sırası: metin, düğme, profil.
+      l.nehirCurrencyMismatchDetail(metinKodu, dugme ?? fix, profilKodu);
 
   /// Aday birimi (tl/usd/eur) → ISO kodu; bilinmeyen null.
   static String? unitCode(String? unit) =>
