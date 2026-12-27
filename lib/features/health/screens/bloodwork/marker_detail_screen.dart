@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/storage/saved_value_change.dart';
 import 'package:lifeos/domain/compute/bloodwork_trend.dart';
 import 'package:lifeos/features/health/presentation/widgets/health_detail_parts.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
@@ -12,6 +13,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_health_detail.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// Single blood marker (LIFE-UI-04, Gümüş Erik) — latest value, reference
 /// range, trend and a plain explanation.
@@ -19,8 +21,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Trend and "consult a doctor" layer read the same source as
 /// `/health/bloodwork` ([bloodworkEntriesProvider]), matched by exact
 /// `BloodMarker.id` (never fuzzy). Both are KESİNLİKLE non-diagnostic: see
-/// [lifeos.domain.compute.bloodwork_trend]. Read-only: adding, correcting or
-/// deleting a value is not available on screen.
+/// [lifeos.domain.compute.bloodwork_trend]. A value opens to
+/// correct or delete it (L2-080); adding is done in the chat.
 class MarkerDetailScreen extends ConsumerWidget {
   final String markerId;
   const MarkerDetailScreen({super.key, required this.markerId});
@@ -81,6 +83,8 @@ class MarkerDetailScreen extends ConsumerWidget {
           if (series.isNotEmpty) ...[
             _TrendCard(marker: marker, series: series),
             const SizedBox(height: 16),
+            _ValuesCard(marker: marker, rows: rows!),
+            const SizedBox(height: 16),
             if (flag != ConsultFlag.none) ...[
               _ConsultCard(flag: flag),
               const SizedBox(height: 16),
@@ -92,6 +96,55 @@ class MarkerDetailScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           LifeChatLink(label: s.chatAsk),
           const HealthNotMedical(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Every saved value of the marker, the newest day first; each opens.
+class _ValuesCard extends StatelessWidget {
+  final BloodMarker marker;
+  final List<Map<String, dynamic>> rows;
+  const _ValuesCard({required this.marker, required this.rows});
+
+  SavedRecordActions _actions(BuildContext context, String id, double value) {
+    final slot = SavedValueSlot.lab(id);
+    final container = ProviderScope.containerOf(context, listen: false);
+    void changed() => container.invalidate(bloodworkEntriesProvider);
+    return SavedRecordActions(
+      title: '${marker.shortName} · ${bloodValue(value, marker.unit)}',
+      value: value,
+      unit: marker.unit,
+      correct: (n) => slot.correct({'value': n}, changed: changed),
+      delete: () => slot.delete(changed: changed),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final values = <({String id, double value, DateTime day})>[];
+    for (final r in rows) {
+      final (id, value) = (r['id'], r['value']);
+      final day = DateTime.tryParse('${r['date']}');
+      if (r['markerId'] != marker.id || day == null) continue;
+      if (id is! String || value is! num) continue;
+      values.add((id: id, value: value.toDouble(), day: day));
+    }
+    values.sort((a, b) => b.day.compareTo(a.day));
+    return LifeCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Column(
+        children: [
+          for (final (i, v) in values.indexed)
+            LifeRow(
+              key: ValueKey('lab-value-${v.id}'),
+              title: healthShortDate(context, v.day),
+              value: bloodValue(v.value, marker.unit),
+              divider: i < values.length - 1,
+              onTap: () =>
+                  openSavedRecord(context, _actions(context, v.id, v.value)),
+            ),
         ],
       ),
     );

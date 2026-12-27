@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/streak_preferences.dart';
+import 'package:lifeos/core/storage/saved_value_change.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -10,10 +11,12 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_yasam_ana.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// `/life/habits` — Gümüş Erik Alışkanlıklar. Ekran yalnız gösterir:
-/// bugünün ilerlemesi ve alışkanlık satırları. Kurma, düzeltme ve silme
-/// sohbettedir.
+/// bugünün ilerlemesi ve alışkanlık satırları. Kurma sohbettedir; a row
+/// opens to correct the name or delete the habit, today's mark to take it
+/// back (L2-080).
 class HabitsScreen extends ConsumerWidget {
   const HabitsScreen({super.key});
 
@@ -107,6 +110,7 @@ class HabitsScreen extends ConsumerWidget {
       title: habit.name,
       subtitle: detail.join(' · '),
       divider: !last,
+      onTap: () => openSavedRecord(context, _habit(context, habit)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -117,18 +121,55 @@ class HabitsScreen extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
           ],
-          Semantics(
-            label: done ? s.habitDoneToday : s.habitNotYet,
-            child: Icon(
-              done ? Icons.check_circle_rounded : Icons.circle_outlined,
-              size: 24,
-              color: done ? p.success : p.inkSecondary,
+          if (done)
+            IconButton(
+              key: ValueKey('habit-day-${habit.id}'),
+              tooltip: s.habitDoneToday,
+              icon: const Icon(Icons.check_circle_rounded, size: 24),
+              color: p.success,
+              onPressed: () => openSavedRecord(context, _today(context, habit)),
+            )
+          else
+            Semantics(
+              label: s.habitNotYet,
+              child: Icon(
+                Icons.circle_outlined,
+                size: 24,
+                color: p.inkSecondary,
+              ),
             ),
-          ),
         ],
       ),
     );
   }
+}
+
+VoidCallback _reload(BuildContext context) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  return () => container.invalidate(habitProvider);
+}
+
+SavedRecordActions _habit(BuildContext context, Habit habit) {
+  final slot = SavedValueSlot.habit(habit.id);
+  final changed = _reload(context);
+  return SavedRecordActions(
+    title: habit.name,
+    text: habit.name,
+    correctText: (name) => slot.renameHabit(name, changed: changed),
+    delete: () => slot.delete(changed: changed),
+  );
+}
+
+/// The mark of today alone.
+SavedRecordActions _today(BuildContext context, Habit habit) {
+  final slot = SavedValueSlot.habitDay(
+    HabitLog(habitId: habit.id, date: DateTime.now()).storageKey,
+  );
+  final changed = _reload(context);
+  return SavedRecordActions(
+    title: '${habit.name} · ${LifeStrings.of(context).habitDoneToday}',
+    delete: () => slot.delete(changed: changed),
+  );
 }
 
 // ─── Bugünün İlerlemesi ────────────────────────────────────────

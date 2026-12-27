@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/domain/lifestyle_activity.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/lifestyle_repository.dart';
+import 'package:lifeos/core/storage/saved_value_change.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_yasam_detay.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// Yaşam tarzı — izleme listesi, kitaplık, oyun ve hobi. Gümüş Erik
-/// (LIFE-UI-04): ekran yalnız gösterir; ekleme ve silme sohbette yapılır.
+/// (LIFE-UI-04): ekleme sohbette yapılır; a row opens to correct its
+/// title or delete it (L2-080).
 class LifestyleActivitiesScreen extends ConsumerStatefulWidget {
   const LifestyleActivitiesScreen({super.key});
 
@@ -35,6 +39,18 @@ class _LifestyleActivitiesScreenState
     ActivityStatus.completed => s.statusCompleted,
     ActivityStatus.dropped => s.statusDropped,
   };
+
+  SavedRecordActions _actions(LifestyleActivity a) {
+    final slot = SavedValueSlot.lifestyle(a.id);
+    final container = ProviderScope.containerOf(context, listen: false);
+    void changed() => container.read(appRefreshProvider.notifier).bump();
+    return SavedRecordActions(
+      title: a.title,
+      text: a.title,
+      correctText: (t) => slot.correct({'title': t}, changed: changed),
+      delete: () => slot.delete(changed: changed),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +105,8 @@ class _LifestyleActivitiesScreenState
                         LifeRow(
                           title: items[i].title,
                           value: _status(s, items[i].status),
+                          onTap: () =>
+                              openSavedRecord(context, _actions(items[i])),
                           divider: i < items.length - 1,
                         ),
                     ],

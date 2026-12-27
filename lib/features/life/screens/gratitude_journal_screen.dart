@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
+import 'package:lifeos/core/storage/saved_value_change.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_yasam_detay.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// `/life/gratitude` — Gümüş Erik (LIFE-UI-04, tuval Yasam5).
 ///
 /// Okuma ekranı: son 7 günün şükran notları. Yeni not sohbette eklenir;
-/// ekranda giriş formu yoktur.
+/// a line opens to correct or delete it (L2-080).
 class GratitudeJournalScreen extends StatefulWidget {
   const GratitudeJournalScreen({super.key});
 
@@ -75,6 +77,20 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
         });
       }
     }
+  }
+
+  SavedRecordActions _line(DateTime date, int line, String text) {
+    final slot = SavedValueSlot.gratitude(_key(date), line);
+    void changed() {
+      if (mounted) _load();
+    }
+
+    return SavedRecordActions(
+      title: text,
+      text: text,
+      correctText: (t) => slot.correctText(t, changed: changed),
+      delete: () => slot.delete(changed: changed),
+    );
   }
 
   void _onLifetimeChanged() {
@@ -183,6 +199,10 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
                     LifeRow(
                       key: ValueKey('gratitude-note-$i-${notes[n].key}'),
                       title: notes[n].value,
+                      onTap: () => openSavedRecord(
+                        context,
+                        _line(day.date, notes[n].key - 1, notes[n].value),
+                      ),
                       divider: n < notes.length - 1,
                     ),
                 ],

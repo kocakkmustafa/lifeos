@@ -1,4 +1,5 @@
-/// L2-080 — a saved record opened from its own list: correct its number or
+/// L2-080 — a saved record opened from its own list: correct its number (or
+/// its words) or
 /// delete it after a yes, with an undo right after. The list gives the
 /// record's own [SavedRecordActions]; this file only asks, says what really
 /// happened and never writes by itself. No release switch: a person must be
@@ -18,6 +19,8 @@ class SavedRecordActions {
     this.value,
     this.unit = '',
     this.correct,
+    this.text,
+    this.correctText,
   });
 
   /// The record in the words of its row ("300 ml").
@@ -29,6 +32,10 @@ class SavedRecordActions {
 
   /// Null: this kind has no number to correct.
   final Future<RecordChangeAnswer> Function(double value)? correct;
+
+  /// The words that can be corrected, for a kind without a number.
+  final String? text;
+  final Future<RecordChangeAnswer> Function(String text)? correctText;
   final Future<RecordChangeAnswer> Function() delete;
 }
 
@@ -50,7 +57,7 @@ Future<void> openSavedRecord(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(title: Text(record.title)),
-            if (record.correct != null)
+            if (record.correct != null || record.correctText != null)
               ListTile(
                 key: const Key('saved_record_correct'),
                 leading: const Icon(Icons.edit_outlined),
@@ -83,6 +90,13 @@ Future<bool> changeSavedRecord(
   final messenger = ScaffoldMessenger.of(context);
   final Future<RecordChangeAnswer> Function() run;
   switch (choice) {
+    case SavedRecordChoice.correct when record.correctText != null:
+      final t = await showDialog<String>(
+        context: context,
+        builder: (_) => _TextDialog(record: record),
+      );
+      if (t == null || t == record.text?.trim()) return false;
+      run = () => record.correctText!(t);
     case SavedRecordChoice.correct:
       final n = await showDialog<double>(
         context: context,
@@ -217,6 +231,63 @@ class _NumberDialogState extends State<_NumberDialog> {
             errorText: _bad ? s.storyHistoryNotDone : null,
           ),
           onSubmitted: (_) => _save(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(s.cancel),
+        ),
+        TextButton(
+          key: const Key('saved_record_save'),
+          onPressed: _save,
+          child: Text(s.save),
+        ),
+      ],
+    );
+  }
+}
+
+class _TextDialog extends StatefulWidget {
+  const _TextDialog({required this.record});
+  final SavedRecordActions record;
+
+  @override
+  State<_TextDialog> createState() => _TextDialogState();
+}
+
+class _TextDialogState extends State<_TextDialog> {
+  late final _c = TextEditingController(text: widget.record.text);
+  bool _bad = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final text = _c.text.trim();
+    if (text.isEmpty) return setState(() => _bad = true);
+    Navigator.of(context).pop(text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(s.storyHistoryCorrect),
+      content: SingleChildScrollView(
+        child: TextField(
+          key: const Key('saved_record_value'),
+          controller: _c,
+          autofocus: true,
+          minLines: 1,
+          maxLines: 4,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            errorText: _bad ? s.storyHistoryNotDone : null,
+          ),
         ),
       ),
       actions: [
