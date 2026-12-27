@@ -5,13 +5,20 @@ import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
+
 import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/brain/brain_service.dart'
+    show brainServiceProvider;
+import 'package:lifeos/features/brain/domain/cell.dart' show CellFamily;
+import 'package:lifeos/features/brain/mood_brain_controller.dart'
+    show moodHistoryProvider;
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
 import 'package:lifeos/application/providers/app_day_provider.dart';
@@ -276,11 +283,35 @@ final bodyMeasurementsProvider = FutureProvider<List<BodyMeasurementRecord>>((
 
 // ─── Mood & Cognitive ────────────────────────────────────────────────────────
 
-final moodRecordsProvider = FutureProvider<List<MoodRecord>>((ref) async {
+/// The days' moods where they are kept, one per day whichever way it came
+/// (the mood screen, the chat, a file): the brain's mood cells. Read again
+/// whenever the mood history is, after a quick capture, and each time a
+/// screen opens.
+final moodRecordsProvider = FutureProvider.autoDispose<List<MoodRecord>>((
+  ref,
+) async {
+  ref.watch(moodHistoryProvider);
+  ref.watch(appRefreshProvider);
   ref.watch(appDayProvider);
-  final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
-  return repo.getMoodRecords(_filterStart(filter), DateTime.now());
+  final cells = await ref
+      .watch(brainServiceProvider)
+      .repo
+      .queryCells(
+        family: CellFamily.measurement,
+        kind: 'mood',
+        since: _filterStart(filter),
+        until: DateTime.now(),
+      );
+  return [
+    for (final c in cells)
+      if (c.data['value'] case final num v when v >= 1 && v <= 5)
+        MoodRecord(
+          id: c.id,
+          date: c.occurredAt.toLocal(),
+          mood: MoodLevel.values[v.toInt() - 1],
+        ),
+  ];
 });
 
 // ─── Sleep Data (Biometric readings) ─────────────────────────────────────────

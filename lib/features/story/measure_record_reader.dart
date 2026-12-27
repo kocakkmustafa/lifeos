@@ -46,6 +46,9 @@ class MeasureRecordReader extends StoryRowReader {
       : const {'value', 'day'};
 
   @override
+  bool putsBack(String recordId) => recordId.startsWith(_moodPrefix);
+
+  @override
   Future<Proposal?> current(String ownerRef, String recordId) async {
     if (recordId.startsWith(_moodPrefix)) {
       final day = recordId.substring(_moodPrefix.length);

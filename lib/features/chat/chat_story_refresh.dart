@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/story_writes.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/brain/mood_brain_controller.dart'
+    show moodHistoryProvider, moodTodayProvider;
 import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_a_providers.dart'
@@ -38,6 +40,9 @@ List<ProviderOrFamily> get storyAreaProviders => [
   bodyMeasurementsProvider,
   bodyCompositionSnapshotProvider,
   latestVitalsProvider,
+  // The day's mood: Today's card and the mood screen.
+  moodTodayProvider,
+  moodHistoryProvider,
 ];
 
 /// After a strip save or undo: every area list is read again, and

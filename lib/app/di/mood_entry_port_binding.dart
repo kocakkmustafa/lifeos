@@ -13,9 +13,11 @@ import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
+import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/features/brain/story_day_cells.dart'
     show kStoryEntrySource;
 
@@ -25,13 +27,19 @@ const kMoodSourceRef = 'sourceRef';
 /// The cell's data key naming the chat's record it was written as.
 const kMoodSaidRecord = 'story_record';
 
-class GateMoodEntryPort implements MoodEntryPort {
-  GateMoodEntryPort({BrainStore? Function()? store, DateTime Function()? clock})
-    : _store = store ?? (() => BrainStore.current),
-      _clock = clock ?? DateTime.now;
+class GateMoodEntryPort implements MoodEntryPort, MoodSettler {
+  /// [embedder]: what [brainEmbedderProvider] gives, that is none today.
+  GateMoodEntryPort({
+    BrainStore? Function()? store,
+    DateTime Function()? clock,
+    BrainEmbedder embedder = const NoBrainEmbedder(),
+  }) : _store = store ?? (() => BrainStore.current),
+       _clock = clock ?? DateTime.now,
+       _embedder = embedder;
 
   final BrainStore? Function() _store;
   final DateTime Function() _clock;
+  final BrainEmbedder _embedder;
 
   static String _cellId(String day) => 'mood:$day';
 
@@ -184,12 +192,36 @@ class GateMoodEntryPort implements MoodEntryPort {
     return _answer(
       () => session.removeCellKeyed(
         _cellId(day),
-        _isSaid,
+        // The mood it took the place of stands again, as when the search or
+        // the eraser takes one. Words that came to the day since and are not
+        // in that one would go along: refused.
+        (cell) {
+          final r = undoMood(cell, (m) => identical(m, cell) && _isSaid(m));
+          return (allowed: r.state == MoodUndo.done, before: r.cell);
+        },
         idempotencyKey: c.key,
         source: c.source,
       ),
       refused: kMoodNotSaid,
     );
+  }
+
+  /// The place of the day's mood in the search by meaning is of the words
+  /// before a write or an undo: it goes, and what stands now takes it.
+  @override
+  Future<void> settleMood(String ownerRef, String day) async {
+    final session = _store()?.session;
+    if (session == null || session.ownerRef != ownerRef) return;
+    final id = _cellId(day);
+    await session.index.remove(id);
+    final cell = await session.repository.cellById(id);
+    if (cell == null) return;
+    await BrainService(
+      repo: session.repository,
+      index: session.index,
+      embedder: _embedder,
+      checkCurrent: session.checkCurrent,
+    ).indexAndLink(cell);
   }
 
   /// Runs one gate write; [refused] is the error of a refusal decided on the

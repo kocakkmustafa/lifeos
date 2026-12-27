@@ -475,6 +475,17 @@ final class BrainSession {
         error: kCellKeyedRefused,
       );
     }
+    return _putKeyed(view, logicalId, cell, idempotencyKey, source);
+  });
+
+  /// [cell] as the record [logicalId]; the caller holds the turn to write.
+  Future<WriteResult?> _putKeyed(
+    BrainOwnerView view,
+    String logicalId,
+    Cell cell,
+    String idempotencyKey,
+    WriteSource source,
+  ) async {
     final slot = await view.cellSlot(logicalId);
     await _dropStaleVector(view, slot);
     return BrainSessionWrites.cellKeyed(
@@ -489,25 +500,32 @@ final class BrainSession {
       idempotencyKey: idempotencyKey,
       source: source,
     );
-  });
+  }
 
-  /// L2-156 — takes the cell [logicalId] out as ONE journaled deletion under
-  /// [idempotencyKey], which an undo puts back. [allowed] sees the cell
+  /// L2-156 — takes the cell [logicalId] out as ONE journaled write under
+  /// [idempotencyKey], which an undo puts back whole. [decide] sees the cell
   /// stored now and answers whether it may go (`rejected` with
-  /// [kCellKeyedRefused] otherwise). Null when the gate is not bound.
+  /// [kCellKeyedRefused] otherwise) and which cell stands in its place (null:
+  /// none, the cell is deleted). Null when the gate is not bound.
   Future<WriteResult?> removeCellKeyed(
     String logicalId,
-    bool Function(Cell current) allowed, {
+    ({bool allowed, Cell? before}) Function(Cell current) decide, {
     required String idempotencyKey,
     WriteSource source = WriteSource.ui,
   }) => _writeHolding(logicalId, () async {
     final view = _view();
     final now = await view.current(logicalId);
-    if (now != null && !allowed(view.toLogical(now))) {
-      return const WriteResult(
-        status: WriteStatus.rejected,
-        error: kCellKeyedRefused,
-      );
+    if (now != null) {
+      final (:allowed, :before) = decide(view.toLogical(now));
+      if (!allowed) {
+        return const WriteResult(
+          status: WriteStatus.rejected,
+          error: kCellKeyedRefused,
+        );
+      }
+      if (before != null) {
+        return _putKeyed(view, logicalId, before, idempotencyKey, source);
+      }
     }
     return BrainSessionWrites.deleteCellKeyed(
       _store._repository,
