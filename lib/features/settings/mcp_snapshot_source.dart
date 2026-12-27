@@ -8,7 +8,7 @@ import 'package:lifeos/core/localization/stored_locale.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
-import 'package:lifeos/features/brain/domain/insight_series_source.dart';
+import 'package:lifeos/features/brain/insight_scan_runner.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
@@ -79,10 +79,12 @@ final mcpPreviewProvider =
           periodDays: periodDays,
           excludedKinds: excluded,
           words: words,
-          insightsOf: (series) async => (await BrainInsightService(
-            ref.read(brainRepositoryProvider),
-            series: FixedInsightSeriesSource(series),
-          ).scanV2(series.keys.toList(), domains: view.domains)).insights,
+          insightsOf: (series) async =>
+              (await ref.read(insightScanRunnerProvider)((
+                kinds: series.keys.toList(),
+                byKindDay: series,
+                domains: view.domains,
+              ))).insights,
         );
         // Every kind the scope would hold if each had a word and a known
         // source.
