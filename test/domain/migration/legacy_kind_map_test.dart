@@ -293,7 +293,8 @@ const Map<String, int> _unresolvedCounts = {
   'core/crypto/sync_key_service.dart:_recoveryMarkKey': 3,
   'core/crypto/sync_key_service.dart:_asideStorageKey': 2,
   'core/transfer/transfer_keys.dart:name': 3,
-  'core/storage/private_preferences_erasure.dart:key': 1,
+  // L2-225: one more delete and its read-back, of names the map knows.
+  'core/storage/private_preferences_erasure.dart:key': 3,
   'core/storage/gratitude_journal_store.dart:key': 6,
   'core/integrity/failure_journal.dart:key': 8,
   'core/services/memory_category_preferences.dart:key': 3,

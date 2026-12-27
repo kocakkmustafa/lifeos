@@ -76,6 +76,13 @@ class OnboardingRepository {
     }
   }
 
+  /// As before the first start: only after the records are erased.
+  Future<void> forget() async {
+    await _db.delete(_db.onboardingStates).go();
+    await HiveService.writeOnboardingCompleted(false);
+    await _syncHive(OnboardingExitMode.none);
+  }
+
   /// Update a single module's config status.
   Future<void> setModuleStatus(String module, ModuleConfigStatus status) async {
     final current = await getState();

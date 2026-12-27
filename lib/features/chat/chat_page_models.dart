@@ -22,6 +22,7 @@ class _Msg {
     this.links = const [],
     this.linkWords = '',
     this.saved = const [],
+    this.toErase = false,
   }) : image = null,
        card = null,
        pendingCount = 0;
@@ -34,6 +35,7 @@ class _Msg {
       links = const [],
       linkWords = '',
       saved = const [],
+      toErase = false,
       pendingCount = 0;
   _Msg.card(this.card)
     : who = _Who.assistant,
@@ -44,6 +46,7 @@ class _Msg {
       links = const [],
       linkWords = '',
       saved = const [],
+      toErase = false,
       pendingCount = 0;
   _Msg.aiOff()
     : who = _Who.assistant,
@@ -55,6 +58,7 @@ class _Msg {
       links = const [],
       linkWords = '',
       saved = const [],
+      toErase = false,
       pendingCount = -1;
   _Msg.pendingPrompt(this.pendingCount)
     : who = _Who.assistant,
@@ -65,6 +69,7 @@ class _Msg {
       links = const [],
       linkWords = '',
       saved = const [],
+      toErase = false,
       card = null;
 
   final _Who who;
@@ -81,6 +86,9 @@ class _Msg {
 
   /// The saved records of the story the words can mean (story switch).
   final List<HistoryRecord> saved;
+
+  /// L2-225: the answer leads to the erase Settings has for this person.
+  final bool toErase;
 
   /// A tap on one of [saved] leads into its form, not only to its card.
   bool savedCorrect = false;

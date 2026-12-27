@@ -102,6 +102,7 @@ import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/erase_offer.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart' show StripItemState;
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/features/chat/saved_story_find.dart';
@@ -786,7 +787,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
     if (intent == null) return false;
     if (intent.bulk) {
-      _add(_Msg.text(_Who.assistant, s.editBulk));
+      _add(_Msg.text(_Who.assistant, s.editBulk, toErase: true));
       return true;
     }
     if (intent.kind == EditKind.multi) {

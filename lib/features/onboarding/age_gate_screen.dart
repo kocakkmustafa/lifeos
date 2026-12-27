@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/erase_offer.dart';
 import 'package:lifeos/features/settings/account_deletion_dialog.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -149,17 +149,19 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
           // the lock is opened for it (the router allows only this screen
           // and the export).
           // A person without an account has no account to delete: the lock
-          // offers to erase the records on this phone instead.
+          // offers to erase the records on this phone instead. While it is
+          // not known who is signed in, it offers neither (L2-225).
           Consumer(
             builder: (context, ref, _) =>
-                ref.read(authServiceProvider).currentUser == null
-                ? LifeButton(
+                switch (ref.watch(eraseOfferProvider)) {
+                  EraseOffer.unknown => const SizedBox.shrink(),
+                  EraseOffer.guest => LifeButton(
                     key: const Key('ageGateEraseGuestData'),
                     label: l10n.ageGateEraseGuestData,
                     style: LifeButtonStyle.ghost,
                     onPressed: () => showGuestDataErasure(context, ref),
-                  )
-                : LifeButton(
+                  ),
+                  EraseOffer.account => LifeButton(
                     key: const Key('ageGateDeleteAccount'),
                     label: l10n.settingsRowDeleteAccountTitle,
                     style: LifeButtonStyle.ghost,
@@ -169,6 +171,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
                       openSignIn: widget.openSignInForAccountDeletion,
                     ),
                   ),
+                },
           ),
         ],
       ),
