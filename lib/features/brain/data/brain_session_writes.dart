@@ -13,6 +13,9 @@ import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
 
+/// A keyed deletion found no cell to delete.
+const kCellKeyedGone = 'gone';
+
 abstract final class BrainSessionWrites {
   /// Writes [stored] (physical id, stamped) as record [logicalId] of
   /// [ownerRef].
@@ -66,6 +69,38 @@ abstract final class BrainSessionWrites {
         BrainRowWrite('cells', stored.id, DriftBrainRepository.cellRow(stored)),
       ],
     );
+  }
+
+  /// L2-156 — deletes the forms [ids] of cell [logicalId] through the gate
+  /// only, undoable: null (nothing deleted) when the gate is not bound to
+  /// [repo]'s database; `rejected` with [kCellKeyedGone] when none is stored.
+  static Future<WriteResult?> deleteCellKeyed(
+    BrainRepository repo, {
+    required String logicalId,
+    required String ownerRef,
+    required List<String> ids,
+    required String idempotencyKey,
+    WriteSource source = WriteSource.ui,
+  }) async {
+    if (repo is! DriftBrainRepository ||
+        !BrainGateWrites.ready(repo.database)) {
+      return null;
+    }
+    final edges = <String>{
+      for (final id in ids)
+        for (final e in await repo.edgesOf(id)) e.id,
+    };
+    return await BrainGateWrites.deleteCells(
+          repo.database,
+          kind: BrainKinds.cell,
+          recordId: logicalId,
+          ownerRef: ownerRef,
+          ids: ids,
+          edgeIds: edges.toList(),
+          idempotencyKey: idempotencyKey,
+          source: source,
+        ) ??
+        const WriteResult(status: WriteStatus.rejected, error: kCellKeyedGone);
   }
 
   /// Writes [stored] (physical ids) as record [logicalId] of [ownerRef].

@@ -127,6 +127,7 @@ class WriteGateRuntime {
     // The open brain store is bound by the brain's own opening (before the
     // gate in the app): only a test clears it.
     BrainStore.bound = null;
+    BrainStore.opener = null;
     unbindStoryBrain();
     unbindAssetStory();
     unbindFinanceRules();

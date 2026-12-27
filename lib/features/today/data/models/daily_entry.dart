@@ -88,6 +88,10 @@ class TrackerTypes {
   // Hydration
   static const hydrationMl = 'hydration_ml';
 
+  // Said in the chat (L2-156)
+  static const caffeineCount = 'caffeine_count';
+  static const steps = 'steps';
+
   // Sleep
   static const sleepTstMin = 'sleep_tst_min';
   static const sleepTibMin = 'sleep_tib_min';

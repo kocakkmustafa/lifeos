@@ -371,12 +371,20 @@ void main() {
       expect(_card, findsNothing);
     });
 
-    for (final kind in const ['caffeine', 'steps', 'mood', 'water', 'sleep']) {
+    for (final kind in const [
+      'caffeine',
+      'steps',
+      'mood',
+      'water',
+      'sleep',
+      'workout',
+      'weight',
+    ]) {
       testWidgets('$kind: asked only when the chat can store it, with AI as '
           'without, slice off as before', (t) async {
         final view = _view({kind: _gap()}, {kind: LifeDomain.health});
         final card = find.byKey(const ValueKey('smart-question-card'));
-        final stored = kind == 'water' || kind == 'sleep';
+        final stored = kind != 'weight';
         for (final (draftOn, aiOn, shown) in [
           (true, false, stored),
           (true, true, stored),
@@ -406,8 +414,8 @@ void main() {
       await t.pumpWidget(
         _app(
           _view(
-            {'caffeine': _gap(), 'water': _gap()},
-            {'caffeine': LifeDomain.health, 'water': LifeDomain.health},
+            {'weight': _gap(), 'water': _gap()},
+            {'weight': LifeDomain.health, 'water': LifeDomain.health},
           ),
           _Ledger(),
           draftOn: true,
@@ -420,8 +428,15 @@ void main() {
       );
     });
 
-    test('the storable metrics are exactly what the port has a row for', () {
-      expect(storyStorableMetrics, {'water', 'sleep'});
+    test('the storable metrics are exactly the measures a story keeps', () {
+      expect(storyStorableMetrics, {
+        'water',
+        'sleep',
+        'caffeine',
+        'steps',
+        'mood',
+        'workout',
+      });
     });
 
     test('the root binds the draft only with the story slice on', () {
@@ -463,6 +478,22 @@ void main() {
               '500 ml',
           'en',
         ),
+        for (final (kind, tr, inEnglish) in const [
+          ('caffeine', '2 fincan', '2 cups'),
+          ('steps', '8000', '8000'),
+          ('mood', '4', '4'),
+          ('workout', '30 dk', '30 min'),
+        ]) ...[
+          (
+            '${_tr.smartQuestionDraft(canonicalInsightLabel(_tr, kind)!)} $tr',
+            'tr',
+          ),
+          (
+            '${en.smartQuestionDraft(canonicalInsightLabel(en, kind)!)} '
+                '$inEnglish',
+            'en',
+          ),
+        ],
       ]) {
         final items = proposeStory(
           StoryInput(
@@ -478,7 +509,12 @@ void main() {
         expect(items, hasLength(1), reason: text);
         expect(
           {for (final a in items.single.alternatives) a.proposal.kindId},
-          {'measure'},
+          // A workout is read by its own kind, which keeps the day's minutes.
+          {
+            text.endsWith('30 dk') || text.endsWith('30 min')
+                ? 'workout'
+                : 'measure',
+          },
           reason: text,
         );
       }

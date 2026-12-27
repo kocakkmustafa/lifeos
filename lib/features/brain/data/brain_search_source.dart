@@ -60,7 +60,7 @@ class BrainSearchSource implements SearchRecordSource {
     BrainStore? Function()? store,
     String Function()? scope,
     List<CaptureEraseIntent>? Function(String scope)? erasing,
-  }) : _store = store ?? (() => BrainStore.bound),
+  }) : _store = store ?? (() => BrainStore.current),
        _scope = scope ?? ScopeService.currentScope,
        _erasing = erasing ?? CaptureEraseIntents.pendingNow;
 
