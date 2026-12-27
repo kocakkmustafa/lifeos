@@ -230,5 +230,10 @@ final sleepEntriesProvider = Provider<List<DailyEntry>>((ref) {
     now,
     TrackerTypes.sleepTstMin,
   );
-  return [...entries]..sort((a, b) => b.date.compareTo(a.date));
+  // Of one day first the night saved last: the one the day counts, as in Sleep
+  // details.
+  return [...entries]..sort((a, b) {
+    final byDay = b.dateBucket.compareTo(a.dateBucket);
+    return byDay != 0 ? byDay : b.createdAt.compareTo(a.createdAt);
+  });
 });
