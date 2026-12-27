@@ -85,7 +85,8 @@ Object? _canonical(Object? value) {
 class ConflictResolver {
   /// [lastSyncedAtEpochMs] only decides whether the person should look at it.
   /// [localChanged] and [remoteChanged] say it instead where the caller knows
-  /// it without comparing clocks; [localStored] and [remoteStored] are the two
+  /// it without comparing clocks; [localUnsent]: the local version is nowhere
+  /// else, so it is looked at whenever it loses. [localStored] and [remoteStored] are the two
   /// versions as they are stored, with the fields this app does not know.
   /// [localDeviceId] is not used: an answer that depends on the device that
   /// asks would differ between two devices.
@@ -97,6 +98,7 @@ class ConflictResolver {
     required bool remoteDeleted,
     bool? localChanged,
     bool? remoteChanged,
+    bool localUnsent = false,
     Map<String, dynamic>? localStored,
     Map<String, dynamic>? remoteStored,
   }) {
@@ -121,9 +123,11 @@ class ConflictResolver {
     );
     final takesRemote = decision.action == ConflictAction.take;
     final merged = takesRemote ? incoming : local;
+    final review =
+        decision.review || (localUnsent && takesRemote && decision.keepOther);
     final strategy = merged.isDeleted
         ? 'delete-wins'
-        : decision.review
+        : review
         ? 'field-conflict'
         : 'auto-merge';
     return ResolutionResult(
@@ -136,11 +140,11 @@ class ConflictResolver {
               remote: remoteStored ?? incoming.toMap(),
               takesRemote: takesRemote,
               strategy: strategy,
-              review: decision.review,
+              review: review,
             )
           : null,
       strategy: strategy,
-      needsReview: decision.review,
+      needsReview: review,
     );
   }
 }
