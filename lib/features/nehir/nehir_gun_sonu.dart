@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
+import 'package:lifeos/features/nehir/nehir_b_strings.dart';
+import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -28,9 +31,23 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
   final _alanAnahtari = GlobalKey();
   bool _yaziyor = false;
 
+  /// Yarım metne ne zaman başlandı (boş kutuda null): kayıt o günündür.
+  DateTime? _basladi;
+
+  /// Metin önceki bir gün başladıysa o an; yoksa null.
+  DateTime? _eskiGun(DateTime bugun) {
+    final b = _basladi;
+    return b != null && AppDay.dayOf(b).isBefore(bugun) ? b : null;
+  }
+
   @override
   void initState() {
     super.initState();
+    _ctrl.addListener(() {
+      _basladi = _ctrl.text.trim().isEmpty
+          ? null
+          : _basladi ?? ref.read(dayClockProvider)();
+    });
     // Odaklanınca alan Anlat/Sor çubuğunun altında kalmasın: görünür alana kaydır.
     _odak.addListener(() {
       if (!_odak.hasFocus) return;
@@ -57,6 +74,8 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
   Future<void> _kaydet() async {
     final text = _ctrl.text.trim();
     if (text.isEmpty || _yaziyor || !widget.bugunMu) return;
+    final bugun = ref.read(appDayProvider.notifier).check();
+    final an = _eskiGun(bugun) ?? ref.read(dayClockProvider)();
     final c = NehirC.of(context);
     final l10n = AppLocalizations.of(context)!;
     final danger = LifePalette.of(context).danger;
@@ -69,7 +88,7 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
           .read(journalProvider.notifier)
           .addEntry(
             JournalEntry.create(
-              date: DateTime.now(),
+              date: an,
               title: ilk.isEmpty ? l10n.todayJournalDefaultTitle : ilk,
               content: text,
             ),
@@ -131,6 +150,7 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
     final c = NehirC.of(context);
     final p = LifePalette.of(context);
     final ai = watchAiAvailable(ref);
+    final eskiGun = _eskiGun(ref.watch(appDayProvider));
     final girisler = widget.bugunMu
         ? const <JournalEntry>[]
         : [
@@ -162,6 +182,14 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
               border: const OutlineInputBorder(),
             ),
           ),
+          if (eskiGun != null)
+            Text(
+              NehirB.of(
+                context,
+              ).willBeSavedOn(NehirStrings.of(context).dateTitle(eskiGun)),
+              key: const ValueKey('nehir-gunluk-gun'),
+              style: LifeType.caption(context).copyWith(color: p.warning),
+            ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton(

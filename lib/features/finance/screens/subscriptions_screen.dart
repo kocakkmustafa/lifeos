@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/finance_a_parts.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
@@ -34,6 +35,7 @@ class SubscriptionsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = LifeStrings.of(context);
+    ref.watch(appDayProvider); // what is due changes with the day
     final async = ref.watch(subscriptionsProvider);
     return LifeScreenScaffold(
       title: s.finSubsTitle,
@@ -156,7 +158,7 @@ class UpcomingPaymentsScreen extends ConsumerWidget {
     final s = LifeStrings.of(context);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
     final async = ref.watch(subscriptionsProvider);
-    final now = DateTime.now();
+    final now = ref.watch(appDayProvider);
     return LifeScreenScaffold(
       title: s.finUpcomingTitle,
       showBack: true,

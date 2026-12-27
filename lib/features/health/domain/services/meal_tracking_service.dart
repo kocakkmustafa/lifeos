@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/health/domain/models/food_item.dart';
 import 'package:lifeos/features/health/domain/services/nutrition_database.dart';
@@ -343,9 +344,9 @@ final mealTrackingServiceProvider = Provider((ref) {
 });
 
 /// Selected date for meal tracking
-final selectedMealDateProvider = StateProvider<DateTime>((ref) {
-  return DateTime.now();
-});
+final selectedMealDateProvider = Provider<DateTime>(
+  (ref) => ref.watch(appDayProvider),
+);
 
 /// Today's nutrition summary
 final todayNutritionSummaryProvider =

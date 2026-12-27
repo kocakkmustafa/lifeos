@@ -16,6 +16,8 @@ import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart'
+    show todayDateProvider;
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
@@ -24,16 +26,19 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/day_turn.dart';
 import '../../support/in_memory_capture_candidate_store.dart';
 
 class _Sinks implements QuickCaptureSinks {
   final calls = <String>[];
+  final expenseDays = <DateTime>[];
   bool failAfterWrite = false;
   Completer<void>? gate;
   final entered = Completer<void>();
   @override
   Future<void> addExpense(double a, String? n, DateTime d) async {
     calls.add('expense:${a.toInt()}');
+    expenseDays.add(d);
     if (failAfterWrite) throw StateError('sink down');
   }
 
@@ -133,10 +138,16 @@ Widget _app(ProviderContainer c, {Widget? home, GoRouter? router}) =>
             ),
     );
 
-ProviderContainer _container(_Sinks sinks, _Source source, List<String> lines) {
+ProviderContainer _container(
+  _Sinks sinks,
+  _Source source,
+  List<String> lines, [
+  DayTurn? turn,
+]) {
   Object? mem;
   final c = ProviderContainer(
     overrides: [
+      ...?turn?.overrides,
       aiAvailableProvider.overrideWith((ref) async {
         final g = _aiGate;
         if (g != null) {
@@ -180,11 +191,12 @@ Future<_Env> _pump(
   WidgetTester tester, {
   List<String> lines = const [],
   _Voice? voice,
+  DayTurn? turn,
 }) async {
   final sinks = _Sinks();
   final source = _Source();
   final v = voice ?? _Voice();
-  final c = _container(sinks, source, lines);
+  final c = _container(sinks, source, lines, turn);
   await tester.pumpWidget(_app(c, home: ChatPage(createVoiceService: () => v)));
   await tester.pumpAndSettle();
   return _Env(c, sinks, source, v);
@@ -338,6 +350,33 @@ void main() {
       expect(find.text('Fişi tara'), findsNothing);
       expect(e.source.captures, 2);
     });
+
+    for (final (name, turnDay) in <(String, void Function(DayTurn, DateTime))>[
+      ('midnight while open', (d, at) => d.midnight(at)),
+      ('back from the background', (d, at) => d.comeBack(at)),
+    ]) {
+      testWidgets('$name: a receipt without a date is of the new day', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({
+          kReceiptScanRationaleSeenKey: true,
+        });
+        final turn = DayTurn(DateTime(2026, 11, 18, 23, 50));
+        final e = await _pump(
+          tester,
+          lines: const ['MİGROS', 'TOPLAM *245,90 TL'],
+          turn: turn,
+        );
+        // The day was already asked for once, as the open app does.
+        e.container.listen(todayDateProvider, (_, _) {});
+        turnDay(turn, DateTime(2026, 11, 19, 0, 0, 1));
+        await tester.pumpAndSettle();
+        await _openReceipt(tester);
+        await tester.tap(find.text('Onayla'));
+        await tester.pumpAndSettle();
+        expect(e.sinks.expenseDays, [DateTime(2026, 11, 19)]);
+      });
+    }
 
     testWidgets('Düzelt: fiş kartı yazım yapmadan kapanır', (tester) async {
       SharedPreferences.setMockInitialValues({

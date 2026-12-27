@@ -164,14 +164,19 @@ void main() {
   });
 
   test(
-    'invalidate eski zamanlayıcıyı iptal eder (tek etkin zamanlayıcı)',
+    'invalidate ikinci zamanlayıcı kurmaz ve gün dönümünü kaçırmaz',
     () async {
-      await startWithDoneToday(container);
-      final first = timers.last;
+      final id = await startWithDoneToday(container);
       container.invalidate(habitProvider);
       container.read(habitProvider);
-      await until(() => timers.length >= 2);
-      expect(first.cancelled, isTrue);
+      await until(() => !container.read(habitProvider).isLoading);
+      expect(container.read(habitProvider).todayStatus[id], isTrue);
+      expect(timers.where((t) => t.isActive), hasLength(1));
+      expect(hookRemoved.where((r) => !r), hasLength(1));
+
+      fakeNow = DateTime(2026, 5, 18);
+      timers.last.fire();
+      await until(() => container.read(habitProvider).todayStatus[id] == false);
       expect(timers.where((t) => t.isActive), hasLength(1));
     },
   );

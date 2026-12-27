@@ -18,6 +18,8 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/day_turn.dart';
+
 class _Box extends Fake implements Box<Map> {
   final data = <String, Map>{};
 
@@ -165,8 +167,10 @@ void main() {
     final services = <_Notifications>[];
     final widget = _Widget();
     final counted = _Counted(service);
+    final turn = DayTurn(DateTime(2026, 11, 18, 22));
     final container = ProviderContainer(
       overrides: [
+        ...turn.overrides,
         routineNotificationServiceProvider.overrideWith((_) {
           services.add(_Notifications());
           return services.last;
@@ -219,6 +223,10 @@ void main() {
       ['plan'],
     ], reason: 'the service of the new database plans');
     expect(widget.updates, 1);
+    // The widget of the home screen shows a day: a new one is written anew.
+    turn.midnight(DateTime(2026, 11, 19));
+    await pumpEventQueue();
+    expect(widget.updates, 2);
 
     // The database opens again (a later reset): the start work is done.
     expect(await DatabaseBootManager.bootstrap(open), DbBootStatus.success);

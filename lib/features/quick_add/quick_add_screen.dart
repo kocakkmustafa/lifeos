@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/features/common/state_view.dart';
@@ -25,6 +26,23 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   // kullanıcı yazarken (metin zaten eşitken) imleci ZIPLATMIYORUZ.
   final Map<String, TextEditingController> _valueControllers = {};
   final Map<String, TextEditingController> _noteControllers = {};
+
+  /// When the rows that are not stored yet were begun (null: nothing is
+  /// written). Rows begun before midnight keep their day, and the label shows
+  /// it.
+  DateTime? _begun;
+
+  static bool _filled(QuickAddState state) => state.rows.values.any(
+    (r) => r.boolValue || r.value.trim().isNotEmpty || r.note.trim().isNotEmpty,
+  );
+
+  DateTime _entryTime() {
+    final now = ref.read(dayClockProvider)();
+    final begun = _begun;
+    return begun != null && AppDay.dayOf(begun).isBefore(AppDay.dayOf(now))
+        ? begun
+        : now;
+  }
 
   TextEditingController _controllerFor(
     Map<String, TextEditingController> pool,
@@ -60,7 +78,8 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     final pinned = ref.watch(pinnedTrackersProvider);
     final state = ref.watch(quickAddControllerProvider);
     final controller = ref.read(quickAddControllerProvider.notifier);
-    final today = DateTime.now();
+    ref.watch(appDayProvider);
+    _begun = _filled(state) ? _begun ?? ref.read(dayClockProvider)() : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -73,7 +92,9 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            AppLocalizations.of(context)!.quickAddDateLabel(_formatDate(today)),
+            AppLocalizations.of(
+              context,
+            )!.quickAddDateLabel(_formatDate(_entryTime())),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 12),
@@ -87,7 +108,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               onPressed: () async {
                 final result = await controller.addAll(
                   trackers: pinned,
-                  date: today,
+                  date: _entryTime(),
                 );
                 if (!context.mounted) return;
                 if (result.writeFailed) {
@@ -137,7 +158,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               itemBuilder: (context, index) {
                 final tracker = pinned[index];
                 final row = state.rows[tracker.id];
-                return _row(context, ref, tracker, row, controller, today);
+                return _row(context, ref, tracker, row, controller);
               },
             ),
           ],
@@ -152,7 +173,6 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     Tracker tracker,
     QuickAddRowState? row,
     QuickAddController controller,
-    DateTime date,
   ) {
     final valueText = row?.value ?? '';
     final noteText = row?.note ?? '';
@@ -240,7 +260,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 onPressed: () async {
                   final result = await controller.addOne(
                     tracker: tracker,
-                    date: date,
+                    date: _entryTime(),
                   );
                   if (!context.mounted) return;
                   if (result.writeFailed) {

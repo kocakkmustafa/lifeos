@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/search_index_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/decisions/afford_check.dart';
 import 'package:lifeos/core/decisions/money_text.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
@@ -24,6 +25,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// The records of the person now: rebuilt for every owner, erasure,
 /// restore, change of the areas and saved record.
 final affordViewProvider = FutureProvider.autoDispose<AffordView>((ref) async {
+  ref.watch(appDayProvider);
   final owner = ref.watch(searchOwnerProvider).owner;
   final mask = await ref.watch(searchAreasOnProvider.future);
   ref.watch(appRefreshProvider);

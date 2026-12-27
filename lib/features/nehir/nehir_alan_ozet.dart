@@ -3,12 +3,12 @@
 // yazılmaz). Okunamayan ya da boş kaynak `null` olur → satırda özet çizilmez
 // (hata ve boşluk ayrımı kullanıcıya yük bindirmez).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
-import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
@@ -53,7 +53,9 @@ final nehirAlanOzetProvider = FutureProvider.autoDispose<NehirAlanOzeti>((
   final vadeF = _dene(() => ref.watch(assetDueItemsProvider.future));
   int? saglik;
   try {
-    saglik = ref.watch(nehirSaglikKayitlariProvider(nehirBugun())).length;
+    saglik = ref
+        .watch(nehirSaglikKayitlariProvider(ref.watch(appDayProvider)))
+        .length;
   } on Object {
     saglik = null;
   }

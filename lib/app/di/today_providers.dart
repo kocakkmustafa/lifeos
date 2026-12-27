@@ -19,6 +19,7 @@ import 'package:lifeos/application/today/today_builder_service_v2.dart';
 import 'package:lifeos/application/today/config_integrity_service.dart';
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/app/di/routine_providers.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/application/providers/compute_providers.dart';
 
 /// Composition root: today config, builder, integrity. Domain does not import data/core/database.
@@ -44,6 +45,7 @@ final configIntegrityServiceProvider = Provider<ConfigIntegrityService>((ref) {
 });
 
 final todayViewModelProvider = FutureProvider<TodayViewModel>((ref) async {
+  ref.watch(appDayProvider);
   final logger = ref.read(performanceLoggerProvider.notifier);
   final stopwatch = Stopwatch()..start();
 
