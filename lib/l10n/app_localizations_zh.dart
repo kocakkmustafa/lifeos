@@ -19418,7 +19418,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get importPickerFailed => '选择文件的窗口没有打开。没有更改任何内容。请重试。';
+  String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38835,5 +38835,5 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get importPickerFailed => '选择文件的窗口没有打开。没有更改任何内容。请重试。';
+  String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
 }

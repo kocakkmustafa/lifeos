@@ -19719,5 +19719,5 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      '파일 선택 창이 열리지 않았어요. 아무것도 변경되지 않았어요. 다시 시도하세요.';
+      '파일 창이나 파일을 열 수 없었어요. 아무것도 변경되지 않았어요. 다시 시도하거나 다른 파일을 선택하세요.';
 }

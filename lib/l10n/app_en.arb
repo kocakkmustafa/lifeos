@@ -11005,6 +11005,6 @@
   "@healthStoreGet": {"description": "L2-153: health source screen, why nothing can be asked now and the way on."},
   "healthSheetFailed": "The permission screen of {source} did not open. Nothing was read.",
   "@healthSheetFailed": {"description": "L2-153: health source screen, why nothing can be asked now and the way on.", "placeholders": {"source": {"type": "String"}}},
-  "importPickerFailed": "The window to choose a file did not open. Nothing was changed. Try again.",
-  "@importPickerFailed": {"description": "L2-156: import screen, the system's file window did not open."}
+  "importPickerFailed": "The file window or the file could not be opened. Nothing was changed. Try again or choose another file.",
+  "@importPickerFailed": {"description": "L2-156: import screen, the system's file window did not open, or it failed to hand over the picked file."}
 }

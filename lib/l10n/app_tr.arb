@@ -7771,5 +7771,5 @@
   "healthStoreNeedsUpdate": "{source} yüklü değil ya da güncellenmesi gerekiyor. Önce bunu yap, sonra yeniden dene.",
   "healthStoreGet": "Mağazayı aç",
   "healthSheetFailed": "{source} izin ekranı açılmadı. Hiçbir şey okunmadı.",
-  "importPickerFailed": "Dosya seçme penceresi açılmadı. Hiçbir şey değişmedi. Yeniden dene."
+  "importPickerFailed": "Dosya penceresi ya da dosya açılamadı. Hiçbir şey değişmedi. Yeniden dene ya da başka bir dosya seç."
 }

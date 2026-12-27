@@ -20416,7 +20416,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'A janela para escolher um arquivo não abriu. Nada foi alterado. Tente de novo.';
+      'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -40831,5 +40831,5 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get importPickerFailed =>
-      'A janela para escolher um arquivo não abriu. Nada foi alterado. Tente de novo.';
+      'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
 }

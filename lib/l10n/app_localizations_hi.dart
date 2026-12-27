@@ -20323,5 +20323,5 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'फ़ाइल चुनने की विंडो नहीं खुली। कुछ भी नहीं बदला गया। दोबारा कोशिश करें।';
+      'फ़ाइल विंडो या फ़ाइल नहीं खुल सकी। कुछ भी नहीं बदला गया। दोबारा कोशिश करें या कोई दूसरी फ़ाइल चुनें।';
 }

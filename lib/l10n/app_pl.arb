@@ -7897,11 +7897,11 @@
   "settingsNoticesSub": "Ustawione przypomnienia przychodzą o swojej porze. Sam z siebie LifeOS pisze najwyżej trzy razy w tygodniu i nie w nocy. Wyłączone: nic nie przychodzi.",
   "settingsNoticesBlocked": "Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu.",
   "startShowRiver": "Pokaż rzekę dnia",
-  "healthNeedsSignIn": "Najpierw się zaloguj. Zgoda na dane zdrowotne należy do twojego konta; bez konta o nic nie pytamy i niczego nie odczytujemy.",
-  "healthNeedsPermission": "Najpierw zezwól na dane zdrowotne w LifeOS. Potem {source} zapyta, co można odczytać.",
+  "healthNeedsSignIn": "Najpierw się zaloguj. Zgoda na dane o zdrowiu należy do twojego konta; bez konta o nic nie pytamy i niczego nie odczytujemy.",
+  "healthNeedsPermission": "Najpierw zezwól na dane o zdrowiu w LifeOS. Potem {source} zapyta, co można odczytać.",
   "healthStoreNotHere": "{source} nie działa na tym telefonie. Nadal możesz opowiedzieć LifeOS o swoim śnie i treningach.",
   "healthStoreNeedsUpdate": "{source}: brak instalacji lub potrzebna aktualizacja. Zrób to najpierw, a potem spróbuj ponownie.",
   "healthStoreGet": "Otwórz sklep",
   "healthSheetFailed": "Ekran uprawnień {source} się nie otworzył. Niczego nie odczytano.",
-  "importPickerFailed": "Okno wyboru pliku się nie otworzyło. Niczego nie zmieniono. Spróbuj ponownie."
+  "importPickerFailed": "Nie udało się otworzyć okna plików lub samego pliku. Niczego nie zmieniono. Spróbuj ponownie lub wybierz inny plik."
 }

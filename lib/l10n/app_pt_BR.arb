@@ -7903,5 +7903,5 @@
   "healthStoreNeedsUpdate": "{source} não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.",
   "healthStoreGet": "Abrir a loja",
   "healthSheetFailed": "A tela de permissões de {source} não abriu. Nada foi lido.",
-  "importPickerFailed": "A janela para escolher um arquivo não abriu. Nada foi alterado. Tente de novo."
+  "importPickerFailed": "Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo."
 }

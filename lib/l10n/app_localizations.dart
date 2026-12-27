@@ -34876,10 +34876,10 @@ abstract class AppLocalizations {
   /// **'The permission screen of {source} did not open. Nothing was read.'**
   String healthSheetFailed(String source);
 
-  /// L2-156: import screen, the system's file window did not open.
+  /// L2-156: import screen, the system's file window did not open, or it failed to hand over the picked file.
   ///
   /// In en, this message translates to:
-  /// **'The window to choose a file did not open. Nothing was changed. Try again.'**
+  /// **'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.'**
   String get importPickerFailed;
 }
 

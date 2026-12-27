@@ -20491,11 +20491,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthNeedsSignIn =>
-      'Najpierw się zaloguj. Zgoda na dane zdrowotne należy do twojego konta; bez konta o nic nie pytamy i niczego nie odczytujemy.';
+      'Najpierw się zaloguj. Zgoda na dane o zdrowiu należy do twojego konta; bez konta o nic nie pytamy i niczego nie odczytujemy.';
 
   @override
   String healthNeedsPermission(String source) {
-    return 'Najpierw zezwól na dane zdrowotne w LifeOS. Potem $source zapyta, co można odczytać.';
+    return 'Najpierw zezwól na dane o zdrowiu w LifeOS. Potem $source zapyta, co można odczytać.';
   }
 
   @override
@@ -20518,5 +20518,5 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'Okno wyboru pliku się nie otworzyło. Niczego nie zmieniono. Spróbuj ponownie.';
+      'Nie udało się otworzyć okna plików lub samego pliku. Niczego nie zmieniono. Spróbuj ponownie lub wybierz inny plik.';
 }

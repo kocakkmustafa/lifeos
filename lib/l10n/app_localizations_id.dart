@@ -20343,7 +20343,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthNeedsSignIn =>
-      'Masuk dulu. Izin untuk data kesehatan terikat pada akunmu; tanpa akun, tidak ada yang diminta atau dibaca.';
+      'Masuk dulu. Izin untuk data kesehatan terikat pada akun Anda; tanpa akun, tidak ada yang diminta atau dibaca.';
 
   @override
   String healthNeedsPermission(String source) {
@@ -20352,7 +20352,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String healthStoreNotHere(String source) {
-    return '$source tidak berfungsi di ponsel ini. Kamu tetap bisa menceritakan tidur dan latihanmu kepada LifeOS.';
+    return '$source tidak berfungsi di ponsel ini. Anda tetap bisa menceritakan tidur dan latihan Anda kepada LifeOS.';
   }
 
   @override
@@ -20370,5 +20370,5 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'Jendela untuk memilih file tidak terbuka. Tidak ada yang diubah. Coba lagi.';
+      'Jendela file atau filenya tidak dapat dibuka. Tidak ada yang diubah. Coba lagi atau pilih file lain.';
 }

@@ -20264,5 +20264,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'The window to choose a file did not open. Nothing was changed. Try again.';
+      'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.';
 }

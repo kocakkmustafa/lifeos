@@ -19651,5 +19651,5 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'ファイルを選ぶ画面が開きませんでした。何も変更されていません。もう一度お試しください。';
+      'ファイルの選択画面またはファイルを開けませんでした。何も変更されていません。もう一度試すか、別のファイルを選んでください。';
 }

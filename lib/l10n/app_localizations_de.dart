@@ -20471,5 +20471,5 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'Das Fenster zur Dateiauswahl wurde nicht geöffnet. Es wurde nichts geändert. Versuche es erneut.';
+      'Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei.';
 }

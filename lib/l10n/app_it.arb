@@ -7897,11 +7897,11 @@
   "settingsNoticesSub": "I promemoria che imposti arrivano alla loro ora. Da solo, LifeOS scrive al massimo tre volte a settimana e non di notte. Disattivato: non arriva nulla.",
   "settingsNoticesBlocked": "Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono.",
   "startShowRiver": "Mostra il fiume della giornata",
-  "healthNeedsSignIn": "Prima accedi. L'autorizzazione per i dati sanitari appartiene al tuo account: senza account non viene chiesto né letto nulla.",
-  "healthNeedsPermission": "Prima consenti i dati sanitari in LifeOS. Poi {source} ti chiederà che cosa si può leggere.",
+  "healthNeedsSignIn": "Prima accedi. L'autorizzazione per i dati sulla salute appartiene al tuo account: senza account non viene chiesto né letto nulla.",
+  "healthNeedsPermission": "Prima consenti i dati sulla salute in LifeOS. Poi {source} ti chiederà che cosa si può leggere.",
   "healthStoreNotHere": "{source} non funziona su questo telefono. Puoi comunque raccontare a LifeOS il tuo sonno e i tuoi allenamenti.",
   "healthStoreNeedsUpdate": "{source} non è installato o deve essere aggiornato. Fallo prima, poi riprova.",
   "healthStoreGet": "Apri lo store",
   "healthSheetFailed": "La schermata delle autorizzazioni di {source} non si è aperta. Non è stato letto nulla.",
-  "importPickerFailed": "La finestra per scegliere un file non si è aperta. Non è stato modificato nulla. Riprova."
+  "importPickerFailed": "Non è stato possibile aprire la finestra dei file o il file. Non è stato modificato nulla. Riprova o scegli un altro file."
 }

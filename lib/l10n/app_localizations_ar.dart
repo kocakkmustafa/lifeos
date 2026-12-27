@@ -20390,5 +20390,5 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'لم تُفتح نافذة اختيار الملف. لم يتغيّر شيء. حاول مرة أخرى.';
+      'تعذّر فتح نافذة الملفات أو الملف. لم يتغيّر شيء. حاول مرة أخرى أو اختر ملفًا آخر.';
 }

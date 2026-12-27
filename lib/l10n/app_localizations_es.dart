@@ -20455,7 +20455,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'La ventana para elegir un archivo no se abrió. No se cambió nada. Vuelve a intentarlo.';
+      'No se pudo abrir la ventana de archivos o el archivo. No se cambió nada. Vuelve a intentarlo o elige otro archivo.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -40909,5 +40909,5 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get importPickerFailed =>
-      'La ventana para elegir un archivo no se abrió. No se cambió nada. Vuelve a intentarlo.';
+      'No se pudo abrir la ventana de archivos o el archivo. No se cambió nada. Vuelve a intentarlo o elige otro archivo.';
 }

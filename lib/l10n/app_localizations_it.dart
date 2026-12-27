@@ -20462,11 +20462,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get healthNeedsSignIn =>
-      'Prima accedi. L\'autorizzazione per i dati sanitari appartiene al tuo account: senza account non viene chiesto né letto nulla.';
+      'Prima accedi. L\'autorizzazione per i dati sulla salute appartiene al tuo account: senza account non viene chiesto né letto nulla.';
 
   @override
   String healthNeedsPermission(String source) {
-    return 'Prima consenti i dati sanitari in LifeOS. Poi $source ti chiederà che cosa si può leggere.';
+    return 'Prima consenti i dati sulla salute in LifeOS. Poi $source ti chiederà che cosa si può leggere.';
   }
 
   @override
@@ -20489,5 +20489,5 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'La finestra per scegliere un file non si è aperta. Non è stato modificato nulla. Riprova.';
+      'Non è stato possibile aprire la finestra dei file o il file. Non è stato modificato nulla. Riprova o scegli un altro file.';
 }

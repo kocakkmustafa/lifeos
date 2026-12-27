@@ -20227,5 +20227,5 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      'Dosya seçme penceresi açılmadı. Hiçbir şey değişmedi. Yeniden dene.';
+      'Dosya penceresi ya da dosya açılamadı. Hiçbir şey değişmedi. Yeniden dene ya da başka bir dosya seç.';
 }
