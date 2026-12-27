@@ -379,10 +379,11 @@ void main() {
     await boot();
     await PersonalMetaBox.write(personal);
     await HiveService.clearAllUserData();
-    expect(
-      File('${tempDir.path}/${PersonalMetaBox.boxName}.hive').existsSync(),
-      isFalse,
-    );
+    // L2-102: silinen dosyanın yerine boş kutu açılır (öteki kutular gibi);
+    // içinde tek bayt yoktur.
+    final fresh = File('${tempDir.path}/${PersonalMetaBox.boxName}.hive');
+    expect(fresh.lengthSync(), 0);
+    expect(Hive.box<dynamic>(PersonalMetaBox.boxName).keys, isEmpty);
     expect(PersonalMetaBox.read(), isEmpty);
     expect(rawContains(PersonalMetaBox.boxName, probe), isFalse);
   });

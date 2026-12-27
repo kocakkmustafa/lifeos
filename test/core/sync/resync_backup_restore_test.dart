@@ -243,6 +243,35 @@ void main() {
       expect(HiveService.readTrackerPlan('gone'), isNull);
     });
 
+    test('L2-132: what is brought back is later than a stored version whose '
+        'clock was ahead, and an edit of this device', () async {
+      final device = await HiveService.getOrCreateDeviceId();
+      await HiveService.writeTracker('t1', tracker('t1', 9000));
+      await HiveService.writeTrackerPlan('p1', {
+        ...plan('p1'),
+        'updatedAtEpochMs': 9100,
+      });
+      await HiveService.writeTrackerEntry('e1', entry('e1', 't1', 9200));
+      final result = await restoreResyncBackup(
+        run({
+          't1': {'kind': 'tracker', 'record': tracker('t1', 5)},
+          'p1': {'kind': 'plan', 'record': plan('p1')},
+          'e1': {'kind': 'entry', 'record': entry('e1', 't1', 5)},
+        }),
+        syncAfter: false,
+        nowEpochMs: 7000,
+      );
+      expect(result.restored, 3);
+      for (final (row, at) in [
+        (HiveService.readTracker('t1')!, 9001),
+        (HiveService.readTrackerPlan('p1')!, 9101),
+        (HiveService.readEntry('e1')!, 9201),
+      ]) {
+        expect(row['updatedAtEpochMs'], at);
+        expect(row['deviceId'], device);
+      }
+    });
+
     test('yazılmayan kaydın izi durur (ebeveyn yok)', () async {
       await mark('p1', 'tracker_plan', 600);
       final result = await restoreResyncBackup(

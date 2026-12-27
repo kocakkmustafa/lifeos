@@ -17,6 +17,7 @@ class StoryConfirmSwitchStore {
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
     this.isOpen = _boxOpen,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
 
   /// [PersonalMetaBox.read]; tests give their own.
@@ -28,12 +29,15 @@ class StoryConfirmSwitchStore {
   /// Whether the box is open; closed = ask.
   final bool Function() isOpen;
 
+  /// Asked when the box is closed; false = it does not open now.
+  final Future<bool> Function() ensureOpen;
+
   static bool _boxOpen() => Hive.isBoxOpen(PersonalMetaBox.boxName);
 
   /// True unless the owner stored false. Never throws.
   Future<bool> askFirst(String ownerRef) async {
     try {
-      if (!isOpen()) return true;
+      if (!isOpen() && !await ensureOpen()) return true;
       return read(scope: storyScopeOf(ownerRef))[storyAskFirstKey] != false;
     } catch (_) {
       return true;
@@ -41,7 +45,9 @@ class StoryConfirmSwitchStore {
   }
 
   Future<void> setAskFirst(String ownerRef, bool v) async {
-    if (!isOpen()) throw StateError('Personal meta box is not open.');
+    if (!isOpen() && !await ensureOpen()) {
+      throw StateError('Personal meta box is not open.');
+    }
     await write({storyAskFirstKey: v}, scope: storyScopeOf(ownerRef));
   }
 }

@@ -15685,6 +15685,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentExternalReconsent => '외부 접근 권한 다시 확인';
 
   @override
+  String get consentUsageTitle => '첫 한 달 집계';
+
+  @override
+  String get consentUsageBody =>
+      'LifeOS가 첫 한 달 동안 쓸모 있는지 알아보는 데 도움이 됩니다. 서버로 가는 것은 네 가지 표시뿐입니다: 처음 저장한 기록, 그리고 다음 날, 7~13일째, 30~36일째에 앱을 다시 여는지 여부이며 각각 시작한 주와 서버에 도착한 날이 함께 갑니다. 표시는 계정에 연결되며 최대 90일 동안 보관됩니다. 첫 기록을 한 날까지 허용한 경우에만 집계됩니다. 내용, 금액, 건강 데이터는 보내지 않습니다. 끄면 로그인된 상태에서 앱이 다음번에 서버에 연결될 때 보낸 것이 삭제되고, 이 계정은 다시 집계되지 않습니다. 앱은 어느 쪽이든 똑같이 작동합니다.';
+
+  @override
+  String get consentUsageGrant => '집계 허용';
+
+  @override
+  String get consentUsageWithdraw => '집계 중지';
+
+  @override
+  String get consentUsageReconsent => '집계 다시 확인';
+
+  @override
   String get consentNotNow => '지금은 아니요';
 
   @override
@@ -19704,4 +19720,38 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       '휴대전화에서 LifeOS 알림이 허용되지 않았습니다. 휴대전화 설정에서 바꿀 수 있습니다.';
+
+  @override
+  String get startShowRiver => '하루의 흐름 보기';
+
+  @override
+  String get healthNeedsSignIn =>
+      '먼저 로그인하세요. 건강 데이터 권한은 계정에 속하므로, 계정이 없으면 아무것도 묻거나 읽지 않아요.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '먼저 LifeOS에서 건강 데이터를 허용하세요. 그다음 무엇을 읽어도 되는지 $source에서 물어봐요.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '이 휴대폰에서는 $source를 사용할 수 없어요. 수면과 운동은 LifeOS에 직접 말해도 돼요.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source가 설치되어 있지 않거나 업데이트가 필요해요. 먼저 처리한 뒤 다시 시도하세요.';
+  }
+
+  @override
+  String get healthStoreGet => '스토어 열기';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source 권한 화면이 열리지 않았어요. 아무것도 읽지 않았어요.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      '파일 창이나 파일을 열 수 없었어요. 아무것도 변경되지 않았어요. 다시 시도하거나 다른 파일을 선택하세요.';
 }

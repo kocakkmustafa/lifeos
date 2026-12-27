@@ -1,4 +1,5 @@
-/// Kişisel verinin işlenmesi için dört AYRI, geri alınabilir izin (LIFE-155).
+/// Kişisel verinin işlenmesi için AYRI, geri alınabilir izinler (LIFE-155;
+/// R5 L2-220a).
 ///
 /// Saf Dart: depolama, ağ ve arayüz yok. Kayıt (metin sürümü, zaman, kapsam)
 /// bir [ConsentSnapshot] olarak tutulur; ver / geri çek / yeniden rıza kuralları
@@ -49,6 +50,17 @@ enum ConsentPurpose {
     code: 'R4',
     wire: 'external_access',
     textVersion: 'external-v1',
+    scopeVersion: 1,
+    accountBound: true,
+  ),
+
+  /// R5 — counting of the first month (L2-220a): the first confirmed entry
+  /// and the return on day 1, 7 and 30, as marks without content on our own
+  /// server. Bound to the account that gave it; off unless turned on.
+  usageCount(
+    code: 'R5',
+    wire: 'usage_count',
+    textVersion: 'usage-v1',
     scopeVersion: 1,
     accountBound: true,
   );

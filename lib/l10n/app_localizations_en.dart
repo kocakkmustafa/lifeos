@@ -16100,6 +16100,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Confirm external access permission again';
 
   @override
+  String get consentUsageTitle => 'Counting the first month';
+
+  @override
+  String get consentUsageBody =>
+      'Helps us see whether LifeOS is useful in the first month. Only four marks go to our server: your first saved entry, and whether you open the app again the next day, on days 7 to 13 and on days 30 to 36, each with the week you began and the day it reaches us. They are tied to your account and kept for at most 90 days. You are counted only if you allow it by the day of your first entry. No content, no amounts, no health data. If you turn it off, what was sent is removed the next time the app reaches our server while you are signed in, and this account is not counted again. The app works the same either way.';
+
+  @override
+  String get consentUsageGrant => 'Allow counting';
+
+  @override
+  String get consentUsageWithdraw => 'Stop counting';
+
+  @override
+  String get consentUsageReconsent => 'Confirm counting again';
+
+  @override
   String get consentNotNow => 'Not now';
 
   @override
@@ -20248,4 +20264,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.';
+
+  @override
+  String get startShowRiver => 'Show the Day River';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Sign in first. The permission for health data belongs to your account, so nothing is asked or read without one.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Allow health data in LifeOS first. After that, $source asks you what may be read.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source does not work on this phone. You can still tell LifeOS about your sleep and workouts.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source is not installed or needs an update. Do that first, then try again.';
+  }
+
+  @override
+  String get healthStoreGet => 'Open the store';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'The permission screen of $source did not open. Nothing was read.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.';
 }

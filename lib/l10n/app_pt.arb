@@ -6750,6 +6750,11 @@
   "consentExternalGrant": "Permitir acesso externo",
   "consentExternalWithdraw": "Retirar a permissão de acesso externo",
   "consentExternalReconsent": "Confirmar a permissão de acesso externo novamente",
+  "consentUsageTitle": "Contagem do primeiro mês",
+  "consentUsageBody": "Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.",
+  "consentUsageGrant": "Permitir a contagem",
+  "consentUsageWithdraw": "Parar a contagem",
+  "consentUsageReconsent": "Confirmar a contagem de novo",
   "consentNotNow": "Agora não",
   "consentStatusNotAsked": "Desativado",
   "consentStatusGranted": "Ativado",
@@ -7897,5 +7902,13 @@
   "ritualSettingsSub": "Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.",
   "settingsNoticesTitle": "Notificações",
   "settingsNoticesSub": "Os lembretes que você define chegam na hora marcada. Por conta própria, o LifeOS escreve no máximo três vezes por semana e não à noite. Desligado: não chega nada.",
-  "settingsNoticesBlocked": "Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular."
+  "settingsNoticesBlocked": "Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.",
+  "startShowRiver": "Mostrar o rio do dia",
+  "healthNeedsSignIn": "Entre primeiro. A permissão para dados de saúde pertence à sua conta; sem conta, nada é pedido nem lido.",
+  "healthNeedsPermission": "Primeiro permita os dados de saúde no LifeOS. Depois, {source} pergunta o que pode ser lido.",
+  "healthStoreNotHere": "{source} não funciona neste celular. Você ainda pode contar ao LifeOS sobre seu sono e seus treinos.",
+  "healthStoreNeedsUpdate": "{source} não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.",
+  "healthStoreGet": "Abrir a loja",
+  "healthSheetFailed": "A tela de permissões de {source} não abriu. Nada foi lido.",
+  "importPickerFailed": "Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo."
 }

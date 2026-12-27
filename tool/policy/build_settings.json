@@ -92,6 +92,11 @@
       "type": "switch", "read_as": "kEventBridgeEnabled", "file": "lib/core/config/runtime_flags.dart", "routes": [],
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
       "why": "Local event bridge; no screen."
+    },
+    "ENABLE_USAGE_COUNTING": {
+      "type": "switch", "read_as": "kUsageCounting", "file": "lib/core/privacy/usage_counting_switch.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Counting of the first month with the person's own consent (R5); off until its day is named and the privacy text says it."
     }
   },
   "constants": {

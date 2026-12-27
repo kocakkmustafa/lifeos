@@ -16177,6 +16177,22 @@ class AppLocalizationsId extends AppLocalizations {
       'Konfirmasi ulang izin akses eksternal';
 
   @override
+  String get consentUsageTitle => 'Penghitungan bulan pertama';
+
+  @override
+  String get consentUsageBody =>
+      'Membantu kami melihat apakah LifeOS berguna di bulan pertama. Hanya empat tanda yang dikirim ke server kami: entri pertama yang kamu simpan, dan apakah kamu membuka aplikasi lagi keesokan harinya, pada hari ke-7 sampai 13, dan pada hari ke-30 sampai 36, masing-masing dengan minggu kamu mulai dan hari tanda itu sampai ke kami. Tanda itu terkait dengan akunmu dan disimpan paling lama 90 hari. Kamu dihitung hanya jika mengizinkannya paling lambat pada hari entri pertamamu. Tanpa isi, tanpa jumlah uang, tanpa data kesehatan. Jika kamu mematikannya, yang sudah dikirim dihapus saat aplikasi berikutnya mencapai server kami ketika kamu sedang masuk, dan akun ini tidak dihitung lagi. Aplikasi berfungsi sama, baik diaktifkan maupun tidak.';
+
+  @override
+  String get consentUsageGrant => 'Izinkan penghitungan';
+
+  @override
+  String get consentUsageWithdraw => 'Hentikan penghitungan';
+
+  @override
+  String get consentUsageReconsent => 'Konfirmasi penghitungan lagi';
+
+  @override
   String get consentNotNow => 'Nanti saja';
 
   @override
@@ -20354,4 +20370,38 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Ponselmu tidak mengizinkan notifikasi dari LifeOS. Kamu bisa mengubahnya di pengaturan ponsel.';
+
+  @override
+  String get startShowRiver => 'Tampilkan alur hari';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Masuk dulu. Izin untuk data kesehatan terikat pada akun Anda; tanpa akun, tidak ada yang diminta atau dibaca.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Izinkan dulu data kesehatan di LifeOS. Setelah itu $source menanyakan apa yang boleh dibaca.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source tidak berfungsi di ponsel ini. Anda tetap bisa menceritakan tidur dan latihan Anda kepada LifeOS.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source belum terpasang atau perlu diperbarui. Lakukan itu dulu, lalu coba lagi.';
+  }
+
+  @override
+  String get healthStoreGet => 'Buka toko aplikasi';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'Layar izin $source tidak terbuka. Tidak ada yang dibaca.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Jendela file atau filenya tidak dapat dibuka. Tidak ada yang diubah. Coba lagi atau pilih file lain.';
 }

@@ -16229,6 +16229,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Confirmar a permissão de acesso externo novamente';
 
   @override
+  String get consentUsageTitle => 'Contagem do primeiro mês';
+
+  @override
+  String get consentUsageBody =>
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir a contagem';
+
+  @override
+  String get consentUsageWithdraw => 'Parar a contagem';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar a contagem de novo';
+
+  @override
   String get consentNotNow => 'Agora não';
 
   @override
@@ -20400,6 +20416,40 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
+
+  @override
+  String get startShowRiver => 'Mostrar o rio do dia';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Entre primeiro. A permissão para dados de saúde pertence à sua conta; sem conta, nada é pedido nem lido.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Primeiro permita os dados de saúde no LifeOS. Depois, $source pergunta o que pode ser lido.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source não funciona neste celular. Você ainda pode contar ao LifeOS sobre seu sono e seus treinos.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.';
+  }
+
+  @override
+  String get healthStoreGet => 'Abrir a loja';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'A tela de permissões de $source não abriu. Nada foi lido.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36627,6 +36677,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Confirmar a permissão de acesso externo novamente';
 
   @override
+  String get consentUsageTitle => 'Contagem do primeiro mês';
+
+  @override
+  String get consentUsageBody =>
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir a contagem';
+
+  @override
+  String get consentUsageWithdraw => 'Parar a contagem';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar a contagem de novo';
+
+  @override
   String get consentNotNow => 'Agora não';
 
   @override
@@ -40798,4 +40864,38 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsNoticesBlocked =>
       'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
+
+  @override
+  String get startShowRiver => 'Mostrar o rio do dia';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Entre primeiro. A permissão para dados de saúde pertence à sua conta; sem conta, nada é pedido nem lido.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Primeiro permita os dados de saúde no LifeOS. Depois, $source pergunta o que pode ser lido.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source não funciona neste celular. Você ainda pode contar ao LifeOS sobre seu sono e seus treinos.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.';
+  }
+
+  @override
+  String get healthStoreGet => 'Abrir a loja';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'A tela de permissões de $source não abriu. Nada foi lido.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
 }

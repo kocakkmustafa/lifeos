@@ -35,13 +35,23 @@ const kHealthTypeOrder = ['sleep', 'workout', 'steps'];
 /// Error code of a read with no type chosen (nothing is asked or read).
 const kHealthNothingChosen = 'nothing_chosen';
 
+/// Error code: the platform's own sheet did not open; nothing was read.
+const kHealthSheetFailed = 'health_sheet_failed';
+
+/// Error code of a read that did not begin because of [b].
+String healthBlockCode(SourceBlock b) => 'blocked_${b.name}';
+
 /// What the person may choose before a read, and what is chosen now.
 class HealthReadChoice {
   const HealthReadChoice({
     required this.offered,
     required this.types,
     required this.days,
+    this.blocked,
   });
+
+  /// What stands before the platform's sheet now; null = it can be asked.
+  final SourceBlock? blocked;
 
   /// Types this phone's store can give, in [kHealthTypeOrder].
   final List<String> offered;
@@ -61,7 +71,14 @@ class HealthConnectRead {
     required this.batch,
     this.access = const {},
     this.paused = false,
+    this.blocked,
   });
+
+  /// Why nothing was asked or read; null = the platform was asked.
+  final SourceBlock? blocked;
+
+  /// The platform's sheet did not open (no refusal, nothing was read).
+  bool get sheetFailed => batch.status.errorCode == kHealthSheetFailed;
 
   /// The person paused the source: nothing was asked or read.
   final bool paused;
@@ -168,6 +185,7 @@ class HealthSourceConnect {
         days: kHealthConnectDays,
       );
     }
+    final gate = await _blocked(a);
     final all = [
       for (final t in kHealthTypeOrder)
         if (a.types.contains(t)) t,
@@ -195,8 +213,40 @@ class HealthSourceConnect {
       days: kHealthPeriods.contains(st?.readDays)
           ? st!.readDays!
           : kHealthConnectDays,
+      blocked: gate,
     );
   }
+
+  /// The person's tap on the way to install or update the store of [id].
+  Future<void> getStore(SourceId id) async {
+    final a = sources.byId(id);
+    if (a is SourceGate) await (a as SourceGate).getStore();
+  }
+
+  Future<SourceBlock?> _blocked(SourceAdapter a) async =>
+      a is SourceGate ? (a as SourceGate).blocked() : null;
+
+  /// A read that did not take place: said to the person, nothing stored.
+  HealthConnectRead _notRead(
+    SourceId id,
+    String owner,
+    String code, {
+    SourceStatus? before,
+    SourceBlock? blocked,
+  }) => HealthConnectRead(
+    sourceId: id,
+    blocked: blocked,
+    batch: SourceBatch(
+      ownerRef: owner,
+      status: SourceStatus(
+        sourceId: id,
+        state: SourceState.error,
+        errorCode: code,
+        lastReadAt: before?.lastReadAt,
+        choice: before?.choice,
+      ),
+    ),
+  );
 
   /// The person's choice from the status row: "read now" ends a pause,
   /// "pause" stops every read until the person goes on, "forget" removes
@@ -240,6 +290,18 @@ class HealthSourceConnect {
         paused: true,
       );
     }
+    // Said before the choice is kept: a source that cannot be asked is not
+    // connected by a tap.
+    final block = await _blocked(a);
+    if (block != null) {
+      return _notRead(
+        id,
+        owner,
+        healthBlockCode(block),
+        before: before,
+        blocked: block,
+      );
+    }
     final c = types == null || days == null ? await choice(id) : null;
     final chosen = (types ?? c!.types).intersection(a.types);
     final back = days ?? c!.days;
@@ -263,11 +325,25 @@ class HealthSourceConnect {
           (now ?? SourceStatus(sourceId: id, state: SourceState.notConnected))
               .withRead(chosen, back),
     );
+    // Another account since the tap: its person did not ask for the sheet.
+    if (flag.cancelled || _activeOwner() != owner) {
+      return HealthConnectRead(
+        sourceId: id,
+        batch: SourceBatch(
+          ownerRef: owner,
+          status: SourceStatus(sourceId: id, state: SourceState.cancelled),
+        ),
+      );
+    }
     Map<String, TypeAccess> access;
     try {
       access = await a.askAccess(chosen);
     } on Object {
-      access = const {};
+      if (flag.cancelled || _activeOwner() != owner) {
+        access = const {};
+      } else {
+        return _notRead(id, owner, kHealthSheetFailed, before: before);
+      }
     }
     // Cancelled or another account while the system sheet was open: the
     // store is not read at all.

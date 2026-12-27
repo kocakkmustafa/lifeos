@@ -16258,6 +16258,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erlaubnis für externen Zugriff erneut bestätigen';
 
   @override
+  String get consentUsageTitle => 'Zählung des ersten Monats';
+
+  @override
+  String get consentUsageBody =>
+      'Hilft uns zu sehen, ob LifeOS im ersten Monat nützlich ist. Nur vier Markierungen gehen an unseren Server: dein erster gespeicherter Eintrag und ob du die App am nächsten Tag, an den Tagen 7 bis 13 und an den Tagen 30 bis 36 wieder öffnest, jeweils mit der Woche deines Beginns und dem Tag, an dem sie bei uns ankommt. Sie sind mit deinem Konto verknüpft und bleiben höchstens 90 Tage. Gezählt wirst du nur, wenn du es spätestens am Tag deines ersten Eintrags erlaubst. Keine Inhalte, keine Beträge, keine Gesundheitsdaten. Schaltest du es aus, wird das Gesendete gelöscht, sobald die App unseren Server das nächste Mal erreicht, während du angemeldet bist, und dieses Konto wird nicht wieder gezählt. Die App funktioniert in beiden Fällen gleich.';
+
+  @override
+  String get consentUsageGrant => 'Zählung erlauben';
+
+  @override
+  String get consentUsageWithdraw => 'Zählung beenden';
+
+  @override
+  String get consentUsageReconsent => 'Zählung erneut bestätigen';
+
+  @override
   String get consentNotNow => 'Jetzt nicht';
 
   @override
@@ -20455,4 +20471,38 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Dein Telefon erlaubt keine Benachrichtigungen von LifeOS. Das kannst du in den Telefoneinstellungen ändern.';
+
+  @override
+  String get startShowRiver => 'Tagesfluss zeigen';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Melde dich zuerst an. Die Erlaubnis für Gesundheitsdaten gehört zu deinem Konto; ohne Konto wird nichts gefragt und nichts gelesen.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Erlaube zuerst Gesundheitsdaten in LifeOS. Danach fragt $source, was gelesen werden darf.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source funktioniert auf diesem Telefon nicht. Du kannst LifeOS trotzdem von deinem Schlaf und deinen Trainings erzählen.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source ist nicht installiert oder braucht ein Update. Erledige das zuerst und versuche es dann erneut.';
+  }
+
+  @override
+  String get healthStoreGet => 'Store öffnen';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'Der Berechtigungsbildschirm von $source wurde nicht geöffnet. Es wurde nichts gelesen.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei.';
 }

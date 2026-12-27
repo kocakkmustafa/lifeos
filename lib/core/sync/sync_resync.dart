@@ -150,3 +150,15 @@ final class ResyncResult {
   final int discardedTombstoned;
   final int requeued;
 }
+
+/// [ids] and the trackers of its entries and plans: without its tracker nothing
+/// could be brought back from the backup (L2-132).
+Set<String> withTheirTrackers(
+  Iterable<String> ids,
+  Map<String, ResyncLocal> byId,
+) => {
+  ...ids,
+  for (final id in ids)
+    if (byId[id]?.parentId case final String parent)
+      if (byId.containsKey(parent)) parent,
+};

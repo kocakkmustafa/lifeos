@@ -12,7 +12,6 @@
 // [ImportParseReport]/[ImportPlan] ile bu ikisini doğrudan render edebilir.
 library;
 
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
@@ -20,6 +19,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/application/sources/dayone_adapter.dart'
+    show kDayOneSourceId;
 import 'package:lifeos/application/sources/source_file_import.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
@@ -36,6 +37,7 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/import/domain/import_file_guard.dart';
+import 'package:lifeos/features/import/domain/import_file_types.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
 import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
@@ -185,6 +187,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             child: failure != null
                 ? FailureDetailBlock(
                     failure: failure,
+                    message: message.isEmpty ? null : message,
                     style: LifeType.caption(
                       context,
                     ).copyWith(color: LifePalette.of(context).danger),
@@ -233,15 +236,21 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _error = null;
       _failure = null;
     });
-    const typeGroup = XTypeGroup(
-      label: 'import',
-      extensions: ['csv', 'zip', 'txt', 'pdf'],
+    final typeGroup = importTypeGroup(
+      withJournal:
+          SourceFileImports.current?.offered.contains(kDayOneSourceId) ?? false,
     );
     XFile? picked;
     try {
       picked = await ref.read(importFilePickerProvider)(typeGroup);
     } catch (e, st) {
-      if (mounted) setState(() => _failure = appFailureFrom(e, st));
+      // L2-156: nothing was picked, so nothing can have been lost.
+      if (mounted) {
+        setState(() {
+          _error = AppLocalizations.of(context)!.importPickerFailed;
+          _failure = appFailureFrom(e, st);
+        });
+      }
       return;
     }
     if (picked == null) return;
@@ -258,20 +267,30 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         if (rest == null) return;
         file = rest;
       }
-      if (file.name.toLowerCase().endsWith('.zip')) {
-        // Size is checked from the file's LENGTH, before a single byte is
-        // read. Doing it inside readArchiveTextEntries was too late: the file
-        // was already resident, so a 2 GB .zip still killed the app exactly as
-        // it did before the guard existed. R2 finding F6, 2026-08-19.
-        ImportFileGuard.checkFileSize(await file.length());
-        final bytes = await file.readAsBytes();
+      // The size first, from the file's LENGTH: read before the check, a
+      // 2 GB file closed the app (R2 finding F6, 2026-08-19). Then the first
+      // bytes say what it is. The
+      // name is only a second hint: an Android app that does not know a
+      // file's type hands `Loop.zip` over as `Loop.bin`.
+      ImportFileGuard.checkFileSize(await file.length());
+      final head = await file.readAsBytes();
+      final name = file.name.toLowerCase();
+      if (startsAsZip(head) || name.endsWith('.zip')) {
         await _onReport(
-          parseLoop(ImportFileGuard.readArchiveTextEntries(bytes)),
+          parseLoop(ImportFileGuard.readArchiveTextEntries(head)),
         );
-      } else if (file.name.toLowerCase().endsWith('.pdf')) {
+      } else if (startsAsPdf(head) || name.endsWith('.pdf')) {
         await _onPdfPicked(file);
       } else {
-        final content = await _readTextFile(file);
+        final content = readableText(head);
+        if (content == null) {
+          if (mounted) {
+            setState(
+              () => _error = AppLocalizations.of(context)!.srcImportFileError,
+            );
+          }
+          return;
+        }
         final format = detectFormat(content, fileName: file.name);
         switch (format) {
           case 'fuelio':
@@ -290,10 +309,24 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       if (mounted) {
         setState(() => _error = _pdfFailureMessage(e.reason));
       }
+    } on ImportFileRejected catch (e) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        setState(
+          () => _error = e.tooLarge
+              ? l10n.srcImportTooLarge
+              : l10n.srcImportFileError,
+        );
+      }
     } catch (e, st) {
       // mühür P2-2 / LIFE-177c — ham istisna ana iletide GÖSTERİLMEZ; eşleyici
       // iletisi görünür, ham metin yalnız katlanır "Ayrıntı" alanındadır.
-      if (mounted) setState(() => _failure = appFailureFrom(e, st));
+      if (mounted) {
+        setState(() {
+          _error = null;
+          _failure = appFailureFrom(e, st);
+        });
+      }
     } finally {
       // İçerik bellekte; seçicinin kopyası artık gerekmez.
       await AppTempFiles.deleteAfterUse(file.path);
@@ -367,20 +400,6 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       PdfExtractFailure.malformed ||
       PdfExtractFailure.timedOut => l10n.importPdfUnreadable,
     };
-  }
-
-  /// mühür P2-2 — bazı dosyalar geçerli UTF-8 değildir (ör. Latin-1/Windows-
-  /// 1254 kaydedilmiş CSV); `readAsString()` bu durumda [FormatException]
-  /// fırlatır. SESSİZCE terk etmek yerine baytları `allowMalformed: true` ile
-  /// yeniden okuyoruz — bozuk karakterler kaybolabilir ama dosya reddedilmez.
-  Future<String> _readTextFile(_Picked file) async {
-    ImportFileGuard.checkFileSize(await file.length());
-    try {
-      return await file.readAsString();
-    } on FormatException {
-      final bytes = await file.readAsBytes();
-      return utf8.decode(bytes, allowMalformed: true);
-    }
   }
 
   // ── Aşama B' — Daylio bilinmeyen mood eşleme (mühür P1-2) ────────────
@@ -566,15 +585,19 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       const SizedBox(height: LifeTokens.space2),
       _genericPreviewTable(context, l10n),
       const SizedBox(height: LifeTokens.space4),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(
-          l10n.importHasHeader,
-          style: LifeType.body(context).copyWith(fontSize: 14),
+      // Its own Material: the ink would lie hidden behind the page's colour.
+      Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            l10n.importHasHeader,
+            style: LifeType.body(context).copyWith(fontSize: 14),
+          ),
+          value: _hasHeader,
+          activeThumbColor: LifePalette.of(context).accent,
+          onChanged: (v) => setState(() => _hasHeader = v),
         ),
-        value: _hasHeader,
-        activeThumbColor: LifePalette.of(context).accent,
-        onChanged: (v) => setState(() => _hasHeader = v),
       ),
       const SizedBox(height: LifeTokens.space3),
       _columnDropdown(
@@ -792,7 +815,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Future<void> _apply() async {
     final plan = _plan;
     if (plan == null || _saving) return;
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      // The words of an earlier try must not stand above this one's result.
+      _error = null;
+      _failure = null;
+    });
     try {
       final result = await ref
           .read(importApplyServiceProvider)
@@ -821,7 +849,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         _stage = _ImportStage.result;
       });
     } catch (e, st) {
-      if (mounted) setState(() => _failure = appFailureFrom(e, st));
+      if (mounted) {
+        setState(() {
+          _error = null;
+          _failure = appFailureFrom(e, st);
+        });
+      }
       // mühür P1-1 — apply yarıda kalırsa plan bayatlar; tazelemeden retry
       // sessiz ikizleme üretir (önceden yazılmış önek satırlar plan'da hâlâ
       // "apply" görünür ve kullanıcı tekrar dener → aynı satırlar İKİNCİ kez
@@ -1369,8 +1402,4 @@ class _Picked {
   Future<int> length() async => _bytes?.length ?? await _file!.length();
 
   Future<Uint8List> readAsBytes() async => _bytes ?? await _file!.readAsBytes();
-
-  /// UTF-8; throws [FormatException] for other text, like the picker's file.
-  Future<String> readAsString() async =>
-      _bytes != null ? utf8.decode(_bytes) : await _file!.readAsString();
 }

@@ -6750,6 +6750,11 @@
   "consentExternalGrant": "允许外部访问",
   "consentExternalWithdraw": "撤回外部访问权限",
   "consentExternalReconsent": "重新确认外部访问权限",
+  "consentUsageTitle": "首月统计",
+  "consentUsageBody": "帮助我们了解 LifeOS 在第一个月是否有用。只有四个标记会发送到我们的服务器：你第一次保存的记录，以及你是否在次日、第 7 至 13 天和第 30 至 36 天再次打开应用，每个都带有你开始的那一周和到达我们服务器的日期。标记与你的账户关联，最多保留 90 天。只有在第一次记录当天或之前允许，才会计入。不含内容、金额或健康数据。关闭后，应用下次在你登录状态下连接到我们的服务器时会删除已发送的内容，此账户也不会再计入。无论开关，应用都照常工作。",
+  "consentUsageGrant": "允许统计",
+  "consentUsageWithdraw": "停止统计",
+  "consentUsageReconsent": "再次确认统计",
   "consentNotNow": "暂不",
   "consentStatusNotAsked": "已关闭",
   "consentStatusGranted": "已开启",
@@ -7897,5 +7902,13 @@
   "ritualSettingsSub": "早上和晚上在今天页面上的几个简短问题。随时都可以跳过。",
   "settingsNoticesTitle": "通知",
   "settingsNoticesSub": "你设置的提醒会准时送达。LifeOS 主动发送的通知每周最多三次，夜间不会发送。关闭后不会收到任何通知。",
-  "settingsNoticesBlocked": "你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。"
+  "settingsNoticesBlocked": "你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。",
+  "startShowRiver": "显示一日之河",
+  "healthNeedsSignIn": "请先登录。健康数据的权限属于你的账户；没有账户时，不会询问，也不会读取任何内容。",
+  "healthNeedsPermission": "请先在 LifeOS 中允许使用健康数据。之后 {source} 会询问可以读取哪些内容。",
+  "healthStoreNotHere": "{source} 无法在这部手机上使用。你仍然可以把睡眠和锻炼告诉 LifeOS。",
+  "healthStoreNeedsUpdate": "{source} 未安装或需要更新。请先完成，然后重试。",
+  "healthStoreGet": "打开应用商店",
+  "healthSheetFailed": "{source} 的权限页面没有打开。没有读取任何内容。",
+  "importPickerFailed": "无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。"
 }

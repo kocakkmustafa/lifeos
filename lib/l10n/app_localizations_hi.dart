@@ -16148,6 +16148,22 @@ class AppLocalizationsHi extends AppLocalizations {
       'बाहरी पहुँच की अनुमति दोबारा पक्की करो';
 
   @override
+  String get consentUsageTitle => 'पहले महीने की गिनती';
+
+  @override
+  String get consentUsageBody =>
+      'इससे हमें पता चलता है कि पहले महीने में LifeOS काम का है या नहीं। हमारे सर्वर पर सिर्फ़ चार निशान जाते हैं: आपकी पहली सहेजी गई एंट्री, और क्या आप अगले दिन, दिन 7 से 13 के बीच और दिन 30 से 36 के बीच ऐप फिर खोलते हैं, हर एक के साथ वह हफ़्ता जब आपने शुरू किया और वह दिन जब निशान हम तक पहुँचा। ये आपके खाते से जुड़े होते हैं और ज़्यादा से ज़्यादा 90 दिन रखे जाते हैं। आपकी गिनती तभी होती है जब आप अपनी पहली एंट्री के दिन तक इसकी अनुमति दें। कोई सामग्री नहीं, कोई रकम नहीं, कोई स्वास्थ्य डेटा नहीं। बंद करने पर, अगली बार जब आपके साइन इन रहते ऐप हमारे सर्वर तक पहुँचता है तब भेजा गया हटा दिया जाता है, और इस खाते की गिनती दोबारा नहीं होती। ऐप दोनों हालत में एक जैसा चलता है।';
+
+  @override
+  String get consentUsageGrant => 'गिनती की अनुमति दें';
+
+  @override
+  String get consentUsageWithdraw => 'गिनती रोकें';
+
+  @override
+  String get consentUsageReconsent => 'गिनती फिर से पुष्टि करें';
+
+  @override
   String get consentNotNow => 'अभी नहीं';
 
   @override
@@ -20307,4 +20323,38 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'आपका फ़ोन LifeOS की सूचनाओं की अनुमति नहीं देता। इसे फ़ोन की सेटिंग में बदला जा सकता है।';
+
+  @override
+  String get startShowRiver => 'दिन की धारा दिखाएँ';
+
+  @override
+  String get healthNeedsSignIn =>
+      'पहले साइन इन करें। स्वास्थ्य डेटा की अनुमति आपके खाते से जुड़ी है; खाते के बिना न कुछ पूछा जाता है, न पढ़ा जाता है।';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'पहले LifeOS में स्वास्थ्य डेटा की अनुमति दें। उसके बाद $source पूछेगा कि क्या पढ़ा जा सकता है।';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source इस फ़ोन पर काम नहीं करता। आप फिर भी LifeOS को अपनी नींद और वर्कआउट के बारे में बता सकते हैं।';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source इंस्टॉल नहीं है या उसे अपडेट चाहिए। पहले वह करें, फिर दोबारा कोशिश करें।';
+  }
+
+  @override
+  String get healthStoreGet => 'स्टोर खोलें';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source की अनुमति स्क्रीन नहीं खुली। कुछ भी नहीं पढ़ा गया।';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'फ़ाइल विंडो या फ़ाइल नहीं खुल सकी। कुछ भी नहीं बदला गया। दोबारा कोशिश करें या कोई दूसरी फ़ाइल चुनें।';
 }
