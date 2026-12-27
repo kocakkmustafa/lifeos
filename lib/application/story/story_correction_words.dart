@@ -281,6 +281,8 @@ class CorrectionWords {
         continue;
       }
       if (fits.length != 1 || out.containsKey(fits.single.key)) return null;
+      // "5, not 4" for a record that holds 5: 4 is what it shall not be.
+      if (_denied.hasMatch(plain.text.substring(0, n.start))) return null;
       final f = fits.single;
       final value = switch (f.value) {
         Money(:final currency) => _moneyOf(v, currency),
@@ -350,6 +352,7 @@ class CorrectionWords {
         RegExp(r'^\P{L}*\d', unicode: true).hasMatch(name) ||
         !_letter.hasMatch(withoutAmounts(name)) ||
         !_sameCurrency(name, null) ||
+        _valueWord.hasMatch(name) ||
         captureDayOf(name, now: now, languageCode: language).mentioned ||
         // "Netflix family'yi ...": the words mean a longer name.
         RegExp(r"['’]\p{L}{1,4}\s", unicode: true).hasMatch(name) ||
@@ -430,7 +433,7 @@ String _plainDigits(String s) =>
 final _letter = RegExp(r'\p{L}', unicode: true);
 
 /// A number that hangs on a sign or a Latin letter is no plain value.
-final _tied = RegExp(r'(?:[-−–+/~:#]\s*|[A-Za-z])$');
+final _tied = RegExp(r'(?:[-−–+/~#]\s*|[A-Za-z])$');
 
 /// "-5", "5-7", "+3"; a time span ("23:00-7:00") is the kind's to read.
 final _signed = RegExp(r'[-−–+]\s*\d+(?![\d.]*:)');
@@ -439,7 +442,11 @@ final _signed = RegExp(r'[-−–+]\s*\d+(?![\d.]*:)');
 final _relative = RegExp(
   r'(?<![\p{L}\p{M}])(?:'
   r'more|less|add|extra|plus|minus|by|increase|decrease|raise|reduce|half|'
-  r'double|twice|mehr|weniger|erhöh\p{L}*|reduzier\p{L}*|senk\p{L}*|doppelt|'
+  r'double|twice|cheaper|off|drop|cut|subtract|deduct|bump|discount|'
+  r'zam|indir\p{L}*|çıkar\p{L}*|ucuz\p{L}*|pahalı\p{L}*|billiger|teurer|'
+  r'rabatt|barato|caro|descuento|desconto|sconto|taniej|drożej|diskon|'
+  r'بزيادة|بخصم|बढ़ा\p{L}*|घटा\p{L}*|'
+  r'mehr|weniger|erhöh\p{L}*|reduzier\p{L}*|senk\p{L}*|doppelt|'
   r'más|menos|añad\p{L}*|suma|sumar|aument\p{L}*|reduc\p{L}*|doble|mitad|'
   r'moins|ajout\p{L}*|augment\p{L}*|rédui\p{L}*|moitié|'
   r'più|meno|aggiung\p{L}*|riduc\p{L}*|ridur\p{L}*|metà|doppio|'
@@ -449,7 +456,7 @@ final _relative = RegExp(
   r'daha|fazla|eksik|ekle\p{L}*|art[ıi]r\p{L}*|azalt\p{L}*|düşür\p{L}*|'
   r'yar[ıi]ya|'
   r'أكثر|أقل|أضف|زد|ज़्यादा|ज्यादा|कम|जोड़\p{L}*|더|추가\p{L}*)'
-  r'(?![\p{L}\p{M}])|増や|減ら|足し|多く|少なく|もっと|늘려|줄여|多|少|加|减|減|增',
+  r'(?![\p{L}\p{M}])|増や|減ら|上げ|下げ|安く|高く|올려|내려|涨|漲|降|便宜|足し|多く|少なく|もっと|늘려|줄여|多|少|加|减|減|增',
   unicode: true,
   caseSensitive: false,
 );
@@ -466,7 +473,7 @@ final _joint = RegExp(
   r'zu|auf|in|nicht|statt|ändern|um|bitte|a|en|por|no|à|par|pas|non|invece|'
   r'para|não|em|na|nie|zamiast|proszę|ke|jadi|menjadi|bukan|'
   r'değil|yerine|yap\p{L}*|olarak|olsun|düzelt\p{L}*|değiştir\p{L}*|'
-  r'إلى|الى|ليس|بدل|से|को|में|कर\p{L}*|बदल\p{L}*|नहीं)(?![\p{L}\p{M}])|'
+  r'إلى|الى|ليس|بدل|से|को|में|कर[\p{L}\p{M}]*|बदल[\p{L}\p{M}]*|नहीं|thanks|thx|ok|okay)(?![\p{L}\p{M}])|'
   r'に|へ|から|じゃな|ではな|으로|로|에서|말고|改|换|換|不是|而)',
   unicode: true,
   caseSensitive: false,
@@ -486,16 +493,38 @@ bool _besideNew(String said, List<RegExpMatch> numbers, int i) {
       if (RegExp(r'[dt][ae]n$').hasMatch(first[1]!)) return true;
       between = between.substring(first.end);
     }
+    between = between.replaceFirst('instead of', 'instead');
     return _letter.hasMatch(between) &&
         RegExp(r'[\p{L}\p{M}]+', unicode: true).allMatches(between).length ==
             1 &&
-        !RegExp(r'[-–/;,]').hasMatch(between) &&
+        !RegExp(r'[-–/;]').hasMatch(between) &&
         !_choice.hasMatch(between);
   }
 
   return i + 1 < numbers.length && joined(i, i + 1) ||
       i > 0 && joined(i - 1, i);
 }
+
+final _denied = RegExp(
+  r'(?<!\p{L})(?:not|instead of|nicht|statt|no|non|pas|não|nie|zamiast|bukan|'
+  r'ليس|بدل)\s*$|不是\s*$',
+  unicode: true,
+  caseSensitive: false,
+);
+
+/// A period or a number in words is a value, never a new name.
+final _valueWord = RegExp(
+  r'^(?:yearly|annual(?:ly)?|monthly|weekly|daily|quarterly|yıllık|aylık|'
+  r'haftalık|günlük|jährlich|monatlich|wöchentlich|täglich|anual|mensual|'
+  r'mensal|semanal|annuel|mensuel|hebdomadaire|annuale|mensile|settimanale|'
+  r'roczn\p{L}*|miesięczn\p{L}*|tygodniow\p{L}*|tahunan|bulanan|mingguan|'
+  r'سنوي\p{L}*|شهري\p{L}*|أسبوعي\p{L}*|सालाना|वार्षिक|मासिक|साप्ताहिक|'
+  r'年額|月額|毎年|毎月|毎週|年払い|月払い|매년|매월|매주|연간|월간|每年|每月|每周|按年|按月|'
+  r'one|two|three|four|five|six|seven|eight|nine|ten|bir|iki|üç|dört|beş|'
+  r'altı|yedi|sekiz|dokuz|on)$',
+  unicode: true,
+  caseSensitive: false,
+);
 
 final _choice = RegExp(
   r'(?<!\p{L})(?:or|and|oder|und|o|u|y|e|ou|et|lub|albo|i|atau|dan|veya|ve|'
@@ -628,7 +657,7 @@ const _to = <String, String>{
   'pl': r'^\s+na\s+(.+)$',
   'id': r'^\s+(?:jadi|menjadi|ke)\s+(.+)$',
   'tr':
-      r"^(?:['’]?\p{L}{1,4})?\s+(?:yerine\s+)?(.+?)\s+"
+      r"^(?:['’]?\p{L}{1,4})?\s+(?:yerine\s+|\p{L}+(?:[ıiuü]n[ıiuü])\s+)?(.+?)\s+"
       r'(?:olarak(?:\s+\p{L}+)?|yap\p{L}*)$',
   'ar': r'^\s+(?:إلى|الى)\s+(.+)$',
   'hi': r'^\s+को\s+(.+?)\s+(?:में\s+)?(?:बदल|कर)[\p{L}\p{M}]*(?:\s+\S+)?$',

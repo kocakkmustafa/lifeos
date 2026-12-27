@@ -51,6 +51,9 @@ void main() {
     const said = [
       ('change the coffee to 3 dollars', 'en'),
       ('change the coffee to 3', 'en'),
+      ('change the coffee amount: 3 dollars', 'en'),
+      ('change the coffee to 3 dollars, not 5', 'en'),
+      ('change the coffee to 3 dollars instead of 5', 'en'),
       ('change the coffee from 5 to 3 dollars', 'en'),
       ('ändere den coffee auf 3 Dollar', 'de'),
       ('cambia el coffee a 3 dólares', 'es'),
@@ -111,6 +114,10 @@ void main() {
       'change the coffee to 5 dollars and the tea to 3 dollars',
       'change the coffee to 7:30',
       'change the coffee to 2 cups',
+      'make the coffee 2 dollars cheaper',
+      'change the coffee: take 2 dollars off',
+      'change the coffee to 5, not 4',
+      'change the coffee from 4 USD to 3 USD',
     ]) {
       expect(_read(words, coffee, editable: amount), isEmpty, reason: words);
     }
@@ -118,6 +125,7 @@ void main() {
       'coffee kaydını 2 lira daha fazla yap',
       'coffee kaydını 5 ya da 7 lira yap',
       'coffee kaydını 7 bardak yap',
+      'coffee kaydına 2 lira zam yap',
     ]) {
       expect(
         _read(words, lira, app: 'tr', editable: amount),
@@ -176,6 +184,8 @@ void main() {
       'zmień Netflix na Kino': 'Kino',
       'ubah Netflix menjadi Bioskop': 'Bioskop',
       "Netflix'i Sinema olarak değiştir": 'Sinema',
+      'Netflix kaydını Sinema olarak değiştir': 'Sinema',
+      'Netflix aboneliğini Sinema olarak düzelt': 'Sinema',
       'بدل Netflix إلى سينما': 'سينما',
       'Netflix को सिनेमा में बदलो': 'सिनेमा',
       'Netflixを映画に変更': '映画',
@@ -196,6 +206,8 @@ void main() {
       'change Netflix in cash',
       'change Netflix in my plan to Cinema',
       'change Netflix to three dollars',
+      'change Netflix to five',
+      "Netflix'i yıllık yap",
       'change Netflix to Cinema 12',
       "Netflix family'yi Sinema olarak değiştir",
     ]) {
