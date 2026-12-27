@@ -9,6 +9,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/domain/write_gate/confirmed_entry_hook.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -93,6 +94,34 @@ void main() {
     fam = _RecordFamily(db);
   });
   tearDown(() => db.close());
+
+  test('a confirmed new record of a person is heard once, an automatic, '
+      'changed or failed one not (L2-220a)', () async {
+    var heard = 0;
+    ConfirmedEntryHook.onCreated = () => heard++;
+    addTearDown(() => ConfirmedEntryHook.onCreated = null);
+    TxWrite w(WriteOp op, String key, WriteSource source) => TxWrite(
+      kind: fam.kind,
+      op: op,
+      recordId: 'heard',
+      ownerRef: 'acct:a',
+      source: source,
+      occurredAt: 1,
+      idempotencyKey: key,
+    );
+    Future<void> put() => fam.put('heard', 'acct:a', 'x');
+    final g = gate();
+    await g.run(w(WriteOp.create, 'h0', WriteSource.import), put);
+    await g.run(
+      w(WriteOp.create, 'h1', WriteSource.chat),
+      () async => throw StateError('x'),
+    );
+    await g.run(w(WriteOp.update, 'h2', WriteSource.chat), put);
+    expect(heard, 0);
+    await g.run(w(WriteOp.create, 'h3', WriteSource.chat), put);
+    await g.run(w(WriteOp.create, 'h3', WriteSource.chat), put);
+    expect(heard, 1);
+  });
 
   test('create, change and delete each leave one applied row of the owner, '
       'no value in a plain column', () async {
