@@ -58,6 +58,8 @@ class _FakeApply implements AiEntryApplyService {
     AiParseResult result, {
     required AiAnswerSource source,
     void Function()? checkCurrent,
+    String? photoText,
+    void Function()? onPhotoTextNotKept,
   }) async {
     applied++;
     return result.actions.length;

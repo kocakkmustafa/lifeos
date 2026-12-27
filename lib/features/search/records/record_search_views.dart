@@ -330,11 +330,28 @@ class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
         ),
       );
       if (yes != true || !mounted) return;
-      final result = await ref
-          .read(foundRecordDeleteProvider)
-          .delete(hit, owner: owner);
+      final deletes = ref.read(foundRecordDeleteProvider);
+      final result = await deletes.delete(hit, owner: owner);
       messenger.showSnackBar(
         SnackBar(
+          // One with an action would stay until it is touched.
+          persist: false,
+          duration: const Duration(seconds: 6),
+          action: result != FoundDeleteResult.deleted || !deletes.undoable(hit)
+              ? null
+              : SnackBarAction(
+                  label: l10n.stripUndo,
+                  onPressed: () async {
+                    final back = await deletes.undo(hit, owner: owner);
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          back ? l10n.stripUndone : l10n.storyHistoryNotDone,
+                        ),
+                      ),
+                    );
+                  },
+                ),
           content: Text(switch (result) {
             FoundDeleteResult.deleted => l10n.chatDeletedOk,
             FoundDeleteResult.gone => l10n.searchRecordGone,

@@ -43,6 +43,8 @@ class _NothingWritten implements AiEntryApplyService {
     AiParseResult result, {
     required AiAnswerSource source,
     void Function()? checkCurrent,
+    String? photoText,
+    void Function()? onPhotoTextNotKept,
   }) async {
     final v = source.check(result);
     savable.addAll([for (final (i, _) in result.actions.indexed) v.canSave(i)]);
