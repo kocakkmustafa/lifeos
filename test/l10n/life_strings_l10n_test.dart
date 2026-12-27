@@ -132,7 +132,7 @@ const _old = <String, (String, String)>{
   'lifeStringsTasksName': ('Günlük görevler', 'Daily tasks'),
   'lifeStringsWaterName': ('Su', 'Water'),
   'lifeStringsCaloriesIn': ('Alınan kalori', 'Calories in'),
-  'lifeStringsTasksValue': ('3 / 5 iş', '3 / 5 tasks'),
+  'lifeStringsTasksValue': ('3 / 5 görev', '3 / 5 tasks'),
   'lifeStringsRoutines': ('Rutinler', 'Routines'),
   'lifeStringsRoutinesDone': ('3 / 5 tamam', '3 / 5 done'),
   'lifeStringsRoutinesEmpty': ('Henüz rutin yok.', 'No routines yet.'),

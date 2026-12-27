@@ -16584,7 +16584,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nehirSourcePrefix => 'Quelle';
 
   @override
-  String get nehirRoutineSource => 'Routine';
+  String get nehirRoutineSource => 'Deine Routine';
 
   @override
   String get nehirAreasTitle => 'Bereiche';

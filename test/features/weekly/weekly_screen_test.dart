@@ -166,7 +166,7 @@ void main() {
     await moveCursor(tester);
 
     expect(find.text('Odak süresi'), findsOneWidget);
-    expect(find.text('2s 20d'), findsOneWidget); // 140 dk
+    expect(find.text('2 sa 20 dk'), findsOneWidget); // 140 dk
   });
 
   testWidgets('hizalama günleri "Hizalama" satırını doldurur', (tester) async {

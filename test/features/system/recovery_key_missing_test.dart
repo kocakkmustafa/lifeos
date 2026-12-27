@@ -141,7 +141,7 @@ void main() {
     expect(
       trBody,
       contains(
-        'Eski telefonunuzda uygulamayı güncelleyin ve Ayarlar\'daki “Telefon değiştiriyorum” ile taşıma dosyası oluşturun.\n\n',
+        'Eski telefonunda uygulamayı güncelle ve Ayarlar\'daki “Telefon değiştiriyorum” ile taşıma dosyası oluştur.\n\n',
       ),
     );
     expect(trBody, isNot(contains('bilgisayar')));
