@@ -223,6 +223,69 @@ void main() {
     },
   );
 
+  test('what is only on this device stays within reach: a copy of the other '
+      'device does not hide it, and a later version is kept beside', () async {
+    await entry(note: 'short');
+    await sync();
+    await f.use('phone-b');
+    await sync();
+    await f.use('phone-a');
+    f.server.maxLength = _limit;
+    await entry(ago: 30000);
+    await TrackerEntryWriter.deleteEntry(_e);
+    await sync();
+    await goneOnB();
+    final copy = await TrackerEntryWriter.restoreEntry(id: _e, trackerId: _t);
+    expect(listed(), isEmpty, reason: 'nothing more on b than in the copy');
+    await sync();
+
+    await f.use('phone-a');
+    await sync();
+    expect(here(copy)['note'], 'short');
+    expect(listed().single.note, _long);
+    final back = await TrackerEntryWriter.restoreEntry(id: _e, trackerId: _t);
+    expect(back, isNot(copy));
+    expect(here(back)['note'], _long);
+    expect(
+      await TrackerEntryWriter.restoreEntry(id: _e, trackerId: _t),
+      back,
+      reason: 'asked twice, one copy',
+    );
+    expect(listed(), isEmpty);
+
+    await f.use('phone-b');
+    await entry(note: 'later on b', ago: -60000);
+    await sync();
+    await f.use('phone-a');
+    await sync();
+    expect(here()['note'], 'later on b');
+    final asks = HiveService.readConflictAudits().where(
+      (a) => a['needsReview'] == true,
+    );
+    expect((asks.single['localSnapshot'] as Map)['note'], _long);
+  });
+
+  test('a record that found no room does not hold back a deletion that needs '
+      'less', () async {
+    await sync();
+    f.server.maxTotal =
+        1000 +
+        f.server.rows.values.fold(
+          0,
+          (sum, r) => sum + '${r['ciphertext_b64']}'.length,
+        );
+    const other = '10000000-0000-4000-8000-000000000002';
+    await HiveService.writeTracker(
+      other,
+      syncTracker(other, at: now, device: 'phone-a', title: 'x' * 1500),
+    );
+    await entry();
+    await TrackerEntryWriter.deleteEntry(_e);
+    await sync();
+    expect(SyncSendQueue.read().ids, {other});
+    expect((await f.payloadOf(_e))['isDeleted'], isTrue);
+  });
+
   test('without a limit the deletion is sent whole, as before', () async {
     await entry(unknown: {'later': 'kept'});
     await sync();

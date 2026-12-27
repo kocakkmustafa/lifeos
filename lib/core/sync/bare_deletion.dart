@@ -14,9 +14,17 @@
 library;
 
 import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/sync/conflict_resolver.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
 
+/// The meta field of an entry that was brought back: the id of the deleted one.
+const trackerEntryRestoreSourceKey = 'lifeosRestoredFromEntryId';
+
 abstract final class BareDeletion {
+  /// Local mark on a deleted entry whose content was not sent: it is nowhere
+  /// else. Never part of what is sent; the next version of the entry drops it.
+  static const String contentHereOnlyKey = 'localContentHereOnly';
+
   static const _content = {
     'valueNum',
     'value',
@@ -36,6 +44,21 @@ abstract final class BareDeletion {
     for (final MapEntry(:key, :value) in entry.toMap().entries)
       key: _content.contains(key) ? null : value,
   };
+
+  /// Whether [copy], brought back from the deleted entry [stored], stands for
+  /// it. When the content of [stored] is only on this device, a copy made on
+  /// another device can lack some of it: then it can still be brought back here.
+  static bool isCoveredBy(TrackerEntry copy, Map<String, dynamic> stored) =>
+      stored[contentHereOnlyKey] != true ||
+      _contentKey(copy) == _contentKey(TrackerEntry.fromMap(stored));
+
+  static String _contentKey(TrackerEntry entry) => syncContentKeyFromMap({
+    for (final MapEntry(:key, :value) in entry.toMap().entries)
+      if (_content.contains(key))
+        key: value is Map
+            ? ({...value}..remove(trackerEntryRestoreSourceKey))
+            : value,
+  });
 
   /// Whether [stored] is the deletion [remote] itself, in either form.
   static bool isSame(TrackerEntry remote, Map<String, dynamic> stored) =>
