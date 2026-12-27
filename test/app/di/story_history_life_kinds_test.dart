@@ -152,7 +152,7 @@ void main() {
     HistoryKindCase(
       name: 'category',
       said: const {
-        'change reading to books': {'title': 'books'},
+        'change the title of reading to books': {'title': 'books'},
       },
       kinds: () => [CategoryKind()],
       prepare: (h, o) async => _bindTrackers(h),
@@ -164,7 +164,7 @@ void main() {
     HistoryKindCase(
       name: 'plan of a category',
       said: const {
-        'change finish one book to finish two books': {
+        'change the title of finish one book to finish two books': {
           'title': 'finish two books',
         },
       },
@@ -183,7 +183,7 @@ void main() {
     HistoryKindCase(
       name: 'life plan',
       said: const {
-        'change live by the sea to live in the hills': {
+        'change the title of live by the sea to live in the hills': {
           'title': 'live in the hills',
         },
       },
@@ -219,7 +219,7 @@ void main() {
     HistoryKindCase(
       name: 'thing',
       said: const {
-        'change laptop to work laptop': {'name': 'work laptop'},
+        'change the name of laptop to work laptop': {'name': 'work laptop'},
       },
       kinds: () => [AssetKind()],
       save: (h, k, o) => saveText(h, k, o, 'I bought a new laptop'),

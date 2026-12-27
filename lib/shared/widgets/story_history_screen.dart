@@ -81,13 +81,13 @@ class StoryHistoryScreen extends StatefulWidget {
     required this.activeOwner,
     this.clock = DateTime.now,
     this.only,
-    this.said = const {},
+    this.correct = false,
   });
 
-  /// The one record the chat found: only it is listed, and [said] (what the
-  /// words of the chat gave) opens its form at once.
+  /// The one record the chat found: only it is listed, and [correct] opens
+  /// its form at once.
   final String? only;
-  final Map<String, Object?> said;
+  final bool correct;
 
   final StoryHistory history;
   final String Function() activeOwner;
@@ -108,7 +108,7 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
     _owner = widget.activeOwner();
     BackupLifecycle.changes.addListener(_ownerChanged);
     _records = _read();
-    if (widget.said.isNotEmpty) unawaited(_openSaid());
+    if (widget.correct) unawaited(_openForm());
   }
 
   @override
@@ -136,10 +136,15 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
     ];
   }
 
-  Future<void> _openSaid() async {
+  Future<void> _openForm() async {
     final r = (await _records).firstOrNull;
-    if (r != null && r.canCorrect && mounted) {
-      await _correct(r, said: widget.said);
+    // Left meanwhile, or another account came in: nothing opens.
+    if (r != null &&
+        r.canCorrect &&
+        mounted &&
+        widget.activeOwner() == _owner &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      await _correct(r);
     }
   }
 
@@ -243,33 +248,37 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
     );
   }
 
-  Future<void> _correct(
-    HistoryRecord rec, {
-    Map<String, Object?> said = const {},
-  }) async {
-    final asked = await askStoryCorrection(context, rec, said: said);
+  Future<void> _correct(HistoryRecord rec) async {
+    var asked = await askStoryCorrection(context, rec);
+    // Words are read, then shown in the form beside the old values: what is
+    // written is always what the person saw.
+    while (asked != null && asked.words.isNotEmpty) {
+      if (!mounted) return;
+      final said = widget.history.fieldsFromWords(
+        rec,
+        asked.words,
+        now: widget.clock(),
+        appLanguage: Localizations.localeOf(context).languageCode,
+        profileCurrency: _currencyOf(rec),
+      );
+      if (said.isEmpty) {
+        _tell(const HistoryResult(HistoryStatus.notOffered));
+        return;
+      }
+      asked = await askStoryCorrection(context, rec, said: said);
+    }
     if (asked == null || !mounted) return;
+    final fields = asked.fields;
     final id = _actionId(), now = widget.clock();
     final owner = widget.activeOwner();
-    final locale = Localizations.localeOf(context).languageCode;
     await _run(
-      () => asked.words.isNotEmpty
-          ? widget.history.correctFromWords(
-              rec,
-              asked.words,
-              ownerRefNow: owner,
-              actionId: id,
-              now: now,
-              appLanguage: locale,
-              profileCurrency: _currencyOf(rec),
-            )
-          : widget.history.correct(
-              rec,
-              asked.fields,
-              ownerRefNow: owner,
-              actionId: id,
-              now: now,
-            ),
+      () => widget.history.correct(
+        rec,
+        fields,
+        ownerRefNow: owner,
+        actionId: id,
+        now: now,
+      ),
     );
     // L2-085: 'only once' or 'always' after a written correction.
     if (!mounted) return;
@@ -407,7 +416,8 @@ List<String> historyRecordValues(
   for (final f in record.proposal?.fields ?? const <SourcedField>[])
     // A name or a title the record keeps is shown as it stands now: after a
     // correction it is no longer in the words it was saved from.
-    if (f.spec is TextSpec && record.editable != null)
+    if (f.spec is TextSpec &&
+        (record.editable != null || record.state == HistoryState.changed))
       ?_ownWords(f.value)
     else
       ?historyValueText(f, s: s, locale: locale, kindId: record.kindId),

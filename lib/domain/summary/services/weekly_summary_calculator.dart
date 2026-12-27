@@ -113,16 +113,19 @@ class WeeklySummaryCalculator {
     // ── Sağlık ────────────────────────────────────────────────────────────
     int waterSum = 0;
     double sleepSum = 0.0;
+    int nights = 0; // a day without a night does not lower the average
     int activeMinutes = 0;
     for (final log in healthLogs) {
       waterSum += (log.waterMl as int? ?? 0);
-      sleepSum += (log.sleepHours as num? ?? 0).toDouble();
+      final slept = (log.sleepHours as num? ?? 0).toDouble();
+      sleepSum += slept;
+      if (slept > 0) nights++;
       activeMinutes += (log.cardioMinutes as int? ?? 0);
     }
     metrics[kActiveMinutes] = activeMinutes;
     metrics[kWaterSum] = waterSum;
     metrics[kSleepAvg] =
-        healthLogs.isEmpty ? 0.0 : _round2(sleepSum / healthLogs.length);
+        nights == 0 ? 0.0 : _round2(sleepSum / nights);
     metrics[kHealthLogCount] = healthLogs.length;
 
     // ── Çalışma (taslakta TAMAMEN düşüyordu) ──────────────────────────────

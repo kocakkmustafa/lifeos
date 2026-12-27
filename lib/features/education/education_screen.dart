@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
+import 'package:lifeos/features/education/widgets/study_record_open.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -196,6 +197,12 @@ class _TodayCard extends ConsumerWidget {
                 s.eduDuration(rows[i].minutesStudied),
               ),
               divider: i < rows.length - 1,
+              onTap: () => openStudyLog(
+                context,
+                id: rows[i].id,
+                minutes: rows[i].minutesStudied,
+                course: names[rows[i].courseId],
+              ),
             ),
           const SizedBox(height: 8),
           Align(

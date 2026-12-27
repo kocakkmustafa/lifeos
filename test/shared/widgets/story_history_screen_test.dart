@@ -278,7 +278,9 @@ void main() {
     expect(h.calls, isEmpty);
   });
 
-  testWidgets('a correction in words goes the words way', (t) async {
+  testWidgets('a correction in words is shown first, then saved as seen', (
+    t,
+  ) async {
     final h = _FakeHistory([record()]);
     await t.pumpWidget(
       app(StoryHistoryScreen(history: h, activeOwner: () => owner)),
@@ -292,7 +294,29 @@ void main() {
     );
     await t.tap(find.byKey(const Key('story_history_save')));
     await t.pumpAndSettle();
-    expect(h.calls, ['words']);
-    expect(h.saidWords, 'tutar 300 dolar');
+    expect(h.calls, isEmpty, reason: 'only shown');
+    // Another currency is not shown as a bare number of the record's own.
+    expect(
+      h.fieldsFromWords(
+        h.records.single,
+        'tutar 300 euro',
+        now: DateTime.now(),
+      ),
+      isEmpty,
+    );
+    // The second half of a double tap saves nothing unseen.
+    await t.tap(find.byKey(const Key('story_history_save')));
+    await t.pump();
+    expect(h.calls, isEmpty);
+    await t.pump(const Duration(seconds: 1));
+    final field = t.widget<TextField>(
+      find.byKey(const Key('story_history_field_amount')),
+    );
+    expect(field.controller!.text, '300');
+    expect(field.decoration!.helperText, contains('250'));
+    await t.tap(find.byKey(const Key('story_history_save')));
+    await t.pumpAndSettle();
+    expect(h.calls, ['correct']);
+    expect(h.corrected, {'amount': const Money(30000, 'USD')});
   });
 }
