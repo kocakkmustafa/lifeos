@@ -221,7 +221,8 @@ class HistoryResult {
 String historyEditKey(String recordId, String actionId) =>
     'edit:$recordId:$actionId';
 
-/// Write key of a deletion: 'delete:<recordId>:<actionId>'.
+/// Write key of a deletion: 'delete:<recordId>:<actionId>'; the history reads
+/// the record back from it, so [actionId] holds no ':'.
 String historyDeleteKey(String recordId, String actionId) =>
     'delete:$recordId:$actionId';
 
@@ -260,7 +261,7 @@ class StoryHistory {
       // row is never shown here.
       if (fact == null || fact.undone) continue;
       if (fact.ownerRef != null && fact.ownerRef != ownerRef) continue;
-      final recordId = _recordOf(e.value, fact)!;
+      final recordId = _recordOf(e.key, e.value, fact)!;
       (byRecord[recordId] ??= []).add((e.key, e.value, fact));
     }
     final out = <HistoryRecord>[];
@@ -305,12 +306,26 @@ class StoryHistory {
     return out;
   }
 
-  /// The record of an entry: the one its journal row names for a
-  /// [StoryRowReader] kind, else the one the entry names.
-  String? _recordOf(StoryOriginRef entry, JournalFact fact) =>
+  /// The record of the entry [jid]: the one its journal row names for a
+  /// [StoryRowReader] kind, else the one the entry names. A deletion said
+  /// here is of the record it was asked for, also when the row names the
+  /// whole that went along (a study session and its course).
+  String? _recordOf(String jid, StoryOriginRef entry, JournalFact fact) =>
       _readers()[entry.kindId] is StoryRowReader
-      ? fact.recordId ?? entry.recordId
+      ? (fact.op == WriteOp.delete ? _deletedBy(jid) : null) ??
+            fact.recordId ??
+            entry.recordId
       : entry.recordId;
+
+  /// The record a journal id of [historyDeleteKey] names; the action after
+  /// it holds no ':'. Null for any other id.
+  static String? _deletedBy(String jid) {
+    const start = 'j-delete:';
+    final end = jid.lastIndexOf(':');
+    return jid.startsWith(start) && end > start.length
+        ? jid.substring(start.length, end)
+        : null;
+  }
 
   /// Fields named in [words] (the chat's way of correcting): the values the
   /// record's kind reads from them with their source in the words. Empty
@@ -619,7 +634,7 @@ class StoryHistory {
       final fact = await journal(e.key);
       if (fact == null || fact.undone) continue;
       if (fact.ownerRef != null && fact.ownerRef != owner) continue;
-      if (_recordOf(e.value, fact) != recordId) continue;
+      if (_recordOf(e.key, e.value, fact) != recordId) continue;
       writes.add((e.key, e.value, fact));
     }
     if (writes.isEmpty) return null;
