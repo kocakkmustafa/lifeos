@@ -110,8 +110,8 @@ class NutritionTemplates {
     title: 'Maintenance — Form Koruma',
     subtitle: 'TDEE eşit · Performans + sağlık',
     description:
-        'Yeme kalitesi odaklı. Kalori dengeli, makrolar optimum. Body recomp '
-        '(aynı anda kas + yağ kayb) için ideal.',
+        'Besin kalitesi odaklı. Kalori dengeli, makrolar optimum. Body recomp '
+        '(aynı anda yağ kaybedip kas kazanmak) için ideal.',
     rationale:
         'Sürekli cut/bulk yorucu. Body recomp özellikle yeni başlayan, '
         'eski sporcu veya bayan sporcular için işe yarar.',
