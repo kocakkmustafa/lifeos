@@ -75,9 +75,9 @@ class HealthInsightsService {
   ///
   /// Which score may be shown, and its number, is [UHIv2Result.scoreOf], as on
   /// the score screen; a warning that names the score is decided by that same
-  /// number. The cardiometabolic warning names the measured values instead, so
-  /// it is decided by the value before it is drawn toward the middle, and
-  /// little data does not silence it.
+  /// number. The cardiometabolic warning names no score, only the measured
+  /// values when they are known, so it is decided by the value before it is
+  /// drawn toward the middle, and little data does not silence it.
   static List<HealthInsight> generate({
     required AppLocalizations l10n,
     required UHIv2Result uhi,
