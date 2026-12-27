@@ -1,49 +1,43 @@
-// L2-093 r7: a found record leads to the screen it stands on; a value no
-// screen of this version shows has no place (its opened record is it).
+// L2-093: "open where it is saved" is offered only for a record whose screen
+// lists it at any age and lets the person change it there. Every other kind
+// used to lead to an empty form, to today or to a sum: it has no place, its
+// opened record (with its delete) is where it is shown.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/data/sources/old_boxes_search_source.dart';
+import 'package:lifeos/data/sources/old_entries_search_source.dart';
+import 'package:lifeos/data/sources/old_tables_search_source.dart';
 import 'package:lifeos/features/search/records/search_hit_place.dart';
 
 void main() {
-  test('each kind of found record has its screen', () {
-    const day = 20261202;
-    expect(searchHitPlace('money:tx-1', day), '/finance');
-    expect(searchHitPlace('health:h-1', day), '/log/edit?date=2026-12-02');
-    expect(searchHitPlace('journal:j-1', day), '/journal');
-    expect(searchHitPlace('tracker:e-1', day), '/trackers');
-    expect(searchHitPlace('plan:p-1', day), '/trackers');
-    expect(searchHitPlace('memory:f-1', day), '/settings/ai-memory');
-    expect(searchHitPlace('people:pc-1', day), '/settings/people');
-    expect(searchHitPlace('gratitude:2026-12-02', day), '/life/gratitude');
-    expect(searchHitPlace('brain:mood:2026-12-02', day), '/today/mood');
-    expect(searchHitPlace('brain:onb:disease:0', day), '/brain/setup');
-    expect(searchHitPlace('table:routines:r 1', day), '/routines/r%201');
-    expect(
-      searchHitPlace('table:courses:c-1', day),
-      '/education/courses/c-1/edit',
-    );
-    expect(searchHitPlace('table:physical_assets:p-1', day), '/assets/p-1');
-    expect(
-      searchHitPlace('table:subscriptions:s-1', day),
-      '/finance/subscriptions',
-    );
-    expect(searchHitPlace('table:finance_budgets:b', day), '/finance/budget');
-    expect(searchHitPlace('table:finance_goals:g', day), '/finance/goals');
-    expect(searchHitPlace('table:assets:a', day), '/finance/portfolio');
-    expect(
-      searchHitPlace('table:portfolio_snapshots:a', day),
-      '/finance/portfolio',
-    );
-    expect(searchHitPlace('table:asset_reminders:a', day), '/assets');
-    expect(searchHitPlace('table:routine_logs:a', day), '/routines');
-    expect(searchHitPlace('table:study_daily_logs:a', day), '/education');
-    expect(searchHitPlace('table:long_term_goals:a', day), '/life/goals/new');
+  test('a memory fact and a person are listed where they can be changed', () {
+    expect(searchHitPlace('memory:f-1'), '/settings/ai-memory');
+    expect(searchHitPlace('people:pc-1'), '/settings/people');
   });
 
-  test('no place for a value no screen shows, or a ref of no known form', () {
-    expect(searchHitPlace('reminder:rm-1', 1), isNull);
-    expect(searchHitPlace('stock:Magnezyum', 1), isNull);
-    expect(searchHitPlace('8d1f6a3e-uuid-of-a-record', 1), isNull);
-    expect(searchHitPlace('table:unknown_table:x', 1), isNull);
-    expect(searchHitPlace('table:', 1), isNull);
+  test('no other kind of hit leads to a screen without the record', () {
+    for (final ref in [
+      'money:tx-1',
+      '${kOldMoneyDayRefPrefix}fd-1',
+      'health:h-1',
+      'health:log:l-1:water_ml',
+      'journal:j-1',
+      '${kOldTrackerRefPrefix}e-1',
+      '${kOldTrackerPlanRefPrefix}p-1',
+      'gratitude:2026-12-02',
+      'brain:mood:2026-12-02',
+      'brain:onb:disease:0',
+      'brainevent:ev-1',
+      'reminder:rm-1',
+      'stock:Magnezyum',
+      'archive:day:2025-03-05',
+      '8d1f6a3e-uuid-of-a-record',
+      for (final part in kOldBoxParts) '$kOldBoxRefPrefix$part:x-1',
+      for (final table in kOldSearchedTables) 'table:$table:x-1',
+      'memory:',
+      'people',
+      '',
+    ]) {
+      expect(searchHitPlace(ref), isNull, reason: ref);
+    }
   });
 }

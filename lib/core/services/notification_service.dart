@@ -135,9 +135,10 @@ class NotificationService {
     _apply((list) => list.add(reminder));
   }
 
-  static void removeReminder(String id) {
-    _apply((list) => list.removeWhere((r) => r.id == id));
-  }
+  /// Ends when the write is over, also when it failed (the reminder stands
+  /// again then).
+  static Future<void> removeReminder(String id) =>
+      _apply((list) => list.removeWhere((r) => r.id == id));
 
   static void toggleReminder(String id, bool enabled) {
     _apply((list) {
