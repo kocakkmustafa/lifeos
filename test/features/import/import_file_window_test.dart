@@ -4,11 +4,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-// ignore: depend_on_referenced_packages
+// ignore: depend_on_referenced_packages, the plugin class of the phone is the thing under test
 import 'package:file_selector_android/file_selector_android.dart';
-// ignore: depend_on_referenced_packages
+// ignore: depend_on_referenced_packages, the plugin class of the phone is the thing under test
 import 'package:file_selector_ios/file_selector_ios.dart';
-// ignore: depend_on_referenced_packages
+// ignore: depend_on_referenced_packages, the plugin class of the phone is the thing under test
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
