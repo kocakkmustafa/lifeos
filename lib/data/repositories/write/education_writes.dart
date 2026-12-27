@@ -75,32 +75,51 @@ class EducationWrites {
   static CoursesCompanion _keepCreated(CourseData e, CoursesCompanion row) =>
       row.copyWith(createdAt: Value(e.createdAt));
 
-  /// Writes [change] over the owner's course [id].
-  Future<bool> updateCourse(
+  /// Marks the owner's course [id] deleted with its sessions and its row of
+  /// the weekly plan: one record, one write, so one undo brings all of it
+  /// back ([onJournal] gets its journal row). A session left behind would
+  /// stand on the screens without a name.
+  Future<bool> deleteCourse(
     OwnerAtWrite owner,
     String id,
-    CoursesCompanion change, {
-    WriteOp op = WriteOp.update,
+    DateTime now, {
+    void Function(String journalId)? onJournal,
   }) => ownedOnly(
     ownedGateWrite<void>(
       _db,
-      kind: Kinds042.course,
-      op: op,
+      kind: Kinds042.studyCourseStart,
+      op: WriteOp.delete,
       recordId: id,
       owner: owner,
+      onJournal: onJournal,
       body: () async {
         final n =
-            await (updateOf(_db, owner, _db.courses)
-                  ..where((t) => t.id.equals(id) & owner.owns(_db.courses)))
-                .write(change);
+            await (updateOf(
+              _db,
+              owner,
+              _db.courses,
+            )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).write(
+              CoursesCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+            );
         if (n != 1) throw const NotOwnedRecord();
-        if (op != WriteOp.delete) return;
-        // L2-094: with the course its sessions leave every screen; the words
-        // kept with them may not stay behind.
-        await (updateOf(_db, owner, _db.studyDailyLogs)..where(
-              (t) => t.courseId.equals(id) & owner.owns(_db.studyDailyLogs),
-            ))
-            .write(const StudyDailyLogsCompanion(note: Value(null)));
+        await (updateOf(
+          _db,
+          owner,
+          _db.studyDailyLogs,
+        )..where((t) => t.courseId.equals(id) & t.deletedAt.isNull())).write(
+          StudyDailyLogsCompanion(
+            note: const Value(null),
+            deletedAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+        await (updateOf(
+          _db,
+          owner,
+          _db.studyPrograms,
+        )..where((t) => t.courseId.equals(id) & t.deletedAt.isNull())).write(
+          StudyProgramsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+        );
       },
     ),
   );

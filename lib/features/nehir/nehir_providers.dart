@@ -13,6 +13,7 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
+import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
 class NehirSeciliGun extends Notifier<DateTime> {
@@ -27,6 +28,9 @@ class NehirSeciliGun extends Notifier<DateTime> {
     _gun.choose(g, current: ref.read(appDayProvider));
     state = g;
   }
+
+  /// Elle en son seçilen gün (gün dönümünde kendiliğinden gelinen değil).
+  DateTime? get secilen => _gun.picked;
 }
 
 /// Yalnız tarih; varsayılan bugün.
@@ -64,6 +68,11 @@ final nehirIndeksProvider = FutureProvider.autoDispose<NehirIndeks>((
   ref,
 ) async {
   ref.watch(financeOwnerEpochProvider);
+  // Silinen kaydın cümlesi nehirde kalmaz.
+  CaptureSentences.changes.addListener(ref.invalidateSelf);
+  ref.onDispose(
+    () => CaptureSentences.changes.removeListener(ref.invalidateSelf),
+  );
   final repo = ref.watch(routineRepositoryProvider);
   final rutinler = await ref.watch(activeRoutinesProvider.future);
   final tamamlanan = <String, Set<String>>{};

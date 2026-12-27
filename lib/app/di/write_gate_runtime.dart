@@ -56,6 +56,7 @@ import 'package:lifeos/app/di/story_origin_binding.dart';
 import 'package:lifeos/app/di/story_strip_binding.dart';
 import 'package:lifeos/app/di/story_suggestions_binding.dart';
 import 'package:lifeos/features/story/story_origin_line.dart';
+import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/features/story/story_strip_assembly.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
@@ -317,6 +318,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
       '${r.skipTypes.isEmpty ? '' : ' (${r.skipTypes.join(',')})'} '
       'purgeFailed=${r.purgeFailed}',
     );
+    // L2-080: the sentences of records deleted without them (never throws).
+    await CaptureSentences(db).sweep();
     return r;
   } catch (e) {
     // Yalnız tür adı: değer, kimlik ya da ileti yok.

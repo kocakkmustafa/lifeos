@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/category_providers.dart';
@@ -23,13 +24,40 @@ class QuickAddRowState {
   final bool boolValue;
   final String? error;
 
+  /// When what stands in the row was begun; null while nothing does. It lives
+  /// here and not in the screen, because the row outlives the screen.
+  final DateTime? begunAt;
+
   const QuickAddRowState({
     required this.value,
     required this.note,
     required this.showNote,
     required this.boolValue,
     required this.error,
+    this.begunAt,
   });
+
+  bool get filled =>
+      boolValue || value.trim().isNotEmpty || note.trim().isNotEmpty;
+
+  /// The moment the row is stored under: a row begun on an earlier day keeps
+  /// its day, every other one is of [now].
+  DateTime entryTime(DateTime now) {
+    final begun = begunAt;
+    return begun != null && AppDay.dayOf(begun).isBefore(AppDay.dayOf(now))
+        ? begun
+        : now;
+  }
+
+  /// This row, begun at [now] unless it was begun before.
+  QuickAddRowState begun(DateTime now) => QuickAddRowState(
+    value: value,
+    note: note,
+    showNote: showNote,
+    boolValue: boolValue,
+    error: error,
+    begunAt: filled ? begunAt ?? now : null,
+  );
 
   QuickAddRowState copyWith({
     String? value,
@@ -44,6 +72,7 @@ class QuickAddRowState {
       showNote: showNote ?? this.showNote,
       boolValue: boolValue ?? this.boolValue,
       error: error,
+      begunAt: begunAt,
     );
   }
 }
@@ -113,51 +142,45 @@ class QuickAddController extends Notifier<QuickAddState> {
     return QuickAddState(rows: Map<String, QuickAddRowState>.from(_rows));
   }
 
+  void _put(String id, QuickAddRowState row) {
+    _rows[id] = row.begun(ref.read(dayClockProvider)());
+    state = state.copyWith(rows: Map<String, QuickAddRowState>.from(_rows));
+  }
+
   void updateValue(String id, String value) {
     final row = _rows[id];
     if (row == null) return;
-    _rows[id] = row.copyWith(value: value, error: null);
-    state = state.copyWith(rows: Map<String, QuickAddRowState>.from(_rows));
+    _put(id, row.copyWith(value: value, error: null));
   }
 
   void updateNote(String id, String note) {
     final row = _rows[id];
     if (row == null) return;
-    _rows[id] = row.copyWith(note: note);
-    state = state.copyWith(rows: Map<String, QuickAddRowState>.from(_rows));
+    _put(id, row.copyWith(note: note));
   }
 
   void toggleNote(String id) {
     final row = _rows[id];
     if (row == null) return;
-    _rows[id] = row.copyWith(showNote: !row.showNote);
-    state = state.copyWith(rows: Map<String, QuickAddRowState>.from(_rows));
+    _put(id, row.copyWith(showNote: !row.showNote));
   }
 
   void setBool(String id, bool value) {
     final row = _rows[id];
     if (row == null) return;
-    _rows[id] = row.copyWith(boolValue: value, error: null);
-    state = state.copyWith(rows: Map<String, QuickAddRowState>.from(_rows));
+    _put(id, row.copyWith(boolValue: value, error: null));
   }
 
   void clearRow(String id) {
     final row = _rows[id];
     if (row == null) return;
-    _rows[id] = row.copyWith(
-      value: '',
-      note: '',
-      error: null,
-      boolValue: false,
-    );
-    state = state.copyWith(rows: Map<String, QuickAddRowState>.from(_rows));
+    _put(id, row.copyWith(value: '', note: '', error: null, boolValue: false));
   }
 
   void setError(String id, String message) {
     final row = _rows[id];
     if (row == null) return;
-    _rows[id] = row.copyWith(error: message);
-    state = state.copyWith(rows: Map<String, QuickAddRowState>.from(_rows));
+    _put(id, row.copyWith(error: message));
   }
 
   Future<QuickAddResult> addOne({
@@ -236,6 +259,8 @@ class QuickAddController extends Notifier<QuickAddState> {
     return QuickAddResult(entryId: id, error: null);
   }
 
+  /// Stores every filled row: under [date] (now), or under the day before if
+  /// the row was begun there.
   Future<QuickAddBatchResult> addAll({
     required List<Tracker> trackers,
     required DateTime date,
@@ -249,7 +274,7 @@ class QuickAddController extends Notifier<QuickAddState> {
           ? row.boolValue
           : row.value.trim().isNotEmpty;
       if (!hasValue && row.note.trim().isEmpty) continue;
-      final result = await addOne(tracker: tracker, date: date);
+      final result = await addOne(tracker: tracker, date: row.entryTime(date));
       if (result.writeFailed) {
         return QuickAddBatchResult(
           entryIds: added,

@@ -16812,12 +16812,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'La devise ne correspond pas à votre profil ; rien n’a été enregistré.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Devise non reconnue (prises en charge : TRY, USD, EUR) ; rien ne sera enregistré. Modifiez le texte avec Corriger.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Devise non reconnue (prises en charge : TRY, USD, EUR) ; rien ne sera enregistré. Modifiez le texte avec $button.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Votre texte indique $textCode, votre profil est en $profileCode ; rien n’est enregistré sans changer l’unité. Modifiez le montant ou le texte avec Corriger.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'Votre texte indique $textCode, votre profil est en $profileCode ; rien n’est enregistré sans changer l’unité. Modifiez le montant ou le texte avec $button.';
   }
 
   @override

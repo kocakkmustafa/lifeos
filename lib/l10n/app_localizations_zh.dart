@@ -15903,11 +15903,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirCurrencyMismatch => '货币与你的个人资料不一致，没有保存任何内容。';
 
   @override
-  String get nehirCurrencyUnclear => '无法识别货币（支持：TRY、USD、EUR），不会保存。请用“修改”更改文字。';
+  String nehirCurrencyUnclear(String button) {
+    return '无法识别货币（支持：TRY、USD、EUR），不会保存。请用“$button”更改文字。';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return '文字中是 $textCode，你的资料是 $profileCode；不更改单位就不会保存。请用“修改”更改金额或文字。';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return '文字中是 $textCode，你的资料是 $profileCode；不更改单位就不会保存。请用“$button”更改金额或文字。';
   }
 
   @override
@@ -35358,11 +35364,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirCurrencyMismatch => '货币与你的个人资料不一致，没有保存任何内容。';
 
   @override
-  String get nehirCurrencyUnclear => '无法识别货币（支持：TRY、USD、EUR），不会保存。请用“修改”更改文字。';
+  String nehirCurrencyUnclear(String button) {
+    return '无法识别货币（支持：TRY、USD、EUR），不会保存。请用“$button”更改文字。';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return '文字中是 $textCode，你的资料是 $profileCode；不更改单位就不会保存。请用“修改”更改金额或文字。';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return '文字中是 $textCode，你的资料是 $profileCode；不更改单位就不会保存。请用“$button”更改金额或文字。';
   }
 
   @override

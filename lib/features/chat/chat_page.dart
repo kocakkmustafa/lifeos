@@ -1461,10 +1461,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     }
     final aiOff = aiAsync.hasValue && !aiOn;
-    return Scaffold(
-      backgroundColor: p.bgPrimary,
-      resizeToAvoidBottomInset: true,
-      body: AuroraBackdrop(
+    return _aboveKeyboard(
+      context,
+      color: p.bgPrimary,
+      child: AuroraBackdrop(
         child: LifeGlass(
           level: GlassLevel.sheet,
           borderRadius: BorderRadius.zero,
@@ -1477,8 +1477,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 // Desk 19 D: the strip shares the room between the header
                 // and the composer (what the keyboard leaves), never more.
                 Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, room) => Column(
+                  child: _aboveComposer(
+                    (context, room) => Column(
                       children: [
                         Expanded(child: _messages(context, s)),
                         if (_strip case final strip?)

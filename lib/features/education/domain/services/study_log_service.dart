@@ -173,7 +173,8 @@ class StudyLogService {
     return out;
   }
 
-  /// Kurs → toplam dakika (analitiğin "konu dağılımı" bölümü).
+  /// Kurs adı → toplam dakika (analitiğin "konu dağılımı" bölümü). Kursu
+  /// silinmiş oturumların adı boştur; ekran ona `eduSessionName` der.
   Future<Map<String, int>> minutesByCourse(DateTime start, DateTime end) async {
     final logs = await logsBetween(start, end);
     final courses = await (_db.selectOwn(
@@ -182,7 +183,7 @@ class StudyLogService {
     final nameById = {for (final c in courses) c.id: c.name};
     final out = <String, int>{};
     for (final l in logs) {
-      final name = nameById[l.courseId] ?? l.courseId;
+      final name = nameById[l.courseId] ?? '';
       out[name] = (out[name] ?? 0) + l.minutesStudied;
     }
     return out;

@@ -56,12 +56,18 @@ class NehirB {
   String get savedDuplicate => l.nehirSavedDuplicate;
   String get rejectedWrite => l.nehirRejectedWrite;
   String get currencyMismatch => l.nehirCurrencyMismatch;
-  String get currencyUnclear => l.nehirCurrencyUnclear;
+
+  /// [dugme]: iletinin yanında duran düğmenin kendi yazısı; yoksa [fix].
+  String currencyUnclear({String? dugme}) =>
+      l.nehirCurrencyUnclear(dugme ?? fix);
 
   /// [metinKodu]: kullanıcı metnindeki birim (TRY/USD/EUR); [profilKodu]:
   /// profilin para birimi. Tutar dönüştürülmez; eyleme dönük metin.
-  String currencyMismatchDetail(String metinKodu, String profilKodu) =>
-      l.nehirCurrencyMismatchDetail(metinKodu, profilKodu);
+  String currencyMismatchDetail(
+    String metinKodu,
+    String profilKodu, {
+    String? dugme,
+  }) => l.nehirCurrencyMismatchDetail(metinKodu, profilKodu, dugme ?? fix);
 
   /// Aday birimi (tl/usd/eur) → ISO kodu; bilinmeyen null.
   static String? unitCode(String? unit) =>

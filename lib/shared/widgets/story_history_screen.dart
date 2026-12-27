@@ -18,6 +18,7 @@ import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 import 'package:lifeos/shared/widgets/correction_learning_ui.dart';
 import 'package:lifeos/shared/widgets/story_history_form.dart';
 import 'package:lifeos/shared/widgets/story_history_values.dart';
@@ -185,6 +186,9 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(text),
+        // One with an action would stay until it is touched.
+        persist: false,
+        duration: undoBarTime(context),
         action: !undo && r.written && jid != null
             ? SnackBarAction(label: s.stripUndo, onPressed: () => _undo(jid))
             : null,

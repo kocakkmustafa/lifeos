@@ -75,6 +75,7 @@ class WeeklySubjectProgress {
     required this.plannedMinutes,
   });
 
+  /// Boş: kursu silinmiş (ekran `eduSessionName` der).
   final String name;
   final int actualMinutes;
   final int plannedMinutes;
@@ -129,11 +130,14 @@ final weeklyReviewStatsProvider = FutureProvider<WeeklyReviewStats>((
 
   final names = <String>{
     ...actualByName.keys,
-    ...plan.keys.map((id) => nameById[id] ?? id),
+    for (final id in plan.keys) ?nameById[id],
   };
   final plannedByName = <String, int>{};
   plan.forEach((id, mins) {
-    final name = nameById[id] ?? id;
+    // The goal of a course that is gone is on no screen to change or remove,
+    // so it is not held against the week.
+    final name = nameById[id];
+    if (name == null) return;
     plannedByName[name] = (plannedByName[name] ?? 0) + mins;
   });
 

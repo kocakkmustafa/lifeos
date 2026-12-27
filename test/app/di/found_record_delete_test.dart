@@ -1282,6 +1282,41 @@ void main() {
     expect(await h.db.select(h.db.financeTransactions).get(), hasLength(2));
   });
 
+  test('told as a guest and moved into the account since: the words go with '
+      'the entry and with the mood', () async {
+    final account = ScopeService.currentUserId();
+    ScopeService.setCurrentUserId(null);
+    await tell('250 ml su içtim');
+    await tell('ruh halim 4');
+    final repo = container.read(brainServiceProvider).repo;
+    final mood = (await repo.cellById('mood:$dayKey'))!;
+    final box = Hive.box<Map>('health_daily_entries');
+    final id = container.read(healthEntriesProvider(day)).single.id;
+    final entry = box.get('${scope()}::$id')!;
+    // What the first account's claim does.
+    await box.delete('${scope()}::$id');
+    await repo.removeCell(mood.id);
+    ScopeService.setCurrentUserId(account);
+    await box.put('${scope()}::$id', entry);
+    await container
+        .read(brainServiceProvider)
+        .repo
+        .upsertCell(
+          mood.copyWith(
+            data: {...mood.data}..remove(BrainCellOwnership.ownerKey),
+          ),
+        );
+    expect(await h.db.select(h.db.captureCandidates).get(), hasLength(2));
+    for (final ref in ['health:$id', 'brain:mood:$dayKey']) {
+      index().drop();
+      expect(
+        await deletes().delete(await open(ref), owner: owner()),
+        FoundDeleteResult.deleted,
+      );
+    }
+    expect(await h.db.select(h.db.captureCandidates).get(), isEmpty);
+  });
+
   test('gratitude lines of an older form do not come back', () async {
     await HiveService.writeAppMeta({HealthEntryStore.adoptedByKey: 'user-a'});
     await const GratitudeJournalStore().writeDay(dayKey, ['güneş', '', '']);

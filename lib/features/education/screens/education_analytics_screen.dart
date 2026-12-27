@@ -137,7 +137,7 @@ class EducationAnalyticsScreen extends ConsumerWidget {
                       for (var i = 0; i < stats.byCourse.length; i++)
                         _SubjectRow(
                           s: s,
-                          name: stats.byCourse[i].name,
+                          name: s.eduSessionName(stats.byCourse[i].name),
                           minutes: stats.byCourse[i].minutes,
                           share: subjectTotal <= 0
                               ? 0

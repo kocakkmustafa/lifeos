@@ -6905,11 +6905,14 @@
   "nehirSavedDuplicate": "यह रिकॉर्ड पहले से था; दोबारा नहीं लिखा गया।",
   "nehirRejectedWrite": "सहेजा नहीं जा सका (मान अमान्य है)। कुछ भी सहेजा नहीं गया।",
   "nehirCurrencyMismatch": "मुद्रा आपकी प्रोफ़ाइल से मेल नहीं खाती; कुछ भी सहेजा नहीं गया।",
-  "nehirCurrencyUnclear": "मुद्रा समझ नहीं आई (समर्थित: TRY, USD, EUR); इसे सहेजा नहीं जाएगा। सुधारें से टेक्स्ट बदलें।",
-  "nehirCurrencyMismatchDetail": "आपके टेक्स्ट में {textCode} है, प्रोफ़ाइल में {profileCode}; इकाई बदले बिना इसे सहेजा नहीं जाएगा। सुधारें से राशि या टेक्स्ट बदलें।",
+  "nehirCurrencyUnclear": "मुद्रा समझ नहीं आई (समर्थित: TRY, USD, EUR); इसे सहेजा नहीं जाएगा। {button} से टेक्स्ट बदलें।",
+  "nehirCurrencyMismatchDetail": "आपके टेक्स्ट में {textCode} है, प्रोफ़ाइल में {profileCode}; इकाई बदले बिना इसे सहेजा नहीं जाएगा। {button} से राशि या टेक्स्ट बदलें।",
   "@nehirCurrencyMismatchDetail": {
     "placeholders": {
       "textCode": {
+        "type": "String"
+      },
+      "button": {
         "type": "String"
       },
       "profileCode": {

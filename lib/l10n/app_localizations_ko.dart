@@ -16143,12 +16143,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nehirCurrencyMismatch => '통화가 프로필과 달라요. 아무것도 저장되지 않았어요.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      '통화를 알 수 없어요(지원: TRY, USD, EUR). 저장되지 않아요. 수정에서 텍스트를 바꾸세요.';
+  String nehirCurrencyUnclear(String button) {
+    return '통화를 알 수 없어요(지원: TRY, USD, EUR). 저장되지 않아요. $button에서 텍스트를 바꾸세요.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return '텍스트는 $textCode, 프로필은 $profileCode예요. 단위를 바꾸지 않으면 저장되지 않아요. 수정에서 금액이나 텍스트를 바꾸세요.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return '텍스트는 $textCode, 프로필은 $profileCode예요. 단위를 바꾸지 않으면 저장되지 않아요. $button에서 금액이나 텍스트를 바꾸세요.';
   }
 
   @override

@@ -306,7 +306,7 @@ class StudyStoryWrites {
 
   /// The course the app made that goes with its last standing session
   /// [logId]. Null while something else stands on it, or when the person
-  /// made it (its id is random, never derived) or changed it since.
+  /// made it (its id is not the one derived from the session) or changed it since.
   Future<String?> courseMadeBy(OwnerAtWrite owner, String logId) async {
     final standing = await standingSession(owner, logId);
     if (standing == null) return null;

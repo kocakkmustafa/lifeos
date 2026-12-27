@@ -6905,11 +6905,14 @@
   "nehirSavedDuplicate": "هذا السجل موجود مسبقًا؛ لم تتم كتابته مرة أخرى.",
   "nehirRejectedWrite": "تعذّر الحفظ (قيمة غير صالحة). لم يُحفظ شيء.",
   "nehirCurrencyMismatch": "العملة لا تطابق ملفك الشخصي؛ لم يُحفظ شيء.",
-  "nehirCurrencyUnclear": "لم يتم التعرف على العملة (المدعومة: TRY وUSD وEUR)؛ لن يُحفظ. استخدم تصحيح لتغيير النص.",
-  "nehirCurrencyMismatchDetail": "نصك يذكر {textCode} وملفك الشخصي {profileCode}؛ لن يُحفظ ما لم تتغير الوحدة. استخدم تصحيح لتغيير المبلغ أو النص.",
+  "nehirCurrencyUnclear": "لم يتم التعرف على العملة (المدعومة: TRY وUSD وEUR)؛ لن يُحفظ. استخدم {button} لتغيير النص.",
+  "nehirCurrencyMismatchDetail": "نصك يذكر {textCode} وملفك الشخصي {profileCode}؛ لن يُحفظ ما لم تتغير الوحدة. استخدم {button} لتغيير المبلغ أو النص.",
   "@nehirCurrencyMismatchDetail": {
     "placeholders": {
       "textCode": {
+        "type": "String"
+      },
+      "button": {
         "type": "String"
       },
       "profileCode": {

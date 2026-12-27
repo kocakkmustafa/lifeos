@@ -16736,12 +16736,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'A moeda não corresponde ao seu perfil; nada foi salvo.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Moeda não reconhecida (compatíveis: TRY, USD, EUR); não será salvo. Use Corrigir para alterar o texto.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Moeda não reconhecida (compatíveis: TRY, USD, EUR); não será salvo. Use $button para alterar o texto.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Seu texto diz $textCode e seu perfil usa $profileCode; não é salvo sem trocar a unidade. Use Corrigir para alterar o valor ou o texto.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'Seu texto diz $textCode e seu perfil usa $profileCode; não é salvo sem trocar a unidade. Use $button para alterar o valor ou o texto.';
   }
 
   @override
@@ -37241,12 +37246,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'A moeda não corresponde ao seu perfil; nada foi salvo.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Moeda não reconhecida (compatíveis: TRY, USD, EUR); não será salvo. Use Corrigir para alterar o texto.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Moeda não reconhecida (compatíveis: TRY, USD, EUR); não será salvo. Use $button para alterar o texto.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Seu texto diz $textCode e seu perfil usa $profileCode; não é salvo sem trocar a unidade. Use Corrigir para alterar o valor ou o texto.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'Seu texto diz $textCode e seu perfil usa $profileCode; não é salvo sem trocar a unidade. Use $button para alterar o valor ou o texto.';
   }
 
   @override
