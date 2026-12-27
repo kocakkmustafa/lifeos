@@ -5,10 +5,10 @@ Yeni Supabase projesi açılmaz (K-39; ek ücret), canlı bağlantı bilgisi kul
 
 ## Kurulum (tek komut)
 
-Ağır iştir; ağır iş sırasıyla koşulur:
+Ağır iştir (dakikalar, birkaç GB); yanında başka ağır iş koşulmaz:
 
 ```
-python3 <kök>/holding/bin/yula-is.py agir -- bash supabase/local/lifeos-local-stack.sh up
+bash supabase/local/lifeos-local-stack.sh up
 ```
 
 `up` sırasıyla: `supabase/config.toml`'u denetler (dosya depoda izlenir ve tek kaynaktır; betik onu üretmez

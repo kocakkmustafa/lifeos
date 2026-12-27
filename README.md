@@ -149,6 +149,8 @@ Architectural rules are enforced in CI by `tool/architecture_check.sh`
 - Android Studio with JDK 25, SDK 37 and the NDK named in
   `android/app/build.gradle.kts` (Android builds; the app runs from SDK 26)
 - Python 3.12 or newer, for the scripts under `tool/`
+- For the local gate (`tool/ci_local.sh`): ripgrep and Node, without which it fails;
+  gitleaks, osv-scanner and cargo-deny, without which it is incomplete
 - Only for work on the server: PostgreSQL 17 or newer (`initdb` and `psql`), Deno,
   the Supabase CLI and Docker (`supabase/local/README.md`)
 

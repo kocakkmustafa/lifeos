@@ -6,6 +6,13 @@ Script: `supabase/ops/end_sessions.py`. Proof on the local stack: `bash supabase
 The script has no default target. `--target local` runs on the local stack. With the reference of a hosted
 project it only prints the SQL for that project's SQL editor; it never connects to one and reads no key.
 
+```bash
+python3 -I supabase/ops/end_sessions.py count --account <user id> --target <reference>   # paste what it prints
+```
+
+The reference is the part of the project's address before `.supabase.co`. The user id:
+`select id from auth.users where lower(email) = lower('...');`
+
 ## What stops, and when
 
 | What is out there | After `end` | With the guard on |
@@ -34,7 +41,8 @@ the app uses neither.
   the sessions.
 - **A leaked service key**: it does not need a session. Make a new one, move the functions to it, delete the old one.
   The legacy service key is itself a signed token: disable the legacy keys, then revoke the legacy signing secret.
-- **A known password**: whoever knows it signs in again. The person has to set a new one.
+- **A known password**: whoever knows it signs in again. The person has to set a new one: "When the
+  password is known" below.
 - Data that was already read stays read.
 - **An assistant program that is itself the problem**: `end` cuts its accesses, but people can allow it again. Set
   `disabled_at` of its row in `mcp_private.clients`.
@@ -55,6 +63,13 @@ the app uses neither.
 6. Wait for the token life plus five minutes, counted from the second `at`.
 7. `guard-off`. Check that a signed-in app still syncs.
 8. Ten minutes later: `guard-clean`.
+
+### When the password is known
+
+1. Do the steps above at once, up to the second `end`; do not wait for the person.
+2. Then the person asks for a new password in the app ("Forgot my password") and sets it. Not earlier: `end` also
+   kills the mail that is on its way. If somebody else reads their mailbox, the mailbox comes first.
+3. When they say it is done: `end` once more, because the old password worked until then. They sign in again.
 
 ## The way back
 

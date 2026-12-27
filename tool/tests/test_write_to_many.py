@@ -4,6 +4,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import re
 import smtplib
 import tempfile
 import unittest
@@ -204,6 +205,17 @@ class WriteToMany(unittest.TestCase):
                          "--log", str(self.log), "--send"], ask=lambda _: "1", password=lambda _: "x")
         self.assertEqual(rc, 1)
         self.assertNotIn("lab.example", out.getvalue() + err.getvalue())
+
+
+class HandoverPage(unittest.TestCase):
+    def test_the_deletion_by_hand_takes_every_step_of_the_function_in_its_order(self):
+        page = (ROOT / "docs/HANDOVER.md").read_text(encoding="utf-8")
+        block = re.search(r"foreach step in array array\[(.*?)\]", page, re.S).group(1)
+        code = (ROOT / "supabase/functions/delete-account/deletion_contract.ts").read_text(encoding="utf-8")
+        steps = re.findall(r'label:\s*"([a-z-]+)"', code)
+        self.assertGreater(len(steps), 5)
+        self.assertEqual(re.findall(r"'([a-z-]+)'", block), steps)
+        self.assertIn(f"tables_processed = {len(steps)}\n", page)
 
 
 if __name__ == "__main__":
