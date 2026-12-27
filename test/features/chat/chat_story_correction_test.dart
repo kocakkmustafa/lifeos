@@ -239,7 +239,9 @@ void main() {
         ('ar', 'إيجار', 'عدل إيجارها إلى 900 دولار', true),
         ('ar', 'قهوة', 'عدل القهوجي إلى 3 دولار', false),
         ('it', 'gelato', 'cambia i gelati a 3 dollari', true),
-        ('it', 'palestra', 'cambia le palestre a 30 dollari', true),
+        // The last letter alone can make it another thing.
+        ('it', 'pesca', 'cambia il pesce a 8 dollari', false),
+        ('it', 'pasta', 'cambia le paste a 8 dollari', false),
         ('it', 'caffè', 'cambia la caffettiera a 30 dollari', false),
         ('es', 'pan dulce', 'cambia los panes dulces a 3 dólares', true),
         ('es', 'lápiz', 'cambia los lápices a 3 dólares', true),

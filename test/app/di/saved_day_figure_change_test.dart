@@ -19,6 +19,7 @@ import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
 import 'package:lifeos/features/brain/story_day_cells.dart'
     show kAiChatEntrySource;
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
+import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
@@ -266,6 +267,62 @@ void main() {
       expect(await week(), 500);
     });
   }
+
+  test('the first water of a new person is in the row too: it stands again '
+      'when a later one of the journal goes, and an entry by hand of the same '
+      'number never moves it', () async {
+    await c.read(onboardingV2SeederProvider).logFirstWater(cups: 2);
+    final first = entry(TrackerTypes.hydrationMl);
+    expect(first.source, 'onboarding_v2');
+    final change = c.read(savedDayEntryChangeProvider);
+    List<DailyEntry> all() =>
+        c.read(dailyEntryRepositoryProvider).listEntriesByDate(today);
+    await tell({'water_ml': 200});
+    expect((await row()).waterMl, 200);
+    await change.delete(all().singleWhere((e) => e.value == 200));
+    expect((await row()).waterMl, 500);
+
+    await c
+        .read(healthEntriesProvider(today).notifier)
+        .addEntry(
+          DailyEntry(
+            date: today,
+            trackerType: TrackerTypes.hydrationMl,
+            value: 500,
+            unit: 'ml',
+          ),
+        );
+    final byHand = all().singleWhere((e) => e.id != first.id);
+    final r = await change.correct(byHand, 300);
+    expect(r.change, RecordChange.done);
+    expect((await row()).waterMl, 500);
+    expect(await r.undo!(), RecordChange.done);
+    await change.delete(byHand);
+    expect((await row()).waterMl, 500);
+    await change.delete(first);
+    expect((await row()).waterMl, 0);
+  });
+
+  test('an entry by hand of the number the row holds from a sentence that is '
+      'gone does not move the row', () async {
+    await c
+        .read(healthEntriesProvider(today).notifier)
+        .addEntry(
+          DailyEntry(
+            date: today,
+            trackerType: TrackerTypes.hydrationMl,
+            value: 500,
+            unit: 'ml',
+          ),
+        );
+    final byHand = entry(TrackerTypes.hydrationMl);
+    await tell({'calories': 600});
+    await (h.db.update(
+      h.db.healthDailyLogs,
+    )).write(const HealthDailyLogsCompanion(waterMl: Value(500)));
+    await c.read(savedDayEntryChangeProvider).correct(byHand, 300);
+    expect((await row()).waterMl, 500);
+  });
 
   test('two entries of one number: the copy stays for the other', () async {
     await tell({'water_ml': 500});

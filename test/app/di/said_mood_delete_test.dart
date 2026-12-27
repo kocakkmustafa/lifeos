@@ -26,6 +26,7 @@ import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
+import 'package:lifeos/features/chat/chat_story_refresh.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart'
     show MoodLevel;
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -310,6 +311,27 @@ void main() {
     expect(await store.session.index.size(), 1);
     await remove('del');
     expect(await store.session.index.size(), 0);
+  });
+
+  test('after a deletion the mood of today is read again: the check-in, not '
+      'the said mood that is gone', () async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final c = ProviderContainer(
+      overrides: [brainStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(c.dispose);
+    Future<int?> card() async => (await c.read(moodTodayProvider.future))?.mood;
+    Future<List<int>> list() async => [
+      for (final m in await c.read(moodHistoryProvider.future)) m.mood,
+    ];
+    void told() => refreshStoryAreas(c.invalidate, () {});
+    await screen().submit(MoodEntry(mood: 4, energy: 3, date: today));
+    expect((await card(), await list()), (4, [4]));
+    await screen().submit(MoodEntry(mood: 3, energy: 3, date: today));
+    told();
+    expect(await card(), 3);
+    expect(await list(), [3]);
   });
 
   group('the mood section of the health screen reads the day\'s mood', () {

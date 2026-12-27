@@ -52,6 +52,10 @@ class SavedDayEntryChange {
   final HealthEntryWrites _writes;
   static const _uuid = Uuid();
 
+  /// The sources whose water is written into the day's row as well: the
+  /// journal, and the first water of a new person.
+  static const _inRow = {kAiChatEntrySource, 'onboarding_v2'};
+
   static EraseKind? _kindOf(DailyEntry e) => switch (e.trackerType) {
     TrackerTypes.hydrationMl => EraseKind.water,
     TrackerTypes.sleepTstMin => EraseKind.sleep,
@@ -120,8 +124,8 @@ class SavedDayEntryChange {
 
   /// The number of the day's health row that is the copy of [e] (it equals
   /// [was]) becomes [value]; a deleted one gives way to the newest entry that
-  /// stays; of water only to one of the journal, since what is entered by hand
-  /// is never in the row. The last night of a day takes the row's night along
+  /// stays; of water only the entries [_inRow] count, since what is entered by
+  /// hand is never in the row. The last night of a day takes the row's night along
   /// whatever it says: the sleep screen would show it with nothing to open.
   /// Null when nothing was written.
   Future<_Copy?> _changeCopy(
@@ -134,9 +138,10 @@ class SavedDayEntryChange {
     if (gate == null || was is! num) return null;
     final sleep = _kindOf(e) == EraseKind.sleep;
     if (!sleep && _kindOf(e) != EraseKind.water) return null;
+    if (!sleep && !_inRow.contains(e.source)) return null;
     final others = [
       for (final x in await _eraser.othersOf(e))
-        if (sleep || x.source == kAiChatEntrySource) x,
+        if (sleep || _inRow.contains(x.source)) x,
     ];
     if (ScopeService.currentScope() != scope) return null;
     final per = sleep ? 60 : 1;

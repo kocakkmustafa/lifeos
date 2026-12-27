@@ -175,7 +175,7 @@ class RecordWords {
   static const _changed = <String, List<(String, String)>>{
     'ar': [('ة', 'ت')],
     'es': [('z', 'ces')],
-    'it': [('io', 'i'), ('o', 'i'), ('a', 'e'), ('e', 'i')],
+    'it': [('io', 'i'), ('o', 'i'), ('e', 'i')],
     'pt': [('ão', 'ões'), ('m', 'ns')],
   };
 
