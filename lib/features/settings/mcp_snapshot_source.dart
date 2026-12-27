@@ -7,7 +7,6 @@ import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
-import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/insight_series_source.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
