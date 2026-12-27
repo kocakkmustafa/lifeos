@@ -290,6 +290,7 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'syncRunAtEpochMs',
     'syncSeenChange',
     'syncSentVersions',
+    'syncOldCopiesTimed',
     'syncPullRefusals',
     'syncResyncBackup',
     // L2-026: "eski açık yedekler şimdilik kalsın" kararı ve zamanı. Kişinin

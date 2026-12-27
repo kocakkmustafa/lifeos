@@ -85,6 +85,11 @@ case "$step" in
     python3 -I supabase/local/load_shapes.py || load=$?
     [ "$load" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
     [ "$load" -eq 0 ] || rc=1
+    # L2-147: 1.000 ve 1.500 uydurma cihazla şifreli eşitleme (kendi geçici kümesi): son durumlar; süreler yalnız SENTETİK.
+    capacity=0
+    python3 -I supabase/local/sync_capacity.py || capacity=$?
+    [ "$capacity" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
+    [ "$capacity" -eq 0 ] || rc=1
     exit $rc
     ;;
 

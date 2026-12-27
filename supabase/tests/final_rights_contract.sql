@@ -83,6 +83,8 @@ function ops_private.encrypted_sync_count_usage() owner-rights
 function ops_private.encrypted_sync_recount() caller-rights
 function ops_private.encrypted_sync_usage_add(uuid,bigint,bigint,bigint,bigint,bigint,bigint) caller-rights
 function ops_private.measure(ops_private.rules) owner-rights
+function ops_private.plain_sync_remove(bigint,uuid,interval) caller-rights
+function ops_private.plain_sync_state() caller-rights
 function ops_private.rights_changed() owner-rights
 function ops_private.rights_now() owner-rights
 function ops_private.service_resume(text[],text) owner-rights
@@ -339,6 +341,7 @@ trigger trg_sync_root_claims_a_owner BEFORE INSERT ON public.sync_root_claims FO
 trigger trg_sync_root_claims_guard BEFORE INSERT OR UPDATE ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_guard()
 trigger usage_marks_follow_consent AFTER INSERT ON ai_gateway_private.consent_decisions FOR EACH ROW WHEN ((new.purpose = 'usage_count'::text)) EXECUTE FUNCTION ai_gateway_private.usage_marks_follow_consent()
 view ai_gateway_private.v_request_counters_by_plan
+view ops_private.plain_sync_rows
 view public.admin_health_summary service_role=r
 view public.v_subscribers_by_environment
 view public.v_tracker_daily_agg

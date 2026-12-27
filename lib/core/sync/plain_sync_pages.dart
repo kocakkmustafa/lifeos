@@ -5,12 +5,13 @@ Stream<Map<String, dynamic>> plainSyncPages(
   SupabaseClient client,
   String table,
   String userId,
-  void Function() checkCurrent,
-) async* {
+  void Function() checkCurrent, {
+  String columns = '*',
+}) async* {
   String? afterId;
   for (var page = 0; page < 1000; page++) {
     checkCurrent();
-    var query = client.from(table).select().eq('user_id', userId);
+    var query = client.from(table).select(columns).eq('user_id', userId);
     if (afterId != null) query = query.gt('id', afterId);
     final rows = await query
         .order('id', ascending: true)
@@ -37,3 +38,20 @@ Stream<Map<String, dynamic>> plainSyncPages(
   }
   throw StateError('Sync page budget exhausted before completion');
 }
+
+/// The ids of all rows of [userId] in the plain tables of records.
+Future<Set<String>> plainSyncIds(
+  SupabaseClient client,
+  String userId,
+  void Function() checkCurrent,
+) async => {
+  for (final table in const ['trackers', 'tracker_entries'])
+    await for (final row in plainSyncPages(
+      client,
+      table,
+      userId,
+      checkCurrent,
+      columns: 'id, user_id',
+    ))
+      row['id'] as String,
+};
