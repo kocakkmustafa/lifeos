@@ -154,8 +154,10 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
     domains: domains,
   ));
   // The account may have changed or the records may be erased by now: nothing
-  // of the old ones is shown or offered to the memory.
-  session.checkCurrent();
+  // of the old ones is shown or offered to the memory. Not an error, which
+  // would leave a reader of the old future waiting through the retries; the
+  // provider reads again for the new session.
+  if (!session.isCurrent) return BrainInsightsView.empty;
   // Hafıza türetmesi ekranı bekletmez; hata/yavaşlık içgörüyü etkilemez.
   unawaited(_syncMentorMemory(ref, session, scan.insights, domains));
   return BrainInsightsView(

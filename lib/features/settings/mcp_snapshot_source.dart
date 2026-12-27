@@ -56,9 +56,22 @@ final mcpPreviewProvider =
         // L2-175: every cell of any family is checked, before and after the
         // days are read, so one removed or added in between still counts.
         final repo = ref.read(brainRepositoryProvider);
+        final session = ref.read(brainSessionProvider);
         final before = await repo.queryCells();
         ref.invalidate(brainCrossMetricInsightsProvider);
-        final view = await ref.read(brainCrossMetricInsightsProvider.future);
+        // Listened to while it is read: without a listener a provider that
+        // has to begin again (account changed, records erased) never does,
+        // and the reader would wait for ever.
+        final reading = ref.listen(
+          brainCrossMetricInsightsProvider.future,
+          (_, _) {},
+        );
+        final BrainInsightsView view;
+        try {
+          view = await reading.read();
+        } finally {
+          reading.close();
+        }
         final cells = [...before, ...await repo.queryCells()];
         final routines = ref.read(routineRepositoryProvider);
         final excluded = await mcpPlatformHealthKinds(cells, (id) async {
@@ -103,6 +116,9 @@ final mcpPreviewProvider =
               k: ?kMcpKindArea[k] ?? mcpCategoryOfDomain(view.domains[k]),
           },
         );
+        // L2-222: the scan runs beside the screen, so the records may be
+        // erased or the account changed since they were read: no summary then.
+        session.checkCurrent();
         final kinds = ((all['metrics'] as Map?) ?? const {}).keys;
         final going = (summary['metrics'] as Map?) ?? const {};
         return (

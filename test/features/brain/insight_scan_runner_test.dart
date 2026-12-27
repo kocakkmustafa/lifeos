@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/domain/insights/insight_confidence.dart';
@@ -18,8 +19,10 @@ import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/insight_series_source.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/brain/insight_scan_runner.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/settings/mcp_snapshot_source.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 
@@ -109,6 +112,11 @@ class _Memory extends MemoryFactsService {
     syncs++;
     return 0;
   }
+}
+
+class _NoRoutines implements RoutineRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 /// A store with sixteen days of sleep and mood that move together.
@@ -242,6 +250,84 @@ void main() {
       // One sync, that of the new (empty) records.
       expect(memory.syncs, lessThanOrEqualTo(1));
     });
+  }
+
+  for (final change in ['account', 'erase']) {
+    for (final at in [1, 2]) {
+      test(
+        '$change during scan $at of the external summary: no summary',
+        () async {
+          ScopeService.setCurrentUserId('acct-a');
+          final store = await _store();
+          final now = DateTime.now();
+          for (final (kind, domain) in [
+            ('reading', LifeDomain.education),
+            ('screen_time', LifeDomain.life),
+          ]) {
+            for (var d = 0; d < 5; d++) {
+              final day = DateTime(now.year, now.month, now.day - d, 12);
+              await store.session.repository.upsertCell(
+                Cell(
+                  id: '$kind-$d',
+                  family: CellFamily.measurement,
+                  domain: domain,
+                  kind: kind,
+                  label: kind,
+                  occurredAt: day,
+                  recordedAt: day,
+                  provenance: Provenance.userStated,
+                  data: {'value': 10 + d, 'source': 'quick_capture'},
+                ),
+              );
+            }
+          }
+          final started = Completer<void>();
+          final gate = Completer<void>();
+          var runs = 0;
+          final c = ProviderContainer(
+            overrides: [
+              brainStoreProvider.overrideWithValue(store),
+              memoryFactsServiceProvider.overrideWithValue(_Memory()),
+              routineRepositoryProvider.overrideWithValue(_NoRoutines()),
+              mcpLocalizationsProvider.overrideWithValue(
+                lookupAppLocalizations(const Locale('en')),
+              ),
+              insightScanRunnerProvider.overrideWithValue((request) async {
+                if (++runs == at) {
+                  started.complete();
+                  await gate.future;
+                }
+                return scanInsightsHere(request);
+              }),
+            ],
+          );
+          addTearDown(c.dispose);
+          Object? result;
+          final done = c
+              .read(mcpPreviewProvider)({
+                McpCategory.education,
+                McpCategory.life,
+              }, 7)
+              .then<void>((p) => result = p, onError: (Object e) => result = e);
+          await started.future.timeout(
+            const Duration(seconds: 5),
+            onTimeout: () => fail('scan $at never began: $result'),
+          );
+          if (change == 'account') {
+            ScopeService.setCurrentUserId('acct-b');
+          } else {
+            await c.read(brainSessionProvider.notifier).erase();
+          }
+          gate.complete();
+          // It ends; the screen is not left waiting.
+          await done.timeout(
+            const Duration(seconds: 5),
+            onTimeout: () => fail('the summary never ended'),
+          );
+          expect(result, isA<BrainOperationCancelled>());
+        },
+      );
+    }
   }
 
   test(
