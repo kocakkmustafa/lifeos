@@ -28,8 +28,9 @@ Future<void> deleteWhenQuiet(
 /// A reader of the app that is still under way opens a box again while it is
 /// being closed: the first close then takes the lock file of the second box,
 /// and the second box would stay open into the next test, over a folder that
-/// is gone. This closes until no box comes back. Only a lock file that is
-/// already gone is no error.
+/// is gone. This closes three times with a short pause ([quiet]), which takes
+/// a box that came back meanwhile; one opened later than that is not seen.
+/// Only a lock file that is already gone is no error.
 Future<void> closeHiveWhenQuiet({
   Duration quiet = const Duration(milliseconds: 200),
 }) async {

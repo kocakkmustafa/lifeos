@@ -1,49 +1,47 @@
-// A box the app opens again while the test closes Hive must not stay open
-// into the next test, whose folder is another one.
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive_ce/hive.dart';
 
 import 'delete_when_quiet.dart';
 
-void main() {
-  late Directory folder;
-
-  setUp(() {
-    folder = Directory.systemTemp.createTempSync('lifeos_quiet_');
-    Hive.init(folder.path);
-  });
-  tearDown(() => deleteWhenQuiet(folder));
-
-  /// The box comes back in the moment it is taken off the list.
-  Future<void> reopenWhenGone() async {
-    while (Hive.isBoxOpen('late')) {
-      await Future<void>.delayed(Duration.zero);
+/// Writes files into [path] from another thread, as a closing database does.
+void _write(String path) {
+  final clock = Stopwatch()..start();
+  for (var i = 0; clock.elapsedMilliseconds < 700; i++) {
+    try {
+      File('$path/late_$i').writeAsBytesSync(const [1]);
+    } on FileSystemException {
+      return; // The folder is gone: nothing is left to write into.
     }
-    await Hive.openBox<dynamic>('late');
   }
+}
 
-  test('a box that comes back during the close is closed too', () async {
-    await Hive.openBox<dynamic>('late');
-    final late = reopenWhenGone();
-    await closeHiveWhenQuiet();
-    await late;
-    expect(Hive.isBoxOpen('late'), isFalse);
+void main() {
+  test('the folder goes although a writer is still at work', () async {
+    final folder = Directory.systemTemp.createTempSync('delete_when_quiet_');
+    final path = folder.path;
+    final writer = Isolate.run(() => _write(path));
+    while (folder.listSync().length < 50) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    await deleteWhenQuiet(folder);
+    await writer;
+    expect(folder.existsSync(), isFalse);
   });
 
-  test('a lock file that is gone is no error, a box is closed', () async {
-    await Hive.openBox<dynamic>('late');
-    File('${folder.path}/late.lock').deleteSync();
-    await closeHiveWhenQuiet();
-    expect(Hive.isBoxOpen('late'), isFalse);
-  });
-
-  test('without it: the lock file of the box that came back is an error', () {
-    return expectLater(() async {
-      await Hive.openBox<dynamic>('late');
-      File('${folder.path}/late.lock').deleteSync();
-      await Hive.close();
-    }(), throwsA(isA<PathNotFoundException>()));
+  test('a folder that cannot be deleted is still reported', () async {
+    final folder = Directory.systemTemp.createTempSync('delete_when_quiet_');
+    final inner = Directory('${folder.path}/inner')..createSync();
+    File('${inner.path}/kept').writeAsStringSync('x');
+    Process.runSync('chmod', ['500', inner.path]);
+    addTearDown(() {
+      Process.runSync('chmod', ['700', inner.path]);
+      folder.deleteSync(recursive: true);
+    });
+    await expectLater(
+      deleteWhenQuiet(folder, limit: const Duration(milliseconds: 200)),
+      throwsA(isA<FileSystemException>()),
+    );
   });
 }
