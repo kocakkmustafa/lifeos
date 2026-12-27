@@ -120,12 +120,16 @@ class StripItemCard extends StatelessWidget {
     final kind = kindName(l, p.kindId, label);
     final title = words.title(p);
     final notes = words.notes(p);
+    bool linkLost(SourcedField f) => item.linkLost && f.value is EntityRef;
     final shown = [
       for (final f in p.fields)
         (
           f,
           fieldName(l, p.kindId, f.key, label),
-          _valueText(words, f) ?? l.stripAsked,
+          // L2-067: a link that could not be kept is not shown as one.
+          linkLost(f)
+              ? l.stripEntityNone
+              : _valueText(words, f) ?? l.stripAsked,
         ),
     ];
     // A sign the person's currency does not resolve: the amount stays as
@@ -188,7 +192,7 @@ class StripItemCard extends StatelessWidget {
                   field: f,
                   name: name,
                   value: f.value == null ? null : value,
-                  open: openFields.contains(f.key),
+                  open: openFields.contains(f.key) || linkLost(f),
                   onTap: open && !busy ? () => _fixField(context, f) : null,
                 ),
               for (final n in notes) _Line(n),

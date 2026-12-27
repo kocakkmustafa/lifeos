@@ -338,7 +338,12 @@ class ConfirmStrip extends ChangeNotifier {
           final a = e['a'];
           if (it == null || j is! String || a is! int) continue;
           _replace(
-            it.copyWith(state: StripItemState.saved, journalId: j, attempt: a),
+            it.copyWith(
+              state: StripItemState.saved,
+              journalId: j,
+              attempt: a,
+              linkLost: e['ll'] == true,
+            ),
           );
           if (e['x'] == true) _withoutAsking.add(it.itemId);
         case 'undone':
@@ -749,6 +754,7 @@ class ConfirmStrip extends ChangeNotifier {
         'j': out.journalId,
         'a': out.attempt,
         if (_withoutAsking.contains(itemId)) 'x': true,
+        if (out.linkLost) 'll': true,
       });
     }
     _replace(out);

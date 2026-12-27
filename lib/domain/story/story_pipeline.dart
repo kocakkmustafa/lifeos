@@ -51,6 +51,7 @@ class StripItem {
     this.conflict = ConflictChoice.keepExisting,
     this.note = StripNote.none,
     this.refusal,
+    this.linkLost = false,
   }) : assert(alternatives.length > 0);
 
   /// '<inputId>:<partIndex>:<span.start>' of the group's first proposal;
@@ -93,6 +94,11 @@ class StripItem {
   /// sentence. Goes with the note: a new note without one clears it.
   final String? refusal;
 
+  /// L2-067: the record is saved, but the link it was shown with ("Linked
+  /// to: fridge") could not be kept: the thing or person does not list it.
+  /// Only of a saved item: an undo takes it away.
+  final bool linkLost;
+
   StripAlternative get current => alternatives[shown];
   Proposal get proposal => current.proposal;
   StoryInput get input => current.input;
@@ -121,6 +127,7 @@ class StripItem {
     ConflictChoice? conflict,
     StripNote? note,
     String? refusal,
+    bool? linkLost,
     bool clearExisting = false,
   }) => StripItem(
     itemId: itemId ?? this.itemId,
@@ -138,6 +145,9 @@ class StripItem {
     conflict: conflict ?? this.conflict,
     note: note ?? this.note,
     refusal: note != null ? refusal : (refusal ?? this.refusal),
+    linkLost:
+        (state ?? this.state) == StripItemState.saved &&
+        (linkLost ?? this.linkLost),
   );
 }
 
