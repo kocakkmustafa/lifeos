@@ -1069,6 +1069,12 @@ void main() {
         await tellAsGuest('both');
         await putEntry(own, 'both');
         await putEntry(ScopeService.guestScope, 'both');
+        await tellAsGuest('both, a cell');
+        await putEntry(own, 'both, a cell');
+        await putCell(ScopeService.guestScope, 'both, a cell');
+        await tellAsGuest('both, a movement');
+        await putEntry(own, 'both, a movement');
+        await putMovement(FinanceOwnerRefs.guest, 'both, a movement');
         await tellAsGuest('no record');
       }
 
@@ -1077,6 +1083,8 @@ void main() {
         'guest cell',
         'guest movement',
         'both',
+        'both, a cell',
+        'both, a movement',
         'no record',
       };
 
@@ -1089,6 +1097,19 @@ void main() {
         expect(await told(), {'entry', 'cell', 'deleted', ...guests});
         await delete();
         expect(await told(), guests);
+      });
+
+      test('day records that cannot be read: nothing is taken and the '
+          'deletion does not count as done', () async {
+        await seedOwn();
+        await tellAsGuest('no record');
+        await (await mapBox(HealthEntryStore.boxName)).close();
+        await expectLater(delete(), throwsA(anything));
+        expect(await told(), {'no record'});
+        expect(
+          keysOf(HiveService.allAccountScopedBoxNames.first),
+          contains('$own::$_mark'),
+        );
       });
 
       test('they are nobody else: the whole phone is erased', () async {
@@ -1157,8 +1178,15 @@ void main() {
           await store.writeDay('2026-02-03', ['changed by them', '', '']);
           ScopeService.setCurrentUserId(null);
 
+          ScopeService.setCurrentUserId(them);
+          await store.writeDay('2026-02-04', ['begun by them', '', '']);
+          ScopeService.setCurrentUserId(me);
+          await store.writeDay('2026-02-04', ['changed by me', '', '']);
+          ScopeService.setCurrentUserId(null);
+
           await eraseMe();
 
+          expect((await store.readDay('2026-02-04')).first, 'changed by me');
           expect(await store.readDay(day), ['', 'theirs', 'of before']);
           expect((await store.readDay('2026-02-03')).first, 'changed by them');
         });
@@ -1168,11 +1196,26 @@ void main() {
           await seedBoxes(ScopeService.guestScope);
           await seedBoxes('user-b');
           await seedBoxes(own);
-          await write(them, ['theirs', '', '']);
+          // One of somebody known, one written before owners were noted.
+          await plain.write(key: line(2), value: 'of before');
+          await write(them, ['theirs', 'of before', '']);
           await write(me, ['', '', '']);
-          await write(me, ['theirs', '', '']);
+          await write(me, ['theirs', 'of before', '']);
           await eraseMe();
-          expect((await store.readDay(day)).first, 'theirs');
+          expect(await store.readDay(day), ['theirs', 'of before', '']);
+        });
+
+        test('the same words written by both, one after the other, stay '
+            '(${guest ? 'guest' : 'account'} erased)', () async {
+          await seedBoxes(ScopeService.guestScope);
+          await seedBoxes('user-b');
+          await seedBoxes(own);
+          await write(me, ['same', '', '']);
+          await write(them, ['', '', '']);
+          GratitudeJournalStore.resetSimMemory(); // the app starts again
+          await write(them, ['same', '', '']);
+          await eraseMe();
+          expect((await store.readDay(day)).first, 'same');
         });
 
         test("the mentor's manner (${guest ? 'guest' : 'account'}): the own "
