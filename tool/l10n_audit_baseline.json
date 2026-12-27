@@ -46,7 +46,7 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 135,
+   "arb-same-as-en": 131,
    "arb-same-neutral": 26
   },
   "it": {
@@ -60,21 +60,21 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 33,
+   "arb-same-as-en": 36,
    "arb-same-neutral": 13
   },
   "ko": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 35,
+   "arb-same-as-en": 38,
    "arb-same-neutral": 15
   },
   "pl": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 84,
+   "arb-same-as-en": 88,
    "arb-same-neutral": 19
   },
   "pt": {
@@ -102,18 +102,18 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 35,
+   "arb-same-as-en": 37,
    "arb-same-neutral": 13
   },
   "zh_Hans": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 35,
+   "arb-same-as-en": 37,
    "arb-same-neutral": 13
   }
  },
- "arb_keys": 5787,
+ "arb_keys": 5788,
  "code-bilingual": {},
  "code-english-only-table": {
   "lib/features/templates/data/template_l10n.dart": 342
@@ -157,7 +157,7 @@
   "arb-missing": 0,
   "arb-placeholder": 0,
   "arb-plural": 6,
-  "arb-same-as-en": 1418,
+  "arb-same-as-en": 1428,
   "code-bilingual": 0,
   "code-lang-branch": 8,
   "code-lang-table": 6,

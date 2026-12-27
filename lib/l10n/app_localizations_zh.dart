@@ -215,7 +215,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rutinStringsInsightsHealthTitle => '健康数据';
 
   @override
-  String get rutinStringsRoutineStreakCaption => '天连续';
+  String get rutinStringsRoutineStreakCaption => '天连续记录';
 
   @override
   String get rutinStringsRoutineLongest => '最长';
@@ -784,12 +784,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
-    return '“$a”较高的$days天后，“$b”往往也较高。';
+    return '“$a”较高的那天过去 $days 天后，“$b”往往也较高。';
   }
 
   @override
   String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
-    return '“$a”较高的$days天后，“$b”往往较低。';
+    return '“$a”较高的那天过去 $days 天后，“$b”往往较低。';
   }
 
   @override
@@ -920,7 +920,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get yourDataSyncBody =>
-      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有领域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
 
   @override
   String get yourDataProofTitle => '亲自查看';
@@ -1199,7 +1199,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiReportSubtitle =>
-      '标记不准确或不当的 AI 回答。举报会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
+      '标记不准确或不当的 AI 回答。报告会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
 
   @override
   String get aiReportReasonInaccurate => '不准确';
@@ -1444,7 +1444,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainZReportAbsentValue => '没有发生';
 
   @override
-  String get brainZReportTopBar => 'Z 报告';
+  String get brainZReportTopBar => 'Z-Report';
 
   @override
   String get brainZReportTitle => '将一天的记录整理到大脑中';
@@ -2166,7 +2166,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saglikStringsSleepEfficiency => '睡眠效率';
 
   @override
-  String get saglikStringsSleepEmpty => '还没有睡眠记录。你可以告诉聊天。';
+  String get saglikStringsSleepEmpty => '还没有睡眠记录。你可以在聊天中告诉我。';
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
@@ -3026,7 +3026,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthStringsHealthTitle => '健康';
 
   @override
-  String get healthStringsHealthReadiness => '状态就绪度 · 今天';
+  String get healthStringsHealthReadiness => '准备状态 · 今天';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
@@ -3118,7 +3118,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String healthStringsActiveMedsValue(int n) {
-    return '$n 个进行中';
+    return '$n 种使用中';
   }
 
   @override
@@ -3613,7 +3613,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthStringsPssBody =>
-      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“我们来做 PSS-10”。这不是诊断或医学解读。';
+      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“let\'s do PSS-10”。这不是诊断或医学解读。';
 
   @override
   String get healthStringsPssSafety =>
@@ -3673,7 +3673,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeTopBarLifestyle => '生活 · 生活方式';
 
   @override
-  String get lifeTopBarFreedom => '生活 · 自由度模拟器';
+  String get lifeTopBarFreedom => '生活 · 财务自由模拟器';
 
   @override
   String get lifeTopBarGratitude => '生活 · 感恩';
@@ -4178,7 +4178,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeGoalUnit => '单位';
 
   @override
-  String get lifeGoalUnitHint => 'km、\$、本书…';
+  String get lifeGoalUnitHint => 'km、\$、书…';
 
   @override
   String get lifeGoalDeadline => '截止日期';
@@ -4769,7 +4769,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get miscWeeklyTopBarLabel => '生活 · 反思';
 
   @override
-  String get miscWeeklyTitle => 'Z 报告';
+  String get miscWeeklyTitle => 'Z-Report';
 
   @override
   String get miscWeeklySectionEssence => '本周要点';
@@ -5852,7 +5852,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncBackupsIntro =>
-      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+      '每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
 
   @override
   String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
@@ -5927,7 +5927,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncReviewEmpty => '没有需要查看的内容。';
 
   @override
-  String get syncReviewCounts => '采用此版本';
+  String get syncReviewCounts => '已采用此版本';
 
   @override
   String get syncReviewOther => '未采用此版本';
@@ -6157,7 +6157,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settingsMemoryFilterEducation(Object count) {
-    return '教育 · $count';
+    return '学习 · $count';
   }
 
   @override
@@ -6171,7 +6171,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsMemoryFooter => '这里是你保存的备注，可在此添加或移除。';
+  String get settingsMemoryFooter => '这里是你保存的笔记，可在此添加或移除。';
 
   @override
   String get settingsMemoryCategoriesTitle => '记忆可以学习的内容';
@@ -6208,7 +6208,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
+      '当从你确认过的记录中得出观察时，发送一条简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行事项提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -6279,7 +6279,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
-  String get peopleSuggestLabel => '关联到人物卡片(可选)';
+  String get peopleSuggestLabel => '关联到人物卡片（可选）';
 
   @override
   String get peopleTitle => '人物';
@@ -6298,16 +6298,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String peopleMentionCount(int count) {
-    return '提及: $count';
+    return '提及：$count';
   }
 
   @override
   String peopleLastSeen(String date) {
-    return '最近: $date';
+    return '最近：$date';
   }
 
   @override
-  String get peopleDeleteTitle => '删除这张卡片?';
+  String get peopleDeleteTitle => '删除这张卡片？';
 
   @override
   String get peopleDeleteBody => '卡片及其关联会被移除。你的笔记会保留。';
@@ -6358,20 +6358,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
 
   @override
-  String get memoryChatKnows => '我所知道的关于你的信息:';
+  String get memoryChatKnows => '我所知道的关于你的信息：';
 
   @override
   String memoryChatForgetAsk(String fact) {
-    return '要忘记这条吗?“$fact”';
+    return '要忘记这条吗？“$fact”';
   }
 
   @override
   String memoryChatCorrectAsk(String fact, String words) {
-    return '要把“$fact”改为“$words”吗?';
+    return '要把“$fact”改为“$words”吗？';
   }
 
   @override
-  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+  String get memoryChatChoose => '有多条符合。你指的是哪一条？';
 
   @override
   String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
@@ -6383,7 +6383,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryChatFailed => '无法保存。没有任何更改。';
 
   @override
-  String get memoryChatUnchanged => '好的,没有任何更改。';
+  String get memoryChatUnchanged => '好的，没有任何更改。';
 
   @override
   String get memoryChatForget => '忘记';
@@ -6669,7 +6669,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get discoverLensEducationWorkTitle => '学习与工作';
 
   @override
-  String get discoverLensLifeQuestion => '目标、习惯、重要日期';
+  String get discoverLensLifeQuestion => '目标、例行事项、重要日期';
 
   @override
   String get discoverLensFinanceQuestion => '未来30天钱花在哪里？';
@@ -6968,7 +6968,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String educationTrackerTitle(Object title) {
-    return '教育 · $title';
+    return '学习 · $title';
   }
 
   @override
@@ -7165,7 +7165,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String routinesEndDate(Object day, Object month, Object year) {
-    return '结束日期：$day.$month.$year';
+    return '结束日期：$year-$month-$day';
   }
 
   @override
@@ -7521,7 +7521,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingFlowLifeFinishButton => '完成生活设置';
 
   @override
-  String get onboardingFlowEducationAppBarTitle => '教育设置';
+  String get onboardingFlowEducationAppBarTitle => '学习设置';
 
   @override
   String get onboardingFlowEducationFocusTitle => '当前重点';
@@ -7702,10 +7702,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get templatesNextStep => '下一步';
 
   @override
-  String get templatesUniversalTitle => '书库';
+  String get templatesUniversalTitle => '资料库';
 
   @override
-  String get templatesUniversalSearchHint => '搜索模板、面板、方案…';
+  String get templatesUniversalSearchHint => '搜索模板、指标组、方案…';
 
   @override
   String get templatesUniversalEmptyCategory => '此分类暂无内容';
@@ -7762,7 +7762,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoriesFieldType => '类型';
 
   @override
-  String get categoriesTypeBoolean => '布尔值（完成 / 未完成）';
+  String get categoriesTypeBoolean => '是/否（完成 / 未完成）';
 
   @override
   String get categoriesTypeNumeric => '数值（kg、分钟、₺、次数）';
@@ -7807,7 +7807,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoriesCreateFailed => '无法创建分类';
 
   @override
-  String get categoriesTypeShortBoolean => '布尔值';
+  String get categoriesTypeShortBoolean => '是/否';
 
   @override
   String get categoriesTypeShortScale => '量表';
@@ -7830,7 +7830,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoriesSectionDetails => '详情';
 
   @override
-  String get categoriesActive => '进行中';
+  String get categoriesActive => '已启用';
 
   @override
   String get categoriesSave => '保存';
@@ -8855,7 +8855,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthEmptyLogCta => '添加记录';
 
   @override
-  String get chronicTitle => '慢性健康追踪';
+  String get chronicTitle => '慢性病追踪';
 
   @override
   String get chronicIntro => '适合定期记录药物、测量或血液检查的人，让信息汇聚一处。';
@@ -8885,7 +8885,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chronicEmptyBloodwork => '尚无血液检查记录，点按添加第一组检查。';
 
   @override
-  String get healthChronicRowTitle => '慢性健康追踪';
+  String get healthChronicRowTitle => '慢性病追踪';
 
   @override
   String get healthChronicRowSub => '在一处追踪药物、测量和血液检查';
@@ -8915,7 +8915,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationEmptyPlan => '尚无每周计划。';
 
   @override
-  String get educationEmptyReview => '复盘需要至少几天的学习数据。';
+  String get educationEmptyReview => '回顾需要至少几天的学习数据。';
 
   @override
   String get educationEmptyAddCta => '添加任务 / 模板';
@@ -9130,7 +9130,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lifeFreedomEmptyMessage =>
-      '自由模拟器使用真实净资产和储蓄数据。在财务中添加资产及每月储蓄后，这里会显示预计何时实现财务自由。';
+      '财务自由模拟器使用真实净资产和储蓄数据。在财务中添加资产及每月储蓄后，这里会显示预计何时实现财务自由。';
 
   @override
   String get lifeProjectMilestonesEmpty => '暂无里程碑。编辑此项目以添加目标。';
@@ -9692,7 +9692,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthMedsName => '名称';
 
   @override
-  String get healthMedsTypeMedication => '用药';
+  String get healthMedsTypeMedication => '药物';
 
   @override
   String get healthMedsTypeSupplement => '补充剂';
@@ -9710,7 +9710,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthMedsNotes => '备注';
 
   @override
-  String get healthMedsActive => '进行中';
+  String get healthMedsActive => '使用中';
 
   @override
   String get healthMedsCancel => '取消';
@@ -9920,7 +9920,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthPss10Reference =>
-      'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+      '参考文献：Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
   String get healthPss10OptionNever => '从不';
@@ -9995,10 +9995,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthAnalyticsNoPerformanceIssues => '未发现表现问题';
 
   @override
-  String get healthAnalyticsDeficiencyTitle => '缺乏检测';
+  String get healthAnalyticsDeficiencyTitle => '营养缺乏检测';
 
   @override
-  String get healthAnalyticsNoDeficiencies => '未发现缺乏情况';
+  String get healthAnalyticsNoDeficiencies => '未发现营养缺乏';
 
   @override
   String get healthAnalyticsInjuryTitle => '受伤预测';
@@ -10031,7 +10031,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackersAddTooltip => '添加测量';
 
   @override
-  String get trackersSegmentActive => '进行中';
+  String get trackersSegmentActive => '使用中';
 
   @override
   String get trackersSegmentArchived => '已归档';
@@ -10133,7 +10133,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackersButtonSave => '保存';
 
   @override
-  String get trackersTypeBoolean => '布尔值';
+  String get trackersTypeBoolean => '是/否';
 
   @override
   String get trackersTypeText => '文本';
@@ -10219,7 +10219,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackerDetailNotFound => '未找到测量';
 
   @override
-  String get trackerDetailAddEntryTooltip => '添加记录';
+  String get trackerDetailAddEntryTooltip => '添加条目';
 
   @override
   String get trackerDetailEmptyEntries => '暂无条目。';
@@ -10289,7 +10289,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trackerDetailValueText => '文本';
 
   @override
-  String get trackerDetailTypeBoolean => '布尔值';
+  String get trackerDetailTypeBoolean => '是/否';
 
   @override
   String get trackerDetailTypeText => '文本';
@@ -10418,7 +10418,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String archiveDateOn(int year, int month, int day) {
-    return '于 $month/$day/$year';
+    return '$year/$month/$day';
   }
 
   @override
@@ -10668,7 +10668,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get monthlyPrevTooltip => '上一个';
 
   @override
-  String get monthlyNextTooltip => '下一步';
+  String get monthlyNextTooltip => '下一个';
 
   @override
   String monthlyBestStreak(int count) {
@@ -11194,7 +11194,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archivedCatsActionFailedSnack => '操作失败';
 
   @override
-  String get archivedCatsTypeBoolean => '布尔值';
+  String get archivedCatsTypeBoolean => '是/否';
 
   @override
   String get archivedCatsTypeText => '文本';
@@ -11217,23 +11217,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
+      '你的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
 
   @override
   String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
 
   @override
   String get sysRecoveryFaultPersists =>
-      '应用多次启动都无法打开您的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
+      '应用多次启动都无法打开你的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
-    return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。或者，从加密的电脑备份中重新设置这部手机。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
+    return '你的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。或者，从加密的电脑备份中重新设置这部手机。\n\n如果你已不再拥有旧手机，这些数据将无法打开。你可以重置并重新开始。';
   }
 
   @override
   String sysRecoveryKeyMissingBodyAndroid(String feature) {
-    return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
+    return '你的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。\n\n如果你已不再拥有旧手机，这些数据将无法打开。你可以重置并重新开始。';
   }
 
   @override
@@ -11670,7 +11670,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightSystemStrainStep2 => '考虑安排休息日或主动恢复日';
 
   @override
-  String get healthInsightSystemStrainStep3 => '减少咖啡因和兴奋剂摄入';
+  String get healthInsightSystemStrainStep3 => '减少咖啡因和刺激性物质的摄入';
 
   @override
   String get healthInsightAutonomicTitle => '交感神经活动升高';
@@ -11921,7 +11921,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallLabelCrossDomain => '跨领域洞察';
 
   @override
-  String get paywallLabelZReport => 'Z 报告';
+  String get paywallLabelZReport => 'Z-Report';
 
   @override
   String unitMinutesShort(String value) {
@@ -12436,7 +12436,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get assetsFieldMake => '品牌';
 
   @override
-  String get assetsFieldModel => '模型';
+  String get assetsFieldModel => '车型';
 
   @override
   String get assetsFieldModelYear => '车型年份';
@@ -13410,7 +13410,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpSettingsSub => '为你自己的 AI 应用提供只读访问';
 
   @override
-  String get mcpIntro => '让你自己的 AI 应用(Claude、ChatGPT 等)以只读方式访问你所选类别的摘要。';
+  String get mcpIntro => '让你自己的 AI 应用（Claude、ChatGPT 等）以只读方式访问你所选类别的摘要。';
 
   @override
   String get mcpConsent =>
@@ -13524,7 +13524,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+  String get mcpApproveHealthNote =>
+      '来自 Apple Health 或 Health Connect 的数据绝不会被共享。';
 
   @override
   String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
@@ -13689,20 +13690,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get xferNewPhoneEntry => '我有旧手机的备份';
 
   @override
-  String get xferSettingsSub => '通过加密文件，将您的数据迁移到新手机';
+  String get xferSettingsSub => '通过加密文件，将你的数据迁移到新手机';
 
   @override
   String get xferExportIntro =>
-      '这会生成一个包含您数据的加密文件和一个代码。请将文件放到新手机上，并在新手机上输入该代码。除非您分享该文件，否则任何内容都不会离开这部手机。';
+      '这会生成一个包含你数据的加密文件和一个代码。请将文件放到新手机上，并在新手机上输入该代码。除非你分享该文件，否则任何内容都不会离开这部手机。';
 
   @override
   String get xferExportCreate => '创建迁移文件';
 
   @override
-  String get xferExportWorking => '正在准备您的文件…';
+  String get xferExportWorking => '正在准备你的文件…';
 
   @override
-  String get xferExportCodeTitle => '您的迁移代码';
+  String get xferExportCodeTitle => '你的迁移代码';
 
   @override
   String get xferExportCodeNote =>
@@ -13718,18 +13719,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String xferExportErrDatabase(String contact) {
-    return '无法打开您的数据进行打包。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
+    return '无法打开你的数据进行打包。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
   }
 
   @override
-  String get xferExportErrConsistency => '目前无法生成您数据的一致副本。未做任何更改。请关闭其他应用后重试。';
+  String get xferExportErrConsistency => '目前无法生成你数据的一致副本。未做任何更改。请关闭其他应用后重试。';
 
   @override
   String get xferExportErrVerify => '无法验证副本，因此未生成文件。未做任何更改。请重试。';
 
   @override
   String xferExportErrUnsupported(String contact) {
-    return '这部手机上有一个此版本无法安全打包的数据文件，因此未创建迁移文件：数据不全的文件比没有文件更糟。这部手机上的数据完好无损。请联系 $contact，我们会帮助您迁移。';
+    return '这部手机上有一个此版本无法安全打包的数据文件，因此未创建迁移文件：数据不全的文件比没有文件更糟。这部手机上的数据完好无损。请联系 $contact，我们会帮助你迁移。';
   }
 
   @override
@@ -13742,7 +13743,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferRestoreIntro =>
-      '请选择您在旧手机上创建的迁移文件，并输入其代码。此操作仅适用于尚无 LifeOS 数据的手机。';
+      '请选择你在旧手机上创建的迁移文件，并输入其代码。此操作仅适用于尚无 LifeOS 数据的手机。';
 
   @override
   String get xferRestorePickFile => '选择迁移文件';
@@ -13759,7 +13760,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get xferRestoreStart => '将我的数据迁移到这部手机';
 
   @override
-  String get xferRestoreWorking => '正在检查文件并迁移您的数据…';
+  String get xferRestoreWorking => '正在检查文件并迁移你的数据…';
 
   @override
   String get xferRestoreErrCodeFormat => '这看起来不是迁移代码。请检查后重试。';
@@ -13786,18 +13787,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferRestoreErrPlacement =>
-      '数据迁移被中断。您的文件是安全的。请完全关闭 LifeOS 后重新打开，迁移将继续。';
+      '数据迁移被中断。你的文件是安全的。请完全关闭 LifeOS 后重新打开，迁移将继续。';
 
   @override
   String get xferRestoreErrPending => '已有一项迁移正在进行。请完全关闭 LifeOS 后重新打开以继续。';
 
   @override
   String xferRestoreErrOther(String contact) {
-    return '无法迁移您的数据。未删除任何内容。请重试；如果问题持续出现，请联系 $contact。';
+    return '无法迁移你的数据。未删除任何内容。请重试；如果问题持续出现，请联系 $contact。';
   }
 
   @override
-  String get xferRestoreDoneTitle => '您的数据已在这部手机上';
+  String get xferRestoreDoneTitle => '你的数据已在这部手机上';
 
   @override
   String get xferRestoreDoneBody => '请完全关闭 LifeOS 后重新打开，以继续。';
@@ -13810,7 +13811,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferResumeFailedBody =>
-      'LifeOS 未能完成数据迁移。未删除任何内容。您可以重试，也可以放弃本次迁移并正常打开应用。';
+      'LifeOS 未能完成数据迁移。未删除任何内容。你可以重试，也可以放弃本次迁移并正常打开应用。';
 
   @override
   String get xferResumeAbandon => '放弃本次迁移';
@@ -13945,36 +13946,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      '手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。';
+      '手机自带的备份（iCloud 或 Google）不包含你的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。';
 
   @override
   String xferBackupNotice(String feature) {
-    return '不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“$feature”。';
+    return '不再创建新的纯文本备份。如需备份或迁移你的数据，请使用设置中的“$feature”。';
   }
 
   @override
   String get memoryAskEntry => '向我的记录提问';
 
   @override
-  String get memoryAskHint => '例如:上个月哪些账单到期?';
+  String get memoryAskHint => '例如：上个月哪些账单到期？';
 
   @override
   String get memoryAskSend => '提问';
 
   @override
-  String get memoryNotUnderstood => '我没听懂。你可以这样问:';
+  String get memoryNotUnderstood => '我没听懂。你可以这样问：';
 
   @override
-  String get memoryExampleBill => '上个月哪些账单到期?';
+  String get memoryExampleBill => '上个月哪些账单到期？';
 
   @override
-  String get memoryExampleWarranty => '有快到期的保修吗?';
+  String get memoryExampleWarranty => '有快到期的保修吗？';
 
   @override
-  String get memoryExampleAppointment => '这周有预约吗?';
+  String get memoryExampleAppointment => '这周有预约吗？';
 
   @override
-  String get memoryUnreadable => '我现在无法读取你的记录,所以无法回答。请稍后再试。';
+  String get memoryUnreadable => '我现在无法读取你的记录，所以无法回答。请稍后再试。';
 
   @override
   String get memoryUnsupported => '我暂时还不能根据你的记录回答这个问题。支出、收入、合计和健康记录不包含在内。';
@@ -14010,7 +14011,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryPeriodLastMonth => '上个月';
 
   @override
-  String get memoryPeriodUpcoming => '即将到来(今天起至 30 天后)';
+  String get memoryPeriodUpcoming => '即将到来（今天起至 30 天后）';
 
   @override
   String memoryPeriodNextDays(int days) {
@@ -14036,7 +14037,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String memoryPeriodLine(String period) {
-    return '时间范围:$period';
+    return '时间范围：$period';
   }
 
   @override
@@ -14060,7 +14061,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String memoryNoRecords(String topic) {
-    return '你还没有确认过任何$topic记录,所以我不知道。';
+    return '你还没有确认过任何$topic记录，所以我不知道。';
   }
 
   @override
@@ -14070,7 +14071,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryLimitOnlyConfirmed => '只统计你已确认的记录。';
 
   @override
-  String get memoryLimitBillNoPayment => '账单不保存付款状态,所以我无法判断哪些已付款。';
+  String get memoryLimitBillNoPayment => '账单不保存付款状态，所以我无法判断哪些已付款。';
 
   @override
   String get memoryLimitWarrantyEnd => '保修中保存的日期按到期日处理。';
@@ -14192,7 +14193,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirAiJournal => 'AI 日记';
 
   @override
-  String get nehirZReport => 'Z 报表';
+  String get nehirZReport => 'Z-Report';
 
   @override
   String get nehirQuickTooltip => '快速记录';
@@ -14485,7 +14486,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get yasamStringsSections => '板块';
 
   @override
-  String get yasamStringsAlignmentBarLabel => '今日契合度';
+  String get yasamStringsAlignmentBarLabel => '今日目标一致度';
 
   @override
   String get yasamStringsGoalIntroTitle => '设定目标已不在此页面进行';
@@ -14803,7 +14804,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatPhoto => '照片';
 
   @override
-  String get chatReceipt => '收据';
+  String get chatReceipt => '小票';
 
   @override
   String get chatGallery => '相册';
@@ -14933,7 +14934,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get chatHedgeNote => '这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，确认无误再批准。';
+  String get chatHedgeNote => '这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，无误后再确认。';
 
   @override
   String chatLabUnitNote(String unit) {
@@ -15367,23 +15368,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fullExportIntro =>
-      '获取一个 ZIP 文件，其中以简单、可读的文件保存您的全部数据。它用于阅读您的数据并带到其他地方；无法恢复到应用中。';
+      '获取一个 ZIP 文件，其中以简单、可读的文件保存你的全部数据。它用于阅读你的数据并带到其他地方；无法恢复到应用中。';
 
   @override
-  String get fullExportWarning => '此文件未加密，其中包含您的健康和财务数据。请注意保存位置以及发送给谁。';
+  String get fullExportWarning => '此文件未加密，其中包含你的健康和财务数据。请注意保存位置以及发送给谁。';
 
   @override
   String get fullExportButton => '创建并分享文件';
 
   @override
-  String get fullExportWorking => '正在准备您的文件…';
+  String get fullExportWorking => '正在准备你的文件…';
 
   @override
   String get fullExportError => '无法创建文件。未做任何更改。请重试。';
 
   @override
   String get fullExportReadme =>
-      'LifeOS - 您全部数据的可读导出\n=============================\n此 ZIP 是您数据的普通、未加密副本，方便您阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n';
+      'LifeOS - 你全部数据的可读导出\n=============================\n此 ZIP 是你数据的普通、未加密副本，方便你阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n';
 
   @override
   String get consentTitle => '权限';
@@ -15484,7 +15485,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consentStatusNeedsReconsent => '文字已更改，请重新确认';
 
   @override
-  String get consentStatusOtherAccount => '此账号已关闭';
+  String get consentStatusOtherAccount => '此账户已关闭';
 
   @override
   String get consentScopeFinance => '财务文字';
@@ -15716,13 +15717,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirSkip => '跳过';
 
   @override
-  String get nehirGroupUntimed => '全天';
+  String get nehirGroupUntimed => '任意时间';
 
   @override
   String get nehirEmptyDay => '这一天没有记录';
 
   @override
-  String get nehirEmptyDayHint => '添加习惯或确认一条记录后，会显示在这里。';
+  String get nehirEmptyDayHint => '添加例行事项或确认一条记录后，会显示在这里。';
 
   @override
   String get nehirEmptyWeek => '本周没有记录';
@@ -15752,7 +15753,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirSourcePrefix => '来源';
 
   @override
-  String get nehirRoutineSource => '习惯';
+  String get nehirRoutineSource => '例行事项';
 
   @override
   String get nehirAreasTitle => '领域';
@@ -16106,28 +16107,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get rk1Title => '您的恢复代码';
+  String get rk1Title => '你的恢复代码';
 
   @override
-  String get rk1Why => '有了此代码，即使旧手机已不在手边，您也可以在新手机上打开已同步的数据。';
+  String get rk1Why => '有了此代码，即使旧手机已不在手边，你也可以在新手机上打开已同步的数据。';
 
   @override
   String get rk1Keep => '请将代码写在纸上，并存放在手机以外的地方。也可以使用不依赖这部手机就能打开的密码管理器。';
 
   @override
   String get rk1Avoid =>
-      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向您索要此代码。';
+      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向你索要此代码。';
 
   @override
   String get rk1Lost =>
-      '如果代码丢失，但您的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开您已同步的数据，我们也不能。';
+      '如果代码丢失，但你的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开你已同步的数据，我们也不能。';
 
   @override
   String get rk1Seen =>
-      '可能有人看到了您的旧代码。新代码将取代它：从现在起您同步的内容，旧代码无法打开。至少一周内，旧代码加上您的账户登录仍能打开今天之前同步的内容，因此请保护好您的账户登录。您的其他手机会被退出登录，并停止同步，直到您再次批准它们。别人已经复制的数据无法收回。';
+      '可能有人看到了你的旧代码。新代码将取代它：从现在起你同步的内容，旧代码无法打开。至少一周内，旧代码加上你的账户登录仍能打开今天之前同步的内容，因此请保护好你的账户登录。你的其他手机会被退出登录，并停止同步，直到你再次批准它们。别人已经复制的数据无法收回。';
 
   @override
-  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。';
+  String get rk1Confirm => '请再次输入代码，以便我们确认你记录无误。';
 
   @override
   String get rk1Invalid => '这看起来不像恢复代码。请检查后重试。';
@@ -16137,7 +16138,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncNeedsPairing =>
-      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。';
+      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复代码。没有任何内容被更改或发送。';
 
   @override
   String get syncRootConflict =>
@@ -16383,7 +16384,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyRoutineDaysAsked => '哪几天？';
 
   @override
-  String get storyRoutineWhich => '哪个习惯？你的习惯里没有与这些词匹配的。';
+  String get storyRoutineWhich => '哪个例行事项？你的例行事项里没有与这些词匹配的。';
 
   @override
   String get stripSave => '保存';
@@ -16809,7 +16810,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recordsPdfGroupToday => '日常、笔记和总结';
 
   @override
-  String get recordsPdfGroupRoutines => '日常安排和习惯';
+  String get recordsPdfGroupRoutines => '例行事项和习惯';
 
   @override
   String get recordsPdfGroupGoals => '目标';
@@ -17482,7 +17483,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeTextAssetsGateBody => '此页面不能添加或编辑资产，只能查看；有疑问可以在聊天中询问。';
 
   @override
-  String get lifeTextLifeCenterHeroLabel => '每日协调度 · 今天';
+  String get lifeTextLifeCenterHeroLabel => '每日目标一致度 · 今天';
 
   @override
   String get lifeTextLifeCenterEntriesTitle => '今天的记录';
@@ -17760,10 +17761,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeTextEduHistoryEmpty => '还没有学习记录。';
 
   @override
-  String get lifeTextEduRoutineTitle => '每周例程';
+  String get lifeTextEduRoutineTitle => '每周例行事项';
 
   @override
-  String get lifeTextEduRoutineNone => '没有已保存的每周例程。';
+  String get lifeTextEduRoutineNone => '没有已保存的每周例行事项。';
 
   @override
   String get lifeTextEduRoutineDayEmpty => '这一天没有时间段。';
@@ -17772,7 +17773,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeTextStudyChatAdd => '在聊天中添加学习记录';
 
   @override
-  String get lifeTextProgramDaysSection => '天数';
+  String get lifeTextProgramDaysSection => '每日安排';
 
   @override
   String get lifeTextProgramLoadFailed => '无法加载计划。';
@@ -17876,8 +17877,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '第 $day 天已完成 · 已添加 $count 个例程。',
-      one: '第 $day 天已完成 · 已添加 1 个例程。',
+      other: '第 $day 天已完成 · 已添加 $count 项例行事项。',
+      one: '第 $day 天已完成 · 已添加 1 项例行事项。',
     );
     return '$_temp0';
   }
@@ -18098,7 +18099,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcImportAskOther => '都不是';
 
   @override
-  String get srcImportHabits => '每个习惯对应你的哪个例程？未选择例程的习惯不会导入。';
+  String get srcImportHabits => '每个习惯对应你的哪个例行事项？未选择例行事项的习惯不会导入。';
 
   @override
   String get srcImportMoods => '这些标签各是什么心情？未选择心情的标签不会导入。';
@@ -18164,7 +18165,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get srcImportOtherOwner => '账号已切换。没有保存任何内容。';
+  String get srcImportOtherOwner => '账户已切换。没有保存任何内容。';
 
   @override
   String get srcImportFileError => '无法读取此文件。没有保存任何内容。';
@@ -18185,7 +18186,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcImportReasonPeriod => '日期超出可导入的范围';
 
   @override
-  String get srcImportReasonNoTarget => '没有可保存的位置（未选择例程或没有文字）';
+  String get srcImportReasonNoTarget => '没有可保存的位置（未选择例行事项或没有文字）';
 
   @override
   String get srcImportReasonEarlierMood => '同一天较早的心情';
@@ -18280,7 +18281,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get experimentStart => '开始实验';
 
   @override
-  String get experimentConditionLabel => '有记录的日子';
+  String get experimentConditionLabel => '有以下内容的日子';
 
   @override
   String get experimentOutcomeLabel => '查看';
@@ -18363,7 +18364,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stripKindTask => '任务';
 
   @override
-  String get stripKindRoutine => '日常习惯';
+  String get stripKindRoutine => '例行事项';
 
   @override
   String get stripKindLifePlan => '人生规划';
@@ -18477,7 +18478,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stripFieldCloses => '完成的任务';
 
   @override
-  String get stripFieldRoutine => '日常习惯';
+  String get stripFieldRoutine => '例行事项';
 
   @override
   String get stripFieldDays => '日子';
@@ -18764,21 +18765,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return '为了按含义而不只是按字词找到记录,LifeOS 会向$recipient(处理所在国家:$country)发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。';
+    return '为了按含义而不只是按字词找到记录，LifeOS 会向$recipient（处理所在国家：$country）发送：搜索可以读取的记录和已保存记忆的文本（仅限你开启的领域）、你搜索的字词，以及代表你账户的一个代码（不是你的姓名或邮箱）。该服务把文本转换成数字并返回。在你于此处同意之前，不会发送任何内容。';
   }
 
   @override
   String get meaningConsentHealth =>
-      '这些文本可能包含健康信息。同意即表示你明确同意这次传输。此同意独立于其他所有权限,拒绝不会改变其他任何设置。';
+      '这些文本可能包含健康信息。同意即表示你明确同意这次传输。此同意独立于其他所有权限，拒绝不会改变其他任何设置。';
 
   @override
   String meaningConsentRetention(String recipient) {
-    return '$recipient只用这些文本生成数字,不作其他用途。它保存文本的时间不超过回答所需,并在你撤回同意后 30 天内删除为你的账户保存的全部内容。在这部手机上,数字只在应用运行时保留。';
+    return '$recipient只用这些文本生成数字，不作其他用途。它保存文本的时间不超过回答所需，并在你撤回同意后 30 天内删除为你的账户保存的全部内容。在这部手机上，数字只在应用运行时保留。';
   }
 
   @override
   String meaningConsentWithdrawNote(String recipient) {
-    return '你可以随时撤回同意。之后搜索只使用字词,这部手机上的数字会被删除,并会要求$recipient删除为你的账户保存的内容。';
+    return '你可以随时撤回同意。之后搜索只使用字词，这部手机上的数字会被删除，并会要求$recipient删除为你的账户保存的内容。';
   }
 
   @override
@@ -18798,7 +18799,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String meaningConsentForgetPending(String recipient) {
-    return '已撤回同意。$recipient尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。';
+    return '已撤回同意。$recipient尚未确认删除；每次打开此页面时，LifeOS 都会再次请求。';
   }
 
   @override
@@ -19073,7 +19074,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rk1Hidden => 'LifeOS 在后台时，代码会被隐藏。';
 
   @override
-  String get rk1NotWritten => '新代码未保存。请重试；在保存成功之前，请保留您之前的代码（如有）。';
+  String get rk1NotWritten => '新代码未保存。请重试；在保存成功之前，请保留你之前的代码（如有）。';
 
   @override
   String get syncKeysRowTitle => '加密同步密钥';
@@ -19669,7 +19670,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get rutinStringsInsightsHealthTitle => '健康数据';
 
   @override
-  String get rutinStringsRoutineStreakCaption => '天连续';
+  String get rutinStringsRoutineStreakCaption => '天连续记录';
 
   @override
   String get rutinStringsRoutineLongest => '最长';
@@ -20238,12 +20239,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
-    return '“$a”较高的$days天后，“$b”往往也较高。';
+    return '“$a”较高的那天过去 $days 天后，“$b”往往也较高。';
   }
 
   @override
   String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
-    return '“$a”较高的$days天后，“$b”往往较低。';
+    return '“$a”较高的那天过去 $days 天后，“$b”往往较低。';
   }
 
   @override
@@ -20374,7 +20375,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get yourDataSyncBody =>
-      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有区域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
+      '在你为已登录账户开启之前，云端同步保持关闭。同步涵盖受支持的测量及记录，并非所有领域的完整备份。开启同步或外部数据源前，请先查看隐私详情。';
 
   @override
   String get yourDataProofTitle => '亲自查看';
@@ -20653,7 +20654,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiReportSubtitle =>
-      '标记不准确或不当的 AI 回答。举报会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
+      '标记不准确或不当的 AI 回答。报告会保存在此设备上；你也可以自己通过邮件发送给支持团队。';
 
   @override
   String get aiReportReasonInaccurate => '不准确';
@@ -20898,7 +20899,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainZReportAbsentValue => '没有发生';
 
   @override
-  String get brainZReportTopBar => 'Z 报告';
+  String get brainZReportTopBar => 'Z-Report';
 
   @override
   String get brainZReportTitle => '将一天的记录整理到大脑中';
@@ -21620,7 +21621,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get saglikStringsSleepEfficiency => '睡眠效率';
 
   @override
-  String get saglikStringsSleepEmpty => '还没有睡眠记录。你可以告诉聊天。';
+  String get saglikStringsSleepEmpty => '还没有睡眠记录。你可以在聊天中告诉我。';
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
@@ -22480,7 +22481,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthStringsHealthTitle => '健康';
 
   @override
-  String get healthStringsHealthReadiness => '状态就绪度 · 今天';
+  String get healthStringsHealthReadiness => '准备状态 · 今天';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
@@ -22572,7 +22573,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String healthStringsActiveMedsValue(int n) {
-    return '$n 个进行中';
+    return '$n 种使用中';
   }
 
   @override
@@ -23067,7 +23068,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthStringsPssBody =>
-      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“我们来做 PSS-10”。这不是诊断或医学解读。';
+      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“let\'s do PSS-10”。这不是诊断或医学解读。';
 
   @override
   String get healthStringsPssSafety =>
@@ -23127,7 +23128,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeTopBarLifestyle => '生活 · 生活方式';
 
   @override
-  String get lifeTopBarFreedom => '生活 · 自由度模拟器';
+  String get lifeTopBarFreedom => '生活 · 财务自由模拟器';
 
   @override
   String get lifeTopBarGratitude => '生活 · 感恩';
@@ -23632,7 +23633,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeGoalUnit => '单位';
 
   @override
-  String get lifeGoalUnitHint => 'km、\$、本书…';
+  String get lifeGoalUnitHint => 'km、\$、书…';
 
   @override
   String get lifeGoalDeadline => '截止日期';
@@ -24223,7 +24224,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get miscWeeklyTopBarLabel => '生活 · 反思';
 
   @override
-  String get miscWeeklyTitle => 'Z 报告';
+  String get miscWeeklyTitle => 'Z-Report';
 
   @override
   String get miscWeeklySectionEssence => '本周要点';
@@ -25306,7 +25307,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncBackupsIntro =>
-      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+      '每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
 
   @override
   String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
@@ -25381,7 +25382,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get syncReviewEmpty => '没有需要查看的内容。';
 
   @override
-  String get syncReviewCounts => '采用此版本';
+  String get syncReviewCounts => '已采用此版本';
 
   @override
   String get syncReviewOther => '未采用此版本';
@@ -25611,7 +25612,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String settingsMemoryFilterEducation(Object count) {
-    return '教育 · $count';
+    return '学习 · $count';
   }
 
   @override
@@ -25625,7 +25626,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsMemoryFooter => '这里是你保存的备注，可在此添加或移除。';
+  String get settingsMemoryFooter => '这里是你保存的笔记，可在此添加或移除。';
 
   @override
   String get settingsMemoryCategoriesTitle => '记忆可以学习的内容';
@@ -25662,7 +25663,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsMentorNoticeSub =>
-      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
+      '当从你确认过的记录中得出观察时，发送一条简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行事项提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -25733,7 +25734,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mentorAnswerNoRecords => '还没有可用于回答的记录。';
 
   @override
-  String get peopleSuggestLabel => '关联到人物卡片(可选)';
+  String get peopleSuggestLabel => '关联到人物卡片（可选）';
 
   @override
   String get peopleTitle => '人物';
@@ -25752,16 +25753,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String peopleMentionCount(int count) {
-    return '提及: $count';
+    return '提及：$count';
   }
 
   @override
   String peopleLastSeen(String date) {
-    return '最近: $date';
+    return '最近：$date';
   }
 
   @override
-  String get peopleDeleteTitle => '删除这张卡片?';
+  String get peopleDeleteTitle => '删除这张卡片？';
 
   @override
   String get peopleDeleteBody => '卡片及其关联会被移除。你的笔记会保留。';
@@ -25812,20 +25813,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
 
   @override
-  String get memoryChatKnows => '我所知道的关于你的信息:';
+  String get memoryChatKnows => '我所知道的关于你的信息：';
 
   @override
   String memoryChatForgetAsk(String fact) {
-    return '要忘记这条吗?“$fact”';
+    return '要忘记这条吗？“$fact”';
   }
 
   @override
   String memoryChatCorrectAsk(String fact, String words) {
-    return '要把“$fact”改为“$words”吗?';
+    return '要把“$fact”改为“$words”吗？';
   }
 
   @override
-  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+  String get memoryChatChoose => '有多条符合。你指的是哪一条？';
 
   @override
   String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
@@ -25837,7 +25838,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memoryChatFailed => '无法保存。没有任何更改。';
 
   @override
-  String get memoryChatUnchanged => '好的,没有任何更改。';
+  String get memoryChatUnchanged => '好的，没有任何更改。';
 
   @override
   String get memoryChatForget => '忘记';
@@ -26123,7 +26124,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get discoverLensEducationWorkTitle => '学习与工作';
 
   @override
-  String get discoverLensLifeQuestion => '目标、习惯、重要日期';
+  String get discoverLensLifeQuestion => '目标、例行事项、重要日期';
 
   @override
   String get discoverLensFinanceQuestion => '未来30天钱花在哪里？';
@@ -26422,7 +26423,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String educationTrackerTitle(Object title) {
-    return '教育 · $title';
+    return '学习 · $title';
   }
 
   @override
@@ -26619,7 +26620,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String routinesEndDate(Object day, Object month, Object year) {
-    return '结束日期：$day.$month.$year';
+    return '结束日期：$year-$month-$day';
   }
 
   @override
@@ -26975,7 +26976,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onboardingFlowLifeFinishButton => '完成生活设置';
 
   @override
-  String get onboardingFlowEducationAppBarTitle => '教育设置';
+  String get onboardingFlowEducationAppBarTitle => '学习设置';
 
   @override
   String get onboardingFlowEducationFocusTitle => '当前重点';
@@ -27156,10 +27157,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get templatesNextStep => '下一步';
 
   @override
-  String get templatesUniversalTitle => '书库';
+  String get templatesUniversalTitle => '资料库';
 
   @override
-  String get templatesUniversalSearchHint => '搜索模板、面板、方案…';
+  String get templatesUniversalSearchHint => '搜索模板、指标组、方案…';
 
   @override
   String get templatesUniversalEmptyCategory => '此分类暂无内容';
@@ -27216,7 +27217,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get categoriesFieldType => '类型';
 
   @override
-  String get categoriesTypeBoolean => '布尔值（完成 / 未完成）';
+  String get categoriesTypeBoolean => '是/否（完成 / 未完成）';
 
   @override
   String get categoriesTypeNumeric => '数值（kg、分钟、₺、次数）';
@@ -27261,7 +27262,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get categoriesCreateFailed => '无法创建分类';
 
   @override
-  String get categoriesTypeShortBoolean => '布尔值';
+  String get categoriesTypeShortBoolean => '是/否';
 
   @override
   String get categoriesTypeShortScale => '量表';
@@ -27284,7 +27285,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get categoriesSectionDetails => '详情';
 
   @override
-  String get categoriesActive => '进行中';
+  String get categoriesActive => '已启用';
 
   @override
   String get categoriesSave => '保存';
@@ -28309,7 +28310,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthEmptyLogCta => '添加记录';
 
   @override
-  String get chronicTitle => '慢性健康追踪';
+  String get chronicTitle => '慢性病追踪';
 
   @override
   String get chronicIntro => '适合定期记录药物、测量或血液检查的人，让信息汇聚一处。';
@@ -28339,7 +28340,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chronicEmptyBloodwork => '尚无血液检查记录，点按添加第一组检查。';
 
   @override
-  String get healthChronicRowTitle => '慢性健康追踪';
+  String get healthChronicRowTitle => '慢性病追踪';
 
   @override
   String get healthChronicRowSub => '在一处追踪药物、测量和血液检查';
@@ -28369,7 +28370,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationEmptyPlan => '尚无每周计划。';
 
   @override
-  String get educationEmptyReview => '复盘需要至少几天的学习数据。';
+  String get educationEmptyReview => '回顾需要至少几天的学习数据。';
 
   @override
   String get educationEmptyAddCta => '添加任务 / 模板';
@@ -28584,7 +28585,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get lifeFreedomEmptyMessage =>
-      '自由模拟器使用真实净资产和储蓄数据。在财务中添加资产及每月储蓄后，这里会显示预计何时实现财务自由。';
+      '财务自由模拟器使用真实净资产和储蓄数据。在财务中添加资产及每月储蓄后，这里会显示预计何时实现财务自由。';
 
   @override
   String get lifeProjectMilestonesEmpty => '暂无里程碑。编辑此项目以添加目标。';
@@ -29146,7 +29147,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthMedsName => '名称';
 
   @override
-  String get healthMedsTypeMedication => '用药';
+  String get healthMedsTypeMedication => '药物';
 
   @override
   String get healthMedsTypeSupplement => '补充剂';
@@ -29164,7 +29165,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthMedsNotes => '备注';
 
   @override
-  String get healthMedsActive => '进行中';
+  String get healthMedsActive => '使用中';
 
   @override
   String get healthMedsCancel => '取消';
@@ -29374,7 +29375,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthPss10Reference =>
-      'Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
+      '参考文献：Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.';
 
   @override
   String get healthPss10OptionNever => '从不';
@@ -29449,10 +29450,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthAnalyticsNoPerformanceIssues => '未发现表现问题';
 
   @override
-  String get healthAnalyticsDeficiencyTitle => '缺乏检测';
+  String get healthAnalyticsDeficiencyTitle => '营养缺乏检测';
 
   @override
-  String get healthAnalyticsNoDeficiencies => '未发现缺乏情况';
+  String get healthAnalyticsNoDeficiencies => '未发现营养缺乏';
 
   @override
   String get healthAnalyticsInjuryTitle => '受伤预测';
@@ -29485,7 +29486,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackersAddTooltip => '添加测量';
 
   @override
-  String get trackersSegmentActive => '进行中';
+  String get trackersSegmentActive => '使用中';
 
   @override
   String get trackersSegmentArchived => '已归档';
@@ -29587,7 +29588,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackersButtonSave => '保存';
 
   @override
-  String get trackersTypeBoolean => '布尔值';
+  String get trackersTypeBoolean => '是/否';
 
   @override
   String get trackersTypeText => '文本';
@@ -29673,7 +29674,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackerDetailNotFound => '未找到测量';
 
   @override
-  String get trackerDetailAddEntryTooltip => '添加记录';
+  String get trackerDetailAddEntryTooltip => '添加条目';
 
   @override
   String get trackerDetailEmptyEntries => '暂无条目。';
@@ -29743,7 +29744,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get trackerDetailValueText => '文本';
 
   @override
-  String get trackerDetailTypeBoolean => '布尔值';
+  String get trackerDetailTypeBoolean => '是/否';
 
   @override
   String get trackerDetailTypeText => '文本';
@@ -29872,7 +29873,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String archiveDateOn(int year, int month, int day) {
-    return '于 $month/$day/$year';
+    return '$year/$month/$day';
   }
 
   @override
@@ -30122,7 +30123,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get monthlyPrevTooltip => '上一个';
 
   @override
-  String get monthlyNextTooltip => '下一步';
+  String get monthlyNextTooltip => '下一个';
 
   @override
   String monthlyBestStreak(int count) {
@@ -30648,7 +30649,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get archivedCatsActionFailedSnack => '操作失败';
 
   @override
-  String get archivedCatsTypeBoolean => '布尔值';
+  String get archivedCatsTypeBoolean => '是/否';
 
   @override
   String get archivedCatsTypeText => '文本';
@@ -30671,23 +30672,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
+      '你的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
 
   @override
   String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
 
   @override
   String get sysRecoveryFaultPersists =>
-      '应用多次启动都无法打开您的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
+      '应用多次启动都无法打开你的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
-    return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。或者，从加密的电脑备份中重新设置这部手机。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
+    return '你的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。或者，从加密的电脑备份中重新设置这部手机。\n\n如果你已不再拥有旧手机，这些数据将无法打开。你可以重置并重新开始。';
   }
 
   @override
   String sysRecoveryKeyMissingBodyAndroid(String feature) {
-    return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
+    return '你的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。\n\n如果你已不再拥有旧手机，这些数据将无法打开。你可以重置并重新开始。';
   }
 
   @override
@@ -31124,7 +31125,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightSystemStrainStep2 => '考虑安排休息日或主动恢复日';
 
   @override
-  String get healthInsightSystemStrainStep3 => '减少咖啡因和兴奋剂摄入';
+  String get healthInsightSystemStrainStep3 => '减少咖啡因和刺激性物质的摄入';
 
   @override
   String get healthInsightAutonomicTitle => '交感神经活动升高';
@@ -31375,7 +31376,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get paywallLabelCrossDomain => '跨领域洞察';
 
   @override
-  String get paywallLabelZReport => 'Z 报告';
+  String get paywallLabelZReport => 'Z-Report';
 
   @override
   String unitMinutesShort(String value) {
@@ -31890,7 +31891,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get assetsFieldMake => '品牌';
 
   @override
-  String get assetsFieldModel => '模型';
+  String get assetsFieldModel => '车型';
 
   @override
   String get assetsFieldModelYear => '车型年份';
@@ -32864,7 +32865,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mcpSettingsSub => '为你自己的 AI 应用提供只读访问';
 
   @override
-  String get mcpIntro => '让你自己的 AI 应用(Claude、ChatGPT 等)以只读方式访问你所选类别的摘要。';
+  String get mcpIntro => '让你自己的 AI 应用（Claude、ChatGPT 等）以只读方式访问你所选类别的摘要。';
 
   @override
   String get mcpConsent =>
@@ -32978,7 +32979,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+  String get mcpApproveHealthNote =>
+      '来自 Apple Health 或 Health Connect 的数据绝不会被共享。';
 
   @override
   String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
@@ -33143,20 +33145,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get xferNewPhoneEntry => '我有旧手机的备份';
 
   @override
-  String get xferSettingsSub => '通过加密文件，将您的数据迁移到新手机';
+  String get xferSettingsSub => '通过加密文件，将你的数据迁移到新手机';
 
   @override
   String get xferExportIntro =>
-      '这会生成一个包含您数据的加密文件和一个代码。请将文件放到新手机上，并在新手机上输入该代码。除非您分享该文件，否则任何内容都不会离开这部手机。';
+      '这会生成一个包含你数据的加密文件和一个代码。请将文件放到新手机上，并在新手机上输入该代码。除非你分享该文件，否则任何内容都不会离开这部手机。';
 
   @override
   String get xferExportCreate => '创建迁移文件';
 
   @override
-  String get xferExportWorking => '正在准备您的文件…';
+  String get xferExportWorking => '正在准备你的文件…';
 
   @override
-  String get xferExportCodeTitle => '您的迁移代码';
+  String get xferExportCodeTitle => '你的迁移代码';
 
   @override
   String get xferExportCodeNote =>
@@ -33172,18 +33174,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String xferExportErrDatabase(String contact) {
-    return '无法打开您的数据进行打包。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
+    return '无法打开你的数据进行打包。未做任何更改。请重试；如果问题持续出现，请联系 $contact。';
   }
 
   @override
-  String get xferExportErrConsistency => '目前无法生成您数据的一致副本。未做任何更改。请关闭其他应用后重试。';
+  String get xferExportErrConsistency => '目前无法生成你数据的一致副本。未做任何更改。请关闭其他应用后重试。';
 
   @override
   String get xferExportErrVerify => '无法验证副本，因此未生成文件。未做任何更改。请重试。';
 
   @override
   String xferExportErrUnsupported(String contact) {
-    return '这部手机上有一个此版本无法安全打包的数据文件，因此未创建迁移文件：数据不全的文件比没有文件更糟。这部手机上的数据完好无损。请联系 $contact，我们会帮助您迁移。';
+    return '这部手机上有一个此版本无法安全打包的数据文件，因此未创建迁移文件：数据不全的文件比没有文件更糟。这部手机上的数据完好无损。请联系 $contact，我们会帮助你迁移。';
   }
 
   @override
@@ -33196,7 +33198,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferRestoreIntro =>
-      '请选择您在旧手机上创建的迁移文件，并输入其代码。此操作仅适用于尚无 LifeOS 数据的手机。';
+      '请选择你在旧手机上创建的迁移文件，并输入其代码。此操作仅适用于尚无 LifeOS 数据的手机。';
 
   @override
   String get xferRestorePickFile => '选择迁移文件';
@@ -33213,7 +33215,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get xferRestoreStart => '将我的数据迁移到这部手机';
 
   @override
-  String get xferRestoreWorking => '正在检查文件并迁移您的数据…';
+  String get xferRestoreWorking => '正在检查文件并迁移你的数据…';
 
   @override
   String get xferRestoreErrCodeFormat => '这看起来不是迁移代码。请检查后重试。';
@@ -33240,18 +33242,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferRestoreErrPlacement =>
-      '数据迁移被中断。您的文件是安全的。请完全关闭 LifeOS 后重新打开，迁移将继续。';
+      '数据迁移被中断。你的文件是安全的。请完全关闭 LifeOS 后重新打开，迁移将继续。';
 
   @override
   String get xferRestoreErrPending => '已有一项迁移正在进行。请完全关闭 LifeOS 后重新打开以继续。';
 
   @override
   String xferRestoreErrOther(String contact) {
-    return '无法迁移您的数据。未删除任何内容。请重试；如果问题持续出现，请联系 $contact。';
+    return '无法迁移你的数据。未删除任何内容。请重试；如果问题持续出现，请联系 $contact。';
   }
 
   @override
-  String get xferRestoreDoneTitle => '您的数据已在这部手机上';
+  String get xferRestoreDoneTitle => '你的数据已在这部手机上';
 
   @override
   String get xferRestoreDoneBody => '请完全关闭 LifeOS 后重新打开，以继续。';
@@ -33264,7 +33266,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferResumeFailedBody =>
-      'LifeOS 未能完成数据迁移。未删除任何内容。您可以重试，也可以放弃本次迁移并正常打开应用。';
+      'LifeOS 未能完成数据迁移。未删除任何内容。你可以重试，也可以放弃本次迁移并正常打开应用。';
 
   @override
   String get xferResumeAbandon => '放弃本次迁移';
@@ -33399,36 +33401,36 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferDeviceBackupNotice =>
-      '手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。';
+      '手机自带的备份（iCloud 或 Google）不包含你的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。';
 
   @override
   String xferBackupNotice(String feature) {
-    return '不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“$feature”。';
+    return '不再创建新的纯文本备份。如需备份或迁移你的数据，请使用设置中的“$feature”。';
   }
 
   @override
   String get memoryAskEntry => '向我的记录提问';
 
   @override
-  String get memoryAskHint => '例如:上个月哪些账单到期?';
+  String get memoryAskHint => '例如：上个月哪些账单到期？';
 
   @override
   String get memoryAskSend => '提问';
 
   @override
-  String get memoryNotUnderstood => '我没听懂。你可以这样问:';
+  String get memoryNotUnderstood => '我没听懂。你可以这样问：';
 
   @override
-  String get memoryExampleBill => '上个月哪些账单到期?';
+  String get memoryExampleBill => '上个月哪些账单到期？';
 
   @override
-  String get memoryExampleWarranty => '有快到期的保修吗?';
+  String get memoryExampleWarranty => '有快到期的保修吗？';
 
   @override
-  String get memoryExampleAppointment => '这周有预约吗?';
+  String get memoryExampleAppointment => '这周有预约吗？';
 
   @override
-  String get memoryUnreadable => '我现在无法读取你的记录,所以无法回答。请稍后再试。';
+  String get memoryUnreadable => '我现在无法读取你的记录，所以无法回答。请稍后再试。';
 
   @override
   String get memoryUnsupported => '我暂时还不能根据你的记录回答这个问题。支出、收入、合计和健康记录不包含在内。';
@@ -33464,7 +33466,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memoryPeriodLastMonth => '上个月';
 
   @override
-  String get memoryPeriodUpcoming => '即将到来(今天起至 30 天后)';
+  String get memoryPeriodUpcoming => '即将到来（今天起至 30 天后）';
 
   @override
   String memoryPeriodNextDays(int days) {
@@ -33490,7 +33492,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String memoryPeriodLine(String period) {
-    return '时间范围:$period';
+    return '时间范围：$period';
   }
 
   @override
@@ -33514,7 +33516,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String memoryNoRecords(String topic) {
-    return '你还没有确认过任何$topic记录,所以我不知道。';
+    return '你还没有确认过任何$topic记录，所以我不知道。';
   }
 
   @override
@@ -33524,7 +33526,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memoryLimitOnlyConfirmed => '只统计你已确认的记录。';
 
   @override
-  String get memoryLimitBillNoPayment => '账单不保存付款状态,所以我无法判断哪些已付款。';
+  String get memoryLimitBillNoPayment => '账单不保存付款状态，所以我无法判断哪些已付款。';
 
   @override
   String get memoryLimitWarrantyEnd => '保修中保存的日期按到期日处理。';
@@ -33646,7 +33648,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirAiJournal => 'AI 日记';
 
   @override
-  String get nehirZReport => 'Z 报表';
+  String get nehirZReport => 'Z-Report';
 
   @override
   String get nehirQuickTooltip => '快速记录';
@@ -33939,7 +33941,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get yasamStringsSections => '板块';
 
   @override
-  String get yasamStringsAlignmentBarLabel => '今日契合度';
+  String get yasamStringsAlignmentBarLabel => '今日目标一致度';
 
   @override
   String get yasamStringsGoalIntroTitle => '设定目标已不在此页面进行';
@@ -34257,7 +34259,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatPhoto => '照片';
 
   @override
-  String get chatReceipt => '收据';
+  String get chatReceipt => '小票';
 
   @override
   String get chatGallery => '相册';
@@ -34387,7 +34389,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get chatHedgeNote => '这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，确认无误再批准。';
+  String get chatHedgeNote => '这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，无误后再确认。';
 
   @override
   String chatLabUnitNote(String unit) {
@@ -34821,23 +34823,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get fullExportIntro =>
-      '获取一个 ZIP 文件，其中以简单、可读的文件保存您的全部数据。它用于阅读您的数据并带到其他地方；无法恢复到应用中。';
+      '获取一个 ZIP 文件，其中以简单、可读的文件保存你的全部数据。它用于阅读你的数据并带到其他地方；无法恢复到应用中。';
 
   @override
-  String get fullExportWarning => '此文件未加密，其中包含您的健康和财务数据。请注意保存位置以及发送给谁。';
+  String get fullExportWarning => '此文件未加密，其中包含你的健康和财务数据。请注意保存位置以及发送给谁。';
 
   @override
   String get fullExportButton => '创建并分享文件';
 
   @override
-  String get fullExportWorking => '正在准备您的文件…';
+  String get fullExportWorking => '正在准备你的文件…';
 
   @override
   String get fullExportError => '无法创建文件。未做任何更改。请重试。';
 
   @override
   String get fullExportReadme =>
-      'LifeOS - 您全部数据的可读导出\n=============================\n此 ZIP 是您数据的普通、未加密副本，方便您阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n';
+      'LifeOS - 你全部数据的可读导出\n=============================\n此 ZIP 是你数据的普通、未加密副本，方便你阅读并带到其他地方。其中包含健康和财务信息，请妥善保管。\n- manifest.json 列出每个文件、其行数，以及哪些内容被排除及原因。\n- db/<表>.json：每个数据库表对应一个 JSON 数组。\n- boxes/<盒>.json：每个应用存储盒对应一个由键和值组成的 JSON 数组。\n- 机密、密钥、缓存和系统记录不包含在内（见 manifest）。\n- 此文件无法恢复到应用中。如需恢复，请使用加密的迁移文件。\n';
 
   @override
   String get consentTitle => '权限';
@@ -34938,7 +34940,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get consentStatusNeedsReconsent => '文字已更改，请重新确认';
 
   @override
-  String get consentStatusOtherAccount => '此账号已关闭';
+  String get consentStatusOtherAccount => '此账户已关闭';
 
   @override
   String get consentScopeFinance => '财务文字';
@@ -35170,13 +35172,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirSkip => '跳过';
 
   @override
-  String get nehirGroupUntimed => '全天';
+  String get nehirGroupUntimed => '任意时间';
 
   @override
   String get nehirEmptyDay => '这一天没有记录';
 
   @override
-  String get nehirEmptyDayHint => '添加习惯或确认一条记录后，会显示在这里。';
+  String get nehirEmptyDayHint => '添加例行事项或确认一条记录后，会显示在这里。';
 
   @override
   String get nehirEmptyWeek => '本周没有记录';
@@ -35206,7 +35208,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirSourcePrefix => '来源';
 
   @override
-  String get nehirRoutineSource => '习惯';
+  String get nehirRoutineSource => '例行事项';
 
   @override
   String get nehirAreasTitle => '领域';
@@ -35560,28 +35562,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get rk1Title => '您的恢复代码';
+  String get rk1Title => '你的恢复代码';
 
   @override
-  String get rk1Why => '有了此代码，即使旧手机已不在手边，您也可以在新手机上打开已同步的数据。';
+  String get rk1Why => '有了此代码，即使旧手机已不在手边，你也可以在新手机上打开已同步的数据。';
 
   @override
   String get rk1Keep => '请将代码写在纸上，并存放在手机以外的地方。也可以使用不依赖这部手机就能打开的密码管理器。';
 
   @override
   String get rk1Avoid =>
-      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向您索要此代码。';
+      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向你索要此代码。';
 
   @override
   String get rk1Lost =>
-      '如果代码丢失，但您的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开您已同步的数据，我们也不能。';
+      '如果代码丢失，但你的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开你已同步的数据，我们也不能。';
 
   @override
   String get rk1Seen =>
-      '可能有人看到了您的旧代码。新代码将取代它：从现在起您同步的内容，旧代码无法打开。至少一周内，旧代码加上您的账户登录仍能打开今天之前同步的内容，因此请保护好您的账户登录。您的其他手机会被退出登录，并停止同步，直到您再次批准它们。别人已经复制的数据无法收回。';
+      '可能有人看到了你的旧代码。新代码将取代它：从现在起你同步的内容，旧代码无法打开。至少一周内，旧代码加上你的账户登录仍能打开今天之前同步的内容，因此请保护好你的账户登录。你的其他手机会被退出登录，并停止同步，直到你再次批准它们。别人已经复制的数据无法收回。';
 
   @override
-  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。';
+  String get rk1Confirm => '请再次输入代码，以便我们确认你记录无误。';
 
   @override
   String get rk1Invalid => '这看起来不像恢复代码。请检查后重试。';
@@ -35591,7 +35593,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncNeedsPairing =>
-      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。';
+      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复代码。没有任何内容被更改或发送。';
 
   @override
   String get syncRootConflict =>
@@ -35837,7 +35839,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storyRoutineDaysAsked => '哪几天？';
 
   @override
-  String get storyRoutineWhich => '哪个习惯？你的习惯里没有与这些词匹配的。';
+  String get storyRoutineWhich => '哪个例行事项？你的例行事项里没有与这些词匹配的。';
 
   @override
   String get stripSave => '保存';
@@ -36263,7 +36265,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get recordsPdfGroupToday => '日常、笔记和总结';
 
   @override
-  String get recordsPdfGroupRoutines => '日常安排和习惯';
+  String get recordsPdfGroupRoutines => '例行事项和习惯';
 
   @override
   String get recordsPdfGroupGoals => '目标';
@@ -36936,7 +36938,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeTextAssetsGateBody => '此页面不能添加或编辑资产，只能查看；有疑问可以在聊天中询问。';
 
   @override
-  String get lifeTextLifeCenterHeroLabel => '每日协调度 · 今天';
+  String get lifeTextLifeCenterHeroLabel => '每日目标一致度 · 今天';
 
   @override
   String get lifeTextLifeCenterEntriesTitle => '今天的记录';
@@ -37214,10 +37216,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeTextEduHistoryEmpty => '还没有学习记录。';
 
   @override
-  String get lifeTextEduRoutineTitle => '每周例程';
+  String get lifeTextEduRoutineTitle => '每周例行事项';
 
   @override
-  String get lifeTextEduRoutineNone => '没有已保存的每周例程。';
+  String get lifeTextEduRoutineNone => '没有已保存的每周例行事项。';
 
   @override
   String get lifeTextEduRoutineDayEmpty => '这一天没有时间段。';
@@ -37226,7 +37228,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeTextStudyChatAdd => '在聊天中添加学习记录';
 
   @override
-  String get lifeTextProgramDaysSection => '天数';
+  String get lifeTextProgramDaysSection => '每日安排';
 
   @override
   String get lifeTextProgramLoadFailed => '无法加载计划。';
@@ -37330,8 +37332,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '第 $day 天已完成 · 已添加 $count 个例程。',
-      one: '第 $day 天已完成 · 已添加 1 个例程。',
+      other: '第 $day 天已完成 · 已添加 $count 项例行事项。',
+      one: '第 $day 天已完成 · 已添加 1 项例行事项。',
     );
     return '$_temp0';
   }
@@ -37552,7 +37554,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get srcImportAskOther => '都不是';
 
   @override
-  String get srcImportHabits => '每个习惯对应你的哪个例程？未选择例程的习惯不会导入。';
+  String get srcImportHabits => '每个习惯对应你的哪个例行事项？未选择例行事项的习惯不会导入。';
 
   @override
   String get srcImportMoods => '这些标签各是什么心情？未选择心情的标签不会导入。';
@@ -37618,7 +37620,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get srcImportOtherOwner => '账号已切换。没有保存任何内容。';
+  String get srcImportOtherOwner => '账户已切换。没有保存任何内容。';
 
   @override
   String get srcImportFileError => '无法读取此文件。没有保存任何内容。';
@@ -37639,7 +37641,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get srcImportReasonPeriod => '日期超出可导入的范围';
 
   @override
-  String get srcImportReasonNoTarget => '没有可保存的位置（未选择例程或没有文字）';
+  String get srcImportReasonNoTarget => '没有可保存的位置（未选择例行事项或没有文字）';
 
   @override
   String get srcImportReasonEarlierMood => '同一天较早的心情';
@@ -37734,7 +37736,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get experimentStart => '开始实验';
 
   @override
-  String get experimentConditionLabel => '有记录的日子';
+  String get experimentConditionLabel => '有以下内容的日子';
 
   @override
   String get experimentOutcomeLabel => '查看';
@@ -37817,7 +37819,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get stripKindTask => '任务';
 
   @override
-  String get stripKindRoutine => '日常习惯';
+  String get stripKindRoutine => '例行事项';
 
   @override
   String get stripKindLifePlan => '人生规划';
@@ -37931,7 +37933,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get stripFieldCloses => '完成的任务';
 
   @override
-  String get stripFieldRoutine => '日常习惯';
+  String get stripFieldRoutine => '例行事项';
 
   @override
   String get stripFieldDays => '日子';
@@ -38218,21 +38220,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return '为了按含义而不只是按字词找到记录,LifeOS 会向$recipient(处理所在国家:$country)发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。';
+    return '为了按含义而不只是按字词找到记录，LifeOS 会向$recipient（处理所在国家：$country）发送：搜索可以读取的记录和已保存记忆的文本（仅限你开启的领域）、你搜索的字词，以及代表你账户的一个代码（不是你的姓名或邮箱）。该服务把文本转换成数字并返回。在你于此处同意之前，不会发送任何内容。';
   }
 
   @override
   String get meaningConsentHealth =>
-      '这些文本可能包含健康信息。同意即表示你明确同意这次传输。此同意独立于其他所有权限,拒绝不会改变其他任何设置。';
+      '这些文本可能包含健康信息。同意即表示你明确同意这次传输。此同意独立于其他所有权限，拒绝不会改变其他任何设置。';
 
   @override
   String meaningConsentRetention(String recipient) {
-    return '$recipient只用这些文本生成数字,不作其他用途。它保存文本的时间不超过回答所需,并在你撤回同意后 30 天内删除为你的账户保存的全部内容。在这部手机上,数字只在应用运行时保留。';
+    return '$recipient只用这些文本生成数字，不作其他用途。它保存文本的时间不超过回答所需，并在你撤回同意后 30 天内删除为你的账户保存的全部内容。在这部手机上，数字只在应用运行时保留。';
   }
 
   @override
   String meaningConsentWithdrawNote(String recipient) {
-    return '你可以随时撤回同意。之后搜索只使用字词,这部手机上的数字会被删除,并会要求$recipient删除为你的账户保存的内容。';
+    return '你可以随时撤回同意。之后搜索只使用字词，这部手机上的数字会被删除，并会要求$recipient删除为你的账户保存的内容。';
   }
 
   @override
@@ -38252,7 +38254,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String meaningConsentForgetPending(String recipient) {
-    return '已撤回同意。$recipient尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。';
+    return '已撤回同意。$recipient尚未确认删除；每次打开此页面时，LifeOS 都会再次请求。';
   }
 
   @override
@@ -38527,7 +38529,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get rk1Hidden => 'LifeOS 在后台时，代码会被隐藏。';
 
   @override
-  String get rk1NotWritten => '新代码未保存。请重试；在保存成功之前，请保留您之前的代码（如有）。';
+  String get rk1NotWritten => '新代码未保存。请重试；在保存成功之前，请保留你之前的代码（如有）。';
 
   @override
   String get syncKeysRowTitle => '加密同步密钥';

@@ -147,7 +147,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Sisihkan sesi fokus yang sesuai dengan kegiatan Anda.';
 
   @override
-  String get rutinStringsRoutinesTitle => 'Rutinitasku';
+  String get rutinStringsRoutinesTitle => 'Rutinitas saya';
 
   @override
   String get rutinStringsRoutineScreenTitle => 'Rutinitas';
@@ -4906,7 +4906,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Langganan diperpanjang otomatis pada akhir setiap periode; Anda dapat membatalkannya kapan saja. Pembayaran ditagih melalui App Store / Google Play. ';
 
   @override
-  String get miscPaywallRightOfWithdrawal => 'Hak pembatalan';
+  String get miscPaywallRightOfWithdrawal => 'Hak penarikan diri';
 
   @override
   String get miscPaywallTermsOfUse => 'Ketentuan penggunaan';
@@ -6443,7 +6443,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Hubungan';
 
   @override
-  String get settingsMemoryLearning => 'Belajar dari catatanku';
+  String get settingsMemoryLearning => 'Belajar dari catatan saya';
 
   @override
   String get settingsMemoryCategoryUnanswered =>
@@ -6491,7 +6491,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Jawaban hanya dari catatan yang Anda konfirmasi, dengan sumber di bawahnya. Berfungsi offline.';
 
   @override
-  String get mentorAskHint => 'mis. bagaimana tidurku?';
+  String get mentorAskHint => 'mis. bagaimana tidur saya?';
 
   @override
   String get mentorAskButton => 'Tanya';
@@ -6592,7 +6592,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get onThisDaySource => 'Sumber: catatan terkonfirmasi dari hari itu.';
 
   @override
-  String get onThisDayShowFeelings => 'Tampilkan perasaanku hari itu';
+  String get onThisDayShowFeelings => 'Tampilkan perasaan saya hari itu';
 
   @override
   String memoryAddedLine(String sentence) {
@@ -13756,7 +13756,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiGatewayPaused =>
-      'AI sedang dijeda dari pihak kami untuk sementara. Teks Anda dipertahankan dan tidak ada yang dihitung. Anda dapat menggunakan entri manual.';
+      'AI sedang dijeda dari pihak kami untuk sementara. Teks Anda disimpan dan tidak ada yang dihitung. Anda dapat menggunakan entri manual.';
 
   @override
   String get aiGatewayLimit =>
@@ -13789,7 +13789,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiAnswerUnsourcedAmountsNote =>
-      'Jumlah uang dalam jawaban ini tidak berasal dari catatan Anda dan bisa saja salah. Gunakan “Tanya catatanku” untuk data Anda sendiri.';
+      'Jumlah uang dalam jawaban ini tidak berasal dari catatan Anda dan bisa saja salah. Gunakan “Tanya catatan saya” untuk data Anda sendiri.';
 
   @override
   String get aiGatewayReviewRequired =>
@@ -14127,7 +14127,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mcpApproveSampleEmpty =>
-      'Tidak ada apa pun di area ini untuk periode ini.';
+      'Tidak ada apa pun di bidang ini untuk periode ini.';
 
   @override
   String mcpApproveKinds(String kinds) {
@@ -14149,7 +14149,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String mcpApproveHealthClosed(String client) {
-    return '$client meminta area kesehatan. Catatan kesehatan tidak dibagikan ke aplikasi luar.';
+    return '$client meminta bidang kesehatan. Catatan kesehatan tidak dibagikan ke aplikasi luar.';
   }
 
   @override
@@ -14609,7 +14609,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get memoryAskEntry => 'Tanya catatanku';
+  String get memoryAskEntry => 'Tanya catatan saya';
 
   @override
   String get memoryAskHint => 'mis. Tagihan apa yang jatuh tempo bulan lalu?';
@@ -15150,7 +15150,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String lifeStringsAreaCount(int n) {
-    return '$n area';
+    return '$n bidang';
   }
 
   @override
@@ -17605,10 +17605,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get recordsPdfExportRow =>
-      'PDF semua catatanku yang mudah dibaca (gratis)';
+      'PDF semua catatan saya yang mudah dibaca (gratis)';
 
   @override
-  String get recordsPdfTitle => 'Catatanku';
+  String get recordsPdfTitle => 'Catatan saya';
 
   @override
   String get recordsPdfFileIntro =>
@@ -18442,7 +18442,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get lifeTextEduTodayTitle => 'Belajar hari ini';
 
   @override
-  String get lifeTextEduTodayEmpty => 'Belum ada belajar tercatat hari ini.';
+  String get lifeTextEduTodayEmpty =>
+      'Belum ada sesi belajar tercatat hari ini.';
 
   @override
   String lifeTextEduTodayTotal(String duration) {
@@ -18550,7 +18551,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get lifeTextEduReviewSubjects => 'Menurut mata pelajaran';
 
   @override
-  String get lifeTextEduReviewEmpty => 'Belum ada belajar tercatat minggu ini.';
+  String get lifeTextEduReviewEmpty =>
+      'Belum ada sesi belajar tercatat minggu ini.';
 
   @override
   String lifeTextEduSubjectOf(String done, String planned) {
@@ -18594,7 +18596,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get lifeTextEduAnalyticsEmpty =>
-      'Tidak ada belajar tercatat dalam 30 hari terakhir.';
+      'Tidak ada sesi belajar tercatat dalam 30 hari terakhir.';
 
   @override
   String get lifeTextEduHistoryHeatmap => 'Peta konsistensi';
@@ -18614,7 +18616,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get lifeTextEduHistoryYesterday => 'Kemarin';
 
   @override
-  String get lifeTextEduHistoryEmpty => 'Belum ada belajar tercatat.';
+  String get lifeTextEduHistoryEmpty => 'Belum ada sesi belajar tercatat.';
 
   @override
   String get lifeTextEduRoutineTitle => 'Rutinitas mingguan';
@@ -18625,7 +18627,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get lifeTextEduRoutineDayEmpty =>
-      'Tidak ada blok untuk hari tersebut.';
+      'Tidak ada sesi untuk hari tersebut.';
 
   @override
   String get lifeTextStudyChatAdd => 'Tambah catatan belajar di obrolan';
@@ -19133,7 +19135,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get affordNothing =>
-      'Catatan Anda tidak memiliki entri uang dari tiga bulan penuh terakhir yang bisa ditampilkan, atau area keuangan dimatikan.';
+      'Catatan Anda tidak memiliki entri uang dari tiga bulan penuh terakhir yang bisa ditampilkan, atau bidang keuangan dimatikan.';
 
   @override
   String get weeklySupportTitle => 'Yang Anda pantau, minggu demi minggu';
@@ -19659,7 +19661,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient (negara pemrosesan: $country): teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya area yang Anda aktifkan), kata yang Anda cari, dan sebuah kode untuk akun Anda (bukan nama atau email Anda). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum Anda setuju di sini.';
+    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient (negara pemrosesan: $country): teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya bidang yang Anda aktifkan), kata yang Anda cari, dan sebuah kode untuk akun Anda (bukan nama atau email Anda). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum Anda setuju di sini.';
   }
 
   @override
@@ -19749,7 +19751,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get correctionRulesEmpty =>
-      'Belum ada aturan. Setelah koreksi Anda bisa memilih “Selalu”.';
+      'Belum ada aturan. Setelah koreksi, Anda bisa memilih “Selalu”.';
 
   @override
   String correctionRulesRule(String words, String value) {
@@ -20240,8 +20242,8 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count area lagi akan muncul di sini saat Anda memakainya',
-      one: '1 area lagi akan muncul di sini saat Anda memakainya',
+      other: '$count bidang lagi akan muncul di sini saat Anda memakainya',
+      one: '1 bidang lagi akan muncul di sini saat Anda memakainya',
     );
     return '$_temp0';
   }
@@ -20263,7 +20265,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ritualCardStart =>
-      'Beberapa pertanyaan singkat, satu untuk tiap area yang Anda pakai.';
+      'Beberapa pertanyaan singkat, satu untuk tiap bidang yang Anda pakai.';
 
   @override
   String get ritualCardContinue => 'Lanjutkan dari tempat terakhir.';

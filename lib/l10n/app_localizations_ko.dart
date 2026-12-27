@@ -733,8 +733,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get periodSummarySourceAbsent => '없었음';
 
   @override
-  String get periodSummaryHiddenNote =>
-      '메모리 설정에서 카테고리가 꺼져 있는 분야는 여기에 표시되지 않아요.';
+  String get periodSummaryHiddenNote => '기억 설정에서 카테고리가 꺼져 있는 분야는 여기에 표시되지 않아요.';
 
   @override
   String get periodSummaryNearZero => '거의 0';
@@ -843,7 +842,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainStreakForgivenessNote =>
-      '하루를 건너뛰어도 습관이 무너지지는 않아요. 연구에 따르면 한 번 빠지는 것이 그동안의 노력을 되돌리지는 않습니다. 멈춘 곳에서 다시 시작하세요.';
+      '하루를 건너뛰어도 습관이 무너지지는 않아요. 연구에 따르면 한 번 빠지는 것이 그동안의 노력을 되돌리지는 않아요. 멈춘 곳에서 다시 시작하세요.';
 
   @override
   String get reengageChannelName => '부드러운 안부 알림';
@@ -857,14 +856,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get earlyWindowBody =>
-      '습관이 자리 잡는 데에는 평균 약 66일이 걸리며, 2–3주 차에 가장 많이 흐트러집니다. 하루를 놓쳐도 이전 노력이 사라지지 않아요. 작게 계속하는 것으로 충분합니다.';
+      '습관이 자리 잡는 데에는 평균 약 66일이 걸리며, 2–3주 차에 가장 많이 흐트러져요. 하루를 놓쳐도 이전 노력이 사라지지 않아요. 작게 계속하는 것으로 충분해요.';
 
   @override
   String get reengageTitle => '조용한 한 주였어도 괜찮아요';
 
   @override
   String get reengageBody =>
-      '디지털 트윈이 나에 대해 배운 내용을 살펴보는 데 2분이면 충분해요. 새로 기록하지 않아도 됩니다.';
+      '디지털 트윈이 나에 대해 배운 내용을 살펴보는 데 2분이면 충분해요. 새로 기록하지 않아도 돼요.';
 
   @override
   String get routinesTodayCompleteAction => '완료';
@@ -874,7 +873,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get routinesSkipTodaySub =>
-      '연속 기록이나 습관 강도가 줄지 않습니다. 빠뜨린 것이 아니라 선택한 거예요.';
+      '연속 기록이나 습관 강도가 줄지 않아요. 빠뜨린 것이 아니라 선택한 거예요.';
 
   @override
   String routinesTodaySkippedSnack(Object name) {
@@ -885,10 +884,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayFreshStartKicker => '새로운 시작';
 
   @override
-  String get todayFreshStartWeek => '새로운 한 주예요. 작은 일을 시작하기 좋은 때입니다.';
+  String get todayFreshStartWeek => '새로운 한 주예요. 작은 일을 시작하기 좋은 때예요.';
 
   @override
-  String get todayFreshStartMonth => '새로운 달이에요. 작은 일을 시작하기 좋은 때입니다.';
+  String get todayFreshStartMonth => '새로운 달이에요. 작은 일을 시작하기 좋은 때예요.';
 
   @override
   String get todayFreshStartCta => '프로그램 둘러보기';
@@ -1316,7 +1315,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsCellCountEmpty =>
-      '브레인에 아직 지식 셀이 없습니다. ‘브레인 설정’으로 정보를 추가하거나 ‘Z-Report’로 하루를 처리하세요.';
+      '브레인에 아직 지식 셀이 없습니다. ‘브레인 만들기’로 정보를 추가하거나 ‘Z-Report’로 하루를 처리하세요.';
 
   @override
   String brainSettingsCellCount(Object count) {
@@ -1341,7 +1340,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsCancel => '취소';
 
   @override
-  String get brainSetupTopBar => '브레인 설정';
+  String get brainSetupTopBar => '브레인 만들기';
 
   @override
   String get brainSetupTitle => '브레인에 정보 추가하기';
@@ -1473,7 +1472,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainZReportAbsentValue => '없었음';
 
   @override
-  String get brainZReportTopBar => 'Z 리포트';
+  String get brainZReportTopBar => 'Z-Report';
 
   @override
   String get brainZReportTitle => '하루를 브레인에 반영하기';
@@ -3067,7 +3066,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthStringsHealthTitle => '건강';
 
   @override
-  String get healthStringsHealthReadiness => '컨디션 · 오늘';
+  String get healthStringsHealthReadiness => '준비도 · 오늘';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
@@ -4011,7 +4010,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeWeeklyTargetLabel => '주당 일수';
 
   @override
-  String get lifeWeeklyTargetHint => '하루를 놓쳐도 괜찮아요. 한 주 전체로 계산합니다.';
+  String get lifeWeeklyTargetHint => '하루를 놓쳐도 괜찮아요. 한 주 전체로 계산해요.';
 
   @override
   String lifeWeeklyProgress(Object done, Object target) {
@@ -4821,7 +4820,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get miscWeeklyTopBarLabel => '생활 · 돌아보기';
 
   @override
-  String get miscWeeklyTitle => 'Z 리포트';
+  String get miscWeeklyTitle => 'Z-Report';
 
   @override
   String get miscWeeklySectionEssence => '이번 주의 핵심';
@@ -5609,14 +5608,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get routinesSaveRoutineButton => '루틴 저장';
 
   @override
-  String get routinesInsightsTopBar => '분석';
+  String get routinesInsightsTopBar => '인사이트';
 
   @override
   String get routinesInsightsEmpty =>
       '아직 루틴이 없습니다. 루틴을 추가하고 몇 차례 완료하면 여기에 분석이 표시됩니다.';
 
   @override
-  String get routinesInsightsHeading => '루틴 분석';
+  String get routinesInsightsHeading => '루틴 인사이트';
 
   @override
   String get routinesStatActive => '진행 중인 루틴';
@@ -5770,19 +5769,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowRoutinesSub => '진행 중인 루틴 확인, 완료 및 수정';
 
   @override
-  String get settingsRowInsightsTitle => '분석';
+  String get settingsRowInsightsTitle => '인사이트';
 
   @override
   String get settingsRowInsightsSub => '꾸준함, 가장 안정적인 루틴, 모듈별 분석';
 
   @override
-  String get settingsRowBrainSetupTitle => '브레인 설정';
+  String get settingsRowBrainSetupTitle => '브레인 만들기';
 
   @override
   String get settingsRowBrainSetupSub => '건강 프로필 + 현재/꿈꾸는 모습 + 목표를 브레인에 추가';
 
   @override
-  String get settingsRowBrainInsightsTitle => '브레인 분석';
+  String get settingsRowBrainInsightsTitle => '브레인 인사이트';
 
   @override
   String get settingsRowBrainInsightsSub => '여러 영역의 패턴 + 브레인에 개인적인 질문하기';
@@ -6426,7 +6425,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryFactUnsupported => '숫자가 더 이상 뒷받침하지 않음 · 사용 안 함';
 
   @override
-  String get memoryFactKept => '내 기록에서 학습 · 메모리에 있음, 여기서 지울 수 있음';
+  String get memoryFactKept => '내 기록에서 학습 · 기억에 있음, 여기서 지울 수 있음';
 
   @override
   String get memoryChatKnowsNothing => '아직 당신에 대해 배운 것이 없어요.';
@@ -6448,7 +6447,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryChatChoose => '여러 항목이 해당돼요. 어느 것을 말씀하시나요?';
 
   @override
-  String get memoryChatDone => '완료했어요. 변경 사항은 메모리 화면에 표시돼요.';
+  String get memoryChatDone => '완료했어요. 변경 사항은 기억 화면에 표시돼요.';
 
   @override
   String get memoryChatNotFound => '아는 것 중 이 말에 해당하는 것이 없어요. 아무것도 바뀌지 않았어요.';
@@ -6759,7 +6758,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get discoverLensAssetsQuestion => '보증, 보험, 정비';
 
   @override
-  String get todayTabInsights => '분석';
+  String get todayTabInsights => '인사이트';
 
   @override
   String get todayTabMe => '나';
@@ -7175,12 +7174,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String programsWeeklyLetterLow(Object week, Object days) {
-    return '$week주 차에 7일 중 $days일을 실천했어요. 적은 것이 아니며, 전혀 하지 않은 것보다 낫습니다. 놓친 날 때문에 자신을 탓하지 마세요. 게으름보다 계기가 부족했거나 너무 어려웠기 때문일 수 있어요. 한 단계를 줄여 보세요. 예를 들어 10분 대신 3분부터 시작하는 거예요. 다음 주에 시작해 보세요.';
+    return '$week주 차에 7일 중 $days일을 실천했어요. 적은 것이 아니며, 전혀 하지 않은 것보다 나아요. 놓친 날 때문에 자신을 탓하지 마세요. 게으름보다 계기가 부족했거나 너무 어려웠기 때문일 수 있어요. 한 단계를 줄여 보세요. 예를 들어 10분 대신 3분부터 시작하는 거예요. 다음 주에 시작해 보세요.';
   }
 
   @override
   String programsWeeklyLetterZero(Object week) {
-    return '$week주 차가 끝났어요. 아직 익숙해지지 않았어도 괜찮아요. 처음에는 대부분 넘어졌다가 일어나 다시 시도합니다. 프로그램에 쫓길 필요는 없어요. 원할 때 언제든 1일 차부터 시작할 수 있어요. 이번 주에 무엇이 부족했나요? 그것을 보완하고 돌아오세요.';
+    return '$week주 차가 끝났어요. 아직 익숙해지지 않았어도 괜찮아요. 처음에는 대부분 넘어졌다가 일어나 다시 시도해요. 프로그램에 쫓길 필요는 없어요. 원할 때 언제든 1일 차부터 시작할 수 있어요. 이번 주에 무엇이 부족했나요? 그것을 보완하고 돌아오세요.';
   }
 
   @override
@@ -7845,7 +7844,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesFieldType => '유형';
 
   @override
-  String get categoriesTypeBoolean => '불리언(완료 / 미완료)';
+  String get categoriesTypeBoolean => '예/아니요(완료 / 미완료)';
 
   @override
   String get categoriesTypeNumeric => '숫자(kg, 분, ₺, 개수)';
@@ -7890,7 +7889,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoriesCreateFailed => '카테고리를 만들지 못했습니다';
 
   @override
-  String get categoriesTypeShortBoolean => '불리언';
+  String get categoriesTypeShortBoolean => '예/아니요';
 
   @override
   String get categoriesTypeShortScale => '척도';
@@ -8275,11 +8274,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      '짧은 시간에 시도가 너무 많았어요. 계정을 보호하기 위해 몇 분 동안 새 시도를 멈춥니다. 주소와 비밀번호를 확인한 뒤 다시 시도하세요. 요청한 메일은 도착까지 최대 1시간이 걸릴 수 있어요.';
+      '짧은 시간에 시도가 너무 많았어요. 계정을 보호하기 위해 몇 분 동안 새 시도를 멈춰요. 주소와 비밀번호를 확인한 뒤 다시 시도하세요. 요청한 메일은 도착까지 최대 1시간이 걸릴 수 있어요.';
 
   @override
   String get authErrorRateLimitedMail =>
-      '짧은 시간에 메일 요청이 너무 많았어요. 계정을 보호하기 위해 잠시 새 요청을 멈춥니다. 받은편지함과 스팸함을 확인하세요. 새 메일은 조금 뒤에, 늦어도 1시간 안에 다시 요청할 수 있어요.';
+      '짧은 시간에 메일 요청이 너무 많았어요. 계정을 보호하기 위해 잠시 새 요청을 멈춰요. 받은편지함과 스팸함을 확인하세요. 새 메일은 조금 뒤에, 늦어도 1시간 안에 다시 요청할 수 있어요.';
 
   @override
   String get authErrorEmailUnconfirmed => '로그인하기 전에 이메일을 인증하세요.';
@@ -8328,7 +8327,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String authCheckEmailUnconfirmedBody(Object email) {
-    return '먼저 $email을(를) 확인하세요. 보내 드린 메일의 링크를 여세요. 메일이 오지 않았거나 만료되었다면 아래에서 새 링크를 요청하세요.';
+    return '먼저 $email을(를) 인증하세요. 보내 드린 메일의 링크를 여세요. 메일이 오지 않았거나 만료되었다면 아래에서 새 링크를 요청하세요.';
   }
 
   @override
@@ -8959,7 +8958,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthEmptyLogCta => '기록 추가';
 
   @override
-  String get chronicTitle => '만성 건강 관리';
+  String get chronicTitle => '만성 질환 관리';
 
   @override
   String get chronicIntro =>
@@ -8990,7 +8989,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chronicEmptyBloodwork => '아직 혈액 검사 기록이 없습니다. 눌러서 첫 검사 묶음을 추가하세요.';
 
   @override
-  String get healthChronicRowTitle => '만성 건강 관리';
+  String get healthChronicRowTitle => '만성 질환 관리';
 
   @override
   String get healthChronicRowSub => '약, 측정값 및 혈액 검사를 한곳에서 기록하세요';
@@ -10271,7 +10270,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trackersButtonSave => '저장';
 
   @override
-  String get trackersTypeBoolean => '불리언';
+  String get trackersTypeBoolean => '예/아니요';
 
   @override
   String get trackersTypeText => '텍스트';
@@ -10428,7 +10427,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trackerDetailValueText => '텍스트';
 
   @override
-  String get trackerDetailTypeBoolean => '불리언';
+  String get trackerDetailTypeBoolean => '예/아니요';
 
   @override
   String get trackerDetailTypeText => '텍스트';
@@ -10867,7 +10866,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get templatesMetaFastCycle => '단식 주기';
+  String get templatesMetaFastCycle => '빠른 주기';
 
   @override
   String get templatesMetaSustainable => '지속 가능';
@@ -11339,7 +11338,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get archivedCatsActionFailedSnack => '작업에 실패했습니다';
 
   @override
-  String get archivedCatsTypeBoolean => '불리언';
+  String get archivedCatsTypeBoolean => '예/아니요';
 
   @override
   String get archivedCatsTypeText => '텍스트';
@@ -11374,12 +11373,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
-    return '데이터는 아직 이 휴대전화에 있지만, 휴대전화를 백업하거나 바꿀 때 보안 키가 함께 넘어오지 않았어요.\n\n이전 휴대전화에서 앱을 업데이트하고 설정의 “$feature”로 전송 파일을 만드세요. 또는 암호화된 컴퓨터 백업으로 이 휴대전화를 다시 설정하세요.\n\n이전 휴대전화가 더 이상 없다면 이 데이터는 열 수 없어요. 초기화하고 새로 시작할 수 있어요.';
+    return '데이터는 아직 이 휴대전화에 있지만, 휴대전화를 백업하거나 바꿀 때 보안 키가 함께 넘어오지 않았습니다.\n\n이전 휴대전화에서 앱을 업데이트하고 설정의 “$feature”로 전송 파일을 만드세요. 또는 암호화된 컴퓨터 백업으로 이 휴대전화를 다시 설정하세요.\n\n이전 휴대전화가 더 이상 없다면 이 데이터는 열 수 없습니다. 초기화하고 새로 시작할 수 있습니다.';
   }
 
   @override
   String sysRecoveryKeyMissingBodyAndroid(String feature) {
-    return '데이터는 아직 이 휴대전화에 있지만, 휴대전화를 백업하거나 바꿀 때 보안 키가 함께 넘어오지 않았어요.\n\n이전 휴대전화에서 앱을 업데이트하고 설정의 “$feature”로 전송 파일을 만드세요.\n\n이전 휴대전화가 더 이상 없다면 이 데이터는 열 수 없어요. 초기화하고 새로 시작할 수 있어요.';
+    return '데이터는 아직 이 휴대전화에 있지만, 휴대전화를 백업하거나 바꿀 때 보안 키가 함께 넘어오지 않았습니다.\n\n이전 휴대전화에서 앱을 업데이트하고 설정의 “$feature”로 전송 파일을 만드세요.\n\n이전 휴대전화가 더 이상 없다면 이 데이터는 열 수 없습니다. 초기화하고 새로 시작할 수 있습니다.';
   }
 
   @override
@@ -12080,7 +12079,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get paywallLabelCrossDomain => '영역 간 분석';
 
   @override
-  String get paywallLabelZReport => 'Z 리포트';
+  String get paywallLabelZReport => 'Z-Report';
 
   @override
   String unitMinutesShort(String value) {
@@ -13565,7 +13564,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get receiptScanRationaleBody =>
-      '카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽히며, 이미지는 저장되거나 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.';
+      '카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽힙니다. 이미지는 저장되지 않으며 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.';
 
   @override
   String get receiptScanContinue => '계속';
@@ -13602,7 +13601,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mcpIntro =>
-      '선택한 카테고리의 요약을 내 AI 앱(Claude, ChatGPT 등)에서 읽기 전용으로 볼 수 있게 해요.';
+      '선택한 카테고리의 요약을 내 AI 앱(Claude, ChatGPT 등)에서 읽기 전용으로 볼 수 있게 합니다.';
 
   @override
   String get mcpConsent =>
@@ -13668,7 +13667,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpAccessLog => '접근 기록';
 
   @override
-  String get mcpAccessLogEmpty => '아직 접근이 없어요.';
+  String get mcpAccessLogEmpty => '아직 접근이 없습니다.';
 
   @override
   String mcpAccessEntry(String tool, String category, int count) {
@@ -13718,7 +13717,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mcpApproveHealthNote =>
-      'Apple 건강 또는 Health Connect의 데이터는 절대 공유되지 않습니다.';
+      'Apple Health 또는 Health Connect의 데이터는 절대 공유되지 않습니다.';
 
   @override
   String get mcpApproveIrreversible => '앱이 이미 읽은 내용은 되돌릴 수 없습니다.';
@@ -13786,7 +13785,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String aiReportNoMail(String email) {
-    return '메일 앱을 찾을 수 없어요. $email로 보내 주세요.';
+    return '메일 앱을 찾을 수 없어요. $email(으)로 보내 주세요.';
   }
 
   @override
@@ -13846,7 +13845,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataPlaceApprovedAiText => 'LifeOS 서버를 거쳐 온라인 AI로, 매번 승인한 텍스트에서만';
 
   @override
-  String get dataPlaceCrashService => '충돌 보고 서비스 Sentry';
+  String get dataPlaceCrashService => '오류 보고 서비스 Sentry';
 
   @override
   String get dataPlaceExternalTool => '연결한 외부 AI 도구';
@@ -13890,7 +13889,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferExportIntro =>
-      '데이터가 담긴 암호화된 파일과 코드가 만들어집니다. 파일을 새 휴대전화로 옮기고, 그곳에서 코드를 입력하세요. 파일을 직접 공유하지 않는 한 이 휴대전화 밖으로 나가는 것은 아무것도 없습니다.';
+      '데이터가 담긴 암호화된 파일과 코드가 만들어져요. 파일을 새 휴대전화로 옮기고, 그곳에서 코드를 입력하세요. 파일을 직접 공유하지 않는 한 이 휴대전화 밖으로 나가는 것은 아무것도 없어요.';
 
   @override
   String get xferExportCreate => '전송 파일 만들기';
@@ -13941,7 +13940,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferRestoreIntro =>
-      '이전 휴대전화에서 만든 전송 파일을 선택하고 코드를 입력하세요. 아직 LifeOS 데이터가 없는 휴대전화에서만 작동합니다.';
+      '이전 휴대전화에서 만든 전송 파일을 선택하고 코드를 입력하세요. 아직 LifeOS 데이터가 없는 휴대전화에서만 작동해요.';
 
   @override
   String get xferRestorePickFile => '전송 파일 선택';
@@ -14315,7 +14314,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayFocusAreaBills => '청구서';
 
   @override
-  String get todayFocusAreaAppointments => '예약';
+  String get todayFocusAreaAppointments => '약속';
 
   @override
   String get todayFocusAreaWarranties => '보증서';
@@ -14327,7 +14326,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayFocusSave => '저장';
 
   @override
-  String get todayFocusSaved => '집중 영역을 저장했어요';
+  String get todayFocusSaved => '집중 영역을 저장했습니다';
 
   @override
   String get todayFocusOnbTitle => '오늘에서 무엇을 먼저 보여 줄까요? (선택)';
@@ -14401,7 +14400,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nehirAiJournal => 'AI 일기';
 
   @override
-  String get nehirZReport => 'Z 리포트';
+  String get nehirZReport => 'Z-Report';
 
   @override
   String get nehirQuickTooltip => '빠른 기록';
@@ -14482,14 +14481,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nehirAmendKeepsOld => '이전 값은 수정 기록에 남아요.';
 
   @override
-  String get nehirAmendSaved => '수정 내용을 저장했어요. 이전 값은 기록에 있어요.';
+  String get nehirAmendSaved => '수정 내용을 저장했어요. 이전 값은 수정 기록에 있어요.';
 
   @override
   String get nehirAmendFailed => '수정 내용을 저장하지 못했어요. 기록은 그대로예요.';
 
   @override
   String get nehirAmendNotForKind =>
-      '측정 및 금융 기록은 다른 화면에도 저장되므로 여기서 수정할 수 없어요. 해당 화면에서 수정해 주세요.';
+      '측정 및 재정 기록은 다른 화면에도 저장되므로 여기서 수정할 수 없어요. 해당 화면에서 수정해 주세요.';
 
   @override
   String get nehirAmendFuture => '완료된 기록(영수증)은 미래 날짜로 옮길 수 없어요.';
@@ -14645,11 +14644,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String lifeStringsTasksProgress(int pct) {
-    return '완료한 작업 $pct%';
+    return '완료한 할 일 $pct%';
   }
 
   @override
-  String get lifeStringsTasksName => '일일 작업';
+  String get lifeStringsTasksName => '일일 할 일';
 
   @override
   String get lifeStringsWaterName => '물';
@@ -14659,7 +14658,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String lifeStringsTasksValue(int done, int total) {
-    return '작업 $done / $total개';
+    return '할 일 $done / $total개';
   }
 
   @override
@@ -14674,7 +14673,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeStringsRoutinesEmpty => '아직 루틴이 없습니다.';
 
   @override
-  String get lifeStringsTasksTitle => '오늘의 작업';
+  String get lifeStringsTasksTitle => '오늘의 할 일';
 
   @override
   String get lifeStringsDiscover => '탐색';
@@ -14700,7 +14699,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get yasamStringsSections => '섹션';
 
   @override
-  String get yasamStringsAlignmentBarLabel => '오늘의 균형도';
+  String get yasamStringsAlignmentBarLabel => '오늘의 가치 일치도';
 
   @override
   String get yasamStringsGoalIntroTitle => '목표 설정은 이 화면에서 사라졌어요';
@@ -14970,7 +14969,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get financeForecastDisclaimer =>
-      '확정이 아닌 예상치입니다. 저장한 기록과 과거 지출을 바탕으로 합니다.';
+      '확정이 아닌 예상치예요. 저장한 기록과 과거 지출을 바탕으로 해요.';
 
   @override
   String get financeForecastError => '예상을 불러오지 못했어요.';
@@ -15034,7 +15033,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '사진을 받았습니다. 이미지에서 기록을 읽는 기능은 아직 연결되지 않았습니다. 무엇인지 알려 주시면 기록하겠습니다.';
 
   @override
-  String get chatPhotoLost => '앱이 닫히기 전에 고른 사진을 보관하지 못했어요. 아직 필요하면 다시 골라 주세요.';
+  String get chatPhotoLost => '앱이 닫히기 전에 고른 사진을 보관하지 못했습니다. 아직 필요하면 다시 골라 주세요.';
 
   @override
   String get chatTemporaryStart => '임시 채팅 시작';
@@ -15579,19 +15578,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatLifestyleExists(String title) {
-    return '“$title”은(는) 이미 라이프스타일 목록에 있어 다시 추가하지 않았어요.';
+    return '“$title”은(는) 이미 라이프스타일 목록에 있어 다시 추가하지 않았습니다.';
   }
 
   @override
   String get chatAskLifestyleTitle =>
-      '제목을 알아듣지 못해 아무것도 저장하지 않았어요. 예: Severance 봤어 · Dune 읽기 시작했어 · 취미: 체스';
+      '제목을 알아듣지 못해 아무것도 저장하지 않았습니다. 예: Severance 봤어 · Dune 읽기 시작했어 · 취미: 체스';
 
   @override
   String get chatEditKindLifestyle => '라이프스타일 기록';
 
   @override
   String get chatEditFixLifestyleUnsupported =>
-      '라이프스타일 기록은 채팅에서 고칠 수 없어요. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았어요.';
+      '라이프스타일 기록은 채팅에서 고칠 수 없습니다. 삭제한 뒤 올바른 내용으로 다시 추가해 주세요. 아무것도 바꾸지 않았습니다.';
 
   @override
   String get backupFileUnusable =>
@@ -15606,7 +15605,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fullExportWarning =>
-      '이 파일은 암호화되어 있지 않아요. 건강 및 금융 데이터가 들어 있으니 저장 위치와 보낼 대상에 주의하세요.';
+      '이 파일은 암호화되어 있지 않아요. 건강 및 재정 데이터가 들어 있으니 저장 위치와 보낼 대상에 주의하세요.';
 
   @override
   String get fullExportButton => '파일 만들고 공유하기';
@@ -15619,7 +15618,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fullExportReadme =>
-      'LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 금융 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 이전 파일을 사용하세요.\n';
+      'LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 재정 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 전송 파일을 사용하세요.\n';
 
   @override
   String get consentTitle => '권한';
@@ -15659,19 +15658,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentHealthReconsent => '건강 권한 다시 확인';
 
   @override
-  String get consentCrashTitle => '충돌 보고서';
+  String get consentCrashTitle => '오류 보고서';
 
   @override
-  String get consentCrashBody => '앱이 충돌하면 개인 내용이 없는 기술 보고서를 보내요.';
+  String get consentCrashBody => '앱이 비정상 종료되면 개인 내용이 없는 기술 보고서를 보내요.';
 
   @override
-  String get consentCrashGrant => '충돌 보고서 허용';
+  String get consentCrashGrant => '오류 보고서 허용';
 
   @override
-  String get consentCrashWithdraw => '충돌 보고서 권한 철회';
+  String get consentCrashWithdraw => '오류 보고서 권한 철회';
 
   @override
-  String get consentCrashReconsent => '충돌 보고서 권한 다시 확인';
+  String get consentCrashReconsent => '오류 보고서 권한 다시 확인';
 
   @override
   String get consentExternalTitle => '외부 AI 접근';
@@ -15693,7 +15692,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'LifeOS가 첫 한 달 동안 쓸모 있는지 알아보는 데 도움이 됩니다. 서버로 가는 것은 네 가지 표시뿐입니다: 처음 저장한 기록, 그리고 다음 날, 7~13일째, 30~36일째에 앱을 다시 여는지 여부이며 각각 시작한 주와 서버에 도착한 날이 함께 갑니다. 표시는 계정에 연결되며 최대 90일 동안 보관됩니다. 첫 기록을 한 날까지 허용한 경우에만 집계됩니다. 내용, 금액, 건강 데이터는 보내지 않습니다. 끄면 로그인된 상태에서 앱이 다음번에 서버에 연결될 때 보낸 것이 삭제되고, 이 계정은 다시 집계되지 않습니다. 앱은 어느 쪽이든 똑같이 작동합니다.';
+      'LifeOS가 첫 한 달 동안 쓸모 있는지 알아보는 데 도움이 돼요. 서버로 가는 것은 네 가지 표시뿐이에요: 처음 저장한 기록, 그리고 다음 날, 7~13일째, 30~36일째에 앱을 다시 여는지 여부이며 각각 시작한 주와 서버에 도착한 날이 함께 가요. 표시는 계정에 연결되며 최대 90일 동안 보관돼요. 첫 기록을 한 날까지 허용한 경우에만 집계돼요. 내용, 금액, 건강 데이터는 보내지 않아요. 끄면 로그인된 상태에서 앱이 다음번에 서버에 연결될 때 보낸 것이 삭제되고, 이 계정은 다시 집계되지 않아요. 앱은 어느 쪽이든 똑같이 작동해요.';
 
   @override
   String get consentUsageGrant => '집계 허용';
@@ -15723,7 +15722,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentStatusOtherAccount => '이 계정에서는 꺼짐';
 
   @override
-  String get consentScopeFinance => '금융 텍스트';
+  String get consentScopeFinance => '재정 텍스트';
 
   @override
   String get consentScopeRelationships => '관계 메모';
@@ -15748,10 +15747,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get consentExtractionNeedsBoth =>
-      '이 기능은 건강과 금융 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.';
+      '이 기능은 건강과 재정 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.';
 
   @override
-  String get consentGrantFinance => '금융 텍스트 허용';
+  String get consentGrantFinance => '재정 텍스트 허용';
 
   @override
   String get consentGrantRelationships => '관계 메모 허용';
@@ -15775,7 +15774,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyConsentCardBody =>
-      'LifeOS가 AI, 건강 데이터, 충돌 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.';
+      'LifeOS가 AI, 건강 데이터, 오류 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.';
 
   @override
   String get privacyConsentCardButton => '권한 관리';
@@ -15872,7 +15871,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentCardClassHealth => '건강';
 
   @override
-  String get consentCardClassFinance => '금융';
+  String get consentCardClassFinance => '재정';
 
   @override
   String get consentCardClassRelationships => '인간관계';
@@ -15896,7 +15895,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nehirTabToday => '오늘';
 
   @override
-  String get nehirTabDiscover => '둘러보기';
+  String get nehirTabDiscover => '탐색';
 
   @override
   String get nehirTabInsights => '인사이트';
@@ -15923,10 +15922,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nehirGoToDate => '날짜로 이동';
 
   @override
-  String get nehirPastInfo => '지난 날: 보기 전용입니다. 완료/건너뛰기는 오늘만 사용할 수 있어요.';
+  String get nehirPastInfo => '지난 날: 보기 전용이에요. 완료/건너뛰기는 오늘만 사용할 수 있어요.';
 
   @override
-  String get nehirFutureInfo => '다가올 날: 보기 전용입니다. 완료/건너뛰기는 오늘만 사용할 수 있어요.';
+  String get nehirFutureInfo => '다가올 날: 보기 전용이에요. 완료/건너뛰기는 오늘만 사용할 수 있어요.';
 
   @override
   String get nehirStatusPlanned => '예정';
@@ -15998,7 +15997,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nehirAreasTitle => '영역';
 
   @override
-  String get nehirAreaFinance => '금융';
+  String get nehirAreaFinance => '재정';
 
   @override
   String get nehirAreaHealth => '건강';
@@ -16355,19 +16354,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get rk1Title => '복구 코드';
 
   @override
-  String get rk1Why => '이 코드가 있으면 이전 휴대전화가 없어도 새 휴대전화에서 동기화된 데이터를 열 수 있어요.';
+  String get rk1Why => '이 코드가 있으면 이전 휴대폰이 없어도 새 휴대폰에서 동기화된 데이터를 열 수 있습니다.';
 
   @override
   String get rk1Keep =>
-      '코드를 종이에 적어 휴대전화와 다른 곳에 보관하세요. 이 휴대전화 없이도 열 수 있는 비밀번호 관리 앱도 괜찮아요.';
+      '코드를 종이에 적어 휴대폰과 다른 곳에 보관하세요. 이 휴대폰 없이도 열 수 있는 비밀번호 관리 앱도 괜찮습니다.';
 
   @override
   String get rk1Avoid =>
-      '스크린샷을 찍거나, 이 휴대전화의 메모에 저장하거나, 다른 사람에게 보내지 마세요. 저희 팀의 누구도 이 코드를 묻지 않아요.';
+      '스크린샷을 찍거나, 이 휴대폰의 메모에 저장하거나, 다른 사람에게 보내지 마세요. 저희 팀의 누구도 이 코드를 묻지 않습니다.';
 
   @override
   String get rk1Lost =>
-      '코드를 잃어버렸지만 사용 중인 휴대전화 중 하나에서 데이터가 아직 열린다면, 그 휴대전화에서 새 코드를 만드세요. 그런 휴대전화도 없다면 동기화된 데이터는 아무도 열 수 없고, 저희도 열 수 없어요.';
+      '코드를 잃어버렸지만 사용 중인 휴대폰 중 하나에서 데이터가 아직 열린다면, 그 휴대폰에서 새 코드를 만드세요. 그런 휴대폰도 없다면 동기화된 데이터는 아무도 열 수 없고, 저희도 열 수 없습니다.';
 
   @override
   String get rk1Seen =>
@@ -16377,11 +16376,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get rk1Confirm => '올바르게 적었는지 확인할 수 있도록 코드를 한 번 더 입력하세요.';
 
   @override
-  String get rk1Invalid => '복구 코드가 아닌 것 같아요. 확인하고 다시 시도해 주세요.';
+  String get rk1Invalid => '복구 코드가 아닌 것 같습니다. 확인하고 다시 시도하세요.';
 
   @override
   String get rk1Newer =>
-      '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌어요. 이 휴대전화의 앱을 업데이트하고 다시 시도해 주세요.';
+      '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌습니다. 이 휴대폰의 앱을 업데이트하고 다시 시도하세요.';
 
   @override
   String get syncNeedsPairing =>
@@ -16454,18 +16453,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get routePlanNotSaved =>
-      '계획처럼 보여서 아무것도 저장하지 않았어요. 실제로 일어난 뒤에 다시 적어 주세요.';
+      '계획처럼 보여서 아무것도 저장하지 않았습니다. 실제로 일어난 뒤에 다시 적어 주세요.';
 
   @override
-  String get routeNegationNotSaved => '일어나지 않았다고 해서 아무것도 저장하지 않았어요.';
+  String get routeNegationNotSaved => '일어나지 않았다고 해서 아무것도 저장하지 않았습니다.';
 
   @override
   String get routeChangeAsk =>
-      '이전 기록을 바꾸려면 그 기록을 열어 수정하거나 삭제해 주세요. 새로 저장한 것은 없어요.';
+      '이전 기록을 바꾸려면 그 기록을 열어 수정하거나 삭제해 주세요. 새로 저장한 것은 없습니다.';
 
   @override
   String get routeQuestionOffline =>
-      'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+      'AI가 꺼져 있을 때는 질문에 답할 수 없습니다. 질문에서는 아무것도 저장하지 않았습니다.';
 
   @override
   String get storyWorkoutCardio => '유산소';
@@ -16626,16 +16625,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyRoutineFreqDays => '특정 요일';
 
   @override
-  String get storyRoutineMinutesRange => '분은 1에서 1440 사이의 정수여야 해요.';
+  String get storyRoutineMinutesRange => '분은 1에서 1440 사이의 정수여야 합니다.';
 
   @override
-  String get storyRoutineTimeNotATime => '시각이 아니에요.';
+  String get storyRoutineTimeNotATime => '시각이 아닙니다.';
 
   @override
   String get storyRoutineDaysAsked => '어떤 요일인가요?';
 
   @override
-  String get storyRoutineWhich => '어떤 루틴인가요? 내 루틴 중 이 말과 맞는 것이 없어요.';
+  String get storyRoutineWhich => '어떤 루틴인가요? 내 루틴 중 이 말과 맞는 것이 없습니다.';
 
   @override
   String get stripSave => '저장';
@@ -16788,7 +16787,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatPendingMaybeSaved(String text) {
-    return '이 메모는 이미 저장되었을 수 있어요(저장 중에 앱이 닫혔어요): \"$text\". 확인한 뒤 다시 보내거나 삭제하세요.';
+    return '이 메모는 이미 저장되었을 수 있습니다(저장 중에 앱이 닫혔습니다): \"$text\". 확인한 뒤 다시 보내거나 삭제하세요.';
   }
 
   @override
@@ -17142,7 +17141,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String searchTabRecords(int count) {
-    return '기록 ($count)';
+    return '내역 ($count)';
   }
 
   @override
@@ -17353,7 +17352,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String lifeTextFinReflectText(String total, String top) {
-    return '이번 주에 $total을(를) 썼고, 가장 큰 비중은 $top였습니다.';
+    return '이번 주에 $total을(를) 썼고, 가장 큰 비중을 차지한 항목은 $top입니다.';
   }
 
   @override
@@ -17482,7 +17481,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get lifeTextFinTopMerchants => '가장 많은';
+  String get lifeTextFinTopMerchants => '가장 많이 쓴 곳';
 
   @override
   String lifeTextFinPurchases(int n) {
@@ -17610,7 +17609,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeTextFinPerYear => '/년';
 
   @override
-  String get lifeTextFinanceRecordTitle => '재무 기록';
+  String get lifeTextFinanceRecordTitle => '재정 기록';
 
   @override
   String get lifeTextFinanceRecordTag => '추가 방법';
@@ -17738,7 +17737,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lifeTextAssetsKvMileage => '주행 거리';
 
   @override
-  String get lifeTextAssetsInFinance => '재무에 기록됨';
+  String get lifeTextAssetsInFinance => '재정에 기록됨';
 
   @override
   String get lifeTextAssetsNotFound => '자산을 찾을 수 없습니다.';
@@ -17751,7 +17750,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 화면에서는 자산을 추가하거나 편집하지 않습니다. 여기서는 보기만 가능하며, 궁금한 점은 채팅에서 물어보세요.';
 
   @override
-  String get lifeTextLifeCenterHeroLabel => '오늘의 일상 정렬';
+  String get lifeTextLifeCenterHeroLabel => '일일 가치 일치도 · 오늘';
 
   @override
   String get lifeTextLifeCenterEntriesTitle => '오늘의 기록';
@@ -18013,7 +18012,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String lifeTextEduHistoryHeatSummary(int days, String top) {
-    return '최근 90일 중 $days일 공부했고, 가장 바빴던 요일은 $top입니다.';
+    return '최근 90일 중 $days일 공부했고, 가장 많이 공부한 날은 $top입니다.';
   }
 
   @override
@@ -18127,7 +18126,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String lifeTextProgramRestartedSnack(String name) {
-    return '“$name”을(를) 다시 시작했습니다.';
+    return '“$name”을(를) 처음부터 다시 시작했습니다.';
   }
 
   @override
@@ -18304,7 +18303,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get searchHealthNote => '당신의 기록만 더한 값이에요. 의학적 평가가 아니에요.';
+  String get searchHealthNote => '내 기록만 합산한 값입니다. 의학적 평가가 아닙니다.';
 
   @override
   String crisisLinesCountry(String country) {
@@ -18425,7 +18424,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get srcImportUndo => '이번 가져오기 전체 취소';
+  String get srcImportUndo => '이번 가져오기 전체 되돌리기';
 
   @override
   String srcImportUndone(int count) {
@@ -18504,7 +18503,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get affordIntro =>
-      '지난 3개월 동안의 내 돈 기록을 입력한 가격 옆에 보여 줍니다. 재무 조언이 아니며, 결정은 내가 합니다.';
+      '지난 온전한 석 달 동안의 내 돈 기록을 입력한 가격 옆에 보여 줍니다. 재무 조언이 아니며, 결정은 본인이 합니다.';
 
   @override
   String get affordPriceLabel => '가격';
@@ -18534,7 +18533,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get weeklySupportIntro =>
-      '고른 항목마다 지난 2주 동안의 내 기록을 나란히 보여 줍니다. 목표도 조언도 없으며, 무엇을 할지는 내가 정합니다.';
+      '고른 항목마다 지난 온전한 2주 동안의 내 기록을 나란히 보여 줍니다. 목표도 조언도 없으며, 무엇을 할지는 본인이 정합니다.';
 
   @override
   String get weeklySupportNoneChosen => '매주 살펴볼 항목을 고르세요.';
@@ -18606,7 +18605,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stripKindPlan => '계획';
 
   @override
-  String get stripKindFinanceRule => '분류 규칙';
+  String get stripKindFinanceRule => '카테고리 규칙';
 
   @override
   String get stripKindBudget => '예산';
@@ -19052,7 +19051,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String meaningConsentRetention(String recipient) {
-    return '$recipient는 텍스트를 이 숫자를 만드는 데만 사용하고 다른 용도로는 쓰지 않습니다. 응답에 필요한 기간보다 오래 보관하지 않으며, 동의를 철회하면 30일 이내에 계정에 대해 보관한 모든 것을 삭제합니다. 이 휴대폰에서는 앱이 실행되는 동안에만 숫자를 보관합니다.';
+    return '$recipient은(는) 텍스트를 이 숫자를 만드는 데만 사용하고 다른 용도로는 쓰지 않습니다. 응답에 필요한 기간보다 오래 보관하지 않으며, 동의를 철회하면 30일 이내에 계정에 대해 보관한 모든 것을 삭제합니다. 이 휴대폰에서는 앱이 실행되는 동안에만 숫자를 보관합니다.';
   }
 
   @override
@@ -19077,7 +19076,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String meaningConsentForgetPending(String recipient) {
-    return '동의를 철회했습니다. $recipient가 아직 삭제를 확인하지 않았습니다. 이 페이지를 열 때마다 LifeOS가 다시 요청합니다.';
+    return '동의를 철회했습니다. $recipient이(가) 아직 삭제를 확인하지 않았습니다. 이 페이지를 열 때마다 LifeOS가 다시 요청합니다.';
   }
 
   @override
@@ -19683,7 +19682,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ritualIsOff => '아침과 저녁 질문이 꺼져 있어요.';
 
   @override
-  String get ritualEnded => '이 시간은 얼마 전에 열려서 더 이상 답변을 받지 않아요.';
+  String get ritualEnded => '이 질문은 열린 지 오래되어 더 이상 답변을 받지 않아요.';
 
   @override
   String get ritualOtherAccount => '지금은 다른 계정으로 로그인되어 있어서 여기에는 아무것도 저장되지 않아요.';
@@ -19757,5 +19756,5 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get importPickerFailed =>
-      '파일 창이나 파일을 열 수 없었어요. 아무것도 변경되지 않았어요. 다시 시도하거나 다른 파일을 선택하세요.';
+      '파일 창이나 파일을 열 수 없었습니다. 아무것도 변경되지 않았습니다. 다시 시도하거나 다른 파일을 선택하세요.';
 }

@@ -419,8 +419,13 @@
      "es_419",
      "fr",
      "it",
+     "ja",
+     "ko",
+     "pl",
      "pt",
-     "pt_BR"
+     "pt_BR",
+     "zh",
+     "zh_Hans"
     ],
     "name@example.com": [
      "ar",
@@ -885,6 +890,7 @@
      "es_419",
      "id",
      "it",
+     "pl",
      "pt",
      "pt_BR",
      "tr"

@@ -22,7 +22,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pendingWithdrawalBannerOk => 'OK';
 
   @override
-  String get pendingWithdrawalBannerReopen => '権限を再度オンにする';
+  String get pendingWithdrawalBannerReopen => '許可を再度オンにする';
 
   @override
   String get bloodCatalogRangeTitle => 'この範囲について';
@@ -552,7 +552,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainInsightsEmptyCta => 'テンプレートから始める';
 
   @override
-  String get brainInsightActionCta => 'これを習慣にする';
+  String get brainInsightActionCta => 'これをルーティンにする';
 
   @override
   String brainInsightsSummary(Object total, Object strong) {
@@ -733,7 +733,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get periodSummarySourceAbsent => 'なかった';
 
   @override
-  String get periodSummaryHiddenNote => 'メモリ設定でカテゴリがオフになっている分野は、ここには表示されません。';
+  String get periodSummaryHiddenNote => 'メモリー設定でカテゴリがオフになっている分野は、ここには表示されません。';
 
   @override
   String get periodSummaryNearZero => 'ほぼ0';
@@ -1273,7 +1273,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainSettingsModelLabel => 'モデル';
 
   @override
-  String get brainSettingsTierLabel => 'プラン';
+  String get brainSettingsTierLabel => '機能レベル';
 
   @override
   String get brainSettingsStatusLabel => '状態';
@@ -1470,7 +1470,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainZReportAbsentValue => 'なかった';
 
   @override
-  String get brainZReportTopBar => 'Zレポート';
+  String get brainZReportTopBar => 'Z-Report';
 
   @override
   String get brainZReportTitle => '一日の内容をBrainに取り込む';
@@ -2049,7 +2049,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationHistoryStudyHistory => '学習履歴';
 
   @override
-  String get educationHistorySubtitle => '学習の継続状況と最近の一週間。';
+  String get educationHistorySubtitle => '学習の継続状況と最近の数週間。';
 
   @override
   String get educationHistoryEmpty =>
@@ -4550,7 +4550,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscProgramsTopBarLabel => 'プログラム';
 
   @override
-  String get miscProgramsHeroSubtitle => '数日間の構成で、少しずつ変化へ。単独の習慣よりも深い変化を目指します。';
+  String get miscProgramsHeroSubtitle =>
+      '複数日にわたる構成で、少しずつ変化へ。単独の習慣よりもはるかに深い変化を目指します。';
 
   @override
   String get miscSectionActive => '実施中';
@@ -4645,7 +4646,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscCancel => 'キャンセル';
 
   @override
-  String get miscProgramAbandonConfirm => '終了する';
+  String get miscProgramAbandonConfirm => 'やめる';
 
   @override
   String miscProgramStoppedSnack(Object name) {
@@ -4812,7 +4813,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscWeeklyTopBarLabel => '暮らし · 振り返り';
 
   @override
-  String get miscWeeklyTitle => 'Zレポート';
+  String get miscWeeklyTitle => 'Z-Report';
 
   @override
   String get miscWeeklySectionEssence => '今週の大切なこと';
@@ -4910,7 +4911,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingRecoStructureTitle => 'ガイド付きプログラムを使いたい';
 
   @override
-  String get onboardingRecoStructureSubtitle => '数日間にわたって、段階的に取り組むプログラムを追加します。';
+  String get onboardingRecoStructureSubtitle => '複数日にわたって、段階的に取り組むプログラムを追加します。';
 
   @override
   String get onboardingRecoForYouLabel => 'あなたへの提案';
@@ -5468,7 +5469,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routinesKindTargetByDate => '期限までに';
 
   @override
-  String get routinesKindAvoid => '終了する';
+  String get routinesKindAvoid => '控える';
 
   @override
   String get routinesHealthSourceSteps => '歩数';
@@ -5963,7 +5964,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String syncReviewRowSub(int count) {
-    return '確認待ち: $count';
+    return '確認待ち：$count';
   }
 
   @override
@@ -6003,17 +6004,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String syncReviewDropped(int count) {
-    return 'リストがいっぱいで残っていない古い版: $count';
+    return 'リストがいっぱいで残っていない古い版：$count';
   }
 
   @override
   String syncRefusedUpdateApp(int count) {
-    return '新しいバージョンのLifeOSで保存: $count。表示するにはアプリを更新してください。';
+    return '新しいバージョンのLifeOSで保存：$count。表示するにはアプリを更新してください。';
   }
 
   @override
   String syncRefusedTryAgain(int count) {
-    return '読み取れませんでした: $count。サーバーに残っており、もう一度試します。';
+    return '読み取れませんでした：$count。サーバーに残っており、もう一度試します。';
   }
 
   @override
@@ -6234,7 +6235,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryFooter => '保存したメモです。ここで追加・削除できます。';
 
   @override
-  String get settingsMemoryCategoriesTitle => '記憶が学べること';
+  String get settingsMemoryCategoriesTitle => 'メモリーが学べること';
 
   @override
   String get settingsMemoryCategoriesSub =>
@@ -6251,11 +6252,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'まだ回答していません。オンにするまで、ここからは何も学びません。';
 
   @override
-  String get settingsMemoryReset => '記憶をリセット';
+  String get settingsMemoryReset => 'メモリーをリセット';
 
   @override
   String get settingsMemoryResetConfirm =>
-      '記憶をすべて消去しますか？学んだパターンが自動で戻ることはありません。';
+      'メモリーに保存された内容をすべて消去しますか？学んだパターンが自動で戻ることはありません。';
 
   @override
   String get settingsMemoryDerivedMeta => '記録から学習 · その記録を削除すると削除されます';
@@ -6342,13 +6343,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorAnswerNoRecords => '答えられる記録がまだありません。';
 
   @override
-  String get peopleSuggestLabel => '人物カードにリンク(任意)';
+  String get peopleSuggestLabel => '人物カードにリンク（任意）';
 
   @override
   String get peopleTitle => '人物';
 
   @override
-  String get peopleSettingsSub => '人物カード(この端末のみ)';
+  String get peopleSettingsSub => '人物カード（この端末のみ）';
 
   @override
   String get peopleIntro =>
@@ -6362,16 +6363,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String peopleMentionCount(int count) {
-    return '言及: $count';
+    return '言及：$count';
   }
 
   @override
   String peopleLastSeen(String date) {
-    return '最終: $date';
+    return '最終：$date';
   }
 
   @override
-  String get peopleDeleteTitle => 'このカードを削除しますか?';
+  String get peopleDeleteTitle => 'このカードを削除しますか？';
 
   @override
   String get peopleDeleteBody => 'カードとリンクが削除されます。メモはそのまま残ります。';
@@ -6416,29 +6417,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryFactUnsupported => '数値がもう裏付けていません · 使用していません';
 
   @override
-  String get memoryFactKept => 'あなたの記録から学習 · 記憶にあります。ここで削除できます';
+  String get memoryFactKept => 'あなたの記録から学習 · メモリーに保存済み。ここで削除できます';
 
   @override
   String get memoryChatKnowsNothing => 'まだあなたについて何も学んでいません。';
 
   @override
-  String get memoryChatKnows => 'あなたについて知っていること:';
+  String get memoryChatKnows => 'あなたについて知っていること：';
 
   @override
   String memoryChatForgetAsk(String fact) {
-    return 'これを忘れますか?「$fact」';
+    return 'これを忘れますか？「$fact」';
   }
 
   @override
   String memoryChatCorrectAsk(String fact, String words) {
-    return '「$fact」を「$words」に変更しますか?';
+    return '「$fact」を「$words」に変更しますか？';
   }
 
   @override
-  String get memoryChatChoose => '当てはまるものが複数あります。どれのことですか?';
+  String get memoryChatChoose => '当てはまるものが複数あります。どれのことですか？';
 
   @override
-  String get memoryChatDone => '完了しました。変更はメモリ画面に表示されます。';
+  String get memoryChatDone => '完了しました。変更はメモリー画面に表示されます。';
 
   @override
   String get memoryChatNotFound => 'この言葉に当てはまるものはありません。何も変わっていません。';
@@ -6714,7 +6715,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String discoverAreaCount(Object count) {
-    return '$count件の領域';
+    return '$count件の分野';
   }
 
   @override
@@ -6733,7 +6734,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get discoverLensEducationWorkTitle => '学習と仕事';
 
   @override
-  String get discoverLensLifeQuestion => '目標、習慣、大切な日付';
+  String get discoverLensLifeQuestion => '目標、ルーティン、大切な日付';
 
   @override
   String get discoverLensFinanceQuestion => '今後30日間、お金はどこへ向かう？';
@@ -7834,7 +7835,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get categoriesFieldType => '種類';
 
   @override
-  String get categoriesTypeBoolean => '真偽値（完了／未完了）';
+  String get categoriesTypeBoolean => 'はい/いいえ（完了／未完了）';
 
   @override
   String get categoriesTypeNumeric => '数値（kg、分、₺、回数）';
@@ -7879,7 +7880,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get categoriesCreateFailed => 'カテゴリを作成できませんでした';
 
   @override
-  String get categoriesTypeShortBoolean => '真偽値';
+  String get categoriesTypeShortBoolean => 'はい/いいえ';
 
   @override
   String get categoriesTypeShortScale => '尺度';
@@ -7902,7 +7903,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get categoriesSectionDetails => '詳細';
 
   @override
-  String get categoriesActive => '実施中';
+  String get categoriesActive => '有効';
 
   @override
   String get categoriesSave => '保存';
@@ -8653,7 +8654,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pw2HeroSub => '無料プランは引き続き使えます。Premiumでは分析や連携機能が加わります。';
 
   @override
-  String get pw2TableTitle => 'わかりやすい比較';
+  String get pw2TableTitle => '正直な比較';
 
   @override
   String get pw2RowDomains => '5分野の基本的な記録';
@@ -8742,10 +8743,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get restoreRefusedOtherAccount =>
-      'この購入は別のLifeOSアカウントのものです。利用するには、そのアカウントでサインインしてください。';
+      'この購入は別のLifeOSアカウントのものです。利用するには、そのアカウントでログインしてください。';
 
   @override
-  String get restoreRefusedSignIn => 'LifeOSアカウントにサインインしてから、もう一度復元してください。';
+  String get restoreRefusedSignIn => 'LifeOSアカウントにログインしてから、もう一度復元してください。';
 
   @override
   String get restoreRefusedNotConfirmed => 'ストアでこのアカウントの有効な購入を確認できませんでした。';
@@ -8796,7 +8797,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pw2NoTrialNote =>
-      'この商品にお試し期間はありませんが、無料プランは常に全機能を制限なく使えます。まずは無料プランをお試しください。';
+      'この商品にお試し期間はありませんが、無料プランの機能は常にすべて、制限なく使えます。まずは無料プランをお試しください。';
 
   @override
   String get pw2StoreFailMsg => 'ストアに接続できず、価格を読み込めませんでした。接続を確認してください。';
@@ -8805,7 +8806,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pw2CtaWaitsPrice => '価格の読み込み後に利用可能';
 
   @override
-  String get pw2FreeWorks => '価格を読み込めない場合も、無料プランはいつでもすべての機能を使い続けられます。';
+  String get pw2FreeWorks => '価格を読み込めない場合も、無料プランの機能はいつでも、これからもずっとすべて使えます。';
 
   @override
   String get pw2FreePrice => '₺0';
@@ -8942,7 +8943,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthEmptyLogCta => '記録を追加';
 
   @override
-  String get chronicTitle => '継続的な健康記録';
+  String get chronicTitle => '慢性疾患の記録';
 
   @override
   String get chronicIntro => '薬、測定、血液検査を定期的に記録する方のために、すべてを一か所にまとめます。';
@@ -8972,7 +8973,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chronicEmptyBloodwork => '血液検査の記録はまだありません。タップして最初の検査を追加しましょう。';
 
   @override
-  String get healthChronicRowTitle => '継続的な健康記録';
+  String get healthChronicRowTitle => '慢性疾患の記録';
 
   @override
   String get healthChronicRowSub => '薬、測定、血液検査を一か所で管理';
@@ -9719,7 +9720,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthNutritionEmpty => '食事プランはまだありません。最初のプランを追加しましょう。';
 
   @override
-  String get healthNutritionAddPlan => '計画を追加';
+  String get healthNutritionAddPlan => 'プランを追加';
 
   @override
   String get healthNutritionNewPlan => '新しいプラン';
@@ -9790,7 +9791,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthMedsName => '名前';
 
   @override
-  String get healthMedsTypeMedication => '服薬';
+  String get healthMedsTypeMedication => '薬';
 
   @override
   String get healthMedsTypeSupplement => 'サプリメント';
@@ -9808,7 +9809,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthMedsNotes => 'メモ';
 
   @override
-  String get healthMedsActive => '実施中';
+  String get healthMedsActive => '服用中';
 
   @override
   String get healthMedsCancel => 'キャンセル';
@@ -9902,7 +9903,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthRecoveryMeetsAasm => 'AASM基準を満たす';
 
   @override
-  String get healthRecoveryBelowAasm => 'AASM基準未満（7時間以上）';
+  String get healthRecoveryBelowAasm => 'AASM基準（7時間以上）未満';
 
   @override
   String get healthRecoverySleepDebtTitle => '睡眠負債（7日間）';
@@ -10142,7 +10143,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackersAddTooltip => '測定を追加';
 
   @override
-  String get trackersSegmentActive => '実施中';
+  String get trackersSegmentActive => '使用中';
 
   @override
   String get trackersSegmentArchived => 'アーカイブ済み';
@@ -10244,7 +10245,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackersButtonSave => '保存';
 
   @override
-  String get trackersTypeBoolean => '真偽値';
+  String get trackersTypeBoolean => 'はい/いいえ';
 
   @override
   String get trackersTypeText => 'テキスト';
@@ -10401,7 +10402,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trackerDetailValueText => 'テキスト';
 
   @override
-  String get trackerDetailTypeBoolean => '真偽値';
+  String get trackerDetailTypeBoolean => 'はい/いいえ';
 
   @override
   String get trackerDetailTypeText => 'テキスト';
@@ -10671,7 +10672,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchCategoryArchived => 'アーカイブ済み';
 
   @override
-  String get searchCategoryActive => '実施中';
+  String get searchCategoryActive => '使用中';
 
   @override
   String get searchErrorTitle => '検索結果を読み込めませんでした';
@@ -11311,7 +11312,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get archivedCatsActionFailedSnack => '操作に失敗しました';
 
   @override
-  String get archivedCatsTypeBoolean => '真偽値';
+  String get archivedCatsTypeBoolean => 'はい/いいえ';
 
   @override
   String get archivedCatsTypeText => 'テキスト';
@@ -11346,12 +11347,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
-    return 'データはまだこの端末にありますが、端末のバックアップや機種の切り替えの際に、セキュリティキーが一緒に引き継がれませんでした。\n\n古い端末でアプリを更新し、設定の“$feature”で移行ファイルを作成してください。または、暗号化されたコンピューターのバックアップからこの端末を設定し直してください。\n\n古い端末をお持ちでない場合、このデータは開けません。リセットして最初からやり直せます。';
+    return 'データはまだこの端末にありますが、端末のバックアップや機種の切り替えの際に、セキュリティキーが一緒に引き継がれませんでした。\n\n古い端末でアプリを更新し、設定の「$feature」で移行ファイルを作成してください。または、暗号化されたコンピューターのバックアップからこの端末を設定し直してください。\n\n古い端末をお持ちでない場合、このデータは開けません。リセットして最初からやり直せます。';
   }
 
   @override
   String sysRecoveryKeyMissingBodyAndroid(String feature) {
-    return 'データはまだこの端末にありますが、端末のバックアップや機種の切り替えの際に、セキュリティキーが一緒に引き継がれませんでした。\n\n古い端末でアプリを更新し、設定の“$feature”で移行ファイルを作成してください。\n\n古い端末をお持ちでない場合、このデータは開けません。リセットして最初からやり直せます。';
+    return 'データはまだこの端末にありますが、端末のバックアップや機種の切り替えの際に、セキュリティキーが一緒に引き継がれませんでした。\n\n古い端末でアプリを更新し、設定の「$feature」で移行ファイルを作成してください。\n\n古い端末をお持ちでない場合、このデータは開けません。リセットして最初からやり直せます。';
   }
 
   @override
@@ -12044,7 +12045,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallLabelCrossDomain => '分野横断の分析';
 
   @override
-  String get paywallLabelZReport => 'Zレポート';
+  String get paywallLabelZReport => 'Z-Report';
 
   @override
   String unitMinutesShort(String value) {
@@ -12070,7 +12071,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get routineTypeAvoidLabel => '終了する';
+  String get routineTypeAvoidLabel => '控える';
 
   @override
   String get bloodCategoryHematology => '血液学';
@@ -13415,7 +13416,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String weight,
     String contribution,
   ) {
-    return '▸ $name$suffix\n   元の値: $raw\n   $formula\n   正規化値: $normalized\n   重み: $weight\n   寄与: $contribution';
+    return '▸ $name$suffix\n   元の値：$raw\n   $formula\n   正規化値：$normalized\n   重み：$weight\n   寄与：$contribution';
   }
 
   @override
@@ -13429,7 +13430,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String aiSummaryHealth(String details) {
-    return '🏥 健康: $details';
+    return '🏥 健康：$details';
   }
 
   @override
@@ -13473,22 +13474,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String aiSummaryStudy(String minutes) {
-    return '📚 学習: $minutes 分';
+    return '📚 学習：$minutes 分';
   }
 
   @override
   String aiSummaryAlignment(String score) {
-    return '🎯 一致度: $score/100';
+    return '🎯 一致度：$score/100';
   }
 
   @override
   String aiSummaryUnknown(String reason) {
-    return '❓ 解釈できませんでした: $reason';
+    return '❓ 解釈できませんでした：$reason';
   }
 
   @override
   String healthStressAverage(String value) {
-    return '平均: $value/10';
+    return '平均：$value/10';
   }
 
   @override
@@ -13539,7 +13540,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String receiptScanSheetDated(String date) {
-    return 'レシートの日付: $date。画像は端末内で読み取られ、保存されていません。';
+    return 'レシートの日付：$date。画像は端末内で読み取られ、保存されていません。';
   }
 
   @override
@@ -13555,7 +13556,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mcpIntro =>
-      '選んだカテゴリの要約を、自分のAIアプリ(Claude、ChatGPTなど)から読み取り専用で参照できるようにします。';
+      '選んだカテゴリの要約を、自分のAIアプリ（Claude、ChatGPTなど）から読み取り専用で参照できるようにします。';
 
   @override
   String get mcpConsent =>
@@ -13650,7 +13651,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String mcpApproveKinds(String kinds) {
-    return '日ごとに共有される項目: $kinds。';
+    return '日ごとに共有される項目：$kinds。';
   }
 
   @override
@@ -13784,7 +13785,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dataPlaceThisPhone => 'この電話';
+  String get dataPlaceThisPhone => 'この端末';
 
   @override
   String get dataPlaceLifeosServer => 'LifeOSのサーバー（Supabase）';
@@ -13808,13 +13809,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiMadeTag => 'AIが作成';
 
   @override
-  String get dataPlaceSpeechService => '電話の音声認識サービス（音声がオンラインで処理されることがあります）';
+  String get dataPlaceSpeechService => '端末の音声認識サービス（音声がオンラインで処理されることがあります）';
 
   @override
   String get dataPlaceAiProviderUnnamed => 'オンラインAIの提供元（送信のたびに事前に表示）';
 
   @override
-  String get mcpConsentNeeded => '外部AIアクセスがオフのため、何も送信されていません。先に「権限」でオンにしてください。';
+  String get mcpConsentNeeded => '外部AIアクセスがオフのため、何も送信されていません。先に「許可」でオンにしてください。';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -14068,7 +14069,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String xferLegacyHint(String feature) {
-    return 'コピーを残しますか？まず“$feature”で暗号化ファイルを作成してください。';
+    return 'コピーを残しますか？まず「$feature」で暗号化ファイルを作成してください。';
   }
 
   @override
@@ -14106,29 +14107,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String xferBackupNotice(String feature) {
-    return '新しいプレーンテキストのバックアップは作成されなくなりました。データのバックアップや移行には、設定の“$feature”をお使いください。';
+    return '新しいプレーンテキストのバックアップは作成されなくなりました。データのバックアップや移行には、設定の「$feature」をお使いください。';
   }
 
   @override
   String get memoryAskEntry => '記録に質問';
 
   @override
-  String get memoryAskHint => '例: 先月が期限の請求書は?';
+  String get memoryAskHint => '例：先月が期限の請求書は？';
 
   @override
   String get memoryAskSend => '質問';
 
   @override
-  String get memoryNotUnderstood => '理解できませんでした。たとえば次のように聞けます:';
+  String get memoryNotUnderstood => '理解できませんでした。たとえば次のように聞けます：';
 
   @override
-  String get memoryExampleBill => '先月が期限の請求書は?';
+  String get memoryExampleBill => '先月が期限の請求書は？';
 
   @override
-  String get memoryExampleWarranty => 'もうすぐ切れる保証はある?';
+  String get memoryExampleWarranty => 'もうすぐ切れる保証はある？';
 
   @override
-  String get memoryExampleAppointment => '今週の予約はある?';
+  String get memoryExampleAppointment => '今週の予約はある？';
 
   @override
   String get memoryUnreadable => '今は記録を読み取れないため、回答できません。後でもう一度お試しください。';
@@ -14167,7 +14168,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryPeriodLastMonth => '先月';
 
   @override
-  String get memoryPeriodUpcoming => '今後(今日から30日後まで)';
+  String get memoryPeriodUpcoming => '今後（今日から30日後まで）';
 
   @override
   String memoryPeriodNextDays(int days) {
@@ -14193,7 +14194,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String memoryPeriodLine(String period) {
-    return '期間: $period';
+    return '期間：$period';
   }
 
   @override
@@ -14256,10 +14257,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayFocusTitle => '今日のフォーカス';
 
   @override
-  String get todayFocusSub => '今日で先に表示するものを選ぶ';
+  String get todayFocusSub => '「今日」で先に表示するものを選ぶ';
 
   @override
-  String get todayFocusIntro => '今日で先に見たいものを選びます。選ばない場合は通常の並び順になります。';
+  String get todayFocusIntro => '「今日」で先に見たいものを選びます。選ばない場合は通常の並び順になります。';
 
   @override
   String get todayFocusAreaBills => '請求書';
@@ -14280,7 +14281,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayFocusSaved => 'フォーカスを保存しました';
 
   @override
-  String get todayFocusOnbTitle => '今日で優先して表示するものは？（任意）';
+  String get todayFocusOnbTitle => '「今日」で優先して表示するものは？（任意）';
 
   @override
   String get nehirAxisPast => '過去';
@@ -14351,7 +14352,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nehirAiJournal => 'AI日記';
 
   @override
-  String get nehirZReport => 'Zレポート';
+  String get nehirZReport => 'Z-Report';
 
   @override
   String get nehirQuickTooltip => 'クイック入力';
@@ -14478,7 +14479,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get nehirAreasNote => '既存の領域画面を開きます。記録はそのままの場所に残ります。';
+  String get nehirAreasNote => '既存の分野の画面を開きます。記録はそのままの場所に残ります。';
 
   @override
   String get importPdfFormatNote =>
@@ -14626,11 +14627,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeStringsTasksTitle => '今日のタスク';
 
   @override
-  String get lifeStringsDiscover => '発見';
+  String get lifeStringsDiscover => '見つける';
 
   @override
   String lifeStringsAreaCount(int n) {
-    return '$n 個の領域';
+    return '$n件の分野';
   }
 
   @override
@@ -14649,7 +14650,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get yasamStringsSections => 'セクション';
 
   @override
-  String get yasamStringsAlignmentBarLabel => '今日の調和度';
+  String get yasamStringsAlignmentBarLabel => '今日の価値観との一致';
 
   @override
   String get yasamStringsGoalIntroTitle => '目標の設定はこの画面ではできなくなりました';
@@ -14876,7 +14877,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get yasamStringsProjectSteps => 'ステップ';
 
   @override
-  String get yasamStringsFreedomScreenTitle => '自由度の計算';
+  String get yasamStringsFreedomScreenTitle => '経済的自由の計算';
 
   @override
   String get yasamStringsTemplatesChatHint => 'チャットでのテンプレート適用は近日対応予定です。';
@@ -14992,10 +14993,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatTemporaryBanner =>
-      '一時チャット：終了すると、この電話には何も残りません。自分で保存したものは残りますが、この言葉は残りません。';
+      '一時チャット：終了すると、この端末には何も残りません。自分で保存したものは残りますが、この言葉は残りません。';
 
   @override
-  String get chatTemporaryToPhone => 'あなたの言葉はどこにも送られません：この電話の中だけで読まれます。';
+  String get chatTemporaryToPhone => 'あなたの言葉はどこにも送られません：この端末の中だけで読まれます。';
 
   @override
   String get chatTemporaryToAi =>
@@ -15204,7 +15205,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatGoalRow(String title, String target) {
-    return '新しい目標：$title · 目標値：$target · 分野：生活';
+    return '新しい目標：$title · 目標値：$target · 分野：暮らし';
   }
 
   @override
@@ -15636,7 +15637,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をした日のうちに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、サインイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。';
+      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をした日のうちに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、ログイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。';
 
   @override
   String get consentUsageGrant => 'カウントを許可';
@@ -15739,7 +15740,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appFailureSessionSafe => 'ここに保存した内容は失われていません。';
 
   @override
-  String get appFailureSessionAction => '続けるには、もう一度サインインしてください。';
+  String get appFailureSessionAction => '続けるには、もう一度ログインしてください。';
 
   @override
   String get appFailureRateLimitedWhat => '短時間にリクエストが多すぎます。';
@@ -15865,10 +15866,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nehirGoToDate => '日付へ移動';
 
   @override
-  String get nehirPastInfo => '過去の日: 閲覧のみ。完了/スキップは今日だけ使えます。';
+  String get nehirPastInfo => '過去の日：閲覧のみ。完了/スキップは今日だけ使えます。';
 
   @override
-  String get nehirFutureInfo => '未来の日: 閲覧のみ。完了/スキップは今日だけ使えます。';
+  String get nehirFutureInfo => '未来の日：閲覧のみ。完了/スキップは今日だけ使えます。';
 
   @override
   String get nehirStatusPlanned => '予定';
@@ -16001,7 +16002,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nehirNotUnderstood =>
-      '理解できませんでした。記録（例: \"450 TL at the market today\"）か質問（例: \"my bills in the next 14 days?\"）を入力してください。';
+      '理解できませんでした。記録（例：\"450 TL at the market today\"）か質問（例：\"my bills in the next 14 days?\"）を入力してください。';
 
   @override
   String get nehirOutOfScope => '端末内の記録からは答えられません。確認済みの請求書、予約、保証についてだけたずねられます。';
@@ -16040,7 +16041,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nehirFieldDate => '日付';
 
   @override
-  String get nehirDateMissing => '日付は? (未選択)';
+  String get nehirDateMissing => '日付は？（未選択）';
 
   @override
   String get nehirDateAskHint => 'この種類には日付が必要です。修正で選んでください。';
@@ -16086,7 +16087,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get nehirCurrencyUnclear =>
-      '通貨を認識できません（対応: TRY、USD、EUR）。保存されません。修正でテキストを変更してください。';
+      '通貨を認識できません（対応：TRY、USD、EUR）。保存されません。修正でテキストを変更してください。';
 
   @override
   String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
@@ -16467,7 +16468,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get srcStateOk => '読み込み済み';
 
   @override
-  String get srcStatePartial => '一部のみ読み込み: 許可されていない種類があります';
+  String get srcStatePartial => '一部のみ読み込み：許可されていない種類があります';
 
   @override
   String get srcStateRefused => 'アクセスが拒否されました';
@@ -16489,7 +16490,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String srcLastRead(String time) {
-    return '最終読み込み: $time';
+    return '最終読み込み：$time';
   }
 
   @override
@@ -16499,7 +16500,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String srcUndone(int count) {
-    return 'あなたが取り消した数: $count';
+    return 'あなたが取り消した数：$count';
   }
 
   @override
@@ -16824,7 +16825,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '削除を確認できませんでした。このスマートフォンのデータは残ります。当社のサーバーが削除を確認するまで何も消去されず、このアカウントにサインインしたままであれば、次にアプリを起動したときにもう一度確認します。もう一度お試しください。外部データサービス用にご自身で入力したキーは、すでに削除されている場合があります。';
+      '削除を確認できませんでした。このスマートフォンのデータは残ります。当社のサーバーが削除を確認するまで何も消去されず、このアカウントにログインしたままであれば、次にアプリを起動したときにもう一度確認します。もう一度お試しください。外部データサービス用にご自身で入力したキーは、すでに削除されている場合があります。';
 
   @override
   String get ageGateEraseGuestData => 'このスマートフォンのデータを消去';
@@ -16834,7 +16835,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'サインインしていないため、削除するアカウントはありません。記録はこのスマートフォンにのみあります。消去すると:';
+      'ログインしていないため、削除するアカウントはありません。記録はこのスマートフォンにのみあります。消去すると：';
 
   @override
   String get guestEraseDialogBulletRecords =>
@@ -16856,7 +16857,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDeleteOtherAccountNow =>
-      '現在は別のアカウントでサインインしているため、削除は続行されませんでした。';
+      '現在は別のアカウントでログインしているため、削除は続行されませんでした。';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {
@@ -17060,10 +17061,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recordsPdfUnreadableValue => '読み取れませんでした（ZIPエクスポートにあります）';
 
   @override
-  String get recordsPdfUnmapped => 'これらの種類にはまだ場所がありません。記録は「その他の記録」にあります:';
+  String get recordsPdfUnmapped => 'これらの種類にはまだ場所がありません。記録は「その他の記録」にあります：';
 
   @override
-  String get recordsPdfIncomplete => 'これらの種類は読み取れず、このファイルにはありません:';
+  String get recordsPdfIncomplete => 'これらの種類は読み取れず、このファイルにはありません：';
 
   @override
   String get recordsPdfYes => 'はい';
@@ -17265,7 +17266,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeTextFinNoMonthActivity => '今月はまだ動きがありません。';
 
   @override
-  String get lifeTextFinDueTitle => '支払期日';
+  String get lifeTextFinDueTitle => '期日到来';
 
   @override
   String lifeTextFinDueLogged(String title) {
@@ -17322,7 +17323,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get lifeTextFinDueGroup => '期日';
+  String get lifeTextFinDueGroup => '期日到来';
 
   @override
   String get lifeTextFinNoPayments => 'まだ支払いがありません。';
@@ -17393,7 +17394,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lifeTextFinUnassigned(String amount) {
-    return '未割り当て: $amount';
+    return '未割り当て：$amount';
   }
 
   @override
@@ -17521,21 +17522,21 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n件の定期購読 · 年間 ≈ $yearly',
-      one: '1件の定期購読 · 年間 ≈ $yearly',
+      other: '$n件のサブスクリプション · 年間 ≈ $yearly',
+      one: '1件のサブスクリプション · 年間 ≈ $yearly',
     );
     return '$_temp0';
   }
 
   @override
-  String get lifeTextFinNoSubs => 'まだ定期購読がありません。';
+  String get lifeTextFinNoSubs => 'まだサブスクリプションがありません。';
 
   @override
-  String get lifeTextFinDueBadge => '期日';
+  String get lifeTextFinDueBadge => '期日到来';
 
   @override
   String lifeTextFinNextCharge(String date) {
-    return '次回: $date';
+    return '次回：$date';
   }
 
   @override
@@ -17552,7 +17553,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lifeTextFinanceRecordHow =>
-      'チャットに支出や収入を書いてください。例:「食料品に640使った」。チャットの + ボタンでレシートの写真も追加できます。';
+      'チャットに支出や収入を書いてください。例：「食料品に640使った」。チャットの + ボタンでレシートの写真も追加できます。';
 
   @override
   String get lifeTextFinanceRecordPendingTitle => '未完了の記録';
@@ -17686,7 +17687,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'この画面では資産の追加や編集はできません。ここでは確認のみで、質問はチャットでできます。';
 
   @override
-  String get lifeTextLifeCenterHeroLabel => '今日の整合度';
+  String get lifeTextLifeCenterHeroLabel => '今日の価値観との一致';
 
   @override
   String get lifeTextLifeCenterEntriesTitle => '今日の記録';
@@ -17812,7 +17813,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeTextEduLoadError => 'データを読み込めませんでした。';
 
   @override
-  String get lifeTextEduCoursesEmpty => 'まだコースがありません。';
+  String get lifeTextEduCoursesEmpty => 'まだ講座がありません。';
 
   @override
   String get lifeTextEduBooksEmpty => 'まだ本がありません。';
@@ -17822,8 +17823,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '進行中 · $nコース',
-      one: '進行中 · 1コース',
+      other: '進行中 · $n講座',
+      one: '進行中 · 1講座',
     );
     return '$_temp0';
   }
@@ -17840,7 +17841,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get lifeTextEduTypeOnline => 'オンラインコース';
+  String get lifeTextEduTypeOnline => 'オンライン講座';
 
   @override
   String get lifeTextEduTypeSelfStudy => '独学';
@@ -17873,8 +17874,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$nコースで学習を計画',
-      one: '1コースで学習を計画',
+      other: '$n講座で学習を計画',
+      one: '1講座で学習を計画',
     );
     return '$_temp0';
   }
@@ -18189,7 +18190,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeTextEduFinished => '完了';
 
   @override
-  String get lifeTextEduPlanCoursesLabel => 'コース';
+  String get lifeTextEduPlanCoursesLabel => '講座';
 
   @override
   String get lifeTextEduReviewPlanned => '計画';
@@ -18210,32 +18211,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String crisisCallLine(String name, String number) {
-    return '$nameに電話: $number';
+    return '$nameに電話：$number';
   }
 
   @override
   String crisisLineSource(String host, String date) {
-    return '出典: $host（$dateに確認）';
+    return '出典：$host（$dateに確認）';
   }
 
   @override
   String crisisEmergencyNumber(String number) {
-    return '緊急番号: $number';
+    return '緊急番号：$number';
   }
 
   @override
   String searchHealthAverage(String value, int count) {
-    return '平均: $value · 記録: $count';
+    return '平均：$value · 記録：$count';
   }
 
   @override
   String searchHealthRange(String low, String high) {
-    return '最低: $low · 最高: $high';
+    return '最低：$low · 最高：$high';
   }
 
   @override
   String searchHealthTotal(String value) {
-    return '合計: $value';
+    return '合計：$value';
   }
 
   @override
@@ -18243,7 +18244,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'これらの番号は、この電話がいると思われる国（$country）のものです（モバイルネットワークまたはタイムゾーンによる）。別の場所にいる場合は、その地域の緊急番号に電話してください。';
+    return 'これらの番号は、この端末があると思われる国（$country）のものです（モバイルネットワークまたはタイムゾーンによる）。別の場所にいる場合は、その地域の緊急番号に電話してください。';
   }
 
   @override
@@ -18321,27 +18322,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String srcImportToAdd(int count) {
-    return '追加: $count';
+    return '追加：$count';
   }
 
   @override
   String srcImportKnown(int count) {
-    return 'すでにある: $count';
+    return 'すでにある：$count';
   }
 
   @override
   String srcImportMaybe(int count) {
-    return 'すでにあるかもしれないのでそのまま: $count';
+    return 'すでにあるかもしれないのでそのまま：$count';
   }
 
   @override
   String srcImportAttachments(int count) {
-    return '添付は数えただけで取り込みません: $count';
+    return '添付は数えただけで取り込みません：$count';
   }
 
   @override
   String srcImportRefused(int count) {
-    return '取り込まない行: $count';
+    return '取り込まない行：$count';
   }
 
   @override
@@ -18354,7 +18355,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String srcImportSaved(int count) {
-    return '保存しました: $count';
+    return '保存しました：$count';
   }
 
   @override
@@ -18362,12 +18363,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String srcImportUndone(int count) {
-    return '元に戻しました: $count';
+    return '元に戻しました：$count';
   }
 
   @override
   String srcImportKeptChanged(int count) {
-    return '取り込み後に変更されたので残しました: $count';
+    return '取り込み後に変更されたので残しました：$count';
   }
 
   @override
@@ -18411,7 +18412,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String srcImportNotSaved(int count) {
-    return '保存されなかった件数: $count';
+    return '保存されなかった件数：$count';
   }
 
   @override
@@ -18429,7 +18430,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String srcImportUndoOpen(int count) {
-    return 'まだ取り消されていない件数: $count。もう一度取り消してください。';
+    return 'まだ取り消されていない件数：$count。もう一度取り消してください。';
   }
 
   @override
@@ -18437,7 +18438,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get affordIntro =>
-      '直近3か月分のあなた自身のお金の記録を、入力した価格と並べて表示します。金融アドバイスではありません。決めるのはあなたです。';
+      '先月までの3か月分のあなた自身のお金の記録を、入力した価格と並べて表示します。金融アドバイスではありません。決めるのはあなたです。';
 
   @override
   String get affordPriceLabel => '価格';
@@ -18460,14 +18461,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get affordNoRecords => '記録なし';
 
   @override
-  String get affordNothing => '直近3か月分で表示できるお金の記録がないか、お金の分野がオフになっています。';
+  String get affordNothing => '先月までの3か月分で表示できるお金の記録がないか、お金の分野がオフになっています。';
 
   @override
   String get weeklySupportTitle => '週ごとに見ているもの';
 
   @override
   String get weeklySupportIntro =>
-      '選んだ項目ごとに、直近2週間分のあなた自身の記録を並べて表示します。目標もアドバイスもありません。どうするかはあなたが決めます。';
+      '選んだ項目ごとに、先週までの2週間分のあなた自身の記録を並べて表示します。目標もアドバイスもありません。どうするかはあなたが決めます。';
 
   @override
   String get weeklySupportNoneChosen => '毎週見たい項目を選んでください。';
@@ -18974,7 +18975,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return '記録を言葉だけでなく意味でも見つけられるように、LifeOS は $recipient(処理する国:$country)に次のものを送ります:検索が読める記録と保存された記憶のテキスト(オンにした分野のみ)、あなたが検索する言葉、アカウントを示すコード(名前やメールアドレスではありません)。サービスはテキストを数値に変えて返します。ここで同意するまで何も送られません。';
+    return '記録を言葉だけでなく意味でも見つけられるように、LifeOS は $recipient（処理する国：$country）に次のものを送ります：検索が読める記録と保存されたメモリーのテキスト（オンにした分野のみ）、あなたが検索する言葉、アカウントを示すコード（名前やメールアドレスではありません）。サービスはテキストを数値に変えて返します。ここで同意するまで何も送られません。';
   }
 
   @override
@@ -19035,7 +19036,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String correctionLearnNowNew(String from, String to) {
-    return '現在: $from · 新しい値: $to';
+    return '現在：$from · 新しい値：$to';
   }
 
   @override
@@ -19051,7 +19052,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String correctionLearnKept(int changed, int left) {
-    return 'ルールを保存しました。変更: $changed · そのまま: $left';
+    return 'ルールを保存しました。変更：$changed · そのまま：$left';
   }
 
   @override
@@ -19065,7 +19066,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String correctionRulesRule(String words, String value) {
-    return '「$words」: $value';
+    return '「$words」：$value';
   }
 
   @override
@@ -19087,15 +19088,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get correctionRulesErase => '削除';
 
   @override
-  String get correctionRulesEraseAsk => 'このルールを電話から削除しますか？変更した内容はそのまま残ります。';
+  String get correctionRulesEraseAsk => 'このルールを端末から削除しますか？変更した内容はそのまま残ります。';
 
   @override
   String correctionRulesLeft(int count) {
-    return 'その後また変更されたためそのままにした記録: $count';
+    return 'その後また変更されたためそのままにした記録：$count';
   }
 
   @override
-  String get correctionLearnWords => 'このルールは、これらの言葉をすべて含む記録に使われます（外す言葉はタップ）:';
+  String get correctionLearnWords => 'このルールは、これらの言葉をすべて含む記録に使われます（外す言葉はタップ）：';
 
   @override
   String get countryNameAT => 'オーストリア';
@@ -19234,7 +19235,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthReadCancelled => '読み込みを取り消しました。何も保持していません。';
 
   @override
-  String get healthForgetTitle => 'このソースを削除しますか？';
+  String get healthForgetTitle => 'このソースを忘れますか？';
 
   @override
   String get healthForgetStays => '残るもの：すでに保存した記録。';
@@ -19528,8 +19529,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'あと$countつの領域は、使い始めるとここに表示されます',
-      one: 'あと1つの領域は、使い始めるとここに表示されます',
+      other: 'あと$countつの分野は、使い始めるとここに表示されます',
+      one: 'あと1つの分野は、使い始めるとここに表示されます',
     );
     return '$_temp0';
   }
@@ -19615,10 +19616,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ritualIsOff => '朝と夜の質問はオフになっています。';
 
   @override
-  String get ritualEnded => 'このひとときは少し前に開かれたため、もう答えを受け付けていません。';
+  String get ritualEnded => 'この質問は少し前に開かれたため、もう答えを受け付けていません。';
 
   @override
-  String get ritualOtherAccount => '今は別のアカウントでサインインしているため、ここでは何も保存されません。';
+  String get ritualOtherAccount => '今は別のアカウントでログインしているため、ここでは何も保存されません。';
 
   @override
   String ritualDayNote(String day) {
@@ -19655,7 +19656,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsNoticesBlocked =>
-      'お使いの電話でLifeOSの通知が許可されていません。電話の設定で変更できます。';
+      'お使いの端末でLifeOSの通知が許可されていません。端末の設定で変更できます。';
 
   @override
   String get startShowRiver => '一日の流れを表示';

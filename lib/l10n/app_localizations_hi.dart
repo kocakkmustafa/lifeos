@@ -237,7 +237,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rutinStringsInsightsHealthTitle => 'स्वास्थ्य डेटा';
 
   @override
-  String get rutinStringsRoutineStreakCaption => 'दिनों का सिलसिला';
+  String get rutinStringsRoutineStreakCaption => 'दिन का सिलसिला';
 
   @override
   String get rutinStringsRoutineLongest => 'सबसे लंबा';
@@ -1698,7 +1698,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get saglikDetayStringsAnalysisCountWord => 'इनसाइट्स';
+  String get saglikDetayStringsAnalysisCountWord => 'विश्लेषण';
 
   @override
   String get saglikDetayStringsSeverityAlert => 'चेतावनी';
@@ -14307,7 +14307,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferExportIntro =>
-      'इससे आपके डेटा की एक एन्क्रिप्टेड फ़ाइल और एक अलग कोड बनता है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।';
+      'इससे आपके डेटा और एक कोड के साथ एक एन्क्रिप्टेड फ़ाइल बनती है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।';
 
   @override
   String get xferExportCreate => 'ट्रांसफ़र फ़ाइल बनाएँ';
@@ -15130,7 +15130,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lifeStringsPatternsTag => 'पैटर्न';
 
   @override
-  String get lifeStringsInsightTag => 'अंतर्दृष्टि';
+  String get lifeStringsInsightTag => 'विश्लेषण';
 
   @override
   String get lifeStringsSuggestionTag => 'सुझाव';
