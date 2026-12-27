@@ -1,16 +1,21 @@
-/// L2-100 — keeps the brain's water and sleep day cells in line with the day
-/// entries saved from a story: at start, after every change made through the
-/// write gate (save, correction, deletion, undo), after an account change and
-/// after an answer about a memory category. One run at a time; a change during a run starts another one.
+/// L2-100 — keeps the brain's day cells (water, sleep; L2-156: caffeine,
+/// steps, workouts) in line with the day entries saved from a story: at
+/// start, after every change made through the write gate (save, correction,
+/// deletion, undo), after an account change and after an answer about a
+/// memory category. One run at a time; a change during a run starts another.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart'
+    show kHealthEntryFromSource, kWorkoutEntryTypes;
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
+import 'package:lifeos/data/repositories/write/health_entry_writes.dart'
+    show kHealthEntryValueAbsent;
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/story_day_cells.dart';
@@ -75,7 +80,7 @@ Future<void> _drain() async {
 }
 
 Future<void> _settle() async {
-  final store = BrainStore.bound;
+  final store = BrainStore.current;
   if (store == null || BackupLifecycle.isWiping) return;
   final session = store.session;
   final scope = ScopeService.currentScope();
@@ -109,10 +114,24 @@ Future<void> _settle() async {
   ).settle();
 }
 
+/// The day cell of an entry type (the insights read the cells).
+final _cellKinds = <Object?, String>{
+  TrackerTypes.hydrationMl: 'water',
+  TrackerTypes.sleepTstMin: 'sleep',
+  TrackerTypes.caffeineCount: 'caffeine',
+  TrackerTypes.steps: 'steps',
+  for (final type in kWorkoutEntryTypes) type: 'workout',
+};
+
 DayAmount? _amountOf(Map raw) {
-  final type = raw['trackerType'];
-  final sleep = type == TrackerTypes.sleepTstMin;
-  if (!sleep && type != TrackerTypes.hydrationMl) return null;
+  final kind = _cellKinds[raw['trackerType']];
+  if (kind == null) return null;
+  // No value was said, or a health source counted it.
+  if (raw['meta'] case final Map meta
+      when meta[kHealthEntryValueAbsent] == true ||
+          meta[kHealthEntryFromSource] == true) {
+    return null;
+  }
   // Both were saved from a card of the chat and told to nobody else.
   final story =
       raw['source'] == kStoryEntrySource || raw['source'] == kAiChatEntrySource;
@@ -131,7 +150,7 @@ DayAmount? _amountOf(Map raw) {
   return (
     id: id,
     day: day,
-    sleep: sleep,
+    kind: kind,
     amount: value.toDouble(),
     story: story,
     imported: switch (raw['meta']) {

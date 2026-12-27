@@ -354,9 +354,12 @@ class Run:
         self.go("cut", 6)
         clients = [self.ai("cut", w, 60 + w, 1, 0, 30) for w in range(1, 7)]
         self.start(clients)
-        # Cut when all six are open, however long the machine needs for it (the provider works for 30 seconds).
+        # Cut when all six are open and counted, however long the machine needs for it (the provider works for
+        # 30 seconds). One cut between its reservation and its count never reached the provider: it is released
+        # for nothing, rightly, and would not be charged here.
         self.db.sql("do $$ begin for i in 1..1000 loop exit when (select count(*) from ai_gateway_private.requests"
-                    " where state = 'pending') = 6; perform pg_sleep(0.02); end loop; end $$")
+                    " where state = 'pending' and count_estimate_tokens is not null) = 6;"
+                    " perform pg_sleep(0.02); end loop; end $$")
         cut = int(self.db.sql("select count(pg_terminate_backend(pid)) from pg_stat_activity"
                               " where application_name like 'load-cut-ai-%'"))
         self.finish(clients, may_fail=True)

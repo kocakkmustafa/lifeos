@@ -2344,6 +2344,7 @@
   "settingsSyncBackupsRowTitle": "Sauvegardes de synchronisation",
   "settingsSyncBackupsRowSub": "Enregistrements sauvegardés avant la resynchronisation",
   "settingsSyncQuotaSnack": "Le stockage cloud est plein. Les nouveaux enregistrements et les modifications plus longues restent uniquement sur cet appareil. Pour libérer de la place, supprime définitivement des catégories dans le Centre d’archives. Les modifications de tes autres appareils continuent d'arriver.",
+  "settingsSyncTooLargeSnack": "Un enregistrement est trop volumineux pour être synchronisé. Il reste sur cet appareil et ne bloque pas les autres.",
   "settingsSyncQuotaRowSub": "Stockage cloud plein : les nouveaux enregistrements restent sur cet appareil",
   "settingsSyncPausedSub": "La synchronisation est en pause de notre côté. Vos données sont en sécurité sur cet appareil",
   "settingsSyncPausedSnack": "La synchronisation est en pause de notre côté pour un moment. Vos données sont en sécurité sur cet appareil et rien n'a été perdu. Elle reprendra d'elle-même plus tard.",

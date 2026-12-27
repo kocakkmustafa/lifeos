@@ -37,6 +37,10 @@ const String kSyncErrRootConflict = 'root_conflict';
 /// L2-124: the server refused a record under a root key that is no longer the
 /// account's current one; this device needs the current root key first.
 const String kSyncErrRootOutdated = 'root_outdated';
+
+/// L2-130: only records too large for the server are left. Each stays on this
+/// device and waits; the records behind it are sent.
+const String kSyncErrRecordTooLarge = 'record_too_large';
 const String kSyncErrUnknown = 'unknown';
 
 /// Diskte kabul edilen kod kümesi (göç: bunun dışındaki ham metin `unknown`).
@@ -55,6 +59,7 @@ const Set<String> kSyncErrorCodes = {
   kSyncErrNeedsPairing,
   kSyncErrRootConflict,
   kSyncErrRootOutdated,
+  kSyncErrRecordTooLarge,
   kSyncErrUnknown,
   // Kota yolu zaten sabit sözleşme kodu yazar (sync_quota.dart).
   'sync_quota_exceeded',

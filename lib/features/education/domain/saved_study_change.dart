@@ -64,7 +64,7 @@ class SavedStudyChange {
         return (
           result: course == null
               ? await _writes.removeSession(w(id), now: now)
-              : await _writes.removeStart(w(course.id), now: now),
+              : await _writes.removeStart(w(course.id), session: id, now: now),
           stood: stood,
           went: course?.name,
         );

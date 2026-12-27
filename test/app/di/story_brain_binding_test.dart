@@ -440,7 +440,7 @@ void main() {
           (
             id: d,
             day: d,
-            sleep: false,
+            kind: 'water',
             amount: 100.0,
             story: true,
             imported: false,

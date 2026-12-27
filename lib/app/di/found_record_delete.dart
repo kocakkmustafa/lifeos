@@ -3,10 +3,14 @@
 /// chat or the screens use) takes exactly this record with what was made of
 /// it (day cells, the capture it came from, the journal's undo data).
 ///
-/// Offered only where the app can take the one record alone. A record of
-/// another kind is shown without it ([FoundRecordDelete.offered]).
+/// Every kind a person made has a delete here or the screen that lists it
+/// (`searchHitPlace`); a test goes over all of them. Without one stay the
+/// monthly sums of `portfolio_snapshots`, which the app made and nobody
+/// writes any more, and the copies of old rows in the record table (their
+/// switch is off): deleting the copy would leave the row it was made of.
 library;
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -15,6 +19,9 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/app/di/education_providers.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/providers/identity_provider.dart';
+import 'package:lifeos/core/search/old_row_words.dart' show archiveWords;
+import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
@@ -27,18 +34,26 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/health_records_store.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/owned_archive_stores.dart';
+import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/write/day_writes.dart';
 import 'package:lifeos/data/repositories/write/life_plan_story_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/repositories/write/program_writes.dart';
 import 'package:lifeos/data/repositories/write/routine_story_writes.dart';
 import 'package:lifeos/data/repositories/write/study_story_writes.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/data/brain_search_source.dart'
+    show kBrainHealthKinds;
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
@@ -61,6 +76,7 @@ import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart'
     show surfaceKey;
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 
@@ -146,13 +162,36 @@ class FoundRecordDelete {
         }
       });
 
+  /// The words of the capture that the entry [entryId] of [owner] came from
+  /// go now. For a delete made elsewhere, once its undo is over: after this
+  /// the entry can only come back without them. True when they are gone or
+  /// there were none; false when it is not [owner]'s turn or they could not
+  /// be removed, so that the caller asks again. Not for a mood: its id is its
+  /// day, and its cell alone names the capture.
+  Future<bool> forgetCapture(String entryId, {required String owner}) =>
+      AccountSwitchBarrier.hold(() async {
+        if (RecordErasureHook.currentOwnerRef() != owner) return false;
+        try {
+          if (await _captureOf(entryId) case final String told) {
+            await _ref
+                .read(captureEraseStoresProvider)
+                .removeCandidate(told, owner);
+          }
+          return true;
+        } catch (e) {
+          debugPrint('found_record_capture: ${e.runtimeType}');
+          return false;
+        }
+      });
+
   static DateTime _date(int day) =>
       DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100);
 
   /// Whether the delete of [hit] also takes other records (an asset with its
-  /// records and reminders): the question says so.
+  /// records and reminders, a habit with its days): the question says so.
   static bool takesMore(SearchHit hit) =>
-      hit.ref.startsWith('table:physical_assets:');
+      hit.ref.startsWith('table:physical_assets:') ||
+      hit.ref.startsWith('box:habit:');
 
   /// Whether the app can take this one record alone.
   Future<bool> offered(SearchHit hit) async => await _deleter(hit) != null;
@@ -161,19 +200,17 @@ class FoundRecordDelete {
   Future<FoundDeleteResult> delete(SearchHit hit, {required String owner}) =>
       AccountSwitchBarrier.hold(() async {
         final index = _ref.read(searchIndexProvider);
-        Future<bool> there() async =>
-            await index.open(
-              hit.ref,
-              owner: owner,
-              enabledMask: SearchSensitive.all,
-            ) !=
-            null;
+        Future<SearchHit?> read() =>
+            index.open(hit.ref, owner: owner, enabledMask: SearchSensitive.all);
         bool ownerNow() => RecordErasureHook.currentOwnerRef() == owner;
         // The eraser has written down what is left to do.
         var begun = false;
         _undo.remove(hit.ref);
         try {
-          if (!ownerNow() || !await there()) return FoundDeleteResult.gone;
+          final now = ownerNow() ? await read() : null;
+          if (now == null) return FoundDeleteResult.gone;
+          // Written anew while the question stood: not what the person saw.
+          if (now.body != hit.body) return FoundDeleteResult.notDone;
           final run = await _deleter(hit);
           // The account may have changed while it was read.
           if (run == null || !ownerNow()) return FoundDeleteResult.notDone;
@@ -187,7 +224,7 @@ class FoundRecordDelete {
           if (out != null) return out;
           // Read again: the store's word alone is not enough, and a delete
           // that threw may have taken the record all the same.
-          return ownerNow() && !await there()
+          return ownerNow() && await read() == null
               ? FoundDeleteResult.deleted
               : FoundDeleteResult.notDone;
         } catch (e) {
@@ -276,15 +313,20 @@ class FoundRecordDelete {
           );
         });
       case 'health':
-        // One number of a whole day's row: not a record of its own.
-        if (rest.startsWith('log:')) return null;
-        // An older form of the entry the day's list does not read has no
-        // delete that would find it.
+        if (rest.startsWith('log:')) {
+          return _dayNumber(rest.substring('log:'.length), plain);
+        }
         final entry =
             (await _ref.read(captureEraseStoresProvider).healthEntries(day))
                 .where((e) => e.id == rest)
                 .firstOrNull;
-        if (entry == null) return null;
+        // An older form the day's list does not read; the sums of a day are
+        // counted when they are read.
+        if (entry == null) {
+          return plain(
+            () => _ref.read(dailyEntryRepositoryProvider).deleteEntry(rest),
+          );
+        }
         return erase(() async {
           return CaptureRecordSpec(
             kind: switch (entry.trackerType) {
@@ -299,17 +341,22 @@ class FoundRecordDelete {
           );
         });
       case 'brain':
-        if (!rest.startsWith('mood:')) return null;
+        if (!rest.startsWith('mood:')) return _brainWords(rest);
+        // The day has one mood, whatever is shown of it: one told since is
+        // not the one the person saw.
+        if (!await _asShown(hit)) return null;
         final cell = await _ref.read(brainServiceProvider).repo.cellById(rest);
-        final value = cell?.data['value'];
-        if (cell == null || value is! num) return null;
+        if (cell == null) return null;
+        final value = cell.data['value'];
         // A mood of the day form, or one with the person's own words, is not
         // the eraser's to take.
         final own = undoMood(
           cell,
           (c) => identical(c, cell) && c.data['source'] == 'quick_capture',
         );
-        if (own.state != MoodUndo.done) return null;
+        if (value is! num || own.state != MoodUndo.done) {
+          return _moodWithWords(cell);
+        }
         final once = erase(
           () async => CaptureRecordSpec(
             kind: EraseKind.mood,
@@ -336,6 +383,18 @@ class FoundRecordDelete {
           }
           return FoundDeleteResult.notDone;
         };
+      case 'brainevent':
+        return _brainCells([rest]);
+      case 'archive':
+        final at = _split(rest);
+        return at == null ? null : _archive(at.$1, at.$2, hit, plain);
+      case 'stock':
+        return _taken(
+          () => removeSupplementsInScope(
+            ScopeService.currentScope(),
+            (x) => x['name'] is String && (x['name'] as String).trim() == rest,
+          ),
+        );
       case 'journal':
         return plain(
           () => _ref.read(journalProvider.notifier).deleteEntry(rest),
@@ -393,21 +452,8 @@ class FoundRecordDelete {
           ),
         );
       case 'habit':
-        // Its days would go with it (the chat does not offer it either), also
-        // one this version cannot read.
-        Future<bool> hasDays() async {
-          final days = OwnedRecordStores.habitLogs.view(
-            ScopeService.currentScope(),
-          );
-          await days.open();
-          return days.keys.any((k) => k.startsWith('${id}_'));
-        }
-        return await hasDays()
-            ? null
-            : plain(() async {
-                if (await hasDays()) return;
-                await _ref.read(habitProvider.notifier).deleteHabit(id);
-              });
+        // Its days go with it; the question says so ([takesMore]).
+        return plain(() => _ref.read(habitProvider.notifier).deleteHabit(id));
       case 'habitLog':
         return plain(
           () => BackupLifecycle.run((_) async {
@@ -452,6 +498,247 @@ class FoundRecordDelete {
     }
   }
 
+  /// Whether [hit] still says what the person was shown.
+  Future<bool> _asShown(SearchHit hit) async =>
+      (await _ref
+              .read(searchIndexProvider)
+              .open(
+                hit.ref,
+                owner: hit.ownerNow,
+                enabledMask: SearchSensitive.all,
+              ))
+          ?.body ==
+      hit.body;
+
+  /// A delete that counts what it took.
+  static _Delete _taken(Future<int> Function() body) =>
+      (_) async => await BackupLifecycle.run((_) => body()) > 0
+      ? FoundDeleteResult.deleted
+      : null;
+
+  /// A record of a store that has no screen any more.
+  Future<_Delete?> _archive(
+    String part,
+    String id,
+    SearchHit hit,
+    _Delete Function(Future<void> Function()) plain,
+  ) async {
+    final scope = ScopeService.currentScope();
+    _Delete of(OwnedBox<dynamic> store) =>
+        plain(() => BackupLifecycle.run((_) => store.view(scope).delete(id)));
+    switch (part) {
+      case 'meal':
+        return of(OwnedArchiveStores.meals);
+      case 'vehicle':
+        return of(OwnedArchiveStores.vehicles);
+      case 'day':
+        return of(OwnedArchiveStores.legacyDaily);
+      case 'event':
+        return of(OwnedArchiveStores.events);
+      case 'snapshot':
+        return of(OwnedArchiveStores.snapshots);
+      case 'routineDay' || 'fitnessDay':
+        return of(HealthRecordsStore.store);
+      case 'dayLog':
+        // Two lines of one moment share a ref: only the shown one.
+        final words = await _asShown(hit) ? _dayLogWords(scope, id) : null;
+        return words == null
+            ? null
+            : _taken(
+                () => removeDayLogInScope(
+                  scope,
+                  (x) =>
+                      (x['id'] ?? x['timestamp']) == id &&
+                      archiveWords(x).join('\n') == words,
+                ),
+              );
+      case 'okr':
+        final at = _split(id);
+        // An item without an id is known by its place in the list, which
+        // moves when one before it goes.
+        return at == null || !await _asShown(hit)
+            ? null
+            : _taken(() => _removeOkr(scope, at.$1, at.$2));
+      default:
+        return null;
+    }
+  }
+
+  static String? _dayLogWords(String scope, String id) {
+    for (final x in readDayLogInScope(scope)) {
+      if ((x['id'] ?? x['timestamp']) != id) continue;
+      final words = archiveWords(x);
+      if (words.isNotEmpty) return words.join('\n');
+    }
+    return null;
+  }
+
+  static Future<int> _removeOkr(String scope, String key, String id) async {
+    final stored = PersonalMetaBox.read(scope: scope)[key];
+    bool isIt(Object? item, int n) {
+      final own = item is Map ? item['id'] : null;
+      return (own is String ? own : '$n') == id;
+    }
+
+    final Object left;
+    final int before;
+    final int after;
+    if (stored is List) {
+      final at = [
+        for (final (n, x) in stored.indexed)
+          if (isIt(x, n)) n,
+      ].firstOrNull;
+      left = [
+        for (final (n, x) in stored.indexed)
+          if (n != at) x,
+      ];
+      (before, after) = (stored.length, (left as List).length);
+    } else if (stored is Map) {
+      final at = [
+        for (final (n, e) in stored.entries.indexed)
+          if (isIt(e.value, n)) n,
+      ].firstOrNull;
+      left = {
+        for (final (n, e) in stored.entries.indexed)
+          if (n != at) e.key: e.value,
+      };
+      (before, after) = (stored.length, (left as Map).length);
+    } else {
+      return 0;
+    }
+    if (after < before) {
+      await PersonalMetaBox.write({key: left}, scope: scope);
+    }
+    return before - after;
+  }
+
+  /// One number of a day's row ([at] is `id:metric`): it is set back to
+  /// "not recorded", the other numbers of the day stay.
+  Future<_Delete?> _dayNumber(
+    String at,
+    _Delete Function(Future<void> Function()) plain,
+  ) async {
+    final sep = at.lastIndexOf(':');
+    if (sep <= 0) return null;
+    final id = at.substring(0, sep);
+    final cleared = switch (at.substring(sep + 1)) {
+      'water_ml' => const HealthDailyLogsCompanion(waterMl: Value(0)),
+      'sleep_hours' => const HealthDailyLogsCompanion(sleepHours: Value(0)),
+      'calories' => const HealthDailyLogsCompanion(caloriesConsumed: Value(0)),
+      'protein_g' => const HealthDailyLogsCompanion(protein: Value(0)),
+      'carbs_g' => const HealthDailyLogsCompanion(carbs: Value(0)),
+      'fats_g' => const HealthDailyLogsCompanion(fats: Value(0)),
+      'cardio_minutes' => const HealthDailyLogsCompanion(
+        cardioMinutes: Value(0),
+      ),
+      _ => null,
+    };
+    if (cleared == null) return null;
+    final db = _ref.read(appDatabaseProvider);
+    final owner = OwnerAtWrite.now();
+    final row =
+        await (selectOf(db, owner, db.healthDailyLogs)
+              ..where((t) => t.id.equals(id))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
+    if (row == null) return null;
+    return plain(
+      () => DayWrites(db).upsertHealthDay(owner, row.date, (saved) {
+        if (saved == null || saved.id != id) throw const NotOwnedRecord();
+        return saved
+            .copyWithCompanion(cleared)
+            .toCompanion(true)
+            .copyWith(updatedAt: Value(DateTime.now().toUtc()));
+      }),
+    );
+  }
+
+  /// Cells of the brain, each with its vector and relations.
+  _Delete _brainCells(Iterable<String> ids) => (_) async {
+    for (final id in ids) {
+      await _ref.read(captureEraseStoresProvider).removeBrainCell(id);
+    }
+    return null;
+  };
+
+  /// Words of the setup: an illness, an allergy, a medicine, a supplement,
+  /// a sentence about oneself or a goal. The same health word kept twice is
+  /// found once, so it goes everywhere, also out of the saved profile, from
+  /// which the setup would write it again.
+  Future<_Delete?> _brainWords(String id) async {
+    final repo = _ref.read(brainServiceProvider).repo;
+    final cell = await repo.cellById(id);
+    if (cell == null) return null;
+    if (cell.family != CellFamily.entity) return _brainCells([id]);
+    if (!kBrainHealthKinds.contains(cell.kind)) return null;
+    final word = searchFold(cell.label.trim());
+    bool same(String x) => searchFold(x.trim()) == word;
+    final cells = await repo.queryCells(
+      family: CellFamily.entity,
+      kind: cell.kind,
+    );
+    final remove = _brainCells([
+      for (final c in cells)
+        if (same(c.label)) c.id,
+    ]);
+    return (onUnfinished) async {
+      if (HiveService.readUserIdentity()
+          case final Map<String, dynamic> saved) {
+        final field = switch (cell.kind) {
+          'disease' => 'conditions',
+          'allergy' => 'allergies',
+          'medication' => 'medications',
+          _ => 'supplements',
+        };
+        final health = saved['health'];
+        final words = health is Map ? health[field] : null;
+        if (words is List && words.any((x) => x is String && same(x))) {
+          await HiveService.saveUserIdentity({
+            ...saved,
+            'health': {
+              ...health as Map,
+              field: [
+                for (final x in words)
+                  if (!(x is String && same(x))) x,
+              ],
+            },
+          });
+          _ref.invalidate(identityProvider);
+        }
+      }
+      return remove(onUnfinished);
+    };
+  }
+
+  /// A mood of the day form, or one with the person's own words: they were
+  /// shown with it and go with it, and so do the words it was told in. The
+  /// mood it took the place of stands again, as when the eraser takes one.
+  Future<_Delete?> _moodWithWords(Cell shown) async =>
+      (_) => RecordErasureHook.guard([shown.id], () async {
+        final stores = _ref.read(captureEraseStoresProvider);
+        final cell = await stores.brainCell(shown.id);
+        if (cell == null) return FoundDeleteResult.gone;
+        if (cell.recordedAt != shown.recordedAt) {
+          return FoundDeleteResult.notDone;
+        }
+        final owner = RecordErasureHook.currentOwnerRef();
+        // First: cut in between, the mood still stands and is deleted again.
+        if (await _moodCaptureOf(cell) case final String told) {
+          await stores.removeCandidate(told, owner);
+        }
+        final before = replacedMood(cell);
+        if (before == null) {
+          await stores.removeBrainCellLocked(cell.id);
+          return null;
+        }
+        await stores.putBrainCell(before);
+        await RecordErasureHook.erased(cell.id, ownerRef: owner);
+        final now = await stores.brainCell(cell.id);
+        return now?.recordedAt == cell.recordedAt
+            ? FoundDeleteResult.notDone
+            : FoundDeleteResult.deleted;
+      });
+
   Future<void> Function()? _table(String table, String id) => switch (table) {
     'routines' => () => _ref.read(routineRepositoryProvider).softDelete(id),
     'courses' =>
@@ -470,6 +757,19 @@ class FoundRecordDelete {
     'finance_goals' =>
       () => _ref.read(financePlanningRepoProvider).deleteGoal(id),
     'assets' => () => _ref.read(financePlanningRepoProvider).deleteAsset(id),
+    'program_enrollments' => () async {
+      final now = DateTime.now().toUtc();
+      await ProgramWrites(_ref.read(appDatabaseProvider)).changeRun(
+        OwnerAtWrite.now(),
+        id,
+        (run) => run.deletedAt != null
+            ? null
+            : ProgramEnrollmentsCompanion(
+                deletedAt: Value(now),
+                updatedAt: Value(now),
+              ),
+      );
+    },
     _ => null,
   };
 
@@ -515,12 +815,12 @@ class FoundRecordDelete {
           replaces: replaces,
         );
         return () async {
-          // A course this session made goes with it, unless the person keeps
-          // something else on it (L2-094).
+          // A course the app made goes with its first or last session, unless
+          // the person keeps something else on it (L2-094).
           final made = await writes.courseMadeBy(owner, id);
           final r = await (made == null
               ? writes.removeSession(w(id), now: now)
-              : writes.removeStart(w(made), now: now));
+              : writes.removeStart(w(made), session: id, now: now));
           if (r.journalId case final String journalId when r.ok) {
             _undo['table:$table:$id'] = (
               journalId: journalId,

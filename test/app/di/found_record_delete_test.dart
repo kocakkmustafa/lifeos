@@ -5,6 +5,10 @@
 // opened record uses. As a guest and in an account. An equal record next to it
 // stays; a record deleted in the meantime or of another account is "gone" and
 // nothing is touched; a kind without a delete of its own offers none.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +67,28 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/providers/identity_provider.dart';
+import 'package:lifeos/core/search/old_record_search.dart';
+import 'package:lifeos/core/search/search_document.dart';
+import 'package:lifeos/core/storage/owned_archive_stores.dart';
+import 'package:lifeos/core/storage/owned_box.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/program_writes.dart';
+import 'package:lifeos/data/repositories/write/task_story_writes.dart'
+    show kTaskKind;
+import 'package:lifeos/data/sources/old_archive_search_source.dart';
+import 'package:lifeos/data/sources/old_boxes_search_source.dart';
+import 'package:lifeos/data/sources/old_entries_search_source.dart';
+import 'package:lifeos/data/sources/old_tables_search_source.dart';
+import 'package:lifeos/data/sources/personal_words_search_source.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/features/brain/data/brain_search_source.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mood_replacement.dart';
+import 'package:lifeos/features/search/records/search_hit_place.dart';
+
 import 'story_binding_harness.dart';
 
 const _all = SearchSensitive.all;
@@ -116,6 +142,12 @@ void main() {
       OwnedRecordStores.quarterlyPlans,
       OwnedRecordStores.routineTemplates,
       OwnedRecordStores.educationPlans,
+      OwnedArchiveStores.meals,
+      OwnedArchiveStores.vehicles,
+      OwnedArchiveStores.legacyDaily,
+      OwnedArchiveStores.events,
+      OwnedArchiveStores.snapshots,
+      PersonalMetaBox.store,
     ]) {
       await store.open();
     }
@@ -315,7 +347,7 @@ void main() {
       });
 
       test(
-        'a told mood; one with the person\'s own words is not offered',
+        'a told mood, and one written with the person\'s own words',
         () async {
           await tell('ruh halim 4');
           const ref = 'brain:mood:$dayKey';
@@ -334,13 +366,7 @@ void main() {
           await container
               .read(moodBrainControllerProvider)
               .submitMoodOnly(4, day, note: 'sahilde yürüdüm');
-          final own = await open(ref);
-          expect(await deletes().offered(own), isFalse);
-          expect(
-            await deletes().delete(own, owner: owner()),
-            FoundDeleteResult.notDone,
-          );
-          expect(await search('sahilde'), [ref]);
+          await findAndDelete('sahilde', ref);
         },
       );
 
@@ -557,8 +583,8 @@ void main() {
         await findAndDelete('yattım', 'box:lifestyle:lf_');
       });
 
-      test('a habit is offered only without days of its own; the day goes '
-          'first', () async {
+      test('a habit goes with its days, and the question says so; one of its '
+          'days goes alone', () async {
         await OwnedRecordStores.habits.put(scope(), 'h-1', {
           'id': 'h-1',
           'name': 'Akşam esneme',
@@ -570,14 +596,22 @@ void main() {
           'count': 1,
           'notes': 'bele iyi geldi',
         });
+        await OwnedRecordStores.habitLogs.put(scope(), 'h-1_2026-11-09', {
+          'habitId': 'h-1',
+          'date': '2026-11-09T00:00:00.000',
+          'count': 1,
+          'notes': 'omuz rahatladı',
+        });
         final habit = await open('box:habit:h-1');
-        expect(await deletes().offered(habit), isFalse);
+        expect(FoundRecordDelete.takesMore(habit), isTrue);
+        await findAndDelete('bele', 'box:habitLog:');
+        expect(await search('rahatladı'), hasLength(1));
         expect(
           await deletes().delete(habit, owner: owner()),
-          FoundDeleteResult.notDone,
+          FoundDeleteResult.deleted,
         );
-        await findAndDelete('bele', 'box:habitLog:');
-        await findAndDelete('akşam', 'box:habit:');
+        expect(await search('akşam'), isEmpty);
+        expect(await search('rahatladı'), isEmpty);
       });
 
       test('a plan with its step, a study session and a day of a '
@@ -705,17 +739,389 @@ void main() {
         expect(days.containsKey('fd-1'), isFalse);
       });
 
-      test('a habit\'s day this version cannot read keeps the habit', () async {
+      test('a habit\'s day this version cannot read goes with the '
+          'habit', () async {
         await OwnedRecordStores.habits.put(scope(), 'h-2', {
           'id': 'h-2',
           'name': 'Su içme',
           'createdAt': '2026-11-01T10:00:00.000',
         });
-        await OwnedRecordStores.habitLogs.put(scope(), 'h-2_$dayKey', {
-          'habitId': 'h-2',
-          'date': 7,
+        for (final id in ['h-2', 'h-20']) {
+          await OwnedRecordStores.habitLogs.put(scope(), '${id}_$dayKey', {
+            'habitId': id,
+            'date': 7,
+          });
+        }
+        await findAndDelete('içme', 'box:habit:');
+        expect(OwnedRecordStores.habitLogs.view(scope()).keys, [
+          'h-20_$dayKey',
+        ]);
+      });
+
+      test('the records without a screen: each alone, its neighbour '
+          'stays', () async {
+        for (final (store, id, word) in <(OwnedBox<Map>, String, String)>[
+          (OwnedArchiveStores.meals, 'm-1', 'mercimek'),
+          (OwnedArchiveStores.vehicles, 'v-1', 'karavan'),
+          (OwnedArchiveStores.legacyDaily, dayKey, 'ferahlık'),
+        ]) {
+          await store.put(scope(), id, {'title': word, 'date': dayKey});
+          await store.put(scope(), '$id-2', {'title': 'kalan', 'date': dayKey});
+        }
+        for (final (store, id, word) in <(OwnedBox<String>, String, String)>[
+          (OwnedArchiveStores.events, 'e-1', 'tiyatro'),
+          (OwnedArchiveStores.snapshots, 's-1', 'balkon'),
+        ]) {
+          await store.put(scope(), id, jsonEncode({'title': word}));
+          await store.put(scope(), '$id-2', 'kalan');
+        }
+        for (final (kind, word) in [
+          ('routine', 'nefes'),
+          ('fitness', 'kürek'),
+        ]) {
+          await HealthRecordsStore.store.put(scope(), '${kind}_2026_11_8', {
+            'note': word,
+          });
+        }
+        // One moment, two lines: they share a ref.
+        for (final (id, word) in [('1', 'kızılcık'), ('2', 'kalan')]) {
+          await Hive.box<Map>('daily_log_entries').put('${scope()}::$id', {
+            'timestamp': '${dayKey}T10:00:00.000',
+            'note': word,
+          });
+        }
+        await Hive.box<Map>('daily_log_entries').put('another::9', {
+          'timestamp': '${dayKey}T10:00:00.000',
+          'note': 'kızılcık',
         });
-        expect(await deletes().offered(await open('box:habit:h-2')), isFalse);
+        for (final (word, ref) in [
+          ('mercimek', 'archive:meal:m-1'),
+          ('karavan', 'archive:vehicle:v-1'),
+          ('ferahlık', 'archive:day:$dayKey'),
+          ('tiyatro', 'archive:event:e-1'),
+          ('balkon', 'archive:snapshot:s-1'),
+          ('nefes', 'archive:routineDay:routine_2026_11_8'),
+          ('kürek', 'archive:fitnessDay:fitness_2026_11_8'),
+        ]) {
+          await findAndDelete(word, ref);
+        }
+        final line = await open((await search('kızılcık')).single);
+        expect(line.ref, 'archive:dayLog:${dayKey}T10:00:00.000');
+        expect(
+          await deletes().delete(line, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        expect(await search('kızılcık'), isEmpty);
+        // The other line of the moment is another record than the one shown.
+        expect(
+          await deletes().delete(line, owner: owner()),
+          FoundDeleteResult.notDone,
+        );
+        expect(await search('kalan'), hasLength(6));
+        expect(
+          Hive.box<Map>('daily_log_entries').containsKey('another::9'),
+          isTrue,
+        );
+      });
+
+      test('an old goal with or without an id: only the shown one', () async {
+        await PersonalMetaBox.write({
+          'okrObjectives': [
+            {'title': 'ormanda koşmak'},
+            {'title': 'keman çalmak'},
+            {'id': 'o-1', 'title': 'dağda yürümek'},
+          ],
+          'okrCycles': {
+            'c-1': {'id': 'c-1', 'title': 'bahar dönemi'},
+            'c-2': {'id': 'c-2', 'title': 'güz dönemi'},
+          },
+        }, scope: scope());
+        final first = await open((await search('ormanda')).single);
+        expect(
+          await deletes().delete(first, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        // Its place is taken by the next one, which was not shown.
+        expect(
+          await deletes().delete(first, owner: owner()),
+          FoundDeleteResult.notDone,
+        );
+        expect(await search('keman'), hasLength(1));
+        await findAndDelete('dağda', 'archive:okr:okrObjectives:o-1');
+        await findAndDelete('bahar', 'archive:okr:okrCycles:c-1');
+        final left = PersonalMetaBox.read(scope: scope());
+        expect(left['okrObjectives'], [
+          {'title': 'keman çalmak'},
+        ]);
+        expect((left['okrCycles'] as Map).keys, ['c-2']);
+      });
+
+      test('an item of the medicine stock', () async {
+        await HiveService.addSupplement({
+          'name': ' Magnezyum ',
+          'currentServings': 12,
+        });
+        await HiveService.addSupplement({'name': 'Çinko'});
+        await findAndDelete('magnezyum', 'stock:Magnezyum');
+        expect(await search('çinko'), hasLength(1));
+      });
+
+      test('one number of a day\'s row; the others of the day '
+          'stay', () async {
+        final own = OwnerAtWrite.now();
+        await h.db
+            .into(h.db.healthDailyLogs)
+            .insert(
+              HealthDailyLogsCompanion.insert(
+                ownerRef: Value(own.rowOwner),
+                id: 'l-1',
+                date: dayKey,
+                caloriesConsumed: 1800,
+                protein: 90,
+                carbs: 210,
+                fats: 60,
+                waterMl: 1500,
+                sleepHours: 7.5,
+                workoutCompleted: true,
+                cardioMinutes: 30,
+                stretchCompleted: false,
+                createdAt: day,
+                updatedAt: day,
+              ),
+            );
+        // Every number the reader shows, taken from its own list.
+        final list = RegExp(r'_dayLogMetrics = \[(.*?)\];', dotAll: true)
+            .firstMatch(
+              File(
+                'lib/data/sources/old_entries_search_source.dart',
+              ).readAsStringSync(),
+            )!
+            .group(1)!;
+        final metrics = [
+          for (final m in RegExp(r"\('\w+', '(\w+)', '\w+'\)").allMatches(list))
+            m.group(1)!,
+        ];
+        expect(metrics, hasLength("('".allMatches(list).length));
+        // Written anew while the question stands: not what the person saw.
+        final seen = await open('health:log:l-1:water_ml');
+        await h.db
+            .update(h.db.healthDailyLogs)
+            .write(const HealthDailyLogsCompanion(waterMl: Value(2500)));
+        index().drop();
+        expect(
+          await deletes().delete(seen, owner: owner()),
+          FoundDeleteResult.notDone,
+        );
+        expect(
+          (await h.db.select(h.db.healthDailyLogs).getSingle()).waterMl,
+          2500,
+        );
+        var left = metrics.length;
+        for (final metric in metrics) {
+          final ref = 'health:log:l-1:$metric';
+          final hit = await open(ref);
+          expect(await deletes().offered(hit), isTrue, reason: ref);
+          expect(
+            await deletes().delete(hit, owner: owner()),
+            FoundDeleteResult.deleted,
+            reason: ref,
+          );
+          left--;
+          final row = await h.db.select(h.db.healthDailyLogs).getSingle();
+          expect(
+            [
+              row.waterMl,
+              row.sleepHours,
+              row.caloriesConsumed,
+              row.protein,
+              row.carbs,
+              row.fats,
+              row.cardioMinutes,
+            ].where((x) => x != 0),
+            hasLength(left),
+          );
+          expect(row.workoutCompleted, isTrue);
+        }
+      });
+
+      test('an entry of an older form the day\'s list does not '
+          'read', () async {
+        await container
+            .read(healthEntriesProvider(day).notifier)
+            .addEntry(
+              DailyEntry(
+                id: 'old-1',
+                date: day,
+                trackerType: TrackerTypes.stretchMinutes,
+                value: 41,
+                unit: 'min',
+              ),
+            );
+        final box = Hive.box<Map>(HealthEntryStore.boxName);
+        final key = HealthEntryStore.key(scope(), 'old-1');
+        await box.put(key, {...box.get(key)!}..remove('module'));
+        final hit = await open('health:old-1');
+        expect(await deletes().offered(hit), isTrue);
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        expect(box.containsKey(key), isFalse);
+      });
+
+      test('a run of a program', () async {
+        await h.db
+            .into(h.db.programs)
+            .insert(
+              ProgramsCompanion.insert(
+                id: 'prog-1',
+                name: 'Sabah',
+                description: 'x',
+                durationDays: 7,
+                createdAt: day,
+                updatedAt: day,
+              ),
+            );
+        await ProgramWrites(h.db).enroll(
+          OwnerAtWrite.now(),
+          'prog-1',
+          ProgramEnrollmentsCompanion.insert(
+            id: 'run-1',
+            programId: 'prog-1',
+            startDate: dayKey,
+            status: const Value('active'),
+            createdAt: day,
+            updatedAt: day,
+          ),
+        );
+        final hit = await open('table:program_enrollments:run-1');
+        expect(await deletes().offered(hit), isTrue);
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+      });
+
+      test('the words of the setup: a word kept twice goes everywhere, also '
+          'out of the saved profile; an equal word of another kind '
+          'stays', () async {
+        final repo = container.read(brainServiceProvider).repo;
+        Future<void> put(
+          String id,
+          CellFamily family,
+          String kind,
+          String label, {
+          LifeDomain domain = LifeDomain.health,
+        }) => repo.upsertCell(
+          Cell(
+            id: id,
+            family: family,
+            domain: domain,
+            kind: kind,
+            label: label,
+            occurredAt: day,
+            recordedAt: day,
+            provenance: Provenance.userStated,
+          ),
+        );
+        const fields = {
+          'disease': 'conditions',
+          'allergy': 'allergies',
+          'medication': 'medications',
+          'supplement': 'supplements',
+        };
+        await HiveService.saveUserIdentity({
+          ...container.read(identityProvider).toMap(),
+          'health': {
+            ...HealthProfile().toMap(),
+            for (final field in fields.values) field: ['Polen $field', 'Kalan'],
+          },
+        });
+        for (final MapEntry(key: kind, value: field) in fields.entries) {
+          await put('onb:$kind:0', CellFamily.entity, kind, 'Polen $field');
+          await put('idn:$kind:0', CellFamily.entity, kind, 'polen $field ');
+          await put('onb:$kind:1', CellFamily.entity, kind, 'Ortak');
+        }
+        expect(kBrainHealthKinds, fields.keys.toSet());
+        for (final MapEntry(key: kind, value: field) in fields.entries) {
+          await findAndDelete('polen $field', 'brain:');
+          expect(await repo.cellById('onb:$kind:0'), isNull);
+          expect(await repo.cellById('idn:$kind:0'), isNull);
+          final saved = HiveService.readUserIdentity()!['health'] as Map;
+          expect(saved[field], ['Kalan']);
+        }
+        expect(await search('ortak'), hasLength(4));
+
+        for (final kind in kBrainSelfKinds) {
+          await put('onb:$kind', CellFamily.concept, kind, 'Dingin $kind');
+        }
+        for (final kind in kBrainGoalKinds) {
+          await put('onb:$kind', CellFamily.goal, kind, 'Hedefim $kind');
+        }
+        await put('ev-1', CellFamily.event, 'trip', 'Bozcaada');
+        for (final kind in {...kBrainSelfKinds, ...kBrainGoalKinds}) {
+          final hit = await open('brain:onb:$kind');
+          expect(await deletes().offered(hit), isTrue, reason: kind);
+          expect(
+            await deletes().delete(hit, owner: owner()),
+            FoundDeleteResult.deleted,
+            reason: kind,
+          );
+        }
+        await findAndDelete('bozcaada', 'brainevent:ev-1');
+      });
+
+      test('a mood with the person\'s own words goes with them; the mood '
+          'before it stands again', () async {
+        final repo = container.read(brainServiceProvider).repo;
+        const id = 'mood:$dayKey';
+        Cell mood(int value, int hour, [String? note, Cell? old]) => Cell(
+          id: id,
+          family: CellFamily.measurement,
+          domain: LifeDomain.life,
+          kind: 'mood',
+          label: 'Ruh hâli',
+          occurredAt: day,
+          recordedAt: DateTime(2026, 11, 8, hour),
+          provenance: Provenance.userStated,
+          data: moodDataReplacing(old, {
+            'value': value,
+            'source': 'mood_checkin',
+            'note': ?note,
+          }),
+        );
+        await repo.upsertCell(mood(4, 9, 'erguvanlar açmış'));
+        await findAndDelete('erguvanlar', 'brain:$id');
+        expect(await repo.cellById(id), isNull);
+
+        final old = mood(2, 9, 'yağmur vardı');
+        await repo.upsertCell(mood(5, 12, 'güneş çıktı', old));
+        final hit = await open('brain:$id');
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        expect((await repo.cellById(id))?.data['note'], 'yağmur vardı');
+        expect(await search('güneş'), isEmpty);
+        // The one that stands again is not the one the person was shown.
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.notDone,
+        );
+        await findAndDelete('yağmur', 'brain:$id');
+      });
+
+      test('a told mood with a note added later goes with the told '
+          'words', () async {
+        await tell('ruh halim 4');
+        final repo = container.read(brainServiceProvider).repo;
+        final cell = (await repo.cellById('mood:$dayKey'))!;
+        await repo.upsertCell(
+          cell.copyWith(data: {...cell.data, 'note': 'deniz kıyısında'}),
+        );
+        expect(await captures(), hasLength(1));
+        await findAndDelete('kıyısında', 'brain:mood:');
+        expect(await captures(), isEmpty);
       });
     });
   }
@@ -853,6 +1259,29 @@ void main() {
     expect(await repo.cellById('mood:$dayKey'), isNull);
   });
 
+  test('the words of one capture go for a delete made elsewhere, never with '
+      'another account in front', () async {
+    await tell('markete 85 lira verdim');
+    await tell('eczaneye 40 lira verdim');
+    final id = (await h.db.select(h.db.financeTransactions).get())
+        .singleWhere((t) => t.amount == 85)
+        .id;
+    final a = owner();
+    final account = ScopeService.currentUserId();
+    ScopeService.setCurrentUserId('user-z');
+    expect(await deletes().forgetCapture(id, owner: a), isFalse);
+    expect(await captures(), hasLength(2));
+    // The id of another account's entry names nothing here.
+    expect(await deletes().forgetCapture(id, owner: owner()), isTrue);
+    expect(await captures(), hasLength(2));
+    ScopeService.setCurrentUserId(account);
+    expect(await deletes().forgetCapture(id, owner: a), isTrue);
+    expect(await captures(), ['eczaneye 40 lira verdim']);
+    expect(await deletes().forgetCapture(id, owner: a), isTrue, reason: 'none');
+    // Only the words: the entry itself is the caller's.
+    expect(await h.db.select(h.db.financeTransactions).get(), hasLength(2));
+  });
+
   test('gratitude lines of an older form do not come back', () async {
     await HiveService.writeAppMeta({HealthEntryStore.adoptedByKey: 'user-a'});
     await const GratitudeJournalStore().writeDay(dayKey, ['güneş', '', '']);
@@ -917,18 +1346,176 @@ void main() {
     );
   });
 
-  test('a kind without a delete of its own offers none', () async {
+  test('every kind the search can show has a way: its delete, or the screen '
+      'that lists it; a new kind without one fails here', () async {
+    // Made by the app itself (monthly sums), written by nobody any more.
+    const withoutAWay = {'table:portfolio_snapshots:'};
+    final repo = container.read(brainServiceProvider).repo;
+    Future<void> cell(CellFamily family, String kind, String id) =>
+        repo.upsertCell(
+          Cell(
+            id: id,
+            family: family,
+            domain: LifeDomain.health,
+            kind: kind,
+            label: 'x $kind',
+            occurredAt: day,
+            recordedAt: day,
+            provenance: Provenance.userStated,
+            data: {if (kind == 'mood') 'value': 3},
+          ),
+        );
+    await cell(CellFamily.measurement, 'mood', 'mood:$dayKey');
+    for (final k in kBrainHealthKinds) {
+      await cell(CellFamily.entity, k, 'k:$k');
+    }
+    for (final k in kBrainSelfKinds) {
+      await cell(CellFamily.concept, k, 'k:$k');
+    }
+    for (final k in kBrainGoalKinds) {
+      await cell(CellFamily.goal, k, 'k:$k');
+    }
+    final own = OwnerAtWrite.now();
+    await h.db
+        .into(h.db.healthDailyLogs)
+        .insert(
+          HealthDailyLogsCompanion.insert(
+            ownerRef: Value(own.rowOwner),
+            id: 'x-1',
+            date: dayKey,
+            caloriesConsumed: 0,
+            protein: 0,
+            carbs: 0,
+            fats: 0,
+            waterMl: 1,
+            sleepHours: 0,
+            workoutCompleted: false,
+            cardioMinutes: 0,
+            stretchCompleted: false,
+            createdAt: day,
+            updatedAt: day,
+          ),
+        );
+    LifePlanStoryWrite w(String id) => LifePlanStoryWrite(
+      gate: JournaledWriters.current!,
+      owner: own,
+      key: 'k-$id',
+      storyRecordId: id,
+      source: WriteSource.ui,
+      occurredAt: day,
+    );
+    final plans = LifePlanStoryWrites(h.db);
+    await plans.writePlan(
+      w('p'),
+      type: lifePlanTypes.first,
+      title: 'x',
+      keyOf: (x) => x,
+      horizon: 'year',
+      targetDate: '2027-05-01',
+      now: day,
+    );
+    await plans.writeProgress(
+      w('s'),
+      goalId: lifePlanIdOf('p'),
+      percent: 1,
+      day: dayKey,
+      now: day,
+    );
+    final routines = container.read(routineRepositoryProvider);
+    final routine = await routines.createCustom(
+      name: 'x',
+      moduleType: 'health',
+      frequency: 'daily',
+    );
+    await routines.markCompleted(routine, day);
+    final ids = {
+      'long_term_goals': lifePlanIdOf('p'),
+      'goal_progress_logs': lifePlanProgressIdOf('s'),
+      'routine_logs': (await h.db.select(h.db.routineLogs).get()).single.id,
+    };
+    await PersonalMetaBox.write({
+      'okrCycles': [
+        {'id': 'x-1', 'title': 'x'},
+      ],
+    });
+    await Hive.box<Map>(
+      'daily_log_entries',
+    ).put('${scope()}::x-1', {'id': 'x-1', 'note': 'x'});
+    final refs = <String, List<String>>{
+      kMemoryRefPrefix: ['x-1'],
+      kPeopleRefPrefix: ['x-1'],
+      kOldMoneyRefPrefix: ['x-1'],
+      kOldMoneyDayRefPrefix: ['x-1'],
+      kOldHealthRefPrefix: ['x-1', 'log:x-1:water_ml'],
+      kOldJournalRefPrefix: ['x-1'],
+      kOldTrackerRefPrefix: ['x-1'],
+      kOldTrackerPlanRefPrefix: ['x-1'],
+      kReminderRefPrefix: ['x-1'],
+      kGratitudeRefPrefix: [dayKey],
+      kStockRefPrefix: ['x'],
+      kBrainEventRefPrefix: ['x-1'],
+      kBrainRefPrefix: [
+        'mood:$dayKey',
+        for (final k in {
+          ...kBrainHealthKinds,
+          ...kBrainSelfKinds,
+          ...kBrainGoalKinds,
+        })
+          'k:$k',
+      ],
+      kOldBoxRefPrefix: [
+        for (final p in kOldBoxParts) p == 'medsDay' ? '$p:k:x-1' : '$p:x-1',
+      ],
+      kOldTableRefPrefix: [
+        for (final t in kOldSearchedTables)
+          if (!kOldTablesReadElsewhere.contains(t)) '$t:${ids[t] ?? 'x-1'}',
+      ],
+      kArchiveRefPrefix: [
+        for (final p in kArchiveParts)
+          p == 'okr' ? '$p:okrCycles:x-1' : '$p:x-1',
+      ],
+    };
+    // Every prefix the readers know stands above.
+    final known = {
+      for (final f in Directory('lib').listSync(recursive: true))
+        if (f is File && f.path.endsWith('.dart'))
+          for (final m in RegExp(
+            r"^const String k\w+RefPrefix\s*=\s*'([^']+)'",
+            multiLine: true,
+          ).allMatches(f.readAsStringSync()))
+            m.group(1)!,
+    };
+    expect(refs.keys.toSet(), known);
+    // Tasks stand in the record table and are not searched; once they are,
+    // they need a delete here.
+    expect(kKindRegistry.containsKey(kTaskKind), isFalse);
+
+    for (final MapEntry(key: prefix, value: list) in refs.entries) {
+      expect(list, isNotEmpty, reason: prefix);
+      for (final rest in list) {
+        final ref = '$prefix$rest';
+        final hit =
+            await index().open(ref, owner: owner(), enabledMask: _all) ??
+            SearchHit(ref: ref, kind: 'x', day: 20261108, areas: 0, body: '');
+        expect(
+          searchHitPlace(ref) != null || await deletes().offered(hit),
+          !withoutAWay.any(ref.startsWith),
+          reason: ref,
+        );
+      }
+    }
+  });
+
+  test('a ref that names no record offers no delete', () async {
     for (final ref in const [
       'health:log:l-1:water_ml',
-      'stock:Magnezyum',
-      'archive:day:2025-03-05',
-      'brainevent:ev-1',
+      'health:log:l-1',
       'brain:onb:disease:0',
       'table:long_term_goals:g-1',
       'table:goal_progress_logs:g-1',
-      'table:routine_logs:r-1', // no such row
-      'table:program_enrollments:p-1',
-      'table:portfolio_snapshots:p-1',
+      'table:routine_logs:r-1',
+      'archive:okr:okrCycles:0',
+      'archive:nothing:x',
       '8d1f6a3e-uuid-of-a-record',
       'box:workouts:',
       'table:',

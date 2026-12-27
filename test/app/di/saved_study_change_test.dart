@@ -128,6 +128,20 @@ void main() {
         expect([for (final r in await rows()) r.$1], [60]);
         expect(await courses(), ['Algebra']);
       });
+
+      test('the last session takes the course, its first one gone', () async {
+        await study(45);
+        await study(60);
+        await change().delete((await sessions()).first.id);
+        final before = await rows();
+        final r = await change().delete((await sessions()).single.id);
+        expect(r.change, RecordChange.done);
+        expect(await rows(), isEmpty);
+        expect(await courses(), isEmpty);
+        expect(await r.undo!(), RecordChange.done);
+        expect(await rows(), before);
+        expect(await courses(), ['Algebra']);
+      });
     });
   }
 

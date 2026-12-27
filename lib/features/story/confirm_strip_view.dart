@@ -116,16 +116,20 @@ class StripItemCard extends StatelessWidget {
                 profileCurrency: item.input.profileCurrency,
               )
             : null) ??
-        _noteText(l, item.note);
+        stripNoteText(l, item.note);
     final kind = kindName(l, p.kindId, label);
     final title = words.title(p);
     final notes = words.notes(p);
+    bool linkLost(SourcedField f) => item.linkLost && f.value is EntityRef;
     final shown = [
       for (final f in p.fields)
         (
           f,
           fieldName(l, p.kindId, f.key, label),
-          _valueText(words, f) ?? l.stripAsked,
+          // L2-067: a link that could not be kept is not shown as one.
+          linkLost(f)
+              ? l.stripEntityNone
+              : _valueText(words, f) ?? l.stripAsked,
         ),
     ];
     // A sign the person's currency does not resolve: the amount stays as
@@ -188,7 +192,7 @@ class StripItemCard extends StatelessWidget {
                   field: f,
                   name: name,
                   value: f.value == null ? null : value,
-                  open: openFields.contains(f.key),
+                  open: openFields.contains(f.key) || linkLost(f),
                   onTap: open && !busy ? () => _fixField(context, f) : null,
                 ),
               for (final n in notes) _Line(n),
@@ -318,7 +322,7 @@ class StripItemCard extends StatelessWidget {
       children: [
         for (final (c, text) in [
           (ConflictChoice.keepExisting, l.stripKeepExisting),
-          if (words.offersKeepBoth(item.proposal.kindId))
+          if (words.offersKeepBoth(item.proposal.kindId, item.proposal))
             (ConflictChoice.keepBoth, l.stripKeepBoth),
           if (words.offersReplace(item.proposal, item.existing))
             (ConflictChoice.replace, l.stripReplace),
@@ -494,7 +498,9 @@ String? _stateText(AppLocalizations l, StripItem i) => switch (i.state) {
   StripItemState.failed => l.stripFailed,
 };
 
-String? _noteText(AppLocalizations l, StripNote n) => switch (n) {
+/// The sentence of a note; null when there is none. Also the import screen's
+/// reason of a record it did not save.
+String? stripNoteText(AppLocalizations l, StripNote n) => switch (n) {
   StripNote.none => null,
   StripNote.duplicate => l.stripNoteDuplicate,
   StripNote.foreignOwner => l.stripNoteForeignOwner,

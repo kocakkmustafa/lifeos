@@ -891,6 +891,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         ),
         style: LifeType.body(context).copyWith(fontSize: 14),
       ),
+      if (_report case final report?) ImportUnreadReasons(report: report),
       if (parts.isNotEmpty) ...[
         const SizedBox(height: LifeTokens.space2),
         Text(
@@ -1331,6 +1332,35 @@ class ImportPreviewSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// L2-156 — the rows of a file that could not be read, so were not saved:
+/// each reason with its count, on the result as in the preview.
+class ImportUnreadReasons extends StatelessWidget {
+  const ImportUnreadReasons({super.key, required this.report});
+  final ImportParseReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final byReason = <String, int>{};
+    for (final e in report.errors) {
+      byReason[e.reason] = (byReason[e.reason] ?? 0) + 1;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final MapEntry(key: reason, value: n) in byReason.entries)
+          Padding(
+            padding: const EdgeInsets.only(top: LifeTokens.space2),
+            child: Text(
+              '$n · ${_reasonLabel(l10n, reason)}',
+              style: LifeType.caption(context).copyWith(fontSize: 13),
+            ),
+          ),
+      ],
     );
   }
 }

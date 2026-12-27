@@ -468,6 +468,95 @@ void main() {
       expect(await _tasks(h, a), open);
     });
 
+    for (final firstLast in [false, true]) {
+      test('two sessions of a course the story made, both deleted '
+          '(${firstLast ? 'the first last' : 'in turn'}): each deletion and '
+          'its undo sit on their own record', () async {
+        final k = StoryKinds.forTest([StudyKind()]);
+        final c = h.commit(k);
+        for (final (i, text) in [
+          'studied Python for 45 minutes',
+          'studied Python for 25 minutes',
+        ].indexed) {
+          final saved = await c.choose(
+            await c.prepare(h.items(k, text, id: 'in-$i').single, h.now),
+            ownerRefNow: a,
+            now: h.now,
+          );
+          expect(saved.state, StripItemState.saved);
+          if (i > 0) continue;
+          // The second is told a minute later (the store keeps seconds).
+          final at = h.now.subtract(const Duration(minutes: 1));
+          await h.db
+              .update(h.db.courses)
+              .write(
+                CoursesCompanion(createdAt: Value(at), updatedAt: Value(at)),
+              );
+          await h.db
+              .update(h.db.studyDailyLogs)
+              .write(
+                StudyDailyLogsCompanion(
+                  createdAt: Value(at),
+                  updatedAt: Value(at),
+                ),
+              );
+        }
+        Future<Map<String, HistoryRecord>> told() async => {
+          for (final r in await history(k).list(a)) r.origin.words: r,
+        };
+        Future<List<Object?>> stored() async => [
+          for (final r in await h.db.select(h.db.courses).get()) r.deletedAt,
+          for (final r in await h.db.select(h.db.studyDailyLogs).get())
+            (r.minutesStudied, r.deletedAt == null),
+        ];
+        final saved = await told();
+        final before = await stored();
+        expect(saved, hasLength(2));
+        final order = firstLast
+            ? saved.keys.toList().reversed.toList()
+            : saved.keys.toList();
+        final ids = {for (final e in saved.entries) e.key: e.value.recordId};
+
+        final gone = <String>[];
+        for (final words in order) {
+          final r = await remove(k, (await told())[words]!);
+          expect(r.status, HistoryStatus.applied);
+          gone.add(r.journalId!);
+          final now = await told();
+          expect({for (final e in now.entries) e.key: e.value.recordId}, ids);
+          expect(now[words]!.state, HistoryState.deleted, reason: words);
+          expect(now[words]!.journalId, r.journalId);
+        }
+        for (final r in (await told()).values) {
+          expect(r.state, HistoryState.deleted);
+        }
+        final all = await h.db.select(h.db.courses).get();
+        expect(all.single.deletedAt, isNotNull);
+
+        // Not under a course that is still gone: it would be in no list.
+        final early = (await told())[order[0]]!;
+        final no = await history(k).undo(early, gone[0], ownerRefNow: a);
+        expect(no.status, HistoryStatus.interfered);
+        expect((await told())[order[0]]!.state, HistoryState.deleted);
+
+        // The last deletion is taken back first, each on its own record.
+        for (final i in [1, 0]) {
+          final r = (await told())[order[i]]!;
+          expect(r.journalId, gone[i]);
+          final undo = await history(k).undo(r, gone[i], ownerRefNow: a);
+          expect(undo.status, HistoryStatus.applied);
+          final now = await told();
+          expect(now[order[i]]!.state, HistoryState.saved);
+          expect(now[order[i]]!.canDelete, isTrue);
+          expect(
+            now[order[1 - i]]!.state,
+            [HistoryState.saved, HistoryState.deleted][i],
+          );
+        }
+        expect(await stored(), before);
+      });
+    }
+
     test('an open task of an earlier day: its words are corrected, its day '
         'stays', () async {
       final k = StoryKinds.forTest([TaskKind()]);
