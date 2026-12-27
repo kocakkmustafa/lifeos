@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
@@ -24,6 +25,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 final educationWeekdayAverageProvider = FutureProvider<List<double>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   await ref.watch(educationRangeStatsProvider.future);
   final now = DateTime.now();
   final start = DateTime(

@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/health/domain/models/health_dashboard_state.dart';
 import 'package:lifeos/features/health/domain/notifiers/health_dashboard_notifier.dart';
 import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
@@ -120,6 +121,7 @@ final healthRepoV2Provider = Provider<HealthRepositoryV2>((ref) {
 // ─── Workout Providers ───────────────────────────────────────────────────────
 
 final workoutsProvider = FutureProvider<List<WorkoutRecord>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getWorkouts(_filterStart(filter), DateTime.now());
@@ -145,6 +147,7 @@ final personalRecordsProvider = FutureProvider<List<PersonalRecord>>((
 });
 
 final overtrainingRiskProvider = FutureProvider<OvertrainingRisk>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final now = DateTime.now();
   final w1Start = now.subtract(const Duration(days: 7));
@@ -187,6 +190,7 @@ final overtrainingRiskProvider = FutureProvider<OvertrainingRisk>((ref) async {
 // ─── Cardio Provider ─────────────────────────────────────────────────────────
 
 final cardioSessionsProvider = FutureProvider<List<CardioRecord>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getCardioSessions(_filterStart(filter), DateTime.now());
@@ -206,8 +210,7 @@ final nutritionRecordsForDateProvider =
 final nutritionRecordsProvider = FutureProvider<List<NutritionRecord>>((
   ref,
 ) async {
-  final now = DateTime.now();
-  final day = DateTime(now.year, now.month, now.day);
+  final day = ref.watch(appDayProvider);
   return ref.watch(nutritionRecordsForDateProvider(day).future);
 });
 
@@ -246,6 +249,7 @@ final medicationsV2Provider = FutureProvider<List<MedicationRecord>>((
 // ─── Routine ─────────────────────────────────────────────────────────────────
 
 final routineProvider = FutureProvider<RoutineCompletionRecord?>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   return repo.getRoutineCompletion(DateTime.now());
 });
@@ -253,6 +257,7 @@ final routineProvider = FutureProvider<RoutineCompletionRecord?>((ref) async {
 final routineRangeProvider = FutureProvider<List<RoutineCompletionRecord>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getRoutineRange(_filterStart(filter), DateTime.now());
@@ -263,6 +268,7 @@ final routineRangeProvider = FutureProvider<List<RoutineCompletionRecord>>((
 final bodyMeasurementsProvider = FutureProvider<List<BodyMeasurementRecord>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getBodyMeasurements(_filterStart(filter), DateTime.now());
@@ -271,6 +277,7 @@ final bodyMeasurementsProvider = FutureProvider<List<BodyMeasurementRecord>>((
 // ─── Mood & Cognitive ────────────────────────────────────────────────────────
 
 final moodRecordsProvider = FutureProvider<List<MoodRecord>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final filter = ref.watch(healthTimeFilterProvider);
   return repo.getMoodRecords(_filterStart(filter), DateTime.now());
@@ -279,6 +286,7 @@ final moodRecordsProvider = FutureProvider<List<MoodRecord>>((ref) async {
 // ─── Sleep Data (Biometric readings) ─────────────────────────────────────────
 
 final sleepDurationsProvider = FutureProvider<List<double>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 14));
   final readings = await repo.getBiometrics(
@@ -290,6 +298,7 @@ final sleepDurationsProvider = FutureProvider<List<double>>((ref) async {
 });
 
 final hrvValuesProvider = FutureProvider<List<double>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 28));
   final readings = await repo.getBiometrics('hrv_rmssd', from, DateTime.now());
@@ -297,6 +306,7 @@ final hrvValuesProvider = FutureProvider<List<double>>((ref) async {
 });
 
 final restingHRValuesProvider = FutureProvider<List<double>>((ref) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(healthRepoV2Provider);
   final from = DateTime.now().subtract(const Duration(days: 28));
   final readings = await repo.getBiometrics('resting_hr', from, DateTime.now());
@@ -384,6 +394,7 @@ final stepsGoalProvider = StateProvider<double?>((ref) => 10000);
 final evidenceBasedHealthScoreProvider = FutureProvider<ComputedHealthScore>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final profile = ref.watch(healthGoalProfileProvider);
   final now = DateTime.now();
   final weekStart = now.subtract(const Duration(days: 7));
@@ -872,6 +883,7 @@ final autonomicBalanceProvider = FutureProvider<AutonomicBalanceState>((
 final cardiometabolicRiskProvider = FutureProvider<CardiometabolicRiskModel?>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   // Age and sex are non-modifiable inputs to the risk model. They must come
   // from the real user profile — never fabricated. There is currently no wired
   // profile read reachable from the health providers, so we return null (no
@@ -934,6 +946,7 @@ final _healthUserProfileProvider = FutureProvider<_HealthUserProfile?>((
   // sonuç doğurur).
   // LIFE-245: profil hesaba bağlı; hesap değişiminde (app.dart bump eder)
   // başka hesabın doğum tarihi/cinsiyeti önbellekte kalmasın.
+  ref.watch(appDayProvider);
   ref.watch(appRefreshProvider);
   final p = HiveService.readUserProfile();
   if (p == null) return null;

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -20,6 +21,7 @@ enum TwinState { empty, sparse, rich, dormant }
 ///  - 0 gün → empty · 1–4 → sparse · 5+ → rich
 ///  - son log ≥7 gün önceyse → dormant (soluk, yavaş nefes)
 final twinStateProvider = Provider<TwinState>((ref) {
+  ref.watch(appDayProvider);
   try {
     final entries = HiveService.readRecentHealthEntries(14);
     final days = <String>{};

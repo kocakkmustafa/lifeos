@@ -8,6 +8,7 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/application/memory/memory_query_service.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
@@ -51,6 +52,19 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
   final _ctrl = TextEditingController();
   bool _busy = false;
 
+  /// Girdideki yarım metne ne zaman başlandı (boş girdide null).
+  DateTime? _basladi;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(() {
+      _basladi = _ctrl.text.trim().isEmpty
+          ? null
+          : _basladi ?? ref.read(dayClockProvider)();
+    });
+  }
+
   @override
   void dispose() {
     _ctrl.dispose();
@@ -77,8 +91,19 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     final b = NehirB.of(context);
     final uygulamaDili = Localizations.localeOf(context).languageCode;
     final dayFirst = captureDayFirstOf(context);
-    final now = DateTime.now();
-    final seciliGun = ref.read(nehirSeciliGunProvider);
+    final bugun = ref.read(appDayProvider.notifier).check();
+    var now = ref.read(dayClockProvider)();
+    final simdi = now;
+    var seciliGun = ref.read(nehirSeciliGunProvider);
+    // Gece yarısından önce başlanmış yarım metin, başlandığı günün
+    // kaydıdır ("dün" de o güne göre okunur); kart günü gösterir.
+    final basladi = _basladi;
+    if (basladi != null &&
+        seciliGun == bugun &&
+        nehirGunu(basladi).isBefore(bugun)) {
+      now = basladi;
+      seciliGun = nehirGunu(basladi);
+    }
     // L2-053: soru / plan / kayıt / değişiklik / olumsuzluk kararı tek yerde
     // (routeMessage); yalnız kayıt parçaları ayrıştırıcıya gider.
     final ayrim = nehirAyir(
@@ -114,7 +139,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
               ).ask(
                 question: ayrim.soruMetni ?? text,
                 ownerRef: currentCaptureOwnerRef(),
-                now: now,
+                now: simdi,
               );
           yanit.koy(NehirHafizaYaniti(ayrim.soruMetni ?? text, sonuc));
         case NehirNiyet.kapsamDisiSoru:

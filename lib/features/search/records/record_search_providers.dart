@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/app/di/found_record_delete.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/app/di/search_language_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/safety/mentor_limits_switch.dart';
 import 'package:lifeos/core/search/health_sums.dart';
 import 'package:lifeos/core/search/record_search.dart';
@@ -127,6 +128,7 @@ void _askAgainAfterWrites(Ref ref) {
 final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   ref.watch(appRefreshProvider);
   _askAgainAfterWrites(ref);
   final raw = ref.watch(searchQueryProvider);

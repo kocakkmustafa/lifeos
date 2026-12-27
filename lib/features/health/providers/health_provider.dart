@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/health/models/health_models.dart';
 import 'package:lifeos/features/health/repositories/health_repository.dart';
 
@@ -11,9 +11,9 @@ final healthRepositoryProvider = Provider<HealthRepository>((ref) {
 });
 
 // Selected Date Provider (Defaults to Today)
-final selectedDateProvider = StateProvider<DateTime>((ref) {
-  return DateTime.now();
-});
+final selectedDateProvider = Provider<DateTime>(
+  (ref) => ref.watch(appDayProvider),
+);
 
 // ─── DOMAIN PROVIDERS ────────────────────────────────────────────────────────
 

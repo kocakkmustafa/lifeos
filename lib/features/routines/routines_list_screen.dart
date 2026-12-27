@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -44,6 +45,7 @@ String _dayKey(DateTime d) =>
 /// Aktif rutinler + kayıtlarından türetilen bugün/7 gün durumu. Yalnız okur.
 final routineListItemsProvider =
     FutureProvider.autoDispose<List<RoutineListItem>>((ref) async {
+      ref.watch(appDayProvider);
       final routines = await ref.watch(activeRoutinesProvider.future);
       final repo = ref.watch(routineRepositoryProvider);
       final now = DateTime.now();

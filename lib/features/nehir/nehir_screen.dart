@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart'
@@ -54,7 +55,7 @@ class _Nehir extends ConsumerWidget {
     final p = LifePalette.of(context);
     final secili = ref.watch(nehirSeciliGunProvider);
     final zoom = ref.watch(nehirZoomProvider);
-    final bugun = nehirBugun();
+    final bugun = ref.watch(appDayProvider);
     final indeks = ref.watch(nehirIndeksProvider);
 
     return Scaffold(

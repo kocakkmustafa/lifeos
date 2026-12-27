@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -109,6 +110,7 @@ class WeeklyReviewStats {
 final weeklyReviewStatsProvider = FutureProvider<WeeklyReviewStats>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final logSvc = ref.watch(studyLogServiceProvider);
   final plan = await ref.watch(weeklyStudyPlanProvider.future);
 

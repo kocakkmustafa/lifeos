@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/repository_providers.dart'
     show financeWriteRepositoryProvider, financeStoryExpenseProvider;
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
@@ -35,10 +36,9 @@ final financeImportMirrorProvider = Provider<FinanceImportMirror?>((ref) {
 
 // ─── Selected date ───────────────────────────────────────────────
 
-final financeTodayDateProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
-});
+final financeTodayDateProvider = Provider<DateTime>(
+  (ref) => ref.watch(appDayProvider),
+);
 
 // ─── Finance Entries Notifier ────────────────────────────────────
 

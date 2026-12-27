@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/domain/compute/mood_calendar_window.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -421,6 +422,41 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
   // The route's session boundary remounts this state on reset/owner revocation.
   bool _initialLoadComplete = false;
 
+  /// The day this form was filled for. A form somebody has begun keeps it over
+  /// midnight (and says so); an untouched or saved one moves on with today.
+  late DateTime _formDay = ref.read(appDayProvider);
+
+  /// The last edit made while [_formDay] was still today.
+  DateTime? _editedOnFormDay;
+
+  /// The edits that are stored; above it there is something not saved yet.
+  int _savedRevision = 0;
+
+  void _beginDay(DateTime day) {
+    _formDay = day;
+    _editedOnFormDay = null;
+    _initialLoadComplete = false;
+    _saved = false;
+    _selectedMood = 3;
+    _energyLevel = 5.0;
+    _anxietyLevel = null;
+    _selectedEmotions.clear();
+    _selectedTriggers.clear();
+    _journalController.clear();
+    _gratitudeController.clear();
+    _journalEditRevision = null;
+    _gratitudeEditRevision = null;
+    _anxietyEditRevision = null;
+  }
+
+  /// When the entry was made: now, or for a form begun on an earlier day the
+  /// last moment it was edited there.
+  DateTime _entryTime() {
+    final now = ref.read(dayClockProvider)();
+    if (AppDay.dayOf(now) == _formDay) return now;
+    return _editedOnFormDay ?? _formDay;
+  }
+
   bool get _canSave =>
       brainIsCurrent && _initialLoadComplete && !_saving && !_saved;
 
@@ -434,6 +470,8 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
     setState(() {
       change();
       _editRevision++;
+      final now = ref.read(dayClockProvider)();
+      if (AppDay.dayOf(now) == _formDay) _editedOnFormDay = now;
       if (journal) _journalEditRevision = _editRevision;
       if (gratitude) _gratitudeEditRevision = _editRevision;
       if (anxiety) _anxietyEditRevision = _editRevision;
@@ -503,9 +541,16 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
   @override
   Widget build(BuildContext context) {
     final todayState = widget.todayState;
+    final day = ref.watch(appDayProvider);
+    // The value given here may still be the day before's in this very frame:
+    // the form is filled from the next one on.
+    final turned =
+        day != _formDay && _editRevision == _savedRevision && !_saving;
+    if (turned) _beginDay(day);
     // Riverpod retains previous data during reload. It must not rehydrate
     // the freshly cleared text controllers after a privacy reset.
-    if (!_initialLoadComplete &&
+    if (!turned &&
+        !_initialLoadComplete &&
         !todayState.isLoading &&
         !todayState.hasError &&
         todayState.hasValue) {
@@ -531,6 +576,14 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
+          if (day != _formDay) ...[
+            Text(
+              MaterialLocalizations.of(context).formatFullDate(_formDay),
+              key: const ValueKey('mood-form-day'),
+              style: LifeType.label(context),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (loadState != _MoodFormLoadState.ready) ...[
             GlassSection(
               key: ValueKey(
@@ -883,7 +936,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               }
 
               // Build the trailing 7-day window ending today.
-              final now = DateTime.now();
+              final now = ref.watch(appDayProvider);
               final windowDays = <String>[];
               final windowData = <int>[];
               for (final d in moodTrendCalendarWindow(now)) {
@@ -1412,7 +1465,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
       energy: energy1to5,
       anxiety: anxietyRevision == null ? null : _anxietyLevel,
       factors: factors,
-      date: DateTime.now(),
+      date: _entryTime(),
       // null means untouched/preserve. A dirty empty string is a deliberate
       // deletion. Capture text once; editing during IO belongs to the next save.
       note: journalRevision == null ? null : _journalController.text.trim(),
@@ -1441,6 +1494,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
         }
         if (_anxietyEditRevision == anxietyRevision)
           _anxietyEditRevision = null;
+        _savedRevision = revision;
         _saved = _editRevision == revision;
       });
       // The snapshot was saved, but a newer draft is still pending. Do not

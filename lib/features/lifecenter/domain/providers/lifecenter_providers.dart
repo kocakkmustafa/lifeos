@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/data/repositories/lifecenter_repository.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
@@ -18,10 +19,9 @@ final lifeCenterRepoProvider = Provider<LifeCenterRepository>((ref) {
 
 // ─── Selected date (shares with Today) ───────────────────────────
 
-final lifeCenterDateProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
-});
+final lifeCenterDateProvider = Provider<DateTime>(
+  (ref) => ref.watch(appDayProvider),
+);
 
 // ─── Entries Notifier ────────────────────────────────────────────
 
@@ -30,7 +30,7 @@ class LifeCenterEntriesNotifier extends StateNotifier<List<LifeCenterEntry>> {
   final DateTime _date;
 
   LifeCenterEntriesNotifier(this._repo, this._date)
-      : super(_repo.listEntriesByDate(_date)) {
+    : super(_repo.listEntriesByDate(_date)) {
     _init();
   }
 
@@ -57,18 +57,22 @@ class LifeCenterEntriesNotifier extends StateNotifier<List<LifeCenterEntry>> {
   }
 }
 
-final lifeCenterEntriesProvider = StateNotifierProvider.family<
-    LifeCenterEntriesNotifier, List<LifeCenterEntry>, DateTime>(
-  (ref, date) {
-    final repo = ref.watch(lifeCenterRepoProvider);
-    return LifeCenterEntriesNotifier(repo, date);
-  },
-);
+final lifeCenterEntriesProvider =
+    StateNotifierProvider.family<
+      LifeCenterEntriesNotifier,
+      List<LifeCenterEntry>,
+      DateTime
+    >((ref, date) {
+      final repo = ref.watch(lifeCenterRepoProvider);
+      return LifeCenterEntriesNotifier(repo, date);
+    });
 
 // ─── Alignment Score Engine (0–100) ──────────────────────────────
 
-final alignmentScoreProvider =
-    Provider.family<AlignmentResult, DateTime>((ref, date) {
+final alignmentScoreProvider = Provider.family<AlignmentResult, DateTime>((
+  ref,
+  date,
+) {
   final eduSummary = ref.watch(educationSummaryProvider(date));
   final health = ref.watch(healthAggregatesProvider(date));
   final finSummary = ref.watch(financeSummaryProvider(date));

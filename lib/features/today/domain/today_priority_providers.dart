@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/application/today/today_priority_service.dart';
 import 'package:lifeos/domain/today/priority/today_focus.dart';
 import 'package:lifeos/domain/today/priority/today_priority_card.dart';
@@ -23,13 +22,8 @@ final todayPriorityCardsProvider =
       ref.watch(financeOwnerEpochProvider);
       // Odak alanı değişince kartlar yeniden hesaplanır (LIFE-P0-04b).
       final focusFuture = ref.watch(todayFocusAreasProvider.future);
+      ref.watch(appDayProvider);
       final now = DateTime.now();
-      final nextMidnight = DateTime(now.year, now.month, now.day + 1);
-      final timer = Timer(
-        nextMidnight.difference(now) + const Duration(seconds: 1),
-        ref.invalidateSelf,
-      );
-      ref.onDispose(timer.cancel);
       try {
         Set<TodayFocusArea> areas;
         try {
