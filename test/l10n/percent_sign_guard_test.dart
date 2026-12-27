@@ -28,6 +28,7 @@ const _unseen =
 const _allowed = <String, (int, String)>{
   'lib/application/story/kinds/body_kind.dart': (3, _unit),
   'lib/application/story/kinds/tracker_kind.dart': (3, _unit),
+  'lib/application/story/story_correction_words.dart': (3, _unit),
   'lib/core/storage/leftover_source.dart': (1, _sql),
   'lib/core/transfer/transfer_database.dart': (1, _sql),
   'lib/data/repositories/write/body_record_writes.dart': (1, _unit),
