@@ -8,7 +8,7 @@ typedef PlannedNotice = ({int id, DateTime at, int instant, bool come});
 /// L2-104 — what the phone remembers about notices, outside the encrypted
 /// database because it is needed without it: the off switch, the times of the
 /// app's own notices, and presses on "Done" the app has not written yet. Only
-/// fixed numbers and times: no name, no value, no area.
+/// fixed numbers, times and the time zone of now: no name, no value, no area.
 abstract final class NoticeStore {
   static const offKey = 'notice.off';
   static const _timesKey = 'notice.times';
@@ -174,7 +174,8 @@ abstract final class NoticeStore {
     }
     final kept = <String>[];
     for (final c in clocks.take(12)) {
-      kept.add('${c.offset}|${c.from}|${c.zone}');
+      // Of the clocks before only the offset: no trail of places.
+      kept.add('${c.offset}|${c.from}|${kept.isEmpty ? c.zone : ''}');
       // What ended before that is never asked for.
       if (ms - c.from > 2 * Duration.millisecondsPerDay) break;
     }

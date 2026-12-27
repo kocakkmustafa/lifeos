@@ -941,6 +941,47 @@ void main() {
     expect(await logs(), hasLength(1));
   });
 
+  test('settings of another phone say this zone was already planned: '
+      'everything is planned all the same', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('notice.clocks', ['180|0|$zone']);
+    await prefs.setInt('notice.offset', 180);
+    final notices = container.read(routineNotificationServiceProvider);
+    await notices.rehydrateAll();
+    expect(planned(), contains(id));
+    expect(zones(), {zone});
+  });
+
+  test('the clocks of a journey: only the zone of now by its name; they stay '
+      'when an account leaves and go with a full erasure', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final now = DateTime.now();
+    for (final (i, there) in ['Europe/Oslo', 'Asia/Tokyo'].indexed) {
+      await NoticeStore.setPlanOffset(
+        prefs,
+        Duration(hours: 1 + 8 * i),
+        zone: there,
+        now: now.add(Duration(minutes: i)),
+      );
+    }
+    List<String>? kept() => prefs.getStringList('notice.clocks');
+    expect(kept(), hasLength(2));
+    expect(kept()!.first, endsWith('|Asia/Tokyo'));
+    expect(kept()!.join(), isNot(contains('Oslo')));
+    // The way back is a change again, not the clock of before.
+    await NoticeStore.setPlanOffset(
+      prefs,
+      const Duration(hours: 1),
+      zone: 'Europe/Oslo',
+      now: now.add(const Duration(minutes: 5)),
+    );
+    expect(kept(), hasLength(3));
+    await container.read(routineNotificationServiceProvider).cancelAll();
+    expect(kept(), hasLength(3));
+    await AwesomeRoutineNotificationService.cancelEverything();
+    expect(kept(), isNull);
+  });
+
   test('a full erasure takes the store with it', () async {
     final prefs = await SharedPreferences.getInstance();
     await press(DateTime.now());
