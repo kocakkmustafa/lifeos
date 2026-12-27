@@ -450,6 +450,43 @@ void main() {
           '2027',
       'my Netflix subscription is 10 USD a month, first payment made today',
       'Netflix aboneliğim aylık 229 TL, ilk ödeme bugün yapıldı',
+      // The person made the payment: the verb stands before the charge.
+      'my Netflix subscription is 10 USD a month, I made the first payment '
+          'today',
+      "my Netflix subscription is 10 USD a month, I've already made my first "
+          'payment today',
+      'my Netflix subscription is 10 USD a month and we made the first '
+          'payment today',
+      'Netflix aboneliğim aylık 229 TL, ilk ödemeyi bugün yaptım',
+      'Netflix aboneliğim aylık 229 TL, ilk ödemeyi bugün yaptık',
+      'Netflix aboneliğim aylık 229 TL, ilk ödeme bugün gerçekleşti',
+      'mi suscripción de Netflix cuesta 13 euros al mes, hice el primer pago '
+          'hoy',
+      'mi suscripción de Netflix cuesta 13 euros al mes, he hecho el primer '
+          'pago hoy',
+      'mi suscripción de Netflix cuesta 13 euros al mes, realicé el primer '
+          'pago hoy',
+      'mein Netflix-Abo kostet 13 Euro im Monat, ich habe die erste Zahlung '
+          'heute gemacht',
+      'mein Netflix-Abo kostet 13 Euro im Monat, die erste Zahlung heute '
+          'geleistet',
+      'mein Netflix-Abo kostet 13 Euro im Monat, ich habe heute die erste '
+          'Zahlung getätigt',
+      // The same without a comma: one clause with the subscription.
+      'Netflix aboneliğim aylık 229 TL ve ilk ödemeyi bugün yaptık',
+      'Netflix aboneliğim aylık 229 TL ve ilk ödeme bugün gerçekleşti',
+      'mi suscripción de Netflix cuesta 13 euros al mes y hice el primer '
+          'pago hoy',
+      'mi suscripción de Netflix cuesta 13 euros al mes y he hecho el primer '
+          'pago hoy',
+      'mi suscripción de Netflix cuesta 13 euros al mes y realicé el primer '
+          'pago hoy',
+      'mein Netflix-Abo kostet 13 Euro im Monat und die erste Zahlung heute '
+          'geleistet',
+      'mein Netflix-Abo kostet 13 Euro im Monat und ich habe die erste '
+          'Zahlung heute getätigt',
+      'my Netflix subscription is 10 USD a month and I did the first payment '
+          'today',
       "Netflix aboneliğim aylık 229 TL, ayın 5'inden itibaren izindeyim",
       'my Netflix subscription is 10 USD a month, starting on the 5th I work '
           'in Berlin',

@@ -40,6 +40,14 @@ const kHealthEntryNoGate = 'no_gate';
 /// number): the stored value is 0 and a reader maps it to none.
 const kHealthEntryValueAbsent = 'valueAbsent';
 
+/// L2-094: the confirmed text of a photo, in the `meta` of the entry it was
+/// sent with. It goes and comes back with that entry.
+const kHealthEntryPhotoText = 'photoText';
+
+/// Type of an entry that holds only such a text: the sending changed the
+/// day's totals and made no entry of its own. It carries no number.
+const kHealthEntryTextOnly = 'photo_text';
+
 typedef HealthBoxOpener = Future<Box<Map>> Function();
 typedef HealthBoxExists = Future<bool> Function(String boxName);
 
@@ -194,6 +202,15 @@ class HealthEntryWrites {
       : ownerRef.startsWith('acct:')
       ? ownerRef.substring('acct:'.length)
       : '';
+
+  /// The entry [id] of [ownerRef] as it is stored now; null when there is
+  /// none, no gate, or another account is signed in.
+  Future<Map<String, Object?>?> stored(String ownerRef, String id) async {
+    final ex = _executor();
+    final scope = _scope();
+    if (ex == null || _scopeOf(ownerRef) != scope) return null;
+    return ex.read(StoreKind.hive, HealthEntryHiveExecutor.target(scope, id));
+  }
 
   /// ONE journaled write of [w] (see the file head). The scope is taken once,
   /// here; the target carries it.

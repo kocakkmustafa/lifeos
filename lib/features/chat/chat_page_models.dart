@@ -14,16 +14,24 @@ class _PendingEdit {
 }
 
 class _Msg {
-  _Msg.text(this.who, this.text, {this.deleteId, this.retryId})
-    : image = null,
-      card = null,
-      pendingCount = 0;
+  _Msg.text(
+    this.who,
+    this.text, {
+    this.deleteId,
+    this.retryId,
+    this.links = const [],
+    this.linkWords = '',
+  }) : image = null,
+       card = null,
+       pendingCount = 0;
   _Msg.image(this.image)
     : who = _Who.user,
       text = null,
       deleteId = null,
       retryId = null,
       card = null,
+      links = const [],
+      linkWords = '',
       pendingCount = 0;
   _Msg.card(this.card)
     : who = _Who.assistant,
@@ -31,6 +39,8 @@ class _Msg {
       retryId = null,
       text = null,
       image = null,
+      links = const [],
+      linkWords = '',
       pendingCount = 0;
   _Msg.aiOff()
     : who = _Who.assistant,
@@ -39,6 +49,8 @@ class _Msg {
       text = null,
       image = null,
       card = null,
+      links = const [],
+      linkWords = '',
       pendingCount = -1;
   _Msg.pendingPrompt(this.pendingCount)
     : who = _Who.assistant,
@@ -46,6 +58,8 @@ class _Msg {
       retryId = null,
       text = null,
       image = null,
+      links = const [],
+      linkWords = '',
       card = null;
 
   final _Who who;
@@ -53,6 +67,12 @@ class _Msg {
   final String? image;
   final _Card? card;
   final int pendingCount;
+
+  /// L2-080: the kinds whose own list this answer leads to, and the words the
+  /// person said about the record.
+  List<EditKind> links;
+  final String linkWords;
+  bool opening = false;
 
   /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
   /// not silinmez.

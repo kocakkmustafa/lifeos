@@ -110,6 +110,42 @@ class FoundRecordDelete {
   FoundRecordDelete(this._ref);
   final Ref _ref;
 
+  /// The deletes the app can take back (a study session, L2-094), by the
+  /// record: the journal row, the session, and whether its course went along.
+  final _undo = <String, ({String journalId, String log, bool course})>{};
+
+  /// Whether the delete of [hit] just now can be taken back.
+  bool undoable(SearchHit hit) => _undo.containsKey(hit.ref);
+
+  /// Takes back the delete of [hit] by [owner]: the session, its words and
+  /// the course that went with it stand again. False when it is no longer
+  /// that owner's turn, it was changed since, or its course is gone.
+  Future<bool> undo(SearchHit hit, {required String owner}) =>
+      AccountSwitchBarrier.hold(() async {
+        final was = _undo.remove(hit.ref);
+        final gate = JournaledWriters.current;
+        if (was == null ||
+            gate == null ||
+            RecordErasureHook.currentOwnerRef() != owner) {
+          return false;
+        }
+        try {
+          // A session does not come back under a course deleted since.
+          if (!was.course &&
+              !await StudyStoryWrites(
+                _ref.read(appDatabaseProvider),
+              ).courseStandsOf(OwnerAtWrite.now(), was.log)) {
+            return false;
+          }
+          return (await gate.undo(was.journalId, ownerRef: owner)).ok;
+        } catch (e) {
+          debugPrint('found_record_undo: ${e.runtimeType}');
+          return false;
+        } finally {
+          _refreshLists();
+        }
+      });
+
   static DateTime _date(int day) =>
       DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100);
 
@@ -135,6 +171,7 @@ class FoundRecordDelete {
         bool ownerNow() => RecordErasureHook.currentOwnerRef() == owner;
         // The eraser has written down what is left to do.
         var begun = false;
+        _undo.remove(hit.ref);
         try {
           if (!ownerNow() || !await there()) return FoundDeleteResult.gone;
           final run = await _deleter(hit);
@@ -466,19 +503,32 @@ class FoundRecordDelete {
             ? null
             : () => writes.removeProgress(w, now: now);
       case 'study_daily_logs':
-        return () => StudyStoryWrites(db).removeSession(
-          StudyStoryWrite(
-            gate: gate,
-            owner: owner,
-            key: key,
-            storyRecordId: id,
-            source: WriteSource.ui,
-            occurredAt: now,
-            op: WriteOp.delete,
-            replaces: id,
-          ),
-          now: now,
+        final writes = StudyStoryWrites(db);
+        StudyStoryWrite w(String replaces) => StudyStoryWrite(
+          gate: gate,
+          owner: owner,
+          key: key,
+          storyRecordId: id,
+          source: WriteSource.ui,
+          occurredAt: now,
+          op: WriteOp.delete,
+          replaces: replaces,
         );
+        return () async {
+          // A course this session made goes with it, unless the person keeps
+          // something else on it (L2-094).
+          final made = await writes.courseMadeBy(owner, id);
+          final r = await (made == null
+              ? writes.removeSession(w(id), now: now)
+              : writes.removeStart(w(made), now: now));
+          if (r.journalId case final String journalId when r.ok) {
+            _undo['table:$table:$id'] = (
+              journalId: journalId,
+              log: id,
+              course: made != null,
+            );
+          }
+        };
       case 'routine_logs':
         final log =
             await (db.selectOwn(db.routineLogs)

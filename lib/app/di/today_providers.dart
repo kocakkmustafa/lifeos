@@ -5,6 +5,8 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/data/repositories/today_config_repository.dart';
+import 'package:lifeos/data/repositories/write/health_entry_writes.dart'
+    show kHealthEntryPhotoText, kHealthEntryTextOnly, kHealthEntryValueAbsent;
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/domain/today/entities/today_integrity_report.dart';
 import 'package:lifeos/features/brain/story_day_cells.dart'
@@ -71,7 +73,7 @@ final aiEntryApplyServiceProvider = Provider<AiEntryApplyService>((ref) {
   final db = ref.watch(appDatabaseProvider);
   return AiEntryApplyService(
     db,
-    mirrorToScreens: (type, value, unit, date) async {
+    mirrorToScreens: (type, value, unit, date, {photoText}) async {
       await ref
           .read(healthEntriesProvider(date).notifier)
           .addEntry(
@@ -80,6 +82,13 @@ final aiEntryApplyServiceProvider = Provider<AiEntryApplyService>((ref) {
               trackerType: type,
               value: value,
               unit: unit,
+              meta: photoText == null
+                  ? null
+                  : {
+                      kHealthEntryPhotoText: photoText,
+                      if (type == kHealthEntryTextOnly)
+                        kHealthEntryValueAbsent: true,
+                    },
               source: kAiChatEntrySource,
             ),
           );

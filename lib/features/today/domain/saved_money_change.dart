@@ -1,0 +1,231 @@
+/// L2-080 — corrects or deletes ONE saved expense or income by its own id,
+/// from the list that shows it, and takes that change back.
+///
+/// The movement of the main database is changed first, as one journaled
+/// write. The row of the day's list and the day's spending in the brain are
+/// DERIVED from it, and only where they held this record before. A mark
+/// written before the change names both, so a cut in between is finished by
+/// [finishPending]; every step can be repeated without counting twice.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
+import 'package:lifeos/domain/capture/saved_record_change.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
+import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/finance/domain/finance_spending_fanout.dart';
+import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:uuid/uuid.dart';
+
+class SavedMoneyChange {
+  SavedMoneyChange({
+    required this._store,
+    required this._repo,
+    required this._journal,
+    required this._eraser,
+    required this._spend,
+    required this._changed,
+  });
+
+  final FinanceSavedMovementStore _store;
+  final FinanceRepository _repo;
+  final FinanceBridgeJournal _journal;
+  final CaptureRecordEraser _eraser;
+
+  /// Adds one contribution to the spending of a day, once per id.
+  final SpendingBrainIngest _spend;
+
+  /// Told after a change of [day] stands, so that open screens read again.
+  final void Function(DateTime day) _changed;
+
+  static const _uuid = Uuid();
+  final _looked = <String>{};
+
+  /// True for a record this class can change; a story record has its own
+  /// history, an imported row belongs to its import.
+  static bool covers(String id, String type) =>
+      FinanceSavedMovementStore.covers(id, type);
+
+  Future<RecordChangeAnswer> correct(String id, double amount) =>
+      !amount.isFinite || amount <= 0
+      ? Future.value(const RecordChangeAnswer.notDone())
+      : _change(
+          id,
+          (gate, owner, key) => _store.correct(
+            gate,
+            ownerRef: owner.ref,
+            key: key,
+            id: id,
+            amount: amount,
+          ),
+        );
+
+  Future<RecordChangeAnswer> delete(String id) => _change(
+    id,
+    (gate, owner, key) =>
+        _store.remove(gate, ownerRef: owner.ref, key: key, id: id),
+  );
+
+  Future<RecordChangeAnswer> _change(
+    String id,
+    Future<WriteResult> Function(
+      JournaledWriter gate,
+      FinanceOwner owner,
+      String key,
+    )
+    write,
+  ) {
+    // The account whose list was tapped, taken before any wait: its key, for
+    // a captured owner refuses to be read after a switch.
+    final ref = FinanceOwner.tryCapture()?.ref;
+    const no = RecordChangeAnswer.notDone();
+    if (ref == null) return Future.value(no);
+    return AccountSwitchBarrier.hold(
+      () => RecordErasureHook.guard([id], () async {
+        final gate = JournaledWriters.current;
+        final owner = FinanceOwner.tryCapture();
+        if (gate == null || owner == null || owner.ref != ref) return no;
+        final tx = await _store.standing(owner.ref, id);
+        final day = tx == null ? null : DateTime.tryParse(tx.date);
+        if (tx == null || day == null || !covers(id, tx.type)) return no;
+        if (await _unfinished(id, owner)) return no;
+        final mark = FinanceFollowMark(
+          id: id,
+          day: day,
+          inList: await _row(id, day) != null,
+          inBrain: await _eraser.countsSpending(day, id),
+        );
+        await _journal.markFollow(mark, owner);
+        final r = await write(gate, owner, 'list-money-${_uuid.v4()}');
+        final jid = r.journalId;
+        if (!r.ok || jid == null) {
+          await _journal.clearFollow(id, owner);
+          return no;
+        }
+        await _follow(mark, owner);
+        _changed(day);
+        return RecordChangeAnswer(
+          RecordChange.done,
+          undo: () => _undo(mark, jid, ref),
+        );
+      }),
+    );
+  }
+
+  Future<RecordChange> _undo(
+    FinanceFollowMark mark,
+    String journalId,
+    String ref,
+  ) => AccountSwitchBarrier.hold(
+    () => RecordErasureHook.guard([mark.id], () async {
+      final gate = JournaledWriters.current;
+      final now = FinanceOwner.tryCapture();
+      if (gate == null || now == null || now.ref != ref) {
+        return RecordChange.notDone;
+      }
+      // A mark still standing belongs to the change itself, whose list and
+      // spending did not follow yet: it goes only when they do.
+      final owed = (await _journal.follows(now)).any((m) => m.id == mark.id);
+      if (!owed) await _journal.markFollow(mark, now);
+      final r = await gate.undo(journalId, ownerRef: now.ref);
+      switch (r.status) {
+        case UndoStatus.undone:
+        case UndoStatus.duplicate:
+          await _follow(mark, now);
+          _changed(mark.day);
+          return RecordChange.done;
+        case UndoStatus.interfered:
+          if (!owed) await _journal.clearFollow(mark.id, now);
+          return RecordChange.changedSince;
+        case UndoStatus.foreignOwner:
+        case UndoStatus.expired:
+        case UndoStatus.unknown:
+        case UndoStatus.failed:
+          if (!owed) await _journal.clearFollow(mark.id, now);
+          return RecordChange.notDone;
+      }
+    }),
+  );
+
+  /// Finishes the changes of this owner that were cut before the day's list
+  /// and spending followed. Looked for once per owner; never throws.
+  Future<void> finishPending() async {
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null || !_looked.add(owner.ref)) return;
+    try {
+      for (final m in await _journal.follows(owner)) {
+        await RecordErasureHook.guard([m.id], () async {
+          owner.check();
+          await _follow(m, owner);
+        });
+      }
+    } catch (e) {
+      _looked.clear();
+      debugPrint('SavedMoneyChange: not finished: ${e.runtimeType}');
+    }
+  }
+
+  /// The save of [id] itself was cut and is not finished yet: the repair of
+  /// that save would write the first amount again.
+  Future<bool> _unfinished(String id, FinanceOwner owner) async {
+    final row = await _journal.row(id);
+    if (row != null &&
+        FinanceOwnerEnvelope.owns(row, owner.ref) &&
+        row['state'] == FinanceBridgeJournal.pending) {
+      return true;
+    }
+    final open = await _repo.pendingManual(
+      ScopeService.currentScope(),
+      BackupLifecycle.revision,
+    );
+    return open.any((i) => i.id == id);
+  }
+
+  Future<DailyFinanceEntry?> _row(String id, DateTime day) async {
+    await _repo.ensureBoxOpen();
+    return _repo.listEntriesByDate(day).where((e) => e.id == id).firstOrNull;
+  }
+
+  /// Brings the day's list and spending to the movement as it stands now.
+  /// The movement is stored already: a failure here keeps the mark and is
+  /// finished later, it does not make the change undone.
+  Future<void> _follow(FinanceFollowMark m, FinanceOwner owner) async {
+    try {
+      final tx = await _store.standing(owner.ref, m.id);
+      final row = await _row(m.id, m.day);
+      if (tx == null) {
+        if (row != null) await _repo.deleteEntryAs(m.id, owner);
+      } else if (m.inList && (row == null || row.amount != tx.amount)) {
+        await _repo.addEntryAs(
+          DailyFinanceEntry(
+            id: tx.id,
+            date: m.day,
+            type: tx.type,
+            amount: tx.amount,
+            category: row == null ? tx.category : row.category,
+            targetAssetId: row?.targetAssetId,
+            note: tx.note.isEmpty ? null : tx.note,
+            createdAt: row?.createdAt ?? tx.createdAt,
+          ),
+          owner,
+        );
+      }
+      if (m.inBrain) {
+        await _eraser.dropSpending(m.day, m.id);
+        if (tx != null) await _spend(tx.amount, m.day, m.id);
+      }
+      await _journal.clearFollow(m.id, owner);
+    } catch (e) {
+      _looked.clear();
+      debugPrint('SavedMoneyChange: follows later: ${e.runtimeType}');
+    }
+  }
+}

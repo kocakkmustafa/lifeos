@@ -66,7 +66,11 @@ void main() {
   });
 
   test('kurs yoksa KULLANICININ kelimeleriyle oluşturulur', () async {
-    final id = await svc.resolveCourseId('Osmanlıca', createIfMissing: true);
+    expect(
+        await svc.logStudy(
+            minutes: 25, courseName: 'Osmanlıca', createCourseIfMissing: true),
+        isTrue);
+    final id = await svc.resolveCourseId('Osmanlıca');
     expect(id, isNotNull);
     final course = await (db.select(db.courses)
           ..where((t) => t.id.equals(id!)))

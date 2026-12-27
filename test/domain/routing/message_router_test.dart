@@ -110,6 +110,40 @@ void main() {
     }
   });
 
+  // L2-080: "make yesterday's coffee 3 euros" was offered as a NEW expense.
+  group('an order to set a record to a number is a change', () {
+    for (final (lang, text) in [
+      ('en', "make yesterday's coffee 3 euros"),
+      ('en', 'make my lunch 12.50'),
+      ('en', "make yesterday's coffee €3"),
+      ('en', 'make the water 500 ml'),
+      ('de', 'mach den Kaffee von gestern 3 Euro'),
+      ('es', 'pon el café de ayer en 3 euros'),
+      ('fr', 'mets le café d’hier à 3 euros'),
+      ('it', 'metti l’acqua di oggi a 500 ml'),
+      ('pt', 'coloca o café de ontem em 3 euros'),
+      ('pl', 'ustaw wczorajszą kawę na 3 euro'),
+      ('id', 'jadikan kopi kemarin 30 ribu'),
+      ('ar', 'اجعل قهوة امس 3 يورو'),
+      ('ja', '昨日のコーヒーを3ユーロにして'),
+      ('ko', '어제 커피를 3유로로 해줘'),
+    ]) {
+      test('[$lang] $text', () => expectRoutes(text, [c], app: lang));
+    }
+    for (final (lang, text) in [
+      ('en', 'made the coffee 3 euros'),
+      ('en', 'make the bed'),
+      ('en', 'make the payment of 300 euros'),
+      ('es', 'puse 3 euros en la hucha'),
+      ('it', 'ho messo 300 euro da parte'),
+      ('ja', '昨日コーヒーを3杯飲んだ'),
+    ]) {
+      test('[$lang] no change: $text', () {
+        expectRoutes(text, [r], app: lang);
+      });
+    }
+  });
+
   group('a change is a change, not a new record', () {
     for (final (lang, text) in [
       ('tr', "dünkü 300'ü 350 yap"),
@@ -220,6 +254,31 @@ void main() {
   test('a named record set to a number is a change (tr)', () {
     expectRoutes('hedefi 15 yap', [c]);
     expectRoutes('kahveyi 2 yap', [c]);
+    expectRoutes('kahveyi 2 yapar mısın', [c]);
+  });
+
+  test('what was done, or will be, is no order to change (tr)', () {
+    expectRoutes('Yürüyüşü 30 dakika yaptım', [r]);
+    expectRoutes('Antrenmanı 1 saat yaptım', [r]);
+    expectRoutes('Koşuyu 5 km yaptım', [r]);
+    expectRoutes('Yarın koşuyu 5 km yapacağım', [p]);
+  });
+
+  test('a polite order is still an order, a told habit is none', () {
+    for (final (lang, text) in [
+      ('en', 'make the coffee 3 euros please'),
+      ('en', "can you make yesterday's coffee 3 euros?"),
+      ('de', 'mach den Kaffee 3 Euro bitte'),
+      ('es', 'pon el café a 3 euros por favor'),
+    ]) {
+      expectRoutes(text, [c], app: lang);
+    }
+    for (final (lang, text) in [
+      ('en', 'I make the bed 3 times'),
+      ('de', 'Ich mache den Haushalt 2 Stunden'),
+    ]) {
+      expectRoutes(text, [r], app: lang);
+    }
   });
 
   group('each language by its own rules', () {

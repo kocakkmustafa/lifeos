@@ -5,6 +5,7 @@ import 'package:lifeos/app/di/exports/today_models.dart';
 import 'package:lifeos/features/today/domain/logic/sleep_summary.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/presentation/widgets/day_entry_open.dart';
 import 'package:lifeos/features/today/presentation/widgets/health_front_page.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_format.dart';
@@ -17,6 +18,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Ekran yalnız okur: ortalama kahraman kartı, gece sütun grafiği (hedef 7 sa),
 /// dün gece ayrıntısı ve içgörü. Uyku iki kaynaktan okunur: `DailyEntry`
 /// (`sleepTstMin`) ve sohbetin yazdığı `aiSleepMinutesProvider`.
+/// L2-080: every day entry of the range opens, to correct or delete it; a
+/// night known only from the day log has no entry of its own to open.
 class SleepFrontScreen extends ConsumerStatefulWidget {
   const SleepFrontScreen({super.key});
 
@@ -55,13 +58,23 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
     final l10n = AppLocalizations.of(context)!;
     final date = ref.watch(todayDateProvider);
     ref.watch(healthEntriesProvider(date));
+    ref.watch(healthEntryChangesProvider);
     final repo = ref.watch(dailyEntryRepositoryProvider);
 
     final end = _day(date);
     final start = end.subtract(Duration(days: _days - 1));
     List<DailyEntry> range(String type) =>
         repo.listEntriesByDateRange(start, end, type);
-    final tst = _byDay(range(TrackerTypes.sleepTstMin), start, end);
+    // Newest night first; of one night first the entry that counts (_byDay).
+    final entries =
+        [
+          for (final e in range(TrackerTypes.sleepTstMin))
+            if (!_day(e.date).isBefore(start) && !_day(e.date).isAfter(end)) e,
+        ]..sort((a, b) {
+          final byDay = _day(b.date).compareTo(_day(a.date));
+          return byDay != 0 ? byDay : b.createdAt.compareTo(a.createdAt);
+        });
+    final tst = _byDay(entries, start, end);
     // Sohbetin yazdığı süre: elle/izleyici kaydı olmayan günleri tamamlar.
     final ai = ref.watch(aiSleepMinutesProvider).value ?? const {};
     ai.forEach((d, m) {
@@ -89,6 +102,24 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
     final best = summary.best;
     final shortest = summary.shortest;
     final last = summary.last;
+    // The entry behind the figure of the last night, never another one.
+    final shown = entries
+        .where((e) => _day(e.date) == last && e.value == tst[last])
+        .firstOrNull;
+    final others = [
+      for (final e in entries)
+        if (!identical(e, shown)) e,
+    ];
+    VoidCallback open(DailyEntry e) =>
+        () => openDayEntry(
+          context,
+          ref,
+          e,
+          title:
+              '${dayEntryDate(context, e.date)} · ${s.hoursMinutes(e.value)}',
+          unit: s.hourUnit,
+          perUnit: 60,
+        );
 
     final labels = [
       for (var i = 0; i < days.length; i++)
@@ -145,6 +176,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                 HealthKvRow(
                   title: s.sleepTotal,
                   value: s.hoursMinutes(tst[last]!),
+                  onTap: shown == null ? null : open(shown),
                 ),
                 if (tib[last] != null)
                   HealthKvRow(
@@ -176,6 +208,21 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                   '${s.hoursMinutes(avg)}, ${s.sleepTarget7}',
             ),
           ),
+          if (others.isNotEmpty)
+            LifeCard(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Column(
+                children: [
+                  for (final e in others)
+                    HealthKvRow(
+                      title: dayEntryDate(context, e.date),
+                      value: s.hoursMinutes(e.value),
+                      divider: !identical(e, others.last),
+                      onTap: open(e),
+                    ),
+                ],
+              ),
+            ),
           if (nights.length >= 3)
             LifeInsightCard(
               tag: s.insightTag,

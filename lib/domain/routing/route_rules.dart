@@ -37,6 +37,14 @@ class RouteRules {
 
 const _n = r'\d[\d.,]*';
 
+/// L2-080 — "make the coffee 3 euros": the order to set a named record to a
+/// number that ends the part (its unit, and a "please", may follow). [_end]
+/// is that number.
+const _amount = '\\s+[€\\\$£₹]?\\s*$_n\\s*[€\\\$£%₹]?(?:\\s*\\p{L}+)?';
+const _end =
+    '$_amount(?:,?\\s+(?:please|now|bitte|jetzt|por favor|per favore|'
+    "s['’]il (?:te|vous) plait|prosze|ya))?[.!]*\$";
+
 /// How one feels. A negation in such a part ("ruh halim iyi değil", "mood
 /// not good", "je ne me sens pas bien") describes a state, so it stays a
 /// record (a mood the parser reads or asks), not "did not happen".
@@ -70,7 +78,9 @@ const kRouteRules = <String, RouteRules>{
         '$_n\\s*(?:\\p{L}+\\s+)?degil(?:\\s|,)+(?:\\p{L}+\\s+)?$_n|'
         "$_n'?(?:u|i|yi|yu|ni|nu)\\s.*$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*|"
         // "hedefi 15 yap", "kahveyi 2 yap": a named record set to a number.
-        '\\p{L}+(?:u|i|yi|yu|ni|nu)\\s+$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*',
+        // Only the order: "yürüyüşü 30 dakika yaptım" was done, a record.
+        '\\p{L}+(?:u|i|yi|yu|ni|nu)\\s+$_n\\s*(?:\\p{L}+\\s+)?'
+        'yap(?:in|iver|sana|ar mi\\p{L}*|abilir mi\\p{L}*)?',
     plan:
         // "bacağım", "içeceğe" are a leg and a drink; "içeceğim" (I will
         // drink) plans.
@@ -114,7 +124,15 @@ const kRouteRules = <String, RouteRules>{
         r'wrong (?:entry|amount|number|day)|make (?:it|that)|'
         r'set (?:it|that) to|should (?:be|have been)|'
         r'actually,? (?:it|that|was|is)|(?:it|that) was actually|meant|'
-        'not $_n\\s*(?:\\p{L}+\\s+)?but',
+        'not $_n\\s*(?:\\p{L}+\\s+)?but|'
+        // "make the payment of 300" is an errand, not a correction.
+        // "I make the bed 3 times" tells, "can you make ... 3 euros?" orders.
+        r"(?<!(?:i|we|you|they) )make (?:the|my|that|this|yesterday's|today's|last night's)"
+        r'(?!.*(?:payment|transfer|deposit|reservation|appointment|call))'
+        '\\s.*?\\p{L}(?:\\s+(?:to|be))?$_end|'
+        r"(?:can|could|would|will) you (?:please )?make (?:the|my|that|this|yesterday's|today's|last night's)"
+        r'(?!.*(?:payment|transfer|deposit|reservation|appointment|call))'
+        '\\s.*?\\p{L}(?:\\s+(?:to|be))?$_amount(?:,?\\s+please)?[.!?]*\$',
     plan:
         r"will|\p{L}+'ll|won't|wont|going to|gonna|want to|wanna|"
         // "got to the airport" is a trip; only "I've got to" is a duty.
@@ -151,7 +169,9 @@ const kRouteRules = <String, RouteRules>{
         r'(?:ab)?ander(?:e|n|t)? (?:bitte|das|den|die|es|mal|auf)|aendere|'
         r'korrigier\p{L}*|berichtig\p{L}*|losch\p{L}*|entfern\p{L}*|'
         r'aktualisier\p{L}*|ruckgangig|eigentlich|falsch|statt|anstatt|'
-        'stattdessen|nicht $_n\\s*(?:\\p{L}+\\s+)?sondern',
+        'stattdessen|nicht $_n\\s*(?:\\p{L}+\\s+)?sondern|'
+        // "ich mache den Haushalt 2 Stunden" tells what is done.
+        '(?<!ich )(?:mache?|setze?) (?!ich )(?:den|die|das|meinen?|meine)\\s.*?\\p{L}$_end',
     plan:
         r'werde|wirst|wird|werden|will|mochte|muss|musst|mussen|sollte\p{L}*|'
         r'soll|plane|vorhab\p{L}*|(?<!heute |gestern |am |jeden )morgen(?!s)|'
@@ -168,7 +188,8 @@ const kRouteRules = <String, RouteRules>{
         r'correg\p{L}*|borr\p{L}*|elimin\p{L}*|'
         r'quit[ae]\p{L}*|actualiz\p{L}*|edit\p{L}*|deshac\p{L}*|'
         r'en realidad|en vez de|en lugar de|me equivoque|equivocad\p{L}*|'
-        'no (?:eran|era|fueron|fue) $_n|pon(?:lo|la|le)? (?:a|en) $_n',
+        'no (?:eran|era|fueron|fue) $_n|pon(?:lo|la|le)? (?:a|en) $_n|'
+        'pon (?:el|la|los|las|mi)\\s.*?\\s(?:a|en)$_end',
     plan:
         r'voy a|vamos a|va a|quiero|quisiera|queria|tengo que|tenemos que|'
         r'hay que|debo|deberia|necesito|pienso|planeo|planeamos|'
@@ -191,7 +212,8 @@ const kRouteRules = <String, RouteRules>{
         r'(?:ai|a|avons) change\p{L}*(?=.*\s(?:en|a|par)\s+\S*\d)|'
         r'modifi\p{L}*|corrig\p{L}*|supprim\p{L}*|effac\p{L}*|'
         r'retir\p{L}*|annul\p{L}*|en fait|au lieu de|plutot|'
-        'je me suis trompe\\p{L}*|erreur|pas $_n\\s*(?:\\p{L}+\\s+)?mais',
+        'je me suis trompe\\p{L}*|erreur|pas $_n\\s*(?:\\p{L}+\\s+)?mais|'
+        "(?<!(?:je|tu|vous) )(?:mets|mettez) (?:l['’]|(?:le|la|les|mon|ma|mes)\\s).*?\\sa$_end",
     plan:
         r'vais|vas|allons|allez|vont|veux|voudrais|voudrait|dois|devrais|faut|'
         r'faudrait|compte|prevois|projette|demain|apres-demain|'
@@ -210,7 +232,8 @@ const kRouteRules = <String, RouteRules>{
         r'modific\p{L}*|corregg\p{L}*|corrig\p{L}*|cancell\p{L}*|'
         r'elimin\p{L}*|togli\p{L}*|aggiorn\p{L}*|annull\p{L}*|in realta|'
         r'invece di|anziche|sbagliat\p{L}*|ho sbagliato|'
-        'non $_n\\s*(?:\\p{L}+\\s+)?ma',
+        'non $_n\\s*(?:\\p{L}+\\s+)?ma|'
+        "metti (?:l['’]|(?:il|lo|la|i|le|gli)\\s).*?\\sa$_end",
     plan:
         r'voglio|vorrei|devo|dovrei|bisogna|penso di|ho intenzione|intendo|'
         r'domani|dopodomani|prossim\p{L}*|se|budget|obiettivo|ricorda\p{L}*',
@@ -225,7 +248,9 @@ const kRouteRules = <String, RouteRules>{
         r'mud[ae]\p{L}*|alter\p{L}*|corrig\p{L}*|apag\p{L}*|exclu\p{L}*|'
         r'remov\p{L}*|atualiz\p{L}*|edit\p{L}*|desfaz\p{L}*|na verdade|'
         r'na real|em vez de|ao inves de|errad\p{L}*|errei|'
-        'nao (?:foi|foram|era|eram) $_n',
+        'nao (?:foi|foram|era|eram) $_n|'
+        '(?:poe|ponha|coloca|coloque|bota) (?:o|a|os|as|meu|minha)\\s.*?'
+        '\\s(?:em|para|a)$_end',
     plan:
         r'vou|vamos|vai|quero|queria|gostaria|preciso|tenho que|temos que|'
         r'devo|deveria|pretendo|planejo|amanha|proxim\p{L}*|se|orcamento|'
@@ -243,7 +268,8 @@ const kRouteRules = <String, RouteRules>{
         r'zmien(?!il)\p{L}*|zmienil\p{L}*(?=.*\sna\s+\S*\d)|'
         r'popraw\p{L}*|usun\p{L}*|skasuj\p{L}*|edytuj\p{L}*|'
         r'cofnij|zaktualizuj|wlasciwie|zamiast|blad|pomylk\p{L}*|'
-        'pomylil\\p{L}*|nie $_n\\s*(?:\\p{L}+\\s+)?(?:tylko|ale)',
+        'pomylil\\p{L}*|nie $_n\\s*(?:\\p{L}+\\s+)?(?:tylko|ale)|'
+        'ustaw\\s.*?\\sna$_end',
     plan:
         r'bede|bedziemy|chce|chcialbym|chcialabym|musze|powinienem|powinnam|'
         r'planuje|zamierzam|jutro|pojutrze|nastepn\p{L}*|jesli|jezeli|gdyby|'
@@ -261,7 +287,8 @@ const kRouteRules = <String, RouteRules>{
         r'ubah|ganti(?=.*\s(?:jadi|ke|menjadi)\s)|koreksi|perbaiki|betulkan|'
         r'hapus|edit|batalkan|'
         r'sebenarnya|seharusnya|salah|'
-        'bukan $_n\\s*(?:\\p{L}+\\s+)?(?:tapi|tetapi|melainkan)',
+        'bukan $_n\\s*(?:\\p{L}+\\s+)?(?:tapi|tetapi|melainkan)|'
+        'jadikan\\s.*?\\p{L}$_end',
     plan:
         r'akan|mau|ingin|pengen|pingin|harus|perlu|rencana\p{L}*|berencana|'
         r'besok|lusa|nanti|minggu depan|bulan depan|kalau|jika|bila|'
@@ -273,7 +300,8 @@ const kRouteRules = <String, RouteRules>{
     questionAny: r'هل|كم|متى|اين|كيف|ماذا|لماذا',
     change:
         r'عدل|صحح|احذف|امسح|الغ|الغي|تراجع|بدل|بدلا|في الحقيقه|في الحقيقة|'
-        r'بالاحرى|خطا|غلط|غير (?:ال)?\p{L}+ (?:الى|ل)',
+        r'بالاحرى|خطا|غلط|غير (?:ال)?\p{L}+ (?:الى|ل)|'
+        r'اجعل(?=.*[\d٠-٩])',
     plan:
         r'سوف|اريد|اود|ارغب|يجب|لازم|ينبغي|غدا|بكره|بكرة|القادم|القادمه|'
         r'القادمة|اذا|لو|ميزاني[هةت]\p{L}*|هدف\p{L}*|ذكرني|لن|خط[هةت]\p{L}{0,2}|انوي|ناوي|بدي',
@@ -316,7 +344,7 @@ const kRouteRulesCjk = <String, RouteRules>{
         r'いくつ',
     change:
         r'変更|修正|直して|直す|訂正|削除|消して|消す|取り消|取消|間違|実は|'
-        r'じゃなくて|ではなく|に変え',
+        r'じゃなくて|ではなく|に変え|を\s*[\d０-９][^\s、。]*にして(?!い)',
     plan:
         r'つもり|予定|[いきしちにびみりぎじ]たい|明日|あした|明後日|来週|来月|来年|'
         r'もし|なら|予算|目標|しよう|ましょう|リマインド',
@@ -328,7 +356,9 @@ const kRouteRulesCjk = <String, RouteRules>{
     questionAny:
         r'얼마|몇|언제|어디|어떻게|누가|누구|왜|무엇|뭐|무슨|'
         r'(?:까|까요|니|나요|냐|는지|었나|았나)[.]?$',
-    change: r'수정|바꿔|바꾸|변경|고쳐|삭제|지워|취소|사실은|아니라|잘못|\d[\d.,]*\S* 말고',
+    change:
+        r'수정|바꿔|바꾸|변경|고쳐|삭제|지워|취소|사실은|아니라|잘못|\d[\d.,]*\S* 말고|'
+        r'[을를]\s*\d\S*로\s*(?:해 ?줘|해주세요|맞춰)',
     plan:
         r'거예요|거에요|거야|겠|할 거|려고|싶어|싶다|싶네|내일|모레|다음 ?주|'
         r'다음 ?달|만약|만일|예산|목표|계획|알려 ?줘|예정',

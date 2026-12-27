@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/features/finance/finance_screen.dart';
+import 'package:lifeos/features/finance/finance_transactions_screen.dart';
 import 'package:lifeos/features/finance/screens/portfolio_screen.dart';
 import 'package:lifeos/features/finance/screens/budget_screen.dart';
 import 'package:lifeos/features/finance/screens/goals_screen.dart';
@@ -23,6 +24,11 @@ List<RouteBase> buildFinanceRoutes({
   ),
   GoRoute(path: '/finance/budget', builder: (_, _) => const BudgetScreen()),
   GoRoute(path: '/finance/goals', builder: (_, _) => const GoalsScreen()),
+  // L2-080: the chat's answer to a correction leads here.
+  GoRoute(
+    path: '/finance/transactions',
+    builder: (_, _) => const FinanceTransactionsScreen(),
+  ),
 
   // v2 L-021 triyajı (onay 2026-07-25) — SİLİNDİ.
   // `/today/finance/{income,expense,savings}` üç rota TEK ekrana

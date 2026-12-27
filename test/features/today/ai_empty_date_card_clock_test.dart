@@ -16,7 +16,8 @@ void main() {
     final mirrored = <DateTime>[];
     final svc = AiEntryApplyService(
       db,
-      mirrorToScreens: (type, value, unit, date) async => mirrored.add(date),
+      mirrorToScreens: (type, value, unit, date, {photoText}) async =>
+          mirrored.add(date),
     );
     // A day that is never the wall clock's day while the test runs.
     final cardClock = DateTime(2025, 3, 14, 23, 58);

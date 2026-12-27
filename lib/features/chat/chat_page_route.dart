@@ -62,7 +62,7 @@ extension _ChatRoute on _ChatPageState {
       // Değişiklik tek kaydı adlandırır ya da sorar; yeni kayıt olmaz.
       final named = await _handleLocalEdit(change, s);
       if (!mounted) return;
-      if (!named) _add(_Msg.text(_Who.assistant, s.routeChangeAsk));
+      if (!named) _addLinked(s.routeChangeAsk, change);
     }
     if (open(MessageRoute.question).isNotEmpty) {
       _add(_Msg.text(_Who.assistant, s.routeQuestionOffline));

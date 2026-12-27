@@ -1,5 +1,6 @@
 // LIFE-UI-05 — Hareketler ve Hareket ayrıntısı (tuval Finans1).
-// Salt okur: kayıt ekleme/düzeltme/silme sohbettedir.
+// Kayıt ekleme sohbettedir. L2-080: a saved expense or income is corrected or
+// deleted from its detail page, with an undo right after.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -10,6 +11,10 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/features/today/domain/saved_money_change.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 import 'package:lifeos/shared/widgets/story_history_screen.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 import 'package:lifeos/features/finance/finance_a_parts.dart';
@@ -40,6 +45,13 @@ String finTxTypeLabel(LifeStrings s, String type) => switch (type) {
   _ => s.finTypeRecord,
 };
 
+/// The first line of a note: a note may hold the whole text of a photo
+/// (L2-094), a row and a heading show one line; its own field shows it all.
+String finNoteLine(String note) => note
+    .split('\n')
+    .map((l) => l.trim())
+    .firstWhere((l) => l.isNotEmpty, orElse: () => '');
+
 String finTxTime(FinanceTransactionData tx) {
   final t = tx.createdAt.toLocal();
   return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -60,7 +72,8 @@ Widget buildFinTxRow(
     symbol: symbol,
     signed: true,
   );
-  final what = tx.note.isEmpty ? finTxTypeLabel(s, tx.type) : tx.note;
+  final note = finNoteLine(tx.note);
+  final what = note.isEmpty ? finTxTypeLabel(s, tx.type) : note;
   return FinRow(
     title: finCategory(context, tx.category),
     subtitle: '$what · ${finTxTime(tx)}',
@@ -188,6 +201,59 @@ class _FinanceTransactionsScreenState
   }
 }
 
+/// L2-080: correct the amount or delete the movement; when that stands the
+/// page closes and the list shows the new state, with the undo beside it.
+class _TxActions extends ConsumerWidget {
+  const _TxActions({required this.tx, required this.symbol});
+  final FinanceTransactionData tx;
+  final String symbol;
+
+  Future<void> _run(
+    BuildContext context,
+    WidgetRef ref,
+    SavedRecordChoice choice,
+  ) async {
+    final change = ref.read(savedMoneyChangeProvider);
+    final done = await changeSavedRecord(
+      context,
+      SavedRecordActions(
+        title: [
+          tx.note.isEmpty ? finCategory(context, tx.category) : tx.note,
+          formatFinanceMoney(tx.amount, symbol: symbol),
+        ].join(' · '),
+        value: tx.amount,
+        unit: symbol,
+        correct: (v) => change.correct(tx.id, v),
+        delete: () => change.delete(tx.id),
+      ),
+      choice,
+    );
+    if (done && context.mounted) await Navigator.of(context).maybePop();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return Wrap(
+      spacing: 8,
+      children: [
+        TextButton.icon(
+          key: const Key('saved_record_correct'),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(l10n.storyHistoryCorrect),
+          onPressed: () => _run(context, ref, SavedRecordChoice.correct),
+        ),
+        TextButton.icon(
+          key: const Key('saved_record_delete'),
+          icon: const Icon(Icons.delete_outline),
+          label: Text(l10n.delete),
+          onPressed: () => _run(context, ref, SavedRecordChoice.delete),
+        ),
+      ],
+    );
+  }
+}
+
 class FinanceTransactionDetailScreen extends ConsumerWidget {
   const FinanceTransactionDetailScreen({super.key, required this.tx});
   final FinanceTransactionData tx;
@@ -230,7 +296,7 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
             caption: [
               if (date != null) finDayMonth(context, date),
               finTxTime(tx),
-              if (tx.note.isNotEmpty) tx.note,
+              if (tx.note.isNotEmpty) finNoteLine(tx.note),
             ].join(' · '),
           ),
           const SizedBox(height: LifeTokens.space4),
@@ -262,6 +328,9 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
               activeOwner: () =>
                   FinanceOwnerRefs.forScope(ScopeService.currentScope()),
             ),
+          // L2-080: every other saved expense or income, without a switch.
+          if (SavedMoneyChange.covers(tx.id, tx.type))
+            _TxActions(tx: tx, symbol: symbol),
           if (budget != null) ...[
             FinSection(s.finBudgetImpact),
             LifeCard(
