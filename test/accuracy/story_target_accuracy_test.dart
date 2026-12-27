@@ -498,6 +498,43 @@ void main() {
         'lib/application/story/kinds/plan_story_port.dart': 2,
       },
     );
+    // Who calls `StoryHistory.delete`: the history screen alone, once, after
+    // the person's yes. A call is known by the confirmation it hands over
+    // (nothing is deleted without it), whatever the history is called there;
+    // a file that sees the history may not pass the method on either.
+    final calls = <String, int>{}, passedOn = <String>{};
+    for (final f
+        in Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
+      final code = f.readAsStringSync().replaceAll(RegExp(r'//[^\n]*'), '');
+      final n = RegExp(
+        r'\.delete\s*\([^;]*?\bconfirmed\s*:',
+      ).allMatches(code).length;
+      if (n > 0) calls[f.path] = n;
+      if (code.contains('StoryHistory') &&
+          RegExp(
+            r'\bhistory[!?]?\s*(?:\)\s*)?\??\.{1,2}\s*delete\b(?!\s*\()',
+            caseSensitive: false,
+          ).hasMatch(code)) {
+        passedOn.add(f.path);
+      }
+    }
+    const screen = 'lib/shared/widgets/story_history_screen.dart';
+    expect(calls, {screen: 1});
+    expect(passedOn, isEmpty);
+    expect(
+      File(screen).readAsStringSync(),
+      matches(
+        RegExp(
+          r"story_history_delete_yes'[\s\S]*?"
+          r'if \(yes != true \|\| !mounted\) return;[\s\S]{0,120}?'
+          r'\(\) => widget\.history\.delete\(\s*rec,\s*confirmed: true,',
+        ),
+      ),
+      reason: 'the deletion no longer follows the yes of the person',
+    );
     // Who gives an order to a kind: the commit (create or update, below), the
     // history, and one kind that passes on the order it was given.
     expect(
