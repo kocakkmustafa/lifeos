@@ -3,17 +3,15 @@
 What the quick entry makes of a typed sentence with rules alone: offline, no
 AI request, no key, no cost.
 
-**Goal:** at least 98 % of the records made are right. **State: not reached.
-On the newest sentences the rules were not made with (`fresh6`) it is 95.1 %
-(250 of 263)**; on `fresh5` it was 96.2 % (before: 68.6 %). On the sentences the
-rules were repaired with it is above 98 %, which says little about new ones.
+**Goal:** at least 98 % of the records made are right. **State: met on the
+newest set (`fresh9`, 98.6 %, 204 of 207), measured once on frozen rules it was
+not used for.** The set before it (`fresh8`) had 97.4 % (223 of 229), the one
+before that (`fresh7`) 93.7 % (209 of 223).
 
-Six unseen parts in a row stayed between 93.8 and 97.6 %. More words in the
-lists do not carry the rules to the goal on sentences they have not met. The
-goal is measured again only when the router, the local money and date rules
-and the check of model answers work together, on a new seventh part written by
-a helper that saw neither the rules nor their causes. `fresh6` guides no
-repair.
+How sure that is: one set of about 210 to 230 records says the share only within
+a range. With 95 % confidence the true share lies between 95.8 and 99.5 % after
+`fresh9`, between 94.4 and 98.8 % after `fresh8`. A single set of this size does
+not prove "never below 98 %"; it shows that the goal is reached on it.
 
 ## Words
 
@@ -25,7 +23,7 @@ repair.
 
 ## Sentences
 
-`test/fixtures/capture/base_measurement.json`, 2,002 sentences, each with the
+`test/fixtures/capture/base_measurement.json`, 2,911 sentences, each with the
 records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 
 | part | sentences | what it is |
@@ -38,6 +36,9 @@ records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 | `fresh4` | 296 | new, unseen until the fourth |
 | `fresh5` | 393 | new, unseen until the fifth; measured again afterwards (229 of 238, 230 of 239, now 249 of 258; its floor test measures it on every run) and three of its causes read once, so no longer unread |
 | `fresh6` | 385 | new, written and labelled apart; **unread, no repair used it** |
+| `fresh7` | 335 | new, unseen until its one measurement; then read and used for a repair |
+| `fresh8` | 294 | new, unseen until its one measurement; then read and used for a repair |
+| `fresh9` | 280 | new, unseen until its one measurement; **no repair used it** |
 
 Every sentence was labelled twice, without sight of the rules or of the other
 labels. The readers were our own (AI sessions), no outside person took part.
@@ -59,6 +60,34 @@ precision could be nearer 95 %.
 A third of `first` and `later` (91 sentences) was held back during the first
 repair. Its totals, not its sentences, were seen once before the rules were
 frozen.
+
+`fresh7` to `fresh9` were made the same way: a helper that knew only the label
+rules wrote 420 sentences for `fresh8` and `fresh9` each, near repeats of any
+earlier sentence were dropped (three of four words the same, numbers aside),
+a second reader labelled the rest blind (no difference in `fresh8`, one in
+`fresh9`, settled by "in doubt: ask"), and the part entered the history alone,
+before its one measurement.
+
+## The last three unseen sets, side by side
+
+| set | records made | right | precision | range (95 %) | unclear | missed | needless questions |
+|---|---|---|---|---|---|---|---|
+| `fresh7` | 223 | 209 | 93.7 % | 89.7 to 96.2 % | 12.5 % | 12.5 % | 3 |
+| `fresh8` | 229 | 223 | 97.4 % | 94.4 to 98.8 % | 7.8 % | 3.9 % | 1 |
+| `fresh9` | 207 | 204 | **98.6 %** | 95.8 to 99.5 % | 8.1 % | 4.7 % | 1 |
+
+`fresh9` by language: Turkish 95 of 96, English 109 of 111. By kind: expense 79
+of 80, caffeine 14 of 15, steps 13 of 14, all others without a wrong record.
+
+What is left in `fresh9`. Wrong and offered as ready, so the app does not ask:
+
+- a habit of another person ("a neighbour's child walks so many steps a day"): 1
+- a number of cups said apart from the drink: 1
+- money paid out to the person by a shop, without "me": 1
+
+Not wrong, but asked (19) or not seen (11): a day of the week with little else
+said, two records in one sentence, a duration in an unusual form ("hour and a
+half", "1h 10m", "7 and a quarter hours"), a clock time beside a count.
 
 ## Before and after
 
@@ -173,17 +202,17 @@ amount carries; a price right after a plan to buy is asked. Still open:
 4. A question word of Turkish ("mi") in another language is still taken as a
    question before these rules are asked.
 
-Each round found new wordings: lists of words approach the goal but do not
-hold it for sentences they have not met.
+Each round found new wordings: lists of words reached the goal on the ninth set,
+but each new set still holds a few sentences they have not met.
 
 ## The test that keeps the number
 
 `test/domain/capture/base_measurement_test.dart` is red when precision of the
 known sentences falls below 98 % (per language and per kind), when `fresh6`
-falls below 250 of 263 or `fresh5` below 230 of 239, when the app asks about
+falls below 272 of 282, `fresh5` below 284 of 287 or `fresh9` below 204 of 207, when the app asks about
 more than 20 % of the records said in any part or in all of them together, or
 when any part has fewer right records, more questions or more missed records
 than measured. With the rules from before
 the first repair 11 of its then 12 tests were red; that run was not repeated
-for the 15 tests of today. For `fresh6` it prints totals only, so that
+for the tests of today. For `fresh6` it prints totals only, so that
 the part stays unread.
