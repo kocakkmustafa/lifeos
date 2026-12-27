@@ -79,7 +79,7 @@ void main() {
 
       c.read(nehirZoomProvider.notifier).sec(NehirZoom.ay);
       await t.pumpAndSettle();
-      t.semantics.tap(find.semantics.byLabel('Aylık Özet'));
+      t.semantics.tap(find.semantics.byLabel('Aylık özet'));
       await t.pumpAndSettle();
       expect(r.state.uri.path, '/monthly');
       r.pop();

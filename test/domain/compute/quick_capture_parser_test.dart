@@ -188,6 +188,8 @@ void main() {
         'ruh hâlim 3',
         'Ruh Hâlim 3',
         'RUH HÂLIM 3',
+        'RUH HÂLİ 3',
+        'RUH HALİM 3',
       ]) {
         _expectEntry(text, CaptureType.mood, amount: 3);
       }

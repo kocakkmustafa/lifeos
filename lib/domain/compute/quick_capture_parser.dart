@@ -1074,7 +1074,7 @@ final _workoutWords = RegExp(
   caseSensitive: false,
 );
 final _stepsWords = _kw(r'adım|adim|steps?');
-final _moodWords = _kw(r'mood|modum[ua]?|ruh h[aâ]lim?|moral|moralim');
+final _moodWords = _kw(r'mood|modum[ua]?|ruh h[aâ]l[iİ]m?|moral|moralim');
 // "4/5", "4 out of 5", "5 üzerinden 4": uygulamanın 1-5 ölçeği.
 final _moodOfFive = RegExp(
   r'(?<![\d.,/])([1-5])\s*(?:/|out of)\s*5(?![\d.,/]*\d)|'

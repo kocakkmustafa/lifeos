@@ -160,6 +160,11 @@ void main() {
       expect(parseLocalLifestyle('yorumları okudum').recognized, isFalse);
     });
 
+    test('a French "Île" in a title is not the Turkish "ile"', () {
+      expect(_one('I watched La Grande Île').title, 'La Grande Île');
+      expect(parseLocalLifestyle('Ali ile Dune izledim').recognized, isFalse);
+    });
+
     test('inceleme: başlık ortasından sözcük atılmaz, yalnız uçlar', () {
       expect(_one('I played The Last of Us').title, 'The Last of Us');
       expect(_one('I watched Once Upon a Time').title, 'Once Upon a Time');
