@@ -357,8 +357,12 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   }
 
   @override
-  Future<void> removeCandidate(String id, String ownerRef) =>
-      _ref.read(captureCandidateStoreProvider).remove(id, ownerRef: ownerRef);
+  Future<void> removeCandidate(String id, String ownerRef) async {
+    await _ref
+        .read(captureCandidateStoreProvider)
+        .remove(id, ownerRef: ownerRef);
+    CaptureSentences.changed();
+  }
 
   @override
   Future<bool> bloodworkExists(String id) async =>
@@ -446,7 +450,6 @@ class CaptureEraseRecovery {
       AccountSwitchBarrier.timeout,
       onTimeout: () => _report('timeout', const []),
     );
-    _sweepSentences();
   }
 
   /// L2-080: a correction from the list that was cut before the day's list
@@ -459,7 +462,8 @@ class CaptureEraseRecovery {
     }
   }
 
-  /// L2-080: sentences whose record was deleted without them. Not waited for.
+  /// L2-080: sentences whose record was deleted without them. Not waited for;
+  /// at the start of the app the write gate has to be up first (BootScreen).
   void _sweepSentences() {
     try {
       unawaited(_ref.read(captureSentencesProvider).sweep());

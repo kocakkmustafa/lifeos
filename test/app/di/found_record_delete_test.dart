@@ -1298,7 +1298,14 @@ void main() {
     await repo.removeCell(mood.id);
     ScopeService.setCurrentUserId(account);
     await box.put('${scope()}::$id', entry);
-    await container.read(brainServiceProvider).repo.upsertCell(mood);
+    await container
+        .read(brainServiceProvider)
+        .repo
+        .upsertCell(
+          mood.copyWith(
+            data: {...mood.data}..remove(BrainCellOwnership.ownerKey),
+          ),
+        );
     expect(await h.db.select(h.db.captureCandidates).get(), hasLength(2));
     for (final ref in ['health:$id', 'brain:mood:$dayKey']) {
       index().drop();

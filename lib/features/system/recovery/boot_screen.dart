@@ -20,6 +20,7 @@ import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/app/di/health_read_port_binding.dart';
 import 'package:lifeos/app/di/legacy_copy_runtime.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
+import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
@@ -218,7 +219,12 @@ class _BootScreenState extends ConsumerState<BootScreen>
       }
       // LIFE-099c2b1: Hive + Drift açık; kapı saklama + Recovery'si ARKA
       // PLANDA koşar (açılışı beklemez/düşürmez; hata içeride yakalanır).
-      unawaited(startWriteGateRuntime(db));
+      // L2-080: then the sentences of records deleted without them.
+      unawaited(
+        startWriteGateRuntime(
+          db,
+        ).then<void>((_) => CaptureSentences(db).sweep()),
+      );
       // L2-154: behind the strip's switch. The app's container reads the
       // consent at every later call; this screen's ref ends with the screen.
       if (mounted) {

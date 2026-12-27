@@ -223,7 +223,8 @@ class FoundRecordDelete {
               ? FoundDeleteResult.deleted
               : FoundDeleteResult.notDone;
           // Words told as a guest, before the record moved to the account.
-          if (out == FoundDeleteResult.deleted && ownerNow()) {
+          // An unfinished delete is finished later, by the entry alone.
+          if (out != FoundDeleteResult.notDone && ownerNow()) {
             final at = _split(hit.ref);
             if (at != null &&
                 const {'health', 'money', 'moneyday'}.contains(at.$1)) {
@@ -378,7 +379,12 @@ class FoundRecordDelete {
         return (onUnfinished) async {
           for (var i = 0; i < 2; i++) {
             final out = await once(onUnfinished);
-            if (out != null && out != FoundDeleteResult.deleted) return out;
+            if (out != null && out != FoundDeleteResult.deleted) {
+              if (out == FoundDeleteResult.unfinished) {
+                await _takeMoodWords(cell);
+              }
+              return out;
+            }
             final now = await _ref
                 .read(brainServiceProvider)
                 .repo

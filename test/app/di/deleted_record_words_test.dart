@@ -10,12 +10,14 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
@@ -172,6 +174,31 @@ void main() {
     expect(await rows(), isEmpty);
   });
 
+  test('a store that refuses the sentence does not hold back the record, '
+      'neither its delete nor its undo', () async {
+    await tell(said['water']!);
+    Future<void> refuse(String when) => h.db.customStatement(
+      'CREATE TRIGGER refuse BEFORE $when ON capture_candidates '
+      "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    );
+    Future<void> allow() => h.db.customStatement('DROP TRIGGER refuse');
+    await refuse('DELETE');
+    final r = await deleteFromList('water');
+    await allow();
+    expect(r.change, RecordChange.done);
+    expect(await words(), 1);
+    // The next look takes them, and the undo still knows them.
+    expect(await c.read(captureSentencesProvider).sweep(), 1);
+    expect(await r.undo!(), RecordChange.done);
+    expect(await words(), 1);
+
+    final again = await deleteFromList('water');
+    await refuse('INSERT');
+    expect(await again.undo!(), RecordChange.done);
+    await allow();
+    expect(await standing('water'), 1);
+  });
+
   test('the undo of a confirmation in the chat takes the words', () async {
     for (final (kind, text, amount) in [
       (EraseKind.water, '300 ml su içtim', 300.0),
@@ -180,6 +207,9 @@ void main() {
       (EraseKind.expense, 'markete 85 lira verdim', 85.0),
     ]) {
       final id = (await tell(text)).single;
+      var told = 0;
+      void hear() => told++;
+      CaptureSentences.changes.addListener(hear);
       final out = await c
           .read(captureRecordEraserProvider)
           .erase(
@@ -192,7 +222,9 @@ void main() {
               ownerRef: currentCaptureOwnerRef(),
             ),
           );
+      CaptureSentences.changes.removeListener(hear);
       expect(out, CaptureEraseOutcome.erased, reason: kind.name);
+      expect(told, 1, reason: 'the open river reads again');
       expect(await rows(), isEmpty, reason: kind.name);
     }
   });
@@ -279,6 +311,25 @@ void main() {
     test('an entry that is merely missing proves nothing', () async {
       await tell(said['water']!);
       await Hive.box<Map>('health_daily_entries').clear();
+      expect(await sweep(), 0);
+      expect(await words(), 1);
+    });
+
+    test('a delete that was taken back is no proof, also when the entry is '
+        'missing later', () async {
+      await tell(said['water']!);
+      await (await deleteFromList('water')).undo!();
+      await Hive.box<Map>('health_daily_entries').clear();
+      expect(await sweep(), 0);
+      expect(await words(), 1);
+    });
+
+    test('before the write gate is up nothing is taken', () async {
+      await tell(said['expense']!);
+      final left = (await rows()).single;
+      await deleteFromList('expense');
+      await h.db.into(h.db.captureCandidates).insert(left);
+      TrackerEntryGateWriter.executor = null;
       expect(await sweep(), 0);
       expect(await words(), 1);
     });
