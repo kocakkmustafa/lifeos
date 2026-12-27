@@ -20039,7 +20039,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'coast_fire.item.0.detail': 'Agresif selama 5-10 tahun',
     'coast_fire.item.0.name': 'Investasi intensif',
     'coast_fire.item.1.detail':
-        'Ilustrasi dengan asumsi imbal hasil 7%: uang saat ini × (1.07)^tahun = target. Imbal hasil aktual bervariasi.',
+        'Ilustrasi dengan asumsi imbal hasil 7%: uang saat ini × (1,07)^tahun = target. Imbal hasil aktual bervariasi.',
     'coast_fire.item.1.name': 'Rumus coast',
     'coast_fire.item.2.detail':
         'Tinjau pengeluaran saat ini dan apakah menabung lebih lanjut diperlukan.',
@@ -20213,7 +20213,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Beli reksa dana indeks dengan jumlah tetap pada interval teratur (bulanan). Tidak perlu memikirkan apakah pasar sedang di puncak atau dasar. Otomatis.',
     'dca.duration': 'Berkelanjutan (jangka panjang)',
     'dca.evidence.caveat':
-        'PENTING: DCA BUKAN strategi IMBAL HASIL — jika memiliki dana sekaligus, langsung menginvestasikannya menghasilkan lebih banyak pada ~2/3 waktu (Vanguard). Manfaat nyata DCA adalah mengurangi risiko waktu + penyesalan (asuransi psikologis) serta kebiasaan investasi teratur. Investasi rutin dari gaji sudah merupakan DCA alami.',
+        'PENTING: DCA BUKAN strategi IMBAL HASIL — jika memiliki dana sekaligus, langsung menginvestasikannya menghasilkan lebih banyak pada ~2/3 waktu (Vanguard). Manfaat nyata DCA adalah mengurangi risiko waktu + penyesalan (asuransi psikologis) serta membangun kebiasaan investasi teratur. Investasi rutin dari gaji sudah merupakan DCA alami.',
     'dca.evidence.safety':
         'Tidak ada strategi yang MEMBERIKAN perlindungan terhadap kerugian; DCA hanya meratakan biaya rata-rata. "Beli lebih banyak saat turun" hanya berlaku pada indeks luas yang terdiversifikasi dan murah — pada satu saham/kripto, DCA dapat MEMPERBESAR kerugian. Dahulukan dana darurat + pelunasan utang berbunga tinggi.',
     'dca.item.0.detail': '₺500-₺5000 (10-25% pemasukan)',
@@ -20504,7 +20504,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fire_25x.citation.2.finding':
         'Dalam data 17 negara, tingkat aman berada DI BAWAH 4% untuk kebanyakan negara — 4% mungkin pengecualian AS.',
     'fire_25x.description':
-        'Aturan 25× adalah pedoman praktis perencanaan: kalikan pengeluaran tahunan dengan 25. Misalnya, ₺120000/tahun setara dengan portofolio ₺3000000. Penarikan tahunan 4% tidak dijamin akan bertahan; hasil bergantung pada jangka waktu investasi, imbal hasil, inflasi, pajak, dan pengeluaran.',
+        'Aturan 25× adalah pedoman praktis perencanaan: kalikan pengeluaran tahunan dengan 25. Misalnya, ₺120.000/tahun setara dengan portofolio ₺3.000.000. Penarikan tahunan 4% tidak dijamin akan bertahan; hasil bergantung pada jangka waktu investasi, imbal hasil, inflasi, pajak, dan pengeluaran.',
     'fire_25x.duration': '15-25 tahun',
     'fire_25x.evidence.caveat':
         'Aturan 4% bukan RCT melainkan uji balik historis khusus AS; mengasumsikan masa depan menyerupai masa lalu. Tiga kelemahan: (1) bias keistimewaan AS (Pfau: kebanyakan negara <4%); (2) risiko urutan imbal hasil (pasar buruk di awal) adalah penyebab nyata kehabisan dana; (3) aturan ini untuk 30 TAHUN — FIRE menginginkan minimal 40-50 tahun, sehingga tingkat aman turun menjadi ~3,25-3,5% (yakni ~28-31x, bukan 25x). "25x" hanyalah kebalikan matematis dari 4%.',
@@ -20725,7 +20725,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Penyangga rendah dapat menghabiskan portofolio dengan cepat saat ada pengeluaran besar tak terduga atau inflasi tinggi; penghematan sering tidak memungkinkan. Dalam pensiun dini, 3,25-3,5% lebih dapat dipertanggungjawabkan (= dana pensiun lebih besar). Untuk mengurangi kerapuhan: aturan penarikan fleksibel, penyangga kas 1-2 tahun, pendapatan paruh waktu (Barista FIRE), dana kesehatan/darurat terpisah.',
     'lean_fire.item.0.detail': '₺50-100k',
     'lean_fire.item.0.name': 'Pengeluaran tahunan',
-    'lean_fire.item.1.detail': '₺1,5M-₺2,5M',
+    'lean_fire.item.1.detail': '₺1,5 juta-₺2,5 juta',
     'lean_fire.item.1.name': 'Portofolio sasaran',
     'lean_fire.item.2.detail': 'Rumah kecil, mobil lama, memasak di rumah',
     'lean_fire.item.2.name': 'Gaya Hidup',
@@ -20824,7 +20824,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.subtitle': 'TDEE seimbang · kinerja + kesehatan',
     'maintain_diet.title': 'Pemeliharaan — Pertahankan Bentuk Tubuh',
     'mediterranean.description':
-        'Minyak zaitun, ikan, sayuran, biji-bijian utuh, kacang, polong-polongan. Daging merah 1-2 kali seminggu. Anggur secukupnya (opsional). Gula minimal.',
+        'Minyak zaitun, ikan, sayuran, biji-bijian utuh, kacang, polong-polongan. Daging merah 1-2 kali seminggu. Minuman anggur (wine) secukupnya (opsional). Gula minimal.',
     'mediterranean.duration': 'Gaya Hidup',
     'mediterranean.item.0.detail': 'Sumber lemak harian utama',
     'mediterranean.item.0.name': 'Minyak zaitun',
@@ -20924,7 +20924,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 hal yang disyukuri',
     'morning_meditation_10.item.2.name': '2 menit',
     'morning_meditation_10.rationale':
-        'Pikiran reaktif berkurang sepanjang hari, tindakan berniat meningkat. Tim Ferriss: "jangan lakukan minimal 5 jam" — cukup 10 menit.',
+        'Pikiran reaktif berkurang sepanjang hari, tindakan berniat meningkat. Tim Ferriss: "jangan lakukan 5 jam atau lebih" — cukup 10 menit.',
     'morning_meditation_10.subtitle': 'Untuk menyiapkan hari',
     'morning_meditation_10.title': 'Meditasi Pagi — 10 menit',
     'morning_pages.citation.0.finding':
@@ -20978,7 +20978,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.rationale':
         'Rutinitas intensif seperti Miracle Morning ditinggalkan oleh ~80% orang setelah 2 minggu. Rutinitas ini maksimal 60 menit, berkelanjutan + mencakup manfaat inti.',
     'morning_routine_60.subtitle': 'Praktis · berkelanjutan',
-    'morning_routine_60.title': 'Rutinitas Pagi — minimal 60 menit',
+    'morning_routine_60.title': 'Rutinitas Pagi — versi ringkas 60 menit',
     'morning_stack.description':
         'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi.',
     'morning_stack.duration': 'Sesuai rencana Anda sendiri',
@@ -21188,7 +21188,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.subtitle': 'Vegan/vegetarian · etika + kesehatan',
     'plant_based.title': 'Berbasis Tumbuhan',
     'plant_variety_30.citation.0.finding':
-        'n>10000: yang makan minimal 30 spesies tumbuhan seminggu menunjukkan keragaman alfa jauh lebih tinggi daripada yang makan ≤10 spesies.',
+        'n>10.000: yang makan minimal 30 spesies tumbuhan seminggu menunjukkan keragaman alfa yang secara signifikan lebih tinggi daripada yang makan ≤10 spesies.',
     'plant_variety_30.description':
         'Upayakan minimal 30 spesies tumbuhan berbeda seminggu (sayuran, buah, polong, biji-bijian utuh, kacang, biji, herba, dan rempah dihitung TERPISAH). Bahkan naik dari 10 menjadi 20 berkaitan dengan keragaman mikrobioma.',
     'plant_variety_30.duration': 'Mingguan',
@@ -21311,7 +21311,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'savings_reminder.citation.0.finding':
         'RCT lapangan di tiga negara: pengingat meningkatkan tabungan; pengingat khusus target ~2× lebih efektif daripada yang umum.',
     'savings_reminder.citation.1.finding':
-        'RCT SMS nasional Kolombia: pengingat pesan teks meningkatkan setoran secara bertahan pada anak muda selama 8 bulan.',
+        'RCT SMS nasional Kolombia: pengingat pesan teks meningkatkan setoran secara berkelanjutan pada anak muda selama 8 bulan.',
     'savings_reminder.description':
         'Atur pengingat mingguan tetap: ingat TARGET tabungan minggu itu dengan namanya (mis. "liburan", "dana darurat") dan, jika memungkinkan, lakukan transfer kecil saat itu juga. Gunakan pengingat yang menyertakan NAMA target, bukan "menabung" yang umum.',
     'savings_reminder.duration': 'Mingguan',
@@ -21409,18 +21409,18 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Jadwal perawatan standar yang mengikuti ketentuan garansi produsen. Oli + filter pada 10K, kopling/busi pada 40K, sabuk timing pada 60-80K.',
     'service_generic.duration': 'Jadwal tahunan',
     'service_generic.item.0.detail': 'Oli + filter oli',
-    'service_generic.item.0.name': '10000 km / 1 tahun',
+    'service_generic.item.0.name': '10.000 km / 1 tahun',
     'service_generic.item.0.note':
         'Servis paling sering. Jangan berulang kali melewatkannya.',
     'service_generic.item.1.detail': 'Oli + filter udara + filter kabin',
-    'service_generic.item.1.name': '20000 km / 2 tahun',
+    'service_generic.item.1.name': '20.000 km / 2 tahun',
     'service_generic.item.2.detail': 'Busi + filter bahan bakar + minyak rem',
-    'service_generic.item.2.name': '40000 km',
+    'service_generic.item.2.name': '40.000 km',
     'service_generic.item.3.detail': 'Kit sabuk timing + pompa air',
-    'service_generic.item.3.name': '60000-80000 km',
+    'service_generic.item.3.name': '60.000-80.000 km',
     'service_generic.item.3.note': 'PENTING — kegagalan merusak mesin.',
     'service_generic.item.4.detail': 'Oli transmisi + diferensial',
-    'service_generic.item.4.name': '100000 km',
+    'service_generic.item.4.name': '100.000 km',
     'service_generic.item.5.detail':
         'Tes aki + kampas rem + spooring/balancing',
     'service_generic.item.5.name': 'Setahun sekali',
@@ -21490,7 +21490,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep_alcohol_link.citation.0.finding':
         'Meta-analisis 27 studi: alkohol dosis rendah sekalipun (~≤3 minuman) secara signifikan memperpendek latensi REM dan durasi REM (dosis-respons).',
     'sleep_alcohol_link.description':
-        'Nilai kualitas tidur Anda 0-10 pada pagi setelah setiap malam Anda minum. Bahkan minimal 2 minuman standar menekan tidur REM; temukan ambang pribadi melalui data terkumpul.',
+        'Nilai kualitas tidur Anda 0-10 pada pagi setelah setiap malam Anda minum. Bahkan 2 minuman standar atau lebih menekan tidur REM; temukan ambang pribadi melalui data terkumpul.',
     'sleep_alcohol_link.duration': 'Berkelanjutan',
     'sleep_alcohol_link.evidence.caveat':
         'Skor tidur subjektif mungkin tidak tepat sama dengan polisomnografi. Ambang pribadi sangat bervariasi menurut jenis kelamin, berat badan, jenis, dan waktu minuman.',
@@ -21862,7 +21862,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.1.detail': 'Biarkan paru-paru kosong',
     'wim_hof.item.1.name': 'Embuskan penuh',
     'wim_hof.item.1.note': 'Ukur waktu tahan (stopwatch).',
-    'wim_hof.item.2.detail': '~60-90 detik (berpengalaman minimal 3 menit)',
+    'wim_hof.item.2.detail':
+        '~60-90 detik (yang berpengalaman bisa 3 menit atau lebih)',
     'wim_hof.item.2.name': 'Tahan (sampai ingin bernapas)',
     'wim_hof.item.2.note':
         'Di puncaknya, tarik napas dalam dan tahan 15 detik.',
@@ -24470,7 +24471,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '60_40.evidence.caveat':
         'साक्ष्य RCT नहीं, ऐतिहासिक बैकटेस्ट + पोर्टफ़ोलियो सिद्धांत हैं। "60/40 विविधता देता है, दोनों एक साथ नहीं गिरेंगे" की धारणा 2022 में टूटी: शेयर-बॉन्ड सहसंबंध सकारात्मक हुआ और पोर्टफ़ोलियो 17.5% गिरा। प्रदर्शन ब्याज दरों की स्थिति पर निर्भर है; "हर हालत में सुरक्षित संतुलन" की धारणा बढ़ा-चढ़ाकर है — यह शुरुआती ढाँचा है जिसे उम्र/अवधि/दरों के अनुसार बदलना चाहिए।',
     '60_40.evidence.safety':
-        '2022 ने दिखाया: 60/40 एक साल में 17–25% खो सकता है और शेयर + बॉन्ड एक साथ गिर सकते हैं — "बॉन्ड संतुलन देते हैं" सुरक्षा हमेशा काम नहीं करती। निकट भविष्य में चाहिए पैसा इस पोर्टफ़ोलियो में न रखें; एक देश में बहुत अधिक निवेश से बचें (केवल अमेरिका या केवल BIST)।',
+        '2022 ने दिखाया: 60/40 एक साल में 17–25% खो सकता है और शेयर + बॉन्ड एक साथ गिर सकते हैं — "बॉन्ड संतुलन देते हैं" वाली सुरक्षा हमेशा काम नहीं करती। जिस पैसे की निकट भविष्य में ज़रूरत हो, उसे इस पोर्टफ़ोलियो में न रखें; एक देश में बहुत अधिक निवेश से बचें (केवल अमेरिका या केवल BIST)।',
     '60_40.item.0.detail': 'इंडेक्स फ़ंड (BIST + वैश्विक)',
     '60_40.item.0.name': '60% शेयर',
     '60_40.item.1.detail': 'सरकारी + कॉर्पोरेट',
@@ -24660,7 +24661,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'animedoro.subtitle': 'छात्रों के लिए प्रेरणा प्रोटोकॉल',
     'animedoro.title': 'Animedoro — पुरस्कार आधारित',
     'atomic_habits.citation.0.finding':
-        'दिनचर्या और समय, दोनों से जुड़े संकेतों ने स्वचालित आदत बढ़ाई; नियमित दोहराव सबसे मज़बूत पूर्वानुमान था।',
+        'दिनचर्या और समय, दोनों से जुड़े संकेतों ने स्वचालित आदत बढ़ाई; नियमित दोहराव सबसे मज़बूत पूर्वसूचक था।',
     'atomic_habits.citation.1.finding':
         'संदर्भ-क्रिया संबंध दोहराव से सीखे जाते हैं; व्यवहार धीरे-धीरे सचेत नियंत्रण से अलग होता है।',
     'atomic_habits.description':
@@ -24712,7 +24713,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सबसे अधिक ब्याज वाले ऋण से शुरू करें। स्नोबॉल जैसा, लेकिन राशि के बजाय ब्याज दर पर आधारित। कुल ब्याज बकाया राशि, दरों, शुल्क और चुकौती पर निर्भर है।',
     'avalanche.duration': '12–48 महीने',
     'avalanche.evidence.caveat':
-        'अवलांच (अधिकतम ब्याज पहले) में गणितीय रूप से सबसे कम ब्याज लगता है, लेकिन लोग स्वाभाविक रूप से ऐसा नहीं करते; सबसे अधिक ब्याज वाला ऋण बहुत बड़ा हो तो प्रेरणा के लिए स्नोबॉल अधिक टिकाऊ हो सकता है। दोनों में से किसी एक पर ध्यान देना, बिखरे प्रयास से बेहतर है।',
+        'एवलांच (अधिकतम ब्याज पहले) में गणितीय रूप से सबसे कम ब्याज लगता है, लेकिन लोग स्वाभाविक रूप से ऐसा नहीं करते; सबसे अधिक ब्याज वाला ऋण बहुत बड़ा हो तो प्रेरणा के लिए स्नोबॉल अधिक टिकाऊ हो सकता है। दोनों में से किसी एक पर ध्यान देना, बिखरे प्रयास से बेहतर है।',
     'avalanche.item.0.detail': 'सबसे अधिक ब्याज ऊपर',
     'avalanche.item.0.name': '1. ऋणों को ब्याज के अनुसार क्रम दें',
     'avalanche.item.1.detail': 'सारा अतिरिक्त पैसा वहाँ दें',
@@ -24723,7 +24724,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'avalanche.rationale':
         'गणित के अनुसार: सबसे महँगा ऋण पहले चुकाएँ। 25% पर 5 साल की क्रेडिट-कार्ड देयता बनाम 10% पर 1 साल का ऋण → पहले कार्ड। ब्याज की बचत बकाया राशि, दरों, शुल्क और चुकौती पर निर्भर है।',
     'avalanche.subtitle': 'गणितीय रूप से सर्वोत्तम',
-    'avalanche.title': 'अवलांच',
+    'avalanche.title': 'एवलांच',
     'barista_fire.citation.0.finding':
         'अंशकालिक आय का पुल पोर्टफ़ोलियो गिरने पर तल पर बहुत से शेयर बेचने को घटाता है (प्रतिफल के क्रम का जोखिम) — वित्तीय अर्थशास्त्र से उचित।',
     'barista_fire.citation.1.finding':
@@ -24783,7 +24784,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.evidence.caveat':
         'अकेले असर छोटा है; सबसे मज़बूत साक्ष्य MBSR/MBCT कार्यक्रमों में इस्तेमाल के हैं।',
     'body_scan.evidence.safety':
-        'वियोजन विकार या खानपान विकार का इतिहास वाले विशेषज्ञ की निगरानी में आगे बढ़ें।',
+        'वियोजन विकार वाले या खानपान विकार के इतिहास वाले लोग विशेषज्ञ की निगरानी में आगे बढ़ें।',
     'body_scan.item.0.detail': 'पीठ के बल, बाँहें खुली',
     'body_scan.item.0.name': 'लेटने की स्थिति',
     'body_scan.item.1.detail': 'हर हिस्सा 30–60 सेकंड',
@@ -25342,7 +25343,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '30 दिन पहले शुरू करें। दिन 1–15: सामग्री पढ़ें। दिन 16–25: सक्रिय दोहराव + अभ्यास प्रश्न। दिन 26–30: मॉक परीक्षा + कमज़ोर हिस्से।',
     'exam_prep_30.duration': '30 दिन',
     'exam_prep_30.evidence.caveat':
-        'योजना दो सबसे मज़बूत साक्ष्य वाली तकनीकें (अंतराल दोहराव + सक्रिय स्मरण) मिश्रित अभ्यास के साथ जोड़ती है; "रटना" भूलना लाता है, सीख नहीं। नींद और आराम योजना का अभिन्न हिस्सा हैं।',
+        'योजना दो सबसे मज़बूत साक्ष्य वाली तकनीकें (अंतराल दोहराव + सक्रिय स्मरण) मिश्रित अभ्यास के साथ जोड़ती है; "रटने" से भूलना बढ़ता है, सीखना नहीं। नींद और आराम योजना का अभिन्न हिस्सा हैं।',
     'exam_prep_30.item.0.detail': 'सामग्री पढ़ें · 4–6 घंटे/दिन',
     'exam_prep_30.item.0.name': 'चरण 1: दिन 1–15',
     'exam_prep_30.item.0.note': 'Feynman + सक्रिय स्मरण। Anki कार्ड बनाएँ।',
@@ -25356,7 +25357,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'exam_prep_30.item.3.name': 'दिन 30',
     'exam_prep_30.item.3.note': 'नए विषय नहीं। केवल आत्मविश्वास पक्का करें।',
     'exam_prep_30.rationale':
-        'रटना भूलने लाता है, सीख नहीं। 30 दिन की योजना में अंतराल दोहराव + सक्रिय स्मरण + मिश्रित अभ्यास हैं। नींद और आराम ज़रूरी।',
+        'रटने से भूलना बढ़ता है, सीखना नहीं। 30 दिन की योजना में अंतराल दोहराव + सक्रिय स्मरण + मिश्रित अभ्यास हैं। नींद और आराम ज़रूरी।',
     'exam_prep_30.subtitle': 'व्यवस्थित रणनीति',
     'exam_prep_30.title': 'परीक्षा की तैयारी — 30 दिन',
     'expense_journal.citation.0.finding':
@@ -25386,7 +25387,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'रोज़ किण्वित भोजन के 1–6 हिस्से खाएँ (दही, केफ़िर, किमची, खट्टी गोभी, कोम्बुचा)। एक उत्पाद अधिक खाने से विविधता अधिक महत्वपूर्ण है।',
     'fermented_foods.duration': 'दैनिक',
     'fermented_foods.evidence.caveat':
-        'मुख्य RCT छोटा है (हर समूह में 18) और बड़ा दोहराव अभी पुष्टि नहीं कर पाया। "किण्वित" लिखे उत्पादों में जीवित सूक्ष्मजीव न हों (पाश्चुरीकृत कोम्बुचा, गर्म किए अचार)। निजी प्रतिक्रियाएँ बहुत बदलती हैं।',
+        'मुख्य RCT छोटा है (हर समूह में 18) और बड़ा दोहराव अभी पुष्टि नहीं कर पाया। "किण्वित" लिखे उत्पादों में शायद जीवित सूक्ष्मजीव न हों (पाश्चुरीकृत कोम्बुचा, गर्म किए अचार)। निजी प्रतिक्रियाएँ बहुत बदलती हैं।',
     'fermented_foods.evidence.safety':
         'कमज़ोर प्रतिरक्षा वाले (प्रत्यारोपण, कीमोथेरेपी, उन्नत HIV) बिना पाश्चुरीकृत किण्वित उत्पादों से बचें (रक्त में जीवाणु/कवक संक्रमण)। SIBO में कोम्बुचा/यीस्ट किण्वन और हिस्टामीन असहिष्णुता में अधिक हिस्टामीन उत्पाद लक्षण पैदा कर सकते हैं।',
     'fermented_foods.item.0.detail': 'मिश्रण, एक प्रकार नहीं',
@@ -25449,7 +25450,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'flowmodoro.citation.1.finding':
         'छोटे/कम बार विराम ध्यान बनाए रखते हैं (निष्क्रियता-पुनर्सक्रियण) — विराम के लाभ का प्रायोगिक समर्थन।',
     'flowmodoro.description':
-        'Pomodoro का लचीला रूप। टाइमर नहीं — प्रवाह तक काम करें। स्वाभाविक निकलने पर 5–15 मिनट विराम।',
+        'Pomodoro का लचीला रूप। टाइमर इस्तेमाल न करें — जब तक प्रवाह बना रहे, काम करें। प्रवाह स्वाभाविक रूप से टूटने पर 5–15 मिनट विराम लें।',
     'flowmodoro.duration': 'लचीला (प्रवाह की अवधि पर निर्भर)',
     'flowmodoro.evidence.caveat':
         'Flowmodoro, Pomodoro का प्रवाह-संवेदनशील रूप है (प्रवाह टूटने तक काम, फिर विराम)। इसे सीधे जाँचने वाला सहकर्मी-समीक्षित RCT नहीं। दोनों घटकों (प्रवाह + विराम से ध्यान वापसी) का अलग आधार है, पूरे की नियंत्रित प्रभावशीलता नहीं जाँची गई। लोकप्रिय ब्लॉग दावों को वैज्ञानिक साक्ष्य न मानें।',
@@ -25516,7 +25517,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'मुख्य असर सकारात्मक भावना पर है; अवसाद के लिए अकेले पर्याप्त नहीं।',
     'gratitude_3.evidence.safety':
         'तीव्र शोक, सक्रिय आघात या गंभीर अवसाद में ज़बरदस्ती कृतज्ञता भावनाएँ दबा सकती है; ऐसे समय चिकित्सकीय सहयोग सुझाया जाता है।',
-    'gratitude_3.item.0.detail': 'आज आपको मुस्कुराने वाला क्षण',
+    'gratitude_3.item.0.detail': 'वह क्षण जिससे आज आपके चेहरे पर मुस्कान आई',
     'gratitude_3.item.0.name': '1. छोटा क्षण',
     'gratitude_3.item.0.note': 'खास विवरण — भावना, आवाज़, दृश्य।',
     'gratitude_3.item.1.detail': 'व्यक्ति और उसका प्रभाव',
@@ -25562,14 +25563,14 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सबसे आम IF प्रोटोकॉल। आमतौर पर खाने का समय 13:00–21:00। नाश्ता छोड़ें, दोपहर से शुरू करें। सुबह केवल पानी/कॉफ़ी/चाय।',
     'intermittent_fasting.duration': 'जीवनशैली',
     'intermittent_fasting.evidence.caveat':
-        'लाभ का बड़ा हिस्सा कैलोरी घटाने से हो सकता है (Chang 2024); HbA1c पर असर न हो। 12 महीने से आगे सुरक्षा डेटा सीमित।',
+        'लाभ का बड़ा हिस्सा कैलोरी घटाने से हो सकता है (Chang 2024); HbA1c पर शायद कोई असर न हो। 12 महीने से आगे सुरक्षा डेटा सीमित।',
     'intermittent_fasting.evidence.safety':
         'गर्भावस्था/स्तनपान में निषिद्ध। इंसुलिन या सल्फ़ोनिलयूरिया लेने वाले मधुमेह रोगियों में गंभीर हाइपोग्लाइसीमिया जोखिम (दवा का समय चिकित्सकीय निगरानी में)। खानपान विकार के इतिहास में जोखिम बढ़ता है; बच्चों/किशोरों के लिए नहीं सुझाया जाता।',
     'intermittent_fasting.item.0.detail': 'उपवास (पानी, कॉफ़ी, चाय ठीक)',
     'intermittent_fasting.item.0.name': '21:00 – 13:00',
     'intermittent_fasting.item.1.detail': 'पहला भोजन — बड़ा + प्रोटीन प्रधान',
     'intermittent_fasting.item.1.name': '13:00',
-    'intermittent_fasting.item.2.detail': 'नाश्ता या व्यायाम',
+    'intermittent_fasting.item.2.detail': 'हल्का अल्पाहार या व्यायाम',
     'intermittent_fasting.item.2.name': '17:00',
     'intermittent_fasting.item.3.detail': 'अंतिम भोजन — कार्बोहाइड्रेट प्रधान',
     'intermittent_fasting.item.3.name': '20:30',
@@ -25827,7 +25828,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'miracle_morning.subtitle': 'Hal Elrod · 60 मिनट की सुबह की दिनचर्या',
     'miracle_morning.title': 'Miracle Morning (SAVERS)',
     'morning_meditation_10.citation.0.finding':
-        'अभ्यास की आवृत्ति लाभ का लगभग 2× अधिक मज़बूत पूर्वानुमान है, सत्र की अवधि से।',
+        'सत्र की अवधि की तुलना में अभ्यास की आवृत्ति लाभ का लगभग 2× अधिक मज़बूत पूर्वसूचक है।',
     'morning_meditation_10.description':
         'बिस्तर से उठते ही 10 मिनट। 5 मिनट साँस की जागरूकता + 3 मिनट दैनिक संकल्प + 2 मिनट कृतज्ञता।',
     'morning_meditation_10.duration': '10 मिनट',
@@ -25870,12 +25871,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_routine_60.citation.0.finding':
         'सुबह की तेज़ रोशनी से जागने पर कॉर्टिसोल प्रतिक्रिया >50% बढ़ी; दोपहर में उतनी ही रोशनी का असर नहीं हुआ।',
     'morning_routine_60.citation.1.finding':
-        'खुद चुने लक्ष्य और जैविक दिनचर्या से मेल खाता समय अधिक मज़बूत आदतें बनाए (n=317)।',
+        'खुद चुने लक्ष्यों और जैविक दिनचर्या से मेल खाते समय से अधिक मज़बूत आदतें बनीं (n=317)।',
     'morning_routine_60.description':
         'असाधारण कठिन दिनचर्याओं का विकल्प। 60 मिनट में शरीर + मन + योजना। कामकाज के दिनों में निभाने योग्य।',
     'morning_routine_60.duration': 'निरंतर',
     'morning_routine_60.evidence.caveat':
-        'सुबह की रोशनी के जैविक घड़ी वाले तंत्र का समर्थन मज़बूत है; लेकिन "कितने मिनट" जैसे सटीक निर्देश मज़बूत RCT से नहीं जाँचे गए। पाली में काम करने वालों के लिए सुबह पर ज़ोर व्यावहारिक न हो।',
+        'सुबह की रोशनी के जैविक घड़ी वाले तंत्र का समर्थन मज़बूत है; लेकिन "कितने मिनट" जैसे सटीक निर्देश मज़बूत RCT से नहीं जाँचे गए। पाली में काम करने वालों के लिए सुबह पर ज़ोर शायद व्यावहारिक न हो।',
     'morning_routine_60.item.0.detail':
         'अलार्म कमरे के दूसरी ओर — उठने के लिए चलना पड़े',
     'morning_routine_60.item.0.name': '06:30 जागें',
@@ -25997,7 +25998,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'वेतन आते ही पहले 20% अपने आप बचत खाते में भेजें। बाकी राशि में जीवन चलाएँ। स्वचालन से नियमित बचत में मदद मिल सकती है; खर्च के फ़ैसले फिर भी मायने रखते हैं।',
     'pay_yourself_first.duration': 'निरंतर',
     'pay_yourself_first.evidence.caveat':
-        'कारण संबंधी साक्ष्य (DOL/CLEAR) कम गुणवत्ता के हैं — एक नियोक्ता, कोई यादृच्छिक नियंत्रण समूह नहीं। स्वचालन व्यवहारिक रूप से मज़बूत है, लेकिन संख्यात्मक असर संदर्भ पर निर्भर है।',
+        'कारण संबंधी साक्ष्य (DOL/CLEAR) कम गुणवत्ता के हैं — एक नियोक्ता, कोई यादृच्छिक नियंत्रण समूह नहीं। स्वचालन व्यवहार के स्तर पर मज़बूत है, लेकिन संख्यात्मक असर संदर्भ पर निर्भर है।',
     'pay_yourself_first.evidence.safety':
         'अधिक ब्याज वाला ऋण हो तो पहले ऋण-बचत का गणित देखें — ऋण का ब्याज बचत के प्रतिफल से अधिक हो तो ऋण को प्राथमिकता दें।',
     'pay_yourself_first.item.0.detail': 'अपने आप 20% बचत खाते में',
@@ -26033,7 +26034,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': 'रोज़ 1.2–1.6 g/kg प्रोटीन',
     'perimenopause_resistance.item.3.name': 'समर्थन',
     'perimenopause_resistance.item.4.detail':
-        'ऑस्टियोपोरोसिस/जोड़ समस्या में कम तीव्रता से शुरू करें। बिना निदान ऑस्टियोपोरोसिस या हड्डी नाज़ुकता के संदेह में ≥70% 1RM से पहले DEXA जाँच लें। अनियंत्रित उच्च रक्तचाप/CVD में चिकित्सा निगरानी में कार्यक्रम बदलें।',
+        'ऑस्टियोपोरोसिस/जोड़ों की समस्या में कम तीव्रता से शुरू करें। बिना निदान वाले ऑस्टियोपोरोसिस या हड्डियों की नाज़ुकता के संदेह में ≥70% 1RM शुरू करने से पहले DEXA जाँच कराएँ। अनियंत्रित उच्च रक्तचाप/CVD में कार्यक्रम को चिकित्सकीय निगरानी में ही बदलना ज़रूरी है।',
     'perimenopause_resistance.item.4.name': 'सावधानी',
     'perimenopause_resistance.rationale': 'आप भार धीरे-धीरे बढ़ाते हैं।',
     'perimenopause_resistance.subtitle':
@@ -26101,7 +26102,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.subtitle': 'वीगन/शाकाहारी · नैतिकता + स्वास्थ्य',
     'plant_based.title': 'वनस्पति-आधारित',
     'plant_variety_30.citation.0.finding':
-        'n>10,000: सप्ताह में 30 या अधिक वनस्पति प्रजातियाँ खाने वालों में ≤10 खाने वालों से अल्फ़ा विविधता महत्वपूर्ण अधिक थी।',
+        'n>10,000: सप्ताह में 30 या अधिक वनस्पति प्रजातियाँ खाने वालों में ≤10 खाने वालों की तुलना में अल्फ़ा विविधता महत्वपूर्ण रूप से अधिक थी।',
     'plant_variety_30.description':
         'सप्ताह में 30 या अधिक अलग वनस्पति प्रजातियाँ खाने का लक्ष्य रखें (सब्ज़ी, फल, दालें, साबुत अनाज, मेवे, बीज, जड़ी-बूटियाँ और मसाले अलग गिने जाते हैं)। 10 से 20 जाना भी सूक्ष्मजीव विविधता से जुड़ा है।',
     'plant_variety_30.duration': 'साप्ताहिक',
@@ -26262,7 +26263,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'self_spending_rule.rationale':
         '29 अध्ययनों के एक मेटा-विश्लेषण में वित्तीय आत्मनियंत्रण रणनीतियों के साथ खर्च कम होने या बचत बढ़ने की बात सामने आई (d=0.57)। खुद बनाए नियम बेहतर काम करते हैं, इस बात के प्रमाण सीमित हैं; रोज़मर्रा के बजट पर असर अलग-अलग होता है।',
     'self_spending_rule.subtitle': 'खुद लिखा हुआ नियम · d=0.57',
-    'self_spending_rule.title': 'खर्च पर अपना रोक लगाने का नियम',
+    'self_spending_rule.title': 'खर्च पर रोक लगाने का अपना नियम',
     'service_diesel.description':
         'डीज़ल इंजन का रखरखाव। DPF पुनर्जनन महत्वपूर्ण, नियमित EGR सफ़ाई। 20K पर ईंधन फ़िल्टर। शहर में अधिक चलाना = समस्या का अधिक जोखिम।',
     'service_diesel.duration': 'सालाना कार्यक्रम',
@@ -26361,7 +26362,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'shopping_list_first.subtitle': 'बिना सोचे की गई खरीद कम करें',
     'shopping_list_first.title': 'पहले सूची, फिर खरीदारी',
     'sit_stand_desk.description':
-        'बैठने-खड़े होने वाली मेज़ सक्रिय रूप से इस्तेमाल करके रोज़ बैठना लगभग 68–88 मिनट घटाएँ। मेज़ से लाभ के लिए व्यवहारिक अनुस्मारक जोड़ें।',
+        'बैठने-खड़े होने वाली मेज़ सक्रिय रूप से इस्तेमाल करके रोज़ बैठना लगभग 68–88 मिनट घटाएँ। मेज़ से लाभ के लिए व्यवहार से जुड़े अनुस्मारक जोड़ें।',
     'sit_stand_desk.duration': 'निरंतर',
     'sit_stand_desk.item.0.detail': 'दिन भर बदलते रहें',
     'sit_stand_desk.item.0.name': 'बैठने और खड़े होने को बदलें',
@@ -26401,15 +26402,15 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sleep_alcohol_link.citation.0.finding':
         '27 अध्ययनों का मेटा-विश्लेषण: कम मात्रा की शराब (लगभग ≤3 पेय) ने भी REM विलंब और अवधि महत्वपूर्ण रूप से घटाई (मात्रा-प्रतिक्रिया)।',
     'sleep_alcohol_link.description':
-        'हर शराब पीने वाली रात के अगले दिन सुबह नींद की गुणवत्ता 0–10 पर दें। 2 या अधिक मानक पेय भी REM नींद घटाते हैं; जमा डेटा से अपनी सीमा खोजें।',
+        'हर शराब पीने वाली रात के अगले दिन सुबह नींद की गुणवत्ता को 0–10 में अंक दें। 2 या अधिक मानक पेय भी REM नींद घटाते हैं; जमा डेटा से अपनी सीमा खोजें।',
     'sleep_alcohol_link.duration': 'निरंतर',
     'sleep_alcohol_link.evidence.caveat':
-        'निजी नींद स्कोर पॉलीसोमनोग्राफ़ी से ठीक मेल न खाए। निजी सीमा लिंग, वज़न, पेय के प्रकार और समय से बहुत बदलती है।',
+        'नींद का निजी स्कोर शायद पॉलीसोमनोग्राफ़ी से ठीक मेल न खाए। निजी सीमा लिंग, वज़न, पेय के प्रकार और समय से बहुत बदलती है।',
     'sleep_alcohol_link.evidence.safety':
         'नींद की समस्याओं के कई कारक हैं; संबंध मिलने पर एपनिया/बेचैनी जैसे कारण जाँचने चाहिए। यकृत रोग/AUD का संदेह हो तो चिकित्सक से सलाह लें।',
     'sleep_alcohol_link.item.0.detail': 'कितने मानक पेय',
     'sleep_alcohol_link.item.0.name': 'शराब पीने वाली रात चिह्नित करें',
-    'sleep_alcohol_link.item.1.detail': 'गुणवत्ता 0–10 पर दें',
+    'sleep_alcohol_link.item.1.detail': 'गुणवत्ता को 0–10 में अंक दें',
     'sleep_alcohol_link.item.1.name': 'अगले दिन की नींद',
     'sleep_alcohol_link.item.2.detail': 'जमा डेटा से पैटर्न निकालें',
     'sleep_alcohol_link.item.2.name': 'अपनी सीमा देखें',
@@ -26450,7 +26451,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सबसे छोटे ऋण से शुरू करके उसे जल्दी चुकाएँ। फिर अगले पर ध्यान दें। ब्याज दर के बजाय राशि देखें।',
     'snowball.duration': '6–36 महीने',
     'snowball.evidence.caveat':
-        'किसी RCT ने सीधे स्नोबॉल बनाम अवलांच को यादृच्छिक रूप से नहीं बाँटा; मनोवैज्ञानिक लाभ को प्रेरणा अध्ययनों का समर्थन है, लंबे समय में ऋण-मुक्त होने के नतीजे का नहीं। ब्याज दरें पास हों तो व्यावहारिक अंतर न्यूनतम है।',
+        'किसी RCT ने सीधे स्नोबॉल बनाम एवलांच को यादृच्छिक रूप से नहीं बाँटा; मनोवैज्ञानिक लाभ को प्रेरणा अध्ययनों का समर्थन है, लंबे समय में ऋण-मुक्त होने के नतीजे का नहीं। ब्याज दरें पास हों तो व्यावहारिक अंतर न्यूनतम है।',
     'snowball.item.0.detail': 'राशि + ब्याज दर + न्यूनतम भुगतान',
     'snowball.item.0.name': '1. सभी ऋणों की सूची बनाएँ',
     'snowball.item.1.detail': 'अन्य पर केवल न्यूनतम भुगतान',
@@ -26487,7 +26488,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'spaced_repetition.item.5.detail': 'पाँचवाँ दोहराव (लंबी अवधि)',
     'spaced_repetition.item.5.name': 'दिन 55',
     'spaced_repetition.rationale':
-        'Ebbinghaus भूलने का वक्र (1885): जानकारी घातीय दर से भूलती है। अंतराल देकर दोहराव = दीर्घकालिक याददाश्त में जाना। मेडिकल छात्रों में सबसे आम तरीका (>80% USMLE छात्र)।',
+        'Ebbinghaus भूलने का वक्र (1885): जानकारी घातीय दर से भुलाई जाती है। अंतराल देकर दोहराव = दीर्घकालिक याददाश्त में जाना। मेडिकल छात्रों में सबसे आम तरीका (>80% USMLE छात्र)।',
     'spaced_repetition.subtitle': 'Anki/SuperMemo एल्गोरिदम',
     'spaced_repetition.title': 'अंतराल देकर दोहराव',
     'stoic_evening.citation.0.finding':
@@ -26586,7 +26587,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'three_fund.evidence.caveat':
         '"कम लागत वाला निष्क्रिय इंडेक्स निवेश बेहतर है" के साक्ष्य मज़बूत हैं (RCT नहीं, लेकिन दशकों का SPIVA डेटा)। फिर भी तीन फ़ंडों के सटीक अनुपात सर्वोत्तम नहीं, बस एक उचित प्रारंभिक विकल्प हैं — आदर्श आवंटन उम्र/जोखिम/मुद्रा पर निर्भर है। SPIVA यह नहीं कहता "इंडेक्स अधिक कमाता है"; यह कहता है "अधिकतर सक्रिय फ़ंड बेंचमार्क को नहीं हरा पाते"। अपेक्षा कम लागत में बाज़ार का प्रतिफल पाना है, उससे अधिक नहीं।',
     'three_fund.evidence.safety':
-        'पिछला प्रतिफल भविष्य की गारंटी नहीं है; गिरावट में गंभीर अस्थायी नुकसान (-30%/-50%) हो सकता है और घबराहट में बेचना उसे स्थायी बनाता है। Türkiye में: अधिक महँगाई, TL का अवमूल्यन, स्थानीय फ़ंड/ETF के ऊँचे खर्च अनुपात (TER) और मुद्रा/स्रोत पर कर के नियम देखें — अधिक कमीशन/कर "कम लागत" का लाभ मिटा सकते हैं।',
+        'पिछला प्रतिफल भविष्य की गारंटी नहीं है; गिरावट में गंभीर अस्थायी नुकसान (-30%/-50%) हो सकता है और घबराहट में बेचना उसे स्थायी बनाता है। तुर्किये में: अधिक महँगाई, TL का अवमूल्यन, स्थानीय फ़ंड/ETF के ऊँचे खर्च अनुपात (TER) और मुद्रा/स्रोत पर कर के नियम देखें — अधिक कमीशन/कर "कम लागत" का लाभ मिटा सकते हैं।',
     'three_fund.item.0.detail': 'BIST 100 इंडेक्स फ़ंड',
     'three_fund.item.0.name': '60% घरेलू',
     'three_fund.item.1.detail': 'MSCI World या S&P 500 ETF',
@@ -26760,7 +26761,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.evidence.caveat':
         'साक्ष्य कुछ RCT और छोटे नमूनों तक सीमित हैं (Grade B); 11 में केवल 1 अध्ययन में महिलाएँ थीं। तनाव में कमी तुरंत नहीं, लगभग 12 घंटे बाद स्पष्ट होती है।',
     'wim_hof.evidence.safety':
-        'गंभीर: अति-श्वसन (Wim Hof सहित) कभी पानी में या पास न करें — बेहोशी और डूबने का जोखिम (कम से कम 32 मृत्यु रिपोर्ट)। अनियंत्रित उच्च रक्तचाप, हृदय लय की समस्या, गर्भावस्था और Raynaud\'s में चिकित्सकीय निगरानी चाहिए।',
+        'गंभीर: अति-श्वसन (Wim Hof सहित) पानी में या उसके पास कभी न करें — बेहोशी और डूबने का जोखिम (कम से कम 32 मृत्यु रिपोर्ट)। अनियंत्रित उच्च रक्तचाप, हृदय लय की समस्या, गर्भावस्था और रेनॉड रोग में चिकित्सकीय निगरानी चाहिए।',
     'wim_hof.item.0.detail': 'गहरी साँस लें, हल्के छोड़ें',
     'wim_hof.item.0.name': 'चक्र 1: 30 तेज़ साँसें',
     'wim_hof.item.0.note': 'अति-श्वसन — चक्कर आना सामान्य।',
@@ -26773,7 +26774,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'वही प्रोटोकॉल',
     'wim_hof.item.3.name': 'चक्र 2–4',
     'wim_hof.rationale':
-        'नियंत्रित तनाव → सहनक्षमता। केवल बिस्तर/बैठकर करें — पानी में/गाड़ी चलाते समय निषिद्ध।',
+        'नियंत्रित तनाव → सहनक्षमता। केवल बिस्तर पर/बैठकर करें — पानी में/गाड़ी चलाते समय निषिद्ध।',
     'wim_hof.subtitle': 'तेज़ श्वसन + साँस रोकना',
     'wim_hof.title': 'Wim Hof विधि',
     'winter_prep.description':
@@ -26823,7 +26824,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'zero_based.subtitle': 'YNAB · हर डॉलर का काम तय है',
     'zero_based.title': 'शून्य-आधारित बजट',
     'zone2_cardio.citation.0.finding':
-        '167 स्रोतों की समीक्षा: लाभ सामान्य एरोबिक व्यायाम से; माइटोकॉन्ड्रिया के लिए खास "ज़ोन 2" सर्वोत्तम है, समर्थन नहीं।',
+        '167 स्रोतों की समीक्षा: लाभ सामान्य एरोबिक व्यायाम से है; माइटोकॉन्ड्रिया के लिए खास "ज़ोन 2" के सर्वोत्तम होने का समर्थन नहीं मिलता।',
     'zone2_cardio.description':
         'सप्ताह में 3–5 दिन, 45–90 मिनट तेज़ चलना, साइकिल या हल्की दौड़, बातचीत योग्य गति (अधिकतम हृदय गति का 60–70%)। साप्ताहिक कुल 180–240 मिनट लक्ष्य।',
     'zone2_cardio.duration': '180–240 मिनट/सप्ताह',

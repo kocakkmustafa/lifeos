@@ -7360,7 +7360,7 @@
   "searchHealthRange": "En düşük: {low} · en yüksek: {high}",
   "searchHealthTotal": "Toplam: {value}",
   "searchHealthNote": "Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir.",
-  "crisisLinesCountry": "Bu numaralar, telefonun bulunduğu görünen ülke ({country}) içindir (mobil ağa ya da saat dilimine göre). Başka bir yerdeysen oradaki acil numarayı ara.",
+  "crisisLinesCountry": "Bu numaralar, mobil ağa ya da saat dilimine göre bu telefonun bulunduğu tahmin edilen ülke ({country}) içindir. Başka bir yerdeysen oradaki acil numarayı ara.",
   "imageTextEntry": "Fotoğraftan metin oku",
   "imageTextTitle": "Fotoğraftaki metin",
   "imageTextIntro": "Fotoğraf bu telefonda okunur. Hiçbir yere gönderilmez ve bu ekrandan çıkınca silinir. Metni kendin gönderene kadar hiçbir şey kaydedilmez.",

@@ -3,5 +3,5 @@
 <resources>
     <string name="lifeos_tell_widget_label">Cerita</string>
     <string name="lifeos_tell_widget_name">LifeOS Cerita</string>
-    <string name="lifeos_tell_widget_description">Buka LifeOS dengan mikrofon untuk menceritakan harimu.</string>
+    <string name="lifeos_tell_widget_description">Buka LifeOS dengan mikrofon untuk menceritakan hari Anda.</string>
 </resources>

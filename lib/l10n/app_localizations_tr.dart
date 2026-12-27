@@ -18761,7 +18761,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Bu numaralar, telefonun bulunduğu görünen ülke ($country) içindir (mobil ağa ya da saat dilimine göre). Başka bir yerdeysen oradaki acil numarayı ara.';
+    return 'Bu numaralar, mobil ağa ya da saat dilimine göre bu telefonun bulunduğu tahmin edilen ülke ($country) içindir. Başka bir yerdeysen oradaki acil numarayı ara.';
   }
 
   @override
