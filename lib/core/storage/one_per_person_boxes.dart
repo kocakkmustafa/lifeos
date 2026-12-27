@@ -49,6 +49,15 @@ abstract final class OnePerPersonBoxes {
     );
   }
 
+  /// One that is on the disk and did not open may still hold an entry of
+  /// whoever is erased: the erase must not count as done.
+  static Future<bool> anyUnread() async {
+    for (final name in names) {
+      if (!Hive.isBoxOpen(name) && await Hive.boxExists(name)) return true;
+    }
+    return false;
+  }
+
   /// An entry of an account other than [scope]? The guest area does not count:
   /// its records are asked for where they are. A box on the disk that is not
   /// open counts as "yes".

@@ -824,6 +824,25 @@ void main() {
       }
     });
 
+    test('a list of the restore that does not open: the deletion does not '
+        'count as done', () async {
+      await seedOwn();
+      const name = HiveService.restoreIntentBoxName;
+      await Hive.box<Map>(name).close();
+      final file = File('${dir.path}/$name.hive');
+      final whole = file.readAsBytesSync();
+      file.writeAsBytesSync(List.generate(64, (i) => (i * 37 + 5) % 256));
+      final backup = seedBackup();
+      await expectLater(delete(), throwsA(isA<HiveWipeIncomplete>()));
+      expect(backup.existsSync(), isTrue);
+      expect(await FailureJournal.getWipeState(), isNot('completed'));
+      // Readable again: the retry erases the rest.
+      file.writeAsBytesSync(whole);
+      await AccountErasureUi.state.value.retry!();
+      expect(AccountErasureUi.state.value.failed, isFalse);
+      expect(File('${dir.path}/$name.hive').existsSync(), isFalse);
+    });
+
     test('the guest area has only an old record: it stays', () async {
       await seedOwn();
       final box = await open(FinanceRepository.assetsBoxName);
