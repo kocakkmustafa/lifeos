@@ -191,7 +191,7 @@ class _TodayCard extends ConsumerWidget {
           for (var i = 0; i < rows.length; i++)
             LifeRow(
               key: ValueKey('education-study-${rows[i].id}'),
-              title: names[rows[i].courseId] ?? rows[i].courseId,
+              title: s.eduSessionName(names[rows[i].courseId]),
               trailing: _eduValue(
                 context,
                 s.eduDuration(rows[i].minutesStudied),

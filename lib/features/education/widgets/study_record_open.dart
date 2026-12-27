@@ -31,7 +31,7 @@ Future<void> openStudyLog(
   return openSavedRecord(
     context,
     SavedRecordActions(
-      title: [?course, s.eduDuration(minutes)].join(' · '),
+      title: '${s.eduSessionName(course)} · ${s.eduDuration(minutes)}',
       value: minutes.toDouble(),
       unit: s.minUnit,
       correct: course == null ? null : (to) => change.correct(id, to),
@@ -83,10 +83,9 @@ Future<void> openStudyDays(
   }
   bool stale() => !context.mounted || ScopeService.generation != account;
   if (logs.isEmpty || !context.mounted || stale()) return;
-  String name(_Session l) => names[l.course] ?? l.course;
+  final s = LifeStrings.of(context);
   var log = logs.length == 1 ? logs.single : null;
   if (log == null) {
-    final s = LifeStrings.of(context);
     final date = DateFormat.MMMEd(
       Localizations.localeOf(context).toLanguageTag(),
     );
@@ -102,7 +101,7 @@ Future<void> openStudyDays(
             for (final l in logs.reversed)
               LifeRow(
                 key: ValueKey('study-day-log-${l.id}'),
-                title: name(l),
+                title: s.eduSessionName(names[l.course]),
                 subtitle: switch (DateTime.tryParse(l.date)) {
                   final DateTime d => date.format(d),
                   null => null,

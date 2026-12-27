@@ -71,10 +71,15 @@ Object? _json(Object? text) {
 /// steps of a goal, the sentence of a routine): free words, found only while
 /// every area is on. And the title of an education record is its course,
 /// found with the sensitive areas off; a routine or goal the person named is
-/// none, so its name is free words too. Other tables are returned unchanged.
+/// none, so its name is free words too. A study session carries the app's
+/// word for studying. Other tables are returned unchanged.
 Map<String, Object?> oldRowWords(String table, Map<String, Object?> payload) {
   final List<String> inside;
   switch (table) {
+    // A session may stand without its course, and then has no word at all:
+    // it is found by the app's own word for studying.
+    case 'study_daily_logs':
+      return {'metric': 'study', ...payload};
     case 'long_term_goals':
       inside = archiveWords(_json(payload['milestonesJson']));
     case 'routines':
@@ -96,7 +101,9 @@ Map<String, Object?> oldRowWords(String table, Map<String, Object?> payload) {
   };
 }
 
-final RegExp _copied = RegExp('^drift/(routines|long_term_goals)/');
+final RegExp _copied = RegExp(
+  '^drift/(routines|long_term_goals|study_daily_logs)/',
+);
 
 /// [record] as the search reads it: a copy of such an old row like the row
 /// itself, any other record unchanged.

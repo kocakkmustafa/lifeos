@@ -441,7 +441,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
         children: [
           for (var i = 0; i < logs.length; i++)
             LifeRow(
-              title: nameById[logs[i].courseId] ?? logs[i].courseId,
+              title: s.eduSessionName(nameById[logs[i].courseId]),
               trailing: _eduValue(
                 context,
                 s.eduDuration(logs[i].minutesStudied),

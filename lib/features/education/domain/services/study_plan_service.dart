@@ -75,6 +75,7 @@ class WeeklySubjectProgress {
     required this.plannedMinutes,
   });
 
+  /// Boş: kursu silinmiş (ekran `eduSessionName` der).
   final String name;
   final int actualMinutes;
   final int plannedMinutes;
@@ -129,11 +130,11 @@ final weeklyReviewStatsProvider = FutureProvider<WeeklyReviewStats>((
 
   final names = <String>{
     ...actualByName.keys,
-    ...plan.keys.map((id) => nameById[id] ?? id),
+    ...plan.keys.map((id) => nameById[id] ?? ''),
   };
   final plannedByName = <String, int>{};
   plan.forEach((id, mins) {
-    final name = nameById[id] ?? id;
+    final name = nameById[id] ?? '';
     plannedByName[name] = (plannedByName[name] ?? 0) + mins;
   });
 

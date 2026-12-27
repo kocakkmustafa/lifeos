@@ -71,15 +71,16 @@ class CoursesRepository {
     return resolvedId;
   }
 
-  Future<void> softDeleteCourse(String id) async {
-    final now = DateTime.now().toUtc();
-    await _writes.updateCourse(
-      OwnerAtWrite.now(),
-      id,
-      CoursesCompanion(deletedAt: Value(now)),
-      op: WriteOp.delete,
-    );
-  }
+  /// Deletes the course with its sessions and its weekly plan.
+  Future<void> softDeleteCourse(
+    String id, {
+    void Function(String journalId)? onJournal,
+  }) => _writes.deleteCourse(
+    OwnerAtWrite.now(),
+    id,
+    DateTime.now().toUtc(),
+    onJournal: onJournal,
+  );
 }
 
 final coursesRepositoryProvider = Provider<CoursesRepository>((ref) {

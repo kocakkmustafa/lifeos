@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,12 +120,15 @@ void main() {
       final renamed = await container.read(weeklyReviewStatsProvider.future);
       expect(renamed.subjects.single.name, 'After');
       expect((renamed.totalMinutes, renamed.plannedMinutes), (51, 120));
-      await repo.softDeleteCourse(id);
+      // Its course marked deleted without it, as an older app did.
+      await (db.update(db.courses)..where((t) => t.id.equals(id))).write(
+        CoursesCompanion(deletedAt: Value(DateTime.now().toUtc())),
+      );
       container.invalidate(coursesListProvider);
       await container.read(coursesListProvider.future);
       await container.pump();
       final deleted = await container.read(weeklyReviewStatsProvider.future);
-      expect(deleted.subjects.single.name, id);
+      expect(deleted.subjects.single.name, isEmpty);
       expect((deleted.totalMinutes, deleted.plannedMinutes), (51, 120));
       expect((await db.select(db.studyDailyLogs).get()).length, 1);
     },

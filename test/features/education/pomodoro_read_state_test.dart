@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -395,13 +396,17 @@ void main() {
     });
 
     testWidgets(
-      '$language confirmed orphan history preserves actual ID and minutes',
+      '$language confirmed orphan history shows the word for it and its minutes, no id',
       (tester) async {
         final id = await course('Deleted History Subject');
         await logs.logStudy(minutes: 51, courseId: id);
-        await repo.softDeleteCourse(id);
+        // Its course marked deleted without it, as an older app did.
+        await (db.update(db.courses)..where((t) => t.id.equals(id))).write(
+          CoursesCompanion(deletedAt: Value(DateTime.now().toUtc())),
+        );
         final h = await pump(tester, language: language);
-        expect(find.text(id), findsOneWidget);
+        expect(find.text(id), findsNothing);
+        expect(find.text(h.l10n.searchWordStudy), findsOneWidget);
         expect(find.text(_dur(h.l10n, 51)), findsWidgets);
         expect(find.text(_noCourses(h.l10n)), findsOneWidget);
         expect(find.text(h.l10n.educationPomodoroSessionsEmpty), findsNothing);

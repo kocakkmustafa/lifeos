@@ -16,8 +16,9 @@
 /// by the screens' own condition for the signed-in scope
 /// ([OwnedRows.condition]), a child table through its parent; the journal
 /// and the trackers by the keys of the signed-in scope only. Deleted rows,
-/// children of a deleted or archived parent and rows whose erasure began
-/// are left out. A row without a day of its own takes the local day of its
+/// children of a deleted or archived parent (but a study session, which the
+/// screens show without its course too) and rows whose erasure began are
+/// left out. A row without a day of its own takes the local day of its
 /// creation.
 library;
 
@@ -167,6 +168,9 @@ class OldTablesSearchSource implements SearchRecordSource {
       final cond = OwnedRows.condition(table, scope, shown: true);
       final child = OwnedRows.children[table];
       if (child == null) return (cond, const []);
+      // A study session is a record of its own: the screens show it, and
+      // count it, also when its course is gone.
+      if (table == 'study_daily_logs') return (cond, const []);
       // A row of a deleted parent is not shown either.
       return (
         '$cond AND "${child.key}" IN (SELECT "id" FROM "${child.parent}" '
