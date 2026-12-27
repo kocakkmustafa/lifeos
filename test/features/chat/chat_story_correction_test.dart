@@ -233,6 +233,22 @@ void main() {
         ('ar', 'قهوة', 'عدل القهوة إلى 3 دولار', true),
         ('ar', 'قهوة', 'عدل قهوة إلى 3 دولار', true),
         ('hi', 'कॉफी', 'कॉफी को 3 डॉलर में बदलो', true),
+        ('ar', 'قهوة', 'عدل قهوتي إلى 3 دولار', true),
+        ('ar', 'قهوة', 'عدل قهوتنا إلى 3 دولار', true),
+        ('ar', 'إيجار', 'عدل إيجارنا إلى 900 دولار', true),
+        ('ar', 'إيجار', 'عدل إيجارها إلى 900 دولار', true),
+        ('ar', 'قهوة', 'عدل القهوجي إلى 3 دولار', false),
+        ('it', 'gelato', 'cambia i gelati a 3 dollari', true),
+        ('it', 'palestra', 'cambia le palestre a 30 dollari', true),
+        ('it', 'caffè', 'cambia la caffettiera a 30 dollari', false),
+        ('es', 'pan dulce', 'cambia los panes dulces a 3 dólares', true),
+        ('es', 'lápiz', 'cambia los lápices a 3 dólares', true),
+        ('es', 'café', 'cambia la cafetera a 30 dólares', false),
+        ('pt', 'refeição', 'muda as refeições para 3 dólares', true),
+        ('pt', 'viagem', 'muda as viagens para 3 dólares', true),
+        ('pt', 'café', 'muda a cafeteira para 30 dólares', false),
+        // Another language's plural is no ending here.
+        ('en', 'gelato', 'change the gelati to 3 dollars', false),
       ]) {
         expect(fits(app, name, words), same, reason: '$name | $words');
       }
