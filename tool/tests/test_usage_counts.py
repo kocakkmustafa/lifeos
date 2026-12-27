@@ -133,6 +133,9 @@ class UsageCounts(unittest.TestCase):
         db.file(MIGRATION)
         db.sql(f"delete from auth.users where id = '{A}'")
         db.file(CONTRACT)
+        # The retention contract asks for the newest state (a client with its country): the later migrations first.
+        db.migrate(after=KEY)
+        db.file(CONTRACT)
         db.file(RETENTION)
 
 
