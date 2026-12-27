@@ -170,6 +170,18 @@ void main() {
     await expectAll([95], 95);
   });
 
+  test('a record changed since it was shown is left as it is', () async {
+    await tell('markete 85 lira verdim');
+    final id = (await movements()).single.id;
+    await change().correct(id, 90, shown: 85);
+    expect(
+      (await change().correct(id, 95, shown: 85)).change,
+      RecordChange.notDone,
+    );
+    expect((await change().delete(id, shown: 85)).change, RecordChange.notDone);
+    await expectAll([90], 90);
+  });
+
   test('no number, zero or less: nothing is written', () async {
     await tell('markete 85 lira verdim');
     final id = (await movements()).single.id;

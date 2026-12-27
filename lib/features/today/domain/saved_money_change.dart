@@ -65,8 +65,13 @@ class SavedMoneyChange {
   static bool covers(String id, String type) =>
       FinanceSavedMovementStore.covers(id, type);
 
-  Future<RecordChangeAnswer> correct(String id, double amount) =>
-      !amount.isFinite || amount <= 0
+  /// [shown]: the amount the person sees; a record changed since is another
+  /// one than they mean, and is left as it is.
+  Future<RecordChangeAnswer> correct(
+    String id,
+    double amount, {
+    double? shown,
+  }) => !amount.isFinite || amount <= 0
       ? Future.value(const RecordChangeAnswer.notDone())
       : _change(
           id,
@@ -77,13 +82,15 @@ class SavedMoneyChange {
             id: id,
             amount: amount,
           ),
+          shown: shown,
         );
 
-  Future<RecordChangeAnswer> delete(String id) => _change(
+  Future<RecordChangeAnswer> delete(String id, {double? shown}) => _change(
     id,
     (gate, owner, key) =>
         _store.remove(gate, ownerRef: owner.ref, key: key, id: id),
     takesWords: true,
+    shown: shown,
   );
 
   Future<RecordChangeAnswer> _change(
@@ -95,6 +102,7 @@ class SavedMoneyChange {
     )
     write, {
     bool takesWords = false,
+    double? shown,
   }) {
     // The account whose list was tapped, taken before any wait: its key, for
     // a captured owner refuses to be read after a switch.
@@ -109,6 +117,7 @@ class SavedMoneyChange {
         final tx = await _store.standing(owner.ref, id);
         final day = tx == null ? null : DateTime.tryParse(tx.date);
         if (tx == null || day == null || !covers(id, tx.type)) return no;
+        if (shown != null && shown != tx.amount) return no;
         if (await _unfinished(id, owner)) return no;
         final story = takesWords
             ? await storyWordsOf(ref, {?storyRecordIdOfTx(id)})

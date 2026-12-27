@@ -28,10 +28,14 @@ class _Change implements SavedMoneyChange {
   }
 
   @override
-  Future<RecordChangeAnswer> correct(String id, double amount) async =>
-      _answer('correct $id $amount');
+  Future<RecordChangeAnswer> correct(
+    String id,
+    double amount, {
+    double? shown,
+  }) async => _answer('correct $id $amount');
   @override
-  Future<RecordChangeAnswer> delete(String id) async => _answer('delete $id');
+  Future<RecordChangeAnswer> delete(String id, {double? shown}) async =>
+      _answer('delete $id');
   @override
   Future<void> finishPending() async {}
 }

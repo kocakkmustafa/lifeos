@@ -227,8 +227,8 @@ class _TxActions extends ConsumerWidget {
         ].join(' · '),
         value: tx.amount,
         unit: symbol,
-        correct: (v) => change.correct(tx.id, v),
-        delete: () => change.delete(tx.id),
+        correct: (v) => change.correct(tx.id, v, shown: tx.amount),
+        delete: () => change.delete(tx.id, shown: tx.amount),
       ),
       choice,
     );

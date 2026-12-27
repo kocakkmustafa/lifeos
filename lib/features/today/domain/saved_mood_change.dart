@@ -154,7 +154,7 @@ class SavedMoodChange {
         mood.cell.id,
       );
       for (Cell? c = now; c != null; c = replacedMood(c)) {
-        if (c.recordedAt == mood.cell.recordedAt) return true;
+        if (_told(c) == _told(mood.cell)) return true;
       }
       return false;
     }
@@ -194,7 +194,10 @@ class SavedMoodChange {
   }
 
   static bool _same(Cell a, Cell b) =>
-      a.recordedAt == b.recordedAt && a.data['value'] == b.data['value'];
+      _told(a) == _told(b) && a.data['value'] == b.data['value'];
+
+  /// The store reads times as UTC, a replaced mood carries local ones.
+  static int _told(Cell c) => c.recordedAt.millisecondsSinceEpoch;
 
   /// [body] for the account whose list was shown, with the day's record held.
   Future<RecordChangeAnswer> _hold(
@@ -205,7 +208,9 @@ class SavedMoodChange {
       : AccountSwitchBarrier.hold(
           () => RecordErasureHook.guard([mood.cell.id], () async {
             final session = BrainStore.current?.session;
-            return session == null || !_current(session, mood.owner)
+            return session == null ||
+                    JournaledWriters.current == null ||
+                    !_current(session, mood.owner)
                 ? _no
                 : body(session);
           }),
