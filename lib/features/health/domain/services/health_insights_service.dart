@@ -74,9 +74,10 @@ class HealthInsightsService {
   /// Generate insights from the health index.
   ///
   /// Which score may be shown, and its number, is [UHIv2Result.scoreOf], as on
-  /// the score screen. The stress and the cardiometabolic warning are decided
-  /// by the value before it is drawn toward the middle, so that little data
-  /// does not silence them.
+  /// the score screen; a warning that names the score is decided by that same
+  /// number. The cardiometabolic warning names no score, only the measured
+  /// values when they are known, so it is decided by the value before it is
+  /// drawn toward the middle, and little data does not silence it.
   static List<HealthInsight> generate({
     required AppLocalizations l10n,
     required UHIv2Result uhi,
@@ -154,7 +155,7 @@ class HealthInsightsService {
     // Stress-specific insight
     final stress = uhi.subScores[HealthDimension.stress];
     final stressScore = uhi.scoreOf(HealthDimension.stress);
-    if (stress != null && stressScore != null && stress.value < 50) {
+    if (stress != null && stressScore != null && stressScore < 50) {
       insights.add(
         HealthInsight(
           id: 'stress_high',
@@ -167,7 +168,7 @@ class HealthInsightsService {
             l10n.healthInsightStressHighStep2,
             l10n.healthInsightStressHighStep3,
           ],
-          severity: stress.value < 30
+          severity: stressScore < 30
               ? InsightSeverity.alert
               : InsightSeverity.nudge,
           generatedAt: now,
