@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/found_record_delete.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/safety/mentor_limits_switch.dart';
@@ -168,6 +169,14 @@ final openedRecordProvider = FutureProvider.autoDispose
       return ref
           .watch(searchIndexProvider)
           .open(id, owner: owner, enabledMask: mask);
+    });
+
+/// Whether the opened record [id] can be deleted alone from its view.
+final foundRecordDeletableProvider = FutureProvider.autoDispose
+    .family<bool, String>((ref, id) async {
+      final hit = await ref.watch(openedRecordProvider(id).future);
+      return hit != null &&
+          await ref.watch(foundRecordDeleteProvider).offered(hit);
     });
 
 /// L2-095: what the search can answer for its hits with proof, or null:

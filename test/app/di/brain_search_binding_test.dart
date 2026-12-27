@@ -190,7 +190,7 @@ void main() {
       await search('dolgu', mask: _all & ~SearchSensitive.health),
       isEmpty,
     );
-    expect(searchHitPlace('brainevent:ev-1', 20261202), isNull);
+    expect(searchHitPlace('brainevent:ev-1'), isNull);
   });
 
   test('the area decides: free words only with every area on, a mood by '
