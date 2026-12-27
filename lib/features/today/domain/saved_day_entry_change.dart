@@ -40,16 +40,13 @@ class SavedDayEntryChange {
           value <= 0 ||
           (_kindOf(e) == EraseKind.sleep && value > 24 * 60)
       ? Future.value(const RecordChangeAnswer.notDone())
-      : _change(e, WriteOp.update, e.copyWith(value: value).toJson());
+      : _change(e, value);
 
-  Future<RecordChangeAnswer> delete(DailyEntry e) =>
-      _change(e, WriteOp.delete, null);
+  Future<RecordChangeAnswer> delete(DailyEntry e) => _change(e, null);
 
-  Future<RecordChangeAnswer> _change(
-    DailyEntry e,
-    WriteOp op,
-    Map<String, Object?>? entry,
-  ) {
+  /// [value] null: the entry goes.
+  Future<RecordChangeAnswer> _change(DailyEntry e, double? value) {
+    final op = value == null ? WriteOp.delete : WriteOp.update;
     // The account whose list was tapped, taken before any wait.
     final scope = ScopeService.currentScope();
     final owner = ownerRefForScope(scope);
@@ -59,9 +56,12 @@ class SavedDayEntryChange {
       }
       final kind = _kindOf(e);
       final before = kind == null ? null : await _eraser.dayCell(kind, e.date);
-      final r = await RecordErasureHook.guard<WriteResult>(
-        [e.id],
-        () => _writes.write(
+      final r = await RecordErasureHook.guard<WriteResult?>([e.id], () async {
+        // The list may be older than the store: a record that is gone is not
+        // "deleted", and only the value of a standing one changes.
+        final now = await _writes.stored(owner, e.id);
+        if (now == null) return null;
+        return _writes.write(
           HealthEntryWrite(
             ownerRef: owner,
             idempotencyKey: 'list-${op.name}-${_uuid.v4()}',
@@ -69,12 +69,14 @@ class SavedDayEntryChange {
             recordId: e.id,
             source: WriteSource.ui,
             occurredAt: DateTime.now(),
-            entry: entry,
+            entry: value == null ? null : {...now, 'value': value},
           ),
-        ),
-      );
-      final jid = r.journalId;
-      if (!r.ok || jid == null) return const RecordChangeAnswer.notDone();
+        );
+      });
+      final jid = r?.journalId;
+      if (r == null || !r.ok || jid == null) {
+        return const RecordChangeAnswer.notDone();
+      }
       if (kind != null) await _eraser.settleDay(kind, e.date);
       return RecordChangeAnswer(
         RecordChange.done,

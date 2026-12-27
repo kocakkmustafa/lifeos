@@ -137,6 +137,26 @@ void main() {
     expect(await cell('water'), 700);
   });
 
+  test('an entry already gone is not said to be deleted', () async {
+    await tell('300 ml su içtim');
+    final change = c.read(savedDayEntryChangeProvider);
+    final e = entries(TrackerTypes.hydrationMl).single;
+    await change.delete(e);
+    final again = await change.delete(e);
+    expect((again.change, again.undo), (RecordChange.notDone, null));
+    expect((await change.correct(e, 500)).change, RecordChange.notDone);
+    expect(entries(TrackerTypes.hydrationMl), isEmpty);
+  });
+
+  test('a list older than the store changes the value only', () async {
+    await tell('300 ml su içtim');
+    final e = entries(TrackerTypes.hydrationMl).single;
+    final old = e.copyWith(unit: 'cup');
+    await c.read(savedDayEntryChangeProvider).correct(old, 500);
+    final now = entries(TrackerTypes.hydrationMl).single;
+    expect((now.value, now.unit), (500, e.unit));
+  });
+
   test('no number, zero or less: nothing is written', () async {
     await tell('300 ml su içtim');
     final e = entries(TrackerTypes.hydrationMl).single;

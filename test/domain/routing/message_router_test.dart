@@ -254,6 +254,31 @@ void main() {
   test('a named record set to a number is a change (tr)', () {
     expectRoutes('hedefi 15 yap', [c]);
     expectRoutes('kahveyi 2 yap', [c]);
+    expectRoutes('kahveyi 2 yapar mısın', [c]);
+  });
+
+  test('what was done, or will be, is no order to change (tr)', () {
+    expectRoutes('Yürüyüşü 30 dakika yaptım', [r]);
+    expectRoutes('Antrenmanı 1 saat yaptım', [r]);
+    expectRoutes('Koşuyu 5 km yaptım', [r]);
+    expectRoutes('Yarın koşuyu 5 km yapacağım', [p]);
+  });
+
+  test('a polite order is still an order, a told habit is none', () {
+    for (final (lang, text) in [
+      ('en', 'make the coffee 3 euros please'),
+      ('en', "can you make yesterday's coffee 3 euros?"),
+      ('de', 'mach den Kaffee 3 Euro bitte'),
+      ('es', 'pon el café a 3 euros por favor'),
+    ]) {
+      expectRoutes(text, [c], app: lang);
+    }
+    for (final (lang, text) in [
+      ('en', 'I make the bed 3 times'),
+      ('de', 'Ich mache den Haushalt 2 Stunden'),
+    ]) {
+      expectRoutes(text, [r], app: lang);
+    }
   });
 
   group('each language by its own rules', () {

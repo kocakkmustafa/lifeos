@@ -72,6 +72,7 @@ class _Msg {
   /// person said about the record.
   List<EditKind> links;
   final String linkWords;
+  bool opening = false;
 
   /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
   /// not silinmez.

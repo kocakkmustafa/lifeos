@@ -264,6 +264,54 @@ void main() {
     expect(find.text('at /finance/transactions'), findsOneWidget);
   });
 
+  for (final (words, note) in [
+    ('make the coffee 3 euros', 'Taxi to the airport'),
+    ('change my lunch to 12 euros', 'Phone change fee'),
+    ('make the coffee 3 euros', 'coffee machine repair and long warranty'),
+  ]) {
+    testWidgets('"$words" does not open "$note"', (t) async {
+      await chat(t, txs: [tx('b', note)]);
+      await say(t, words);
+      await press(t, 'expense');
+      expect(find.text('at /finance/transactions'), findsOneWidget);
+    });
+  }
+
+  testWidgets('money is no habit of the same name', (t) async {
+    await chat(t);
+    await say(t, 'make the Reading club fee 30 euros');
+    expect(button('expense'), findsOneWidget);
+    expect(button('habit'), findsNothing);
+  });
+
+  testWidgets('"the last" with a name leads to the record it names', (t) async {
+    await chat(t, txs: [tx('a', 'coffee')]);
+    await say(t, 'delete the last coffee');
+    await press(t, 'expense');
+    expect(find.byType(FinanceTransactionDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('two quick taps open one page', (t) async {
+    await chat(t, txs: [tx('a', 'coffee')]);
+    await say(t, "make yesterday's coffee 3 euros");
+    // The second one comes before the store has answered the first.
+    final tap = t
+        .widget<InkWell>(
+          find.descendant(
+            of: button('expense'),
+            matching: find.byType(InkWell),
+          ),
+        )
+        .onTap!;
+    tap();
+    tap();
+    await t.pumpAndSettle();
+    expect(
+      find.byType(FinanceTransactionDetailScreen, skipOffstage: false),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the released app has a page for the list of money', (t) async {
     expect(
       buildFinanceRoutes().whereType<GoRoute>().map((r) => r.path),

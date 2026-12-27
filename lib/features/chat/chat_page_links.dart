@@ -13,7 +13,11 @@ extension _ChatLinks on _ChatPageState {
     EditKind? kind,
     bool delete = false,
   }) {
-    final kinds = kind == null ? editKindsOf(words) : {kind};
+    final kinds = (kind == null ? editKindsOf(words) : {kind}).difference({
+      EditKind.any,
+      EditKind.multi,
+    });
+    final money = kinds.isEmpty && captureExplicitCurrencyCode(words) != null;
     final m = _Msg.text(
       _Who.assistant,
       answer,
@@ -24,13 +28,13 @@ extension _ChatLinks on _ChatPageState {
           if (savedRecordList(context, k) != null &&
               (k != EditKind.mood || !delete && !_recordWords(words).elsewhere))
             k,
-        if (kinds.isEmpty && captureExplicitCurrencyCode(words) != null)
-          EditKind.expense,
+        if (money) EditKind.expense,
       ],
     );
     _add(m);
     if (kinds.isNotEmpty) return;
-    for (final k in kNamedRecordKinds) {
+    // An amount of money is no habit, whatever else its words name.
+    for (final k in money ? const [EditKind.income] : kNamedRecordKinds) {
       unawaited(_linkNamed(m, k));
     }
   }
@@ -58,11 +62,21 @@ extension _ChatLinks on _ChatPageState {
   }
 
   /// Looked up at the tap: the record may have changed since the answer.
-  /// [kinds] share the list at [place].
-  Future<void> _openLinked(
+  /// [kinds] share the list at [place]. A second tap meanwhile opens nothing.
+  Future<void> _openLinked(_Msg m, String place, List<EditKind> kinds) async {
+    if (m.opening) return;
+    m.opening = true;
+    try {
+      await _openFound(m.linkWords, place, kinds);
+    } finally {
+      m.opening = false;
+    }
+  }
+
+  Future<void> _openFound(
+    String words,
     String place,
     List<EditKind> kinds,
-    String words,
   ) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final said = _recordWords(words);
@@ -101,7 +115,7 @@ extension _ChatLinks on _ChatPageState {
                 child: _pill(
                   context,
                   title,
-                  () => unawaited(_openLinked(place, kinds, m.linkWords)),
+                  () => unawaited(_openLinked(m, place, kinds)),
                   filled: false,
                 ),
               ),

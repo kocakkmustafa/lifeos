@@ -131,7 +131,10 @@ class SavedMoneyChange {
       if (gate == null || now == null || now.ref != ref) {
         return RecordChange.notDone;
       }
-      await _journal.markFollow(mark, now);
+      // A mark still standing belongs to the change itself, whose list and
+      // spending did not follow yet: it goes only when they do.
+      final owed = (await _journal.follows(now)).any((m) => m.id == mark.id);
+      if (!owed) await _journal.markFollow(mark, now);
       final r = await gate.undo(journalId, ownerRef: now.ref);
       switch (r.status) {
         case UndoStatus.undone:
@@ -140,13 +143,13 @@ class SavedMoneyChange {
           _changed(mark.day);
           return RecordChange.done;
         case UndoStatus.interfered:
-          await _journal.clearFollow(mark.id, now);
+          if (!owed) await _journal.clearFollow(mark.id, now);
           return RecordChange.changedSince;
         case UndoStatus.foreignOwner:
         case UndoStatus.expired:
         case UndoStatus.unknown:
         case UndoStatus.failed:
-          await _journal.clearFollow(mark.id, now);
+          if (!owed) await _journal.clearFollow(mark.id, now);
           return RecordChange.notDone;
       }
     }),

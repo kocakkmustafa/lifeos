@@ -7,6 +7,7 @@ import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/core/domain/lifestyle_activity.dart';
 import 'package:lifeos/core/services/lifestyle_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/health_records_store.dart';
@@ -236,6 +237,15 @@ void main() {
         expect(await k.all(), now);
       },
     );
+
+    test('${k.name}: nothing comes back after all data was wiped', () async {
+      await k.seed();
+      final r = await k.slot().delete(changed: changed);
+      final gone = await k.all();
+      await BackupLifecycle.wipe(() async {});
+      expect(await r.undo!(), RecordChange.notDone);
+      expect(await k.all(), gone);
+    });
 
     // Lines of gratitude belong to the phone, not to an account.
     if (k.name == 'gratitude line') continue;

@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/lifestyle_repository.dart'
     show lifestyleActivitiesProvider;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show CaptureDay, captureDayOf, captureExplicitCurrencyCode;
+import 'package:lifeos/domain/routing/route_rules.dart';
 import 'package:lifeos/features/chat/chat_life_providers.dart';
 import 'package:lifeos/features/chat/local_edit_intent.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
@@ -112,29 +113,46 @@ class RecordWords {
 
   static Set<String> _tokens(String s) => {
     for (final w in foldTr(s).split(_split))
-      if (w.length >= 3 && !RegExp(r'^\d').hasMatch(w)) w,
+      if (w.length >= 4 && !RegExp(r'^\d').hasMatch(w)) w,
   };
 
+  /// Words that order the change, in any language, and small words of four
+  /// letters or more: they name no record.
+  static final _order = RegExp(
+    '^(?:${[for (final r in kRouteRules.values) ?r.change].join('|')}|'
+    'make|mach|mache|setze|mets|mettez|metti|poner|ustaw|jadikan|'
+    'with|from|this|that|instead|please|bitte)\$',
+    unicode: true,
+  );
+
   /// The words of a name that tell it from another record: no currency, no
-  /// day and no word of a kind.
-  static Set<String> _telling(String name, DateTime now) => {
-    for (final w in _tokens(name))
+  /// day, no word of a kind and none of the order itself. A name of three
+  /// letters fits only as a whole ("gym"), so "the" and "den" never do.
+  static Set<String> _telling(Set<String> words, DateTime now) => {
+    for (final w in words)
       if (captureExplicitCurrencyCode('1 $w') == null &&
           editKindsOf(w).isEmpty &&
+          !_order.hasMatch(w) &&
           !captureDayOf(w, now: now).mentioned)
         w,
   };
 
+  late final _said = _tokens(text);
+  bool _says(String n) => _said.any((w) => w.startsWith(n));
+
   /// How well [name] fits the words; 0: not at all. "kahve" fits "kahveyi".
+  /// A name said whole fits best, the longer one before the shorter; else at
+  /// least half of its telling words must have been said.
   int fits(String name) {
     final whole = foldTr(name).trim();
-    if (whole.length >= 2 && _holds(foldTr(text), whole)) return 1000;
-    final said = _tokens(text);
-    return _telling(name, now)
-        .where(
-          (n) => said.any((w) => w == n || (n.length >= 4 && w.startsWith(n))),
-        )
-        .length;
+    if (whole.length >= 2 && _holds(foldTr(text), whole)) {
+      return 1000 + whole.length;
+    }
+    final words = _tokens(name);
+    if (!words.any(_says)) return 0;
+    final telling = _telling(words, now);
+    final n = telling.where(_says).length;
+    return n * 2 >= telling.length ? n : 0;
   }
 
   /// [name] stands in [said] from the start of a word; a script without

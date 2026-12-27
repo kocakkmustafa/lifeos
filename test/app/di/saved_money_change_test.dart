@@ -209,6 +209,22 @@ void main() {
     },
   );
 
+  test('a refused undo keeps the mark of a change not yet followed', () async {
+    await tell('markete 85 lira verdim');
+    final id = (await movements()).single.id;
+    final first = await change().correct(id, 90);
+    await change().correct(id, 95);
+    final owner = FinanceOwner.capture();
+    await FinanceBridgeJournal().markFollow(
+      FinanceFollowMark(id: id, day: _day, inList: true, inBrain: true),
+      owner,
+    );
+    expect(await first.undo!(), RecordChange.changedSince);
+    expect(await FinanceBridgeJournal().follows(owner), hasLength(1));
+    await change().finishPending();
+    await expectAll([95], 95);
+  });
+
   test('story, imported and other movements are not covered', () {
     expect(SavedMoneyChange.covers('a', 'expense'), isTrue);
     expect(SavedMoneyChange.covers('a', 'income'), isTrue);

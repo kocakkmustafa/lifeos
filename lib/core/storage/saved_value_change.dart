@@ -16,6 +16,7 @@ import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/owned_view.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
@@ -29,6 +30,12 @@ class SavedValueSlot {
 
   final String id;
   final String _scope;
+  final _lifetime = PrivateDataLifetime();
+
+  /// The account of the tap is still the one signed in, and its data was not
+  /// wiped since.
+  bool get _mine =>
+      ScopeService.currentScope() == _scope && _lifetime.isCurrent;
 
   /// The stored value; null when there is none.
   final Future<Object?> Function() _read;
@@ -137,8 +144,11 @@ class SavedValueSlot {
         } else {
           await habits.put(id, _map(value['habit']));
         }
-        for (final key in marks().keys) {
-          if (!wanted.containsKey(key)) await days.delete(key);
+        // Only with the habit itself: a day marked meanwhile stays.
+        if (value == null) {
+          for (final key in marks().keys) {
+            await days.delete(key);
+          }
         }
         for (final MapEntry(:key, :value) in wanted.entries) {
           if (!ScopeKeyMove.deepEq(days.get(key), value)) {
@@ -185,7 +195,7 @@ class SavedValueSlot {
     void Function() changed,
   ) => RecordErasureHook.guard([id], () async {
     const no = RecordChangeAnswer.notDone();
-    if (ScopeService.currentScope() != _scope) return no;
+    if (!_mine) return no;
     final before = await _read();
     if (before == null) return no;
     final after = edit(before);
@@ -195,7 +205,7 @@ class SavedValueSlot {
     return RecordChangeAnswer(
       RecordChange.done,
       undo: () => RecordErasureHook.guard([id], () async {
-        if (ScopeService.currentScope() != _scope) return RecordChange.notDone;
+        if (!_mine) return RecordChange.notDone;
         final now = await _read();
         if (!ScopeKeyMove.deepEq(now, after)) return RecordChange.changedSince;
         if (!await _put(before, orElse: now)) return RecordChange.notDone;
@@ -207,13 +217,15 @@ class SavedValueSlot {
 
   /// False when nothing was changed: a write that broke off is taken back.
   Future<bool> _put(Object? value, {required Object? orElse}) async {
+    // Asked again: the read before this waited.
+    if (!_mine) return false;
     try {
       await _write(value);
       return true;
     } catch (e) {
       debugPrint('SavedValueSlot: not written: ${e.runtimeType}');
       if (ScopeKeyMove.deepEq(await _read(), value)) return true;
-      await _write(orElse);
+      if (_mine) await _write(orElse);
       return false;
     }
   }

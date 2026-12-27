@@ -38,8 +38,12 @@ class RouteRules {
 const _n = r'\d[\d.,]*';
 
 /// L2-080 — "make the coffee 3 euros": the order to set a named record to a
-/// number that ends the part (its unit may follow). [_end] is that number.
-const _end = '\\s+[€\\\$£₹]?\\s*$_n\\s*[€\\\$£%₹]?(?:\\s*\\p{L}+)?[.!]*\$';
+/// number that ends the part (its unit, and a "please", may follow). [_end]
+/// is that number.
+const _amount = '\\s+[€\\\$£₹]?\\s*$_n\\s*[€\\\$£%₹]?(?:\\s*\\p{L}+)?';
+const _end =
+    '$_amount(?:,?\\s+(?:please|now|bitte|jetzt|por favor|per favore|'
+    "s['’]il (?:te|vous) plait|prosze|ya))?[.!]*\$";
 
 /// How one feels. A negation in such a part ("ruh halim iyi değil", "mood
 /// not good", "je ne me sens pas bien") describes a state, so it stays a
@@ -74,7 +78,9 @@ const kRouteRules = <String, RouteRules>{
         '$_n\\s*(?:\\p{L}+\\s+)?degil(?:\\s|,)+(?:\\p{L}+\\s+)?$_n|'
         "$_n'?(?:u|i|yi|yu|ni|nu)\\s.*$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*|"
         // "hedefi 15 yap", "kahveyi 2 yap": a named record set to a number.
-        '\\p{L}+(?:u|i|yi|yu|ni|nu)\\s+$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*',
+        // Only the order: "yürüyüşü 30 dakika yaptım" was done, a record.
+        '\\p{L}+(?:u|i|yi|yu|ni|nu)\\s+$_n\\s*(?:\\p{L}+\\s+)?'
+        'yap(?:in|iver|sana|ar mi\\p{L}*|abilir mi\\p{L}*)?',
     plan:
         // "bacağım", "içeceğe" are a leg and a drink; "içeceğim" (I will
         // drink) plans.
@@ -120,9 +126,13 @@ const kRouteRules = <String, RouteRules>{
         r'actually,? (?:it|that|was|is)|(?:it|that) was actually|meant|'
         'not $_n\\s*(?:\\p{L}+\\s+)?but|'
         // "make the payment of 300" is an errand, not a correction.
-        r"make (?:the|my|that|this|yesterday's|today's|last night's)"
+        // "I make the bed 3 times" tells, "can you make ... 3 euros?" orders.
+        r"(?<!(?:i|we|you|they) )make (?:the|my|that|this|yesterday's|today's|last night's)"
         r'(?!.*(?:payment|transfer|deposit|reservation|appointment|call))'
-        '\\s.*?\\p{L}(?:\\s+(?:to|be))?$_end',
+        '\\s.*?\\p{L}(?:\\s+(?:to|be))?$_end|'
+        r"(?:can|could|would|will) you (?:please )?make (?:the|my|that|this|yesterday's|today's|last night's)"
+        r'(?!.*(?:payment|transfer|deposit|reservation|appointment|call))'
+        '\\s.*?\\p{L}(?:\\s+(?:to|be))?$_amount(?:,?\\s+please)?[.!?]*\$',
     plan:
         r"will|\p{L}+'ll|won't|wont|going to|gonna|want to|wanna|"
         // "got to the airport" is a trip; only "I've got to" is a duty.
@@ -160,7 +170,8 @@ const kRouteRules = <String, RouteRules>{
         r'korrigier\p{L}*|berichtig\p{L}*|losch\p{L}*|entfern\p{L}*|'
         r'aktualisier\p{L}*|ruckgangig|eigentlich|falsch|statt|anstatt|'
         'stattdessen|nicht $_n\\s*(?:\\p{L}+\\s+)?sondern|'
-        '(?:mache?|setze?) (?:den|die|das|meinen?|meine)\\s.*?\\p{L}$_end',
+        // "ich mache den Haushalt 2 Stunden" tells what is done.
+        '(?<!ich )(?:mache?|setze?) (?!ich )(?:den|die|das|meinen?|meine)\\s.*?\\p{L}$_end',
     plan:
         r'werde|wirst|wird|werden|will|mochte|muss|musst|mussen|sollte\p{L}*|'
         r'soll|plane|vorhab\p{L}*|(?<!heute |gestern |am |jeden )morgen(?!s)|'
@@ -202,7 +213,7 @@ const kRouteRules = <String, RouteRules>{
         r'modifi\p{L}*|corrig\p{L}*|supprim\p{L}*|effac\p{L}*|'
         r'retir\p{L}*|annul\p{L}*|en fait|au lieu de|plutot|'
         'je me suis trompe\\p{L}*|erreur|pas $_n\\s*(?:\\p{L}+\\s+)?mais|'
-        "(?:mets|mettez) (?:l['’]|(?:le|la|les|mon|ma|mes)\\s).*?\\sa$_end",
+        "(?<!(?:je|tu|vous) )(?:mets|mettez) (?:l['’]|(?:le|la|les|mon|ma|mes)\\s).*?\\sa$_end",
     plan:
         r'vais|vas|allons|allez|vont|veux|voudrais|voudrait|dois|devrais|faut|'
         r'faudrait|compte|prevois|projette|demain|apres-demain|'
