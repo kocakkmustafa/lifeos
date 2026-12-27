@@ -79,19 +79,10 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
     }
   }
 
-  SavedRecordActions _line(DateTime date, int line, String text) {
-    final slot = SavedValueSlot.gratitude(_key(date), line);
-    void changed() {
-      if (mounted) _load();
-    }
-
-    return SavedRecordActions(
-      title: text,
-      text: text,
-      correctText: (t) => slot.correctText(t, changed: changed),
-      delete: () => slot.delete(changed: changed),
-    );
-  }
+  SavedRecordActions _line(DateTime date, int line, String text) =>
+      gratitudeRecord(_key(date), line, text, () {
+        if (mounted) _load();
+      });
 
   void _onLifetimeChanged() {
     if (!mounted) return;
@@ -233,4 +224,20 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
       ),
     );
   }
+}
+
+/// One line of the gratitude [day] (yyyy-MM-dd) as this list opens it.
+SavedRecordActions gratitudeRecord(
+  String day,
+  int line,
+  String text,
+  void Function() changed,
+) {
+  final slot = SavedValueSlot.gratitude(day, line);
+  return SavedRecordActions(
+    title: text,
+    text: text,
+    correctText: (t) => slot.correctText(t, changed: changed),
+    delete: () => slot.delete(changed: changed),
+  );
 }

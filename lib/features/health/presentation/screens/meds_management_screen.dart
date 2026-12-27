@@ -35,16 +35,14 @@ class MedsManagementScreen extends ConsumerWidget {
                 '${m.type == 'supplement' ? l10n.healthMedsTypeSupplement : l10n.healthMedsTypeMedication}'
                 ' · ${m.frequency == 'weekly' ? l10n.healthMedsFrequencyWeekly : l10n.healthMedsFrequencyDaily}',
             value: m.isActive ? m.dose : '${m.dose} · ${s.programPaused}',
-            onTap: () => openSavedRecord(context, _actions(context, m)),
+            onTap: () => openSavedRecord(context, record(context, m)),
           ),
       ],
     );
   }
 
-  static SavedRecordActions _actions(
-    BuildContext context,
-    MedManagementModel m,
-  ) {
+  /// The medicine as this list opens it.
+  static SavedRecordActions record(BuildContext context, MedManagementModel m) {
     final slot = SavedValueSlot.medicine(m.id);
     final container = ProviderScope.containerOf(context, listen: false);
     void changed() => container.invalidate(medsManagementProvider);

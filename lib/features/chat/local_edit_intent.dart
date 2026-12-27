@@ -118,6 +118,9 @@ final _doseRe = RegExp(
 
 bool _has(String f, String p) => RegExp(p).hasMatch(f);
 
+/// The kinds of record [text] speaks of.
+Set<EditKind> editKindsOf(String text) => _kinds(foldTr(text), text);
+
 Set<EditKind> _kinds(String f, String raw) {
   final k = <EditKind>{};
   final med = _has(

@@ -108,19 +108,6 @@ class _ValuesCard extends StatelessWidget {
   final List<Map<String, dynamic>> rows;
   const _ValuesCard({required this.marker, required this.rows});
 
-  SavedRecordActions _actions(BuildContext context, String id, double value) {
-    final slot = SavedValueSlot.lab(id);
-    final container = ProviderScope.containerOf(context, listen: false);
-    void changed() => container.invalidate(bloodworkEntriesProvider);
-    return SavedRecordActions(
-      title: '${marker.shortName} · ${bloodValue(value, marker.unit)}',
-      value: value,
-      unit: marker.unit,
-      correct: (n) => slot.correct({'value': n}, changed: changed),
-      delete: () => slot.delete(changed: changed),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final values = <({String id, double value, DateTime day})>[];
@@ -142,8 +129,10 @@ class _ValuesCard extends StatelessWidget {
               title: healthShortDate(context, v.day),
               value: bloodValue(v.value, marker.unit),
               divider: i < values.length - 1,
-              onTap: () =>
-                  openSavedRecord(context, _actions(context, v.id, v.value)),
+              onTap: () => openSavedRecord(
+                context,
+                bloodRecord(context, marker, v.id, v.value),
+              ),
             ),
         ],
       ),
@@ -375,4 +364,23 @@ class _ReferenceGuidanceCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One saved value of [marker] as its page opens it.
+SavedRecordActions bloodRecord(
+  BuildContext context,
+  BloodMarker marker,
+  String id,
+  double value,
+) {
+  final slot = SavedValueSlot.lab(id);
+  final container = ProviderScope.containerOf(context, listen: false);
+  void changed() => container.invalidate(bloodworkEntriesProvider);
+  return SavedRecordActions(
+    title: '${marker.shortName} · ${bloodValue(value, marker.unit)}',
+    value: value,
+    unit: marker.unit,
+    correct: (n) => slot.correct({'value': n}, changed: changed),
+    delete: () => slot.delete(changed: changed),
+  );
 }

@@ -40,18 +40,6 @@ class _LifestyleActivitiesScreenState
     ActivityStatus.dropped => s.statusDropped,
   };
 
-  SavedRecordActions _actions(LifestyleActivity a) {
-    final slot = SavedValueSlot.lifestyle(a.id);
-    final container = ProviderScope.containerOf(context, listen: false);
-    void changed() => container.read(appRefreshProvider.notifier).bump();
-    return SavedRecordActions(
-      title: a.title,
-      text: a.title,
-      correctText: (t) => slot.correct({'title': t}, changed: changed),
-      delete: () => slot.delete(changed: changed),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -105,8 +93,10 @@ class _LifestyleActivitiesScreenState
                         LifeRow(
                           title: items[i].title,
                           value: _status(s, items[i].status),
-                          onTap: () =>
-                              openSavedRecord(context, _actions(items[i])),
+                          onTap: () => openSavedRecord(
+                            context,
+                            lifestyleRecord(context, items[i]),
+                          ),
                           divider: i < items.length - 1,
                         ),
                     ],
@@ -118,4 +108,17 @@ class _LifestyleActivitiesScreenState
       ),
     );
   }
+}
+
+/// The film, book, game or hobby as its list opens it.
+SavedRecordActions lifestyleRecord(BuildContext context, LifestyleActivity a) {
+  final slot = SavedValueSlot.lifestyle(a.id);
+  final container = ProviderScope.containerOf(context, listen: false);
+  void changed() => container.read(appRefreshProvider.notifier).bump();
+  return SavedRecordActions(
+    title: a.title,
+    text: a.title,
+    correctText: (t) => slot.correct({'title': t}, changed: changed),
+    delete: () => slot.delete(changed: changed),
+  );
 }

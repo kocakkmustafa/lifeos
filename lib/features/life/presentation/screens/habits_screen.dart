@@ -110,7 +110,7 @@ class HabitsScreen extends ConsumerWidget {
       title: habit.name,
       subtitle: detail.join(' · '),
       divider: !last,
-      onTap: () => openSavedRecord(context, _habit(context, habit)),
+      onTap: () => openSavedRecord(context, habitRecord(context, habit)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -149,7 +149,8 @@ VoidCallback _reload(BuildContext context) {
   return () => container.invalidate(habitProvider);
 }
 
-SavedRecordActions _habit(BuildContext context, Habit habit) {
+/// The habit with its days: its name corrected, or all of it deleted.
+SavedRecordActions habitRecord(BuildContext context, Habit habit) {
   final slot = SavedValueSlot.habit(habit.id);
   final changed = _reload(context);
   return SavedRecordActions(

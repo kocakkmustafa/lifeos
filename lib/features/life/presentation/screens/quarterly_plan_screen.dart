@@ -112,7 +112,8 @@ class QuarterlyPlanScreen extends ConsumerWidget {
     ];
   }
 
-  static SavedRecordActions _goal(
+  /// The goal as this list opens it.
+  static SavedRecordActions goalRecord(
     BuildContext context,
     String planId,
     QuarterlyGoal goal,
@@ -148,7 +149,7 @@ class QuarterlyPlanScreen extends ConsumerWidget {
 
     return LifeCard(
       key: ValueKey('goal-${goal.id}'),
-      onTap: () => openSavedRecord(context, _goal(context, planId, goal)),
+      onTap: () => openSavedRecord(context, goalRecord(context, planId, goal)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

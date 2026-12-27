@@ -141,7 +141,9 @@ extension _ChatPageView on _ChatPageState {
     return _bubble(
       context,
       m.who,
-      m.deleteId == null
+      m.links.isNotEmpty
+          ? _linkedAnswer(context, m)
+          : m.deleteId == null
           ? Text(
               m.text!,
               style: _msgStyle(context, color: user ? p.onAccent : null),
