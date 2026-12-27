@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
@@ -33,6 +34,8 @@ import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/onboarding_repository.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -582,6 +585,52 @@ void main() {
     await erase();
     expect(await const FlutterSecureStorage().readAll(), isEmpty);
     expect(HiveService.readOnboardingCompleted(), isFalse);
+  });
+
+  test('the sentence a water or sleep record was made from goes, alone and '
+      'beside an account', () async {
+    Future<void> say(String owner) async {
+      for (final kind in [CandidateKind.water, CandidateKind.sleep]) {
+        final written = await container
+            .read(captureCandidateStoreProvider)
+            .write(
+              CaptureCandidate(
+                kind: kind,
+                raw: '$_mark ${kind.name}',
+                amount: kind == CandidateKind.water ? 250 : 7,
+                unit: kind == CandidateKind.water ? 'ml' : 'hours',
+                date: DateTime(2026, 1, 2),
+                provenance: SourceProvenance(
+                  source: CaptureSource.userManual,
+                  sourceRef: '$owner-${kind.name}',
+                  createdAt: DateTime(2026, 1, 2),
+                  confidence: 1,
+                ),
+              ).confirm(DateTime(2026, 1, 2)),
+              ownerRef: owner,
+            );
+        expect(written.outcome, CandidateWriteOutcome.written);
+      }
+    }
+
+    // Read again through the provider: the erase renews the database.
+    Future<int> said(String owner) async =>
+        (await container
+                .read(captureCandidateStoreProvider)
+                .confirmedFor(owner))
+            .length;
+
+    const other = 'acct:user-b';
+    await say(FinanceOwnerRefs.guest);
+    expect(await said(FinanceOwnerRefs.guest), 2);
+    await erase();
+    expect(await said(FinanceOwnerRefs.guest), 0);
+
+    await say(FinanceOwnerRefs.guest);
+    await say(other);
+    await erase();
+    expect(await said(FinanceOwnerRefs.guest), 0);
+    expect(await said(other), 2);
   });
 
   test('an entry in a box that is not open goes too', () async {
