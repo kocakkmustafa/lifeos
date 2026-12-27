@@ -14,6 +14,7 @@ import 'package:lifeos/features/finance/screens/goals_screen.dart';
 import 'package:lifeos/features/finance/screens/portfolio_screen.dart';
 import 'package:lifeos/features/finance/screens/subscriptions_screen.dart';
 
+import '../../helpers/day_turn.dart';
 import 'finans_a_harness.dart';
 
 final _screens = <String, Widget Function()>{
@@ -296,7 +297,10 @@ void main() {
     expect(find.textContaining('Told one'), findsOneWidget);
 
     final c = ProviderContainer(
-      overrides: [financePlanningRepoProvider.overrideWithValue(_Sums())],
+      overrides: [
+        ...DayTurn(DateTime.now()).overrides,
+        financePlanningRepoProvider.overrideWithValue(_Sums()),
+      ],
     );
     addTearDown(c.dispose);
     final sub = c.listen(budgetsProvider.future, (_, _) {});
