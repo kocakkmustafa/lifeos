@@ -144,6 +144,8 @@ void main() {
     final waist = _saved(_body, 'my waist is 85 cm', 'EUR');
     final cases = <(Proposal, String, String, double?)>[
       (weight, 'en', 'change my weight to 160 lbs', null),
+      (weight, 'en', 'change my weight to 72,400', null),
+      (weight, 'tr', 'kilomu 72.500 yap', null),
       (weight, 'en', 'change my weight to 71.5 kg', 71.5),
       (waist, 'en', 'change my waist to 32 inches', null),
       for (final (app, words) in [

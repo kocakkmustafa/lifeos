@@ -20,10 +20,18 @@ Future<({List<HistoryRecord> found, bool sure})> findSaidRecords(
   StoryHistory history,
   String ownerRef,
   RecordWords words, {
+  required String message,
   String? appLanguage,
 }) async {
   final read = CorrectionWords(
     words.text,
+    ownerRef: ownerRef,
+    now: words.now,
+    appLanguage: appLanguage,
+  );
+  // "Change the coffee. No, don't.": the refusal stands outside the order.
+  final whole = CorrectionWords(
+    message,
     ownerRef: ownerRef,
     now: words.now,
     appLanguage: appLanguage,
@@ -51,7 +59,7 @@ Future<({List<HistoryRecord> found, bool sure})> findSaidRecords(
     found: hits,
     sure:
         hits.length == 1 &&
-        read.isPlainOrder &&
+        whole.isPlainOrder &&
         !_otherThing(hits.single, words.text) &&
         !words.dayOpen &&
         (words.day == null || _dated(words) || _day(hits.single) != null) &&
@@ -125,9 +133,18 @@ bool _otherThing(HistoryRecord r, String words) {
 
 final _things = [
   for (final (nouns, kinds) in const [
-    (r'budgets?|bütçe\p{L}*|butce\p{L}*', 'budget'),
-    (r'goals?|targets?|hedef\p{L}*', 'goal|plan|tracker'),
-    (r'subscriptions?|aboneli\p{L}*', 'subscription'),
+    (
+      r'budgets?|budżet\p{L}*|presupuesto|orçamento|anggaran|bütçe\p{L}*|butce\p{L}*',
+      'budget',
+    ),
+    (
+      r'goals?|targets?|ziel|objetivo|objectif|obiettivo|hedef\p{L}*',
+      'goal|plan|tracker',
+    ),
+    (
+      r'subscriptions?|abo|abonnement|suscripción|abbonamento|assinatura|aboneli\p{L}*',
+      'subscription',
+    ),
     (r'expenses?|harcama\p{L}*|masraf\p{L}*', 'expense'),
     (r'warrant(?:y|ies)|garanti\p{L}*', 'asset'),
   ])

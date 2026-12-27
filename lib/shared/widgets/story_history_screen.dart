@@ -138,7 +138,12 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
 
   Future<void> _openForm() async {
     final r = (await _records).firstOrNull;
-    if (r != null && r.canCorrect && mounted) {
+    // Left meanwhile, or another account came in: nothing opens.
+    if (r != null &&
+        r.canCorrect &&
+        mounted &&
+        widget.activeOwner() == _owner &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
       await _correct(r);
     }
   }

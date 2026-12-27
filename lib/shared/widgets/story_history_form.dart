@@ -4,6 +4,8 @@
 /// It writes nothing itself: [StoryHistory.correct] does, after Save.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show fromMinor, toMinor;
@@ -63,6 +65,19 @@ class _CorrectFormState extends State<_CorrectForm> {
   final Map<String, Object?> _picked = {};
 
   final _words = TextEditingController();
+
+  /// Values read from words are to be seen first: the second half of a double
+  /// tap on Save does not save them.
+  late final Timer? _unseen = widget.said.isEmpty
+      ? null
+      : Timer(const Duration(milliseconds: 700), () {});
+
+  @override
+  void initState() {
+    super.initState();
+    _unseen;
+  }
+
   final Set<String> _bad = {};
   String _locale = '';
 
@@ -112,6 +127,7 @@ class _CorrectFormState extends State<_CorrectForm> {
 
   @override
   void dispose() {
+    _unseen?.cancel();
     for (final c in _c.values) {
       c.dispose();
     }
@@ -120,6 +136,7 @@ class _CorrectFormState extends State<_CorrectForm> {
   }
 
   void _save() {
+    if (_unseen?.isActive ?? false) return;
     final words = _words.text.trim();
     if (words.isNotEmpty) {
       Navigator.of(context).pop(StoryCorrection(const {}, words));

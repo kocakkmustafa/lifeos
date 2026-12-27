@@ -62,13 +62,16 @@ Future<void> _save(ChatDesk d, String text, {DateTime? at}) async {
 Future<List<HistoryRecord>> _list() =>
     StoryStripSources.history(_owner)!.list(_owner());
 
-Future<({List<HistoryRecord> found, bool sure})> _find(String words) =>
-    findSaidRecords(
-      StoryStripSources.history(_owner)!,
-      _owner(),
-      RecordWords(words, now: DateTime.now(), languageCode: 'en'),
-      appLanguage: 'en',
-    );
+Future<({List<HistoryRecord> found, bool sure})> _find(
+  String words, {
+  String? message,
+}) => findSaidRecords(
+  StoryStripSources.history(_owner)!,
+  _owner(),
+  RecordWords(words, now: DateTime.now(), languageCode: 'en'),
+  message: message ?? words,
+  appLanguage: 'en',
+);
 
 Finder _pills() => find.byWidgetPredicate(
   (w) =>
@@ -168,6 +171,13 @@ void main() {
         expect(r.found, hasLength(1), reason: words);
         expect(r.sure, sure, reason: words);
       }
+    });
+
+    test('a refusal outside the order: not certain', () async {
+      await _save(d, 'coffee 5 dollars');
+      const order = 'change the coffee to 3 dollars';
+      expect((await _find(order)).sure, isTrue);
+      expect((await _find(order, message: "$order. No, don't.")).sure, isFalse);
     });
 
     test('a swim is not the run', () async {

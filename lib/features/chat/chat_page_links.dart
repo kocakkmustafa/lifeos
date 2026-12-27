@@ -50,6 +50,7 @@ extension _ChatLinks on _ChatPageState {
   Future<bool?> _addSaid(
     StoryHistory history,
     String words,
+    String message,
     ChatStrings s,
   ) async {
     final List<HistoryRecord> found;
@@ -59,6 +60,7 @@ extension _ChatLinks on _ChatPageState {
         history,
         currentCaptureOwnerRef(),
         _recordWords(words),
+        message: message,
         appLanguage: _language,
       );
     } on Object {

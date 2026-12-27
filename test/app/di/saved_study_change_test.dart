@@ -183,12 +183,12 @@ void main() {
   });
 
   test('a course of the name made since: not two of one name', () async {
-    await study(45);
+    await study(45, course: 'İngilizce');
     final r = await change().delete((await sessions()).single.id);
     expect(await courses(), isEmpty);
-    await study(20, course: 'algebra');
+    await study(20, course: 'ingilizce');
     expect(await r.undo!(), RecordChange.changedSince);
-    expect(await courses(), ['algebra']);
+    expect(await courses(), ['ingilizce']);
     expect([for (final r in await rows()) r.$1], [20]);
   });
 

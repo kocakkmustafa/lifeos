@@ -295,6 +295,20 @@ void main() {
     await t.tap(find.byKey(const Key('story_history_save')));
     await t.pumpAndSettle();
     expect(h.calls, isEmpty, reason: 'only shown');
+    // Another currency is not shown as a bare number of the record's own.
+    expect(
+      h.fieldsFromWords(
+        h.records.single,
+        'tutar 300 euro',
+        now: DateTime.now(),
+      ),
+      isEmpty,
+    );
+    // The second half of a double tap saves nothing unseen.
+    await t.tap(find.byKey(const Key('story_history_save')));
+    await t.pump();
+    expect(h.calls, isEmpty);
+    await t.pump(const Duration(seconds: 1));
     final field = t.widget<TextField>(
       find.byKey(const Key('story_history_field_amount')),
     );

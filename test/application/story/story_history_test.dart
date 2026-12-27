@@ -743,6 +743,9 @@ void main() {
         '3 buçuk litre su',
         "1'250 ml su",
         '3 litre 500 su',
+        // Thousands or a part: open in both ways.
+        '2.500 ml su',
+        '7 saat uyudum',
         'yaklaşık -3 litre su',
       ]) {
         expect(

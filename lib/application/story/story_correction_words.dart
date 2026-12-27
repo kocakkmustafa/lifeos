@@ -120,7 +120,7 @@ class CorrectionWords {
           n[0]!,
           routeBaseLanguage(language),
           currency,
-          money: true,
+          money: currency != null,
         ) ==
         null) {
       return false;
@@ -610,10 +610,12 @@ final _relative = RegExp(
 );
 
 final _deletes = RegExp(
-  r'(?<!\p{L})(?:delete|remove|erase|sil\p{L}*|kald[ıi]r\p{L}*|lösch\p{L}*|'
+  r'(?<!\p{L})(?:delet\p{L}*|remov\p{L}*|erase\p{L}*|undo|geri\s+al\p{L}*|quita\p{L}*|'
+  r'retire\p{L}*|annul\p{L}*|togli\p{L}*|remova\p{L}*|skasuj\p{L}*|'
+  r'cofnij\p{L}*|batalkan|डिलीट|sil\p{L}*|kald[ıi]r\p{L}*|lösch\p{L}*|'
   r'entfern\p{L}*|borra\p{L}*|elimin\p{L}*|supprim\p{L}*|efface\p{L}*|'
   r'cancell\p{L}*|apag\p{L}*|exclu\p{L}*|usuń|usun\p{L}*|hapus\p{L}*|'
-  r'احذف|امسح|हटा\p{L}*|मिटा\p{L}*)(?!\p{L})|削除|消して|삭제|지워|删|刪',
+  r'احذف|امسح|الغ\p{L}*|हटा\p{L}*|मिटा\p{L}*)(?!\p{L})|削除|消し|消す|取り消|取消|삭제|지워|취소|撤销|撤銷|删|刪',
   unicode: true,
   caseSensitive: false,
 );

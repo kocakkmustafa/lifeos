@@ -4,6 +4,8 @@
 /// comes back with it, unless something else is kept on it.
 library;
 
+import 'package:lifeos/application/story/kinds/study_kind.dart'
+    show studyNameKey;
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -123,9 +125,9 @@ class SavedStudyChange {
       final (gate, owner) = at;
       if (went != null) {
         // A course of that name was made since: not two of one name.
-        final name = went.trim().toLowerCase();
+        final name = studyNameKey(went);
         for (final c in await _writes.activeCourses(owner)) {
-          if (c.name.trim().toLowerCase() == name) {
+          if (studyNameKey(c.name) == name) {
             return RecordChange.changedSince;
           }
         }

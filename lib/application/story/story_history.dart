@@ -352,6 +352,18 @@ class StoryHistory {
     if (items.length != 1 || !said.isPlainAmount(profileCurrency)) {
       return const {};
     }
+    // Another currency, unit or thing ("waist" for a weight): the form would
+    // show the bare number as the record's own.
+    for (final f in items.single.proposal.fields) {
+      final old = record.proposal?.field(f.key)?.value;
+      if (f.value == null || old == null || f.key == 'day') continue;
+      final same = switch ((f.value, old)) {
+        (Money(currency: final a), Money(currency: final b)) => a == b,
+        (Quantity(unit: final a), Quantity(unit: final b)) => a == b,
+        _ => f.spec is! ChoiceSpec || f.value == old,
+      };
+      if (!same) return const {};
+    }
     // A free text field holds the whole sentence it came from: the words of
     // a correction never replace the record's note.
     return {
