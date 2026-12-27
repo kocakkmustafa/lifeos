@@ -353,6 +353,7 @@
      "zh_Hans"
     ],
     "Push / Pull / Legs": [
+     "id",
      "pl",
      "tr"
     ],
@@ -1057,12 +1058,7 @@
   },
   "citation": {
    "why": "bibliographic reference of a scientific scale; kept as published",
-   "values": {
-    "Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.": [
-     "zh",
-     "zh_Hans"
-    ]
-   }
+   "values": {}
   },
   "same_word_in_language": {
    "why": "ordinary word or loan word that the language spells exactly like English (Plan, Total, Status, Info, Budget, Note, Date, Type, Name, Text, Online, Backup ...); not a missing translation",
@@ -1130,9 +1126,6 @@
     "Bearish": [
      "id"
     ],
-    "Boolean": [
-     "id"
-    ],
     "Budget": [
      "de",
      "fr",
@@ -1161,7 +1154,6 @@
      "es",
      "es_419",
      "fr",
-     "id",
      "it",
      "pt",
      "pt_BR"
