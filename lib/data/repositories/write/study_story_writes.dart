@@ -265,6 +265,17 @@ class StudyStoryWrites {
     return log != null && await _standingCourse(owner, log.courseId) != null;
   }
 
+  /// The owner has a session [logId], deleted or not, whose course is gone:
+  /// brought back, it would be in no list.
+  Future<bool> courseGoneOf(OwnerAtWrite owner, String logId) async {
+    final log = await (selectOf(
+      _db,
+      owner,
+      _db.studyDailyLogs,
+    )..where((t) => t.id.equals(logId))).getSingleOrNull();
+    return log != null && await _standingCourse(owner, log.courseId) == null;
+  }
+
   Future<CourseData?> _standingCourse(OwnerAtWrite owner, String id) =>
       (selectOf(_db, owner, _db.courses)
             ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
@@ -461,6 +472,13 @@ class StudyStoryWrites {
         );
       },
     );
+  }
+
+  /// The course that goes with the session [logId] ([courseMadeBy]); null
+  /// when the session goes alone.
+  Future<CourseData?> courseGoingWith(OwnerAtWrite owner, String logId) async {
+    final id = await courseMadeBy(owner, logId);
+    return id == null ? null : _standingCourse(owner, id);
   }
 
   Future<void> _writeCourse(

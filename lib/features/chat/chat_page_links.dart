@@ -42,19 +42,21 @@ extension _ChatLinks on _ChatPageState {
   /// More records than this are not told apart by buttons: the list opens.
   static const _maxSaid = 5;
 
-  /// A correction of a record the story saved: one that is certain opens in
-  /// its form with the said values, several are offered, one button each.
+  /// A correction of a record the story saved: what fits is offered, one
+  /// button each, also when it is only one. Nothing opens by itself: the
+  /// button says what the record is, and the person sees whether it is meant.
+  /// A tap opens it; the value is typed there, never taken from the words.
   /// False: no record fits; null: the records can not be read now (then
   /// "none" would be untrue). Neither answers. Only Save writes.
   Future<bool?> _addSaid(
     StoryHistory history,
     String words,
+    String message,
     ChatStrings s,
   ) async {
-    final List<SaidRecord> found;
-    final bool sure;
+    final List<HistoryRecord> found;
     try {
-      (:found, :sure) = await findSaidRecords(
+      found = await findSaidRecords(
         history,
         currentCaptureOwnerRef(),
         _recordWords(words),
@@ -65,19 +67,25 @@ extension _ChatLinks on _ChatPageState {
     }
     if (!mounted || _flowStale) return true;
     if (found.isEmpty) return false;
-    final m = _Msg.text(_Who.assistant, s.routeChangeAsk, saved: found);
-    _add(m);
-    // Not over another screen the person went to meanwhile.
-    final here = ModalRoute.of(context)?.isCurrent ?? false;
-    if (here && sure && found.single.said.isNotEmpty) {
-      unawaited(_openSaid(m, found.single));
-    }
+    _add(
+      _Msg.text(_Who.assistant, s.routeChangeAsk, saved: found)
+        ..savedCorrect = ordersChange(
+          message,
+          currentCaptureOwnerRef(),
+          ref.read(clockProvider).now(),
+          appLanguage: _language,
+        ),
+    );
     return true;
   }
 
   /// The record's own card, read again for the account signed in now; [r]
   /// null = the whole list.
-  Future<void> _openSaid(_Msg m, SaidRecord? r) async {
+  Future<void> _openSaid(
+    _Msg m,
+    HistoryRecord? r, {
+    bool correct = false,
+  }) async {
     final history = StoryStripSources.history(currentCaptureOwnerRef);
     if (history == null || m.opening) return;
     m.opening = true; // two taps open it once
@@ -86,8 +94,8 @@ extension _ChatLinks on _ChatPageState {
         builder: (_) => StoryHistoryScreen(
           history: history,
           activeOwner: currentCaptureOwnerRef,
-          only: r?.record.recordId,
-          said: r?.said ?? const {},
+          only: r?.recordId,
+          correct: correct,
         ),
       ),
     );
@@ -175,11 +183,11 @@ extension _ChatLinks on _ChatPageState {
           children: [
             for (final r in m.saved.take(_maxSaid))
               KeyedSubtree(
-                key: ValueKey('chat-said-${r.record.recordId}'),
+                key: ValueKey('chat-said-${r.recordId}'),
                 child: _pill(
                   context,
-                  _saidLabel(context, r.record),
-                  () => unawaited(_openSaid(m, r)),
+                  _saidLabel(context, r),
+                  () => unawaited(_openSaid(m, r, correct: m.savedCorrect)),
                   filled: false,
                 ),
               ),

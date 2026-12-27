@@ -1,7 +1,10 @@
 /// L2-080 — the one form that corrects a saved record: opened from the history
-/// and by a correction said in the chat, then with the said values filled in.
+/// and by a correction said in the chat; words written in it come back in it
+/// as values beside the old ones.
 /// It writes nothing itself: [StoryHistory.correct] does, after Save.
 library;
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
@@ -38,8 +41,8 @@ class _CorrectForm extends StatefulWidget {
   const _CorrectForm({required this.record, required this.said});
   final HistoryRecord record;
 
-  /// Values the words of the chat gave: shown as if typed here, saved only by
-  /// the person's tap.
+  /// Values the words line gave: shown as if typed here, saved only by the
+  /// person's next tap.
   final Map<String, Object?> said;
 
   @override
@@ -62,6 +65,19 @@ class _CorrectFormState extends State<_CorrectForm> {
   final Map<String, Object?> _picked = {};
 
   final _words = TextEditingController();
+
+  /// Values read from words are to be seen first: the second half of a double
+  /// tap on Save does not save them.
+  late final Timer? _unseen = widget.said.isEmpty
+      ? null
+      : Timer(const Duration(milliseconds: 700), () {});
+
+  @override
+  void initState() {
+    super.initState();
+    _unseen;
+  }
+
   final Set<String> _bad = {};
   String _locale = '';
 
@@ -111,6 +127,7 @@ class _CorrectFormState extends State<_CorrectForm> {
 
   @override
   void dispose() {
+    _unseen?.cancel();
     for (final c in _c.values) {
       c.dispose();
     }
@@ -119,6 +136,7 @@ class _CorrectFormState extends State<_CorrectForm> {
   }
 
   void _save() {
+    if (_unseen?.isActive ?? false) return;
     final words = _words.text.trim();
     if (words.isNotEmpty) {
       Navigator.of(context).pop(StoryCorrection(const {}, words));
@@ -249,7 +267,11 @@ class _CorrectFormState extends State<_CorrectForm> {
           key: key,
           contentPadding: EdgeInsets.zero,
           title: Text(label),
-          subtitle: Text(_said(f, _now(f), s)),
+          subtitle: Text(
+            widget.said[f.key] != null && _picked.containsKey(f.key)
+                ? '${_said(f, _now(f), s)}\n(${_said(f, f.value, s)})'
+                : _said(f, _now(f), s),
+          ),
           trailing: const Icon(Icons.edit_calendar_outlined),
           onTap: () => f.spec is DaySpec ? _pickDay(f) : _pickTime(f),
         );
@@ -265,8 +287,14 @@ class _CorrectFormState extends State<_CorrectForm> {
               : TextInputType.text,
           decoration: InputDecoration(
             labelText: label,
-            // The saved value with its unit: a bare number does not say one.
-            helperText: f.spec is QuantitySpec ? _said(f, f.value, s) : null,
+            // The saved value with its unit: a bare number does not say one,
+            // and beside a value from words it shows what changes.
+            helperText: f.spec is QuantitySpec || widget.said[f.key] != null
+                ? switch (f.value) {
+                    final String old when f.spec is TextSpec => old,
+                    final old => _said(f, old, s),
+                  }
+                : null,
             errorText: _bad.contains(f.key) ? s.storyHistoryNotDone : null,
           ),
         );

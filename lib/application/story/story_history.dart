@@ -93,6 +93,10 @@ abstract class StoryRowReader implements StoryRecordReader {
   /// prepare step reads from the store for the changed words.
   Future<Proposal> ready(String ownerRef, String recordId, Proposal p) async =>
       p;
+
+  /// Whether the deleted record would stand again after an undo that brings
+  /// back it alone; false when what it belongs to is gone.
+  Future<bool> canReturn(String ownerRef, String recordId) async => true;
 }
 
 /// A field of a reader's proposal: the value the record holds now.
@@ -221,7 +225,8 @@ class HistoryResult {
 String historyEditKey(String recordId, String actionId) =>
     'edit:$recordId:$actionId';
 
-/// Write key of a deletion: 'delete:<recordId>:<actionId>'.
+/// Write key of a deletion: 'delete:<recordId>:<actionId>'; the history reads
+/// the record back from it, so [actionId] holds no ':'.
 String historyDeleteKey(String recordId, String actionId) =>
     'delete:$recordId:$actionId';
 
@@ -260,7 +265,7 @@ class StoryHistory {
       // row is never shown here.
       if (fact == null || fact.undone) continue;
       if (fact.ownerRef != null && fact.ownerRef != ownerRef) continue;
-      final recordId = _recordOf(e.value, fact)!;
+      final recordId = _recordOf(e.key, e.value, fact)!;
       (byRecord[recordId] ??= []).add((e.key, e.value, fact));
     }
     final out = <HistoryRecord>[];
@@ -305,12 +310,26 @@ class StoryHistory {
     return out;
   }
 
-  /// The record of an entry: the one its journal row names for a
-  /// [StoryRowReader] kind, else the one the entry names.
-  String? _recordOf(StoryOriginRef entry, JournalFact fact) =>
+  /// The record of the entry [jid]: the one its journal row names for a
+  /// [StoryRowReader] kind, else the one the entry names. A deletion said
+  /// here is of the record it was asked for, also when the row names the
+  /// whole that went along (a study session and its course).
+  String? _recordOf(String jid, StoryOriginRef entry, JournalFact fact) =>
       _readers()[entry.kindId] is StoryRowReader
-      ? fact.recordId ?? entry.recordId
+      ? (fact.op == WriteOp.delete ? _deletedBy(jid) : null) ??
+            fact.recordId ??
+            entry.recordId
       : entry.recordId;
+
+  /// The record a journal id of [historyDeleteKey] names; the action after
+  /// it holds no ':'. Null for any other id.
+  static String? _deletedBy(String jid) {
+    const start = 'j-delete:';
+    final end = jid.lastIndexOf(':');
+    return jid.startsWith(start) && end > start.length
+        ? jid.substring(start.length, end)
+        : null;
+  }
 
   /// Fields named in [words] (the chat's way of correcting): the values the
   /// record's kind reads from them with their source in the words. Empty
@@ -349,7 +368,21 @@ class StoryHistory {
     if (items.isEmpty || said.isChange) return saidOf(record, said);
     // Two values of the kind in the words ("3 litre değil 2 litre", water
     // and sleep in one sentence): which one is meant is not guessed.
-    if (items.length != 1) return const {};
+    if (items.length != 1 || !said.isPlainAmount(profileCurrency)) {
+      return const {};
+    }
+    // Another currency, unit or thing ("waist" for a weight): the form would
+    // show the bare number as the record's own.
+    for (final f in items.single.proposal.fields) {
+      final old = record.proposal?.field(f.key)?.value;
+      if (f.value == null || old == null || f.key == 'day') continue;
+      final same = switch ((f.value, old)) {
+        (Money(currency: final a), Money(currency: final b)) => a == b,
+        (Quantity(unit: final a), Quantity(unit: final b)) => a == b,
+        _ => f.spec is! ChoiceSpec || f.value == old,
+      };
+      if (!same) return const {};
+    }
     // A free text field holds the whole sentence it came from: the words of
     // a correction never replace the record's note.
     return {
@@ -605,7 +638,7 @@ class StoryHistory {
       final fact = await journal(e.key);
       if (fact == null || fact.undone) continue;
       if (fact.ownerRef != null && fact.ownerRef != owner) continue;
-      if (_recordOf(e.value, fact) != recordId) continue;
+      if (_recordOf(e.key, e.value, fact) != recordId) continue;
       writes.add((e.key, e.value, fact));
     }
     if (writes.isEmpty) return null;
@@ -627,8 +660,8 @@ class StoryHistory {
   }
 
   /// Takes back the change [journalId] of [record] through the gate's undo
-  /// with the owner key. A later change of the record makes it `interfered`
-  /// and nothing is written.
+  /// with the owner key. A later change of the record makes it `interfered`,
+  /// a row under a deleted course `rejected`; nothing is written then.
   Future<HistoryResult> undo(
     HistoryRecord record,
     String journalId, {
@@ -654,8 +687,22 @@ class StoryHistory {
     if (_activeOwner() != owner) {
       return const HistoryResult(HistoryStatus.foreignOwner);
     }
+    final reader = _readers()[record.kindId];
     final UndoResult r;
     try {
+      if (reader is StoryRowReader) {
+        final fact = await journal(journalId);
+        // A row that names another record brings that one back as well.
+        // `rejected`: nobody changed the row itself since.
+        if (fact?.op == WriteOp.delete &&
+            fact?.recordId == record.recordId &&
+            !await reader.canReturn(owner, record.recordId)) {
+          return const HistoryResult(HistoryStatus.rejected);
+        }
+        if (_activeOwner() != owner) {
+          return const HistoryResult(HistoryStatus.foreignOwner);
+        }
+      }
       r = await gate.undo(journalId, ownerRef: owner);
     } on Object {
       return const HistoryResult(HistoryStatus.failed);

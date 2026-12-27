@@ -60,9 +60,11 @@ extension _ChatRoute on _ChatPageState {
     final change = changes.isEmpty ? null : changes.join('; ');
     if (change != null) {
       // Değişiklik tek kaydı adlandırır ya da sorar; yeni kayıt olmaz.
-      // L2-080: a record the story saved comes first; it opens in its form.
+      // L2-080: a record the story saved comes first; it is offered as a button.
       final history = StoryStripSources.history(currentCaptureOwnerRef);
-      final said = history == null ? null : await _addSaid(history, change, s);
+      final said = history == null
+          ? null
+          : await _addSaid(history, change, text, s);
       if (!mounted) return;
       final named = said == true || await _handleLocalEdit(change, s);
       if (!mounted) return;

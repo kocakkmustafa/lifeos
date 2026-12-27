@@ -14,6 +14,7 @@ import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/features/health/presentation/screens/meds_management_screen.dart';
+import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
@@ -82,6 +83,17 @@ void main() {
           'createdAt': now.toIso8601String(),
           'updatedAt': now.toIso8601String(),
         },
+      ],
+    });
+    await HealthRecordsStore.store.put(scope, 'pss10_list', {
+      'list': [
+        for (final (id, on, each) in [('p1', 3, 1), ('p2', 9, 2)])
+          {
+            'id': id,
+            'date': DateTime(2026, 11, on).toIso8601String(),
+            'responses': List.filled(10, each),
+            'totalScore': each * 10,
+          },
       ],
     });
     await BloodworkEntryStore.store.put(scope, 'l1', {
@@ -230,6 +242,35 @@ void main() {
     expect(find.text('Read'), findsOneWidget);
     await undo(t);
     expect(mark, findsOneWidget);
+  });
+
+  testWidgets('stress results: the newest and an older one go and come back', (
+    t,
+  ) async {
+    await open(t, const PSS10Screen());
+    final newest = find.text(en.healthStressPss10LatestScore(20));
+    final older = find.text(en.healthStressPss10Completed('3/11/2026'));
+    for (final row in [older, newest]) {
+      await press(t, row);
+      // The sum of ten answers is no number to correct.
+      expect(key('saved_record_correct'), findsNothing);
+      await press(t, key('saved_record_delete'));
+      await press(t, key('saved_record_delete_yes'));
+      expect(row, findsNothing);
+      expect(
+        find.text(en.healthStressPss10LatestScore(row == newest ? 10 : 20)),
+        findsOneWidget,
+      );
+      await undo(t);
+      expect(newest, findsOneWidget);
+      expect(older, findsOneWidget);
+    }
+  });
+
+  testWidgets('stress results: small phone, large letters', (t) async {
+    await open(t, const PSS10Screen(), width: 320, scale: 2);
+    await press(t, find.text(en.healthStressPss10LatestScore(20)));
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('words left empty are not saved', (t) async {

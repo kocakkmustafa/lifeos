@@ -1,5 +1,5 @@
 /// L2-080 — corrects or deletes ONE saved record that is stored as one value
-/// under its id (lab value, medicine, habit, goal, gratitude line, film or
+/// under its id (lab value, medicine, stress result, habit, goal, gratitude line, film or
 /// book), from the list that shows it, and takes that change back.
 ///
 /// The value is read again right before the write; the undo puts the earlier
@@ -102,6 +102,14 @@ class SavedValueSlot {
   factory SavedValueSlot.medicine(String id) => _inList(
     HealthRecordsStore.store.view(ScopeService.currentScope()),
     'health_meds_management',
+    'list',
+    id,
+  );
+
+  /// A result of the stress questionnaire.
+  factory SavedValueSlot.pss10(String id) => _inList(
+    HealthRecordsStore.store.view(ScopeService.currentScope()),
+    'pss10_list',
     'list',
     id,
   );

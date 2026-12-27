@@ -9,6 +9,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/education_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
+import 'package:lifeos/features/education/domain/saved_study_change.dart';
 
 /// Eğitim modülü (v2 L8.2) — gerçek kurs/sertifika CRUD. `assets_providers.dart`
 /// desenini taşır: repo sınıfı + provider tek dosyada, soft-delete
@@ -95,3 +96,11 @@ final courseDetailProvider = FutureProvider.autoDispose
     .family<CourseData?, String>((ref, courseId) {
       return ref.watch(coursesRepositoryProvider).getCourse(courseId);
     });
+
+/// L2-080: made anew at each tap, for the account that is in then.
+final savedStudyChangeProvider =
+    Provider<SavedStudyChange Function({required void Function() changed})>(
+      (ref) =>
+          ({required changed}) =>
+              SavedStudyChange(ref.read(appDatabaseProvider), changed: changed),
+    );
