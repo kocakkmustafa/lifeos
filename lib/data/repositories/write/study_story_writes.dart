@@ -403,7 +403,7 @@ class StudyStoryWrites {
         )).any((l) => l.id != log.id && l.deletedAt == null);
         final plans =
             await (selectOf(_db, w.owner, _db.studyPrograms)
-                  ..where((t) => t.courseId.equals(id))
+                  ..where((t) => t.courseId.equals(id) & t.deletedAt.isNull())
                   ..limit(1))
                 .get();
         await _writeSession(w, log.id, _removed(now));

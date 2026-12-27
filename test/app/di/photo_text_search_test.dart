@@ -26,10 +26,11 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -252,14 +253,11 @@ void main() {
     return out;
   }
 
-  Future<void> undoLast(String kind) async {
-    final rows = await h.db.select(h.db.writeJournals).get();
-    final last = rows.lastWhere((r) => r.kind == kind);
-    final r = await JournaledWriters.current!.undo(
-      last.journalId,
-      ownerRef: owner(),
-    );
-    expect(r.ok, isTrue, reason: '$r');
+  /// The undo the app offers right after the delete.
+  Future<void> undoDelete() async {
+    final deletes = container.read(foundRecordDeleteProvider);
+    expect(deletes.undoable, isNotNull);
+    expect(await deletes.undo(deletes.undoable!, owner: owner()), isTrue);
   }
 
   test('the health entries are among the places looked at', () {
@@ -369,7 +367,7 @@ void main() {
       expect(await delete(await sessionRef()), FoundDeleteResult.deleted);
       expect(await courseStands(), isFalse);
       expect(await find('hat'), isEmpty);
-      await undoLast('study_course_start');
+      await undoDelete();
       expect(await courseStands(), isTrue);
       expect(await find(_word), [await sessionRef()]);
     });
@@ -381,7 +379,7 @@ void main() {
       await send([_study], text: await readPhoto());
       expect(await delete(await sessionRef()), FoundDeleteResult.deleted);
       expect(await courseStands(), isTrue);
-      await undoLast('study_log');
+      await undoDelete();
       expect(await find(_word), hasLength(1));
     });
 
@@ -396,6 +394,54 @@ void main() {
       );
       expect(await delete(first), FoundDeleteResult.deleted);
       expect(await courseStands(), isTrue);
+    });
+
+    test('a week plan holds it; one set back to nothing does not', () async {
+      for (final (minutes, stays) in [(60, true), (0, false)]) {
+        await send([_study], text: await readPhoto());
+        final log = (await h.db.select(h.db.studyDailyLogs).get()).singleWhere(
+          (l) => l.deletedAt == null,
+        );
+        final plans = StudyPlanService(h.db);
+        await plans.saveWeeklyPlan({log.courseId: 60});
+        await plans.saveWeeklyPlan({log.courseId: minutes});
+        expect(
+          await delete('table:study_daily_logs:${log.id}'),
+          FoundDeleteResult.deleted,
+        );
+        expect(await courseStands(), stays);
+        if (stays) {
+          await delete('table:courses:${log.courseId}');
+          expect(await courseStands(), isFalse);
+        }
+      }
+    });
+
+    test('deleted by the person: the words of its sessions go too', () async {
+      await send([_study], text: await readPhoto());
+      expect(await places(), hasLength(1));
+      final course = (await h.db.select(h.db.courses).get()).single;
+      expect(
+        await delete('table:courses:${course.id}'),
+        FoundDeleteResult.deleted,
+      );
+      expect(await places(), isEmpty);
+      expect(
+        (await h.db.select(h.db.studyDailyLogs).get()).single.minutesStudied,
+        40,
+      );
+    });
+
+    test('the undo is another account\'s no more', () async {
+      await send([_study], text: await readPhoto());
+      expect(await delete(await sessionRef()), FoundDeleteResult.deleted);
+      final deletes = container.read(foundRecordDeleteProvider);
+      final id = deletes.undoable!;
+      final a = owner();
+      ScopeService.setCurrentUserId('user-b');
+      expect(await deletes.undo(id, owner: a), isFalse);
+      expect(await deletes.undo(id, owner: owner()), isFalse);
+      expect(await courseStands(), isFalse);
     });
 
     test('stays after the person changed it', () async {
@@ -470,6 +516,28 @@ void main() {
     await HiveService.clearScopeData('user-a');
     expect(await places(), isEmpty);
     expect(await find(_word), isEmpty);
+  });
+
+  test('the account deleted: its words, and what an undo would bring back, '
+      'are gone; another account keeps its own', () async {
+    for (final user in ['user-a', 'user-b']) {
+      ScopeService.setCurrentUserId(user);
+      for (final a in [_water, _money, _study]) {
+        await send([a], text: await readPhoto());
+      }
+    }
+    expect(await places(), hasLength(6));
+    // The two steps of the account deletion that take the records.
+    await HiveService.clearScopeData('user-a');
+    final service = Provider(AccountDeletionService.new);
+    await container.read(service).purgeOwnerRecordsForTest('acct:user-a');
+    expect(await places(), hasLength(3));
+    final owners = {
+      for (final r in await h.db.select(h.db.writeJournals).get()) r.ownerRef,
+    };
+    expect(owners, isNot(contains('acct:user-a')));
+    expect(owners, contains('acct:user-b'));
+    expect(await find(_word), hasLength(3), reason: 'user-b');
   });
 
   test('another database file restored: the index says what that file '

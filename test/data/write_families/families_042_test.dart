@@ -794,6 +794,34 @@ void main() {
       }
     });
 
+    test('a session without a note reads as it did before the note came: '
+        'what was written then can still be undone', () async {
+      final log = StudyLogService(db);
+      for (final note in [null, 'a word']) {
+        expect(
+          await log.logStudy(
+            minutes: 5,
+            courseName: 'c-$note',
+            createCourseIfMissing: true,
+            note: note,
+          ),
+          isTrue,
+        );
+        final row = (await db.select(db.studyDailyLogs).get()).singleWhere(
+          (r) => r.note == note,
+        );
+        final one = (await writeFamilies(db)[Kinds042.studyLog]!.read(row.id))!;
+        final start = (await writeFamilies(
+          db,
+        )[Kinds042.studyCourseStart]!.read(row.courseId))!;
+        expect(one.containsKey('note'), note != null);
+        expect(
+          ((start['logs']! as List).single as Map).containsKey('note'),
+          note != null,
+        );
+      }
+    });
+
     test('the family registers each kind once', () {
       final kinds = [for (final f in families042(db)) f.kind];
       expect(kinds.toSet(), hasLength(kinds.length));

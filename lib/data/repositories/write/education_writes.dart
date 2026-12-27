@@ -94,6 +94,13 @@ class EducationWrites {
                   ..where((t) => t.id.equals(id) & owner.owns(_db.courses)))
                 .write(change);
         if (n != 1) throw const NotOwnedRecord();
+        if (op != WriteOp.delete) return;
+        // L2-094: with the course its sessions leave every screen; the words
+        // kept with them may not stay behind.
+        await (updateOf(_db, owner, _db.studyDailyLogs)..where(
+              (t) => t.courseId.equals(id) & owner.owns(_db.studyDailyLogs),
+            ))
+            .write(const StudyDailyLogsCompanion(note: Value(null)));
       },
     ),
   );
