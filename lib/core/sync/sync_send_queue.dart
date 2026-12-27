@@ -46,7 +46,11 @@ enum SyncSendReason {
 
   /// The account has no room for it (L2-130). Deletions and what gets smaller
   /// go through meanwhile, and everything from other devices arrives.
-  quota;
+  quota,
+
+  /// This one record is larger than the server takes (L2-130). A shorter
+  /// version of the person is tried at once.
+  tooLarge;
 
   /// The server had this record, in a form this app could not read. When it is
   /// no longer there, it was deleted since; it is not "never sent".
@@ -60,6 +64,7 @@ enum SyncSendReason {
     damaged => kSyncErrStorage,
     contention => kSyncErrContention,
     quota => kSyncQuotaMessage,
+    tooLarge => kSyncErrRecordTooLarge,
   };
 }
 
@@ -73,7 +78,7 @@ SyncSendReason? sendReasonOf(Object error) {
   if (error is EncryptedSyncRowException) return SyncSendReason.unreadable;
   if (isSyncQuotaExceeded(error)) {
     return isSyncRecordTooLarge(error)
-        ? SyncSendReason.refused
+        ? SyncSendReason.tooLarge
         : SyncSendReason.quota;
   }
   if (error is PostgrestException) {
@@ -86,7 +91,7 @@ SyncSendReason? sendReasonOf(Object error) {
       return SyncSendReason.refused;
     }
     // One record that is too large.
-    if (code == '413') return SyncSendReason.refused;
+    if (code == '413') return SyncSendReason.tooLarge;
   }
   return null;
 }
@@ -168,14 +173,17 @@ final class SyncSendQueue {
       _waiting.values.any((w) => w.reason == reason);
 
   /// The fixed code of the first record that waits because of a fault; a full
-  /// account before all others, because the person can change that.
+  /// account before all others, because the person can change that; a record
+  /// that is too large after all others, because its sentence says that the
+  /// rest goes on.
   String? get errorCode {
     if (has(SyncSendReason.quota)) return kSyncQuotaMessage;
     for (final w in _waiting.values) {
+      if (w.reason == SyncSendReason.tooLarge) continue;
       final code = w.reason.errorCode;
       if (code != null) return code;
     }
-    return null;
+    return has(SyncSendReason.tooLarge) ? kSyncErrRecordTooLarge : null;
   }
 
   /// Whether version [at] of the record is sent in a run at [now]. [manual]:
