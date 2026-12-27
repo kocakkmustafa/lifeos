@@ -1,3 +1,4 @@
+import 'package:lifeos/features/settings/sync_failure_snack.dart';
 import 'package:lifeos/features/settings/account_deletion_dialog.dart';
 import 'package:lifeos/features/settings/assistant_permission_rows.dart';
 import 'package:lifeos/data/assistant/assistant_permission_store.dart'
@@ -34,7 +35,6 @@ import 'package:lifeos/core/sync/sync_send_queue.dart'
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
-import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
@@ -237,10 +237,7 @@ class SettingsScreen extends ConsumerWidget {
                               duration: const Duration(seconds: 6),
                             )
                           : failed && !quotaFull
-                          ? failureSnackBar(
-                              context,
-                              UnknownFailure(cause: err.isEmpty ? null : err),
-                            )
+                          ? syncFailureSnackBar(context, err)
                           : SnackBar(
                               content: Text(
                                 quotaFull
@@ -516,12 +513,7 @@ class SettingsScreen extends ConsumerWidget {
         );
       } else if (meta['syncStatus'] == 'error') {
         final err = (meta['lastSyncError'] as String?) ?? '';
-        messenger.showSnackBar(
-          failureSnackBar(
-            context,
-            UnknownFailure(cause: err.isEmpty ? null : err),
-          ),
-        );
+        messenger.showSnackBar(syncFailureSnackBar(context, err));
       }
       return;
     }
