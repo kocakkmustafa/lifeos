@@ -29,6 +29,10 @@ abstract final class MeaningForgetDebts {
   /// Not on the disk yet: written with the next change, asked for anyway.
   static final Set<String> _unsaved = {};
 
+  /// How often a deletion was noted for an account in this process: one noted
+  /// while the service answers an earlier request is not settled by it.
+  static final Map<String, int> _times = {};
+
   static const Duration _limit = Duration(seconds: 5);
 
   /// Before the records of [scope] are erased. Never throws and never holds
@@ -39,16 +43,24 @@ abstract final class MeaningForgetDebts {
   static Future<void> noteAll() =>
       _note(() => {...ownersWithRecord(), ?ScopeService.currentUserId()});
 
-  /// Accounts a deletion is owed for, whose records are gone.
-  static Future<Set<String>> read() async {
+  /// Accounts a deletion is owed for, whose records are gone, each with the
+  /// mark [paid] needs.
+  static Future<Map<String, int>> read() async => {
+    for (final account in await _owed()) account: _times[account] ?? 0,
+  };
+
+  static Future<Set<String>> _owed() async {
     final prefs = await SharedPreferences.getInstance();
     return {...?prefs.getStringList(preferenceKey), ..._unsaved};
   }
 
-  /// The service confirmed the deletion for [account].
-  static Future<void> paid(String account) => _serial(() async {
+  /// The service confirmed the deletion for [account] that was read with
+  /// [mark]. One noted since stays owed.
+  static Future<void> paid(String account, int mark) => _serial(() async {
+    final rest = (await _owed()).difference({account});
+    if ((_times[account] ?? 0) != mark) return;
     _unsaved.removeAll({account});
-    await _store((await read()).difference({account}));
+    await _store(rest);
   });
 
   /// One change of the list at a time: none is lost to another.
@@ -84,7 +96,10 @@ abstract final class MeaningForgetDebts {
       };
       if (owed.isEmpty) return;
       _unsaved.addAll(owed);
-      await _serial(() async => _store(await read())).timeout(_limit);
+      for (final account in owed) {
+        _times[account] = (_times[account] ?? 0) + 1;
+      }
+      await _serial(() async => _store(await _owed())).timeout(_limit);
     } catch (e) {
       debugPrint('MeaningForgetDebts: not stored: ${e.runtimeType}');
     }
@@ -113,6 +128,7 @@ abstract final class MeaningForgetDebts {
   @visibleForTesting
   static void debugReset() {
     _unsaved.clear();
+    _times.clear();
     _tail = Future<void>.value();
     serviceBound = kMeaningSearch && kMeaningRemote;
   }

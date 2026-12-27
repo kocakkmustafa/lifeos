@@ -1,3 +1,4 @@
+import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/search/meaning/meaning_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -70,11 +71,13 @@ class MeaningConsentControl {
   /// Owners (scopes) with a consent record on this phone.
   final List<String> Function() owners;
 
-  /// Accounts whose records left this phone with a deletion still owed.
-  final Future<Set<String>> Function() erasedOwed;
+  /// Accounts whose records left this phone with a deletion still owed, each
+  /// with a mark that names this debt.
+  final Future<Map<String, int>> Function() erasedOwed;
 
-  /// The service confirmed the deletion for that account.
-  final Future<void> Function(String account) erasedPaid;
+  /// The service confirmed the deletion for that account and mark; one owed
+  /// anew since then stays.
+  final Future<void> Function(String account, int mark) erasedPaid;
 
   /// How long one step of a deletion is waited for; not done by then, it
   /// stays owed.
@@ -91,6 +94,10 @@ class MeaningConsentControl {
   Future<MeaningConsentOutcome> grant() async {
     final scope = ScopeService.currentScope();
     if (scope == ScopeService.guestScope) return MeaningConsentOutcome.failed;
+    // The consent text could not name the country.
+    if (!kNamedCountries.contains(provider.countryCode)) {
+      return MeaningConsentOutcome.failed;
+    }
     try {
       await grantStore(scope);
     } catch (_) {
@@ -135,8 +142,9 @@ class MeaningConsentControl {
         final at = owedSince(scope);
         if (at != null) await _forget(scope, at);
       }
-      for (final account in await erasedOwed()) {
-        if (await _ask(account)) await erasedPaid(account);
+      for (final MapEntry(key: account, value: mark)
+          in (await erasedOwed()).entries) {
+        if (await _ask(account)) await erasedPaid(account, mark);
       }
     } catch (_) {
       // Asked again the next time.

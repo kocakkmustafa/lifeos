@@ -37,11 +37,17 @@ import '../../helpers/account_deletion_safety_fakes.dart';
 
 class _Service extends FakeMeaningProvider {
   bool reachable = true;
+
+  /// Runs while a deletion is on its way.
+  Future<void> Function()? meanwhile;
   final asked = <String>[];
 
   @override
   Future<void> forget(String account) async {
     asked.add(account);
+    final during = meanwhile;
+    meanwhile = null;
+    if (during != null) await during();
     if (!reachable) throw const SocketException('no network');
     await super.forget(account);
   }
@@ -210,12 +216,31 @@ void main() {
     expect(await owed(), ['acct:a']);
   });
 
+  test('owed again while the request is on its way: the answer to the first '
+      'does not settle the second', () async {
+    await control().grant();
+    service.reachable = false;
+    await delete();
+    service
+      ..reachable = true
+      ..meanwhile = () async {
+        ScopeService.setCurrentUserId('a');
+        await control().grant();
+        await MeaningForgetDebts.noteOwner('a');
+      };
+    await control().settleOwed();
+    expect(await owed(), ['acct:a'], reason: 'the second is still owed');
+    await control().settleOwed();
+    expect(await owed(), isNull);
+  });
+
   test('confirming one while another is noted loses neither', () async {
     MeaningForgetDebts.serviceBound = true;
     await Hive.box<dynamic>(PersonalMetaBox.boxName).close();
     await MeaningForgetDebts.noteOwner('a');
+    final first = await MeaningForgetDebts.read();
     await Future.wait([
-      MeaningForgetDebts.paid('acct:a'),
+      MeaningForgetDebts.paid('acct:a', first['acct:a']!),
       MeaningForgetDebts.noteOwner('b'),
     ]);
     expect(await owed(), ['acct:b']);

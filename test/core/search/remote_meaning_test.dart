@@ -27,6 +27,7 @@ class _Held implements MeaningProvider {
   Completer<void>? hold;
   bool failForget = false;
   bool hangForget = false;
+  String? country;
   final started = <String>[];
 
   @override
@@ -36,7 +37,7 @@ class _Held implements MeaningProvider {
   @override
   String get recipient => inner.recipient;
   @override
-  String get countryCode => inner.countryCode;
+  String get countryCode => country ?? inner.countryCode;
 
   @override
   Future<List<Float32List>> embed(
@@ -123,8 +124,8 @@ void main() {
       if (owed[scope] == at) owed.remove(scope);
     },
     owners: () => [...owed.keys],
-    erasedOwed: () async => {...erased},
-    erasedPaid: (account) async => erased.remove(account),
+    erasedOwed: () async => {for (final a in erased) a: 0},
+    erasedPaid: (account, _) async => erased.remove(account),
     limit: const Duration(milliseconds: 40),
   );
 
@@ -330,7 +331,7 @@ void main() {
       forgotten: (_, _) async {},
       owners: () => const [],
       erasedOwed: () async => const {},
-      erasedPaid: (_) async {},
+      erasedPaid: (_, _) async {},
     );
     expect(await c.withdraw(), MeaningConsentOutcome.failed);
     expect(index.debugMeaning!.debugVectorCount, 0);
@@ -401,6 +402,17 @@ void main() {
     expect(provider.inner.forgotten, {'acct:a', 'acct:gone'});
     expect(owed, isEmpty);
     expect(erased, isEmpty);
+  });
+
+  test('a country the app cannot name: no consent, and nothing is sent under '
+      'an earlier one', () async {
+    provider.country = 'XX';
+    expect(await control().grant(), MeaningConsentOutcome.failed);
+    expect(consent, isEmpty);
+    consent['acct:a'] = true;
+    await expectLater(gate.embed(['x']), throwsA(isA<MeaningRefused>()));
+    expect(provider.started, isEmpty);
+    expect(await control().withdraw(), MeaningConsentOutcome.done);
   });
 
   test('the guest can neither give nor withdraw it', () async {

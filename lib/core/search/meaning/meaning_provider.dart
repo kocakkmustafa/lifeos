@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
+import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 
 /// L2-190 — an outside service that turns texts into meaning vectors for one
@@ -21,10 +22,13 @@ abstract interface class MeaningProvider {
 
   /// Country where the texts are handled: its ISO 3166 alpha-2 code, one of
   /// `kNamedCountries`. The consent shows its name in the app's language and
-  /// cannot be given while the app has no name for it.
+  /// cannot be given, and nothing is sent, while the app has no name for it.
+  /// Another recipient or country needs a new `meaningConsentVersion`.
   String get countryCode;
 
-  /// One unit-length vector per text, in the same order, for [account].
+  /// One unit-length vector per text, in the same order, for [account]. The
+  /// call must end by itself, also without an answer: a deletion counts as
+  /// done only when no text is on its way any more.
   Future<List<Float32List>> embed(
     List<String> texts, {
     required String account,
@@ -106,7 +110,9 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
     final account = activeAccount();
     final gen = generation();
     if (account == null || !allowed(account)) throw const MeaningRefused();
-    if (_paused) throw const MeaningRefused();
+    if (_paused || !kNamedCountries.contains(_provider.countryCode)) {
+      throw const MeaningRefused();
+    }
     final call = _provider.embed(texts, account: account);
     final ended = call.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     _inFlight.add(ended);
