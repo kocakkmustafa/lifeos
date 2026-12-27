@@ -33,6 +33,11 @@ String healthPillMacroDetail(AppLocalizations l10n, NutritionRecord record) =>
 class DietDetailScreen extends ConsumerWidget {
   const DietDetailScreen({super.key});
 
+  static String _grams(double amount, double? target) =>
+      target == null || target <= 0
+      ? '${amount.round()} g'
+      : '${amount.round()}/${target.round()} g';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = LifeStrings.of(context);
@@ -55,25 +60,19 @@ class DietDetailScreen extends ConsumerWidget {
               return LifeHeroCard(
                 label: s.nutritionToday,
                 value: '${a.totalCalories}',
-                caption: calorieTarget > 0
+                caption: calorieTarget != null && calorieTarget > 0
                     ? '${s.calories} · ${s.caloriesOfTarget(calorieTarget.round())}'
                     : s.calories,
-                progress: calorieTarget <= 0
+                progress: calorieTarget == null || calorieTarget <= 0
                     ? null
                     : (a.totalCalories / calorieTarget).clamp(0.0, 1.0),
                 stats: [
                   LifeHeroStat(
                     s.protein,
-                    '${a.totalProteinG.round()}/${proteinTarget.round()} g',
+                    _grams(a.totalProteinG, proteinTarget),
                   ),
-                  LifeHeroStat(
-                    s.carbs,
-                    '${a.totalCarbsG.round()}/${carbsTarget.round()} g',
-                  ),
-                  LifeHeroStat(
-                    s.fat,
-                    '${a.totalFatG.round()}/${fatsTarget.round()} g',
-                  ),
+                  LifeHeroStat(s.carbs, _grams(a.totalCarbsG, carbsTarget)),
+                  LifeHeroStat(s.fat, _grams(a.totalFatG, fatsTarget)),
                 ],
               );
             },

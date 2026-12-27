@@ -355,10 +355,12 @@ final breathworkSessionsWeekProvider = StateProvider<int>((ref) {
 
 // ─── User Targets (for nutrition scoring) ────────────────────────────────────
 
-final calorieTargetProvider = StateProvider<double>((ref) => 2200);
-final proteinTargetProvider = StateProvider<double>((ref) => 160);
-final carbsTargetProvider = StateProvider<double>((ref) => 250);
-final fatsTargetProvider = StateProvider<double>((ref) => 75);
+// Null until the person has set one: food is neither scored nor shown against
+// a target nobody chose. No screen sets them yet.
+final calorieTargetProvider = StateProvider<double?>((ref) => null);
+final proteinTargetProvider = StateProvider<double?>((ref) => null);
+final carbsTargetProvider = StateProvider<double?>((ref) => null);
+final fatsTargetProvider = StateProvider<double?>((ref) => null);
 
 /// Günlük su hedefi (ml) — Hive'da kalıcı, kullanıcı hidrasyon ekranından
 /// değiştirir. Varsayılan 2500 = onboarding'in "hedef 2.5 L" ifadesi
@@ -459,10 +461,14 @@ final evidenceBasedHealthScoreProvider = FutureProvider<ComputedHealthScore>((
       vigorousMinutes: vigorousMin,
       stepsGoal: stepsGoal,
       sources: ['workouts', 'cardio_sessions'],
-      measurementDays: workouts
-          .where((w) => w.date.isAfter(weekStart))
-          .length
-          .clamp(0, 7),
+      // Days, not sessions: two sessions of one day are one day of data.
+      measurementDays: {
+        for (final d in [
+          for (final w in workouts) w.date,
+          for (final c in cardio) c.date,
+        ])
+          if (d.isAfter(weekStart)) DateTime(d.year, d.month, d.day),
+      }.length.clamp(0, 7),
     ),
   );
 
@@ -533,21 +539,27 @@ final evidenceBasedHealthScoreProvider = FutureProvider<ComputedHealthScore>((
   final carbsTarget = ref.watch(carbsTargetProvider);
   final fatsTarget = ref.watch(fatsTargetProvider);
   final hydrationGoal = ref.watch(hydrationGoalMlProvider);
+  final targetsSet = [
+    calTarget,
+    proteinTarget,
+    carbsTarget,
+    fatsTarget,
+  ].every((t) => t != null && t > 0);
 
   subScores.add(
     NutritionScoreService.compute(
       caloriesActual: aggregate.totalCalories.toDouble(),
-      caloriesTarget: calTarget,
+      caloriesTarget: calTarget ?? 0,
       proteinActual: aggregate.totalProteinG,
-      proteinTarget: proteinTarget,
+      proteinTarget: proteinTarget ?? 0,
       carbsActual: aggregate.totalCarbsG,
-      carbsTarget: carbsTarget,
+      carbsTarget: carbsTarget ?? 0,
       fatsActual: aggregate.totalFatG,
-      fatsTarget: fatsTarget,
+      fatsTarget: fatsTarget ?? 0,
       hydrationActualMl: aggregate.totalWaterMl,
       hydrationGoalMl: hydrationGoal,
       sources: ['nutrition_log'],
-      loggedDays: aggregate.totalCalories > 0 ? 1 : 0,
+      loggedDays: targetsSet && aggregate.totalCalories > 0 ? 1 : 0,
     ),
   );
 
@@ -712,13 +724,13 @@ final impactEstimations7DayProvider = FutureProvider<List<ImpactEstimation>>((
 
 final healthInsightsProvider = FutureProvider<List<HealthInsight>>((ref) async {
   final l10n = _l10nForCurrentLocale(ref);
-  final healthScore = await ref.watch(evidenceBasedHealthScoreProvider.future);
+  final uhi = await ref.watch(uhiV2Provider.future);
   final sleepDurations = await ref.watch(sleepDurationsProvider.future);
   final sleepDebt = SleepScoreService.computeSleepDebt(sleepDurations);
 
   final baseInsights = HealthInsightsService.generate(
     l10n: l10n,
-    healthScore: healthScore,
+    uhi: uhi,
     sleepDebtHours: sleepDebt,
   );
 

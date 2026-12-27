@@ -2,6 +2,9 @@ import 'package:lifeos/domain/compute/education/education_compute_service.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 
+/// The five areas of the day's alignment.
+enum AlignmentArea { education, health, finance, lifeCenter, sleep }
+
 class AlignmentResult {
   /// 0–100 — YA DA `null`: o gün hiçbir alanda kullanıcı sinyali yoksa skor
   /// hesaplanmaz. Eskiden burada `int` vardı ve veri olmayan alanlar sabit
@@ -21,6 +24,9 @@ class AlignmentResult {
   /// alandan türetildiyse o kadarını temsil eder.
   final int countedDomains;
 
+  /// Areas without a record of the day: their 0 is no score and is not shown.
+  final Set<AlignmentArea> noData;
+
   const AlignmentResult({
     required this.score,
     required this.educationScore,
@@ -30,6 +36,7 @@ class AlignmentResult {
     required this.sleepScore,
     required this.suggestion,
     required this.countedDomains,
+    this.noData = const {},
   });
 
   /// Skor gösterilebilir mi. `false` ise UI dürüst '—' çizer.
@@ -75,18 +82,24 @@ class AlignmentComputeService {
       if (dietHasData)
         _Part(0.3, (health.dietKcal / health.dietTargetKcal).clamp(0.0, 1.0)),
       if (hydrationHasData)
-        _Part(0.2,
-            (health.hydrationMl / health.hydrationTargetMl).clamp(0.0, 1.0)),
+        _Part(
+          0.2,
+          (health.hydrationMl / health.hydrationTargetMl).clamp(0.0, 1.0),
+        ),
       if (medsHasData)
         _Part(
-            0.2,
-            (health.totalMedsDosesTaken / health.totalMedsDosesScheduled)
-                .clamp(0.0, 1.0)),
+          0.2,
+          (health.totalMedsDosesTaken / health.totalMedsDosesScheduled).clamp(
+            0.0,
+            1.0,
+          ),
+        ),
       if (workoutHasData)
         _Part(
-            0.3,
-            (health.workoutProgress.completed / health.workoutProgress.total)
-                .clamp(0.0, 1.0)),
+          0.3,
+          (health.workoutProgress.completed / health.workoutProgress.total)
+              .clamp(0.0, 1.0),
+        ),
     ];
     final healthHasData = healthParts.isNotEmpty;
     final healthScore = healthHasData ? _weightedMean(healthParts) : 0.0;
@@ -95,7 +108,8 @@ class AlignmentComputeService {
     // KRİTİK: `dailyNet == 0` İKİ ayrı durumdur — (a) hiç işlem yok = VERİ YOK,
     // (b) gelir = gider = gerçek denge. Eskiden ikisi de 0.6 sayılıyordu, yani
     // hiç işlem girmemiş kullanıcı "disiplinli" puanı alıyordu.
-    final financeHasData = finSummary.dailyIncome != 0 ||
+    final financeHasData =
+        finSummary.dailyIncome != 0 ||
         finSummary.dailyExpense != 0 ||
         finSummary.dailySavings != 0;
     double financeScore = 0.0;
@@ -117,8 +131,8 @@ class AlignmentComputeService {
     final lifeCenterScore = lifeCenterEntriesCount == 0
         ? 0.0
         : lifeCenterEntriesCount == 1
-            ? 0.6
-            : 1.0;
+        ? 0.6
+        : 1.0;
 
     // ── Sleep score (0–1)
     final sleepHasData = health.sleepSePct > 0;
@@ -134,6 +148,14 @@ class AlignmentComputeService {
       if (sleepHasData) _Part(0.10, sleepScore),
     ];
 
+    final noData = {
+      if (!educationHasData) AlignmentArea.education,
+      if (!healthHasData) AlignmentArea.health,
+      if (!financeHasData) AlignmentArea.finance,
+      if (!lifeCenterHasData) AlignmentArea.lifeCenter,
+      if (!sleepHasData) AlignmentArea.sleep,
+    };
+
     // Hiçbir alanda sinyal yoksa skor UYDURULMAZ.
     if (parts.isEmpty) {
       return AlignmentResult(
@@ -145,6 +167,7 @@ class AlignmentComputeService {
         sleepScore: sleepScore,
         suggestion: 'startLogging',
         countedDomains: 0,
+        noData: noData,
       );
     }
 
@@ -178,6 +201,7 @@ class AlignmentComputeService {
       sleepScore: sleepScore,
       suggestion: suggestion,
       countedDomains: parts.length,
+      noData: noData,
     );
   }
 

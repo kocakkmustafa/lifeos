@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 import 'package:lifeos/features/health/domain/services/cardiometabolic_score_service.dart';
 import 'package:lifeos/features/health/domain/services/health_insights_service.dart';
+import 'package:lifeos/features/health/domain/services/uhi_v2/unified_health_index_engine.dart';
 import 'package:lifeos/features/health/domain/value_objects/computed_score.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -12,17 +13,13 @@ import 'package:lifeos/l10n/app_localizations.dart';
 /// reason ends with a space (the empty `{detail}` is gone), and the
 /// cardiometabolic warning names the measured value that is out of range,
 /// with its number and unit in the format of the language.
-ComputedHealthScore _score(Map<HealthDimension, SubScore> subs) {
+UHIv2Result _score(Map<HealthDimension, SubScore> subs) {
   final now = DateTime(2026, 12, 25);
-  return ComputedHealthScore(
-    computedAt: now,
+  return UnifiedHealthIndexEngine.compute(
+    profile: HealthGoalProfile.balanced,
+    rawSubScores: subs.values.toList(),
     rangeStart: now.subtract(const Duration(days: 7)),
     rangeEnd: now,
-    profile: HealthGoalProfile.balanced,
-    subScores: subs,
-    appliedWeights: const {},
-    totalScore: 40,
-    totalConfidence: 0.5,
   );
 }
 
@@ -42,7 +39,7 @@ List<HealthInsight> _insights(
   )!;
   return HealthInsightsService.generate(
     l10n: lookupAppLocalizations(locale),
-    healthScore: _score({
+    uhi: _score({
       HealthDimension.cardiometabolic: cardio,
       HealthDimension.stress: const SubScore(
         dimension: HealthDimension.stress,
@@ -130,7 +127,7 @@ void main() {
     });
     final list = HealthInsightsService.generate(
       l10n: lookupAppLocalizations(const Locale('en')),
-      healthScore: _score({HealthDimension.cardiometabolic: cardio}),
+      uhi: _score({HealthDimension.cardiometabolic: cardio}),
     );
     expect(
       _cardio(list),
