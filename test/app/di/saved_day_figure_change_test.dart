@@ -16,6 +16,8 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart'
+    show kAiChatEntrySource;
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
@@ -231,6 +233,39 @@ void main() {
     expect(await r.undo!(), RecordChange.done);
     expect((await row()).waterMl, 200);
   });
+
+  for (final byHand in [800.0, 500.0, 300.0]) {
+    test('water of the journal deleted beside $byHand ml entered by hand: the '
+        'week loses what was deleted and gains nothing', () async {
+      Future<num> week() async => WeeklySummaryCalculator.computeMetrics(
+        healthLogs: await h.db.selectOwn(h.db.healthDailyLogs).get(),
+        studyLogs: const [],
+        routineLogs: const [],
+        dailyEntries: const [],
+      )['health_water_sum']!;
+      await tell({'water_ml': 500});
+      await c
+          .read(healthEntriesProvider(today).notifier)
+          .addEntry(
+            DailyEntry(
+              date: today,
+              trackerType: TrackerTypes.hydrationMl,
+              value: byHand,
+              unit: 'ml',
+            ),
+          );
+      expect(await week(), 500);
+      final told = c
+          .read(dailyEntryRepositoryProvider)
+          .listEntriesByDate(today)
+          .singleWhere((e) => e.source == kAiChatEntrySource);
+      final r = await c.read(savedDayEntryChangeProvider).delete(told);
+      expect(r.change, RecordChange.done);
+      expect(await week(), 0);
+      expect(await r.undo!(), RecordChange.done);
+      expect(await week(), 500);
+    });
+  }
 
   test('two entries of one number: the copy stays for the other', () async {
     await tell({'water_ml': 500});

@@ -22,6 +22,8 @@ import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart'
+    show kAiChatEntrySource;
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
@@ -118,9 +120,10 @@ class SavedDayEntryChange {
 
   /// The number of the day's health row that is the copy of [e] (it equals
   /// [was]) becomes [value]; a deleted one gives way to the newest entry that
-  /// stays. The last night of a day takes the row's night along whatever it
-  /// says: the sleep screen would show it with nothing to open. Null when
-  /// nothing was written.
+  /// stays; of water only to one of the journal, since what is entered by hand
+  /// is never in the row. The last night of a day takes the row's night along
+  /// whatever it says: the sleep screen would show it with nothing to open.
+  /// Null when nothing was written.
   Future<_Copy?> _changeCopy(
     DailyEntry e,
     Object? was,
@@ -131,7 +134,10 @@ class SavedDayEntryChange {
     if (gate == null || was is! num) return null;
     final sleep = _kindOf(e) == EraseKind.sleep;
     if (!sleep && _kindOf(e) != EraseKind.water) return null;
-    final others = await _eraser.othersOf(e);
+    final others = [
+      for (final x in await _eraser.othersOf(e))
+        if (sleep || x.source == kAiChatEntrySource) x,
+    ];
     if (ScopeService.currentScope() != scope) return null;
     final per = sleep ? 60 : 1;
     bool same(num a, num b) => (a - b).abs() <= (sleep ? .01 : .5);
