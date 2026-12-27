@@ -29,6 +29,11 @@ String studyLogIdOf(String storyRecordId) =>
 String studyCourseIdOf(String storyRecordId) =>
     const Uuid().v5(Namespace.url.value, 'lifeos:study_course:$storyRecordId');
 
+/// Id of the session a course was made with outside a story (L2-094): read
+/// from the course's own id, so the pair is known without any time.
+String firstSessionIdOf(String courseId) =>
+    const Uuid().v5(Namespace.url.value, 'lifeos:study_first:$courseId');
+
 /// The course a write needs is gone, or one of that name came meanwhile:
 /// nothing was written (the strip may try again).
 final class _Refused implements Exception {
@@ -249,26 +254,63 @@ class StudyStoryWrites {
     return log == null || course == null ? null : (log, course);
   }
 
+  /// Whether the course of the owner's session [logId], itself deleted or
+  /// not, stands.
+  Future<bool> courseStandsOf(OwnerAtWrite owner, String logId) async {
+    final log = await (selectOf(
+      _db,
+      owner,
+      _db.studyDailyLogs,
+    )..where((t) => t.id.equals(logId))).getSingleOrNull();
+    return log != null && await _standingCourse(owner, log.courseId) != null;
+  }
+
   Future<CourseData?> _standingCourse(OwnerAtWrite owner, String id) =>
       (selectOf(_db, owner, _db.courses)
             ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
           .getSingleOrNull();
 
-  /// The owner's standing course [id] with the session a story made it with:
-  /// the two were written at one moment. Null when either is gone.
+  /// The owner's standing course [id] with the session it was made with: by
+  /// the session's id ([firstSessionIdOf]), else (a story's) the two were
+  /// written at one moment. Null when either is gone.
   Future<(StudyDailyLogData, CourseData)?> standingStart(
     OwnerAtWrite owner,
     String id,
   ) async {
     final course = await _standingCourse(owner, id);
     if (course == null) return null;
+    final sessions = await _sessionsOf(owner, id);
+    final named = firstSessionIdOf(id);
+    for (final l in sessions) {
+      if (l.id == named) return l.deletedAt == null ? (l, course) : null;
+    }
     final first = [
-      for (final l in await _sessionsOf(owner, id))
+      for (final l in sessions)
         if (l.deletedAt == null &&
             l.createdAt.isAtSameMomentAs(course.createdAt))
           l,
     ];
     return first.length == 1 ? (first.single, course) : null;
+  }
+
+  /// The course the standing session [logId] was made with, or null when the
+  /// person made it (its id is random, never derived) or changed it since.
+  Future<String?> courseMadeBy(OwnerAtWrite owner, String logId) async {
+    final standing = await standingSession(owner, logId);
+    if (standing == null) return null;
+    final courseId = standing.$2.id;
+    final derived =
+        logId == firstSessionIdOf(courseId) ||
+        (Uuid.isValidUUID(fromString: courseId) && courseId[14] == '5');
+    if (!derived) return null;
+    final start = await standingStart(owner, courseId);
+    if (start == null || start.$1.id != logId) return null;
+    final (log, course) = start;
+    final changed =
+        !course.updatedAt.isAtSameMomentAs(course.createdAt) &&
+        // A correction of the telling writes both rows at one moment.
+        !course.updatedAt.isAtSameMomentAs(log.updatedAt);
+    return changed ? null : courseId;
   }
 
   Future<List<StudyDailyLogData>> _sessionsOf(OwnerAtWrite owner, String id) =>
@@ -334,6 +376,14 @@ class StudyStoryWrites {
     );
   }
 
+  /// A session marked deleted: its words leave the row at once; an undo
+  /// brings them back from the sealed journal.
+  StudyDailyLogsCompanion _removed(DateTime now) => StudyDailyLogsCompanion(
+    note: const Value(null),
+    deletedAt: Value(now),
+    updatedAt: Value(now),
+  );
+
   /// Marks the session [w.replaces] deleted.
   Future<WriteResult> removeSession(
     StudyStoryWrite w, {
@@ -342,11 +392,7 @@ class StudyStoryWrites {
     w,
     kind: Kinds042.studyLog,
     recordId: w.replaces!,
-    body: () => _writeSession(
-      w,
-      w.replaces!,
-      StudyDailyLogsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
-    ),
+    body: () => _writeSession(w, w.replaces!, _removed(now)),
   );
 
   /// Marks the first session of the course [w.replaces] deleted, and the
@@ -368,14 +414,10 @@ class StudyStoryWrites {
         )).any((l) => l.id != log.id && l.deletedAt == null);
         final plans =
             await (selectOf(_db, w.owner, _db.studyPrograms)
-                  ..where((t) => t.courseId.equals(id))
+                  ..where((t) => t.courseId.equals(id) & t.deletedAt.isNull())
                   ..limit(1))
                 .get();
-        await _writeSession(
-          w,
-          log.id,
-          StudyDailyLogsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
-        );
+        await _writeSession(w, log.id, _removed(now));
         if (others ||
             plans.isNotEmpty ||
             course.progressPct != 0 ||

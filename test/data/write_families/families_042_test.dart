@@ -319,15 +319,22 @@ final _cases = <_Case>[
   _Case('course delete', Kinds042.course, 'delete', _course, (r, c) async {
     await r.courses.softDeleteCourse(c['course']!);
   }),
-  _Case('course named in a study log', Kinds042.course, 'create', _none, (
-    r,
-    _,
-  ) async {
-    expect(
-      await r.studyLog.resolveCourseId(_secret, createIfMissing: true),
-      isNotNull,
-    );
-  }),
+  _Case(
+    'course named in a study log',
+    Kinds042.studyCourseStart,
+    'create',
+    _none,
+    (r, _) async {
+      expect(
+        await r.studyLog.logStudy(
+          minutes: 25,
+          courseName: _secret,
+          createCourseIfMissing: true,
+        ),
+        isTrue,
+      );
+    },
+  ),
   _Case('study log', Kinds042.studyLog, 'create', _course, (r, c) async {
     expect(await r.studyLog.logStudy(minutes: 25, courseId: c['course']), true);
   }),
@@ -784,6 +791,34 @@ void main() {
             reason: f.kind,
           );
         }
+      }
+    });
+
+    test('a session without a note reads as it did before the note came: '
+        'what was written then can still be undone', () async {
+      final log = StudyLogService(db);
+      for (final note in [null, 'a word']) {
+        expect(
+          await log.logStudy(
+            minutes: 5,
+            courseName: 'c-$note',
+            createCourseIfMissing: true,
+            note: note,
+          ),
+          isTrue,
+        );
+        final row = (await db.select(db.studyDailyLogs).get()).singleWhere(
+          (r) => r.note == note,
+        );
+        final one = (await writeFamilies(db)[Kinds042.studyLog]!.read(row.id))!;
+        final start = (await writeFamilies(
+          db,
+        )[Kinds042.studyCourseStart]!.read(row.courseId))!;
+        expect(one.containsKey('note'), note != null);
+        expect(
+          ((start['logs']! as List).single as Map).containsKey('note'),
+          note != null,
+        );
       }
     });
 
