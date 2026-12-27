@@ -158,6 +158,12 @@ class GateStudyStoryPort implements StudyStoryPort, StudyStoryEditor {
   }
 
   @override
+  Future<bool> canReturn(String ownerRef, String recordId) async {
+    final owner = _ownerOf(ownerRef);
+    return owner != null && !await _writes.courseGoneOf(owner, recordId);
+  }
+
+  @override
   Future<Map<String, num>> minutesOn(String ownerRef, String day) async {
     final owner = _ownerOf(ownerRef);
     if (parseStoryDay(day) == null || owner == null) return const {};

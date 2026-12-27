@@ -417,8 +417,11 @@ class EncryptedSyncConvergentWriter {
   /// later. No pull changes that, only an update of the app.
   /// [beforeReplace]: called with the version that is about to be replaced; when
   /// it throws, nothing is written.
+  /// [isSameVersion]: whether the server's version is this one in another form
+  /// (BareDeletion); then it stays.
   Future<EncryptedSyncWriteOutcome> write(
     EncryptedSyncCandidate candidate, {
+    bool Function(EncryptedSyncCandidate there)? isSameVersion,
     void Function()? onNewerFormat,
     Future<void> Function(EncryptedSyncCandidate there)? beforeReplace,
   }) async {
@@ -434,6 +437,9 @@ class EncryptedSyncConvergentWriter {
       if (encryptedSyncNewerOnServer(candidate, current)) {
         onNewerFormat?.call();
         return EncryptedSyncWriteOutcome.skipped;
+      }
+      if (isSameVersion?.call(current) ?? false) {
+        return EncryptedSyncWriteOutcome.unchanged;
       }
       final comparison = compareEncryptedSyncVersions(
         candidate.version,
@@ -479,6 +485,7 @@ class EncryptedSyncRepository {
     DateTime? deletedAt,
     SyncKeyResolver? keyResolver,
     void Function()? onNewerFormat,
+    bool Function(EncryptedSyncCandidate there)? isSameVersion,
     Future<void> Function(EncryptedSyncCandidate there)? beforeReplace,
   }) async {
     checkCurrent?.call();
@@ -515,6 +522,7 @@ class EncryptedSyncRepository {
     ).write(
       candidate,
       onNewerFormat: onNewerFormat,
+      isSameVersion: isSameVersion,
       beforeReplace: beforeReplace,
     );
   }

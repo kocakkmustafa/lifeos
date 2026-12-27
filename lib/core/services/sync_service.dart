@@ -11,6 +11,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/sync/bare_deletion.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
 import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
@@ -1048,8 +1049,9 @@ class SyncService {
   }) async {
     if (remote.id.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;
-    final payload = record?.payload ?? const <String, dynamic>{};
-    final pulled = SyncRecordFormat.stored('entry', remote.toMap(), payload);
+    var payload = record?.payload ?? const <String, dynamic>{};
+    var pulled = SyncRecordFormat.stored('entry', remote.toMap(), payload);
+    final bare = BareDeletion.isBare(payload);
     ConflictAudit? lost;
     await TrackerSyncGateWriter.apply(
       TrackerSyncGateWriter.entries,
@@ -1057,6 +1059,12 @@ class SyncService {
       verify: checkCurrent,
       decide: (raw) {
         lost = null;
+        if (bare && raw != null && SyncConflicts.isReadable('entry', raw)) {
+          if (BareDeletion.isSame(remote, raw)) return null;
+          payload = BareDeletion.filled(remote, raw);
+          remote = models.TrackerEntry.fromMap(payload);
+          pulled = SyncRecordFormat.stored('entry', remote.toMap(), payload);
+        }
         final next = conflicts.unlessDeletedHere(pulled, record);
         if (raw == null || next.row == null) {
           lost = next.heldBack;

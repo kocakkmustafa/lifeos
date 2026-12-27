@@ -105,6 +105,13 @@ class StudyRecordReader extends _DayReader {
     if (s == null) return null;
     return StudyProposal.saved(s, clock());
   }
+
+  @override
+  Future<bool> canReturn(String ownerRef, String recordId) async {
+    final Object? port = StudyStoryPorts.current;
+    return port is! StudyStoryEditor ||
+        await port.canReturn(ownerRef, recordId);
+  }
 }
 
 class JournalEntryRecordReader extends _DayReader {

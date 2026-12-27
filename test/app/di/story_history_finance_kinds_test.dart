@@ -30,7 +30,7 @@ void main() {
         'change the grocery budget to 450.50 USD': {
           'amount': Money(45050, 'USD'),
         },
-        'change grocery to market': {'category': 'market'},
+        'change the name of grocery to market': {'category': 'market'},
       },
       kinds: () => [BudgetKind()],
       save: (h, k, o) =>
@@ -46,7 +46,7 @@ void main() {
       name: 'savings goal',
       said: const {
         'change the car goal to 6000 USD': {'amount': Money(600000, 'USD')},
-        'change car to boat': {'name': 'boat'},
+        'change the name of car to boat': {'name': 'boat'},
       },
       kinds: () => [FinanceGoalKind()],
       save: (h, k, o) => saveText(h, k, o, 'save up 5000 USD for a car'),
@@ -109,7 +109,7 @@ void main() {
     HistoryKindCase(
       name: 'category rule',
       said: const {
-        'change coffee to espresso': {'pattern': 'espresso'},
+        'change the name of coffee to espresso': {'pattern': 'espresso'},
       },
       kinds: kinds070,
       save: (h, k, o) =>

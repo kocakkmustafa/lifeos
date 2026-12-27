@@ -1,22 +1,38 @@
 /// L2-080 — from a correction said in the chat to the records the story saved:
-/// every record of the signed-in owner the words can mean, with the values
-/// they give it. It only reads. Which one is meant is certain when exactly one
-/// fits; else the person picks. Nothing is saved before Save in the form.
+/// every record of the signed-in owner the words can mean. It only reads, and
+/// it never says that one is certain: words can name another thing than the
+/// one found ("the coffee with Bernard", "the coffee budget"), so the person
+/// taps the record. The new value is typed in the form, saved by Save there.
 library;
 
 import 'package:lifeos/application/story/story_correction_words.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kind_support.dart'
     show parseStoryDay;
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureExplicitCurrencyCode;
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/features/chat/local_edit_intent.dart'
+    show EditKind, editKindsOf;
+import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
 import 'package:lifeos/features/chat/saved_record_find.dart' show RecordWords;
 
-/// One record the words can mean and what they say about it.
-typedef SaidRecord = ({HistoryRecord record, Map<String, Object?> said});
+/// The [message] orders a change and nothing else (no deletion, nothing
+/// refused): a tap on a record then leads into its form, else to its card.
+bool ordersChange(
+  String message,
+  String ownerRef,
+  DateTime now, {
+  String? appLanguage,
+}) => CorrectionWords(
+  message,
+  ownerRef: ownerRef,
+  now: now,
+  appLanguage: appLanguage,
+).isPlainOrder;
 
-/// The records [words] can mean, newest first, and whether the one found is
-/// certain (named by its name, on the day the words say).
-Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
+/// The records [words] can mean, newest first.
+Future<List<HistoryRecord>> findSaidRecords(
   StoryHistory history,
   String ownerRef,
   RecordWords words, {
@@ -28,6 +44,10 @@ Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
     now: words.now,
     appLanguage: appLanguage,
   );
+  final kinds = {
+    ...editKindsOf(words.text),
+    if (_theWater(words.text)) EditKind.water,
+  };
   final named = <(HistoryRecord, int)>[], byKind = <HistoryRecord>[];
   for (final r in await history.list(ownerRef)) {
     if (r.ownerRef != ownerRef || !r.canChange) continue;
@@ -35,26 +55,18 @@ Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
     final fit = _names(r).map(words.fits).fold(0, (a, b) => a > b ? a : b);
     if (fit > 0) {
       named.add((r, fit));
-    } else if (_sameThing(history, r, read)) {
+    } else if (_sameThing(history, r, read) || _sameMeasure(r, kinds)) {
       byKind.add(r);
     }
   }
   // A longer name said whole ("Netflix family") is not the shorter one in it.
   final best = named.fold(0, (a, r) => a > r.$2 ? a : r.$2);
-  final hits = named.isEmpty
+  return named.isEmpty
       ? byKind
       : [
           for (final (r, fit) in named)
             if (fit == best || fit < 1000) r,
         ];
-  return (
-    found: [for (final r in hits) (record: r, said: history.saidOf(r, read))],
-    sure:
-        hits.length == 1 &&
-        !words.dayOpen &&
-        (words.day == null || _dated(words) || _day(hits.single) != null) &&
-        (named.isNotEmpty || !_hasName(hits.single)),
-  );
 }
 
 /// What a person can call [r] by: the names it holds now and the words it was
@@ -72,13 +84,6 @@ Iterable<String> _names(HistoryRecord r) sync* {
 }
 
 bool _letters(String s) => RegExp(r'\p{L}', unicode: true).hasMatch(s);
-
-bool _hasName(HistoryRecord r) => r.proposal!.fields.any(
-  (f) =>
-      f.spec is TextSpec &&
-      f.value is String &&
-      (f.value! as String).trim().isNotEmpty,
-);
 
 /// The day the words name is the record's day. A record that also holds
 /// another date (a warranty, a next payment) may get that one from the words,
@@ -121,6 +126,10 @@ bool _sameThing(StoryHistory history, HistoryRecord r, CorrectionWords words) {
   for (final f in r.proposal!.fields) {
     final said = p.field(f.key);
     if (said == null || said.value == null) continue;
+    if (f.key == 'activity' && f.value is String && said.value is String) {
+      // A swim is not the run, though both are the same sort of workout.
+      if (!_sameActivity('${said.value}', '${f.value}')) return false;
+    }
     if (f.spec is ChoiceSpec) {
       if (said.value != f.value) return false;
       same = same || said.span != null;
@@ -134,4 +143,44 @@ bool _sameThing(StoryHistory history, HistoryRecord r, CorrectionWords words) {
     }
   }
   return same;
+}
+
+/// "suyu 700 ml yap", "dünkü suyumu düzelt": the water, by its case ending.
+/// Behind another word it is a thing with its own name ("maden suyunu",
+/// "portakal suyu"), and with a price it is something bought.
+bool _theWater(String text) =>
+    captureExplicitCurrencyCode(text) == null &&
+    RegExp(
+      r'^\s*(?:(?:dün|bugün)(?:kü)?\s+)?(?:içtiğim\s+)?suyu\p{L}*(?!\p{L})',
+      unicode: true,
+      caseSensitive: false,
+    ).hasMatch(text);
+
+/// Water and sleep hold nothing but an amount: the word itself names them.
+bool _sameMeasure(HistoryRecord r, Set<EditKind> kinds) =>
+    r.kindId == 'measure' &&
+    r.proposal!.fields.any(
+      (f) => switch (f.value) {
+        Quantity(unit: 'ml') => kinds.contains(EditKind.water),
+        Quantity(unit: 'h') => kinds.contains(EditKind.sleep),
+        _ => false,
+      },
+    );
+
+/// "run" and "ran", "koşuyu" and "koştum": the same beginning, or one of the
+/// English verbs that change it. A word for any workout fits each.
+bool _sameActivity(String said, String held) {
+  String stem(String w) {
+    final f = foldTr(w.trim().split(RegExp(r'\s+')).first);
+    return switch (f) {
+      'ran' || 'jog' || 'jogged' || 'jogging' => 'run',
+      'swam' => 'swi',
+      'rode' => 'rid',
+      _ => f.length > 3 ? f.substring(0, 3) : f,
+    };
+  }
+
+  const any = {'wor', 'ant', 'egz', 'exe', 'tra', 'spo'};
+  final a = stem(said), b = stem(held);
+  return a == b || any.contains(a) || any.contains(b);
 }
