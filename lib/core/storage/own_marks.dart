@@ -28,6 +28,18 @@ abstract final class OwnMarks {
         if (e.value case final String v) '${e.key}': v,
   };
 
+  /// A place changed from one's own [before] to [now] names both: a write that
+  /// fails or is cut leaves the first one there, still one's own.
+  static String changed(String before, String now) => '$before $now';
+
+  /// Perhaps one's own, perhaps an undo of somebody else's: enough to keep it
+  /// when they are erased, too little to take it with oneself.
+  static String perhaps(String digest) => '?$digest';
+
+  /// Does [mark] say that what gives [digest] is one's own?
+  static bool names(String? mark, String digest) =>
+      mark?.split(' ').contains(digest) ?? false;
+
   /// The marks of [scope]; none while the box is not open.
   static Map<String, String> of(String scope) =>
       _of(PersonalMetaBox.read(scope: scope)[key]);
@@ -40,7 +52,9 @@ abstract final class OwnMarks {
       (k) =>
           '$k' != OwnedBox.key(scope, key) &&
           '$k'.contains('::$key') &&
-          _of(box.get(k))[place] == digest,
+          (_of(box.get(k))[place]?.split(' ') ?? const []).any(
+            (d) => d == digest || d == '?$digest',
+          ),
     );
   }
 
@@ -59,6 +73,11 @@ abstract final class OwnMarks {
           value == null ? next.remove(key) : next[key] = value;
         }
         if (mapEquals(before, next)) return;
+        if (next.isEmpty) {
+          // An empty entry would count as records of [scope].
+          await PersonalMetaBox.store.openBox.delete(OwnedBox.key(scope, key));
+          return;
+        }
         await PersonalMetaBox.write({key: next}, scope: scope);
       } catch (e) {
         debugPrint('OwnMarks: not noted: ${e.runtimeType}');

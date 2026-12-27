@@ -71,9 +71,13 @@ class MentorPersonaService {
     final mark = OwnMarks.digest(_key, persona.id);
     // The same manner once more: one's own choice too when somebody else is
     // known to have made it; of nobody known, it stays nobody's.
-    if (HiveService.readSecureSetting(_key) != persona.id ||
-        OwnMarks.othersHave(scope, _key, mark)) {
-      await OwnMarks.note(scope, {_key: mark});
+    final before = HiveService.readSecureSetting(_key);
+    if (before != persona.id || OwnMarks.othersHave(scope, _key, mark)) {
+      final was = OwnMarks.digest(_key, '$before');
+      final own = OwnMarks.names(OwnMarks.of(scope)[_key], was);
+      await OwnMarks.note(scope, {
+        _key: own ? OwnMarks.changed(was, mark) : mark,
+      });
     }
     await HiveService.writeSecureSetting(_key, persona.id);
   }
@@ -85,7 +89,7 @@ class MentorPersonaService {
     final now = HiveService.readSecureSetting(_key);
     if (mark == null ||
         now is! String ||
-        OwnMarks.digest(_key, now) != mark ||
+        !OwnMarks.names(mark, OwnMarks.digest(_key, now)) ||
         OwnMarks.othersHave(scope, _key, mark)) {
       return;
     }

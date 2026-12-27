@@ -10,6 +10,9 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+// Only a fake of the phone's own storage, one test.
+// ignore: depend_on_referenced_packages
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
@@ -31,6 +34,7 @@ import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/one_per_person_boxes.dart';
+import 'package:lifeos/core/storage/own_marks.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
@@ -139,6 +143,61 @@ class _Resource implements PrivateDataResource {
   Future<void> reopenAfterErasure() async {}
   @override
   void invalidatePrivateState() => invalidated++;
+}
+
+/// Reads as the phone does and refuses to write.
+class _OneLine extends FlutterSecureStorage {
+  const _OneLine({required this.failWrite});
+  final bool failWrite;
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (failWrite) throw PlatformException(code: 'synthetic');
+  }
+}
+
+/// The phone's secure storage with one entry that does not open.
+class _Unreadable extends FlutterSecureStoragePlatform {
+  _Unreadable(this._real, this._key);
+  final FlutterSecureStoragePlatform _real;
+  final String _key;
+  @override
+  Future<String?> read({
+    required String key,
+    required Map<String, String> options,
+  }) async => key == _key
+      ? throw PlatformException(code: 'synthetic')
+      : _real.read(key: key, options: options);
+  @override
+  Future<void> write({
+    required String key,
+    required String value,
+    required Map<String, String> options,
+  }) => _real.write(key: key, value: value, options: options);
+  @override
+  Future<void> delete({
+    required String key,
+    required Map<String, String> options,
+  }) => _real.delete(key: key, options: options);
+  @override
+  Future<bool> containsKey({
+    required String key,
+    required Map<String, String> options,
+  }) => _real.containsKey(key: key, options: options);
+  @override
+  Future<Map<String, String>> readAll({required Map<String, String> options}) =>
+      _real.readAll(options: options);
+  @override
+  Future<void> deleteAll({required Map<String, String> options}) =>
+      _real.deleteAll(options: options);
 }
 
 void main() {
@@ -1205,6 +1264,39 @@ void main() {
           expect(await store.readDay(day), ['theirs', 'of before', '']);
         });
 
+        test(
+          'words written after the same ones of others were deleted stay '
+          'when those are erased (${guest ? 'guest' : 'account'} erased)',
+          () async {
+            await seedBoxes(ScopeService.guestScope);
+            await seedBoxes('user-b');
+            await seedBoxes(own);
+            await write(me, ['same', '', '']);
+            await write(them, ['', '', '']);
+            await write(them, ['same', '', '']);
+            await eraseMe();
+            expect((await store.readDay(day)).first, 'same');
+          },
+        );
+
+        test('a correction that could not be saved leaves the line the own '
+            '(${guest ? 'guest' : 'account'} erased)', () async {
+          await seedBoxes(ScopeService.guestScope);
+          await seedBoxes('user-b');
+          await seedBoxes(own);
+          await write(me, ['mine', '', '']);
+          ScopeService.setCurrentUserId(me);
+          await expectLater(
+            const GratitudeJournalStore(
+              secure: _OneLine(failWrite: true),
+            ).writeDay(day, ['corrected', '', '']),
+            throwsA(anything),
+          );
+          ScopeService.setCurrentUserId(null);
+          await eraseMe();
+          expect((await store.readDay(day)).first, '');
+        });
+
         test('the same words written by both, one after the other, stay '
             '(${guest ? 'guest' : 'account'} erased)', () async {
           await seedBoxes(ScopeService.guestScope);
@@ -1243,6 +1335,37 @@ void main() {
           }
         });
       }
+
+      test('a line that cannot be read holds back only itself, and the '
+          'deletion does not count as done until it went', () async {
+        await seedBoxes('user-b');
+        await seedBoxes(own);
+        await write(own, ['mine', '', '']);
+        final real = FlutterSecureStoragePlatform.instance;
+        FlutterSecureStoragePlatform.instance = _Unreadable(real, line(1));
+        await expectLater(delete(), throwsA(anything));
+        for (final name in HiveService.allAccountScopedBoxNames) {
+          if (name == PersonalMetaBox.boxName) continue;
+          expect(
+            keysOf(name).where((k) => '$k'.startsWith('$own::')),
+            isEmpty,
+            reason: name,
+          );
+        }
+        FlutterSecureStoragePlatform.instance = real;
+        expect(await plain.read(key: line(1)), 'mine');
+        await AccountErasureUi.state.value.retry!();
+        expect(AccountErasureUi.state.value.failed, isFalse);
+        expect(await plain.read(key: line(1)), isNull);
+        expect(OwnMarks.of(own), isEmpty);
+      });
+
+      test('a line written and deleted leaves nothing that counts as a '
+          'person', () async {
+        await write(null, ['mine', '', '']);
+        await write(null, ['', '', '']);
+        expect(OwnedBoxes.holdsOthers(PersonalMetaBox.boxName, own), isFalse);
+      });
 
       Future<void> journal(String id, String owner, String recordId) => db()
           .into(db().writeJournals)

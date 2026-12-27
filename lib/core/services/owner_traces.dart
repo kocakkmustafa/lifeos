@@ -15,6 +15,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/own_marks.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
@@ -87,9 +88,31 @@ class OwnerTraces {
       FinanceOwnerRefs.guest,
       FinanceOwnerRefs.unclaimed,
     }, (ids) => _onlyOf(scope, ids));
-    final lines = await const GratitudeJournalStore().deleteOwn(scope);
-    await MentorPersonaService.forget(scope);
-    return sentences.length + lines;
+    return sentences.length;
+  }
+
+  /// Takes what [scope] put in places that name nobody (`OwnMarks`), with
+  /// [purge] of the owner's stores in between: a line that cannot be read must
+  /// not hold back the records. The marks then stay for the retry.
+  static Future<int> erasePlaces(
+    String scope,
+    Future<int> Function() purge,
+  ) async {
+    final marks = await OwnMarks.forErase(scope);
+    var lines = 0;
+    (Object, StackTrace)? failed;
+    try {
+      lines = await const GratitudeJournalStore().deleteOwn(scope);
+      await MentorPersonaService.forget(scope);
+    } catch (e, st) {
+      failed = (e, st);
+    }
+    final removed = await purge();
+    if (failed case (final e, final st)) {
+      await OwnMarks.note(scope, marks);
+      Error.throwWithStackTrace(e, st);
+    }
+    return lines + removed;
   }
 
   /// Those of [ids] that name a record of [scope] and of nobody else.

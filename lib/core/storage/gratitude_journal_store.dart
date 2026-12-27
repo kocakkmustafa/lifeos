@@ -98,14 +98,21 @@ class GratitudeJournalStore {
           continue;
         }
         if (text == before) continue;
-        final own = marks[place] == OwnMarks.digest(place, before);
+        final now = OwnMarks.digest(place, text);
+        final was = OwnMarks.digest(place, before);
+        final own = before.isNotEmpty && OwnMarks.names(marks[place], was);
         if (text.isEmpty) {
           emptied.add(place);
           if (!own) _foreign[place] = before;
-        } else if (own || before.isEmpty && _foreign[place] != text) {
-          written[place] = OwnMarks.digest(place, text);
+        } else if (own) {
+          written[place] = OwnMarks.changed(was, now);
+        } else if (before.isEmpty) {
+          // Written, or another's line put back by an undo: nobody can tell.
+          written[place] = _foreign[place] == text
+              ? OwnMarks.perhaps(now)
+              : now;
         } else {
-          // Another's line, changed or put back by an undo: not one's own.
+          // Another's line, changed: not one's own.
           emptied.add(place);
         }
       }
@@ -141,7 +148,7 @@ class GratitudeJournalStore {
       final text = await _read(place);
       if (text == null ||
           text.isEmpty ||
-          OwnMarks.digest(place, text) != mark ||
+          !OwnMarks.names(mark, OwnMarks.digest(place, text)) ||
           OwnMarks.othersHave(scope, place, mark)) {
         continue;
       }

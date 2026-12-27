@@ -776,7 +776,10 @@ class AccountDeletionService {
     );
     await OnePerPersonBoxes.open();
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
-    removed += await _purgeScopeData(plan.scope);
+    removed += await OwnerTraces.erasePlaces(
+      plan.scope,
+      () => _purgeScopeData(plan.scope),
+    );
     final userId = plan.userId;
     if (userId != null) await _deleteSyncKeys(userId);
     if (userId != null && !await _purgeConsent(userId)) {

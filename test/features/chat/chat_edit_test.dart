@@ -55,6 +55,9 @@ class _MemPlans extends QuarterlyPlanRepository {
 }
 
 class _MemGratitude implements GratitudeJournalStore {
+  @override
+  Future<int> deleteOwn(String scope) async => 0;
+
   final days = <String, List<String>>{};
   int writes = 0;
   @override
