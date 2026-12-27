@@ -1,7 +1,8 @@
 /// L2-080 — what the words of a correction ("make yesterday's coffee 3 euros",
 /// "change Netflix to Netflix family") say about ONE saved record, by rules on
 /// the device. It reads and decides nothing else: which record is meant is
-/// asked elsewhere, and nothing is written here.
+/// asked elsewhere, and nothing is written here. Only the words line of the form
+/// asks for values, and shows them beside the old ones before Save.
 ///
 /// A value is given only when EVERY word of the sentence is understood: the
 /// order, the record, at most its old value, and one new value in the record's
@@ -86,6 +87,10 @@ class CorrectionWords {
     appLanguage: appLanguage,
     now: now,
   ).has(MessageRoute.change);
+
+  /// A change and nothing else: no deletion, nothing refused ("don't").
+  bool get isPlainOrder =>
+      isChange && !_refused.hasMatch(text) && !_deletes.hasMatch(text);
 
   String get language => _context(null).routed.language;
 
@@ -372,7 +377,7 @@ class CorrectionWords {
               n[0]!,
               lang,
               code ?? currency,
-              money: unit == null,
+              money: unit == null && currency != null,
             );
       final tied =
           RegExp(
@@ -473,7 +478,7 @@ class CorrectionWords {
       final at = _whole(v.trim()).firstMatch(text);
       if (at != null) hits.add((f, text.substring(at.end)));
     }
-    if (hits.length != 1) return const {};
+    if (hits.length != 1 || _refused.hasMatch(text)) return const {};
     final (f, rest) = hits.single;
     final said = rest.replaceFirst(_please, '');
     // A short sentence does not always show its language: its own and the
@@ -604,10 +609,19 @@ final _relative = RegExp(
   caseSensitive: false,
 );
 
+final _deletes = RegExp(
+  r'(?<!\p{L})(?:delete|remove|erase|sil\p{L}*|kald[ıi]r\p{L}*|lösch\p{L}*|'
+  r'entfern\p{L}*|borra\p{L}*|elimin\p{L}*|supprim\p{L}*|efface\p{L}*|'
+  r'cancell\p{L}*|apag\p{L}*|exclu\p{L}*|usuń|usun\p{L}*|hapus\p{L}*|'
+  r'احذف|امسح|हटा\p{L}*|मिटा\p{L}*)(?!\p{L})|削除|消して|삭제|지워|删|刪',
+  unicode: true,
+  caseSensitive: false,
+);
+
 /// Words that turn a value round, or say a part or a size of it in words.
 final _refused = RegExp(
   r"(?<![\p{L}\p{M}])(?:not|never|no|don['’]?t|wasn['’]?t|isn['’]?t|without|"
-  r'instead|wrong|hundred|thousand|million|k|tip|about|over|under|nicht|kein\p{L}*|'
+  r'instead|wrong|hundred|thousand|million|tip|about|over|under|nicht|kein\p{L}*|'
   r'statt|falsch|nie|sin|sans|pas|non|senza|não|nao|sem|bez|bukan|tidak|'
   r'değil\p{L}*|degil\p{L}*|yanl[ıi]ş|bin|yüz|milyon|buçuk|yarım|kuruş|bahşiş|'
   r'küsur|olmas[ıi]n|yapma|ليس|غير|بدون|नहीं|मत|बिना)(?![\p{L}\p{M}])|'

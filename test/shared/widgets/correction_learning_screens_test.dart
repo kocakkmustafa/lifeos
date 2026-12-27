@@ -172,6 +172,8 @@ void main() {
     await tap(t, find.byKey(Key('story_history_correct_${r.recordId}')));
     await t.enterText(find.byKey(const Key('story_history_words')), words);
     await tap(t, find.byKey(const Key('story_history_save')));
+    // Shown in the form first; what is saved is what was seen.
+    await tap(t, find.byKey(const Key('story_history_save')));
   }
 
   Future<List<CorrectionRule>> stored() async =>

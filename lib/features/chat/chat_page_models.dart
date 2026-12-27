@@ -80,7 +80,7 @@ class _Msg {
   bool opening = false;
 
   /// The saved records of the story the words can mean (story switch).
-  final List<SaidRecord> saved;
+  final List<HistoryRecord> saved;
 
   /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
   /// not silinmez.

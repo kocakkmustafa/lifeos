@@ -43,23 +43,22 @@ extension _ChatLinks on _ChatPageState {
   static const _maxSaid = 5;
 
   /// A correction of a record the story saved: one that is certain opens in
-  /// its form with the said values, several are offered, one button each.
+  /// its form as it stands, several are offered, one button each. The value
+  /// is typed there, never taken from the words.
   /// False: no record fits; null: the records can not be read now (then
   /// "none" would be untrue). Neither answers. Only Save writes.
   Future<bool?> _addSaid(
     StoryHistory history,
     String words,
-    String message,
     ChatStrings s,
   ) async {
-    final List<SaidRecord> found;
+    final List<HistoryRecord> found;
     final bool sure;
     try {
       (:found, :sure) = await findSaidRecords(
         history,
         currentCaptureOwnerRef(),
         _recordWords(words),
-        message: message,
         appLanguage: _language,
       );
     } on Object {
@@ -71,15 +70,19 @@ extension _ChatLinks on _ChatPageState {
     _add(m);
     // Not over another screen the person went to meanwhile.
     final here = ModalRoute.of(context)?.isCurrent ?? false;
-    if (here && sure && found.single.said.isNotEmpty) {
-      unawaited(_openSaid(m, found.single));
+    if (here && sure) {
+      unawaited(_openSaid(m, found.single, correct: true));
     }
     return true;
   }
 
   /// The record's own card, read again for the account signed in now; [r]
   /// null = the whole list.
-  Future<void> _openSaid(_Msg m, SaidRecord? r) async {
+  Future<void> _openSaid(
+    _Msg m,
+    HistoryRecord? r, {
+    bool correct = false,
+  }) async {
     final history = StoryStripSources.history(currentCaptureOwnerRef);
     if (history == null || m.opening) return;
     m.opening = true; // two taps open it once
@@ -88,8 +91,8 @@ extension _ChatLinks on _ChatPageState {
         builder: (_) => StoryHistoryScreen(
           history: history,
           activeOwner: currentCaptureOwnerRef,
-          only: r?.record.recordId,
-          said: r?.said ?? const {},
+          only: r?.recordId,
+          correct: correct,
         ),
       ),
     );
@@ -177,10 +180,10 @@ extension _ChatLinks on _ChatPageState {
           children: [
             for (final r in m.saved.take(_maxSaid))
               KeyedSubtree(
-                key: ValueKey('chat-said-${r.record.recordId}'),
+                key: ValueKey('chat-said-${r.recordId}'),
                 child: _pill(
                   context,
-                  _saidLabel(context, r.record),
+                  _saidLabel(context, r),
                   () => unawaited(_openSaid(m, r)),
                   filled: false,
                 ),

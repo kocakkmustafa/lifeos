@@ -1,7 +1,8 @@
 /// L2-080 — from a correction said in the chat to the records the story saved:
-/// every record of the signed-in owner the words can mean, with the values
-/// they give it. It only reads. Which one is meant is certain when exactly one
-/// fits; else the person picks. Nothing is saved before Save in the form.
+/// every record of the signed-in owner the words can mean. It only reads. Which
+/// one is meant is certain when exactly one fits; else the person picks. The
+/// new value is typed in the form: words can be read wrongly, and then nobody
+/// would look twice. Nothing is saved before Save there.
 library;
 
 import 'package:lifeos/application/story/story_correction_words.dart';
@@ -9,30 +10,20 @@ import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kind_support.dart'
     show parseStoryDay;
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
 import 'package:lifeos/features/chat/saved_record_find.dart' show RecordWords;
 
-/// One record the words can mean and what they say about it.
-typedef SaidRecord = ({HistoryRecord record, Map<String, Object?> said});
-
 /// The records [words] can mean, newest first, and whether the one found is
-/// certain (named by its name, on the day the words say). The values are read
-/// from [message], everything the person wrote: "3 euros and 50 cents" cut at
-/// the "and" would say 3.
-Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
+/// certain (named by its name, on the day the words say, called no other
+/// kind of thing, in an order to change it). No value is read here: the person types it in the form.
+Future<({List<HistoryRecord> found, bool sure})> findSaidRecords(
   StoryHistory history,
   String ownerRef,
   RecordWords words, {
-  required String message,
   String? appLanguage,
 }) async {
   final read = CorrectionWords(
     words.text,
-    ownerRef: ownerRef,
-    now: words.now,
-    appLanguage: appLanguage,
-  );
-  final whole = CorrectionWords(
-    message,
     ownerRef: ownerRef,
     now: words.now,
     appLanguage: appLanguage,
@@ -57,9 +48,11 @@ Future<({List<SaidRecord> found, bool sure})> findSaidRecords(
             if (fit == best || fit < 1000) r,
         ];
   return (
-    found: [for (final r in hits) (record: r, said: history.saidOf(r, whole))],
+    found: hits,
     sure:
         hits.length == 1 &&
+        read.isPlainOrder &&
+        !_otherThing(hits.single, words.text) &&
         !words.dayOpen &&
         (words.day == null || _dated(words) || _day(hits.single) != null) &&
         (named.isNotEmpty || !_hasName(hits.single)),
@@ -118,6 +111,36 @@ bool _dated(RecordWords words) =>
 
 bool _hours(Quantity q) => q.unit == 'h';
 
+/// "the coffee budget" is not the coffee, "my weight goal" not the weight.
+bool _otherThing(HistoryRecord r, String words) {
+  final own = _names(r).join(' ').toLowerCase();
+  for (final (noun, kinds) in _things) {
+    final said = noun.firstMatch(words)?[0]?.toLowerCase();
+    if (said != null && !own.contains(said) && !kinds.hasMatch(r.kindId)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+final _things = [
+  for (final (nouns, kinds) in const [
+    (r'budgets?|bütçe\p{L}*|butce\p{L}*', 'budget'),
+    (r'goals?|targets?|hedef\p{L}*', 'goal|plan|tracker'),
+    (r'subscriptions?|aboneli\p{L}*', 'subscription'),
+    (r'expenses?|harcama\p{L}*|masraf\p{L}*', 'expense'),
+    (r'warrant(?:y|ies)|garanti\p{L}*', 'asset'),
+  ])
+    (
+      RegExp(
+        '(?<!\\p{L})(?:$nouns)(?!\\p{L})',
+        unicode: true,
+        caseSensitive: false,
+      ),
+      RegExp(kinds),
+    ),
+];
+
 /// "make my weight 71.9": the kind itself reads the words as the same thing,
 /// with the same unit and the same choice (weight, not waist).
 bool _sameThing(StoryHistory history, HistoryRecord r, CorrectionWords words) {
@@ -130,6 +153,10 @@ bool _sameThing(StoryHistory history, HistoryRecord r, CorrectionWords words) {
   for (final f in r.proposal!.fields) {
     final said = p.field(f.key);
     if (said == null || said.value == null) continue;
+    if (f.key == 'activity' && f.value is String && said.value is String) {
+      // A swim is not the run, though both are the same sort of workout.
+      if (!_sameActivity('${said.value}', '${f.value}')) return false;
+    }
     if (f.spec is ChoiceSpec) {
       if (said.value != f.value) return false;
       same = same || said.span != null;
@@ -143,4 +170,22 @@ bool _sameThing(StoryHistory history, HistoryRecord r, CorrectionWords words) {
     }
   }
   return same;
+}
+
+/// "run" and "ran", "koşuyu" and "koştum": the same beginning, or one of the
+/// English verbs that change it. A word for any workout fits each.
+bool _sameActivity(String said, String held) {
+  String stem(String w) {
+    final f = foldTr(w.trim().split(RegExp(r'\s+')).first);
+    return switch (f) {
+      'ran' || 'jog' || 'jogged' || 'jogging' => 'run',
+      'swam' => 'swi',
+      'rode' => 'rid',
+      _ => f.length > 3 ? f.substring(0, 3) : f,
+    };
+  }
+
+  const any = {'wor', 'ant', 'egz', 'exe', 'tra', 'spo'};
+  final a = stem(said), b = stem(held);
+  return a == b || any.contains(a) || any.contains(b);
 }

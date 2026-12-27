@@ -1,5 +1,6 @@
 /// L2-080 — the one form that corrects a saved record: opened from the history
-/// and by a correction said in the chat, then with the said values filled in.
+/// and by a correction said in the chat; words written in it come back in it
+/// as values beside the old ones.
 /// It writes nothing itself: [StoryHistory.correct] does, after Save.
 library;
 
@@ -38,8 +39,8 @@ class _CorrectForm extends StatefulWidget {
   const _CorrectForm({required this.record, required this.said});
   final HistoryRecord record;
 
-  /// Values the words of the chat gave: shown as if typed here, saved only by
-  /// the person's tap.
+  /// Values the words line gave: shown as if typed here, saved only by the
+  /// person's next tap.
   final Map<String, Object?> said;
 
   @override
@@ -270,7 +271,7 @@ class _CorrectFormState extends State<_CorrectForm> {
           decoration: InputDecoration(
             labelText: label,
             // The saved value with its unit: a bare number does not say one,
-            // and beside a value from the chat it shows what changes.
+            // and beside a value from words it shows what changes.
             helperText: f.spec is QuantitySpec || widget.said[f.key] != null
                 ? switch (f.value) {
                     final String old when f.spec is TextSpec => old,
