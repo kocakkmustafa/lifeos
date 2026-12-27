@@ -220,6 +220,40 @@ On the sets known by now no record became wrong by it, and the few that were
 wrong in `later`, `fresh2` and `fresh9` are asked or right. The price: `fresh5`
 and `fresh6` have one right record less, `fresh9` two questions more.
 
+### A new unseen set of amounts, measured once
+
+`test/fixtures/capture/amount_measurement_1.json`: 220 sentences (113 Turkish,
+107 English; 188 records, 25 to ask, 15 with nothing to log) with amounts in the
+ways people write and say them. A helper that saw neither the rules nor their
+tests wrote 280; a script dropped 60 near repeats; a second reader labelled the
+rest blind, without a difference. Both are AI sessions of ours working with the
+same label rules, so the labels agree more than two people's would. The set
+entered the history before its one measurement, on the frozen rules `581738061`.
+Kind, amount and unit count, the day does not. An amount shown on a card counts
+as made even when the card still asks for something else, so these figures are
+stricter than those of the older sets and not comparable with them. Minutes on a
+routine card count as the activity's; that was settled before the measurement.
+
+| | right of made | wrong and offered | clear ones asked | missed | sentences with a question |
+|---|---|---|---|---|---|
+| story card | 102 of 121 (84.3 %) | 19 | 34 of 188 (18.1 %) | 37 of 188 (19.7 %) | 55 of 220 |
+| quick entry | 111 of 128 (86.7 %) | 17 | 28 of 188 (14.9 %) | 36 of 188 (19.1 %) | 47 of 220 |
+
+**The goal of 98 % is not reached on this set.** What was wrong, card / quick
+entry:
+
+- another number than the one meant: 5 / 3 (a correction with two words, a
+  fraction in front of its unit, a thousand written with a space, a plan beside
+  what was done)
+- should have been asked: 2 / 2
+- nothing to log, a price only seen: 1 / 1
+- pounds of weight read as money: 2 / 2
+- the right number as another kind: 9 / 9 (a subscription as an expense 6 / 8,
+  minutes without the activity 3 / 0, income as an expense 0 / 1)
+
+The rules were not changed after this measurement. The sentences that went wrong
+have been read, so the set is a known one for every later change.
+
 ## The test that keeps the number
 
 `test/domain/capture/base_measurement_test.dart` is red when precision of the
