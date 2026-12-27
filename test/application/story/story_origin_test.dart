@@ -257,8 +257,10 @@ void main() {
         'missing (a restore never makes one from a rebuilt item), the next '
         'choose of the same item adds it once', () async {
       final item = await one('dün 85 TL harcadım');
-      origins.failNextPut = true;
+      // Both tries of the save fail.
+      origins.broken = true;
       final saved = await commit.choose(item, ownerRefNow: 'acct:a');
+      origins.broken = false;
       expect(saved.state, StripItemState.saved);
       expect(origins.count, 0);
       final back = await commit.restore(
@@ -272,6 +274,48 @@ void main() {
       expect(again.note, StripNote.duplicate);
       expect(port.written, hasLength(1));
       expect(origins.count, 1);
+    });
+
+    test('L2-067: a link that cannot be kept is said on the saved item, and '
+        'goes with its undo', () async {
+      final linked = await one('dün Işıl için 40 TL verdim');
+      expect((linked.proposal as ExpenseProposal).entityRef, isil);
+      origins.broken = true;
+      final saved = await commit.choose(linked, ownerRefNow: 'acct:a');
+      expect(saved.state, StripItemState.saved);
+      expect(saved.note, StripNote.none);
+      expect(saved.linkLost, isTrue);
+      expect(port.written, hasLength(1));
+      final undone = await commit.undo(saved, ownerRefNow: 'acct:a');
+      expect(undone.linkLost, isFalse);
+      // Saved again once the store answers: the link is kept.
+      origins.broken = false;
+      final again = await commit.choose(
+        commit.reopen(undone),
+        ownerRefNow: 'acct:a',
+      );
+      expect(again.state, StripItemState.saved);
+      expect(again.linkLost, isFalse);
+      expect((await origins.of('acct:a', again.journalId!))?.entity, isil);
+    });
+
+    test('L2-067: a store that fails once keeps the link on the second try '
+        'of the same save', () async {
+      final linked = await one('dün Işıl için 40 TL verdim');
+      origins.failNextPut = true;
+      final saved = await commit.choose(linked, ownerRefNow: 'acct:a');
+      expect(saved.linkLost, isFalse);
+      expect((await origins.of('acct:a', saved.journalId!))?.entity, isil);
+      expect(origins.count, 1);
+      expect(port.written, hasLength(1));
+    });
+
+    test('L2-067: a record without a link has none to lose', () async {
+      origins.broken = true;
+      final item = await one('dün 85 TL harcadım');
+      final saved = await commit.choose(item, ownerRefNow: 'acct:a');
+      expect(saved.state, StripItemState.saved);
+      expect(saved.linkLost, isFalse);
     });
 
     test('a write that wrote nothing takes its entry back', () async {
@@ -657,8 +701,10 @@ void main() {
         final item = await one('dün 85 TL harcadım', owner: 'guest');
         expect(item.note, StripNote.foreignOwner);
         active = 'guest';
-        origins.failNextPut = true;
+        // Both tries of the save fail.
+        origins.broken = true;
         final saved = await commit.choose(item, ownerRefNow: 'guest');
+        origins.broken = false;
         expect(saved.state, StripItemState.saved);
         expect(origins.count, 0);
         active = 'acct:a';

@@ -2344,6 +2344,7 @@
   "settingsSyncBackupsRowTitle": "Sync-Sicherungen",
   "settingsSyncBackupsRowSub": "Vor dem erneuten Abgleich gesicherte Einträge",
   "settingsSyncQuotaSnack": "Der Cloud-Speicher ist voll. Neue Einträge und längere Änderungen bleiben nur auf diesem Gerät. Um Platz zu schaffen, lösche Kategorien im Archivzentrum dauerhaft. Änderungen von deinen anderen Geräten kommen weiterhin an.",
+  "settingsSyncTooLargeSnack": "Ein Eintrag ist zu groß für die Synchronisierung. Er bleibt auf diesem Gerät und hält die anderen nicht auf.",
   "settingsSyncQuotaRowSub": "Cloud-Speicher voll: neue Einträge bleiben auf diesem Gerät",
   "settingsSyncPausedSub": "Die Synchronisierung ist bei uns pausiert. Deine Daten sind auf diesem Gerät sicher",
   "settingsSyncPausedSnack": "Die Synchronisierung ist bei uns für eine Weile pausiert. Deine Daten sind auf diesem Gerät sicher, nichts ist verloren. Sie läuft später von selbst weiter.",
