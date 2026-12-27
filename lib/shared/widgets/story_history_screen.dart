@@ -416,7 +416,8 @@ List<String> historyRecordValues(
   for (final f in record.proposal?.fields ?? const <SourcedField>[])
     // A name or a title the record keeps is shown as it stands now: after a
     // correction it is no longer in the words it was saved from.
-    if (f.spec is TextSpec && record.editable != null)
+    if (f.spec is TextSpec &&
+        (record.editable != null || record.state == HistoryState.changed))
       ?_ownWords(f.value)
     else
       ?historyValueText(f, s: s, locale: locale, kindId: record.kindId),

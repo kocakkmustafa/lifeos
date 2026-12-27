@@ -533,6 +533,12 @@ void main() {
         final all = await h.db.select(h.db.courses).get();
         expect(all.single.deletedAt, isNotNull);
 
+        // Not under a course that is still gone: it would be in no list.
+        final early = (await told())[order[0]]!;
+        final no = await history(k).undo(early, gone[0], ownerRefNow: a);
+        expect(no.status, HistoryStatus.interfered);
+        expect((await told())[order[0]]!.state, HistoryState.deleted);
+
         // The last deletion is taken back first, each on its own record.
         for (final i in [1, 0]) {
           final r = (await told())[order[i]]!;

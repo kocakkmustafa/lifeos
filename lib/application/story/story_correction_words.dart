@@ -614,8 +614,8 @@ final _deletes = RegExp(
   r'retire\p{L}*|annul\p{L}*|togli\p{L}*|remova\p{L}*|skasuj\p{L}*|'
   r'cofnij\p{L}*|batalkan|डिलीट|sil\p{L}*|kald[ıi]r\p{L}*|lösch\p{L}*|'
   r'entfern\p{L}*|borra\p{L}*|elimin\p{L}*|supprim\p{L}*|efface\p{L}*|'
-  r'cancell\p{L}*|apag\p{L}*|exclu\p{L}*|usuń|usun\p{L}*|hapus\p{L}*|'
-  r'احذف|امسح|الغ(?:اء|ي|وا)?(?:ها|ه)?|हटा\p{L}*|मिटा\p{L}*)(?!\p{L})|削除|消し|消す|取り消|取消|삭제|지워|취소|撤销|撤銷|删|刪',
+  r'cancel(?:l\p{L}*)?|apag\p{L}*|exclu\p{L}*|usuń|usun\p{L}*|hapus\p{L}*|'
+  r'و?(?:[اأ]حذف|[اأ]مسح|[اأإ]لغ(?:اء|ي|وا)?)(?:ها|ه)?|हटा\p{L}*|मिटा\p{L}*)(?!\p{L})|削除|消し|消す|取り消|取消|삭제|지워|취소|撤销|撤銷|删|刪',
   unicode: true,
   caseSensitive: false,
 );

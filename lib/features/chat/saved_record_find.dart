@@ -157,7 +157,11 @@ class RecordWords {
           '(?:l[ae]r)?(?:[iu]m(?:[iu]z)?|m(?:[iu]z)?|[iu]n(?:[iu]z)?|'
           'n(?:[iu]z)?|s?[iu])?'
           '(?:y?[iu]|n[iu]|n?[iu]n|[yn]?[ae]|n?[dt][ae]n?|y?l[ae])?(?:ki)?',
-      'de': 'e|e?n|e?s',
+      'de': 'e|e?n|e?s|er',
+      'en': 'ing|ed',
+      'fr': 'x',
+      'ar': 'ي',
+      'hi': 'े|ें|ों|ो|ियाँ|ियां|ियों',
       'pl': 'a|u|owi|em|om|ie|y|i|e|ów|ę|ą|ami|ach',
       'id': 'nya|ku|mu',
     }.entries)
@@ -170,6 +174,7 @@ class RecordWords {
   );
 
   static RegExp _u(String s) => RegExp(s, unicode: true);
+  static final _latin = _u(r'\p{sc=Latin}');
   static final _hangul = _u(r'\p{sc=Hang}');
   static final _kana = _u(r'[\p{sc=Kana}ー]');
   static final _noSpaces = _u(r'[\p{sc=Han}\p{sc=Hira}]');
@@ -178,7 +183,8 @@ class RecordWords {
   /// The small words Korean sets behind a noun: "커피를" is the 커피,
   /// "커피머신" is another thing.
   static final _particles = _u(
-    r'^들?(?:값)?(?:을|를|은|는|이|가|의|에|도|만|와|과|이?랑|으?로)?(?!\p{sc=Hang})',
+    r'^들?(?:값|비|요금|때)?(?:을|를|은|는|이|가|의|에서?|도|만|와|과|이?랑|으?로|까지|부터)?'
+    r'(?!\p{sc=Hang})',
   );
 
   /// [rest], what follows [name] in the same word, leaves it the same thing.
@@ -188,7 +194,9 @@ class RecordWords {
     if (_noSpaces.hasMatch(last)) return true; // such a word shows no end
     if (_kana.hasMatch(last)) return !rest.startsWith(_kana);
     if (_hangul.hasMatch(last)) return _particles.hasMatch(rest);
-    return name.length >= 4 &&
+    // "swim" is said as "swimming".
+    if (_language == 'en' && rest == '${last}ing') return true;
+    return (name.length >= 4 || !_latin.hasMatch(last)) &&
         (_plural.hasMatch(rest) ||
             (_endings[_language]?.hasMatch(rest) ?? false));
   }

@@ -224,6 +224,12 @@ void main() {
         ('ja', 'コーヒー', 'コーヒーメーカーを300ドルに変更', false),
         ('ko', '커피', '커피를 3달러로 바꿔', true),
         ('ko', '커피', '커피머신을 300달러로 바꿔', false),
+        ('ko', '스타벅스', '스타벅스에서 쓴 돈을 3달러로 바꿔', true),
+        ('ko', '택시', '택시비를 3달러로 바꿔', true),
+        ('ar', 'إيجار', 'عدل إيجاري إلى 900 دولار', true),
+        ('en', 'walk', 'change my walking to 20 minutes', true),
+        ('en', 'swim', 'change my swimming to 20 minutes', true),
+        ('en', 'swim', 'change the swimwear to 20 dollars', false),
         ('ar', 'قهوة', 'عدل القهوة إلى 3 دولار', true),
         ('ar', 'قهوة', 'عدل قهوة إلى 3 دولار', true),
         ('hi', 'कॉफी', 'कॉफी को 3 डॉलर में बदलो', true),
@@ -239,6 +245,7 @@ void main() {
         ("don't change the coffee to 3 dollars", false),
         ('delete the coffee', false),
         ('الغ قهوة', false),
+        ('ألغ القهوة', false),
         // Lunch begins like the Arabic word for cancelling.
         ('عدل الغداء إلى 3 دولار', true),
       ]) {
@@ -247,6 +254,20 @@ void main() {
           order,
           reason: words,
         );
+      }
+    });
+
+    test('water and sleep are named by their own word', () async {
+      await _save(d, 'drank 500 ml water');
+      await _save(d, 'slept 7 hours');
+      for (final (app, words, saved) in [
+        ('en', 'change the water to 700 ml', 'drank 500 ml water'),
+        ('en', 'change my sleep to 8 hours', 'slept 7 hours'),
+        ('tr', 'suyu 700 ml yap', 'drank 500 ml water'),
+        ('tr', 'uykumu 8 saat yap', 'slept 7 hours'),
+      ]) {
+        final r = await _find(words, app: app);
+        expect([for (final x in r) x.origin.words], [saved], reason: words);
       }
     });
 
@@ -294,6 +315,7 @@ void main() {
         await start(t, [('coffee 5 dollars', null)]);
         final field = find.byKey(const Key('story_history_field_amount'));
         await say(t, 'change the coffee to 3 dollars');
+        await ChatDesk.settleUntil(t, _pills());
         expect(find.byType(StoryHistoryScreen), findsNothing);
         expect(find.text(en.routeChangeAsk), findsOneWidget);
         // The button says what it is, how much and from which day.
@@ -349,15 +371,16 @@ void main() {
       'change the taxi to 3 dollars',
       'delete the coffee',
       'delete all coffees',
-      'the coffee was 3 dollars, not 5',
-      'coffeeyi 3 dolar yap',
-      'coffeeyi 3 dolar yap, boşver',
-      'coffeeyi sil',
+      "coffee'yi 3 dolar yap",
+      "coffee'yi 3 dolar yap, boşver",
+      "coffee'yi sil",
       'ändere den coffee auf 3 Dollar',
       'cambia el coffee a 3 dólares',
       'change le coffee à 3 dollars',
       '把coffee改成3美元',
       'coffeeを3ドルに変更',
+      // Read as a new saying: the strip asks, and waits for a tap too.
+      'the coffee was 3 dollars, not 5',
     ];
     for (final (n, from) in [
       (1, 0),
@@ -368,6 +391,9 @@ void main() {
       (7, 0),
     ]) {
       testWidgets('$n saved, from $from: nothing without a tap', (t) async {
+        t.view.physicalSize = const Size(1200, 9000);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
         await start(t, [
           for (var i = 0; i < n; i++) ('coffee ${5 + i} dollars', null),
         ]);
@@ -391,8 +417,10 @@ void main() {
           );
           expect(find.byKey(const ValueKey('chat-input')), findsOneWidget);
           expect(await stored(), before, reason: words);
+          // The whole talk is on the screen: this sentence was answered.
+          expect(find.text(words), findsWidgets, reason: words);
         }
-        expect(_pills(), findsWidgets);
+        expect(_pills(), findsWidgets, reason: 'the records were offered');
         await end(t);
       });
     }
@@ -400,6 +428,7 @@ void main() {
     testWidgets('a deletion tapped shows the record, not its form', (t) async {
       await start(t, [('coffee 5 dollars', null)]);
       await say(t, 'delete the coffee');
+      await ChatDesk.settleUntil(t, _pills());
       await t.tap(_pills());
       await ChatDesk.settle(t, rounds: 30);
       expect(find.byType(StoryHistoryScreen), findsOneWidget);
@@ -414,6 +443,7 @@ void main() {
         ('coffee 4 dollars', null),
       ]);
       await say(t, 'change the coffee to 3 dollars');
+      await ChatDesk.settleUntil(t, _pills());
       expect(find.byKey(const Key('story_history_save')), findsNothing);
       expect(_pills(), findsNWidgets(2));
       await end(t);
@@ -431,6 +461,7 @@ void main() {
     testWidgets('a deletion is only led to, never done', (t) async {
       await start(t, [('coffee 5 dollars', null)]);
       await say(t, 'delete the coffee');
+      await ChatDesk.settleUntil(t, _pills());
       expect(find.byKey(const Key('story_history_save')), findsNothing);
       expect(_pills(), findsOneWidget);
       expect(await amount(t), const Money(500, 'USD'));
@@ -440,6 +471,7 @@ void main() {
     testWidgets('an account switch closes the open form', (t) async {
       await start(t, [('coffee 5 dollars', null)]);
       await say(t, 'change the coffee to 3 dollars');
+      await ChatDesk.settleUntil(t, _pills());
       await t.tap(_pills());
       await ChatDesk.settle(t, rounds: 30);
       expect(find.byKey(const Key('story_history_save')), findsOneWidget);

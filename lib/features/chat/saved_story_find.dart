@@ -10,6 +10,8 @@ import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kind_support.dart'
     show parseStoryDay;
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/features/chat/local_edit_intent.dart'
+    show EditKind, editKindsOf;
 import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
 import 'package:lifeos/features/chat/saved_record_find.dart' show RecordWords;
 
@@ -40,6 +42,7 @@ Future<List<HistoryRecord>> findSaidRecords(
     now: words.now,
     appLanguage: appLanguage,
   );
+  final kinds = editKindsOf(words.text);
   final named = <(HistoryRecord, int)>[], byKind = <HistoryRecord>[];
   for (final r in await history.list(ownerRef)) {
     if (r.ownerRef != ownerRef || !r.canChange) continue;
@@ -47,7 +50,7 @@ Future<List<HistoryRecord>> findSaidRecords(
     final fit = _names(r).map(words.fits).fold(0, (a, b) => a > b ? a : b);
     if (fit > 0) {
       named.add((r, fit));
-    } else if (_sameThing(history, r, read)) {
+    } else if (_sameThing(history, r, read) || _sameMeasure(r, kinds)) {
       byKind.add(r);
     }
   }
@@ -136,6 +139,17 @@ bool _sameThing(StoryHistory history, HistoryRecord r, CorrectionWords words) {
   }
   return same;
 }
+
+/// Water and sleep hold nothing but an amount: the word itself names them.
+bool _sameMeasure(HistoryRecord r, Set<EditKind> kinds) =>
+    r.kindId == 'measure' &&
+    r.proposal!.fields.any(
+      (f) => switch (f.value) {
+        Quantity(unit: 'ml') => kinds.contains(EditKind.water),
+        Quantity(unit: 'h') => kinds.contains(EditKind.sleep),
+        _ => false,
+      },
+    );
 
 /// "run" and "ran", "koşuyu" and "koştum": the same beginning, or one of the
 /// English verbs that change it. A word for any workout fits each.

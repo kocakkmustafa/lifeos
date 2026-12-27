@@ -93,6 +93,10 @@ abstract class StoryRowReader implements StoryRecordReader {
   /// prepare step reads from the store for the changed words.
   Future<Proposal> ready(String ownerRef, String recordId, Proposal p) async =>
       p;
+
+  /// Whether the deleted record would stand again after an undo that brings
+  /// back it alone; false when what it belongs to is gone.
+  Future<bool> canReturn(String ownerRef, String recordId) async => true;
 }
 
 /// A field of a reader's proposal: the value the record holds now.
@@ -683,8 +687,21 @@ class StoryHistory {
     if (_activeOwner() != owner) {
       return const HistoryResult(HistoryStatus.foreignOwner);
     }
+    final reader = _readers()[record.kindId];
     final UndoResult r;
     try {
+      if (reader is StoryRowReader) {
+        final fact = await journal(journalId);
+        // A row that names another record brings that one back as well.
+        if (fact?.op == WriteOp.delete &&
+            fact?.recordId == record.recordId &&
+            !await reader.canReturn(owner, record.recordId)) {
+          return const HistoryResult(HistoryStatus.interfered);
+        }
+        if (_activeOwner() != owner) {
+          return const HistoryResult(HistoryStatus.foreignOwner);
+        }
+      }
       r = await gate.undo(journalId, ownerRef: owner);
     } on Object {
       return const HistoryResult(HistoryStatus.failed);
