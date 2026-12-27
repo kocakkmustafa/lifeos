@@ -143,7 +143,7 @@ class _SubjectRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(subject.name, style: LifeType.body(context)),
+          Text(s.eduSessionName(subject.name), style: LifeType.body(context)),
           if (safe != null) ...[
             const SizedBox(height: 8),
             LifeBar(value: safe, semanticLabel: eduPercent(safe)),

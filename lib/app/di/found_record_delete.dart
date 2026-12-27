@@ -17,6 +17,8 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/app/di/education_providers.dart';
+import 'package:lifeos/application/story/kinds/study_kind.dart'
+    show studyNameKey;
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/providers/identity_provider.dart';
@@ -58,7 +60,8 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
-import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
+import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -126,16 +129,19 @@ class FoundRecordDelete {
   FoundRecordDelete(this._ref);
   final Ref _ref;
 
-  /// The deletes the app can take back (a study session, L2-094), by the
-  /// record: the journal row, the session, and whether its course went along.
-  final _undo = <String, ({String journalId, String log, bool course})>{};
+  /// The deletes the app can take back (a study session, a course, L2-094),
+  /// by the record: the journal row, the session of a session's delete, and
+  /// the name of the course that went, and whether the session had one.
+  final _undo =
+      <String, ({String journalId, String? log, String? course, bool stood})>{};
 
   /// Whether the delete of [hit] just now can be taken back.
   bool undoable(SearchHit hit) => _undo.containsKey(hit.ref);
 
   /// Takes back the delete of [hit] by [owner]: the session, its words and
-  /// the course that went with it stand again. False when it is no longer
-  /// that owner's turn, it was changed since, or its course is gone.
+  /// the course that went with it (a course: all its sessions) stand again.
+  /// False when it is no longer that owner's turn, it was changed since, its
+  /// course is gone, or a course of that name was made since.
   Future<bool> undo(SearchHit hit, {required String owner}) =>
       AccountSwitchBarrier.hold(() async {
         final was = _undo.remove(hit.ref);
@@ -146,11 +152,17 @@ class FoundRecordDelete {
           return false;
         }
         try {
-          // A session does not come back under a course deleted since.
-          if (!was.course &&
-              !await StudyStoryWrites(
-                _ref.read(appDatabaseProvider),
-              ).courseStandsOf(OwnerAtWrite.now(), was.log)) {
+          final study = StudyStoryWrites(_ref.read(appDatabaseProvider));
+          final now = OwnerAtWrite.now();
+          if (was.course case final String name) {
+            // Not two courses of one name.
+            final key = studyNameKey(name);
+            if (await study.courseNamed(now, key, studyNameKey) != null) {
+              return false;
+            }
+          } else if (was.log case final String log
+              when was.stood && !await study.courseStandsOf(now, log)) {
+            // A session does not come back under a course deleted since.
             return false;
           }
           return (await gate.undo(was.journalId, ownerRef: owner)).ok;
@@ -188,9 +200,11 @@ class FoundRecordDelete {
       DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100);
 
   /// Whether the delete of [hit] also takes other records (an asset with its
-  /// records and reminders, a habit with its days): the question says so.
+  /// records and reminders, a habit with its days, a course with its
+  /// sessions): the question says so.
   static bool takesMore(SearchHit hit) =>
       hit.ref.startsWith('table:physical_assets:') ||
+      hit.ref.startsWith('table:courses:') ||
       hit.ref.startsWith('box:habit:');
 
   /// Whether the app can take this one record alone.
@@ -260,10 +274,8 @@ class FoundRecordDelete {
       lifeCenterEntriesProvider,
       activeRoutinesProvider,
       routineAnalyticsProvider,
-      coursesListProvider,
-      todayStudyLogsProvider,
-      educationRangeStatsProvider,
-      studyHeatmapProvider,
+      ...educationProvidersToRefresh,
+      weeklyStudyPlanProvider,
       assetsListProvider,
       assetDueItemsProvider,
       subscriptionsProvider,
@@ -741,8 +753,25 @@ class FoundRecordDelete {
 
   Future<void> Function()? _table(String table, String id) => switch (table) {
     'routines' => () => _ref.read(routineRepositoryProvider).softDelete(id),
-    'courses' =>
-      () => _ref.read(coursesRepositoryProvider).softDeleteCourse(id),
+    'courses' => () async {
+      final courses = _ref.read(coursesRepositoryProvider);
+      final name = (await courses.getCourse(id))?.name;
+      // Two courses of one name stood already: the undo restores just that.
+      final twin =
+          name != null &&
+          (await courses.getCourses()).any(
+            (c) => c.id != id && studyNameKey(c.name) == studyNameKey(name),
+          );
+      await courses.softDeleteCourse(
+        id,
+        onJournal: (journalId) => _undo['table:$table:$id'] = (
+          journalId: journalId,
+          log: null,
+          course: twin ? null : name,
+          stood: true,
+        ),
+      );
+    },
     'physical_assets' =>
       () => _ref.read(assetsRepositoryProvider).softDeleteAsset(id),
     'asset_maintenance_records' => () async {
@@ -817,15 +846,17 @@ class FoundRecordDelete {
         return () async {
           // A course the app made goes with its first or last session, unless
           // the person keeps something else on it (L2-094).
-          final made = await writes.courseMadeBy(owner, id);
+          final made = await writes.courseGoingWith(owner, id);
+          final stood = await writes.courseStandsOf(owner, id);
           final r = await (made == null
               ? writes.removeSession(w(id), now: now)
-              : writes.removeStart(w(made), session: id, now: now));
+              : writes.removeStart(w(made.id), session: id, now: now));
           if (r.journalId case final String journalId when r.ok) {
             _undo['table:$table:$id'] = (
               journalId: journalId,
               log: id,
-              course: made != null,
+              course: made?.name,
+              stood: stood,
             );
           }
         };
