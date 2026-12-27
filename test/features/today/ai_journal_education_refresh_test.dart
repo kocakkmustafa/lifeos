@@ -19,6 +19,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
+import '../../helpers/day_turn.dart';
+
 class _EducationParse extends AiParseService {
   const _EducationParse(this.named);
   final bool named;
@@ -51,6 +53,8 @@ void main() {
         addTearDown(db.close);
         final container = ProviderContainer(
           overrides: [
+            // The listeners below outlive the tree: no real midnight timer.
+            ...DayTurn(DateTime.now()).overrides,
             appDatabaseProvider.overrideWithValue(db),
             aiParseServiceProvider.overrideWithValue(_EducationParse(success)),
             premiumServiceProvider.overrideWithValue(const _Premium()),

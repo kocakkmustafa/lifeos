@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
@@ -15,32 +13,11 @@ final habitRepositoryProvider = Provider<HabitRepository>((ref) {
   return HabitRepository();
 });
 
-/// Test için enjekte edilebilir saat (gece yarısı yenilemesi bunu okur).
-final habitClockProvider = Provider<DateTime Function()>((ref) {
-  return DateTime.now;
-});
-
-/// Test için enjekte edilebilir zamanlayıcı üreticisi (varsayılan `Timer.new`).
-final habitMidnightTimerProvider =
-    Provider<Timer Function(Duration, void Function())>((ref) {
-      return Timer.new;
-    });
-
-/// Uygulama ön plana dönünce çağrılacak geri aramayı kaydeder; dönen işlev
-/// kaydı kaldırır. iOS arka planda Timer'ı askıya alır, bu yüzden gün
-/// değişimi resume'da da denetlenir. Test için enjekte edilebilir; binding
-/// yoksa (saf birim testi) kayıt yapılmaz.
-final habitResumeHookProvider =
-    Provider<void Function() Function(void Function() onResume)>((ref) {
-      return (onResume) {
-        try {
-          final l = AppLifecycleListener(onResume: onResume);
-          return l.dispose;
-        } catch (_) {
-          return () {};
-        }
-      };
-    });
+// The clock, the midnight timer and the resume hook are those of the app's one
+// day (`appDayProvider`); the names stay for the tests of the habits.
+final habitClockProvider = dayClockProvider;
+final habitMidnightTimerProvider = dayMidnightTimerProvider;
+final habitResumeHookProvider = dayResumeHookProvider;
 
 // ─── State ──────────────────────────────────────────────────────
 
@@ -102,51 +79,21 @@ class HabitNotifier extends Notifier<HabitState> {
     ref.watch(habitRepositoryProvider);
     // Yalnız duraklatma verisi değişince yeniden kur (enabled değişimi sıfırlamaz).
     ref.watch(streakPreferencesProvider.select(_pauseKey));
-    // build() invalidate'te yeniden çalışır: eski zamanlayıcı/dinleyici
-    // _scheduleMidnightRefresh içinde iptal edilir, ikincisi burada kapanır.
-    ref.onDispose(() => _midnightTimer?.cancel());
-    final unhook = ref.read(habitResumeHookProvider)(_onResume);
-    ref.onDispose(unhook);
+    // Gün dönümü (gece yarısı, ön plana dönüş, saat değişimi): todayStatus ve
+    // stats yeniden hesaplanır. Dinleyici kapsayıcıda durur; ekranda kimse
+    // alışkanlıklara bakmazken de çalışır.
+    final day = ref.container.listen(appDayProvider, (_, _) {
+      if (ref.mounted) _loadHabits();
+    });
+    ref.onDispose(day.close);
     _loadHabits();
-    _scheduleMidnightRefresh();
     return const HabitState();
   }
 
-  // Gün dönümü: bir sonraki yerel gece yarısında todayStatus/stats yeniden
-  // hesaplanır (uygulama gece yarısını açık geçerse dünün işareti kalmasın).
-  Timer? _midnightTimer;
-
-  // Son yüklemenin yerel günü (yyyy-m-d); resume'da bayatlık denetimi için.
-  String? _loadedDay;
-
   DateTime _now() => ref.read(habitClockProvider)();
-
-  static String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
-
-  void _onResume() {
-    if (!ref.mounted) return;
-    // Aynı gün resume'da gereksiz yükleme yok; gün değiştiyse yenile.
-    if (_loadedDay != _dayKey(_now())) _loadHabits();
-    _scheduleMidnightRefresh();
-  }
-
-  void _scheduleMidnightRefresh() {
-    _midnightTimer?.cancel();
-    final now = _now();
-    final next = DateTime(now.year, now.month, now.day + 1);
-    _midnightTimer = ref.read(habitMidnightTimerProvider)(
-      next.difference(now),
-      () {
-        if (!ref.mounted) return;
-        _loadHabits();
-        _scheduleMidnightRefresh();
-      },
-    );
-  }
 
   Future<void> _loadHabits() async {
     final seq = ++_loadSeq;
-    _loadedDay = _dayKey(_now());
     try {
       final repo = _repo;
       await repo.ensureBoxOpen();

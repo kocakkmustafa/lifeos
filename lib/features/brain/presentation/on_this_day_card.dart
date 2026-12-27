@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -21,6 +22,7 @@ final onThisDayClockProvider = Provider<DateTime Function()>(
 /// L2-097: health and finance only when the person turned that memory
 /// category on; follows every change of the switch.
 final onThisDayProvider = FutureProvider<OnThisDay?>((ref) async {
+  ref.watch(appDayProvider);
   final view = await ref.watch(brainCrossMetricInsightsProvider.future);
   final enabled = await ref.watch(memoryCategoryPreferencesProvider.future);
   final journal = [

@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/decision_providers.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/decisions/afford_check.dart' show AffordFigure;
 import 'package:lifeos/core/decisions/experiment.dart';
 import 'package:lifeos/core/decisions/money_text.dart';
@@ -42,6 +43,7 @@ final experimentPlanProvider = Provider.autoDispose<ExperimentPlan?>((ref) {
 final experimentViewProvider = FutureProvider.autoDispose<ExperimentView?>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final owner = ref.watch(searchOwnerProvider).owner;
   final plan = ref.watch(experimentPlanProvider);
   if (plan == null) return null;

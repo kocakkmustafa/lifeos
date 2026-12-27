@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
@@ -65,7 +66,7 @@ class _HizliKayitSayfasi extends ConsumerWidget {
     final c = NehirC.of(context);
     final p = LifePalette.of(context);
     final secili = ref.watch(nehirSeciliGunProvider);
-    final bugunMu = nehirGunu(DateTime.now()) == nehirGunu(secili);
+    final bugunMu = ref.watch(appDayProvider) == nehirGunu(secili);
     final cipler = <(String, String, String)>[
       ('kilo', l10n.todayQuickChipWeight, '/health/body-measurements'),
       ('ogun', l10n.todayQuickChipMeal, '/today/health/diet'),

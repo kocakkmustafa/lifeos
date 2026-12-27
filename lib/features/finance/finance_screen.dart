@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/domain/recurring_service.dart';
@@ -56,15 +57,16 @@ class FinanceScreen extends ConsumerWidget {
   }
 }
 
-DateTime _thisMonth() => financeMonthStart(DateTime.now());
+DateTime _thisMonth(WidgetRef ref) =>
+    financeMonthStart(ref.watch(appDayProvider));
 
 class _Hero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = LifeStrings.of(context);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
-    final async = ref.watch(financeMonthSummaryProvider(_thisMonth()));
-    final month = finMonthName(context, DateTime.now());
+    final async = ref.watch(financeMonthSummaryProvider(_thisMonth(ref)));
+    final month = finMonthName(context, _thisMonth(ref));
     return finAsync(context, async, s.finLoadError, (sum) {
       String? caption;
       if (sum.isEmpty) {
@@ -190,7 +192,7 @@ class _UpcomingCard extends ConsumerWidget {
     final s = LifeStrings.of(context);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
     final subs = ref.watch(subscriptionsProvider).value ?? const [];
-    final now = DateTime.now();
+    final now = ref.watch(appDayProvider);
     final today = DateTime(now.year, now.month, now.day);
     final upcoming = [
       for (final sub in finPayments(subs))
@@ -239,7 +241,7 @@ class _GoalsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = LifeStrings.of(context);
     final goals = ref.watch(goalsProvider).value ?? const <GoalView>[];
-    final now = DateTime.now();
+    final now = ref.watch(appDayProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -303,11 +305,11 @@ class _LastMonthCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = LifeStrings.of(context);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
-    final sum = ref.watch(financeMonthSummaryProvider(_thisMonth())).value;
+    final sum = ref.watch(financeMonthSummaryProvider(_thisMonth(ref))).value;
     if (sum == null || sum.prevMonthByCategory.isEmpty) {
       return const SizedBox.shrink();
     }
-    final now = DateTime.now();
+    final now = ref.watch(appDayProvider);
     final prev = DateTime(now.year, now.month - 1);
     final entries = foldUntoldCategories(
       sum.prevMonthByCategory,
@@ -345,7 +347,7 @@ class _ReflectionCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = LifeStrings.of(context);
-    if (DateTime.now().weekday < DateTime.saturday) {
+    if (ref.watch(appDayProvider).weekday < DateTime.saturday) {
       return const SizedBox.shrink();
     }
     final data = ref.watch(weeklyReflectionProvider).value;

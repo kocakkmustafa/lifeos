@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
@@ -15,10 +16,17 @@ import 'package:lifeos/features/routines/routines_list_screen.dart'
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
 class NehirSeciliGun extends Notifier<DateTime> {
-  @override
-  DateTime build() => nehirBugun();
+  final _gun = ChosenDay();
 
-  void sec(DateTime gun) => state = nehirGunu(gun);
+  /// Bugünde duran gün dönümünde yeni güne geçer; seçilmiş başka gün kalır.
+  @override
+  DateTime build() => _gun.resolve(ref.watch(appDayProvider));
+
+  void sec(DateTime gun) {
+    final g = nehirGunu(gun);
+    _gun.choose(g, current: ref.read(appDayProvider));
+    state = g;
+  }
 }
 
 /// Yalnız tarih; varsayılan bugün.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/app/di/account_rows_follow.dart';
 import 'package:lifeos/app/notices_follow.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
@@ -53,6 +54,10 @@ Future<void> runAfterDatabaseOpens(ProviderContainer container) async {
     // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
     // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
     unawaited(container.read(homeWidgetServiceProvider).updateToday());
+    // It shows today's count: a new day begins at none.
+    container.listen(appDayProvider, (_, _) {
+      unawaited(container.read(homeWidgetServiceProvider).updateToday());
+    });
     // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
     // bir kez). Hive ancak açılış başarılı olunca açıktır; hata açılışı
     // düşürmez, sonraki açılışta yeniden denenir.

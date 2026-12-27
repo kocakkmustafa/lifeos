@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart'
@@ -54,7 +55,7 @@ class _Nehir extends ConsumerWidget {
     final p = LifePalette.of(context);
     final secili = ref.watch(nehirSeciliGunProvider);
     final zoom = ref.watch(nehirZoomProvider);
-    final bugun = nehirBugun();
+    final bugun = ref.watch(appDayProvider);
     final indeks = ref.watch(nehirIndeksProvider);
 
     return Scaffold(
@@ -404,7 +405,7 @@ class _GunGorunumu extends ConsumerWidget {
     final model = NehirOkumaModeli.olustur(
       indeks: ix,
       gun: gun,
-      simdi: DateTime.now(),
+      simdi: ref.watch(dayClockProvider)(),
     );
     final bugunMu = gun == bugun;
     final bilgi = bugunMu
@@ -444,6 +445,8 @@ class _GunGorunumu extends ConsumerWidget {
           model: model,
           strings: strings,
           gunSonu: Column(
+            // Üstündeki satırlar değişince yarım günlük metni kaybolmasın.
+            key: const ValueKey('nehir-gun-sonu-kutu'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               NehirGunOzeti(indeks: ix, gun: gun),

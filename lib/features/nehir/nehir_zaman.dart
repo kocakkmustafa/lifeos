@@ -4,6 +4,7 @@
 // yazılır; `todayDateProvider`'a dokunulmaz.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
@@ -280,7 +281,7 @@ class _TariheGitDurumu extends ConsumerState<_TariheGitSayfasi> {
     final s = NehirStrings.of(context);
     final z = NehirZ.of(context);
     final secili = ref.watch(nehirSeciliGunProvider);
-    final bugun = nehirBugun();
+    final bugun = ref.watch(appDayProvider);
     final ix = ref.watch(nehirIndeksProvider).value;
     final cipler = <(String, String, DateTime)>[
       ('bugun', s.todayButton, bugun),

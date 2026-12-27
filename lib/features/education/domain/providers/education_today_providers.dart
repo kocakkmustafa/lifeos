@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
@@ -16,18 +17,18 @@ final educationTaskRepoProvider = Provider<EducationTaskRepository>((ref) {
   return EducationTaskRepository(const SystemClock());
 });
 
-final dailyTaskProgressRepoProvider =
-    Provider<DailyTaskProgressRepository>((ref) {
+final dailyTaskProgressRepoProvider = Provider<DailyTaskProgressRepository>((
+  ref,
+) {
   ref.watch(ownedRecordsProvider);
   return DailyTaskProgressRepository();
 });
 
 // ─── Selected date ───────────────────────────────────────────────
 
-final educationTodayDateProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
-});
+final educationTodayDateProvider = Provider<DateTime>(
+  (ref) => ref.watch(appDayProvider),
+);
 
 // ─── Education Tasks Notifier ────────────────────────────────────
 
@@ -36,7 +37,7 @@ class EducationTasksNotifier extends StateNotifier<List<EducationTaskItem>> {
   final DateTime _date;
 
   EducationTasksNotifier(this._taskRepo, this._date)
-      : super(_taskRepo.listTasksDueOn(_date)) {
+    : super(_taskRepo.listTasksDueOn(_date)) {
     // Always run async init to ensure box is open and seeded
     _initAndRefresh();
   }
@@ -77,13 +78,15 @@ class EducationTasksNotifier extends StateNotifier<List<EducationTaskItem>> {
 }
 
 /// Family provider — one notifier per date.
-final educationTasksProvider = StateNotifierProvider.family<
-    EducationTasksNotifier, List<EducationTaskItem>, DateTime>(
-  (ref, date) {
-    final repo = ref.watch(educationTaskRepoProvider);
-    return EducationTasksNotifier(repo, date);
-  },
-);
+final educationTasksProvider =
+    StateNotifierProvider.family<
+      EducationTasksNotifier,
+      List<EducationTaskItem>,
+      DateTime
+    >((ref, date) {
+      final repo = ref.watch(educationTaskRepoProvider);
+      return EducationTasksNotifier(repo, date);
+    });
 
 // ─── Daily Progress Notifier ─────────────────────────────────────
 
@@ -92,7 +95,7 @@ class DailyProgressNotifier extends StateNotifier<List<DailyTaskProgress>> {
   final DateTime _date;
 
   DailyProgressNotifier(this._progressRepo, this._date)
-      : super(_progressRepo.listByDate(_date)) {
+    : super(_progressRepo.listByDate(_date)) {
     // Always run async init to ensure boxes are open
     _initAndRefresh();
   }
@@ -125,19 +128,23 @@ class DailyProgressNotifier extends StateNotifier<List<DailyTaskProgress>> {
 }
 
 /// Family provider — one notifier per date.
-final educationDailyProgressProvider = StateNotifierProvider.family<
-    DailyProgressNotifier, List<DailyTaskProgress>, DateTime>(
-  (ref, date) {
-    final repo = ref.watch(dailyTaskProgressRepoProvider);
-    return DailyProgressNotifier(repo, date);
-  },
-);
+final educationDailyProgressProvider =
+    StateNotifierProvider.family<
+      DailyProgressNotifier,
+      List<DailyTaskProgress>,
+      DateTime
+    >((ref, date) {
+      final repo = ref.watch(dailyTaskProgressRepoProvider);
+      return DailyProgressNotifier(repo, date);
+    });
 
 // EducationSummary and TaskWithProgress moved to EducationComputeService
 
 /// Computed summary — auto-invalidates when tasks or progress change.
-final educationSummaryProvider =
-    Provider.family<EducationSummary, DateTime>((ref, date) {
+final educationSummaryProvider = Provider.family<EducationSummary, DateTime>((
+  ref,
+  date,
+) {
   final tasks = ref.watch(educationTasksProvider(date));
   final progressEntries = ref.watch(educationDailyProgressProvider(date));
   final progressRepo = ref.read(dailyTaskProgressRepoProvider);

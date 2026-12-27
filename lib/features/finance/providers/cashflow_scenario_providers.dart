@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
@@ -129,6 +130,7 @@ class CashflowScenarioResult {
 /// testte depo ya da bu provider override edilir.
 final cashflowHistoryEntriesProvider =
     FutureProvider.autoDispose<List<DailyFinanceEntry>>((ref) async {
+      ref.watch(appDayProvider);
       final repo = ref.watch(financeRepoProvider);
       final now = ref.watch(clockProvider).now();
       final today = DateTime(now.year, now.month, now.day);

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -503,6 +504,7 @@ class BudgetRow {
 final budgetsProvider = FutureProvider.autoDispose<List<BudgetRow>>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final repo = ref.watch(financePlanningRepoProvider);
   final budgets = await repo.getBudgets();
   final now = DateTime.now();
@@ -661,6 +663,7 @@ final subscriptionsProvider =
 /// her satır kullanıcının tek-dokunuş Onayla/Atla kararını bekler.
 final dueSubscriptionsProvider =
     FutureProvider.autoDispose<List<SubscriptionView>>((ref) async {
+      ref.watch(appDayProvider);
       final now = DateTime.now();
       final today =
           '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
@@ -715,6 +718,7 @@ final budgetMethodologyProvider = FutureProvider.autoDispose<String>((ref) {
 
 /// v2 L4.4 — bu ayın gerçek gelir toplamı ('income' işlemleri).
 final monthlyIncomeProvider = FutureProvider.autoDispose<double>((ref) async {
+  ref.watch(appDayProvider);
   final now = DateTime.now();
   final ym =
       '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
@@ -737,6 +741,7 @@ class WeeklyReflectionData {
 final weeklyReflectionProvider = FutureProvider.autoDispose<WeeklyReflectionData>((
   ref,
 ) async {
+  ref.watch(appDayProvider);
   final now = DateTime.now();
   String iso(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -759,6 +764,7 @@ final weeklyReflectionProvider = FutureProvider.autoDispose<WeeklyReflectionData
 /// Today's real transactions (Drift) for the finance hub timeline.
 final todayTransactionsProvider =
     FutureProvider.autoDispose<List<FinanceTransactionData>>((ref) async {
+      ref.watch(appDayProvider);
       final now = DateTime.now();
       final date =
           '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
