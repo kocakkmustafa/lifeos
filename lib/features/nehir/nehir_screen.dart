@@ -405,7 +405,7 @@ class _GunGorunumu extends ConsumerWidget {
     final model = NehirOkumaModeli.olustur(
       indeks: ix,
       gun: gun,
-      simdi: DateTime.now(),
+      simdi: ref.watch(dayClockProvider)(),
     );
     final bugunMu = gun == bugun;
     final bilgi = bugunMu
@@ -445,6 +445,8 @@ class _GunGorunumu extends ConsumerWidget {
           model: model,
           strings: strings,
           gunSonu: Column(
+            // Üstündeki satırlar değişince yarım günlük metni kaybolmasın.
+            key: const ValueKey('nehir-gun-sonu-kutu'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               NehirGunOzeti(indeks: ix, gun: gun),

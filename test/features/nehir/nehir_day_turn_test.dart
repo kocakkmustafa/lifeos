@@ -2,6 +2,9 @@
 // it, a chosen older day stays, a half-written text keeps the day it was begun.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
+import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 
 import '../../helpers/day_turn.dart';
@@ -39,11 +42,25 @@ Future<void> _onayla(WidgetTester t) async {
 String? _kartGunu(WidgetTester t) =>
     t.widget<Text>(find.byKey(const ValueKey('nehir-onay-tarih-1'))).data;
 
+class _SahteGunluk extends JournalProvider {
+  _SahteGunluk(this.yazilan);
+  final List<JournalEntry> yazilan;
+
+  @override
+  Future<bool> addEntry(JournalEntry entry) async {
+    yazilan.add(entry);
+    return true;
+  }
+}
+
 void main() {
   late DayTurn gun;
   late KayitliYuzey yuzey;
 
+  final gunluk = <JournalEntry>[];
+
   Future<void> ac(WidgetTester t) async {
+    gunluk.clear();
     gun = DayTurn(_aksam());
     yuzey = KayitliYuzey();
     await pumpNehir(
@@ -51,7 +68,11 @@ void main() {
       bellekOrtami(),
       gercekDepo: true,
       yuzey: yuzey,
-      ekOverride: gun.overrides,
+      ekOverride: [
+        ...gun.overrides,
+        journalProvider.overrideWith((ref) => _SahteGunluk(gunluk)),
+        aiAvailableProvider.overrideWith((ref) async => false),
+      ],
     );
   }
 
@@ -134,5 +155,39 @@ void main() {
     await _gonder(t);
     await _onayla(t);
     expect(yuzey.gunler, [_gun(-6)]);
+  });
+
+  group('the journal box at the end of the day:', () {
+    final kutu = find.byKey(const ValueKey('nehir-gunluk-girdi'));
+    final gunSatiri = find.byKey(const ValueKey('nehir-gunluk-gun'));
+
+    Future<void> kaydet(WidgetTester t) async {
+      final f = find.byKey(const ValueKey('nehir-gunluk-kaydet'));
+      await t.ensureVisible(f);
+      await t.tap(f);
+      await settleAsync(t);
+    }
+
+    testWidgets('begun before midnight: kept, says its day, saved there', (
+      t,
+    ) async {
+      await ac(t);
+      await t.ensureVisible(kutu);
+      await t.enterText(kutu, 'half');
+      expect(gunSatiri, findsNothing);
+      gun.midnight(_gun(0));
+      await settleAsync(t);
+      expect(t.widget<TextField>(kutu).controller!.text, 'half');
+      expect(gunSatiri, findsOneWidget);
+      await kaydet(t);
+      expect(gunluk.single.date, _aksam());
+      // The next text is of the new day.
+      await t.ensureVisible(kutu);
+      await t.enterText(kutu, 'new');
+      await settleAsync(t);
+      expect(gunSatiri, findsNothing);
+      await kaydet(t);
+      expect(DateUtils.isSameDay(gunluk.last.date, _gun(0)), isTrue);
+    });
   });
 }

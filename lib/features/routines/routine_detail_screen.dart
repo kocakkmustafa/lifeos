@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
@@ -95,6 +96,7 @@ class RoutineDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final s = LifeStrings.of(context);
+    ref.watch(appDayProvider); // done today, streak and week count anew
     final async = ref.watch(_routineDetailProvider(routineId));
     final showStreak =
         ref.watch(streakPreferencesProvider).value?.enabled ?? false;

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart';
@@ -11,14 +13,16 @@ import 'package:lifeos/shared/design/tokens.dart';
 
 /// Yaşam tarzı günlüğü — Gümüş Erik (LIFE-UI-04). Ekran yalnız gösterir:
 /// bugünün kaydı ve son günler. Yeni kayıt sohbette eklenir.
-class LifestyleJournalScreen extends StatefulWidget {
+class LifestyleJournalScreen extends ConsumerStatefulWidget {
   const LifestyleJournalScreen({super.key});
 
   @override
-  State<LifestyleJournalScreen> createState() => _LifestyleJournalScreenState();
+  ConsumerState<LifestyleJournalScreen> createState() =>
+      _LifestyleJournalScreenState();
 }
 
-class _LifestyleJournalScreenState extends State<LifestyleJournalScreen> {
+class _LifestyleJournalScreenState
+    extends ConsumerState<LifestyleJournalScreen> {
   final _repo = LifestyleRepository();
   final _lifetime = PrivateDataLifetime();
   LifestyleFactor? _today;
@@ -27,6 +31,11 @@ class _LifestyleJournalScreenState extends State<LifestyleJournalScreen> {
   @override
   void initState() {
     super.initState();
+    _read();
+    ref.listenManual(appDayProvider, (_, _) => setState(_read));
+  }
+
+  void _read() {
     if (_lifetime.isCurrent) {
       _today = _repo.getToday();
       final todayKey = DateTime.now().toIso8601String().split('T')[0];

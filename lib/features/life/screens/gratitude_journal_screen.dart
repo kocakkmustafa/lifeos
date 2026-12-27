@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/saved_value_change.dart';
@@ -14,11 +16,12 @@ import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 ///
 /// Okuma ekranı: son 7 günün şükran notları. Yeni not sohbette eklenir;
 /// a line opens to correct or delete it (L2-080).
-class GratitudeJournalScreen extends StatefulWidget {
+class GratitudeJournalScreen extends ConsumerStatefulWidget {
   const GratitudeJournalScreen({super.key});
 
   @override
-  State<GratitudeJournalScreen> createState() => _GratitudeJournalScreenState();
+  ConsumerState<GratitudeJournalScreen> createState() =>
+      _GratitudeJournalScreenState();
 }
 
 class _GratitudeDay {
@@ -27,7 +30,8 @@ class _GratitudeDay {
   const _GratitudeDay(this.date, this.lines);
 }
 
-class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
+class _GratitudeJournalScreenState
+    extends ConsumerState<GratitudeJournalScreen> {
   static const _store = GratitudeJournalStore();
   static const _days = 7;
 
@@ -41,6 +45,7 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
     super.initState();
     BackupLifecycle.changes.addListener(_onLifetimeChanged);
     _load();
+    ref.listenManual(appDayProvider, (_, _) => _load());
   }
 
   static String _key(DateTime d) => d.toIso8601String().substring(0, 10);
@@ -48,11 +53,12 @@ class _GratitudeJournalScreenState extends State<GratitudeJournalScreen> {
   Future<void> _load() async {
     final load = ++_loadRevision;
     final lifetime = BackupLifecycle.revision;
-    final now = DateTime.now();
+    final now = ref.read(dayClockProvider)();
     final result = <_GratitudeDay>[];
     try {
       for (var i = 0; i < _days; i++) {
-        final date = now.subtract(Duration(days: i));
+        // Calendar days: one of them has 23 hours where the clock changes.
+        final date = DateTime(now.year, now.month, now.day - i);
         final values = await _store.readDay(_key(date));
         if (!mounted ||
             load != _loadRevision ||
