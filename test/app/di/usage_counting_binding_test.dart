@@ -52,7 +52,8 @@ void main() {
           port: port,
           consent: () => ref.read(consentSnapshotProvider),
           account: () => 'acct-a',
-          wasInUse: () => false,
+          firstEntry: () async =>
+              FirstEntry(at: DateTime.now(), account: 'acct-a'),
           recorded: () => ref.read(consentServiceProvider).sendDecisions(),
           ready: () => true,
         ),
@@ -87,7 +88,8 @@ void main() {
           port: port,
           consent: () => ref.read(consentSnapshotProvider),
           account: () => ref.read(consentAccountIdProvider),
-          wasInUse: () => false,
+          firstEntry: () async =>
+              FirstEntry(at: DateTime(2027, 1, 13), account: 'acct-a'),
           recorded: () async => true,
           ready: () => true,
           clock: () => now,
@@ -146,7 +148,7 @@ void main() {
       port: _Port(),
       consent: () => throw StateError('broken'),
       account: () => 'acct-a',
-      wasInUse: () => false,
+      firstEntry: () async => null,
       recorded: () async => true,
       ready: () => true,
     );
