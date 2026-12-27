@@ -1079,7 +1079,7 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
             const SizedBox(height: 8),
             LifeRow(
               key: const ValueKey('mood-list-open'),
-              title: l10n.brainMoodHistoryRecentEntries,
+              title: l10n.routinesTodaySeeAll,
               divider: false,
               onTap: () => Navigator.of(context).push<void>(
                 MaterialPageRoute(builder: (_) => const MoodListScreen()),

@@ -19,6 +19,7 @@ import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -238,6 +239,23 @@ void main() {
     expect(await value(), 3);
     expect(await words(), isEmpty, reason: 'the deleted mood does not stand');
   });
+
+  for (final user in [null, 'user-a']) {
+    test('without the write gate nothing goes, ${user ?? 'guest'}', () async {
+      ScopeService.setCurrentUserId(user);
+      await tell('ruh halim 4');
+      final (before, said) = (await cell(_id), await rows());
+      final mood = await shown();
+      final gate = JournaledWriters.current;
+      expect(gate, isNotNull);
+      JournaledWriters.current = null;
+      addTearDown(() => JournaledWriters.current = gate);
+      expect((await change().delete(mood)).change, RecordChange.notDone);
+      expect((await change().correct(mood, 2)).change, RecordChange.notDone);
+      expect(await cell(_id), before);
+      expect(await rows(), said);
+    });
+  }
 
   test('only a whole number of one to five is written', () async {
     await tell('ruh halim 4');
