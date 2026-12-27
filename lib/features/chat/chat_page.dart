@@ -805,7 +805,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         s.editUnsupported(intent.kind, intent.op),
         text,
         kind: intent.kind,
-        delete: intent.op == EditOp.delete,
       );
       return true;
     }
@@ -815,7 +814,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           s.editUnsupported(intent.kind, intent.op),
           text,
           kind: intent.kind,
-          delete: intent.op == EditOp.delete,
         );
         return true;
       }
@@ -824,7 +822,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           s.editUnsupported(intent.kind, intent.op),
           text,
           kind: intent.kind,
-          delete: intent.op == EditOp.delete,
         );
         return true;
       }
@@ -864,12 +861,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ? named
         : editCandidates(pool, kindFilter, intent.folded);
     if (cands.isEmpty) {
-      _addLinked(
-        s.editNone(intent.kind),
-        text,
-        kind: intent.kind,
-        delete: intent.op == EditOp.delete,
-      );
+      _addLinked(s.editNone(intent.kind), text, kind: intent.kind);
       return true;
     }
     if (cands.length > 1) {

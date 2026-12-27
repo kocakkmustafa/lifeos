@@ -30,8 +30,14 @@ import 'package:lifeos/features/life/screens/gratitude_journal_screen.dart';
 import 'package:lifeos/features/life/screens/lifestyle_activities_screen.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
+    show savedMoodChangeProvider;
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
+import 'package:lifeos/features/today/presentation/screens/mood_list_screen.dart'
+    show openSavedMood;
 import 'package:lifeos/features/today/presentation/widgets/day_entry_open.dart';
+import 'package:lifeos/features/today/presentation/widgets/mood_recent_notes.dart'
+    show moodDayKey;
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_finans_a.dart';
@@ -100,9 +106,6 @@ class RecordWords {
 
   /// A day was said that can not be told for sure: no record is picked.
   bool get dayOpen => _day.open;
-
-  /// Another day than today was said.
-  bool get elsewhere => _day.elsewhere;
 
   /// The day the words name; null when they name none.
   DateTime? get day => _day.date ?? (_day.mentioned ? today : null);
@@ -282,6 +285,15 @@ Future<SavedRecordOpen?> findSavedRecord(
     // An amount of a day has no name: the only one of that day fits.
     final all = await _dayEntries(container, kind, words);
     return all.length == 1 ? all.single.open : null;
+  }
+  if (kind == EditKind.mood) {
+    // A day has one mood; no day said means today.
+    final mood = await container
+        .read(savedMoodChangeProvider)
+        .on(moodDayKey(words.day ?? words.today));
+    return mood == null
+        ? null
+        : (context, ref) => openSavedMood(context, ref, mood);
   }
   var best = 0;
   SavedRecordOpen? open;

@@ -21,6 +21,12 @@ Map<String, Object?> moodDataReplacing(Cell? old, Map<String, Object?> data) =>
 /// L2-040 — the capture key a quick-capture mood was written with.
 const kMoodCaptureKey = 'capture_key';
 
+/// The cell's data key naming the source row it was written from.
+const kMoodSourceRef = 'sourceRef';
+
+/// The cell's data key naming the chat's record it was written as.
+const kMoodSaidRecord = 'story_record';
+
 /// True when [c] or a mood it replaced was written by the capture [key].
 bool moodCarriesCapture(Cell c, String key) {
   for (Cell? m = c; m != null; m = replacedMood(m)) {

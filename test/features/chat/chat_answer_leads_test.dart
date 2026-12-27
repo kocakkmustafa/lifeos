@@ -18,6 +18,7 @@ import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/data/database/app_database.dart'
     show FinanceTransactionData;
+import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
@@ -29,6 +30,9 @@ import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/features/today/domain/saved_mood_change.dart';
+import 'package:lifeos/features/today/presentation/widgets/day_entry_open.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/l10n/app_localizations_en.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
@@ -54,6 +58,20 @@ class _Days implements DailyEntryRepository {
           !e.date.isAfter(end))
         e,
   ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The moods by day; only what the chat asks is here.
+class _Moods implements SavedMoodChange {
+  _Moods(this.days);
+  final Map<String, ShownMood> days;
+
+  @override
+  Future<ShownMood?> on(String day) async => days[day];
+  @override
+  Future<String?> wordsOf(ShownMood mood) async => null;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -152,6 +170,7 @@ void main() {
     WidgetTester t, {
     List<FinanceTransactionData> txs = const [],
     List<DailyEntry> days = const [],
+    Map<String, ShownMood> moods = const {},
     double width = 390,
     double scale = 1,
   }) async {
@@ -187,6 +206,7 @@ void main() {
           currencyCodeProvider.overrideWith((ref) async => 'EUR'),
           budgetsProvider.overrideWith((ref) async => const []),
           dailyEntryRepositoryProvider.overrideWithValue(_Days(days)),
+          savedMoodChangeProvider.overrideWithValue(_Moods(moods)),
           financeMonthTransactionsProvider.overrideWith(
             (ref, month) async => [
               for (final x in txs)
@@ -248,6 +268,48 @@ void main() {
     expect(page.tx.id, 'a');
     expect(correct(), findsOneWidget);
     expect(find.byKey(const Key('saved_record_delete')), findsOneWidget);
+  });
+
+  ShownMood mood(DateTime day, int value) => (
+    owner: 'guest',
+    cell: Cell(
+      id: 'mood:${iso(day)}',
+      family: CellFamily.measurement,
+      domain: LifeDomain.health,
+      kind: 'mood',
+      label: 'mood',
+      occurredAt: day,
+      recordedAt: now,
+      provenance: Provenance.userStated,
+      data: {'value': value},
+    ),
+  );
+
+  for (final (words, day, name) in [
+    ("change yesterday's mood to 2", yesterday, 'Good'),
+    ("delete yesterday's mood", yesterday, 'Good'),
+    ('change my mood to 5', today, 'Bad'),
+  ]) {
+    testWidgets('"$words" opens the mood of that day', (t) async {
+      await chat(
+        t,
+        moods: {iso(yesterday): mood(yesterday, 4), iso(today): mood(today, 2)},
+      );
+      await say(t, words);
+      await press(t, 'mood');
+      expect(
+        find.text('${dayEntryDate(t.element(correct()), day)} · $name'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('saved_record_delete')), findsOneWidget);
+    });
+  }
+
+  testWidgets('no mood on that day: the mood screen', (t) async {
+    await chat(t, moods: {iso(today): mood(today, 2)});
+    await say(t, "delete yesterday's mood");
+    await press(t, 'mood');
+    expect(find.text('at /today/mood'), findsOneWidget);
   });
 
   testWidgets('two expenses fit alike: the list, never one of them', (t) async {
