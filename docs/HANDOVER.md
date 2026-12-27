@@ -82,7 +82,7 @@ When each kind fires stands in [MAINTENANCE_TIMES.md](MAINTENANCE_TIMES.md).
 | `access_refused` | many strangers at one door, or an app version that asks wrongly: look at the log of that function. They were turned away; stop the part only if it costs money or gets through |
 | `budget_used` | see what uses it. Harm: `service_stop(array['ai'], ...)`. Place `stopped`: the AI runbook, `admission_stopped` |
 | `mail_failing` | the mail account or its password; the notices wait and go by themselves later |
-| `check_failed` | the rule named in it broke. `budget_used` breaks as long as no amount is set (`watch_budget`) |
+| `check_failed` | a rule broke; the mail gives only the number, the names stand in the log of the database (`alarm rule`). `budget_used` breaks as long as no amount is set (`watch_budget`) |
 
 ### Drills
 
@@ -129,14 +129,19 @@ The page <https://yulalab.com/delete-account/lifeos> promises this to people wit
    Say in it that a subscription is ended in the store, not by this.
 3. `select id from auth.users where lower(email) = lower('...');`. No line: there is no
    account with that address; say so.
-4. In the SQL editor, with that id twice. It does everything or nothing:
+4. In the SQL editor, with that id twice and the proven address once. It does everything or
+   nothing, and nothing when id and address are not of one account:
 
 ```sql
 do $$
 declare
   who constant uuid := 'USER_ID';
+  proven constant text := 'ADDRESS';
   step text;
 begin
+  if (select count(*) from auth.users where id = who and lower(email) = lower(proven)) <> 1 then
+    raise exception 'no account with this id and this address';
+  end if;
   insert into public.account_deletion_receipts(idempotency_key, user_id)
     values ('by-hand-' || who, who) on conflict do nothing;
   foreach step in array array[
@@ -152,7 +157,7 @@ end $$;
 select count(*) as left_over from auth.users where id = 'USER_ID';
 ```
 
-5. `left_over` is 0: write that it is done. The steps are those of `cleanupSteps` in
+5. No error and `left_over` is 0: write that it is done. The steps are those of `cleanupSteps` in
    `supabase/functions/delete-account/deletion_contract.ts`; a test compares them.
 
 ## 5. Writing to many people

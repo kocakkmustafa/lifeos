@@ -66,10 +66,22 @@ the app uses neither.
 
 ### When the password is known
 
-1. Do the steps above at once, up to the second `end`; do not wait for the person.
-2. Then the person asks for a new password in the app ("Forgot my password") and sets it. Not earlier: `end` also
-   kills the mail that is on its way. If somebody else reads their mailbox, the mailbox comes first.
-3. When they say it is done: `end` once more, because the old password worked until then. They sign in again.
+`end` alone is not enough: the old password works until there is a new one, and a fresh sign-in may also delete the
+account. So the old one is made useless first. Do not wait for the person.
+
+1. In the SQL editor, before step 3 above: take the password away. It has to answer with one line.
+
+```sql
+update auth.users set encrypted_password = ''
+where id = 'USER_ID' and lower(email) = lower('ADDRESS') returning id;
+```
+
+2. All the steps above, to the end; the guard does not stay on.
+3. After the second `end`, not earlier because `end` also kills the mail that is on its way: the person asks for a new
+   password in the app ("Forgot my password"). If somebody else reads their mailbox, the mailbox comes first.
+
+Somebody who signs in with Apple or Google has no password here: it is changed there.
+Step 1 is tried on a throwaway database only, not against a running Auth server.
 
 ## The way back
 

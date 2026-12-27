@@ -25,10 +25,14 @@ class Server:
 
     def __init__(self, answers=None):
         self.answers, self.mails, self.closed, self.gone_after = answers or {}, [], False, None
+        self.says_goodbye = False
 
     def noop(self):
         if len(self.mails) == self.gone_after:
+            if self.says_goodbye:
+                return 421, b"timeout"
             raise smtplib.SMTPServerDisconnected("gone")
+        return 250, b"ok"
 
     def send_message(self, m, from_addr, to_addrs):
         if error := self.answers.get(to_addrs[0]):
@@ -132,10 +136,28 @@ class WriteToMany(unittest.TestCase):
         self.assertEqual([to for _, to, _ in s.mails], [[C]])
 
     def test_a_break_between_two_mails_makes_nobody_unsure(self):
+        for says_goodbye in (False, True):
+            with self.subTest(says_goodbye=says_goodbye):
+                self.log.unlink(missing_ok=True)
+                s = Server()
+                s.gone_after, s.says_goodbye = 1, says_goodbye
+                r = self.send(s)
+                self.assertEqual((r["sent"], r["unsure"], r["waiting"]), ([1], [], [2, 3]))
+
+    def test_a_refused_sender_is_no_wrong_address(self):
+        people = [f"p{i}@x.example" for i in range(5)]
+        no = {p: smtplib.SMTPRecipientsRefused({p: (550, b"5.1.8 sender address rejected")}) for p in people}
+        r = self.send(Server(no), people)
+        self.assertEqual((r["no such address"], r["waiting"]), ([], [1, 2, 3, 4, 5]))
+
+    def test_a_torn_log_stops_with_a_word(self):
+        self.send(Server(), [A])
+        with open(self.log, "a", encoding="utf-8") as f:
+            f.write("abc")
         s = Server()
-        s.gone_after = 1
-        r = self.send(s)
-        self.assertEqual((r["sent"], r["unsure"], r["waiting"]), ([1], [], [2, 3]))
+        with self.assertRaisesRegex(W.Stop, "torn"):
+            self.send(s)
+        self.assertEqual(s.mails, [])
 
     def test_without_send_nothing_leaves(self):
         rc, out, _ = self.run_main()

@@ -81,8 +81,12 @@ def read_log(path, letter):
         raise Stop("the log lies in a git folder; put it outside of it")
     lines = Path(path).read_text(encoding="utf-8").splitlines() if Path(path).exists() else []
     if lines and lines[0] != f"letter\t{digest(*letter)}":
-        raise Stop("this log belongs to another letter; whoever is in it has got that one. A new letter needs a new log")
-    return dict(line.split("\t", 1) for line in lines[1:])
+        raise Stop("this log belongs to another letter; whoever is in it got that one. A new letter needs a new log")
+    rows = [line.split("\t") for line in lines[1:]]
+    if any(len(r) != 2 or len(r[0]) != 64 or r[1] not in ("try", "sent", "wait", "refused") for r in rows):
+        raise Stop("a line of the log is torn. Take its first 64 signs, write a tab and the word try behind them; "
+                   "a shorter one: delete it, and look into the sent folder for the last mail")
+    return dict(rows)
 
 
 def mail(letter, sender, address):
@@ -97,11 +101,11 @@ def mail(letter, sender, address):
 
 
 def no_such_address(error):
-    """Only the server's own word for a wrong address (5.1.x) is final; a limit comes as 5xx too."""
+    """Only the word for a wrong recipient is final: a limit comes as 5xx too, 5.1.7 and 5.1.8 mean the sender."""
     if not isinstance(error, smtplib.SMTPRecipientsRefused):
         return False
     code, text = next(iter(error.recipients.values()))
-    return 500 <= code < 600 and re.match(rb"5\.1\.\d", text) is not None
+    return 500 <= code < 600 and re.match(rb"5\.1\.(1|2|3|6|10)\b", text) is not None
 
 
 def send_all(letter, people, log, sender, connect, pause):
@@ -140,7 +144,8 @@ def send_all(letter, people, log, sender, connect, pause):
                 try:
                     if i:
                         time.sleep(pause)
-                    server.noop()  # a connection that is gone shows here, before the person counts as tried
+                    if server.noop()[0] != 250:  # gone? Seen before the person counts as tried
+                        raise smtplib.SMTPServerDisconnected
                 except (OSError, smtplib.SMTPException):
                     result["waiting"] += [p for _, p, _ in left[i:]]
                     break
