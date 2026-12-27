@@ -142,6 +142,7 @@ Future<ResyncRestoreResult> restoreResyncBackup(
   // kayıtlar yeni hesaba yazılmasın ve senkron yeni hesaptan gitmesin.
   final initiatingAccount = ScopeService.currentUserId();
   bool sameAccount() => ScopeService.currentUserId() == initiatingAccount;
+  final device = await HiveService.getOrCreateDeviceId();
   var restored = 0;
   var skipped = 0;
   Future<bool> put(ResyncBackupRecord r) async {
@@ -169,10 +170,13 @@ Future<ResyncRestoreResult> restoreResyncBackup(
         // L2-028: kullanıcı kaydı geri istedi; silme izi kalkar ve kayıt
         // ondan KESİN sonra damgalanır (LWW'de silmeyi yenmesi için).
         final deletedAt = HiveService.readTombstone(r.id)?['deletedAtEpochMs'];
-        final data = Map<String, dynamic>.from(r.raw)
-          ..['updatedAtEpochMs'] = deletedAt is int && deletedAt >= now
-              ? deletedAt + 1
-              : now;
+        var at = now;
+        // L2-132: later than the version it replaces, whatever the clocks say;
+        // else the next sync would put that one back.
+        for (final past in [deletedAt, before?['updatedAtEpochMs']]) {
+          if (past is int && past >= at) at = past + 1;
+        }
+        final data = {...r.raw, 'updatedAtEpochMs': at, 'deviceId': device};
         switch (r.kind) {
           case ResyncKind.tracker:
             await HiveService.writeTracker(r.id, data);
