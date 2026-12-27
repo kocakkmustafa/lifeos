@@ -178,6 +178,34 @@ void main() {
     });
   }
 
+  testWidgets('tomorrow, chosen, stays that date over a second midnight', (
+    t,
+  ) async {
+    await ac(t);
+    // Two evenings ago, so that the second midnight begins today.
+    gun.now = DateTime(_gun(-2).year, _gun(-2).month, _gun(-2).day, 23, 50);
+    gun.comeBack(gun.now);
+    await settleAsync(t);
+    kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(-1));
+    await t.enterText(_girdi, '500 ml su içtim');
+    for (final d in [-1, 0]) {
+      gun.midnight(_gun(d));
+      await settleAsync(t);
+    }
+    await _gonder(t);
+    expect(_kartGunu(t), nehirTr.dateTitle(_gun(-1)));
+  });
+
+  testWidgets('today, tapped after midnight, is that date', (t) async {
+    await ac(t);
+    await t.enterText(_girdi, '500 ml su içtim');
+    gun.midnight(_gun(0));
+    await settleAsync(t);
+    kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(0));
+    await _gonder(t);
+    expect(_kartGunu(t), startsWith(nehirTr.dateTitle(_gun(0))));
+  });
+
   testWidgets('today, chosen before midnight, is the day the text was begun', (
     t,
   ) async {

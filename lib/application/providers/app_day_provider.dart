@@ -110,7 +110,10 @@ class ChosenDay {
     _chosen = day == current ? null : _picked;
   }
 
-  /// Whether [day] itself was the last choice: a tomorrow chosen before
-  /// midnight still is after it, a today somebody only went along to is not.
-  bool picked(DateTime day) => _picked == (day.year, day.month, day.day);
+  /// The last choice itself, also after it became today's and moved along:
+  /// a day somebody chose is a date, not a distance from today.
+  DateTime? get picked => switch (_picked) {
+    (final y, final m, final d) => DateTime(y, m, d),
+    null => null,
+  };
 }

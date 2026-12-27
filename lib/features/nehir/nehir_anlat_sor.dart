@@ -101,9 +101,10 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     final basladi = _basladi;
     if (basladi != null && nehirGunu(basladi).isBefore(bugun)) {
       now = basladi;
-      if (seciliGun == bugun &&
-          !ref.read(nehirSeciliGunProvider.notifier).secildi(bugun)) {
+      if (seciliGun == bugun) {
+        final secilen = ref.read(nehirSeciliGunProvider.notifier).secilen;
         seciliGun = nehirGunu(basladi);
+        if (secilen != null && secilen.isAfter(seciliGun)) seciliGun = secilen;
       }
     }
     // L2-053: soru / plan / kayıt / değişiklik / olumsuzluk kararı tek yerde

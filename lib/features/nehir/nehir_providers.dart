@@ -28,8 +28,8 @@ class NehirSeciliGun extends Notifier<DateTime> {
     state = g;
   }
 
-  /// [gun] elle mi seçildi (gün dönümünde kendiliğinden gelinmedi mi)?
-  bool secildi(DateTime gun) => _gun.picked(gun);
+  /// Elle en son seçilen gün (gün dönümünde kendiliğinden gelinen değil).
+  DateTime? get secilen => _gun.picked;
 }
 
 /// Yalnız tarih; varsayılan bugün.
