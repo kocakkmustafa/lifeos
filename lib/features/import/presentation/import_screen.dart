@@ -815,7 +815,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Future<void> _apply() async {
     final plan = _plan;
     if (plan == null || _saving) return;
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      // The words of an earlier try must not stand above this one's result.
+      _error = null;
+      _failure = null;
+    });
     try {
       final result = await ref
           .read(importApplyServiceProvider)
