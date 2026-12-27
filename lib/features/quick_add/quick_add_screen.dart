@@ -27,21 +27,18 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
   final Map<String, TextEditingController> _valueControllers = {};
   final Map<String, TextEditingController> _noteControllers = {};
 
-  /// When the rows that are not stored yet were begun (null: nothing is
-  /// written). Rows begun before midnight keep their day, and the label shows
-  /// it.
-  DateTime? _begun;
+  DateTime _now() => ref.read(dayClockProvider)();
 
-  static bool _filled(QuickAddState state) => state.rows.values.any(
-    (r) => r.boolValue || r.value.trim().isNotEmpty || r.note.trim().isNotEmpty,
-  );
-
-  DateTime _entryTime() {
-    final now = ref.read(dayClockProvider)();
-    final begun = _begun;
-    return begun != null && AppDay.dayOf(begun).isBefore(AppDay.dayOf(now))
-        ? begun
-        : now;
+  /// The day above the form: the earliest one a row was begun on, else today.
+  /// A filled row of another day says its own.
+  DateTime _formDay(QuickAddState state) {
+    final now = _now();
+    var day = AppDay.dayOf(now);
+    for (final row in state.rows.values) {
+      final own = AppDay.dayOf(row.entryTime(now));
+      if (own.isBefore(day)) day = own;
+    }
+    return day;
   }
 
   TextEditingController _controllerFor(
@@ -79,7 +76,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     final state = ref.watch(quickAddControllerProvider);
     final controller = ref.read(quickAddControllerProvider.notifier);
     ref.watch(appDayProvider);
-    _begun = _filled(state) ? _begun ?? ref.read(dayClockProvider)() : null;
+    final formDay = _formDay(state);
 
     return Scaffold(
       appBar: AppBar(
@@ -94,7 +91,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
           Text(
             AppLocalizations.of(
               context,
-            )!.quickAddDateLabel(_formatDate(_entryTime())),
+            )!.quickAddDateLabel(_formatDate(formDay)),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 12),
@@ -108,7 +105,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               onPressed: () async {
                 final result = await controller.addAll(
                   trackers: pinned,
-                  date: _entryTime(),
+                  date: _now(),
                 );
                 if (!context.mounted) return;
                 if (result.writeFailed) {
@@ -158,7 +155,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
               itemBuilder: (context, index) {
                 final tracker = pinned[index];
                 final row = state.rows[tracker.id];
-                return _row(context, ref, tracker, row, controller);
+                return _row(context, ref, tracker, row, controller, formDay);
               },
             ),
           ],
@@ -173,7 +170,11 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
     Tracker tracker,
     QuickAddRowState? row,
     QuickAddController controller,
+    DateTime formDay,
   ) {
+    final ownDay = row != null && row.filled
+        ? AppDay.dayOf(row.entryTime(_now()))
+        : formDay;
     final valueText = row?.value ?? '';
     final noteText = row?.note ?? '';
     final showNote = row?.showNote ?? false;
@@ -203,6 +204,13 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 ),
               ],
             ),
+            if (ownDay != formDay)
+              Text(
+                AppLocalizations.of(
+                  context,
+                )!.quickAddDateLabel(_formatDate(ownDay)),
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             const SizedBox(height: 8),
             if (isBoolean)
               SwitchListTile(
@@ -260,7 +268,7 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
                 onPressed: () async {
                   final result = await controller.addOne(
                     tracker: tracker,
-                    date: _entryTime(),
+                    date: row?.entryTime(_now()) ?? _now(),
                   );
                   if (!context.mounted) return;
                   if (result.writeFailed) {
