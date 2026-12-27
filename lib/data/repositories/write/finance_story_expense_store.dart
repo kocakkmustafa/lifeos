@@ -166,6 +166,9 @@ final class FinanceStoryExpenseStore {
         final now = DateTime.now();
         final n = await _standing(ownerRef, txId).write(
           FinanceTransactionsCompanion(
+            // The words leave the row with the delete; an undo brings
+            // them back from the sealed journal.
+            note: const Value(''),
             deletedAt: Value(now),
             updatedAt: Value(now),
           ),

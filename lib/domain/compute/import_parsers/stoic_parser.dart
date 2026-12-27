@@ -6,7 +6,8 @@
 /// 1970 without a zone. `journal-entries.json` holds the free entries and
 /// names their answers by uuid; `answers.json` holds every answer with its
 /// question; an answer no entry names belongs to a check-in (`routine`).
-/// So a file that looks different is refused as a whole, never guessed at.
+/// So a file that looks different is refused as a whole, never guessed at, and
+/// a time that may be of another unit ([_minMs]) is no time.
 ///
 /// Every entry, answer or file that is not taken is counted with its reason,
 /// and so is a text of which a part could not be read. Not kept and not
@@ -85,6 +86,15 @@ const _helpers = {_tagsFile, 'assets.json', 'routines.json'};
 /// further apart than this belong to different check-ins.
 const _checkInGapMs = 12 * 60 * 60 * 1000;
 
+/// So do answers of two days, unless the check-in goes on over midnight: no
+/// longer pause than this, and all of it within [_checkInGapMs].
+const _overMidnightGapMs = 60 * 60 * 1000;
+
+/// Every smaller number may be a time in seconds (up to the year 9999). Read
+/// as milliseconds these are the years 1970 to 1978, which no backup of this
+/// app is about; what is written there is refused, not dated.
+const _minMs = 253402300800;
+
 /// The end of the year 9999.
 const _maxMs = 253402300799999;
 
@@ -124,9 +134,10 @@ class _Answer {
 }
 
 /// Reads the backup's JSON files (name -> text); [others] names its other
-/// files, which are not read.
+/// files, which are not read; [dayOf] is the person's day of a time.
 StoicParse parseStoic(
   Map<String, String> files, {
+  required String Function(int ms) dayOf,
   List<String> others = const [],
 }) {
   final rejects = <StoicRowReject>[];
@@ -274,8 +285,15 @@ StoicParse parseStoic(
     });
     var start = 0;
     for (var i = 1; i <= all.length; i++) {
-      if (i < all.length && all[i].$1 - all[i - 1].$1 <= _checkInGapMs) {
-        continue;
+      if (i < all.length) {
+        final first = all[start].$1;
+        final ms = all[i].$1;
+        final pause = ms - all[i - 1].$1;
+        if (dayOf(ms) == dayOf(first)
+            ? pause <= _checkInGapMs
+            : pause <= _overMidnightGapMs && ms - first <= _checkInGapMs) {
+          continue;
+        }
       }
       final group = [for (final (_, a) in all.sublist(start, i)) a];
       final first = group.first;
@@ -325,7 +343,7 @@ void _eachRow(
       rejects.add(StoicRowReject(file, i + 1, StoicReject.repeated));
     } else {
       final t = r['timestamp'];
-      final real = t is num && t.isFinite && t >= 0 && t <= _maxMs;
+      final real = t is num && t.isFinite && t >= _minMs && t <= _maxMs;
       take(i + 1, uuid, real ? t.toInt() : null, r);
     }
   }

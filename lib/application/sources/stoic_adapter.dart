@@ -5,9 +5,10 @@
 /// Every entry is a record with a keyed id ([fileRowIds]) made of its uuid in
 /// the backup, so a newer backup gives the same entry the same id. The backup
 /// names no time zone: an entry counts for the day it was on this phone's
-/// clock. The reader was tried on no real backup, so it offers no journal
-/// entry yet: every record is counted `no_target_yet`, never written. Read
-/// only; a broken, wrong or empty file changes nothing and says why.
+/// clock, a check-in that goes on over midnight for the day it began. The
+/// reader was tried on no real backup, so it offers no journal entry yet:
+/// every record is counted `no_target_yet`, never written. Read only; a
+/// broken, wrong or empty file changes nothing and says why.
 ///
 /// To switch it on, `recogniseSourceFile` has to tell this backup from a Day
 /// One export first: today it takes every ZIP with a JSON file for one.
@@ -79,7 +80,11 @@ class StoicAdapter implements SourceAdapter {
     if (file == null) return nothing(error: FileReadError.noFile);
     final opened = _unpack(file.bytes);
     if (opened.error != null) return nothing(error: opened.error);
-    final parse = parseStoic(opened.json, others: opened.others);
+    final parse = parseStoic(
+      opened.json,
+      others: opened.others,
+      dayOf: (ms) => _dayOf(clock(ms)),
+    );
     if (parse.error != null) return nothing(error: parse.error);
     if (cancel.cancelled) return nothing();
     final keyPort = keys ?? BankStatementPorts.keys;

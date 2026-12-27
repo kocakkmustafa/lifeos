@@ -5,6 +5,7 @@
 // another owner; for an account and for a guest. Invented values only.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/application/story/story_correction_words.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -22,6 +23,7 @@ class HistoryKindCase {
     required this.kinds,
     required this.save,
     required this.fix,
+    required this.said,
     this.prepare,
     this.store,
     this.fields,
@@ -47,6 +49,11 @@ class HistoryKindCase {
 
   /// The corrected fields and their new values.
   final Map<String, Object?> fix;
+
+  /// Sentences of the chat and the fields the form would change for the same
+  /// correction. Empty = no sentence changes this record by a value; the chat
+  /// opens the form as the record stands.
+  final Map<String, Map<String, Object?>> said;
 
   /// What the app's own screen reads of the record now, as plain text; two
   /// equal answers = the same stored state. Null text = the record is gone.
@@ -174,6 +181,59 @@ void historyKindTests(List<HistoryKindCase> cases) {
           expect(back.proposal!.toJson(), was);
           expect(await stored(), before);
         });
+
+        for (final MapEntry(key: words, value: fields) in c.said.entries) {
+          test('"$words" gives the record the form gives', () async {
+            final r = await saved();
+            final was = await stored();
+            // An English sentence as in an app that speaks English.
+            final app = RegExp('^(change|make) ').hasMatch(words) ? 'en' : 'tr';
+            final read = CorrectionWords(
+              words,
+              ownerRef: owner,
+              now: h.now,
+              appLanguage: app,
+            );
+            expect(read.isChange, isTrue, reason: 'the chat takes it as one');
+            expect(history().saidOf(r, read), fields);
+            Future<(Object?, String?)> after(HistoryResult fix) async {
+              expect(fix.status, HistoryStatus.applied, reason: '$fix');
+              final now = (await history().list(owner)).single;
+              final got = (now.proposal!.toJson(), await stored());
+              final undo = await history().undo(
+                now,
+                fix.journalId!,
+                ownerRefNow: owner,
+              );
+              expect(undo.status, HistoryStatus.applied);
+              expect(await stored(), was);
+              return got;
+            }
+
+            final form = await after(
+              await history().correct(
+                r,
+                fields,
+                ownerRefNow: owner,
+                actionId: 'form',
+                now: h.now,
+              ),
+            );
+            final chat = await after(
+              await history().correctFromWords(
+                r,
+                words,
+                ownerRefNow: owner,
+                actionId: 'words',
+                now: h.now,
+                appLanguage: app,
+              ),
+            );
+            expect(chat.$1, form.$1);
+            expect(chat.$2, form.$2);
+            if (c.store != null) expect(form.$2, isNot(was));
+          });
+        }
 
         if (c.deletes) {
           test('a deletion needs the yes; undo brings it back', () async {

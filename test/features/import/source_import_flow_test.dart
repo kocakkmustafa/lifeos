@@ -20,6 +20,8 @@ import 'package:lifeos/application/sources/import_run_undo.dart';
 import 'package:lifeos/application/sources/source_file_import.dart';
 import 'package:lifeos/application/sources/source_strip.dart';
 import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart'
+    show kMoodDayTaken;
 import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
@@ -390,6 +392,34 @@ void main() {
     expect(find.text(_en.srcImportSaved(1)), findsOneWidget);
     expect(find.text(_en.srcImportNotSaved(1)), findsOneWidget);
     expect(find.byKey(const ValueKey('src-undo')), findsOneWidget);
+    expect(find.text('1 · ${_en.stripNoteForeignOwner}'), findsOneWidget);
+  });
+
+  testWidgets('every record not saved is told with its reason, by group', (
+    t,
+  ) async {
+    final items = [
+      _item('2026-12-01').copyWith(note: StripNote.noGate),
+      _item('2026-12-02').copyWith(note: StripNote.noGate),
+      _item(
+        '2026-12-03',
+      ).copyWith(note: StripNote.rejected, refusal: kMoodDayTaken),
+      _item('2026-12-04').copyWith(note: StripNote.rejected, refusal: 'value'),
+      _item('2026-12-05', state: StripItemState.failed),
+    ];
+    final saved = FileSaved(batch: _batch(items, const []), saved: 0);
+    expect(saved.notSavedBy.values.fold(0, (a, b) => a + b), saved.notSaved);
+    await t.pumpWidget(flow(_Importer(saved: saved)));
+    await saveIt(t);
+    expect(find.text(_en.srcImportNotSaved(5)), findsOneWidget);
+    for (final line in [
+      '2 · ${_en.stripNoteNoGate}',
+      '1 · ${_en.stripAlreadySavedThatDay}',
+      '1 · ${_en.stripNoteRejected}',
+      '1 · ${_en.stripFailed}',
+    ]) {
+      expect(find.text(line), findsOneWidget, reason: line);
+    }
   });
 
   testWidgets('the account changed before the save: nothing written, no undo', (

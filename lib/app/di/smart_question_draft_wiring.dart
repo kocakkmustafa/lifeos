@@ -7,10 +7,12 @@ import 'package:lifeos/features/chat/chat_draft.dart';
 import 'package:lifeos/features/story/health_measure_port.dart';
 
 /// The metrics whose answer in the chat is stored and reaches the insights:
-/// the measures the story's health port has a row for, by their insight key.
+/// the measures the story's health port has a row for and the day's mood
+/// (L2-156), by their insight key.
 final Set<String> storyStorableMetrics = {
   for (final t in MeasureType.values)
-    if (HealthMeasurePort.rowOf(t) != null) t.name,
+    if (t.store == MeasureStore.dayMood || HealthMeasurePort.rowOf(t) != null)
+      t.name,
 };
 
 /// L2-100 — composition root: the smart question card's answer leaves its

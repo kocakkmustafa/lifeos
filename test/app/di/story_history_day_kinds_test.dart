@@ -270,6 +270,11 @@ void main() {
   historyKindTests([
     HistoryKindCase(
       name: 'open task',
+      said: const {
+        "raporu yaz'ı raporu gönder olarak değiştir": {
+          'title': 'raporu gönder',
+        },
+      },
       kinds: () => [TaskKind()],
       save: (h, k, o) => saveText(h, k, o, 'bugün raporu yaz'),
       fields: const {
@@ -282,6 +287,7 @@ void main() {
     ),
     HistoryKindCase(
       name: 'task told open, then done',
+      said: const {},
       kinds: () => [TaskKind()],
       save: (h, k, o) => saveText(h, k, o, 'bugün raporu yaz'),
       fix: const {'state': 'storyTaskStateDone'},
@@ -289,6 +295,7 @@ void main() {
     ),
     HistoryKindCase(
       name: 'routine log',
+      said: const {},
       kinds: () => [RoutineKind()],
       prepare: (h, o) => _routine(h, 'r-yoga', 'Yoga'),
       save: (h, k, o) => saveText(h, k, o, 'bugün yogamı yaptım'),
@@ -302,6 +309,10 @@ void main() {
     ),
     HistoryKindCase(
       name: 'routine',
+      said: const {
+        'change meditate to 15 minutes': {'minutes': Quantity(15, 'min')},
+        'change meditate to breathe': {'name': 'breathe'},
+      },
       kinds: () => [RoutineKind()],
       save: (h, k, o) =>
           saveText(h, k, o, 'I will meditate every morning for 10 minutes'),
@@ -319,6 +330,7 @@ void main() {
     ),
     HistoryKindCase(
       name: 'habit check',
+      said: const {},
       kinds: () => [HabitCheckKind()],
       prepare: (h, o) => _routine(h, 'r-read', 'Read'),
       save: _saveCheck,
@@ -328,6 +340,10 @@ void main() {
     ),
     HistoryKindCase(
       name: 'study session',
+      said: const {
+        'change Python to 60 minutes': {'minutes': Quantity(60, 'min')},
+        'make my Python session 1 hour': {'minutes': Quantity(60, 'min')},
+      },
       kinds: () => [StudyKind()],
       prepare: (h, o) => _course(h, 'c-py', 'Python'),
       save: (h, k, o) => saveText(h, k, o, 'studied Python for 45 minutes'),
@@ -337,6 +353,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'study, new course',
+      said: const {
+        'ändere das Python auf 60 Minuten': {'minutes': Quantity(60, 'min')},
+      },
       kinds: () => [StudyKind()],
       save: (h, k, o) => saveText(h, k, o, 'studied Python for 45 minutes'),
       fields: const {
@@ -355,6 +374,7 @@ void main() {
     ),
     HistoryKindCase(
       name: 'journal entry',
+      said: const {},
       kinds: () => [JournalEntryKind()],
       save: _saveEntry,
       fields: const {'text': 'A quiet evening.', 'day': _before},
@@ -363,6 +383,9 @@ void main() {
     ),
     HistoryKindCase(
       name: 'person',
+      said: const {
+        'change Anna to Hanna': {'name': 'Hanna'},
+      },
       kinds: () => [PersonKind()],
       prepare: _answers,
       save: (h, k, o) => saveText(h, k, o, 'met Anna today'),
@@ -372,6 +395,7 @@ void main() {
     ),
     HistoryKindCase(
       name: 'person on a kept card',
+      said: const {},
       kinds: () => [PersonKind()],
       prepare: _twoCards,
       save: _saveOn,

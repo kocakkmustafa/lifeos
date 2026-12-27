@@ -240,6 +240,9 @@ class FilePreview {
       .length;
 }
 
+/// Why a record was not saved.
+typedef NotSavedReason = ({StripNote note, String? refusal});
+
 /// What a save did.
 class FileSaved {
   const FileSaved({required this.batch, required this.saved});
@@ -256,16 +259,30 @@ class FileSaved {
 
   /// Items the save did not write (refused, failed, another account), each
   /// with its note; duplicates of a retry are not among them.
-  int get notSaved => batch.items
-      .where(
-        (i) =>
-            i.state == StripItemState.failed ||
-            i.state == StripItemState.refused ||
-            (i.state == StripItemState.open &&
-                i.note != StripNote.none &&
-                i.note != StripNote.duplicate),
-      )
-      .length;
+  int get notSaved => _notSaved.length;
+
+  Iterable<StripItem> get _notSaved => batch.items.where(
+    (i) =>
+        i.state == StripItemState.failed ||
+        i.state == StripItemState.refused ||
+        (i.state == StripItemState.open &&
+            i.note != StripNote.none &&
+            i.note != StripNote.duplicate),
+  );
+
+  /// [notSaved] by its reason: the strip's note and, for a refused write,
+  /// the writer's code. Every item not saved is in exactly one group.
+  Map<NotSavedReason, int> get notSavedBy {
+    final out = <NotSavedReason, int>{};
+    for (final i in _notSaved) {
+      final reason = (
+        note: i.note == StripNote.none ? StripNote.failed : i.note,
+        refusal: i.note == StripNote.rejected ? i.refusal : null,
+      );
+      out[reason] = (out[reason] ?? 0) + 1;
+    }
+    return out;
+  }
 }
 
 /// The way in, bound by `bindSourceFileImport` at the gate's start.

@@ -39,6 +39,71 @@ extension _ChatLinks on _ChatPageState {
     }
   }
 
+  /// More records than this are not told apart by buttons: the list opens.
+  static const _maxSaid = 5;
+
+  /// A correction of a record the story saved: one that is certain opens in
+  /// its form with the said values, several are offered, one button each.
+  /// False: no record fits; null: the records can not be read now (then
+  /// "none" would be untrue). Neither answers. Only Save writes.
+  Future<bool?> _addSaid(
+    StoryHistory history,
+    String words,
+    ChatStrings s,
+  ) async {
+    final List<SaidRecord> found;
+    final bool sure;
+    try {
+      (:found, :sure) = await findSaidRecords(
+        history,
+        currentCaptureOwnerRef(),
+        _recordWords(words),
+        appLanguage: _language,
+      );
+    } on Object {
+      return null;
+    }
+    if (!mounted || _flowStale) return true;
+    if (found.isEmpty) return false;
+    final m = _Msg.text(_Who.assistant, s.routeChangeAsk, saved: found);
+    _add(m);
+    // Not over another screen the person went to meanwhile.
+    final here = ModalRoute.of(context)?.isCurrent ?? false;
+    if (here && sure && found.single.said.isNotEmpty) {
+      unawaited(_openSaid(m, found.single));
+    }
+    return true;
+  }
+
+  /// The record's own card, read again for the account signed in now; [r]
+  /// null = the whole list.
+  Future<void> _openSaid(_Msg m, SaidRecord? r) async {
+    final history = StoryStripSources.history(currentCaptureOwnerRef);
+    if (history == null || m.opening) return;
+    m.opening = true; // two taps open it once
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => StoryHistoryScreen(
+          history: history,
+          activeOwner: currentCaptureOwnerRef,
+          only: r?.record.recordId,
+          said: r?.said ?? const {},
+        ),
+      ),
+    );
+    m.opening = false;
+    if (mounted) _refreshAreas(); // corrected, deleted or taken back there
+  }
+
+  String _saidLabel(BuildContext context, HistoryRecord r) {
+    final locale = Localizations.localeOf(context).toString();
+    final w = r.origin.words.trim();
+    return [
+      if (w.isNotEmpty) w.length > 60 ? '${w.substring(0, 60)}…' : w,
+      ...historyRecordValues(r, AppLocalizations.of(context)!, locale),
+    ].join(' · ');
+  }
+
   RecordWords _recordWords(String words) => RecordWords(
     words,
     now: ref.read(clockProvider).now(),
@@ -108,6 +173,26 @@ extension _ChatLinks on _ChatPageState {
           spacing: 8,
           runSpacing: 8,
           children: [
+            for (final r in m.saved.take(_maxSaid))
+              KeyedSubtree(
+                key: ValueKey('chat-said-${r.record.recordId}'),
+                child: _pill(
+                  context,
+                  _saidLabel(context, r.record),
+                  () => unawaited(_openSaid(m, r)),
+                  filled: false,
+                ),
+              ),
+            if (m.saved.length > _maxSaid)
+              KeyedSubtree(
+                key: const ValueKey('chat-said-all'),
+                child: _pill(
+                  context,
+                  AppLocalizations.of(context)!.storyHistoryOpen,
+                  () => unawaited(_openSaid(m, null)),
+                  filled: false,
+                ),
+              ),
             for (final MapEntry(key: (title, place), value: kinds)
                 in lists.entries)
               KeyedSubtree(

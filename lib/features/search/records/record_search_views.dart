@@ -302,6 +302,10 @@ class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    // Taken before the question: a refresh while it is open builds the view
+    // anew, and the answer still counts for the record it was asked about.
+    final route = ModalRoute.of(context);
+    final deletes = ref.read(foundRecordDeleteProvider);
     final hit = widget.hit;
     // The owner the record is shown under, not the one after the question.
     final owner = ref.read(searchOwnerProvider).owner;
@@ -329,8 +333,7 @@ class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
           ],
         ),
       );
-      if (yes != true || !mounted) return;
-      final deletes = ref.read(foundRecordDeleteProvider);
+      if (yes != true) return;
       final result = await deletes.delete(hit, owner: owner);
       messenger.showSnackBar(
         SnackBar(
@@ -361,7 +364,9 @@ class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
         ),
       );
       // Back to the hits, which are asked again.
-      if (mounted && result == FoundDeleteResult.deleted && router.canPop()) {
+      if (result == FoundDeleteResult.deleted &&
+          (route?.isCurrent ?? false) &&
+          router.canPop()) {
         router.pop();
       }
     } finally {

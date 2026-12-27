@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:drift/drift.dart' show Table, TableInfo;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +32,7 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -46,6 +48,7 @@ import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'story_binding_harness.dart';
@@ -327,6 +330,117 @@ void main() {
     });
   }
 
+  group('every way to delete an entry takes the words of its photo', () {
+    Future<String> only(TableInfo<Table, dynamic> table) async =>
+        (await h.db
+                .customSelect('SELECT id FROM "${table.actualTableName}"')
+                .getSingle())
+            .read<String>('id');
+
+    for (final (way, action, run) in [
+      (
+        'money, in the list of Finance',
+        _money,
+        () async {
+          final id = await only(h.db.financeTransactions);
+          final r = await container.read(savedMoneyChangeProvider).delete(id);
+          expect(r.change, RecordChange.done);
+          return () async => expect(await r.undo!(), RecordChange.done);
+        },
+      ),
+      (
+        'money, from the search',
+        _money,
+        () async {
+          await delete((await find(_word)).single);
+          return null;
+        },
+      ),
+      (
+        'study, from the search',
+        _study,
+        () async {
+          await delete((await find(_word)).single);
+          return undoDelete;
+        },
+      ),
+      (
+        'study, with its course',
+        _study,
+        () async {
+          await delete('table:courses:${await only(h.db.courses)}');
+          return null;
+        },
+      ),
+      (
+        'health, from the search',
+        _water,
+        () async {
+          await delete((await find(_word)).single);
+          return null;
+        },
+      ),
+    ]) {
+      test('$way; an undo, where one is offered, brings them back', () async {
+        await send([action], text: await readPhoto());
+        expect(await places(), hasLength(1));
+        final undo = await run();
+        expect(await places(), isEmpty);
+        expect(await find(_word), isEmpty);
+        if (undo == null) return;
+        await undo();
+        expect(await places(), hasLength(1));
+      });
+    }
+
+    // The two tables a photo's words are written into. A new writer that only
+    // marks their rows deleted has to empty the words with the same write; a
+    // mapper copies a whole record and marks none.
+    test('no writer marks such a row deleted and leaves its words', () {
+      final literal = RegExp(
+        r'(?:FinanceTransactions|StudyDailyLogs)Companion(?:\.\w+)?\(',
+      );
+      final marks = <String>[], leaving = <String>[];
+      for (final f
+          in Directory('lib')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where(
+                (f) =>
+                    f.path.endsWith('.dart') &&
+                    !f.path.endsWith('.g.dart') &&
+                    !f.path.contains('/mappers/'),
+              )) {
+        final text = f.readAsStringSync();
+        for (final m in literal.allMatches(text)) {
+          var depth = 1, end = m.end;
+          while (depth > 0 && end < text.length) {
+            depth += switch (text[end++]) {
+              '(' => 1,
+              ')' => -1,
+              _ => 0,
+            };
+          }
+          final row = text.substring(m.end, end);
+          if (!row.contains('deletedAt:')) continue;
+          final file = f.path.split('/').last;
+          marks.add(file);
+          if (!row.contains('note: const Value(')) leaving.add(file);
+        }
+      }
+      expect(
+        marks,
+        containsAll([
+          'finance_saved_movement_store.dart',
+          'finance_story_expense_store.dart',
+          'finance_write_repository_impl.dart',
+          'study_story_writes.dart',
+        ]),
+      );
+      expect(leaving, isEmpty);
+    });
+  });
+
   test('an alignment only: no entry of its own, so nothing is kept', () async {
     expect(await send([_alignment], text: await readPhoto()), (1, false));
     expect(await places(), isEmpty);
@@ -397,6 +511,64 @@ void main() {
         isTrue,
       );
       expect(await delete(first), FoundDeleteResult.deleted);
+      expect(await courseStands(), isTrue);
+    });
+
+    Future<String> second() async {
+      final first = await sessionRef();
+      expect(
+        await container
+            .read(studyLogServiceProvider)
+            .logStudy(minutes: 10, courseName: 'Hat', date: day),
+        isTrue,
+      );
+      expect(await delete(first), FoundDeleteResult.deleted);
+      expect(await courseStands(), isTrue);
+      final last = (await h.db.select(h.db.studyDailyLogs).get()).singleWhere(
+        (l) => l.deletedAt == null,
+      );
+      return 'table:study_daily_logs:${last.id}';
+    }
+
+    test('goes with its last session, also when the one it was made with was '
+        'deleted before; undo brings both back', () async {
+      await send([_study], text: await readPhoto());
+      expect(await delete(await second()), FoundDeleteResult.deleted);
+      expect(await courseStands(), isFalse);
+      await undoDelete();
+      expect(await courseStands(), isTrue);
+      expect(await places(), isEmpty, reason: 'the first one stays deleted');
+    });
+
+    test('the person made or changed stays without a session', () async {
+      final courses = container.read(coursesRepositoryProvider);
+      await courses.upsertCourse(
+        name: 'Hat',
+        type: 'course',
+        startDate: _dayKey,
+      );
+      await send([_study], text: await readPhoto());
+      expect(await delete(await second()), FoundDeleteResult.deleted);
+      expect(await courseStands(), isTrue);
+    });
+
+    test('changed by the person after its first session went: stays', () async {
+      await send([_study], text: await readPhoto());
+      final last = await second();
+      final course = (await h.db.select(h.db.courses).get()).single;
+      await container
+          .read(coursesRepositoryProvider)
+          .upsertCourse(
+            id: course.id,
+            name: 'Hat',
+            type: 'course',
+            startDate: _dayKey,
+          );
+      // Times are kept to the second; the person is slower than this test.
+      await h.db.customStatement(
+        'UPDATE courses SET updated_at = updated_at + 5',
+      );
+      expect(await delete(last), FoundDeleteResult.deleted);
       expect(await courseStands(), isTrue);
     });
 
