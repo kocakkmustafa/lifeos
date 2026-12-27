@@ -16579,12 +16579,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The currency does not match your profile; nothing was saved.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use $button to change the text.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Your text says $textCode, your profile is $profileCode; it is not saved unless the unit is changed. Use Fix to change the amount or text.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'Your text says $textCode, your profile is $profileCode; it is not saved unless the unit is changed. Use $button to change the amount or text.';
   }
 
   @override

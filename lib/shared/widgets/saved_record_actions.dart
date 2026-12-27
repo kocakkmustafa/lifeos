@@ -16,6 +16,7 @@ class SavedRecordActions {
   const SavedRecordActions({
     required this.title,
     required this.delete,
+    this.said,
     this.value,
     this.unit = '',
     this.correct,
@@ -25,6 +26,10 @@ class SavedRecordActions {
 
   /// The record in the words of its row ("300 ml").
   final String title;
+
+  /// What the person said and this record was made from, as it was said: a
+  /// correction does not change it. Null: not kept.
+  final Future<String?>? said;
 
   /// The number that can be corrected, in [unit].
   final double? value;
@@ -56,7 +61,13 @@ Future<void> openSavedRecord(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(title: Text(record.title)),
+            FutureBuilder(
+              future: record.said,
+              builder: (_, said) => ListTile(
+                title: Text(record.title),
+                subtitle: said.data == null ? null : Text(said.data!),
+              ),
+            ),
             if (record.correct != null || record.correctText != null)
               ListTile(
                 key: const Key('saved_record_correct'),
@@ -161,6 +172,10 @@ String _words(RecordChange c, AppLocalizations s, {required String done}) =>
       RecordChange.notDone => s.storyHistoryNotDone,
     };
 
+/// How long a bar with an undo stands; longer with a screen reader.
+Duration undoBarTime(BuildContext context) =>
+    Duration(seconds: MediaQuery.accessibleNavigationOf(context) ? 20 : 6);
+
 void _tell(
   ScaffoldMessengerState messenger,
   String text, {
@@ -169,7 +184,16 @@ void _tell(
   if (!messenger.mounted) return;
   messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text), action: action));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(text),
+        action: action,
+        // One with an action would stay, over the menu and the chat field of
+        // every screen, until it is touched.
+        persist: false,
+        duration: undoBarTime(messenger.context),
+      ),
+    );
 }
 
 class _NumberDialog extends StatefulWidget {

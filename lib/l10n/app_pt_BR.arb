@@ -6905,11 +6905,14 @@
   "nehirSavedDuplicate": "Este registro já existia; não foi gravado de novo.",
   "nehirRejectedWrite": "Não foi possível salvar (valor inválido). Nada foi salvo.",
   "nehirCurrencyMismatch": "A moeda não corresponde ao seu perfil; nada foi salvo.",
-  "nehirCurrencyUnclear": "Moeda não reconhecida (compatíveis: TRY, USD, EUR); não será salvo. Use Corrigir para alterar o texto.",
-  "nehirCurrencyMismatchDetail": "Seu texto diz {textCode} e seu perfil usa {profileCode}; não é salvo sem trocar a unidade. Use Corrigir para alterar o valor ou o texto.",
+  "nehirCurrencyUnclear": "Moeda não reconhecida (compatíveis: TRY, USD, EUR); não será salvo. Use {button} para alterar o texto.",
+  "nehirCurrencyMismatchDetail": "Seu texto diz {textCode} e seu perfil usa {profileCode}; não é salvo sem trocar a unidade. Use {button} para alterar o valor ou o texto.",
   "@nehirCurrencyMismatchDetail": {
     "placeholders": {
       "textCode": {
+        "type": "String"
+      },
+      "button": {
         "type": "String"
       },
       "profileCode": {

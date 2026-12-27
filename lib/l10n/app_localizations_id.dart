@@ -16660,12 +16660,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Mata uang tidak cocok dengan profil Anda; tidak ada yang disimpan.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Mata uang tidak dikenali (didukung: TRY, USD, EUR); tidak akan disimpan. Ubah teks lewat Perbaiki.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Mata uang tidak dikenali (didukung: TRY, USD, EUR); tidak akan disimpan. Ubah teks lewat $button.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Teks Anda menyebut $textCode, profil Anda $profileCode; tidak disimpan kecuali satuannya diubah. Ubah jumlah atau teks lewat Perbaiki.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'Teks Anda menyebut $textCode, profil Anda $profileCode; tidak disimpan kecuali satuannya diubah. Ubah jumlah atau teks lewat $button.';
   }
 
   @override

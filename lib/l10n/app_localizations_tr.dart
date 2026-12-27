@@ -16534,12 +16534,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Para birimi profilindekiyle uyuşmuyor; kayıt yazılmadı.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Para birimi anlaşılamadı (desteklenen: TRY, USD, EUR); kayıt yazılmaz. Düzelt ile metni değiştir.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Para birimi anlaşılamadı (desteklenen: TRY, USD, EUR); kayıt yazılmaz. $button ile metni değiştir.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Metinde $textCode, profilin $profileCode; birimi değiştirmeden kaydedilmez. Düzelt ile tutarı ya da metni değiştir.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'Metinde $textCode, profilin $profileCode; birimi değiştirmeden kaydedilmez. $button ile tutarı ya da metni değiştir.';
   }
 
   @override

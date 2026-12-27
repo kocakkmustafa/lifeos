@@ -8647,13 +8647,16 @@
   "@nehirRejectedWrite": {"description": "Message when the write was rejected."},
   "nehirCurrencyMismatch": "The currency does not match your profile; nothing was saved.",
   "@nehirCurrencyMismatch": {"description": "Message when the currency differs from the profile."},
-  "nehirCurrencyUnclear": "Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use Fix to change the text.",
-  "@nehirCurrencyUnclear": {"description": "Message when the currency cannot be read. TRY, USD, EUR are ISO codes; Fix is the button label."},
-  "nehirCurrencyMismatchDetail": "Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use Fix to change the amount or text.",
+  "nehirCurrencyUnclear": "Currency not understood (supported: TRY, USD, EUR); it will not be saved. Use {button} to change the text.",
+  "@nehirCurrencyUnclear": {"description": "Message when the currency cannot be read. TRY, USD, EUR are ISO codes; button is the label of the button beside the message.", "placeholders": {"button": {"type": "String"}}},
+  "nehirCurrencyMismatchDetail": "Your text says {textCode}, your profile is {profileCode}; it is not saved unless the unit is changed. Use {button} to change the amount or text.",
   "@nehirCurrencyMismatchDetail": {
-    "description": "Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); Fix is the button label.",
+    "description": "Actionable currency mismatch message; codes are ISO (TRY/USD/EUR); button is the label of the button beside the message.",
     "placeholders": {
       "textCode": {
+        "type": "String"
+      },
+      "button": {
         "type": "String"
       },
       "profileCode": {

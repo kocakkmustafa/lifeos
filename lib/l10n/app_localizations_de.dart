@@ -16747,12 +16747,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Währung passt nicht zu deinem Profil; es wurde nichts gespeichert.';
 
   @override
-  String get nehirCurrencyUnclear =>
-      'Währung nicht erkannt (unterstützt: TRY, USD, EUR); es wird nichts gespeichert. Ändere den Text mit Korrigieren.';
+  String nehirCurrencyUnclear(String button) {
+    return 'Währung nicht erkannt (unterstützt: TRY, USD, EUR); es wird nichts gespeichert. Ändere den Text mit $button.';
+  }
 
   @override
-  String nehirCurrencyMismatchDetail(String textCode, String profileCode) {
-    return 'Im Text steht $textCode, dein Profil nutzt $profileCode; ohne Änderung der Einheit wird nicht gespeichert. Ändere Betrag oder Text mit Korrigieren.';
+  String nehirCurrencyMismatchDetail(
+    String textCode,
+    String button,
+    String profileCode,
+  ) {
+    return 'Im Text steht $textCode, dein Profil nutzt $profileCode; ohne Änderung der Einheit wird nicht gespeichert. Ändere Betrag oder Text mit $button.';
   }
 
   @override
