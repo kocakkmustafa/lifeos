@@ -113,9 +113,10 @@ void main() {
     await boot();
     await ledger.writeCurrentBinding(probe);
     await HiveService.clearAllUserData();
+    // L2-102: silinen dosyanın yerine boş kutu açılır; içinde bayt yoktur.
     expect(
-      File('${tempDir.path}/${PersonalMetaBox.boxName}.hive').existsSync(),
-      isFalse,
+      File('${tempDir.path}/${PersonalMetaBox.boxName}.hive').lengthSync(),
+      0,
     );
     expect(await ledger.readCurrentBinding(), isNull);
     expect(await ledger.readDenied(ProviderId.finnhub), isFalse);

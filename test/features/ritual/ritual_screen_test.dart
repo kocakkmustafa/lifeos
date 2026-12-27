@@ -159,6 +159,7 @@ void main() {
     Set<RitualArea> inUse = const {RitualArea.finance, RitualArea.life},
     bool healthAllowed = false,
     bool related = false,
+    bool unreadable = false,
   }) async {
     t.view.physicalSize = const Size(900, 3200);
     t.view.devicePixelRatio = 1;
@@ -166,6 +167,13 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ritualClockProvider.overrideWithValue(() => now),
+        if (unreadable)
+          ritualLedgerProvider.overrideWithValue(
+            PersonalMetaRitualLedger(
+              isOpen: () => false,
+              ensureOpen: () async => false,
+            ),
+          ),
         relatedRecordsSwitchProvider.overrideWithValue(related),
         ritualAreasProvider.overrideWith((ref) async => inUse),
         ritualHealthAllowedProvider.overrideWithValue((_) => healthAllowed),
@@ -618,6 +626,22 @@ void main() {
     );
     await openFromCard(t, app);
     expect(find.byKey(const ValueKey('ritual-question-sleep')), findsOneWidget);
+    return app;
+  });
+
+  ritualTest('a ledger that cannot be read: no card, and the screen says so '
+      'instead of asking or saying it is settled', (t) async {
+    now = DateTime(2026, 12, 24, 8);
+    final app = await pump(t, unreadable: true);
+    expect(card, findsNothing);
+    app.router.go('/ritual/morning');
+    await settle(t);
+    await loaded(t);
+    await shown(t, find.byKey(const ValueKey('ritual-unreadable')));
+    expect(find.byKey(const ValueKey('ritual-unreadable')), findsOneWidget);
+    expect(find.byKey(const ValueKey('ritual-settled')), findsNothing);
+    expect(find.byKey(const ValueKey('ritual-switch')), findsNothing);
+    expect(input, findsNothing);
     return app;
   });
 

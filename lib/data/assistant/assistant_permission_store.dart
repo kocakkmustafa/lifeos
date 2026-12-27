@@ -31,6 +31,7 @@ class AssistantPermissionStore {
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
     this.isOpen = _boxOpen,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
   });
 
   /// [PersonalMetaBox.read]; tests give their own.
@@ -41,6 +42,9 @@ class AssistantPermissionStore {
 
   /// Whether the box is open; closed = off.
   final bool Function() isOpen;
+
+  /// Asked when the box is closed; false = it does not open now.
+  final Future<bool> Function() ensureOpen;
 
   static bool _boxOpen() => Hive.isBoxOpen(PersonalMetaBox.boxName);
 
@@ -59,7 +63,9 @@ class AssistantPermissionStore {
     bool value, {
     required String scope,
   }) async {
-    if (!isOpen()) throw StateError('Personal meta box is not open.');
+    if (!isOpen() && !await ensureOpen()) {
+      throw StateError('Personal meta box is not open.');
+    }
     await write({permission.key: value}, scope: scope);
   }
 }
