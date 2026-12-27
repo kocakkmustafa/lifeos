@@ -14,6 +14,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/day_turn.dart';
+
 void main() {
   late AppDatabase db;
   late CoursesRepository repo;
@@ -28,7 +30,11 @@ void main() {
     await db.customStatement('PRAGMA foreign_keys = ON');
     repo = CoursesRepository(db);
     container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [
+        // The listeners outlive the tree: no real midnight timer.
+        ...DayTurn(DateTime.now()).overrides,
+        appDatabaseProvider.overrideWithValue(db),
+      ],
     );
   });
   tearDown(() async {
