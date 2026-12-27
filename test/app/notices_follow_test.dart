@@ -295,6 +295,84 @@ void main() {
     expect((await plan())[bill], DateTime(2027, 1, 8, 9));
   });
 
+  group('a bill whose notice never came is told later:', () {
+    final wednesdayAfter = DateTime(2027, 1, 7, 10);
+    late SharedPreferences prefs;
+    RoutineNotificationService notices() =>
+        container.read(routineNotificationServiceProvider);
+
+    setUp(() async {
+      prefs = await SharedPreferences.getInstance();
+      await bills(['2027-01-05']);
+      AwesomeRoutineNotificationService.clock = () => wednesday;
+    });
+
+    Future<void> tellsAfter() async {
+      expect((await plan())[bill], isNull);
+      await NoticeStore.setOff(prefs, off: false);
+      allowed = true;
+      await replanAt(wednesdayAfter);
+      expect((await plan())[bill], DateTime(2027, 1, 8, 9));
+    }
+
+    test('planned for while the notices were off', () async {
+      await NoticeStore.setOff(prefs, off: true);
+      await notices().rearmFinanceDue();
+      await tellsAfter();
+    });
+
+    test('planned, then the notices were switched off', () async {
+      await replanAt(wednesday);
+      expect((await plan())[bill], DateTime(2027, 1, 7, 9));
+      await NoticeStore.setOff(prefs, off: true);
+      await notices().rehydrateAll();
+      await tellsAfter();
+    });
+
+    test('planned, then the phone allowed no notices', () async {
+      await replanAt(wednesday);
+      allowed = false;
+      await notices().rehydrateAll();
+      await tellsAfter();
+    });
+
+    test('the system did not take it', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            _channel,
+            (call) async => switch (call.method) {
+              'createNewNotification' => allowed,
+              'isNotificationAllowed' => allowed,
+              'getLocalTimeZoneIdentifier' => zone,
+              'listAllSchedules' => <Object?>[],
+              _ => true,
+            },
+          );
+      allowed = false;
+      await notices().rearmFinanceDue();
+      await tellsAfter();
+    });
+  });
+
+  test('two plans of the bills at once run one after the other', () async {
+    await bills(['2027-01-05']);
+    AwesomeRoutineNotificationService.clock = () => wednesday;
+    var busy = 0, most = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, (call) async {
+          if (call.method == 'createNewNotification') {
+            most = ++busy > most ? busy : most;
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            busy--;
+          }
+          return true;
+        });
+    final notices = container.read(routineNotificationServiceProvider);
+    await Future.wait([notices.rearmFinanceDue(), notices.rearmFinanceDue()]);
+    expect(most, 1);
+    expect((await plan())[bill], DateTime(2027, 1, 7, 9));
+  });
+
   test('a bill nobody was told of for two weeks is left alone', () async {
     await bills(['2026-12-20']);
     await replanAt(wednesday);
@@ -491,6 +569,23 @@ void main() {
     }
     expect(await logs(), hasLength(1));
     await container.read(noticesFollowProvider).onReturn();
+  });
+
+  test('"Done" read long after the press: one log for its day, then the '
+      'press is gone', () async {
+    for (final days in [29, 31, 400]) {
+      final now = DateTime.now();
+      final at = DateTime(now.year, now.month, now.day - days, 12);
+      await press(at);
+      final follow = await started();
+      await follow.onReturn();
+      await follow.onReturn();
+      String two(int n) => '$n'.padLeft(2, '0');
+      final key = '${at.year}-${two(at.month)}-${two(at.day)}';
+      expect((await logs()).where((l) => l.date == key), hasLength(1));
+      final prefs = await SharedPreferences.getInstance();
+      expect(NoticeStore.done(prefs), isEmpty, reason: '$days days');
+    }
   });
 
   test('"Done" for another account waits for it, not for ever', () async {

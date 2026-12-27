@@ -62,14 +62,18 @@ abstract final class NoticeStore {
       (id: id, at: at, instant: at.millisecondsSinceEpoch, come: false),
   ]);
 
-  /// Nothing is planned any more; what has come still counts.
+  /// Nothing is planned any more; what has come still counts. A bill whose
+  /// notice will not come is not told.
   static Future<void> forgetPlanned(
     SharedPreferences prefs, {
     required DateTime now,
-  }) => _write(prefs, [
-    for (final t in _kept(prefs, now))
-      if (t.come) t,
-  ]);
+  }) async {
+    await _write(prefs, [
+      for (final t in _kept(prefs, now))
+        if (t.come) t,
+    ]);
+    await tellAt(prefs, const [], null, now: now);
+  }
 
   /// Bills whose notice has come, as numbers that name neither bill nor
   /// account ([bills] of [tellAt] below).
@@ -87,13 +91,16 @@ abstract final class NoticeStore {
     required DateTime now,
   }) {
     final ms = now.millisecondsSinceEpoch;
-    return prefs.setStringList(_toldKey, [
+    final told = [
       for (final (bill, instant) in _told(prefs))
         if (instant <= ms && ms - instant < 31 * Duration.millisecondsPerDay)
           '$bill|$instant',
       if (at != null)
         for (final bill in bills) '$bill|${at.millisecondsSinceEpoch}',
-    ]);
+    ];
+    return told.isEmpty
+        ? prefs.remove(_toldKey)
+        : prefs.setStringList(_toldKey, told);
   }
 
   static Iterable<(int, int)> _told(SharedPreferences prefs) sync* {
