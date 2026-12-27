@@ -1923,7 +1923,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainMetricSpending => '支出';
 
   @override
-  String get mcpApproveUnnamed => 'あなたの言語で名前のない記録があるため、それらは共有されません。';
+  String get mcpApproveUnnamed =>
+      '一部の記録は共有されません。あなた自身が入力したと確認できないか、あなたの言語での名前がアプリにないためです。';
 
   @override
   String get educationPillPomodoro => 'ポモドーロ';
@@ -13660,11 +13661,44 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client は健康の分野を求めました。健康の記録は外部アプリと共有されません。';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Apple ヘルスケアや Health Connect のデータは共有されません。';
 
   @override
   String get mcpApproveIrreversible => 'アプリがすでに読んだ内容は取り消せません。';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client の所在国：$country。許可した内容はアプリの外に出て、そこへ送られます。';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client が受け取った内容には、LifeOS ではなくそのサービス自身の規約が適用されます。';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return '規約によると、$client はこのデータで AI モデルを学習させません。';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return '規約によると、$client はこのデータで AI モデルを学習させることがあります。';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return '規約によると、このデータで AI モデルを学習させてよいかは $client の設定で選べます。';
+  }
+
+  @override
+  String get mcpApproveTermsLink => '規約を読む';
 
   @override
   String get mcpApproveAllow => '許可';
@@ -19621,4 +19655,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startShowRiver => '一日の流れを表示';
+
+  @override
+  String get healthNeedsSignIn =>
+      '先にログインしてください。健康データの許可はアカウントに結び付いています。アカウントがなければ、何も確認せず、何も読み取りません。';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '先に LifeOS で健康データを許可してください。そのあと、読み取ってよい内容を $source が確認します。';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return 'このスマートフォンでは $source を使えません。睡眠やワークアウトは、これまでどおり LifeOS に話して記録できます。';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source がインストールされていないか、更新が必要です。先に済ませてから、もう一度お試しください。';
+  }
+
+  @override
+  String get healthStoreGet => 'ストアを開く';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source の許可画面が開きませんでした。何も読み取っていません。';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'ファイルの選択画面またはファイルを開けませんでした。何も変更されていません。もう一度試すか、別のファイルを選んでください。';
 }

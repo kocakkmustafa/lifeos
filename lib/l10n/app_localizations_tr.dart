@@ -1978,7 +1978,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Bazı kayıtların senin dilinde bir adı yok, bu yüzden paylaşılmaz.';
+      'Bazı kayıtlar paylaşılmaz: senin girdiğin kesin değil ya da uygulamanın senin dilinde onlar için bir adı yok.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14036,12 +14036,45 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client sağlık alanını istedi. Sağlık kayıtları dış uygulamalarla paylaşılmaz.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Apple Sağlık ya da Health Connect\'ten gelen veri hiçbir zaman paylaşılmaz.';
 
   @override
   String get mcpApproveIrreversible =>
       'Uygulamanın daha önce okuduğu geri alınamaz.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client şu ülkede: $country. İzin verdiklerin uygulamadan çıkıp oraya gider.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client aldığı veriye LifeOS\'un değil, kendi koşullarını uygular.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Kendi koşullarına göre $client bu veriyle yapay zekâ modeli eğitmez.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Kendi koşullarına göre $client bu veriyle yapay zekâ modeli eğitebilir.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Kendi koşullarına göre, bu veriyle yapay zekâ modeli eğitilip eğitilmeyeceğini $client ayarlarından sen seçersin.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Koşullarını oku';
 
   @override
   String get mcpApproveAllow => 'İzin ver';
@@ -20197,4 +20230,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Gün Nehri\'ni göster';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Önce giriş yap. Sağlık verisi izni hesabına bağlıdır; hesap olmadan hiçbir şey sorulmaz ve okunmaz.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Önce LifeOS\'ta sağlık verisine izin ver. Sonra neyin okunabileceğini $source sorar.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source bu telefonda çalışmıyor. Uykunu ve antrenmanlarını LifeOS\'a yine de anlatabilirsin.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source yüklü değil ya da güncellenmesi gerekiyor. Önce bunu yap, sonra yeniden dene.';
+  }
+
+  @override
+  String get healthStoreGet => 'Mağazayı aç';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source izin ekranı açılmadı. Hiçbir şey okunmadı.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Dosya penceresi ya da dosya açılamadı. Hiçbir şey değişmedi. Yeniden dene ya da başka bir dosya seç.';
 }

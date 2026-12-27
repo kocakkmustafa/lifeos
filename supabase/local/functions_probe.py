@@ -381,11 +381,11 @@ def probe_deno(results, keys):
         c(name, "kayıtsız belirteç", call(token, tools), 401, "unauthorized")
         resource = f"https://127.0.0.1:{TLS_PORT}/functions/v1/mcp"
         back = "https://client.example/callback"
-        local_sql("insert into mcp_private.clients(client_id, name, redirect_uris) values "
-                  f"('local-probe', 'local probe', array['{back}']) on conflict do nothing")
+        local_sql("insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training) values "
+                  f"('local-probe', 'local probe', array['{back}'], 'US', 'https://client.example/terms', 'no') on conflict do nothing")
         request_body = {
             "p_client_id": "local-probe", "p_redirect_uri": back, "p_resource": resource,
-            "p_categories": ["health"], "p_code_challenge": grant["codeChallenge"], "p_challenge_method": "S256",
+            "p_categories": ["education"], "p_code_challenge": grant["codeChallenge"], "p_challenge_method": "S256",
             "p_code_sha256": hashlib.sha256(grant["code"].encode()).hexdigest(),
             "p_token_id": token_id, "p_key_sha256": sample["keySha256"], "p_wrapped_key": "".join(grant["wrappedKey"]),
             "p_nonce": sample["nonce"], "p_ciphertext": sample["ciphertext"]}
@@ -404,7 +404,7 @@ def probe_deno(results, keys):
 
         def redeem(label):
             c(name, label, request(DENO_PORT, "POST", "/token", form=form), 200,
-              accept=lambda b: b["access_token"] == sample["token"] and b["scope"] == "read:health")
+              accept=lambda b: b["access_token"] == sample["token"] and b["scope"] == "read:education")
 
         refused_without_consent("onay, izin kayıtlı değil")
         decide(True)
@@ -416,7 +416,7 @@ def probe_deno(results, keys):
         c(name, "kayıtlı belirteç, araç listesi", call(token, tools), 200,
           accept=lambda b: len(b["result"]["tools"]) == 3)
         c(name, "kayıtlı belirteç, veri okuma", call(token, read), 200,
-          accept=lambda b: [x["category"] for x in b["result"]["structuredContent"]["categories"]] == ["health"])
+          accept=lambda b: [x["category"] for x in b["result"]["structuredContent"]["categories"]] == ["education"])
         rpc("mcp_revoke", {"p_token_id": token_id})
         c(name, "geri alınmış belirteç", call(token, tools), 401, "unauthorized")
         # İznin geri alınması açık bir belirteci de kapatır; sabit örnek için eski satır silinir.

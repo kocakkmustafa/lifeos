@@ -4,6 +4,8 @@ import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart'
+    show kCellHoldsImported;
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 
 /// Günlük ruh hali + enerji girdisi (1..5). [factors] etkileyen faktör etiketleri.
@@ -161,6 +163,7 @@ class MoodBrainController {
     DateTime date,
     String? note, {
     String? captureKey,
+    bool imported = false,
   }) async {
     final occurredAt = DateTime(date.year, date.month, date.day);
     final day = _dayKey(date);
@@ -193,6 +196,8 @@ class MoodBrainController {
           'factors': keptFactors,
         'source': 'quick_capture',
         kMoodCaptureKey: ?captureKey,
+        // L2-175: from a file, not given here by the person.
+        if (imported) kCellHoldsImported: true,
       }),
     );
     await _brain.repo.upsertCell(cell);
@@ -209,7 +214,7 @@ class MoodBrainController {
   Future<void> _importMood(int mood, DateTime date, String? note) async {
     final existing = await _brain.repo.cellById('mood:${_dayKey(date)}');
     if (existing == null) {
-      await _writeMoodOnly(mood, date, note);
+      await _writeMoodOnly(mood, date, note, imported: true);
       return;
     }
     final incoming = note?.trim() ?? '';

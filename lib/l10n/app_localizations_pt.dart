@@ -1994,7 +1994,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Alguns registros não têm nome no seu idioma, por isso não são compartilhados.';
+      'Alguns registros não são compartilhados: não é certo que você mesmo os tenha inserido, ou o app não tem um nome para eles no seu idioma.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14190,12 +14190,45 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client pediu a área de saúde. Os registros de saúde não são compartilhados com apps externos.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Dados do Apple Saúde ou do Health Connect nunca são compartilhados.';
 
   @override
   String get mcpApproveIrreversible =>
       'O que o app já leu não pode ser desfeito.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client fica neste país: $country. O que você permitir sai do app e vai para lá.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'O que $client recebe segue os termos desse serviço, não os do LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Segundo os termos desse serviço, $client não treina modelos de IA com esses dados.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Segundo os termos desse serviço, $client pode treinar modelos de IA com esses dados.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Segundo os termos desse serviço, você decide nas configurações de $client se modelos de IA podem ser treinados com esses dados.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Ler os termos';
 
   @override
   String get mcpApproveAllow => 'Permitir';
@@ -20386,6 +20419,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Mostrar o rio do dia';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Entre primeiro. A permissão para dados de saúde pertence à sua conta; sem conta, nada é pedido nem lido.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Primeiro permita os dados de saúde no LifeOS. Depois, $source pergunta o que pode ser lido.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source não funciona neste celular. Você ainda pode contar ao LifeOS sobre seu sono e seus treinos.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.';
+  }
+
+  @override
+  String get healthStoreGet => 'Abrir a loja';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'A tela de permissões de $source não abriu. Nada foi lido.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -22378,7 +22442,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mcpApproveUnnamed =>
-      'Alguns registros não têm nome no seu idioma, por isso não são compartilhados.';
+      'Alguns registros não são compartilhados: não é certo que você mesmo os tenha inserido, ou o app não tem um nome para eles no seu idioma.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -34574,12 +34638,45 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client pediu a área de saúde. Os registros de saúde não são compartilhados com apps externos.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Dados do Apple Saúde ou do Health Connect nunca são compartilhados.';
 
   @override
   String get mcpApproveIrreversible =>
       'O que o app já leu não pode ser desfeito.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client fica neste país: $country. O que você permitir sai do app e vai para lá.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'O que $client recebe segue os termos desse serviço, não os do LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Segundo os termos desse serviço, $client não treina modelos de IA com esses dados.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Segundo os termos desse serviço, $client pode treinar modelos de IA com esses dados.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Segundo os termos desse serviço, você decide nas configurações de $client se modelos de IA podem ser treinados com esses dados.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Ler os termos';
 
   @override
   String get mcpApproveAllow => 'Permitir';
@@ -40770,4 +40867,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get startShowRiver => 'Mostrar o rio do dia';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Entre primeiro. A permissão para dados de saúde pertence à sua conta; sem conta, nada é pedido nem lido.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Primeiro permita os dados de saúde no LifeOS. Depois, $source pergunta o que pode ser lido.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source não funciona neste celular. Você ainda pode contar ao LifeOS sobre seu sono e seus treinos.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.';
+  }
+
+  @override
+  String get healthStoreGet => 'Abrir a loja';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'A tela de permissões de $source não abriu. Nada foi lido.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
 }

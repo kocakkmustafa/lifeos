@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
-import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/insight_series_source.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
@@ -29,72 +27,25 @@ final mcpLocalizationsProvider = Provider<AppLocalizations>((ref) {
   );
 });
 
-/// The word of every kind in [kinds] that has one ([mcpKindWord]): the app's
-/// own word, or the name the person gave a routine ([personNames]). A kind
-/// left out here does not go.
+/// The word of every kind in [kinds] that the app itself has a word for. A
+/// kind left out here does not go.
+///
+/// L2-175: a name the person wrote (their own routine's) never goes. It is
+/// free text that can tell of a closed area or of a crisis, and nothing here
+/// can judge that for certain; the kind with only such a name stays out.
 Map<String, String> mcpKindWords(
   AppLocalizations l10n,
   Iterable<String> kinds,
-  Map<String, String> personNames,
-) {
-  final words = <String, String>{};
-  for (final kind in kinds) {
-    final word = mcpKindWord(
-      l10n,
-      kind,
-      storedLabel: personNames[kind],
-      personNamed: personNames.containsKey(kind),
-    );
-    if (word != null) words[kind] = word;
-  }
-  return words;
-}
-
-/// L2-167: kind → the name the person gave the routine that writes it, read
-/// from the routine itself (its current name), never from a cell label. A
-/// routine made from a template or by the first-run setup carries a name the
-/// app wrote, so it names nothing here.
-Future<Map<String, String>> mcpPersonNamedKinds(
-  Iterable<Cell> cells,
-  Future<({String name, String? metadataJson})?> Function(String routineId)
-  routineById,
-) async {
-  final names = <String, String>{};
-  final seen = <String>{};
-  for (final c in cells) {
-    final id = c.data['routineId'];
-    if (id is! String || !seen.add('${c.kind}\n$id')) continue;
-    final r = await routineById(id);
-    if (r == null || !mcpRoutineNamedByPerson(r.metadataJson)) continue;
-    final name = r.name.trim();
-    if (name.isEmpty) continue;
-    // Two routines behind one kind: the first name in a stable order.
-    final had = names[c.kind];
-    if (had == null || name.compareTo(had) < 0) names[c.kind] = name;
-  }
-  return names;
-}
-
-/// Whether a routine's name came from the person: not from a template and
-/// not from the first-run setup.
-bool mcpRoutineNamedByPerson(String? metadataJson) {
-  if (metadataJson == null || metadataJson.trim().isEmpty) return true;
-  try {
-    final m = jsonDecode(metadataJson);
-    if (m is! Map) return true;
-    return !m.containsKey('templateSource') && m['source'] != 'onboarding_v2';
-  } on FormatException {
-    return false;
-  }
-}
+) => {for (final kind in kinds) kind: ?canonicalInsightLabel(l10n, kind)};
 
 /// What the approval screen shows and what is sealed: the summary, and how
-/// many kinds of the scope have records but no word, so they do not go. Both
-/// come from one read of the records.
+/// many kinds of the scope have records that do not go, for want of a word or
+/// of a source that is surely the person. Both come from one read of the
+/// records.
 typedef McpPreview = ({Map<String, Object?> summary, int withheld});
 
 /// L2-167: the selected summary of the person's own records, made on the
-/// device, with the count of kinds left out for want of a word. Every kind
+/// device, with the count of kinds left out. Every kind
 /// whose source chain holds a health platform gives no output
 /// ([mcpPlatformHealthKinds]); the rest as [buildMcpSnapshot] says.
 final mcpPreviewProvider =
@@ -102,11 +53,13 @@ final mcpPreviewProvider =
       return (scope, periodDays) async {
         // Read again each time: a record removed since the last read is not
         // in the summary.
+        // L2-175: every cell of any family is checked, before and after the
+        // days are read, so one removed or added in between still counts.
+        final repo = ref.read(brainRepositoryProvider);
+        final before = await repo.queryCells();
         ref.invalidate(brainCrossMetricInsightsProvider);
         final view = await ref.read(brainCrossMetricInsightsProvider.future);
-        final cells = await ref
-            .read(brainRepositoryProvider)
-            .queryCells(family: CellFamily.measurement);
+        final cells = [...before, ...await repo.queryCells()];
         final routines = ref.read(routineRepositoryProvider);
         final excluded = await mcpPlatformHealthKinds(cells, (id) async {
           final r = await routines.byId(id);
@@ -114,16 +67,9 @@ final mcpPreviewProvider =
               ? null
               : healthHintForMetadata(r.id, r.metadataJson) != null;
         });
-        final names = await mcpPersonNamedKinds(cells, (id) async {
-          final r = await routines.byId(id);
-          return r == null
-              ? null
-              : (name: r.name, metadataJson: r.metadataJson);
-        });
         final words = mcpKindWords(
           ref.read(mcpLocalizationsProvider),
           view.byKindDay.keys,
-          names,
         );
         final now = DateTime.now();
         final summary = await buildMcpSummary(
@@ -138,7 +84,8 @@ final mcpPreviewProvider =
             series: FixedInsightSeriesSource(series),
           ).scanV2(series.keys.toList(), domains: view.domains)).insights,
         );
-        // Every kind the scope would hold if each had a word.
+        // Every kind the scope would hold if each had a word and a known
+        // source.
         final all = buildMcpSnapshot(
           categories: scope,
           byKindDay: view.byKindDay,
@@ -147,13 +94,18 @@ final mcpPreviewProvider =
           insights: const [],
           now: now,
           periodDays: periodDays,
-          excludedKinds: excluded,
+          excludedKinds: kMcpPlatformOnlyKinds,
           kindAreas: view.kindAreas,
+          kindArea: {
+            for (final k in view.byKindDay.keys)
+              k: ?kMcpKindArea[k] ?? mcpCategoryOfDomain(view.domains[k]),
+          },
         );
         final kinds = ((all['metrics'] as Map?) ?? const {}).keys;
+        final going = (summary['metrics'] as Map?) ?? const {};
         return (
           summary: summary,
-          withheld: kinds.where((k) => !words.containsKey(k)).length,
+          withheld: kinds.where((k) => !going.containsKey(k)).length,
         );
       };
     });

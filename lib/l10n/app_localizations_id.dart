@@ -1992,7 +1992,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Beberapa catatan tidak punya nama dalam bahasamu, jadi tidak dibagikan.';
+      'Beberapa catatan tidak dibagikan: tidak pasti kamu sendiri yang memasukkannya, atau aplikasi tidak punya nama untuknya dalam bahasamu.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14143,12 +14143,45 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client meminta area kesehatan. Catatan kesehatan tidak dibagikan ke aplikasi luar.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Data dari Apple Health atau Health Connect tidak pernah dibagikan.';
 
   @override
   String get mcpApproveIrreversible =>
       'Apa yang sudah dibaca aplikasi tidak bisa ditarik kembali.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client berada di negara ini: $country. Yang kamu izinkan keluar dari aplikasi dan dikirim ke sana.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'Yang diterima $client mengikuti ketentuannya sendiri, bukan ketentuan LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Menurut ketentuannya, $client tidak melatih model AI dengan data ini.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Menurut ketentuannya, $client dapat melatih model AI dengan data ini.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Menurut ketentuannya, kamu yang memilih di pengaturan $client apakah model AI boleh dilatih dengan data ini.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Baca ketentuannya';
 
   @override
   String get mcpApproveAllow => 'Izinkan';
@@ -20340,4 +20373,35 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Tampilkan alur hari';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Masuk dulu. Izin untuk data kesehatan terikat pada akun Anda; tanpa akun, tidak ada yang diminta atau dibaca.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Izinkan dulu data kesehatan di LifeOS. Setelah itu $source menanyakan apa yang boleh dibaca.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source tidak berfungsi di ponsel ini. Anda tetap bisa menceritakan tidur dan latihan Anda kepada LifeOS.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source belum terpasang atau perlu diperbarui. Lakukan itu dulu, lalu coba lagi.';
+  }
+
+  @override
+  String get healthStoreGet => 'Buka toko aplikasi';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'Layar izin $source tidak terbuka. Tidak ada yang dibaca.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Jendela file atau filenya tidak dapat dibuka. Tidak ada yang diubah. Coba lagi atau pilih file lain.';
 }

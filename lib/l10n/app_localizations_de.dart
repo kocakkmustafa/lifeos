@@ -1999,7 +1999,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Manche Einträge haben keinen Namen in deiner Sprache und werden daher nicht geteilt.';
+      'Manche Einträge werden nicht geteilt: Es ist nicht sicher, dass du sie selbst eingegeben hast, oder die App hat in deiner Sprache keinen Namen dafür.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14214,12 +14214,45 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client hat den Bereich Gesundheit angefragt. Gesundheitsdaten werden nicht mit fremden Apps geteilt.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Daten aus Apple Health oder Health Connect werden nie geteilt.';
 
   @override
   String get mcpApproveIrreversible =>
       'Was die App bereits gelesen hat, lässt sich nicht zurücknehmen.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client sitzt in diesem Land: $country. Was du erlaubst, verlässt die App und geht dorthin.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'Für das, was $client erhält, gelten die eigenen Bedingungen dieses Dienstes, nicht die von LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Laut seinen Bedingungen trainiert $client keine KI-Modelle mit diesen Daten.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Laut seinen Bedingungen darf $client KI-Modelle mit diesen Daten trainieren.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Laut seinen Bedingungen entscheidest du in den Einstellungen von $client, ob KI-Modelle mit diesen Daten trainiert werden dürfen.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Bedingungen lesen';
 
   @override
   String get mcpApproveAllow => 'Erlauben';
@@ -20441,4 +20474,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Tagesfluss zeigen';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Melde dich zuerst an. Die Erlaubnis für Gesundheitsdaten gehört zu deinem Konto; ohne Konto wird nichts gefragt und nichts gelesen.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Erlaube zuerst Gesundheitsdaten in LifeOS. Danach fragt $source, was gelesen werden darf.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source funktioniert auf diesem Telefon nicht. Du kannst LifeOS trotzdem von deinem Schlaf und deinen Trainings erzählen.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source ist nicht installiert oder braucht ein Update. Erledige das zuerst und versuche es dann erneut.';
+  }
+
+  @override
+  String get healthStoreGet => 'Store öffnen';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'Der Berechtigungsbildschirm von $source wurde nicht geöffnet. Es wurde nichts gelesen.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei.';
 }

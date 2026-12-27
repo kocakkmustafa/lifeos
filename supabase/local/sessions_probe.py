@@ -228,8 +228,8 @@ def assistant(person, token):
     rpc("consent_record", bearer(token), {"p_account": person.id, "p_decisions": [
         {"purpose": "external_access", "granted": True, "textVersion": "external-v1", "scopeVersion": 1, "scope": [],
          "decidedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}]})
-    base.local_sql(f"insert into mcp_private.clients(client_id, name, redirect_uris) values ('{CLIENT}', 'probe', "
-                   f"array['{back}']) on conflict do nothing")
+    base.local_sql(f"insert into mcp_private.clients(client_id, name, redirect_uris, country, terms_url, training) values ('{CLIENT}', 'probe', "
+                   f"array['{back}'], 'US', 'https://client.example/terms', 'no') on conflict do nothing")
     for name, token_id in ids.items():
         base.local_sql(
             "insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at, client_id, "

@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:lifeos/app/routes/consent_route_path.dart';
 
 import 'package:lifeos/config/supabase_config.dart';
+import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
@@ -52,7 +53,8 @@ class McpAuthorizeScreen extends ConsumerStatefulWidget {
 class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
   _Stage _stage = _Stage.loading;
   McpAuthorizeRequest? _request;
-  String _client = '';
+  McpClientFacts? _facts;
+  String get _client => _facts?.name ?? '';
 
   /// The account the request was shown to; another one never approves it.
   String? _shownTo;
@@ -85,14 +87,14 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
     final (request, _) = parseMcpAuthorizeRequest(uri, resource: resource);
     if (request == null) return _set(_Stage.refused);
     try {
-      final name = await ref
+      final facts = await ref
           .read(mcpConnectServiceProvider)
-          .clientName(request);
-      if (name == null) return _set(_Stage.refused);
+          .clientFacts(request);
+      if (facts == null) return _set(_Stage.refused);
       final enabled = await ref.read(memoryCategoryPreferencesProvider.future);
       final allowed = allowedMcpCategories(enabled);
       _request = request;
-      _client = name;
+      _facts = facts;
       _shownTo = ref.read(consentAccountIdProvider);
       // Sensitive areas start off; a named area is chosen only if allowed.
       _chosen.addAll({
@@ -197,6 +199,49 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
     McpCategory.life => l10n.settingsDomainLife,
   };
 
+  /// L2-175: where the recipient is, that its own terms hold there, what it
+  /// does with the data for training, and the way to those terms.
+  List<Widget> _recipient(BuildContext context, AppLocalizations l10n) {
+    final facts = _facts!;
+    final country = countryName(l10n, facts.country) ?? facts.country;
+    return [
+      const SizedBox(height: 12),
+      Text(
+        l10n.mcpApproveCountry(facts.name, country),
+        key: const ValueKey('mcp-approve-country'),
+        style: LifeType.body(context),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        l10n.mcpApproveOwnTerms(facts.name),
+        key: const ValueKey('mcp-approve-own-terms'),
+        style: LifeType.body(context),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        switch (facts.training) {
+          McpTraining.no => l10n.mcpApproveTrainingNo(facts.name),
+          McpTraining.yes => l10n.mcpApproveTrainingYes(facts.name),
+          McpTraining.choice => l10n.mcpApproveTrainingChoice(facts.name),
+        },
+        key: const ValueKey('mcp-approve-training'),
+        style: LifeType.body(context),
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
+          child: TextButton(
+            key: const ValueKey('mcp-approve-terms'),
+            onPressed: () =>
+                unawaited(ref.read(mcpAnswerLauncherProvider)(facts.terms)),
+            child: Text(l10n.mcpApproveTermsLink),
+          ),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -224,8 +269,8 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
       children: [
         Text(l10n.mcpApproveConsent, style: LifeType.body(context)),
         const SizedBox(height: 12),
-        SizedBox(
-          height: kLifeTouchTarget,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
           child: OutlinedButton(
             key: const ValueKey('mcp-approve-consent-open'),
             onPressed: () => GoRouter.of(context).push(consentCenterPath),
@@ -247,9 +292,10 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
     final enabled =
         ref.watch(memoryCategoryPreferencesProvider).value ?? const {};
     final allowed = allowedMcpCategories(enabled);
+    // L2-175: a closed area is not shown, even when the client asks for it.
     final offered = request.askedCategories.isEmpty
-        ? McpCategory.values.toSet()
-        : request.askedCategories;
+        ? offeredMcpCategories()
+        : offeredMcpCategories().intersection(request.askedCategories);
     Widget label(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
       child: Semantics(
@@ -268,123 +314,141 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
           l10n.mcpApproveWho(_client, request.returnHost),
           style: LifeType.body(context),
         ),
-        label(l10n.mcpCategoriesLabel),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final c in McpCategory.values)
-              if (offered.contains(c))
-                LifeChip(
-                  key: ValueKey('mcp-approve-area-${c.name}'),
-                  label: _categoryName(l10n, c),
-                  selected: _chosen.contains(c),
-                  onTap: allowed.contains(c)
-                      ? () => setState(() {
-                          _chosen.contains(c)
-                              ? _chosen.remove(c)
-                              : _chosen.add(c);
-                          _refreshSample();
-                        })
-                      : null,
-                ),
-          ],
-        ),
-        if (!offered.every(allowed.contains))
+        ..._recipient(context, l10n),
+        // L2-175: asked for a closed area: said plainly; nothing else to give
+        // leaves only the refusal.
+        if (request.askedCategories.any(
+          (c) => !offeredMcpCategories().contains(c),
+        ))
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: 16),
             child: Text(
-              l10n.mcpCategoryOffHint,
-              style: LifeType.caption(context),
+              l10n.mcpApproveHealthClosed(_client),
+              key: const ValueKey('mcp-approve-health-closed'),
+              style: LifeType.body(context),
             ),
           ),
-        label(l10n.mcpPeriodLabel),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final d in kMcpPeriodDays)
-              LifeChip(
-                key: ValueKey('mcp-approve-period-$d'),
-                label: l10n.mcpDurationDays(d),
-                selected: _period == d,
-                onTap: () => setState(() {
-                  _period = d;
-                  _refreshSample();
-                }),
+        if (offered.isNotEmpty) ...[
+          label(l10n.mcpCategoriesLabel),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final c in McpCategory.values)
+                if (offered.contains(c))
+                  LifeChip(
+                    key: ValueKey('mcp-approve-area-${c.name}'),
+                    label: _categoryName(l10n, c),
+                    selected: _chosen.contains(c),
+                    onTap: allowed.contains(c)
+                        ? () => setState(() {
+                            _chosen.contains(c)
+                                ? _chosen.remove(c)
+                                : _chosen.add(c);
+                            _refreshSample();
+                          })
+                        : null,
+                  ),
+            ],
+          ),
+          if (!offered.every(allowed.contains))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                l10n.mcpCategoryOffHint,
+                style: LifeType.caption(context),
               ),
-          ],
-        ),
-        label(l10n.mcpApproveSample),
-        FutureBuilder<Map<String, Object?>>(
-          future: _sample,
-          builder: (context, snap) {
-            final rows = snap.hasData ? mcpSampleRows(snap.data!) : const [];
-            if (_sample != null && !snap.hasData && !snap.hasError) {
-              return const LinearProgressIndicator();
-            }
-            if (snap.hasError) {
-              return Text(
-                l10n.mcpApproveSampleFailed,
-                key: const ValueKey('mcp-approve-sample-failed'),
-                style: LifeType.caption(context),
-              );
-            }
-            if (rows.isEmpty) {
-              return Text(
-                l10n.mcpApproveSampleEmpty,
-                key: const ValueKey('mcp-approve-sample-empty'),
-                style: LifeType.caption(context),
-              );
-            }
-            final shared = mcpSharedKinds(snap.data!);
-            return Column(
-              key: const ValueKey('mcp-approve-sample'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Every kind that goes, not only those of the sample rows.
-                Text(
-                  l10n.mcpApproveKinds(shared.labels.join(', ')),
-                  key: const ValueKey('mcp-approve-kinds'),
-                  style: LifeType.body(context),
-                ),
-                if (shared.patterns)
-                  Text(
-                    l10n.mcpApprovePatterns,
-                    key: const ValueKey('mcp-approve-patterns'),
-                    style: LifeType.caption(context),
-                  ),
-                const SizedBox(height: 8),
-                for (final r in rows)
-                  Text(
-                    '${r.label} · ${r.date} · ${r.value}',
-                    style: LifeType.caption(context),
-                  ),
-              ],
-            );
-          },
-        ),
-        // L2-167: a kind without a word in the person's language does not go,
-        // and the screen says so in a plain sentence.
-        if ((_shown?.withheld ?? 0) > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              l10n.mcpApproveUnnamed,
-              key: const ValueKey('mcp-approve-unnamed'),
-              style: LifeType.caption(context),
             ),
+          label(l10n.mcpPeriodLabel),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final d in kMcpPeriodDays)
+                LifeChip(
+                  key: ValueKey('mcp-approve-period-$d'),
+                  label: l10n.mcpDurationDays(d),
+                  selected: _period == d,
+                  onTap: () => setState(() {
+                    _period = d;
+                    _refreshSample();
+                  }),
+                ),
+            ],
           ),
+          label(l10n.mcpApproveSample),
+          FutureBuilder<Map<String, Object?>>(
+            future: _sample,
+            builder: (context, snap) {
+              final rows = snap.hasData ? mcpSampleRows(snap.data!) : const [];
+              if (_sample != null && !snap.hasData && !snap.hasError) {
+                return const LinearProgressIndicator();
+              }
+              if (snap.hasError) {
+                return Text(
+                  l10n.mcpApproveSampleFailed,
+                  key: const ValueKey('mcp-approve-sample-failed'),
+                  style: LifeType.caption(context),
+                );
+              }
+              if (rows.isEmpty) {
+                return Text(
+                  l10n.mcpApproveSampleEmpty,
+                  key: const ValueKey('mcp-approve-sample-empty'),
+                  style: LifeType.caption(context),
+                );
+              }
+              final shared = mcpSharedKinds(snap.data!);
+              return Column(
+                key: const ValueKey('mcp-approve-sample'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Every kind that goes, not only those of the sample rows.
+                  Text(
+                    l10n.mcpApproveKinds(shared.labels.join(', ')),
+                    key: const ValueKey('mcp-approve-kinds'),
+                    style: LifeType.body(context),
+                  ),
+                  if (shared.patterns)
+                    Text(
+                      l10n.mcpApprovePatterns,
+                      key: const ValueKey('mcp-approve-patterns'),
+                      style: LifeType.caption(context),
+                    ),
+                  const SizedBox(height: 8),
+                  for (final r in rows)
+                    Text(
+                      '${r.label} · ${r.date} · ${r.value}',
+                      style: LifeType.caption(context),
+                    ),
+                ],
+              );
+            },
+          ),
+          // L2-167: a kind without a word in the person's language does not go,
+          // and the screen says so in a plain sentence.
+          if ((_shown?.withheld ?? 0) > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                l10n.mcpApproveUnnamed,
+                key: const ValueKey('mcp-approve-unnamed'),
+                style: LifeType.caption(context),
+              ),
+            ),
+        ],
         const SizedBox(height: 16),
-        Text(l10n.mcpApproveEnds(_client), style: LifeType.body(context)),
-        const SizedBox(height: 8),
-        Text(l10n.mcpApproveHealthNote, style: LifeType.caption(context)),
-        const SizedBox(height: 8),
-        Text(l10n.mcpApproveIrreversible, style: LifeType.caption(context)),
+        if (offered.isNotEmpty) ...[
+          Text(l10n.mcpApproveEnds(_client), style: LifeType.body(context)),
+          const SizedBox(height: 8),
+          Text(l10n.mcpApproveHealthNote, style: LifeType.caption(context)),
+          const SizedBox(height: 8),
+          Text(l10n.mcpApproveIrreversible, style: LifeType.caption(context)),
+        ],
         const SizedBox(height: 20),
         Row(
           children: [
             Expanded(
-              child: SizedBox(
-                height: kLifeTouchTarget,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
                 child: OutlinedButton(
                   key: const ValueKey('mcp-approve-deny'),
                   onPressed: _deny,
@@ -392,18 +456,22 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: SizedBox(
-                height: kLifeTouchTarget,
-                child: FilledButton(
-                  key: const ValueKey('mcp-approve-allow'),
-                  // Only once the summary that goes has been shown.
-                  onPressed: _shown == null ? null : _allow,
-                  child: Text(l10n.mcpApproveAllow),
+            if (offered.isNotEmpty) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: kLifeTouchTarget,
+                  ),
+                  child: FilledButton(
+                    key: const ValueKey('mcp-approve-allow'),
+                    // Only once the summary that goes has been shown.
+                    onPressed: _shown == null ? null : _allow,
+                    child: Text(l10n.mcpApproveAllow),
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ],

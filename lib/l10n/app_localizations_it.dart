@@ -2005,7 +2005,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Alcuni dati non hanno un nome nella tua lingua, quindi non vengono condivisi.';
+      'Alcuni dati non vengono condivisi: non è certo che li abbia inseriti tu, oppure l\'app non ha un nome per loro nella tua lingua.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14241,12 +14241,45 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client ha chiesto l\'area salute. I dati sulla salute non vengono condivisi con app esterne.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'I dati di Apple Salute o Health Connect non vengono mai condivisi.';
 
   @override
   String get mcpApproveIrreversible =>
       'Ciò che l\'app ha già letto non può essere ripreso.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client si trova in questo Paese: $country. Ciò che consenti esce dall\'app e va lì.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'Ciò che $client riceve segue le condizioni di quel servizio, non quelle di LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'Secondo le sue condizioni, $client non addestra modelli di IA con questi dati.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'Secondo le sue condizioni, $client può addestrare modelli di IA con questi dati.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'Secondo le sue condizioni, scegli tu nelle impostazioni di $client se i modelli di IA possono essere addestrati con questi dati.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Leggi le condizioni';
 
   @override
   String get mcpApproveAllow => 'Consenti';
@@ -20459,4 +20492,35 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Mostra il fiume della giornata';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Prima accedi. L\'autorizzazione per i dati sulla salute appartiene al tuo account: senza account non viene chiesto né letto nulla.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Prima consenti i dati sulla salute in LifeOS. Poi $source ti chiederà che cosa si può leggere.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source non funziona su questo telefono. Puoi comunque raccontare a LifeOS il tuo sonno e i tuoi allenamenti.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source non è installato o deve essere aggiornato. Fallo prima, poi riprova.';
+  }
+
+  @override
+  String get healthStoreGet => 'Apri lo store';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'La schermata delle autorizzazioni di $source non si è aperta. Non è stato letto nulla.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Non è stato possibile aprire la finestra dei file o il file. Non è stato modificato nulla. Riprova o scegli un altro file.';
 }

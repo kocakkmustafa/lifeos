@@ -1982,7 +1982,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpApproveUnnamed =>
-      'Some records have no name in your language, so they are not shared.';
+      'Some records are not shared: it is not certain that you entered them yourself, or the app has no name for them in your language.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';
@@ -14074,12 +14074,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client asked for the health area. Health records are not shared with outside apps.';
+  }
+
+  @override
   String get mcpApproveHealthNote =>
       'Data from Apple Health or Health Connect is never shared.';
 
   @override
   String get mcpApproveIrreversible =>
       'What the app has already read cannot be taken back.';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client is in this country: $country. What you allow leaves the app and goes there.';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return 'What $client receives falls under its own terms, not those of LifeOS.';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return 'By its terms, $client does not train AI models on this data.';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return 'By its terms, $client may train AI models on this data.';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return 'By its terms, you choose in the settings of $client whether AI models may be trained on this data.';
+  }
+
+  @override
+  String get mcpApproveTermsLink => 'Read its terms';
 
   @override
   String get mcpApproveAllow => 'Allow';
@@ -20234,4 +20267,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Show the Day River';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Sign in first. The permission for health data belongs to your account, so nothing is asked or read without one.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Allow health data in LifeOS first. After that, $source asks you what may be read.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source does not work on this phone. You can still tell LifeOS about your sleep and workouts.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source is not installed or needs an update. Do that first, then try again.';
+  }
+
+  @override
+  String get healthStoreGet => 'Open the store';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'The permission screen of $source did not open. Nothing was read.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.';
 }

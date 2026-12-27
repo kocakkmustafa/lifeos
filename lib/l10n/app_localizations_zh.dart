@@ -1893,7 +1893,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainMetricSpending => '支出';
 
   @override
-  String get mcpApproveUnnamed => '部分记录在你的语言中没有名称，因此不会被共享。';
+  String get mcpApproveUnnamed =>
+      '部分记录不会被共享：无法确定它们是由你自己输入的，或者本应用在你的语言中没有它们的名称。';
 
   @override
   String get educationPillPomodoro => '番茄钟';
@@ -13515,10 +13516,43 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client 请求了健康领域。健康记录不会与外部应用共享。';
+  }
+
+  @override
   String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
 
   @override
   String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client 所在国家：$country。你允许共享的内容会离开本应用并发送到那里。';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client 收到的内容适用它自己的条款，而不是 LifeOS 的条款。';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return '根据其条款，$client 不会用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return '根据其条款，$client 可能会用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return '根据其条款，你可以在 $client 的设置中决定是否允许用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String get mcpApproveTermsLink => '阅读其条款';
 
   @override
   String get mcpApproveAllow => '允许';
@@ -19390,6 +19424,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startShowRiver => '显示一日之河';
+
+  @override
+  String get healthNeedsSignIn => '请先登录。健康数据的权限属于你的账户；没有账户时，不会询问，也不会读取任何内容。';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '请先在 LifeOS 中允许使用健康数据。之后 $source 会询问可以读取哪些内容。';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source 无法在这部手机上使用。你仍然可以把睡眠和锻炼告诉 LifeOS。';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source 未安装或需要更新。请先完成，然后重试。';
+  }
+
+  @override
+  String get healthStoreGet => '打开应用商店';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source 的权限页面没有打开。没有读取任何内容。';
+  }
+
+  @override
+  String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -21281,7 +21344,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainMetricSpending => '支出';
 
   @override
-  String get mcpApproveUnnamed => '部分记录在你的语言中没有名称，因此不会被共享。';
+  String get mcpApproveUnnamed =>
+      '部分记录不会被共享：无法确定它们是由你自己输入的，或者本应用在你的语言中没有它们的名称。';
 
   @override
   String get educationPillPomodoro => '番茄钟';
@@ -32903,10 +32967,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String mcpApproveHealthClosed(String client) {
+    return '$client 请求了健康领域。健康记录不会与外部应用共享。';
+  }
+
+  @override
   String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
 
   @override
   String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String mcpApproveCountry(String client, String country) {
+    return '$client 所在国家：$country。你允许共享的内容会离开本应用并发送到那里。';
+  }
+
+  @override
+  String mcpApproveOwnTerms(String client) {
+    return '$client 收到的内容适用它自己的条款，而不是 LifeOS 的条款。';
+  }
+
+  @override
+  String mcpApproveTrainingNo(String client) {
+    return '根据其条款，$client 不会用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String mcpApproveTrainingYes(String client) {
+    return '根据其条款，$client 可能会用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String mcpApproveTrainingChoice(String client) {
+    return '根据其条款，你可以在 $client 的设置中决定是否允许用这些数据训练 AI 模型。';
+  }
+
+  @override
+  String get mcpApproveTermsLink => '阅读其条款';
 
   @override
   String get mcpApproveAllow => '允许';
@@ -38778,4 +38875,33 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startShowRiver => '显示一日之河';
+
+  @override
+  String get healthNeedsSignIn => '请先登录。健康数据的权限属于你的账户；没有账户时，不会询问，也不会读取任何内容。';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '请先在 LifeOS 中允许使用健康数据。之后 $source 会询问可以读取哪些内容。';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source 无法在这部手机上使用。你仍然可以把睡眠和锻炼告诉 LifeOS。';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source 未安装或需要更新。请先完成，然后重试。';
+  }
+
+  @override
+  String get healthStoreGet => '打开应用商店';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source 的权限页面没有打开。没有读取任何内容。';
+  }
+
+  @override
+  String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
 }

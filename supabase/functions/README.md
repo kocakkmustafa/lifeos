@@ -288,7 +288,13 @@ empty, so nobody can ask. The only way in is an OAuth 2.1 code grant for a publi
 client with PKCE (S256). There is no client secret, refresh token, fixed key or
 test switch.
 
-1. A client is a row in `mcp_private.clients`: id, name, exact return addresses.
+1. A client is a row in `mcp_private.clients`: id, name, exact return addresses,
+   and what a person read in its own terms when entering it: `country` (ISO
+   3166 alpha-2, one the app has a name for), `terms_url` (https) and `training`
+   (`yes`, `no`, `choice`). A client with one of the three missing is never
+   offered, and the database refuses to keep it switched on (`disabled_at`);
+   the migration that adds the three switches off every client entered
+   before it (L2-175).
 2. The client sends the owner to the app with its id, return address, S256
    challenge, target (`resource`) and scope. After the approval the app makes a
    code and a key (32 random bytes each, base64url without padding for the code),
@@ -299,11 +305,12 @@ test switch.
    Example with fixed values: `mcp/testdata/code_grant.json` (the app's test
    makes the same bytes). The authorization endpoint is the app's verified
    link `https://links.yulalab.com/lifeos/auth/mcp/authorize`; its approval
-   screen (L2-167) first asks `mcp_client_lookup` for the client's name with
+   screen (L2-167) first asks `mcp_client_facts` who the client is with
    this return address (null for every refusal, and then no redirect at all),
-   then shows client, return host, areas, period of data, the end of use and a
-   sample. Content whose source chain holds a health platform is never in the
-   summary.
+   then shows client, country, its terms and training, return host, areas,
+   period of data, the end of use and a sample. Only values the person gave are
+   in the summary, each metric marked `origin: "person"`; the function answers
+   with no other metric (L2-175). The health area is closed (`kMcpHealthOpen`).
 3. `POST <function url>/token`, form encoded: `grant_type=authorization_code`,
    `code`, `code_verifier`, `client_id`, `redirect_uri`, `resource`. The code lives
    five minutes and works once; the token lives 15. A second use of a code ends
@@ -324,7 +331,9 @@ test switch.
 | code, client, return address or PKCE value wrong, used or expired | 400 `invalid_grant` |
 | a field missing or sent twice; another target; another grant type | 400 `invalid_request`; `invalid_target`; `unsupported_grant_type` |
 
-The log holds the tool (only a name of ours), category, count and outcome.
+The log holds the tool (only a name of ours), category, count and outcome. The
+line of an answer with data is written before the answer; when it cannot be
+written, or the last check after it fails, the answer is 503 (L2-175).
 `supabase/local/mcp_refusals.py` tries every case on the real function and a
 throwaway database; `tool/edge_functions_check.sh` runs it. Order: migration
 `20261223130000` first, then the function; with only one of them no

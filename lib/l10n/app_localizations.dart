@@ -3484,7 +3484,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpApproveUnnamed.
   ///
   /// In en, this message translates to:
-  /// **'Some records have no name in your language, so they are not shared.'**
+  /// **'Some records are not shared: it is not certain that you entered them yourself, or the app has no name for them in your language.'**
   String get mcpApproveUnnamed;
 
   /// No description provided for @educationPillPomodoro.
@@ -24940,6 +24940,12 @@ abstract class AppLocalizations {
   /// **'The access ends 15 minutes after {client} picks it up, and at once when you revoke it.'**
   String mcpApproveEnds(String client);
 
+  /// No description provided for @mcpApproveHealthClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} asked for the health area. Health records are not shared with outside apps.'**
+  String mcpApproveHealthClosed(String client);
+
   /// No description provided for @mcpApproveHealthNote.
   ///
   /// In en, this message translates to:
@@ -24951,6 +24957,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What the app has already read cannot be taken back.'**
   String get mcpApproveIrreversible;
+
+  /// No description provided for @mcpApproveCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} is in this country: {country}. What you allow leaves the app and goes there.'**
+  String mcpApproveCountry(String client, String country);
+
+  /// No description provided for @mcpApproveOwnTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'What {client} receives falls under its own terms, not those of LifeOS.'**
+  String mcpApproveOwnTerms(String client);
+
+  /// No description provided for @mcpApproveTrainingNo.
+  ///
+  /// In en, this message translates to:
+  /// **'By its terms, {client} does not train AI models on this data.'**
+  String mcpApproveTrainingNo(String client);
+
+  /// No description provided for @mcpApproveTrainingYes.
+  ///
+  /// In en, this message translates to:
+  /// **'By its terms, {client} may train AI models on this data.'**
+  String mcpApproveTrainingYes(String client);
+
+  /// No description provided for @mcpApproveTrainingChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'By its terms, you choose in the settings of {client} whether AI models may be trained on this data.'**
+  String mcpApproveTrainingChoice(String client);
+
+  /// No description provided for @mcpApproveTermsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Read its terms'**
+  String get mcpApproveTermsLink;
 
   /// No description provided for @mcpApproveAllow.
   ///
@@ -34839,6 +34881,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the Day River'**
   String get startShowRiver;
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in first. The permission for health data belongs to your account, so nothing is asked or read without one.'**
+  String get healthNeedsSignIn;
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow health data in LifeOS first. After that, {source} asks you what may be read.'**
+  String healthNeedsPermission(String source);
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} does not work on this phone. You can still tell LifeOS about your sleep and workouts.'**
+  String healthStoreNotHere(String source);
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} is not installed or needs an update. Do that first, then try again.'**
+  String healthStoreNeedsUpdate(String source);
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the store'**
+  String get healthStoreGet;
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'The permission screen of {source} did not open. Nothing was read.'**
+  String healthSheetFailed(String source);
+
+  /// L2-156: import screen, the system's file window did not open, or it failed to hand over the picked file.
+  ///
+  /// In en, this message translates to:
+  /// **'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.'**
+  String get importPickerFailed;
 }
 
 class _AppLocalizationsDelegate
