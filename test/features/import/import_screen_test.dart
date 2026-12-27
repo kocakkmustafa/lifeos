@@ -83,7 +83,8 @@ void main() {
           decision: ImportRowDecision.apply,
         ),
       ]);
-      final vehicle = PhysicalAssetData(ownerRef: 'guest', 
+      final vehicle = PhysicalAssetData(
+        ownerRef: 'guest',
         id: 'asset-1',
         name: 'Honda Civic',
         kind: 'vehicle',
@@ -238,6 +239,29 @@ void main() {
       expect(applied, 1);
     },
   );
+
+  testWidgets('L2-156: rows that could not be read are told on the result, '
+      'each reason with its count', (tester) async {
+    await _pumpBare(
+      tester,
+      const ImportUnreadReasons(
+        report: ImportParseReport(
+          format: 'fuelio',
+          rows: [],
+          errors: [
+            ImportRowError(line: 2, reason: 'badDate'),
+            ImportRowError(line: 3, reason: 'badNumber'),
+            ImportRowError(line: 9, reason: 'badDate'),
+          ],
+        ),
+      ),
+    );
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ImportUnreadReasons)),
+    )!;
+    expect(find.text('2 · ${l10n.importReasonBadDate}'), findsOneWidget);
+    expect(find.text('1 · ${l10n.importReasonBadNumber}'), findsOneWidget);
+  });
 
   testWidgets('ImportPreviewSection (LIFE-P1-01c): satır onay kutusu ≥44dp ve '
       'ekran okuyucu etiketi satırı tanımlar', (tester) async {

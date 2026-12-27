@@ -134,7 +134,8 @@ BrainOwnerMovePlan planBrainOwnerMove({
     final taken = existing(logicalId);
     // L2-100: the account's water day holds only what stories said, and the
     // guest's entries came along: one day, both amounts, no story twice.
-    final joined = logicalId.startsWith('water:')
+    // L2-156: the other added-up days too.
+    final joined = kStorySumKinds.contains(logicalId.split(':').first)
         ? joinStoryWater(settled, rows[taken])
         : null;
     if (joined != null) {

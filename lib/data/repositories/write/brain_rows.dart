@@ -397,6 +397,53 @@ abstract final class BrainGateWrites {
     return res;
   }
 
+  /// Deletes the cells [ids] (the forms of ONE record) with their vectors and
+  /// relations as ONE journaled plan of [recordId], so an undo puts back
+  /// every row. Null when none of them is stored.
+  static Future<WriteResult?> deleteCells(
+    GeneratedDatabase db, {
+    required String kind,
+    required String recordId,
+    required String ownerRef,
+    required List<String> ids,
+    required List<String> edgeIds,
+    required String idempotencyKey,
+    WriteSource source = WriteSource.ui,
+  }) async {
+    final store = BrainRows(db);
+    final rows = [
+      for (final id in edgeIds) ('edges', id),
+      for (final id in ids) ...[('vectors', id), ('cells', id)],
+    ];
+    final steps = <WriteStep>[];
+    for (final (table, id) in rows) {
+      if (await store.row(table, id) == null) continue;
+      steps.add(
+        WriteStep(
+          stepNo: steps.length,
+          store: StoreKind.brain,
+          op: WriteOp.delete,
+          target: BrainRowsExecutor.target(table, id),
+          payload: const {},
+        ),
+      );
+    }
+    if (steps.isEmpty) return null;
+    return GateWrites.steps(
+      StepsWriteRequest(
+        kind: kind,
+        op: WriteOp.delete,
+        recordId: recordId,
+        ownerRef: ownerRef,
+        source: source,
+        occurredAt: DateTime.now().millisecondsSinceEpoch,
+        idempotencyKey: idempotencyKey,
+        steps: steps,
+      ),
+      TrackerEntryGateWriter.executor!,
+    );
+  }
+
   static const _uuid = Uuid();
   static String _key(String kind, String id, DateTime now) =>
       '$kind:${_uuid.v4()}';
