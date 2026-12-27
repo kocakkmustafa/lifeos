@@ -15,6 +15,7 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
+import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
@@ -211,6 +212,67 @@ void main() {
       RecordChange.done,
     );
     expect((await row()).waterMl, 200);
+  });
+
+  test('the newest water deleted: the day keeps the one that stays, and the '
+      'undo brings the copy back', () async {
+    await tell({'water_ml': 500});
+    await tell({'water_ml': 200});
+    final r = await c
+        .read(savedDayEntryChangeProvider)
+        .delete(
+          c
+              .read(dailyEntryRepositoryProvider)
+              .listEntriesByDate(today)
+              .singleWhere((e) => e.value == 200),
+        );
+    expect(r.change, RecordChange.done);
+    expect((await row()).waterMl, 500);
+    expect(await r.undo!(), RecordChange.done);
+    expect((await row()).waterMl, 200);
+  });
+
+  test('two entries of one number: the copy stays for the other', () async {
+    await tell({'water_ml': 500});
+    await tell({'water_ml': 500});
+    final all = c.read(dailyEntryRepositoryProvider).listEntriesByDate(today);
+    expect(all, hasLength(2));
+    await c.read(savedDayEntryChangeProvider).delete(all.first);
+    expect((await row()).waterMl, 500);
+    await c.read(savedDayEntryChangeProvider).delete(all.last);
+    expect((await row()).waterMl, 0);
+  });
+
+  test('undo of a night after a meal was told: the night comes back in the '
+      'row too, the meal stays; not over a night told since', () async {
+    await tell({'sleep_hours': 7.5});
+    final change = c.read(savedDayEntryChangeProvider);
+    var r = await change.correct(entry(TrackerTypes.sleepTstMin), 360);
+    await tell({'calories': 600});
+    expect(await r.undo!(), RecordChange.done);
+    expect((await row()).sleepHours, 7.5);
+    expect((await row()).caloriesConsumed, 600);
+
+    r = await change.delete(entry(TrackerTypes.sleepTstMin));
+    await tell({'sleep_hours': 5});
+    expect(await r.undo!(), RecordChange.done);
+    expect((await row()).sleepHours, 5);
+  });
+
+  test('a day whose night was deleted does not lower the average', () async {
+    await tell({'sleep_hours': 8, 'calories': 600});
+    await tell({'sleep_hours': 8}, on: '2026-01-05');
+    await c
+        .read(savedDayEntryChangeProvider)
+        .delete(entry(TrackerTypes.sleepTstMin));
+    final metrics = WeeklySummaryCalculator.computeMetrics(
+      healthLogs: await h.db.selectOwn(h.db.healthDailyLogs).get(),
+      studyLogs: const [],
+      routineLogs: const [],
+      dailyEntries: const [],
+    );
+    expect(metrics['health_log_count'], 2);
+    expect(metrics['health_sleep_avg'], 8);
   });
 
   test('a night corrected before keeps no other copy when it goes', () async {

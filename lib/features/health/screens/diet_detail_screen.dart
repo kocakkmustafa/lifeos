@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/widgets/health_ui04.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/features/today/domain/providers/journal_food_provider.dart';
 import 'package:lifeos/features/today/domain/saved_day_figure_change.dart';
 import 'package:lifeos/features/today/presentation/widgets/day_entry_open.dart';
@@ -104,7 +105,14 @@ class _JournalFood extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = LifeStrings.of(context);
-    final all = ref.watch(journalFoodProvider).value ?? const <DayFigure>[];
+    // Never the last account's numbers while the new ones are read.
+    final owner = OwnerAtWrite.now().ownerRef;
+    final all = [
+      for (final f in ref.watch(journalFoodProvider).value ?? <DayFigure>[])
+        if (f.ownerRef == owner) f,
+    ];
+    // Taken now: the row can be gone when the question is answered.
+    final change = ref.watch(savedDayFigureChangeProvider);
     if (all.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,10 +142,8 @@ class _JournalFood extends ConsumerWidget {
                       title: '$day · $name · ${f.value} $unit',
                       value: f.value.toDouble(),
                       unit: unit,
-                      correct: (v) =>
-                          ref.read(savedDayFigureChangeProvider).correct(f, v),
-                      delete: () =>
-                          ref.read(savedDayFigureChangeProvider).delete(f),
+                      correct: (v) => change.correct(f, v),
+                      delete: () => change.delete(f),
                     ),
                   ),
                 );

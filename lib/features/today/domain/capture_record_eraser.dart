@@ -433,11 +433,11 @@ class CaptureRecordEraser {
         : _recomputeSleep(_d(day)));
   }
 
-  /// L2-080: another entry of the kind of [e] stands on its day.
-  Future<bool> hasOther(DailyEntry e) async =>
-      (await _s.healthEntries(e.date)).any(
-        (x) => x.id != e.id && x.trackerType == e.trackerType,
-      );
+  /// L2-080: the other entries of the kind of [e] on its day, newest last.
+  Future<List<DailyEntry>> othersOf(DailyEntry e) async => [
+    for (final x in await _s.healthEntries(e.date))
+      if (x.id != e.id && x.trackerType == e.trackerType) x,
+  ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
   /// L2-080: the spending of [day] counts the expense [id] by its own id.
   Future<bool> countsSpending(DateTime day, String id) async {
