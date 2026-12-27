@@ -349,6 +349,12 @@ void main() {
     await submit(tester);
     expect(parse.asked, hasLength(1));
     expect(apply.saved, 1);
+    // A space at the end makes no new telling.
+    await tester.enterText(find.byType(TextField), '${field(tester)} ');
+    await tester.pump();
+    await submit(tester);
+    expect(parse.asked, hasLength(1));
+    expect(apply.saved, 1);
     // Changed words are a new telling.
     await tester.enterText(find.byType(TextField), 'spent 20 USD');
     await tester.pump();
@@ -389,6 +395,45 @@ void main() {
     await tester.enterText(find.byType(TextField), 'mine');
     await tester.pump();
     expect(field(tester), 'mine');
+  });
+
+  testWidgets('words taken out before the account changes do not come back '
+      'by the undo of the keyboard', (tester) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'a private thought');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump(const Duration(seconds: 1));
+    ScopeService.setCurrentUserId('user-b');
+    await tester.pump();
+    await tester.tap(find.byType(TextField));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyZ);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pump();
+    expect(field(tester), isEmpty);
+  });
+
+  testWidgets('the account changes under a page opened over the screen: the '
+      'page stays, the words are gone', (tester) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'a private thought');
+    final nav = Navigator.of(tester.element(find.byType(TextField)));
+    unawaited(
+      nav.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('another page')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    ScopeService.setCurrentUserId('user-b');
+    await tester.pumpAndSettle();
+    expect(find.text('another page'), findsOneWidget);
+    nav.pop();
+    await tester.pumpAndSettle();
+    expect(field(tester), isEmpty);
   });
 
   testWidgets('the account changes over the open card: the card closes and '

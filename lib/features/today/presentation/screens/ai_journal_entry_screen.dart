@@ -63,8 +63,11 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   /// These words were saved already: sent again they would be saved twice.
   String? _savedText;
 
-  /// This screen in its navigator.
-  ModalRoute<Object?>? _route;
+  /// The account this screen last showed.
+  String _seenOwner = currentCaptureOwnerRef();
+
+  /// A question or the review of these words is open over the screen.
+  bool _asking = false;
 
   @override
   void initState() {
@@ -74,15 +77,9 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     _controller.addListener(_textChanged);
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _route = ModalRoute.of(context);
-  }
-
   void _textChanged() {
     _photoText.edited(_controller.text);
-    if (_savedText != null && _controller.text != _savedText) {
+    if (_savedText != null && _controller.text.trim() != _savedText) {
       setState(() => _savedText = null);
     }
     if (_controller.text.isEmpty) {
@@ -93,27 +90,22 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   }
 
   /// L2-094: what one account wrote, or read from a photo, is not shown to
-  /// the next one, nor after a wipe; what is open over this screen (the
-  /// question before sending, the review) shows it too and closes.
+  /// the next one, nor after a wipe, also not by the undo of the keyboard in
+  /// a field that is empty now. The question before sending and the review
+  /// show it too and close; a page somebody opened meanwhile stays.
   void _ownerMayHaveChanged() {
-    final owner = _textOwner;
-    if (owner == null) return;
-    if (owner == currentCaptureOwnerRef() && !BackupLifecycle.isWiping) return;
+    final owner = currentCaptureOwnerRef();
+    if (owner == _seenOwner && !BackupLifecycle.isWiping) return;
+    _seenOwner = owner;
     _controller.clear();
     if (!mounted) return;
     setState(() => _fieldNo++);
-    final route = _route;
+    if (!_asking) return;
     for (final nav in {
       Navigator.of(context, rootNavigator: true),
       Navigator.of(context),
     }) {
-      nav.popUntil(
-        (r) =>
-            r == route ||
-            r.isFirst ||
-            // Another navigator than ours: only what lies over its page.
-            (nav != route?.navigator && r is! PopupRoute),
-      );
+      nav.popUntil((r) => r is! PopupRoute);
     }
   }
 
@@ -131,7 +123,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     final originalText = _controller.text;
     final text = originalText.trim();
     if (text.isEmpty) return;
-    if (originalText == _savedText) return;
+    if (text == _savedText) return;
     final owner = _textOwner;
     final photoText = ref.read(photoTextKeptProvider) ? _photoText.text : null;
     // The account changed or a wipe began since: these words are not sent
@@ -174,10 +166,12 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
               AiTextTask.journalExtract,
               input.gatewayText,
               beforeDialog: () {
+                _asking = true;
                 if (mounted) setState(() => _isProcessing = false);
               },
             )
           : null;
+      _asking = false;
       if (!mounted) return;
       if (parseService.requiresSharing && sharing == null) {
         setState(() => _isProcessing = false);
@@ -219,6 +213,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
           setState(() => _statusMessage = null);
           return;
         }
+        _asking = true;
         approved = await AiConfirmationSheet.show(
           context,
           result,
@@ -226,6 +221,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
           currencySymbol: symbol,
           photoText: photoText,
         );
+        _asking = false;
       }
 
       if (!mounted) return;
@@ -299,7 +295,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
           photoTextEntryOf(result, source.check(result).canSave) != null;
       if (promised && textNotKept) {
         if (_controller.text == originalText) {
-          setState(() => _savedText = originalText);
+          setState(() => _savedText = text);
         }
         return;
       }
@@ -342,6 +338,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         _statusMessage = '❌ ${appFailureMessage(l10n, appFailureFrom(e, st))}';
       });
     } finally {
+      _asking = false;
       _submitting = false;
     }
   }
