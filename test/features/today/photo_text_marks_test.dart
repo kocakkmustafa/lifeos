@@ -24,6 +24,69 @@ void main() {
     expect(end.text, text);
   });
 
+  /// A field with [text] of a photo, edited as a keyboard does it: what is
+  /// selected goes, [typed] stands there, the caret behind it.
+  (PhotoTextMarks, void Function(int, int, String)) fieldOf(String text) {
+    final m = photo(text);
+    var now = text;
+    return (
+      m,
+      (from, to, typed) {
+        m.edited(now, selected: (from, to));
+        now = now.replaceRange(from, to, typed);
+        final caret = from + typed.length;
+        m.edited(now, selected: (caret, caret));
+      },
+    );
+  }
+
+  test('typed in front with the letter the photo text begins with', () {
+    for (final whole in [true, false]) {
+      final (m, put) = fieldOf('Spent 35');
+      const own = 'Sunny day ';
+      if (whole) {
+        put(0, 0, own);
+      } else {
+        for (var i = 0; i < own.length; i++) {
+          put(i, i, own[i]);
+        }
+      }
+      expect(m.text, 'Spent 35');
+    }
+    // A letter doubled in front and taken back by the back key.
+    final m = photo('Spent 35')
+      ..edited('Spent 35', selected: (0, 0))
+      ..edited('SSpent 35', selected: (1, 1))
+      ..edited('Spent 35', selected: (0, 0))
+      ..edited(' Spent 35', selected: (1, 1));
+    expect(m.text, 'Spent 35');
+  });
+
+  test('pasted over all of it: none of it is left, also with the same '
+      'letters', () {
+    for (final (was, own) in [
+      ('Meeting at school', 'My private talk at school'),
+      ('The lake', 'The doctor called'),
+    ]) {
+      final (m, put) = fieldOf(was);
+      put(0, was.length, own);
+      expect(m.text, isNull, reason: own);
+    }
+  });
+
+  test('taken back letter by letter and typed anew', () {
+    final m = photo('Süt')
+      ..edited('Süt', selected: (3, 3))
+      ..edited('Sü', selected: (2, 2))
+      ..edited('S', selected: (1, 1))
+      ..edited('Su', selected: (2, 2))
+      ..edited('Sut', selected: (3, 3));
+    expect(m.text, 'Sut');
+    final (n, put) = fieldOf('spent 35O USD');
+    put(8, 9, '0');
+    expect(n.text, 'spent 350 USD');
+  });
+
   test('a short text corrected stays', () {
     expect((photo('5 km')..edited('6 km')).text, '6 km');
     expect((photo('Süt')..edited('Sut')).text, 'Sut');

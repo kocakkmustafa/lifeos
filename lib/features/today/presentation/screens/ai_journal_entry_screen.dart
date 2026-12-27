@@ -78,7 +78,11 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   }
 
   void _textChanged() {
-    _photoText.edited(_controller.text);
+    final at = _controller.selection;
+    _photoText.edited(
+      _controller.text,
+      selected: at.isValid ? (at.start, at.end) : null,
+    );
     if (_savedText != null && _controller.text.trim() != _savedText) {
       setState(() => _savedText = null);
     }
@@ -303,7 +307,12 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
       // Auto-dismiss after success
       Future.delayed(const Duration(seconds: 2), () {
-        if (mounted && _controller.text.isEmpty) Navigator.of(context).pop();
+        // Not a page opened over this one meanwhile.
+        if (mounted &&
+            _controller.text.isEmpty &&
+            (ModalRoute.of(context)?.isCurrent ?? false)) {
+          Navigator.of(context).pop();
+        }
       });
     } on AiGatewayException catch (e) {
       if (!mounted) return;

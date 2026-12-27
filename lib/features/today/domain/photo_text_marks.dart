@@ -46,24 +46,66 @@ class PhotoTextMarks {
     return parts.isEmpty ? null : parts.join('\n');
   }
 
-  /// The text became [now] by one edit.
-  void edited(String now) {
+  /// What was selected before the edit; null when it is not known.
+  (int, int)? _selected;
+
+  /// The text became [now] by one edit; [selected] is what is selected in it
+  /// now, also when only that changed. Without it the edit is guessed from
+  /// the two texts, and letters that are the same by chance mislead.
+  void edited(String now, {(int, int)? selected}) {
     final was = _text;
+    final before = _selected;
     _text = now;
+    _selected = selected;
     if (now == was || _marks.isEmpty) return;
     // The edit replaced [head, tail) of the old text.
-    final shorter = now.length < was.length ? now.length : was.length;
-    var head = 0;
-    while (head < shorter && was.codeUnitAt(head) == now.codeUnitAt(head)) {
-      head++;
+    final (head, tail) = _replaced(was, now, before, selected);
+    _replace(was, now, head, tail);
+  }
+
+  static (int, int) _replaced(
+    String was,
+    String now,
+    (int, int)? before,
+    (int, int)? after,
+  ) {
+    // The caret stands behind what was typed.
+    final caret = after != null && after.$1 == after.$2 ? after.$2 : null;
+    if (caret != null && before != null) {
+      final (from, to) = before;
+      if (from <= caret &&
+          to <= was.length &&
+          now.length - caret == was.length - to &&
+          was.substring(0, from) == now.substring(0, from) &&
+          was.substring(to) == now.substring(caret)) {
+        return (from, to);
+      }
     }
+    final shorter = now.length < was.length ? now.length : was.length;
+    if (caret != null && was.endsWith(now.substring(caret))) {
+      final tail = was.length - (now.length - caret);
+      final most = tail < caret ? tail : caret;
+      return (_sameAtStart(was, now, most), tail);
+    }
+    final head = _sameAtStart(was, now, shorter);
     var same = 0;
     while (same < shorter - head &&
         was.codeUnitAt(was.length - 1 - same) ==
             now.codeUnitAt(now.length - 1 - same)) {
       same++;
     }
-    final tail = was.length - same;
+    return (head, was.length - same);
+  }
+
+  static int _sameAtStart(String a, String b, int most) {
+    var n = 0;
+    while (n < most && a.codeUnitAt(n) == b.codeUnitAt(n)) {
+      n++;
+    }
+    return n;
+  }
+
+  void _replace(String was, String now, int head, int tail) {
     final delta = now.length - was.length;
     // Typed over the first or last words of a stretch: the word that stands
     // right at what is left belongs to it.
@@ -76,7 +118,7 @@ class PhotoTextMarks {
           (from: m.from + delta, to: m.to + delta, letters: m.letters)
         else if (head >= m.to)
           m
-        else if (_left(was, m, head, tail))
+        else if (_left(was, m, head, tail, typed.isEmpty))
           (
             from: head > m.from ? m.from : tail + delta - before,
             to: tail < m.to ? m.to + delta : head + after,
@@ -85,13 +127,14 @@ class PhotoTextMarks {
     ];
   }
 
-  /// Whether enough of [m] is left beside the edit: at least half of it, or
-  /// three letters. A word typed over it can share a letter by chance.
-  static bool _left(String was, _Mark m, int head, int tail) {
+  /// Whether enough of [m] is left beside the edit: at least half of it (a
+  /// third while letters are only taken out, to be typed anew), or three
+  /// letters.
+  static bool _left(String was, _Mark m, int head, int tail, bool taken) {
     final left =
         (head > m.from ? _letters(was.substring(m.from, head)) : 0) +
         (tail < m.to ? _letters(was.substring(tail, m.to)) : 0);
-    return left > 0 && (left >= 3 || left * 2 >= m.letters);
+    return left > 0 && (left >= 3 || left * (taken ? 3 : 2) >= m.letters);
   }
 
   /// The last [length] characters of the text came from a photo.

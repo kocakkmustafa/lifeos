@@ -304,6 +304,52 @@ void main() {
     expect(hits!.single, startsWith('money:'));
   });
 
+  testWidgets('typed in front of the photo text, letter by letter, with '
+      'its own first letter: not kept', (tester) async {
+    await pump(tester);
+    await usePhoto(tester);
+    final photoText = field(tester);
+    const own = 'Idle day ';
+    await tester.showKeyboard(find.byType(TextField));
+    for (var i = 0; i <= own.length; i++) {
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: '${own.substring(0, i)}$photoText',
+          selection: TextSelection.collapsed(offset: i),
+        ),
+      );
+      await tester.pump();
+    }
+    expect(field(tester), '$own$photoText');
+    await submit(tester);
+    await approve(tester);
+    expect(await notes(tester), [photoText]);
+  });
+
+  testWidgets('a page opened right after the saving is not closed by the '
+      'screen', (tester) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'spent 350 USD today');
+    await submit(tester);
+    await tester.tap(find.text(labels.aiConfirmApplyActions(1)));
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(field(tester), isEmpty, reason: 'saved');
+    unawaited(
+      Navigator.of(tester.element(find.byType(TextField))).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('another page')),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('another page'), findsOneWidget);
+  });
+
   testWidgets('cancelled on the card: nothing is kept', (tester) async {
     await pump(tester);
     await usePhoto(tester);
