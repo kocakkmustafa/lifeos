@@ -381,12 +381,14 @@ class Run:
         clients += [self.sync("crash", 80 + w, 120 + w // 2, endless, 0.02) for w in range(4)]
         self.start(clients)
         # The server itself says when: the three are open, and calls were settled and writes stored beside them.
+        ready = (f"({self.HELD}) = 3"
+                 " and (select count(*) from load_probe.log where shape = 'crash' and settled) >= 8"
+                 " and (select count(*) from load_probe.log where shape = 'crash' and outcome = 'stored') >= 8")
         self.db.sql("do $$ declare stop_at timestamptz := clock_timestamp() + interval '120 seconds'; begin"
-                    " while clock_timestamp() < stop_at loop"
-                    f" exit when ({self.HELD}) = 3"
-                    " and (select count(*) from load_probe.log where shape = 'crash' and settled) >= 8"
-                    " and (select count(*) from load_probe.log where shape = 'crash' and outcome = 'stored') >= 8;"
+                    f" while clock_timestamp() < stop_at loop exit when {ready};"
                     " perform pg_sleep(0.02); end loop; end $$")
+        # None of the three can go back, so this second look says why the wait ended.
+        self.check(self.db.sql(f"select {ready}") == "t", "crash: the moment to kill came within 120 seconds")
         subprocess.run([self.db.tools / "pg_ctl", "-D", self.db.dir / "pg", "-m", "immediate", "stop"],
                        env=self.db.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         self.finish(clients, may_fail=True)
@@ -409,6 +411,11 @@ class Run:
             "select count(*) filter (where state = 'uncertain' and count_estimate_tokens is not null and cost_nano_usd = reserved_nano_usd)"
             " || ' ' || count(*) filter (where state = 'released' and count_estimate_tokens is null and cost_nano_usd = 0)"
             f" from ai_gateway_private.requests where request_id in ({left or 'null'})").split())
+        held_paid = int(self.db.sql(
+            "select count(*) from ai_gateway_private.requests r join load_probe.log l on l.request = r.request_id"
+            " where l.shape = 'crash' and l.worker between 9 and 11 and r.state = 'uncertain'"
+            " and r.cost_nano_usd = r.reserved_nano_usd"))
+        self.check(held_paid == 3, f"crash: each of the 3 held ones is charged its estimate ({held_paid})")
         self.check(closed == open_now == charged + freed and charged >= 3 and again == 0 and not self.books(),
                    f"crash: {closed} left open are closed ({charged} charged the estimate, {freed} never sent and free),"
                    f" {again} closed a second time, the books close")
