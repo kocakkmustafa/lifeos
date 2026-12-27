@@ -53,10 +53,10 @@ class MeaningIndex {
   final Map<String, Float32List> _queries = {};
   String? _contentKey;
   MeaningIndexVersion? _version;
-  int _epoch = 0;
+  bool _building = false;
 
-  /// Raised by every [deleteContent]: vectors made before it are not kept.
-  int get epoch => _epoch;
+  /// Raised by every [deleteContent]: vectors begun before it are not kept.
+  int _epoch = 0;
 
   MeaningIndexVersion get wantedVersion =>
       MeaningIndexVersion(_embedder.modelId, _embedder.dimensions);
@@ -77,29 +77,48 @@ class MeaningIndex {
   @visibleForTesting
   int get debugQueryCount => _queries.length;
 
-  /// Makes the vectors of [bodies] (ref to text). Nothing is kept until all
-  /// of them are made; the caller decides after the wait whether they still
-  /// fit and then calls [install].
-  Future<Map<String, Float32List>> embedContent(
-    Map<String, String> bodies,
-  ) async {
-    final refs = bodies.keys.toList()..sort();
-    final vectors = await _embedder.embed([for (final r in refs) bodies[r]!]);
-    if (vectors.length != refs.length) throw const MeaningIndexFailure();
-    final want = _embedder.dimensions;
-    return {
-      for (var i = 0; i < refs.length; i++)
-        if (vectors[i].length == want) refs[i]: vectors[i],
-    };
+  /// Vectors of a content are being made, for the key of now or an older one.
+  bool get building => _building;
+
+  /// Makes the vectors of [bodies] (ref to text) and keeps them for
+  /// [contentKey], unless [deleteContent] was called or the model changed
+  /// before all of them were made. Completes when that is done or failed, or
+  /// after [MeaningEmbedder.longestWait]; the work then goes on without the
+  /// caller, and [isCurrent] tells later whether it came to something. Does
+  /// nothing while [building]: the documents are not handed over twice at a
+  /// time.
+  Future<void> build(String contentKey, Map<String, String> bodies) async {
+    if (_building) return;
+    _building = true;
+    final made = _make(contentKey, bodies);
+    final wait = _embedder.longestWait;
+    await (wait == null ? made : made.timeout(wait, onTimeout: () {}));
   }
 
-  /// Keeps [vectors] for [contentKey] under the model of now. The query
-  /// vectors of another version go too.
-  void install(String contentKey, Map<String, Float32List> vectors) {
-    if (_version != wantedVersion) _queries.clear();
-    _vectors = Map.unmodifiable(vectors);
-    _contentKey = contentKey;
-    _version = wantedVersion;
+  /// Never throws: nobody may be waiting any more.
+  Future<void> _make(String contentKey, Map<String, String> bodies) async {
+    final epoch = _epoch;
+    final version = wantedVersion;
+    try {
+      final refs = bodies.keys.toList()..sort();
+      final vectors = await _embedder.embedAll([
+        for (final r in refs) bodies[r]!,
+      ]);
+      if (vectors.length != refs.length) return;
+      if (_epoch != epoch || wantedVersion != version) return;
+      // The query vectors of another version go too.
+      if (_version != version) _queries.clear();
+      _vectors = Map.unmodifiable({
+        for (var i = 0; i < refs.length; i++)
+          if (vectors[i].length == version.dimensions) refs[i]: vectors[i],
+      });
+      _contentKey = contentKey;
+      _version = version;
+    } on Object {
+      // No vectors: the words alone count.
+    } finally {
+      _building = false;
+    }
   }
 
   /// The vector of the query [text], from the cache when it was asked for

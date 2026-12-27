@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart';
 
 import 'package:lifeos/core/localization/country_names.dart';
+import 'package:lifeos/core/search/meaning/meaning_index.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 
 /// L2-190 — an outside service that turns texts into meaning vectors for one
@@ -28,7 +29,8 @@ abstract interface class MeaningProvider {
 
   /// One unit-length vector per text, in the same order, for [account]. The
   /// call must end by itself, also without an answer: a deletion counts as
-  /// done only when no text is on its way any more.
+  /// done only when no text is on its way any more, and the documents are not
+  /// sent again before.
   Future<List<Float32List>> embed(
     List<String> texts, {
     required String account,
@@ -71,18 +73,24 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
   /// Whether [account] gave the meaning consent of the text shown now.
   final bool Function(String account) allowed;
 
-  /// How long the search waits for one answer; then the words alone count.
+  /// How long a search waits for one answer; then the words alone count. The
+  /// call of all documents goes on after it.
   final Duration limit;
 
-  /// After an answer that did not come in time the service is left alone for
-  /// this long, so that not every search waits for [limit] again.
+  /// After a question that was not answered in time, or a failed call of all
+  /// documents, the service is left alone for this long: not every search
+  /// waits for [limit] again, or sends all documents again.
+  /// After a slow call of all documents only the next such call waits for it
+  /// ([embedAll]).
   final Duration pause;
 
   final DateTime Function() clock;
-  DateTime? _lateAt;
+  DateTime? _restSince;
 
-  bool get _paused {
-    final at = _lateAt;
+  /// End of the last call of all documents that took longer than [limit].
+  DateTime? _slowAllAt;
+
+  bool _within(DateTime? at) {
     if (at == null) return false;
     final since = clock().difference(at);
     // A clock set back does not make the pause longer.
@@ -106,23 +114,58 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
   Future<void> idle() => Future.wait([..._inFlight]);
 
   @override
-  Future<List<Float32List>> embed(List<String> texts) async {
+  Duration? get longestWait => limit;
+
+  @override
+  Future<List<Float32List>> embed(List<String> texts) => _embed(
+    texts,
+    (call) => call.timeout(limit),
+    (e) => e is TimeoutException,
+  );
+
+  /// After one that took longer than [limit] the next is not let through for
+  /// [pause]: records that change all the time do not send all documents to a
+  /// slow service again and again. Questions are.
+  @override
+  Future<List<Float32List>> embedAll(List<String> texts) async {
+    if (_within(_slowAllAt)) throw const MeaningRefused();
+    final begun = clock();
+    return _embed(texts, (call) async {
+      try {
+        final out = await call;
+        if (out.length != texts.length) throw const MeaningIndexFailure();
+        return out;
+      } finally {
+        final end = clock();
+        _slowAllAt = end.difference(begun) > limit ? end : null;
+      }
+    }, (_) => true);
+  }
+
+  /// [wait] takes the answer of the call; [rests] tells after which of its
+  /// errors the service is left alone.
+  Future<List<Float32List>> _embed(
+    List<String> texts,
+    Future<List<Float32List>> Function(Future<List<Float32List>> call) wait,
+    bool Function(Object error) rests,
+  ) async {
     final account = activeAccount();
     final gen = generation();
     if (account == null || !allowed(account)) throw const MeaningRefused();
-    if (_paused || !kNamedCountries.contains(_provider.countryCode)) {
+    if (_within(_restSince) ||
+        !kNamedCountries.contains(_provider.countryCode)) {
       throw const MeaningRefused();
     }
-    final call = _provider.embed(texts, account: account);
+    final call = Future.sync(() => _provider.embed(texts, account: account));
     final ended = call.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     _inFlight.add(ended);
     unawaited(ended.whenComplete(() => _inFlight.remove(ended)));
     final List<Float32List> out;
     try {
-      out = await call.timeout(limit);
-      _lateAt = null;
-    } on TimeoutException {
-      _lateAt = clock();
+      out = await wait(call);
+      _restSince = null;
+    } on Object catch (e) {
+      if (rests(e)) _restSince = clock();
       rethrow;
     }
     // Another account, or the consent withdrawn, while the service answered:
