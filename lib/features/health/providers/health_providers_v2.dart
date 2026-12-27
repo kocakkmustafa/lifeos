@@ -279,11 +279,13 @@ final bodyMeasurementsProvider = FutureProvider<List<BodyMeasurementRecord>>((
 
 /// The days' moods where they are kept, one per day whichever way it came
 /// (the mood screen, the chat, a file): the brain's mood cells. Read again
-/// whenever the mood history is, and each time a screen opens.
+/// whenever the mood history is, after a quick capture, and each time a
+/// screen opens.
 final moodRecordsProvider = FutureProvider.autoDispose<List<MoodRecord>>((
   ref,
 ) async {
   ref.watch(moodHistoryProvider);
+  ref.watch(appRefreshProvider);
   final filter = ref.watch(healthTimeFilterProvider);
   final cells = await ref
       .watch(brainServiceProvider)

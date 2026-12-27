@@ -16,6 +16,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -28,6 +29,8 @@ import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart'
     show MoodLevel;
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/shared/widgets/story_origin_line.dart'
+    show StoryHistoryIndexes;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'story_binding_harness.dart';
