@@ -5,6 +5,7 @@
 /// asked.
 library;
 
+import 'package:lifeos/application/story/kinds/subscription_kind.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
@@ -13,6 +14,8 @@ import 'package:lifeos/domain/capture/capture_candidate.dart'
     show CandidateKind, CaptureCandidate;
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_claim.dart'
+    show captureRepeats;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -384,7 +387,14 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
       // asked.
       final low = c.provenance.confidence <= CaptureCandidate.contextDoubt;
       final told = cands.length == 1 ? _withThingBefore(c, part, ctx) : null;
-      out.add(_fromCandidate(c, part, low ? -1 : at, ctx, told: told));
+      final p = _fromCandidate(c, part, low ? -1 : at, ctx, told: told);
+      // A payment that comes back is the subscription kind's to show; where
+      // that gives no reading ("not cheap"), the amount is asked.
+      final alone =
+          c.kind == CandidateKind.expense &&
+          captureRepeats(c.raw, bareRenewal: false) &&
+          SubscriptionKind().propose(part, ctx).isEmpty;
+      out.add(alone ? p.withField('amount', null) : p);
     }
     return out;
   }
@@ -500,8 +510,8 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
         span: placed ? span : part.span,
       ),
       writtenAt: input.writtenAt,
-      raw: placed ? c.raw : '',
-      dayPhrase: ctx.dayOf(c.raw).phrase,
+      raw: placed ? (told?.raw ?? c.raw) : '',
+      dayPhrase: ctx.dayOf(told?.raw ?? c.raw).phrase,
       storyText: input.text,
     );
     // Not placed: every field asked (no words to point at).

@@ -75,6 +75,40 @@ void main() {
       test('[$lang] $text', () => expect(_shown(lang, text), [want]));
     }
 
+    test('an amount behind the comma keeps the day before it', () {
+      final items = proposeStory(
+        StoryInput(
+          inputId: 'i',
+          text: r'Rent paid yesterday, $1,850',
+          ownerRef: 'guest',
+          writtenAt: _now,
+          appLanguage: 'en',
+          profileCurrency: 'USD',
+        ),
+        allListedKinds(),
+        now: _now,
+      );
+      final p = items.single.proposal;
+      expect(p.field('amount')?.value, const Money(185000, 'USD'));
+      expect(p.field('day')?.value, '2026-12-13');
+    });
+
+    test('an amount of the next sentence is not the subscription\'s', () {
+      expect(_shown('en', 'Netflix renewed. 15 dollars for lunch'), [
+        const Money(1500, 'USD'),
+      ]);
+    });
+
+    test(
+      'a payment that comes back is asked where no subscription is read',
+      () {
+        expect(
+          _shown('en', 'Gym 40 euros a month, not cheap'),
+          isNot(contains(const Money(4000, 'EUR'))),
+        );
+      },
+    );
+
     test('a run stays a run beside a glass of water', () {
       expect(_shown('tr', 'sabah 45 dakika koştum sonra 2 bardak su içtim'), [
         const Quantity(45, 'min'),

@@ -1062,7 +1062,13 @@ class SubscriptionKind
         ? ctx.parts[part.index + 1]
         : null;
     if (paid && money.isEmpty && base >= 0 && after != null) {
-      if (after.start >= 0 && _amountFirst.hasMatch(after.text)) {
+      // Only behind a comma: "Netflix renewed. 15 dollars for lunch" is two.
+      final end = base + text.length;
+      if (after.start >= end &&
+          RegExp(
+            r'^\s*[,:]?\s*$',
+          ).hasMatch(ctx.input.text.substring(end, after.start)) &&
+          _amountFirst.hasMatch(after.text)) {
         money = findMoney(
           after.text,
           offset: after.start,

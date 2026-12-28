@@ -9,17 +9,22 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/amount_measurement.dart';
 
 void main() {
-  final all = loadAmountExamples(
-    'test/fixtures/capture/amount_measurement_1.json',
-  );
-  for (final (name, read, right, wrong, unclear, missed) in [
-    ('story card', amountsOnCard, 127, 0, 26, 35),
-    ('quick entry', amountsOfQuickEntry, 115, 1, 36, 36),
+  for (final (set, said, name, read, right, wrong, unclear, missed) in [
+    (1, 188, 'story card', amountsOnCard, 127, 0, 26, 35),
+    (1, 188, 'quick entry', amountsOfQuickEntry, 115, 1, 36, 36),
+    // Measured once, on frozen rules (fe5b9d76d).
+    (2, 200, 'story card', amountsOnCard, 151, 3, 24, 23),
+    (2, 200, 'quick entry', amountsOfQuickEntry, 129, 4, 33, 34),
   ]) {
-    test('$name: not worse than measured', () {
-      final r = measureAmounts(all, read);
+    test('set $set, $name: not worse than measured', () {
+      final r = measureAmounts(
+        loadAmountExamples(
+          'test/fixtures/capture/amount_measurement_$set.json',
+        ),
+        read,
+      );
       expect(r.sentences, 220);
-      expect(r.said, 188);
+      expect(r.said, said);
       expect(r.right, greaterThanOrEqualTo(right), reason: '$r');
       expect(r.made - r.right, lessThanOrEqualTo(wrong), reason: '$r');
       expect(r.unclear, lessThanOrEqualTo(unclear), reason: '$r');
