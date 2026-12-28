@@ -133,6 +133,14 @@ abstract interface class KindLeads {
   bool leads(Proposal own, Proposal other, StoryInput input);
 }
 
+/// A kind whose reading of the same words does not remove the proposal it
+/// [StoryKind.replaces] but stands before it, complete or not: a charge that
+/// comes back every month is a subscription, and the one payment stays one
+/// tap away behind "Other reading".
+abstract interface class KindKeepsOther {
+  bool keepsOther(Proposal own, Proposal other);
+}
+
 abstract interface class KindWriter {
   /// One write with [c.key] as idempotency key. Returns the journal id, or a
   /// status. Writes into the scope of [c.ownerRef] and fails when the active

@@ -79,7 +79,7 @@ String? _namedMoneyCode(String sign) => _namedMoneyWhole
 /// Ağırlık sözcüğü: "lost 2 pounds", "I weigh 150 pounds" para değildir.
 final _weightWords = RegExp(
   r'(?<![a-zA-Z])(?:lost|lose|losing|gained|gain|gaining|weigh[a-z]*|'
-  r'heavier|lighter|lbs?|lift(?:ed|ing|s)?|deadlift[a-z]*|squat[a-z]*|'
+  r'heavier|lighter|scales?\s+(?:says?|said|reads?|shows?|showed)|lbs?|lift(?:ed|ing|s)?|deadlift[a-z]*|squat[a-z]*|'
   r'benched|bench\s+press(?:ed)?|carr(?:y|ied|ying)|dumbbells?|'
   r'kettlebells?|barbells?|reps?|press(?:ed)?|curl(?:s|ed)?|oz|ounces?|'
   r'stone|caught|fish|baby|born)(?![a-zA-Z])',
@@ -138,6 +138,12 @@ String _thousandSuffix(String text) {
     return whole ? n.toInt().toString() : n.toString();
   });
 }
+
+/// A sum has two decimals, never one: "155.6 pounds" may be a weight.
+final _oneDecimalPounds = RegExp(
+  r'\d[.,]\d\s*pounds?(?![a-zA-Z])',
+  caseSensitive: false,
+);
 
 /// Metnin tek sterlin işareti "pound(s)" sözcüğüyse true.
 bool _poundOnly(String text) {

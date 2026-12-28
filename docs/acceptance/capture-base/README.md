@@ -254,6 +254,49 @@ entry:
 The rules were not changed after this measurement. The sentences that went wrong
 have been read, so the set is a known one for every later change.
 
+### A second unseen set, after the repairs
+
+The causes above were repaired in three steps: what is corrected, planned, only
+seen or read in part is asked; a payment that comes back is shown as a
+subscription first, with the one payment behind "Other reading" (the quick
+entry, which has no subscription, asks); the time of a workout is read in words
+and behind its comma. On the first set, now a known one, the card then has 127
+of 127 made right (26 asked, 35 missed) and the quick entry 115 of 116 (36
+asked, 36 missed).
+
+`test/fixtures/capture/amount_measurement_2.json`: 220 new sentences (110
+Turkish, 110 English; 200 records, 20 to ask, 20 with nothing to log), written
+and labelled by a helper that was told to open no file of the project. It is an
+AI session of ours, and this time **no second reader labelled the set**. It
+entered the history before its one measurement, on the frozen rules
+`fe5b9d76d`, and is counted the same way as the first.
+
+| | right of made | wrong and offered | clear ones asked | missed | sentences with a question |
+|---|---|---|---|---|---|
+| story card | 151 of 154 (98.1 %) | 3 | 24 of 200 (12.0 %) | 23 of 200 (11.5 %) | 36 of 220 |
+| quick entry | 129 of 133 (97.0 %) | 4 | 33 of 200 (16.5 %) | 34 of 200 (17.0 %) | 44 of 220 |
+
+The goal (98 % right, at most 12 % of the clear ones asked) is just reached on
+the story card and **not reached in the quick entry**. Seven of the 220
+sentences turned out to be word for word in an older known set; without them the
+card has 146 of 149 (98.0 %) and asks about 24 of 195 (12.3 %). One set of this
+size says the share only within a range: 94.4 to 99.3 % for the card.
+
+What was wrong:
+
+- card: a price that others name for a subscription not yet taken, an invoice
+  that was paid to the person read as an expense, an hour of lifting without its
+  activity
+- quick entry: the same invoice, and three subscriptions as an expense ("renewed"
+  without the word subscription, and two paid into a named one)
+
+The rules were not changed for these sentences. An independent reading of the
+change found three other cases afterwards, which were repaired without looking at
+the set: an amount of the next sentence given to a subscription, the day before
+the comma lost, a payment that comes back offered as one expense where no
+subscription is read. The figures above are those of the one measurement; the
+floor test runs on the repaired rules.
+
 ## The test that keeps the number
 
 `test/domain/capture/base_measurement_test.dart` is red when precision of the

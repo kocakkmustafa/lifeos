@@ -161,6 +161,7 @@ final _limitBefore = RegExp(
   r'above|below|at\s+(?:least|most)|up\s+to|max(?:imum)?|min(?:imum)?|'
   r'en\s+(?:az|fazla|cok)|almost|nearly|roughly|approximately|neredeyse|'
   r'yaklasik|asagi\s+yukari|knapp|fast|etwa|ungef[aä]hr|environ|presque|casi|'
+  r'(?:shy|short|north|south)\s+of|close\s+to|just\s+(?:under|over|about)|almost\s+hit|'
   r'm[aá]s\s+de|quasi|quase|mais\s+de|bijna|ongeveer|prawie|oko[lł]o|plus\s+de|[uü]ber|~|≈)\s*$',
   unicode: true,
 );
@@ -197,7 +198,17 @@ const _takenBack =
     r'(?:no|nope|wait|sorry|oops|i\s+mean|or\s+rather|rather|actually|'
     r'make\s+that|correction|scratch\s+that|pardon|yok|hayir|yanlis|'
     r'daha\s+dogrusu|aslinda|duzeltiyorum|duzeltme|make\s+it|well|nein|non|anzi|'
-    r'ali[aá]s|nee|quatsch|perd[oó]n|scusa|nie|desole|désolé|entschuldigung)';
+    r'ali[aá]s|nee|quatsch|perd[oó]n|scusa|nie|desole|désolé|entschuldigung|'
+    r'hang\s+on|hold\s+on|my\s+bad|not\s+quite|dur|bekle)';
+
+/// Only a word of taking back stands here: what follows it is the correction
+/// ("spent \$30, no wait, \$36").
+final _onlyTakenBack = RegExp(
+  '^(?:[\\s,.;!-]*$_takenBack(?!\\p{L}))+[\\s,.;!-]*\$',
+  unicode: true,
+);
+bool captureOnlyTakenBack(String part) =>
+    _onlyTakenBack.hasMatch(captureFold(part));
 final _takenBackBetween = RegExp(
   '(?:[,;.!-]|^)\\s*$_takenBack(?!\\p{L})[^\\d]{0,20}\$',
   unicode: true,
@@ -273,6 +284,21 @@ final _difference = RegExp(
 final _unitDifference = RegExp(
   r'^\p{L}*(?:\s+(?!en\s|very\s|cok\s|\p{L}{2,}[dt][iu][mk]\s)\p{L}+)?\s+(?:less|fewer|az(?!\s+(?:once|evvel|sonra))|fazla|eksik|gec|'
   r'erken|smaller|shorter|longer|later|earlier)(?!\p{L})',
+  unicode: true,
+);
+
+/// What was meant stands beside what was done.
+final _planBeside = RegExp(
+  r'(?<!\p{L})(?:planned|meant\s+to|supposed\s+to|intended|aimed|aiming|was\s+going\s+to|'
+  r'wanted|expected|budgeted|instead\s+of|goal|target|plan\p{L}*|niyet\p{L}*|hedef\p{L}*|'
+  r'yerine|\p{L}+(?:acak|ecek)t[iu][mk]?|\p{L}+(?:acag|eceg)[iu]m(?=.*(?<!\p{L})(?:ama|fakat)))(?!\p{L})',
+  unicode: true,
+);
+
+/// A tip was left and its sum is not said: the bill alone is not the whole.
+final _tipUnsaid = RegExp(
+  r'(?<!\p{L})(?:(?:ustune|ayrica|bir\s+de|artı|arti|plus|and|\+|left)\s+(?:an?\s+|some\s+|the\s+)?'
+  r'(?:bahsis|tip)|bahsis\s+(?:de|da)\s+(?:birakti|verdi))\p{L}{0,2}(?!\p{L})',
   unicode: true,
 );
 
@@ -476,7 +502,15 @@ List<_Said> _saidNumbers(
       }
     } else if (b == null) {
       // "3 euros 50 for", "72 kg 500"; "30 lira 2 kahve" is another thing.
-      if (_bareAfter.hasMatch(t.substring(next.end)) ||
+      // "\$3 400 salary": a thousand written with a space.
+      if ((money &&
+              n.unitStart < n.start &&
+              between.trim().isEmpty &&
+              n.value % 1 == 0 &&
+              n.value < 1000 &&
+              next.start == next.unitStart &&
+              next.end - next.start == 3) ||
+          _bareAfter.hasMatch(t.substring(next.end)) ||
           (a.family == 'time' && next.value < 60 && !between.contains(','))) {
         n.partly = next.partly = true;
       }
@@ -500,11 +534,23 @@ List<_Said> _saidNumbers(
       if (next.value * b.size < a.size) sums.add(sum);
     }
   }
+  if (out.length > 1 && _planBeside.hasMatch(t)) {
+    // "planned 60 minutes but quit after 40": which one was done is asked,
+    // unless it says so itself.
+    for (final n in [...out, ...sums]) {
+      if (!money ||
+          (!_paidBefore.hasMatch(t.substring(0, n.unitStart)) &&
+              !_paidAfter.hasMatch(t.substring(n.unitEnd)))) {
+        n.partly = true;
+      }
+    }
+  }
   final several =
       _manyTimes.hasMatch(t) || _difference.hasMatch(t) || _partOf.hasMatch(t);
   if (several ||
       (money &&
           (_notWhole.hasMatch(t) ||
+              (out.length == 1 && _tipUnsaid.hasMatch(t)) ||
               _twoThings.hasMatch(t) ||
               _eachAndCount.hasMatch(t) ||
               (out.length > 1 && _lessPaid.hasMatch(t))))) {

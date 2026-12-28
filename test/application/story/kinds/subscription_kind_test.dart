@@ -650,13 +650,65 @@ void main() {
     for (final t in [
       'Netflix aboneliğim için 229 TL ödendi',
       'Spotify charged me \$10.99 for the subscription',
-      'my Netflix subscription renewed for \$15.49',
       'pagué 13 euros de la suscripción de Netflix',
       'Netflix-Abo 13 Euro bezahlt',
-      'Netflix yenilendi 229 TL çekildi',
     ]) {
       test('a charge already made is a payment, no subscription: $t', () {
         expect(all(t, profile: 'TRY'), isEmpty);
+      });
+    }
+  });
+
+  group('a charge already made that comes back', () {
+    // The words say that it repeats: the subscription is shown first, the one
+    // payment stays one tap away, and no next charge day is made up.
+    for (final (t, name, cur) in [
+      ('my Netflix subscription renewed for \$15.49', 'Netflix', 'USD'),
+      ('Netflix yenilendi 229 TL çekildi', 'Netflix', 'TRY'),
+      (
+        'Spotify subscription \$10.99 a month, charged my card today',
+        'Spotify',
+        'USD',
+      ),
+      ('Netflix aboneliğimi yeniledim aylık 229 TL', 'Netflix', 'TRY'),
+      ('Spotify aboneliği aylık 60 TL, bugün karta yansıdı', 'Spotify', 'TRY'),
+      ('Spotify subscription \$10.99 a month, billed today', 'Spotify', 'USD'),
+      ('iCloud ayda 40 TL çekti', 'iCloud', 'TRY'),
+    ]) {
+      test(t, () {
+        final p = one(t, profile: cur);
+        expect(p.paid, isTrue);
+        expect(p.name, name);
+        expect(p.amount?.currency, cur);
+        expect(p.nextDate, isNull);
+        final item = proposeStory(
+          StoryInput(
+            inputId: 'i',
+            text: t,
+            ownerRef: 'guest',
+            writtenAt: DateTime(2026, 12, 14, 12),
+            appLanguage: cur == 'TRY' ? 'tr' : 'en',
+            profileCurrency: cur,
+          ),
+          allListedKinds(),
+          now: DateTime(2026, 12, 14, 12),
+        ).firstWhere((i) => i.proposal.kindId == subscriptionKind);
+        expect(
+          item.alternatives.map((a) => a.proposal.kindId),
+          contains('expense'),
+        );
+      });
+    }
+
+    for (final t in [
+      'monthly rent paid \$1200',
+      'weekly groceries paid \$90',
+      'bus pass \$65 for the month, bought it today',
+      'passport renewed for \$130',
+      'salary came in, \$3000 a month',
+    ]) {
+      test('no subscription: $t', () {
+        expect(all(t, profile: 'USD'), isEmpty);
       });
     }
   });
@@ -702,7 +754,6 @@ void main() {
 
     for (final t in [
       'I spent \$15.49 on my Netflix subscription',
-      'Spotify subscription \$10.99 a month, charged my card today',
       'Netflix-Abo wurde verlängert, 13 Euro',
       'Netflix aboneliğine 229 TL harcadım',
       'gasté 13 euros en la suscripción de Netflix',
@@ -773,9 +824,6 @@ void main() {
     }
 
     for (final t in [
-      'Netflix aboneliğimi yeniledim aylık 229 TL',
-      'Spotify aboneliği aylık 60 TL, bugün karta yansıdı',
-      'Spotify subscription \$10.99 a month, billed today',
       'renové mi suscripción de Netflix por 13 euros al año',
       'Ich habe mein Netflix-Abo für 13 Euro im Monat verlängert',
     ]) {

@@ -21,6 +21,10 @@ import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 /// tarihlerin gün/ay sırasıdır (TR true, EN false); iki sıra da geçerliyse aday
 /// "gözden geçir" olarak işaretlenir.
 ///
+/// [askRepeats]: a payment that comes back ("ayda 40 TL") is asked, for a
+/// reader that knows no subscription. False where the subscription is a
+/// reading of its own (the story card).
+///
 /// [sourceRef] verilirse birden çok aday için `ref#i` olarak çoğaltılır; böylece
 /// aynı toplu girdinin kendi parçaları birbirini "aynı kaynak" saymaz.
 List<CaptureCandidate> parseCaptureCandidates(
@@ -30,6 +34,7 @@ List<CaptureCandidate> parseCaptureCandidates(
   String? sourceRef,
   bool? dayFirst = true,
   String? languageCode,
+  bool askRepeats = true,
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final segments = _mergeDateOnlySegments(
@@ -90,8 +95,20 @@ List<CaptureCandidate> parseCaptureCandidates(
                 seg,
                 money: money,
                 before: i == 0 ? null : beside(i - 1),
-                after: i + 1 < segments.length ? beside(i + 1) : null,
+                after: i + 1 >= segments.length
+                    ? null
+                    : i + 2 < segments.length &&
+                          captureOnlyTakenBack(segments[i + 1])
+                    // "spent \$30, no wait, \$36".
+                    ? (
+                        '${segments[i + 1]}, ${segments[i + 2]}',
+                        own: beside(i + 2).own,
+                      )
+                    : beside(i + 1),
               )) ||
+          (askRepeats &&
+              entry.type == CaptureType.expense &&
+              captureRepeats(seg, bareRenewal: false)) ||
           (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
           (entry.type == CaptureType.caffeine &&
               captureCupsApart(seg, [

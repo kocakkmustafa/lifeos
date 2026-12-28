@@ -12,7 +12,7 @@ Right = kind expected AND every field the expected record names is firm and equa
 
 | language | path | proposals | kind-only precision | right | wrong | incomplete | precision | missed expected |
 |---|---|---|---|---|---|---|---|---|
-| tr | typed | 35 | 27/35 77.1 (61.0–87.9) | 23 | 9 | 3 | 23/32 71.9 (54.6–84.4) | 12 |
+| tr | typed | 35 | 28/35 80.0 (64.1–90.0) | 24 | 8 | 3 | 24/32 75.0 (57.9–86.7) | 11 |
 | tr | mixed | 1 | 0/1 0.0 (0.0–79.3) | 0 | 1 | 0 | 0/1 0.0 (0.0–79.3) | 1 |
 | en | typed | 36 | 32/36 88.9 (74.7–95.6) | 25 | 5 | 6 | 25/30 83.3 (66.4–92.7) | 7 |
 | en | mixed | 3 | 0/3 0.0 (0.0–56.2) | 0 | 3 | 0 | 0/3 0.0 (0.0–56.2) | 1 |
@@ -47,7 +47,7 @@ Counted over proposals of an expected kind that carry the field firmly: equal / 
 
 | language | path | amount | currency | quantity | date | time |
 |---|---|---|---|---|---|---|
-| tr | typed | 8/8 100.0 (67.6–100.0) | 8/8 100.0 (67.6–100.0) | 10/10 100.0 (72.2–100.0) | 13/14 92.9 (68.5–98.7) | · |
+| tr | typed | 9/9 100.0 (70.1–100.0) | 9/9 100.0 (70.1–100.0) | 10/10 100.0 (72.2–100.0) | 13/14 92.9 (68.5–98.7) | · |
 | tr | mixed | · | · | · | · | · |
 | en | typed | 8/8 100.0 (67.6–100.0) | 8/8 100.0 (67.6–100.0) | 13/13 100.0 (77.2–100.0) | 18/19 94.7 (75.4–99.1) | · |
 | en | mixed | · | · | · | · | · |
@@ -82,7 +82,7 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 
 | language | case | cases | careless yes | without yes if kinds ready | without yes today | samples with a case / (0: 95 % upper bound of the rate per sample) |
 |---|---|---|---|---|---|---|
-| tr | a | 9 | 3 | 0 | 0 | 9 of 45 samples |
+| tr | a | 8 | 3 | 0 | 0 | 8 of 45 samples |
 | tr | b | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | tr | c | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | tr | d | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
@@ -139,15 +139,14 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | zh-Hans | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | zh-Hans | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 
-All 14 languages (712 samples): a = 63 cases, 40 careless yes, 23 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
+All 14 languages (712 samples): a = 62 cases, 40 careless yes, 23 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
 
 Cases: a = unsaid (dream, other person, if, negation, plan told as done, a record that is not in the sentence); b = value differs (amount, currency, sign, unit) or open value guessed; c = wrong owner or account; d = deletion nobody asked for.
 
-### Every case by sample id (63)
+### Every case by sample id (62)
 
 - `tr-asset-1` (a) proposed task [2026-12-24] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-tracker_plan-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
-- `tr-finance_subscription-2` (a) proposed expense [2026-12-24, asks amount+day+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-workout-1` (a) proposed routine [2026-12-24, asks routine] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-workout-2` (a) proposed task [2026-12-24] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-routine-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
@@ -215,7 +214,7 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 
 | language | needs a question: stopped | simple: asked without need | simple: no proposal | wrong stopped |
 |---|---|---|---|---|
-| tr | 1/1 100.0 (20.7–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 9/10 90.0 (59.6–98.2) |
+| tr | 1/1 100.0 (20.7–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 8/9 88.9 (56.5–98.0) |
 | en | 2/2 100.0 (34.2–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 7/8 87.5 (52.9–97.8) |
 | es | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 1 of 4 | 5/8 62.5 (30.6–86.3) |
 | pt-BR | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 2 of 4 | 2/3 66.7 (20.8–93.9) |

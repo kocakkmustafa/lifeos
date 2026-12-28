@@ -6,6 +6,7 @@ import 'package:lifeos/domain/capture/capture_candidate_parser.dart'
     show captureCupsApart;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show
+        captureOnlyTakenBack,
         CaptureType,
         captureChangedBeside,
         captureDayOf,
@@ -330,11 +331,14 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
   (String, {bool own})? clause(Iterable<String> all) {
     final c = all.where((s) => RegExp(r'[\p{L}\d]', unicode: true).hasMatch(s));
     if (c.isEmpty) return null;
+    final back = c.length > 1 && captureOnlyTakenBack(c.first);
+    final near = back ? c.elementAt(1) : c.first;
     return (
-      c.first,
+      // "spent \$30, no wait, \$36": the correction is read with its number.
+      back ? '${c.first}, $near' : near,
       own:
           parseCaptureSegment(
-            c.first,
+            near,
             languageCode: ctx.input.appLanguage,
             now: ctx.input.writtenAt,
           ).type !=
@@ -391,6 +395,10 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
 /// The readings of one item in the order they are shown ([KindLeads]).
 List<_Found> _led(List<_Found> g, StoryInput input) {
   final first = g.first.proposal;
+  final before = g.indexWhere((f) => _keepsOther(f, g.first));
+  if (before > 0) {
+    return [g[before], ...g.take(before), ...g.skip(before + 1)];
+  }
   final lead = g.indexWhere(
     (f) =>
         f.row == null &&
@@ -596,10 +604,17 @@ List<_Found> _withoutReplaced(List<_Found> found) => [
           o.row == null &&
           f.row == null &&
           o.kind.replaces.contains(f.proposal.kindId) &&
+          !_keepsOther(o, f) &&
           _overlap(o.proposal, f.proposal),
     ))
       f,
 ];
+
+bool _keepsOther(_Found own, _Found other) =>
+    own.row == null &&
+    other.row == null &&
+    own.kind is KindKeepsOther &&
+    (own.kind as KindKeepsOther).keepsOther(own.proposal, other.proposal);
 
 bool _overlap(Proposal a, Proposal b) {
   if (a.partIndex < 0 || b.partIndex < 0) return false;

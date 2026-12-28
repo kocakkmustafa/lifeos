@@ -5,12 +5,17 @@
 /// asked.
 library;
 
+import 'package:lifeos/application/story/kinds/subscription_kind.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
+import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
+    show readSpelledNumbers;
 import 'package:lifeos/domain/capture/capture_candidate.dart'
     show CandidateKind, CaptureCandidate;
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_claim.dart'
+    show captureRepeats;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -368,6 +373,7 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
       now: ctx.now,
       dayFirst: ctx.input.dayFirst,
       languageCode: part.language,
+      askRepeats: false,
     );
     final out = <Proposal>[];
     var from = 0;
@@ -380,17 +386,63 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
       // A reading the context put in doubt is never placed: every field is
       // asked.
       final low = c.provenance.confidence <= CaptureCandidate.contextDoubt;
-      out.add(_fromCandidate(c, part, low ? -1 : at, ctx));
+      final told = cands.length == 1 ? _withThingBefore(c, part, ctx) : null;
+      final p = _fromCandidate(c, part, low ? -1 : at, ctx, told: told);
+      // A payment that comes back is the subscription kind's to show; where
+      // that gives no reading ("not cheap"), the amount is asked.
+      final alone =
+          c.kind == CandidateKind.expense &&
+          captureRepeats(c.raw, bareRenewal: false) &&
+          SubscriptionKind().propose(part, ctx).isEmpty;
+      out.add(alone ? p.withField('amount', null) : p);
     }
     return out;
+  }
+
+  /// "Rent paid today, \$1,850": a part that is only the amount is read with
+  /// the thing before its comma, the way the quick entry reads it. Null when
+  /// the words before say a number of their own or the whole is not sure.
+  CaptureCandidate? _withThingBefore(
+    CaptureCandidate c,
+    StoryPart part,
+    StoryContext ctx,
+  ) {
+    if (part.index == 0 || part.start < 0 || c.amount == null) return null;
+    final before = ctx.parts[part.index - 1];
+    if (before.start < 0) return null;
+    final end = before.start + before.text.length;
+    final text = ctx.input.text;
+    if (end > part.start ||
+        !RegExp(r'^\s*[,:]?\s*$').hasMatch(text.substring(end, part.start)) ||
+        captureOnlyTakenBack(before.text) ||
+        RegExp(r'\d').hasMatch(readSpelledNumbers(before.text).text)) {
+      return null;
+    }
+    final whole = parseCaptureCandidates(
+      text.substring(before.start, part.start + part.text.length),
+      now: ctx.now,
+      dayFirst: ctx.input.dayFirst,
+      languageCode: part.language,
+      askRepeats: false,
+    );
+    // One candidate: the reader joined them, so the part is only an amount.
+    if (whole.length != 1) return null;
+    final w = whole.single;
+    return (w.kind == CandidateKind.expense ||
+                w.kind == CandidateKind.income) &&
+            w.amount == c.amount &&
+            captureAmountSure(w, languageCode: part.language, now: ctx.now)
+        ? w
+        : null;
   }
 
   ExpenseProposal _fromCandidate(
     CaptureCandidate c,
     StoryPart part,
     int at,
-    StoryContext ctx,
-  ) {
+    StoryContext ctx, {
+    CaptureCandidate? told,
+  }) {
     final input = ctx.input;
     final placed = part.start >= 0 && at >= 0;
     final start = placed ? part.start + at : (part.start >= 0 ? part.start : 0);
@@ -417,7 +469,8 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
     // An amount the reader is not sure of (a separator read two ways, a
     // condition, another person) is asked, never kept.
     final value =
-        captureAmountSure(c, languageCode: part.language, now: ctx.now)
+        told != null ||
+            captureAmountSure(c, languageCode: part.language, now: ctx.now)
         ? c.amount
         : null;
     final minor = value == null || currency == null
@@ -442,7 +495,7 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
     final p = ExpenseProposal(
       partIndex: part.index,
       span: span,
-      income: c.kind == CandidateKind.income,
+      income: (told ?? c).kind == CandidateKind.income,
       amount: amount,
       day: storyDayField(
         (date: null, ask: false, named: false),
@@ -457,8 +510,8 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
         span: placed ? span : part.span,
       ),
       writtenAt: input.writtenAt,
-      raw: placed ? c.raw : '',
-      dayPhrase: ctx.dayOf(c.raw).phrase,
+      raw: placed ? (told?.raw ?? c.raw) : '',
+      dayPhrase: ctx.dayOf(told?.raw ?? c.raw).phrase,
       storyText: input.text,
     );
     // Not placed: every field asked (no words to point at).

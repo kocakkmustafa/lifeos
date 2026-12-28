@@ -10,7 +10,10 @@
 ///   a proposal of a subscription (keep the saved one, or replace its amount
 ///   and day), never a money movement; this kind replaces the expense
 ///   proposal on the same words. A charge already made ("ödendi", "was
-///   charged", "renewed") gives no subscription here: it is a payment.
+///   charged") is a payment and gives no subscription here, unless the words
+///   say that it comes back ("ayda", "a month", "renewed"): then the
+///   subscription is shown first and the payment stays one tap away behind
+///   "Other reading"; the next charge day of such a charge is left empty.
 /// - One subscription per name: a saved subscription of the owner with the
 ///   same name is shown as that one (keep or replace), never a second row.
 /// - Money is never guessed: the amount is the one written, the period the
@@ -20,6 +23,9 @@ library;
 
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
+import 'package:lifeos/domain/compute/quick_capture_claim.dart'
+    show captureRepeats;
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
@@ -114,6 +120,16 @@ final _negation = _re(
   r'quizás|quizá|tal\s+vez|sil|delete|remove|borra\p{L}*|lösch\p{L}*)(?!\p{L})',
 );
 
+/// What ends the name when no subscription word follows it.
+final _beforeThis = _re(
+  r'(?<!\p{L})(?:(?:auto-?)?renewed|yenilen\p{L}+|yenile\p{L}+|charged|billed|'
+  r'aylık|yıllık|haftalık|ayda|yılda|her\s+(?:ay|yıl|hafta)|monthly|yearly|'
+  r'annual(?:ly)?)(?!\p{L})|[\d\$€£₺]',
+);
+
+/// A part that begins with its amount ("\$15.49 this month").
+final _amountFirst = RegExp(r'^\s*[^\s\d]{0,3}\d');
+
 /// Period words, by table period.
 final _periods = <String, RegExp>{
   'daily': _re(
@@ -130,7 +146,7 @@ final _periods = <String, RegExp>{
   ),
   'monthly': _re(
     r'(?<!\p{L})(?:aylık|ayda|her ay|her ayın|monthly|a month|per month|'
-    r'each month|every month|mensual\p{L}*|al mes|por mes|monatlich\p{L}*|'
+    r'each month|every month|for the month|mensual\p{L}*|al mes|por mes|monatlich\p{L}*|'
     r'pro monat|im monat)(?!\p{L})|/\s*(?:ay|mo|month|mes|monat)(?!\p{L})',
   ),
   'quarterly': _re(
@@ -651,6 +667,7 @@ class SubscriptionProposal extends Proposal {
     required this.span,
     required this.fields,
     this.renewal = false,
+    this.paid = false,
     this.moreParts = const {},
   });
 
@@ -668,6 +685,9 @@ class SubscriptionProposal extends Proposal {
   /// Told as an expected charge ("renews tomorrow"): shown as a renewal of
   /// the subscription, never as a payment.
   final bool renewal;
+
+  /// Told as a charge already made that comes back.
+  final bool paid;
 
   String? get name {
     final v = field('name')?.value;
@@ -696,6 +716,7 @@ class SubscriptionProposal extends Proposal {
         partIndex: partIndex,
         span: span,
         renewal: renewal,
+        paid: paid,
         moreParts: moreParts,
         fields: fixedFields(
           fields,
@@ -961,7 +982,8 @@ String subscriptionSummary(SubscriptionRecord s) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
+class SubscriptionKind
+    implements StoryKind, KindDuplicates, KindDaylessTwins, KindKeepsOther {
   SubscriptionKind({
     FinanceSubscriptionPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -992,6 +1014,9 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
   @override
   Set<String> get replaces => const {'expense'};
   @override
+  bool keepsOther(Proposal own, Proposal other) =>
+      own is SubscriptionProposal && own.paid && other.kindId == 'expense';
+  @override
   final KindWriter writer;
   @override
   final List<KindTotal> totals;
@@ -1001,19 +1026,30 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
     final text = part.text;
     final sub = _subWord.firstMatch(text);
     final renew = _renewal.firstMatch(text);
-    if (sub == null && renew == null) return const [];
     final sentence = _sentenceOf(part, ctx);
-    if (_negation.hasMatch(sentence) ||
-        _paid.hasMatch(sentence) ||
-        sentence.contains('?')) {
+    final repeats = captureRepeats(text);
+    if (sub == null && renew == null && !repeats) return const [];
+    if (_negation.hasMatch(sentence) || sentence.contains('?')) {
       return const [];
     }
+    // "my Netflix renewal was today, $15 a month": the price of the
+    // subscription told before the comma, not a second one.
+    if (sub == null &&
+        renew == null &&
+        (_subWord.hasMatch(sentence) ||
+            _renewal.hasMatch(sentence) ||
+            // "salary came in, \$3000 a month".
+            (_amountFirst.hasMatch(text) && !captureRepeats(sentence)))) {
+      return const [];
+    }
+    final paid = _paid.hasMatch(sentence) || (sub == null && renew == null);
+    if (paid && !repeats) return const [];
     final base = part.start;
     SourceSpan? at(int s, int e) =>
         base < 0 ? null : SourceSpan(base + s, base + e);
 
     // Amount: exactly one amount in the words, else asked.
-    final money = findMoney(
+    var money = findMoney(
       text,
       offset: base < 0 ? 0 : base,
       language: part.language,
@@ -1021,13 +1057,52 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
       currencyChosen: ctx.input.currencyChosen,
       frame: _periodFrame,
     );
+    // "Adobe yıllık üyelik yenilendi, 5.499 TL": the amount behind the comma.
+    final after = part.index + 1 < ctx.parts.length
+        ? ctx.parts[part.index + 1]
+        : null;
+    if (paid && money.isEmpty && base >= 0 && after != null) {
+      // Only behind a comma: "Netflix renewed. 15 dollars for lunch" is two.
+      final end = base + text.length;
+      if (after.start >= end &&
+          RegExp(
+            r'^\s*[,:]?\s*$',
+          ).hasMatch(ctx.input.text.substring(end, after.start)) &&
+          _amountFirst.hasMatch(after.text)) {
+        money = findMoney(
+          after.text,
+          offset: after.start,
+          language: part.language,
+          profileCurrency: ctx.input.profileCurrency,
+          currencyChosen: ctx.input.currencyChosen,
+          frame: _periodFrame,
+        );
+      }
+    }
     final one = money.length == 1 && base >= 0 ? money.single : null;
+    // An income that comes back is no subscription.
+    if (paid &&
+        parseCaptureSegment(
+              one == null ? text : '$text ${one.span.of(ctx.input.text)}',
+              languageCode: part.language,
+              now: ctx.input.writtenAt,
+            ).type !=
+            CaptureType.expense) {
+      return const [];
+    }
     // A renewal word alone ("pasaport yenilenecek") is a subscription only
     // with an amount of money in its words.
-    if (sub == null && (one == null || one.money == null)) return const [];
+    if (sub == null && !paid && (one == null || one.money == null)) {
+      return const [];
+    }
 
     // Name: after a preposition that follows the word, else before it.
-    final key = sub ?? renew!;
+    // Without either word the name stands before the charge or the amount.
+    final key =
+        sub ??
+        renew ??
+        _beforeThis.firstMatch(text) ??
+        RegExp(r'$').firstMatch(text)!;
     final full = base < 0 ? text : ctx.input.text;
     final o = base < 0 ? 0 : base;
     (int, int)? back(int at) {
@@ -1104,8 +1179,8 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
             .allMatches(text)
             .any((d) => text.substring(d.end).trim().isEmpty) &&
         _cutMonth.hasMatch(full.substring(base + text.length));
-    var day = base < 0 || cut ? null : dayIn(text);
-    if (day == null && base >= 0) {
+    var day = base < 0 || cut || paid ? null : dayIn(text);
+    if (day == null && base >= 0 && !paid) {
       // The day may stand behind the comma that ended this part.
       final clause = _chargeClause(full, base, base + text.length);
       if (clause.isNotEmpty) day = dayIn('$text$clause');
@@ -1163,6 +1238,7 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
         partIndex: part.index,
         span: base < 0 ? const SourceSpan(0, 0) : SourceSpan(start, end),
         renewal: renew != null,
+        paid: paid,
         moreParts: moreParts,
         fields: [
           wordsField('name', ctx.input, nameSpan),

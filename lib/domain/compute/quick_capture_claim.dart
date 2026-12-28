@@ -238,7 +238,7 @@ final _paidVerb = _re(
   r'yukle(?:dim|dik)|yolla(?:dim|dik)|dagit(?:tim|tik)|(?!bitir)\p{L}+t[iu]r(?:dim|dum|ttim|ttum)|ran me|set me back|all in|'
   'made(?=.*(?<!\\p{L})$_payThing)|'
   r'left(?=.*(?<!\p{L})tips?(?!\p{L}))|yaptir(?:dim|dik)|satin aldim|(?:alisveris|odeme|masraf|harcama)\p{L}*\s+yap(?:tim|tik)|biraktim|'
-  r'spent|paid|bought|cost|gave|sent|ordered|donated|tipped|grabbed|'
+  r'spent|paid|payed|bought|cost|gave|sent|ordered|donated|tipped|grabbed|'
   r'purchased|dropped|blew|splurged|topped up|filled up|'
   r'wired|handed(?! me)(?: over)?|(?:shelled|forked) out|coughed up|chipped in|'
   r'(?:threw|put|chucked)(?!.*(?<!\p{L})(?:bank|savings?|account|aside)(?!\p{L}))(?=.*(?<!\p{L})(?:into|in the|towards?)(?!\p{L}))|robbed me of|'
@@ -285,7 +285,13 @@ final _earnedVerb = _re(
   // "made $200" kazançtır; "made a $200 payment", "made 20 cakes" değil.
   '(?<!\\p{L})made(?!.*$_payThing)(?=\\s+(?:(?:an?|extra|another|about|over|around|some|like)\\s+)*'
   r'(?:money|cash|profit|usd|eur|[$€₺£]|\d[\d.,]*k?\s*(?:tl|lira|usd|eur|dollars?|bucks|euros?|pounds?(?!\p{L}|\s+of)|quid)))|received|sold|sattim|sattik|'
-  r'(?:got|been|was) paid|paid me|gave me|sent me',
+  r'(?:got|been|was) paid|paid me|gave me|sent me|'
+  // "my tenant sent the rent", "müşteri 850 euro gönderdi": money that came in.
+  r'(?:tenants?|clients?|customers?|employer|buyers?)(?= .*(?<!\p{L})(?:sent(?! (?:back|me back|(?:(?:me|the|an?|his|her|their) )*(?:invoice|bill)))|transferred|wired|deposited|'
+  r'paid (?:the |his |her |their )?(?:rent|invoice|bill|deposit))(?!\p{L}))|'
+  r'(?:kiraci|musteri|alici|isveren|patron)(?:m|miz|lar|lari|si)?(?= .*(?<!\p{L})(?<!fatura |faturayi |faturasini )(?:gonderdi|yatirdi|yolladi|havale etti)(?!\p{L}))|'
+  // "a quarter of a million dollars landed".
+  r'(?:dollars|euros|pounds|bucks|quid) (?:have |has )?(?:landed|came in|arrived)',
 );
 final _cameIn = _re(
   r'yatti|geldi|aldim|yatirildi|gecti|(?:lira|dolar|euro)y?[dt][iu]|'
@@ -375,6 +381,13 @@ final _tookOnly = _re(r'aldim|aldik');
 final _priceFact = _re(
   r'butce\p{L}*|budget\p{L}*|fiyat\p{L}*|price[sd]?|costs|rate|olmus',
 );
+// "saw a couch for $900": seen, not bought. A film or a doctor is seen for
+// money.
+final _onlySeen = _re(
+  r'(?:saw|spotted|noticed|(?:was |were )?look(?:ed|ing) at|gordum|gorduk|goz attim)'
+  r'(?!.*(?<!\p{L})(?:movie|film|show|play|concert|musical|game|match|doctor|dentist|vet|therapist|'
+  r'physio|opera|ballet|exhibit\p{L}*|specialist|filmi?|mac|konser\p{L}*|tiyatro\p{L}*|oyun\p{L}*|doktor\p{L}*|disci\p{L}*)(?!\p{L}))',
+);
 final _usual = _re(
   r'averag(?:e|es|ed|ing)|typically|usually|normally|ortalama\p{L}*|genelde|genellikle',
 );
@@ -463,6 +476,7 @@ MoneyMeaning captureMoneyMeaning(
 }) {
   final f = _foldFor(raw, languageCode);
   if (_signedMoney.hasMatch(f)) return MoneyMeaning.ask;
+  if (_onlySeen.hasMatch(f) && !_paidVerb.hasMatch(f)) return MoneyMeaning.ask;
   final earned = _earnedVerb.hasMatch(f) || _moneyToMe(f);
   final paid = _paidVerb.hasMatch(f);
   if (_priceFact.hasMatch(f)) {
@@ -588,7 +602,7 @@ String captureDashAsSpace(String raw) =>
 /// Ödendiği söylenen fatura bir giderdir, bekleyen fatura değil.
 final _billPaid = _re(
   r'ode(?:dim|dik|ndi)|yatir(?:dim|dik)|kapat(?:tim|tik)|hallet(?:tim|tik)|'
-  r'paid|settled|cleared|took care of|charged',
+  r'paid|payed|settled|cleared|took care of|charged',
 );
 
 /// "settled the electricity bill", "faturayı hallettim": yapılmış iş.
@@ -597,7 +611,7 @@ bool captureBillSettled(String raw) => _billSettled.hasMatch(
 );
 final _billSettled = _re(
   r'ode(?:dim|dik|ndi)|yatir(?:dim|dik)|kapat(?:tim|tik)|hallet(?:tim|tik)|'
-  r'paid|settled|cleared|took care of|charged|sorted|handled|dealt with|'
+  r'paid|payed|settled|cleared|took care of|charged|sorted|handled|dealt with|'
   r'cancel(?:led|ed)|disputed|called|aradim|sordum|itiraz ettim',
 );
 
@@ -738,3 +752,53 @@ final _watched = _re(
   r'izle(?:dim|dik)|baktim|dinledim|watched|watching|read|about|video\p{L}*',
 );
 bool captureOnlyWatched(String raw) => _watched.hasMatch(captureFold(raw));
+
+// A payment that comes back every month or year.
+final _everyPeriod = _re(
+  r'(?<!\d )(?:aylik|yillik|haftalik)|(?:her )?(?:ayda|yilda|haftada)(?! (?:\d+|bir|iki|uc|dort|bes) (?:kez|kere|defa|gun|saat))|'
+  r'her (?:ay|yil|sene|hafta)|monthly|yearly|annual(?:ly)?|weekly|'
+  r'(?<!(?:once|twice|times|for|in|half|over|ago) )(?:a|per|each|every) (?:month|year|week)(?! ago)|for the month',
+);
+final _thisMonth = _re(r'bu ay|this month');
+final _chargedNow = _re(
+  r'kesildi|cekildi|cekti|kesti|charged|billed|auto-?renewed|auto-?pay\p{L}*',
+);
+final _renewedNow = _re(
+  r'yenilen(?:di|mis)|(?:auto-?)?renewed(?! (?:my|our|the|a|an|his|her|their) (?!.*(?:subscription|membership)))|se renovo|renove|'
+  // "telefonu yeniledim" is a new phone, "renewed my domain" one payment.
+  r'(?:uyelig|abonelig)\p{L}* (?:\p{L}+ )?yenile(?:dim|dik)',
+);
+// "Spotify üyeliğim", "gym membership": with its name before it. "oyun
+// aboneliğine 25 dolar gitti" is a payment into one.
+final _namedMembership = _re(
+  r'(?!(?:my|the|our|new|for|yeni|benim|bir|usd|eur|try|gbp|dolar|lira|euro|dollars) )\p{L}[\p{L}\d+]{2,} '
+  r'(?:subscription|membership|uyeli(?:k|gi|gim|gimiz)|aboneli(?:k|gi|gim|gimiz))',
+);
+// Comes back too, but is no subscription: a rent, a loan, a bill, the
+// shopping, a bus pass, money put aside.
+final _otherRepeats = _re(
+  r'electric\p{L}*|elektrik\p{L}*|dogalgaz\p{L}*|gas|water|su|utilit\p{L}*|registration|'
+  r'permits?|(?:id|library|bank|credit) cards?|domain\p{L}*|plates?|certificates?|sertifika\p{L}*|ruhsat\p{L}*|prescriptions?|recete\p{L}*|'
+  r'rent|kira(?:m|si|yi)?|mortgage|loan|kredi(?!\p{L}* kart)\p{L}*|instal?lments?|taksit\p{L}*|bills?|fatura\p{L}*|'
+  r'insurance|sigorta\p{L}*|kasko|groceries|grocery|shop(?:ping)?|market\p{L}*|alisveris\p{L}*|pazar|'
+  r'(?:bus|train|metro|travel|transit|day|ski|parking) (?:pass|card|ticket)|tickets?|bilet\p{L}*|akbil|abonman\p{L}*|'
+  r'birikt\p{L}*|birikim\p{L}*|sav(?:e|ed|ing|ings)|budget\p{L}*|butce\p{L}*|goal|hedef\p{L}*|limit\p{L}*|'
+  r'tuition|allowance|harclik|salary|maas\p{L}*|tax(?:es)?|vergi\p{L}*|'
+  r'passport|pasaport\p{L}*|licen[cs]e|ehliyet\p{L}*|visa(?! card)|vize\p{L}*|kimlik|warranty|garanti\p{L}*|lease|contract|sozlesme\p{L}*',
+);
+final _endedRepeat = _re(r'cancel\p{L}*|iptal\p{L}*|refund\p{L}*|iade\p{L}*');
+
+/// The words of a payment say that it comes back: "iCloud ayda 40 TL",
+/// "NYT, four dollars a month", "Spotify üyeliğim yenilendi 99 lira". Its
+/// kind is then a subscription, not one expense.
+///
+/// [bareRenewal] false: "renewed" alone, with no membership or period named,
+/// stays one payment (the quick entry, which has no subscription to offer).
+bool captureRepeats(String raw, {bool bareRenewal = true}) {
+  final f = captureFold(raw);
+  if (_otherRepeats.hasMatch(f) || _endedRepeat.hasMatch(f)) return false;
+  return _everyPeriod.hasMatch(f) ||
+      (bareRenewal && _renewedNow.hasMatch(f)) ||
+      (_thisMonth.hasMatch(f) && _chargedNow.hasMatch(f)) ||
+      (_namedMembership.hasMatch(f) && !_paidVerb.hasMatch(f));
+}
