@@ -296,6 +296,7 @@ const List<String> _kDecisionMetaNames = [
   'correction_rules',
   'meaning_consent',
   'ritual_days',
+  'own_marks',
 ];
 const List<LegacyKindEntry> _kDecisionMetaEntries = [
   LegacyKindEntry.protect(
@@ -335,6 +336,13 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
         'skipped and which questions were asked on each of the last 14 dates, '
         'and the person\'s choice to switch the ritual off; never a word of an '
         'answer',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'own_marks',
+    'which places of the phone without an owner (gratitude lines, the '
+        'mentor\'s manner) the person wrote, each with a digest; never the text',
     _scope,
   ),
   // L2-088: which start screen `/home` shows first (a device setting of the

@@ -68,6 +68,17 @@ class CaptureSentenceRows {
     };
   }
 
+  /// Ids of the captured movements of [owner] that stand.
+  Future<Set<String>> standingMovements(String owner) async {
+    final t = _db.financeTransactions;
+    final rows = _db.selectOnly(t)
+      ..addColumns([t.id])
+      ..where(
+        t.ownerRef.equals(owner) & t.deletedAt.isNull() & t.id.like('cap-%'),
+      );
+    return {for (final r in await rows.get()) ?r.read(t.id)};
+  }
+
   /// Whether a movement [id] stands, of any owner.
   Future<bool> movementStands(String id) async {
     final t = _db.financeTransactions;

@@ -12,7 +12,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -228,7 +227,7 @@ void main() {
     HttpOverrides.global = null;
     SupabaseConfig.debugOverride = null;
     PathProviderPlatform.instance = previousPaths;
-    await Hive.close();
+    await closeHiveWhenQuiet();
     EncryptionKeyManager.disableDevFallbackForTesting = false;
     HiveEncryptionService.disableDevFallbackForTesting = false;
     HiveEncryptionService.forgetCachedCipherAfterErasure();

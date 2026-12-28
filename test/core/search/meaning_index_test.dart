@@ -42,6 +42,12 @@ class _Embedder implements MeaningEmbedder {
     if (wait != null) await wait.future;
     return [for (final t in texts) localGramVector(t)];
   }
+
+  @override
+  Future<List<Float32List>> embedAll(List<String> texts) => embed(texts);
+
+  @override
+  Duration? get longestWait => null;
 }
 
 class _Failing extends _Embedder {

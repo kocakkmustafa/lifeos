@@ -16,6 +16,7 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
+import 'package:lifeos/features/brain/insight_scan_runner.dart';
 import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
@@ -120,6 +121,7 @@ Widget _harness({
         gateway ?? _gateway(enabled: false),
       ),
       brainRepositoryProvider.overrideWithValue(repo),
+      insightScanRunnerProvider.overrideWithValue(scanInsightsHere),
       semanticIndexProvider.overrideWithValue(index),
       brainEmbedderProvider.overrideWithValue(embedder),
       premiumServiceProvider.overrideWithValue(const _PremiumAll()),
@@ -290,6 +292,7 @@ void main() {
         overrides: [
           aiGatewayClientProvider.overrideWithValue(_gateway(enabled: true)),
           brainRepositoryProvider.overrideWithValue(repo),
+          insightScanRunnerProvider.overrideWithValue(scanInsightsHere),
           semanticIndexProvider.overrideWithValue(index),
           brainEmbedderProvider.overrideWithValue(_FakeEmbedder()),
           premiumServiceProvider.overrideWithValue(const _PremiumAll()),

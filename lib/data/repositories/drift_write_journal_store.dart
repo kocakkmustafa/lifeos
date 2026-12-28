@@ -160,6 +160,37 @@ class DriftWriteJournalStore {
     _db.writeJournals,
   )..where((t) => t.ownerRef.equals(ownerRef))).go();
 
+  /// Empties, like [eraseRecordTrace], the rows of [owners] that name one of
+  /// the records [theirs] picks out of those they name.
+  Future<int> eraseTracesOf(
+    Set<String> owners,
+    Future<Set<String>> Function(Set<String> recordIds) theirs,
+  ) => _db.transaction(() async {
+    final j = _db.writeJournals;
+    final q = _db.selectOnly(j)
+      ..addColumns([j.journalId, j.recordId])
+      ..where(j.ownerRef.isIn(owners) & j.recordId.equals('').not());
+    final rows = [
+      for (final r in await q.get())
+        (r.read(j.journalId)!, recordIdsOfJournal(r.read(j.recordId)!)),
+    ];
+    if (rows.isEmpty) return 0;
+    final gone = await theirs({for (final (_, ids) in rows) ...ids});
+    var emptied = 0;
+    for (final (id, ids) in rows) {
+      if (!ids.any(gone.contains)) continue;
+      emptied += await (_db.update(j)..where((t) => t.journalId.equals(id)))
+          .write(
+            WriteJournalsCompanion(
+              inverseEnc: Value(Uint8List(0)),
+              recordId: const Value(''),
+              occurredAt: const Value(0),
+            ),
+          );
+    }
+    return emptied;
+  });
+
   /// Everything, also rows that name no owner and the marks of done steps.
   /// Only for an erase after which nobody has records on this phone.
   Future<void> deleteAll() => _db.transaction(() async {

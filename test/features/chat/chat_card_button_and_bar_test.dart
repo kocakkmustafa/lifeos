@@ -11,6 +11,7 @@ import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
@@ -66,7 +67,8 @@ void main() {
     expect(find.text(l.chatFix), findsOneWidget);
     expect(
       find.textContaining(
-        l.nehirCurrencyMismatchDetail('EUR', 'USD', l.chatFix),
+        'Your text says EUR, your profile is USD; it is not saved unless the '
+        'unit is changed. Use Edit to change the amount or text.',
       ),
       findsOneWidget,
     );
@@ -77,11 +79,18 @@ void main() {
       final l = lookupAppLocalizations(locale);
       for (final text in [
         l.nehirCurrencyUnclear('[x]'),
-        l.nehirCurrencyMismatchDetail('EUR', 'USD', '[x]'),
+        // As the card builds it, not the generated call: the order of its
+        // three texts is what can go wrong.
+        NehirB(l).currencyMismatchDetail('EUR', 'USD', dugme: '[x]'),
       ]) {
         expect('[x]'.allMatches(text), hasLength(1), reason: '$locale');
         expect(text.replaceAll('[x]', ''), isNot(contains(l.nehirFix)));
       }
+      expect(
+        NehirB(l).currencyMismatchDetail('EUR', 'USD', dugme: '[x]'),
+        matches(RegExp(r'EUR.*USD.*\[x\]')),
+        reason: '$locale: the text, the profile, then the button',
+      );
     }
   });
 

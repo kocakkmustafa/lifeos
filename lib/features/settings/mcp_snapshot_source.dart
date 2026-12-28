@@ -8,7 +8,7 @@ import 'package:lifeos/core/localization/stored_locale.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
-import 'package:lifeos/features/brain/domain/insight_series_source.dart';
+import 'package:lifeos/features/brain/insight_scan_runner.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
@@ -56,9 +56,22 @@ final mcpPreviewProvider =
         // L2-175: every cell of any family is checked, before and after the
         // days are read, so one removed or added in between still counts.
         final repo = ref.read(brainRepositoryProvider);
+        final session = ref.read(brainSessionProvider);
         final before = await repo.queryCells();
         ref.invalidate(brainCrossMetricInsightsProvider);
-        final view = await ref.read(brainCrossMetricInsightsProvider.future);
+        // Listened to while it is read: without a listener a provider that
+        // has to begin again (account changed, records erased) never does,
+        // and the reader would wait for ever.
+        final reading = ref.listen(
+          brainCrossMetricInsightsProvider.future,
+          (_, _) {},
+        );
+        final BrainInsightsView view;
+        try {
+          view = await reading.read();
+        } finally {
+          reading.close();
+        }
         final cells = [...before, ...await repo.queryCells()];
         final routines = ref.read(routineRepositoryProvider);
         final excluded = await mcpPlatformHealthKinds(cells, (id) async {
@@ -79,10 +92,12 @@ final mcpPreviewProvider =
           periodDays: periodDays,
           excludedKinds: excluded,
           words: words,
-          insightsOf: (series) async => (await BrainInsightService(
-            ref.read(brainRepositoryProvider),
-            series: FixedInsightSeriesSource(series),
-          ).scanV2(series.keys.toList(), domains: view.domains)).insights,
+          insightsOf: (series) async =>
+              (await ref.read(insightScanRunnerProvider)((
+                kinds: series.keys.toList(),
+                byKindDay: series,
+                domains: view.domains,
+              ))).insights,
         );
         // Every kind the scope would hold if each had a word and a known
         // source.
@@ -101,6 +116,9 @@ final mcpPreviewProvider =
               k: ?kMcpKindArea[k] ?? mcpCategoryOfDomain(view.domains[k]),
           },
         );
+        // L2-222: the scan runs beside the screen, so the records may be
+        // erased or the account changed since they were read: no summary then.
+        session.checkCurrent();
         final kinds = ((all['metrics'] as Map?) ?? const {}).keys;
         final going = (summary['metrics'] as Map?) ?? const {};
         return (

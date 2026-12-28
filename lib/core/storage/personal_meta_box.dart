@@ -83,6 +83,8 @@ class PersonalMetaBox {
     // L2-102: which ritual slots and questions the owner had on which of the
     // last 14 dates, and the owner's off choice (never a word of an answer).
     'ritual_days',
+    // L2-225: which ownerless places of the phone the owner wrote (digests).
+    'own_marks',
   };
 
   /// Keys that belong to an account or the guest; the rest is of the device.
@@ -120,6 +122,8 @@ class PersonalMetaBox {
     // L2-102: which ritual slots and questions the owner had on which of the
     // last 14 dates, and the owner's off choice (never a word of an answer).
     'ritual_days',
+    // L2-225: which ownerless places of the phone the owner wrote (digests).
+    'own_marks',
   };
 
   static final store = OwnedBox<dynamic>(

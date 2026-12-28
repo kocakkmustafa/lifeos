@@ -16,8 +16,16 @@ abstract interface class MeaningEmbedder {
   int get dimensions;
 
   /// One unit-length vector per text, in the same order; an empty text gives
-  /// a vector of zeros.
+  /// a vector of zeros. For the text of a search, which waits for it.
   Future<List<Float32List>> embed(List<String> texts);
+
+  /// The same for all documents at once. It may take as long as it needs, but
+  /// ends by itself: a second one is not begun before.
+  Future<List<Float32List>> embedAll(List<String> texts);
+
+  /// How long the search that begins [embedAll] waits for it before it gives
+  /// the hits of the words; null: until it ends.
+  Duration? get longestWait;
 }
 
 /// Vectors made on the phone from the letters of the words, with no model
@@ -43,6 +51,12 @@ class LocalGramEmbedder implements MeaningEmbedder {
   Future<List<Float32List>> embed(List<String> texts) async => [
     for (final text in texts) localGramVector(text),
   ];
+
+  @override
+  Future<List<Float32List>> embedAll(List<String> texts) => embed(texts);
+
+  @override
+  Duration? get longestWait => null;
 }
 
 const int kLocalGramDimensions = 512;

@@ -689,6 +689,34 @@ void main() {
               key,
         ]);
       }
+      // The finance boxes too: a record there names its owner in the row or in
+      // the key, and one that names nobody stays.
+      for (final name in [
+        FinanceRepository.entriesBoxName,
+        FinanceRepository.assetsBoxName,
+        FinanceRepository.snapshotsBoxName,
+        'finance_rules',
+        financePrefsBoxName,
+      ]) {
+        final box = name == financePrefsBoxName
+            ? Hive.box<dynamic>(name)
+            : Hive.box<Map>(name);
+        await box.deleteAll([
+          for (final key in box.keys)
+            for (final owner in ['acct:user-a', 'acct:user-b', 'guest'])
+              if (owner != 'acct:$onlyOwner' &&
+                  ('$key' == '$name-$owner' ||
+                      '$key'.startsWith(
+                        FinanceOwnerEnvelope.qualifiedKey(owner, ''),
+                      )))
+                key,
+        ]);
+      }
+      // Unsent chat text of the others is a record of theirs too (L2-225).
+      await Hive.box<dynamic>('secure_settings').deleteAll([
+        for (final scope in ['user-a', 'user-b', 'guest'])
+          if (scope != onlyOwner) HiveService.chatPendingNotesKeyFor(scope),
+      ]);
       await database.customStatement(
         "DELETE FROM finance_transactions WHERE owner_ref NOT IN (?, '')",
         ['acct:$onlyOwner'],

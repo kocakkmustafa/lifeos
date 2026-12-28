@@ -191,6 +191,8 @@ void main() {
       'meaning_consent',
       // L2-102: the ritual's days (started, finished, asked) and its off switch.
       'ritual_days',
+      // L2-225: whose the ownerless places of the phone are.
+      'own_marks',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

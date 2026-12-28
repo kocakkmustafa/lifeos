@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/search/meaning_forget_debts.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -20,6 +21,7 @@ import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/usage_counting.dart' show UsageStateStore;
 import 'package:lifeos/core/services/home_widget_service.dart';
+import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
@@ -441,25 +443,31 @@ class AccountDeletionService {
   /// Runs the real owner purge (finance rows, own rows, brain cells).
   @visibleForTesting
   Future<int> purgeOwnerRecordsForTest(String ownerRef) =>
-      _purgeFinanceOwner(ownerRef);
+      BackupLifecycle.wipe(() => _purgeFinanceOwner(ownerRef));
+
+  OwnerTraces _ownerTraces(AppDatabase db) => OwnerTraces(
+    db,
+    cellKeys: (owner) =>
+        _container.read(brainStoreProvider).captureKeysOf(owner),
+  );
 
   Future<int> _purgeFinanceOwner(String ownerRef) async {
     final override = _purgeFinanceOwnerOverride;
     if (override != null) return override(ownerRef);
     final db = _container.read(appDatabaseProvider);
+    final scope = ownerRef == FinanceOwnerRefs.guest
+        ? ScopeService.guestScope
+        : ownerRef.replaceFirst('acct:', '');
+    // First: the records still tell which of the traces are this person's.
+    final traces = await _ownerTraces(db).erase(scope);
     final rows = await FinanceOwnerPurge(db).purge(ownerRef);
-    final own = await OwnedRows.deleteOf(
-      db,
-      ownerRef == FinanceOwnerRefs.guest
-          ? ScopeService.guestScope
-          : ownerRef.replaceFirst('acct:', ''),
-    );
+    final own = await OwnedRows.deleteOf(db, scope);
     final cells = await _container
         .read(brainStoreProvider)
         .purgeOwner(ownerRef);
     // Last: what the undo of those records would bring back.
     await DriftWriteJournalStore(db).deleteOwner(ownerRef);
-    return rows + own + cells;
+    return traces + rows + own + cells;
   }
 
   Future<void> _cancelNotifications() async {
@@ -512,7 +520,9 @@ class AccountDeletionService {
     if (override != null) return override(scope);
     final removed = await HiveService.clearScopeData(scope);
     // Last: a file of copies that can not be opened keeps no record alive.
-    return removed + await ResyncBackupStore.clearScope(scope);
+    final copies = await ResyncBackupStore.clearScope(scope);
+    if (await OnePerPersonBoxes.anyUnread()) throw const HiveWipeIncomplete(1);
+    return removed + copies;
   }
 
   /// LIFE-224: hesabın rıza geçmişi (olaylar + eşitleme kaydı) hesapla birlikte
@@ -587,10 +597,12 @@ class AccountDeletionService {
   /// Returns whether anybody else has records on this phone.
   Future<bool> _eraseLeftoverFiles(
     _OwnerPurgePlan plan,
-    Directory? documentsDir,
-  ) async {
+    Directory? documentsDir, {
+    required bool sharedPhone,
+  }) async {
     final support = _supportDirOverride ?? documentsDir;
-    final others = await _othersHaveData(plan);
+    // A "yes" given before the first deletion holds until the end.
+    final others = sharedPhone || await _othersHaveData(plan);
     final keepBackups =
         others ||
         await SetAsideFolders.anyUnproven(
@@ -685,10 +697,31 @@ class AccountDeletionService {
               ))) {
         return true;
       }
+      // Text said in the chat that is not saved yet is somebody's too.
+      if (HiveService.secureSettingKeys.any(
+        (k) =>
+            (k.startsWith('${HiveService.chatPendingNotesBaseKey}::') ||
+                k.startsWith(HiveService.chatRawDraftsKeyFor(''))) &&
+            !k.endsWith('::${plan.scope}'),
+      )) {
+        return true;
+      }
       final db = _container.read(appDatabaseProvider);
+      // Sentences this account told as a guest are not another person's.
+      final claimed = await _ownerTraces(db).claimedSentences(plan.scope);
+      final told = await db
+          .customSelect(
+            'SELECT "id" FROM "capture_candidates" '
+            'WHERE owner_ref NOT IN (?, ?)',
+            variables: [
+              Variable.withString(plan.financeOwnerRef),
+              Variable.withString(FinanceOwnerRefs.unclaimed),
+            ],
+          )
+          .get();
+      if (told.any((r) => !claimed.contains(r.read<String>('id')))) return true;
       for (final table in [
         ...financeRollbackTables,
-        'capture_candidates',
         'pending_capture_drafts',
         ...OwnedRows.roots.keys,
       ]) {
@@ -706,10 +739,10 @@ class AccountDeletionService {
             .get();
         if (rows.isNotEmpty) return true;
       }
-      // L2-225: for the guest also decides what names no owner.
-      if (plan.userId == null &&
-          (await FinanceOwnerPurge.boxesHoldOthers(plan.financeOwnerRef) ||
-              await OnePerPersonBoxes.holdAccounts())) {
+      // L2-225: somebody may have nothing here but old records in the boxes.
+      await OnePerPersonBoxes.open();
+      if (await FinanceOwnerPurge.boxesHoldOthers(plan.financeOwnerRef) ||
+          await OnePerPersonBoxes.holdOtherAccounts(plan.scope)) {
         return true;
       }
       final store = _container.read(brainStoreProvider);
@@ -729,8 +762,9 @@ class AccountDeletionService {
   /// current scope, so a retry after sign-out still erases only that target.
   Future<({int removed, bool rollbackPointFailed})> _purgeLocal(
     _OwnerPurgePlan plan,
-    Directory? documentsDir,
-  ) => BackupLifecycle.wipe(() async {
+    Directory? documentsDir, {
+    bool sharedPhone = false,
+  }) => BackupLifecycle.wipe(() async {
     plan.checkStillGuest(_container);
     // L2-190: the consent record goes with the records below; the deletion
     // the outside meaning service owes for it is kept and asked for after.
@@ -740,16 +774,23 @@ class AccountDeletionService {
       documentsDir: documentsDir,
       database: () => _container.read(appDatabaseProvider),
     );
-    if (plan.userId == null) await OnePerPersonBoxes.open();
+    await OnePerPersonBoxes.open();
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
-    removed += await _purgeScopeData(plan.scope);
+    removed += await OwnerTraces.erasePlaces(
+      plan.scope,
+      () => _purgeScopeData(plan.scope),
+    );
     final userId = plan.userId;
     if (userId != null) await _deleteSyncKeys(userId);
     if (userId != null && !await _purgeConsent(userId)) {
       throw StateError('consent history purge was not confirmed');
     }
     if (userId != null) await UsageStateStore.forget(userId);
-    final others = await _eraseLeftoverFiles(plan, documentsDir);
+    final others = await _eraseLeftoverFiles(
+      plan,
+      documentsDir,
+      sharedPhone: sharedPhone,
+    );
     if (userId == null && !others) await _eraseGuestTraces();
     final failed = await _dropStaleRollbackPoint(documentsDir);
     return (removed: removed, rollbackPointFailed: failed);
@@ -975,7 +1016,7 @@ class AccountDeletionService {
     // reminders are scheduled again when the scope follows the sign-out
     // (account_rows_follow rehydrates them).
     await _clearOutsideApp();
-    final purged = await _purgeLocal(plan, documentsDir);
+    final purged = await _purgeLocal(plan, documentsDir, sharedPhone: true);
     try {
       await _setWipeMarker(_wipeMarkerCompleted);
     } catch (_) {

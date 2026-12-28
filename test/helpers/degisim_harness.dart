@@ -11,6 +11,7 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/insight_scan_runner.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
@@ -73,7 +74,10 @@ Widget degisimKabugu({
 }) {
   SharedPreferences.setMockInitialValues({});
   return ProviderScope(
-    overrides: [brainRepositoryProvider.overrideWithValue(repo)],
+    overrides: [
+      brainRepositoryProvider.overrideWithValue(repo),
+      insightScanRunnerProvider.overrideWithValue(scanInsightsHere),
+    ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(brightness: parlaklik),

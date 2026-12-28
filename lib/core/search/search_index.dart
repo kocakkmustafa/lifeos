@@ -464,7 +464,7 @@ class SearchIndex implements PrivateDataResource {
   /// [words] with the records close in meaning after them. Every wait may
   /// see a drop, a wipe or another account ([stale]): then nothing of before
   /// comes out. The meaning part thrown away in between ([deleteMeaning]),
-  /// or failing, leaves the hits of the words.
+  /// failing, or not made yet leaves the hits of the words.
   Future<List<SearchHit>> _withMeaning(
     MeaningIndex meaning,
     List<SearchHit> words,
@@ -476,9 +476,9 @@ class SearchIndex implements PrivateDataResource {
     final built = _key!;
     try {
       if (!meaning.isCurrent(built)) {
-        final epoch = meaning.epoch;
-        final version = meaning.wantedVersion;
-        final vectors = await meaning.embedContent({
+        // One is on its way: the words at once, no second one.
+        if (meaning.building) return words;
+        await meaning.build(built, {
           for (final r in _db!.select(
             'SELECT ref, body FROM search_docs WHERE owner = ? '
             'AND sensitive & ? = 0',
@@ -487,11 +487,8 @@ class SearchIndex implements PrivateDataResource {
             r['ref'] as String: r['body'] as String,
         });
         if (stale() || _key != built) return const <SearchHit>[];
-        // Thrown away, or another model, while they were made.
-        if (meaning.epoch != epoch || meaning.wantedVersion != version) {
-          return words;
-        }
-        meaning.install(built, vectors);
+        // Not made yet, failed, thrown away, or of another model.
+        if (!meaning.isCurrent(built)) return words;
       }
       final said = await meaning.queryVector(query.text);
       if (stale() || _key != built) return const <SearchHit>[];
