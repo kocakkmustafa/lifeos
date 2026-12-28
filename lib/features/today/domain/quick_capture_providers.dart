@@ -38,6 +38,9 @@ import 'package:lifeos/data/repositories/write/health_day_writes.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/today/domain/saved_day_entry_change.dart';
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
+import 'package:lifeos/features/today/domain/saved_mood_change.dart';
+import 'package:lifeos/shared/widgets/story_history_screen.dart'
+    show storyHistoryNow;
 
 /// v2 L3 — apply-service'in PROD kablolaması: sink'ler, kullanıcının zaten
 /// gördüğü yüzeylerin gerçek notifier'larına bağlanır (Today-Hive finans +
@@ -396,6 +399,21 @@ final savedDayEntryChangeProvider = Provider<SavedDayEntryChange>(
     ref.watch(captureRecordEraserProvider),
     HealthDayWrites(ref.watch(appDatabaseProvider)),
     ref.watch(captureSentencesProvider),
+  ),
+);
+
+/// L2-080: corrects or deletes the saved mood of a day from the list of moods.
+final savedMoodChangeProvider = Provider<SavedMoodChange>(
+  (ref) => SavedMoodChange(
+    ref.watch(captureSentencesProvider),
+    storyOffered: () => storyHistoryNow(activeOwner: () => '') != null,
+    changed: () {
+      // An undo may come after the screens of the change are gone.
+      if (!ref.mounted) return;
+      ref.invalidate(moodTodayProvider);
+      ref.invalidate(moodHistoryProvider);
+      ref.read(appRefreshProvider.notifier).bump();
+    },
   ),
 );
 

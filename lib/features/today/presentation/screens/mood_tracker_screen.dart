@@ -9,11 +9,13 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
+import 'package:lifeos/features/today/presentation/screens/mood_list_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold.dart';
 import 'package:lifeos/features/today/presentation/widgets/mood_recent_notes.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
-import 'package:lifeos/shared/design/life_kit.dart' show kLifeTouchTarget;
+import 'package:lifeos/shared/design/life_kit.dart'
+    show LifeRow, kLifeTouchTarget;
 import 'package:lifeos/shared/design/tokens.dart';
 
 class MoodTrackerScreen extends StatefulWidget {
@@ -530,6 +532,39 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
     );
   }
 
+  /// L2-080: today's mood was corrected, deleted or brought back in the list
+  /// of moods. The form shows what stands now; a draft is never replaced.
+  @override
+  void didUpdateWidget(_MoodTrackerBody old) {
+    super.didUpdateWidget(old);
+    final now = widget.todayState;
+    if (!_initialLoadComplete ||
+        now.isLoading ||
+        now.hasError ||
+        !now.hasValue ||
+        identical(now.value, old.todayState.value) ||
+        _saving ||
+        _editRevision != _savedRevision ||
+        ref.read(appDayProvider) != _formDay) {
+      return;
+    }
+    final entry = now.value;
+    void show(TextEditingController c, String text) {
+      if (c.text.trim() != text) c.text = text;
+    }
+
+    show(_journalController, entry?.note ?? '');
+    show(_gratitudeController, entry?.gratitude ?? '');
+    _anxietyLevel = entry?.anxiety;
+    if (!_saved) return;
+    final mood = entry?.mood ?? 0;
+    if (mood == 0) {
+      _saved = false; // what the button calls saved is gone
+    } else {
+      _selectedMood = mood.clamp(1, 5);
+    }
+  }
+
   @override
   void dispose() {
     _gratitudeController.dispose();
@@ -1039,6 +1074,18 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
               );
             },
           ),
+          // L2-080: every saved mood opens from its list.
+          if (historyAsync.value?.any((e) => e.mood > 0) ?? false) ...[
+            const SizedBox(height: 8),
+            LifeRow(
+              key: const ValueKey('mood-list-open'),
+              title: l10n.routinesTodaySeeAll,
+              divider: false,
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => const MoodListScreen()),
+              ),
+            ),
+          ],
         ],
       ),
     );

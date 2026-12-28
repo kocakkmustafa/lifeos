@@ -227,8 +227,8 @@ class _TxActions extends ConsumerWidget {
         ].join(' · '),
         value: tx.amount,
         unit: symbol,
-        correct: (v) => change.correct(tx.id, v),
-        delete: () => change.delete(tx.id),
+        correct: (v) => change.correct(tx.id, v, shown: tx.amount),
+        delete: () => change.delete(tx.id, shown: tx.amount),
       ),
       choice,
     );
@@ -284,6 +284,12 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
       }
     }
     final month = date ?? DateTime.now();
+    String owner() => FinanceOwnerRefs.forScope(ScopeService.currentScope());
+    // What a story saved is changed in the story's own history while that is
+    // offered; in a build without it, like every other movement.
+    final inHistory =
+        storyRecordIdOfTx(tx.id) != null &&
+        storyHistoryNow(activeOwner: owner) != null;
     return LifeScreenScaffold(
       title: s.finTxDetailTitle,
       showBack: true,
@@ -323,17 +329,13 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
           // L2-063: the sentence this record was saved from, when it was.
           StoryOriginLine(
             recordId: storyRecordIdOfTx(tx.id),
-            ownerRefNow: () =>
-                FinanceOwnerRefs.forScope(ScopeService.currentScope()),
+            ownerRefNow: owner,
           ),
           // L2-080: correct, delete and undo what the story saved.
-          if (storyRecordIdOfTx(tx.id) != null)
-            StoryHistoryEntry(
-              activeOwner: () =>
-                  FinanceOwnerRefs.forScope(ScopeService.currentScope()),
-            ),
-          // L2-080: every other saved expense or income, without a switch.
-          if (SavedMoneyChange.covers(tx.id, tx.type))
+          if (inHistory) StoryHistoryEntry(activeOwner: owner),
+          // L2-080: every other saved expense or income, without a switch;
+          // an imported row is not among them.
+          if (!inHistory && SavedMoneyChange.covers(tx.id, tx.type))
             _TxActions(tx: tx, symbol: symbol),
           if (budget != null) ...[
             FinSection(s.finBudgetImpact),

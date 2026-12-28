@@ -21,12 +21,6 @@ import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/features/brain/story_day_cells.dart'
     show kStoryEntrySource;
 
-/// The cell's data key naming the source row it was written from.
-const kMoodSourceRef = 'sourceRef';
-
-/// The cell's data key naming the chat's record it was written as.
-const kMoodSaidRecord = 'story_record';
-
 class GateMoodEntryPort implements MoodEntryPort, MoodSettler {
   /// [embedder]: what [brainEmbedderProvider] gives, that is none today.
   GateMoodEntryPort({

@@ -19,6 +19,7 @@ class SavedRecordActions {
     this.said,
     this.value,
     this.unit = '',
+    this.choices,
     this.correct,
     this.text,
     this.correctText,
@@ -34,6 +35,10 @@ class SavedRecordActions {
   /// The number that can be corrected, in [unit].
   final double? value;
   final String unit;
+
+  /// The names of the values 1, 2, 3… of a kind that knows no other number:
+  /// one of them is picked, nothing is typed.
+  final List<String>? choices;
 
   /// Null: this kind has no number to correct.
   final Future<RecordChangeAnswer> Function(double value)? correct;
@@ -111,7 +116,9 @@ Future<bool> changeSavedRecord(
     case SavedRecordChoice.correct:
       final n = await showDialog<double>(
         context: context,
-        builder: (_) => _NumberDialog(record: record),
+        builder: (_) => record.choices == null
+            ? _NumberDialog(record: record)
+            : _ChoiceDialog(record: record),
       );
       if (n == null || n == record.value) return false;
       run = () => record.correct!(n);
@@ -194,6 +201,26 @@ void _tell(
         duration: undoBarTime(messenger.context),
       ),
     );
+}
+
+class _ChoiceDialog extends StatelessWidget {
+  const _ChoiceDialog({required this.record});
+  final SavedRecordActions record;
+
+  @override
+  Widget build(BuildContext context) => SimpleDialog(
+    title: Text(AppLocalizations.of(context)!.storyHistoryCorrect),
+    children: [
+      for (final (i, name) in record.choices!.indexed)
+        ListTile(
+          key: ValueKey('saved_record_choice_${i + 1}'),
+          title: Text(name),
+          selected: record.value == i + 1,
+          trailing: record.value == i + 1 ? const Icon(Icons.check) : null,
+          onTap: () => Navigator.of(context).pop(i + 1.0),
+        ),
+    ],
+  );
 }
 
 class _NumberDialog extends StatefulWidget {

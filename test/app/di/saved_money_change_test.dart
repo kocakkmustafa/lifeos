@@ -6,7 +6,10 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -14,12 +17,15 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
+import 'package:lifeos/shared/widgets/story_origin_line.dart'
+    show StoryHistoryIndexes;
 
 import 'story_binding_harness.dart';
 
@@ -164,6 +170,18 @@ void main() {
     await expectAll([95], 95);
   });
 
+  test('a record changed since it was shown is left as it is', () async {
+    await tell('markete 85 lira verdim');
+    final id = (await movements()).single.id;
+    await change().correct(id, 90, shown: 85);
+    expect(
+      (await change().correct(id, 95, shown: 85)).change,
+      RecordChange.notDone,
+    );
+    expect((await change().delete(id, shown: 85)).change, RecordChange.notDone);
+    await expectAll([90], 90);
+  });
+
   test('no number, zero or less: nothing is written', () async {
     await tell('markete 85 lira verdim');
     final id = (await movements()).single.id;
@@ -225,11 +243,121 @@ void main() {
     await expectAll([95], 95);
   });
 
-  test('story, imported and other movements are not covered', () {
+  for (final user in [null, 'user-a']) {
+    group(
+      'told in a story while it was on, ${user == null ? 'guest' : 'account'}',
+      () {
+        setUp(() => ScopeService.setCurrentUserId(user));
+
+        Future<Map<String, Object?>> origins() async => {
+          for (final MapEntry(:key, :value)
+              in (await StoryHistoryIndexes.current!.entriesOf(
+                currentCaptureOwnerRef(),
+              )).entries)
+            key: value.toJson(),
+        };
+
+        /// Two sentences, each saved as one movement of [_day].
+        Future<void> story() async {
+          final kinds = StoryKinds.forTest([ExpenseKind()]);
+          final owner = currentCaptureOwnerRef();
+          for (final n in [85, 40]) {
+            final item = h
+                .items(
+                  kinds,
+                  'markete $n dolar verdim',
+                  id: 'in-$n',
+                  profileCurrency: 'USD',
+                  ownerRef: owner,
+                )
+                .single;
+            final saved = await h
+                .commit(kinds)
+                .choose(item, ownerRefNow: owner, now: h.now);
+            expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+          }
+          // What the finance screens do when they read next.
+          await c.read(financeStoryExpenseProvider).settlePending(owner);
+          await expectAll([40, 85], 125);
+          expect(await origins(), hasLength(2));
+        }
+
+        test('corrected in place, what was said stays, taken back', () async {
+          await story();
+          final (before, told) = ((await movements()).last, await origins());
+          expect(before.id, startsWith('stx-'));
+          final r = await change().correct(before.id, 90);
+          expect(r.change, RecordChange.done);
+          await expectAll([40, 90], 130);
+          expect(await origins(), told);
+          expect((await movements()).last.note, before.note);
+          expect(await r.undo!(), RecordChange.done);
+          await expectAll([40, 85], 125);
+        });
+
+        test('deleted with its own sentence only, both back', () async {
+          await story();
+          final (before, told) = ((await movements()).last, await origins());
+          final r = await change().delete(before.id);
+          expect(r.change, RecordChange.done);
+          await expectAll([40], 40);
+          expect(
+            [for (final o in (await origins()).values) (o! as Map)['story']],
+            ['markete 40 dolar verdim'],
+          );
+          expect(await r.undo!(), RecordChange.done);
+          await expectAll([40, 85], 125);
+          expect((await movements()).last.note, before.note);
+          expect(await origins(), told);
+        });
+
+        test('cut after the delete: the sentence goes later', () async {
+          await story();
+          final id = (await movements()).last.id;
+          await FinanceBridgeJournal().markFollow(
+            FinanceFollowMark(id: id, day: _day, inList: true, inBrain: true),
+            FinanceOwner.capture(),
+          );
+          await (h.db.update(h.db.financeTransactions)
+                ..where((t) => t.id.equals(id)))
+              .write(FinanceTransactionsCompanion(deletedAt: Value(h.now)));
+          expect(await origins(), hasLength(2));
+          await change().finishPending();
+          await expectAll([40], 40);
+          expect(await origins(), hasLength(1));
+        });
+      },
+    );
+  }
+
+  test('an imported row is neither corrected nor deleted', () async {
+    for (final id in ['imp-x-1', 'imr-x-1']) {
+      await h.db
+          .into(h.db.financeTransactions)
+          .insert(
+            FinanceTransactionsCompanion.insert(
+              id: id,
+              ownerRef: Value(currentCaptureOwnerRef()),
+              date: _key,
+              type: 'expense',
+              amount: 85,
+              category: 'general',
+              createdAt: h.now,
+              updatedAt: h.now,
+            ),
+          );
+      expect((await change().correct(id, 90)).change, RecordChange.notDone);
+      expect((await change().delete(id)).change, RecordChange.notDone);
+    }
+    expect([for (final t in await movements()) t.amount], [85, 85]);
+  });
+
+  test('imported and other movements are not covered', () {
     expect(SavedMoneyChange.covers('a', 'expense'), isTrue);
     expect(SavedMoneyChange.covers('a', 'income'), isTrue);
+    expect(SavedMoneyChange.covers('stx-2026-12-24:k', 'expense'), isTrue);
     expect(SavedMoneyChange.covers('a', 'savings'), isFalse);
-    expect(SavedMoneyChange.covers('stx-2026-12-24:k', 'expense'), isFalse);
     expect(SavedMoneyChange.covers('imp-x-1', 'expense'), isFalse);
+    expect(SavedMoneyChange.covers('imr-x-1', 'expense'), isFalse);
   });
 }

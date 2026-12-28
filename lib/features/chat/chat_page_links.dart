@@ -7,12 +7,7 @@ extension _ChatLinks on _ChatPageState {
   /// [words]: what the person said about the record. [kind]: known already;
   /// otherwise it is read from the words, or from the record they name. The
   /// answer never waits for a store: such a button follows it.
-  void _addLinked(
-    String answer,
-    String words, {
-    EditKind? kind,
-    bool delete = false,
-  }) {
+  void _addLinked(String answer, String words, {EditKind? kind}) {
     final kinds = (kind == null ? editKindsOf(words) : {kind}).difference({
       EditKind.any,
       EditKind.multi,
@@ -24,10 +19,7 @@ extension _ChatLinks on _ChatPageState {
       linkWords: words,
       links: [
         for (final k in kinds)
-          // A mood has a form of today only, and nothing there deletes it.
-          if (savedRecordList(context, k) != null &&
-              (k != EditKind.mood || !delete && !_recordWords(words).elsewhere))
-            k,
+          if (savedRecordList(context, k) != null) k,
         if (money) EditKind.expense,
       ],
     );
