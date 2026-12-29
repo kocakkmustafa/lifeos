@@ -335,34 +335,34 @@ class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
       );
       if (yes != true) return;
       final result = await deletes.delete(hit, owner: owner);
-      messenger.showSnackBar(
+      // A refused undo is offered again with its answer. The view may be gone
+      // by then: nothing here reads it.
+      void say(String words, {required bool offer}) => messenger.showSnackBar(
         SnackBar(
           // One with an action would stay until it is touched.
           persist: false,
           duration: const Duration(seconds: 6),
-          action: result != FoundDeleteResult.deleted || !deletes.undoable(hit)
+          action: !offer || !deletes.undoable(hit)
               ? null
               : SnackBarAction(
                   label: l10n.stripUndo,
                   onPressed: () async {
                     final back = await deletes.undo(hit, owner: owner);
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          back ? l10n.stripUndone : l10n.storyHistoryNotDone,
-                        ),
-                      ),
+                    say(
+                      back ? l10n.stripUndone : l10n.storyHistoryNotDone,
+                      offer: !back,
                     );
                   },
                 ),
-          content: Text(switch (result) {
-            FoundDeleteResult.deleted => l10n.chatDeletedOk,
-            FoundDeleteResult.gone => l10n.searchRecordGone,
-            FoundDeleteResult.unfinished => l10n.chatEraseUnfinished,
-            FoundDeleteResult.notDone => l10n.storyHistoryNotDone,
-          }),
+          content: Text(words),
         ),
       );
+      say(switch (result) {
+        FoundDeleteResult.deleted => l10n.chatDeletedOk,
+        FoundDeleteResult.gone => l10n.searchRecordGone,
+        FoundDeleteResult.unfinished => l10n.chatEraseUnfinished,
+        FoundDeleteResult.notDone => l10n.storyHistoryNotDone,
+      }, offer: result == FoundDeleteResult.deleted);
       // Back to the hits, which are asked again.
       if (result == FoundDeleteResult.deleted &&
           (route?.isCurrent ?? false) &&

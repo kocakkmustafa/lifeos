@@ -376,6 +376,17 @@ void main() {
       expect(deletes.undone, [('table:subscriptions:s-1', 'acct:a')]);
       deletes.undone.clear();
       expect(find.text('Geri alındı'), back ? findsOneWidget : findsNothing);
+      // Refused: offered again, and a tap asks again.
+      expect(find.text('Geri al'), back ? findsNothing : findsOneWidget);
+      if (!back) {
+        deletes.back = true;
+        await tester.tap(find.text('Geri al'));
+        await settle(tester);
+        expect(deletes.undone, hasLength(1));
+        deletes.undone.clear();
+        expect(find.text('Geri alındı'), findsOneWidget);
+        expect(find.text('Geri al'), findsNothing);
+      }
       ScaffoldMessenger.of(
         tester.element(find.byType(Scaffold).first),
       ).clearSnackBars();

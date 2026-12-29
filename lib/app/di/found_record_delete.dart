@@ -141,17 +141,19 @@ class FoundRecordDelete {
   /// Takes back the delete of [hit] by [owner]: the session, its words and
   /// the course that went with it (a course: all its sessions) stand again.
   /// False when it is no longer that owner's turn, it was changed since, its
-  /// course is gone, or a course of that name was made since.
+  /// course is gone, or a course of that name was made since. A refused undo
+  /// stays and can be asked again; one that ran cannot.
   Future<bool> undo(SearchHit hit, {required String owner}) =>
       AccountSwitchBarrier.hold(() async {
+        // Taken before the first wait, so that it never runs twice.
         final was = _undo.remove(hit.ref);
         final gate = JournaledWriters.current;
-        if (was == null ||
-            gate == null ||
-            RecordErasureHook.currentOwnerRef() != owner) {
-          return false;
-        }
+        if (was == null) return false;
+        var back = false;
         try {
+          if (gate == null || RecordErasureHook.currentOwnerRef() != owner) {
+            return false;
+          }
           final study = StudyStoryWrites(_ref.read(appDatabaseProvider));
           final now = OwnerAtWrite.now();
           if (was.course case final String name) {
@@ -165,11 +167,13 @@ class FoundRecordDelete {
             // A session does not come back under a course deleted since.
             return false;
           }
-          return (await gate.undo(was.journalId, ownerRef: owner)).ok;
+          back = (await gate.undo(was.journalId, ownerRef: owner)).ok;
+          return back;
         } catch (e) {
           debugPrint('found_record_undo: ${e.runtimeType}');
           return false;
         } finally {
+          if (!back) _undo.putIfAbsent(hit.ref, () => was);
           _refreshLists();
         }
       });
@@ -861,6 +865,15 @@ class FoundRecordDelete {
           // A course the app made goes with its first or last session, unless
           // the person keeps something else on it (L2-094).
           final made = await writes.courseGoingWith(owner, id);
+          // Two courses of one name stood already: the undo restores just
+          // that, as for a deleted course.
+          final twin =
+              made != null &&
+              (await writes.activeCourses(owner)).any(
+                (c) =>
+                    c.id != made.id &&
+                    studyNameKey(c.name) == studyNameKey(made.name),
+              );
           final stood = await writes.courseStandsOf(owner, id);
           final r = await (made == null
               ? writes.removeSession(w(id), now: now)
@@ -868,8 +881,8 @@ class FoundRecordDelete {
           if (r.journalId case final String journalId when r.ok) {
             _undo['table:$table:$id'] = (
               journalId: journalId,
-              log: id,
-              course: made?.name,
+              log: twin ? null : id,
+              course: twin ? null : made?.name,
               stood: stood,
             );
           }
