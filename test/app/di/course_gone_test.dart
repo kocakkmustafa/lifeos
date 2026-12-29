@@ -195,6 +195,69 @@ void main() {
     expect(await all(), before);
   });
 
+  for (final which in ['first', 'last']) {
+    test('the $which session takes its course, a second of the name stood '
+        'before: the undo brings both back', () async {
+      ScopeService.setCurrentUserId('user-a');
+      await logs().logStudy(
+        minutes: 45,
+        courseName: 'Algebra',
+        createCourseIfMissing: true,
+      );
+      final made = (await today()).single;
+      if (which == 'last') {
+        await logs().logStudy(minutes: 30, courseId: made.courseId);
+      }
+      await course('algebra ');
+      Future<void> gone(String id) async => expect(
+        await deletes().delete(
+          await open('table:study_daily_logs:$id'),
+          owner: owner(),
+        ),
+        FoundDeleteResult.deleted,
+      );
+      var last = made;
+      if (which == 'last') {
+        last = (await today()).firstWhere((l) => l.id != made.id);
+        await gone(made.id);
+      }
+      final before = await all();
+      final hit = await open('table:study_daily_logs:${last.id}');
+      await gone(last.id);
+      expect(await repo().getCourses(), hasLength(1));
+      expect(await deletes().undo(hit, owner: owner()), isTrue);
+      expect(await all(), before);
+      expect(await repo().getCourses(), hasLength(2));
+    });
+  }
+
+  test('a refused undo is offered again and runs once', () async {
+    ScopeService.setCurrentUserId('user-a');
+    await logs().logStudy(
+      minutes: 45,
+      courseName: 'Algebra',
+      createCourseIfMissing: true,
+    );
+    final log = (await today()).single;
+    final before = await all();
+    final hit = await open('table:study_daily_logs:${log.id}');
+    await deletes().delete(hit, owner: owner());
+    final since = await course('algebra');
+    expect(await deletes().undo(hit, owner: owner()), isFalse);
+    expect(deletes().undoable(hit), isTrue);
+    expect(await today(), isEmpty);
+    // Another owner's turn: nothing runs, the offer stays for the first.
+    final first = owner();
+    ScopeService.setCurrentUserId('user-b');
+    expect(await deletes().undo(hit, owner: first), isFalse);
+    ScopeService.setCurrentUserId('user-a');
+    await repo().softDeleteCourse(since);
+    expect(await deletes().undo(hit, owner: owner()), isTrue);
+    expect((await all()).containsAll(before), isTrue);
+    expect(deletes().undoable(hit), isFalse);
+    expect(await deletes().undo(hit, owner: owner()), isFalse);
+  });
+
   test('the weekly review does not count the goal of a course that is '
       'gone', () async {
     ScopeService.setCurrentUserId('user-a');
