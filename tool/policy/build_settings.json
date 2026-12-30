@@ -17,6 +17,7 @@
     "closed_test": "release build for testers only",
     "store": "release build that may reach the public store, also when testers get it first"
   },
+  "forms": "\"form\" is what a value must look like; \"store_form\" replaces it for the store channel.",
   "channel_marker": "BUILD_ENV",
   "entry_point": "lib/main.dart",
   "defines": {
@@ -33,9 +34,9 @@
     },
     "SUPABASE_ANON_KEY": {
       "type": "text", "read_as": "supabaseAnonKey", "file": "lib/config/supabase_config.dart", "routes": [],
-      "form": "supabase_public_key",
+      "form": "supabase_public_key", "store_form": "supabase_publishable_key",
       "debug": "any", "smoke": "empty-or-missing", "closed_test": "set", "store": "set",
-      "why": "Public key only; a service or secret key is refused in every channel."
+      "why": "Public key only; a service or secret key is refused in every channel. The store build takes only the new kind (sb_publishable_)."
     },
     "SENTRY_DSN": {
       "type": "text", "read_as": "_kSentryDsn", "file": "lib/main.dart", "routes": [],

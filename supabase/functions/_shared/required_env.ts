@@ -13,6 +13,10 @@
 // Optional names (the function is complete, and closed on that point, without
 // them) are in functions/README.md, "Environment variables".
 import {
+  LEGACY_PUBLISHABLE_NAME,
+  publishableKeyOr,
+} from "./publishable_key.ts";
+import {
   type FunctionName,
   lacksServiceKey,
   LEGACY_KEY_NAME,
@@ -68,14 +72,19 @@ export const REQUIRED_ENV = {
 
 type Handler = (req: Request) => Response | Promise<Response>;
 
-/** Names without a value; the service key counts under its legacy name. */
+/** Names without a value; a key of either kind counts under its legacy name. */
 export function missingEnv<F extends FunctionName>(
   fn: F,
   route: keyof (typeof REQUIRED_ENV)[F] & string,
   env: EnvLike = Deno.env,
 ): string[] {
   const routes: Record<string, readonly string[]> = REQUIRED_ENV[fn];
-  const missing = routes[route].filter((name) => !env.get(name)?.trim());
+  const missing = routes[route].filter((name) => {
+    const value = env.get(name);
+    return !(name === LEGACY_PUBLISHABLE_NAME
+      ? publishableKeyOr(fn, value, env)
+      : value)?.trim();
+  });
   if (lacksServiceKey(fn, env)) missing.push(LEGACY_KEY_NAME);
   return missing;
 }
