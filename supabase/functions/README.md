@@ -51,8 +51,8 @@ internal `pro` entitlement tier; `free` and legacy `plus` remain unchanged.
 | `lifeos.premium.yearly` | pro | yearly |
 
 Prices are managed by the stores and displayed from their product metadata.
-The approved USD prices are 9.99 monthly and 79.99 yearly, with no new trial
-or offer. A source catalogue change does not create or activate store products,
+The approved USD price of Premium for 2.0 is 5 monthly, with no yearly plan
+and no new trial or offer. A source catalogue change does not create or activate store products,
 deploy these functions, or prove purchase/restore readiness.
 
 The server also preserves these five **historical recognition mappings** for
