@@ -340,10 +340,10 @@ String aiSourceValue(
   BuildContext context,
   AiAction a,
   SourceGap g, {
-  DateTime? day,
+  required DateTime day,
 }) {
   if (g.field == SourceField.day) {
-    final d = DateTime.tryParse(a.date) ?? day ?? DateTime.now();
+    final d = DateTime.tryParse(a.date) ?? day;
     return DateFormat.yMMMEd(
       Localizations.localeOf(context).toLanguageTag(),
     ).format(d);

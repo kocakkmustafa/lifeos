@@ -67,4 +67,38 @@ void main() {
 
     expect(value, DateFormat.yMMMEd('en').format(cardClock));
   });
+
+  testWidgets('the sheet asks to confirm the day the row is saved on', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      app(
+        AiConfirmationSheet(
+          result: const AiParseResult(
+            confidence: .9,
+            actions: [
+              AiAction(type: 'health_log', date: '', data: {'water_ml': 500}),
+            ],
+          ),
+          source: AiAnswerSource(
+            text: 'yesterday I drank 500 ml water',
+            reference: cardClock,
+            now: cardClock,
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(
+      find.text(
+        l10n.aiSourceConfirm(
+          l10n.aiSourceFieldDay,
+          DateFormat.yMMMEd('en').format(cardClock),
+        ),
+      ),
+      findsOne,
+    );
+  });
 }
