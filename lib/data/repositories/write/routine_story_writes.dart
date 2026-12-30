@@ -13,6 +13,7 @@ library;
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
@@ -359,13 +360,15 @@ class RoutineStoryWrites {
     body: () async {
       final row = await standingRoutine(w.owner, routineId);
       if (row == null) throw const _Refused(kRoutineGone);
-      final key = keyOf(name);
-      if (key != keyOf(row.name)) {
-        for (final r in await activeRoutines(w.owner)) {
-          if (r.id != routineId && keyOf(r.name) == key) {
-            throw _Refused(kRoutineExists, r.id);
-          }
-        }
+      final others = [
+        for (final r in await activeRoutines(w.owner))
+          if (r.id != routineId) r,
+      ];
+      if (renameMeets(name, row.name, [
+        for (final r in others) r.name,
+      ], keyOf)) {
+        final twin = namedBy(others, name, nameOf: (r) => r.name, key: keyOf);
+        throw _Refused(kRoutineExists, twin.first.id);
       }
       final was = RoutineForm.of(row);
       final newDays = days == null || _sameDays(days, was.days) ? null : days;

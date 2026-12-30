@@ -6,6 +6,7 @@
 /// never created. The same plan twice is refused.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/application/story/kinds/tracker_kind.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
@@ -152,12 +153,24 @@ RegExp _nameIn(String title, {required bool turkish}) {
   // A name counts as a longer one only where EVERY place of it is inside
   // that one ("reading" in "reading list"); two separate names are not
   // chosen between.
-  final outer = [
+  final all = [
     for (final (i, f) in found.indexed)
       if (!f.$2.every((m) => covered(m, i)))
         (f.$1, f.$2.first.start, f.$2.first.end),
   ];
-  final names = {for (final f in outer) trackerNameKey(f.$1.title)};
+  // Of two names at one place, the one spelled as the words are.
+  int rank((KnownTracker, int, int) f, int start) {
+    final title = f.$1.title.trim(), end = start + title.length;
+    return end > head.length
+        ? 2
+        : spellingRank(head.substring(start, end), title);
+  }
+
+  final outer = [
+    for (final f in all)
+      if (!all.any((o) => o.$2 == f.$2 && rank(o, o.$2) < rank(f, f.$2))) f,
+  ];
+  final names = {for (final f in outer) spelledKey(f.$1.title)};
   if (outer.isEmpty) return (hit: null, start: -1, end: -1, twoWays: false);
   final best = outer.first;
   final twoWays = names.length > 1;
@@ -258,11 +271,12 @@ List<KnownPlan>? _plans(PlanStoryPort? port, String ownerRef) {
 /// The one active record of [known] with the name [name]; null when none
 /// or more than one.
 KnownTracker? categoryNamed(List<KnownTracker> known, String name) {
-  final key = trackerNameKey(name);
-  final hits = [
-    for (final k in known)
-      if (!k.archived && trackerNameKey(k.title) == key) k,
-  ];
+  final hits = namedBy(
+    known.where((k) => !k.archived),
+    name,
+    nameOf: (k) => k.title,
+    key: trackerNameKey,
+  );
   return hits.length == 1 ? hits.single : null;
 }
 
