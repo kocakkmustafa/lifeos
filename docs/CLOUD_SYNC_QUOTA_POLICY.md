@@ -18,6 +18,14 @@ No client and no job role reads or writes the count or the setting.
 ## 2. The one setting
 `ops_private.encrypted_sync_quota` has one row: `enforce`, `max_records`, `max_bytes`, `max_record_bytes`. A change holds for the next write, without a new app. No row means switched off: a fault here must not stop the sync. The migration creates the row with `enforce` false and starting values for the numbers.
 
+| Number | Per | Value | Set by |
+|---|---|---|---|
+| `max_records` | account | 500,000 | `20261230100000_encrypted_sync_record_limit.sql` (200,000 before) |
+| `max_bytes` | account | 268,435,456 (256 MB) | `20261224840000_encrypted_sync_usage_quota.sql` |
+| `max_record_bytes` | record | 262,144 (256 KB) | `20261224840000_encrypted_sync_usage_quota.sql` |
+
+The app holds none of these numbers; it acts on the answer of the server (part 4).
+
 ## 3. What is refused when it is on
 Only a write that makes the account larger, when the account is then above a limit, or when that one record grows above the limit of a record.
 
@@ -43,4 +51,4 @@ What makes room is a category removed for good in the Archive Center: its rows l
 - Only the owner of the database can call it. The daily job is a separate step and starts switched off.
 
 ## 6. Checked and not checked
-Checked on a local, throwaway PostgreSQL with invented rows (`tool/tests/test_encrypted_sync_usage_quota.py`) and in the app (`test/core/sync/sync_quota_run_test.dart`): counting after changes, deletions and broken writes; two devices at the edge; a limit lowered below the use; the way back (`supabase/rollbacks/20261224840000_encrypted_sync_usage_quota.sql`). These checks use invented rows; they say nothing about load.
+Checked on a local, throwaway PostgreSQL with invented rows (`tool/tests/test_encrypted_sync_usage_quota.py`) and in the app (`test/core/sync/sync_quota_run_test.dart`): counting after changes, deletions and broken writes; two devices at the edge; a limit lowered below the use; the way back (`supabase/rollbacks/20261224840000_encrypted_sync_usage_quota.sql`); the raised number of records at its edge, and its way back. These checks use invented rows; they say nothing about load.
