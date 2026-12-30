@@ -25,6 +25,22 @@ void main() {
     await fixture.delete(recursive: true);
   });
 
+  // A save writes to disk in several steps (the first one opens a box), so no
+  // fixed wait is long enough on a busy machine: the test waits for the save
+  // that the tap itself started.
+  Future<void> tapAndAwaitSave(
+    WidgetTester tester,
+    Finder target,
+    _SaveRecorder recorder,
+  ) async {
+    recorder.save = null;
+    await tester.runAsync(() async {
+      await tester.tap(target);
+      expect(recorder.save, isNotNull, reason: 'the tap started no save');
+      await recorder.save;
+    });
+  }
+
   Future<void> settleIO(WidgetTester tester) async {
     for (var i = 0; i < 12; i++) {
       await tester.runAsync(
@@ -43,9 +59,13 @@ void main() {
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.resetPhysicalSize);
           addTearDown(tester.view.resetDevicePixelRatio);
+          final recorder = _SaveRecorder();
           try {
             await tester.pumpWidget(
               ProviderScope(
+                overrides: [
+                  mentorPersonaProvider.overrideWith((ref) => recorder),
+                ],
                 child: MaterialApp(
                   locale: Locale(language),
                   localizationsDelegates:
@@ -93,7 +113,7 @@ void main() {
               (l10n.settingsMentorPersonaToughName, MentorPersona.tough),
               (l10n.settingsMentorPersonaStoicName, MentorPersona.stoic),
             ]) {
-              await tester.runAsync(() => tester.tap(find.text(choice.$1)));
+              await tapAndAwaitSave(tester, find.text(choice.$1), recorder);
               await settleIO(tester);
               expect(MentorPersonaService.currentSync(), choice.$2);
               expect(
@@ -124,4 +144,12 @@ void main() {
       );
     }
   }
+}
+
+/// The real notifier, keeping hold of the save that a tap starts.
+class _SaveRecorder extends MentorPersonaNotifier {
+  Future<void>? save;
+
+  @override
+  Future<void> select(MentorPersona persona) => save = super.select(persona);
 }
