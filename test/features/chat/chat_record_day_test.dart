@@ -671,6 +671,19 @@ void main() {
       expect(apply.savable, [true], reason: 'kartın onayladığı yazılır');
     });
 
+    testWidgets('sorulan günde kart yalnız kendi saatinin gününü anar', (
+      tester,
+    ) async {
+      final apply = _AiApply();
+      // The card's clock is never the wall clock's day while the test runs.
+      final at = DateTime(2025, 3, 14, 23, 58);
+      await _pump(tester, now: at, ai: _AiParse(''), aiApply: apply);
+      await _send(tester, 'dün 500 ml su içtim');
+      expect(find.textContaining('Tarih seçin'), findsOneWidget);
+      final wall = DateFormat.yMMMEd('tr').format(DateTime.now());
+      expect(find.textContaining(wall), findsNothing);
+    });
+
     testWidgets('günü her zaman gösterir, bugünü de', (tester) async {
       final apply = _AiApply();
       await _pump(tester, ai: _AiParse(today), aiApply: apply);
