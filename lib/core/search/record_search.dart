@@ -58,7 +58,7 @@ Future<List<SearchHit>> searchRecords(
     SearchWords words, {
     bool close = false,
     List<String> terms = const [],
-    bool money = false,
+    MoneyAsked money = MoneyAsked.no,
   }) => _find(
     index,
     words,
@@ -93,8 +93,16 @@ Future<List<SearchHit>> searchRecords(
     words = takeAsWritten(raw, words, speaks);
     final terms = questionTerms(words.text, speaks);
     if (terms.isNotEmpty) {
-      final money = asksMoney(words.text, speaks);
-      final near = await ask(words, terms: terms, money: money);
+      final money = moneyAsked(words.text, speaks);
+      var near = await ask(words, terms: terms, money: money);
+      if (near.isEmpty) {
+        // A word left out may be a part of a name ("spor salonu"): what else
+        // than a measurement holds most of all the words.
+        final every = questionTerms(words.text, speaks, every: true);
+        if (every.length > terms.length) {
+          near = await ask(words, terms: every, money: MoneyAsked.yes);
+        }
+      }
       if (!meaning || !index.hasMeaning) return near;
       // The forms of the words first, then what is close in meaning.
       final refs = {for (final hit in near) hit.ref};
@@ -102,7 +110,7 @@ Future<List<SearchHit>> searchRecords(
         ...near,
         for (final hit in await ask(words, close: true))
           if (!refs.contains(hit.ref) &&
-              !(money && hit.kind == kKindMeasurement))
+              !(money == MoneyAsked.yes && hit.kind == kKindMeasurement))
             hit,
       ];
       return limit > 0 ? all.take(limit).toList() : all;
@@ -138,7 +146,7 @@ Future<List<SearchHit>> _find(
   required int limit,
   required bool meaning,
   required List<String> terms,
-  required bool money,
+  required MoneyAsked money,
 }) async {
   int? later(int? a, int? b) => a == null || (b != null && b > a) ? b : a;
   int? earlier(int? a, int? b) => a == null || (b != null && b < a) ? b : a;

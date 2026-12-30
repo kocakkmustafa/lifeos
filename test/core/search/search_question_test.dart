@@ -365,6 +365,8 @@ void main() {
           ..._answers.keys,
           'none',
           'paid',
+          'amount',
+          'price or amount',
         }, reason: key);
         for (final MapEntry(key: subject, value: list) in value.entries) {
           if (list is! List) continue;
@@ -389,9 +391,9 @@ void main() {
         final missed = <String>[];
         var count = 0;
         for (final MapEntry(key: subject, value: list) in own.entries) {
-          if (subject == 'paid') continue;
+          if (list is! List) continue;
           final want = _answers[subject] ?? const <String>{};
-          for (final question in (list! as List).cast<String>()) {
+          for (final question in list.cast<String>()) {
             count++;
             final refs = await _ask(index, question, tag);
             // A question about a day or a month brings the records of it:
@@ -462,6 +464,29 @@ void main() {
             wrong.add('time: $question -> $refs');
           }
         }
+        // A word that can mean an amount decides nothing: the measurement
+        // comes, and before any payment for a thing of its name.
+        for (final MapEntry(:key, :value)
+            in (own['amount']! as Map<String, Object?>).entries) {
+          for (final question in (value! as List).cast<String>()) {
+            final refs = await _ask(paid, question, tag);
+            final first = {...used.map((r) => r.id), ..._answers[key]!};
+            if (refs.isEmpty ||
+                refs.intersection(_answers[key]!).isEmpty ||
+                !first.contains(refs.first)) {
+              wrong.add('amount of $key: $question -> $refs');
+            }
+          }
+        }
+        for (final MapEntry(:key, :value)
+            in (own['price or amount']! as Map<String, Object?>).entries) {
+          for (final question in (value! as List).cast<String>()) {
+            final refs = await _ask(paid, question, tag);
+            if (!refs.contains('paid:$key')) {
+              wrong.add('price or amount of $key: $question -> $refs');
+            }
+          }
+        }
         expect(wrong, isEmpty);
       });
     }
@@ -501,7 +526,11 @@ void main() {
         ('en', 'time spent at the gym', false),
         ('en', 'how much is the weight I lost', false),
       ]) {
-        expect(asksMoney(text, _of(tag)), money, reason: '$tag $text');
+        expect(
+          moneyAsked(text, _of(tag)) == MoneyAsked.yes,
+          money,
+          reason: '$tag $text',
+        );
       }
     });
   });

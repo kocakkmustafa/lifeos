@@ -204,7 +204,12 @@ SearchWords _within(
 /// What [text] asks for: its words without the quiet ones of [language], in
 /// their order, each once. Beside a word of a measure ("slept", "water") the
 /// words that only say how it is counted ("hours", "glasses") are left out.
-List<String> questionTerms(String text, SearchLanguage language) {
+/// [every] keeps all but the quiet ones.
+List<String> questionTerms(
+  String text,
+  SearchLanguage language, {
+  bool every = false,
+}) {
   final out = <String>{};
   for (final (run, unspaced) in scriptRuns(
     language.joined(plainLetters(text)),
@@ -217,16 +222,18 @@ List<String> questionTerms(String text, SearchLanguage language) {
       out.addAll(searchTokens(run).where((t) => !language.quiet.contains(t)));
     }
   }
+  if (every) return out.take(kQuestionMaxTerms).toList();
   // The words that only say it was paid, or spent ("hours", not money).
-  final money = asksMoney(text, language);
-  final things = out.difference({
-    ...language.gave,
-    ...money ? language.paid : language.spent,
-  });
+  final money = moneyAsked(text, language);
+  final things = out.difference(
+    money == MoneyAsked.yes
+        ? {...language.paid, ...language.cost, ...language.unsure}
+        : {...language.spent, ...language.cost, ...language.unsure},
+  );
   if (things.isNotEmpty) out.retainAll(things);
   final measures = {
     for (final t in out) ...language.measuresOf(t),
-    if (money) kSpentMeasure,
+    if (money == MoneyAsked.yes || money == MoneyAsked.maybe) kSpentMeasure,
   };
   out.removeWhere(
     (t) => language.measuresOf(t).isEmpty && language.isBeside(t, measures),
@@ -236,13 +243,14 @@ List<String> questionTerms(String text, SearchLanguage language) {
 
 /// Whether [text] asks about money ("how much did I pay for the gym"): what
 /// was trained, drunk, slept or weighed is then no answer.
-bool asksMoney(String text, SearchLanguage language) {
+MoneyAsked moneyAsked(String text, SearchLanguage language) {
   final plain = language.joined(plainLetters(text));
-  return language.asksMoney(
+  bool holds(String pattern) =>
+      pattern.isNotEmpty && _alone(pattern, language).hasMatch(plain);
+  return language.moneyIn(
     language.unspaced ? [plain] : searchTokens(plain),
-    spans:
-        language.span.isNotEmpty &&
-        _alone(language.span, language).hasMatch(plain),
+    spans: holds(language.span),
+    doubtful: holds(language.unsureBeside),
   );
 }
 
