@@ -158,7 +158,6 @@ void main() {
       ('en', 'paycheck for 2 weeks 300 dollars', 'income 300 USD'),
       ('en', 'client finally paid my invoice 60 dollars', 'income 60 USD'),
       ('en', 'company paid my wages 60 dollars', 'income 60 USD'),
-      ('en', 'Acme paid my invoice 60 dollars', 'income 60 USD'),
       ('en', 'on friday the agency paid my fee 60 dollars', 'income 60 USD'),
       ('tr', 'kiracım dün kirayı gönderdi 9000 lira', 'income 9000 TRY'),
       ('tr', 'müşteri parayı yolladı 1200 lira', 'income 1200 TRY'),
@@ -548,6 +547,21 @@ void main() {
         'expense 60 USD',
       ),
       ('en', 'for new client sent flowers 60 dollars', 'expense 60 USD'),
+      (
+        'en',
+        'at the end of the month paid my fee 60 dollars',
+        'expense 60 USD',
+      ),
+      ('en', 'on the way to work paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'with the company card paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'by credit card paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'after the yoga class paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'I met Tom and paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'then finally paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'Happily paid my invoice 60 dollars', 'expense 60 USD'),
+      ('en', 'on April 3 paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'lunch w client sent 60 dollars', 'expense 60 USD'),
+      ('en', 'lunch w/ client sent 60 dollars', 'expense 60 USD'),
       ('tr', 'bugün faturamı çoktan ödedim 60 lira', 'expense 60 TRY'),
       ('tr', 'spor salonunda ücretimi ödedim 60 lira', 'expense 60 TRY'),
       ('tr', 'kartımla ücretimi ödedim 60 lira', 'expense 60 TRY'),
@@ -569,7 +583,6 @@ void main() {
       ('en', 'the agency has paid our invoice 300 dollars', 'income 300 USD'),
       ('en', 'insurance paid my wages 300 dollars', 'income 300 USD'),
       ('en', 'client finally paid my invoice 300 dollars', 'income 300 USD'),
-      ('en', 'Acme paid my invoice 300 dollars', 'income 300 USD'),
       ('en', 'today Acme paid my invoice 300 dollars', 'income 300 USD'),
       (
         'en',
@@ -577,6 +590,25 @@ void main() {
         'income 300 USD',
       ),
       ('en', 'the studio paid my fee 300 dollars', 'income 300 USD'),
+      ('en', 'today Beverly paid my invoice 300 dollars', 'income 300 USD'),
+      ('en', 'the homeowner paid my invoice 300 dollars', 'income 300 USD'),
+      ('en', 'the show promoter paid my fee 300 dollars', 'income 300 USD'),
+      (
+        'en',
+        'in the end the homeowner paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'after the show the promoter paid my fee 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'yesterday the bride paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      ('en', 'John Smith paid my invoice 300 dollars', 'income 300 USD'),
       (
         'en',
         'the client from Berlin paid my invoice 300 dollars',
@@ -611,7 +643,6 @@ void main() {
       ('en', 'my client in Rome paid my invoice 300 dollars', 'income 300 USD'),
       ('en', 'my client Maria paid my invoice 300 dollars', 'income 300 USD'),
       ('en', 'a magazine paid my fee 300 dollars', 'income 300 USD'),
-      ('en', 'Emily paid my invoice 300 dollars', 'income 300 USD'),
       (
         'en',
         'at last the client paid my invoice 300 dollars',
@@ -687,6 +718,54 @@ void main() {
       'emailing client sent 50 dollars',
       'drove to client paid the bill 50 dollars',
       'a call with client sent 50 dollars',
+      'drinks w my friend and my client sent 50 dollars',
+      'at last bank paid my fee 50 dollars',
+      'for the wedding hotel paid my fee 50 dollars',
+      'at the post office client paid my invoice 50 dollars',
+      'at the training company paid my fee 50 dollars',
+      'phew me and Tom paid my fee 50 dollars',
+      'after the show promoter paid my fee 70 dollars',
+      'for the gig venue paid my fee 70 dollars',
+      'at the festival organisers paid my fee 70 dollars',
+      'after the job homeowner paid my invoice 70 dollars',
+      'for the article editor paid my fee 70 dollars',
+      'for the wedding bride paid my invoice 70 dollars',
+      'in the end homeowner paid my invoice 70 dollars',
+      'on my birthday dad paid my fee 70 dollars',
+      'Shelly paid my invoice 70 dollars',
+      'April paid my invoice 70 dollars',
+      'today shelly paid my invoice 70 dollars',
+      'today April paid my invoice 70 dollars',
+      'Emily paid my invoice 70 dollars',
+      'Acme paid my invoice 70 dollars',
+      'both paid my invoice 70 dollars',
+      'the homeowner called and finally paid my invoice 70 dollars',
+      'Phew paid my invoice 70 dollars',
+      'Payday paid my salary 70 dollars',
+      'call w client sent 70 dollars',
+      'on client sent 70 dollars',
+      'phone client sent 70 dollars',
+      'zoom client sent 70 dollars',
+      'invite client sent 70 dollars',
+      'waiting on client sent 70 dollars',
+      'waiting on my client sent 70 dollars',
+      'called on my client sent 70 dollars',
+      'zoom with client paid my fee 70 dollars',
+      'lunch w client paid my invoice 70 dollars',
+      'for the gig client sent 70 dollars',
+      'Shelly got paid 70 dollars',
+      'April got paid 70 dollars',
+      'after the homeowner paid my invoice 70 dollars',
+      'at the time homeowner paid my invoice 70 dollars',
+      'at last homeowner paid my invoice 70 dollars',
+      'on the train conductor paid my invoice 70 dollars',
+      'before meeting my client sent 70 dollars',
+      'in the studio producer paid my fee 70 dollars',
+      'with the band singer paid my fee 70 dollars',
+      'by the weekend promoter paid my fee 70 dollars',
+      'during the match organiser paid my fee 70 dollars',
+      'last night promoter paid my fee 70 dollars',
+      'this week homeowner paid my invoice 70 dollars',
       'a call with Tom paid my invoice 50 dollars',
     ]) {
       test('asked: $text', () {
@@ -779,6 +858,75 @@ void main() {
             );
           }
         }
+      }
+    });
+
+    test('a payer who is not known is never a sure expense', () {
+      for (final who in [
+        'homeowner',
+        'promoter',
+        'Shelly',
+        'the bride',
+        'dad',
+        'organisers',
+        'June',
+        'bank',
+        'hotel',
+        'tom',
+        'someone',
+      ]) {
+        for (final o in [
+          '',
+          'yesterday',
+          'after lunch',
+          'after the show',
+          'for the gig',
+          'at the festival',
+          'in the end',
+          'on my birthday',
+          'at last',
+          'by the weekend',
+          'called and',
+          'with the band',
+          'for the wedding',
+          'on the train',
+          'at the bank',
+          'after a long wait',
+        ]) {
+          for (final did in ['', 'finally', 'has already', 'last week']) {
+            final text = '$o $who $did paid my invoice 60 dollars'.trim();
+            expect(
+              captureMoneyMeaning(text, incomeWord: false),
+              isNot(MoneyMeaning.out),
+              reason: text,
+            );
+          }
+        }
+      }
+    });
+
+    test('a time between the payer and the verb', () {
+      const text = 'the client last week paid my invoice 600 dollars';
+      expect(amountsOnCard(text, 'en').records, ['income 600 USD']);
+      // Quick entry asks for the day.
+      expect(amountsOfQuickEntry(text, 'en').records, isEmpty);
+      expect(amountsOfQuickEntry(text, 'en').asked, ['income']);
+    });
+
+    test('a very long sentence is read at once', () {
+      for (final part in [
+        'with the new app ',
+        'after the long day at the bank ',
+        'my client and ',
+        'on the way home last week ',
+        'april shelly ',
+      ]) {
+        final text = '${part * (3500 ~/ part.length)}paid my fee 60 dollars';
+        final sent = '${part * (3500 ~/ part.length)}client sent 60 dollars';
+        final watch = Stopwatch()..start();
+        captureMoneyMeaning(text, incomeWord: false);
+        captureMoneyMeaning(sent, incomeWord: false);
+        expect(watch.elapsedMilliseconds, lessThan(2000), reason: part);
       }
     });
 
