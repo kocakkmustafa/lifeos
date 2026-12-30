@@ -182,6 +182,8 @@ class _BootScreenState extends ConsumerState<BootScreen>
         await _showFailure(DbBootStatus.failedUnknown, e);
         return;
       }
+      // Gone while closing: nobody is left to open a database for.
+      if (!mounted) return;
     }
 
     final db = ref.read(appDatabaseProvider);
@@ -228,6 +230,9 @@ class _BootScreenState extends ConsumerState<BootScreen>
       }
       // L2-045: eski kutuların korunan alana kopyası; anahtar kapalıyken boş.
       // Olay kuyruğuna bırakılır: ilk ekranı beklemez, hatası açılışı düşürmez.
+      // L2-226: the screen can leave the tree while a step above is awaited,
+      // and `ref` ends with it. The copy below is taken up at the next start.
+      if (!mounted) return;
       final brain = ref.read(brainPersistenceOwnerProvider);
       // L2-093: then the handover of the signed-in owner; switched off
       // (LIFEOS_LEGACY_HANDOVER) it reads and writes nothing.
