@@ -21,6 +21,7 @@ DECLARE
 BEGIN
   WITH allowed(role, fn) AS (VALUES
     -- Client RPCs. Each body binds the caller through auth.uid().
+    ('authenticated', 'public.erase_sync_records(uuid[])'),
     ('authenticated', 'public.erase_tracker_records(uuid[],uuid[],uuid[])'),
     ('authenticated', 'public.consent_record(uuid,jsonb)'),
     -- L2-220a: one mark of the first month for the caller's own account, only
