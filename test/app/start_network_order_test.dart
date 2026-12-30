@@ -12,6 +12,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+// Comes with in_app_purchase; only this test names it.
+// ignore: depend_on_referenced_packages
+import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +24,7 @@ import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -74,6 +79,17 @@ class _RecordingClient implements HttpClient {
     if (invocation.isSetter) return null;
     record('${invocation.memberName}');
     throw const SocketException('offline test');
+  }
+}
+
+/// The store plugin keeps one connection for the whole process, so only the
+/// first case would see it being made. This stands in until a case asks for the
+/// store and then connects anew, as a fresh process does.
+class _FreshStore extends InAppPurchasePlatform {
+  @override
+  Future<bool> isAvailable() {
+    InAppPurchaseAndroidPlatform.registerPlatform();
+    return InAppPurchasePlatform.instance.isAvailable();
   }
 }
 
@@ -179,6 +195,9 @@ void main() {
     BackupLifecycle.debugResetForTesting();
     DbInstanceGuard.reset();
     StartNetworkGate.debugReset();
+    InAppPurchasePlatform.instance = _FreshStore();
+    // As on a phone: the start asks the store whether it is there.
+    SubscriptionService.debugStoreSupportedOverride = true;
     SupabaseConfig.debugOverride = (
       url: 'https://start${++run}.invalid',
       key: 'publishable',
@@ -233,6 +252,7 @@ void main() {
     HiveEncryptionService.forgetCachedCipherAfterErasure();
     HiveService.debugResetInitializedForTesting();
     StartNetworkGate.debugReset();
+    SubscriptionService.debugStoreSupportedOverride = null;
     // Gerçek açılışın yazıcıları kapanırken bir dosya daha bırakabilir.
     await deleteWhenQuiet(root);
   });
