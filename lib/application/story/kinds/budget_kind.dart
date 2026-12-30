@@ -657,13 +657,15 @@ class BudgetKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
   }
 
   @override
-  bool spelled(Proposal p, ExistingRecord e) {
+  int spelling(Proposal p, ExistingRecord e) {
     final c = p is BudgetProposal ? p.category : null;
     final i = e.summary.indexOf(' · ');
-    return c != null &&
-        i > 0 &&
-        spelledKey(financeCategoryKey(e.summary.substring(0, i))) ==
-            spelledKey(financeCategoryKey(c));
+    return c != null && i > 0
+        ? spellingRank(
+            financeCategoryKey(c),
+            financeCategoryKey(e.summary.substring(0, i)),
+          )
+        : 1;
   }
 
   /// Same category (as written, case aside) = the same budget.

@@ -393,16 +393,14 @@ String _fold(String s) {
 String assetNameKey(String name) =>
     _fold(withoutCircumflex(name).trim()).replaceAll(RegExp(r'\s+'), ' ');
 
-/// Where [name] stands in [words] as a whole word, or with an ending after
-/// an apostrophe, or (four letters and more) with a Turkish ending.
-(int, int)? _nameIn(String words, String name) {
+/// Every place [name] stands at in [words] as a whole word, or with an ending
+/// after an apostrophe, or (four letters and more) with a Turkish ending.
+List<(int, int)> _namesIn(String words, String name) {
   final free = circumflexFree(words);
   final low = _fold(free.text), n = _fold(withoutCircumflex(name).trim());
-  if (n.length < 2) return null;
-  var from = 0;
-  while (true) {
-    final at = low.indexOf(n, from);
-    if (at < 0) return null;
+  final places = <(int, int)>[];
+  if (n.length < 2) return places;
+  for (var at = low.indexOf(n); at >= 0; at = low.indexOf(n, at + 1)) {
     final end = at + n.length;
     final before = at == 0 || !_letter(low[at - 1]);
     final after =
@@ -413,9 +411,9 @@ String assetNameKey(String name) =>
               r"^\p{L}{1,7}(?!\p{L})",
               unicode: true,
             ).hasMatch(low.substring(end)));
-    if (before && after) return (free.at[at], free.at[end]);
-    from = at + 1;
+    if (before && after) places.add((free.at[at], free.at[end]));
   }
+  return places;
 }
 
 bool _letter(String c) => RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(c);
@@ -658,25 +656,30 @@ SourcedField thingFieldOf(AssetProposal p, List<AssetThing> things) {
     span: s,
   );
   // Its saved name first; a name inside a longer found name counts with it.
-  final hits = <(AssetThing, int, int)>[];
+  final found = <(AssetThing, List<(int, int)>)>[];
   final cls0 = p.thingClass;
   for (final t in things) {
     // A name of a thing of another class than the words name is not it.
     if (cls0 != null && t.kind != cls0) continue;
-    final at = _nameIn(p.words, t.name);
+    final places = _namesIn(p.words, t.name);
+    if (places.isNotEmpty) found.add((t, places));
+  }
+  // A place spelled as one of two names is that one's.
+  final hits = <(AssetThing, int, int)>[];
+  for (final (t, places) in found) {
+    final at = placeNaming(
+      p.words,
+      t.name,
+      places,
+      others: [for (final (o, _) in found) o.name],
+    );
     if (at != null) hits.add((t, at.$1, at.$2));
   }
-  // Of two names at one place, the one spelled as the words are.
-  bool exact((AssetThing, int, int) h) =>
-      spelledKey(p.words.substring(h.$2, h.$3)) == spelledKey(h.$1.name);
   final named = [
     for (final h in hits)
       if (!hits.any(
-            (o) => o.$3 - o.$2 > h.$3 - h.$2 && o.$2 <= h.$2 && h.$3 <= o.$3,
-          ) &&
-          !isOtherWord(p.words.substring(h.$2, h.$3), h.$1.name) &&
-          (exact(h) ||
-              !hits.any((o) => o.$2 == h.$2 && o.$3 == h.$3 && exact(o))))
+        (o) => o.$3 - o.$2 > h.$3 - h.$2 && o.$2 <= h.$2 && h.$3 <= o.$3,
+      ))
         h,
   ];
   final byKey = <String, List<(AssetThing, int, int)>>{};
@@ -1431,12 +1434,10 @@ class AssetKind
   }
 
   @override
-  bool spelled(Proposal p, ExistingRecord e) {
+  int spelling(Proposal p, ExistingRecord e) {
     final n = p is AssetProposal ? p.name : null;
     final i = e.summary.indexOf(' · ');
-    return n != null &&
-        i > 0 &&
-        spelledKey(e.summary.substring(0, i)) == spelledKey(n);
+    return n != null && i > 0 ? spellingRank(n, e.summary.substring(0, i)) : 1;
   }
 
   @override

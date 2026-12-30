@@ -573,6 +573,29 @@ void main() {
     expect(m.courseName, isNull);
   });
 
+  test('a model name is taken where it is spelled so', () {
+    for (final (words, name) in [
+      ('after Kar studied Kâr for 45 minutes', 'Kâr'),
+      ('hâlâ studied Hala for 45 minutes', 'Hala'),
+      ('studied Kâr for 45 minutes', 'Kar'),
+    ]) {
+      final input = story(words);
+      final s =
+          kind.fromModel(
+                {
+                  'type': 'education_log',
+                  'data': {'course_name': name, 'minutes_studied': 45},
+                },
+                0,
+                storyContextOf(input, now),
+              )
+              as StudyProposal?;
+      final want = words.contains(name) ? name : 'Kâr';
+      expect(s?.courseName, want, reason: words);
+      expect(s?.course.span!.of(input.text), want, reason: words);
+    }
+  });
+
   test('off: the registry gives the kind to nobody', () {
     expect(StudyKind().release, KindRelease.off);
     final live = StoryKinds.liveFrom(

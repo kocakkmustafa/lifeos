@@ -112,6 +112,29 @@ void main() {
       }
     });
 
+    test('the place spelled as the target is the one replaced', () {
+      for (final (content, target, want) in [
+        ('hâlâ Hala ile', 'Hala', 'hâlâ X ile'),
+        ('Hala ile hâlâ', 'Hala', 'X ile hâlâ'),
+        ('Hala ile hâlâ', 'hâlâ', 'Hala ile X'),
+        ('ha\u0302la\u0302 Hala ile', 'hala', 'ha\u0302la\u0302 X ile'),
+        ('Kâr arttı, Kar yağdı', 'Kar', 'Kâr arttı, X yağdı'),
+        ('Kar yağdı, Kâr arttı', 'kâr', 'Kar yağdı, X arttı'),
+        ('Kârı ve KARI', 'karı', 'Kârı ve X'),
+        ('ılık ve ilik', 'ilik', 'ılık ve X'),
+      ]) {
+        expect(
+          replaceWords(content, target, 'X'),
+          want,
+          reason: '$content / $target',
+        );
+      }
+    });
+
+    test('"hâlâ" is not the word Hala', () {
+      expect(replaceWords('hâlâ evde', 'Hala', 'X'), isNull);
+    });
+
     test('the words around it stay as written', () {
       expect(
         replaceWords('a\u0302b ka\u0302ğıt hâlâ', 'kağıt', 'kalem'),

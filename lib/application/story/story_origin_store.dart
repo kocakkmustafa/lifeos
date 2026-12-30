@@ -58,35 +58,34 @@ class EntityMention {
 EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
   final free = circumflexFree(words);
   final low = _fold(free.text);
-  final hits = <(int, int, EntityRef)>[];
+  // Every place each name stands at.
+  final found = <(EntityRef, List<(int, int)>)>[];
   for (final e in entities) {
     final label = withoutCircumflex(e.label).trim();
     final name = _fold(label);
     if (name.isEmpty) continue;
-    var from = 0;
-    while (true) {
-      final at = low.indexOf(name, from);
-      if (at < 0) break;
+    final places = <(int, int)>[];
+    for (var at = low.indexOf(name); at >= 0; at = low.indexOf(name, at + 1)) {
       final end = at + name.length;
       if (_edge(low, at - 1) &&
           (_edge(low, end) || _thingTail(e, label, low, end))) {
-        hits.add((at, end, e));
-        break;
+        places.add((free.at[at], free.at[end]));
       }
-      from = at + 1;
     }
+    if (places.isNotEmpty) found.add((e, places));
   }
-  // "hâlâ" names no Hala, and of two names at one place the one spelled as
-  // the words are is meant.
-  String written((int, int, EntityRef) h) =>
-      words.substring(free.at[h.$1], free.at[h.$2]);
-  bool exact((int, int, EntityRef) h) =>
-      spelledKey(written(h)) == spelledKey(h.$3.label);
-  hits.removeWhere((h) => isOtherWord(written(h), h.$3.label));
-  hits.removeWhere(
-    (h) =>
-        !exact(h) && hits.any((o) => o.$1 == h.$1 && o.$2 == h.$2 && exact(o)),
-  );
+  // "hâlâ" names no Hala, and a place spelled as one of two names is that
+  // one's.
+  final hits = <(int, int, EntityRef)>[];
+  for (final (e, places) in found) {
+    final at = placeNaming(
+      words,
+      e.label,
+      places,
+      others: [for (final (o, _) in found) o.label],
+    );
+    if (at != null) hits.add((at.$1, at.$2, e));
+  }
   if (hits.isEmpty) return null;
   // A hit inside a longer hit is that longer name's part, not a name.
   final kept = [
@@ -98,7 +97,7 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
   ]..sort((a, b) => a.$1.compareTo(b.$1));
   final first = kept.first;
   final seen = <EntityRef>{};
-  return EntityMention(free.at[first.$1], free.at[first.$2], [
+  return EntityMention(first.$1, first.$2, [
     for (final h in kept)
       if (seen.add(h.$3)) h.$3,
   ]);

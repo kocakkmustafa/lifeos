@@ -606,9 +606,12 @@ class StudyKind implements StoryKind, KindDuplicates {
     if (placed && name is String && name.trim().isNotEmpty) {
       final free = circumflexFree(part.text);
       final n = withoutCircumflex(name.trim());
-      final found = _wordAt(_fold(free.text), _fold(n));
-      if (found >= 0) {
-        final at = free.at[found], end = free.at[found + n.length];
+      final found = placeNaming(part.text, name.trim(), [
+        for (final at in _wordsAt(_fold(free.text), _fold(n)))
+          (free.at[at], free.at[at + n.length]),
+      ]);
+      if (found != null) {
+        final (at, end) = found;
         course = SourcedField(
           key: 'course',
           spec: const TextSpec(maxLength: kStudyNameMax),
@@ -866,17 +869,16 @@ const _notWhat = {
   'hasta',
 };
 
-/// The first place of [word] in [text] as a whole word; -1 when none.
-int _wordAt(String text, String word) {
-  if (word.isEmpty) return -1;
+/// Every place of [word] in [text] as a whole word.
+Iterable<int> _wordsAt(String text, String word) sync* {
+  if (word.isEmpty) return;
   bool letter(int i) =>
       i >= 0 &&
       i < text.length &&
       RegExp('[0-9a-z$_letters]').hasMatch(text[i]);
   for (var at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
-    if (!letter(at - 1) && !letter(at + word.length)) return at;
+    if (!letter(at - 1) && !letter(at + word.length)) yield at;
   }
-  return -1;
 }
 
 // Words that end a name: days, times of day, small words, pronouns.

@@ -204,10 +204,10 @@ List<MemoryFact> factsNamedBy(String target, List<MemoryFact> facts) {
 
 String _words(String s) => MemoryQuestionParser.normalize(withoutCircumflex(s));
 
-/// [content] with the first [target] (case and Turkish letters folded, the
-/// circumflex aside)
-/// replaced by [replacement]; the whole content when the target holds it;
-/// null when the target is not in it.
+/// [content] with [target] (case and Turkish letters folded, the circumflex
+/// aside; the place spelled nearest to it, the first of equals) replaced by
+/// [replacement]; the whole content when the target holds it; null when the
+/// target is not in it.
 String? replaceWords(String content, String target, String replacement) {
   final c = _words(content);
   final t = _words(target);
@@ -217,13 +217,13 @@ String? replaceWords(String content, String target, String replacement) {
   // letter by letter, so the index carries over.
   final free = circumflexFree(content);
   final low = _fold(free.text), tl = _fold(withoutCircumflex(target).trim());
-  final at = low.indexOf(tl);
-  if (at < 0) return null;
-  return content.replaceRange(
-    free.at[at],
-    free.at[at + tl.length],
-    replacement,
-  );
+  final place = placeNaming(content, target.trim(), [
+    if (tl.isNotEmpty)
+      for (var at = low.indexOf(tl); at >= 0; at = low.indexOf(tl, at + 1))
+        (free.at[at], free.at[at + tl.length]),
+  ]);
+  if (place == null) return null;
+  return content.replaceRange(place.$1, place.$2, replacement);
 }
 
 String _fold(String s) {

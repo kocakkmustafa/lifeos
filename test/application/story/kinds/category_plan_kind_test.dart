@@ -541,6 +541,20 @@ void main() {
       expect(both.categoryValue, isNull);
     });
 
+    test('two names that differ by the circumflex are two', () {
+      final k = PlanKind(
+        port: _Port([
+          const KnownTracker(id: 'a', title: 'Kar', unit: ''),
+          const KnownTracker(id: 'b', title: 'Kâr', unit: ''),
+        ]),
+      );
+      String? category(String s) =>
+          (proposeAll(k, story(s)).single as PlanProposal).categoryValue;
+      expect(category('weekly plan for Kar and Kâr: twice'), isNull);
+      expect(category('weekly plan for Kâr: twice'), 'Kâr');
+      expect(category('weekly plan for Kar: twice'), 'Kar');
+    });
+
     test('the same plan again is refused before and at the write', () async {
       final w = _Port(
         [reading],

@@ -128,4 +128,80 @@ void main() {
       expect(entityMentionIn('hala ile kahve', [hala]), isNotNull);
     });
   });
+
+  group('every place of a name in the words counts', () {
+    EntityRef person(String name) =>
+        EntityRef(kind: EntityKind.person, id: name, label: name);
+    List<String>? found(String words, List<String> people) => entityMentionIn(
+      words,
+      [for (final p in people) person(p)],
+    )?.candidates.map((c) => c.id).toList();
+
+    for (final words in [
+      "hâlâ Hala'ya 50 lira borcum var",
+      'hâlâ Hala ile kahve',
+      "Hâlâ hala'ya 50 lira borcum var",
+      "ha\u0302la\u0302 HALA'ya 50 lira borcum var",
+      "Hala'ya hâlâ 50 lira borcum var",
+    ]) {
+      test('Hala in "$words"', () {
+        final m = entityMentionIn(words, [person('Hala')])!;
+        expect(m.candidates.single.id, 'Hala');
+        expect(words.substring(m.start, m.end).toLowerCase(), 'hala');
+      });
+    }
+
+    test('"hâlâ" alone still names no one, however often', () {
+      expect(found('hâlâ borcum var, hâlâ ödemedim', ['Hala']), isNull);
+    });
+
+    test('two names that differ by the mark are both offered', () {
+      expect(found('Lale ile Lâle geldi', ['Lale', 'Lâle']), ['Lale', 'Lâle']);
+      expect(found('Lâle ile Lale geldi', ['Lale', 'Lâle']), ['Lâle', 'Lale']);
+      expect(found('Kar yağdı, Kâr ile görüştüm', ['Kâr', 'Kar']), [
+        'Kar',
+        'Kâr',
+      ]);
+      expect(found('hâlâ Hala ile', ['Hala', 'Hâlâ']), ['Hâlâ', 'Hala']);
+    });
+
+    test('a place spelled as one of them names only that one', () {
+      expect(found('Lale ile yine Lale', ['Lale', 'Lâle']), ['Lale']);
+      expect(found('LÂLE ile kahve', ['Lale', 'Lâle']), ['Lâle']);
+    });
+
+    test('the place is the one spelled as the name', () {
+      const words = 'Kar yağdı, Kâr ile görüştüm';
+      final m = entityMentionIn(words, [person('Kâr')])!;
+      expect(words.substring(m.start, m.end), 'Kâr');
+    });
+
+    test('a capital I leaves both dotted and dotless names open', () {
+      expect(found('IŞIL ile kahve', ['Işıl', 'İşil']), ['Işıl', 'İşil']);
+      expect(found('Işıl ile kahve', ['Isil', 'Işıl']), ['Işıl']);
+    });
+  });
+
+  group('how near a spelling is', () {
+    test('as spelled, another i, another mark', () {
+      expect(spellingRank('KÂR', 'Ka\u0302r'), 0);
+      expect(spellingRank('KIR', 'kır'), 0);
+      expect(spellingRank('KIR', 'kir'), 0);
+      expect(spellingRank('kir', 'kır'), 1);
+      expect(spellingRank('kar', 'kâr'), 2);
+    });
+
+    test('the circumflex counts before the dot', () {
+      List<String> named(String said) => namedBy(
+        ['Kağıt', 'Kâğıt'],
+        said,
+        nameOf: (n) => n,
+        key: trackerNameKey,
+      );
+      for (final said in ['KÂĞIT', 'kâğit', 'ka\u0302ğıt']) {
+        expect(named(said), ['Kâğıt'], reason: said);
+      }
+      expect(named('KAĞIT'), ['Kağıt']);
+    });
+  });
 }

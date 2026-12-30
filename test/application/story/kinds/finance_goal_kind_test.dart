@@ -913,6 +913,31 @@ void main() {
       });
     }
   });
+
+  test('a goal typed in capitals keeps its circumflex', () async {
+    for (final name in ['Kağıt', 'Kâğıt']) {
+      await port.put(
+        ownerA,
+        name,
+        FinanceGoalRecord(
+          id: name,
+          name: name,
+          target: const Money(100000, 'TRY'),
+        ),
+        create: true,
+      );
+    }
+    for (final (said, id) in [('KÂĞIT', 'Kâğıt'), ('kâğit', 'Kâğıt')]) {
+      final twin = await savedTwin(
+        kind,
+        one(
+          'araba için 200.000 TL biriktirmek istiyorum',
+        ).withField('name', said),
+        ownerA,
+      );
+      expect(twin?.recordId, id, reason: said);
+    }
+  });
 }
 
 KindWriteContext _update(JournaledWriter gate, String recordId) =>

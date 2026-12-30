@@ -1057,12 +1057,10 @@ class PortfolioKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
   }
 
   @override
-  bool spelled(Proposal p, ExistingRecord e) {
+  int spelling(Proposal p, ExistingRecord e) {
     final n = p is PortfolioProposal ? p.name : null;
     final i = e.summary.indexOf(' · ');
-    return n != null &&
-        i > 0 &&
-        spelledKey(e.summary.substring(0, i)) == spelledKey(n);
+    return n != null && i > 0 ? spellingRank(n, e.summary.substring(0, i)) : 1;
   }
 
   /// Same name (case and other names of one coin aside) = the same holding.
