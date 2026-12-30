@@ -226,6 +226,34 @@ final class BrainStore {
         ...surfaceKeysIn(jsonEncode(cell.data)),
   };
 
+  /// Those of [logicalIds] that are a cell or a relation of [ownerRef] now.
+  Future<Set<String>> heldBy(String ownerRef, Set<String> logicalIds) async {
+    final claimant = _legacyClaimant?.call(ownerRef);
+    final lookup = lookupOf(_repository);
+    Future<bool> holds(String id) async {
+      final cell = await _repository.cellById(id);
+      return cell != null &&
+          BrainCellOwnership.visibleTo(cell, ownerRef, claimant);
+    }
+
+    Future<bool> endsAtOwn(String id) async =>
+        BrainIdScope.isScopedFor(ownerRef, id) || await holds(id);
+    final held = <String>{};
+    for (final id in logicalIds) {
+      final scoped = BrainIdScope.scoped(ownerRef, id);
+      final plain = await lookup.edgeById(id);
+      if (await holds(scoped) ||
+          await holds(id) ||
+          await lookup.edgeById(scoped) != null ||
+          plain != null &&
+              await endsAtOwn(plain.fromCellId) &&
+              await endsAtOwn(plain.toCellId)) {
+        held.add(id);
+      }
+    }
+    return held;
+  }
+
   /// Moves every non-finance cell of [from] with its relations and vectors to
   /// [to], in one storage step ([planBrainOwnerMove] holds the rules). Like a
   /// purge it is not bound to a session, and an erase drains it. Repeating it

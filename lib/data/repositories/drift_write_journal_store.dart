@@ -13,6 +13,31 @@ import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
+/// What a journal row says without its undo data.
+final class JournalTrace {
+  const JournalTrace({
+    required this.journalId,
+    required this.records,
+    required this.ownerRef,
+    required this.kind,
+    required this.ts,
+    required this.applied,
+    required this.open,
+    required this.deletes,
+  });
+
+  final String journalId;
+  final Set<String> records;
+  final String ownerRef;
+  final String kind;
+  final int ts;
+  final bool applied;
+
+  /// The write has not ended yet.
+  final bool open;
+  final bool deletes;
+}
+
 class DriftWriteJournalStore {
   DriftWriteJournalStore(this._db);
 
@@ -160,27 +185,59 @@ class DriftWriteJournalStore {
     _db.writeJournals,
   )..where((t) => t.ownerRef.equals(ownerRef))).go();
 
-  /// Empties, like [eraseRecordTrace], the rows of [owners] that name one of
-  /// the records [theirs] picks out of those they name.
+  /// Empties, like [eraseRecordTrace], the rows [theirs] picks (by journal
+  /// id) out of those of [owners], oldest first. With [finishedOnly] a write
+  /// still under way keeps its row, and nothing is asked while no row holds
+  /// undo data.
   Future<int> eraseTracesOf(
     Set<String> owners,
-    Future<Set<String>> Function(Set<String> recordIds) theirs,
-  ) => _db.transaction(() async {
+    Future<Set<String>> Function(List<JournalTrace> rows) theirs, {
+    bool finishedOnly = false,
+  }) => _db.transaction(() async {
     final j = _db.writeJournals;
+    final empty = j.inverseEnc.equals(Uint8List(0));
     final q = _db.selectOnly(j)
-      ..addColumns([j.journalId, j.recordId])
-      ..where(j.ownerRef.isIn(owners) & j.recordId.equals('').not());
+      ..addColumns([
+        j.journalId,
+        j.recordId,
+        j.ownerRef,
+        j.kind,
+        j.op,
+        j.status,
+        j.ts,
+        empty,
+      ])
+      ..where(j.ownerRef.isIn(owners) & j.recordId.equals('').not())
+      ..orderBy([OrderingTerm.asc(j.ts), OrderingTerm.asc(j.rowId)]);
+    final found = await q.get();
+    if (found.isEmpty ||
+        finishedOnly && found.every((r) => r.read(empty) ?? false)) {
+      return 0;
+    }
     final rows = [
-      for (final r in await q.get())
-        (r.read(j.journalId)!, recordIdsOfJournal(r.read(j.recordId)!)),
+      for (final r in found)
+        JournalTrace(
+          journalId: r.read(j.journalId)!,
+          records: recordIdsOfJournal(r.read(j.recordId)!),
+          ownerRef: r.read(j.ownerRef)!,
+          kind: r.read(j.kind)!,
+          ts: r.read(j.ts)!,
+          applied: r.read(j.status) == JournalStatus.applied.name,
+          open: {
+            JournalStatus.intent.name,
+            JournalStatus.compensating.name,
+          }.contains(r.read(j.status)),
+          deletes: r.read(j.op) == WriteOp.delete.name,
+        ),
     ];
-    if (rows.isEmpty) return 0;
-    final gone = await theirs({for (final (_, ids) in rows) ...ids});
+    final gone = await theirs(rows);
     var emptied = 0;
-    for (final (id, ids) in rows) {
-      if (!ids.any(gone.contains)) continue;
-      emptied += await (_db.update(j)..where((t) => t.journalId.equals(id)))
-          .write(
+    for (final row in rows) {
+      if (!gone.contains(row.journalId) || finishedOnly && row.open) continue;
+      emptied +=
+          await (_db.update(
+            j,
+          )..where((t) => t.journalId.equals(row.journalId))).write(
             WriteJournalsCompanion(
               inverseEnc: Value(Uint8List(0)),
               recordId: const Value(''),
@@ -190,6 +247,19 @@ class DriftWriteJournalStore {
     }
     return emptied;
   });
+
+  /// Which records the rows of [ownerRef] name, with their kind.
+  Future<Set<(String, String)>> recordsNamedBy(String ownerRef) async {
+    final j = _db.writeJournals;
+    final q = _db.selectOnly(j, distinct: true)
+      ..addColumns([j.kind, j.recordId])
+      ..where(j.ownerRef.equals(ownerRef) & j.recordId.equals('').not());
+    return {
+      for (final r in await q.get())
+        for (final id in recordIdsOfJournal(r.read(j.recordId)!))
+          (r.read(j.kind)!, id),
+    };
+  }
 
   /// Everything, also rows that name no owner and the marks of done steps.
   /// Only for an erase after which nobody has records on this phone.
