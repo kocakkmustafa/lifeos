@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/search/meaning/meaning_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -35,16 +37,18 @@ class MeaningConsentControl {
     required this.owners,
     required this.erasedOwed,
     required this.erasedPaid,
+    this.changes,
     this.limit = const Duration(seconds: 10),
   });
 
   final MeaningProvider provider;
 
-  /// Whether the owner of the scope consented to the text of now.
+  /// Whether the owner of the scope consented to the text of now, on this
+  /// phone.
   final bool Function(String scope) isGranted;
 
-  /// Whether the owner of the scope consented to any text version (it can
-  /// still withdraw a consent to an older text).
+  /// Whether the owner of the scope consented to any text version, on any
+  /// phone (it can still withdraw a consent that no longer counts).
   final bool Function(String scope) grantedBefore;
 
   /// Stores the consent of the owner of the scope.
@@ -79,6 +83,10 @@ class MeaningConsentControl {
   /// anew since then stays.
   final Future<void> Function(String account, int mark) erasedPaid;
 
+  /// Told when [granted] may read otherwise without a call here: the mark of
+  /// this phone is read after the start.
+  final Listenable? changes;
+
   /// How long one step of a deletion is waited for; not done by then, it
   /// stays owed.
   final Duration limit;
@@ -88,7 +96,8 @@ class MeaningConsentControl {
 
   bool get granted => canAsk && isGranted(ScopeService.currentScope());
 
-  /// A consent was given, to this text or an older one: it can be withdrawn.
+  /// A consent was given, to this text or an older one, here or on another
+  /// phone: it can be withdrawn.
   bool get canWithdraw => canAsk && grantedBefore(ScopeService.currentScope());
 
   Future<MeaningConsentOutcome> grant() async {
