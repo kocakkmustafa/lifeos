@@ -32,6 +32,8 @@ final class CrashReportingRuntime {
   static String _environment = '';
   static bool _running = false;
   static Future<void> _queue = Future<void>.value();
+  static bool _suspended = false;
+  static int _suspensions = 0;
 
   @visibleForTesting
   static SentryInit? debugInit;
@@ -55,14 +57,38 @@ final class CrashReportingRuntime {
 
   /// Applies [consent]: starts Sentry on the first ON, closes it on OFF.
   /// Calls are serialized, so a fast on/off/on ends in the last state.
+  /// An ON asked for before or during a [suspend] is dropped.
   static Future<void> apply(bool consent) {
-    final next = _queue.then((_) => _apply(consent));
+    // Nothing can run in a build without a DSN, so nobody waits in line.
+    if (_dsn.isEmpty) return Future<void>.value();
+    final asked = _suspensions;
+    final next = _queue.then((_) {
+      if (consent && (_suspended || asked != _suspensions)) return null;
+      return _apply(consent);
+    });
     _queue = next.catchError((Object _) {});
     return next;
   }
 
+  /// Switches everything off and keeps it off until [resume]: a full erase of
+  /// the device calls it before the stored consent goes. Never throws, and a
+  /// plugin without an answer holds the erase no longer than [limit].
+  static Future<void> suspend({
+    Duration limit = const Duration(seconds: 5),
+  }) async {
+    _suspended = true;
+    _suspensions++;
+    try {
+      await apply(false).timeout(limit, onTimeout: () {});
+    } catch (e) {
+      debugPrint('[CrashReporting] close failed: ${e.runtimeType}');
+    }
+  }
+
+  /// Ends [suspend]. Starts nothing: the next [apply] decides again.
+  static void resume() => _suspended = false;
+
   static Future<void> _apply(bool consent) async {
-    if (_dsn.isEmpty) return;
     if (consent && !_running) {
       await (debugInit ?? SentryFlutter.init)((options) {
         options.dsn = _dsn;
@@ -100,6 +126,7 @@ final class CrashReportingRuntime {
     _dsn = '';
     _environment = '';
     _running = false;
+    _suspended = false;
     _queue = Future<void>.value();
     debugInit = null;
     debugClose = null;

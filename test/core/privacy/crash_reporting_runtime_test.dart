@@ -1,6 +1,7 @@
 // Rule 2026-10-23: native crash/hang capture follows the in-app
 // crash-reporting switch. Sentry (and so every native handler) is installed
 // only on consent ON and closed on OFF. Synthetic DSN; no network.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -143,6 +144,43 @@ void main() {
       await CrashReportingRuntime.apply(false);
       expect(CrashReportingRuntime.isRunning, isFalse);
       expect(steps.last, 'close');
+    });
+
+    test('suspended: off, and no ON starts it until it is resumed', () async {
+      await CrashReportingRuntime.apply(true);
+      steps.clear();
+      final early = CrashReportingRuntime.apply(true);
+      await CrashReportingRuntime.suspend();
+      await early;
+      await CrashReportingRuntime.apply(true);
+      expect(steps, ['handler false', 'close']);
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      CrashReportingRuntime.resume();
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      await CrashReportingRuntime.apply(true);
+      expect(steps, ['handler false', 'close', 'start', 'handler true']);
+    });
+
+    test('an ON that waited through a suspension is dropped', () async {
+      final gate = Completer<void>();
+      CrashReportingRuntime.debugInit = (_) => gate.future;
+      final first = CrashReportingRuntime.apply(true);
+      await pumpEventQueue(); // the first start is under way
+      final waiting = CrashReportingRuntime.apply(true);
+      await CrashReportingRuntime.suspend(limit: Duration.zero);
+      CrashReportingRuntime.resume();
+      gate.complete();
+      await Future.wait([first, waiting]);
+      await pumpEventQueue(); // the OFF of the suspension, last in line
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      expect(steps, ['handler true', 'handler false', 'close']);
+    });
+
+    test('a close that fails does not stop the caller of suspend', () async {
+      await CrashReportingRuntime.apply(true);
+      CrashReportingRuntime.debugClose = () async => throw StateError('x');
+      await CrashReportingRuntime.suspend();
+      expect(steps.last, 'handler false');
     });
 
     test('a platform without it is not asked', () async {
