@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""L2-130: the stored amount of an account and the limit on it (20261224840000).
+"""L2-130: the stored amount of an account and the limit on it (20261224840000), and its number of records (20261230100000).
 
 On a throwaway PostgreSQL with the set-up of test_encrypted_sync_order.py: every request is its own psql session
 with the rights of a signed-in account. Synthetic rows only.
@@ -17,6 +17,9 @@ replay, insert, replace, A, B, TABLE = order.replay, order.insert, order.replace
 KEY = "20261224840000"
 BEFORE = str(int(KEY) - 1)
 BACK = ROOT / f"supabase/rollbacks/{KEY}_encrypted_sync_usage_quota.sql"
+RAISED = "20261230100000"
+RAISED_BACK = ROOT / f"supabase/rollbacks/{RAISED}_encrypted_sync_record_limit.sql"
+QUOTA = "ops_private.encrypted_sync_quota"
 USAGE = "ops_private.encrypted_sync_usage"
 FULL = "PT413.*sync_quota_exceeded"
 # Every row of these tests: nonce 'n', device 'd', type 'entry', hash = content.
@@ -233,6 +236,31 @@ class UsageQuota(unittest.TestCase):
         self.right(db)
         db.file(BACK)
         self.assertEqual((self.rows(db), self.shape(db)), (rows, old))
+
+    def test_the_raised_number_of_records_and_its_way_back(self):
+        db = self.database(str(int(RAISED) - 1))
+        setting = f"select enforce, max_records, max_bytes, max_record_bytes from {QUOTA}"
+        # What a new row would get, tried without leaving one.
+        fresh = f"begin; delete from {QUOTA}; insert into {QUOTA} default values; {setting}; rollback"
+        self.act(db, insert(A, 1, "abc"))
+        used, old = self.used(db), self.shape(db)
+        self.assertEqual(db.sql(setting), "f|200000|268435456|262144")
+        self.assertEqual(db.migrate(after=str(int(RAISED) - 1), until=RAISED), [RAISED_BACK.name])
+        raised = "f|500000|268435456|262144"
+        self.assertEqual((db.sql(setting), db.sql(fresh), self.used(db)), (raised, raised, used))
+        # Exactly the number holds once somebody switches it on. The count is set by hand: no half a million rows.
+        db.sql(f"update {QUOTA} set enforce = true where singleton")
+        db.sql(f"update {USAGE} set live_records = 499999 where user_id = '{A}'")
+        self.act(db, insert(A, 2, "abc"))
+        self.refused(db, insert(A, 3, "abc"))
+        # Neither way touches the switch or a size.
+        db.sql(f"update {QUOTA} set max_bytes = 5, max_record_bytes = 4 where singleton")
+        db.file(RAISED_BACK)
+        self.assertEqual(db.sql(setting), "t|200000|5|4")
+        db.file(ROOT / f"supabase/migrations/{RAISED_BACK.name}")
+        self.assertEqual(db.sql(setting), "t|500000|5|4")
+        db.file(RAISED_BACK)
+        self.assertEqual((db.sql(fresh), self.shape(db)), ("f|200000|268435456|262144", old))
 
 
 if __name__ == "__main__":
