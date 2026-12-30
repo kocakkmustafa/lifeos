@@ -359,7 +359,8 @@ final _billHead = RegExp(
 
 // "paid out", "paid back", "paid to me": the money goes the other way.
 final _paidOver = RegExp(
-  r'^\s+(?:out|back|(?:in)?to (?:me|us|(?:my|our) (?:\p{L}+ )?account))(?!\p{L})',
+  r'^\s+(?:out|back|in(?=\s+[$€£₺\d])|'
+  r'(?:\p{L}+ ){0,2}(?:in)?to (?:me|us|(?:my|our) (?:\p{L}+ )?account))(?!\p{L})',
   unicode: true,
 );
 

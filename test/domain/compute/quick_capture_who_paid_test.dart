@@ -1008,6 +1008,8 @@ void main() {
       'the rent was paid to me 900 dollars',
       'the rent was paid into my account 900 dollars',
       'rent got paid to us 900 dollars',
+      'the rent was paid straight to me 900 dollars',
+      'the rent was paid in 900 dollars',
     ]) {
       test(text, () => neverSpent(text));
     }
