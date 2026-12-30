@@ -32,7 +32,7 @@ final legacyBackupNoticeProvider = FutureProvider<LegacyBackupSummary>((
   ]);
   changes.addListener(refresh);
   ref.onDispose(() => changes.removeListener(refresh));
-  if (BackupLifecycle.isWiping) return LegacyBackupSummary.none;
+  if (BackupLifecycle.isWiping || ref.mounted) return LegacyBackupSummary.none;
   void log(String message, String type) {
     if (!ref.mounted) return;
     ref
