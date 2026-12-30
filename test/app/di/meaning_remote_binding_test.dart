@@ -172,9 +172,6 @@ void main() {
       );
       addTearDown(c.dispose);
       await c.read(memoryCategoryPreferencesProvider.future);
-      // The mark of the phone is read after the start.
-      c.read(meaningConsentControlProvider)!.granted;
-      await MeaningPhoneMark.load();
       return (service, c);
     }
 
@@ -187,14 +184,17 @@ void main() {
     // The same phone, started again: it still counts.
     MeaningPhoneMark.debugReset();
     final (again, second) = await start();
-    expect(second.read(meaningConsentControlProvider)!.granted, isTrue);
+    // The very first search, with nothing asked before it.
     expect(await search(second), ['car']);
+    expect(second.read(meaningConsentControlProvider)!.granted, isTrue);
     expect(again.callsFor('acct:a'), greaterThan(0));
 
     // Another phone holds the same box; the secure store did not come along.
     FlutterSecureStorage.setMockInitialValues({});
     MeaningPhoneMark.debugReset();
     final (service, moved) = await start();
+    expect(await search(moved), isEmpty);
+    expect(service.totalCalls, 0);
     final control = moved.read(meaningConsentControlProvider)!;
     expect(
       PersonalMetaBox.read(scope: 'a')[meaningConsentKey],

@@ -37,9 +37,10 @@ abstract final class MeaningPhoneMark {
     return _mark.value;
   }
 
-  /// Reads the mark; makes none. Never throws.
-  static Future<void> load() =>
-      _loading ??= _load().whenComplete(() => _loading = null);
+  /// Reads the mark, once; makes none. Never throws.
+  static Future<void> load() => _loaded
+      ? Future.value()
+      : _loading ??= _load().whenComplete(() => _loading = null);
 
   static Future<void> _load() async {
     try {

@@ -236,6 +236,73 @@ void main() {
     await expectLater(pending, throwsA(isA<MeaningRefused>()));
   });
 
+  group('the consent is asked once it can be told', () {
+    late Completer<void> read;
+    late RemoteMeaningEmbedder waiting;
+
+    setUp(() {
+      read = Completer<void>();
+      consent['acct:a'] = true;
+      consent['acct:b'] = true;
+      waiting = RemoteMeaningEmbedder(
+        provider,
+        activeAccount: RecordErasureHook.currentOwnerRef,
+        generation: () => ScopeService.generation,
+        allowed: (account) => read.isCompleted && (consent[account] ?? false),
+        ready: () => read.future,
+        limit: const Duration(milliseconds: 40),
+        clock: () => now,
+      );
+    });
+
+    test('nothing is sent before, and the answer comes after', () async {
+      final pending = waiting.embed(['Araba servisi']);
+      await pumpEventQueue();
+      expect(provider.started, isEmpty);
+      read.complete();
+      expect(await pending, hasLength(1));
+      expect(provider.started, ['acct:a']);
+    });
+
+    test('another account, or a withdrawal, meanwhile: nothing is '
+        'sent', () async {
+      for (final change in [
+        () => ScopeService.setCurrentUserId('b'),
+        () {
+          ScopeService.setCurrentUserId('b');
+          ScopeService.setCurrentUserId('a');
+        },
+        () => consent['acct:a'] = false,
+      ]) {
+        ScopeService.setCurrentUserId('a');
+        read = Completer<void>();
+        final refused = expectLater(
+          waiting.embedAll(['Araba servisi']),
+          throwsA(isA<MeaningRefused>()),
+        );
+        change();
+        read.complete();
+        await refused;
+      }
+      expect(provider.started, isEmpty);
+    });
+
+    test('never told: given up, and not waited for again at once', () async {
+      await expectLater(
+        waiting.embed(['Araba']),
+        throwsA(isA<MeaningRefused>()),
+      );
+      read.complete();
+      await expectLater(
+        waiting.embed(['Araba']),
+        throwsA(isA<MeaningRefused>()),
+      );
+      now = now.add(const Duration(minutes: 2));
+      expect(await waiting.embed(['Araba']), hasLength(1));
+      expect(provider.started, ['acct:a']);
+    });
+  });
+
   test('a withdrawal while the service answers keeps nothing', () async {
     consent['acct:a'] = true;
     provider.hold = Completer<void>();
