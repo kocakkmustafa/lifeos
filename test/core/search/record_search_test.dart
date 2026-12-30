@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/search/record_search.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
@@ -331,4 +332,73 @@ void main() {
       expect(await index.open('memory', owner: _a, enabledMask: _all), isNull);
     },
   );
+
+  group('in the words of a day', () {
+    late SearchIndex spoken;
+    setUp(() async {
+      spoken = SearchIndex(
+        DatabaseSearchRecordSource(db),
+        labels: searchLabelsOf(() => 'en'),
+      );
+      await put('water', 'measurement', {
+        'metric': 'water_ml',
+        'unit': 'ml',
+        'value': 300,
+      });
+      await put('sleep', 'measurement', {
+        'metric': 'sleep_hours',
+        'unit': 'h',
+        'value': 7,
+      });
+      await put('lunch', 'movement', {
+        'amountMinor': 700,
+        'currency': 'USD',
+        'direction': 'out',
+        'note': 'I paid 7 USD for lunch',
+      });
+    });
+    tearDown(() => spoken.dispose());
+
+    Future<List<SearchHit>> hits(String raw, {int areas = _all}) =>
+        searchRecords(
+          spoken,
+          raw: raw,
+          now: _now,
+          owner: _a,
+          enabledMask: areas,
+          language: 'en',
+        );
+
+    test('water and sleep are found by what is said of them', () async {
+      for (final (raw, ref) in const [
+        ('how much water did I drink', 'water'),
+        ('when did I drink water', 'water'),
+        ('hydration', 'water'),
+        ('drank', 'water'),
+        ('water last week', 'water'),
+        ('slept', 'sleep'),
+        ('how long have I slept', 'sleep'),
+      ]) {
+        expect([for (final h in await hits(raw)) h.ref], [ref], reason: raw);
+      }
+      // One word of two is not enough, and an area that is off gives none.
+      expect(await hits('drank tea'), isEmpty);
+      expect(await hits('slept', areas: _f), isEmpty);
+      // What was measured is not a thing the record points to.
+      final opened = await spoken.open('water', owner: _a, enabledMask: _all);
+      expect(opened!.entities, isEmpty);
+    });
+
+    test('an expense is found by the words it was told in, only while every '
+        'area is on', () async {
+      for (final raw in ['lunch', 'paid', 'when did I pay for lunch']) {
+        expect(
+          [for (final h in await hits(raw)) h.ref],
+          contains('lunch'),
+          reason: raw,
+        );
+        expect(await hits(raw, areas: _f | _h), isEmpty, reason: raw);
+      }
+    });
+  });
 }
