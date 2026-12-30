@@ -4,6 +4,7 @@
 // 6). Synthetic values only.
 import 'dart:io';
 
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
@@ -945,6 +946,31 @@ void main() {
       ];
       expect(kinds, containsAll(['expense', portfolioKind]));
     });
+  });
+
+  group('two saved names that differ only by a mark or a dot', () {
+    for (final (older, newer) in [('Kar', 'Kâr'), ('kır', 'kir')]) {
+      test('$older and $newer: each is met by its own spelling', () async {
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          await port.put(
+            ownerA,
+            id,
+            PortfolioRecord(id: id, name: name, type: 'stock', quantity: 1),
+            create: true,
+          );
+        }
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          final twin = await savedTwin(
+            kind,
+            one(
+              "10 Apple hissem var, tanesi 180 TL'den aldım",
+            ).withField('name', name),
+            ownerA,
+          );
+          expect(twin?.recordId, id, reason: name);
+        }
+      });
+    }
   });
 }
 

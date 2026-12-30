@@ -401,13 +401,21 @@ class FinanceGoalWriter implements KindWriter {
           name: p.name!,
           target: p.target!,
         ),
-        taken: () async => nameTakenBy(
-          await port.goals(c.ownerRef),
-          c.recordId,
-          idOf: (r) => r.id,
-          keyOf: (r) => _fold(r.name),
-          key: name,
-        ),
+        taken: () async =>
+            nameTakenBy(
+              await port.goals(c.ownerRef),
+              c.recordId,
+              idOf: (r) => r.id,
+              keyOf: (r) => _fold(r.name),
+              key: name,
+            ) ||
+            nameTakenBy(
+              await port.goals(c.ownerRef),
+              c.recordId,
+              idOf: (r) => r.id,
+              keyOf: (r) => spelledKey(r.name),
+              key: spelledKey(p.name!),
+            ),
       );
     }
     final List<FinanceGoalRecord> saved;
@@ -513,7 +521,7 @@ String financeGoalSummary(FinanceGoalRecord g) {
 // ── Kind ─────────────────────────────────────────────────────────────────
 
 class FinanceGoalKind
-    implements StoryKind, KindDuplicates, KindDaylessTwins, KindLeads {
+    implements StoryKind, KindSpelledTwins, KindDaylessTwins, KindLeads {
   FinanceGoalKind({
     FinanceGoalPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -699,6 +707,15 @@ class FinanceGoalKind
           currency: g.target.currency,
         ),
     ];
+  }
+
+  @override
+  bool spelled(Proposal p, ExistingRecord e) {
+    final n = p is FinanceGoalProposal ? p.name : null;
+    final i = e.summary.lastIndexOf(' · ');
+    return n != null &&
+        i > 0 &&
+        spelledKey(e.summary.substring(0, i)) == spelledKey(n);
   }
 
   /// Same name (case aside) = the same goal.

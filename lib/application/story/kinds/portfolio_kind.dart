@@ -693,12 +693,19 @@ class PortfolioWriter implements KindWriter {
             throw const PortfolioChanged();
           }
           return nameTakenBy(
-            rows,
-            c.recordId,
-            idOf: (r) => r.id,
-            keyOf: (r) => _nameKey(r.name),
-            key: key,
-          );
+                rows,
+                c.recordId,
+                idOf: (r) => r.id,
+                keyOf: (r) => _nameKey(r.name),
+                key: key,
+              ) ||
+              nameTakenBy(
+                rows,
+                c.recordId,
+                idOf: (r) => r.id,
+                keyOf: (r) => spelledKey(r.name),
+                key: spelledKey(p.name!),
+              );
         },
       );
     }
@@ -791,7 +798,7 @@ String portfolioSummary(PortfolioRecord h, String? currency) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class PortfolioKind implements StoryKind, KindDuplicates, KindDaylessTwins {
+class PortfolioKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
   PortfolioKind({
     FinancePortfolioPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -1050,6 +1057,15 @@ class PortfolioKind implements StoryKind, KindDuplicates, KindDaylessTwins {
   }
 
   /// Same name (case and other names of one coin aside) = the same holding.
+  @override
+  bool spelled(Proposal p, ExistingRecord e) {
+    final n = p is PortfolioProposal ? p.name : null;
+    final i = e.summary.indexOf(' · ');
+    return n != null &&
+        i > 0 &&
+        spelledKey(e.summary.substring(0, i)) == spelledKey(n);
+  }
+
   @override
   bool same(Proposal p, ExistingRecord e) {
     if (p is! PortfolioProposal || e.kindId != portfolioKind) return false;

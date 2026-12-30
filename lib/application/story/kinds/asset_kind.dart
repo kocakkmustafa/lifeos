@@ -666,11 +666,17 @@ SourcedField thingFieldOf(AssetProposal p, List<AssetThing> things) {
     final at = _nameIn(p.words, t.name);
     if (at != null) hits.add((t, at.$1, at.$2));
   }
+  // Of two names at one place, the one spelled as the words are.
+  bool exact((AssetThing, int, int) h) =>
+      spelledKey(p.words.substring(h.$2, h.$3)) == spelledKey(h.$1.name);
   final named = [
     for (final h in hits)
       if (!hits.any(
-        (o) => o.$3 - o.$2 > h.$3 - h.$2 && o.$2 <= h.$2 && h.$3 <= o.$3,
-      ))
+            (o) => o.$3 - o.$2 > h.$3 - h.$2 && o.$2 <= h.$2 && h.$3 <= o.$3,
+          ) &&
+          !isOtherWord(p.words.substring(h.$2, h.$3), h.$1.name) &&
+          (exact(h) ||
+              !hits.any((o) => o.$2 == h.$2 && o.$3 == h.$3 && exact(o))))
         h,
   ];
   final byKey = <String, List<(AssetThing, int, int)>>{};
@@ -930,7 +936,7 @@ class AssetEntityDirectory implements EntityDirectory {
 // ── Kind ─────────────────────────────────────────────────────────────────
 
 class AssetKind
-    implements StoryKind, KindDuplicates, KindDaylessTwins, KindPrepare {
+    implements StoryKind, KindSpelledTwins, KindDaylessTwins, KindPrepare {
   AssetKind({
     AssetStoryPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -1422,6 +1428,15 @@ class AssetKind
             p.reminderKind == k.$3,
       AssetAct.warranty => false,
     };
+  }
+
+  @override
+  bool spelled(Proposal p, ExistingRecord e) {
+    final n = p is AssetProposal ? p.name : null;
+    final i = e.summary.indexOf(' · ');
+    return n != null &&
+        i > 0 &&
+        spelledKey(e.summary.substring(0, i)) == spelledKey(n);
   }
 
   @override

@@ -4,6 +4,7 @@
 /// owner once, refuses another owner and reads only the owner's plans.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/life_plan_kind.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -105,11 +106,12 @@ class GateLifePlanStoryPort implements LifePlanStoryPort, LifePlanRowStory {
       return _rejected('asked');
     }
     if (parseStoryDay(day) == null) return _rejected('asked');
-    final key = lifePlanNameKey(plan);
-    final hits = [
-      for (final g in await _writes.activePlans(owner))
-        if (lifePlanNameKey(g.title) == key) g,
-    ];
+    final hits = namedBy(
+      await _writes.activePlans(owner),
+      plan,
+      nameOf: (g) => g.title,
+      key: lifePlanNameKey,
+    );
     if (hits.isEmpty) return _rejected('noPlan');
     if (hits.length > 1) return _rejected('twoPlans');
     return _writes.writeProgress(

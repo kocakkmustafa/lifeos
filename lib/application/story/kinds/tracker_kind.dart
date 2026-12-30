@@ -603,9 +603,12 @@ class TrackerKind implements StoryKind {
     final saved = t.savedId != null;
     KnownTracker? same;
     if (title != null && known != null && !saved) {
-      for (final k in known) {
-        if (trackerNameKey(k.title) == trackerNameKey(title)) same = k;
-      }
+      same = namedBy(
+        known,
+        title,
+        nameOf: (k) => k.title,
+        key: trackerNameKey,
+      ).lastOrNull;
     }
     final target = t.target;
     return [

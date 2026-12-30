@@ -1,6 +1,7 @@
 // L2-071: a budget from chat. One budget per period and category, real
 // spending apart, money never guessed (requests/L2-062.md section 6).
 // Synthetic values only.
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/budget_kind.dart';
@@ -672,6 +673,35 @@ void main() {
       final ctx = contextOf(inputOf('market bütçem aylık 5000 TL olsun'));
       expect(kind.fromModel(const {'kind': budgetKind}, 0, ctx), isNull);
     });
+  });
+
+  group('two saved names that differ only by a mark or a dot', () {
+    for (final (older, newer) in [('Kar', 'Kâr'), ('kır', 'kir')]) {
+      test('$older and $newer: each is met by its own spelling', () async {
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          await port.put(
+            ownerA,
+            id,
+            BudgetRecord(
+              id: id,
+              category: name,
+              limit: const Money(100000, 'TRY'),
+            ),
+            create: true,
+          );
+        }
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          final twin = await savedTwin(
+            kind,
+            one(
+              'market bütçem aylık 5000 TL olsun',
+            ).withField('category', name),
+            ownerA,
+          );
+          expect(twin?.recordId, id, reason: name);
+        }
+      });
+    }
   });
 }
 

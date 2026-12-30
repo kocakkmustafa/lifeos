@@ -48,6 +48,12 @@ abstract interface class KindDuplicates {
 /// read without one.
 abstract interface class KindDaylessTwins {}
 
+/// A [KindDuplicates] kind that knows its twins by name: of several records
+/// that are the same thing, the one spelled as the proposal is meant.
+abstract interface class KindSpelledTwins implements KindDuplicates {
+  bool spelled(Proposal p, ExistingRecord e);
+}
+
 /// The saved record of [ownerRef] that [p] is the same as, by [dup]'s own
 /// rule; null when there is none or when [p] has no day and its kind needs
 /// one.
@@ -59,10 +65,13 @@ Future<ExistingRecord?> savedTwin(
   final day = p.field('day')?.value;
   final on = day is String ? day : (dup is KindDaylessTwins ? '' : null);
   if (on == null) return null;
+  ExistingRecord? first;
   for (final e in await dup.existingOn(ownerRef, on)) {
-    if (dup.same(p, e)) return e;
+    if (!dup.same(p, e)) continue;
+    if (dup is! KindSpelledTwins || dup.spelled(p, e)) return e;
+    first ??= e;
   }
-  return null;
+  return first;
 }
 
 /// What the person chose for an item that meets a saved record.

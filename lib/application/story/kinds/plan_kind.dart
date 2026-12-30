@@ -6,6 +6,7 @@
 /// never created. The same plan twice is refused.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/application/story/kinds/tracker_kind.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
@@ -258,11 +259,12 @@ List<KnownPlan>? _plans(PlanStoryPort? port, String ownerRef) {
 /// The one active record of [known] with the name [name]; null when none
 /// or more than one.
 KnownTracker? categoryNamed(List<KnownTracker> known, String name) {
-  final key = trackerNameKey(name);
-  final hits = [
-    for (final k in known)
-      if (!k.archived && trackerNameKey(k.title) == key) k,
-  ];
+  final hits = namedBy(
+    known.where((k) => !k.archived),
+    name,
+    nameOf: (k) => k.title,
+    key: trackerNameKey,
+  );
   return hits.length == 1 ? hits.single : null;
 }
 

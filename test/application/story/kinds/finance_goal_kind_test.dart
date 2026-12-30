@@ -884,6 +884,35 @@ void main() {
       expect(kind.fromModel(const {'kind': financeGoalKind}, 0, ctx), isNull);
     });
   });
+
+  group('two saved names that differ only by a mark or a dot', () {
+    for (final (older, newer) in [('Kar', 'Kâr'), ('kır', 'kir')]) {
+      test('$older and $newer: each is met by its own spelling', () async {
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          await port.put(
+            ownerA,
+            id,
+            FinanceGoalRecord(
+              id: id,
+              name: name,
+              target: const Money(100000, 'TRY'),
+            ),
+            create: true,
+          );
+        }
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          final twin = await savedTwin(
+            kind,
+            one(
+              'araba için 200.000 TL biriktirmek istiyorum',
+            ).withField('name', name),
+            ownerA,
+          );
+          expect(twin?.recordId, id, reason: name);
+        }
+      });
+    }
+  });
 }
 
 KindWriteContext _update(JournaledWriter gate, String recordId) =>

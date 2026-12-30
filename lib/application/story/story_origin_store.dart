@@ -76,6 +76,17 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
       from = at + 1;
     }
   }
+  // "hâlâ" names no Hala, and of two names at one place the one spelled as
+  // the words are is meant.
+  String written((int, int, EntityRef) h) =>
+      words.substring(free.at[h.$1], free.at[h.$2]);
+  bool exact((int, int, EntityRef) h) =>
+      spelledKey(written(h)) == spelledKey(h.$3.label);
+  hits.removeWhere((h) => isOtherWord(written(h), h.$3.label));
+  hits.removeWhere(
+    (h) =>
+        !exact(h) && hits.any((o) => o.$1 == h.$1 && o.$2 == h.$2 && exact(o)),
+  );
   if (hits.isEmpty) return null;
   // A hit inside a longer hit is that longer name's part, not a name.
   final kept = [

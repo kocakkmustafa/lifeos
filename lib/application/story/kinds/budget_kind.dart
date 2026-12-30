@@ -359,13 +359,21 @@ class BudgetWriter implements KindWriter {
           category: p.category!,
           limit: p.limit!,
         ),
-        taken: () async => nameTakenBy(
-          await port.budgets(c.ownerRef),
-          c.recordId,
-          idOf: (r) => r.id,
-          keyOf: (r) => _same(r.category),
-          key: cat,
-        ),
+        taken: () async =>
+            nameTakenBy(
+              await port.budgets(c.ownerRef),
+              c.recordId,
+              idOf: (r) => r.id,
+              keyOf: (r) => _same(r.category),
+              key: cat,
+            ) ||
+            nameTakenBy(
+              await port.budgets(c.ownerRef),
+              c.recordId,
+              idOf: (r) => r.id,
+              keyOf: (r) => spelledKey(financeCategoryKey(r.category)),
+              key: spelledKey(financeCategoryKey(p.category!)),
+            ),
       );
     }
     final List<BudgetRecord> saved;
@@ -472,7 +480,7 @@ String budgetSummary(BudgetRecord b) {
   return '${b.category} · $whole ${b.limit.currency} / $budgetMonth';
 }
 
-class BudgetKind implements StoryKind, KindDuplicates, KindDaylessTwins {
+class BudgetKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
   BudgetKind({
     FinanceBudgetPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -649,6 +657,16 @@ class BudgetKind implements StoryKind, KindDuplicates, KindDaylessTwins {
   }
 
   /// Same category (as written, case aside) = the same budget.
+  @override
+  bool spelled(Proposal p, ExistingRecord e) {
+    final c = p is BudgetProposal ? p.category : null;
+    final i = e.summary.indexOf(' · ');
+    return c != null &&
+        i > 0 &&
+        spelledKey(financeCategoryKey(e.summary.substring(0, i))) ==
+            spelledKey(financeCategoryKey(c));
+  }
+
   @override
   bool same(Proposal p, ExistingRecord e) {
     if (p is! BudgetProposal || e.kindId != budgetKind) return false;
