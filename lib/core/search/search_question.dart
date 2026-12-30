@@ -367,18 +367,22 @@ Map<int, double> _shares(sql.Database db, String term) {
 
 /// Row ids of the documents that answer a question for [terms], the ones
 /// that hold the rarer words first; of equal ones the latest day first.
-/// Only documents of [allowed] (row id to day).
+/// Only documents of [allowed] (row id to day). [measured] are the documents
+/// a term names by what was measured in them, whatever words they hold.
 List<int> nearDocuments(
   sql.Database db,
   List<String> terms,
-  Map<int, int> allowed,
-) {
+  Map<int, int> allowed, {
+  Map<String, Set<int>> measured = const {},
+}) {
   if (terms.isEmpty || allowed.isEmpty) return const [];
   final share = <int, double>{};
   final weight = <int, double>{};
   for (final term in terms) {
-    final found = _shares(db, term)
-      ..removeWhere((id, _) => !allowed.containsKey(id));
+    final found = {
+      ..._shares(db, term),
+      for (final id in measured[term] ?? const <int>{}) id: 1.0,
+    }..removeWhere((id, _) => !allowed.containsKey(id));
     if (found.isEmpty) continue;
     final rare = math.log(1 + allowed.length / found.length);
     for (final MapEntry(:key, :value) in found.entries) {

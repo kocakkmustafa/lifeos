@@ -116,6 +116,7 @@ function public.encrypted_sync_records_current_root() caller-rights
 function public.encrypted_sync_records_forbid_user_id_change() caller-rights anon authenticated service_role
 function public.encrypted_sync_records_keep_format() caller-rights
 function public.encrypted_sync_records_number_change() caller-rights
+function public.erase_sync_records(uuid[]) caller-rights authenticated
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
 function public.mcp_access_log(text) owner-rights authenticated

@@ -50,6 +50,8 @@ import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/program_writes.dart';
 import 'package:lifeos/data/repositories/write/routine_story_writes.dart';
 import 'package:lifeos/data/repositories/write/study_story_writes.dart';
+import 'package:lifeos/data/sources/personal_words_search_source.dart'
+    show stockRef;
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
@@ -125,31 +127,44 @@ const _healthLists = {
 typedef _Delete =
     Future<FoundDeleteResult?> Function(void Function() onUnfinished);
 
+/// What the undo of a delete needs: the journal row and its owner, the
+/// session of a session's delete and whether its course stood, the name of the
+/// course that went and the courses of that name that stood beside it.
+typedef _Undo = ({
+  String journalId,
+  String owner,
+  String? log,
+  String? course,
+  Set<String> twins,
+  bool stood,
+});
+
 class FoundRecordDelete {
   FoundRecordDelete(this._ref);
   final Ref _ref;
 
   /// The deletes the app can take back (a study session, a course, L2-094),
-  /// by the record: the journal row, the session of a session's delete, and
-  /// the name of the course that went, and whether the session had one.
-  final _undo =
-      <String, ({String journalId, String? log, String? course, bool stood})>{};
+  /// by the record.
+  final _undo = <String, _Undo>{};
 
-  /// Whether the delete of [hit] just now can be taken back.
-  bool undoable(SearchHit hit) => _undo.containsKey(hit.ref);
+  /// Whether the delete of [hit] just now can be taken back, as far as it is
+  /// known: not in front of another account than the one it was made under.
+  bool undoable(SearchHit hit) =>
+      _undo[hit.ref]?.owner == RecordErasureHook.currentOwnerRef();
 
   /// Takes back the delete of [hit] by [owner]: the session, its words and
   /// the course that went with it (a course: all its sessions) stand again.
   /// False when it is no longer that owner's turn, it was changed since, its
   /// course is gone, or a course of that name was made since. A refused undo
-  /// stays and can be asked again; one that ran cannot.
+  /// stays and can be asked again while it may still run ([undoable]); one
+  /// that ran, whose record was changed or whose course is gone, cannot.
   Future<bool> undo(SearchHit hit, {required String owner}) =>
       AccountSwitchBarrier.hold(() async {
         // Taken before the first wait, so that it never runs twice.
         final was = _undo.remove(hit.ref);
         final gate = JournaledWriters.current;
         if (was == null) return false;
-        var back = false;
+        var again = true;
         try {
           if (gate == null || RecordErasureHook.currentOwnerRef() != owner) {
             return false;
@@ -157,23 +172,28 @@ class FoundRecordDelete {
           final study = StudyStoryWrites(_ref.read(appDatabaseProvider));
           final now = OwnerAtWrite.now();
           if (was.course case final String name) {
-            // Not two courses of one name.
+            // No second course of one name, but the ones that stood already.
             final key = studyNameKey(name);
-            if (await study.courseNamed(now, key, studyNameKey) != null) {
+            if ((await study.activeCourses(now)).any(
+              (c) => studyNameKey(c.name) == key && !was.twins.contains(c.id),
+            )) {
               return false;
             }
           } else if (was.log case final String log
               when was.stood && !await study.courseStandsOf(now, log)) {
             // A session does not come back under a course deleted since.
+            again = false;
             return false;
           }
-          back = (await gate.undo(was.journalId, ownerRef: owner)).ok;
-          return back;
+          final r = await gate.undo(was.journalId, ownerRef: owner);
+          // Only a storage error may pass; every other answer stays.
+          again = r.status == UndoStatus.failed;
+          return r.ok;
         } catch (e) {
           debugPrint('found_record_undo: ${e.runtimeType}');
           return false;
         } finally {
-          if (!back) _undo.putIfAbsent(hit.ref, () => was);
+          if (again) _undo.putIfAbsent(hit.ref, () => was);
           _refreshLists();
         }
       });
@@ -418,12 +438,18 @@ class FoundRecordDelete {
         final at = _split(rest);
         return at == null ? null : _archive(at.$1, at.$2, hit, plain);
       case 'stock':
-        return _taken(
-          () => removeSupplementsInScope(
+        // Two items may differ by the spaces of their names only: the ref
+        // names the one that was found.
+        return _taken(() {
+          var found = false;
+          return removeSupplementsInScope(
             ScopeService.currentScope(),
-            (x) => x['name'] is String && (x['name'] as String).trim() == rest,
-          ),
-        );
+            (x) =>
+                !found &&
+                x['name'] is String &&
+                (found = stockRef(x['name'] as String) == hit.ref),
+          );
+        });
       case 'journal':
         return plain(
           () => _ref.read(journalProvider.notifier).deleteEntry(rest),
@@ -774,18 +800,16 @@ class FoundRecordDelete {
     'courses' => () async {
       final courses = _ref.read(coursesRepositoryProvider);
       final name = (await courses.getCourse(id))?.name;
-      // Two courses of one name stood already: the undo restores just that.
-      final twin =
-          name != null &&
-          (await courses.getCourses()).any(
-            (c) => c.id != id && studyNameKey(c.name) == studyNameKey(name),
-          );
+      final twins = _twinsOf(id, name, await courses.getCourses());
+      final owner = RecordErasureHook.currentOwnerRef();
       await courses.softDeleteCourse(
         id,
         onJournal: (journalId) => _undo['table:$table:$id'] = (
           journalId: journalId,
+          owner: owner,
           log: null,
-          course: twin ? null : name,
+          course: name,
+          twins: twins,
           stood: true,
         ),
       );
@@ -818,6 +842,18 @@ class FoundRecordDelete {
       );
     },
     _ => null,
+  };
+
+  /// The other [courses] named as the course [id] ([name]) that goes: they
+  /// stood already, so its undo restores just that.
+  static Set<String> _twinsOf(
+    String? id,
+    String? name,
+    List<CourseData> courses,
+  ) => {
+    if (name != null)
+      for (final c in courses)
+        if (c.id != id && studyNameKey(c.name) == studyNameKey(name)) c.id,
   };
 
   /// A row of the tables the story also writes (a plan, a step to it, a study
@@ -865,15 +901,11 @@ class FoundRecordDelete {
           // A course the app made goes with its first or last session, unless
           // the person keeps something else on it (L2-094).
           final made = await writes.courseGoingWith(owner, id);
-          // Two courses of one name stood already: the undo restores just
-          // that, as for a deleted course.
-          final twin =
-              made != null &&
-              (await writes.activeCourses(owner)).any(
-                (c) =>
-                    c.id != made.id &&
-                    studyNameKey(c.name) == studyNameKey(made.name),
-              );
+          final twins = _twinsOf(
+            made?.id,
+            made?.name,
+            made == null ? const [] : await writes.activeCourses(owner),
+          );
           final stood = await writes.courseStandsOf(owner, id);
           final r = await (made == null
               ? writes.removeSession(w(id), now: now)
@@ -881,8 +913,10 @@ class FoundRecordDelete {
           if (r.journalId case final String journalId when r.ok) {
             _undo['table:$table:$id'] = (
               journalId: journalId,
-              log: twin ? null : id,
-              course: twin ? null : made?.name,
+              owner: owner.ownerRef,
+              log: id,
+              course: made?.name,
+              twins: twins,
               stood: stood,
             );
           }

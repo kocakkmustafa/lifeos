@@ -42,17 +42,19 @@ lock is the extra check. `supabase/config.toml` (tracked) holds each function's
 
 ## Subscription catalogue
 
-New sales use **Premium** with two store products. Both map to the existing
-internal `pro` entitlement tier; `free` and legacy `plus` remain unchanged.
+**Premium** has two product IDs in the server's catalogue. Both map to the
+existing internal `pro` entitlement tier; `free` and legacy `plus` remain
+unchanged.
 
-| New-sale product ID | Internal tier | Period |
+| Premium product ID  | Internal tier | Period |
 |---------------------|---------------|--------|
 | `lifeos.premium.monthly` | pro | monthly |
 | `lifeos.premium.yearly` | pro | yearly |
 
+From 2.0 only the monthly plan is offered, with no new trial or offer; the
+yearly ID stays in the catalogue so that the server still recognises it.
 Prices are managed by the stores and displayed from their product metadata.
-The approved USD prices are 9.99 monthly and 79.99 yearly, with no new trial
-or offer. A source catalogue change does not create or activate store products,
+A source catalogue change does not create or activate store products,
 deploy these functions, or prove purchase/restore readiness.
 
 The server also preserves these five **historical recognition mappings** for
@@ -89,7 +91,7 @@ notification after a 503 only for a limited time. Needed for:
 | `apple-asn-v2/verify` | `APPLE_BUNDLE_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY` |
 | `google-rtdn` | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`, `RTDN_PUSH_AUDIENCE`, `RTDN_PUSH_SA_EMAIL` |
 | `google-rtdn/verify` | `GOOGLE_PLAY_PACKAGE_NAME`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` |
-| `delete-account` | `SUPABASE_ANON_KEY` |
+| `delete-account` | `SUPABASE_ANON_KEY`, or a publishable key of the new kind |
 | `ai-gateway` | nothing to start; without `ANTHROPIC_API_KEY` it answers no model request and shows no policy, consent can still be given and withdrawn |
 | `mcp` | nothing more |
 | `ops-alarm` | `OPS_CALL_KEY`, `OPS_MAIL_HOST`, `OPS_MAIL_USER`, `OPS_MAIL_PASSWORD`, `OPS_MAIL_FROM`, `OPS_MAIL_TO` |
@@ -114,7 +116,8 @@ and `GOOGLE_ALLOWED_ENVIRONMENTS` (production purchases only), `DELETE_ACCOUNT_A
 | `SUPABASE_URL`                    | auto-injected    | all six     | provided by Supabase Edge runtime |
 | `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all six (read only in `_shared/service_key.ts`) | provided by Supabase Edge runtime; legacy key, the fallback when no own `sb_secret_` entry exists (LIFE-192) |
 | `SUPABASE_SECRET_KEYS`            | auto-injected    | all six     | JSON object, name to `sb_secret_…` key; each function reads only its own entry (`_shared/service_key.ts`), else falls back to `SUPABASE_SERVICE_ROLE_KEY` (LIFE-192) |
-| `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
+| `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | old key, the fallback; `getUser` with the caller's JWT |
+| `SUPABASE_PUBLISHABLE_KEYS`       | auto-injected    | delete-account | JSON object, name to `sb_publishable_…` key; own entry `delete_account`, then `default`, else `SUPABASE_ANON_KEY` (`_shared/publishable_key.ts`) |
 | `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
 | `OPS_CALL_KEY`                    | manual (secret)  | ops-alarm    | own key of the calling job, 32 characters or more; the same value lies in the database's store for secrets as `ops_alarm_call_key` |
 | `OPS_MAIL_HOST`                   | manual           | ops-alarm    | mail server that takes TLS on port 465 |
@@ -478,16 +481,18 @@ project, and the live steps belong to the main account, SÖZ C/K23):
 | # | Step | Who | Back out |
 |---|---|---|---|
 | 1 | Code that picks headers by key shape is live while the legacy key is still the secret (done in code; deploy) | main account | previous function version |
-| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the six named entries is created (the check is made with `default`, which no function reads); named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | delete or disable the named entry: the function falls back to the legacy key |
+| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the six named entries is created (the check is made with the secret key named `default`, which no function reads). A publishable key named `default` is different: `delete-account` uses it from its next start. Named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | secret key: delete or disable the named entry, the function falls back to the legacy key. Publishable key: `delete-account` takes its own entry, then `default`, then the legacy key, so both entries have to go to get back to the legacy key |
 | 3 | Live check: a call with the new key (`apikey` only, and supabase-js's own headers) reaches REST and Auth; and whether a function can read another's secret ("Still open" above). A refusal means a supabase-js upgrade per function before step 4 | main account | none needed (read-only checks) |
-| 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets. The code already reads the injected `SUPABASE_SECRET_KEYS` dictionary by function name (`_shared/service_key.ts`; falls back to the legacy key, so deploying it changes nothing until a named `sb_secret_…` entry exists); the live work is creating those per-function keys (LIFE-192a, founder), only after step 3 has passed and in the order of step 2, and the smoke per function after each one. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | delete or disable that function's named entry: it falls back to the legacy key |
+| 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets. The code already reads the injected `SUPABASE_SECRET_KEYS` dictionary by function name (`_shared/service_key.ts`; falls back to the legacy key, so deploying it changes nothing until a named `sb_secret_…` entry exists); the live work is creating those per-function keys (LIFE-192a, founder), only after step 3 has passed and in the order of step 2, and the smoke per function after each one. For `getUser`, `delete-account` already takes the publishable key from `SUPABASE_PUBLISHABLE_KEYS` (`_shared/publishable_key.ts`: own entry, then `default`, else `SUPABASE_ANON_KEY`). `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | delete or disable that function's named secret entry: it falls back to the legacy key. Publishable key of `delete-account`: as in step 2 |
 | 5 | Disable the legacy keys in the Dashboard (the docs call it reversible) | founder / main account | re-activate them |
 
-Client builds: the mobile build embeds the `anon` key in its `.env` (LIFE-050,
-a founder step). The 1.6.1 build in the stores runs on the legacy `anon` key
-and stops working when the legacy keys are disabled, so step 5 waits until
-1.6.1 is retired or a build that carries a `sb_publishable_…` key is the one
-people run. Replacing the key inside the app is an app release. The docs give
+Client builds: the app takes its public key from the build setting
+`SUPABASE_ANON_KEY`; a store build accepts only a `sb_publishable_…` key there
+(`tool/policy/build_settings.json`). Which kind the 1.6.1 builds carry is not
+proven by the code. A build with a legacy `anon` key stops working when the
+legacy keys are disabled, so step 5 waits until the key kind in every build
+still in use has been checked, and builds with the old kind are retired.
+Replacing the key inside the app is an app release. The docs give
 "early 2027" as the deprecation period and no removal date: watch the page for
 a date.
 
