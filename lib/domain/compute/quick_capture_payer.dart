@@ -187,8 +187,44 @@ final _takesPerson = RegExp(
 
 RegExp _whole(String words) => RegExp('^(?:$words)\$', unicode: true);
 const _asideWords = '$_when|$_aside|$_known|$_oneThing';
+
+// Only these leave "I" out for sure: no word in them can be the one who pays.
+// "for that dad", "at the show promoter" and "with Tom" hold a word that is
+// not known, so they are asked.
+const _ownEvent =
+    '(?:$_spell|'
+    r'lunch|dinner|breakfast|brunch|coffee|drinks|work|midday|midnight|lunchtime|training|practice|'
+    r'meeting|call|appointment|holidays?|vacation|break|shift|trip|visit|end|beginning|start|'
+    r'middle|christmas|easter|birthday|session|lesson|workout|walk|shower|way|once)';
+const _the = '(?:my|our|the|an?)';
+const _ownPhrase =
+    '$_when|$_aside|'
+    '(?:$_with|$_after)(?: $_the)?(?: (?:$_plain|last|next|long|first|second|third))* $_ownEvent|'
+    '(?:at|on|in|during|over|after|before|since|until) (?:this|that|these|those) $_ownEvent|'
+    '(?:at|in|during|after|before) (?:$_the (?:\\p{L}+ )?)?'
+    '(?:class|lesson|session|workout|practice|training|shift|meeting|appointment|walk|trip)|'
+    '(?:with|by|via|using|from|on|through)(?: $_anyDet)?'
+    '(?: (?:$_plain|credit|debit|bank|gift|company|business|work|family|joint|travel))* '
+    '(?:cards?|phone|cash|transfer|check|cheque|account|laptop|computer|wallet|savings|money|link)|'
+    'in (?:cash|full|advance|person|instal?lments?|points|coins|euros?|dollars?|time)|'
+    '(?:with|by|via|using|from|on|through)(?: (?:my|our|the))? '
+    '(?:paypal|venmo|zelle|revolut|app|website|site|browser|autopay|mail|email|post)|'
+    'at(?: $_anyDet(?: $_plain)*)? $_place|(?:in|near|on)(?: $_the)? $_place|from home|'
+    'at last|on time';
+final _onlyOwn = _whole(_ownPhrase);
+final _onlyOwnWeAll = _whole('$_ownPhrase|both|all');
+// "In Berlin paid my fee": the name of a place opens the sentence.
+final _inPlace = RegExp(r'^\s*[Ii]n \p{Lu}\p{Ll}+(?= )', unicode: true);
+// "after lunch has paid" is somebody else; "just in" may be news.
+final _notI = RegExp(r'(?:^| )has(?: |$)|^just in ');
+bool _iLeftOut(String s) => !_notI.hasMatch(s) && _only(s, _onlyOwn);
+final _asideOnly = _whole(_aside);
+// In front of "I": "my client said I", "and I".
+final _beforeI = RegExp(
+  r'(?:^|(?<!\p{L})(?:and|but|so|then|that|because|while|when|said|says|told \p{L}+))$',
+  unicode: true,
+);
 final _onePhrase = _whole(_asideWords);
-final _onePhraseWeAll = _whole('$_asideWords|both|all');
 // In front of "the client": also "after the show".
 const _beforeDet = '$_oneThing|$_after(?: $_anyDet)? $_notNamed\\p{L}+';
 final _onePhraseNamed = _whole('$_asideWords|$_beforeDet');
@@ -469,12 +505,16 @@ const _notAPayer =
     r'(?:half|share|rest|amount|bill|rent|fee|payment|receipt|'
     r'wife|husband|partner|spouse|mom|mum|mother|dad|father|parents?|brother|sister|son|daughter|'
     r'family|grandma|grandpa|uncle|aunt|friend|roommate|flatmate|girlfriend|boyfriend)s?)';
-// "went to the gym and paid": the clause before starts with one's own deed.
+// "went to the gym and paid": the clause before starts with one's own deed;
+// "approved and paid" may be the client.
 final _ownDeed = RegExp(
   r'^(?:went|did|took|ate|had|got|came|drove|ran|saw|met|made|left|found|bought|sent|spent|paid|'
-  r'gave|told|spoke|wrote|sat|stood|woke|forgot|lost|brought|\p{L}{2,}ed)(?!\p{L})',
+  r'gave|told|spoke|wrote|sat|stood|woke|forgot|lost|brought|worried|worked|walked|waited|visited|'
+  r'stopped|cooked|cleaned|trained|talked|ordered|parked|rushed|travelled|traveled)(?!\p{L})',
   unicode: true,
 );
+
+final _joinWord = _re('and|but|so|then|while|because');
 
 /// "paid my invoice": [income] when the subject names another person or a
 /// company, [out] when it is one's own payment, [ask] when it stays open.
@@ -491,17 +531,27 @@ MoneyMeaning? _paidMineMeaning(String f, String raw) {
   }
 
   String afterAside(String s) => s.substring(asideOf(s).length).trim();
-  if (_selfAndOther.hasMatch(afterAside(clause)) || _only(clause, _onePhrase)) {
+  final inPlace = from == 0 && _inPlace.hasMatch(raw);
+  if (_selfAndOther.hasMatch(afterAside(clause)) ||
+      _iLeftOut(inPlace ? clause.split(' ').skip(2).join(' ') : clause)) {
     return MoneyMeaning.out;
   }
-  // "I today", "we both", "my client said I".
+  // "I today", "we both", "my client said I"; not "the firm I had last year".
   final self = RegExp(
-    '^(?:.* )?$_self(?: |\$)',
+    '^((?:.* )?)$_self(?: |\$)',
     unicode: true,
   ).firstMatch(clause);
-  if (self != null && _only(clause.substring(self.end), _onePhraseWeAll)) {
-    return MoneyMeaning.out;
+  if (self != null) {
+    final between = clause.substring(self.end);
+    final before = self[1]!.trim();
+    if (_only(between, _asideOnly) ||
+        (_only(between, _onlyOwnWeAll) &&
+            (_beforeI.hasMatch(before) || _iLeftOut(before)))) {
+      return MoneyMeaning.out;
+    }
   }
+  // Nobody is named, but a word is not known: "for that dad", "with Tom".
+  if (_only(clause, _onePhrase)) return MoneyMeaning.ask;
 
   // The last clause: "heard that the client", "finished and the client".
   final join = RegExp(
@@ -511,14 +561,12 @@ MoneyMeaning? _paidMineMeaning(String f, String raw) {
   ).firstMatch(clause);
   final last = join == null ? clause : join[2]!.trim();
   if (join != null && _only(last, _onePhrase)) {
-    // "went to the gym and paid": one's own; "my client called and paid":
-    // open.
-    final earlier = afterAside(join[1]!);
-    return RegExp(
-              '(?<!\\p{L})$_self(?!\\p{L})',
-              unicode: true,
-            ).hasMatch(earlier) ||
-            _ownDeed.hasMatch(earlier)
+    // "went to the gym and paid": one's own; "my client called and paid",
+    // "I sent it and dad came and paid": open.
+    final earlier = afterAside(join[1]!.split(_joinWord).last.trim());
+    return _iLeftOut(last) &&
+            (RegExp('^$_self(?!\\p{L})', unicode: true).hasMatch(earlier) ||
+                _ownDeed.hasMatch(earlier))
         ? MoneyMeaning.out
         : MoneyMeaning.ask;
   }

@@ -1138,6 +1138,79 @@ void main() {
       }
     });
 
+    // "I" is left out for sure only when every word is known: "for that" may
+    // end before the one who paid.
+    test('any opening before a payer who is not known', () {
+      for (final o in [
+        'on top of that',
+        'on top of this',
+        'in addition to that',
+        'for that',
+        'for this',
+        'for the other',
+        'for the same',
+        'for some',
+        'with that',
+        'at that',
+        'by this',
+        'of that',
+        'from then on',
+        'from now on',
+        'just in',
+        'in short',
+        'in total',
+        'as for that',
+        'apart from that',
+        'besides that',
+        'because of this',
+        'despite that',
+        'in the meantime',
+        'all in all',
+        'thanks to that',
+        'for once',
+        'to my delight',
+        'more than that',
+      ]) {
+        for (final who in [
+          'dad',
+          'my uncle',
+          'promoter',
+          'Shelly',
+          'Acme',
+          'neighbour',
+          'homeowner',
+          'the choir',
+        ]) {
+          for (final did in ['paid my invoice', 'finally paid our fee']) {
+            final text = '$o $who $did 600 dollars';
+            expect(
+              captureMoneyMeaning(text, incomeWord: false),
+              isNot(MoneyMeaning.out),
+              reason: text,
+            );
+          }
+        }
+      }
+    });
+
+    for (final text in [
+      'on top of that dad paid my invoice 600 dollars',
+      'for that Shelly paid my fee 600 dollars',
+      'from then on my uncle paid my fee 600 dollars',
+      'just in Acme paid my invoice 600 dollars',
+      'approved and paid my invoice 600 dollars',
+      'after lunch has paid my invoice 600 dollars',
+      'in return paid my invoice 600 dollars',
+      'just in the school paid my invoice 600 dollars',
+      'on the same hotel paid my fee 600 dollars',
+      'for sure class paid my fee 600 dollars',
+      'the client I met called and paid my invoice 600 dollars',
+      'I sent the work and dad came and paid my invoice 600 dollars',
+      'the firm I had last year paid my fee 600 dollars',
+    ]) {
+      test(text, () => neverSpent(text));
+    }
+
     test('a word that can stand alone before the payer', () {
       for (final prep in ['for', 'to', 'lunch with', 'after dinner with']) {
         for (final det in ['', 'the', 'a', 'my']) {
@@ -1191,6 +1264,8 @@ void main() {
       ('the rent was paid for december 800 dollars', 'expense 800 USD'),
       ('the rent was paid 800 dollars to the landlord', 'expense 800 USD'),
       ('my fee got paid 900 dollars', 'income 900 USD'),
+      ('at that gym paid my fee 60 dollars', 'expense 60 USD'),
+      ('with this card paid my invoice 60 dollars', 'expense 60 USD'),
       ('my fee had been paid 900 dollars', 'income 900 USD'),
       (
         'for the first time my tenant sent the rent 900 dollars',
