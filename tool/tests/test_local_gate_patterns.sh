@@ -253,6 +253,8 @@ python3 -I "$ROOT/tool/tests/test_sync_root_restart.py" || fail=$((fail + 1))
 python3 -I "$ROOT/tool/tests/test_sync_root_claim_owner.py" || fail=$((fail + 1))
 # L2-131: an update never lowers the format of an encrypted record; its way back.
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_keep_format.py" || fail=$((fail + 1))
+# L2-230: the record type `record`, its erasure and the way back that refuses.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_record_type.py" || fail=$((fail + 1))
 # L2-130: the stored amount of an account and the limit on it, side by side.
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_usage_quota.py" || fail=$((fail + 1))
 # L2-133: how much plain sync data is stored encrypted, and a removal that only rehearses.
