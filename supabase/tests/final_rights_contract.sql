@@ -223,6 +223,7 @@ policy public.tracker_entries tracker_entries_delete_own DELETE public using own
 policy public.tracker_entries tracker_entries_insert_own INSERT public using - check own
 policy public.tracker_entries tracker_entries_select_own SELECT public using own check -
 policy public.tracker_entries tracker_entries_update_own UPDATE public using own check own
+policy public.tracker_erasure_markers sync_sign_in INSERT RESTRICTIVE authenticated using - check (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok)
 policy public.tracker_erasure_markers sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_erasure_markers tracker_erasure_markers_insert_own INSERT authenticated using - check own
 policy public.tracker_erasure_markers tracker_erasure_markers_select_own SELECT authenticated using own check -
