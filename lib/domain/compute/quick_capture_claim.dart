@@ -250,10 +250,12 @@ final _paidVerb = _re(
 );
 // Kullanıcıya gelen: "client paid my invoice", "Etsy paid out … to me",
 // "patron prim verdi", "hesabıma 1200 euro yolladı".
+// "patron için çiçek yolladı", "müşteri hizmetleri": someone else acts.
+const _notTheOne = r'(?:icin|ile|adina|hizmet\p{L}*|temsilci\p{L}*)(?!\p{L})';
 const _toMe =
     r'(?<=\p{L}\s)(?<!(?:^|\s)(?:i|we|just|and|have|already|then|today)\s)paid (?:my|our) (?:invoice|salary|wages?|fee|commission)|'
     r'paid(?=.*(?<!\p{L})to me(?!\p{L}))|paid out(?=.*(?<!\p{L})into my(?!\p{L}))|'
-    r'brought me(?: in)?(?=\s+(?:about\s+)?[$€£]?\d)|(?:made|earned|netted|handed|mailed|gave|sent|tipped|wired|transferred|slipped) me(?: in)?|'
+    r'brought me(?: in)?(?=\s+(?:about\s+)?[$€£]?\d)|(?:made(?! me (?:pay|spend|buy|lose))|earned|netted|handed|mailed|gave|sent|tipped|wired|transferred|slipped) me(?: in)?|'
     r'(?<!rent )(?:pay|check|cheque|refund|money|salary|dividend|commission|bonus|'
     r'paycheck|royalty|royaltie|tip|deposit)s?(?: \p{L}+)? (?:came in|came through|landed|arrived|cleared|hit my)|'
     // "my car payment cleared": çıkan para da olabilir.
@@ -266,7 +268,7 @@ const _toMe =
     r'(?:geldi|yatti|ulasti|cikti|gonderdi|yolladi|verdi|girdi) (?:bana|hesabima|cebime)|'
     r'(?:odemem|alacagim|hakedisim|ucretim|telifim)(?=.*(?:geldi|ulasti|yatti|gecti|odendi))|'
     r'(?:mesaim|ucretim|yevmiyem) odendi|'
-    r'(?:kiraci|patron|musteri|isveren|sirket)(?:m|im|si|mi?z|imiz|ler|lar)?(?=.*(?<!\p{L})(?:gonderdi|yolladi|verdi|yatirdi)(?!\p{L}))|'
+    r'(?:kiraci|patron|musteri|isveren|sirket)(?:m|im|si|mi?z|imiz|ler|lar)?(?! $_notTheOne)(?=.*(?<!\p{L})(?:gonderdi|yolladi|verdi|yatirdi)(?!\p{L}))|'
     r'kiraci\p{L}*(?=.*kira\p{L}*\s.*(?<!\p{L})odedi(?!\p{L}))|'
     r'(?:dollars?|bucks|euros?|pounds?|\d) came in';
 final _cameToMe = _re(_toMe);
@@ -276,7 +278,7 @@ final _notToMe = _re(
   r"(?:elektrik|dogalgaz|su|internet|telefon)(?=\s+(?:bana|faturasi|odeme\p{L}*))|(?!\p{L}*(?:lira|tl)y)\p{L}{3,}(?:'?y[ae]|'[ae])(?=\s+[$€₺£]?\d)|bilet\p{L}* aldi[mk]|bos cikti|fatura\p{L}*|ceza\p{L}*|"
   r'hesa(?:p|bi)|hesap(?:lik)?|siparis\p{L}*|kargo\p{L}*|paket\p{L}*|vergi\p{L}*|borc(?:u|umu|unu)? cikardi|'
   r'(?:\d\s*)(?:lira|tl|dolar|euro)[^\s\p{L}\d]?y?[ae]|'
-  r'the (?:bill|check|tab)|a (?:bill|fine|ticket)|'
+  r'the (?:bill|check|tab)|a (?:bill|fine|ticket)|(?:dollars?|euros?|pounds?|\d) (?:bill|fine|ticket)|'
   r'ode(?:dim|dik)|harca(?:dim|dik)|satin aldi[mk]|i paid|spent|bought',
 );
 bool _moneyToMe(String f) => _cameToMe.hasMatch(f) && !_notToMe.hasMatch(f);
@@ -284,15 +286,147 @@ final _earnedVerb = _re(
   r'kazan(?:dim|dik)|elime(?=.*gec(?:ti|mis))|(?!(?:\p{L}*market|elektrik|dogalgaz|su|internet|telefon|magaza|restoran|kasap|manav|firin)(?:lar|ler)?[dt][ae]n)\p{L}{2,}[^\s\p{L}\d]?[dt][ae]n(?=\s+geldi|.*(?:tl|lira|dolar|euro|avro|usd|eur|[$€₺]|para|odeme|kira|maas|havale|\d)\s+geldi)|earned|'
   // "made $200" kazançtır; "made a $200 payment", "made 20 cakes" değil.
   '(?<!\\p{L})made(?!.*$_payThing)(?=\\s+(?:(?:an?|extra|another|about|over|around|some|like)\\s+)*'
-  r'(?:money|cash|profit|usd|eur|[$€₺£]|\d[\d.,]*k?\s*(?:tl|lira|usd|eur|dollars?|bucks|euros?|pounds?(?!\p{L}|\s+of)|quid)))|received|sold|sattim|sattik|'
-  r'(?:got|been|was) paid|paid me|gave me|sent me|'
-  // "my tenant sent the rent", "müşteri 850 euro gönderdi": money that came in.
-  r'(?:tenants?|clients?|customers?|employer|buyers?)(?= .*(?<!\p{L})(?:sent(?! (?:back|me back|(?:(?:me|the|an?|his|her|their) )*(?:invoice|bill)))|transferred|wired|deposited|'
-  r'paid (?:the |his |her |their )?(?:rent|invoice|bill|deposit))(?!\p{L}))|'
-  r'(?:kiraci|musteri|alici|isveren|patron)(?:m|miz|lar|lari|si)?(?= .*(?<!\p{L})(?<!fatura |faturayi |faturasini )(?:gonderdi|yatirdi|yolladi|havale etti)(?!\p{L}))|'
+  r'(?:money|cash|profit|usd|eur|[$€₺£]|\d[\d.,]*k?\s*(?:tl|lira|usd|eur|dollars?|bucks|euros?|pounds?(?!\p{L}|\s+of)|quid)))|received|sold(?! (?:me|us|by|out)(?!\p{L}))|sattim|sattik|paid me|'
   // "a quarter of a million dollars landed".
   r'(?:dollars|euros|pounds|bucks|quid) (?:have |has )?(?:landed|came in|arrived)',
 );
+// ── Who acts: "my tenant sent the rent" is income, "saw my tenant and sent
+// the rent" is not ─────────────────────────────────────────────────────────
+
+final _payer = _re(r'tenants?|clients?|customers?|employer|buyers?');
+final _payerActs = _re(
+  r'sent(?! (?:back|me back|(?:(?:me|the|an?|his|her|their) )*(?:invoice|bill)))|'
+  r'transferred|wired|deposited|'
+  r'paid (?:the |his |her |their )?(?:rent|invoice|bill|deposit)',
+);
+final _payerTr = _re(
+  '(?:kiraci|musteri|alici|isveren|patron)(?:m|miz|lar|lari|si)?'
+  '(?:(?<other>(?= $_notTheOne))|(?! $_notTheOne))'
+  r'(?= .*(?<!\p{L})(?<!fatura |faturayi |faturasini )(?:gonderdi|yatirdi|yolladi|havale etti)(?!\p{L}))',
+);
+const _who =
+    r'(?:(?:my|our|the|an?|his|her|their|this|that|another|one|two)\s+)?';
+// Words that make the person named after them the object: "met the buyer",
+// "with a client", "refunded a customer".
+final _toOrWith = RegExp(
+  r"(?<!\p{L})(?:with|for|to|of|at|as|about|like|\p{L}+ed|\p{L}+ing|"
+  r'saw|see|met|meet|took|take|told|had|have|got|gave|sent|paid|bought|brought|'
+  r'drove|left|found|spoke|ran into|fed|taught|let|put|lent|owe|sold)\s+'
+  '$_who(?:\\p{L}+\\s+)?\$',
+  unicode: true,
+);
+final _whenBefore = RegExp(
+  r'^\s*(?:(?:and|so|then|also|but|finally|good news|great news|\p{L}+ly|today|yesterday|tonight|'
+  r'(?:(?:on|in|this|last|early|late)\s+)*(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|'
+  r'morning|afternoon|evening|night|noon|week|weekend|month|year|january|february|'
+  r'march|april|may|june|july|august|september|october|november|december)(?:\s+\d+(?:st|nd|rd|th)?)?|'
+  r'\d+\s+(?:days?|weeks?|months?)\s+ago)\s+)+',
+  unicode: true,
+);
+final _namesPayer = RegExp('^\\s*$_who(?:\\p{L}+\\s+)?\$', unicode: true);
+// "client dinner", "customer parking": what was paid for, not who paid.
+final _payerThing = RegExp(
+  r'^\s+(?:dinner|lunch|breakfast|brunch|drinks?|coffee|meals?|meeting|visit|'
+  r'trip|gifts?|event|party|parking|travel|entertainment)(?!\p{L})',
+  unicode: true,
+);
+final _selfActs = RegExp(
+  r"(?<![\p{L}'])(?:i|we|i've|we've)\s+(?:(?:\p{L}+ly|just|also|already|then)\s+)?$",
+  unicode: true,
+);
+final _betweenPayer = RegExp(
+  r'^\s+(?:(?:has|have|had|just|also|already|then|again|even|\p{L}+ly|today|yesterday|'
+  r'upstairs|downstairs|abroad|(?:in|from|at)\s+(?:the\s+)?\p{L}+)\s+)*$',
+  unicode: true,
+);
+
+/// Money a tenant, a client, an employer or a buyer sends: [income] when that
+/// person is the one who acts, [ask] when the words leave it open, null when
+/// the payment is not theirs.
+MoneyMeaning? _payerMeaning(String f) {
+  final tr = _payerTr.firstMatch(f);
+  if (tr != null) {
+    return tr.namedGroup('other') == null
+        ? MoneyMeaning.income
+        : MoneyMeaning.ask;
+  }
+  MoneyMeaning? found;
+  for (final act in _payerActs.allMatches(f)) {
+    final named = _payer.allMatches(f.substring(0, act.start)).lastOrNull;
+    if (named == null) continue;
+    final one = _whoActs(
+      f.substring(0, named.start).split(RegExp('[.,;:!]')).last,
+      f.substring(named.end, act.start),
+    );
+    if (one == MoneyMeaning.ask || (one == null && found != null)) {
+      return MoneyMeaning.ask;
+    }
+    found = one ?? found;
+  }
+  return found;
+}
+
+/// [before] stands in front of the named person, [between] in front of the
+/// verb.
+MoneyMeaning? _whoActs(String before, String between) {
+  if (_selfActs.hasMatch(between)) return null;
+  if (_payerThing.hasMatch(between)) return null;
+  if (_re('he|she|they|who').hasMatch(between)) return MoneyMeaning.ask;
+  final rest = before.replaceFirst(_whenBefore, '');
+  if (_toOrWith.hasMatch(rest)) return null;
+  return _namesPayer.hasMatch(rest) && _betweenPayer.hasMatch(between)
+      ? MoneyMeaning.income
+      : MoneyMeaning.ask;
+}
+
+// "finally got paid", "my invoice was paid": one's own pay. "The plumber got
+// paid" is somebody else's, "the rent was paid" a bill.
+final _gotPaid = RegExp(
+  r'(?<!\p{L})(?:got|been|was) paid(?! (?:for )?by me)(?!\p{L})',
+  unicode: true,
+);
+final _ownPay = RegExp(
+  r"(?:^|[.,;:!]\s*|(?<![\p{L}'])(?:i|we|i've|we've|have|just|finally|and|then|today|"
+  r'yesterday|(?:my|our)\s+(?:\p{L}+\s+)?(?:invoice|salary|wages?|fee|commission|bonus|check|work))\s+(?:\p{L}+ly\s+)?)$',
+  unicode: true,
+);
+final _billThing = RegExp(
+  r'(?<!\p{L})(?:bills?|rent|tax(?:es)?|fees?|fines?|dues|insurance|mortgage|loan|tuition|tickets?)\s+(?:has\s+|have\s+)?$',
+  unicode: true,
+);
+MoneyMeaning? _paidMeaning(String f) {
+  final m = _gotPaid.firstMatch(f);
+  if (m == null) return null;
+  final before = f.substring(0, m.start);
+  final rest = before
+      .replaceFirst(_whenBefore, '')
+      .replaceFirst(RegExp(r'^\s*(?:after work|at last)\s+'), '');
+  if (rest.isEmpty || _ownPay.hasMatch(rest)) return MoneyMeaning.income;
+  return _billThing.hasMatch(before) ? null : MoneyMeaning.ask;
+}
+
+// One's own payment told beside money that came in: whose the amount is, is
+// open ("got paid and spent 80 dollars", "paid the nanny her salary").
+final _ownSpend = _re(
+  r'spent|bought|(?:(?<=^\s*)|(?<=(?<![\p{L}])(?:i|we|and|then) (?:\p{L}+ly |just |also |already )?))paid(?! (?:me|off|out|back)(?!\p{L}))|'
+  r'harca(?:dim|dik)|ode(?:dim|dik)|satin aldi[mk]|(?:maas|ucret)\p{L}* verdi[mk]|income tax|gelir vergi\p{L}*',
+);
+// "eczaneden ilaç 300 lira geldi", "yemek bana 500 lira geldi": a price as
+// well as money that came in.
+const _cameWord =
+    r'(?:para\p{L}*|odeme\p{L}*|kira\p{L}*|maas\p{L}*|havale\p{L}*|eft|avans|prim|burs|harcli\p{L}*|bayram|destek\p{L}*|yardim\p{L}*|bahsis|komisyon|'
+    r'iade\p{L}*|ucret\p{L}*|bana|hesabima|bugun|dun|simdi|sabah|aksam|tam|toplam|yaklasik|net|yine|'
+    r'bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|altmis|yetmis|seksen|doksan|yuz|bin|milyon)';
+final _pricedThing = RegExp(
+  '(?<!\\p{L})\\p{L}{2,}[^\\s\\p{L}\\d]?[dt][ae]n\\s+(?:$_cameWord\\s+)*(?!$_cameWord(?!\\p{L}))\\p{L}{3,}\\s+(?:\\p{L}+\\s+)*[\$€₺]?\\d.*\\sgeldi(?!\\p{L})|'
+  '(?<!\\p{L})(?!$_cameWord\\s)(?!\\p{L}+[dt][ae]n\\s)\\p{L}{3,}\\s+bana\\s+[\$€₺]?\\d.*\\s(?:geldi|girdi)(?!\\p{L})',
+  unicode: true,
+);
+// "got my cleaner a bonus": given, not received.
+final _gotFor = _re(
+  r'got (?:my|the|our|his|her) \p{L}+ (?:an?|the|some)(?= (?:\p{L}+ )?(?:bonus|tip|refund|allowance))',
+);
+
 final _cameIn = _re(
   r'yatti|geldi|aldim|yatirildi|gecti|(?:lira|dolar|euro)y?[dt][iu]|'
   r'came in|arrived|landed|hit|got|received|deposited|in(?=\s*(?:[.!,]|$))|today',
@@ -477,7 +611,21 @@ MoneyMeaning captureMoneyMeaning(
   final f = _foldFor(raw, languageCode);
   if (_signedMoney.hasMatch(f)) return MoneyMeaning.ask;
   if (_onlySeen.hasMatch(f) && !_paidVerb.hasMatch(f)) return MoneyMeaning.ask;
-  final earned = _earnedVerb.hasMatch(f) || _moneyToMe(f);
+  final payer = _payerMeaning(f), gotPaid = _paidMeaning(f);
+  final earned =
+      _earnedVerb.hasMatch(f) ||
+      _moneyToMe(f) ||
+      payer == MoneyMeaning.income ||
+      gotPaid == MoneyMeaning.income;
+  if (payer == MoneyMeaning.ask ||
+      (!earned && gotPaid == MoneyMeaning.ask) ||
+      ((earned || incomeWord) &&
+          (_ownSpend.hasMatch(f) || _pricedThing.hasMatch(f))) ||
+      // "a friend sent me 50 dollars for the tickets I bought".
+      (_ownSpend.hasMatch(f) && _re('(?:gave|sent) me').hasMatch(f)) ||
+      _gotFor.hasMatch(f)) {
+    return MoneyMeaning.ask;
+  }
   final paid = _paidVerb.hasMatch(f);
   if (_priceFact.hasMatch(f)) {
     return earned || paid ? MoneyMeaning.ask : MoneyMeaning.none;
@@ -786,6 +934,31 @@ final _otherRepeats = _re(
   r'tuition|allowance|harclik|salary|maas\p{L}*|tax(?:es)?|vergi\p{L}*|'
   r'passport|pasaport\p{L}*|licen[cs]e|ehliyet\p{L}*|visa(?! card)|vize\p{L}*|kimlik|warranty|garanti\p{L}*|lease|contract|sozlesme\p{L}*',
 );
+// Paid again and again to a person, for lessons, a place or a gift, or spent
+// on daily things: no subscription, unless the words say so.
+final _personRepeats = _re(
+  r"(?:babysitter|nanny|cleaner|cleaning lady|maid|housekeeper|gardener|tutor|teacher|trainer|therapist|caregiver|"
+  r"driver|dog walker)s?(?!'s| (?:app|plus|pro)(?!\p{L}))|(?:\p{L}+ )?lessons?|tutoring|"
+  r'daycare|kindergarten|nursery|preschool|parking|donat\p{L}*|charity|'
+  r"(?:gave|sent|paid|give|send|pay) (?:to )?(?:my|our) (?:mom|mum|mother|dad|father|parents|wife|husband|"
+  r"son|daughter|kids?|children|brother|sister|nephew|niece|grandson|granddaughter)(?!'s)|"
+  r'(?:temizlikci|bakici|dadi|gundelikci|bahcivan|ogretmen|hoca|antrenor|sofor)\p{L}*|ders(?!hane)\p{L}*|'
+  r'(?:anne|baba|kizi|oglu|esi|kardesi|abla|abi|yegeni|torunu)m[ae]|cocuklar[ae]|'
+  r'kres\p{L}*|anaokul\p{L}*|otopark\p{L}*|bagis\p{L}*|sadaka\p{L}*',
+);
+final _spendHabit = _re(r'spend|spent|harc[ai]\p{L}*');
+final _saysMembership = _re(
+  r'subscri\p{L}*|membership|plan|uyeli\p{L}*|uye|abone\p{L}*',
+);
+
+/// "paid the babysitter 50 dollars a week", "I spend 50 dollars a week on
+/// lunch": comes back, but the words name no subscription.
+bool captureRepeatsUnsubscribed(String raw) {
+  final f = captureFold(raw);
+  return !_saysMembership.hasMatch(f) &&
+      (_personRepeats.hasMatch(f) || _spendHabit.hasMatch(f));
+}
+
 final _endedRepeat = _re(r'cancel\p{L}*|iptal\p{L}*|refund\p{L}*|iade\p{L}*');
 
 /// The words of a payment say that it comes back: "iCloud ayda 40 TL",
@@ -797,6 +970,12 @@ final _endedRepeat = _re(r'cancel\p{L}*|iptal\p{L}*|refund\p{L}*|iade\p{L}*');
 bool captureRepeats(String raw, {bool bareRenewal = true}) {
   final f = captureFold(raw);
   if (_otherRepeats.hasMatch(f) || _endedRepeat.hasMatch(f)) return false;
+  // Said as paid, to a person: one payment.
+  if (_personRepeats.hasMatch(f) &&
+      !_saysMembership.hasMatch(f) &&
+      _paidVerb.hasMatch(f)) {
+    return false;
+  }
   return _everyPeriod.hasMatch(f) ||
       (bareRenewal && _renewedNow.hasMatch(f)) ||
       (_thisMonth.hasMatch(f) && _chargedNow.hasMatch(f)) ||

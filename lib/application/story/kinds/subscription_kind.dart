@@ -24,7 +24,7 @@ library;
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart'
-    show captureRepeats;
+    show captureRepeats, captureRepeatsUnsubscribed;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -1028,7 +1028,11 @@ class SubscriptionKind
     final renew = _renewal.firstMatch(text);
     final sentence = _sentenceOf(part, ctx);
     final repeats = captureRepeats(text);
-    if (sub == null && renew == null && !repeats) return const [];
+    if (sub == null &&
+        renew == null &&
+        (!repeats || captureRepeatsUnsubscribed(text))) {
+      return const [];
+    }
     if (_negation.hasMatch(sentence) || sentence.contains('?')) {
       return const [];
     }
