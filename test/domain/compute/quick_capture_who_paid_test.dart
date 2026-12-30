@@ -963,10 +963,10 @@ void main() {
   });
 
   group('money that came in is never a sure expense:', () {
-    void neverSpent(String text) {
+    void neverSpent(String text, [String lang = 'en']) {
       for (final read in [amountsOfQuickEntry, amountsOnCard]) {
         expect(
-          read(text, 'en').records.where((r) => !r.startsWith('income')),
+          read(text, lang).records.where((r) => !r.startsWith('income')),
           isEmpty,
           reason: text,
         );
@@ -996,6 +996,8 @@ void main() {
       'after lunch with the marketing client sent 400 dollars',
       'dinner with both client wired 400 dollars',
       'dinner with two client wired 400 dollars',
+      'after dinner with my client wired 400 dollars',
+      'during lunch with the old client deposited 400 dollars',
       'consulting fee got paid 900 dollars',
       'speaking fee was paid 900 dollars',
       'the fee got paid 900 dollars',
@@ -1010,9 +1012,131 @@ void main() {
       'rent got paid to us 900 dollars',
       'the rent was paid straight to me 900 dollars',
       'the rent was paid in 900 dollars',
+      'the show sold out 900 dollars',
+      'for the mural the app paid our invoice 900 dollars',
+      'coffee with the buyer wired 900 dollars',
+      'lunch with a tenant paid the rent 900 dollars',
+      'the lamp was sold by my brother 900 dollars',
+      'over the weekend Payday has paid my invoice 900 dollars',
+      'on behalf of the bride paid my fee 900 dollars',
     ]) {
       test(text, () => neverSpent(text));
     }
+
+    // Where the money went is said by a word that is not known: open.
+    test('a passive payment to any place', () {
+      for (final what in [
+        'the rent',
+        'my rent',
+        'the electricity bill',
+        'car insurance',
+        'the mortgage',
+        'tuition',
+        'taxes',
+        'the tickets',
+        'the dues',
+      ]) {
+        for (final did in ['was paid', 'got paid', 'has been paid']) {
+          for (final where in [
+            'to my paypal',
+            'into my bank',
+            'to my wallet',
+            'to our bank',
+            'to my venmo',
+            'to my company',
+            'to my husband and me',
+            'to my landlord and me',
+            'to my iban',
+            'onto my card',
+            'to mine',
+            'on my paypal',
+            'in my zorblat',
+            'to the account',
+            'to paypal',
+            'via my zorblat',
+            'towards my savings',
+            'straight into our joint account',
+            'and I was happy',
+          ]) {
+            neverSpent('$what $did $where 900 dollars');
+            neverSpent('$what $did 900 dollars $where');
+          }
+        }
+      }
+    });
+
+    test('a passive payment of what is not known as a bill', () {
+      for (final what in [
+        'consulting bill',
+        'the catering bill',
+        'their rent',
+        "Anna's rent",
+        'the upstairs rent',
+        'the loan',
+        'the tickets',
+        'the dues',
+        'tuition',
+      ]) {
+        for (final did in ['was paid', 'finally got paid']) {
+          neverSpent('$what $did 900 dollars');
+        }
+      }
+    });
+
+    test('an open direction with a period is no ready subscription', () {
+      for (final text in [
+        'consulting fee got paid monthly 900 dollars',
+        'the fee got paid for the month 900 dollars',
+        'weekly fee got paid 900 dollars',
+        'monthly fee was paid 900 dollars',
+        'membership fee got paid monthly 900 dollars',
+        'a friend of a client wired monthly 900 dollars',
+        'bank confirmed my employer deposited monthly 900 dollars',
+        'project finished every month my client sent 900 dollars',
+        'for the month tenant wired 900 dollars',
+        'for the month new client sent 900 dollars',
+        'Shelly paid my invoice monthly 900 dollars',
+        'the plumber got paid monthly 900 dollars',
+        'the band sold out every month 900 dollars',
+        'coffee with the customer sent 900 dollars a week',
+        'for the month Payday paid our invoice 900 dollars',
+      ]) {
+        neverSpent(text);
+      }
+    });
+
+    for (final text in [
+      'kira bankama ödendi 900 lira',
+      'kira cüzdanıma ödendi 900 lira',
+      'kira şirketime ödendi 900 lira',
+      'kira bana ödendi 900 lira',
+      'kira 900 lira hesabıma ödendi',
+      'aylık danışmanlık ücreti bankama ödendi 900 lira',
+    ]) {
+      test(text, () => neverSpent(text, 'tr'));
+    }
+
+    for (final (text, want) in [
+      ('kiracı bankama yolladı 900 lira', 'income 900 TRY'),
+      ('müşterim cüzdanıma gönderdi 900 lira', 'income 900 TRY'),
+      ('maaş bankama aktarıldı 900 lira', 'income 900 TRY'),
+      ('maaş kartıma yatırıldı 900 lira', 'income 900 TRY'),
+    ]) {
+      test('$text: $want', () {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(read(text, 'tr').records, [want]);
+        }
+      });
+    }
+
+    test('a bill that somebody sends is no record', () {
+      for (final who in ['kiracı', 'dün müşterim', 'bugün işveren']) {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          final text = '$who faturayı 900 lira gönderdi';
+          expect(read(text, 'tr').records, isEmpty, reason: text);
+        }
+      }
+    });
 
     test('a word that can stand alone before the payer', () {
       for (final prep in ['for', 'to', 'lunch with', 'after dinner with']) {
@@ -1061,7 +1185,13 @@ void main() {
       ('car insurance was paid 200 dollars', 'expense 200 USD'),
       ('the rent was paid to my landlord 800 dollars', 'expense 800 USD'),
       ('the electricity bill got paid 80 dollars', 'expense 80 USD'),
+      ('the rent got paid today 800 dollars', 'expense 800 USD'),
+      ('the rent was paid in cash 800 dollars', 'expense 800 USD'),
+      ('yesterday my rent was paid in full 800 dollars', 'expense 800 USD'),
+      ('the rent was paid for december 800 dollars', 'expense 800 USD'),
+      ('the rent was paid 800 dollars to the landlord', 'expense 800 USD'),
       ('my fee got paid 900 dollars', 'income 900 USD'),
+      ('my fee had been paid 900 dollars', 'income 900 USD'),
       (
         'for the first time my tenant sent the rent 900 dollars',
         'income 900 USD',

@@ -24,7 +24,7 @@ library;
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart'
-    show captureRepeats, captureRepeatsUnsubscribed;
+    show captureIsNoSubscription, captureRepeats, captureRepeatsUnsubscribed;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -1084,14 +1084,17 @@ class SubscriptionKind
       }
     }
     final one = money.length == 1 && base >= 0 ? money.single : null;
-    // An income that comes back is no subscription.
+    // An income that comes back is no subscription; where it is open who
+    // paid whom, the payment itself is asked.
+    final said = one == null ? text : '$text ${one.span.of(ctx.input.text)}';
     if (paid &&
-        parseCaptureSegment(
-              one == null ? text : '$text ${one.span.of(ctx.input.text)}',
-              languageCode: part.language,
-              now: ctx.input.writtenAt,
-            ).type !=
-            CaptureType.expense) {
+        (captureIsNoSubscription(said, languageCode: part.language) ||
+            parseCaptureSegment(
+                  said,
+                  languageCode: part.language,
+                  now: ctx.input.writtenAt,
+                ).type !=
+                CaptureType.expense)) {
       return const [];
     }
     // A renewal word alone ("pasaport yenilenecek") is a subscription only

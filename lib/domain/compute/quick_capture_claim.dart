@@ -307,6 +307,8 @@ final _ownSpend = _re(
   r'spent|bought|(?:(?<=^\s*)|(?<=(?<![\p{L}])(?:i|we|and|then) (?:\p{L}+ly |just |also |already )?))paid(?! (?:me|off|out|back)(?!\p{L}))|'
   r'harca(?:dim|dik)|ode(?:dim|dik)|satin aldi[mk]|(?:maas|ucret)\p{L}* verdi[mk]|income tax|gelir vergi\p{L}*',
 );
+// "the show sold out", "sold by my brother": who got the money is open.
+final _soldOther = _re(r'sold (?:out|by (?:me|us|my|our))');
 // "got my cleaner a bonus": given, not received.
 final _gotFor = _re(
   r'got (?:my|the|our|his|her) \p{L}+ (?:an?|the|some)(?= (?:\p{L}+ )?(?:bonus|tip|refund|allowance))',
@@ -486,6 +488,50 @@ bool capturePlanClouds(String before, String moneyPart) =>
 /// Bir parçadaki para sözünün anlamı.
 enum MoneyMeaning { out, income, ask, none }
 
+/// Did the money of [f] come in ([earned]), or is it [open] who paid whom?
+({bool earned, bool open}) _direction(
+  String f,
+  String raw, {
+  required bool incomeWord,
+}) {
+  final payer = _payerMeaning(f, raw) ?? _payerMeaningTr(f);
+  final gotPaid = _paidMeaning(f);
+  final earned =
+      _earnedVerb.hasMatch(f) ||
+      _moneyToMe(f, raw) ||
+      payer == MoneyMeaning.income ||
+      gotPaid == MoneyMeaning.income;
+  final open =
+      payer == MoneyMeaning.ask ||
+      _paidMineMeaning(f, raw) == MoneyMeaning.ask ||
+      (!earned &&
+          (gotPaid == MoneyMeaning.ask ||
+              _soldOther.hasMatch(f) ||
+              (!incomeWord && _paidToMineTr.hasMatch(f)))) ||
+      ((earned || incomeWord) &&
+          (_ownSpend.hasMatch(f) ||
+              _pricedThing(f) ||
+              _receivedThing(f) ||
+              _poorer.hasMatch(f) ||
+              _payFor.hasMatch(f) ||
+              _payForTr.hasMatch(f))) ||
+      // "a friend sent me 50 dollars for the tickets I bought".
+      (_ownSpend.hasMatch(f) && _re('(?:gave|sent) me').hasMatch(f)) ||
+      _gotFor.hasMatch(f);
+  return (earned: earned, open: open);
+}
+
+/// It is open who paid whom, a bill was paid ("the fine got paid weekly") or a
+/// client is named before the payment: a word of period makes no subscription.
+bool captureIsNoSubscription(String raw, {String? languageCode}) {
+  final f = _foldFor(raw, languageCode);
+  return _gotPaid.hasMatch(f) ||
+      _payerActs
+          .allMatches(f)
+          .any((act) => _payer.hasMatch(f.substring(0, act.start))) ||
+      _direction(f, raw, incomeWord: false).open;
+}
+
 /// [raw] para içeriyor; gider mi, gelir mi, sorulmalı mı? [incomeWord]:
 /// gelir sözcüğü ("maaş", "income") geçiyor.
 MoneyMeaning captureMoneyMeaning(
@@ -496,28 +542,8 @@ MoneyMeaning captureMoneyMeaning(
   final f = _foldFor(raw, languageCode);
   if (_signedMoney.hasMatch(f)) return MoneyMeaning.ask;
   if (_onlySeen.hasMatch(f) && !_paidVerb.hasMatch(f)) return MoneyMeaning.ask;
-  final payer = _payerMeaning(f, raw) ?? _payerMeaningTr(f);
-  final gotPaid = _paidMeaning(f);
-  final earned =
-      _earnedVerb.hasMatch(f) ||
-      _moneyToMe(f, raw) ||
-      payer == MoneyMeaning.income ||
-      gotPaid == MoneyMeaning.income;
-  if (payer == MoneyMeaning.ask ||
-      _paidMineMeaning(f, raw) == MoneyMeaning.ask ||
-      (!earned && gotPaid == MoneyMeaning.ask) ||
-      ((earned || incomeWord) &&
-          (_ownSpend.hasMatch(f) ||
-              _pricedThing(f) ||
-              _receivedThing(f) ||
-              _poorer.hasMatch(f) ||
-              _payFor.hasMatch(f) ||
-              _payForTr.hasMatch(f))) ||
-      // "a friend sent me 50 dollars for the tickets I bought".
-      (_ownSpend.hasMatch(f) && _re('(?:gave|sent) me').hasMatch(f)) ||
-      _gotFor.hasMatch(f)) {
-    return MoneyMeaning.ask;
-  }
+  final (:earned, :open) = _direction(f, raw, incomeWord: incomeWord);
+  if (open) return MoneyMeaning.ask;
   final paid = _paidVerb.hasMatch(f);
   if (_priceFact.hasMatch(f)) {
     return earned || paid ? MoneyMeaning.ask : MoneyMeaning.none;
@@ -834,7 +860,7 @@ final _personRepeats = _re(
   r"driver|dog walker)s?(?!'s| (?:app|plus|pro)(?!\p{L}))|(?:\p{L}+ )?lessons?|tutoring|"
   r'daycare|kindergarten|nursery|preschool|parking|donated|charity|'
   r"(?:gave|sent|paid|give|send|pay) (?:to )?(?:my|our) (?:mom|mum|mother|dad|father|parents|wife|husband|"
-  r"son|daughter|kids?|children|brother|sister|nephew|niece|grandson|granddaughter)(?!'s)|"
+  r"son|daughter|kids?|children|brother|sister|nephew|niece|grandson|granddaughter)(?!'s| and (?:me|i|myself)(?!\p{L}))|"
   r'(?:temizlikci|bakici|dadi|gundelikci|bahcivan|ogretmen|hoca|antrenor|sofor)\p{L}*|ders(?!hane)\p{L}*|'
   r'(?:anne|baba|kizi|oglu|esi|kardesi|abla|abi|yegeni|torunu)m[ae]|cocuklar[ae]|'
   r'kres\p{L}*|anaokul\p{L}*|otopark\p{L}*|bagis\p{L}*|sadaka\p{L}*',

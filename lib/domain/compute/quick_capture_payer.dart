@@ -105,6 +105,8 @@ MoneyMeaning? _payerMeaning(String f, String raw) {
       f.substring(named.end, act.start),
       raw.length == f.length ? raw.substring(named.end, act.start) : '',
       several: named[0]!.endsWith('s'),
+      ownDeed: act[0]!.endsWith('bill') || act[0]!.startsWith('sent'),
+      bill: act[0]!.endsWith('bill'),
     );
     // "my tenant sent the rent and lunch was 90 dollars": the amount belongs
     // to what comes after "and".
@@ -144,7 +146,7 @@ const _event =
     '(?:$_spell|'
     r'lunch|dinner|breakfast|brunch|coffee|drinks|work|midday|midnight|lunchtime|class|training|'
     r'practice|meeting|call|appointment|event|party|holidays?|vacation|break|shift|trip|visit|'
-    r'end|beginning|start|middle|christmas|easter|birthday|payday|session|lesson|workout|walk|'
+    r'end|beginning|start|middle|christmas|easter|birthday|session|lesson|workout|walk|'
     r'shower|way|last|first|once|long)';
 const _means =
     r'(?:cards?|phone|app|cash|transfer|check|cheque|paypal|venmo|zelle|revolut|account|laptop|'
@@ -158,7 +160,7 @@ const _with =
     r'about|using|around)';
 const _after = r'(?:after|before|since|until|while|when)';
 const _notNamed =
-    '(?!(?:$_anyDet|$_with|$_after|$_payingParty|i|we|me|us|and|but|so|\\p{L}+ing)(?!\\p{L}))';
+    '(?!(?:$_anyDet|$_with|$_after|$_payingParty|behalf|i|we|me|us|and|but|so|\\p{L}+ing)(?!\\p{L}))';
 // "last week", "2 days ago", "in april", "the day before".
 const _when =
     '(?:(?:$_anyDet |other |last |next |every |one |early |late |same )+$_spell(?! ago)|'
@@ -171,7 +173,7 @@ const _known =
     '(?:(?:$_with|$_after)(?: $_anyDet)?(?: $_whichOne)* $_event|'
     '$_with(?: $_anyDet)?(?: (?:$_plain|credit|debit|bank|gift|post))* $_means|'
     '$_with(?: $_anyDet(?: $_plain)*)? $_place|'
-    '$_with(?: $_anyDet)?(?: \\p{L}+){1,2} (?:$_means|$_event)|'
+    '$_with(?: $_anyDet)?(?: (?!$_anyDet )\\p{L}+){1,2} (?:$_means|$_event)|'
     '$_after(?: $_anyDet)? \\p{L}+ $_event)';
 // "in Berlin", "with Tom", "for the logo": one word that is not known.
 const _oneThing = '(?:$_with(?: $_anyDet(?: $_plain)*)? $_notNamed\\p{L}+)';
@@ -253,13 +255,19 @@ bool _isAll(String words, String w) => _re(words).stringMatch(w) == w;
 // "lunch with Tom and my client": both may be the company.
 final _withSomeone = _re('with .* and');
 
+final _startsLater = RegExp('^(?:after|at|during|over) ');
+
 /// [before] stands in front of the named person, [between] in front of the
-/// verb ([written]: the same words with their capitals); [several]: "clients".
+/// verb ([written]: the same words with their capitals); [several]: "clients";
+/// [bill]: "paid the bill"; [ownDeed]: that or "sent", what one does as well
+/// after a meal, unlike "deposited".
 MoneyMeaning? _whoActs(
   String before,
   String between,
   String written, {
   required bool several,
+  required bool ownDeed,
+  required bool bill,
 }) {
   if (_selfActs.hasMatch(between)) return null;
   // What stands in front of the noun phrase of the person.
@@ -320,7 +328,10 @@ MoneyMeaning? _whoActs(
     unicode: true,
   ).firstMatch(outer);
   if (with_ != null && _meal.hasMatch(with_[1]!)) {
-    return sure ? null : MoneyMeaning.ask;
+    // "after lunch with my client sent": the time of what the client did?
+    return sure && (bill || (ownDeed && !_startsLater.hasMatch(outer)))
+        ? null
+        : MoneyMeaning.ask;
   }
   // "one of my clients"; "... and my client".
   return known ||
@@ -349,22 +360,35 @@ final _payHead = RegExp(
   r'(?:my|our|(?:client|customer|tenant|freelance|last|first) )\s*(?:\p{L}+ )?(?:invoices?|fees?|work|job|gig))$',
   unicode: true,
 );
-// A fee may be one's own and an insurance pays out as well: only what is insured
-// says that it is a bill.
-final _billHead = RegExp(
-  r'(?<!\p{L})(?:bills?|rent|tax(?:es)?|fines?|dues|mortgage|loan|tuition|tickets?|'
-  r'(?:car|home|house|health|dental|travel|pet) insurance)$',
+// What one pays oneself, said in full. "the fee", "consulting bill", "their
+// rent" and "the insurance" may as well be money that comes in.
+final _ownBill = _whole(
+  '(?:(?:(?:my|our|the|this|a|$_plain|$_spell|monthly|weekly|yearly) )*'
+  r'(?:rent|mortgage|(?:(?:income|property|road|car) )?tax(?:es)?|'
+  r'(?:(?:parking|speeding|traffic|library) )?fines?|(?:parking|speeding|traffic) tickets?|'
+  r'(?:(?:electric|electricity|gas|water|power|phone|internet|heating|utility|restaurant|'
+  r'hospital|credit card) )?bills?|'
+  r'(?:car|home|house|health|dental|travel|pet) insurance))',
+);
+// Who is paid and is not oneself.
+const _paidParty =
+    r'(?:landlord|landlady|agent|agency|council|city|state|government|school|doctor|dentist|'
+    r'hospital|plumber|electrician|insurer|insurance company|tax office)';
+// "in cash", "for december", "to my landlord": says nothing about money that
+// came in. Any other place or person after "got paid" leaves it open.
+final _afterPaid = _whole(
+  '$_when|$_aside|(?:by|with|from|using)(?: $_anyDet)?(?: (?:$_plain|credit|debit|bank))* $_means|'
+  'in (?:cash|full|advance|person|euros|dollars|instal?lments)|on time|'
+  'for (?:$_anyDet )?(?:(?:last|next) )?(?:$_spell|$_months)|'
+  'to $_anyDet(?: $_plain)? $_paidParty',
+);
+final _sums = RegExp(
+  r'[$€£₺]?\s?\d[\d.,]*\s?(?:k|usd|eur|gbp|try|tl|lira|dollars?|euros?|pounds?|bucks|quid)?(?!\p{L})',
   unicode: true,
 );
 
-// "paid out", "paid back", "paid to me": the money goes the other way.
-final _paidOver = RegExp(
-  r'^\s+(?:out|back|in(?=\s+[$€£₺\d])|'
-  r'(?:\p{L}+ ){0,2}(?:in)?to (?:me|us|(?:my|our) (?:\p{L}+ )?account))(?!\p{L})',
-  unicode: true,
-);
-
-/// Who got paid: the person, somebody else, or a bill (null).
+/// Who got paid: [income] for the person, null for a bill of one's own, [ask]
+/// for everything else.
 MoneyMeaning? _paidMeaning(String f) {
   final m = _gotPaid.firstMatch(f);
   if (m == null) return null;
@@ -393,7 +417,7 @@ MoneyMeaning? _paidMeaning(String f) {
       )
       .replaceFirst(
         RegExp(
-          r'(?:\s+(?:has|just|finally|already|also|\p{L}+ly))+\s*$',
+          r'(?:\s+(?:has|have|had|just|finally|already|also|\p{L}+ly))+\s*$',
           unicode: true,
         ),
         '',
@@ -405,9 +429,11 @@ MoneyMeaning? _paidMeaning(String f) {
         ? MoneyMeaning.ask
         : MoneyMeaning.income;
   }
-  return _billHead.hasMatch(subject) &&
-          !_payer.hasMatch(subject) &&
-          !_paidOver.hasMatch(f.substring(m.end))
+  return _ownBill.hasMatch(subject) &&
+          _only(
+            _plainWords(f.substring(m.end).replaceAll(_sums, ' ')),
+            _afterPaid,
+          )
       ? null
       : MoneyMeaning.ask;
 }
@@ -615,7 +641,7 @@ const _moneyTr =
     r'alaca[kg]|hakedis|mesai|kazanc|gelir|telif|taksit|bakiye|borc|kar pay|odul|yevmiye|kalan|yari|pesinat|tutar|bedel)\p{L}*|cek|ceki';
 const _smallTr =
     r"(?:tl|lira|dolar|euro|avro|sterlin|usd|eur|gbp|try)\p{L}*|bana|bize|hesabima|hesabimiza|"
-    r'cebime|kartima|bankaya|bankadan|bugun|dun|simdi|sabah|aksam|ogle\p{L}*|gece|bu|gecen|hafta|ay|yil|ayi|ayin|'
+    r'cebime|kartima|bankama|cuzdanima|ibanima|bankaya|bankadan|bugun|dun|simdi|sabah|aksam|ogle\p{L}*|gece|bu|gecen|hafta|ay|yil|ayi|ayin|'
     r'nihayet|sonunda|hemen|yine|gene|de|da|ve|tam|toplam|yaklasik|net|bin|milyon|yarim|'
     r'pazartesi|sali|carsamba|persembe|cuma|cumartesi|pazar|geldi|yatti|gecti|'
     r'ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik';
@@ -625,6 +651,9 @@ final _smallWordsTr = _re(_smallTr);
 final _toOtherTr = _re(
   r"(?!(?:bankaya|hesabina|nihayet|kartina)(?!\p{L}))\p{L}{3,}'?[yn][ae]",
 );
+
+// "kiracı faturayı 900 lira gönderdi": a bill came, not money.
+final _billTr = _re(r'(?:fatura|hesap|ceza|masraf|gider|vergi)\p{L}*');
 
 /// The same for "müşteri 850 euro gönderdi", "patron arabayı servise
 /// yolladı".
@@ -639,6 +668,7 @@ MoneyMeaning? _payerMeaningTr(String f) {
   ];
   final sumBefore = _amountAt.hasMatch(between);
   if (_re(_notTheOne).hasMatch(between) ||
+      objects.any((w) => _billTr.stringMatch(w) == w) ||
       objects.any(
         (w) =>
             _toOtherTr.stringMatch(w) == w && _re(_moneyTr).stringMatch(w) != w,
@@ -714,3 +744,11 @@ bool _pricedThing(String f) {
       !what.last.endsWith('tan') &&
       _re('(?:$_relative|$_payerNames)').stringMatch(what.last) != what.last;
 }
+
+// "kira bankama ödendi", "bana ödendi": paid to a place of one's own; not
+// "doktoruma" and no noun that only ends the same way.
+final _paidToMineTr = _re(
+  '(?:bana|bize|(?!(?:$_relative|ev sahibi|sahibi|doktor|avukat|usta)\\p{L}*(?!\\p{L}))'
+  r'(?!(?:odeme|harcama|cuma|sinema|klima|deme|yeme|uyelik yenileme|yenileme|sigortalama)(?!\p{L}))'
+  r"\p{L}{2,}m(?:iz)?[ae])(?=\s.*(?<!\p{L})(?:odendi|yatirildi|aktarildi|gonderildi)(?!\p{L}))",
+);
