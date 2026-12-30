@@ -368,6 +368,7 @@ void main() {
           'paid',
           'amount',
           'price or amount',
+          'given',
         }, reason: key);
         for (final MapEntry(key: subject, value: list) in value.entries) {
           if (list is! List) continue;
@@ -490,6 +491,38 @@ void main() {
         }
         expect(wrong, isEmpty);
       });
+
+      test('what was given, used or handed in is found, also where the verb '
+          'can mean money: $tag', () async {
+        final own = asked[locale.languageCode]! as Map<String, Object?>;
+        final things = {
+          for (final MapEntry(:key, :value)
+              in (own['given']! as Map<String, Object?>).entries)
+            key: (value! as List).cast<String>(),
+        };
+        final labels = searchLabelsOf(() => tag);
+        final wrong = <String>[];
+        for (final MapEntry(:key, :value) in things.entries) {
+          final used = _Records.used('used:$key', value.first);
+          final bought = _Records.bought(key, value.first);
+          for (final (records, want) in [
+            ([used], ['used:$key']),
+            ([used, bought], ['used:$key', 'paid:$key']),
+          ]) {
+            final index = SearchIndex(_Records(records), labels: labels);
+            for (final question in value.skip(1)) {
+              final refs = await _ask(index, question, tag);
+              // The day of a question can leave out the payment.
+              if (refs.firstOrNull != want.first ||
+                  !want.toSet().containsAll(refs)) {
+                wrong.add('$key: $question -> $refs');
+              }
+            }
+            index.dispose();
+          }
+        }
+        expect(wrong, isEmpty);
+      });
     }
 
     test('an item of the medicine stock answers only when no money does; '
@@ -526,6 +559,20 @@ void main() {
         ('en', 'how much water did I drink', false),
         ('en', 'time spent at the gym', false),
         ('en', 'how much is the weight I lost', false),
+        ('ko', '눈에 안약 썼어', false),
+        ('ko', '안약 아침에 썼어', false),
+        ('ko', '커피에 많이 썼어', true),
+        ('ko', '커피 값 언제 냈어', true),
+        ('ja', 'コーヒーに使った', true),
+        ('zh', '眼睛检查花了多少', true),
+        ('es', 'cuándo gasté más en medicina', true),
+        ('de', 'wann habe ich für Medikamente ausgegeben', true),
+        ('pl', 'kiedy wydałem na leki', true),
+        ('hi', 'दवा पर कब खर्च किया', true),
+        ('ar', 'متى صرفت على الدواء', true),
+        ('fr', 'quand me suis-je dépensé au sport', false),
+        ('en', 'how much did I spend a week on coffee', true),
+        ('en', 'when did I last spend the night at the lake', false),
       ]) {
         expect(
           moneyAsked(text, _of(tag)) == MoneyAsked.yes,

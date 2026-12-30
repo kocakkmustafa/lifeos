@@ -51,6 +51,44 @@ const Map<String, List<String>> _ways = {
   'zh': ['{t}{w}多少', '{t}的{w}'],
 };
 
+/// Verbs of spending that also mean giving, using up, handing in or throwing
+/// away, and ways to ask when, how often or whether that was done to the
+/// thing itself: no question about money.
+const Map<String, (String, List<String>)> _given = {
+  'tr': (
+    'verdim verdik vermişim vermiştim veriyorum',
+    ['{t} {w} mi', '{t} ne zaman {w}', 'en son ne zaman {t} {w}', '{t} {w}'],
+  ),
+  'de': (
+    'ausgegeben',
+    ['wann habe ich {t} {w}', 'wie oft habe ich {t} {w}', 'habe ich {t} {w}'],
+  ),
+  'es': ('gasté gastamos', ['cuándo {w} {t}', 'cuántas veces {w} {t}']),
+  'fr': (
+    'dépensé claqué',
+    ["quand ai-je {w} {t}", "combien de fois j'ai {w} {t}", "j'ai {w} {t}"],
+  ),
+  'it': ('speso buttato', ['quando ho {w} {t}', 'quante volte ho {w} {t}']),
+  'pt': ('gastei gastamos torrei', ['quando {w} {t}', 'quantas vezes {w} {t}']),
+  'pl': (
+    'wydałem wydałam wydaliśmy',
+    ['kiedy {w} {t}', 'ile razy {w} {t}', 'czy {w} {t}', 'kiedy {t} {w}'],
+  ),
+  'ar': (
+    'صرفت صرفنا أصرف بذرت',
+    ['متى {w} {t}', 'كم مرة {w} {t}', 'هل {w} {t}'],
+  ),
+  'hi': (
+    'खर्च उड़ाए',
+    ['{t} कब {w}', '{t} कितनी बार {w}', 'क्या मैंने {t} {w} किया'],
+  ),
+  'ko': (
+    '썼지 썼나 썼어 썼더 썼다 썼습 썼는 썼니 냈지 냈나 냈어 냈더 냈다 냈습 냈는 냈니 긁었',
+    ['{t} 언제 {w}', '{t} 몇 번 {w}', '{t} 얼마나 자주 {w}', '{t} {w}', '{t}을 {w}'],
+  ),
+  'ja': ('に使った', ['{t}をいつ何{w}', '{t}は何回何{w}', 'いつ{t}を何{w}']),
+};
+
 RecordRow _row(String id, String kind, Map<String, Object?> payload) =>
     RecordRow(
       id: id,
@@ -101,7 +139,7 @@ void main() {
     for (final MapEntry(:key, :value) in kMoneyWords.entries) {
       final clear = _split(
         '${value.pay} ${value.price} ${value.expense} ${value.spend} '
-        '${value.cost} ${value.named}',
+        '${value.cost} ${value.given} ${value.named}',
       );
       final unclear = _split('${value.unclear} ${value.unclearSpent}');
       expect(clear.toSet().intersection(unclear.toSet()), isEmpty);
@@ -191,7 +229,7 @@ void main() {
 
           for (final word in _split(
             '${money.pay} ${money.price} ${money.expense} ${money.spend} '
-            '${money.cost}',
+            '${money.cost} ${money.given}',
           )) {
             final (question, with_, without) = await both(word);
             // It costs sleep: unclear, so the sleep comes first.
@@ -228,6 +266,25 @@ void main() {
                 without.single == 'used:$thing';
             if (!right) {
               wrong.add('unclear $word: $question -> $with_ | $without');
+            }
+          }
+        }
+      }
+      // The same verbs where nothing was paid: the thing itself first.
+      if (_given[code] case (final verbs, final ways)) {
+        for (final thing in ['coffee', 'medicine', 'food']) {
+          for (final word in _split(verbs)) {
+            for (final way in ways) {
+              final question = way
+                  .replaceAll('{t}', names[thing]!)
+                  .replaceAll('{w}', word);
+              count += 2;
+              final with_ = await ask(paid, question);
+              final without = await ask(unpaid, question);
+              if (with_.join(' ') != 'used:$thing paid:$thing' ||
+                  without.join(' ') != 'used:$thing') {
+                wrong.add('given $word: $question -> $with_ | $without');
+              }
             }
           }
         }
