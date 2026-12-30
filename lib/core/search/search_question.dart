@@ -74,6 +74,27 @@ SearchWords takeDays(
   return out;
 }
 
+/// What was typed ([raw]) with "last night" taken out, or null when it does
+/// not say so: a night is kept on the day it began or on the day after. Asked
+/// only when the words as written found nothing.
+SearchWords? takeLastNight(
+  String raw,
+  SearchLanguage language, {
+  required DateTime now,
+}) {
+  if (language.lastNight.isEmpty) return null;
+  final text = plainLetters(raw).replaceAll(RegExp('[‘’]'), "'");
+  final m = _alone(language.lastNight, language).firstMatch(text);
+  if (m == null) return null;
+  final rest = takeDays(
+    readSearchWords(text.replaceRange(m.start, m.end, ' '), now: now),
+    language,
+    now: now,
+  );
+  final today = DateTime(now.year, now.month, now.day);
+  return _within(rest, null, _back(today, 1), today);
+}
+
 /// [words] with a month taken out that is said by its name alone
 /// ("farmacia noviembre") or as a number ("11月"), or null when none is. Asked
 /// only when the words as written, the month among them, found nothing.
@@ -137,34 +158,88 @@ RegExp _alone(String pattern, SearchLanguage language) => language.unspaced
 
 SearchWords _within(
   SearchWords words,
-  RegExpMatch m,
+  RegExpMatch? m,
   DateTime from,
   DateTime to,
 ) {
   int key(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
   final a = words.fromDay, b = words.toDay;
   return SearchWords(
-    text: words.text
-        .replaceRange(m.start, m.end, ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim(),
+    text:
+        (m == null ? words.text : words.text.replaceRange(m.start, m.end, ' '))
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim(),
     fromDay: a == null ? key(from) : math.max(a, key(from)),
     toDay: b == null ? key(to) : math.min(b, key(to)),
   );
 }
 
 /// What [text] asks for: its words without the quiet ones of [language], in
-/// their order, each once.
+/// their order, each once. Beside a word of a measure ("slept", "water") the
+/// words that only say how it is counted ("hours", "glasses") are left out.
 List<String> questionTerms(String text, SearchLanguage language) {
   final out = <String>{};
-  for (final (run, unspaced) in scriptRuns(plainLetters(text))) {
+  for (final (run, unspaced) in scriptRuns(
+    language.joined(plainLetters(text)),
+  )) {
     if (unspaced) {
-      out.addAll(_unspacedTerms(run, language));
+      out.addAll(
+        _unspacedTerms(run, language).expand((t) => _said(t, language)),
+      );
     } else {
       out.addAll(searchTokens(run).where((t) => !language.quiet.contains(t)));
     }
   }
+  final measures = {
+    for (final t in out) ...language.measuresOf(t),
+    if (spendingTerm(text, language) != null) kSpentMeasure,
+  };
+  out.removeWhere(
+    (t) => language.measuresOf(t).isEmpty && language.isBeside(t, measures),
+  );
   return out.take(kQuestionMaxTerms).toList();
+}
+
+/// The word of [text] that asks what was spent ("spent", "paid"), a quiet
+/// one too, or null. Asked for when the question names nothing else.
+String? spendingTerm(String text, SearchLanguage language) {
+  for (final (run, unspaced) in scriptRuns(
+    language.joined(plainLetters(text)),
+  )) {
+    for (final word in unspaced ? language.spent : searchTokens(run)) {
+      if (unspaced && !run.contains(word)) continue;
+      if (language.measuresOf(word).contains(kSpentMeasure)) return word;
+    }
+  }
+  return null;
+}
+
+/// The words an unspaced [term] is made of when every part of it is one of a
+/// measure or of how it is counted ("睡眠时间"); else [term] itself.
+List<String> _said(String term, SearchLanguage language) {
+  final known = {
+    ...language.water,
+    ...language.sleep,
+    ...language.weight,
+    ...language.training,
+    ...language.spent,
+    ...language.beside,
+    ...language.units,
+    ...language.money,
+  };
+  if (known.contains(term) || term.length > _maxTakenApart) return [term];
+  // The words of the shortest way to write each beginning of the term.
+  final ways = List<List<String>?>.filled(term.length + 1, null)..[0] = [];
+  for (var end = 1; end <= term.length; end++) {
+    for (var from = 0; from < end; from++) {
+      final before = ways[from];
+      final word = term.substring(from, end);
+      if (before == null || !known.contains(word)) continue;
+      final way = [...before, word];
+      if (way.length < (ways[end]?.length ?? end + 1)) ways[end] = way;
+    }
+  }
+  return ways.last ?? [term];
 }
 
 /// The pieces of an unspaced run between its quiet words. In Japanese the
@@ -261,6 +336,8 @@ bool relatedWords(String a, String b) {
   if (RegExp(r'\d').hasMatch(a) || RegExp(r'\d').hasMatch(b)) return false;
   final restA = x.length - same, restB = y.length - same;
   if (isHangul(x.first)) {
+    final apart = SearchLanguage.of('ko')!.apart;
+    if (apart.any((w) => a.startsWith(w) != b.startsWith(w))) return false;
     return same >= 2 && restA <= 3 && restB <= 3;
   }
   if (restA == 0 || restB == 0) {
@@ -295,7 +372,14 @@ List<String> _lookups(String term) => [
 
 String _quoted(String t) => '"${t.replaceAll('"', '""')}"';
 
-Set<String> _relatedInIndex(sql.Database db, String term) {
+/// With [measure] the term is a word of a measure, whose records are known
+/// without their text: only a longer form of it counts, or a beginning that
+/// is no short unit ("min", "minutes" are no forms of "minum").
+Set<String> _relatedInIndex(
+  sql.Database db,
+  String term, {
+  bool measure = false,
+}) {
   final out = <String>{};
   for (final form in _lookups(term)) {
     final runes = form.runes.toList();
@@ -307,6 +391,11 @@ Set<String> _relatedInIndex(sql.Database db, String term) {
       [head, '$head\u{10FFFF}'],
     )) {
       final word = row['term'] as String;
+      if (measure &&
+          (word.length < 4 && form.length > word.length ||
+              !word.startsWith(form) && !form.startsWith(word))) {
+        continue;
+      }
       if (relatedWords(form, word)) out.add(word);
       if (out.length >= _maxRelated) return out;
     }
@@ -323,7 +412,7 @@ Set<int> _holding(sql.Database db, String match) => {
 };
 
 /// Per document the share of [term] it holds, 0 to 1.
-Map<int, double> _shares(sql.Database db, String term) {
+Map<int, double> _shares(sql.Database db, String term, {bool measure = false}) {
   Set<int> holdingAny(Set<String> words) =>
       words.isEmpty ? {} : _holding(db, words.map(_quoted).join(' OR '));
   if (isUnspaced(term.runes.first)) {
@@ -346,7 +435,7 @@ Map<int, double> _shares(sql.Database db, String term) {
         key: value.length / (pieces.length + 1),
     };
   }
-  final whole = holdingAny(_relatedInIndex(db, term));
+  final whole = holdingAny(_relatedInIndex(db, term, measure: measure));
   if (whole.isNotEmpty) return {for (final id in whole) id: 1};
   // Two words typed as one ("jobinterview", "수학시험").
   final runes = term.runes.toList();
@@ -380,7 +469,7 @@ List<int> nearDocuments(
   final weight = <int, double>{};
   for (final term in terms) {
     final found = {
-      ..._shares(db, term),
+      ..._shares(db, term, measure: measured.containsKey(term)),
       for (final id in measured[term] ?? const <int>{}) id: 1.0,
     }..removeWhere((id, _) => !allowed.containsKey(id));
     if (found.isEmpty) continue;

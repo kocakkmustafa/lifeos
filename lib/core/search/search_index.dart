@@ -18,6 +18,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
 
 /// What a search asks for; the owner and the areas come from the caller's
 /// state, never from the request.
@@ -150,6 +151,10 @@ final class SearchIndexFailure implements Exception {
   @override
   String toString() => 'SearchIndexFailure';
 }
+
+/// Ref prefixes of the older training lists (workouts and cardio), whose
+/// records carry no metric.
+const List<String> kOldTrainingRefPrefixes = ['box:workouts:', 'box:cardio:'];
 
 /// Reads one owner's records and a stamp that changes when they change.
 abstract interface class SearchRecordSource {
@@ -782,6 +787,20 @@ class SearchIndex implements PrivateDataResource {
     }
   }
 
+  /// The metrics [doc] is a record of: the stored one, money that went out
+  /// as [kSpentMeasure], a training of the older lists as `workout`.
+  static Iterable<String> _measuredIn(SearchDocument doc) sync* {
+    for (final (:field, :value) in doc.parts) {
+      if (field == 'metric') yield value;
+      if (doc.kind == kKindMovement &&
+          (field == 'direction' && value == 'out' ||
+              field == 'txType' && value == 'expense')) {
+        yield kSpentMeasure;
+      }
+    }
+    if (kOldTrainingRefPrefixes.any(doc.ref.startsWith)) yield 'workout';
+  }
+
   /// The words of [doc] as the index holds them: its text and the words the
   /// screens show for its stored values.
   String _indexed(SearchDocument doc) => indexLetters(
@@ -914,8 +933,7 @@ class SearchIndex implements PrivateDataResource {
           );
           for (final entity in {
             ...doc.entities,
-            for (final part in doc.parts)
-              if (part.field == 'metric') 'metric:${part.value}',
+            for (final metric in _measuredIn(doc)) 'metric:$metric',
           }) {
             name.executeWith(sql.StatementParameters([doc.ref, entity]));
           }

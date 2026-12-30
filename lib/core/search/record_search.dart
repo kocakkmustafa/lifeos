@@ -1,6 +1,7 @@
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_language.dart';
+import 'package:lifeos/core/search/search_letters.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/search/search_words.dart';
@@ -76,6 +77,9 @@ Future<List<SearchHit>> searchRecords(
           ? await ask(words, close: true)
           : asWritten;
     }
+    if (takeLastNight(raw, speaks, now: now) case final SearchWords night) {
+      words = night;
+    }
     if (takeMonth(words, speaks, now: now) case final SearchWords month) {
       words = month;
       if (searchTokens(words.text).isNotEmpty) {
@@ -96,7 +100,14 @@ Future<List<SearchHit>> searchRecords(
       ];
       return limit > 0 ? all.take(limit).toList() : all;
     }
-    // Only a time was asked for ("what did I buy yesterday"): its records.
+    // Nothing but what was spent ("how much did I spend"): the expenses. The
+    // verb alone is no question: it is looked for as written, above.
+    if (spendingTerm(words.text, speaks) case final String spent
+        when plainLetters(raw).trim() != spent) {
+      final expenses = await ask(words, terms: [spent]);
+      if (expenses.isNotEmpty) return expenses;
+    }
+    // Only a time was asked for ("what did I do yesterday"): its records.
     if (words.fromDay == null && words.toDay == null) {
       // Nothing but quiet words: as they are, by meaning when that is on.
       return meaning ? await ask(words, close: true) : const [];

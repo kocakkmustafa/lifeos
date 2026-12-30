@@ -12,6 +12,9 @@ library;
 
 import 'package:lifeos/core/search/search_letters.dart';
 
+/// The measure of money that went out, for a word such as "spent".
+const String kSpentMeasure = 'expense';
+
 class SearchLanguage {
   SearchLanguage._({
     required String quiet,
@@ -26,11 +29,42 @@ class SearchLanguage {
     String thisMonth = '',
     String water = '',
     String sleep = '',
+    String weight = '',
+    String training = '',
+    String spent = '',
+    String beside = '',
+    String units = '',
+    String money = '',
+    String apart = '',
+    String lastNight = '',
     this.dayEnding = '',
     this.unspaced = false,
   }) : quiet = _words(quiet),
        water = _words(water),
        sleep = _words(sleep),
+       weight = _words(weight),
+       training = _words(training),
+       spent = _words(spent),
+       beside = _words(beside),
+       units = _words(units),
+       money = _words(money),
+       apart = _words(apart),
+       lastNight = plainLetters(lastNight),
+       _phrases = [
+         for (final w in '$quiet $water $sleep $weight $training $spent'.split(
+           RegExp(r'\s+'),
+         ))
+           if (w.contains('_'))
+             (
+               RegExp(
+                 '(?<![\\p{L}\\p{N}])'
+                 '${plainLetters(w).split('_').join(r"[\s'’-]+")}'
+                 '(?![\\p{L}\\p{N}])',
+                 unicode: true,
+               ),
+               plainLetters(w).replaceAll('_', ''),
+             ),
+       ],
        months = [
          for (final m in months.split(RegExp(r'\s+')))
            if (m.isNotEmpty)
@@ -47,7 +81,7 @@ class SearchLanguage {
 
   static Set<String> _words(String list) => {
     for (final w in list.split(RegExp(r'\s+')))
-      if (w.isNotEmpty) plainLetters(w),
+      if (w.isNotEmpty) plainLetters(w).replaceAll('_', ''),
   };
 
   /// Folded with [plainLetters]. In an unspaced language: pieces to cut out.
@@ -73,24 +107,76 @@ class SearchLanguage {
   /// pattern.
   final String dayEnding;
 
-  /// What a person says of water and of sleep besides the name the screens
-  /// show: the forms of the verb ("drank", "slept") and the other noun.
+  /// What a person says of water, of sleep, of their weight and of training:
+  /// the noun with its forms and the forms of the verb ("drank", "slept").
   /// Folded with [plainLetters]; in Japanese the stems a question leaves.
+  /// Words written with `_` between them count only together ("work_out").
   final Set<String> water;
   final Set<String> sleep;
+  final Set<String> weight;
+  final Set<String> training;
 
-  /// The stored metrics that [term], a word of a question, is said of.
+  /// What a person says of money that went out. Most of the verbs are
+  /// [quiet]: "how much rent did I pay" asks for the rent; they count when
+  /// nothing else is asked for ([spendingTerm]).
+  final Set<String> spent;
+
+  /// Words beside a measure that name nothing to look for: how it is counted
+  /// ("on average", "per week"), the [units] of the body's measures (hours,
+  /// glasses, kilos, nights) and the names of [money]. Left out only beside a
+  /// word of a measure: "how many hours did I work" still asks for hours.
+  final Set<String> beside;
+  final Set<String> units;
+  final Set<String> money;
+
+  /// Korean words that only begin like one of a measure (sneakers) and are
+  /// no form of it.
+  final Set<String> apart;
+
+  /// The night before today, as a pattern.
+  final String lastNight;
+
+  final List<(RegExp, String)> _phrases;
+
+  /// [text], folded with [plainLetters], with the words that count only
+  /// together written as one.
+  String joined(String text) {
+    var out = text;
+    for (final (pattern, word) in _phrases) {
+      out = out.replaceAll(pattern, word);
+    }
+    return out;
+  }
+
+  /// The stored metrics that [term], a word of a question, is said of. What
+  /// was spent is kept as `expense` ([kSpentMeasure]).
   List<String> measuresOf(String term) => [
     if (_among(water, term)) ...['water', 'water_ml'],
     if (_among(sleep, term)) ...['sleep', 'sleep_hours'],
+    if (_among(weight, term)) 'weight',
+    if (_among(training, term)) ...[
+      'workout',
+      'workout_minutes',
+      'cardio_minutes',
+    ],
+    if (_among(spent, term)) kSpentMeasure,
   ];
 
+  /// Whether [term] only says how one of [measures] is counted.
+  bool isBeside(String term, Set<String> measures) =>
+      measures.isNotEmpty &&
+      (_among(beside, term) ||
+          (measures.contains(kSpentMeasure) && _among(money, term)) ||
+          (measures.any((m) => m != kSpentMeasure) && _among(units, term)));
+
   /// Korean writes its many endings onto the verb: the first two syllables
-  /// say which one it is.
-  static bool _among(Set<String> words, String term) =>
+  /// say which one it is. An Arabic word counts with its article too.
+  bool _among(Set<String> words, String term) =>
       words.contains(term) ||
+      (withoutArticle(term) != null && words.contains(withoutArticle(term))) ||
       (term.length > 2 &&
           isHangul(term.runes.first) &&
+          !apart.any(term.startsWith) &&
           words.any((w) => w.length > 1 && term.startsWith(w)));
 
   /// Written without spaces (Chinese, Japanese).
@@ -104,11 +190,11 @@ class SearchLanguage {
   static final Map<String, SearchLanguage> _all = {
     'tr': SearchLanguage._(
       quiet:
-          'şimdi nasıl uzun uzak gördüm gördük izledim izledik izlediğim gördüğüm '
+          'almışım vermişim neye yapmışım şimdi nasıl uzun uzak gördüm gördük izledim izledik izlediğim gördüğüm '
           'ne neler neyi nedir neden niye niçin nasıl nasıldı zaman zamandı '
           'kaç kaça kaçta kadar hangi hangisi nerede nereye nereden kim kimi '
           'kiminle mı mi mu mü mıyım miyim mısın misin mıydı miydi muydu müydü '
-          'bir ve ile için bu şu o da de ki ben benim bana beni bende biz bizim '
+          'bir ve ile için bu şu_an şu_anda şu_anki o da de ki ben benim bana beni bende biz bizim '
           'ya gibi olan oldu olmuş var yok vardı yoktu en son sonra önce daha '
           'çok az her hiç toplam gün gününde günü tarih tarihte defa kez kere '
           'gittim gittik gittiğim gitmiştim gidiyorum gitmek yaptım yaptık '
@@ -119,9 +205,33 @@ class SearchLanguage {
       months:
           'ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim '
           'kasım aralık',
-      water: 'içtim içtik içtiğim içmişim içmiştim içiyorum içmek içilen içme',
+      water:
+          'su suyu sudan içtim içtik içtiğim içmişim içmiştim içiyorum '
+          'içerim içmek içilen içme',
       sleep:
-          'uyudum uyuduk uyuduğum uyumuşum uyumuştum uyuyorum uyumak uykum uykuda',
+          'uyudum uyuduk uyuduğum uyumuşum uyumuştum uyuyorum uyurum '
+          'uyumak uyku uykum uykuda uykumu',
+      weight:
+          'tartım tartıda tartılışımda tartıldığımda kilo kilom kilomu kiloyum kiloydum kilodayım kilodaydım '
+          'kilogramım ağırlığım tartıldım tartıldık tartılmıştım '
+          'zayıfladım zayıflamışım',
+      training:
+          'spor sporu spora antrenman antrenmanı antrenmana antrenmanım '
+          'idman idmanı idmana egzersiz egzersizi egzersize',
+      spent:
+          'param_nereye para_gitti para_gitmiş harcadım harcadık harcamışım harcamıştım harcıyorum harcama '
+          'harcamalar harcamam harcamalarım harcamalarımı gider giderim '
+          'giderler giderlerim masraf masrafım masraflarım ödedim ödedik '
+          'ödemişim ödemiştim para_verdim para_vermişim',
+      beside:
+          'sıklıkla sık yapıyorum değişimim değişimi değişim güncel kaydı kayıtları kayıtlarım geçmişi fazla ortalamam gündür bugünkü ayırdım yapmıyorum yapmadım durumda ortalama genelde günde günlük haftada haftalık ayda aylık '
+          'ayındaki ayında yeterince',
+      units:
+          'sürem sürdü dakikaydı saatti saat saatte dakika bardak bardağı litre şişe ml mililitre '
+          'sürahi gece geceleri süre süresi kg kilogram salonu salona '
+          'salonuna salonunda oldum iyi kötü',
+      money: 'para paramı parayı lira tl dolar euro kuruş',
+      lastNight: '(?:dun|bu) gece',
     ),
     'en': SearchLanguage._(
       quiet:
@@ -138,8 +248,27 @@ class SearchLanguage {
           'january february march april - june july august september october '
           'november december',
       monthMark: 'in|of|from|during|since',
-      water: 'drink drinking drank drunk hydration hydrated',
-      sleep: 'sleep sleeping slept asleep',
+      water: 'water drink drinking drank drunk hydration hydrated',
+      sleep:
+          'go_to_bed get_to_bed went_to_bed got_to_bed sleep sleeping slept asleep',
+      weight:
+          'kilos_have_i_gained kilos_have_i_lost pounds_have_i_gained pounds_have_i_lost kilos_did_i_lose pounds_did_i_lose kilos_did_i_gain pounds_did_i_gain weight weigh weighed weighing',
+      training:
+          'workout workouts work_out worked_out working_out exercise '
+          'exercised exercising training trained gym i_train i_last_train',
+      spent:
+          'my_money_gone my_money_go my_money_going money_went_out cash_went_out spend spent spending pay paid paying buy bought buying expense '
+          'expenses expenditure expenditures',
+      beside:
+          'lot change changes current history record records frequency progress trend so too little less more ok okay fine since averaging s morning evening afternoon tonight average usually normally per week month year enough session '
+          'sessions every each',
+      units:
+          'good bad hour hours minute minutes glass glasses cup cups bottle '
+          'bottles liter liters litre litres ounce ounces oz ml night '
+          'nights kilo kilos kg pound pounds lbs lose lost gain gained '
+          'intake myself well badly',
+      money: 'money dollar dollars euro euros bucks cash',
+      lastNight: 'last night|yesterday night',
     ),
     'de': SearchLanguage._(
       quiet:
@@ -166,12 +295,30 @@ class SearchLanguage {
       thisWeek: 'dieser? woche',
       lastMonth: '(?:im )?(?:letzten|vorigen|vergangenen) monat',
       thisMonth: '(?:in )?diesen?m? monat',
-      water: 'trinken trinke trank getrunken flüssigkeit',
-      sleep: 'schlafen schlafe schlief geschlafen',
+      water: 'wasser trinken trinke trank getrunken flüssigkeit',
+      sleep: 'ins_bett schlaf schlafen schlafe schlief geschlafen',
+      weight:
+          'gewichtsverlauf gewichtsveränderung gewicht wiege wiegen wog gewogen abgenommen zugenommen '
+          'schwer_bin schwer_war',
+      training:
+          'sport training trainings trainiert trainieren trainiere '
+          'trainierte workout workouts fitnessstudio gym',
+      spent:
+          'gesamtausgaben geht_mein_geld ging_mein_geld rausgehauen draufgegangen ausgegeben ausgebe ausgeben ausgabe ausgaben bezahlt bezahle '
+          'bezahlen gezahlt gekauft',
+      beside:
+          'häufig verlauf aktuell aktuelles aktuelle änderung veränderung regelmäßig schnitt wenig mehr kein keinen nicht mach mache alles zusammen gezeigt durchschnitt durchschnittlich normalerweise pro woche monat '
+          'jahr genug',
+      units:
+          'stunde stunden minute minuten glas gläser becher tasse tassen '
+          'flasche flaschen liter ml nacht nachts gut schlecht kilo kilos '
+          'kg kilogramm pfund getrieben',
+      money: 'geld euro euros wofür',
+      lastNight: '(?:gestern|heute|letzte|vergangene|vorige) nacht',
     ),
     'es': SearchLanguage._(
       quiet:
-          'ahora actual lejos vi ver vimos visto le les nos '
+          'hago hacía ahora actual lejos vi ver vimos visto le les nos '
           'qué quién quiénes cuál cuáles cuándo cuánto cuánta cuántos cuántas '
           'dónde adónde cómo por para porque el la lo los las un una unos unas '
           'de del al a en con sin sobre y o u e que se me mi mis yo nos '
@@ -193,8 +340,29 @@ class SearchLanguage {
       thisWeek: '(?:de )?esta semana',
       lastMonth: '(?:del|el) (?:mes pasado|ultimo mes)',
       thisMonth: '(?:de )?este mes',
-      water: 'beber bebo bebí bebida bebido hidratación',
-      sleep: 'dormir duermo dormí dormido durmiendo',
+      water:
+          'tomando_suficiente_agua tomando_agua tomando_poca_agua agua beber bebo bebí bebida bebido bebía hidratación',
+      sleep: 'acosté sueño dormir duermo dormí dormido dormía durmiendo',
+      weight:
+          'kilos_bajé kilos_perdí kilos_subí kilos_gané kilos_he_bajado kilos_he_perdido kilos_he_subido peso pesé pesaba pesar pesado adelgacé adelgazado engordé '
+          'engordado',
+      training:
+          'entrené entreno entrenar entrenado entrenaba entrenamiento '
+          'entrenamientos ejercicio ejercicios ejercité deporte gimnasio '
+          'gym',
+      spent:
+          'va_el_dinero va_mi_dinero fue_mi_dinero fue_la_plata fue_el_dinero gasté gasto gastos gastar gastado gastamos pagué pagar pagado '
+          'pagamos compré comprado comprar',
+      beside:
+          'frecuencia seguido cambio cambios actual historial registro evolución sí no poco poca poquito poquita mucho mucha demasiado más menos tanto muy llevo llevaba estoy estado hace ahorita pasé promedio media normalmente semana mes año suficiente cada',
+      units:
+          'duró hora horas minuto minutos vaso vasos taza tazas botella '
+          'botellas litro litros ml noche noches bien mal tal tiempo kilo '
+          'kilos kg libras perdí perdido subí subido bajé bajado gané '
+          'ganado',
+      money: 'dinero plata pesos euros dólares',
+      lastNight:
+          'anoche|(?:la )?noche pasada|(?:la )?ultima noche|ayer (?:por|en) la noche|esta noche',
     ),
     'fr': SearchLanguage._(
       quiet:
@@ -219,12 +387,29 @@ class SearchLanguage {
       thisWeek: '(?:de )?cette semaine',
       lastMonth: '(?:du|le) mois (?:dernier|passe)',
       thisMonth: '(?:de )?ce mois(?:[- ]ci)?',
-      water: 'boire bu buvais hydratation',
-      sleep: 'dormir dors dormi dormais',
+      water: 'eau boire bois bu bue buvais hydratation je_bus',
+      sleep: 'couché couchée sommeil dormir dors dormi dormais',
+      weight:
+          'pris_combien_de_kilos perdu_combien_de_kilos kilos_ai_je_perdu kilos_ai_je_perdus kilos_ai_je_pris kilos_j_ai_perdu kilos_j_ai_perdus kilos_j_ai_pris perdu_des_kilos pris_des_kilos poids pèse pesé pesée pesais peser maigri grossi',
+      training:
+          'séance séances sport entraîné entraînée entraîner entraîne entraînement '
+          'entraînements exercice exercices musculation muscu',
+      spent:
+          'part_mon_argent passe_mon_argent passé_mon_argent claqué dépense dépenses dépensé dépensée dépensés dépensées dépenser '
+          'payé payée payer paye acheté acheter',
+      beside:
+          'tous souvent évolution changement actuel historique fréquence beaucoup trop peu beaucoup pas ça affichait affiche moyenne normalement semaine mois an assez quoi',
+      units:
+          'duré soir courte heure heures minute minutes temps verre verres tasse tasses '
+          'bouteille bouteilles litre litres ml nuit nuits bien mal kilo '
+          'kilos kg perdu perdus pris salle eu eus',
+      money: 'argent euro euros dollars',
+      lastNight:
+          'cette nuit|(?:la )?nuit (?:derniere|passee)|hier (?:dans )?la nuit',
     ),
     'it': SearchLanguage._(
       quiet:
-          'adesso ora attuale lontano visto vista visti vedere com '
+          'quand qual adesso ora attuale lontano visto vista visti vedere com '
           'che chi cosa cos quando quanto quanta quanti quante dove come '
           'perché quale quali è era erano sono stato stata stati state sei '
           'siamo ho hai ha abbiamo hanno avevo aveva avere essere il lo la i '
@@ -247,8 +432,26 @@ class SearchLanguage {
       thisWeek: '(?:di )?questa settimana',
       lastMonth: '(?:del|il|lo) (?:mese scorso|scorso mese)',
       thisMonth: '(?:di )?questo mese',
-      water: 'bere bevo bevuto bevevo idratazione',
-      sleep: 'dormire dormo dormito dormivo',
+      water: 'bevendo acqua bere bevo bevuto bevuta bevevo idratazione',
+      sleep: 'dormendo a_letto sonno dormire dormo dormito dormivo',
+      weight:
+          'chili_ho_perso chili_ho_persi chili_ho_preso chili_ho_presi peso pesato pesata pesavo pesare dimagrito dimagrita '
+          'ingrassato ingrassata',
+      training:
+          'allenato allenata allenarmi alleno allenavo allenamento '
+          'allenamenti palestra sport esercizio esercizi',
+      spent:
+          'finiscono_i_miei_soldi finiti_i_miei_soldi vanno_i_miei_soldi buttato speso spesi spese spendere spendo pagato pagata pagare '
+          'comprato comprata comprare uscite',
+      beside:
+          'ogni tanto spesso andamento variazione cambiamento attuale storico frequenza non troppo poco poca molto molta meno più sto media normalmente settimana mese anno abbastanza',
+      units:
+          'durato sera ora ore minuto minuti tempo bicchiere bicchieri tazza tazze '
+          'bottiglia bottiglie litro litri ml notte notti bene male chilo '
+          'chili kg perso persi preso presi',
+      money: 'soldi denaro euro dollari',
+      lastNight:
+          'stanotte|ieri notte|(?:la )?(?:notte scorsa|scorsa notte)|questa notte',
     ),
     'pt': SearchLanguage._(
       quiet:
@@ -273,8 +476,26 @@ class SearchLanguage {
       thisWeek: '(?:d|n)?esta semana|(?:d|n)?essa semana',
       lastMonth: '(?:do |no |o )?(?:mes passado|ultimo mes)',
       thisMonth: '(?:d|n)?(?:este|esse) mes',
-      water: 'beber bebo bebi bebido hidratação',
-      sleep: 'dormir durmo dormi dormido',
+      water: 'bebendo água beber bebo bebi bebeu bebido hidratação',
+      sleep: 'dormindo deitar deitei sono dormir durmo dormi dormido dormia',
+      weight:
+          'pesando pesagem quilos_perdi quilos_eu_perdi quilos_ganhei quilos_eu_ganhei peso pesei pesava pesar pesado emagreci emagrecido engordei '
+          'engordado',
+      training:
+          'malhei malhar malho exercito treinei treino treinos treinar treinado treinava treinamento '
+          'exercício exercícios exercitei academia ginásio musculação',
+      spent:
+          'indo_meu_dinheiro foi_meu_dinheiro vai_meu_dinheiro torrei gastei gasto gastos gastar gastamos despesa despesas paguei '
+          'pagar pagamos comprei comprar',
+      beside:
+          'frequência sempre mudança evolução atual histórico registro não tô estou pouco pouca muito muita demais faz deu mais menos média normalmente semana mês ano suficiente cada',
+      units:
+          'durou hora horas minuto minutos tempo copo copos xícara xícaras '
+          'garrafa garrafas litro litros ml noite noites bem mal quilo '
+          'quilos kg perdi perdido ganhei ganhado',
+      money: 'grana dinheiro reais euros dólares',
+      lastNight:
+          '(?:ontem|essa|esta) (?:a |de )?noite|(?:a |na )?(?:noite passada|ultima noite)',
     ),
     'pl': SearchLanguage._(
       quiet:
@@ -303,8 +524,32 @@ class SearchLanguage {
       thisWeek: '(?:w )?tym tygodniu|(?:z )?tego tygodnia',
       lastMonth: '(?:w |z )?(?:zeszlym|zeszlego|ubieglym|ostatnim) miesiac[ua]',
       thisMonth: '(?:w )?tym miesiacu|(?:z )?tego miesiaca',
-      water: 'pić piję piłem piłam wypiłem wypiłam wypić nawodnienie',
-      sleep: 'spać śpię spałem spałam przespałem przespałam',
+      water:
+          'woda wody wodę wodą pić piję piłem piłam wypiłem wypiłam wypić '
+          'nawodnienie',
+      sleep:
+          'spało wyspałem wyspałam położyłem położyłam sen snu spać śpię spałem spałam przespałem przespałam',
+      weight:
+          'ważenie waga wagę wagi ważę ważyłem ważyłam ważyć schudłem schudłam '
+          'przytyłem przytyłam',
+      training:
+          'ćwiczyłem ćwiczyłam ćwiczę ćwiczyć ćwiczenia ćwiczeń trening '
+          'treningu treningi treningów trenowałem trenowałam trenuję '
+          'siłownia siłowni siłownię',
+      spent:
+          'idą_moje_pieniądze poszły_moje_pieniądze wydawaniem wydawanie wydałem wydałam wydaję wydatek wydatki wydatków zapłaciłem '
+          'zapłaciłam płaciłem płaciłam kupiłem kupiłam',
+      beside:
+          'często częstotliwość aktualna aktualny zmiana zmiany historia ostatnim suma której nie mało dużo pokazała pokazuje średnio przeciętnie zwykle tygodniu miesiącu roku dziennie '
+          'dość wystarczająco są jaki',
+      units:
+          'godzin godzina godziny godzinę minut minuty minutę szklanek '
+          'szklanki szklankę kubków butelek butelki litr litra litry '
+          'litrów ml noc nocy dobrze źle długo kilo kilogramów kilogramy '
+          'kg',
+      money: 'kasy kasa kasę pieniędzy pieniądze złotych złote zł euro',
+      lastNight:
+          '(?:zeszlej|ostatniej|minionej|tej) nocy|(?:wczoraj|dzis|dzisiaj) w nocy',
     ),
     'id': SearchLanguage._(
       quiet:
@@ -327,12 +572,28 @@ class SearchLanguage {
       thisWeek: 'minggu ini',
       lastMonth: 'bulan (?:lalu|kemarin)',
       thisMonth: 'bulan ini',
-      water: 'minum meminum diminum hidrasi',
-      sleep: 'tidur tertidur ketiduran',
+      water: 'minumnya air minum meminum diminum kuminum hidrasi',
+      sleep: 'tidur tidurku tertidur ketiduran',
+      weight:
+          'naik_berapa_kilo turun_berapa_kilo bb nimbang berat beratku timbang timbangan menimbang ditimbang',
+      training:
+          'olahraganya latihannya olahraga berolahraga latihan berlatih gym fitnes fitness '
+          'workout',
+      spent:
+          'uangku_habis uang_saya_habis keluar_uang boros belanja pengeluaran pengeluaranku habiskan kuhabiskan menghabiskan '
+          'dihabiskan habis belanjakan membayar bayar dibayar membeli '
+          'beli',
+      beside:
+          'seberapa sering perubahan riwayat catatan terkini udah belum gak ga nggak enggak ya sih kurang sering lebih rata cukup minggu bulan tahun setiap per',
+      units:
+          'nyenyak durasi jam menit lama gelas cangkir botol liter ml putih malam kilo '
+          'kg kilogram turun naik badan badanku',
+      money: 'duitku uangku uang duit rupiah ribu',
+      lastNight: '(?:tadi malam|semalam|malam tadi|kemarin malam)',
     ),
     'ar': SearchLanguage._(
       quiet:
-          'الآن حاليا شاهدت شاهدنا شاهدته رأيت '
+          'قديش أديش اللي الآن حاليا شاهدت شاهدنا شاهدته رأيت '
           'ما ماذا من متى أين كيف كم لماذا هل أي أية إلى على في عن مع قبل بعد '
           'منذ حتى و أو ثم أن إن التي الذي هذا هذه ذلك تلك أنا لي لدي عندي كان '
           'كانت كنت يكون تم قد لقد آخر أخر الأخيرة الأخير مرة مرات يوم تاريخ '
@@ -342,15 +603,30 @@ class SearchLanguage {
           'يناير فبراير مارس أبريل/إبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر '
           'نوفمبر ديسمبر',
       monthMark: 'في شهر|شهر|في|من',
-      yesterday: '(?:يوم |ب)?(?:امس|البارحه)',
+      yesterday: '(?:يوم )?ا?مبارح|(?:يوم |ب)?(?:امس|البارحه)',
       today: '(?:هذا )?اليوم',
       beforeYesterday: '(?:يوم )?(?:اول امس|قبل امس)',
       lastWeek: '(?:في )?الاسبوع (?:الماضي|الفايت)',
-      thisWeek: '(?:في )?هذا الاسبوع',
+      thisWeek: 'هالاسبوع|(?:في )?هذا الاسبوع',
       lastMonth: '(?:في )?الشهر (?:الماضي|الفايت)',
-      thisMonth: '(?:في )?هذا الشهر',
-      water: 'شربت شربنا أشرب شرب ترطيب',
-      sleep: 'نمت نمنا أنام نوم',
+      thisMonth: 'هالشهر|(?:في )?هذا الشهر',
+      water: 'موية المي مي بشرب ماء الماء مياه شربت شربنا أشرب شرب ترطيب',
+      sleep: 'نمت نمنا أنام نوم نومي النوم',
+      weight: 'كيلو_زدت كيلو_نقصت كيلو_خسرت نحفت سمنت وزن وزني الوزن وزنت',
+      training:
+          'أتمرن لعبت_رياضة تمرنت تمرين تمارين التمرين التمارين تدربت أتدرب تدريب التدريب '
+          'رياضة الرياضة رياضي الرياضي النادي الجيم',
+      spent:
+          'ذهبت_فلوسي ذهبت_أموالي ذهب_مالي صرفته بذرت أنفقت صرفت أصرف دفعت دفعنا اشتريت مصروف مصاريف مصاريفي '
+          'مصروفاتي المصاريف المصروفات نفقات نفقاتي إنفاق',
+      beside:
+          'كمية جيدا كثيرا كل الحالي تغير تغيرات سجل سجلات غالبا منيح كتير كثير قليل كفاية معدل مجموع مدة سجلته ما عدد المتوسط متوسط كافيا يوميا أسبوع شهر ماذا هو',
+      units:
+          'طلع نزل زدت ساعة ساعات دقيقة دقائق كوب كوبا أكواب كأس كأسا كؤوس قارورة '
+          'زجاجة لتر لترا مل ليلة الليلة ليل كيلو كيلوغرام كجم نقص زاد '
+          'قست مارست',
+      money: 'فلوس فلوسي المال مال مبلغ المبلغ ريال درهم جنيه دينار دولار',
+      lastNight: '(?:في )?(?:الليله الماضيه|ليله امس|ليله البارحه|امس ليلا)',
     ),
     'hi': SearchLanguage._(
       quiet:
@@ -371,8 +647,18 @@ class SearchLanguage {
       thisWeek: 'इस (?:हफ्ते|सप्ताह)',
       lastMonth: 'पिछले (?:महीने|माह)',
       thisMonth: 'इस (?:महीने|माह)',
-      water: 'पिया पिए पीना पीता पीती',
-      sleep: 'सोया सोई सोता सोती',
+      water: 'पानी पिया पिए पी पीना पीता पीती',
+      sleep: 'नींद सोया सोई सोए सोता सोती',
+      weight: 'तौलने तौल वजन वेट',
+      training: 'कसरत व्यायाम एक्सरसाइज वर्कआउट जिम',
+      spent: 'पैसा_कहाँ उड़ाए खर्च खर्चा खर्चे भुगतान खरीदा खरीदी खरीदे चुकाया',
+      beside:
+          'कैसी कैसा रही रहा करता करती बदलाव रिकॉर्ड अक्सर गया जा आई पूरी नहीं कर अब औसत औसतन रोज हर हफ्ते महीने काफी',
+      units:
+          'घंटे घंटा घंटों मिनट गिलास ग्लास बोतल लीटर कप देर रात रातों '
+          'अच्छे अच्छी किलो किलोग्राम कम ज्यादा घटा बढ़ा नापा',
+      money: 'पैसे पैसा रुपये रुपए रूपये',
+      lastNight: 'कल रात|पिछली रात|बीती रात',
     ),
     'ko': SearchLanguage._(
       quiet:
@@ -391,8 +677,17 @@ class SearchLanguage {
       lastMonth: '지난 ?달',
       thisMonth: '이번 ?달',
       dayEnding: '에는|에도|에|엔|은|는|의|도|부터|까지|이',
-      water: '마셨 마신 마시 마셔 수분',
-      sleep: '잤어 잤나 잤니 잤지 잤는 잤습 수면',
+      water: '물 물을 물은 물도 물이 마셨 마신 마시 마셔 수분',
+      sleep: '누웠 잤어 잤나 잤니 잤지 잤는 잤습 자 잠 잠을 잠은 수면',
+      weight: '키로 살_빠졌어 살_빠졌나 살_쪘어 살_쪘나 몸무게 체중 킬로',
+      training: '운동 헬스 헬스장 트레이닝',
+      spent: '돈_다_어디 긁었 썼지 썼나 썼어 쓴 썼다 썼습 냈지 냈나 냈어 낸 냈다 샀지 샀나 샀어 산 샀다 지출',
+      beside:
+          '자주 섭취량 어땠 변화 기록 언제지 때 시에 너무 많이 조금 안 못 지 며칠 됐어 부족 시간을 시간이 하루에 하루 평균 보통 충분히 정도 매일 어디에 돼 되나 얼마야 얼마지 이야 얼마 얼마나',
+      units: '시간 분 분을 잔 컵 병 리터 밤 밤에 잘 푹 kg kg이야 빠졌어 빠졌지 쪘어 쪘지 잰 쟀어 쟀지',
+      money: '돈 돈을 돈은 원 만원',
+      apart: '운동화 운동회 운동장 수면제 체중계 수분크림',
+      lastNight: '어젯밤|지난 ?밤|간밤|어제 ?밤',
     ),
     'ja': SearchLanguage._(
       unspaced: true,
@@ -401,6 +696,7 @@ class SearchLanguage {
           '最後 最近 前回 今回 何回 何時 何日 何 誰 時 日 月 回 私 僕 俺 合計 '
           '全部 金額 行 買 払 支払 使 連 取 '
           // Written in kana, where they stand between other words.
+          'どれくらい どのくらい どれぐらい どのぐらい どれだけ '
           'いつ いくら どこ だれ どれ どの どう なに なん なぜ いくつ から まで '
           'より について です でした だった だっけ ました ます ですか した '
           'して する しました は が を に で と の も へ や か ね よ わ',
@@ -411,13 +707,21 @@ class SearchLanguage {
       thisWeek: '今週',
       lastMonth: '先月',
       thisMonth: '今月',
-      water: '飲 水分',
-      sleep: '寝 眠 睡眠',
+      water: '水 飲 水分',
+      sleep: '寝不足 寝 眠 睡眠 睡眠時間',
+      weight: '体重 痩 太',
+      training: '運動 筋 トレ トレーニング ワークアウト ジム 鍛',
+      spent: 'お金を使いすぎ 使ったお金 使いすぎ 出費 支出 いくら使 円使 お金を使 払 買',
+      beside: '頻度 記録 最新 変化 足 前 ぐっすり 推移 ちゃんと はよく サボ 最近 平均 毎日 教 一日 十分',
+      units: '杯 リットル ミリリットル ml コップ 分 分間 時間 夜 晩 毎晩 キロ キログラム kg 摂 測 量 よく',
+      money: '円 金 お金',
+      lastNight: '昨夜|昨晩|ゆうべ|夕べ',
     ),
     'zh': SearchLanguage._(
       unspaced: true,
       quiet:
-          '现在 目前 看了 看过 '
+          '几天 是不是 现在 目前 看了 看过 '
+          '多长时间 多久 几个小时 几个 几 '
           '什么时候 什么 时候 哪一天 哪天 哪里 哪儿 哪个 哪 谁 怎么 为什么 多少钱 '
           '多少 几次 几 上一次 上次 最后一次 最近 最后 一次 我们 我的 我 你 他 她 '
           '它 这 那 的 了 吗 呢 吧 啊 过 着 地 得 是 在 有 没有 没 和 跟 与 给 '
@@ -430,8 +734,15 @@ class SearchLanguage {
       thisWeek: '(?:这个?|本)(?:星期|周|礼拜)',
       lastMonth: '上(?:个)?月',
       thisMonth: '(?:这个|本)月',
-      water: '喝 喝水 饮水 飲水 补水',
-      sleep: '睡 睡觉 睡覺 睡眠',
+      water: '水 喝 喝水 饮水 飲水 补水',
+      sleep: '上床 睡 睡觉 睡覺 睡眠',
+      weight: '称是多少 上秤 体重 體重 重 瘦 胖 多重 称重',
+      training: '练 运动 锻炼 健身 健身房 训练 運動 鍛煉 訓練',
+      spent: '花多了 钱都花 花太多 花了多少 花了几 花多少 钱花 花费 花費 付了 消费 支出 开销 開銷 开支',
+      beside: '记录 当前 变化 经常 频率 多 情况 太少 太多 太 少 好不好 不好 没 总 第 个小时 平均 每天 够 怎么样 个',
+      units: '杯 升 瓶 毫升 小时 小時 分钟 分鐘 时间 時間 晚上 夜里 好 得 样 公斤 斤 千克 称',
+      money: '钱 块钱 块 元',
+      lastNight: '昨晚|昨夜|昨天晚上|昨天夜里',
     ),
   };
 }

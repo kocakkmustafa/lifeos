@@ -1,17 +1,129 @@
 // L2-105: the parts of a whole question: letters in one form, days and
 // months of a language, what is asked for, forms of a word. The measured
 // comparison over every language is source_finding_test.dart.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/search/record_search.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/search/search_words.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/sources/old_boxes_search_source.dart';
 
 final _now = DateTime(2026, 12, 26, 12);
+
+const _owner = 'acct:a';
+
+/// What each subject of
+/// everyday_questions.json is answered by.
+const Map<String, Set<String>> _answers = {
+  'water': {'water', 'water_old'},
+  'sleep': {'sleep', 'sleep_old'},
+  'spending': {'lunch', 'lunch_old', 'groceries'},
+  'training': {'workout', 'workout_old', 'box:workouts:w-1', 'health:run'},
+  'weight': {'weight', 'weight_old'},
+};
+
+/// What the search the screens use brings for [question].
+Future<Set<String>> _ask(SearchIndex index, String question, String tag) async {
+  final hits = await searchRecords(
+    index,
+    raw: question,
+    now: _now,
+    owner: _owner,
+    enabledMask: SearchSensitive.all,
+    language: tag,
+  );
+  return {for (final hit in hits) hit.ref};
+}
+
+/// The records of [_owner]: those of [_answers] and others beside them.
+class _Records implements SearchRecordSource {
+  @override
+  Future<String> stampOf(String owner) async => 'same';
+
+  @override
+  Future<List<RecordRow>> recordsOf(String owner) async => [
+    for (final (id, day, metric, unit, value) in const [
+      ('water', '2026-12-26', 'water_ml', 'ml', 300),
+      ('water_old', '2026-12-25', 'water_ml', 'ml', 900),
+      ('sleep', '2026-12-26', 'sleep_hours', 'h', 7),
+      ('sleep_old', '2026-12-25', 'sleep_hours', 'h', 6),
+      ('weight', '2026-12-26', 'weight', 'kg', 78),
+      ('weight_old', '2026-11-20', 'weight', 'kg', 80),
+      ('workout', '2026-12-26', 'workout_minutes', 'min', 45),
+      ('health:run', '2026-12-25', 'cardio_minutes', 'min', 30),
+      ('steps', '2026-12-26', 'steps', 'steps', 9200),
+      ('mood', '2026-12-26', 'mood', 'score', 4),
+    ])
+      _row(id, 'measurement', day, {
+        'metric': metric,
+        'unit': unit,
+        'value': value,
+      }),
+    _row('box:workouts:w-1', 'measurement', '2026-12-24', {
+      'title': 'Push day',
+      'durationMinutes': 50,
+    }),
+    _row('lunch', 'movement', '2026-12-26', {
+      'amountMinor': 700,
+      'currency': 'USD',
+      'direction': 'out',
+      'category': 'Lunch',
+    }),
+    _row('lunch_old', 'movement', '2026-12-25', {
+      'amountMinor': 900,
+      'currency': 'USD',
+      'direction': 'out',
+      'category': 'Lunch',
+    }),
+    _row('groceries', 'movement', '2026-12-22', {
+      'amount': 40,
+      'txType': 'expense',
+      'category': 'Groceries',
+    }),
+    _row('salary', 'movement', '2026-12-26', {
+      'amountMinor': 90000,
+      'currency': 'USD',
+      'direction': 'in',
+      'category': 'Salary',
+    }),
+    _row('dentist', 'event', '2026-12-26', {
+      'title': 'Dentist',
+      'note': 'Check-up',
+    }),
+    _row('plan', 'intent', '2026-12-26', {'title': 'Trip to the lake'}),
+  ];
+
+  static RecordRow _row(
+    String id,
+    String kind,
+    String day,
+    Map<String, Object?> payload,
+  ) => RecordRow(
+    id: id,
+    ownerRef: _owner,
+    sourceRef: 'new/$id',
+    kind: kind,
+    kindVersion: 2,
+    occurredAt: 0,
+    recordedAt: 0,
+    localDay: day,
+    utcOffsetMinutes: 0,
+    source: 'test',
+    revision: 1,
+    deleted: false,
+    payload: jsonEncode(payload),
+  );
+}
 
 SearchLanguage _of(String tag) => SearchLanguage.of(tag)!;
 
@@ -158,7 +270,8 @@ void main() {
   });
 
   test('what is said of water and of sleep names what was measured, in '
-      'every language of the app; other words name nothing', () {
+      'every language of the app, and the search finds it; other words name '
+      'nothing', () async {
     const asked = {
       'tr': ('ne kadar su içtim', 'dün kaç saat uyudum'),
       'en': ('how much water did I drink', 'how long have I slept'),
@@ -185,11 +298,87 @@ void main() {
       final (water, sleep) = asked[locale.languageCode]!;
       expect(measures(water), {'water', 'water_ml'}, reason: tag);
       expect(measures(sleep), {'sleep', 'sleep_hours'}, reason: tag);
-      for (final w in {...language.water, ...language.sleep}) {
+      final index = SearchIndex(_Records(), labels: searchLabelsOf(() => tag));
+      expect(_answers['water'], containsAll(await _ask(index, water, tag)));
+      expect(await _ask(index, water, tag), isNotEmpty, reason: '$tag $water');
+      expect(_answers['sleep'], containsAll(await _ask(index, sleep, tag)));
+      expect(await _ask(index, sleep, tag), isNotEmpty, reason: '$tag $sleep');
+      index.dispose();
+      for (final w in {
+        ...language.water,
+        ...language.sleep,
+        ...language.weight,
+        ...language.training,
+      }) {
         expect(language.quiet, isNot(contains(w)), reason: '$tag $w');
       }
     }
     expect(_of('en').measuresOf('dentist'), isEmpty);
     expect(_of('en').measuresOf('drinks'), isEmpty);
+  });
+
+  test('the older training lists are named as their reader names them', () {
+    expect(kOldTrainingRefPrefixes, [
+      for (final part in ['workouts', 'cardio']) '$kOldBoxRefPrefix$part:',
+    ]);
+    expect(kOldBoxParts, containsAll(['workouts', 'cardio']));
+  });
+
+  group('everyday questions through the real search', () {
+    final asked =
+        jsonDecode(
+              File(
+                'test/core/search/everyday_questions.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, Object?>;
+
+    test('every language of the app is asked about every subject', () {
+      expect(asked.keys.toSet()..remove('about'), {
+        for (final l in AppLocale.supported) l.languageCode,
+      });
+      for (final MapEntry(:key, :value) in asked.entries) {
+        if (value is! Map<String, Object?>) continue;
+        expect(value.keys.toSet(), {..._answers.keys, 'none'}, reason: key);
+        for (final MapEntry(key: subject, value: list) in value.entries) {
+          expect(
+            (list! as List).toSet(),
+            hasLength(greaterThanOrEqualTo(5)),
+            reason: '$key $subject',
+          );
+        }
+      }
+    });
+
+    for (final locale in AppLocale.supported) {
+      final tag = locale.toLanguageTag();
+      test('each finds its records and no other: $tag', () async {
+        final index = SearchIndex(
+          _Records(),
+          labels: searchLabelsOf(() => tag),
+        );
+        addTearDown(index.dispose);
+        final own = asked[locale.languageCode]! as Map<String, Object?>;
+        final missed = <String>[];
+        var count = 0;
+        for (final MapEntry(key: subject, value: list) in own.entries) {
+          final want = _answers[subject] ?? const <String>{};
+          for (final question in (list! as List).cast<String>()) {
+            count++;
+            final refs = await _ask(index, question, tag);
+            // A question about a day or a month brings the records of it:
+            // some of what was asked for, and nothing else.
+            final right = want.isEmpty
+                ? refs.isEmpty
+                : refs.isNotEmpty && want.containsAll(refs);
+            if (!right) missed.add('$subject: $question -> $refs');
+          }
+        }
+        // The count per language is the output of this test.
+        // ignore: avoid_print
+        print('$tag: ${count - missed.length} of $count');
+        expect(missed, isEmpty);
+      });
+    }
   });
 }
