@@ -170,11 +170,6 @@ class _BootScreenState extends ConsumerState<BootScreen>
       _error = null;
     });
 
-    // L2-226: the screen can leave the tree while a step below is awaited,
-    // and `ref` ends with it. The owner stays the same object for the whole
-    // app run, so it is read here and used after those steps.
-    final brain = ref.read(brainPersistenceOwnerProvider);
-
     // `appDatabaseProvider` önceki (başarısız) açılışı ÖNBELLEKTE tutar: eski
     // örnek yeniden denemede aynı hatayı verir. Taze örnek için sağlayıcı
     // yenilenir, eski örnek beklenerek kapatılır (LIFE-229A).
@@ -235,6 +230,10 @@ class _BootScreenState extends ConsumerState<BootScreen>
       }
       // L2-045: eski kutuların korunan alana kopyası; anahtar kapalıyken boş.
       // Olay kuyruğuna bırakılır: ilk ekranı beklemez, hatası açılışı düşürmez.
+      // L2-226: the screen can leave the tree while a step above is awaited,
+      // and `ref` ends with it. The copy below is taken up at the next start.
+      if (!mounted) return;
+      final brain = ref.read(brainPersistenceOwnerProvider);
       // L2-093: then the handover of the signed-in owner; switched off
       // (LIFEOS_LEGACY_HANDOVER) it reads and writes nothing.
       unawaited(
