@@ -1292,6 +1292,49 @@ void main() {
       }
     });
 
+    test('"that" right before the payment', () {
+      for (final deed in [
+        'met',
+        'I met',
+        'found',
+        'saw',
+        'worked for',
+        'spoke to',
+        'went to see',
+        'ran into',
+        'called',
+        'had lunch with',
+      ]) {
+        for (final who in [
+          'the client',
+          'a sponsor',
+          'my boss',
+          'the studio',
+          'that agency',
+          'dad',
+          'the gym',
+          'Acme',
+        ]) {
+          for (final link in ['that', 'who', 'which', 'that finally']) {
+            for (final what in ['my invoice', 'our fee', 'my commission']) {
+              neverSure([deed, who, link, 'paid', what, '600 dollars']);
+            }
+          }
+        }
+      }
+      for (final text in [
+        'found out that paid my invoice 600 dollars',
+        'saw that paid my fee 600 dollars',
+        'I heard that paid our fee 600 dollars',
+        'met the client that paid my invoice 600 dollars',
+        'saw my boss that paid my commission 600 dollars',
+        'met the client but paid my invoice 600 dollars',
+        'thanked Acme because paid my invoice 600 dollars',
+      ]) {
+        neverSpent(text);
+      }
+    });
+
     test('a name that ends like an adverb', () {
       for (final before in [
         'for my client',
@@ -1395,6 +1438,7 @@ void main() {
       ('the rent was paid for december 800 dollars', 'expense 800 USD'),
       ('the rent was paid 800 dollars to the landlord', 'expense 800 USD'),
       ('my fee got paid 900 dollars', 'income 900 USD'),
+      ('met the client and paid my invoice 60 dollars', 'expense 60 USD'),
       ('at that gym paid my fee 60 dollars', 'expense 60 USD'),
       ('with this card paid my invoice 60 dollars', 'expense 60 USD'),
       ('my fee had been paid 900 dollars', 'income 900 USD'),

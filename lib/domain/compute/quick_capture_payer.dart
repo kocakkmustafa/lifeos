@@ -553,6 +553,9 @@ final _withThem = _whole(
 
 final _ownPay = _re('salary|wages?');
 final _namesPayer = _re(_payingParty);
+// Behind these the one of the clause before goes on; not behind "that",
+// "because" and "while".
+final _sameOne = RegExp(r'(?:^| )(?:and|then|but|so)$');
 final _joinWord = _re('and|but|so|then|while|because');
 
 /// "paid my invoice": [income] when the subject names another person or a
@@ -611,14 +614,15 @@ MoneyMeaning? _paidMineMeaning(String f, String raw) {
     // "went to the gym and paid": one's own; "my client called and paid",
     // "I sent it and dad came and paid": open.
     final earlier = afterAside(join[1]!.split(_joinWord).last.trim());
-    // The client of "met the client who called and finally paid" may pay.
     final mine = RegExp('^$_self (?=$_deed)', unicode: true);
+    final link = clause.substring(0, clause.length - last.length).trim();
+    // "met the client that paid", "met the client who called and finally
+    // paid": the client may have paid. "met the client and paid" is one's own.
     return _iLeftOut(last) &&
+            _sameOne.hasMatch(link) &&
             _ownDeed.hasMatch(earlier.replaceFirst(mine, '')) &&
-            (last.isEmpty ||
-                (!clause.endsWith('that $last') &&
-                    !_which.hasMatch(earlier) &&
-                    !_namesPayer.hasMatch(earlier)))
+            ((last.isEmpty && !link.endsWith('but') && !link.endsWith('so')) ||
+                (!_which.hasMatch(earlier) && !_namesPayer.hasMatch(earlier)))
         ? MoneyMeaning.out
         : MoneyMeaning.ask;
   }
