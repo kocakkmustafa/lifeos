@@ -93,10 +93,10 @@
   "rutinStringsInsightsStatActive": "활성 루틴",
   "rutinStringsInsightsStatLast30": "최근 30일",
   "rutinStringsInsightsStatTotal": "합계",
-  "rutinStringsInsightTop": "최근 30일 동안 가장 많이 완료한 루틴: {name} ({n}일).",
+  "rutinStringsInsightTop": "최근 30일 동안 가장 많이 완료한 루틴: {name} ({n, plural, =1{{n}} other{{n}}}일).",
   "rutinStringsInsightWeekday": "가장 잘 해낸 요일: {day}.",
   "rutinStringsInsightsModulesTitle": "분야별",
-  "rutinStringsInsightsModuleValue": "완료 {count}회 · {pct}",
+  "rutinStringsInsightsModuleValue": "완료 {count, plural, =1{{count}} other{{count}}}회 · {pct}",
   "rutinStringsInsightsHealthTitle": "건강 데이터",
   "rutinStringsRoutineStreakCaption": "일 연속",
   "rutinStringsRoutineLongest": "최장",
@@ -119,13 +119,13 @@
   "rutinStringsHeatmapLegendDone": "완료",
   "rutinStringsHeatmapLegendSkipped": "건너뜀",
   "rutinStringsHeatmapLegendNone": "기록 없음",
-  "rutinStringsHeatmapSummary": "최근 12주: {done}일 완료, {skipped}일 건너뜀.",
+  "rutinStringsHeatmapSummary": "최근 12주: {done, plural, =1{{done}} other{{done}}}일 완료, {skipped, plural, =1{{skipped}} other{{skipped}}}일 건너뜀.",
   "rutinStringsHeatmapStateDone": "완료",
   "rutinStringsHeatmapStateSkipped": "건너뜀",
   "rutinStringsHeatmapStateNone": "기록 없음",
   "rutinStringsWeeklyTitle": "주간 완료",
   "rutinStringsWeeklyChartLabel": "주별 완료 일수: {list}",
-  "rutinStringsWeeklySummary": "12주 동안 총 {total}일 완료. 가장 많이 한 주: {best}일.",
+  "rutinStringsWeeklySummary": "12주 동안 총 {total, plural, =1{{total}} other{{total}}}일 완료. 가장 많이 한 주: {best, plural, =1{{best}} other{{best}}}일.",
   "rutinStringsWeeklyEmpty": "이 기간에 완료한 날이 없어요.",
   "rutinStringsRoutineNotesTitle": "메모",
   "routinesSuggestFinanceWeeklyHeadline": "일요일 20:00 — 주간 점검",
@@ -211,11 +211,15 @@
   "brainInsightsEmpty": "아직 패턴이 없습니다. 분석하려면 같은 날의 기분과 수면처럼 최소 14일간 겹치는 데이터가 필요합니다. 데이터가 충분해도 패턴이 반드시 발견되는 것은 아닙니다.",
   "brainInsightsEmptyCta": "템플릿으로 시작하기",
   "brainInsightActionCta": "루틴으로 만들기",
-  "brainInsightsSummary": "{total}개의 관계를 찾았어요. 그중 {strong}개는 강한 신호예요. 어떤 것을 살펴볼까요?",
+  "brainInsightsSummary": "{total, plural, =1{{total}} other{{total}}}개의 관계를 찾았어요. 그중 {strong, plural, =1{{strong}} other{{strong}}}개는 강한 신호예요. 어떤 것을 살펴볼까요?",
   "@brainInsightsSummary": {
     "placeholders": {
-      "total": {},
-      "strong": {}
+      "total": {
+        "type": "int"
+      },
+      "strong": {
+        "type": "int"
+      }
     }
   },
   "brainFilterAll": "전체 · {count}",
@@ -248,11 +252,13 @@
   },
   "brainVerdictStrong": "강함",
   "brainVerdictCandidate": "가능성 있음",
-  "brainInsightDetailStats": "공통 기록 {n}일을 기준으로 측정했습니다(r = {r}).",
+  "brainInsightDetailStats": "공통 기록 {n, plural, =1{{n}} other{{n}}}일을 기준으로 측정했습니다(r = {r}).",
   "@brainInsightDetailStats": {
     "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
-      "n": {},
+      "n": {
+        "type": "int"
+      },
       "r": {}
     }
   },
@@ -293,17 +299,17 @@
   "periodSummarySourceAbsent": "없었음",
   "periodSummaryHiddenNote": "기억 설정에서 카테고리가 꺼져 있는 분야는 여기에 표시되지 않아요.",
   "periodSummaryNearZero": "거의 0",
-  "brainInsightConfDays": "{n}일치 데이터",
-  "brainInsightConfInsufficient": "데이터 부족({n}일) — 관계를 주장하지 않습니다",
+  "brainInsightConfDays": "{n, plural, =1{{n}} other{{n}}}일치 데이터",
+  "brainInsightConfInsufficient": "데이터 부족({n, plural, =1{{n}} other{{n}}}일) — 관계를 주장하지 않습니다",
   "brainInsightConfNotCausationShort": "원인이 아니라 관계입니다",
   "brainInsightSentenceLaggedPositive": "\"{a}\"이(가) 높았던 다음 날에는 \"{b}\"도 높은 경향이 있습니다.",
   "brainInsightSentenceLaggedNegative": "\"{a}\"이(가) 높았던 다음 날에는 \"{b}\"이(가) 낮은 경향이 있습니다.",
   "brainInsightDetailInterval": "r의 95% 범위: {low} ~ {high}.",
   "brainInsightDetailSplit": "\"{a}\"이(가) 높은 날(n={highDays}): \"{b}\" 평균 {highMean} · 낮은 날(n={lowDays}): {lowMean}.",
   "brainInsightDetailSplitLagged": "\"{a}\"이(가) 높은 날의 다음 날(n={highDays}): \"{b}\" 평균 {highMean} · 낮은 날의 다음 날(n={lowDays}): {lowMean}.",
-  "brainInsightSentenceLaterPositive": "\"{a}\"이(가) 높았던 날의 {days}일 후에는 \"{b}\"도 높은 경향이 있습니다.",
-  "brainInsightSentenceLaterNegative": "\"{a}\"이(가) 높았던 날의 {days}일 후에는 \"{b}\"이(가) 낮은 경향이 있습니다.",
-  "brainInsightDetailSplitLater": "\"{a}\"이(가) 높은 날의 {days}일 후(n={highDays}): \"{b}\" 평균 {highMean} · 낮은 날의 {days}일 후(n={lowDays}): {lowMean}.",
+  "brainInsightSentenceLaterPositive": "\"{a}\"이(가) 높았던 날의 {days, plural, =1{{days}} other{{days}}}일 후에는 \"{b}\"도 높은 경향이 있습니다.",
+  "brainInsightSentenceLaterNegative": "\"{a}\"이(가) 높았던 날의 {days, plural, =1{{days}} other{{days}}}일 후에는 \"{b}\"이(가) 낮은 경향이 있습니다.",
+  "brainInsightDetailSplitLater": "\"{a}\"이(가) 높은 날의 {days, plural, =1{{days}} other{{days}}}일 후(n={highDays}): \"{b}\" 평균 {highMean} · 낮은 날의 {days}일 후(n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": 아직 공통 기록일이 부족합니다 — 더 필요한 일수: {days}.",
   "appLockTitle": "LifeOS가 잠겨 있습니다",
   "appLockSubtitle": "계속하려면 잠금을 해제하세요.",
@@ -354,10 +360,12 @@
   "todayCaptureVoiceStart": "하루를 말해 보세요",
   "todayCaptureVoiceStop": "중지하고 텍스트 넣기",
   "todayCaptureVoiceUnavailable": "이 기기나 언어에서는 음성 입력을 사용할 수 없습니다. 직접 입력할 수 있습니다.",
-  "todayCaptureSaved": "기록 {count}개를 저장했습니다",
+  "todayCaptureSaved": "기록 {count, plural, =1{{count}} other{{count}}}개를 저장했습니다",
   "@todayCaptureSaved": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetTitle": "이렇게 이해했어요",
@@ -366,10 +374,12 @@
   "captureSheetLowConfidence": "확인해 주세요",
   "captureSheetEdit": "값 수정",
   "captureSheetEditInvalid": "이 값은 이 기록 유형에 맞지 않습니다.",
-  "captureSheetApply": "기록 {count}개 추가",
+  "captureSheetApply": "기록 {count, plural, =1{{count}} other{{count}}}개 추가",
   "@captureSheetApply": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetCancel": "취소",
@@ -459,10 +469,12 @@
   "brainAskFieldHint": "브레인에 질문해 보세요…",
   "brainAnswerNeedsModel": "AI를 이용할 수 없습니다. 저장된 데이터와 기기 내 패턴은 계속 확인할 수 있습니다.",
   "brainAnswerRoleTag": "브레인",
-  "brainAnswerGroundedCells": "{count}개의 셀을 바탕으로 했으며, 본인의 데이터만 사용했습니다.",
+  "brainAnswerGroundedCells": "{count, plural, =1{{count}} other{{count}}}개의 셀을 바탕으로 했으며, 본인의 데이터만 사용했습니다.",
   "@brainAnswerGroundedCells": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsTopBar": "브레인 설정",
@@ -515,10 +527,12 @@
   "brainCapabilityTranscribe": "음성을 텍스트로 변환",
   "brainCapabilityVision": "이미지 이해",
   "brainSettingsCellCountEmpty": "브레인에 아직 지식 셀이 없습니다. ‘브레인 만들기’로 정보를 추가하거나 ‘Z-Report’로 하루를 처리하세요.",
-  "brainSettingsCellCount": "브레인에 지식 셀이 {count}개 있습니다.",
+  "brainSettingsCellCount": "브레인에 지식 셀이 {count, plural, =1{{count}} other{{count}}}개 있습니다.",
   "@brainSettingsCellCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsDownloadFailed": "모델을 불러오지 못했습니다. 기기의 여유 메모리를 확인하세요. 새로 다운로드하려면 네트워크 연결, 다운로드 동의 및 확인된 Hugging Face 인증 정보가 필요합니다. 다시 시도할 수 있습니다.",
@@ -552,16 +566,20 @@
   "brainSetupBuildButton": "내 브레인 만들기",
   "brainSetupSkipButton": "지금은 건너뛰기",
   "brainSetupNeedAtLeastOne": "브레인을 만들려면 정보(질환, 목표 또는 ‘현재의 나’)를 하나 이상 추가하세요.",
-  "brainSetupBuiltSnack": "{count}개의 정보로 브레인을 만들었습니다.",
+  "brainSetupBuiltSnack": "{count, plural, =1{{count}} other{{count}}}개의 정보로 브레인을 만들었습니다.",
   "@brainSetupBuiltSnack": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "brainSetupResultSuccess": "{count}개의 정보로 브레인을 만들었습니다. 이제 본인의 데이터만으로 하루를 살펴볼 준비가 되었습니다.",
+  "brainSetupResultSuccess": "{count, plural, =1{{count}} other{{count}}}개의 정보로 브레인을 만들었습니다. 이제 본인의 데이터만으로 하루를 살펴볼 준비가 되었습니다.",
   "@brainSetupResultSuccess": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSetupResultEmpty": "브레인에 추가할 정보를 찾지 못했습니다. 원하면 항목을 입력하고 다시 시도하세요.",
@@ -589,10 +607,12 @@
   "brainZReportProcessing": "브레인이 처리 중입니다…",
   "brainZReportEmptyNote": "처리하려면 먼저 몇 문장으로 하루를 설명하거나 음식 사진을 추가하세요.",
   "brainZReportNoMetrics": "이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다.",
-  "brainZReportResultProcessed": "측정값 {count}개를 브레인에 반영했습니다. 이제 오늘 기록이 여러 영역의 패턴에 포함됩니다.",
+  "brainZReportResultProcessed": "측정값 {count, plural, =1{{count}} other{{count}}}개를 브레인에 반영했습니다. 이제 오늘 기록이 여러 영역의 패턴에 포함됩니다.",
   "@brainZReportResultProcessed": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainZReportResultRoleTag": "브레인 · 처리됨",
@@ -621,10 +641,12 @@
   "brainCycleClear": "지우기",
   "brainCycleSaving": "저장 중…",
   "brainCycleSave": "저장",
-  "brainCycleStepperDays": "{value}일",
+  "brainCycleStepperDays": "{value, plural, =1{{value}} other{{value}}}일",
   "@brainCycleStepperDays": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "int"
+      }
     }
   },
   "brainCycleChange": "변경",
@@ -654,10 +676,12 @@
   "saglikDetayStringsProgramPaused": "일시 중지됨",
   "brainCycleEdit": "수정",
   "brainCycleLengthRow": "주기 길이",
-  "brainCycleLengthDaysValue": "{count}일",
+  "brainCycleLengthDaysValue": "{count, plural, =1{{count}} other{{count}}}일",
   "@brainCycleLengthDaysValue": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainCycleStatusRow": "상태",
@@ -709,17 +733,21 @@
   },
   "brainStreakCurrent": "현재 연속 기록",
   "brainStreakLongest": "최장 연속 기록",
-  "brainStreakRestart": "다시 시작해 보세요. 최고 기록은 {days}일이었어요 💪",
+  "brainStreakRestart": "다시 시작해 보세요. 최고 기록은 {days, plural, =1{{days}} other{{days}}}일이었어요 💪",
   "@brainStreakRestart": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "brainStreakOneDay": "1일",
-  "brainStreakDays": "{count}일",
+  "brainStreakDays": "{count, plural, =1{{count}} other{{count}}}일",
   "@brainStreakDays": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainStreakFreezeActive": "보호 기능 사용 중 — 연속 기록이 유지됩니다",
@@ -786,11 +814,13 @@
   "educationHeroThisWeek": "이번 주",
   "educationHeroStudyLabel": "학습함",
   "educationPomodoroAppBar": "학습 · 포모도로",
-  "educationPomodoroSessionHeadline": "세션 {session} · {minutes}분 남음.",
+  "educationPomodoroSessionHeadline": "세션 {session} · {minutes, plural, =1{{minutes}} other{{minutes}}}분 남음.",
   "@educationPomodoroSessionHeadline": {
     "placeholders": {
       "session": {},
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationPomodoroFocusMode": "집중 모드",
@@ -853,10 +883,10 @@
   "saglikStringsSleepDetail": "수면 상세",
   "saglikStringsWeek": "주",
   "saglikStringsMonth": "월",
-  "saglikStringsSleepAvgLabel": "최근 {days}일 밤 · 평균",
+  "saglikStringsSleepAvgLabel": "최근 {days, plural, =1{{days}} other{{days}}}일 밤 · 평균",
   "saglikStringsSleepBest": "최고",
   "saglikStringsSleepShortest": "최단",
-  "saglikStringsSleepChartTitle": "최근 {days}일 밤",
+  "saglikStringsSleepChartTitle": "최근 {days, plural, =1{{days}} other{{days}}}일 밤",
   "saglikStringsSleepTarget7": "목표 7시간",
   "saglikStringsLastNight": "어젯밤",
   "saglikStringsSleepTotal": "수면 시간",
@@ -866,7 +896,7 @@
   "saglikStringsSleepEfficiency": "수면 효율",
   "saglikStringsSleepEmpty": "아직 수면 기록이 없어요. 채팅으로 말해 줘도 돼요.",
   "saglikStringsSleepInsightBelow": "이 기간의 평균 수면 시간이 목표보다 {pct}% 적어요.",
-  "saglikStringsSleepInsightMeets": "기록된 {nights}일 밤의 평균이 목표와 같거나 그 이상이에요.",
+  "saglikStringsSleepInsightMeets": "기록된 {nights, plural, =1{{nights}} other{{nights}}}일 밤의 평균이 목표와 같거나 그 이상이에요.",
   "saglikStringsHourUnit": "시간",
   "saglikStringsMinUnit": "분",
   "saglikStringsNoData": "아직 데이터가 없어요.",
@@ -903,10 +933,12 @@
   "educationTrackerDetailNotFound": "측정을 찾지 못했습니다.",
   "educationTrackerDetailCurrentProgress": "현재 진행 상황",
   "educationTrackerDetailThisWeek": "이번 주",
-  "educationTrackerDetailBehindByMinutes": "목표보다 {minutes}분 부족",
+  "educationTrackerDetailBehindByMinutes": "목표보다 {minutes, plural, =1{{minutes}} other{{minutes}}}분 부족",
   "@educationTrackerDetailBehindByMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationTrackerDetailOnPlan": "계획대로 진행 중",
@@ -1239,7 +1271,7 @@
   "healthStringsAreaTimelineSub": "건강 관련 사건의 흐름",
   "healthStringsAreaHealthAnalytics": "건강 분석",
   "healthStringsAreaHealthAnalyticsSub": "추세와 상세 분석",
-  "healthStringsSessionsValue": "{n}회 세션",
+  "healthStringsSessionsValue": "{n, plural, =1{{n}} other{{n}}}회 세션",
   "healthStringsActiveMedsValue": "활성 {n}개",
   "healthStringsLoading": "불러오는 중",
   "healthStringsLoadError": "데이터를 불러오지 못했어요.",
@@ -1281,10 +1313,12 @@
   "healthSparklineSoon": "미니 추이 그래프(예정)",
   "healthTrainingProgramHeader": "훈련 프로그램",
   "healthNoPlan": "계획 없음",
-  "healthActiveMinutes": "활동 시간 {minutes}분",
+  "healthActiveMinutes": "활동 시간 {minutes, plural, =1{{minutes}} other{{minutes}}}분",
   "@healthActiveMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "healthBodyCompositionHeader": "체성분",
@@ -1351,11 +1385,13 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{total}개 영역 중 {active}개에 데이터가 충분합니다 · 평균 신뢰도 {percent}%",
+  "healthHowDataQuality": "{total, plural, =1{{total}} other{{total}}}개 영역 중 {active}개에 데이터가 충분합니다 · 평균 신뢰도 {percent}%",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "percent": {}
     }
   },
@@ -1439,10 +1475,12 @@
       "hours": {}
     }
   },
-  "homeMetricStreak": "연속 기록 {days}일",
+  "homeMetricStreak": "연속 기록 {days, plural, =1{{days}} other{{days}}}일",
   "@homeMetricStreak": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "healthStringsTrainingSessions": "최근 세션",
@@ -1481,11 +1519,13 @@
       "minutes": {}
     }
   },
-  "homeMetricTasks": "할 일 {completed}/{total}개",
+  "homeMetricTasks": "할 일 {completed}/{total, plural, =1{{total}} other{{total}}}개",
   "@homeMetricTasks": {
     "placeholders": {
       "completed": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeMetricAlignment": "가치 일치도 {score}/10",
@@ -1808,10 +1848,12 @@
       "total": {}
     }
   },
-  "miscProgramDurationDays": "{days}일",
+  "miscProgramDurationDays": "{days, plural, =1{{days}} other{{days}}}일",
   "@miscProgramDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCtaActive": "진행 중",
@@ -1837,11 +1879,13 @@
       "name": {}
     }
   },
-  "miscProgramDayDoneWithRoutines": "✓ {day}일 차 완료 · 새 루틴 {count}개 추가",
+  "miscProgramDayDoneWithRoutines": "✓ {day}일 차 완료 · 새 루틴 {count, plural, =1{{count}} other{{count}}}개 추가",
   "@miscProgramDayDoneWithRoutines": {
     "placeholders": {
       "day": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscProgramDayDone": "✓ {day}일 차 완료",
@@ -1910,10 +1954,12 @@
   "miscProgramTodayDone": "오늘 완료함 ✓",
   "miscProgramCompleteToday": "오늘 완료하기",
   "miscProgramFinishedBadge": "완료됨",
-  "miscProgramDaysCompleted": "{days}일 완료 🎉",
+  "miscProgramDaysCompleted": "{days, plural, =1{{days}} other{{days}}}일 완료 🎉",
   "@miscProgramDaysCompleted": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCreateOwnRoutine": "스마트 빌더에서 나만의 루틴 만들기",
@@ -1926,10 +1972,12 @@
   },
   "miscProgramLetterPreparing": "편지를 준비하는 중…",
   "miscZRaporuTopBarLabel": "생활 · Z-Report",
-  "miscZRaporuReportCount": "보고서 {count}개",
+  "miscZRaporuReportCount": "보고서 {count, plural, =1{{count}} other{{count}}}개",
   "@miscZRaporuReportCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuTitle": "일일 Z-Report",
@@ -1946,10 +1994,12 @@
   "miscZRaporuSubmit": "내 보고서 제출",
   "miscZRaporuExtractedData": "추출된 데이터",
   "miscZRaporuPreviousReports": "이전 보고서",
-  "miscZRaporuDataExtractedCount": "데이터 항목 {count}개를 추출했습니다",
+  "miscZRaporuDataExtractedCount": "데이터 항목 {count, plural, =1{{count}} other{{count}}}개를 추출했습니다",
   "@miscZRaporuDataExtractedCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuEnterTextOrRecord": "텍스트를 입력하거나 녹음하세요",
@@ -2332,14 +2382,14 @@
   "settingsSyncHeldDialogTitle": "보류된 기록",
   "settingsSyncHeldDialogBody": "이 기기가 30일 넘게 오프라인이어서 서버에 더 이상 없는 일부 기록은 업로드하지 않았어요 — 다른 기기에서 삭제했을 수 있어요. 다시 동기화하면 먼저 이 기기에 백업을 저장하고, 서버의 전체 상태를 불러온 뒤(서버가 우선하며 삭제된 기록은 삭제된 채로 유지) 아직 보내지 않은 변경을 다시 보내요. 다른 곳에서 삭제된 기록의 변경은 버려져요.",
   "settingsSyncResyncAction": "다시 동기화",
-  "settingsSyncResyncDone": "다시 동기화 완료: 변경 {requeued}건을 다시 보냈고, 기록이 다른 곳에서 삭제되어 {discarded}건을 버렸어요. 백업은 이 기기에 남아요.",
+  "settingsSyncResyncDone": "다시 동기화 완료: 변경 {requeued, plural, =1{{requeued}} other{{requeued}}}건을 다시 보냈고, 기록이 다른 곳에서 삭제되어 {discarded, plural, =1{{discarded}} other{{discarded}}}건을 버렸어요. 백업은 이 기기에 남아요.",
   "syncBackupsTitle": "동기화 백업",
   "syncBackupsIntro": "다시 동기화하기 전에 전송되지 않은 변경 사항과 보류된 기록이 이 기기에 저장됩니다. 복원하면 다시 쓰고 다시 전송하며, 백업은 그대로 남습니다.",
   "syncBackupsEmpty": "아직 백업이 없습니다. 처음 다시 동기화하면 여기에 나타납니다.",
-  "syncBackupsRunTitle": "{when} · 기록 {count}개",
+  "syncBackupsRunTitle": "{when} · 기록 {count, plural, =1{{count}} other{{count}}}개",
   "syncBackupsMore": "+{count}개 더",
   "syncBackupsRestoreAction": "복원",
-  "syncBackupsRestored": "기록 {restored}개 복원, {skipped}개 건너뜀(영구 삭제되었거나 측정 없음).",
+  "syncBackupsRestored": "기록 {restored, plural, =1{{restored}} other{{restored}}}개 복원, {skipped, plural, =1{{skipped}} other{{skipped}}}개 건너뜀(영구 삭제되었거나 측정 없음).",
   "syncBackupsConfirmBody": "복원하면 이 기록의 현재 버전이 이 기기에서, 동기화 후에는 다른 기기에서도 덮어쓰기됩니다. 계속할까요?",
   "settingsSyncBackupsRowTitle": "동기화 백업",
   "settingsSyncBackupsRowSub": "다시 동기화 전에 저장된 기록",
@@ -2422,10 +2472,12 @@
   "settingsDomainCalendar": "캘린더",
   "settingsDomainEducation": "학습",
   "settingsMemoryHero": "AI가 기억하는 내용.",
-  "settingsMemoryFactsCount": "저장된 정보 {count}개",
+  "settingsMemoryFactsCount": "저장된 정보 {count, plural, =1{{count}} other{{count}}}개",
   "@settingsMemoryFactsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsMemoryComposerHint": "새 정보 추가...",
@@ -2488,11 +2540,11 @@
   "mentorAskHelper": "답은 확인한 기록에서만 만들고 아래에 출처를 보여 줘요. 오프라인에서도 돼요.",
   "mentorAskHint": "예: 요즘 수면은 어때?",
   "mentorAskButton": "묻기",
-  "mentorAnswerMetric": "{label}: 최근 7일 평균 {recent} ({recentDays}일), 그 전 30일 {baseline} ({baselineDays}일).",
-  "mentorAnswerMetricRecentOnly": "{label}: 최근 7일 평균 {recent} ({recentDays}일); 비교할 이전 기록이 없어요.",
-  "mentorAnswerMetricBaselineOnly": "{label}: 최근 7일 기록 없음; 그 전 30일 평균 {baseline} ({baselineDays}일).",
+  "mentorAnswerMetric": "{label}: 최근 7일 평균 {recent} ({recentDays, plural, =1{{recentDays}} other{{recentDays}}}일), 그 전 30일 {baseline} ({baselineDays, plural, =1{{baselineDays}} other{{baselineDays}}}일).",
+  "mentorAnswerMetricRecentOnly": "{label}: 최근 7일 평균 {recent} ({recentDays, plural, =1{{recentDays}} other{{recentDays}}}일); 비교할 이전 기록이 없어요.",
+  "mentorAnswerMetricBaselineOnly": "{label}: 최근 7일 기록 없음; 그 전 30일 평균 {baseline} ({baselineDays, plural, =1{{baselineDays}} other{{baselineDays}}}일).",
   "mentorAnswerMetricStale": "{label}: 최근 37일 동안 기록이 없어요.",
-  "mentorAnswerSource": "출처: {days}일간의 기록. 패턴은 원인이 아니에요.",
+  "mentorAnswerSource": "출처: {days, plural, =1{{days}} other{{days}}}일간의 기록. 패턴은 원인이 아니에요.",
   "mentorAnswerNotUnderstood": "이 질문을 기록과 연결하지 못했어요. 기록이 있는 항목: {list}.",
   "mentorAnswerNoRecords": "아직 답할 기록이 없어요.",
   "peopleSuggestLabel": "인물 카드에 연결(선택)",
@@ -2573,10 +2625,12 @@
   "todayGreetingAfternoon": "좋은 오후예요",
   "todayGreetingEvening": "좋은 저녁이에요",
   "todayGreetingNight": "편안한 밤 보내세요",
-  "todayStreakDays": "{days}일",
+  "todayStreakDays": "{days, plural, =1{{days}} other{{days}}}일",
   "@todayStreakDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "todaySectionQuickAdd": "빠른 추가",
@@ -2618,7 +2672,7 @@
   "todayWeekdayShortSun": "일",
   "todayTabToday": "오늘",
   "todayTabAreas": "탐색",
-  "discoverAreaCount": "영역 {count}개",
+  "discoverAreaCount": "영역 {count, plural, =1{{count}} other{{count}}}개",
   "discoverAskInChat": "채팅에서 질문",
   "discoverNotMedical": "의학적 조언이 아닙니다.",
   "discoverNotInvestment": "투자 조언이 아닙니다.",
@@ -2723,11 +2777,13 @@
   "todaySaveButtonAlt": "저장",
   "todayWorkoutTitle": "운동",
   "todayWorkoutRestDay": "쉬는 날 — 운동 없음.",
-  "todayWorkoutSetsCompleted": "{done}/{total}세트 완료",
+  "todayWorkoutSetsCompleted": "{done}/{total, plural, =1{{total}} other{{total}}}세트 완료",
   "@todayWorkoutSetsCompleted": {
     "placeholders": {
       "done": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "todayWorkoutSetLabel": "{number}세트",
@@ -2736,10 +2792,12 @@
       "number": {}
     }
   },
-  "todayWorkoutRepsLabel": "{count}회",
+  "todayWorkoutRepsLabel": "{count, plural, =1{{count}} other{{count}}}회",
   "@todayWorkoutRepsLabel": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "todayStretchTitle": "스트레칭 및 가동성",
@@ -2797,10 +2855,12 @@
       "total": {}
     }
   },
-  "lifeQpWeeksLeft": "{weeks}주 남음",
+  "lifeQpWeeksLeft": "{weeks, plural, =1{{weeks}} other{{weeks}}}주 남음",
   "@lifeQpWeeksLeft": {
     "placeholders": {
-      "weeks": {}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "lifeQpPriority": "우선순위 {priority}",
@@ -2836,10 +2896,12 @@
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "{years}년 후 · 안전 인출률 4%",
+  "lifeFreedomYearsSwr": "{years, plural, =1{{years}} other{{years}}}년 후 · 안전 인출률 4%",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
-      "years": {}
+      "years": {
+        "type": "int"
+      }
     }
   },
   "lifeMeditationProgramStarted": "{title} 프로그램을 시작했습니다",
@@ -2854,10 +2916,12 @@
       "title": {}
     }
   },
-  "lifeVisionReadQuote": "‘2025년 12월에 작성했으며 최근 4개월 동안 3번 읽었습니다. {count}개 문단이 아직 그대로입니다.’",
+  "lifeVisionReadQuote": "‘2025년 12월에 작성했으며 최근 4개월 동안 3번 읽었습니다. {count, plural, =1{{count}} other{{count}}}개 문단이 아직 그대로입니다.’",
   "@lifeVisionReadQuote": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "lifeCenterTodayEntries": "오늘의 기록({count})",
@@ -2866,18 +2930,22 @@
       "count": {}
     }
   },
-  "logEditValueUnitRecords": "{value} {unit} • 기록 {count}개",
+  "logEditValueUnitRecords": "{value} {unit} • 기록 {count, plural, =1{{count}} other{{count}}}개",
   "@logEditValueUnitRecords": {
     "placeholders": {
       "value": {},
       "unit": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "logEditRecordsCount": "기록 {count}개",
+  "logEditRecordsCount": "기록 {count, plural, =1{{count}} other{{count}}}개",
   "@logEditRecordsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "logEditValueLabel": "값: {value} {unit}",
@@ -2887,32 +2955,40 @@
       "unit": {}
     }
   },
-  "onboardingItemsCount": "항목 {count}개",
+  "onboardingItemsCount": "항목 {count, plural, =1{{count}} other{{count}}}개",
   "@onboardingItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "programsDurationDays": "{days}일",
+  "programsDurationDays": "{days, plural, =1{{days}} other{{days}}}일",
   "@programsDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
-  "programsGraduationSummary": "‘{programName}’ 여정을 완료했습니다. {completed}/{total}일을 완료했습니다(꾸준함 {consistency}%){missedSuffix}.",
+  "programsGraduationSummary": "‘{programName}’ 여정을 완료했습니다. {completed}/{total, plural, =1{{total}} other{{total}}}일을 완료했습니다(꾸준함 {consistency}%){missedSuffix}.",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
       "completed": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "consistency": {},
       "missedSuffix": {}
     }
   },
-  "programsGraduationMissedSuffix": " · {missedDays}일을 놓쳤습니다",
+  "programsGraduationMissedSuffix": " · {missedDays, plural, =1{{missedDays}} other{{missedDays}}}일을 놓쳤습니다",
   "@programsGraduationMissedSuffix": {
     "placeholders": {
-      "missedDays": {}
+      "missedDays": {
+        "type": "int"
+      }
     }
   },
   "programsWeeklyLetterHigh": "{week}주 차가 끝났고 거의 매일 완료했어요({days}/7일). ‘{program}’의 리듬에 익숙해지고 있군요. 이번 주에 거뜬히 해낸 일이 예전에는 얼마나 어려웠는지 기억해 보세요. 지난주에는 멀게 느껴졌어도 이제 습관이 되어 가고 있어요. 이 속도가 참 좋아요.",
@@ -2949,17 +3025,21 @@
       "time": {}
     }
   },
-  "routinesInsightTopRoutine": "{name} · 최근 30일 동안 {count}회",
+  "routinesInsightTopRoutine": "{name} · 최근 30일 동안 {count, plural, =1{{count}} other{{count}}}회",
   "@routinesInsightTopRoutine": {
     "placeholders": {
       "name": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "routinesHealthSyncCompleted": "✓ 건강 데이터로 루틴 {count}개를 완료했습니다.",
+  "routinesHealthSyncCompleted": "✓ 건강 데이터로 루틴 {count, plural, =1{{count}} other{{count}}}개를 완료했습니다.",
   "@routinesHealthSyncCompleted": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "routinesCompletedToday": "✓ 오늘 ‘{name}’ 완료",
@@ -2968,10 +3048,12 @@
       "name": {}
     }
   },
-  "routinesCountRegistered": "루틴 {total}개 저장됨",
+  "routinesCountRegistered": "루틴 {total, plural, =1{{total}} other{{total}}}개 저장됨",
   "@routinesCountRegistered": {
     "placeholders": {
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "routinesCountFromTemplate": "{base} · 템플릿 또는 직접 생성",
@@ -3025,22 +3107,28 @@
       "target": {}
     }
   },
-  "templatesExpertDesignsTagline": "전문가 설계 {count}개 · 선택 → 맞춤 설정 → 사용",
+  "templatesExpertDesignsTagline": "전문가 설계 {count, plural, =1{{count}} other{{count}}}개 · 선택 → 맞춤 설정 → 사용",
   "@templatesExpertDesignsTagline": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesCount": "템플릿 {count}개",
+  "templatesCount": "템플릿 {count, plural, =1{{count}} other{{count}}}개",
   "@templatesCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesStepsCount": "{count}단계",
+  "templatesStepsCount": "{count, plural, =1{{count}} other{{count}}}단계",
   "@templatesStepsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesDomainTitle": "{domain} · 템플릿",
@@ -3049,10 +3137,12 @@
       "domain": {}
     }
   },
-  "templatesItemsCount": "항목 {count}개",
+  "templatesItemsCount": "항목 {count, plural, =1{{count}} other{{count}}}개",
   "@templatesItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesCustomizeSoon": "‘{title}’ 맞춤 설정은 곧 제공됩니다",
@@ -3654,11 +3744,11 @@
   "healthConnectAppleReadAccessHint": "Apple Health에서 읽기 접근을 관리하세요. LifeOS는 어떤 데이터 유형을 허용했는지 확인할 수 없습니다.",
   "healthConnectSyncNow": "지금 동기화",
   "healthConnectSyncing": "동기화 중…",
-  "healthConnectStepsToday": "오늘 {steps}보",
+  "healthConnectStepsToday": "오늘 {steps, plural, =1{{steps}} other{{steps}}}보",
   "@healthConnectStepsToday": {
     "placeholders": {
       "steps": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3705,11 +3795,11 @@
     }
   },
   "chronicEmptyMeasurements": "아직 측정 기록이 없습니다. 눌러서 추가하세요.",
-  "chronicBloodworkSummary": "검사 묶음 {count}개 기록 · 최근: {date}",
+  "chronicBloodworkSummary": "검사 묶음 {count, plural, =1{{count}} other{{count}}}개 기록 · 최근: {date}",
   "@chronicBloodworkSummary": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       },
       "date": {
         "type": "String"
@@ -3767,7 +3857,7 @@
   "healthTrainingTypeHiit": "HIIT",
   "healthTrainingTypeMobility": "가동성",
   "healthTrainingTypeOther": "기타",
-  "healthTrainingSessionsCount": "{count}회 · {minutes}분",
+  "healthTrainingSessionsCount": "{count, plural, =1{{count}} other{{count}}}회 · {minutes}분",
   "@healthTrainingSessionsCount": {
     "placeholders": {
       "count": {
@@ -3814,7 +3904,7 @@
   "weeklyMetricFocus": "집중 시간",
   "monthlySummarySection": "월간 요약",
   "weeklyMetricHabits": "습관",
-  "weeklyValueCompletions": "{count}회 완료",
+  "weeklyValueCompletions": "{count, plural, =1{{count}} other{{count}}}회 완료",
   "@weeklyValueCompletions": {
     "placeholders": {
       "count": {
@@ -4102,7 +4192,7 @@
   "quickAddEmptyMessage": "빠른 추가를 사용하려면 카테고리를 고정하세요.",
   "quickAddAddAllFilled": "입력한 항목 모두 추가",
   "quickAddNothingToAdd": "추가할 내용이 없습니다",
-  "quickAddAddedEntries": "기록 {count}개를 추가했습니다",
+  "quickAddAddedEntries": "기록 {count, plural, =1{{count}} other{{count}}}개를 추가했습니다",
   "@quickAddAddedEntries": {
     "placeholders": {
       "count": {
@@ -4167,7 +4257,7 @@
   "healthNutritionCarbsG": "탄수화물(g)",
   "healthNutritionFatsG": "지방(g)",
   "healthNutritionMealsPerDay": "하루 식사 횟수",
-  "healthNutritionMealsCount": "식사 {count}회",
+  "healthNutritionMealsCount": "식사 {count, plural, =1{{count}} other{{count}}}회",
   "@healthNutritionMealsCount": {
     "placeholders": {
       "count": {
@@ -4289,7 +4379,7 @@
   },
   "healthStressPss10Citation": "PSS-10은 스스로 보고한 지각된 스트레스를 측정합니다. 진단이나 점수 기준값을 제공하지 않습니다.",
   "healthStressDailyLogTitle": "일일 스트레스 기록",
-  "healthStressDailySummary": "이번 주: 기록 {count}개, {average}",
+  "healthStressDailySummary": "이번 주: 기록 {count, plural, =1{{count}} other{{count}}}개, {average}",
   "@healthStressDailySummary": {
     "placeholders": {
       "count": {
@@ -4303,7 +4393,7 @@
   "healthStressDailyHint": "간단한 일일 입력(0-10). PSS-10이 없을 때 사용됩니다.",
   "healthStressLogToday": "오늘의 스트레스 기록",
   "healthStressBreathworkTitle": "호흡 훈련 및 명상",
-  "healthStressBreathworkSessions": "이번 주 {count}회",
+  "healthStressBreathworkSessions": "이번 주 {count, plural, =1{{count}} other{{count}}}회",
   "@healthStressBreathworkSessions": {
     "placeholders": {
       "count": {
@@ -4315,7 +4405,7 @@
   "healthStressMoodTitle": "기분 및 인지",
   "healthStressMoodEmpty": "이 기간에는 기분 기록이 없습니다. 오늘 화면에서 기분을 기록하세요.",
   "healthStressMoodSummaryTitle": "기분 요약",
-  "healthStressMoodCount": "이 기간의 기분 기록 {count}개",
+  "healthStressMoodCount": "이 기간의 기분 기록 {count, plural, =1{{count}} other{{count}}}개",
   "@healthStressMoodCount": {
     "placeholders": {
       "count": {
@@ -4520,7 +4610,7 @@
     }
   },
   "archiveDeleteOneBody": "이 작업은 되돌릴 수 없습니다. 이 측정과 해당 기록 및 계획이 삭제됩니다. 클라우드 삭제에는 연결이 필요하며 확인될 때까지 대기 상태로 남습니다.",
-  "archiveDeleteManyTitle": "카테고리 {count}개를 영구적으로 삭제할까요?",
+  "archiveDeleteManyTitle": "카테고리 {count, plural, =1{{count}} other{{count}}}개를 영구적으로 삭제할까요?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
       "count": {
@@ -4535,7 +4625,7 @@
   "archiveSelectionChanged": "보관함이 변경되었습니다. 선택 항목을 확인하고 다시 시도하세요.",
   "archiveSnackRestored": "복원됨",
   "archiveSnackDeleted": "영구 삭제됨",
-  "archiveSnackDeletedMany": "카테고리 {count}개를 영구적으로 삭제했습니다",
+  "archiveSnackDeletedMany": "카테고리 {count, plural, =1{{count}} other{{count}}}개를 영구적으로 삭제했습니다",
   "@archiveSnackDeletedMany": {
     "placeholders": {
       "count": {
@@ -4545,7 +4635,7 @@
   },
   "archiveDateToday": "오늘",
   "archiveDateYesterday": "어제",
-  "archiveDateDaysAgo": "{count}일 전",
+  "archiveDateDaysAgo": "{count, plural, =1{{count}} other{{count}}}일 전",
   "@archiveDateDaysAgo": {
     "placeholders": {
       "count": {
@@ -4584,7 +4674,7 @@
   "exportFieldCategory": "카테고리",
   "exportIncludeArchived": "보관된 카테고리 포함",
   "exportRangeCustom": "사용자 지정",
-  "exportPreviewWillExport": "내보낼 기록: {count}개",
+  "exportPreviewWillExport": "내보낼 기록: {count, plural, =1{{count}} other{{count}}}개",
   "@exportPreviewWillExport": {
     "placeholders": {
       "count": {
@@ -4758,7 +4848,7 @@
       }
     }
   },
-  "templatesMetaMarkerCount": "지표 {count}개",
+  "templatesMetaMarkerCount": "지표 {count, plural, =1{{count}} other{{count}}}개",
   "@templatesMetaMarkerCount": {
     "placeholders": {
       "count": {
@@ -4774,7 +4864,7 @@
       }
     }
   },
-  "templatesMetaHours": "{hours}시간",
+  "templatesMetaHours": "{hours, plural, =1{{hours}} other{{hours}}}시간",
   "@templatesMetaHours": {
     "placeholders": {
       "hours": {
@@ -4782,7 +4872,7 @@
       }
     }
   },
-  "templatesMetaWeeks": "{weeks}주",
+  "templatesMetaWeeks": "{weeks, plural, =1{{weeks}} other{{weeks}}}주",
   "@templatesMetaWeeks": {
     "placeholders": {
       "weeks": {
@@ -4790,7 +4880,7 @@
       }
     }
   },
-  "templatesMetaDaysPerWeek": "주 {days}일",
+  "templatesMetaDaysPerWeek": "주 {days, plural, =1{{days}} other{{days}}}일",
   "@templatesMetaDaysPerWeek": {
     "placeholders": {
       "days": {
@@ -4902,7 +4992,7 @@
   "financeGoalsEmptyTitle": "아직 목표를 추가하지 않았습니다.",
   "financeGoalsEmptyBody": "저축 목표를 설정하면 진행 상황과 예상 완료 시점을 추적합니다.",
   "financeGoalsAddButton": "목표 추가",
-  "financeGoalsActiveAverage": "진행 중인 목표 {count}개 · 평균",
+  "financeGoalsActiveAverage": "진행 중인 목표 {count, plural, =1{{count}} other{{count}}}개 · 평균",
   "@financeGoalsActiveAverage": {
     "placeholders": {
       "count": {
@@ -4911,7 +5001,7 @@
     }
   },
   "financeGoalsEtaCompleted": "완료함",
-  "financeGoalsEtaMonths": "약 {months}개월 · 월 {amount}",
+  "financeGoalsEtaMonths": "약 {months, plural, =1{{months}} other{{months}}}개월 · 월 {amount}",
   "@financeGoalsEtaMonths": {
     "placeholders": {
       "months": {
@@ -4932,7 +5022,7 @@
   "financeSubsEmptyTitle": "아직 구독을 추가하지 않았습니다.",
   "financeSubsEmptyBody": "이용 중인 구독을 추가하여 한곳에서 월 총비용을 확인하세요.",
   "financeSubsAddSubscriptionButton": "구독 추가",
-  "financeSubsActiveCount": "이용 중인 구독 {count}개",
+  "financeSubsActiveCount": "이용 중인 구독 {count, plural, =1{{count}} other{{count}}}개",
   "@financeSubsActiveCount": {
     "placeholders": {
       "count": {
@@ -4967,7 +5057,7 @@
   "aiJournalStatusApplying": "적용 중…",
   "aiJournalStatusCancelled": "취소되었습니다.",
   "aiJournalNothingApplied": "아무것도 저장하지 못했습니다. 입력한 텍스트는 그대로 있습니다. 다시 시도하거나 직접 기록하세요.",
-  "aiJournalStatusApplied": "작업 {count}개를 적용했습니다",
+  "aiJournalStatusApplied": "작업 {count, plural, =1{{count}} other{{count}}}개를 적용했습니다",
   "@aiJournalStatusApplied": {
     "placeholders": {
       "count": {
@@ -5178,7 +5268,7 @@
   "brainCyclePhaseOvulation": "배란기",
   "brainCyclePhaseLuteal": "황체기",
   "onboardingRecoAddFailed": "추가하지 못했습니다. 다시 시도하세요.",
-  "onboardingRecoAddedWithProgram": "✓ 루틴 {count}개 + 프로그램 1개 추가",
+  "onboardingRecoAddedWithProgram": "✓ 루틴 {count, plural, =1{{count}} other{{count}}}개 + 프로그램 1개 추가",
   "@onboardingRecoAddedWithProgram": {
     "placeholders": {
       "count": {
@@ -5186,7 +5276,7 @@
       }
     }
   },
-  "onboardingRecoAddedRoutinesOnly": "✓ 루틴 {count}개 추가",
+  "onboardingRecoAddedRoutinesOnly": "✓ 루틴 {count, plural, =1{{count}} other{{count}}}개 추가",
   "@onboardingRecoAddedRoutinesOnly": {
     "placeholders": {
       "count": {
@@ -5723,7 +5813,7 @@
     }
   },
   "importPreviewButton": "미리보기",
-  "importPreviewCounts": "{read}개 행 읽음 · 오류 {errors}개",
+  "importPreviewCounts": "{read, plural, =1{{read}} other{{read}}}개 행 읽음 · 오류 {errors, plural, =1{{errors}} other{{errors}}}개",
   "@importPreviewCounts": {
     "placeholders": {
       "read": {
@@ -5791,7 +5881,7 @@
   "importDecisionNoTarget": "대상 없음",
   "importApplyCta": "가져오기",
   "importResultTitle": "가져오기 완료",
-  "importResultSummary": "{written}개 기록 · 중복 {duplicates}개 건너뜀 · 대상 없는 행 {noTarget}개 건너뜀",
+  "importResultSummary": "{written, plural, =1{{written}} other{{written}}}개 기록 · 중복 {duplicates, plural, =1{{duplicates}} other{{duplicates}}}개 건너뜀 · 대상 없는 행 {noTarget, plural, =1{{noTarget}} other{{noTarget}}}개 건너뜀",
   "@importResultSummary": {
     "placeholders": {
       "written": {
@@ -6076,7 +6166,7 @@
   "mcpCategoriesLabel": "카테고리",
   "mcpCategoryOffHint": "멘토 기억에서 꺼짐",
   "mcpDurationLabel": "기간",
-  "mcpDurationDays": "{days}일",
+  "mcpDurationDays": "{days, plural, =1{{days}} other{{days}}}일",
   "mcpCreate": "연결 만들기",
   "mcpNoCategory": "카테고리를 하나 이상 선택하세요.",
   "mcpTokenOnceTitle": "지금 토큰을 복사하세요",
@@ -6091,7 +6181,7 @@
   "mcpRevoke": "취소",
   "mcpAccessLog": "접근 기록",
   "mcpAccessLogEmpty": "아직 접근이 없습니다.",
-  "mcpAccessEntry": "{tool} · {category} · {count}개",
+  "mcpAccessEntry": "{tool} · {category} · {count, plural, =1{{count}} other{{count}}}개",
   "mcpUnavailable": "연결 서버가 아직 준비되지 않았어요.",
   "mcpApproveTitle": "접근 요청",
   "mcpApproveWho": "{client}이(가) 기록 요약을 읽으려고 합니다. 응답은 {host}(으)로 갑니다.",
@@ -6144,7 +6234,7 @@
   "dataPlaceSpeechService": "휴대폰의 음성 인식 서비스(음성을 온라인으로 처리할 수 있음)",
   "dataPlaceAiProviderUnnamed": "온라인 AI 제공업체, 보낼 때마다 미리 알려 줌",
   "mcpConsentNeeded": "외부 AI 접근이 꺼져 있어 아무것도 보내지 않았습니다. 먼저 권한에서 켜 주세요.",
-  "aiShareHistoryNote": "이 대화의 최근 메시지 {count}개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.",
+  "aiShareHistoryNote": "이 대화의 최근 메시지 {count, plural, =1{{count, plural, =1{{count}} other{{count}}}} other{{count}}}개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.",
   "aiAnswerConversationOnly": "이 대화만을 바탕으로 작성되었습니다. 저장된 기록은 공유되지 않았습니다.",
   "brainChatNew": "새 대화",
   "brainChatDeviceOnly": "이 대화는 이 기기의 메모리에만 있으며 저장되거나 동기화되지 않습니다.",
@@ -6220,7 +6310,7 @@
   "nehirAxisFuture": "예정",
   "nehirAxisDayEnd": "하루 끝",
   "nehirAxisTimed": "시간 지정",
-  "nehirTomorrowRows": "내일 · {n}개",
+  "nehirTomorrowRows": "내일 · {n, plural, =1{{n}} other{{n}}}개",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -6377,13 +6467,13 @@
   "lifeStringsTasksName": "일일 할 일",
   "lifeStringsWaterName": "물",
   "lifeStringsCaloriesIn": "섭취 칼로리",
-  "lifeStringsTasksValue": "할 일 {done} / {total}개",
+  "lifeStringsTasksValue": "할 일 {done} / {total, plural, =1{{total}} other{{total}}}개",
   "lifeStringsRoutines": "루틴",
   "lifeStringsRoutinesDone": "{done} / {total} 완료",
   "lifeStringsRoutinesEmpty": "아직 루틴이 없습니다.",
   "lifeStringsTasksTitle": "오늘의 할 일",
   "lifeStringsDiscover": "탐색",
-  "lifeStringsAreaCount": "영역 {n}개",
+  "lifeStringsAreaCount": "영역 {n, plural, =1{{n}} other{{n}}}개",
   "lifeStringsInsights": "인사이트",
   "lifeStringsPatternsTag": "패턴",
   "lifeStringsInsightTag": "인사이트",
@@ -6426,7 +6516,7 @@
   "benStringsLogsEntriesSection": "로그",
   "yasamStringsGratitudeScreenTitle": "감사 일기",
   "yasamStringsGratitudeWeekLabel": "최근 7일",
-  "yasamStringsGratitudeNoteCount": "메모 {n}개",
+  "yasamStringsGratitudeNoteCount": "메모 {n, plural, =1{{n}} other{{n}}}개",
   "yasamStringsGratitudeYesterday": "어제",
   "yasamStringsGratitudeEmpty": "아직 감사 메모가 없어요.",
   "yasamStringsMeditationScreenTitle": "명상",
@@ -6515,8 +6605,8 @@
   "chatHintAiOff": "지금 쓰기, 나중에 처리",
   "chatAiOffTitle": "지금은 AI가 꺼져 있습니다",
   "chatAiOffBody": "작성한 내용을 메모로 저장했습니다. AI가 켜지면 기록으로 바꿔 승인을 요청하겠습니다.",
-  "chatPending": "대기 중인 메모 {n}개",
-  "chatPendingReady": "AI가 켜졌습니다. 대기 중인 메모 {n}개를 기록으로 바꿀까요?",
+  "chatPending": "대기 중인 메모 {n, plural, =1{{n}} other{{n}}}개",
+  "chatPendingReady": "AI가 켜졌습니다. 대기 중인 메모 {n, plural, =1{{n}} other{{n}}}개를 기록으로 바꿀까요?",
   "chatProcessNow": "지금 처리",
   "chatAdd": "추가",
   "chatPhoto": "사진",
@@ -6533,10 +6623,10 @@
   "chatVoiceStart": "음성 입력",
   "chatVoiceStop": "듣기 중지",
   "chatSend": "보내기",
-  "chatCandidates": "기록 {n}개를 찾았습니다. 승인하시면 저장하겠습니다:",
+  "chatCandidates": "기록 {n, plural, =1{{n}} other{{n}}}개를 찾았습니다. 승인하시면 저장하겠습니다:",
   "chatApprove": "승인",
   "chatFix": "수정",
-  "chatApplied": "기록 {n}개를 저장했습니다.",
+  "chatApplied": "기록 {n, plural, =1{{n}} other{{n}}}개를 저장했습니다.",
   "chatNothingApplied": "아무것도 저장하지 못했습니다. 입력한 글은 그대로 있으니 다시 시도해 보세요.",
   "chatFixHint": "메시지를 수정해서 다시 보내세요.",
   "chatFixKeptPending": "입력란에 글이 있습니다. 대기 중인 메모는 그대로 유지했습니다.",
@@ -6577,7 +6667,7 @@
   "chatMedRow": "{kind} 계획: {name} · {dose} · {freq}{timing} · 시작: 오늘",
   "chatMedExists": "{name}은(는) 이미 계획에 있어 다시 추가하지 않았습니다.",
   "chatHabitFreqDaily": "매일",
-  "chatHabitFreqWeekly": "주 {n}일",
+  "chatHabitFreqWeekly": "주 {n, plural, =1{{n}} other{{n}}}일",
   "chatHabitAddRow": "새 습관: {name} · {freq}",
   "chatHabitExists": "습관 {name}은(는) 이미 있어 다시 추가하지 않았습니다.",
   "chatHabitDoneRow": "습관 완료: {name}",

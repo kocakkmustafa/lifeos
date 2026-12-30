@@ -93,10 +93,10 @@
   "rutinStringsInsightsStatActive": "Rutinitas aktif",
   "rutinStringsInsightsStatLast30": "30 hari terakhir",
   "rutinStringsInsightsStatTotal": "Total",
-  "rutinStringsInsightTop": "Rutinitas yang paling sering Anda selesaikan dalam 30 hari terakhir: {name} ({n} hari).",
+  "rutinStringsInsightTop": "Rutinitas yang paling sering Anda selesaikan dalam 30 hari terakhir: {name} ({n, plural, =1{{n}} other{{n}}} hari).",
   "rutinStringsInsightWeekday": "Hari terkuat Anda dalam seminggu: {day}.",
   "rutinStringsInsightsModulesTitle": "Menurut bidang",
-  "rutinStringsInsightsModuleValue": "{count} penyelesaian · {pct}",
+  "rutinStringsInsightsModuleValue": "{count, plural, =1{{count}} other{{count}}} penyelesaian · {pct}",
   "rutinStringsInsightsHealthTitle": "Data kesehatan",
   "rutinStringsRoutineStreakCaption": "hari beruntun",
   "rutinStringsRoutineLongest": "Terpanjang",
@@ -119,13 +119,13 @@
   "rutinStringsHeatmapLegendDone": "Selesai",
   "rutinStringsHeatmapLegendSkipped": "Dilewati",
   "rutinStringsHeatmapLegendNone": "Tidak ada catatan",
-  "rutinStringsHeatmapSummary": "Dalam 12 minggu terakhir: {done} hari selesai, {skipped} dilewati.",
+  "rutinStringsHeatmapSummary": "Dalam 12 minggu terakhir: {done, plural, =1{{done}} other{{done}}} hari selesai, {skipped, plural, =1{{skipped}} other{{skipped}}} dilewati.",
   "rutinStringsHeatmapStateDone": "selesai",
   "rutinStringsHeatmapStateSkipped": "dilewati",
   "rutinStringsHeatmapStateNone": "tidak ada catatan",
   "rutinStringsWeeklyTitle": "Penyelesaian mingguan",
   "rutinStringsWeeklyChartLabel": "Hari selesai per minggu: {list}",
-  "rutinStringsWeeklySummary": "{total} hari selesai dalam 12 minggu. Minggu terbaik: {best} hari.",
+  "rutinStringsWeeklySummary": "{total, plural, =1{{total}} other{{total}}} hari selesai dalam 12 minggu. Minggu terbaik: {best, plural, =1{{best}} other{{best}}} hari.",
   "rutinStringsWeeklyEmpty": "Tidak ada hari yang selesai pada periode ini.",
   "rutinStringsRoutineNotesTitle": "Catatan",
   "routinesSuggestFinanceWeeklyHeadline": "Minggu 20:00 — tinjauan mingguan",
@@ -211,11 +211,15 @@
   "brainInsightsEmpty": "Belum ada pola. Analisis memerlukan setidaknya 14 hari dengan data yang beririsan, misalnya suasana hati dan tidur pada hari yang sama. Pola tidak dijamin akan ditemukan, meskipun datanya cukup.",
   "brainInsightsEmptyCta": "Mulai dengan templat",
   "brainInsightActionCta": "Jadikan ini rutinitas",
-  "brainInsightsSummary": "Saya menemukan {total} hubungan — {strong} sinyal kuat. Mana yang ingin Anda lihat?",
+  "brainInsightsSummary": "Saya menemukan {total, plural, =1{{total}} other{{total}}} hubungan — {strong, plural, =1{{strong}} other{{strong}}} sinyal kuat. Mana yang ingin Anda lihat?",
   "@brainInsightsSummary": {
     "placeholders": {
-      "total": {},
-      "strong": {}
+      "total": {
+        "type": "int"
+      },
+      "strong": {
+        "type": "int"
+      }
     }
   },
   "brainFilterAll": "Semua · {count}",
@@ -248,11 +252,13 @@
   },
   "brainVerdictStrong": "kuat",
   "brainVerdictCandidate": "mungkin",
-  "brainInsightDetailStats": "Diukur selama {n} hari yang sama (r = {r}).",
+  "brainInsightDetailStats": "Diukur selama {n, plural, =1{{n}} other{{n}}} hari yang sama (r = {r}).",
   "@brainInsightDetailStats": {
     "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
-      "n": {},
+      "n": {
+        "type": "int"
+      },
       "r": {}
     }
   },
@@ -293,17 +299,17 @@
   "periodSummarySourceAbsent": "tidak terjadi",
   "periodSummaryHiddenNote": "Bidang yang kategorinya dimatikan di pengaturan memori tidak ditampilkan di sini.",
   "periodSummaryNearZero": "hampir 0",
-  "brainInsightConfDays": "{n} hari data",
-  "brainInsightConfInsufficient": "Data belum cukup ({n} hari) — tidak ada hubungan yang diklaim",
+  "brainInsightConfDays": "{n, plural, =1{{n}} other{{n}}} hari data",
+  "brainInsightConfInsufficient": "Data belum cukup ({n, plural, =1{{n}} other{{n}}} hari) — tidak ada hubungan yang diklaim",
   "brainInsightConfNotCausationShort": "Hubungan, bukan sebab",
   "brainInsightSentenceLaggedPositive": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih tinggi keesokan harinya.",
   "brainInsightSentenceLaggedNegative": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih rendah keesokan harinya.",
   "brainInsightDetailInterval": "Rentang 95% untuk r: {low} hingga {high}.",
   "brainInsightDetailSplit": "Hari dengan \"{a}\" lebih tinggi (n={highDays}): rata-rata \"{b}\" {highMean} · hari lebih rendah (n={lowDays}): {lowMean}.",
   "brainInsightDetailSplitLagged": "Setelah hari dengan \"{a}\" lebih tinggi (n={highDays}): rata-rata \"{b}\" keesokan harinya {highMean} · setelah hari lebih rendah (n={lowDays}): {lowMean}.",
-  "brainInsightSentenceLaterPositive": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih tinggi {days} hari kemudian.",
-  "brainInsightSentenceLaterNegative": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih rendah {days} hari kemudian.",
-  "brainInsightDetailSplitLater": "Setelah hari dengan \"{a}\" lebih tinggi (n={highDays}): rata-rata \"{b}\" {days} hari kemudian {highMean} · setelah hari lebih rendah (n={lowDays}): {lowMean}.",
+  "brainInsightSentenceLaterPositive": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih tinggi {days, plural, =1{{days}} other{{days}}} hari kemudian.",
+  "brainInsightSentenceLaterNegative": "Setelah hari dengan \"{a}\" lebih tinggi, \"{b}\" cenderung lebih rendah {days, plural, =1{{days}} other{{days}}} hari kemudian.",
+  "brainInsightDetailSplitLater": "Setelah hari dengan \"{a}\" lebih tinggi (n={highDays}): rata-rata \"{b}\" {days, plural, =1{{days}} other{{days}}} hari kemudian {highMean} · setelah hari lebih rendah (n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": belum cukup hari bersama — masih dibutuhkan: {days}.",
   "appLockTitle": "LifeOS terkunci",
   "appLockSubtitle": "Buka kunci untuk melanjutkan.",
@@ -354,10 +360,12 @@
   "todayCaptureVoiceStart": "Ceritakan hari Anda",
   "todayCaptureVoiceStop": "Berhenti dan sisipkan teks",
   "todayCaptureVoiceUnavailable": "Input suara tidak tersedia di perangkat atau bahasa ini. Anda dapat mengetik sebagai gantinya.",
-  "todayCaptureSaved": "{count} entri disimpan",
+  "todayCaptureSaved": "{count, plural, =1{{count}} other{{count}}} entri disimpan",
   "@todayCaptureSaved": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetTitle": "INI YANG SAYA PAHAMI",
@@ -366,10 +374,12 @@
   "captureSheetLowConfidence": "periksa ini",
   "captureSheetEdit": "Perbaiki nilai",
   "captureSheetEditInvalid": "Nilai ini tidak sesuai untuk jenis entri ini.",
-  "captureSheetApply": "Tambah {count} entri",
+  "captureSheetApply": "Tambah {count, plural, =1{{count}} other{{count}}} entri",
   "@captureSheetApply": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetCancel": "Batal",
@@ -459,10 +469,12 @@
   "brainAskFieldHint": "Ajukan pertanyaan kepada otak Anda…",
   "brainAnswerNeedsModel": "AI tidak tersedia. Data tersimpan dan pola lokal Anda tetap tersedia.",
   "brainAnswerRoleTag": "OTAK",
-  "brainAnswerGroundedCells": "Berdasarkan {count} sel — hanya data Anda.",
+  "brainAnswerGroundedCells": "Berdasarkan {count, plural, =1{{count}} other{{count}}} sel — hanya data Anda.",
   "@brainAnswerGroundedCells": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsTopBar": "Pengaturan Otak",
@@ -515,10 +527,12 @@
   "brainCapabilityTranscribe": "Ucapan ke teks",
   "brainCapabilityVision": "Pemahaman visual",
   "brainSettingsCellCountEmpty": "Otak Anda belum memiliki sel pengetahuan. Isi awal melalui \"Penyiapan Otak\" atau proses hari Anda dengan \"Laporan Z\".",
-  "brainSettingsCellCount": "Otak Anda memiliki {count} sel pengetahuan.",
+  "brainSettingsCellCount": "Otak Anda memiliki {count, plural, =1{{count}} other{{count}}} sel pengetahuan.",
   "@brainSettingsCellCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsDownloadFailed": "Tidak dapat memuat model. Periksa memori perangkat yang tersedia. Unduhan baru memerlukan koneksi jaringan, persetujuan pengunduhan, dan kredensial Hugging Face yang terverifikasi. Anda dapat mencoba lagi.",
@@ -552,16 +566,20 @@
   "brainSetupBuildButton": "Bangun otak saya",
   "brainSetupSkipButton": "Lewati untuk sekarang",
   "brainSetupNeedAtLeastOne": "Tambahkan setidaknya satu informasi untuk membangun otak Anda (kondisi, target, atau \"diri saya saat ini\").",
-  "brainSetupBuiltSnack": "Otak Anda dibangun dengan {count} informasi.",
+  "brainSetupBuiltSnack": "Otak Anda dibangun dengan {count, plural, =1{{count}} other{{count}}} informasi.",
   "@brainSetupBuiltSnack": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "brainSetupResultSuccess": "Otak Anda dibangun dengan {count} informasi. Kini siap membaca hari-hari Anda hanya dari data Anda sendiri.",
+  "brainSetupResultSuccess": "Otak Anda dibangun dengan {count, plural, =1{{count}} other{{count}}} informasi. Kini siap membaca hari-hari Anda hanya dari data Anda sendiri.",
   "@brainSetupResultSuccess": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSetupResultEmpty": "Tidak ditemukan informasi untuk ditambahkan ke Otak. Isi kolom dan coba lagi jika Anda mau.",
@@ -589,10 +607,12 @@
   "brainZReportProcessing": "Otak sedang memproses…",
   "brainZReportEmptyNote": "Untuk memproses, ceritakan hari Anda dalam beberapa kalimat atau tambahkan foto makanan terlebih dahulu.",
   "brainZReportNoMetrics": "Belum ada hal terukur yang dapat diekstrak dari laporan ini.",
-  "brainZReportResultProcessed": "{count} pengukuran diproses ke dalam Otak. Hari Anda kini menjadi bagian dari pola lintas bidang Anda.",
+  "brainZReportResultProcessed": "{count, plural, =1{{count}} other{{count}}} pengukuran diproses ke dalam Otak. Hari Anda kini menjadi bagian dari pola lintas bidang Anda.",
   "@brainZReportResultProcessed": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainZReportResultRoleTag": "OTAK · DIPROSES",
@@ -621,10 +641,12 @@
   "brainCycleClear": "hapus",
   "brainCycleSaving": "Menyimpan…",
   "brainCycleSave": "Simpan",
-  "brainCycleStepperDays": "{value} hari",
+  "brainCycleStepperDays": "{value, plural, =1{{value}} other{{value}}} hari",
   "@brainCycleStepperDays": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "int"
+      }
     }
   },
   "brainCycleChange": "ubah",
@@ -654,10 +676,12 @@
   "saglikDetayStringsProgramPaused": "Dijeda",
   "brainCycleEdit": "Edit",
   "brainCycleLengthRow": "Panjang siklus",
-  "brainCycleLengthDaysValue": "{count} hari",
+  "brainCycleLengthDaysValue": "{count, plural, =1{{count}} other{{count}}} hari",
   "@brainCycleLengthDaysValue": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainCycleStatusRow": "Status",
@@ -709,17 +733,21 @@
   },
   "brainStreakCurrent": "Rentetan saat ini",
   "brainStreakLongest": "Terpanjang",
-  "brainStreakRestart": "Mulai lagi — rekor Anda {days} hari 💪",
+  "brainStreakRestart": "Mulai lagi — rekor Anda {days, plural, =1{{days}} other{{days}}} hari 💪",
   "@brainStreakRestart": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "brainStreakOneDay": "1 hari",
-  "brainStreakDays": "{count} hari",
+  "brainStreakDays": "{count, plural, =1{{count}} other{{count}}} hari",
   "@brainStreakDays": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainStreakFreezeActive": "Pembekuan aktif — rentetan Anda terlindungi",
@@ -786,11 +814,13 @@
   "educationHeroThisWeek": "MINGGU INI",
   "educationHeroStudyLabel": "belajar",
   "educationPomodoroAppBar": "Pendidikan · Pomodoro",
-  "educationPomodoroSessionHeadline": "Sesi {session} · tersisa {minutes} menit.",
+  "educationPomodoroSessionHeadline": "Sesi {session} · tersisa {minutes, plural, =1{{minutes}} other{{minutes}}} menit.",
   "@educationPomodoroSessionHeadline": {
     "placeholders": {
       "session": {},
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationPomodoroFocusMode": "mode fokus",
@@ -853,10 +883,10 @@
   "saglikStringsSleepDetail": "Detail tidur",
   "saglikStringsWeek": "Minggu",
   "saglikStringsMonth": "Bulan",
-  "saglikStringsSleepAvgLabel": "{days} malam terakhir · rata-rata",
+  "saglikStringsSleepAvgLabel": "{days, plural, =1{{days}} other{{days}}} malam terakhir · rata-rata",
   "saglikStringsSleepBest": "Terbaik",
   "saglikStringsSleepShortest": "Terpendek",
-  "saglikStringsSleepChartTitle": "{days} malam terakhir",
+  "saglikStringsSleepChartTitle": "{days, plural, =1{{days}} other{{days}}} malam terakhir",
   "saglikStringsSleepTarget7": "target 7 jam",
   "saglikStringsLastNight": "Semalam",
   "saglikStringsSleepTotal": "Waktu tidur",
@@ -866,7 +896,7 @@
   "saglikStringsSleepEfficiency": "Efisiensi",
   "saglikStringsSleepEmpty": "Belum ada catatan tidur. Anda dapat memberi tahu obrolan.",
   "saglikStringsSleepInsightBelow": "Rata-rata tidur Anda pada periode ini {pct}% di bawah target Anda.",
-  "saglikStringsSleepInsightMeets": "Rata-rata dari {nights} malam yang tercatat sama dengan atau di atas target Anda.",
+  "saglikStringsSleepInsightMeets": "Rata-rata dari {nights, plural, =1{{nights}} other{{nights}}} malam yang tercatat sama dengan atau di atas target Anda.",
   "saglikStringsHourUnit": "jam",
   "saglikStringsMinUnit": "mnt",
   "saglikStringsNoData": "Belum ada data.",
@@ -903,10 +933,12 @@
   "educationTrackerDetailNotFound": "Pengukuran tidak ditemukan.",
   "educationTrackerDetailCurrentProgress": "KEMAJUAN SAAT INI",
   "educationTrackerDetailThisWeek": "Minggu ini",
-  "educationTrackerDetailBehindByMinutes": "Kurang {minutes} menit dari target",
+  "educationTrackerDetailBehindByMinutes": "Kurang {minutes, plural, =1{{minutes}} other{{minutes}}} menit dari target",
   "@educationTrackerDetailBehindByMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationTrackerDetailOnPlan": "Sesuai rencana",
@@ -1239,7 +1271,7 @@
   "healthStringsAreaTimelineSub": "Alur peristiwa kesehatan",
   "healthStringsAreaHealthAnalytics": "Analitik kesehatan",
   "healthStringsAreaHealthAnalyticsSub": "Tren dan analisis terperinci",
-  "healthStringsSessionsValue": "{n} sesi",
+  "healthStringsSessionsValue": "{n, plural, =1{{n}} other{{n}}} sesi",
   "healthStringsActiveMedsValue": "{n} aktif",
   "healthStringsLoading": "Memuat",
   "healthStringsLoadError": "Data tidak dapat dimuat.",
@@ -1281,10 +1313,12 @@
   "healthSparklineSoon": "Grafik mini (segera)",
   "healthTrainingProgramHeader": "PROGRAM LATIHAN",
   "healthNoPlan": "Tidak ada rencana",
-  "healthActiveMinutes": "{minutes} menit aktif",
+  "healthActiveMinutes": "{minutes, plural, =1{{minutes}} other{{minutes}}} menit aktif",
   "@healthActiveMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "healthBodyCompositionHeader": "KOMPOSISI TUBUH",
@@ -1351,11 +1385,13 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{active} dari {total} bidang memiliki cukup data · keyakinan rata-rata {percent}%",
+  "healthHowDataQuality": "{active} dari {total, plural, =1{{total}} other{{total}}} bidang memiliki cukup data · keyakinan rata-rata {percent}%",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "percent": {}
     }
   },
@@ -1439,10 +1475,12 @@
       "hours": {}
     }
   },
-  "homeMetricStreak": "Rentetan {days} hari",
+  "homeMetricStreak": "Rentetan {days, plural, =1{{days}} other{{days}}} hari",
   "@homeMetricStreak": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "healthStringsTrainingSessions": "Sesi terbaru",
@@ -1481,11 +1519,13 @@
       "minutes": {}
     }
   },
-  "homeMetricTasks": "{completed}/{total} tugas",
+  "homeMetricTasks": "{completed}/{total, plural, =1{{total}} other{{total}}} tugas",
   "@homeMetricTasks": {
     "placeholders": {
       "completed": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeMetricAlignment": "Keselarasan {score}/10",
@@ -1808,10 +1848,12 @@
       "total": {}
     }
   },
-  "miscProgramDurationDays": "{days} hari",
+  "miscProgramDurationDays": "{days, plural, =1{{days}} other{{days}}} hari",
   "@miscProgramDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCtaActive": "Aktif",
@@ -1837,11 +1879,13 @@
       "name": {}
     }
   },
-  "miscProgramDayDoneWithRoutines": "✓ Hari {day} selesai · {count} rutinitas baru ditambahkan",
+  "miscProgramDayDoneWithRoutines": "✓ Hari {day} selesai · {count, plural, =1{{count}} other{{count}}} rutinitas baru ditambahkan",
   "@miscProgramDayDoneWithRoutines": {
     "placeholders": {
       "day": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscProgramDayDone": "✓ Hari {day} selesai",
@@ -1910,10 +1954,12 @@
   "miscProgramTodayDone": "Selesai hari ini ✓",
   "miscProgramCompleteToday": "Selesaikan hari ini",
   "miscProgramFinishedBadge": "SELESAI",
-  "miscProgramDaysCompleted": "{days} hari selesai 🎉",
+  "miscProgramDaysCompleted": "{days, plural, =1{{days}} other{{days}}} hari selesai 🎉",
   "@miscProgramDaysCompleted": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCreateOwnRoutine": "Bangun rutinitas Anda sendiri di Smart Builder",
@@ -1926,10 +1972,12 @@
   },
   "miscProgramLetterPreparing": "Menyiapkan surat Anda…",
   "miscZRaporuTopBarLabel": "Kehidupan · Laporan Z",
-  "miscZRaporuReportCount": "{count} laporan",
+  "miscZRaporuReportCount": "{count, plural, =1{{count}} other{{count}}} laporan",
   "@miscZRaporuReportCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuTitle": "Laporan Z Harian",
@@ -1946,10 +1994,12 @@
   "miscZRaporuSubmit": "Kirim Laporan Saya",
   "miscZRaporuExtractedData": "Data yang Diekstrak",
   "miscZRaporuPreviousReports": "Laporan Sebelumnya",
-  "miscZRaporuDataExtractedCount": "{count} titik data diekstrak",
+  "miscZRaporuDataExtractedCount": "{count, plural, =1{{count}} other{{count}}} titik data diekstrak",
   "@miscZRaporuDataExtractedCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuEnterTextOrRecord": "Masukkan teks atau rekam",
@@ -2332,14 +2382,14 @@
   "settingsSyncHeldDialogTitle": "Data yang ditahan",
   "settingsSyncHeldDialogBody": "Perangkat ini offline lebih dari 30 hari, sehingga beberapa data yang sudah tidak ada di server tidak diunggah — mungkin perangkat lain menghapusnya. Sinkron ulang menyimpan cadangan di perangkat ini terlebih dahulu, lalu memuat kondisi lengkap dari server (server yang berlaku, data yang dihapus tetap terhapus), dan mengirim ulang perubahan Anda yang belum terkirim. Perubahan pada data yang dihapus di tempat lain dibuang.",
   "settingsSyncResyncAction": "Sinkron ulang",
-  "settingsSyncResyncDone": "Sinkron ulang selesai: {requeued} perubahan dikirim ulang, {discarded} dibuang karena datanya dihapus di tempat lain. Cadangan tetap ada di perangkat ini.",
+  "settingsSyncResyncDone": "Sinkron ulang selesai: {requeued, plural, =1{{requeued}} other{{requeued}}} perubahan dikirim ulang, {discarded, plural, =1{{discarded}} other{{discarded}}} dibuang karena datanya dihapus di tempat lain. Cadangan tetap ada di perangkat ini.",
   "syncBackupsTitle": "Cadangan sinkronisasi",
   "syncBackupsIntro": "Sebelum setiap sinkronisasi ulang, perubahan yang belum terkirim dan catatan yang ditahan disimpan di perangkat ini. Pemulihan menulisnya kembali dan mengirimnya lagi; cadangan tetap ada.",
   "syncBackupsEmpty": "Belum ada cadangan. Satu akan muncul di sini saat pertama kali sinkronisasi ulang.",
-  "syncBackupsRunTitle": "{when} · {count} catatan",
+  "syncBackupsRunTitle": "{when} · {count, plural, =1{{count}} other{{count}}} catatan",
   "syncBackupsMore": "+{count} lagi",
   "syncBackupsRestoreAction": "Pulihkan",
-  "syncBackupsRestored": "{restored} catatan dipulihkan, {skipped} dilewati (dihapus permanen atau pengukurannya tidak ada).",
+  "syncBackupsRestored": "{restored, plural, =1{{restored}} other{{restored}}} catatan dipulihkan, {skipped, plural, =1{{skipped}} other{{skipped}}} dilewati (dihapus permanen atau pengukurannya tidak ada).",
   "syncBackupsConfirmBody": "Pemulihan menimpa versi saat ini dari catatan ini di perangkat ini dan, setelah sinkronisasi, di perangkat Anda yang lain. Lanjutkan?",
   "settingsSyncBackupsRowTitle": "Cadangan sinkronisasi",
   "settingsSyncBackupsRowSub": "Catatan yang disimpan sebelum sinkronisasi ulang",
@@ -2422,10 +2472,12 @@
   "settingsDomainCalendar": "Kalender",
   "settingsDomainEducation": "Pendidikan",
   "settingsMemoryHero": "Yang diingat AI.",
-  "settingsMemoryFactsCount": "{count} FAKTA DISIMPAN",
+  "settingsMemoryFactsCount": "{count, plural, =1{{count}} other{{count}}} FAKTA DISIMPAN",
   "@settingsMemoryFactsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsMemoryComposerHint": "Tambahkan fakta baru...",
@@ -2488,11 +2540,11 @@
   "mentorAskHelper": "Jawaban hanya dari catatan yang Anda konfirmasi, dengan sumber di bawahnya. Berfungsi offline.",
   "mentorAskHint": "mis. bagaimana tidur saya?",
   "mentorAskButton": "Tanya",
-  "mentorAnswerMetric": "{label}: rata-rata {recent} dalam 7 hari terakhir ({recentDays} hari), {baseline} dalam 30 hari sebelumnya ({baselineDays} hari).",
-  "mentorAnswerMetricRecentOnly": "{label}: rata-rata {recent} dalam 7 hari terakhir ({recentDays} hari); tidak ada data sebelumnya untuk dibandingkan.",
-  "mentorAnswerMetricBaselineOnly": "{label}: tidak ada catatan dalam 7 hari terakhir; rata-rata {baseline} dalam 30 hari sebelumnya ({baselineDays} hari).",
+  "mentorAnswerMetric": "{label}: rata-rata {recent} dalam 7 hari terakhir ({recentDays, plural, =1{{recentDays}} other{{recentDays}}} hari), {baseline} dalam 30 hari sebelumnya ({baselineDays, plural, =1{{baselineDays}} other{{baselineDays}}} hari).",
+  "mentorAnswerMetricRecentOnly": "{label}: rata-rata {recent} dalam 7 hari terakhir ({recentDays, plural, =1{{recentDays}} other{{recentDays}}} hari); tidak ada data sebelumnya untuk dibandingkan.",
+  "mentorAnswerMetricBaselineOnly": "{label}: tidak ada catatan dalam 7 hari terakhir; rata-rata {baseline} dalam 30 hari sebelumnya ({baselineDays, plural, =1{{baselineDays}} other{{baselineDays}}} hari).",
   "mentorAnswerMetricStale": "{label}: tidak ada catatan dalam 37 hari terakhir.",
-  "mentorAnswerSource": "Sumber: {days} hari catatan Anda. Pola bukan sebab.",
+  "mentorAnswerSource": "Sumber: {days, plural, =1{{days}} other{{days}}} hari catatan Anda. Pola bukan sebab.",
   "mentorAnswerNotUnderstood": "Pertanyaan ini tidak dapat saya hubungkan dengan catatan Anda. Anda punya catatan untuk: {list}.",
   "mentorAnswerNoRecords": "Belum ada catatan untuk menjawab.",
   "peopleSuggestLabel": "Tautkan ke kartu orang (opsional)",
@@ -2573,10 +2625,12 @@
   "todayGreetingAfternoon": "Selamat siang",
   "todayGreetingEvening": "Selamat sore",
   "todayGreetingNight": "Selamat malam",
-  "todayStreakDays": "{days} hari",
+  "todayStreakDays": "{days, plural, =1{{days}} other{{days}}} hari",
   "@todayStreakDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "todaySectionQuickAdd": "TAMBAH CEPAT",
@@ -2618,7 +2672,7 @@
   "todayWeekdayShortSun": "Min",
   "todayTabToday": "Hari Ini",
   "todayTabAreas": "Jelajahi",
-  "discoverAreaCount": "{count} bidang",
+  "discoverAreaCount": "{count, plural, =1{{count}} other{{count}}} bidang",
   "discoverAskInChat": "Tanya di obrolan",
   "discoverNotMedical": "Ini bukan saran medis.",
   "discoverNotInvestment": "Bukan saran investasi.",
@@ -2723,11 +2777,13 @@
   "todaySaveButtonAlt": "Simpan",
   "todayWorkoutTitle": "Latihan Fisik",
   "todayWorkoutRestDay": "Hari istirahat — tanpa latihan.",
-  "todayWorkoutSetsCompleted": "{done}/{total} set selesai",
+  "todayWorkoutSetsCompleted": "{done}/{total, plural, =1{{total}} other{{total}}} set selesai",
   "@todayWorkoutSetsCompleted": {
     "placeholders": {
       "done": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "todayWorkoutSetLabel": "Set {number}",
@@ -2736,10 +2792,12 @@
       "number": {}
     }
   },
-  "todayWorkoutRepsLabel": "{count} repetisi",
+  "todayWorkoutRepsLabel": "{count, plural, =1{{count}} other{{count}}} repetisi",
   "@todayWorkoutRepsLabel": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "todayStretchTitle": "Peregangan & Mobilitas",
@@ -2797,10 +2855,12 @@
       "total": {}
     }
   },
-  "lifeQpWeeksLeft": "Sisa {weeks} minggu",
+  "lifeQpWeeksLeft": "Sisa {weeks, plural, =1{{weeks}} other{{weeks}}} minggu",
   "@lifeQpWeeksLeft": {
     "placeholders": {
-      "weeks": {}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "lifeQpPriority": "Prioritas {priority}",
@@ -2836,10 +2896,12 @@
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "dalam {years} tahun · tingkat penarikan aman 4%",
+  "lifeFreedomYearsSwr": "dalam {years, plural, =1{{years}} other{{years}}} tahun · tingkat penarikan aman 4%",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
-      "years": {}
+      "years": {
+        "type": "int"
+      }
     }
   },
   "lifeMeditationProgramStarted": "Program {title} dimulai",
@@ -2854,10 +2916,12 @@
       "title": {}
     }
   },
-  "lifeVisionReadQuote": "\"Anda menulisnya pada Desember 2025 dan membacanya 3 kali dalam 4 bulan terakhir. {count} paragraf masih belum berubah.\"",
+  "lifeVisionReadQuote": "\"Anda menulisnya pada Desember 2025 dan membacanya 3 kali dalam 4 bulan terakhir. {count, plural, =1{{count}} other{{count}}} paragraf masih belum berubah.\"",
   "@lifeVisionReadQuote": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "lifeCenterTodayEntries": "ENTRI HARI INI ({count})",
@@ -2866,18 +2930,22 @@
       "count": {}
     }
   },
-  "logEditValueUnitRecords": "{value} {unit} • {count} catatan",
+  "logEditValueUnitRecords": "{value} {unit} • {count, plural, =1{{count}} other{{count}}} catatan",
   "@logEditValueUnitRecords": {
     "placeholders": {
       "value": {},
       "unit": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "logEditRecordsCount": "{count} catatan",
+  "logEditRecordsCount": "{count, plural, =1{{count}} other{{count}}} catatan",
   "@logEditRecordsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "logEditValueLabel": "Nilai: {value} {unit}",
@@ -2887,32 +2955,40 @@
       "unit": {}
     }
   },
-  "onboardingItemsCount": "{count} item",
+  "onboardingItemsCount": "{count, plural, =1{{count}} other{{count}}} item",
   "@onboardingItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "programsDurationDays": "{days} hari",
+  "programsDurationDays": "{days, plural, =1{{days}} other{{days}}} hari",
   "@programsDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
-  "programsGraduationSummary": "Perjalanan \"{programName}\" Anda selesai. Anda menandai {completed}/{total} hari (konsistensi {consistency}%){missedSuffix}.",
+  "programsGraduationSummary": "Perjalanan \"{programName}\" Anda selesai. Anda menandai {completed}/{total, plural, =1{{total}} other{{total}}} hari (konsistensi {consistency}%){missedSuffix}.",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
       "completed": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "consistency": {},
       "missedSuffix": {}
     }
   },
-  "programsGraduationMissedSuffix": " · Anda melewatkan {missedDays} hari",
+  "programsGraduationMissedSuffix": " · Anda melewatkan {missedDays, plural, =1{{missedDays}} other{{missedDays}}} hari",
   "@programsGraduationMissedSuffix": {
     "placeholders": {
-      "missedDays": {}
+      "missedDays": {
+        "type": "int"
+      }
     }
   },
   "programsWeeklyLetterHigh": "Minggu {week} selesai dan Anda menandai hampir setiap hari ({days}/7). Anda mulai terbiasa dengan irama \"{program}\" — jangan lupakan betapa sulitnya ini dulu terasa. Minggu lalu mungkin tampak jauh; kini mulai menjadi kebiasaan. Laju ini luar biasa.",
@@ -2949,17 +3025,21 @@
       "time": {}
     }
   },
-  "routinesInsightTopRoutine": "{name} · {count} kali dalam 30 hari terakhir",
+  "routinesInsightTopRoutine": "{name} · {count, plural, =1{{count}} other{{count}}} kali dalam 30 hari terakhir",
   "@routinesInsightTopRoutine": {
     "placeholders": {
       "name": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "routinesHealthSyncCompleted": "✓ {count} rutinitas diselesaikan dari data kesehatan.",
+  "routinesHealthSyncCompleted": "✓ {count, plural, =1{{count}} other{{count}}} rutinitas diselesaikan dari data kesehatan.",
   "@routinesHealthSyncCompleted": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "routinesCompletedToday": "✓ \"{name}\" selesai untuk hari ini",
@@ -2968,10 +3048,12 @@
       "name": {}
     }
   },
-  "routinesCountRegistered": "{total} rutinitas disimpan",
+  "routinesCountRegistered": "{total, plural, =1{{total}} other{{total}}} rutinitas disimpan",
   "@routinesCountRegistered": {
     "placeholders": {
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "routinesCountFromTemplate": "{base} · dari templat atau dari awal",
@@ -3025,22 +3107,28 @@
       "target": {}
     }
   },
-  "templatesExpertDesignsTagline": "{count} rancangan ahli · pilih → sesuaikan → gunakan",
+  "templatesExpertDesignsTagline": "{count, plural, =1{{count}} other{{count}}} rancangan ahli · pilih → sesuaikan → gunakan",
   "@templatesExpertDesignsTagline": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesCount": "{count} templat",
+  "templatesCount": "{count, plural, =1{{count}} other{{count}}} templat",
   "@templatesCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesStepsCount": "{count} langkah",
+  "templatesStepsCount": "{count, plural, =1{{count}} other{{count}}} langkah",
   "@templatesStepsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesDomainTitle": "{domain} · Templat",
@@ -3049,10 +3137,12 @@
       "domain": {}
     }
   },
-  "templatesItemsCount": "{count} item",
+  "templatesItemsCount": "{count, plural, =1{{count}} other{{count}}} item",
   "@templatesItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesCustomizeSoon": "Penyesuaian \"{title}\" segera hadir",
@@ -3654,11 +3744,11 @@
   "healthConnectAppleReadAccessHint": "Kelola akses baca di Apple Health. LifeOS tidak dapat memeriksa jenis data mana yang Anda izinkan.",
   "healthConnectSyncNow": "Sinkronkan sekarang",
   "healthConnectSyncing": "Menyinkronkan…",
-  "healthConnectStepsToday": "{steps} langkah hari ini",
+  "healthConnectStepsToday": "{steps, plural, =1{{steps}} other{{steps}}} langkah hari ini",
   "@healthConnectStepsToday": {
     "placeholders": {
       "steps": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3705,11 +3795,11 @@
     }
   },
   "chronicEmptyMeasurements": "Belum ada pengukuran tercatat. Ketuk untuk menambahkan.",
-  "chronicBloodworkSummary": "{count} panel tercatat · terakhir: {date}",
+  "chronicBloodworkSummary": "{count, plural, =1{{count}} other{{count}}} panel tercatat · terakhir: {date}",
   "@chronicBloodworkSummary": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       },
       "date": {
         "type": "String"
@@ -3767,7 +3857,7 @@
   "healthTrainingTypeHiit": "HIIT",
   "healthTrainingTypeMobility": "Mobilitas",
   "healthTrainingTypeOther": "Lainnya",
-  "healthTrainingSessionsCount": "{count} sesi · {minutes} menit",
+  "healthTrainingSessionsCount": "{count, plural, =1{{count}} other{{count}}} sesi · {minutes} menit",
   "@healthTrainingSessionsCount": {
     "placeholders": {
       "count": {
@@ -3814,7 +3904,7 @@
   "weeklyMetricFocus": "Waktu fokus",
   "monthlySummarySection": "RINGKASAN BULAN",
   "weeklyMetricHabits": "Kebiasaan",
-  "weeklyValueCompletions": "{count} penyelesaian",
+  "weeklyValueCompletions": "{count, plural, =1{{count}} other{{count}}} penyelesaian",
   "@weeklyValueCompletions": {
     "placeholders": {
       "count": {
@@ -4102,7 +4192,7 @@
   "quickAddEmptyMessage": "Sematkan kategori untuk menggunakan Tambah Cepat.",
   "quickAddAddAllFilled": "Tambah Semua yang Terisi",
   "quickAddNothingToAdd": "Tidak ada yang ditambahkan",
-  "quickAddAddedEntries": "{count} entri ditambahkan",
+  "quickAddAddedEntries": "{count, plural, =1{{count}} other{{count}}} entri ditambahkan",
   "@quickAddAddedEntries": {
     "placeholders": {
       "count": {
@@ -4167,7 +4257,7 @@
   "healthNutritionCarbsG": "Karbohidrat (g)",
   "healthNutritionFatsG": "Lemak (g)",
   "healthNutritionMealsPerDay": "Kali makan per hari",
-  "healthNutritionMealsCount": "{count} kali makan",
+  "healthNutritionMealsCount": "{count, plural, =1{{count}} other{{count}}} kali makan",
   "@healthNutritionMealsCount": {
     "placeholders": {
       "count": {
@@ -4289,7 +4379,7 @@
   },
   "healthStressPss10Citation": "PSS-10 mengukur stres yang dirasakan berdasarkan laporan diri. Ini tidak memberikan diagnosis atau batas skor.",
   "healthStressDailyLogTitle": "Catatan Stres Harian",
-  "healthStressDailySummary": "Minggu ini: {count} entri, {average}",
+  "healthStressDailySummary": "Minggu ini: {count, plural, =1{{count}} other{{count}}} entri, {average}",
   "@healthStressDailySummary": {
     "placeholders": {
       "count": {
@@ -4303,7 +4393,7 @@
   "healthStressDailyHint": "Masukan harian cepat (0-10). Digunakan saat PSS-10 tidak tersedia.",
   "healthStressLogToday": "Catat Stres Hari Ini",
   "healthStressBreathworkTitle": "Latihan Napas & Meditasi",
-  "healthStressBreathworkSessions": "{count} sesi minggu ini",
+  "healthStressBreathworkSessions": "{count, plural, =1{{count}} other{{count}}} sesi minggu ini",
   "@healthStressBreathworkSessions": {
     "placeholders": {
       "count": {
@@ -4315,7 +4405,7 @@
   "healthStressMoodTitle": "Suasana Hati & Kognitif",
   "healthStressMoodEmpty": "Tidak ada entri suasana hati pada periode ini. Catat suasana hati dari layar Hari Ini.",
   "healthStressMoodSummaryTitle": "Ringkasan Suasana Hati",
-  "healthStressMoodCount": "{count} entri suasana hati pada periode ini",
+  "healthStressMoodCount": "{count, plural, =1{{count}} other{{count}}} entri suasana hati pada periode ini",
   "@healthStressMoodCount": {
     "placeholders": {
       "count": {
@@ -4520,7 +4610,7 @@
     }
   },
   "archiveDeleteOneBody": "Tindakan ini tidak dapat dibatalkan. Pengukuran ini, beserta entri dan rencananya, akan dihapus. Penghapusan cloud memerlukan koneksi dan tetap tertunda sampai dikonfirmasi.",
-  "archiveDeleteManyTitle": "Hapus {count} kategori secara permanen?",
+  "archiveDeleteManyTitle": "Hapus {count, plural, =1{{count}} other{{count}}} kategori secara permanen?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
       "count": {
@@ -4535,7 +4625,7 @@
   "archiveSelectionChanged": "Arsip telah berubah. Tinjau pilihan Anda dan coba lagi.",
   "archiveSnackRestored": "Dipulihkan",
   "archiveSnackDeleted": "Dihapus secara permanen",
-  "archiveSnackDeletedMany": "{count} kategori dihapus secara permanen",
+  "archiveSnackDeletedMany": "{count, plural, =1{{count}} other{{count}}} kategori dihapus secara permanen",
   "@archiveSnackDeletedMany": {
     "placeholders": {
       "count": {
@@ -4545,7 +4635,7 @@
   },
   "archiveDateToday": "hari ini",
   "archiveDateYesterday": "kemarin",
-  "archiveDateDaysAgo": "{count} hari lalu",
+  "archiveDateDaysAgo": "{count, plural, =1{{count}} other{{count}}} hari lalu",
   "@archiveDateDaysAgo": {
     "placeholders": {
       "count": {
@@ -4584,7 +4674,7 @@
   "exportFieldCategory": "Kategori",
   "exportIncludeArchived": "Sertakan kategori diarsipkan",
   "exportRangeCustom": "Khusus",
-  "exportPreviewWillExport": "Akan diekspor: {count} entri",
+  "exportPreviewWillExport": "Akan diekspor: {count, plural, =1{{count}} other{{count}}} entri",
   "@exportPreviewWillExport": {
     "placeholders": {
       "count": {
@@ -4758,7 +4848,7 @@
       }
     }
   },
-  "templatesMetaMarkerCount": "{count} penanda",
+  "templatesMetaMarkerCount": "{count, plural, =1{{count}} other{{count}}} penanda",
   "@templatesMetaMarkerCount": {
     "placeholders": {
       "count": {
@@ -4774,7 +4864,7 @@
       }
     }
   },
-  "templatesMetaHours": "{hours} jam",
+  "templatesMetaHours": "{hours, plural, =1{{hours}} other{{hours}}} jam",
   "@templatesMetaHours": {
     "placeholders": {
       "hours": {
@@ -4782,7 +4872,7 @@
       }
     }
   },
-  "templatesMetaWeeks": "{weeks} minggu",
+  "templatesMetaWeeks": "{weeks, plural, =1{{weeks}} other{{weeks}}} minggu",
   "@templatesMetaWeeks": {
     "placeholders": {
       "weeks": {
@@ -4790,7 +4880,7 @@
       }
     }
   },
-  "templatesMetaDaysPerWeek": "{days} hari / minggu",
+  "templatesMetaDaysPerWeek": "{days, plural, =1{{days}} other{{days}}} hari / minggu",
   "@templatesMetaDaysPerWeek": {
     "placeholders": {
       "days": {
@@ -4902,7 +4992,7 @@
   "financeGoalsEmptyTitle": "Anda belum menambahkan target.",
   "financeGoalsEmptyBody": "Tetapkan target tabungan; kami akan melacak kemajuan dan perkiraan waktu selesainya.",
   "financeGoalsAddButton": "Tambah target",
-  "financeGoalsActiveAverage": "{count} target aktif · rata-rata",
+  "financeGoalsActiveAverage": "{count, plural, =1{{count}} other{{count}}} target aktif · rata-rata",
   "@financeGoalsActiveAverage": {
     "placeholders": {
       "count": {
@@ -4911,7 +5001,7 @@
     }
   },
   "financeGoalsEtaCompleted": "selesai",
-  "financeGoalsEtaMonths": "~{months} bulan · {amount}/bulan",
+  "financeGoalsEtaMonths": "~{months, plural, =1{{months}} other{{months}}} bulan · {amount}/bulan",
   "@financeGoalsEtaMonths": {
     "placeholders": {
       "months": {
@@ -4932,7 +5022,7 @@
   "financeSubsEmptyTitle": "Anda belum menambahkan langganan.",
   "financeSubsEmptyBody": "Tambahkan langganan aktif Anda; lihat total biaya bulanan di satu tempat.",
   "financeSubsAddSubscriptionButton": "Tambah langganan",
-  "financeSubsActiveCount": "{count} langganan aktif",
+  "financeSubsActiveCount": "{count, plural, =1{{count}} other{{count}}} langganan aktif",
   "@financeSubsActiveCount": {
     "placeholders": {
       "count": {
@@ -4967,7 +5057,7 @@
   "aiJournalStatusApplying": "Menerapkan…",
   "aiJournalStatusCancelled": "Dibatalkan.",
   "aiJournalNothingApplied": "Tidak ada yang dapat disimpan — teks Anda masih di sini. Coba lagi atau catat secara manual.",
-  "aiJournalStatusApplied": "{count} tindakan diterapkan",
+  "aiJournalStatusApplied": "{count, plural, =1{{count}} other{{count}}} tindakan diterapkan",
   "@aiJournalStatusApplied": {
     "placeholders": {
       "count": {
@@ -5178,7 +5268,7 @@
   "brainCyclePhaseOvulation": "Ovulasi",
   "brainCyclePhaseLuteal": "Luteal",
   "onboardingRecoAddFailed": "Tidak dapat menambahkan. Silakan coba lagi.",
-  "onboardingRecoAddedWithProgram": "✓ {count} rutinitas + 1 program ditambahkan",
+  "onboardingRecoAddedWithProgram": "✓ {count, plural, =1{{count}} other{{count}}} rutinitas + 1 program ditambahkan",
   "@onboardingRecoAddedWithProgram": {
     "placeholders": {
       "count": {
@@ -5186,7 +5276,7 @@
       }
     }
   },
-  "onboardingRecoAddedRoutinesOnly": "✓ {count} rutinitas ditambahkan",
+  "onboardingRecoAddedRoutinesOnly": "✓ {count, plural, =1{{count}} other{{count}}} rutinitas ditambahkan",
   "@onboardingRecoAddedRoutinesOnly": {
     "placeholders": {
       "count": {
@@ -5723,7 +5813,7 @@
     }
   },
   "importPreviewButton": "Pratinjau",
-  "importPreviewCounts": "{read} baris dibaca · {errors} kesalahan",
+  "importPreviewCounts": "{read, plural, =1{{read}} other{{read}}} baris dibaca · {errors, plural, =1{{errors}} other{{errors}}} kesalahan",
   "@importPreviewCounts": {
     "placeholders": {
       "read": {
@@ -5791,7 +5881,7 @@
   "importDecisionNoTarget": "Tanpa sasaran",
   "importApplyCta": "Impor",
   "importResultTitle": "Impor selesai",
-  "importResultSummary": "{written} ditulis · {duplicates} duplikat dilewati · {noTarget} baris tanpa sasaran dilewati",
+  "importResultSummary": "{written, plural, =1{{written}} other{{written}}} ditulis · {duplicates, plural, =1{{duplicates}} other{{duplicates}}} duplikat dilewati · {noTarget, plural, =1{{noTarget}} other{{noTarget}}} baris tanpa sasaran dilewati",
   "@importResultSummary": {
     "placeholders": {
       "written": {
@@ -6076,7 +6166,7 @@
   "mcpCategoriesLabel": "Kategori",
   "mcpCategoryOffHint": "Dimatikan di memori mentor",
   "mcpDurationLabel": "Durasi",
-  "mcpDurationDays": "{days} hari",
+  "mcpDurationDays": "{days, plural, =1{{days}} other{{days}}} hari",
   "mcpCreate": "Buat koneksi",
   "mcpNoCategory": "Pilih setidaknya satu kategori.",
   "mcpTokenOnceTitle": "Salin token Anda sekarang",
@@ -6091,7 +6181,7 @@
   "mcpRevoke": "Cabut",
   "mcpAccessLog": "Log akses",
   "mcpAccessLogEmpty": "Belum ada akses.",
-  "mcpAccessEntry": "{tool} · {category} · {count} item",
+  "mcpAccessEntry": "{tool} · {category} · {count, plural, =1{{count}} other{{count}}} item",
   "mcpUnavailable": "Server koneksi belum siap.",
   "mcpApproveTitle": "Permintaan akses",
   "mcpApproveWho": "{client} meminta membaca ringkasan catatan Anda. Jawabannya dikirim ke {host}.",
@@ -6144,7 +6234,7 @@
   "dataPlaceSpeechService": "layanan pengenalan suara ponsel, yang bisa memproses suara Anda secara online",
   "dataPlaceAiProviderUnnamed": "penyedia AI online, disebutkan sebelum setiap pengiriman",
   "mcpConsentNeeded": "Akses AI eksternal mati, jadi tidak ada yang dikirim. Nyalakan dulu di Izin.",
-  "aiShareHistoryNote": "{count} pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.",
+  "aiShareHistoryNote": "{count, plural, =1{{count, plural, =1{{count}} other{{count}}}} other{{count}}} pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.",
   "aiAnswerConversationOnly": "Hanya berdasarkan obrolan ini. Catatan tersimpan Anda tidak dibagikan.",
   "brainChatNew": "Obrolan baru",
   "brainChatDeviceOnly": "Obrolan ini hanya ada di memori perangkat ini. Tidak disimpan atau disinkronkan.",
@@ -6220,7 +6310,7 @@
   "nehirAxisFuture": "Akan datang",
   "nehirAxisDayEnd": "Akhir hari",
   "nehirAxisTimed": "Dengan jam",
-  "nehirTomorrowRows": "Besok · {n} item",
+  "nehirTomorrowRows": "Besok · {n, plural, =1{{n}} other{{n}}} item",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -6377,13 +6467,13 @@
   "lifeStringsTasksName": "Tugas harian",
   "lifeStringsWaterName": "Air",
   "lifeStringsCaloriesIn": "Kalori masuk",
-  "lifeStringsTasksValue": "{done} / {total} tugas",
+  "lifeStringsTasksValue": "{done} / {total, plural, =1{{total}} other{{total}}} tugas",
   "lifeStringsRoutines": "Rutinitas",
   "lifeStringsRoutinesDone": "{done} / {total} selesai",
   "lifeStringsRoutinesEmpty": "Belum ada rutinitas.",
   "lifeStringsTasksTitle": "Tugas hari ini",
   "lifeStringsDiscover": "Jelajahi",
-  "lifeStringsAreaCount": "{n} bidang",
+  "lifeStringsAreaCount": "{n, plural, =1{{n}} other{{n}}} bidang",
   "lifeStringsInsights": "Wawasan",
   "lifeStringsPatternsTag": "Pola",
   "lifeStringsInsightTag": "Wawasan",
@@ -6426,7 +6516,7 @@
   "benStringsLogsEntriesSection": "Entri",
   "yasamStringsGratitudeScreenTitle": "Jurnal syukur",
   "yasamStringsGratitudeWeekLabel": "7 hari terakhir",
-  "yasamStringsGratitudeNoteCount": "{n} catatan",
+  "yasamStringsGratitudeNoteCount": "{n, plural, =1{{n}} other{{n}}} catatan",
   "yasamStringsGratitudeYesterday": "Kemarin",
   "yasamStringsGratitudeEmpty": "Belum ada catatan syukur.",
   "yasamStringsMeditationScreenTitle": "Meditasi",
@@ -6515,8 +6605,8 @@
   "chatHintAiOff": "Tulis sekarang; diproses nanti",
   "chatAiOffTitle": "AI sedang nonaktif",
   "chatAiOffBody": "Saya menyimpan tulisan Anda sebagai catatan. Saat AI aktif, saya akan mengubahnya menjadi catatan data dan meminta persetujuan Anda.",
-  "chatPending": "{n} catatan menunggu",
-  "chatPendingReady": "AI aktif. Mau saya ubah {n} catatan yang menunggu menjadi catatan data?",
+  "chatPending": "{n, plural, =1{{n}} other{{n}}} catatan menunggu",
+  "chatPendingReady": "AI aktif. Mau saya ubah {n, plural, =1{{n}} other{{n}}} catatan yang menunggu menjadi catatan data?",
   "chatProcessNow": "Proses sekarang",
   "chatAdd": "Tambah",
   "chatPhoto": "Foto",
@@ -6533,10 +6623,10 @@
   "chatVoiceStart": "Dikte",
   "chatVoiceStop": "Berhenti mendengarkan",
   "chatSend": "Kirim",
-  "chatCandidates": "Saya menemukan {n} catatan. Akan saya simpan setelah Anda setuju:",
+  "chatCandidates": "Saya menemukan {n, plural, =1{{n}} other{{n}}} catatan. Akan saya simpan setelah Anda setuju:",
   "chatApprove": "Setujui",
   "chatFix": "Ubah",
-  "chatApplied": "{n} catatan disimpan.",
+  "chatApplied": "{n, plural, =1{{n}} other{{n}}} catatan disimpan.",
   "chatNothingApplied": "Tidak ada yang bisa disimpan. Tulisan Anda tetap ada; coba lagi.",
   "chatFixHint": "Ubah pesannya lalu kirim lagi.",
   "chatFixKeptPending": "Kolom sudah berisi teks; catatan Anda yang menunggu tetap disimpan.",
@@ -6577,7 +6667,7 @@
   "chatMedRow": "Rencana {kind}: {name} · {dose} · {freq}{timing} · mulai: hari ini",
   "chatMedExists": "{name} sudah ada di rencana Anda; tidak ditambahkan lagi.",
   "chatHabitFreqDaily": "setiap hari",
-  "chatHabitFreqWeekly": "{n} hari seminggu",
+  "chatHabitFreqWeekly": "{n, plural, =1{{n}} other{{n}}} hari seminggu",
   "chatHabitAddRow": "Kebiasaan baru: {name} · {freq}",
   "chatHabitExists": "Kebiasaan {name} sudah ada; tidak ditambahkan lagi.",
   "chatHabitDoneRow": "Kebiasaan selesai: {name}",

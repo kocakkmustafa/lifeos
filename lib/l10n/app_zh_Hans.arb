@@ -59,8 +59,12 @@
   },
   "@brainInsightsSummary": {
     "placeholders": {
-      "total": {},
-      "strong": {}
+      "total": {
+        "type": "int"
+      },
+      "strong": {
+        "type": "int"
+      }
     }
   },
   "@brainFilterAll": {
@@ -88,7 +92,9 @@
   "@brainInsightDetailStats": {
     "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
-      "n": {},
+      "n": {
+        "type": "int"
+      },
       "r": {}
     }
   },
@@ -106,12 +112,16 @@
   },
   "@todayCaptureSaved": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@captureSheetApply": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@financeDueLoggedSnack": {
@@ -142,7 +152,9 @@
   },
   "@brainAnswerGroundedCells": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@brainSettingsCellCountReadError": {
@@ -155,22 +167,30 @@
   },
   "@brainSettingsCellCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@brainSetupBuiltSnack": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@brainSetupResultSuccess": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@brainZReportResultProcessed": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@brainZReportNeedsConfirmation": {
@@ -180,12 +200,16 @@
   },
   "@brainCycleStepperDays": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "int"
+      }
     }
   },
   "@brainCycleLengthDaysValue": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@brainCycleSyncDialogBody": {
@@ -203,18 +227,24 @@
   },
   "@brainStreakRestart": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "@brainStreakDays": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@educationPomodoroSessionHeadline": {
     "placeholders": {
       "session": {},
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "@educationRoutineEditorStartTime": {
@@ -246,7 +276,9 @@
   },
   "@educationTrackerDetailBehindByMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "@educationTrackerDetailScore": {
@@ -307,7 +339,9 @@
   },
   "@healthActiveMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "@healthLowConfidenceWarning": {
@@ -351,7 +385,9 @@
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "percent": {}
     }
   },
@@ -382,7 +418,9 @@
   },
   "@homeMetricStreak": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "@homeMetricMinutesToday": {
@@ -393,7 +431,9 @@
   "@homeMetricTasks": {
     "placeholders": {
       "completed": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "@homeMetricAlignment": {
@@ -427,7 +467,9 @@
   },
   "@miscProgramDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "@miscProgramStartedSnack": {
@@ -450,7 +492,9 @@
   "@miscProgramDayDoneWithRoutines": {
     "placeholders": {
       "day": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@miscProgramDayDone": {
@@ -500,7 +544,9 @@
   },
   "@miscProgramDaysCompleted": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "@miscProgramWeeklyLetterBadge": {
@@ -510,12 +556,16 @@
   },
   "@miscZRaporuReportCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@miscZRaporuDataExtractedCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@miscPaywallRestoreFailed": {
@@ -535,7 +585,9 @@
   },
   "@settingsMemoryFactsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@settingsMemoryFilterAll": {
@@ -570,7 +622,9 @@
   },
   "@todayStreakDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "@todayMinutesShort": {
@@ -607,7 +661,9 @@
   "@todayWorkoutSetsCompleted": {
     "placeholders": {
       "done": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "@todayWorkoutSetLabel": {
@@ -617,7 +673,9 @@
   },
   "@todayWorkoutRepsLabel": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@authResetLinkSent": {
@@ -654,7 +712,9 @@
   },
   "@lifeQpWeeksLeft": {
     "placeholders": {
-      "weeks": {}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "@lifeQpPriority": {
@@ -687,7 +747,9 @@
   },
   "@lifeFreedomYearsSwr": {
     "placeholders": {
-      "years": {}
+      "years": {
+        "type": "int"
+      }
     }
   },
   "@lifeMeditationProgramStarted": {
@@ -702,7 +764,9 @@
   },
   "@lifeVisionReadQuote": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@lifeCenterTodayEntries": {
@@ -714,12 +778,16 @@
     "placeholders": {
       "value": {},
       "unit": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@logEditRecordsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@logEditValueLabel": {
@@ -730,26 +798,34 @@
   },
   "@onboardingItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@programsDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
       "completed": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "consistency": {},
       "missedSuffix": {}
     }
   },
   "@programsGraduationMissedSuffix": {
     "placeholders": {
-      "missedDays": {}
+      "missedDays": {
+        "type": "int"
+      }
     }
   },
   "@programsWeeklyLetterHigh": {
@@ -784,12 +860,16 @@
   "@routinesInsightTopRoutine": {
     "placeholders": {
       "name": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@routinesHealthSyncCompleted": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@routinesCompletedToday": {
@@ -799,7 +879,9 @@
   },
   "@routinesCountRegistered": {
     "placeholders": {
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "@routinesCountFromTemplate": {
@@ -847,17 +929,23 @@
   },
   "@templatesExpertDesignsTagline": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@templatesCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@templatesStepsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@templatesDomainTitle": {
@@ -867,7 +955,9 @@
   },
   "@templatesItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "@templatesCustomizeSoon": {
@@ -968,7 +1058,7 @@
   "@healthConnectStepsToday": {
     "placeholders": {
       "steps": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -989,7 +1079,7 @@
   "@chronicBloodworkSummary": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       },
       "date": {
         "type": "String"
@@ -2020,10 +2110,10 @@
   "rutinStringsInsightsStatActive": "进行中的例行事项",
   "rutinStringsInsightsStatLast30": "近 30 天",
   "rutinStringsInsightsStatTotal": "总计",
-  "rutinStringsInsightTop": "近 30 天你完成最多的例行事项：{name}（{n} 天）。",
+  "rutinStringsInsightTop": "近 30 天你完成最多的例行事项：{name}（{n, plural, =1{{n}} other{{n}}} 天）。",
   "rutinStringsInsightWeekday": "你完成得最好的星期：{day}。",
   "rutinStringsInsightsModulesTitle": "按领域",
-  "rutinStringsInsightsModuleValue": "完成 {count} 次 · {pct}",
+  "rutinStringsInsightsModuleValue": "完成 {count, plural, =1{{count}} other{{count}}} 次 · {pct}",
   "rutinStringsInsightsHealthTitle": "健康数据",
   "rutinStringsRoutineStreakCaption": "天连续记录",
   "rutinStringsRoutineLongest": "最长",
@@ -2046,13 +2136,13 @@
   "rutinStringsHeatmapLegendDone": "已完成",
   "rutinStringsHeatmapLegendSkipped": "已跳过",
   "rutinStringsHeatmapLegendNone": "无记录",
-  "rutinStringsHeatmapSummary": "近 12 周：完成 {done} 天，跳过 {skipped} 天。",
+  "rutinStringsHeatmapSummary": "近 12 周：完成 {done, plural, =1{{done}} other{{done}}} 天，跳过 {skipped, plural, =1{{skipped}} other{{skipped}}} 天。",
   "rutinStringsHeatmapStateDone": "已完成",
   "rutinStringsHeatmapStateSkipped": "已跳过",
   "rutinStringsHeatmapStateNone": "无记录",
   "rutinStringsWeeklyTitle": "每周完成情况",
   "rutinStringsWeeklyChartLabel": "每周完成天数：{list}",
-  "rutinStringsWeeklySummary": "12 周内共完成 {total} 天。最佳一周：{best} 天。",
+  "rutinStringsWeeklySummary": "12 周内共完成 {total, plural, =1{{total}} other{{total}}} 天。最佳一周：{best, plural, =1{{best}} other{{best}}} 天。",
   "rutinStringsWeeklyEmpty": "此期间没有已完成的天数。",
   "rutinStringsRoutineNotesTitle": "备注",
   "routinesSuggestFinanceWeeklyHeadline": "周日 20:00——每周回顾",
@@ -2124,7 +2214,7 @@
   "brainInsightsEmpty": "尚未发现模式。分析至少需要 14 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。",
   "brainInsightsEmptyCta": "从模板开始",
   "brainInsightActionCta": "将其设为例行事项",
-  "brainInsightsSummary": "发现了 {total} 个关联，其中 {strong} 个为强信号。你想查看哪一个？",
+  "brainInsightsSummary": "发现了 {total, plural, =1{{total}} other{{total}}} 个关联，其中 {strong, plural, =1{{strong}} other{{strong}}} 个为强信号。你想查看哪一个？",
   "brainFilterAll": "全部 · {count}",
   "brainFilterStrong": "强信号 · {count}",
   "brainNoStrongInFilter": "此筛选条件下没有强模式。",
@@ -2133,7 +2223,7 @@
   "brainInsightSentenceNegative": "“{a}”升高时，“{b}”往往下降。",
   "brainVerdictStrong": "强",
   "brainVerdictCandidate": "可能相关",
-  "brainInsightDetailStats": "基于 {n} 个共同记录日测量（r = {r}）。",
+  "brainInsightDetailStats": "基于 {n, plural, =1{{n}} other{{n}}} 个共同记录日测量（r = {r}）。",
   "brainInsightDetailRange": "时间范围：{start} – {end}",
   "brainInsightNotCausation": "这是相关性，而非因果关系——是值得观察的信号，不是诊断。",
   "brainInsightConfHigh": "置信度高",
@@ -2164,17 +2254,17 @@
   "periodSummarySourceAbsent": "未发生",
   "periodSummaryHiddenNote": "在记忆设置中已关闭类别的领域不会显示在这里。",
   "periodSummaryNearZero": "接近 0",
-  "brainInsightConfDays": "{n}天数据",
-  "brainInsightConfInsufficient": "数据不足（{n}天）——不作关系判断",
+  "brainInsightConfDays": "{n, plural, =1{{n}} other{{n}}}天数据",
+  "brainInsightConfInsufficient": "数据不足（{n, plural, =1{{n}} other{{n}}}天）——不作关系判断",
   "brainInsightConfNotCausationShort": "是关联，不是原因",
   "brainInsightSentenceLaggedPositive": "“{a}”较高的第二天，“{b}”往往也较高。",
   "brainInsightSentenceLaggedNegative": "“{a}”较高的第二天，“{b}”往往较低。",
   "brainInsightDetailInterval": "r 的 95% 区间：{low} 至 {high}。",
   "brainInsightDetailSplit": "“{a}”较高的日子（n={highDays}）：“{b}”平均 {highMean} · 较低的日子（n={lowDays}）：{lowMean}。",
   "brainInsightDetailSplitLagged": "“{a}”较高的日子之后（n={highDays}）：次日“{b}”平均 {highMean} · 较低的日子之后（n={lowDays}）：{lowMean}。",
-  "brainInsightSentenceLaterPositive": "“{a}”较高的那天过去 {days} 天后，“{b}”往往也较高。",
-  "brainInsightSentenceLaterNegative": "“{a}”较高的那天过去 {days} 天后，“{b}”往往较低。",
-  "brainInsightDetailSplitLater": "“{a}”较高的日子之后（n={highDays}）：{days}天后“{b}”平均 {highMean} · 较低的日子之后（n={lowDays}）：{lowMean}。",
+  "brainInsightSentenceLaterPositive": "“{a}”较高的那天过去 {days, plural, =1{{days}} other{{days}}} 天后，“{b}”往往也较高。",
+  "brainInsightSentenceLaterNegative": "“{a}”较高的那天过去 {days, plural, =1{{days}} other{{days}}} 天后，“{b}”往往较低。",
+  "brainInsightDetailSplitLater": "“{a}”较高的日子之后（n={highDays}）：{days, plural, =1{{days}} other{{days}}}天后“{b}”平均 {highMean} · 较低的日子之后（n={lowDays}）：{lowMean}。",
   "brainInsightPendingNote": "“{a}” × “{b}”：共同记录的天数还不够——还需要：{days}。",
   "appLockTitle": "LifeOS 已锁定",
   "appLockSubtitle": "解锁后继续。",
@@ -2220,14 +2310,14 @@
   "todayCaptureVoiceStart": "说说你的一天",
   "todayCaptureVoiceStop": "停止并插入文字",
   "todayCaptureVoiceUnavailable": "此设备或语言不支持语音输入。你可以改为输入文字。",
-  "todayCaptureSaved": "已保存 {count} 条记录",
+  "todayCaptureSaved": "已保存 {count, plural, =1{{count}} other{{count}}} 条记录",
   "captureSheetTitle": "以下是我理解的内容",
   "captureSheetUnknown": "未能理解，不会保存",
   "captureSheetUnknownLabel": "未能理解",
   "captureSheetLowConfidence": "请核对",
   "captureSheetEdit": "更正数值",
   "captureSheetEditInvalid": "此数值不适用于该记录类型。",
-  "captureSheetApply": "添加 {count} 条记录",
+  "captureSheetApply": "添加 {count, plural, =1{{count}} other{{count}}} 条记录",
   "captureSheetCancel": "取消",
   "captureTypeExpense": "支出",
   "captureTypeIncome": "收入",
@@ -2289,7 +2379,7 @@
   "brainAskFieldHint": "向你的大脑提问…",
   "brainAnswerNeedsModel": "AI 暂不可用。你保存的数据和本地模式仍然可用。",
   "brainAnswerRoleTag": "大脑",
-  "brainAnswerGroundedCells": "基于 {count} 个知识单元，仅使用你的数据。",
+  "brainAnswerGroundedCells": "基于 {count, plural, =1{{count}} other{{count}}} 个知识单元，仅使用你的数据。",
   "brainSettingsTopBar": "大脑设置",
   "brainSettingsSubtitle": "管理大脑可用性、本地存储及隐私选项。",
   "brainSettingsPrivacySection": "🔒 隐私",
@@ -2332,7 +2422,7 @@
   "brainCapabilityTranscribe": "语音转文字",
   "brainCapabilityVision": "图像理解",
   "brainSettingsCellCountEmpty": "大脑中尚无知识单元。可通过“大脑初始化”添加基础信息，或用“Z-Report”整理一天的记录。",
-  "brainSettingsCellCount": "你的大脑中有 {count} 个知识单元。",
+  "brainSettingsCellCount": "你的大脑中有 {count, plural, =1{{count}} other{{count}}} 个知识单元。",
   "brainSettingsDownloadFailed": "无法加载模型。请检查设备可用内存。新的模型下载需要网络连接、下载授权及已验证的 Hugging Face 凭据。你可以重试。",
   "brainSettingsResetDone": "你的大脑已重置。",
   "brainSettingsResetDialogBody": "大脑中的全部知识单元，包括健康资料、目标、已处理的日常记录及提取出的模式，都将被永久删除。",
@@ -2364,8 +2454,8 @@
   "brainSetupBuildButton": "构建我的大脑",
   "brainSetupSkipButton": "暂时跳过",
   "brainSetupNeedAtLeastOne": "请至少添加一项信息来构建大脑，例如健康状况、目标或“现在的我”。",
-  "brainSetupBuiltSnack": "已用 {count} 项信息构建你的大脑。",
-  "brainSetupResultSuccess": "已用 {count} 项信息构建你的大脑。现在可以仅根据你自己的数据来理解你的日常记录。",
+  "brainSetupBuiltSnack": "已用 {count, plural, =1{{count}} other{{count}}} 项信息构建你的大脑。",
+  "brainSetupResultSuccess": "已用 {count, plural, =1{{count}} other{{count}}} 项信息构建你的大脑。现在可以仅根据你自己的数据来理解你的日常记录。",
   "brainSetupResultEmpty": "未找到可添加到大脑的信息。如有需要，请填写字段后重试。",
   "brainSetupResultRoleTag": "大脑 · 已构建",
   "brainSetupDisclaimer": "你提供的信息保留在设备上。建议仅供参考，不构成诊断或投资建议。",
@@ -2391,7 +2481,7 @@
   "brainZReportProcessing": "大脑正在处理…",
   "brainZReportEmptyNote": "请先用几句话描述你的一天，或添加餐食照片，然后再处理。",
   "brainZReportNoMetrics": "尚未从此报告中提取到可衡量的数据。",
-  "brainZReportResultProcessed": "已将 {count} 项测量数据整理到大脑中。这一天已纳入跨领域模式分析。",
+  "brainZReportResultProcessed": "已将 {count, plural, =1{{count}} other{{count}}} 项测量数据整理到大脑中。这一天已纳入跨领域模式分析。",
   "brainZReportResultRoleTag": "大脑 · 已处理",
   "brainZReportNeedsConfirmation": "以下指标等待确认，可能存在重复计数：{metrics}。",
   "brainZReportTranscriptHint": "你今天做了什么？例如：“我喝了 2 升水，走了 8,000 步，晚上散步 30 分钟…”",
@@ -2413,7 +2503,7 @@
   "brainCycleClear": "清除",
   "brainCycleSaving": "保存中…",
   "brainCycleSave": "保存",
-  "brainCycleStepperDays": "{value} 天",
+  "brainCycleStepperDays": "{value, plural, =1{{value}} other{{value}}} 天",
   "brainCycleChange": "更改",
   "brainCycleTodaysPhase": "今天所处阶段",
   "saglikDetayStringsBloodLastTest": "最近一次检查 · {date}",
@@ -2441,7 +2531,7 @@
   "saglikDetayStringsProgramPaused": "已暂停",
   "brainCycleEdit": "编辑",
   "brainCycleLengthRow": "周期长度",
-  "brainCycleLengthDaysValue": "{count} 天",
+  "brainCycleLengthDaysValue": "{count, plural, =1{{count}} other{{count}}} 天",
   "brainCycleStatusRow": "状态",
   "brainCycleRegularityRegular": "规律",
   "brainCycleRegularityIrregular": "不规律",
@@ -2478,9 +2568,9 @@
   "brainMoodHistoryEntryValue": "{mood} · 精力 {energy}/5",
   "brainStreakCurrent": "当前连续记录",
   "brainStreakLongest": "最长连续记录",
-  "brainStreakRestart": "重新开始吧，你的最佳纪录是 {days} 天 💪",
+  "brainStreakRestart": "重新开始吧，你的最佳纪录是 {days, plural, =1{{days}} other{{days}}} 天 💪",
   "brainStreakOneDay": "1 天",
-  "brainStreakDays": "{count} 天",
+  "brainStreakDays": "{count, plural, =1{{count}} other{{count}}} 天",
   "brainStreakFreezeActive": "冻结保护已生效，连续记录受到保护",
   "brainStreakHeatmapEmpty": "尚无数据。完成第一天的记录吧。",
   "brainStreakLegendCompleted": "已完成",
@@ -2545,7 +2635,7 @@
   "educationHeroThisWeek": "本周",
   "educationHeroStudyLabel": "已学习",
   "educationPomodoroAppBar": "学习 · 番茄钟",
-  "educationPomodoroSessionHeadline": "第 {session} 次专注，还剩 {minutes} 分钟。",
+  "educationPomodoroSessionHeadline": "第 {session} 次专注，还剩 {minutes, plural, =1{{minutes}} other{{minutes}}} 分钟。",
   "educationPomodoroFocusMode": "专注模式",
   "educationPomodoroShortBreak": "短休息",
   "educationPomodoroLongBreak": "长休息",
@@ -2591,10 +2681,10 @@
   "saglikStringsSleepDetail": "睡眠详情",
   "saglikStringsWeek": "周",
   "saglikStringsMonth": "月",
-  "saglikStringsSleepAvgLabel": "近 {days} 晚 · 平均",
+  "saglikStringsSleepAvgLabel": "近 {days, plural, =1{{days}} other{{days}}} 晚 · 平均",
   "saglikStringsSleepBest": "最佳",
   "saglikStringsSleepShortest": "最短",
-  "saglikStringsSleepChartTitle": "近 {days} 晚",
+  "saglikStringsSleepChartTitle": "近 {days, plural, =1{{days}} other{{days}}} 晚",
   "saglikStringsSleepTarget7": "目标 7 小时",
   "saglikStringsLastNight": "昨晚",
   "saglikStringsSleepTotal": "睡眠时长",
@@ -2604,7 +2694,7 @@
   "saglikStringsSleepEfficiency": "睡眠效率",
   "saglikStringsSleepEmpty": "还没有睡眠记录。你可以在聊天中告诉我。",
   "saglikStringsSleepInsightBelow": "此期间你的平均睡眠比目标低 {pct}%。",
-  "saglikStringsSleepInsightMeets": "{nights} 个已记录夜晚的平均值达到或高于你的目标。",
+  "saglikStringsSleepInsightMeets": "{nights, plural, =1{{nights}} other{{nights}}} 个已记录夜晚的平均值达到或高于你的目标。",
   "saglikStringsHourUnit": "小时",
   "saglikStringsMinUnit": "分钟",
   "saglikStringsNoData": "暂无数据。",
@@ -2629,7 +2719,7 @@
   "educationTrackerDetailNotFound": "未找到测量。",
   "educationTrackerDetailCurrentProgress": "当前进度",
   "educationTrackerDetailThisWeek": "本周",
-  "educationTrackerDetailBehindByMinutes": "距离目标还差 {minutes} 分钟",
+  "educationTrackerDetailBehindByMinutes": "距离目标还差 {minutes, plural, =1{{minutes}} other{{minutes}}} 分钟",
   "educationTrackerDetailOnPlan": "符合计划",
   "educationTrackerDetailGoals": "目标",
   "educationTrackerDetailWeeklyGoal": "每周目标",
@@ -2904,7 +2994,7 @@
   "healthStringsAreaTimelineSub": "健康事件的时间流",
   "healthStringsAreaHealthAnalytics": "健康分析",
   "healthStringsAreaHealthAnalyticsSub": "趋势与详细分析",
-  "healthStringsSessionsValue": "{n} 次训练",
+  "healthStringsSessionsValue": "{n, plural, =1{{n}} other{{n}}} 次训练",
   "healthStringsActiveMedsValue": "{n} 种使用中",
   "healthStringsLoading": "加载中",
   "healthStringsLoadError": "无法加载数据。",
@@ -2946,7 +3036,7 @@
   "healthSparklineSoon": "迷你趋势图（即将推出）",
   "healthTrainingProgramHeader": "训练计划",
   "healthNoPlan": "暂无计划",
-  "healthActiveMinutes": "活动 {minutes} 分钟",
+  "healthActiveMinutes": "活动 {minutes, plural, =1{{minutes}} other{{minutes}}} 分钟",
   "healthBodyCompositionHeader": "身体成分",
   "healthNoDataYet": "暂无数据。",
   "healthStatWeight": "体重",
@@ -2973,7 +3063,7 @@
   "healthHowExcludedNoData": "{dim}：未纳入，数据尚不足",
   "healthHowStrain": "系统负荷调整：{delta}",
   "healthHowAutonomic": "恢复平衡调整：{delta}",
-  "healthHowDataQuality": "{total} 个领域中有 {active} 个数据充足 · 平均可信度 {percent}%",
+  "healthHowDataQuality": "{total, plural, =1{{total}} other{{total}}} 个领域中有 {active} 个数据充足 · 平均可信度 {percent}%",
   "healthFactors": "影响因素",
   "healthSuggestion": "建议",
   "healthMedicalDisclaimer": "仅供参考，不构成医疗建议。",
@@ -3028,7 +3118,7 @@
   "homeVehicleNoneAdded": "尚未添加车辆",
   "homeVehicleService": "保养 {date}",
   "homeMetricSleep": "睡眠 {hours}h",
-  "homeMetricStreak": "连续 {days} 天",
+  "homeMetricStreak": "连续 {days, plural, =1{{days}} other{{days}}} 天",
   "healthStringsTrainingSessions": "最近的训练",
   "healthStringsTrainingEmpty": "还没有训练记录。",
   "healthStringsBodyComposition": "身体成分",
@@ -3060,7 +3150,7 @@
   "healthStringsPssBody": "你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“我们来做 PSS-10”。这不是诊断或医学解读。",
   "healthStringsPssSafety": "如果你感到不堪重负或不安全，请在聊天中告诉我们，我们会显示求助选项。紧急情况下，请拨打当地紧急电话。",
   "homeMetricMinutesToday": "今天 {minutes} min",
-  "homeMetricTasks": "{completed}/{total} 项任务",
+  "homeMetricTasks": "{completed}/{total, plural, =1{{total}} other{{total}}} 项任务",
   "homeMetricAlignment": "目标一致度 {score}/10",
   "homeMetricHabits": "{count, plural, one{1 个习惯} other{{count} 个习惯}}",
   "lifeTopBarHome": "领域 · 生活",
@@ -3352,14 +3442,14 @@
   "miscProgramUnknown": "未知",
   "miscProgramsSectionLibrary": "资料库",
   "miscProgramDayCounter": "第 {currentDay} / {total} 天",
-  "miscProgramDurationDays": "{days} 天",
+  "miscProgramDurationDays": "{days, plural, =1{{days}} other{{days}}} 天",
   "miscProgramCtaActive": "进行中",
   "miscProgramStart": "开始计划",
   "miscProgramStartedSnack": "✓ 你已开始“{name}”计划",
   "miscProgramDetailTopBarLabel": "计划",
   "miscProgramDayProgressPill": "第 {currentDay} 天 · {completed}/{total}",
   "miscProgramResumedSnack": "已继续“{name}”",
-  "miscProgramDayDoneWithRoutines": "✓ 第 {day} 天已完成 · 新增 {count} 项例行事项",
+  "miscProgramDayDoneWithRoutines": "✓ 第 {day} 天已完成 · 新增 {count, plural, =1{{count}} other{{count}}} 项例行事项",
   "miscProgramDayDone": "✓ 第 {day} 天已完成",
   "miscProgramRestartedSnack": "已重新开始“{name}”",
   "miscProgramStartedSnackDetail": "✓ 你已开始“{name}”计划",
@@ -3381,13 +3471,13 @@
   "miscProgramTodayDone": "今天已完成 ✓",
   "miscProgramCompleteToday": "完成今天的事项",
   "miscProgramFinishedBadge": "已完成",
-  "miscProgramDaysCompleted": "已完成 {days} 天 🎉",
+  "miscProgramDaysCompleted": "已完成 {days, plural, =1{{days}} other{{days}}} 天 🎉",
   "miscProgramCreateOwnRoutine": "在智能构建器中创建自己的例行事项",
   "miscProgramRestartButton": "重新开始计划",
   "miscProgramWeeklyLetterBadge": "第 {week} 周 · 给你的信",
   "miscProgramLetterPreparing": "正在准备给你的信…",
   "miscZRaporuTopBarLabel": "生活 · Z-Report",
-  "miscZRaporuReportCount": "{count} 份报告",
+  "miscZRaporuReportCount": "{count, plural, =1{{count}} other{{count}}} 份报告",
   "miscZRaporuTitle": "每日 Z-Report",
   "miscZRaporuSubtitle": "用 5 分钟总结你的一天",
   "miscZRaporuMicroTip": "让每日 Z-Report 更连贯！最近 7 天你已提交 4 份报告。",
@@ -3402,7 +3492,7 @@
   "miscZRaporuSubmit": "提交我的报告",
   "miscZRaporuExtractedData": "已提取数据",
   "miscZRaporuPreviousReports": "以往报告",
-  "miscZRaporuDataExtractedCount": "已提取 {count} 项数据",
+  "miscZRaporuDataExtractedCount": "已提取 {count, plural, =1{{count}} other{{count}}} 项数据",
   "miscZRaporuEnterTextOrRecord": "请输入文本或录音",
   "miscZRaporuProcessing": "正在处理报告…",
   "miscPaywallDisclaimerHeader": "说明",
@@ -3773,14 +3863,14 @@
   "settingsSyncHeldDialogTitle": "暂缓的记录",
   "settingsSyncHeldDialogBody": "此设备离线超过 30 天，因此服务器上已不存在的部分记录没有上传——可能已在其他设备上被删除。重新同步会先在此设备保存备份，再从服务器加载完整状态（以服务器为准，已删除的记录保持删除），并重新发送你尚未发送的更改。对在别处已删除记录的更改会被丢弃。",
   "settingsSyncResyncAction": "重新同步",
-  "settingsSyncResyncDone": "重新同步完成：已重新发送 {requeued} 项更改，因记录在别处已删除而丢弃 {discarded} 项。备份保留在此设备上。",
+  "settingsSyncResyncDone": "重新同步完成：已重新发送 {requeued, plural, =1{{requeued}} other{{requeued}}} 项更改，因记录在别处已删除而丢弃 {discarded, plural, =1{{discarded}} other{{discarded}}} 项。备份保留在此设备上。",
   "syncBackupsTitle": "同步备份",
   "syncBackupsIntro": "每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。",
   "syncBackupsEmpty": "暂无备份。首次重新同步时会出现在这里。",
-  "syncBackupsRunTitle": "{when} · {count} 条记录",
+  "syncBackupsRunTitle": "{when} · {count, plural, =1{{count}} other{{count}}} 条记录",
   "syncBackupsMore": "另有 {count} 条",
   "syncBackupsRestoreAction": "恢复",
-  "syncBackupsRestored": "已恢复 {restored} 条记录，跳过 {skipped} 条（已永久删除或缺少其测量）。",
+  "syncBackupsRestored": "已恢复 {restored, plural, =1{{restored}} other{{restored}}} 条记录，跳过 {skipped, plural, =1{{skipped}} other{{skipped}}} 条（已永久删除或缺少其测量）。",
   "syncBackupsConfirmBody": "恢复会覆盖这些记录在此设备上的当前版本，同步后也会覆盖你其他设备上的版本。要继续吗？",
   "settingsSyncBackupsRowTitle": "同步备份",
   "settingsSyncBackupsRowSub": "重新同步前保存的记录",
@@ -3858,7 +3948,7 @@
   "settingsDomainCalendar": "日历",
   "settingsDomainEducation": "学习",
   "settingsMemoryHero": "AI 记住的信息。",
-  "settingsMemoryFactsCount": "已保存 {count} 条信息",
+  "settingsMemoryFactsCount": "已保存 {count, plural, =1{{count}} other{{count}}} 条信息",
   "settingsMemoryComposerHint": "添加新信息…",
   "settingsMemorySaveUnconfirmed": "无法确认保存是否成功。你的输入仍然保留。",
   "settingsMemoryDeleteUnconfirmed": "无法确认删除是否成功。",
@@ -3889,11 +3979,11 @@
   "mentorAskHelper": "回答只来自你确认过的记录，并在下方注明来源。可离线使用。",
   "mentorAskHint": "例如：我最近睡得怎么样？",
   "mentorAskButton": "提问",
-  "mentorAnswerMetric": "{label}：最近 7 天平均 {recent}（{recentDays} 天），之前 30 天为 {baseline}（{baselineDays} 天）。",
-  "mentorAnswerMetricRecentOnly": "{label}：最近 7 天平均 {recent}（{recentDays} 天）；没有更早的数据可比较。",
-  "mentorAnswerMetricBaselineOnly": "{label}：最近 7 天没有记录；之前 30 天平均 {baseline}（{baselineDays} 天）。",
+  "mentorAnswerMetric": "{label}：最近 7 天平均 {recent}（{recentDays, plural, =1{{recentDays}} other{{recentDays}}} 天），之前 30 天为 {baseline}（{baselineDays, plural, =1{{baselineDays}} other{{baselineDays}}} 天）。",
+  "mentorAnswerMetricRecentOnly": "{label}：最近 7 天平均 {recent}（{recentDays, plural, =1{{recentDays}} other{{recentDays}}} 天）；没有更早的数据可比较。",
+  "mentorAnswerMetricBaselineOnly": "{label}：最近 7 天没有记录；之前 30 天平均 {baseline}（{baselineDays, plural, =1{{baselineDays}} other{{baselineDays}}} 天）。",
   "mentorAnswerMetricStale": "{label}：最近 37 天没有记录。",
-  "mentorAnswerSource": "来源：你 {days} 天的记录。规律不等于原因。",
+  "mentorAnswerSource": "来源：你 {days, plural, =1{{days}} other{{days}}} 天的记录。规律不等于原因。",
   "mentorAnswerNotUnderstood": "无法把这个问题对应到你的记录。你有记录的项目：{list}。",
   "mentorAnswerNoRecords": "还没有可用于回答的记录。",
   "peopleSuggestLabel": "关联到人物卡片（可选）",
@@ -3974,7 +4064,7 @@
   "todayGreetingAfternoon": "下午好",
   "todayGreetingEvening": "晚上好",
   "todayGreetingNight": "晚安",
-  "todayStreakDays": "{days} 天",
+  "todayStreakDays": "{days, plural, =1{{days}} other{{days}}} 天",
   "todaySectionQuickAdd": "快速添加",
   "todayQuickChipWeight": "+ 体重",
   "todayQuickChipMeal": "+ 餐食",
@@ -4014,7 +4104,7 @@
   "todayWeekdayShortSun": "周日",
   "todayTabToday": "今天",
   "todayTabAreas": "发现",
-  "discoverAreaCount": "{count} 个领域",
+  "discoverAreaCount": "{count, plural, =1{{count}} other{{count}}} 个领域",
   "discoverAskInChat": "在聊天中提问",
   "discoverNotMedical": "这不是医疗建议。",
   "discoverNotInvestment": "这不是投资建议。",
@@ -4088,9 +4178,9 @@
   "todaySaveButtonAlt": "保存",
   "todayWorkoutTitle": "锻炼",
   "todayWorkoutRestDay": "休息日，无训练。",
-  "todayWorkoutSetsCompleted": "已完成 {done}/{total} 组",
+  "todayWorkoutSetsCompleted": "已完成 {done}/{total, plural, =1{{total}} other{{total}}} 组",
   "todayWorkoutSetLabel": "第 {number} 组",
-  "todayWorkoutRepsLabel": "{count} 次",
+  "todayWorkoutRepsLabel": "{count, plural, =1{{count}} other{{count}}} 次",
   "todayStretchTitle": "拉伸与活动度",
   "todayLifestyleTitle": "生活方式日记",
   "todayLifestyleCaffeine": "咖啡因",
@@ -4114,33 +4204,33 @@
   "financeBudgetOverLimit": "{percent}% · 已超出限额",
   "lifeDashboardGoalsStreak": "{habitCount, plural, one{1 个习惯进行中 · 连续 {streak} 天有记录} other{{habitCount} 个习惯进行中 · 连续 {streak} 天有记录}}",
   "lifeHabitsTodayCompleted": "今天已完成 {completed}/{total}",
-  "lifeQpWeeksLeft": "还剩 {weeks} 周",
+  "lifeQpWeeksLeft": "还剩 {weeks, plural, =1{{weeks}} other{{weeks}}} 周",
   "lifeQpPriority": "优先级 {priority}",
   "lifeQpDeleteGoalConfirm": "确定要删除目标“{title}”吗？",
   "lifeBreathingRhythmCycle": "{rhythm} · 第 {cycle}/{total} 轮",
   "lifeBreathingCyclesHeartbeat": "第 {cycle}/{total} 轮",
   "lifeFreedomAgeQuote": "“按照目前的进度，即每季度定投、储蓄率 38%，你将在 {age} 岁实现财务自由。”",
-  "lifeFreedomYearsSwr": "{years} 年后 · 4% 安全提取率",
+  "lifeFreedomYearsSwr": "{years, plural, =1{{years}} other{{years}}} 年后 · 4% 安全提取率",
   "lifeMeditationProgramStarted": "已开始 {title} 计划",
   "lifeProjectTitle": "生活 · {title}",
-  "lifeVisionReadQuote": "“你于 2025 年 12 月写下它，并在过去 4 个月里读了 3 次。仍有 {count} 个段落未改动。”",
+  "lifeVisionReadQuote": "“你于 2025 年 12 月写下它，并在过去 4 个月里读了 3 次。仍有 {count, plural, =1{{count}} other{{count}}} 个段落未改动。”",
   "lifeCenterTodayEntries": "今日记录（{count}）",
-  "logEditValueUnitRecords": "{value} {unit} • {count} 条记录",
-  "logEditRecordsCount": "{count} 条记录",
+  "logEditValueUnitRecords": "{value} {unit} • {count, plural, =1{{count}} other{{count}}} 条记录",
+  "logEditRecordsCount": "{count, plural, =1{{count}} other{{count}}} 条记录",
   "logEditValueLabel": "数值：{value} {unit}",
-  "onboardingItemsCount": "{count} 项",
-  "programsDurationDays": "{days} 天",
-  "programsGraduationSummary": "你的“{programName}”旅程已完成。你完成了 {completed}/{total} 天（坚持程度 {consistency}%）{missedSuffix}。",
-  "programsGraduationMissedSuffix": " · 你漏了 {missedDays} 天",
+  "onboardingItemsCount": "{count, plural, =1{{count}} other{{count}}} 项",
+  "programsDurationDays": "{days, plural, =1{{days}} other{{days}}} 天",
+  "programsGraduationSummary": "你的“{programName}”旅程已完成。你完成了 {completed}/{total, plural, =1{{total}} other{{total}}} 天（坚持程度 {consistency}%）{missedSuffix}。",
+  "programsGraduationMissedSuffix": " · 你漏了 {missedDays, plural, =1{{missedDays}} other{{missedDays}}} 天",
   "programsWeeklyLetterHigh": "第 {week} 周结束了，你几乎每天都完成了（{days}/7）。你正在适应“{program}”的节奏，别忘了这件事以前有多难。上周可能还觉得遥远，现在正在变成习惯。这样的节奏很棒。",
   "programsWeeklyLetterMid": "第 {week} 周，你在 {days}/7 天迈出了这一步。身心正在适应，你已超过一半，这是可持续的频率。那些顺利坚持的日子有什么共同点？下周试着保留那样的环境。",
   "programsWeeklyLetterLow": "第 {week} 周完成了 {days}/7 天。这并不少，总比零好。别因漏掉几天而责备自己，原因不是懒惰，而是缺少触发提示或难度过高。把一步缩小，例如用 3 分钟代替 10 分钟，下周重新开始。",
   "programsWeeklyLetterZero": "第 {week} 周结束了。目前还没养成习惯，没关系。大多数人开始时都会跌倒、站起来，再试一次。计划不会催你，随时可以从第 1 天开始。这周缺少什么？调整好再回来。",
   "routinesEveryDayAt": "每天 {time}",
-  "routinesInsightTopRoutine": "{name} · 最近 30 天完成 {count} 次",
-  "routinesHealthSyncCompleted": "✓ 已根据健康数据完成 {count} 项例行事项。",
+  "routinesInsightTopRoutine": "{name} · 最近 30 天完成 {count, plural, =1{{count}} other{{count}}} 次",
+  "routinesHealthSyncCompleted": "✓ 已根据健康数据完成 {count, plural, =1{{count}} other{{count}}} 项例行事项。",
   "routinesCompletedToday": "✓ 今天已完成“{name}”",
-  "routinesCountRegistered": "已保存 {total} 项例行事项",
+  "routinesCountRegistered": "已保存 {total, plural, =1{{total}} other{{total}}} 项例行事项",
   "routinesCountFromTemplate": "{base} · 来自模板或从零创建",
   "routinesCountShown": "{base} · 显示 {shown} 项",
   "routinesDeleteConfirm": "“{name}”将被删除，此操作无法撤销。",
@@ -4149,11 +4239,11 @@
   "routinesCreatedSnack": "✓ 已创建例行事项“{name}”",
   "routinesEndDate": "结束日期：{year}-{month}-{day}",
   "routinesValueCheckInTarget": "目标：{target} · 你今天完成了多少？",
-  "templatesExpertDesignsTagline": "{count} 个专业设计 · 选择 → 自定义 → 使用",
-  "templatesCount": "{count} 个模板",
-  "templatesStepsCount": "{count} 个步骤",
+  "templatesExpertDesignsTagline": "{count, plural, =1{{count}} other{{count}}} 个专业设计 · 选择 → 自定义 → 使用",
+  "templatesCount": "{count, plural, =1{{count}} other{{count}}} 个模板",
+  "templatesStepsCount": "{count, plural, =1{{count}} other{{count}}} 个步骤",
   "templatesDomainTitle": "{domain} · 模板",
-  "templatesItemsCount": "{count} 项",
+  "templatesItemsCount": "{count, plural, =1{{count}} other{{count}}} 项",
   "templatesCustomizeSoon": "“{title}”的自定义功能即将推出",
   "templatesNoResults": "未找到“{query}”的结果",
   "authErrorEmailPasswordRequired": "“请填写邮箱和密码。”",
@@ -4658,7 +4748,7 @@
   "healthConnectAppleReadAccessHint": "请在 Apple Health 中管理读取权限。LifeOS 无法检查你允许了哪些数据类型。",
   "healthConnectSyncNow": "立即同步",
   "healthConnectSyncing": "正在同步…",
-  "healthConnectStepsToday": "今天 {steps} 步",
+  "healthConnectStepsToday": "今天 {steps, plural, =1{{steps}} other{{steps}}} 步",
   "healthConnectDenied": "需要权限，请在设置中启用健康数据访问。",
   "healthPhoneEnough": "没有可穿戴设备？LifeOS 仅使用手机也能完整运行。",
   "privacyHook2": "在一处追踪健康、习惯和例行事项。健康数据访问与云同步均为可选，功能可用性取决于设备和权限。",
@@ -4688,7 +4778,7 @@
   "chronicEmptyMeds": "尚无正在使用的药物，点按添加。",
   "chronicMeasurementsLast": "最近测量：{date}",
   "chronicEmptyMeasurements": "尚无测量记录，点按添加。",
-  "chronicBloodworkSummary": "已记录 {count} 组检查 · 最近：{date}",
+  "chronicBloodworkSummary": "已记录 {count, plural, =1{{count}} other{{count}}} 组检查 · 最近：{date}",
   "chronicEmptyBloodwork": "尚无血液检查记录，点按添加第一组检查。",
   "healthChronicRowTitle": "慢性病追踪",
   "healthChronicRowSub": "在一处追踪药物、测量和血液检查",
@@ -4740,7 +4830,7 @@
   "healthTrainingTypeHiit": "HIIT",
   "healthTrainingTypeMobility": "活动度",
   "healthTrainingTypeOther": "其他",
-  "healthTrainingSessionsCount": "{count} 次训练 · {minutes} 分钟",
+  "healthTrainingSessionsCount": "{count, plural, =1{{count}} other{{count}}} 次训练 · {minutes} 分钟",
   "healthBodyCompAllMeasurements": "全部测量",
   "healthBodyCompLatest": "最近：{date}",
   "healthStatWaist": "腰围",
@@ -4753,7 +4843,7 @@
   "weeklyMetricFocus": "专注时间",
   "monthlySummarySection": "月度摘要",
   "weeklyMetricHabits": "习惯",
-  "weeklyValueCompletions": "完成 {count} 次",
+  "weeklyValueCompletions": "完成 {count, plural, =1{{count}} other{{count}}} 次",
   "weeklyMetricRoutines": "例行事项完成情况",
   "weeklyMetricAlignment": "目标一致度",
   "weeklyMetricJournal": "日记条目",
@@ -4872,7 +4962,7 @@
   "quickAddEmptyMessage": "将分类置顶以使用快速添加。",
   "quickAddAddAllFilled": "添加全部已填项",
   "quickAddNothingToAdd": "没有可添加内容",
-  "quickAddAddedEntries": "已添加 {count} 条记录",
+  "quickAddAddedEntries": "已添加 {count, plural, =1{{count}} other{{count}}} 条记录",
   "quickAddInvalidNumber": "无效数字",
   "quickAddNoteTooltip": "备注",
   "quickAddDone": "完成",
@@ -4923,7 +5013,7 @@
   "healthNutritionCarbsG": "碳水化合物（g）",
   "healthNutritionFatsG": "脂肪（g）",
   "healthNutritionMealsPerDay": "每日餐数",
-  "healthNutritionMealsCount": "{count} 餐",
+  "healthNutritionMealsCount": "{count, plural, =1{{count}} other{{count}}} 餐",
   "healthNutritionNotes": "备注",
   "healthNutritionActive": "进行中",
   "healthNutritionCancel": "取消",
@@ -4988,16 +5078,16 @@
   "healthStressPss10LatestScore": "最近评分：{score}/40",
   "healthStressPss10Completed": "完成时间：{date}",
   "healthStressDailyLogTitle": "每日压力记录",
-  "healthStressDailySummary": "本周：{count} 条记录，{average}",
+  "healthStressDailySummary": "本周：{count, plural, =1{{count}} other{{count}}} 条记录，{average}",
   "healthStressDailyHint": "每日快速输入（0–10）。PSS-10 不可用时使用。",
   "healthStressLogToday": "记录今天的压力",
   "healthStressBreathworkTitle": "呼吸练习与冥想",
-  "healthStressBreathworkSessions": "本周 {count} 次",
+  "healthStressBreathworkSessions": "本周 {count, plural, =1{{count}} other{{count}}} 次",
   "healthStressBreathworkNote": "行为修正项：最多为压力评分增加 +5 分（上限）",
   "healthStressMoodTitle": "心情与认知",
   "healthStressMoodEmpty": "本时段暂无心情条目。可在“今天”屏幕记录心情。",
   "healthStressMoodSummaryTitle": "心情摘要",
-  "healthStressMoodCount": "本时段 {count} 条心情记录",
+  "healthStressMoodCount": "本时段 {count, plural, =1{{count}} other{{count}}} 条心情记录",
   "healthStressCorrelationTitle": "相关性洞察",
   "healthStressCorrelationEmpty": "数据充足时，这里会显示压力、睡眠与 HRV 之间的相关性。",
   "healthStressCorrelationNote": "相关性不代表因果关系，这些仅是观察到的模式。",
@@ -5132,7 +5222,7 @@
   "archiveDialogDeletePermanently": "永久删除",
   "archiveDeleteOneTitle": "永久删除“{title}”？",
   "archiveDeleteOneBody": "此操作无法撤销。此测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。",
-  "archiveDeleteManyTitle": "永久删除 {count} 个分类？",
+  "archiveDeleteManyTitle": "永久删除 {count, plural, =1{{count}} other{{count}}} 个分类？",
   "archiveDeleteManyBody": "此操作无法撤销。这些测量及其条目和计划将被删除。云端删除需要网络连接，确认前会保持待处理状态。",
   "archiveRemotePending": "云端删除尚未确认，请连接网络并重试。",
   "archiveDeletedLocally": "已从此设备删除，云端删除待处理。",
@@ -5140,10 +5230,10 @@
   "archiveSelectionChanged": "归档内容已更改，请检查选择后重试。",
   "archiveSnackRestored": "已恢复",
   "archiveSnackDeleted": "已永久删除",
-  "archiveSnackDeletedMany": "已永久删除 {count} 个分类",
+  "archiveSnackDeletedMany": "已永久删除 {count, plural, =1{{count}} other{{count}}} 个分类",
   "archiveDateToday": "今天",
   "archiveDateYesterday": "昨天",
-  "archiveDateDaysAgo": "{count} 天前",
+  "archiveDateDaysAgo": "{count, plural, =1{{count}} other{{count}}} 天前",
   "archiveDateOn": "{year}/{month}/{day}",
   "exportTitle": "导出",
   "exportSectionFormat": "格式",
@@ -5155,7 +5245,7 @@
   "exportFieldCategory": "分类",
   "exportIncludeArchived": "包含已归档分类",
   "exportRangeCustom": "自定义",
-  "exportPreviewWillExport": "将导出：{count} 条记录",
+  "exportPreviewWillExport": "将导出：{count, plural, =1{{count}} other{{count}}} 条记录",
   "exportPreviewSkipped": "已跳过无效项：{count}",
   "exportPreviewRange": "范围：{start} → {end}",
   "exportPreviewCategory": "分类：{label}",
@@ -5229,11 +5319,11 @@
   "monthlyWeekdaySat": "周六",
   "monthlyWeekdaySun": "周日",
   "monthlyDayDone": "已完成：{done}/{total}",
-  "templatesMetaMarkerCount": "{count} 项指标",
+  "templatesMetaMarkerCount": "{count, plural, =1{{count}} other{{count}}} 项指标",
   "templatesMetaMinutes": "{minutes} 分钟",
-  "templatesMetaHours": "{hours} 小时",
-  "templatesMetaWeeks": "{weeks} 周",
-  "templatesMetaDaysPerWeek": "每周 {days} 天",
+  "templatesMetaHours": "{hours, plural, =1{{hours}} other{{hours}}} 小时",
+  "templatesMetaWeeks": "{weeks, plural, =1{{weeks}} other{{weeks}}} 周",
+  "templatesMetaDaysPerWeek": "每周 {days, plural, =1{{days}} other{{days}}} 天",
   "templatesMetaFastCycle": "快速周期",
   "templatesMetaSustainable": "可持续",
   "templatesMetaLowCarbGrams": "碳水少于 100 g",
@@ -5324,9 +5414,9 @@
   "financeGoalsEmptyTitle": "你尚未添加目标。",
   "financeGoalsEmptyBody": "设定储蓄目标，我们会追踪进度和预计完成时间。",
   "financeGoalsAddButton": "添加目标",
-  "financeGoalsActiveAverage": "{count} 个进行中的目标 · 平均",
+  "financeGoalsActiveAverage": "{count, plural, =1{{count}} other{{count}}} 个进行中的目标 · 平均",
   "financeGoalsEtaCompleted": "已完成",
-  "financeGoalsEtaMonths": "约 {months} 个月 · 每月 {amount}",
+  "financeGoalsEtaMonths": "约 {months, plural, =1{{months}} other{{months}}} 个月 · 每月 {amount}",
   "financeGoalsEtaNoContribution": "未设置每月投入",
   "financeGoalsFormAddTitle": "添加目标",
   "financeGoalsFormEditTitle": "编辑目标",
@@ -5337,7 +5427,7 @@
   "financeSubsEmptyTitle": "你尚未添加订阅。",
   "financeSubsEmptyBody": "添加有效订阅，在一处查看每月总费用。",
   "financeSubsAddSubscriptionButton": "添加订阅",
-  "financeSubsActiveCount": "{count} 项有效订阅",
+  "financeSubsActiveCount": "{count, plural, =1{{count}} other{{count}}} 项有效订阅",
   "financeSubsPerMonth": "/ 月",
   "financeSubsPerYear": "/ 年",
   "financeSubsFormAddTitle": "添加订阅",
@@ -5365,7 +5455,7 @@
   "aiJournalStatusApplying": "正在应用…",
   "aiJournalStatusCancelled": "已取消。",
   "aiJournalNothingApplied": "未能保存任何内容，你的文本仍在。请重试或手动记录。",
-  "aiJournalStatusApplied": "已应用 {count} 项操作",
+  "aiJournalStatusApplied": "已应用 {count, plural, =1{{count}} other{{count}}} 项操作",
   "aiJournalCloudDisabled": "AI 未启用。文本已保留，仍可手动记录。",
   "healthNoTrainingYet": "尚未记录训练。使用添加按钮记录首次训练。",
   "healthNoBodyDataYet": "暂无身体成分数据。",
@@ -5482,8 +5572,8 @@
   "brainCyclePhaseOvulation": "排卵期",
   "brainCyclePhaseLuteal": "黄体期",
   "onboardingRecoAddFailed": "无法添加，请重试。",
-  "onboardingRecoAddedWithProgram": "✓ 已添加 {count} 项例行事项和 1 个计划",
-  "onboardingRecoAddedRoutinesOnly": "✓ 已添加 {count} 项例行事项",
+  "onboardingRecoAddedWithProgram": "✓ 已添加 {count, plural, =1{{count}} other{{count}}} 项例行事项和 1 个计划",
+  "onboardingRecoAddedRoutinesOnly": "✓ 已添加 {count, plural, =1{{count}} other{{count}}} 项例行事项",
   "onboardingRecoProgramSleepReset7": "7 天睡眠重启",
   "onboardingRecoProgramMorningReset21": "21 天晨间重启",
   "onboardingRecoProgramHabit66": "66 天新习惯",
@@ -5853,7 +5943,7 @@
   "importColumnNone": "无",
   "importColumnGeneric": "第 {index} 列",
   "importPreviewButton": "预览",
-  "importPreviewCounts": "已读取 {read} 行 · {errors} 个错误",
+  "importPreviewCounts": "已读取 {read, plural, =1{{read}} other{{read}}} 行 · {errors, plural, =1{{errors}} other{{errors}}} 个错误",
   "importErrorLine": "第 {line} 行：{reason}",
   "importReasonBadDate": "无法读取日期",
   "importReasonBadNumber": "无法读取数字",
@@ -5881,7 +5971,7 @@
   "importDecisionNoTarget": "无目标",
   "importApplyCta": "导入",
   "importResultTitle": "导入完成",
-  "importResultSummary": "已写入 {written} 行 · 跳过 {duplicates} 行重复项 · 跳过 {noTarget} 行无目标项",
+  "importResultSummary": "已写入 {written, plural, =1{{written}} other{{written}}} 行 · 跳过 {duplicates, plural, =1{{duplicates}} other{{duplicates}}} 行重复项 · 跳过 {noTarget, plural, =1{{noTarget}} other{{noTarget}}} 行无目标项",
   "importResultByKind": "已写入 {parts}",
   "importKindFinanceExpense": "支出",
   "importKindFinanceIncome": "收入条目",
@@ -6076,7 +6166,7 @@
   "mcpCategoriesLabel": "类别",
   "mcpCategoryOffHint": "已在导师记忆中关闭",
   "mcpDurationLabel": "时长",
-  "mcpDurationDays": "{days} 天",
+  "mcpDurationDays": "{days, plural, =1{{days}} other{{days}}} 天",
   "mcpCreate": "创建连接",
   "mcpNoCategory": "请至少选择一个类别。",
   "mcpTokenOnceTitle": "现在复制你的令牌",
@@ -6091,7 +6181,7 @@
   "mcpRevoke": "撤销",
   "mcpAccessLog": "访问日志",
   "mcpAccessLogEmpty": "暂无访问。",
-  "mcpAccessEntry": "{tool} · {category} · {count} 项",
+  "mcpAccessEntry": "{tool} · {category} · {count, plural, =1{{count}} other{{count}}} 项",
   "mcpUnavailable": "连接服务器尚未就绪。",
   "mcpApproveTitle": "访问请求",
   "mcpApproveWho": "{client} 请求读取你的记录摘要。回复将发送到 {host}。",
@@ -6144,7 +6234,7 @@
   "dataPlaceSpeechService": "手机的语音识别服务（可能在线处理你的语音）",
   "dataPlaceAiProviderUnnamed": "在线 AI 提供方，每次发送前会告知名称",
   "mcpConsentNeeded": "外部 AI 访问已关闭，因此没有发送任何内容。请先在“权限”中开启。",
-  "aiShareHistoryNote": "本次对话最近的 {count} 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。",
+  "aiShareHistoryNote": "本次对话最近的 {count, plural, =1{{count, plural, =1{{count}} other{{count}}}} other{{count}}} 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。",
   "aiAnswerConversationOnly": "仅根据本次对话回答，未分享已保存的记录。",
   "brainChatNew": "新对话",
   "brainChatDeviceOnly": "本次对话仅保存在此设备的内存中，不会被存储或同步。",
@@ -6220,7 +6310,7 @@
   "nehirAxisFuture": "即将到来",
   "nehirAxisDayEnd": "日终",
   "nehirAxisTimed": "定时",
-  "nehirTomorrowRows": "明天 · {n} 项",
+  "nehirTomorrowRows": "明天 · {n, plural, =1{{n}} other{{n}}} 项",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -6377,13 +6467,13 @@
   "lifeStringsTasksName": "每日任务",
   "lifeStringsWaterName": "饮水",
   "lifeStringsCaloriesIn": "摄入热量",
-  "lifeStringsTasksValue": "{done} / {total} 项任务",
+  "lifeStringsTasksValue": "{done} / {total, plural, =1{{total}} other{{total}}} 项任务",
   "lifeStringsRoutines": "例行事项",
   "lifeStringsRoutinesDone": "已完成 {done} / {total}",
   "lifeStringsRoutinesEmpty": "暂无例行事项。",
   "lifeStringsTasksTitle": "今日任务",
   "lifeStringsDiscover": "发现",
-  "lifeStringsAreaCount": "{n} 个领域",
+  "lifeStringsAreaCount": "{n, plural, =1{{n}} other{{n}}} 个领域",
   "lifeStringsInsights": "洞察",
   "lifeStringsPatternsTag": "规律",
   "lifeStringsInsightTag": "洞察",
@@ -6426,7 +6516,7 @@
   "benStringsLogsEntriesSection": "条目",
   "yasamStringsGratitudeScreenTitle": "感恩日记",
   "yasamStringsGratitudeWeekLabel": "近 7 天",
-  "yasamStringsGratitudeNoteCount": "{n} 条笔记",
+  "yasamStringsGratitudeNoteCount": "{n, plural, =1{{n}} other{{n}}} 条笔记",
   "yasamStringsGratitudeYesterday": "昨天",
   "yasamStringsGratitudeEmpty": "还没有感恩笔记。",
   "yasamStringsMeditationScreenTitle": "冥想",
@@ -6515,8 +6605,8 @@
   "chatHintAiOff": "先写下，稍后处理",
   "chatAiOffTitle": "AI 目前已关闭",
   "chatAiOffBody": "我已把你写的内容保存为笔记。AI 开启后，我会把它转成记录并请你确认。",
-  "chatPending": "待处理笔记 {n} 条",
-  "chatPendingReady": "AI 已开启。要把你的 {n} 条待处理笔记转成记录吗？",
+  "chatPending": "待处理笔记 {n, plural, =1{{n}} other{{n}}} 条",
+  "chatPendingReady": "AI 已开启。要把你的 {n, plural, =1{{n}} other{{n}}} 条待处理笔记转成记录吗？",
   "chatProcessNow": "立即处理",
   "chatAdd": "添加",
   "chatPhoto": "照片",
@@ -6533,10 +6623,10 @@
   "chatVoiceStart": "语音输入",
   "chatVoiceStop": "停止聆听",
   "chatSend": "发送",
-  "chatCandidates": "我找到了 {n} 条记录。你确认后我就保存：",
+  "chatCandidates": "我找到了 {n, plural, =1{{n}} other{{n}}} 条记录。你确认后我就保存：",
   "chatApprove": "确认",
   "chatFix": "修改",
-  "chatApplied": "已保存 {n} 条记录。",
+  "chatApplied": "已保存 {n, plural, =1{{n}} other{{n}}} 条记录。",
   "chatNothingApplied": "没有保存成功。你的文字仍保留，可以再试一次。",
   "chatFixHint": "修改消息后再发送一次。",
   "chatFixKeptPending": "输入框里已有文字；你的待处理笔记已保留。",
@@ -6577,7 +6667,7 @@
   "chatMedRow": "{kind}计划：{name} · {dose} · {freq}{timing} · 开始：今天",
   "chatMedExists": "{name} 已在你的计划中，未重复添加。",
   "chatHabitFreqDaily": "每天",
-  "chatHabitFreqWeekly": "每周 {n} 天",
+  "chatHabitFreqWeekly": "每周 {n, plural, =1{{n}} other{{n}}} 天",
   "chatHabitAddRow": "新习惯：{name} · {freq}",
   "chatHabitExists": "习惯“{name}”已存在，未重复添加。",
   "chatHabitDoneRow": "习惯已完成：{name}",
