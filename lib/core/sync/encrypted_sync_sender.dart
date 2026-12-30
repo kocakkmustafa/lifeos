@@ -382,7 +382,14 @@ final class EncryptedSyncSender {
     final entries = _ids(HiveService.readTrackerEntries());
     final plans = _ids(HiveService.readTrackerPlans());
     final marks = HiveService.readTombstones();
-    queue.keepOnly({...trackers, ...entries, ...plans, ..._ids(marks)});
+    queue.keepOnly({
+      ...trackers,
+      ...entries,
+      ...plans,
+      // What was erased for good is never sent, so it waits for nothing.
+      for (final mark in marks)
+        if (mark['permanent'] != true) ..._ids([mark]),
+    });
     try {
       for (final id in trackers) {
         await _next(id, 'tracker', HiveService.readTracker, _tracker);
@@ -557,10 +564,7 @@ final class EncryptedSyncSender {
       );
       return;
     }
-    if (HiveService.isPermanentlyErased(
-      record.id,
-      trackerId: record.parentId,
-    )) {
+    if (_isErased(record)) {
       queue.done(record.id);
       return;
     }
@@ -638,12 +642,7 @@ final class EncryptedSyncSender {
     for (final record in all) {
       checkCurrent();
       // It waited for the others: it may have been erased meanwhile.
-      if (HiveService.isPermanentlyErased(
-        record.id,
-        trackerId: record.parentId,
-      )) {
-        continue;
-      }
+      if (_isErased(record)) continue;
       if (record.kind != 'tombstone' &&
           _sizeOf(record.bare ?? record.payload) >= _noRoomFor) {
         await _write(record);
@@ -697,9 +696,19 @@ final class EncryptedSyncSender {
     updatedAt: DateTime.fromMillisecondsSinceEpoch(record.at),
   );
 
+  /// Whether [record], or the tracker it belongs to, was erased for good. That
+  /// may happen during every request of a run.
+  static bool _isErased(SyncSendRecord record) =>
+      HiveService.isPermanentlyErased(record.id, trackerId: record.parentId);
+
   /// Reads what the server has of [record], and writes when this version is the
-  /// later one.
+  /// later one. One that was erased while others were sent is not sent.
   Future<void> _write(SyncSendRecord record) async {
+    checkCurrent();
+    if (_isErased(record)) {
+      queue.done(record.id);
+      return;
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     var bareThere = false;
     final deletes = record.kind == 'tombstone';
@@ -780,14 +789,18 @@ final class EncryptedSyncSender {
     await runLocal(() => conflicts.keep(lost, checkCurrent));
   }
 
-  void _wait(SyncSendRecord record, SyncSendReason reason, int now) =>
-      queue.wait(
-        record.id,
-        kind: record.kind,
-        at: record.at,
-        reason: reason,
-        now: now,
-      );
+  /// [record] waits for a later run, unless it was erased for good while its
+  /// request ran: the refusal is then right and nothing is left to send.
+  void _wait(SyncSendRecord record, SyncSendReason reason, int now) {
+    if (_isErased(record)) return queue.done(record.id);
+    queue.wait(
+      record.id,
+      kind: record.kind,
+      at: record.at,
+      reason: reason,
+      now: now,
+    );
+  }
 
   Future<void> _sent(
     SyncSendRecord record,

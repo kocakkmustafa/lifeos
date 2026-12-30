@@ -254,6 +254,108 @@ void main() {
     expect(alone(6), isEmpty);
   });
 
+  group('a tracker erased for good while known rows are looked at', () {
+    /// All five are on the server in an older version, stored there since the
+    /// pull. [erase] says at which request number 5 is erased.
+    Future<void> run(bool Function(http.Request r) erase) async {
+      await trackers(1, 5);
+      var arrived = false, erased = false;
+      f.server.answer = (r) async {
+        if (r.url.path.endsWith('erase_tracker_records')) {
+          return SyncMemoryServer.reply(r, true);
+        }
+        if (!toRecords(r)) return null;
+        if (!arrived && newRowsOf(r) != null) {
+          arrived = true;
+          for (var n = 1; n <= 5; n++) {
+            f.server.put(
+              await SyncDevicesFixture.seal(
+                'tracker',
+                trackerOf(n, title: 'theirs', ago: 90000),
+                author: 'phone-b',
+              ),
+            );
+          }
+        }
+        if (!erased && erase(r)) {
+          erased = true;
+          await HiveService.writePermanentErasures({_id(5): 'tracker'});
+          await HiveService.deleteTracker(_id(5));
+          f.server.rows.remove(_id(5));
+          f.server.put({
+            'user_id': SyncDevicesFixture.account,
+            'id': _id(5),
+            'entity_type': 'tracker',
+            'deleted_at': DateTime.now().toUtc().toIso8601String(),
+          }, table: 'tracker_erasure_markers');
+        }
+        // The server takes nothing back that was erased.
+        return erased && r.method != 'GET' && r.body.contains(_id(5))
+            ? SyncMemoryServer.refuse(r, '23514', 400)
+            : null;
+      };
+      await SyncService.syncNow();
+      expect(erased, isTrue);
+    }
+
+    bool isGetOf(http.Request r, int n) =>
+        r.method == 'GET' && r.url.queryParameters['id'] == 'eq.${_id(n)}';
+
+    Future<void> healthy() async {
+      for (var again = 0; again < 3; again++) {
+        expect(SyncSendQueue.read().ids, isEmpty);
+        expect(f.status, 'success', reason: '${f.meta['lastSyncError']}');
+        expect(f.server.rows.keys, {for (var n = 1; n <= 4; n++) _id(n)});
+        await SyncService.syncNow(manual: true);
+      }
+    }
+
+    test('before its turn: it is not asked for and not sent', () async {
+      await run((r) => isGetOf(r, 1));
+      expect(alone(5), isEmpty);
+      await healthy();
+    });
+
+    test(
+      'during its own request: the refusal leaves nothing waiting',
+      () async {
+        await run((r) => isGetOf(r, 5));
+        expect(alone(5), contains('GET'));
+        await healthy();
+      },
+    );
+  });
+
+  test(
+    'a refused record that is erased for good later waits no more',
+    () async {
+      await trackers(1, 3);
+      f.server.answer = (r) async {
+        if (r.url.path.endsWith('erase_tracker_records')) {
+          return SyncMemoryServer.reply(r, true);
+        }
+        return r.method == 'POST' && r.body.contains(_id(2))
+            ? SyncMemoryServer.refuse(r, '23514', 400)
+            : null;
+      };
+      await SyncService.syncNow();
+      expect(SyncSendQueue.read().ids, {_id(2)});
+      expect(f.status, 'error');
+
+      await HiveService.writePermanentErasures({_id(2): 'tracker'});
+      await HiveService.deleteTracker(_id(2));
+      f.server.put({
+        'user_id': SyncDevicesFixture.account,
+        'id': _id(2),
+        'entity_type': 'tracker',
+        'deleted_at': DateTime.now().toUtc().toIso8601String(),
+      }, table: 'tracker_erasure_markers');
+      await SyncService.syncNow(manual: true);
+      expect(SyncSendQueue.read().ids, isEmpty);
+      expect(f.status, 'success', reason: '${f.meta['lastSyncError']}');
+    },
+  );
+
   test('a record that is too large waits alone', () async {
     f.server.maxLength = 3000;
     await trackers(1, 1);
