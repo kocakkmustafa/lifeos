@@ -29,7 +29,6 @@ void main() {
     ('en', 'my tenant left and I paid the bill 90 dollars', 'expense 90 USD'),
     ('en', 'the rent was paid 800 dollars', 'expense 800 USD'),
     ('en', 'the shop sold me a jacket for 80 dollars', 'expense 80 USD'),
-    ('en', 'ticket sold by a stranger 90 dollars', 'expense 90 USD'),
     ('tr', 'kiracıya 500 lira gönderdim', 'expense 500 TRY'),
     ('tr', 'kiracım aradı kirayı yatırdım 5000 lira', 'expense 5000 TRY'),
     ('tr', 'müşteriye hediye gönderdik 400 lira', 'expense 400 TRY'),
@@ -1213,6 +1212,135 @@ void main() {
     ]) {
       test(text, () => neverSpent(text));
     }
+
+    // "the client I had" describes the client; "Emily" is no adverb.
+    for (final text in [
+      'the client I had earlier paid my invoice 600 dollars',
+      'the company we have now paid my invoice 600 dollars',
+      'the tenant I have now paid my invoice 600 dollars',
+      'the client we had here finally paid our fee 600 dollars',
+      'a customer I had once finally paid our fee 600 dollars',
+      'the agency I now have finally paid our fee 600 dollars',
+      'the client that I had paid my commission 600 dollars',
+      'people who I had earlier finally paid our fee 600 dollars',
+      'the client I had earlier paid my invoice 600 dollars monthly',
+      'the clients Tom and I had finally paid our fee 600 dollars',
+      'met the client who called and finally paid my fee 600 dollars',
+      'the client who likes Tom and me paid my fee 600 dollars',
+      'yesterday paid my salary 600 dollars',
+      'from work paid my invoice 600 dollars',
+      'for my client Kelly sent 600 dollars',
+      'for my client Emily wired 600 dollars',
+      'for the client Sally paid the invoice 600 dollars',
+      'lunch with my client Emily sent 600 dollars',
+      'coffee with client Kelly sent 600 dollars',
+      'for my client Emily sent the rent 600 dollars every month',
+      'for my client has sent 600 dollars',
+      'my boss met my client and sent 600 dollars',
+      'dad at the client dinner paid the bill 600 dollars',
+      'the couch was sold by an agent 600 dollars',
+      'the man who sold me a car wired 600 dollars',
+      'my boss handed me a 50 dollar bill',
+      'my boss paid my invoice 600 dollars each month',
+      'my boss paid my fee each month 600 dollars',
+      'they paid my invoice 600 dollars each month',
+      'they already paid my invoice 600 dollars each month',
+    ]) {
+      test(text, () => neverSpent(text));
+    }
+
+    // The words alone say income; only a sentence known to its last word turns
+    // that into a payment, and a word of period never makes a subscription.
+    void neverSure(Iterable<String> parts) {
+      final text = parts.where((w) => w.isNotEmpty).join(' ');
+      expect(
+        captureMoneyMeaning(text, incomeWord: false),
+        isNot(MoneyMeaning.out),
+        reason: text,
+      );
+      expect(captureIsNoSubscription(text), isTrue, reason: text);
+    }
+
+    test('a clause with "I" or "we" that describes the payer', () {
+      for (final who in [
+        'the client',
+        'my old tenant',
+        'the company',
+        'an agency',
+        'people',
+        'dad',
+        'Acme',
+        'the clients Tom and',
+      ]) {
+        for (final link in ['', 'that', 'who', 'whom']) {
+          for (final had in ['I had', 'we have', 'I now have', 'we did']) {
+            for (final when in [
+              'now',
+              'here',
+              'once',
+              'still finally',
+              'earlier quickly',
+              'today at work finally',
+              'last year',
+            ]) {
+              for (final what in ['my invoice', 'our fee', 'my salary']) {
+                neverSure([who, link, had, when, 'paid', what, '600 dollars']);
+              }
+            }
+          }
+        }
+      }
+    });
+
+    test('a name that ends like an adverb', () {
+      for (final before in [
+        'for my client',
+        'for the client',
+        'to my tenant',
+        'lunch with my client',
+        'coffee with client',
+        'dinner with our customers',
+        'met my client',
+        'saw my tenant and',
+      ]) {
+        for (final name in [
+          'Kelly',
+          'Emily',
+          'Sally',
+          'Lily',
+          'Holly',
+          'Molly',
+          'Billy',
+          'Beverly',
+          'Shelly',
+          'Carly',
+          'Kimberly',
+          'Polly',
+        ]) {
+          for (final one in [name, name.toLowerCase(), 'just $name']) {
+            for (final did in [
+              'sent',
+              'finally wired',
+              'paid the invoice',
+              'deposited',
+            ]) {
+              neverSure([before, one, did, '600 dollars']);
+            }
+          }
+        }
+      }
+    });
+
+    test('a payment read as income is no subscription', () {
+      for (final who in ['my boss', 'they', 'she already', 'the client']) {
+        for (final what in ['my invoice', 'my fee', 'our commission']) {
+          for (final often in ['each month', 'every month', 'monthly']) {
+            neverSpent('$who paid $what 600 dollars $often');
+            neverSpent('$who paid $what $often 600 dollars');
+          }
+        }
+      }
+    });
 
     test('a word that can stand alone before the payer', () {
       for (final prep in ['for', 'to', 'lunch with', 'after dinner with']) {

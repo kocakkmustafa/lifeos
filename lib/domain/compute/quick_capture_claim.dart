@@ -284,13 +284,16 @@ final _notToMe = _re(
   r"(?:elektrik|dogalgaz|su|internet|telefon)(?=\s+(?:bana|faturasi|odeme\p{L}*))|(?!\p{L}*(?:lira|tl)y)\p{L}{3,}(?:'?y[ae]|'[ae])(?=\s+[$€₺£]?\d)|bilet\p{L}* aldi[mk]|bos cikti|fatura\p{L}*|ceza\p{L}*|"
   r'hesa(?:p|bi)|hesap(?:lik)?|siparis\p{L}*|kargo\p{L}*|paket\p{L}*|vergi\p{L}*|borc(?:u|umu|unu)? cikardi|'
   r'(?:\d\s*)(?:lira|tl|dolar|euro)[^\s\p{L}\d]?y?[ae]|'
-  r'the (?:bill|check|tab)|a (?:bill|fine|ticket)|(?:dollars?|euros?|pounds?|\d) (?:bill|fine|ticket)|'
+  r'the (?:bill|check|tab)|a (?:bill|fine|ticket)|'
   r'ode(?:dim|dik)|harca(?:dim|dik)|satin aldi[mk]|i paid|spent|bought',
 );
+// "a 50 dollar bill": a debt, or a banknote.
+final _billOfSum = _re(r'(?:dollars?|euros?|pounds?|\d) (?:bill|fine|ticket)');
 bool _moneyToMe(String f, String raw) =>
     (_cameToMe.hasMatch(f) ||
         _paidMineMeaning(f, raw) == MoneyMeaning.income) &&
-    !_notToMe.hasMatch(f);
+    !_notToMe.hasMatch(f) &&
+    !_billOfSum.hasMatch(f);
 final _earnedVerb = _re(
   r'kazan(?:dim|dik)|elime(?=.*gec(?:ti|mis))|(?!(?:\p{L}*market|elektrik|dogalgaz|su|internet|telefon|magaza|restoran|kasap|manav|firin)(?:lar|ler)?[dt][ae]n)\p{L}{2,}[^\s\p{L}\d]?[dt][ae]n(?=\s+geldi|.*(?:tl|lira|dolar|euro|avro|usd|eur|[$€₺]|para|odeme|kira|maas|havale|\d)\s+geldi)|earned|'
   // "made $200" kazançtır; "made a $200 payment", "made 20 cakes" değil.
@@ -307,8 +310,21 @@ final _ownSpend = _re(
   r'spent|bought|(?:(?<=^\s*)|(?<=(?<![\p{L}])(?:i|we|and|then) (?:\p{L}+ly |just |also |already )?))paid(?! (?:me|off|out|back)(?!\p{L}))|'
   r'harca(?:dim|dik)|ode(?:dim|dik)|satin aldi[mk]|(?:maas|ucret)\p{L}* verdi[mk]|income tax|gelir vergi\p{L}*',
 );
-// "the show sold out", "sold by my brother": who got the money is open.
-final _soldOther = _re(r'sold (?:out|by (?:me|us|my|our))');
+// "the shop sold me a jacket": bought. "the show sold out", "sold by an
+// agent", "what he sold me brought": who got the money is open.
+final _soldMeThing = RegExp(
+  r'^\s*(?:(?!(?:who|whom|whose|that|which|what)\s)[\p{L}\d]+\s+){1,4}sold (?:me|us) (?:an?|the|some|his|her|their|two|three) '
+  r'(?!(?:while|day|week|month|year)s? )(?:\p{L}+ ){1,3}?(?:(?:for|at) )?(?:[$€£]\s?)?\d',
+  unicode: true,
+);
+// The words alone say that money came in, whoever is named: never a sure
+// payment, except for a thing that was sold to oneself.
+final _soldOrGiven = _re('sold|(?:gave|sent) me');
+bool _wordsSayIncome(String f, String raw) =>
+    (_soldOrGiven.hasMatch(f) && !_soldMeThing.hasMatch(f)) ||
+    ((_cameToMe.hasMatch(f) ||
+            _paidMineMeaning(f, raw) == MoneyMeaning.income) &&
+        !_notToMe.hasMatch(f));
 // "got my cleaner a bonus": given, not received.
 final _gotFor = _re(
   r'got (?:my|the|our|his|her) \p{L}+ (?:an?|the|some)(?= (?:\p{L}+ )?(?:bonus|tip|refund|allowance))',
@@ -506,7 +522,7 @@ enum MoneyMeaning { out, income, ask, none }
       _paidMineMeaning(f, raw) == MoneyMeaning.ask ||
       (!earned &&
           (gotPaid == MoneyMeaning.ask ||
-              _soldOther.hasMatch(f) ||
+              _wordsSayIncome(f, raw) ||
               (!incomeWord && _paidToMineTr.hasMatch(f)))) ||
       ((earned || incomeWord) &&
           (_ownSpend.hasMatch(f) ||
@@ -521,15 +537,26 @@ enum MoneyMeaning { out, income, ask, none }
   return (earned: earned, open: open);
 }
 
-/// It is open who paid whom, a bill was paid ("the fine got paid weekly") or a
-/// client is named before the payment: a word of period makes no subscription.
+// "finally paid my invoice": without "I", "and" or the like right before it.
+final _paidMineAlone = _re(
+  r'(?<=\p{L}\s)(?<!(?:^|\s)(?:i|we|just|and|have|already|then|today)\s)'
+  '$_paidMineWords',
+);
+
+/// The words alone say that money came in, or it is open who paid whom: a word
+/// of period makes no subscription, whoever paid in the end.
+/// "the fine got paid weekly", "yesterday paid my fee, 60 dollars monthly".
 bool captureIsNoSubscription(String raw, {String? languageCode}) {
   final f = _foldFor(raw, languageCode);
-  return _gotPaid.hasMatch(f) ||
+  final (:earned, :open) = _direction(f, raw, incomeWord: false);
+  return earned ||
+      open ||
+      _gotPaid.hasMatch(f) ||
       _payerActs
           .allMatches(f)
           .any((act) => _payer.hasMatch(f.substring(0, act.start))) ||
-      _direction(f, raw, incomeWord: false).open;
+      _soldOrGiven.hasMatch(f) ||
+      (!_notToMe.hasMatch(f) && _paidMineAlone.hasMatch(f));
 }
 
 /// [raw] para içeriyor; gider mi, gelir mi, sorulmalı mı? [incomeWord]:
