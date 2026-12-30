@@ -3,7 +3,7 @@
 /// that account (`OwnerTraces`).
 ///
 /// An id made anew for every record says it alone: the account has the record
-/// and nobody else does. A day, a list or a brain cell can carry the same id
+/// and nobody else does (a reading of the health lists is found inside them). A day, a list or a brain cell can carry the same id
 /// for a later guest; there the row must also be from before the move, the
 /// guest must have touched the record at no later time, and what the guest did
 /// last must not have been to delete it. What cannot be told stays.
@@ -30,10 +30,13 @@ import 'package:lifeos/data/repositories/streak_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_plan_gate_writer.dart';
+import 'package:lifeos/data/repositories/write/body_record_writes.dart';
 import 'package:lifeos/data/repositories/write/brain_rows.dart';
 import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
 import 'package:lifeos/data/repositories/write/person_card_writes.dart'
     show kPersonCardKind;
+import 'package:lifeos/data/repositories/write/vitals_record_writes.dart'
+    show kVitalsRecordKind;
 import 'package:lifeos/data/write_families/families_042.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 
@@ -57,6 +60,9 @@ class MovedRecords {
   };
 
   static const _brain = {BrainKinds.cell, BrainKinds.edge, BrainKinds.vector};
+
+  /// Kinds whose record is one element of a list; the list is the key.
+  static const _listed = {kBodyRecordKind, kVitalsRecordKind};
 
   /// Kinds whose record id names a day, a program or the person in place of a
   /// row, with the place it stands for.
@@ -187,6 +193,9 @@ class MovedRecords {
         mine: await _namedOf(kind, scope, ids),
         theirs: await _namedOf(kind, guest, ids),
       );
+    }
+    if (_listed.contains(kind)) {
+      return BodyRecordHiveExecutor.holders(scope, ids);
     }
     if (kind == StreakGateWriter.kind) {
       return (mine: _streakDays(scope, ids), theirs: _streakDays(guest, ids));

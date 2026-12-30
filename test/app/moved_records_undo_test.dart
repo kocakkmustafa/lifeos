@@ -23,16 +23,19 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
+import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journal_gate_writer.dart';
 import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
 import 'package:lifeos/data/repositories/streak_gate_writer.dart';
+import 'package:lifeos/data/repositories/write/body_record_writes.dart';
 import 'package:lifeos/data/repositories/write/day_writes.dart';
 import 'package:lifeos/data/repositories/write/education_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/person_card_writes.dart';
 import 'package:lifeos/data/repositories/write/program_writes.dart';
+import 'package:lifeos/data/repositories/write/vitals_record_writes.dart';
 import 'package:lifeos/data/write_families/families_042.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -193,6 +196,45 @@ void main() {
     ],
   );
 
+  Future<void> putWeight(
+    String id, {
+    double value = 70,
+    WriteOp op = WriteOp.create,
+  }) async {
+    final r = await BodyRecordWrites().write(
+      BodyRecordWrite(
+        ownerRef: OwnerAtWrite.now().ownerRef,
+        idempotencyKey: '$id-$op-$value-${ScopeService.currentScope()}',
+        op: op,
+        recordId: id,
+        source: WriteSource.ui,
+        occurredAt: _now,
+        metric: 'weight',
+        value: op == WriteOp.delete ? null : value,
+        unit: 'kg',
+        day: _date,
+      ),
+    );
+    expect(r.ok, isTrue, reason: '${r.error}');
+  }
+
+  Future<void> putVitals(String id, String metric, List<double> values) async {
+    final r = await VitalsRecordWrites().write(
+      VitalsRecordWrite(
+        ownerRef: OwnerAtWrite.now().ownerRef,
+        idempotencyKey: '$id-$metric',
+        op: WriteOp.create,
+        recordId: id,
+        source: WriteSource.ui,
+        occurredAt: _now,
+        metric: metric,
+        values: values,
+        day: _date,
+      ),
+    );
+    expect(r.ok, isTrue, reason: '${r.error}');
+  }
+
   /// One record of every kind that can move, through its own writer.
   Future<Set<String>> recordAsGuest() async {
     const guest = ScopeService.guestScope;
@@ -225,6 +267,9 @@ void main() {
       ),
     );
     expect(card.ok, isTrue, reason: '${card.error}');
+    await putWeight('weight-1');
+    await putVitals('pulse-1', kVitalsPulse, [60]);
+    await putVitals('pressure-1', kVitalsPressure, [120, 80]);
     await putDays(owner);
     final days = DayWrites(db);
     await days.ensureDailyEntry(owner, _date, _now);
@@ -276,6 +321,8 @@ void main() {
     JournalGateWriter.kind,
     StreakGateWriter.kind,
     kPersonCardKind,
+    kBodyRecordKind,
+    kVitalsRecordKind,
     Kinds042.healthDay,
     Kinds044.dailyAlignment,
     Kinds044.dailyEntry,
@@ -368,8 +415,10 @@ void main() {
     await StreakGateWriter.setDay(guest, _date, 'resting');
     await StreakGateWriter.clearDay(guest, _date);
     await putDays(OwnerAtWrite.now(), score: 0.5);
+    await putWeight('weight-2');
+    await putVitals('pressure-2', kVitalsPressure, [121, 81]);
     final theirs = await undoIds();
-    expect(theirs, hasLength(6));
+    expect(theirs, hasLength(8));
     await use('b');
     await use('a');
     await use(null);
@@ -405,6 +454,43 @@ void main() {
         if (r.inverseEnc.isNotEmpty) (r.ownerRef, r.recordId),
     ];
     expect(left, [('guest', _mood)]);
+  });
+
+  test('a reading the account changed or deleted since: its undo data goes '
+      'with the move and with the erase', () async {
+    await putWeight('weight-1');
+    await putWeight('weight-2');
+    ScopeService.setCurrentUserId('a');
+    await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    await putWeight('weight-1', op: WriteOp.delete);
+    await putWeight('weight-2', value: 71, op: WriteOp.update);
+    await eraseAccount('a');
+    expect([
+      for (final r in await rows())
+        if (r.inverseEnc.isNotEmpty) r.ownerRef,
+    ], isEmpty);
+  });
+
+  test('a reading the guest holds too, one they deleted, or a list that '
+      'cannot be read: the guest keeps the undo data', () async {
+    await putWeight('both');
+    final box = HealthRecordsStore.store.openBox;
+    final list = box.get('guest::$kBodyWeightList')!;
+    await use('a');
+    await box.put('guest::$kBodyWeightList', list);
+    // Rows as they were before the move, so that the erase decides alone.
+    await db.delete(db.writeJournals).go();
+    final at = DateTime.now().millisecondsSinceEpoch;
+    await row('both', ts: at, kind: kBodyRecordKind, recordId: 'both');
+    await row('gone', ts: at, kind: kBodyRecordKind, recordId: 'gone');
+    await eraseAccount('a');
+    expect(await undoIds(), {'both', 'gone'});
+    await box.put('guest::$kBodyWeightList', {'list': 'unreadable'});
+    await eraseAccount('a');
+    expect(await undoIds(), {'both', 'gone'});
+    await box.delete('guest::$kBodyWeightList');
+    await eraseAccount('a');
+    expect(await undoIds(), {'gone'});
   });
 
   test('what never moves stays with the guest, also when the account has the '
