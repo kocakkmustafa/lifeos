@@ -98,9 +98,12 @@ Future<void> type(WidgetTester tester, String text) async {
 class _Undoable extends FoundRecordDelete {
   _Undoable(super._ref);
   bool back = true;
+
+  /// Whether an undo asked again may still run.
+  bool again = true;
   final undone = <(String, String)>[];
   @override
-  bool undoable(SearchHit hit) => true;
+  bool undoable(SearchHit hit) => undone.isEmpty || again;
   @override
   Future<FoundDeleteResult> delete(
     SearchHit hit, {
@@ -346,6 +349,38 @@ void main() {
     // Back at the hits, without it.
     expect(find.byType(RecordSearchView), findsNothing);
     expect(find.byKey(hit), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('an undo that can never run is said once and not offered '
+      'again', (tester) async {
+    bindOldRecordSearch();
+    late _Undoable deletes;
+    await pumpApp(
+      tester,
+      more: [
+        foundRecordDeleteProvider.overrideWith(
+          (ref) => deletes = _Undoable(ref)
+            ..back = false
+            ..again = false,
+        ),
+      ],
+    );
+    await type(tester, 'netflix');
+    await tester.tap(
+      find.byKey(const ValueKey('record-hit-table:subscriptions:s-1')),
+    );
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete')));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete-yes')));
+    await settle(tester);
+    await tester.tap(find.text('Geri al'));
+    await settle(tester);
+    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
+    expect(deletes.undone, hasLength(1));
+    expect(find.text(l10n.storyHistoryNotDone), findsOneWidget);
+    expect(find.text('Geri al'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

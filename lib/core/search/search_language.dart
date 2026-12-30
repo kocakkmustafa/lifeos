@@ -24,12 +24,13 @@ class SearchLanguage {
     String thisWeek = '',
     String lastMonth = '',
     String thisMonth = '',
+    String water = '',
+    String sleep = '',
     this.dayEnding = '',
     this.unspaced = false,
-  }) : quiet = {
-         for (final w in quiet.split(RegExp(r'\s+')))
-           if (w.isNotEmpty) plainLetters(w),
-       },
+  }) : quiet = _words(quiet),
+       water = _words(water),
+       sleep = _words(sleep),
        months = [
          for (final m in months.split(RegExp(r'\s+')))
            if (m.isNotEmpty)
@@ -43,6 +44,11 @@ class SearchLanguage {
        thisWeek = plainLetters(thisWeek),
        lastMonth = plainLetters(lastMonth),
        thisMonth = plainLetters(thisMonth);
+
+  static Set<String> _words(String list) => {
+    for (final w in list.split(RegExp(r'\s+')))
+      if (w.isNotEmpty) plainLetters(w),
+  };
 
   /// Folded with [plainLetters]. In an unspaced language: pieces to cut out.
   final Set<String> quiet;
@@ -66,6 +72,26 @@ class SearchLanguage {
   /// What may be written onto a word for a day (Korean particles), as a
   /// pattern.
   final String dayEnding;
+
+  /// What a person says of water and of sleep besides the name the screens
+  /// show: the forms of the verb ("drank", "slept") and the other noun.
+  /// Folded with [plainLetters]; in Japanese the stems a question leaves.
+  final Set<String> water;
+  final Set<String> sleep;
+
+  /// The stored metrics that [term], a word of a question, is said of.
+  List<String> measuresOf(String term) => [
+    if (_among(water, term)) ...['water', 'water_ml'],
+    if (_among(sleep, term)) ...['sleep', 'sleep_hours'],
+  ];
+
+  /// Korean writes its many endings onto the verb: the first two syllables
+  /// say which one it is.
+  static bool _among(Set<String> words, String term) =>
+      words.contains(term) ||
+      (term.length > 2 &&
+          isHangul(term.runes.first) &&
+          words.any((w) => w.length > 1 && term.startsWith(w)));
 
   /// Written without spaces (Chinese, Japanese).
   final bool unspaced;
@@ -93,6 +119,9 @@ class SearchLanguage {
       months:
           'ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim '
           'kasım aralık',
+      water: 'içtim içtik içtiğim içmişim içmiştim içiyorum içmek içilen içme',
+      sleep:
+          'uyudum uyuduk uyuduğum uyumuşum uyumuştum uyuyorum uyumak uykum uykuda',
     ),
     'en': SearchLanguage._(
       quiet:
@@ -109,6 +138,8 @@ class SearchLanguage {
           'january february march april - june july august september october '
           'november december',
       monthMark: 'in|of|from|during|since',
+      water: 'drink drinking drank drunk hydration hydrated',
+      sleep: 'sleep sleeping slept asleep',
     ),
     'de': SearchLanguage._(
       quiet:
@@ -135,6 +166,8 @@ class SearchLanguage {
       thisWeek: 'dieser? woche',
       lastMonth: '(?:im )?(?:letzten|vorigen|vergangenen) monat',
       thisMonth: '(?:in )?diesen?m? monat',
+      water: 'trinken trinke trank getrunken flüssigkeit',
+      sleep: 'schlafen schlafe schlief geschlafen',
     ),
     'es': SearchLanguage._(
       quiet:
@@ -160,6 +193,8 @@ class SearchLanguage {
       thisWeek: '(?:de )?esta semana',
       lastMonth: '(?:del|el) (?:mes pasado|ultimo mes)',
       thisMonth: '(?:de )?este mes',
+      water: 'beber bebo bebí bebida bebido hidratación',
+      sleep: 'dormir duermo dormí dormido durmiendo',
     ),
     'fr': SearchLanguage._(
       quiet:
@@ -184,6 +219,8 @@ class SearchLanguage {
       thisWeek: '(?:de )?cette semaine',
       lastMonth: '(?:du|le) mois (?:dernier|passe)',
       thisMonth: '(?:de )?ce mois(?:[- ]ci)?',
+      water: 'boire bu buvais hydratation',
+      sleep: 'dormir dors dormi dormais',
     ),
     'it': SearchLanguage._(
       quiet:
@@ -210,6 +247,8 @@ class SearchLanguage {
       thisWeek: '(?:di )?questa settimana',
       lastMonth: '(?:del|il|lo) (?:mese scorso|scorso mese)',
       thisMonth: '(?:di )?questo mese',
+      water: 'bere bevo bevuto bevevo idratazione',
+      sleep: 'dormire dormo dormito dormivo',
     ),
     'pt': SearchLanguage._(
       quiet:
@@ -234,6 +273,8 @@ class SearchLanguage {
       thisWeek: '(?:d|n)?esta semana|(?:d|n)?essa semana',
       lastMonth: '(?:do |no |o )?(?:mes passado|ultimo mes)',
       thisMonth: '(?:d|n)?(?:este|esse) mes',
+      water: 'beber bebo bebi bebido hidratação',
+      sleep: 'dormir durmo dormi dormido',
     ),
     'pl': SearchLanguage._(
       quiet:
@@ -262,6 +303,8 @@ class SearchLanguage {
       thisWeek: '(?:w )?tym tygodniu|(?:z )?tego tygodnia',
       lastMonth: '(?:w |z )?(?:zeszlym|zeszlego|ubieglym|ostatnim) miesiac[ua]',
       thisMonth: '(?:w )?tym miesiacu|(?:z )?tego miesiaca',
+      water: 'pić piję piłem piłam wypiłem wypiłam wypić nawodnienie',
+      sleep: 'spać śpię spałem spałam przespałem przespałam',
     ),
     'id': SearchLanguage._(
       quiet:
@@ -284,6 +327,8 @@ class SearchLanguage {
       thisWeek: 'minggu ini',
       lastMonth: 'bulan (?:lalu|kemarin)',
       thisMonth: 'bulan ini',
+      water: 'minum meminum diminum hidrasi',
+      sleep: 'tidur tertidur ketiduran',
     ),
     'ar': SearchLanguage._(
       quiet:
@@ -304,6 +349,8 @@ class SearchLanguage {
       thisWeek: '(?:في )?هذا الاسبوع',
       lastMonth: '(?:في )?الشهر (?:الماضي|الفايت)',
       thisMonth: '(?:في )?هذا الشهر',
+      water: 'شربت شربنا أشرب شرب ترطيب',
+      sleep: 'نمت نمنا أنام نوم',
     ),
     'hi': SearchLanguage._(
       quiet:
@@ -324,6 +371,8 @@ class SearchLanguage {
       thisWeek: 'इस (?:हफ्ते|सप्ताह)',
       lastMonth: 'पिछले (?:महीने|माह)',
       thisMonth: 'इस (?:महीने|माह)',
+      water: 'पिया पिए पीना पीता पीती',
+      sleep: 'सोया सोई सोता सोती',
     ),
     'ko': SearchLanguage._(
       quiet:
@@ -342,11 +391,13 @@ class SearchLanguage {
       lastMonth: '지난 ?달',
       thisMonth: '이번 ?달',
       dayEnding: '에는|에도|에|엔|은|는|의|도|부터|까지|이',
+      water: '마셨 마신 마시 마셔 수분',
+      sleep: '잤어 잤나 잤니 잤지 잤는 잤습 수면',
     ),
     'ja': SearchLanguage._(
       unspaced: true,
       quiet:
-          '今 現在 見 観 '
+          '何時間 今 現在 見 観 '
           '最後 最近 前回 今回 何回 何時 何日 何 誰 時 日 月 回 私 僕 俺 合計 '
           '全部 金額 行 買 払 支払 使 連 取 '
           // Written in kana, where they stand between other words.
@@ -360,6 +411,8 @@ class SearchLanguage {
       thisWeek: '今週',
       lastMonth: '先月',
       thisMonth: '今月',
+      water: '飲 水分',
+      sleep: '寝 眠 睡眠',
     ),
     'zh': SearchLanguage._(
       unspaced: true,
@@ -377,6 +430,8 @@ class SearchLanguage {
       thisWeek: '(?:这个?|本)(?:星期|周|礼拜)',
       lastMonth: '上(?:个)?月',
       thisMonth: '(?:这个|本)月',
+      water: '喝 喝水 饮水 飲水 补水',
+      sleep: '睡 睡觉 睡覺 睡眠',
     ),
   };
 }
