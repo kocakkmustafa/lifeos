@@ -5,6 +5,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/meaning_remote_binding.dart';
 import 'package:lifeos/core/database/database_provider.dart';
@@ -13,6 +14,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/search/meaning_consent_store.dart';
+import 'package:lifeos/data/search/meaning_phone_mark.dart';
 import 'package:lifeos/features/privacy/consent/meaning_consent_section.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -27,6 +29,10 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     box = {};
     service = FakeMeaningProvider();
+    MeaningPhoneMark.debugReset();
+    FlutterSecureStorage.setMockInitialValues({
+      MeaningPhoneMark.storageKey: 'phone-1',
+    });
   });
 
   tearDown(() async {
@@ -129,6 +135,41 @@ void main() {
       find.byKey(const ValueKey('consent-meaning-withdraw')),
       findsNothing,
     );
+  });
+
+  Map<String, dynamic> givenOn(String phone) => {
+    meaningConsentKey: {
+      'v': meaningConsentVersion,
+      'granted': true,
+      'phone': phone,
+    },
+  };
+
+  testWidgets('given on this phone: shown as allowed after a new start', (
+    tester,
+  ) async {
+    box['a'] = givenOn('phone-1');
+    await pump(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Allowed'), findsOneWidget);
+    expect(find.byKey(const ValueKey('consent-meaning-grant')), findsNothing);
+  });
+
+  testWidgets('given on another phone: asked again, and it can be withdrawn', (
+    tester,
+  ) async {
+    box['a'] = givenOn('phone-0');
+    await pump(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Not allowed'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('consent-meaning-withdraw')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('consent-meaning-grant')));
+    await tester.pumpAndSettle();
+    expect(find.text('Allowed'), findsOneWidget);
+    expect(box['a']![meaningConsentKey], containsPair('phone', 'phone-1'));
   });
 
   testWidgets('the country is named in the language of the app', (

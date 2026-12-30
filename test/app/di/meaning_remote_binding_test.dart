@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/meaning_consent_binding.dart';
@@ -30,6 +31,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/search/meaning_consent_store.dart';
+import 'package:lifeos/data/search/meaning_phone_mark.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -64,6 +66,8 @@ void main() {
       for (final c in MemoryCategoryPreferences.categories)
         MemoryCategoryPreferences.key(c): true,
     });
+    FlutterSecureStorage.setMockInitialValues({});
+    MeaningPhoneMark.debugReset();
     ScopeService.setCurrentUserId('a');
     await HiveService.initForTesting(dir.path, cipher: HiveAesCipher(key));
     db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -154,5 +158,56 @@ void main() {
     expect(service.forgotten, {'acct:a'});
     expect(await search(c), isEmpty);
     expect(service.callsFor('acct:a'), 0);
+  });
+
+  test('the records on a new phone: nothing is sent until the person agrees '
+      'there', () async {
+    Future<(FakeMeaningProvider, ProviderContainer)> start() async {
+      final service = FakeMeaningProvider();
+      final c = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          meaningProviderProvider.overrideWithValue(service),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c.read(memoryCategoryPreferencesProvider.future);
+      // The mark of the phone is read after the start.
+      c.read(meaningConsentControlProvider)!.granted;
+      await MeaningPhoneMark.load();
+      return (service, c);
+    }
+
+    final (_, first) = await start();
+    expect(
+      await first.read(meaningConsentControlProvider)!.grant(),
+      MeaningConsentOutcome.done,
+    );
+
+    // The same phone, started again: it still counts.
+    MeaningPhoneMark.debugReset();
+    final (again, second) = await start();
+    expect(second.read(meaningConsentControlProvider)!.granted, isTrue);
+    expect(await search(second), ['car']);
+    expect(again.callsFor('acct:a'), greaterThan(0));
+
+    // Another phone holds the same box; the secure store did not come along.
+    FlutterSecureStorage.setMockInitialValues({});
+    MeaningPhoneMark.debugReset();
+    final (service, moved) = await start();
+    final control = moved.read(meaningConsentControlProvider)!;
+    expect(
+      PersonalMetaBox.read(scope: 'a')[meaningConsentKey],
+      containsPair('granted', true),
+    );
+    expect(control.granted, isFalse);
+    expect(control.canWithdraw, isTrue);
+    expect(await search(moved), isEmpty);
+    expect(service.totalCalls, 0);
+
+    expect(await control.grant(), MeaningConsentOutcome.done);
+    expect(control.granted, isTrue);
+    expect(await search(moved), ['car']);
+    expect(service.callsFor('acct:a'), greaterThan(0));
   });
 }
