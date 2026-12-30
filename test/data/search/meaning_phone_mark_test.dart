@@ -1,7 +1,7 @@
 // L2-190: the random mark of this phone the meaning consent names.
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-// ignore: depend_on_referenced_packages
+// ignore: depend_on_referenced_packages, a store that does not answer stands in for the one of the phone
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/data/search/meaning_phone_mark.dart';
