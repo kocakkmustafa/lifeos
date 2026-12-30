@@ -486,7 +486,12 @@ extension _ChatPageView on _ChatPageState {
                             AppLocalizations.of(context)!,
                             g.field,
                           ),
-                          aiSourceValue(context, c.ai!.actions[g.row], g),
+                          aiSourceValue(
+                            context,
+                            c.ai!.actions[g.row],
+                            g,
+                            day: c.aiSource!.now,
+                          ),
                         ),
                         c.state == _CardState.busy
                             ? null
