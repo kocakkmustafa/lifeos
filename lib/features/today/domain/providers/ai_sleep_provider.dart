@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 
 /// Yapay zekâ sohbetinin yazdığı uyku (`healthDailyLogs.sleepHours`, saat),
@@ -11,6 +12,8 @@ final aiSleepMinutesProvider =
     FutureProvider.autoDispose<Map<DateTime, double>>((ref) async {
       // L2-080: a night deleted from its list takes this copy along.
       ref.watch(healthEntryChangesProvider);
+      // A record removed from the search results or restored: read again.
+      ref.watch(appRefreshProvider);
       try {
         final logs = await ref
             .watch(healthReadRepositoryProvider)

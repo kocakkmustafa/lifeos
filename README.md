@@ -210,7 +210,9 @@ closed test and store. Gradle and the Xcode phase "Run Script" compare a build
 with it and stop before the app is compiled when a setting is missing, unknown or
 wrong. A debug build needs no setting. A release build needs the settings file of
 its channel; addresses and public keys come from the environment
-(`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SENTRY_DSN`):
+(`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SENTRY_DSN`). For a store build,
+`SUPABASE_ANON_KEY` must hold a key of the new publishable kind
+(`sb_publishable_…`); the setting keeps its name:
 
 ```bash
 python3 -I tool/build_settings.py write --channel store --out build/settings.json

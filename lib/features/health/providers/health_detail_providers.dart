@@ -6,6 +6,7 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 
 /// v2 L-043 — `/health/fitness`, `/health/diet`, `/health/biology`
@@ -216,7 +217,8 @@ final latestVitalsProvider = FutureProvider<List<BiometricReading>>((
 /// hatasının yeni bir vakasıydı — üstüne dürüstlük iddiası eklenmiş hâli.
 ///
 /// Son 14 günün uyku kayıtları, yeniden eskiye.
-final sleepEntriesProvider = Provider<List<DailyEntry>>((ref) {
+// autoDispose: it watches the logged hours, which are dropped with the screen.
+final sleepEntriesProvider = Provider.autoDispose<List<DailyEntry>>((ref) {
   // LIFE-246: kayıtlar hesaba bağlı; hesap değişiminde yeniden okunur.
   ref.watch(appRefreshProvider);
   // L2-080: a sleep saved in the chat or changed in the history is read again.
@@ -230,9 +232,29 @@ final sleepEntriesProvider = Provider<List<DailyEntry>>((ref) {
     now,
     TrackerTypes.sleepTstMin,
   );
+  // A night can stand only as the logged hours of its day: shown for a day
+  // that has no entry, as in Sleep details. Held in memory, never saved.
+  final read = ref.watch(aiSleepMinutesProvider);
+  // While it is read again the copy before is not shown: it can be old.
+  final logged = read.isLoading ? null : read.value;
+  final today = DateTime(now.year, now.month, now.day);
+  final entered = {for (final e in entries) e.dateBucket};
+  final fromLog = [
+    for (final MapEntry(key: day, value: minutes)
+        in (logged ?? const <DateTime, double>{}).entries)
+      if (!day.isBefore(from) && !day.isAfter(today) && !entered.contains(day))
+        DailyEntry(
+          id: 'logged-sleep-${day.toIso8601String()}',
+          date: day,
+          trackerType: TrackerTypes.sleepTstMin,
+          value: minutes,
+          unit: 'min',
+          createdAt: day,
+        ),
+  ];
   // Of one day first the night saved last: the one the day counts, as in Sleep
   // details.
-  return [...entries]..sort((a, b) {
+  return [...entries, ...fromLog]..sort((a, b) {
     final byDay = b.dateBucket.compareTo(a.dateBucket);
     return byDay != 0 ? byDay : b.createdAt.compareTo(a.createdAt);
   });
