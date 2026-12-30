@@ -962,6 +962,120 @@ void main() {
     });
   });
 
+  group('money that came in is never a sure expense:', () {
+    void neverSpent(String text) {
+      for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+        expect(
+          read(text, 'en').records.where((r) => !r.startsWith('income')),
+          isEmpty,
+          reason: text,
+        );
+      }
+    }
+
+    // "for the first time" is a time, "for the wedding" may be a job: neither
+    // says that the money went to the client.
+    for (final text in [
+      'for the first time tenant sent the rent 900 dollars',
+      'for the first time new client wired 400 dollars',
+      'for the second time client wired 400 dollars',
+      'for the last time tenant sent the rent 900 dollars',
+      'for the third time customer sent 40 dollars',
+      'for a long time client sent 400 dollars',
+      'for the wedding client wired 400 dollars',
+      'for the training client wired 400 dollars',
+      'for the catering client paid the invoice 400 dollars',
+      'for wedding client wired 400 dollars',
+      'for first time client sent 400 dollars',
+      'for paying client sent 400 dollars',
+      'for good client sent 400 dollars',
+      'for the best client sent 400 dollars',
+      'for this client sent 400 dollars',
+      'for both client wired 400 dollars',
+      'to the third client wired 400 dollars',
+      'after lunch with the marketing client sent 400 dollars',
+      'dinner with both client wired 400 dollars',
+      'dinner with two client wired 400 dollars',
+      'consulting fee got paid 900 dollars',
+      'speaking fee was paid 900 dollars',
+      'the fee got paid 900 dollars',
+      'finally the fees were paid 900 dollars',
+      'insurance was paid out 900 dollars',
+      'the insurance got paid 900 dollars',
+      'life insurance got paid 900 dollars',
+      'car insurance was paid out 900 dollars',
+      'the loan was paid back 900 dollars',
+      'the rent was paid to me 900 dollars',
+      'the rent was paid into my account 900 dollars',
+      'rent got paid to us 900 dollars',
+    ]) {
+      test(text, () => neverSpent(text));
+    }
+
+    test('a word that can stand alone before the payer', () {
+      for (final prep in ['for', 'to', 'lunch with', 'after dinner with']) {
+        for (final det in ['', 'the', 'a', 'my']) {
+          for (final word in [
+            'first time',
+            'second',
+            'last time',
+            'long time',
+            'wedding',
+            'training',
+            'coaching',
+            'catering',
+            'cleaning',
+            'marketing',
+            'consulting',
+            'german',
+            'local',
+            'regular',
+          ]) {
+            for (final who in ['client', 'new client', 'tenant']) {
+              for (final did in ['sent', 'wired', 'paid the invoice']) {
+                neverSpent(
+                  [
+                    prep,
+                    det,
+                    word,
+                    who,
+                    did,
+                    '400 dollars',
+                  ].where((w) => w.isNotEmpty).join(' '),
+                );
+              }
+            }
+          }
+        }
+      }
+    });
+
+    for (final (text, want) in [
+      ('for my client sent flowers 50 dollars', 'expense 50 USD'),
+      ('for new client sent flowers 60 dollars', 'expense 60 USD'),
+      ('for the new client sent flowers 60 dollars', 'expense 60 USD'),
+      ('for my old tenant sent flowers 60 dollars', 'expense 60 USD'),
+      ('to my tenant sent 200 dollars', 'expense 200 USD'),
+      ('car insurance was paid 200 dollars', 'expense 200 USD'),
+      ('the rent was paid to my landlord 800 dollars', 'expense 800 USD'),
+      ('the electricity bill got paid 80 dollars', 'expense 80 USD'),
+      ('my fee got paid 900 dollars', 'income 900 USD'),
+      (
+        'for the first time my tenant sent the rent 900 dollars',
+        'income 900 USD',
+      ),
+      ('for the first time the client wired 400 dollars', 'income 400 USD'),
+    ]) {
+      test('$text: $want', () {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          final got = read(text, 'en');
+          expect(got.records, [want]);
+          expect(got.asked, isEmpty);
+        }
+      });
+    }
+  });
+
   group('a payment that comes back', () {
     for (final (lang, text, want) in [
       ('en', 'paid the babysitter 50 dollars a week', 'expense 50 USD'),

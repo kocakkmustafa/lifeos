@@ -84,6 +84,12 @@ const _whichOne =
     r'favou?rite|long|time|long-time|longtime|loyal|happy|rich|young|older|upstairs|downstairs|'
     r'\p{L}{2,}(?:ish|ese|ian)|german|american|mexican|dutch|french|greek|swiss|korean|african|'
     r'one|two|three|few|several|many|all|both|every|each)';
+// Only describes the word behind it: "for the new" is no phrase, while "for the
+// wedding", "for the first time" and "for this" may end before the client.
+final _describes = _whole(
+  r'(?:(?:my|our|the|an?|their)(?: |$))?'
+  r'(?:(?:new|old|former|current|previous|big|small|nice|dear|loyal)(?: |$))*',
+);
 final _joins = _re('and|but|so|then|while|because');
 
 /// Money a tenant, a client, an employer or a buyer sends: [income] when that
@@ -98,6 +104,7 @@ MoneyMeaning? _payerMeaning(String f, String raw) {
       f.substring(0, named.start).split(RegExp('[.,;:!]')).last,
       f.substring(named.end, act.start),
       raw.length == f.length ? raw.substring(named.end, act.start) : '',
+      several: named[0]!.endsWith('s'),
     );
     // "my tenant sent the rent and lunch was 90 dollars": the amount belongs
     // to what comes after "and".
@@ -185,7 +192,6 @@ const _beforeDet = '$_oneThing|$_after(?: $_anyDet)? $_notNamed\\p{L}+';
 final _onePhraseNamed = _whole('$_asideWords|$_beforeDet');
 final _firstPhrase = _whole('as \\p{L}+ed|$_when|$_aside|$_known');
 final _firstBeforeDet = _whole(_beforeDet);
-final _oneWhich = _whole(_whichOne);
 final _lastPhrase = RegExp(
   ' (?:$_when|$_aside|of (?:mine|ours)|in (?:full|advance|person|the end)|on time|at last|'
   '$_with(?: $_anyDet)? $_means)\$',
@@ -248,8 +254,13 @@ bool _isAll(String words, String w) => _re(words).stringMatch(w) == w;
 final _withSomeone = _re('with .* and');
 
 /// [before] stands in front of the named person, [between] in front of the
-/// verb ([written]: the same words with their capitals).
-MoneyMeaning? _whoActs(String before, String between, String written) {
+/// verb ([written]: the same words with their capitals); [several]: "clients".
+MoneyMeaning? _whoActs(
+  String before,
+  String between,
+  String written, {
+  required bool several,
+}) {
   if (_selfActs.hasMatch(between)) return null;
   // What stands in front of the noun phrase of the person.
   final clause = _plainWords(before.replaceFirst(_whenBefore, ''));
@@ -268,7 +279,9 @@ MoneyMeaning? _whoActs(String before, String between, String written) {
           '',
         );
   // "for the gig client": may be "for the gig, a client".
-  final sure = !own || _only(named, _oneWhich);
+  final which = clause.substring(outer.length).trim();
+  final sure =
+      _describes.hasMatch(which) || (several && _isAll('two|three', which));
   final known = _only(outer, _onePhraseNamed) && !_takesPerson.hasMatch(outer);
   final gap = between.replaceAll(_adverbs, ' ').replaceAll(_placeWords, ' ');
 
@@ -336,8 +349,17 @@ final _payHead = RegExp(
   r'(?:my|our|(?:client|customer|tenant|freelance|last|first) )\s*(?:\p{L}+ )?(?:invoices?|fees?|work|job|gig))$',
   unicode: true,
 );
+// A fee may be one's own and an insurance pays out as well: only what is insured
+// says that it is a bill.
 final _billHead = RegExp(
-  r'(?<!\p{L})(?:bills?|rent|tax(?:es)?|fees?|fines?|dues|insurance|mortgage|loan|tuition|tickets?)$',
+  r'(?<!\p{L})(?:bills?|rent|tax(?:es)?|fines?|dues|mortgage|loan|tuition|tickets?|'
+  r'(?:car|home|house|health|dental|travel|pet) insurance)$',
+  unicode: true,
+);
+
+// "paid out", "paid back", "paid to me": the money goes the other way.
+final _paidOver = RegExp(
+  r'^\s+(?:out|back|(?:in)?to (?:me|us|(?:my|our) (?:\p{L}+ )?account))(?!\p{L})',
   unicode: true,
 );
 
@@ -382,7 +404,9 @@ MoneyMeaning? _paidMeaning(String f) {
         ? MoneyMeaning.ask
         : MoneyMeaning.income;
   }
-  return _billHead.hasMatch(subject) && !_payer.hasMatch(subject)
+  return _billHead.hasMatch(subject) &&
+          !_payer.hasMatch(subject) &&
+          !_paidOver.hasMatch(f.substring(m.end))
       ? null
       : MoneyMeaning.ask;
 }
