@@ -217,7 +217,8 @@ final latestVitalsProvider = FutureProvider<List<BiometricReading>>((
 /// hatasının yeni bir vakasıydı — üstüne dürüstlük iddiası eklenmiş hâli.
 ///
 /// Son 14 günün uyku kayıtları, yeniden eskiye.
-final sleepEntriesProvider = Provider<List<DailyEntry>>((ref) {
+// autoDispose: it watches the logged hours, which are dropped with the screen.
+final sleepEntriesProvider = Provider.autoDispose<List<DailyEntry>>((ref) {
   // LIFE-246: kayıtlar hesaba bağlı; hesap değişiminde yeniden okunur.
   ref.watch(appRefreshProvider);
   // L2-080: a sleep saved in the chat or changed in the history is read again.
