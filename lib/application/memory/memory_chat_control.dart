@@ -7,6 +7,7 @@
 /// derived one is forgotten, so the next derivation does not bring it back).
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/domain/memory/memory_command.dart';
 import 'package:lifeos/domain/memory/memory_question_parser.dart';
@@ -190,31 +191,39 @@ class MemoryChatControl {
 /// Facts whose words hold [target] (letters folded as in the memory
 /// questions); a fact whose whole words stand in the target counts too.
 List<MemoryFact> factsNamedBy(String target, List<MemoryFact> facts) {
-  final t = MemoryQuestionParser.normalize(target);
+  final t = _words(target);
   if (t.isEmpty) return const [];
   return [
     for (final f in facts)
       if (!f.deleted)
-        if (MemoryQuestionParser.normalize(f.content) case final c
+        if (_words(f.content) case final c
             when c.isNotEmpty && (c.contains(t) || t.contains(c)))
           f,
   ];
 }
 
-/// [content] with the first [target] (case and Turkish letters folded)
-/// replaced by [replacement]; the whole content when the target holds it;
-/// null when the target is not in it.
+String _words(String s) => MemoryQuestionParser.normalize(withoutCircumflex(s));
+
+/// [content] with [target] (case and Turkish letters folded, the circumflex
+/// aside; the place spelled nearest to it, the first of equals) replaced by
+/// [replacement]; the whole content when the target holds it; null when the
+/// target is not in it.
 String? replaceWords(String content, String target, String replacement) {
-  final c = MemoryQuestionParser.normalize(content);
-  final t = MemoryQuestionParser.normalize(target);
+  final c = _words(content);
+  final t = _words(target);
   if (t.isEmpty) return null;
   if (t.contains(c)) return replacement;
   // Find the target in the content as written: same length after folding
   // letter by letter, so the index carries over.
-  final low = _fold(content), tl = _fold(target.trim());
-  final at = low.indexOf(tl);
-  if (at < 0) return null;
-  return content.replaceRange(at, at + tl.length, replacement);
+  final free = circumflexFree(content);
+  final low = _fold(free.text), tl = _fold(withoutCircumflex(target).trim());
+  final place = placeNaming(content, target.trim(), [
+    if (tl.isNotEmpty)
+      for (var at = low.indexOf(tl); at >= 0; at = low.indexOf(tl, at + 1))
+        (free.at[at], free.at[at + tl.length]),
+  ]);
+  if (place == null) return null;
+  return content.replaceRange(place.$1, place.$2, replacement);
 }
 
 String _fold(String s) {

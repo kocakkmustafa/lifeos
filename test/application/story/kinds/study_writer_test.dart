@@ -663,6 +663,27 @@ void main() {
       isEmpty,
     );
   });
+
+  for (final user in [null, 'synthetic-a']) {
+    test('a session goes to the course spelled as said, '
+        '${user == null ? 'guest' : 'account'}', () async {
+      ScopeService.setCurrentUserId(user);
+      for (final (older, newer) in [('Kar', 'Kâr'), ('Sir', 'Sır')]) {
+        await ownCourse(older);
+        final id = await ownCourse(newer);
+        final saved = await commit().choose(
+          item('studied $newer for 45 minutes', id: 'in-$newer'),
+          ownerRefNow: owner(),
+        );
+        expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+        expect(
+          (await logs()).map((l) => l.courseId),
+          contains(id),
+          reason: newer,
+        );
+      }
+    });
+  }
 }
 
 /// Runs [before] just before the gate's transaction (a screen or a sync

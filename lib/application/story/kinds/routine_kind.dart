@@ -29,6 +29,7 @@ library;
 
 export 'package:lifeos/application/story/kinds/routine_reading.dart';
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/routine_reading.dart';
 import 'package:lifeos/application/story/kinds/saved_row_change.dart';
 import 'package:lifeos/application/story/story_history.dart' show savedField;
@@ -1004,11 +1005,12 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
       return all.any((r) => r.id == shown) ? p : p.matched(null, null);
     }
     if (p.namedByHand) {
-      final key = routineNameKey(p.routineName ?? '');
-      final hits = [
-        for (final r in all)
-          if (routineNameKey(r.name) == key) r,
-      ];
+      final hits = namedBy(
+        all,
+        p.routineName ?? '',
+        nameOf: (r) => r.name,
+        key: routineNameKey,
+      );
       return hits.length == 1
           ? p.matched(hits.single.id, hits.single.name)
           : p.matched(null, null);
