@@ -4,8 +4,10 @@
 usage: python3 -I supabase/ops/backup/restore.py FOLDER     (one lifeos-<time> folder made by backup.py)
 exit:  0 restored and equal, 1 not restored (the database is as before), 3 a setting is missing or not allowed
 
-Everything happens in one transaction. It is kept only when rows, contents, rights, row rules, triggers
-and functions are the same as in the copy; otherwise the database stays empty.
+Everything happens in one transaction. It is kept only when the number of rows, the contents of the app's
+tables, rights, row rules, triggers and functions are the same as in the copy; otherwise the database stays
+empty. The tables of the auth schema are compared by the number of rows only: they belong to the platform,
+and in a newer project they can have more columns.
 """
 import json
 import os

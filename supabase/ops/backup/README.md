@@ -18,7 +18,8 @@ be opened only with the secret key, and that key is not needed to make one.
 5. **Try it with made-up rows:** `bash supabase/local/lifeos-local-stack.sh up`, then
    `python3 -I supabase/ops/backup/drill.py`.
 6. **Make a copy:** set the settings below, then `python3 -I supabase/ops/backup/backup.py`. The last line must begin
-   with `Copy made`.
+   with `Copy made`. A line `The copy is whole, but ...` above it means: the copy is good, only removing old ones or
+   reporting it did not work.
 7. **Try that copy** right after the first time and then every few months: start an empty local project, get the key
    file out of the password manager, run `restore.py`, delete the key file and the local project.
 8. **Carry a second copy elsewhere.** The folder is encrypted and can lie in any storage. One disk is not a backup.
@@ -53,8 +54,10 @@ transaction one (6543). The user must be allowed to read every row (`postgres`).
 1. Make a new, empty project with the same or a newer PostgreSQL. Do not start the app's migrations on it.
 2. `python3 -I supabase/ops/backup/restore.py <folder lifeos-...>`. When an extension or a role is missing it names it
    and stops; switch it on and run it again.
-3. It works in one transaction. Only when rows, contents, rights, row rules, triggers and functions are the same as in
-   the copy is the result kept (`Restored and equal`); otherwise the database stays empty.
+3. It works in one transaction. Only when the number of rows, the contents of the app's tables, rights, row rules,
+   triggers and functions are the same as in the copy is the result kept (`Restored and equal`); otherwise the
+   database stays empty. The accounts (`auth` tables) are compared by the number of rows only, not by content: those
+   tables belong to the platform, and in a newer project they can have more columns.
 4. Do by hand what the copy does not hold (next section); the names of missing jobs, buckets and publications are
    printed.
 5. **Repeat every account deletion that was carried out after the copy was made**, before anyone can sign in.
@@ -81,6 +84,8 @@ Supabase's own `supabase db dump` leaves out `auth`, `storage` and the schemas o
 
 ## Good to know
 
+- `backup.py` ends with 0: the copy is whole; 1: no copy was made; 2: the copy is whole and stays, but old copies were
+  not removed or it was not reported; 3: a setting is missing or not allowed, nothing was started.
 - One folder is one copy: three parts and `manifest.age`, which holds the counts and the check sums. All four belong
   together. All parts come from the same moment, even while people use the app.
 - `backup.py` cannot open what it wrote, because it has no secret key. That a copy can be used is shown only by step 7.

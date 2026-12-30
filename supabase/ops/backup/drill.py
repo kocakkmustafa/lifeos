@@ -262,17 +262,18 @@ class RoundTrip(Base):
         # -- the copy
         folder = self.dir / "copies"
         folder.mkdir(mode=0o700)
-        for name in ("lifeos-20010101T000000Z", "lifeos-20010101T000000Z-mine", "other"):
+        for name in ("lifeos-20010101T000000Z", "lifeos-20010101T000000Z-mine", "lifeos-20019999T999999Z", "other"):
             (folder / name).mkdir()
             (folder / name / "x.age").write_text("x")
         (folder / "lifeos-20010102T000000Z.unfinished").mkdir()  # left by a run that was cut off
         self.assertEqual(self.backup(LIFEOS_BACKUP_KEEP_DAYS="30"), 0, self.said)
         self.assertNotIn("127.0.0.1", self.said)
+        self.assertRegex(self.said.splitlines()[-1], "^Copy made")
         names = [p.name for p in self.copies()]
         self.assertNotIn("lifeos-20010101T000000Z", names, "older than the setting")
         self.assertNotIn("lifeos-20010102T000000Z.unfinished", names)
-        self.assertEqual([n for n in names if n in ("lifeos-20010101T000000Z-mine", "other")],
-                         ["lifeos-20010101T000000Z-mine", "other"])
+        self.assertEqual([n for n in names if n in ("lifeos-20010101T000000Z-mine", "lifeos-20019999T999999Z", "other")],
+                         ["lifeos-20010101T000000Z-mine", "lifeos-20019999T999999Z", "other"])
         type(self).copy = next(p for p in self.copies() if re.fullmatch(r"lifeos-20[2-9]\d{5}T\d{6}Z", p.name))
         self.assertEqual(self.copy.stat().st_mode & 0o777, 0o700)
         for path in self.copy.iterdir():
@@ -366,10 +367,40 @@ class RoundTrip(Base):
         self.addCleanup(self.sql, SOURCE, "update ops_private.backup_state set finished_at = "
                         + ("null;" if before == "null" else f"'{before}';"))
         self.assertEqual(self.backup(LIFEOS_BACKUP_DIR=self.dir / "told"), 0, self.said)
+        self.assertRegex(self.said.splitlines()[-1], "^Copy made")
         self.assertEqual(self.sql(SOURCE, read), before)
         time.sleep(1)
         self.assertEqual(self.backup(LIFEOS_BACKUP_DIR=self.dir / "told", LIFEOS_BACKUP_REPORT="yes"), 0, self.said)
         self.assertNotEqual(self.sql(SOURCE, read), before)
+
+    def whole_copies(self, folder):
+        return [p for p in folder.iterdir() if re.fullmatch(r"lifeos-20[2-9]\d{5}T\d{6}Z", p.name)
+                and len(list(p.iterdir())) == 4]
+
+    def test_a_whole_copy_stays_when_only_the_report_fails(self):
+        folder = self.dir / "unreported"
+        name = "alter function ops_private.%s(timestamptz) rename to %s;"
+        self.addCleanup(self.sql, SOURCE, name % ("backup_done_away", "backup_done"))
+        self.sql(SOURCE, name % ("backup_done", "backup_done_away"))
+        self.assertEqual(self.backup(LIFEOS_BACKUP_DIR=folder, LIFEOS_BACKUP_REPORT="yes"), 2, self.said)
+        self.assertIn("The copy is whole, but it could not be reported", self.said)
+        self.assertIn("Copy made", self.said)
+        self.assertEqual(len(self.whole_copies(folder)), 1)
+
+    def test_a_whole_copy_stays_when_only_an_old_one_cannot_be_removed(self):
+        folder = self.dir / "stuck"
+        (folder / "lifeos-20010101T000000Z").mkdir(parents=True)
+        # backup.py as it is, but the removal of a folder fails as it would on a broken disk.
+        code = ("import runpy, shutil, sys\ndef rmtree(*a, **k): raise OSError(5, 'Input/output error')\n"
+                "shutil.rmtree = rmtree\nsys.argv = sys.argv[1:]\nrunpy.run_path(sys.argv[0], run_name='__main__')")
+        env = {"PATH": os.environ["PATH"], "TMPDIR": os.environ["TMPDIR"], "LIFEOS_BACKUP_DB_URL": SOURCE,
+               "LIFEOS_BACKUP_DIR": str(folder), "LIFEOS_BACKUP_RECIPIENTS": str(self.dir / "key.pub"),
+               "LIFEOS_PG_BIN": str(self.dir / "bin"), "LIFEOS_BACKUP_KEEP_DAYS": "30"}
+        done = run([sys.executable, "-I", "-c", code, HERE / "backup.py"], env=env)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("The copy is whole, but old copies could not be removed", done.stderr)
+        self.assertRegex(done.stdout.splitlines()[-1], "^Copy made")
+        self.assertEqual(len(self.whole_copies(folder)), 1)
 
 
 def stop(*_):

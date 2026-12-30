@@ -2,7 +2,8 @@
 """Make one encrypted copy of the database. Settings and steps: README.md beside this file.
 
 usage: python3 -I supabase/ops/backup/backup.py
-exit:  0 the copy is whole, 1 no copy was made, 3 a setting is missing or not allowed (nothing started)
+exit:  0 the copy is whole, 1 no copy was made, 3 a setting is missing or not allowed (nothing started),
+       2 the copy is whole and stays, but old copies were not removed or the copy was not reported
 
 It asks nothing, so a timer can run it. It only reads, except that LIFEOS_BACKUP_REPORT=yes calls
 ops_private.backup_done() at the end. The rows go from pg_dump straight into age; nothing readable
@@ -117,11 +118,18 @@ def remove_old(folder, days, now):
     for path in folder.iterdir():
         m = NAME.fullmatch(path.name)
         if m and path.is_dir() and not path.is_symlink():
-            made = datetime.datetime.strptime(m[1], "%Y%m%dT%H%M%SZ").replace(tzinfo=datetime.timezone.utc)
+            try:
+                made = datetime.datetime.strptime(m[1], "%Y%m%dT%H%M%SZ").replace(tzinfo=datetime.timezone.utc)
+            except ValueError:  # not a time, so not made by this program
+                continue
             if now - made > datetime.timedelta(days=days):
                 shutil.rmtree(path)
                 gone += 1
     return gone
+
+
+def reason(error):
+    return error.strerror if isinstance(error, OSError) else error
 
 
 def main():
@@ -153,21 +161,32 @@ def main():
             facts = make(database, unfinished, made, keys)
             unfinished.rename(final)
             unfinished = None
+            # From here on the copy is whole, whatever happens; an exit of 1 would say that there is none.
+            signal.signal(signal.SIGTERM, lambda *_: sys.exit(2))
+            code = 0
             rows = sum(int(f[2]) for f in facts if f[0] == "count")
-            print(f"Copy made: {final.name}, {len(names(facts, 'count'))} tables, {rows} rows.")
             if days:
-                print(f"Older than {days} days and removed: {remove_old(folder, days, now)}.")
+                try:
+                    print(f"Older than {days} days and removed: {remove_old(folder, days, now)}.")
+                except OSError as error:
+                    code = 2
+                    print(f"The copy is whole, but old copies could not be removed: {reason(error)}.", file=sys.stderr)
             else:
                 print("LIFEOS_BACKUP_KEEP_DAYS is not set: no old copy was removed.")
             if report:
-                with Session(database) as session:
-                    session.ask("select ops_private.backup_done();")
-        return 0
+                try:
+                    with Session(database) as session:
+                        session.ask("select ops_private.backup_done();")
+                except (Failed, OSError) as error:
+                    code = 2
+                    print(f"The copy is whole, but it could not be reported: {reason(error)}.", file=sys.stderr)
+            print(f"Copy made: {final.name}, {len(names(facts, 'count'))} tables, {rows} rows.")
+        return code
     except Refused as error:
         print(f"Refused: {error}.", file=sys.stderr)
         return 3
     except (Failed, OSError) as error:
-        print(f"Failed: {error if isinstance(error, Failed) else error.strerror}.", file=sys.stderr)
+        print(f"Failed: {reason(error)}.", file=sys.stderr)
         return 1
     finally:
         if unfinished:
