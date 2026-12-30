@@ -21,6 +21,7 @@
 /// - Done work, a wish, someone else's thing, a question: no proposal.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/asset_rows.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
@@ -387,14 +388,16 @@ String _fold(String s) {
   return b.toString();
 }
 
-/// The key two names of one thing share (case, the letter i, spaces).
+/// The key two names of one thing share (case, the letter i, the circumflex,
+/// spaces).
 String assetNameKey(String name) =>
-    _fold(name.trim()).replaceAll(RegExp(r'\s+'), ' ');
+    _fold(withoutCircumflex(name).trim()).replaceAll(RegExp(r'\s+'), ' ');
 
 /// Where [name] stands in [words] as a whole word, or with an ending after
 /// an apostrophe, or (four letters and more) with a Turkish ending.
 (int, int)? _nameIn(String words, String name) {
-  final low = _fold(words), n = _fold(name.trim());
+  final free = circumflexFree(words);
+  final low = _fold(free.text), n = _fold(withoutCircumflex(name).trim());
   if (n.length < 2) return null;
   var from = 0;
   while (true) {
@@ -410,7 +413,7 @@ String assetNameKey(String name) =>
               r"^\p{L}{1,7}(?!\p{L})",
               unicode: true,
             ).hasMatch(low.substring(end)));
-    if (before && after) return (at, end);
+    if (before && after) return (free.at[at], free.at[end]);
     from = at + 1;
   }
 }

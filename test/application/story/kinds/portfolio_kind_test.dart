@@ -286,6 +286,9 @@ const _worded = [
   ),
 ];
 
+/// Joined letter, plain letter, and the letter with a separate mark.
+const _circumflexPairs = [('Kâğıt', 'Kağıt'), ('Kağıt', 'Ka\u0302ğıt')];
+
 void main() {
   late AppDatabase db;
   late _Port port;
@@ -662,6 +665,15 @@ void main() {
       );
       expect(r.error, 'exists');
       expect(await port.holdings(ownerA), hasLength(1));
+    });
+
+    test('a holding name is the same with and without the circumflex', () {
+      final p = one(t);
+      for (final (saved, said) in _circumflexPairs) {
+        final a = p.withField('name', saved);
+        final b = p.withField('name', said);
+        expect(kind.sameProposal(a, b), isTrue, reason: said);
+      }
     });
 
     test('BTC and Bitcoin are one holding', () {

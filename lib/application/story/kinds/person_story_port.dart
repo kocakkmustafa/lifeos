@@ -8,6 +8,7 @@ library;
 // Private fields, named constructor parameters.
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -50,7 +51,7 @@ class GatePersonStoryPort implements PersonStoryPort, PersonStoryEditor {
     return ownerRefForScope(s) == ownerRef ? s : null;
   }
 
-  static String _fold(String s) => s.trim().toLowerCase();
+  static String _fold(String s) => withoutCircumflex(s).trim().toLowerCase();
 
   @override
   Future<List<EntityRef>> cardsNamed(

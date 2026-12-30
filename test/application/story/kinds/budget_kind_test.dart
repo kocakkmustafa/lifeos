@@ -141,6 +141,9 @@ const _worded = [
   ('monthly gift budget 100 dollars', 'gift', '100 dollars', 'monthly', 'USD'),
 ];
 
+/// Joined letter, plain letter, and the letter with a separate mark.
+const _circumflexPairs = [('Kâğıt', 'Kağıt'), ('Kağıt', 'Ka\u0302ğıt')];
+
 void main() {
   late AppDatabase db;
   late _Port port;
@@ -497,6 +500,15 @@ void main() {
       );
       final saved = await kind.existingOn(ownerA, '2026-12-23');
       expect(kind.same(one('İÇKİ bütçem aylık 800 TL'), saved.single), isTrue);
+    });
+
+    test('a category is the same with and without the circumflex', () {
+      final p = one('market bütçem aylık 5000 TL olsun');
+      for (final (saved, said) in _circumflexPairs) {
+        final a = p.withField('category', saved);
+        final b = p.withField('category', said);
+        expect(kind.sameProposal(a, b), isTrue, reason: said);
+      }
     });
 
     test('two proposals of one category are the same thing', () {

@@ -328,6 +328,14 @@ void main() {
       expect(names(), ['Ayşe', 'Anna']);
     });
 
+    test('a card name is found with and without the circumflex', () async {
+      await putCard('c1', 'Lâle', 'okuldan Lâle');
+      final port = PersonStoryPorts.current!;
+      for (final said in ['Lale', 'La\u0302le', 'lâle']) {
+        expect(await port.cardsNamed(a, said), hasLength(1), reason: said);
+      }
+    });
+
     KindWriteContext ctx(String key) => KindWriteContext(
       ownerRef: a,
       key: key,

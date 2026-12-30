@@ -9,6 +9,7 @@
 /// written as a number, two times in one sentence and an open day are asked.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/saved_row_change.dart';
 import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart';
@@ -50,9 +51,10 @@ const kStudyNameMax = 80;
 const kStudyMinutesMax = 1440;
 
 /// The name as the store compares it: trimmed, one space, lower case, every
-/// dotted or dotless i the same.
-String studyNameKey(String name) =>
-    _fold(name.trim().replaceAll(RegExp(r'\s+'), ' ')).replaceAll('ı', 'i');
+/// dotted or dotless i the same, the circumflex aside.
+String studyNameKey(String name) => _fold(
+  withoutCircumflex(name).trim().replaceAll(RegExp(r'\s+'), ' '),
+).replaceAll('ı', 'i');
 
 /// Lower case of [s] with the same length (spans stay valid).
 String _fold(String s) {
@@ -602,14 +604,16 @@ class StudyKind implements StoryKind, KindDuplicates {
     final name = data['course_name'];
     SourcedField course = _askedCourse;
     if (placed && name is String && name.trim().isNotEmpty) {
-      final at = _wordAt(_fold(part.text), _fold(name.trim()));
-      if (at >= 0) {
-        final n = name.trim();
+      final free = circumflexFree(part.text);
+      final n = withoutCircumflex(name.trim());
+      final found = _wordAt(_fold(free.text), _fold(n));
+      if (found >= 0) {
+        final at = free.at[found], end = free.at[found + n.length];
         course = SourcedField(
           key: 'course',
           spec: const TextSpec(maxLength: kStudyNameMax),
-          value: part.text.substring(at, at + n.length),
-          span: SourceSpan(part.start + at, part.start + at + n.length),
+          value: part.text.substring(at, end),
+          span: SourceSpan(part.start + at, part.start + end),
           checkFields: const {SourceField.type},
         );
       }

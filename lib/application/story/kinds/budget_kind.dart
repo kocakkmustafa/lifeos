@@ -14,6 +14,7 @@
 ///   so another period is shown but cannot be chosen.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -198,9 +199,10 @@ bool _cleanBefore(String before) {
 /// are one category, so no second budget counts the same spending.
 String _same(String category) => _fold(financeCategoryKey(category));
 
-/// Case and dotted/dotless i aside ("İÇKİ" = "içki", "ISPARTA" = "ısparta").
-String _fold(String s) =>
-    s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
+/// Case and dotted/dotless i and the circumflex aside ("İÇKİ" = "içki", "ISPARTA" = "ısparta").
+String _fold(String s) => withoutCircumflex(
+  s,
+).trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 // ── Proposal ─────────────────────────────────────────────────────────────
 

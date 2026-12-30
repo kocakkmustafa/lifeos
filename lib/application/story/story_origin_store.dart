@@ -2,6 +2,7 @@
 /// entities a story names.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
@@ -55,17 +56,20 @@ class EntityMention {
 /// entities whose names stand in the words are candidates of the first
 /// mention, so two different names are a choice too. Null when none stands.
 EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
-  final low = _fold(words);
+  final free = circumflexFree(words);
+  final low = _fold(free.text);
   final hits = <(int, int, EntityRef)>[];
   for (final e in entities) {
-    final name = _fold(e.label.trim());
+    final label = withoutCircumflex(e.label).trim();
+    final name = _fold(label);
     if (name.isEmpty) continue;
     var from = 0;
     while (true) {
       final at = low.indexOf(name, from);
       if (at < 0) break;
       final end = at + name.length;
-      if (_edge(low, at - 1) && (_edge(low, end) || _thingTail(e, low, end))) {
+      if (_edge(low, at - 1) &&
+          (_edge(low, end) || _thingTail(e, label, low, end))) {
         hits.add((at, end, e));
         break;
       }
@@ -83,7 +87,7 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
   ]..sort((a, b) => a.$1.compareTo(b.$1));
   final first = kept.first;
   final seen = <EntityRef>{};
-  return EntityMention(first.$1, first.$2, [
+  return EntityMention(free.at[first.$1], free.at[first.$2], [
     for (final h in kept)
       if (seen.add(h.$3)) h.$3,
   ]);
@@ -93,9 +97,9 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
 /// ("arabaya", "buzdolabının", "arabamın"): plural, possessive and case
 /// endings only, so "kitapçıda" or "arabacıya" are not the thing; a person's,
 /// an account's or a place's name takes none ("Aliye" is not "Ali").
-bool _thingTail(EntityRef e, String low, int end) =>
+bool _thingTail(EntityRef e, String label, String low, int end) =>
     e.kind == EntityKind.thing &&
-    e.label.trim().length >= 4 &&
+    label.length >= 4 &&
     _tail.hasMatch(low.substring(end));
 
 const _v = '[ıiuü]', _a = '[ae]';

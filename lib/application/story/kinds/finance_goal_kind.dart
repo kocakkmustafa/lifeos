@@ -16,6 +16,7 @@
 ///   or a past saving ("biriktirdim") is no target.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -138,9 +139,10 @@ final _saveFollow = _re(
   r'(?:little|bit|few)|some)',
 );
 
-/// Case and dotted/dotless i aside.
-String _fold(String s) =>
-    s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
+/// Case and dotted/dotless i and the circumflex aside.
+String _fold(String s) => withoutCircumflex(
+  s,
+).trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 final _word = RegExp(r"[^\s.,;:!?()]+", unicode: true);
 final _plainWord = RegExp(r'^[\p{L}\-]+$', unicode: true);

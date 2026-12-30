@@ -16,6 +16,7 @@ import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
@@ -183,6 +184,9 @@ const _worded = [
   ),
 ];
 
+/// Joined letter, plain letter, and the letter with a separate mark.
+const _circumflexPairs = [('Kâğıt', 'Kağıt'), ('Kağıt', 'Ka\u0302ğıt')];
+
 void main() {
   late AppDatabase db;
   late _Port port;
@@ -216,6 +220,21 @@ void main() {
         expect(kind.validate(p, contextOf(input)), isEmpty);
         expect(checkOf(kind, p, input).canSave(0), isTrue);
       });
+    }
+  });
+
+  test('a goal name is the same with and without the circumflex', () {
+    final p = one('araba için 200.000 TL biriktirmek istiyorum');
+    for (final (saved, said) in _circumflexPairs) {
+      final a = p.withField('name', saved);
+      final b = p.withField('name', said);
+      expect(kind.sameProposal(a, b), isTrue, reason: said);
+      final record = ExistingRecord(
+        recordId: 'r1',
+        kindId: financeGoalKind,
+        summary: '$saved · 200000.00 TRY',
+      );
+      expect(kind.same(b, record), isTrue, reason: said);
     }
   });
 

@@ -6,6 +6,7 @@
 /// limit of its own; the product's tracker limit is checked by the writer.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -108,9 +109,9 @@ abstract final class TrackerStoryPorts {
   static TrackerStoryPort? current;
 }
 
-/// Same name for the person: case (also Turkish I, İ, ı, i), outer spaces
-/// and inner runs of spaces do not count.
-String trackerNameKey(String s) => s
+/// Same name for the person: case (also Turkish I, İ, ı, i), the circumflex,
+/// outer spaces and inner runs of spaces do not count.
+String trackerNameKey(String s) => withoutCircumflex(s)
     .trim()
     .replaceAll('\u0307', '')
     .replaceAll(RegExp('[İIı]'), 'i')

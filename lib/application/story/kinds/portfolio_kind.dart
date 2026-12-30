@@ -22,6 +22,7 @@
 ///   wish or "10 more" gives no proposal.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart' show toMinor;
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -208,9 +209,10 @@ const _aliases = {
   'altin': 'gold', 'oro': 'gold',
 };
 
-/// Case and dotted/dotless i aside.
-String _fold(String s) =>
-    s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
+/// Case and dotted/dotless i and the circumflex aside.
+String _fold(String s) => withoutCircumflex(
+  s,
+).trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 /// The key two names of one holding share ("BTC" and "Bitcoin").
 String _nameKey(String name) {
