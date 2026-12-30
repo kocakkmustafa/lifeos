@@ -8,6 +8,10 @@
 /// edits made without a network are therefore one write, and an answer that was
 /// lost on the way is recognised at the next try, not written twice.
 ///
+/// What the server has never seen goes up together, up to
+/// [EncryptedSyncRepository.maxBulkRows] records in one write; every other
+/// record has a read and a write of its own with the version check.
+///
 /// A refusal that concerns one record puts it into the [SyncSendQueue] and the
 /// run goes on with the next one. Anything else ends the run.
 library;
@@ -125,6 +129,9 @@ final class SyncSendRecord {
   final String? parentId;
   final bool pending;
   final models.TrackerEntry? entry;
+
+  DateTime? get deletedAt =>
+      kind == 'tombstone' ? DateTime.fromMillisecondsSinceEpoch(at) : null;
 
   /// The form without content for the deletion of an entry that has some; null
   /// for all else.
@@ -380,12 +387,16 @@ final class EncryptedSyncSender {
       for (final id in trackers) {
         await _next(id, 'tracker', HiveService.readTracker, _tracker);
       }
+      // Trackers first: the next kind belongs to them.
+      await _sendNew();
       for (final id in entries) {
         await _next(id, 'entry', HiveService.readEntry, _entry);
       }
+      await _sendNew();
       for (final id in plans) {
         await _next(id, 'plan', HiveService.readTrackerPlan, _plan);
       }
+      await _sendNew();
       for (final id in _ids(marks)) {
         checkCurrent();
         final raw = HiveService.readTombstone(id);
@@ -400,6 +411,7 @@ final class EncryptedSyncSender {
         final record = raw == null ? null : SyncSendRecord.tombstone(raw);
         if (record != null) await _send(record);
       }
+      await _sendNew();
     } finally {
       // The account may be gone: then nothing is written for it.
       await runLocal(() async {
@@ -568,7 +580,7 @@ final class EncryptedSyncSender {
         isKnownThere(record)) {
       return;
     }
-    var bareThere = pulled.holdsBare(record);
+    final bareThere = pulled.holdsBare(record);
     if (bareThere || pulled.holds(record)) {
       await _sent(
         record,
@@ -578,9 +590,121 @@ final class EncryptedSyncSender {
       return;
     }
     if (!queue.isDue(record.id, record.at, now: now, manual: manual)) return;
+    if (!_looksNew(record)) return _write(record);
+    // Sealed and written as text it is a third longer, plus the other columns.
+    final bytes = _sizeOf(record.payload) * 4 ~/ 3 + 600;
+    if (_new.length == EncryptedSyncRepository.maxBulkRows ||
+        _newBytes + bytes > _bulkBytes) {
+      await _sendNew();
+    }
+    _new.add(record);
+    _newBytes += bytes;
+  }
+
+  /// Records for the next write of new rows, and about how long it will be.
+  final _new = <SyncSendRecord>[];
+  var _newBytes = 0;
+  static const _bulkBytes = 1000 * 1000;
+
+  static int _sizeOf(Map<String, dynamic> payload) =>
+      utf8.encode(jsonEncode(payload)).length;
+
+  static final _uuid = RegExp(
+    r'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$',
+    caseSensitive: false,
+  );
+
+  /// Whether the server has probably no row for [record]. A wrong guess costs
+  /// one request: the server then leaves its row as it is. What was refused
+  /// before, or will be for its id, goes alone and does not hold up others.
+  bool _looksNew(SyncSendRecord record) =>
+      !queue.contains(record.id) &&
+      _uuid.hasMatch(record.id) &&
+      !hold.remoteIds.contains(record.id) &&
+      (hasAllIds ||
+          record.kind != 'tombstone' &&
+              !(record.entry?.isDeleted ?? false) &&
+              !(hold.sentVersions?.containsKey(record.id) ?? false));
+
+  Future<void> _sendNew() async {
+    final records = [..._new];
+    _new.clear();
+    _newBytes = 0;
+    await _insert(records);
+  }
+
+  Future<void> _insert(List<SyncSendRecord> all) async {
+    final records = <SyncSendRecord>[];
+    for (final record in all) {
+      checkCurrent();
+      // It waited for the others: it may have been erased meanwhile.
+      if (HiveService.isPermanentlyErased(
+        record.id,
+        trackerId: record.parentId,
+      )) {
+        continue;
+      }
+      if (record.kind != 'tombstone' &&
+          _sizeOf(record.bare ?? record.payload) >= _noRoomFor) {
+        await _write(record);
+      } else {
+        records.add(record);
+      }
+    }
+    if (records.length < 2) {
+      for (final record in records) {
+        await _write(record);
+      }
+      return;
+    }
+    final Set<String> stored;
+    try {
+      stored = await repository.insertMissing([
+        for (final record in records)
+          EncryptedSyncNewRecord(
+            payload: record.payload,
+            context: _contextOf(record),
+            deviceId: record.deviceId,
+            deletedAt: record.deletedAt,
+          ),
+      ], key: key);
+    } catch (error) {
+      checkCurrent();
+      if (sendReasonOf(error) == null) rethrow;
+      // One of them was refused and none was stored: the halves find which.
+      final half = records.length ~/ 2;
+      await _insert(records.sublist(0, half));
+      await _insert(records.sublist(half));
+      return;
+    }
+    for (final record in records) {
+      if (!stored.contains(record.id)) continue;
+      await _sent(record, EncryptedSyncWriteOutcome.inserted);
+    }
+    // The server has a row for the others: which version is read before
+    // anything is said or written about them.
+    for (final record in records) {
+      if (!stored.contains(record.id)) await _write(record);
+    }
+  }
+
+  SyncRecordContext _contextOf(SyncSendRecord record) => SyncRecordContext(
+    userId: userId,
+    recordType: record.kind,
+    id: record.id,
+    schemaVersion: SyncRecordFormat.knownVersions[record.kind]!,
+    keyVersion: keyVersion,
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(record.at),
+  );
+
+  /// Reads what the server has of [record], and writes when this version is the
+  /// later one.
+  Future<void> _write(SyncSendRecord record) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    var bareThere = false;
     final deletes = record.kind == 'tombstone';
     final bare = record.bare;
-    final size = utf8.encode(jsonEncode(bare ?? record.payload)).length;
+    final size = _sizeOf(bare ?? record.payload);
     if (size >= _noRoomFor && !deletes && !hasAllIds) {
       hold.remoteIds.addAll(await repository.readIds(userId));
       hasAllIds = true;
@@ -592,21 +716,13 @@ final class EncryptedSyncSender {
 
     var newerFormat = false;
     EncryptedSyncWriteOutcome outcome;
-    final time = DateTime.fromMillisecondsSinceEpoch(record.at);
     Future<EncryptedSyncWriteOutcome> send(Map<String, dynamic> payload) =>
         repository.upsertRecord(
           payload: payload,
           key: key,
-          context: SyncRecordContext(
-            userId: userId,
-            recordType: record.kind,
-            id: record.id,
-            schemaVersion: SyncRecordFormat.knownVersions[record.kind]!,
-            keyVersion: keyVersion,
-            updatedAt: time,
-          ),
+          context: _contextOf(record),
           deviceId: record.deviceId,
-          deletedAt: record.kind == 'tombstone' ? time : null,
+          deletedAt: record.deletedAt,
           onNewerFormat: () => newerFormat = true,
           isSameVersion: (there) => bareThere = record.isBareOn(there),
           beforeReplace: (there) => _keepReplaced(record, there),
