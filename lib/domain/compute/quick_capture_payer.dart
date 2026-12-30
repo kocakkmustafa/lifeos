@@ -324,10 +324,12 @@ MoneyMeaning? _whoActs(
         );
   // "for the gig client": may be "for the gig, a client".
   final which = clause.substring(outer.length).trim();
-  final sure =
-      _describes.hasMatch(which) || (several && _isAll('two|three', which));
-  final known = _only(outer, _onePhraseNamed) && !_takesPerson.hasMatch(outer);
   final gap = between.replaceAll(_adverbs, ' ').replaceAll(_placeWords, ' ');
+  final sure =
+      // "for my client Maria sent": Maria may be the one who sent.
+      gap.trim().isEmpty &&
+      (_describes.hasMatch(which) || (several && _isAll('two|three', which)));
+  final known = _only(outer, _onePhraseNamed) && !_takesPerson.hasMatch(outer);
 
   final and = RegExp(r'^(.*)\sand\s(.*)$').firstMatch(' $gap ');
   if (and != null) {
