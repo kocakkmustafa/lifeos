@@ -155,6 +155,7 @@ class _AiConfirmationSheetState extends State<AiConfirmationSheet> {
               _ActionTile(
                 currencySymbol: currencySymbol,
                 action: a,
+                day: widget.source.now,
                 notes: aiSourceNotes(l10n, verdict, i),
               ),
               if (i == noteOf)
@@ -179,7 +180,7 @@ class _AiConfirmationSheetState extends State<AiConfirmationSheet> {
                       label: Text(
                         l10n.aiSourceConfirm(
                           aiSourceFieldLabel(l10n, g.field),
-                          aiSourceValue(context, a, g),
+                          aiSourceValue(context, a, g, day: widget.source.now),
                         ),
                       ),
                       onPressed: () => setState(() => widget.source.confirm(g)),
@@ -196,6 +197,7 @@ class _AiConfirmationSheetState extends State<AiConfirmationSheet> {
               (a) => _ActionTile(
                 currencySymbol: currencySymbol,
                 action: a,
+                day: widget.source.now,
                 isUnknown: true,
               ),
             ),
@@ -334,9 +336,14 @@ String aiSourceFieldLabel(AppLocalizations l10n, SourceField f) => switch (f) {
 };
 
 /// The model's value of the asked field, as it would be saved.
-String aiSourceValue(BuildContext context, AiAction a, SourceGap g) {
+String aiSourceValue(
+  BuildContext context,
+  AiAction a,
+  SourceGap g, {
+  DateTime? day,
+}) {
   if (g.field == SourceField.day) {
-    final d = DateTime.tryParse(a.date) ?? DateTime.now();
+    final d = DateTime.tryParse(a.date) ?? day ?? DateTime.now();
     return DateFormat.yMMMEd(
       Localizations.localeOf(context).toLanguageTag(),
     ).format(d);
@@ -371,12 +378,16 @@ List<String> aiSourceNotes(AppLocalizations l10n, SourceVerdict v, int i) {
 
 class _ActionTile extends StatelessWidget {
   final AiAction action;
+
+  /// The day a row without a date is saved on.
+  final DateTime day;
   final bool isUnknown;
   final String currencySymbol;
   final List<String> notes;
 
   const _ActionTile({
     required this.action,
+    required this.day,
     this.isUnknown = false,
     this.currencySymbol = '',
     this.notes = const [],
@@ -413,7 +424,7 @@ class _ActionTile extends StatelessWidget {
                 if (!isUnknown)
                   DateFormat.yMMMEd(
                     Localizations.localeOf(context).toLanguageTag(),
-                  ).format(DateTime.tryParse(action.date) ?? DateTime.now()),
+                  ).format(DateTime.tryParse(action.date) ?? day),
               ].join(' · '),
               style: TextStyle(
                 color: isUnknown
