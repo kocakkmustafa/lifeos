@@ -695,7 +695,7 @@ enum DeviceBackupExclusion {
           continue
         }
         var values = URLResourceValues()
-        values.isExcludedFromBackup = false
+        values.isExcludedFromBackup = true
         do {
           try url.setResourceValues(values)
         } catch {
