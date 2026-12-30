@@ -50,7 +50,7 @@ class StopSwitch(unittest.TestCase):
 
     def account(self, db, text):
         """One request of a signed-in account in its own session: (ok, output)."""
-        claims = json.dumps({"sub": A, "role": "authenticated"}, separators=(",", ":"))
+        claims = json.dumps({"sub": A, "role": "authenticated", "session_id": A}, separators=(",", ":"))
         done = subprocess.run(
             [str(db.tools / "psql"), "-X", "-q", "-At", "-h", str(db.dir), "-U", "postgres", "-d", "postgres",
              "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-c", text],
@@ -64,6 +64,7 @@ class StopSwitch(unittest.TestCase):
     def test_next_request_restart_and_who_turns(self):
         db = self.database()
         db.sql(f"insert into auth.users (id) values ('{A}');"
+               f" insert into auth.sessions (id, user_id) values ('{A}', '{A}');"
                f" insert into public.trackers (id, user_id, title) values (gen_random_uuid(), '{A}', 'x')")
         self.assertEqual(self.account(db, "select count(*) from public.trackers"), (True, "1"))
 
