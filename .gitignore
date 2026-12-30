@@ -85,6 +85,7 @@ __pycache__/
 !tool/android_16kb_elf_check.py
 !tool/tests/test_android_16kb_elf_check.py
 !tool/architecture_rules.py
+!tool/ios_device_trial.py
 !tool/tests/test_architecture_rules.py
 !tool/ci_local_diffcov.py
 !tool/license_check.py
