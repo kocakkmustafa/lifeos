@@ -3,7 +3,8 @@
 /// the person taps connect, the platform's own access sheet is asked for the
 /// types the app keeps (sleep and workouts), the last days are read once, the
 /// counts are shown, and only the person's yes saves (one gate write per
-/// record). One undo takes the saved records back.
+/// record). One undo takes the saved records back, as one run
+/// ([ImportRunUndo]): cut in the middle, it goes on at the next start.
 ///
 /// The read writes the source's status row: from then on the source is
 /// "connected" and the daily suggestion (L2-154) reads it once a day. A
@@ -13,6 +14,7 @@
 library;
 
 import 'package:lifeos/application/sources/daily_health_suggestion.dart';
+import 'package:lifeos/application/sources/import_run_undo.dart';
 import 'package:lifeos/application/sources/source_strip.dart';
 import 'package:lifeos/application/sources/sources.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
@@ -138,6 +140,7 @@ class HealthSourceConnect {
   HealthSourceConnect({
     required this.sources,
     required this.strip,
+    required this.undoer,
     required this._activeOwner,
     DateTime Function()? clock,
     bool Function(SourceAdapter adapter)? onThisPhone,
@@ -146,6 +149,7 @@ class HealthSourceConnect {
 
   final Sources sources;
   final SourceStrip strip;
+  final ImportRunUndo undoer;
   final String Function() _activeOwner;
   final DateTime Function() _clock;
 
@@ -409,15 +413,11 @@ class HealthSourceConnect {
     return HealthConnectSaved(batch: out, saved: saved);
   }
 
-  /// One undo of what [s] saved; returns how many were taken back.
+  /// One undo of what [s] saved; returns how many this call took back (none
+  /// that an earlier press or the next start took back already).
   Future<int> undo(HealthConnectSaved s) async {
-    final out = await strip.undoAll(s.batch, ownerRefNow: _activeOwner());
-    return out.items
-        .where(
-          (i) =>
-              i.state == StripItemState.undone && i.note != StripNote.duplicate,
-        )
-        .length;
+    final r = await undoer.undoBatch(s.batch, ownerRefNow: _activeOwner());
+    return r?.undoneNow ?? 0;
   }
 }
 

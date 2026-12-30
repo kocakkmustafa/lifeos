@@ -30,6 +30,7 @@ import 'package:lifeos/data/write_families/families_083.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/daily_health_binding.dart';
 import 'package:lifeos/app/di/health_source_connect_binding.dart';
+import 'package:lifeos/app/di/import_undo_resume.dart';
 import 'package:lifeos/app/di/source_file_import_binding.dart';
 import 'package:lifeos/app/di/asset_story_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
@@ -140,6 +141,7 @@ class WriteGateRuntime {
     unbindFinancePortfolio();
     unbindSourceFileImport();
     unbindHealthSourceConnect();
+    unbindImportUndoResume();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -229,6 +231,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindFinancePortfolio();
   unbindSourceFileImport();
   unbindHealthSourceConnect();
+  unbindImportUndoResume();
   unbindStoryBrain();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
@@ -302,6 +305,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     bindDailyHealth(db);
     bindSourceFileImport(db); // L2-156: a picked file of another app
     bindHealthSourceConnect(db); // L2-152: connect the phone's health source
+    final importUndos = bindImportUndoResume(log); // L2-161: begun below
     // L2-066: the suggestion bubbles of the story surfaces.
     bindStorySuggestions();
     final r = await runWriteGateStartup(
@@ -320,6 +324,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     );
     // L2-080: the sentences of records deleted without them (never throws).
     await CaptureSentences(db).sweep();
+    // L2-161: an import undo that was cut goes on (never throws).
+    await importUndos.start();
     return r;
   } catch (e) {
     // Yalnız tür adı: değer, kimlik ya da ileti yok.
