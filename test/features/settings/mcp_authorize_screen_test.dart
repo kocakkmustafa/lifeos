@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/app/routes/consent_route_path.dart';
+import 'package:lifeos/core/crypto/mcp_code_grant.dart';
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
@@ -31,6 +32,7 @@ var _training = McpTraining.choice;
 class _Remote implements McpRemote {
   final asked = <String>[];
   final grants = <McpTokenRecord>[];
+  final codes = <String>[];
   void Function()? onAuthorize;
   @override
   bool get available => true;
@@ -60,6 +62,7 @@ class _Remote implements McpRemote {
     required McpEnvelope envelope,
   }) async {
     grants.add(record);
+    codes.add(codeSha256);
     onAuthorize?.call();
   }
 
@@ -147,6 +150,7 @@ Future<(_Remote, List<Uri>)> _pump(
   WidgetTester tester, {
   required Uri? link,
   bool consent = true,
+  bool openedTwice = false,
   double width = 402,
   double height = 1600,
   void Function(int asked)? onConsentAsked,
@@ -167,7 +171,7 @@ Future<(_Remote, List<Uri>)> _pump(
         mcpResourceProvider.overrideWithValue(_resource),
         mcpPendingRequestProvider.overrideWithValue(() {
           final u = pending;
-          pending = null;
+          if (!openedTwice) pending = null;
           return u;
         }),
         mcpAnswerLauncherProvider.overrideWithValue((uri) async {
@@ -462,13 +466,35 @@ void main() {
   testWidgets('data erased while the server takes the approval: the client '
       'gets no code', (tester) async {
     _freshLifecycle();
-    final (remote, opened) = await _pump(tester, link: _link());
+    final (remote, opened) = await _pump(
+      tester,
+      link: _link(),
+      openedTwice: true,
+    );
     remote.onAuthorize = () => unawaited(BackupLifecycle.wipe(() async {}));
     await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
     await tester.pumpAndSettle();
     expect(remote.grants, hasLength(1));
     expect(opened, isEmpty);
     expect(find.byKey(const ValueKey('mcp-approve-refused')), findsOneWidget);
+    // The same link again: a new summary, a new approval, its own code.
+    remote.onAuthorize = null;
+    final made = _made;
+    unawaited(
+      Navigator.of(tester.element(find.byType(McpAuthorizeScreen))).push(
+        MaterialPageRoute<void>(builder: (_) => const McpAuthorizeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_made, greaterThan(made));
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, hasLength(2));
+    expect(remote.codes.toSet(), hasLength(2));
+    expect(
+      McpCodeGrant.codeSha256Hex(opened.single.queryParameters['code']!),
+      remote.codes.last,
+    );
   });
 
   testWidgets('a summary made again after the erase can be approved', (
