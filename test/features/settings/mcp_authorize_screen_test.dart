@@ -2,6 +2,8 @@
 // period, end of use and a sample are shown before the answer; a request the
 // server does not know is never answered; allow and deny go back to the
 // client once.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,9 +11,11 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/app/routes/consent_route_path.dart';
+import 'package:lifeos/core/crypto/mcp_code_grant.dart';
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
@@ -28,6 +32,8 @@ var _training = McpTraining.choice;
 class _Remote implements McpRemote {
   final asked = <String>[];
   final grants = <McpTokenRecord>[];
+  final codes = <String>[];
+  void Function()? onAuthorize;
   @override
   bool get available => true;
   @override
@@ -54,7 +60,12 @@ class _Remote implements McpRemote {
     required String keySha256,
     required String wrappedKey,
     required McpEnvelope envelope,
-  }) async => grants.add(record);
+  }) async {
+    grants.add(record);
+    codes.add(codeSha256);
+    onAuthorize?.call();
+  }
+
   @override
   Future<void> refresh({
     required String tokenId,
@@ -139,8 +150,10 @@ Future<(_Remote, List<Uri>)> _pump(
   WidgetTester tester, {
   required Uri? link,
   bool consent = true,
+  bool openedTwice = false,
   double width = 402,
   double height = 1600,
+  void Function(int asked)? onConsentAsked,
 }) async {
   SharedPreferences.setMockInitialValues({});
   tester.view.physicalSize = Size(width, height);
@@ -150,6 +163,7 @@ Future<(_Remote, List<Uri>)> _pump(
   final remote = _Remote();
   final opened = <Uri>[];
   _made = 0;
+  var consentAsked = 0;
   var pending = link;
   await tester.pumpWidget(
     ProviderScope(
@@ -157,7 +171,7 @@ Future<(_Remote, List<Uri>)> _pump(
         mcpResourceProvider.overrideWithValue(_resource),
         mcpPendingRequestProvider.overrideWithValue(() {
           final u = pending;
-          pending = null;
+          if (!openedTwice) pending = null;
           return u;
         }),
         mcpAnswerLauncherProvider.overrideWithValue((uri) async {
@@ -173,7 +187,10 @@ Future<(_Remote, List<Uri>)> _pump(
           (ref) => McpConnectService(
             remote: remote,
             vault: _Vault(),
-            consentGranted: () => consent,
+            consentGranted: () {
+              onConsentAsked?.call(++consentAsked);
+              return consent;
+            },
             isAdult: () => true,
             accountId: () => ref.read(consentAccountIdProvider),
           ),
@@ -189,6 +206,20 @@ Future<(_Remote, List<Uri>)> _pump(
   );
   await tester.pumpAndSettle();
   return (remote, opened);
+}
+
+/// Its queue begins inside the clock of the test, so that pumping runs it.
+void _freshLifecycle() {
+  BackupLifecycle.debugResetForTesting();
+  addTearDown(BackupLifecycle.debugResetForTesting);
+}
+
+/// One whole erase of the data of the device.
+Future<void> _erase(WidgetTester tester) async {
+  unawaited(BackupLifecycle.wipe(() async {}));
+  expect(BackupLifecycle.isWiping, isTrue);
+  await tester.pumpAndSettle();
+  expect(BackupLifecycle.isWiping, isFalse);
 }
 
 void main() {
@@ -364,6 +395,122 @@ void main() {
     expect(remote.grants, isEmpty);
     expect(opened, isEmpty);
     expect(find.byKey(const ValueKey('mcp-approve-refused')), findsOneWidget);
+  });
+
+  // The summary on the screen was read before the data of the device was
+  // erased: it is not approved any more.
+  testWidgets('data erased since the summary was shown: refused', (
+    tester,
+  ) async {
+    _freshLifecycle();
+    final (remote, opened) = await _pump(tester, link: _link());
+    await _erase(tester);
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, isEmpty);
+    expect(opened, isEmpty);
+    expect(find.byKey(const ValueKey('mcp-approve-refused')), findsOneWidget);
+  });
+
+  testWidgets('while an erase runs: refused', (tester) async {
+    _freshLifecycle();
+    final (remote, opened) = await _pump(tester, link: _link());
+    final end = Completer<void>();
+    unawaited(BackupLifecycle.wipe(() => end.future));
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, isEmpty);
+    expect(opened, isEmpty);
+    expect(find.byKey(const ValueKey('mcp-approve-refused')), findsOneWidget);
+    end.complete();
+    await tester.pumpAndSettle();
+    expect(BackupLifecycle.isWiping, isFalse);
+  });
+
+  testWidgets('a summary read while an erase ran is not approved after it', (
+    tester,
+  ) async {
+    _freshLifecycle();
+    final end = Completer<void>();
+    unawaited(BackupLifecycle.wipe(() => end.future));
+    final (remote, opened) = await _pump(tester, link: _link());
+    end.complete();
+    await tester.pumpAndSettle();
+    expect(BackupLifecycle.isWiping, isFalse);
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, isEmpty);
+    expect(opened, isEmpty);
+    expect(find.byKey(const ValueKey('mcp-approve-refused')), findsOneWidget);
+  });
+
+  testWidgets('data erased between the tap and the sealing: refused', (
+    tester,
+  ) async {
+    _freshLifecycle();
+    final (remote, opened) = await _pump(
+      tester,
+      link: _link(),
+      // Asked by the approval itself, after the tap was taken.
+      onConsentAsked: (asked) {
+        if (asked == 2) unawaited(BackupLifecycle.wipe(() async {}));
+      },
+    );
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, isEmpty);
+    expect(opened, isEmpty);
+    expect(find.byKey(const ValueKey('mcp-approve-refused')), findsOneWidget);
+  });
+
+  testWidgets('data erased while the server takes the approval: the client '
+      'gets no code', (tester) async {
+    _freshLifecycle();
+    final (remote, opened) = await _pump(
+      tester,
+      link: _link(),
+      openedTwice: true,
+    );
+    remote.onAuthorize = () => unawaited(BackupLifecycle.wipe(() async {}));
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, hasLength(1));
+    expect(opened, isEmpty);
+    expect(find.byKey(const ValueKey('mcp-approve-refused')), findsOneWidget);
+    // The same link again: a new summary, a new approval, its own code.
+    remote.onAuthorize = null;
+    final made = _made;
+    unawaited(
+      Navigator.of(tester.element(find.byType(McpAuthorizeScreen))).push(
+        MaterialPageRoute<void>(builder: (_) => const McpAuthorizeScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_made, greaterThan(made));
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, hasLength(2));
+    expect(remote.codes.toSet(), hasLength(2));
+    expect(
+      McpCodeGrant.codeSha256Hex(opened.single.queryParameters['code']!),
+      remote.codes.last,
+    );
+  });
+
+  testWidgets('a summary made again after the erase can be approved', (
+    tester,
+  ) async {
+    _freshLifecycle();
+    final (remote, opened) = await _pump(tester, link: _link());
+    await _erase(tester);
+    // Another period: the summary is read and shown again.
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-period-30')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, hasLength(1));
+    expect(remote.grants.single.periodDays, 30);
+    expect(opened, hasLength(1));
   });
 
   testWidgets('a summary that could not be made shows so and cannot be '
