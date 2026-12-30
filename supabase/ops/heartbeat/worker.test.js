@@ -6,15 +6,18 @@ import { run, isPublicKey } from "./worker.js";
 
 const KEY = "sb_publishable_fixture-key-value";
 
-async function fake(status) {
+// Closed when the test ends, also a failed one: an open server would keep the run alive.
+async function fake(t, status, location = "http://elsewhere.invalid/") {
   const seen = [];
   const server = createServer((req, res) => {
     seen.push({ method: req.method, url: req.url, key: req.headers.apikey });
-    res.writeHead(status(seen.length), { location: "http://elsewhere.invalid/" });
+    res.writeHead(status(seen.length), { location });
     res.end("[]");
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  return { seen, url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() };
+  const close = () => new Promise((done) => { server.close(done); server.closeAllConnections(); });
+  t.after(close);
+  return { seen, url: `http://127.0.0.1:${server.address().port}`, close };
 }
 
 function setup(url, more = {}) {
@@ -36,53 +39,59 @@ const noSecrets = (env, lines, mails) => {
   for (const v of [KEY, env.SUPABASE_URL, env.ALARM_TO]) assert.ok(!v || !out.includes(v));
 };
 
-test("an answer: one GET, no mail", async () => {
-  const s = await fake(() => 200);
+test("an answer: one GET, no mail", async (t) => {
+  const s = await fake(t, () => 200);
   const { env, deps, lines, mails } = setup(s.url);
   assert.equal(await run(env, deps), "answered");
   assert.deepEqual(s.seen, [{ method: "GET", url: "/rest/v1/rpc/example", key: KEY }]);
   assert.equal(mails.length, 0);
   noSecrets(env, lines, mails);
-  s.close();
 });
 
-test("a later try answers: no mail", async () => {
-  const s = await fake((n) => (n < 3 ? 503 : 200));
+test("a later try answers: no mail", async (t) => {
+  const s = await fake(t, (n) => (n < 3 ? 503 : 200));
   const { env, deps, mails } = setup(s.url);
   assert.equal(await run(env, deps), "answered");
   assert.equal(s.seen.length, 3);
   assert.equal(mails.length, 0);
-  s.close();
 });
 
 for (const status of [204, 302, 401, 500]) {
-  test(`status ${status} is no answer: three GETs, one fixed message`, async () => {
-    const s = await fake(() => status);
+  test(`status ${status} is no answer: three GETs, one fixed message`, async (t) => {
+    const s = await fake(t, () => status);
     const { env, deps, lines, mails } = setup(s.url);
     assert.equal(await run(env, deps), "failed");
     assert.deepEqual(s.seen.map((r) => r.method), ["GET", "GET", "GET"]);
     assert.equal(mails.length, 1);
     assert.equal(mails[0].subject, "Example: database did not answer");
     noSecrets(env, lines, mails);
-    s.close();
   });
 }
 
-test("no server, and a sender that fails: nothing secret is logged", async () => {
-  const s = await fake(() => 200);
-  s.close();
+test("a redirect is not followed: the other server gets no request, so no key", async (t) => {
+  const other = await fake(t, () => 200);
+  const s = await fake(t, () => 302, `${other.url}/rest/v1/rpc/example`);
+  const { env, deps, mails } = setup(s.url);
+  assert.equal(await run(env, deps), "failed");
+  assert.deepEqual(other.seen, []);
+  assert.equal(s.seen.length, 3);
+  assert.equal(mails.length, 1);
+});
+
+test("no server, and a sender that fails: nothing secret is logged", async (t) => {
+  const s = await fake(t, () => 200);
+  await s.close();
   const { env, deps, lines, mails } = setup(s.url);
   deps.send = async () => { throw new Error(`${KEY} ${env.ALARM_TO}`); };
   assert.equal(await run(env, deps), "failed");
   noSecrets(env, lines, mails);
 });
 
-test("no alarm target: failed, no mail", async () => {
-  const s = await fake(() => 500);
+test("no alarm target: failed, no mail", async (t) => {
+  const s = await fake(t, () => 500);
   const { env, deps, mails } = setup(s.url, { ALARM_TO: "" });
   assert.equal(await run(env, deps), "failed");
   assert.equal(mails.length, 0);
-  s.close();
 });
 
 for (const name of ["SUPABASE_URL", "SUPABASE_PUBLIC_KEY", "READ_PATH"]) {
