@@ -33,7 +33,7 @@ def jwt(role):
 
 SERVICES = {
     'SUPABASE_URL': 'https://%s.supabase.co' % ('abcde' * 4),
-    'SUPABASE_ANON_KEY': jwt('anon'),
+    'SUPABASE_ANON_KEY': 'sb_' + 'publishable_' + 'a' * 20,
     'SENTRY_DSN': 'https://%s@o1.ingest.example.io/42' % ('0a' * 16),
 }
 FLUTTER = {n: 'x' for n in POLICY['added_by_flutter']}
@@ -118,10 +118,16 @@ class Build(unittest.TestCase):
         ]:
             for channel in ('closed_test', 'store'):
                 self.stops(run_build(dict(good(channel), **{name: wrong})), name)
-        self.assertEqual(run_build(dict(good('store'), SUPABASE_ANON_KEY='sb_publishable_' + 'a' * 20)), [])
         self.stops(run_build({'SUPABASE_ANON_KEY': jwt('service_role')}, 'debug'), 'SUPABASE_ANON_KEY')
         for name, value in SERVICES.items():
             self.stops(run_build(dict(good('smoke'), **{name: value})), f'{name}: must be empty')
+
+    def test_store_takes_only_the_new_kind_of_public_key(self):
+        old = {'SUPABASE_ANON_KEY': jwt('anon')}
+        self.assertEqual(run_build(dict(good('store'), **old)),
+                         ['SUPABASE_ANON_KEY: not in the expected form (supabase_publishable_key)'])
+        self.assertEqual(run_build(dict(good('closed_test'), **old)), [])
+        self.assertEqual(run_build(old, 'debug'), [])
 
     def test_other_ways_in(self):
         ok = good('store')
@@ -232,6 +238,12 @@ class Commands(unittest.TestCase):
         for name in SERVICES:
             r = self.tool('write', '--channel', 'store', '--out', str(out), **dict(SERVICES, **{name: ''}))
             self.assertEqual((r.returncode, out.exists()), (1, False))
+        old = dict(SERVICES, SUPABASE_ANON_KEY=jwt('anon'))
+        r = self.tool('write', '--channel', 'store', '--out', str(out), **old)
+        self.assertEqual((r.returncode, out.exists()), (1, False))
+        self.assertIn('supabase_publishable_key', r.stderr)
+        self.assertNotIn(old['SUPABASE_ANON_KEY'], r.stdout + r.stderr)
+        self.assertEqual(self.tool('write', '--channel', 'closed_test', '--out', str(out), **old).returncode, 0)
         self.assertEqual(self.tool('write', '--channel', 'smoke', '--out', str(out)).returncode, 64)
 
     def test_ios_script_stops_before_it_removes_or_builds(self):
@@ -351,6 +363,8 @@ class Source(unittest.TestCase):
             self.policy(lambda d, r=rule: d['defines']['E2E'].update(store=r), 'E2E')
         self.policy(lambda d: d['defines']['E2E'].update(store='set'), 'does not fit its type')
         self.policy(lambda d: d['defines']['E2E'].pop('routes'), 'needs "routes"')
+        for field in ('form', 'store_form'):
+            self.policy(lambda d, f=field: d['defines']['SUPABASE_ANON_KEY'].update({f: 'odd'}), 'unknown form')
 
     def test_routes(self):
         self.policy(lambda d: d['defines']['ENABLE_MCP'].update(routes=['/gone']), 'route /gone is in the list')

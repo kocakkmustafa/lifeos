@@ -62,6 +62,7 @@ import {
 import { createDeleteAccountHandler } from "./handler.ts";
 import { sessionFor } from "./auth_age.ts";
 import { closedWhenIncomplete } from "../_shared/required_env.ts";
+import { publishableKeyOr } from "../_shared/publishable_key.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
 const allowedOrigins = (Deno.env.get("DELETE_ACCOUNT_ALLOWED_ORIGINS") ?? "")
@@ -71,9 +72,12 @@ const handler = createDeleteAccountHandler({
   allowedOrigins,
   authenticate: async (authHeader) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    // JWT doğrulama — anon client + caller'ın session token'ı
-    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+    const publishableKey = publishableKeyOr(
+      "delete-account",
+      Deno.env.get("SUPABASE_ANON_KEY"),
+    );
+    // JWT doğrulama — yayımlanabilir anahtar + caller'ın session token'ı
+    const userClient = createClient(supabaseUrl, publishableKey, {
       global: { headers: { Authorization: authHeader } },
     });
     const { data: { user }, error: userError } = await userClient.auth
