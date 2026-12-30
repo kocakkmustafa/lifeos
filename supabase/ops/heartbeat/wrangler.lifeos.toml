@@ -1,0 +1,19 @@
+# One file per product. No value of a live system belongs here.
+name = "heartbeat-lifeos"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# No public address: the timer is the only way to run it.
+workers_dev = false
+preview_urls = false
+
+# Off. See README.md, "Switch on".
+[triggers]
+crons = []
+
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+PRODUCT_NAME = "LifeOS"
+# The reading request: a /rest/v1/ path the public key may ask and that runs a query.
+READ_PATH = "/rest/v1/rpc/ping"

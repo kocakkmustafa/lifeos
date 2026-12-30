@@ -43,6 +43,9 @@ BEGIN
     -- for the caller's own account (auth.uid()) and a sign-in of the last ten
     -- minutes; no argument.
     ('authenticated', 'public.sync_end_other_sign_ins()'),
+    -- The only function a guest may call: the constant 1, no table, no argument
+    -- (ping_contract.sql).
+    ('anon', 'public.ping()'),
     -- Trigger functions, SECURITY INVOKER: a direct call is refused by
     -- PostgreSQL itself ("can only be called as triggers"). PUBLIC keeps the
     -- built-in EXECUTE, so every role holds it.
