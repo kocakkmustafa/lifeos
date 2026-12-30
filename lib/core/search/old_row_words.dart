@@ -114,3 +114,50 @@ RecordRow searchedRecord(RecordRow record) {
   if (payload is! Map<String, Object?>) return record;
   return record.copyWith(payload: jsonEncode(oldRowWords(table, payload)));
 }
+
+const String _planRef = 'table:long_term_goals:';
+const String _planSource = 'drift/long_term_goals/';
+
+/// The id of the plan [row] holds, or null for any other row: a row of the
+/// old table names it in its own id, a copy in its source ref
+/// (`drift/<table>/["id"]`).
+String? _planIdOf(RecordRow row) {
+  if (row.id.startsWith(_planRef)) return row.id.substring(_planRef.length);
+  if (!row.sourceRef.startsWith(_planSource)) return null;
+  final key = _json(row.sourceRef.substring(_planSource.length));
+  return key is List && key.length == 1 && key.single is String
+      ? key.single as String
+      : null;
+}
+
+/// [records] of one owner with the name of its plan on every step of a plan:
+/// a step row holds only the plan's id and how far it is. The name is a free
+/// name there, shown and found only while every area is on; a step whose
+/// plan is not among [records] stays as it is.
+List<RecordRow> withPlanNames(List<RecordRow> records) {
+  Map<String, Object?>? payloadOf(RecordRow r) {
+    final p = _json(r.payload);
+    return p is Map<String, Object?> ? p : null;
+  }
+
+  final names = <String, String>{};
+  for (final r in records) {
+    final id = _planIdOf(r);
+    if (id == null) continue;
+    final p = payloadOf(r);
+    // The plan of a study area carries its title as a name already.
+    if (p?['title'] ?? p?['name'] case final String name) {
+      names[id] = name;
+    }
+  }
+  if (names.isEmpty) return records;
+  return [
+    for (final r in records)
+      if (payloadOf(r)
+          case {'goalId': final String goal, 'progressPercent': _} && final p
+          when p['name'] == null && names[goal] != null)
+        r.copyWith(payload: jsonEncode({...p, 'name': names[goal]}))
+      else
+        r,
+  ];
+}

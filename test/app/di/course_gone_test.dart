@@ -231,6 +231,115 @@ void main() {
     });
   }
 
+  test('two courses of one name stood before, a third is made since: the undo '
+      'makes no third', () async {
+    ScopeService.setCurrentUserId('user-a');
+    final id = await studied('Algebra');
+    await course('algebra');
+    final hit = await open('table:courses:$id');
+    await deletes().delete(hit, owner: owner());
+    final third = await course(' ALGEBRA');
+    expect(await deletes().undo(hit, owner: owner()), isFalse);
+    expect(await repo().getCourses(), hasLength(2));
+    expect(await today(), isEmpty);
+    // Gone again: the way is free.
+    expect(deletes().undoable(hit), isTrue);
+    await repo().softDeleteCourse(third);
+    expect(await deletes().undo(hit, owner: owner()), isTrue);
+    expect(await repo().getCourses(), hasLength(2));
+  });
+
+  test('a session took its course, a second of the name stood before, a third '
+      'is made since: the undo makes no third', () async {
+    ScopeService.setCurrentUserId('user-a');
+    await logs().logStudy(
+      minutes: 45,
+      courseName: 'Algebra',
+      createCourseIfMissing: true,
+    );
+    final log = (await today()).single;
+    await course('algebra ');
+    final hit = await open('table:study_daily_logs:${log.id}');
+    await deletes().delete(hit, owner: owner());
+    expect(await repo().getCourses(), hasLength(1));
+    final third = await course('ALGEBRA');
+    expect(await deletes().undo(hit, owner: owner()), isFalse);
+    expect(await repo().getCourses(), hasLength(2));
+    expect(await today(), isEmpty);
+    await repo().softDeleteCourse(third);
+    expect(await deletes().undo(hit, owner: owner()), isTrue);
+    expect(await repo().getCourses(), hasLength(2));
+  });
+
+  test('two undos at the same time run once', () async {
+    ScopeService.setCurrentUserId('user-a');
+    final id = await studied('Algebra');
+    final before = await all();
+    final hit = await open('table:courses:$id');
+    await deletes().delete(hit, owner: owner());
+    Future<int> undone() async => [
+      for (final j in await h.db.select(h.db.writeJournals).get())
+        if (j.undoOf != null) j,
+    ].length;
+    expect(await undone(), 0);
+    final answers = await Future.wait([
+      deletes().undo(hit, owner: owner()),
+      deletes().undo(hit, owner: owner()),
+    ]);
+    expect(answers, unorderedEquals([true, false]));
+    expect(await undone(), 1);
+    expect(await all(), before);
+    expect(deletes().undoable(hit), isFalse);
+  });
+
+  group('an undo that can never run is not offered again', () {
+    Future<SearchHit> deleted(String ref) async {
+      final hit = await open(ref);
+      expect(
+        await deletes().delete(hit, owner: owner()),
+        FoundDeleteResult.deleted,
+      );
+      expect(deletes().undoable(hit), isTrue);
+      return hit;
+    }
+
+    setUp(() => ScopeService.setCurrentUserId('user-a'));
+
+    test('its course was deleted since', () async {
+      final id = await studied('Algebra');
+      final log = (await today()).first;
+      final hit = await deleted('table:study_daily_logs:${log.id}');
+      await repo().softDeleteCourse(id);
+      expect(await deletes().undo(hit, owner: owner()), isFalse);
+      expect(deletes().undoable(hit), isFalse);
+    });
+
+    test('the record was written anew since', () async {
+      final id = await studied('Algebra');
+      final log = (await today()).first;
+      final hit = await deleted('table:study_daily_logs:${log.id}');
+      await (h.db.update(h.db.studyDailyLogs)
+            ..where((t) => t.id.equals(log.id)))
+          .write(const StudyDailyLogsCompanion(minutesStudied: Value(99)));
+      expect(await deletes().undo(hit, owner: owner()), isFalse);
+      expect(deletes().undoable(hit), isFalse);
+      expect(await repo().getCourse(id), isNotNull);
+    });
+
+    test('another account is in front; back in the first it is offered '
+        'again', () async {
+      final id = await studied('Algebra');
+      final hit = await deleted('table:courses:$id');
+      final first = owner();
+      ScopeService.setCurrentUserId('user-b');
+      expect(await deletes().undo(hit, owner: first), isFalse);
+      expect(deletes().undoable(hit), isFalse);
+      ScopeService.setCurrentUserId('user-a');
+      expect(deletes().undoable(hit), isTrue);
+      expect(await deletes().undo(hit, owner: first), isTrue);
+    });
+  });
+
   test('a refused undo is offered again and runs once', () async {
     ScopeService.setCurrentUserId('user-a');
     await logs().logStudy(

@@ -3,6 +3,7 @@
 // comparison over every language is source_finding_test.dart.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/search_language_provider.dart';
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_letters.dart';
@@ -154,5 +155,41 @@ void main() {
     );
     expect(draftFromHits([hit], limit: 50), isNotNull);
     expect(draftFromHits([hit.asNear()], limit: 50), isNull);
+  });
+
+  test('what is said of water and of sleep names what was measured, in '
+      'every language of the app; other words name nothing', () {
+    const asked = {
+      'tr': ('ne kadar su içtim', 'dün kaç saat uyudum'),
+      'en': ('how much water did I drink', 'how long have I slept'),
+      'de': ('wie viel Wasser habe ich getrunken', 'wie lange geschlafen'),
+      'es': ('cuánta agua bebí', 'cuánto dormí'),
+      'fr': ("combien d'eau ai-je bu", 'combien ai-je dormi'),
+      'it': ('quanta acqua ho bevuto', 'quanto ho dormito'),
+      'pt': ('quanta água bebi', 'quanto dormi'),
+      'pl': ('ile wody wypiłam', 'ile spałem'),
+      'id': ('berapa banyak air saya minum', 'berapa lama saya tidur'),
+      'ar': ('كم شربت من الماء', 'كم ساعة نمت'),
+      'hi': ('कितना पानी पिया', 'कितने घंटे सोया'),
+      'ko': ('물을 얼마나 마셨나요', '몇 시간 잤어요'),
+      'ja': ('水をどれくらい飲みましたか', '何時間寝たか'),
+      'zh': ('我喝了多少水', '我睡了多久'),
+    };
+    for (final locale in AppLocale.supported) {
+      final tag = locale.toLanguageTag();
+      final language = _of(tag);
+      Set<String> measures(String text) => {
+        for (final t in questionTerms(text, language))
+          ...language.measuresOf(t),
+      };
+      final (water, sleep) = asked[locale.languageCode]!;
+      expect(measures(water), {'water', 'water_ml'}, reason: tag);
+      expect(measures(sleep), {'sleep', 'sleep_hours'}, reason: tag);
+      for (final w in {...language.water, ...language.sleep}) {
+        expect(language.quiet, isNot(contains(w)), reason: '$tag $w');
+      }
+    }
+    expect(_of('en').measuresOf('dentist'), isEmpty);
+    expect(_of('en').measuresOf('drinks'), isEmpty);
   });
 }

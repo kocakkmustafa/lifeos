@@ -10,6 +10,7 @@ import 'package:lifeos/core/search/meaning/meaning_index.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_fold.dart';
+import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_letters.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
@@ -105,6 +106,10 @@ class SearchHit {
   /// Found by most of what a question asks for, not by every word as
   /// written; an answer built on numbers is never made over such a hit.
   final bool near;
+
+  /// Close to what was asked, by meaning or by most of its words: shown
+  /// apart and left out of every count.
+  bool get loose => byMeaning || near;
 
   /// What [body] is made of, for a screen ([SearchDocument.parts]).
   final List<SearchPart> parts;
@@ -251,7 +256,8 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
 /// What comes out is the list of record ids that may be shown, nothing
 /// else: no count of what was left out, no titles of hidden records. It
 /// writes no log.
-/// The things each document points to; Dart only (the shared schema with
+/// The things each document points to and, as `metric:<name>`, what was
+/// measured in it; Dart only (the shared schema with
 /// Rust stays as it is), in the same in-memory database, so it goes with it.
 const String _entitySchema =
     'CREATE TABLE search_entities (ref TEXT NOT NULL, entity TEXT NOT NULL, '
@@ -433,7 +439,9 @@ class SearchIndex implements PrivateDataResource {
         final ref = query.ref;
         if (ref != null) return _opened(_db!, ref);
         // No await from here on: nothing can drop the index in between.
-        if (query.terms.isNotEmpty) return _near(_db!, query, owner, mask);
+        if (query.terms.isNotEmpty) {
+          return _near(_db!, query, owner, mask, SearchLanguage.of(language));
+        }
         final words = _hits(_db!, plan, query);
         final meaning = _meaning;
         if (!query.meaning ||
@@ -534,7 +542,8 @@ class SearchIndex implements PrivateDataResource {
         entities: [
           for (final e in db.select(
             "SELECT entity FROM search_entities WHERE ref = ? AND "
-            "entity NOT LIKE 'area:%' ORDER BY entity",
+            "entity NOT LIKE 'area:%' AND entity NOT LIKE 'metric:%' "
+            'ORDER BY entity',
             [ref],
           ))
             e['entity'] as String,
@@ -713,17 +722,33 @@ class SearchIndex implements PrivateDataResource {
   }
 
   /// The hits of a question ([SearchQuery.terms]), the filters of [query]
-  /// kept.
+  /// kept. A word [speaks] knows for something measured ("drank", "slept")
+  /// stands in every record of that measure.
   static List<SearchHit> _near(
     sql.Database db,
     SearchQuery query,
     String owner,
     int mask,
+    SearchLanguage? speaks,
   ) {
     final refs = _allowed(db, query, owner, mask);
     final allowed = {
       for (final r in db.select('SELECT id, ref, day FROM search_docs'))
         if (refs.contains(r['ref'])) r['id'] as int: r['day'] as int,
+    };
+    final measured = {
+      for (final term in query.terms)
+        if (speaks?.measuresOf(term) case final metrics?
+            when metrics.isNotEmpty)
+          term: {
+            for (final metric in metrics)
+              for (final r in db.select(
+                'SELECT d.id FROM search_docs d JOIN search_entities e '
+                'ON e.ref = d.ref WHERE e.entity = ?',
+                ['metric:$metric'],
+              ))
+                r['id'] as int,
+          },
     };
     final limit = query.limit <= 0
         ? kSearchDefaultLimit
@@ -733,7 +758,12 @@ class SearchIndex implements PrivateDataResource {
     );
     try {
       return [
-        for (final id in nearDocuments(db, query.terms, allowed).take(limit))
+        for (final id in nearDocuments(
+          db,
+          query.terms,
+          allowed,
+          measured: measured,
+        ).take(limit))
           () {
             final doc = docs.select([id]).single;
             return SearchHit(
@@ -882,7 +912,11 @@ class SearchIndex implements PrivateDataResource {
           shown.executeWith(
             sql.StatementParameters([doc.ref, _partsJson(doc.parts)]),
           );
-          for (final entity in doc.entities) {
+          for (final entity in {
+            ...doc.entities,
+            for (final part in doc.parts)
+              if (part.field == 'metric') 'metric:${part.value}',
+          }) {
             name.executeWith(sql.StatementParameters([doc.ref, entity]));
           }
         }

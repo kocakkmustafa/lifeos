@@ -44,6 +44,14 @@ const String kGratitudeRefPrefix = 'gratitude:';
 /// Ref prefix of a medicine stock item.
 const String kStockRefPrefix = 'stock:';
 
+/// The ref of the stock item stored as [name]: its name without the spaces
+/// around it, and the stored one after it when it has some, so that two items
+/// that look the same are two records.
+String stockRef(String name) {
+  final shown = name.trim();
+  return '$kStockRefPrefix$shown${shown == name ? '' : '\n$name'}';
+}
+
 /// Ref prefix of a people card.
 const String kPeopleRefPrefix = 'people:';
 
@@ -165,7 +173,8 @@ class PersonalWordsSearchSource implements SearchRecordSource {
   ];
 
   /// The medicine stock: the name the person gave an item, its servings.
-  /// An item has no day of its own: it stands on today.
+  /// An item has no day of its own: it stands on today. Two items whose names
+  /// differ only by spaces are two records.
   List<RecordRow> _stockOf(
     String owner,
     List<Map<String, dynamic>> items,
@@ -175,11 +184,11 @@ class PersonalWordsSearchSource implements SearchRecordSource {
     return [
       for (final item in items)
         if (item['name'] case final String name
-            when name.trim().isNotEmpty && seen.add(name.trim()))
+            when name.trim().isNotEmpty && seen.add(name))
           _row(
-            id: '$kStockRefPrefix${name.trim()}',
+            id: stockRef(name),
             owner: owner,
-            sourceRef: 'health_inventory/${name.trim()}',
+            sourceRef: 'health_inventory/$name',
             kind: kKindMeasurement,
             day: today,
             payload: {

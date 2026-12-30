@@ -671,6 +671,14 @@ void main() {
         final repo = container.read(brainServiceProvider).repo;
         expect(await repo.cellById('rt:$routine:$dayKey'), isNotNull);
 
+        expect(
+          await search('Kapadokya'),
+          containsAll([
+            'table:long_term_goals:${lifePlanIdOf('p-1')}',
+            'table:goal_progress_logs:${lifePlanProgressIdOf('s-1')}',
+          ]),
+        );
+
         final session = (await h.db.select(h.db.studyDailyLogs).get()).single;
         final log = (await h.db.select(h.db.routineLogs).get()).single;
         for (final ref in [
@@ -866,6 +874,38 @@ void main() {
         expect(await search('çinko'), hasLength(1));
       });
 
+      test('two stock items whose names differ only by spaces: each is found '
+          'and the delete takes the chosen one', () async {
+        const names = ['Demir', ' Demir ', 'Demir  '];
+        for (final (i, name) in names.indexed) {
+          await HiveService.addSupplement({
+            'name': name,
+            'currentServings': 10 + i,
+          });
+        }
+        List<Object?> left() => [
+          for (final x in HiveService.readSupplementInventory()) x['name'],
+        ];
+        final found = await search('demir');
+        expect(found.toSet(), hasLength(3));
+        final chosen = [
+          for (final ref in found)
+            if ((await open(ref)).body.contains('11')) ref,
+        ].single;
+        final hit = await open(chosen);
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        expect(left(), unorderedEquals(['Demir', 'Demir  ']));
+        // Asked once more: the others are not taken for it.
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.gone,
+        );
+        expect(left(), hasLength(2));
+      });
+
       test('one number of a day\'s row; the others of the day '
           'stay', () async {
         final own = OwnerAtWrite.now();
@@ -967,6 +1007,26 @@ void main() {
           FoundDeleteResult.deleted,
         );
         expect(box.containsKey(key), isFalse);
+      });
+
+      test('a told entry of an older form goes with the words it was told '
+          'in', () async {
+        await tell('250 ml su içtim');
+        await tell('300 ml su içtim');
+        final box = Hive.box<Map>(HealthEntryStore.boxName);
+        final entry = container
+            .read(healthEntriesProvider(day))
+            .singleWhere((e) => e.value == 250);
+        final key = HealthEntryStore.key(scope(), entry.id);
+        await box.put(key, {...box.get(key)!}..remove('module'));
+        expect(
+          await deletes().delete(
+            await open('health:${entry.id}'),
+            owner: owner(),
+          ),
+          FoundDeleteResult.deleted,
+        );
+        expect(await captures(), ['300 ml su içtim']);
       });
 
       test('a run of a program', () async {
@@ -1381,6 +1441,17 @@ void main() {
     );
   });
 
+  /// Every ref prefix the readers know, from their source.
+  Set<String> knownPrefixes() => {
+    for (final f in Directory('lib').listSync(recursive: true))
+      if (f is File && f.path.endsWith('.dart'))
+        for (final m in RegExp(
+          r"^const String k\w+RefPrefix\s*=\s*'([^']+)'",
+          multiLine: true,
+        ).allMatches(f.readAsStringSync()))
+          m.group(1)!,
+  };
+
   test('every kind the search can show has a way: its delete, or the screen '
       'that lists it; a new kind without one fails here', () async {
     // Made by the app itself (monthly sums), written by nobody any more.
@@ -1511,16 +1582,7 @@ void main() {
       ],
     };
     // Every prefix the readers know stands above.
-    final known = {
-      for (final f in Directory('lib').listSync(recursive: true))
-        if (f is File && f.path.endsWith('.dart'))
-          for (final m in RegExp(
-            r"^const String k\w+RefPrefix\s*=\s*'([^']+)'",
-            multiLine: true,
-          ).allMatches(f.readAsStringSync()))
-            m.group(1)!,
-    };
-    expect(refs.keys.toSet(), known);
+    expect(refs.keys.toSet(), knownPrefixes());
     // Tasks stand in the record table and are not searched; once they are,
     // they need a delete here.
     expect(kKindRegistry.containsKey(kTaskKind), isFalse);
@@ -1539,6 +1601,333 @@ void main() {
         );
       }
     }
+  });
+
+  test('the delete of every kind works: one record of each is found, taken '
+      'and not found again', () async {
+    // Held by another store: opened on its own screen, no delete here.
+    const elsewhere = {kMemoryRefPrefix, kPeopleRefPrefix};
+    final own = OwnerAtWrite.now();
+    const at = '${dayKey}T10:00:00.000';
+    final repo = container.read(brainServiceProvider).repo;
+    Future<void> cell(CellFamily family, String kind, String id) =>
+        repo.upsertCell(
+          Cell(
+            id: id,
+            family: family,
+            domain: LifeDomain.health,
+            kind: kind,
+            label: 'x $kind',
+            occurredAt: day,
+            recordedAt: day,
+            provenance: Provenance.userStated,
+            data: {if (kind == 'mood') 'value': 3},
+          ),
+        );
+    await cell(CellFamily.measurement, 'mood', 'mood:$dayKey');
+    for (final (family, kinds) in [
+      (CellFamily.entity, kBrainHealthKinds),
+      (CellFamily.concept, kBrainSelfKinds),
+      (CellFamily.goal, kBrainGoalKinds),
+    ]) {
+      for (final k in kinds) {
+        await cell(family, k, 'k:$k');
+      }
+    }
+    await cell(CellFamily.event, 'trip', 'ev-1');
+
+    // The entries of a day, a journal, a tracker with its plan, a reminder,
+    // gratitude lines and the medicine stock.
+    await tell('250 ml su içtim');
+    await tell('kahve 50 TL');
+    await Hive.box<Map>('finance_daily_entries').put('fd-1', {
+      'id': 'fd-1',
+      'date': at,
+      'type': 'expense',
+      'amount': 80.0,
+      'category': 'x',
+      'createdAt': at,
+      '_financeOwnerV1': owner(),
+    });
+    expect(
+      await container
+          .read(journalProvider.notifier)
+          .addEntry(JournalEntry.create(date: day, title: 'x', content: 'x')),
+      isTrue,
+    );
+    final tracker = await TrackerWriter.createTracker(title: 'x');
+    await TrackerEntryWriter.addEntryWithId(
+      trackerId: tracker,
+      occurredAt: day,
+      valueNum: 37,
+      note: 'x',
+    );
+    await TrackerPlanWriter.upsertPlan(
+      trackerId: tracker,
+      cadence: PlanCadence.weekly,
+      title: 'x',
+    );
+    NotificationService.addReminder(
+      const ScheduledReminder(
+        id: 'rm-1',
+        title: 'x',
+        category: 'custom',
+        hour: 9,
+        minute: 0,
+      ),
+    );
+    await NotificationService.settled;
+    await HiveService.writeAppMeta({HealthEntryStore.adoptedByKey: scope()});
+    await const GratitudeJournalStore().writeDay(dayKey, ['x', '', '']);
+    await HiveService.addSupplement({'name': 'x'});
+
+    // The app's tables.
+    final finance = container.read(financePlanningRepoProvider);
+    await finance.upsertBudget(category: 'x', monthlyLimit: 300);
+    await finance.upsertGoal(name: 'x', targetAmount: 90000);
+    await finance.upsertAsset(assetName: 'x', assetType: 'metal');
+    await finance.upsertSubscription(title: 'x', amount: 199);
+    final assets = container.read(assetsRepositoryProvider);
+    final asset = await assets.upsertAsset(name: 'x', kind: 'bike');
+    await assets.insertRecord(assetId: asset, type: 'service', date: day);
+    await assets.upsertReminder(assetId: asset, title: 'x');
+    await container
+        .read(coursesRepositoryProvider)
+        .upsertCourse(name: 'x', type: 'course', startDate: dayKey);
+    await container
+        .read(studyLogServiceProvider)
+        .logStudy(minutes: 25, courseName: 'x', date: day);
+    final routines = container.read(routineRepositoryProvider);
+    await routines.markCompleted(
+      await routines.createCustom(
+        name: 'x',
+        moduleType: 'health',
+        frequency: 'daily',
+      ),
+      day,
+      note: 'x',
+    );
+    LifePlanStoryWrite w(String id) => LifePlanStoryWrite(
+      gate: JournaledWriters.current!,
+      owner: own,
+      key: 'k-$id',
+      storyRecordId: id,
+      source: WriteSource.ui,
+      occurredAt: day,
+    );
+    final plans = LifePlanStoryWrites(h.db);
+    await plans.writePlan(
+      w('p'),
+      type: lifePlanTypes.first,
+      title: 'x',
+      keyOf: (x) => x,
+      horizon: 'year',
+      targetDate: '2027-05-01',
+      now: day,
+    );
+    await plans.writeProgress(
+      w('s'),
+      goalId: lifePlanIdOf('p'),
+      percent: 1,
+      day: dayKey,
+      now: day,
+    );
+    await h.db
+        .into(h.db.programs)
+        .insert(
+          ProgramsCompanion.insert(
+            id: 'prog-1',
+            name: 'x',
+            description: 'x',
+            durationDays: 7,
+            createdAt: day,
+            updatedAt: day,
+          ),
+        );
+    await ProgramWrites(h.db).enroll(
+      own,
+      'prog-1',
+      ProgramEnrollmentsCompanion.insert(
+        id: 'run-1',
+        programId: 'prog-1',
+        startDate: dayKey,
+        status: const Value('active'),
+        createdAt: day,
+        updatedAt: day,
+      ),
+    );
+
+    // The boxes of the screens.
+    const row = {
+      'id': 'x',
+      'date': at,
+      'startDate': at,
+      'createdAt': at,
+      'name': 'x',
+      'title': 'x',
+      'programName': 'x',
+      'activityName': 'x',
+      'mealName': 'x',
+      'labName': 'x',
+      'notes': 'x',
+      'mood': 1,
+    };
+    for (final key in const [
+      'workouts_list',
+      'cardio_list',
+      'nutrition_list',
+      'bloodTests_list',
+      'medDocs_list',
+      'medications_list',
+      'mood_list',
+      'health_meds_management',
+      'health_training_programs',
+      'health_nutrition_plans',
+      'health_routines',
+      'meds_2026_11_8',
+    ]) {
+      await HealthRecordsStore.store.put(scope(), key, {
+        'list': [row],
+      });
+    }
+    await BloodworkEntryStore.store.put(scope(), 'x', {
+      'id': 'x',
+      'markerId': 'ldl',
+      'value': 131,
+      'date': at,
+    });
+    for (final (store, extra) in <(OwnedBox<Map>, Map<String, Object?>)>[
+      (OwnedRecordStores.lifeCenterEntries, {'text': 'x', 'category': 'x'}),
+      (OwnedRecordStores.educationTasks, {}),
+      (OwnedRecordStores.educationTrackers, {}),
+      (OwnedRecordStores.educationAssignments, {}),
+      (OwnedRecordStores.routineTemplates, {'days': <String, Object?>{}}),
+      (OwnedRecordStores.quarterlyPlans, {}),
+      (OwnedRecordStores.habits, {}),
+    ]) {
+      await store.put(scope(), 'x', {...row, ...extra});
+    }
+    await OwnedRecordStores.habitLogs.put(scope(), 'x_$dayKey', {
+      'habitId': 'x',
+      'date': at,
+      'count': 1,
+      'notes': 'x',
+    });
+    await OwnedRecordStores.educationPlans.put(scope(), dayKey, {
+      'id': 'ep-1',
+      'date': dayKey,
+      'items': [
+        {'id': 'i-1', 'title': 'x', 'status': 'planned'},
+      ],
+    });
+    await Hive.box<Map>('lifeos_lifestyle').put('${scope()}::act-1', {
+      'id': 'act-1',
+      'category': 'hobby',
+      'title': 'x',
+      'createdAtEpochMs': day.millisecondsSinceEpoch,
+    });
+
+    // The records without a screen.
+    for (final store in [
+      OwnedArchiveStores.meals,
+      OwnedArchiveStores.vehicles,
+      OwnedArchiveStores.legacyDaily,
+    ]) {
+      await store.put(scope(), dayKey, {'title': 'x', 'date': dayKey});
+    }
+    for (final store in [
+      OwnedArchiveStores.events,
+      OwnedArchiveStores.snapshots,
+    ]) {
+      await store.put(scope(), 'x', jsonEncode({'title': 'x'}));
+    }
+    for (final kind in ['routine', 'fitness']) {
+      await HealthRecordsStore.store.put(scope(), '${kind}_2026_11_8', {
+        'note': 'x',
+      });
+    }
+    await Hive.box<Map>(
+      'daily_log_entries',
+    ).put('${scope()}::x', {'timestamp': at, 'note': 'x'});
+    await PersonalMetaBox.write({
+      'okrCycles': [
+        {'id': 'x', 'title': 'x'},
+      ],
+    }, scope: scope());
+
+    // Every kind the readers know, a part of a store on its own.
+    final parts = <String, Set<String>>{
+      kOldBoxRefPrefix: kOldBoxParts,
+      kArchiveRefPrefix: kArchiveParts,
+      kOldTableRefPrefix: {
+        for (final t in kOldSearchedTables)
+          // Monthly sums, made by the app itself: they offer no delete.
+          if (!kOldTablesReadElsewhere.contains(t) &&
+              t != 'portfolio_snapshots')
+            t,
+      },
+      kBrainRefPrefix: {
+        'mood',
+        for (final k in {
+          ...kBrainHealthKinds,
+          ...kBrainSelfKinds,
+          ...kBrainGoalKinds,
+        })
+          'k:$k',
+      },
+    };
+    final kinds = {
+      for (final prefix in knownPrefixes().difference(elsewhere))
+        for (final part in parts[prefix] ?? {''}) '$prefix$part',
+    };
+    String kindOf(String ref) => kinds.firstWhere(
+      (k) => ref == k || ref.startsWith(k.endsWith(':') ? k : '$k:'),
+      orElse: () => 'unknown: $ref',
+    );
+
+    index().drop();
+    final refs = await index().search(
+      const SearchQuery(fromDay: 0, limit: kSearchMaxLimit),
+      owner: owner(),
+      enabledMask: _all,
+    );
+    final found = {for (final r in refs) kindOf(r)};
+    expect(kinds.difference(found), isEmpty, reason: 'made and not found');
+    expect(found.difference(kinds), isEmpty, reason: 'found and not known');
+
+    // A record that takes others with it goes after them.
+    const last = [
+      'table:long_term_goals:',
+      'table:routines:',
+      'table:physical_assets:',
+      'table:courses:',
+      'box:habit:',
+    ];
+    for (final ref in [
+      ...refs.where((r) => !last.any(r.startsWith)),
+      ...refs.where((r) => last.any(r.startsWith)),
+    ]) {
+      final hit = await open(ref);
+      expect(await deletes().offered(hit), isTrue, reason: ref);
+      expect(
+        await deletes().delete(hit, owner: owner()),
+        FoundDeleteResult.deleted,
+        reason: ref,
+      );
+      expect(
+        await index().open(ref, owner: owner(), enabledMask: _all),
+        isNull,
+        reason: ref,
+      );
+    }
+    expect(
+      await index().search(
+        const SearchQuery(fromDay: 0, limit: kSearchMaxLimit),
+        owner: owner(),
+        enabledMask: _all,
+      ),
+      isEmpty,
+    );
   });
 
   test('a ref that names no record offers no delete', () async {
