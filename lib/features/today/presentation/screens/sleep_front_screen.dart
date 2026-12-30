@@ -76,7 +76,9 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
         });
     final tst = _byDay(entries, start, end);
     // Sohbetin yazdığı süre: elle/izleyici kaydı olmayan günleri tamamlar.
-    final ai = ref.watch(aiSleepMinutesProvider).value ?? const {};
+    // While a change is read, the copy before it is not shown: it can be old.
+    final read = ref.watch(aiSleepMinutesProvider);
+    final ai = (read.isReloading ? null : read.value) ?? const {};
     ai.forEach((d, m) {
       if (!d.isBefore(start) && !d.isAfter(end)) tst.putIfAbsent(d, () => m);
     });

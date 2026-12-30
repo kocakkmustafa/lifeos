@@ -1,6 +1,6 @@
 /// L2-102 — which of the five areas the signed-in owner uses, for the
 /// ritual's questions: a record in the last 30 days, or something set up
-/// (a routine, an asset, a portfolio asset). Read only; every source that
+/// (a routine, a vehicle, a portfolio asset). Read only; every source that
 /// fails counts as not in use (a question less, never a wrong one).
 library;
 
@@ -33,7 +33,12 @@ Future<Set<RitualArea>> ritualAreasInUse(Ref ref, DateTime now) async {
   Future<bool> any(Future<List<Object?>> f) =>
       f.then((v) => v.isNotEmpty, onError: (Object _) => false);
   final routines = any(ref.watch(activeRoutinesProvider.future));
-  final assets = any(ref.watch(assetsListProvider.future));
+  // Of the things saved as assets only a vehicle: the area asks about one.
+  final vehicles = any(
+    ref
+        .watch(assetsListProvider.future)
+        .then((all) => all.where((a) => a.kind == 'vehicle').toList()),
+  );
   final today = ritualDay(now);
   final cutoff = ritualDateKey(
     DateTime(today.year, today.month, today.day - kRitualAreaDays),
@@ -67,7 +72,7 @@ Future<Set<RitualArea>> ritualAreasInUse(Ref ref, DateTime now) async {
     ),
   );
   final life = await routines || journal;
-  final vehicle = await assets;
+  final vehicle = await vehicles;
   return {
     if (health) RitualArea.health,
     if (finance) RitualArea.finance,
