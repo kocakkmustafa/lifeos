@@ -49,8 +49,15 @@ IconData _entityIcon(String entity) => switch (entity.split(':').first) {
   _ => Icons.repeat,
 };
 
+/// The hits that hold the words asked for: what a count on a screen counts.
+List<SearchHit> foundHits(List<SearchHit> hits) => [
+  for (final hit in hits)
+    if (!hit.loose) hit,
+];
+
 /// The records tab of the search screen: chips for the areas that are on and
-/// the memory, then the hits. Shows only hits; never a number of hidden ones.
+/// the memory, then the hits, and under them apart the ones that are only
+/// close to what was asked. Shows only hits; never a number of hidden ones.
 class RecordSearchTab extends ConsumerWidget {
   const RecordSearchTab({super.key});
 
@@ -118,29 +125,52 @@ class RecordSearchTab extends ConsumerWidget {
             error: (_, _) => [note(l10n.searchNoResultsMessage)],
             data: (items) {
               if (items.isEmpty) return [note(l10n.searchNoResultsMessage)];
+              final found = foundHits(items);
+              final related = [
+                for (final hit in items)
+                  if (hit.loose) hit,
+              ];
+              Widget line(String text) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  text,
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: p.inkSecondary),
+                ),
+              );
+              Widget rows(List<SearchHit> hits) => LifeCard(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < hits.length; i++)
+                      _hitRow(context, hits[i], i < hits.length - 1),
+                  ],
+                ),
+              );
               return [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    items.length < kSearchDefaultLimit
-                        ? s.searchResultCount(items.length)
-                        : l10n.searchShowingLatest(items.length),
-                    style: LifeType.caption(
-                      context,
-                    ).copyWith(color: p.inkSecondary),
+                if (found.isNotEmpty) ...[
+                  line(
+                    found.length < kSearchDefaultLimit
+                        ? s.searchResultCount(found.length)
+                        : l10n.searchShowingLatest(found.length),
                   ),
-                ),
-                const _AnswerTotal(),
-                const HealthSumCard(),
-                LifeCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < items.length; i++)
-                        _hitRow(context, items[i], i < items.length - 1),
-                    ],
+                  const _AnswerTotal(),
+                  const HealthSumCard(),
+                  rows(found),
+                ],
+                // Close to what was asked, not it: apart and never counted.
+                if (related.isNotEmpty) ...[
+                  if (found.isNotEmpty) const SizedBox(height: 16),
+                  KeyedSubtree(
+                    key: const ValueKey('record-hits-related'),
+                    child: Semantics(
+                      header: true,
+                      child: line(l10n.searchRecordRelated),
+                    ),
                   ),
-                ),
+                  rows(related),
+                ],
               ];
             },
           ),

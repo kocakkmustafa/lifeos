@@ -8,6 +8,7 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/search/search_index.dart' show SearchHit;
 import 'package:lifeos/core/search/search_switch.dart';
 import 'package:lifeos/features/search/presentation/assistant_question.dart';
 import 'package:lifeos/features/search/presentation/search_providers.dart';
@@ -99,9 +100,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         }
       });
     }
-    final recordCount = records
-        ? ref.watch(recordHitsProvider).asData?.value.length ?? 0
-        : 0;
+    final recordHits = records
+        ? ref.watch(recordHitsProvider).asData?.value ?? const <SearchHit>[]
+        : const <SearchHit>[];
+    // Counted are the hits of the words; with only close ones there is
+    // something to see and nothing to count.
+    final recordCount = foundHits(recordHits).length;
     return DefaultTabController(
       length: records ? 3 : 2,
       child: LifeScreenScaffold(
@@ -132,7 +136,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         dividerColor: p.line,
                         tabs: [
                           if (records)
-                            Tab(text: l10n.searchTabRecords(recordCount)),
+                            Tab(
+                              text: recordCount == 0 && recordHits.isNotEmpty
+                                  ? l10n.searchRecordRelated
+                                  : l10n.searchTabRecords(recordCount),
+                            ),
                           Tab(text: l10n.searchTabEntries(entryResults.total)),
                           Tab(
                             text: l10n.searchTabCategories(

@@ -46,8 +46,13 @@ def _supabase_url(value):
     return not host.endswith('.supabase.co') or bool(re.match(r'[a-z0-9]{20}\.supabase\.co\Z', host))
 
 
+def _supabase_publishable_key(value):
+    return bool(re.match(r'sb_publishable_[A-Za-z0-9_-]{10,}\Z', value))
+
+
 def _supabase_public_key(value):
-    if re.match(r'sb_publishable_[A-Za-z0-9_-]{10,}\Z', value):
+    """The new kind, or the older one: a token with the role anon."""
+    if _supabase_publishable_key(value):
         return True
     parts = value.split('.')
     if len(parts) != 3 or not all(re.match(r'[A-Za-z0-9_-]+\Z', p) for p in parts):
@@ -76,12 +81,15 @@ def _secret_key(value):
 FORMS = {
     'supabase_url': _supabase_url,
     'supabase_public_key': _supabase_public_key,
+    'supabase_publishable_key': _supabase_publishable_key,
     'sentry_dsn': lambda v: bool(re.match(r'https://[0-9a-f]{16,}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+/[0-9]+\Z', v)),
 }
 
 
-def check_value(name, entry, rule, value):
+def check_value(name, entry, channel, value):
     """Reason for a stop, or None. `value` is None when the setting is missing."""
+    rule = entry[channel]
+    form = (channel == 'store' and entry.get('store_form')) or entry.get('form')
     kind, _, wanted = rule.partition(':')
     if value is None:
         return None if kind in ('any', 'off-or-missing', 'empty-or-missing', 'is-or-missing') else f'{name}: missing'
@@ -100,14 +108,14 @@ def check_value(name, entry, rule, value):
     if kind == 'set' and not value.strip():
         return f'{name}: empty'
     # A secret key must not reach a debug package either.
-    if value and entry.get('form') and not FORMS[entry['form']](value):
-        if kind == 'set' or entry['form'] == 'supabase_public_key':
-            return f'{name}: not in the expected form ({entry["form"]})'
+    if value and form and not FORMS[form](value):
+        if kind == 'set' or form == 'supabase_public_key':
+            return f'{name}: not in the expected form ({form})'
     return None
 
 
 def check_values(policy, channel, values):
-    return [e for e in (check_value(n, d, d[channel], values.get(n)) for n, d in policy['defines'].items()) if e]
+    return [e for e in (check_value(n, d, channel, values.get(n)) for n, d in policy['defines'].items()) if e]
 
 
 # ── a running build ─────────────────────────────────────────────────────────
@@ -270,7 +278,7 @@ def check_list(policy):
             errors.append(f'list: {name} has no type')
         if not isinstance(d.get('routes'), list) or not d.get('why'):
             errors.append(f'list: {name} needs "routes" (may be empty) and "why"')
-        if d.get('form') and d['form'] not in FORMS:
+        if any(d.get(key) and d[key] not in FORMS for key in ('form', 'store_form')):
             errors.append(f'list: {name} has an unknown form')
         for c in CHANNELS:
             rule = d.get(c, '')

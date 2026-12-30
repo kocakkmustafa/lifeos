@@ -63,19 +63,19 @@ class WithOldRecords implements SearchRecordSource {
       for (final r in await _records.recordsOf(owner)) searchedRecord(r),
     ];
     final old = _old();
-    if (old == null) return records;
+    if (old == null) return withPlanNames(records);
     final List<RecordRow> rows;
     try {
       rows = await old.recordsOf(owner);
     } on Object {
-      return records;
+      return withPlanNames(records);
     }
     final filled = await _filled(owner);
-    return [
+    return withPlanNames([
       ...records,
       for (final row in rows)
         if (row.ownerRef == owner && !filled.contains(row.sourceRef)) row,
-    ];
+    ]);
   }
 
   @override
