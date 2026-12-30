@@ -11,7 +11,9 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
+import 'package:lifeos/app/di/body_story_port_binding.dart';
 import 'package:lifeos/app/di/habit_check_port_binding.dart';
+import 'package:lifeos/app/di/health_story_port_binding.dart';
 import 'package:lifeos/app/di/journal_entry_port_binding.dart';
 import 'package:lifeos/app/di/memory_chat_control_binding.dart';
 import 'package:lifeos/app/di/mood_entry_port_binding.dart';
@@ -54,6 +56,7 @@ import 'package:lifeos/application/story/kinds/task_kind.dart'
     show TaskStoryPorts;
 import 'package:lifeos/app/di/story_origin_binding.dart';
 import 'package:lifeos/app/di/story_strip_binding.dart';
+import 'package:lifeos/app/di/vitals_story_port_binding.dart';
 import 'package:lifeos/app/di/story_suggestions_binding.dart';
 import 'package:lifeos/features/story/story_origin_line.dart';
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
@@ -119,6 +122,9 @@ class WriteGateRuntime {
     unbindOldRecordSearch();
     TaskStoryPorts.current = null;
     unbindStudyStoryPort();
+    unbindHealthStoryPort();
+    unbindBodyStoryPort();
+    unbindVitalsStoryPort();
     PersonStoryPorts.current = null;
     MoodEntryPorts.current = null;
     HabitCheckPorts.current = null;
@@ -212,6 +218,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RoutineStoryPorts.current = null;
   TaskStoryPorts.current = null;
   unbindStudyStoryPort();
+  unbindHealthStoryPort();
+  unbindBodyStoryPort();
+  unbindVitalsStoryPort();
   PersonStoryPorts.current = null;
   // L2-156: the source ports of the old instance (bound again below).
   MoodEntryPorts.current = null;
@@ -290,6 +299,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-062: the expense and measure kinds meet their families.
     bindExpensePort(db);
     bindMeasurePort();
+    bindHealthStoryPort(); // L2-075, L2-076: workouts and meals of a story
+    bindBodyStoryPort(); // L2-077: body measures of a story
+    bindVitalsStoryPort(); // L2-078: pulse and pressure of a story
     bindStoryBrain(); // L2-100: a story's water and sleep in the insights
     // L2-082: the routine kind meets the routines family.
     bindRoutineStoryPort(db);

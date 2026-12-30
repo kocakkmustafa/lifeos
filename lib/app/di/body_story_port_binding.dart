@@ -1,8 +1,8 @@
 /// L2-077 — the body measure family behind the story's body port: a weight
 /// or a body fat is a reading of the lists the health screens read, a
 /// circumference a field of a body measurement record. Bound by
-/// [bindBodyStoryPort] when the health kinds of the story are turned on;
-/// until then the body kind answers noGate.
+/// [bindBodyStoryPort] at the write gate start whatever the release of the
+/// kind says; without it the body kind answers noGate.
 library;
 
 // Private fields, named constructor parameters.
@@ -116,4 +116,9 @@ class GateBodyStoryPort implements BodyStoryPort {
 /// kind then answers noGate).
 void bindBodyStoryPort() {
   BodyStoryPorts.current = GateBodyStoryPort();
+}
+
+/// Drops the port (a new database, a test).
+void unbindBodyStoryPort() {
+  BodyStoryPorts.current = null;
 }

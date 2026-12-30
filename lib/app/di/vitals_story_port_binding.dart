@@ -1,8 +1,8 @@
 /// L2-078 — the pulse and blood pressure family behind the story's vitals
 /// port: a pulse is a reading of the lists the health screens read, a blood
 /// pressure two readings with one id and one time. Bound by
-/// [bindVitalsStoryPort] when the health kinds of the story are turned on;
-/// until then the vitals kind answers noGate.
+/// [bindVitalsStoryPort] at the write gate start whatever the release of the
+/// kind says; without it the vitals kind answers noGate.
 library;
 
 // Private fields, named constructor parameters.
@@ -121,4 +121,9 @@ class GateVitalsStoryPort implements VitalsStoryPort {
 /// vitals kind then answers noGate).
 void bindVitalsStoryPort() {
   VitalsStoryPorts.current = GateVitalsStoryPort();
+}
+
+/// Drops the port (a new database, a test).
+void unbindVitalsStoryPort() {
+  VitalsStoryPorts.current = null;
 }
