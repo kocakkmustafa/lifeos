@@ -274,6 +274,10 @@ jobs:
         run: flutter build apk --debug
       - name: Android library permission record (release graph)
         run: bash tool/android_components.sh
+      # L2-198: plain unit tests of the phone app's Kotlin code.
+      - name: Android app unit tests
+        working-directory: android
+        run: ./gradlew --console=plain :app:testDebugUnitTest
       # L2-165: the Wear OS app (own module, included only with -Plifeos.wear=1)
       # and the plain unit tests of its outbox. Unsigned debug build.
       - name: Wear OS app build and unit tests
