@@ -1,14 +1,16 @@
 /// L2-152, L2-153 — binds the way a person connects the phone's health
 /// source ([HealthSourceConnects.current]): the strip over the live sources,
-/// the stored source status, the journal's source memory and the owner keys
-/// of the secure store. Bound at the write gate start whatever the switch
-/// says; while `kSourceStrip` or the health adapters' release is off,
-/// [Sources.live] gives none, so [HealthSourceConnect.offered] is null and
-/// the health card keeps its old way.
+/// the stored source status, the journal's source memory, the owner keys of
+/// the secure store and the undo of a whole run. Bound at the write gate
+/// start whatever the switch says; while `kSourceStrip` or the health
+/// adapters' release is off, [Sources.live] gives none, so
+/// [HealthSourceConnect.offered] is null and the health card keeps its old
+/// way.
 library;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lifeos/application/sources/health_source_connect.dart';
+import 'package:lifeos/application/sources/import_run_undo.dart';
 import 'package:lifeos/application/sources/source_status_store.dart';
 import 'package:lifeos/application/sources/source_strip.dart';
 import 'package:lifeos/application/sources/sources.dart';
@@ -55,6 +57,13 @@ void bindHealthSourceConnect(
   HealthSourceConnects.current = HealthSourceConnect(
     sources: live,
     strip: strip,
+    // The same stored plans as a file import's undo: one resume carries on
+    // both.
+    undoer: ImportRunUndo(
+      kinds: k,
+      store: const PersonalMetaRunUndoStore(),
+      activeOwner: owner,
+    ),
     activeOwner: owner,
     clock: clock,
     // Only the adapter of this phone's store: an Apple Health adapter on
