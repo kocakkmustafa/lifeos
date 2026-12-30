@@ -5,6 +5,9 @@ import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/consent/data_destinations.dart';
 import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -28,6 +31,13 @@ class _PremiumAll extends PremiumService {
   const _PremiumAll();
   @override
   bool hasAccess(PremiumFeature feature) => true;
+}
+
+class _MovingClock implements Clock {
+  _MovingClock(this.at);
+  DateTime at;
+  @override
+  DateTime now() => at;
 }
 
 /// Konfigüre edilebilir sahte ses yakalama — gerçek plugin/izin olmadan kayıt
@@ -160,9 +170,11 @@ Widget _harness({
   PhotoCaptureService? photo,
   VoiceRecordingService? speech,
   Future<bool> Function()? openSettings,
+  Clock? clock,
 }) {
   return ProviderScope(
     overrides: [
+      if (clock != null) clockProvider.overrideWithValue(clock),
       brainRepositoryProvider.overrideWithValue(repo),
       semanticIndexProvider.overrideWithValue(index),
       // Explicit local fixture; production AI requires separate gateway consent.
@@ -595,6 +607,41 @@ void main() {
       expect(await index.size(), greaterThan(0));
     },
   );
+
+  testWidgets('the review names the day it saves to, after midnight too', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final repo = InMemoryBrainRepository();
+    final clock = _MovingClock(DateTime(2025, 3, 14, 23, 58));
+    await tester.pumpWidget(
+      _harness(
+        repo: repo,
+        index: InMemorySemanticIndex(),
+        extractor: _Extractor(),
+        clock: clock,
+      ),
+    );
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'bugün 2 litre su içtim');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(LifeButton, 'Günü beyne işle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    final shown = DateFormat.yMMMEd('tr').format(DateTime(2025, 3, 14));
+    expect(find.text(shown), findsOneWidget);
+    clock.at = DateTime(2025, 3, 15, 0, 2);
+    tester.element(find.byType(ZReportScreen)).markNeedsBuild();
+    await tester.pump();
+    expect(find.text(shown), findsOneWidget);
+    await tester.tap(
+      find.widgetWithText(LifeButton, 'Seçili ölçümleri kaydet'),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect((await repo.queryCells()).single.occurredAt, DateTime(2025, 3, 14));
+  });
 
   testWidgets(
     'LIFE-117b: olmadı (absent) hücre önizlemede "olmadı" görünür, "—" yok; '
