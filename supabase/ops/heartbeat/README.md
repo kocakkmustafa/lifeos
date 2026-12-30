@@ -11,8 +11,9 @@ It is **off** as committed (`crons = []`).
 `READ_PATH` names a request that runs a query and answers 200 to the public
 key. Here it is `public.ping()`: no argument, no table, always 1
 (`supabase/migrations/20261224920000_ping.sql`). A request that only reaches the
-gateway does not count. The root `/rest/v1/` does not work: hosted projects
-refuse it to the public key.
+gateway does not show that the database answers, so it must not be used here.
+The root `/rest/v1/` does not work either: hosted projects refuse it to the
+public key.
 
 ## Switch on (the founder, in this order)
 
@@ -21,8 +22,7 @@ refuse it to the public key.
    `access_rights_changed` then shows the lines of `ping()`: look at them, and
    accept them as `docs/HANDOVER.md` says.
 2. Cloudflare: switch on Email Routing for the sending domain and verify the
-   address that shall get the alarm. Check that the account has a cron trigger left
-   (https://developers.cloudflare.com/workers/platform/limits/).
+   address that shall get the alarm.
 3. In this folder: `npx wrangler deploy -c wrangler.lifeos.toml`
 4. Enter each value when asked, never into a file:
    `npx wrangler secret put NAME -c wrangler.lifeos.toml` for `SUPABASE_URL`,
