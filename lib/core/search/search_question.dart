@@ -15,6 +15,7 @@ import 'package:sqlite3/sqlite3.dart' as sql;
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/core/search/search_money.dart';
 import 'package:lifeos/core/search/search_words.dart';
 
 /// The most things of a question that are looked for.
@@ -210,27 +211,36 @@ List<String> questionTerms(
   SearchLanguage language, {
   bool every = false,
 }) {
+  final money = moneyAsked(text, language);
   final out = <String>{};
   for (final (run, unspaced) in scriptRuns(
     language.joined(plainLetters(text)),
   )) {
     if (unspaced) {
+      // Chinese writes "coffee expenses" as one word.
+      final pieces = money == MoneyAsked.no || !run.runes.every(isHan)
+          ? [run]
+          : run.split(_anyOf(language.moneyWords));
       out.addAll(
-        _unspacedTerms(run, language).expand((t) => _said(t, language)),
+        pieces
+            .where((piece) => piece.isNotEmpty)
+            .expand((piece) => _unspacedTerms(piece, language))
+            .expand((t) => _said(t, language)),
       );
     } else {
       out.addAll(searchTokens(run).where((t) => !language.quiet.contains(t)));
     }
   }
   if (every) return out.take(kQuestionMaxTerms).toList();
-  // The words that only say it was paid, or spent ("hours", not money).
-  final money = moneyAsked(text, language);
-  final things = out.difference(
-    money == MoneyAsked.yes
-        ? {...language.paid, ...language.cost, ...language.unsure}
-        : {...language.spent, ...language.cost, ...language.unsure},
-  );
-  if (things.isNotEmpty) out.retainAll(things);
+  final things = out.difference(language.moneyWords);
+  if (money != MoneyAsked.no) {
+    if (things.isNotEmpty) {
+      out.retainAll(things);
+    } else if (spendingTerm(text, language) != null) {
+      // Nothing but money: every expense.
+      out.retainWhere((t) => language.measuresOf(t).contains(kSpentMeasure));
+    }
+  }
   final measures = {
     for (final t in out) ...language.measuresOf(t),
     if (money == MoneyAsked.yes || money == MoneyAsked.maybe) kSpentMeasure,
@@ -241,16 +251,22 @@ List<String> questionTerms(
   return out.take(kQuestionMaxTerms).toList();
 }
 
+RegExp _anyOf(Set<String> words) => RegExp(
+  (words.toList()..sort((a, b) => b.length.compareTo(a.length)))
+      .map(RegExp.escape)
+      .join('|'),
+);
+
 /// Whether [text] asks about money ("how much did I pay for the gym"): what
 /// was trained, drunk, slept or weighed is then no answer.
 MoneyAsked moneyAsked(String text, SearchLanguage language) {
   final plain = language.joined(plainLetters(text));
-  bool holds(String pattern) =>
-      pattern.isNotEmpty && _alone(pattern, language).hasMatch(plain);
   return language.moneyIn(
-    language.unspaced ? [plain] : searchTokens(plain),
-    spans: holds(language.span),
-    doubtful: holds(language.unsureBeside),
+    plain,
+    searchTokens(plain),
+    (pattern) => pattern.isEmpty
+        ? null
+        : _alone(plainLetters(pattern), language).firstMatch(plain),
   );
 }
 
@@ -280,6 +296,7 @@ List<String> _said(String term, SearchLanguage language) {
     ...language.beside,
     ...language.units,
     ...language.money,
+    ...language.moneyWords,
   };
   if (known.contains(term) || term.length > _maxTakenApart) return [term];
   // The words of the shortest way to write each beginning of the term.

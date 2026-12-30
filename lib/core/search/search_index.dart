@@ -12,6 +12,7 @@ import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/core/search/search_money.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';

@@ -2,6 +2,7 @@ import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/core/search/search_money.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/search/search_words.dart';
@@ -95,7 +96,7 @@ Future<List<SearchHit>> searchRecords(
     if (terms.isNotEmpty) {
       final money = moneyAsked(words.text, speaks);
       var near = await ask(words, terms: terms, money: money);
-      if (near.isEmpty) {
+      if (near.isEmpty && money != MoneyAsked.other) {
         // A word left out may be a part of a name ("spor salonu"): what else
         // than a measurement holds most of all the words.
         final every = questionTerms(words.text, speaks, every: true);
