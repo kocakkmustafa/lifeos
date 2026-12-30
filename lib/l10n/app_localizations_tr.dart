@@ -14809,16 +14809,12 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count',
-      one: '$count',
+      other:
+          'Bu sohbetin son $count mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.',
+      one:
+          'Bu sohbetin son mesajı (sorun veya AI yanıtı) da bağlam olarak gönderilir. LifeOS bunu sunucusunda saklamaz.',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count',
-      one: '$_temp0',
-    );
-    return 'Bu sohbetin son $_temp1 mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.';
+    return '$_temp0';
   }
 
   @override

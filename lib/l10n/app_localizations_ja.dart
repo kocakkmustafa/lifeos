@@ -14431,13 +14431,7 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$count',
       one: '$count',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count',
-      one: '$_temp0',
-    );
-    return 'このチャットの直近 $_temp1 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。';
+    return 'このチャットの直近 $_temp0 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。';
   }
 
   @override

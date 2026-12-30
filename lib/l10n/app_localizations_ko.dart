@@ -14477,13 +14477,7 @@ class AppLocalizationsKo extends AppLocalizations {
       other: '$count',
       one: '$count',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count',
-      one: '$_temp0',
-    );
-    return '이 대화의 최근 메시지 $_temp1개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.';
+    return '이 대화의 최근 메시지 $_temp0개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.';
   }
 
   @override

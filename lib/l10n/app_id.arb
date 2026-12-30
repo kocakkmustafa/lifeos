@@ -6234,7 +6234,7 @@
   "dataPlaceSpeechService": "layanan pengenalan suara ponsel, yang bisa memproses suara Anda secara online",
   "dataPlaceAiProviderUnnamed": "penyedia AI online, disebutkan sebelum setiap pengiriman",
   "mcpConsentNeeded": "Akses AI eksternal mati, jadi tidak ada yang dikirim. Nyalakan dulu di Izin.",
-  "aiShareHistoryNote": "{count, plural, =1{{count, plural, =1{{count}} other{{count}}}} other{{count}}} pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.",
+  "aiShareHistoryNote": "{count, plural, =1{{count}} other{{count}}} pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.",
   "aiAnswerConversationOnly": "Hanya berdasarkan obrolan ini. Catatan tersimpan Anda tidak dibagikan.",
   "brainChatNew": "Obrolan baru",
   "brainChatDeviceOnly": "Obrolan ini hanya ada di memori perangkat ini. Tidak disimpan atau disinkronkan.",

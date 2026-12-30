@@ -6234,7 +6234,7 @@
   "dataPlaceSpeechService": "usługa rozpoznawania mowy telefonu, która może przetwarzać Twój głos online",
   "dataPlaceAiProviderUnnamed": "dostawca AI online, podawany przed każdym wysłaniem",
   "mcpConsentNeeded": "Zewnętrzny dostęp AI jest wyłączony, więc nic nie wysłano. Najpierw włącz go w Uprawnieniach.",
-  "aiShareHistoryNote": "Ostatnie wiadomości z tej rozmowy ({count, plural, =1{{count, plural, =1{{count}} one{{count}} few{{count}} many{{count}} other{{count}}}} one{{count}} few{{count}} many{{count}} other{{count}}}: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.",
+  "aiShareHistoryNote": "{count, plural, =1{Ostatnia wiadomość z tej rozmowy (Twoje pytanie lub odpowiedź AI) jest również wysyłana jako kontekst. LifeOS nie przechowuje jej na swoim serwerze.} one{Ostatnia wiadomość z tej rozmowy (Twoje pytanie lub odpowiedź AI) jest również wysyłana jako kontekst. LifeOS nie przechowuje jej na swoim serwerze.} few{Ostatnie wiadomości z tej rozmowy ({count}: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.} many{Ostatnie wiadomości z tej rozmowy ({count}: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.} other{Ostatnie wiadomości z tej rozmowy ({count}: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.}}",
   "aiAnswerConversationOnly": "Wyłącznie na podstawie tej rozmowy. Twoje zapisane wpisy nie zostały udostępnione.",
   "brainChatNew": "Nowa rozmowa",
   "brainChatDeviceOnly": "Ta rozmowa pozostaje tylko w pamięci tego urządzenia. Nie jest zapisywana ani synchronizowana.",

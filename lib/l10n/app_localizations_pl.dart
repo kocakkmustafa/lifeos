@@ -15169,12 +15169,16 @@ class AppLocalizationsPl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count',
-      many: '$count',
-      few: '$count',
-      one: '$count',
+      other:
+          'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.',
+      many:
+          'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.',
+      few:
+          'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.',
+      one:
+          'Ostatnia wiadomość z tej rozmowy (Twoje pytanie lub odpowiedź AI) jest również wysyłana jako kontekst. LifeOS nie przechowuje jej na swoim serwerze.',
     );
-    return 'Ostatnie wiadomości z tej rozmowy ($_temp0: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.';
+    return '$_temp0';
   }
 
   @override

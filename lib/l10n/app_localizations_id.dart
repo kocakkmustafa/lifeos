@@ -14921,13 +14921,7 @@ class AppLocalizationsId extends AppLocalizations {
       other: '$count',
       one: '$count',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count',
-      one: '$_temp0',
-    );
-    return '$_temp1 pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.';
+    return '$_temp0 pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.';
   }
 
   @override

@@ -14283,13 +14283,7 @@ class AppLocalizationsZh extends AppLocalizations {
       other: '$count',
       one: '$count',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count',
-      one: '$_temp0',
-    );
-    return '本次对话最近的 $_temp1 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
+    return '本次对话最近的 $_temp0 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
 
   @override
@@ -34416,13 +34410,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       other: '$count',
       one: '$count',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count',
-      one: '$_temp0',
-    );
-    return '本次对话最近的 $_temp1 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
+    return '本次对话最近的 $_temp0 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
 
   @override

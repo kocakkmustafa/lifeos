@@ -6117,7 +6117,7 @@
   "dataPlaceSpeechService": "telefonun konuşma tanıma hizmeti, sesini çevrimiçi işleyebilir",
   "dataPlaceAiProviderUnnamed": "her gönderimden önce adı söylenen çevrimiçi yapay zekâ sağlayıcısı",
   "mcpConsentNeeded": "Dış yapay zekâ erişimi kapalı, hiçbir şey gönderilmedi. Önce İzinler'den aç.",
-  "aiShareHistoryNote": "Bu sohbetin son {count, plural, =1{{count, plural, =1{{count}} other{{count}}}} other{{count}}} mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.",
+  "aiShareHistoryNote": "{count, plural, =1{Bu sohbetin son mesajı (sorun veya AI yanıtı) da bağlam olarak gönderilir. LifeOS bunu sunucusunda saklamaz.} other{Bu sohbetin son {count} mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.}}",
   "aiAnswerConversationOnly": "Yalnız bu sohbete dayanır. Kayıtlı verilerin paylaşılmadı.",
   "brainChatNew": "Yeni sohbet",
   "brainChatDeviceOnly": "Bu sohbet yalnız bu cihazın belleğinde durur; kaydedilmez, eşitlenmez.",

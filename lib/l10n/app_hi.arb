@@ -211,7 +211,7 @@
   "brainInsightsEmpty": "अभी कोई पैटर्न नहीं है। विश्लेषण के लिए कम से कम 14 दिनों का एक-दूसरे से जुड़ा डेटा चाहिए, जैसे उन्हीं दिनों की मनोदशा और नींद। पर्याप्त डेटा होने पर भी पैटर्न मिलना तय नहीं है।",
   "brainInsightsEmptyCta": "किसी टेम्पलेट से शुरू करें",
   "brainInsightActionCta": "इसे दिनचर्या बनाएँ",
-  "brainInsightsSummary": "मुझे {total, plural, =1{{total}} one{{total}} other{{total}}} संबंध मिले — इनमें {strong, plural, =1{{strong} मज़बूत संकेत है} one{{strong} मज़बूत संकेत है} other{{strong} मज़बूत संकेत हैं}}। आप किसे देखना चाहते हैं?",
+  "brainInsightsSummary": "मुझे {total, plural, =1{{total} संबंध मिला} one{{total} संबंध मिला} other{{total} संबंध मिले}} — इनमें {strong, plural, =1{{strong} मज़बूत संकेत है} one{{strong} मज़बूत संकेत है} other{{strong} मज़बूत संकेत हैं}}। आप किसे देखना चाहते हैं?",
   "@brainInsightsSummary": {
     "placeholders": {
       "total": {
@@ -252,7 +252,7 @@
   },
   "brainVerdictStrong": "मज़बूत",
   "brainVerdictCandidate": "संभावित",
-  "brainInsightDetailStats": "{n, plural, =1{{n}} one{{n}} other{{n}}} साझा दिनों में मापा गया (r = {r})।",
+  "brainInsightDetailStats": "{n, plural, =1{{n} साझा दिन में} one{{n} साझा दिन में} other{{n} साझा दिनों में}} मापा गया (r = {r})।",
   "@brainInsightDetailStats": {
     "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
@@ -896,7 +896,7 @@
   "saglikStringsSleepEfficiency": "दक्षता",
   "saglikStringsSleepEmpty": "अभी कोई नींद का रिकॉर्ड नहीं है। आप चैट में बता सकते हैं।",
   "saglikStringsSleepInsightBelow": "इस अवधि में आपकी औसत नींद लक्ष्य से {pct}% कम है।",
-  "saglikStringsSleepInsightMeets": "{nights, plural, =1{{nights}} one{{nights}} other{{nights}}} दर्ज रातों का औसत आपके लक्ष्य के बराबर या उससे ऊपर है।",
+  "saglikStringsSleepInsightMeets": "{nights, plural, =1{{nights} दर्ज रात} one{{nights} दर्ज रात} other{{nights} दर्ज रातों का औसत}} आपके लक्ष्य के बराबर या उससे ऊपर है।",
   "saglikStringsHourUnit": "घं",
   "saglikStringsMinUnit": "मिनट",
   "saglikStringsNoData": "अभी कोई डेटा नहीं है।",
@@ -1385,7 +1385,7 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{total, plural, =1{{total}} one{{total}} other{{total}}} में से {active} क्षेत्रों में पर्याप्त डेटा है · औसत भरोसे का स्तर {percent}%",
+  "healthHowDataQuality": "{total, plural, =1{{total} में से {active} क्षेत्र में} one{{total} में से {active} क्षेत्र में} other{{total} में से {active} क्षेत्रों में}} पर्याप्त डेटा है · औसत भरोसे का स्तर {percent}%",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
@@ -2970,7 +2970,7 @@
       }
     }
   },
-  "programsGraduationSummary": "आपकी “{programName}” यात्रा पूरी हुई। आपने {completed}/{total, plural, =1{{total}} one{{total}} other{{total}}} दिन पूरे किए ({consistency}% निरंतरता){missedSuffix}।",
+  "programsGraduationSummary": "आपकी “{programName}” यात्रा पूरी हुई। आपने {completed}/{total, plural, =1{{total} दिन पूरा किया} one{{total} दिन पूरा किया} other{{total} दिन पूरे किए}} ({consistency}% निरंतरता){missedSuffix}।",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
@@ -6234,7 +6234,7 @@
   "dataPlaceSpeechService": "फ़ोन की स्पीच पहचान सेवा, जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है",
   "dataPlaceAiProviderUnnamed": "ऑनलाइन AI प्रदाता, हर भेजने से पहले नाम बताया जाता है",
   "mcpConsentNeeded": "बाहरी AI एक्सेस बंद है, इसलिए कुछ नहीं भेजा गया। पहले अनुमतियों में इसे चालू करें।",
-  "aiShareHistoryNote": "इस चैट के पिछले {count, plural, =1{{count, plural, =1{{count}} one{{count}} other{{count}}}} one{{count}} other{{count}}} संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।",
+  "aiShareHistoryNote": "{count, plural, =1{इस चैट का पिछला संदेश (आपका सवाल या AI का जवाब) भी संदर्भ के रूप में भेजा जाता है। LifeOS इसे अपने सर्वर पर नहीं रखता।} other{इस चैट के पिछले {count} संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।}}",
   "aiAnswerConversationOnly": "केवल इस चैट पर आधारित। आपके सहेजे गए रिकॉर्ड साझा नहीं किए गए।",
   "brainChatNew": "नई चैट",
   "brainChatDeviceOnly": "यह चैट केवल इस डिवाइस की मेमोरी में रहती है। इसे न सहेजा जाता है, न सिंक किया जाता है।",
@@ -6516,7 +6516,7 @@
   "benStringsLogsEntriesSection": "प्रविष्टियां",
   "yasamStringsGratitudeScreenTitle": "कृतज्ञता डायरी",
   "yasamStringsGratitudeWeekLabel": "पिछले 7 दिन",
-  "yasamStringsGratitudeNoteCount": "{n, plural, =1{{n}} one{{n}} other{{n}}} नोट्स",
+  "yasamStringsGratitudeNoteCount": "{n, plural, =1{{n} नोट} one{{n} नोट} other{{n} नोट्स}}",
   "yasamStringsGratitudeYesterday": "कल",
   "yasamStringsGratitudeEmpty": "अभी कोई कृतज्ञता नोट नहीं है।",
   "yasamStringsMeditationScreenTitle": "ध्यान",

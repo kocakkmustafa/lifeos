@@ -266,4 +266,53 @@ void main() {
     expect(ar.brainCycleStepperDays(20), '20 يومًا');
     expect(ar.brainCycleStepperDays(100), '100 يوم');
   });
+
+  test('Hindi, Polish, Turkish and Arabic read as one message', () async {
+    final hi = await _load('hi');
+    expect(hi.aiShareHistoryNote(1), startsWith('इस चैट का पिछला संदेश '));
+    expect(hi.aiShareHistoryNote(3), startsWith('इस चैट के पिछले 3 संदेश '));
+    final pl = await _load('pl');
+    expect(
+      pl.aiShareHistoryNote(1),
+      startsWith('Ostatnia wiadomość z tej rozmowy '),
+    );
+    expect(
+      pl.aiShareHistoryNote(3),
+      startsWith('Ostatnie wiadomości z tej rozmowy (3: '),
+    );
+    final tr = await _load('tr');
+    expect(tr.aiShareHistoryNote(1), startsWith('Bu sohbetin son mesajı '));
+    expect(tr.aiShareHistoryNote(3), startsWith('Bu sohbetin son 3 mesajı '));
+    final ar = await _load('ar');
+    expect(
+      ar.aiShareHistoryNote(1),
+      startsWith('تُرسَل أيضًا آخر رسالة في هذه المحادثة '),
+    );
+    expect(ar.aiShareHistoryNote(3), contains('وعددها 3 '));
+  });
+
+  test('Hindi nouns and verbs agree with one', () async {
+    final hi = await _load('hi');
+    expect(hi.yasamStringsGratitudeNoteCount(1), '1 नोट');
+    expect(hi.yasamStringsGratitudeNoteCount(2), '2 नोट्स');
+    expect(hi.brainInsightsSummary(1, 1), startsWith('मुझे 1 संबंध मिला '));
+    expect(hi.brainInsightsSummary(5, 1), startsWith('मुझे 5 संबंध मिले '));
+    expect(hi.brainInsightDetailStats(1, 'r'), startsWith('1 साझा दिन में '));
+    expect(hi.brainInsightDetailStats(2, 'r'), startsWith('2 साझा दिनों में '));
+    expect(hi.saglikStringsSleepInsightMeets(1), startsWith('1 दर्ज रात आपके '));
+    expect(
+      hi.saglikStringsSleepInsightMeets(2),
+      startsWith('2 दर्ज रातों का औसत '),
+    );
+    expect(hi.healthHowDataQuality('1', 1, '50'), contains('क्षेत्र में '));
+    expect(hi.healthHowDataQuality('2', 3, '50'), contains('क्षेत्रों में '));
+    expect(
+      hi.programsGraduationSummary('p', '1', 1, '100', ''),
+      contains('1/1 दिन पूरा किया '),
+    );
+    expect(
+      hi.programsGraduationSummary('p', '2', 3, '66', ''),
+      contains('2/3 दिन पूरे किए '),
+    );
+  });
 }

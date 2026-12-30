@@ -623,8 +623,8 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$total',
-      one: '$total',
+      other: '$total संबंध मिले',
+      one: '$total संबंध मिला',
     );
     String _temp1 = intl.Intl.pluralLogic(
       strong,
@@ -632,7 +632,7 @@ class AppLocalizationsHi extends AppLocalizations {
       other: '$strong मज़बूत संकेत हैं',
       one: '$strong मज़बूत संकेत है',
     );
-    return 'मुझे $_temp0 संबंध मिले — इनमें $_temp1। आप किसे देखना चाहते हैं?';
+    return 'मुझे $_temp0 — इनमें $_temp1। आप किसे देखना चाहते हैं?';
   }
 
   @override
@@ -674,10 +674,10 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n',
-      one: '$n',
+      other: '$n साझा दिनों में',
+      one: '$n साझा दिन में',
     );
-    return '$_temp0 साझा दिनों में मापा गया (r = $r)।';
+    return '$_temp0 मापा गया (r = $r)।';
   }
 
   @override
@@ -2447,10 +2447,10 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       nights,
       locale: localeName,
-      other: '$nights',
-      one: '$nights',
+      other: '$nights दर्ज रातों का औसत',
+      one: '$nights दर्ज रात',
     );
-    return '$_temp0 दर्ज रातों का औसत आपके लक्ष्य के बराबर या उससे ऊपर है।';
+    return '$_temp0 आपके लक्ष्य के बराबर या उससे ऊपर है।';
   }
 
   @override
@@ -3671,10 +3671,10 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$total',
-      one: '$total',
+      other: '$total में से $active क्षेत्रों में',
+      one: '$total में से $active क्षेत्र में',
     );
-    return '$_temp0 में से $active क्षेत्रों में पर्याप्त डेटा है · औसत भरोसे का स्तर $percent%';
+    return '$_temp0 पर्याप्त डेटा है · औसत भरोसे का स्तर $percent%';
   }
 
   @override
@@ -7722,10 +7722,10 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$total',
-      one: '$total',
+      other: '$total दिन पूरे किए',
+      one: '$total दिन पूरा किया',
     );
-    return 'आपकी “$programName” यात्रा पूरी हुई। आपने $completed/$_temp0 दिन पूरे किए ($consistency% निरंतरता)$missedSuffix।';
+    return 'आपकी “$programName” यात्रा पूरी हुई। आपने $completed/$_temp0 ($consistency% निरंतरता)$missedSuffix।';
   }
 
   @override
@@ -14890,10 +14890,12 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count',
-      one: '$count',
+      other:
+          'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।',
+      one:
+          'इस चैट का पिछला संदेश (आपका सवाल या AI का जवाब) भी संदर्भ के रूप में भेजा जाता है। LifeOS इसे अपने सर्वर पर नहीं रखता।',
     );
-    return 'इस चैट के पिछले $_temp0 संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।';
+    return '$_temp0';
   }
 
   @override
@@ -15891,10 +15893,10 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n',
-      one: '$n',
+      other: '$n नोट्स',
+      one: '$n नोट',
     );
-    return '$_temp0 नोट्स';
+    return '$_temp0';
   }
 
   @override

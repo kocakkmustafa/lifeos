@@ -15050,7 +15050,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other:
           'Les $count derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas',
       one:
-          '$count message de cette conversation (votre question ou la réponse de l’IA) est aussi envoyé comme contexte. LifeOS ne le conserve pas',
+          'Le dernier message de cette conversation (votre question ou la réponse de l’IA) est aussi envoyé comme contexte. LifeOS ne le conserve pas',
     );
     return '$_temp0 sur son serveur.';
   }
