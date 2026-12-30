@@ -2,6 +2,7 @@
 // only named in the sentence does not turn a payment of one's own into income;
 // where the words leave it open, the app asks.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/compute/quick_capture_claim.dart';
 
 import '../../support/amount_measurement.dart';
 
@@ -495,6 +496,322 @@ void main() {
         }
       }
     }
+  });
+
+  group('the subject of one\'s own payment:', () {
+    for (final (lang, text, want) in [
+      ('en', 'I have paid my invoice 60 dollars', 'expense 60 USD'),
+      ('en', 'I have just paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'we have paid our fee 60 dollars', 'expense 60 USD'),
+      ('en', 'have paid my invoice 60 dollars', 'expense 60 USD'),
+      ('en', 'already paid my invoice 60 dollars', 'expense 60 USD'),
+      ('en', 'today already paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'I today paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'I had paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'I now paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'I still paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'I even paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'at the gym paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'online paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'with my card paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'before lunch paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'we both paid our fee 60 dollars', 'expense 60 USD'),
+      ('en', 'me and Tom paid our fee 60 dollars', 'expense 60 USD'),
+      ('en', 'Tom and me paid our fee 60 dollars', 'expense 60 USD'),
+      ('en', 'my team and I have paid our fee 60 dollars', 'expense 60 USD'),
+      (
+        'en',
+        'On Friday I finally paid my invoice 60 dollars',
+        'expense 60 USD',
+      ),
+      ('en', 'after the meeting paid my invoice 60 dollars', 'expense 60 USD'),
+      ('en', 'this time paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', '2 days ago paid my invoice 60 dollars', 'expense 60 USD'),
+      ('en', 'via paypal paid my invoice 60 dollars', 'expense 60 USD'),
+      ('en', 'In Berlin paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'I also with my card paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'both of us paid our fee 60 dollars', 'expense 60 USD'),
+      ('en', 'in the end paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'worried but paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'went to the gym and paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'my client said I paid my fee 60 dollars', 'expense 60 USD'),
+      ('en', 'lunch with client sent 60 dollars to mom', 'expense 60 USD'),
+      (
+        'en',
+        'coffee with new client paid the bill 60 dollars',
+        'expense 60 USD',
+      ),
+      ('en', 'lunch with client and sent 60 dollars', 'expense 60 USD'),
+      (
+        'en',
+        'after lunch with client paid the bill 60 dollars',
+        'expense 60 USD',
+      ),
+      ('en', 'for new client sent flowers 60 dollars', 'expense 60 USD'),
+      ('tr', 'bugün faturamı çoktan ödedim 60 lira', 'expense 60 TRY'),
+      ('tr', 'spor salonunda ücretimi ödedim 60 lira', 'expense 60 TRY'),
+      ('tr', 'kartımla ücretimi ödedim 60 lira', 'expense 60 TRY'),
+      ('tr', 'Tolga ile ücretimizi ödedik 60 lira', 'expense 60 TRY'),
+      ('tr', 'öğleden önce aidatımı ödedim 60 lira', 'expense 60 TRY'),
+      ('tr', 'müşteriyle yemek hesabı ödedim 60 lira', 'expense 60 TRY'),
+      (
+        'tr',
+        'müşteriyle görüştükten sonra anneme 60 lira gönderdim',
+        'expense 60 TRY',
+      ),
+      (
+        'tr',
+        'kiracımı gördükten sonra kirayı gönderdim 60 lira',
+        'expense 60 TRY',
+      ),
+      ('tr', 'müşteri için çiçek gönderdim 60 lira', 'expense 60 TRY'),
+      ('tr', 'kiracıyla karşılaştım 60 lira gönderdim', 'expense 60 TRY'),
+      ('en', 'the agency has paid our invoice 300 dollars', 'income 300 USD'),
+      ('en', 'insurance paid my wages 300 dollars', 'income 300 USD'),
+      ('en', 'client finally paid my invoice 300 dollars', 'income 300 USD'),
+      ('en', 'Acme paid my invoice 300 dollars', 'income 300 USD'),
+      ('en', 'today Acme paid my invoice 300 dollars', 'income 300 USD'),
+      (
+        'en',
+        'Acme Studios has now paid our invoice 300 dollars',
+        'income 300 USD',
+      ),
+      ('en', 'the studio paid my fee 300 dollars', 'income 300 USD'),
+      (
+        'en',
+        'the client from Berlin paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      ('en', 'one of my clients paid my invoice 300 dollars', 'income 300 USD'),
+      (
+        'en',
+        'after lunch my client paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'this morning my new client paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'after the meeting the company paid our invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'finished the job and the client paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'my client yesterday paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      ('en', 'my client in Rome paid my invoice 300 dollars', 'income 300 USD'),
+      ('en', 'my client Maria paid my invoice 300 dollars', 'income 300 USD'),
+      ('en', 'a magazine paid my fee 300 dollars', 'income 300 USD'),
+      ('en', 'Emily paid my invoice 300 dollars', 'income 300 USD'),
+      (
+        'en',
+        'at last the client paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'before noon the agency paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'heard that the client paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'as agreed the client paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      ('en', 'after the call my client wired 300 dollars', 'income 300 USD'),
+      (
+        'en',
+        'after the visit the agency paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      (
+        'en',
+        'returning customer paid my invoice 300 dollars',
+        'income 300 USD',
+      ),
+      ('en', 'after the meeting my client wired 300 dollars', 'income 300 USD'),
+      ('en', 'after lunch client wired 300 dollars', 'income 300 USD'),
+      ('en', 'good morning client wired 300 dollars', 'income 300 USD'),
+      ('en', 'german client sent 300 dollars', 'income 300 USD'),
+      ('en', 'satisfied customer sent 300 dollars', 'income 300 USD'),
+      ('en', 'today new buyer deposited 300 dollars', 'income 300 USD'),
+    ]) {
+      test('[$lang] $text', () {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          final got = read(text, lang);
+          expect(got.records, [want]);
+          expect(got.asked, isEmpty);
+        }
+      });
+    }
+
+    for (final text in [
+      'went to the gym paid my fee 60 dollars',
+      'Gym paid my fee 60 dollars',
+      'my card paid my fee 60 dollars',
+      'call with client paid my invoice 60 dollars',
+      'lunch with my client paid my invoice 60 dollars',
+      'after seeing my boss paid my fee 60 dollars',
+      'called my client paid my invoice 60 dollars',
+      'my client called and paid my invoice 60 dollars',
+      'saw Tom paid my invoice 60 dollars',
+      'after Acme paid my invoice 60 dollars',
+      'call with client paid the bill 80 dollars',
+      'after call with client paid the bill 80 dollars',
+      'gift for client sent 40 dollars',
+      'after seeing my tenant sent the rent 500 dollars',
+      'ran into my client sent 40 dollars',
+      'bumped into client sent 40 dollars',
+      'before visiting my tenant sent the rent 500 dollars',
+      'flowers for tenant sent 30 dollars',
+      'package to client sent 25 dollars',
+      'on the phone with my client sent 40 dollars',
+      'dinner at client sent 40 dollars',
+      'helping my client sent 40 dollars',
+      'next to client sent 50 dollars',
+      'worked with client sent 50 dollars',
+      'emailing client sent 50 dollars',
+      'drove to client paid the bill 50 dollars',
+      'a call with client sent 50 dollars',
+      'a call with Tom paid my invoice 50 dollars',
+    ]) {
+      test('asked: $text', () {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          final got = read(text, 'en');
+          expect(got.records, isEmpty);
+          expect(got.asked, hasLength(1));
+        }
+      });
+    }
+
+    // Quick entry leaves a sentence that starts with "they" or "my boss" to the
+    // conversation; the meaning of the money is one's own all the same.
+    for (final text in [
+      'they already paid my invoice 300 dollars',
+      'my boss already paid my commission 300 dollars',
+      'they have paid our invoice 300 dollars',
+    ]) {
+      test('meaning: $text', () {
+        expect(captureClaimOf(text), CaptureClaim.made);
+        expect(
+          captureMoneyMeaning(text, incomeWord: false),
+          MoneyMeaning.income,
+        );
+      });
+    }
+
+    test('without another person it is never a sure income', () {
+      for (final who in ['', 'I', 'we', 'I have', 'we had', 'have', 'I just']) {
+        for (final how in [
+          '',
+          'already',
+          'now',
+          'finally',
+          'online',
+          'today',
+          'at the bank',
+          'with my card',
+          'before lunch',
+          'after the meeting',
+          'in Rome',
+          'this time',
+        ]) {
+          for (final what in ['my fee', 'our fee', 'my invoice']) {
+            for (final text in [
+              '$who $how paid $what 60 dollars'.trim(),
+              '$how $who paid $what 60 dollars'.trim(),
+            ]) {
+              expect(
+                captureMoneyMeaning(text, incomeWord: false),
+                isNot(MoneyMeaning.income),
+                reason: text,
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('another person as the subject is never a sure expense', () {
+      for (final who in [
+        'client',
+        'my boss',
+        'the agency',
+        'Acme',
+        'Studio North',
+        'a client of mine',
+        'one of my clients',
+        'the client in Rome',
+        'my client Maria',
+      ]) {
+        for (final o in [
+          '',
+          'at last',
+          'before noon',
+          'after lunch',
+          'after the call',
+          'at work',
+          'I saw that',
+          'finished work and',
+          'for the logo',
+          'when I was away',
+        ]) {
+          for (final did in ['', 'already', 'has now', 'just', 'by card']) {
+            final text = '$o $who $did paid my invoice 60 dollars'.trim();
+            expect(
+              captureMoneyMeaning(text, incomeWord: false),
+              isNot(MoneyMeaning.out),
+              reason: text,
+            );
+          }
+        }
+      }
+    });
+
+    test('a person who is only the object never makes a sure income', () {
+      for (final who in ['tenant', 'client', 'my customer', 'the buyer']) {
+        for (final o in [
+          'lunch with',
+          'call with',
+          'after a call with',
+          'gift for',
+          'flowers for',
+          'after seeing',
+          'before meeting',
+          'while helping',
+          'ran into',
+          'bumped into',
+          'visited',
+          'drove to',
+          'met',
+          'thinking of',
+          'dinner at',
+        ]) {
+          for (final did in ['sent', 'wired', 'paid the bill', 'then sent']) {
+            final text = '$o $who $did 60 dollars';
+            expect(
+              captureMoneyMeaning(text, incomeWord: false),
+              isNot(MoneyMeaning.income),
+              reason: text,
+            );
+          }
+        }
+      }
+    });
   });
 
   group('a payment that comes back', () {
