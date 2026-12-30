@@ -18,7 +18,7 @@
 | Uzak iş | Yerel adım | Fark |
 |---|---|---|
 | `ci.yml:analyze` | `pubget` `analyze` | Aynı komutlar (`rust/` pub get aynı betik). |
-| `ci.yml:test` | `test` | Uzak: 6 parça, dosya başına. Yerel: tek koşu, iki aşama (`nested-flutter` ayrı). Parça kapsam özeti yalnız rapordur. |
+| `ci.yml:test` | `test` | Uzak: 7 parça (zorunlu adlı altı + `extra part`), dosya başına, ölçülen süreye göre (`tool/split_tests.py`). Yerel: tek koşu, iki aşama (`nested-flutter` ayrı). Parça kapsam özeti yalnız rapordur. |
 | `ci.yml:coverage` | `test` `diff_cov` | Aynı betik ve eşik (%80). "Parça birleşimi tam mı" adımı yalnız parçalı koşuya özgüdür. Yerel kapsama macOS golden'larını da içerir. |
 | `ci.yml:goldens` | `test` | Yerel `test` macOS'ta golden'ları da koşar; macOS dışında atlanır. Uzak atlamayı yasaklar, yerel saymaz. |
 | `ci.yml:apk_smoke` | `apk_smoke` | Aynı komut ve aynı kitaplık denetimi (`tool/android_components.sh`); uzakta ayrıca Wear OS modülü (`-Plifeos.wear=1 :wear:assembleDebug :wear:testDebugUnitTest`, L2-165), yerelde yok; yerelde disk temizliği ve SDK kurulumu yok. Uzakta Gradle bağımlılık önbelleği var (yalnız main yazar; `android_release_smoke` ve `android-smoke.yml` de okur). |
