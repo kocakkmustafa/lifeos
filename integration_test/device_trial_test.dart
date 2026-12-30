@@ -1,5 +1,5 @@
 // Screen test for the iPhone simulator. It is not run by `flutter test`:
-// tool/ios_device_trial.py builds the app with this file as its entry point,
+// integration_test/ios_device_trial.py builds the app with this file as its entry point,
 // starts it several times and reads what it writes into Documents:
 //   trial_phase   written by the script: what this start has to do
 //   trial_shot    written here: "take a picture now"; the script deletes it

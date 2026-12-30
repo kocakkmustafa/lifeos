@@ -2,7 +2,7 @@ name: ios-screen-tests
 
 # Screen tests on an iPhone simulator: the XCTests of ios/RunnerTests, then the
 # app itself (integration_test/device_trial_test.dart, driven by
-# tool/ios_device_trial.py). Not a required check. It uses no key and no secret.
+# integration_test/ios_device_trial.py). Not a required check. It uses no key and no secret.
 # It runs only when files it covers change (macOS runners are few).
 on:
   push:
@@ -12,7 +12,7 @@ on:
       - "ios/**"
       - "integration_test/device_trial_test.dart"
       - "integration_test/helpers/pump_app.dart"
-      - "tool/ios_device_trial.py"
+      - "integration_test/ios_device_trial.py"
       - "pubspec.lock"
       - "lib/main.dart"
       - "lib/app/shell/**"
@@ -110,7 +110,7 @@ jobs:
         env:
           SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
         run: |
-          python3 tool/ios_device_trial.py "$SIMULATOR_UDID" \
+          python3 integration_test/ios_device_trial.py "$SIMULATOR_UDID" \
             build/ios/iphonesimulator/Runner.app build/trial
 
       - name: Keep the pictures and logs
