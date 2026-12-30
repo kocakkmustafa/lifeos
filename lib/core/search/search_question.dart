@@ -74,6 +74,33 @@ SearchWords takeDays(
   return out;
 }
 
+/// [words] without the word [SearchLanguage.asWritten] where [raw] holds it in
+/// its own letters.
+SearchWords takeAsWritten(
+  String raw,
+  SearchWords words,
+  SearchLanguage language,
+) {
+  final word = language.asWritten;
+  if (word.isEmpty) return words;
+  final typed = raw
+      .replaceAll('Ş', 'ş')
+      .toLowerCase()
+      .split(RegExp(r'[^\p{L}]+', unicode: true));
+  final plain = plainLetters(word);
+  if (!typed.contains(word) || typed.contains(plain)) return words;
+  return SearchWords(
+    // "şu an" (now) first: it is one word.
+    text: language
+        .joined(words.text)
+        .split(' ')
+        .where((w) => w != plain)
+        .join(' '),
+    fromDay: words.fromDay,
+    toDay: words.toDay,
+  );
+}
+
 /// What was typed ([raw]) with "last night" taken out, or null when it does
 /// not say so: a night is kept on the day it began or on the day after. Asked
 /// only when the words as written found nothing.
@@ -190,14 +217,33 @@ List<String> questionTerms(String text, SearchLanguage language) {
       out.addAll(searchTokens(run).where((t) => !language.quiet.contains(t)));
     }
   }
+  // The words that only say it was paid, or spent ("hours", not money).
+  final money = asksMoney(text, language);
+  final things = out.difference({
+    ...language.gave,
+    ...money ? language.paid : language.spent,
+  });
+  if (things.isNotEmpty) out.retainAll(things);
   final measures = {
     for (final t in out) ...language.measuresOf(t),
-    if (spendingTerm(text, language) != null) kSpentMeasure,
+    if (money) kSpentMeasure,
   };
   out.removeWhere(
     (t) => language.measuresOf(t).isEmpty && language.isBeside(t, measures),
   );
   return out.take(kQuestionMaxTerms).toList();
+}
+
+/// Whether [text] asks about money ("how much did I pay for the gym"): what
+/// was trained, drunk, slept or weighed is then no answer.
+bool asksMoney(String text, SearchLanguage language) {
+  final plain = language.joined(plainLetters(text));
+  return language.asksMoney(
+    language.unspaced ? [plain] : searchTokens(plain),
+    spans:
+        language.span.isNotEmpty &&
+        _alone(language.span, language).hasMatch(plain),
+  );
 }
 
 /// The word of [text] that asks what was spent ("spent", "paid"), a quiet
@@ -457,12 +503,14 @@ Map<int, double> _shares(sql.Database db, String term, {bool measure = false}) {
 /// Row ids of the documents that answer a question for [terms], the ones
 /// that hold the rarer words first; of equal ones the latest day first.
 /// Only documents of [allowed] (row id to day). [measured] are the documents
-/// a term names by what was measured in them, whatever words they hold.
+/// a term names by what was measured in them, whatever words they hold;
+/// [forms] gives other words that count for a term when they stand alone.
 List<int> nearDocuments(
   sql.Database db,
   List<String> terms,
   Map<int, int> allowed, {
   Map<String, Set<int>> measured = const {},
+  Iterable<String> Function(String term)? forms,
 }) {
   if (terms.isEmpty || allowed.isEmpty) return const [];
   final share = <int, double>{};
@@ -470,6 +518,8 @@ List<int> nearDocuments(
   for (final term in terms) {
     final found = {
       ..._shares(db, term, measure: measured.containsKey(term)),
+      for (final form in forms?.call(term) ?? const <String>[])
+        for (final id in _holding(db, _quoted(form))) id: 1.0,
       for (final id in measured[term] ?? const <int>{}) id: 1.0,
     }..removeWhere((id, _) => !allowed.containsKey(id));
     if (found.isEmpty) continue;

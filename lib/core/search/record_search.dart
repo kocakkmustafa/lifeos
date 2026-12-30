@@ -5,6 +5,7 @@ import 'package:lifeos/core/search/search_letters.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/search/search_words.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
 
 /// What the person chose next to the words: kinds, areas, one entity and a
 /// day range. Dates said in the words are intersected with the range.
@@ -57,6 +58,7 @@ Future<List<SearchHit>> searchRecords(
     SearchWords words, {
     bool close = false,
     List<String> terms = const [],
+    bool money = false,
   }) => _find(
     index,
     words,
@@ -66,6 +68,7 @@ Future<List<SearchHit>> searchRecords(
     limit: limit,
     meaning: close,
     terms: terms,
+    money: money,
   );
   try {
     if (speaks == null || searchTokens(words.text).isEmpty) {
@@ -87,16 +90,20 @@ Future<List<SearchHit>> searchRecords(
         if (inMonth.isNotEmpty) return inMonth;
       }
     }
+    words = takeAsWritten(raw, words, speaks);
     final terms = questionTerms(words.text, speaks);
     if (terms.isNotEmpty) {
-      final near = await ask(words, terms: terms);
+      final money = asksMoney(words.text, speaks);
+      final near = await ask(words, terms: terms, money: money);
       if (!meaning || !index.hasMeaning) return near;
       // The forms of the words first, then what is close in meaning.
       final refs = {for (final hit in near) hit.ref};
       final all = [
         ...near,
         for (final hit in await ask(words, close: true))
-          if (!refs.contains(hit.ref)) hit,
+          if (!refs.contains(hit.ref) &&
+              !(money && hit.kind == kKindMeasurement))
+            hit,
       ];
       return limit > 0 ? all.take(limit).toList() : all;
     }
@@ -131,6 +138,7 @@ Future<List<SearchHit>> _find(
   required int limit,
   required bool meaning,
   required List<String> terms,
+  required bool money,
 }) async {
   int? later(int? a, int? b) => a == null || (b != null && b > a) ? b : a;
   int? earlier(int? a, int? b) => a == null || (b != null && b < a) ? b : a;
@@ -155,6 +163,7 @@ Future<List<SearchHit>> _find(
       limit: limit,
       meaning: meaning,
       terms: terms,
+      money: money,
     ),
     owner: owner,
     enabledMask: enabledMask,

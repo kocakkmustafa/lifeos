@@ -32,6 +32,10 @@ class SearchLanguage {
     String weight = '',
     String training = '',
     String spent = '',
+    String paid = '',
+    String gave = '',
+    String span = '',
+    this.asWritten = '',
     String beside = '',
     String units = '',
     String money = '',
@@ -45,15 +49,19 @@ class SearchLanguage {
        weight = _words(weight),
        training = _words(training),
        spent = _words(spent),
+       paid = _words(paid),
+       gave = _words(gave),
+       span = plainLetters(span),
        beside = _words(beside),
        units = _words(units),
        money = _words(money),
        apart = _words(apart),
        lastNight = plainLetters(lastNight),
        _phrases = [
-         for (final w in '$quiet $water $sleep $weight $training $spent'.split(
-           RegExp(r'\s+'),
-         ))
+         for (final w
+             in '$quiet $water $sleep $weight $training $spent $gave'.split(
+               RegExp(r'\s+'),
+             ))
            if (w.contains('_'))
              (
                RegExp(
@@ -121,6 +129,21 @@ class SearchLanguage {
   /// nothing else is asked for ([spendingTerm]).
   final Set<String> spent;
 
+  /// Words said of money alone: paying, buying, what a thing costs. They only
+  /// say what is asked, so they are never looked for beside another word.
+  final Set<String> paid;
+
+  /// Words said of money or of something else ("verdim": gave, lost).
+  final Set<String> gave;
+
+  /// A pattern of what else is spent, or given: hours, calories, kilos.
+  /// Beside it a word of [spent] says nothing of money.
+  final String span;
+
+  /// A quiet word that is another word once folded: Turkish "şu" (that) and
+  /// "su" (water). Quiet only where it is typed with its own letters.
+  final String asWritten;
+
   /// Words beside a measure that name nothing to look for: how it is counted
   /// ("on average", "per week"), the [units] of the body's measures (hours,
   /// glasses, kilos, nights) and the names of [money]. Left out only beside a
@@ -162,6 +185,33 @@ class SearchLanguage {
     if (_among(spent, term)) kSpentMeasure,
   ];
 
+  /// The other forms of [term] among the words of its measure ("suyu", "su").
+  Iterable<String> formsOf(String term) => [
+    for (final list in [water, sleep, weight, training])
+      if (list.contains(term))
+        for (final word in list)
+          if (_sameStem(word, term)) word,
+  ];
+
+  static bool _sameStem(String a, String b) {
+    final short = a.length < b.length ? a : b;
+    final long = identical(short, a) ? b : a;
+    return short.length < 3
+        ? long.startsWith(short)
+        : long.startsWith(short.substring(0, short.length - 1));
+  }
+
+  /// Whether a question of [words] ([joined] and folded, a whole run in an
+  /// unspaced language) asks about money. [spans]: it holds [span].
+  bool asksMoney(Iterable<String> words, {required bool spans}) {
+    bool said(Set<String> list) => unspaced
+        ? words.any((run) => list.any(run.contains))
+        : words.any((word) => _among(list, word));
+    return said(paid) ||
+        (!unspaced && said(money)) ||
+        (!spans && (said(spent) || said(gave)));
+  }
+
   /// Whether [term] only says how one of [measures] is counted.
   bool isBeside(String term, Set<String> measures) =>
       measures.isNotEmpty &&
@@ -202,11 +252,12 @@ class SearchLanguage {
           'aldım aldık aldığım almıştım alındı verdim verdik verdiğim '
           'vermiştim ödedim ödedik ödediğim ödemiştim ödeme götürdüm götürdük '
           'getirdim harcadım harcadık harcamışım',
+      asWritten: 'şu',
       months:
           'ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim '
           'kasım aralık',
       water:
-          'su suyu sudan içtim içtik içtiğim içmişim içmiştim içiyorum '
+          'su suyu suya sudan içtim içtik içtiğim içmişim içmiştim içiyorum '
           'içerim içmek içilen içme',
       sleep:
           'uyudum uyuduk uyuduğum uyumuşum uyumuştum uyuyorum uyurum '
@@ -216,13 +267,18 @@ class SearchLanguage {
           'kilogramım ağırlığım tartıldım tartıldık tartılmıştım '
           'zayıfladım zayıflamışım',
       training:
-          'spor sporu spora antrenman antrenmanı antrenmana antrenmanım '
+          'spor sporu spora sporda antrenman antrenmanı antrenmana antrenmanım '
           'idman idmanı idmana egzersiz egzersizi egzersize',
       spent:
           'param_nereye para_gitti para_gitmiş harcadım harcadık harcamışım harcamıştım harcıyorum harcama '
           'harcamalar harcamam harcamalarım harcamalarımı gider giderim '
           'giderler giderlerim masraf masrafım masraflarım ödedim ödedik '
           'ödemişim ödemiştim para_verdim para_vermişim',
+      paid:
+          'ödedim ödedik ödediğim ödemişim ödemiştim ödüyorum ödeme satın fiyat fiyatı ücret ücreti tuttu maliyeti kaça',
+      gave: 'verdim verdik vermişim vermiştim veriyorum',
+      span:
+          'saat|saati|saatimi|dakika|dakikamı|ne kadar zaman|çok zaman|zamanımı|kalori|kaloriyi|kilo|kaç (?:gün|kez|kere|defa)|ne sıklıkla|ne sık',
       beside:
           'sıklıkla sık yapıyorum değişimim değişimi değişim güncel kaydı kayıtları kayıtlarım geçmişi fazla ortalamam gündür bugünkü ayırdım yapmıyorum yapmadım durumda ortalama genelde günde günlük haftada haftalık ayda aylık '
           'ayındaki ayında yeterince',
@@ -259,6 +315,12 @@ class SearchLanguage {
       spent:
           'my_money_gone my_money_go my_money_going money_went_out cash_went_out spend spent spending pay paid paying buy bought buying expense '
           'expenses expenditure expenditures',
+      paid:
+          'pay pays paying paid buy buys buying bought cost costs price purchase purchased',
+      gave:
+          'how_much_was_the how_much_is_the how_much_were_the how_much_are_the',
+      span:
+          'weight|how long|much time|time (?:i )?spen[dt]|many days|hours?|minutes?|mins?|calories',
       beside:
           'lot change changes current history record records frequency progress trend so too little less more ok okay fine since averaging s morning evening afternoon tonight average usually normally per week month year enough session '
           'sessions every each',
@@ -306,6 +368,9 @@ class SearchLanguage {
       spent:
           'gesamtausgaben geht_mein_geld ging_mein_geld rausgehauen draufgegangen ausgegeben ausgebe ausgeben ausgabe ausgaben bezahlt bezahle '
           'bezahlen gezahlt gekauft',
+      paid:
+          'bezahlt bezahle bezahlen bezahlte gezahlt zahle zahlen zahlte gekauft kaufe kaufen kaufte gekostet kostet kostete kosten preis teuer',
+      span: 'wie lange|zeit|stunden?|minuten?|kalorien',
       beside:
           'häufig verlauf aktuell aktuelles aktuelle änderung veränderung regelmäßig schnitt wenig mehr kein keinen nicht mach mache alles zusammen gezeigt durchschnitt durchschnittlich normalerweise pro woche monat '
           'jahr genug',
@@ -353,6 +418,12 @@ class SearchLanguage {
       spent:
           'va_el_dinero va_mi_dinero fue_mi_dinero fue_la_plata fue_el_dinero gasté gasto gastos gastar gastado gastamos pagué pagar pagado '
           'pagamos compré comprado comprar',
+      paid:
+          'pagué pagar pagamos pagado pago pagaba compré comprar compramos comprado costó costado costaba costar precio',
+      gave:
+          'cuesta cuánto_fue_el cuánto_fue_la cuánto_es_el cuánto_es_la '
+          'cuánto_era_el cuánto_era_la',
+      span: 'peso|tiempo|horas?|minutos?|calorias|dormir|dormirme|entrenar',
       beside:
           'frecuencia seguido cambio cambios actual historial registro evolución sí no poco poca poquito poquita mucho mucha demasiado más menos tanto muy llevo llevaba estoy estado hace ahorita pasé promedio media normalmente semana mes año suficiente cada',
       units:
@@ -397,6 +468,9 @@ class SearchLanguage {
       spent:
           'part_mon_argent passe_mon_argent passé_mon_argent claqué dépense dépenses dépensé dépensée dépensés dépensées dépenser '
           'payé payée payer paye acheté acheter',
+      paid:
+          'payé payée payés payer paye paie payais acheté achetée achetés achetées acheter achète coûté coûte coûtait coûter prix',
+      span: 'temps|heures?|minutes?|calories',
       beside:
           'tous souvent évolution changement actuel historique fréquence beaucoup trop peu beaucoup pas ça affichait affiche moyenne normalement semaine mois an assez quoi',
       units:
@@ -443,6 +517,9 @@ class SearchLanguage {
       spent:
           'finiscono_i_miei_soldi finiti_i_miei_soldi vanno_i_miei_soldi buttato speso spesi spese spendere spendo pagato pagata pagare '
           'comprato comprata comprare uscite',
+      paid:
+          'pagato pagata pagati pagate pagare pago comprato comprata comprati comprate comprare acquistato costato costata costa costava costare prezzo',
+      span: 'tempo|ore|minut[oi]|calorie',
       beside:
           'ogni tanto spesso andamento variazione cambiamento attuale storico frequenza non troppo poco poca molto molta meno più sto media normalmente settimana mese anno abbastanza',
       units:
@@ -487,6 +564,12 @@ class SearchLanguage {
       spent:
           'indo_meu_dinheiro foi_meu_dinheiro vai_meu_dinheiro torrei gastei gasto gastos gastar gastamos despesa despesas paguei '
           'pagar pagamos comprei comprar',
+      paid:
+          'paguei pagar pagou pagamos pago comprei comprar comprou compramos comprado custou custa custava custar preço',
+      gave:
+          'quanto_foi_a quanto_foi_o quanto_é_a quanto_é_o quanto_era_a '
+          'quanto_era_o',
+      span: 'peso|tempo|horas?|minutos?|calorias',
       beside:
           'frequência sempre mudança evolução atual histórico registro não tô estou pouco pouca muito muita demais faz deu mais menos média normalmente semana mês ano suficiente cada',
       units:
@@ -539,6 +622,9 @@ class SearchLanguage {
       spent:
           'idą_moje_pieniądze poszły_moje_pieniądze wydawaniem wydawanie wydałem wydałam wydaję wydatek wydatki wydatków zapłaciłem '
           'zapłaciłam płaciłem płaciłam kupiłem kupiłam',
+      paid:
+          'kupiłem kupiłam kupić kupiliśmy zapłaciłem zapłaciłam zapłacić płaciłem płaciłam płacę płacić kosztował kosztowała kosztowało kosztowały kosztuje cena cenę',
+      span: 'czasu|godzin|godziny|godzinę|minut|minuty|kalorii',
       beside:
           'często częstotliwość aktualna aktualny zmiana zmiany historia ostatnim suma której nie mało dużo pokazała pokazuje średnio przeciętnie zwykle tygodniu miesiącu roku dziennie '
           'dość wystarczająco są jaki',
@@ -583,6 +669,9 @@ class SearchLanguage {
           'uangku_habis uang_saya_habis keluar_uang boros belanja pengeluaran pengeluaranku habiskan kuhabiskan menghabiskan '
           'dihabiskan habis belanjakan membayar bayar dibayar membeli '
           'beli',
+      paid:
+          'membayar bayar dibayar dibayarkan kubayar membeli beli dibeli kubeli harga harganya biaya biayanya',
+      span: 'jam|menit|waktu|lama|gelas|cangkir|botol|liter|kalori',
       beside:
           'seberapa sering perubahan riwayat catatan terkini udah belum gak ga nggak enggak ya sih kurang sering lebih rata cukup minggu bulan tahun setiap per',
       units:
@@ -619,6 +708,9 @@ class SearchLanguage {
       spent:
           'ذهبت_فلوسي ذهبت_أموالي ذهب_مالي صرفته بذرت أنفقت صرفت أصرف دفعت دفعنا اشتريت مصروف مصاريف مصاريفي '
           'مصروفاتي المصاريف المصروفات نفقات نفقاتي إنفاق',
+      paid:
+          'دفعت دفعنا أدفع دفع اشتريت اشتري اشترينا شراء كلف كلفت كلفني كلفتني يكلف سعر ثمن تكلفة',
+      span: 'ساعة|ساعات|دقيقة|دقائق|وقت|وقتا|الوقت|سعرات|سعرة',
       beside:
           'كمية جيدا كثيرا كل الحالي تغير تغيرات سجل سجلات غالبا منيح كتير كثير قليل كفاية معدل مجموع مدة سجلته ما عدد المتوسط متوسط كافيا يوميا أسبوع شهر ماذا هو',
       units:
@@ -652,6 +744,8 @@ class SearchLanguage {
       weight: 'तौलने तौल वजन वेट',
       training: 'कसरत व्यायाम एक्सरसाइज वर्कआउट जिम',
       spent: 'पैसा_कहाँ उड़ाए खर्च खर्चा खर्चे भुगतान खरीदा खरीदी खरीदे चुकाया',
+      paid: 'खरीदा खरीदी खरीदे खरीदना भुगतान चुकाया चुकाए दाम कीमत',
+      span: 'समय|घंटे|घंटा|घंटों|मिनट|कैलोरी',
       beside:
           'कैसी कैसा रही रहा करता करती बदलाव रिकॉर्ड अक्सर गया जा आई पूरी नहीं कर अब औसत औसतन रोज हर हफ्ते महीने काफी',
       units:
@@ -677,11 +771,14 @@ class SearchLanguage {
       lastMonth: '지난 ?달',
       thisMonth: '이번 ?달',
       dayEnding: '에는|에도|에|엔|은|는|의|도|부터|까지|이',
-      water: '물 물을 물은 물도 물이 마셨 마신 마시 마셔 수분',
+      water: '물 물을 물에 물은 물도 물이 마셨 마신 마시 마셔 수분',
       sleep: '누웠 잤어 잤나 잤니 잤지 잤는 잤습 자 잠 잠을 잠은 수면',
       weight: '키로 살_빠졌어 살_빠졌나 살_쪘어 살_쪘나 몸무게 체중 킬로',
       training: '운동 헬스 헬스장 트레이닝',
       spent: '돈_다_어디 긁었 썼지 썼나 썼어 쓴 썼다 썼습 냈지 냈나 냈어 낸 냈다 샀지 샀나 샀어 산 샀다 지출',
+      paid: '냈지 냈나 냈어 냈더 낸 냈다 냈습 샀지 샀나 샀어 샀더 산 샀다 샀습 결제 지불 구매 구입 가격 비용',
+      gave: '들었',
+      span: '시간(?:을|이|은|동안)?|분|칼로리(?:를|가)?',
       beside:
           '자주 섭취량 어땠 변화 기록 언제지 때 시에 너무 많이 조금 안 못 지 며칠 됐어 부족 시간을 시간이 하루에 하루 평균 보통 충분히 정도 매일 어디에 돼 되나 얼마야 얼마지 이야 얼마 얼마나',
       units: '시간 분 분을 잔 컵 병 리터 밤 밤에 잘 푹 kg kg이야 빠졌어 빠졌지 쪘어 쪘지 잰 쟀어 쟀지',
@@ -712,6 +809,9 @@ class SearchLanguage {
       weight: '体重 痩 太',
       training: '運動 筋 トレ トレーニング ワークアウト ジム 鍛',
       spent: 'お金を使いすぎ 使ったお金 使いすぎ 出費 支出 いくら使 円使 お金を使 払 買',
+      paid: '払 買 値段 料金 代金 会費 購入 費用',
+      gave: 'いくら',
+      span: 'いくら(?:寝|飲|走)|時間|分間|カロリー',
       beside: '頻度 記録 最新 変化 足 前 ぐっすり 推移 ちゃんと はよく サボ 最近 平均 毎日 教 一日 十分',
       units: '杯 リットル ミリリットル ml コップ 分 分間 時間 夜 晩 毎晩 キロ キログラム kg 摂 測 量 よく',
       money: '円 金 お金',
@@ -739,6 +839,8 @@ class SearchLanguage {
       weight: '称是多少 上秤 体重 體重 重 瘦 胖 多重 称重',
       training: '练 运动 锻炼 健身 健身房 训练 運動 鍛煉 訓練',
       spent: '花多了 钱都花 花太多 花了多少 花了几 花多少 钱花 花费 花費 付了 消费 支出 开销 開銷 开支',
+      paid: '买 買 付了 付款 付钱 付过 支付 交了 价格 价钱 费用 购买 多少钱',
+      span: '时间|時間|小时|小時|分钟|分鐘|多久|多长|卡路里|热量',
       beside: '记录 当前 变化 经常 频率 多 情况 太少 太多 太 少 好不好 不好 没 总 第 个小时 平均 每天 够 怎么样 个',
       units: '杯 升 瓶 毫升 小时 小時 分钟 分鐘 时间 時間 晚上 夜里 好 得 样 公斤 斤 千克 称',
       money: '钱 块钱 块 元',

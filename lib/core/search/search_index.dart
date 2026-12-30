@@ -35,6 +35,7 @@ class SearchQuery {
     this.ref,
     this.meaning = false,
     this.terms = const [],
+    this.money = false,
   });
 
   final String text;
@@ -66,6 +67,10 @@ class SearchQuery {
   /// documents that hold most of it are the hits, each marked
   /// [SearchHit.near], and [text], [mode] and [meaning] are not used.
   final List<String> terms;
+
+  /// [terms] are asked about money (`asksMoney`): no measurement is a hit,
+  /// but an item of the medicine stock when nothing else is.
+  final bool money;
 
   bool get _filtersAfter => areas != 0 || entity != null;
 }
@@ -155,6 +160,10 @@ final class SearchIndexFailure implements Exception {
 /// Ref prefixes of the older training lists (workouts and cardio), whose
 /// records carry no metric.
 const List<String> kOldTrainingRefPrefixes = ['box:workouts:', 'box:cardio:'];
+
+/// Ref prefix of an item of the medicine stock: a thing that is bought,
+/// though it is kept as a measurement.
+const String kBoughtRefPrefix = 'stock:';
 
 /// Reads one owner's records and a stamp that changes when they change.
 abstract interface class SearchRecordSource {
@@ -737,14 +746,20 @@ class SearchIndex implements PrivateDataResource {
     SearchLanguage? speaks,
   ) {
     final refs = _allowed(db, query, owner, mask);
-    final allowed = {
-      for (final r in db.select('SELECT id, ref, day FROM search_docs'))
-        if (refs.contains(r['ref'])) r['id'] as int: r['day'] as int,
-    };
+    final allowed = <int, int>{};
+    final stock = <int, int>{};
+    for (final r in db.select('SELECT id, ref, kind, day FROM search_docs')) {
+      final ref = r['ref'] as String;
+      if (!refs.contains(ref)) continue;
+      final measurement = query.money && r['kind'] == kKindMeasurement;
+      if (measurement && !ref.startsWith(kBoughtRefPrefix)) continue;
+      (measurement ? stock : allowed)[r['id'] as int] = r['day'] as int;
+    }
     final measured = {
       for (final term in query.terms)
         if (speaks?.measuresOf(term) case final metrics?
-            when metrics.isNotEmpty)
+            when metrics.isNotEmpty &&
+                (!query.money || metrics.contains(kSpentMeasure)))
           term: {
             for (final metric in metrics)
               for (final r in db.select(
@@ -758,17 +773,21 @@ class SearchIndex implements PrivateDataResource {
     final limit = query.limit <= 0
         ? kSearchDefaultLimit
         : (query.limit > kSearchMaxLimit ? kSearchMaxLimit : query.limit);
+    List<int> among(Map<int, int> documents) => nearDocuments(
+      db,
+      query.terms,
+      documents,
+      measured: measured,
+      forms: query.money ? speaks?.formsOf : null,
+    );
+    var found = among(allowed);
+    if (found.isEmpty) found = among(stock);
     final docs = db.prepare(
       'SELECT ref, kind, day, sensitive, body FROM search_docs WHERE id = ?',
     );
     try {
       return [
-        for (final id in nearDocuments(
-          db,
-          query.terms,
-          allowed,
-          measured: measured,
-        ).take(limit))
+        for (final id in found.take(limit))
           () {
             final doc = docs.select([id]).single;
             return SearchHit(
