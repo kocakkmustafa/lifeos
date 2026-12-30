@@ -63,6 +63,25 @@ Deno.test("each missing or blank value closes its route, and only names are logg
   assert(logged.length > 0 && !logged.join().includes("synthetic"));
 });
 
+Deno.test("delete-account opens with either kind of publishable key, and with neither it is closed", () => {
+  const missing = (values: Record<string, string>) => {
+    const env = completeEnv("delete-account");
+    delete env.SUPABASE_ANON_KEY;
+    return missingEnv("delete-account", "main", envOf({ ...env, ...values }))
+      .join();
+  };
+  const dict = (value: string) => ({
+    SUPABASE_PUBLISHABLE_KEYS: JSON.stringify({ default: value }),
+  });
+  assert(missing({}) === "SUPABASE_ANON_KEY", "neither");
+  assert(missing({ SUPABASE_ANON_KEY: "synthetic" }) === "", "the old name");
+  assert(missing(dict("sb_publishable_synthetic")) === "", "the new name");
+  assert(
+    missing(dict("synthetic")) === "SUPABASE_ANON_KEY",
+    "an entry of another form does not count",
+  );
+});
+
 async function sources(fn: string): Promise<{ name: string; text: string }[]> {
   const out: { name: string; text: string }[] = [];
   const dir = new URL(`${fn}/`, functionsDir);
