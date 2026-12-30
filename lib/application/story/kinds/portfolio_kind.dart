@@ -1056,7 +1056,6 @@ class PortfolioKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
     ];
   }
 
-  /// Same name (case and other names of one coin aside) = the same holding.
   @override
   bool spelled(Proposal p, ExistingRecord e) {
     final n = p is PortfolioProposal ? p.name : null;
@@ -1066,6 +1065,7 @@ class PortfolioKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
         spelledKey(e.summary.substring(0, i)) == spelledKey(n);
   }
 
+  /// Same name (case and other names of one coin aside) = the same holding.
   @override
   bool same(Proposal p, ExistingRecord e) {
     if (p is! PortfolioProposal || e.kindId != portfolioKind) return false;

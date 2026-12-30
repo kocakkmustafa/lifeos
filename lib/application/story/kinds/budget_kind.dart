@@ -656,7 +656,6 @@ class BudgetKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
     ];
   }
 
-  /// Same category (as written, case aside) = the same budget.
   @override
   bool spelled(Proposal p, ExistingRecord e) {
     final c = p is BudgetProposal ? p.category : null;
@@ -667,6 +666,7 @@ class BudgetKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
             spelledKey(financeCategoryKey(c));
   }
 
+  /// Same category (as written, case aside) = the same budget.
   @override
   bool same(Proposal p, ExistingRecord e) {
     if (p is! BudgetProposal || e.kindId != budgetKind) return false;
