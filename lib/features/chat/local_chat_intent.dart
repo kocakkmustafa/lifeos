@@ -13,6 +13,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
         captureDayOf,
         parseCaptureSegment,
         splitCaptureSegments;
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 /// Bu dilimde (08a) sohbetten yerel yazılan türler.
 const kLocalChatKinds = <CandidateKind>{
@@ -87,7 +88,7 @@ const _kLongFreeText = 60;
 
 CandidateKind? _ambiguousKind(String raw) {
   if (_sleep.hasMatch(raw)) return CandidateKind.sleep;
-  if (_mood.hasMatch(raw)) return CandidateKind.mood;
+  if (_mood.hasMatch(joinedCircumflex(raw).text)) return CandidateKind.mood;
   if (_income.hasMatch(raw)) return CandidateKind.income;
   if (_expense.hasMatch(raw)) return CandidateKind.expense;
   if (_water.hasMatch(raw)) return CandidateKind.water;

@@ -5,6 +5,8 @@
 // Spanish, its "mi" is not the Turkish question word). Pure Dart, no network.
 library;
 
+import 'package:lifeos/domain/text/circumflex_mark.dart';
+
 /// The 14 languages the router knows. Regional forms (es_419, pt_BR, zh_Hans)
 /// use the rules of their base language.
 const kRouteLanguages = <String>[
@@ -118,7 +120,8 @@ final _wordSets = {
 /// dotless i both become "i".
 String routeFold(String s) {
   final b = StringBuffer();
-  for (final r in s.replaceAll('İ', 'i').replaceAll('I', 'ı').runes) {
+  final joined = joinedCircumflex(s).text;
+  for (final r in joined.replaceAll('İ', 'i').replaceAll('I', 'ı').runes) {
     final c = String.fromCharCode(r).toLowerCase();
     b.write(_fold[c] ?? c);
   }
@@ -181,7 +184,7 @@ String? routeLanguageEvidence(String part, {String? appLanguage}) {
   }
   if (_arabic.hasMatch(part)) return 'ar';
   if (_devanagari.hasMatch(part)) return 'hi';
-  final lower = part.replaceAll('İ', 'i').toLowerCase();
+  final lower = joinedCircumflex(part).text.replaceAll('İ', 'i').toLowerCase();
   final score = <String, int>{};
   for (final MapEntry(:key, :value) in _strongLetters.entries) {
     for (final ch in value.split('')) {

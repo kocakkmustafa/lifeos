@@ -1,4 +1,5 @@
 import 'package:lifeos/domain/memory/memory_query.dart';
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 /// LIFE-P0-05 — Türkçe/İngilizce soru → [MemoryQuery]. Deterministik, kural
 /// tabanlı; LLM/ağ yok. Anlaşılmayan soru `null` döner; soru metni hiçbir yere
@@ -67,7 +68,7 @@ class MemoryQuestionParser {
   /// Büyük/küçük harf ve Türkçe harf güvenli normalleştirme.
   static String normalize(String input) {
     final b = StringBuffer();
-    for (final rune in input.runes) {
+    for (final rune in joinedCircumflex(input).text.runes) {
       final ch = String.fromCharCode(rune);
       final mapped = switch (ch) {
         'İ' || 'I' || 'ı' || 'î' || 'Î' => 'i',

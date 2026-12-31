@@ -2,25 +2,11 @@
 // memory compare names and words through this one function; only the
 // comparison reads them so, what is saved stays as written.
 
-/// The combining circumflex, when a letter is written as two characters.
-const _mark = '\u0302';
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 const _joined = {'â': 'a', 'Â': 'A', 'î': 'i', 'Î': 'İ', 'û': 'u', 'Û': 'U'};
 
-const _composed = {
-  'a': 'â',
-  'A': 'Â',
-  'i': 'î',
-  'I': 'Î',
-  'u': 'û',
-  'U': 'Û',
-  'e': 'ê',
-  'E': 'Ê',
-  'o': 'ô',
-  'O': 'Ô',
-};
-
-/// A letter followed by [_mark], read as the joined letter is read here. A
+/// A letter followed by [circumflexMark], read as the joined letter is read here. A
 /// capital I with it is the dotted İ, as Î is.
 const _marked = {
   'a': 'a',
@@ -42,7 +28,9 @@ const _marked = {
   final at = <int>[];
   for (var i = 0; i < s.length; i++) {
     at.add(i);
-    final two = i + 1 < s.length && s[i + 1] == _mark ? _marked[s[i]] : null;
+    final two = i + 1 < s.length && s[i + 1] == circumflexMark
+        ? _marked[s[i]]
+        : null;
     if (two != null) {
       out.write(two);
       i++;
@@ -60,19 +48,11 @@ String withoutCircumflex(String s) => circumflexFree(s).text;
 /// [s] as it is spelled: a letter with the separate mark written as the
 /// joined one, case (İ and I as i) and extra spaces aside. The circumflex and
 /// the dotless ı stay.
-String spelledKey(String s) => _joinedMarks(
-  s,
-).replaceAll('İ', 'i').toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
-
-String _joinedMarks(String s) {
-  final b = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    final two = i + 1 < s.length && s[i + 1] == _mark ? _composed[s[i]] : null;
-    b.write(two ?? s[i]);
-    if (two != null) i++;
-  }
-  return b.toString();
-}
+String spelledKey(String s) => joinedCircumflex(s).text
+    .replaceAll('İ', 'i')
+    .toLowerCase()
+    .trim()
+    .replaceAll(RegExp(r'\s+'), ' ');
 
 /// How near [written] is to the spelling of [name], for two texts that
 /// compare equal: 0 as spelled, 1 with the same circumflexes but another
@@ -80,7 +60,7 @@ String _joinedMarks(String s) {
 /// i, so "IŞIL" is as near to "Işıl" as to "İşil".
 int spellingRank(String written, String name) {
   String open(String s) =>
-      spelledKey(_joinedMarks(s).replaceAll('I', _capitalI));
+      spelledKey(joinedCircumflex(s).text.replaceAll('I', _capitalI));
   final a = open(written), b = open(name);
   if (a.length != b.length) return 2;
   var rank = 0;

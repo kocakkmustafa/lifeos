@@ -1,7 +1,11 @@
 /// Büyük/küçük harf ve Türkçe karakter farkını yok sayan karşılaştırma
 /// biçimi ("Uykum" ~ "uyku", "Ruh hali" ~ "ruh hâli").
+library;
+
+import 'package:lifeos/domain/text/circumflex_mark.dart';
+
 String normalizeSafetyText(String s) {
-  final lowered = s
+  final lowered = joinedCircumflex(s).text
       .replaceAll('İ', 'i')
       .replaceAll('I', 'i')
       .toLowerCase()
