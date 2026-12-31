@@ -216,6 +216,31 @@ void main() {
     expect((byId, byChange), (0, 0));
   });
 
+  test(
+    'what comes between the look and the pull of one run stays away here and '
+    'goes with the next run',
+    () async {
+      await run();
+      var reads = 0;
+      before = (r) async {
+        // The look reads twice, then the pull.
+        if (r.method == 'GET' &&
+            r.url.pathSegments.last == kEncryptedSyncTable &&
+            r.url.queryParameters.containsKey('change_seq') &&
+            ++reads == 3) {
+          await put('entry', entry(10, of: 1));
+          await put('entry', entry(54, of: 1));
+        }
+      };
+      await run();
+      expect(reads, greaterThan(3));
+      expect(HiveService.readEntry(_id(10)), isNull);
+      expect(HiveService.readEntry(_id(54)), isNull);
+      await run();
+      expectErased([10, 54]);
+    },
+  );
+
   test('an erased row that is there again is not called gone while the server '
       'keeps it', () async {
     await run();
