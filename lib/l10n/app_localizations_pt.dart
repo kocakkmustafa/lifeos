@@ -2436,6 +2436,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Na cama';
 
   @override
+  String get saglikStringsSleepScore => 'Pontuação do sono';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Quanto você dormiu e, quando se sabe, que parte do tempo na cama passou dormindo. Cada noite conta por si só.';
+
+  @override
   String get saglikStringsSleepAwake => 'Acordado';
 
   @override
@@ -18540,6 +18547,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Há mais um detalhe salvo';
+
+  @override
+  String get sickDayMark => 'Estou doente hoje';
+
+  @override
+  String get sickDayMarked => 'Você marcou hoje como dia de doença.';
+
+  @override
+  String get sickDayUnmark => 'Remover a marcação';
+
+  @override
+  String get sickDayAsk =>
+      'Quer adiar algo disto? Nada muda sem a sua resposta.';
+
+  @override
+  String get sickDayHow =>
+      'Tarefas e programas passam para amanhã. As rotinas são puladas só hoje.';
+
+  @override
+  String get sickDayPutOff => 'Adiar os marcados';
+
+  @override
+  String get sickDayKeep => 'Manter tudo';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Adiados hoje: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Não foi possível adiar tudo. O que falta continua aqui.';
 
   @override
   String get storyTasksOpen => 'A fazer';
@@ -23667,6 +23706,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get saglikStringsSleepInBed => 'Na cama';
 
   @override
+  String get saglikStringsSleepScore => 'Pontuação do sono';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Quanto você dormiu e, quando se sabe, que parte do tempo na cama passou dormindo. Cada noite conta por si só.';
+
+  @override
   String get saglikStringsSleepAwake => 'Acordado';
 
   @override
@@ -39771,6 +39817,38 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyHistoryValueOther => 'Há mais um detalhe salvo';
+
+  @override
+  String get sickDayMark => 'Estou doente hoje';
+
+  @override
+  String get sickDayMarked => 'Você marcou hoje como dia de doença.';
+
+  @override
+  String get sickDayUnmark => 'Remover a marcação';
+
+  @override
+  String get sickDayAsk =>
+      'Quer adiar algo disto? Nada muda sem a sua resposta.';
+
+  @override
+  String get sickDayHow =>
+      'Tarefas e programas passam para amanhã. As rotinas são puladas só hoje.';
+
+  @override
+  String get sickDayPutOff => 'Adiar os marcados';
+
+  @override
+  String get sickDayKeep => 'Manter tudo';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Adiados hoje: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Não foi possível adiar tudo. O que falta continua aqui.';
 
   @override
   String get storyTasksOpen => 'A fazer';

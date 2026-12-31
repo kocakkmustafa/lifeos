@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/exports/today_models.dart';
+import 'package:lifeos/features/health/domain/services/sleep_score_service.dart';
 import 'package:lifeos/features/today/domain/logic/sleep_summary.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -112,6 +113,38 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
       for (final e in entries)
         if (!identical(e, shown)) e,
     ];
+    // L2-103: every night has its own score; one night is enough.
+    int? scoreOf(DateTime d) => SleepScoreService.scoreNight(
+      asleepMinutes: tst[d]!,
+      inBedMinutes: tib[d],
+      efficiencyPercent: se[d],
+    );
+    final lastScore = last == null ? null : scoreOf(last);
+    // The other nights, newest first: every entry, and the nights that only
+    // the day log knows.
+    final entryDays = {for (final e in entries) _day(e.date)};
+    final rows =
+        <(DateTime, double, DailyEntry?)>[
+          for (final e in others) (_day(e.date), e.value, e),
+          for (final d in nights)
+            if (d != last && !entryDays.contains(d)) (d, tst[d]!, null),
+        ]..sort((a, b) {
+          final byDay = b.$1.compareTo(a.$1);
+          if (byDay != 0) return byDay;
+          return b.$3!.createdAt.compareTo(
+            a.$3!.createdAt,
+          ); // two entries, one day
+        });
+    // The score stands at the entry that counts for its night (_byDay).
+    String? scoreAt(int i) {
+      final (d, minutes, _) = rows[i];
+      final first = i == 0 || rows[i - 1].$1 != d;
+      if (d == last || !first || minutes != tst[d]) return null;
+      final score = scoreOf(d);
+      if (score == null) return null;
+      return '${s.sleepScore}: ${l10n.weeklyValueScore(score)}';
+    }
+
     VoidCallback open(DailyEntry e) =>
         () => openDayEntry(
           context,
@@ -175,6 +208,13 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Column(
               children: [
+                if (lastScore != null)
+                  HealthKvRow(
+                    key: const Key('sleep_last_score'),
+                    title: s.sleepScore,
+                    subtitle: s.sleepScoreHow,
+                    value: l10n.weeklyValueScore(lastScore),
+                  ),
                 HealthKvRow(
                   title: s.sleepTotal,
                   value: s.hoursMinutes(tst[last]!),
@@ -210,17 +250,19 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                   '${s.hoursMinutes(avg)}, ${s.sleepTarget7}',
             ),
           ),
-          if (others.isNotEmpty)
+          if (rows.isNotEmpty)
             LifeCard(
+              key: const Key('sleep_other_nights'),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Column(
                 children: [
-                  for (final e in others)
+                  for (final (i, (d, minutes, e)) in rows.indexed)
                     HealthKvRow(
-                      title: dayEntryDate(context, e.date),
-                      value: s.hoursMinutes(e.value),
-                      divider: !identical(e, others.last),
-                      onTap: open(e),
+                      title: dayEntryDate(context, d),
+                      subtitle: scoreAt(i),
+                      value: s.hoursMinutes(minutes),
+                      divider: i < rows.length - 1,
+                      onTap: e == null ? null : open(e),
                     ),
                 ],
               ),

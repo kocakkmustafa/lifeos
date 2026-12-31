@@ -2413,6 +2413,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Yatakta';
 
   @override
+  String get saglikStringsSleepScore => 'Uyku puanı';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Ne kadar uyuduğun ve biliniyorsa yatakta geçen sürenin ne kadarında uyuduğun. Her gece tek başına sayılır.';
+
+  @override
   String get saglikStringsSleepAwake => 'Uyanık';
 
   @override
@@ -18329,6 +18336,37 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Bir ayrıntı daha kayıtlı';
+
+  @override
+  String get sickDayMark => 'Bugün hastayım';
+
+  @override
+  String get sickDayMarked => 'Bugünü hasta günü olarak işaretledin.';
+
+  @override
+  String get sickDayUnmark => 'İşareti kaldır';
+
+  @override
+  String get sickDayAsk =>
+      'Bunlardan ertelemek istediğin var mı? Sen söylemeden hiçbir şey ertelenmez.';
+
+  @override
+  String get sickDayHow =>
+      'Görevler ve programlar yarına kalır. Rutinler yalnız bugün atlanır.';
+
+  @override
+  String get sickDayPutOff => 'Seçilenleri ertele';
+
+  @override
+  String get sickDayKeep => 'Hepsi kalsın';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Bugün ertelenen: $count';
+  }
+
+  @override
+  String get sickDayNotAll => 'Hepsi ertelenemedi. Kalanlar hâlâ burada.';
 
   @override
   String get storyTasksOpen => 'Yapılacak';

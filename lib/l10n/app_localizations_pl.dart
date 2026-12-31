@@ -2488,6 +2488,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saglikStringsSleepInBed => 'W łóżku';
 
   @override
+  String get saglikStringsSleepScore => 'Ocena snu';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Jak długo trwał sen i, jeśli to wiadomo, jaką część czasu w łóżku zajął. Każda noc liczy się osobno.';
+
+  @override
   String get saglikStringsSleepAwake => 'Czuwanie';
 
   @override
@@ -18771,6 +18778,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Zapisano jeszcze jeden szczegół';
+
+  @override
+  String get sickDayMark => 'Dziś choruję';
+
+  @override
+  String get sickDayMarked =>
+      'Dzisiejszy dzień jest oznaczony jako dzień choroby.';
+
+  @override
+  String get sickDayUnmark => 'Usuń oznaczenie';
+
+  @override
+  String get sickDayAsk =>
+      'Chcesz coś z tego odłożyć? Bez twojej odpowiedzi nic się nie zmieni.';
+
+  @override
+  String get sickDayHow =>
+      'Zadania i programy przechodzą na jutro. Rutyny są pomijane tylko dzisiaj.';
+
+  @override
+  String get sickDayPutOff => 'Odłóż zaznaczone';
+
+  @override
+  String get sickDayKeep => 'Zostaw wszystko';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Odłożone dzisiaj: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Nie wszystko udało się odłożyć. Reszta nadal jest tutaj.';
 
   @override
   String get storyTasksOpen => 'Do zrobienia';

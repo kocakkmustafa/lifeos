@@ -2429,6 +2429,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Di tempat tidur';
 
   @override
+  String get saglikStringsSleepScore => 'Skor tidur';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Berapa lama Anda tidur dan, jika diketahui, berapa bagian waktu di tempat tidur yang benar-benar tidur. Setiap malam dihitung sendiri.';
+
+  @override
   String get saglikStringsSleepAwake => 'Terjaga';
 
   @override
@@ -18458,6 +18465,38 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Ada satu detail lain yang tersimpan';
+
+  @override
+  String get sickDayMark => 'Saya sakit hari ini';
+
+  @override
+  String get sickDayMarked => 'Anda menandai hari ini sebagai hari sakit.';
+
+  @override
+  String get sickDayUnmark => 'Hapus tanda';
+
+  @override
+  String get sickDayAsk =>
+      'Ada yang ingin Anda tunda? Tidak ada yang dipindahkan tanpa jawaban Anda.';
+
+  @override
+  String get sickDayHow =>
+      'Tugas dan program pindah ke besok. Rutinitas hanya dilewati hari ini.';
+
+  @override
+  String get sickDayPutOff => 'Tunda yang dicentang';
+
+  @override
+  String get sickDayKeep => 'Biarkan semuanya';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Ditunda hari ini: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Tidak semuanya bisa ditunda. Sisanya masih ada di sini.';
 
   @override
   String get storyTasksOpen => 'Akan dikerjakan';
