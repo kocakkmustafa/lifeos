@@ -9,6 +9,7 @@ script takes them. Invented data only.
 """
 
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
@@ -20,9 +21,13 @@ STEP_TIMEOUT = 600
 
 
 def adb(*args, check=True, binary=False):
-    done = subprocess.run(
-        ["adb", *args], check=check, capture_output=True, text=not binary
-    )
+    done = subprocess.run(["adb", *args], capture_output=True, text=not binary)
+    if check and done.returncode != 0:
+        # The reason stands in adb's own words, not only its exit code.
+        raise SystemExit(
+            f"::error::adb {' '.join(args)} ended with {done.returncode}: "
+            f"{done.stderr} {'' if binary else done.stdout}"
+        )
     return done.stdout if binary else done.stdout.strip()
 
 
@@ -78,6 +83,9 @@ def step(phase, out):
 
 def main():
     apk, out = sys.argv[1], pathlib.Path(sys.argv[2])
+    if shutil.which("adb") is None:
+        print("::error::adb is not on the PATH")
+        return 1
     out.mkdir(parents=True, exist_ok=True)
     adb("uninstall", PACKAGE, check=False)
     adb("install", "-t", apk)
