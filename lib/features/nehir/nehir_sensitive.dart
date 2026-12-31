@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/services/river_sensitive_choice.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart'
@@ -16,10 +17,6 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 bool nehirRutinHassasDegil(Routine r) => r.moduleType == 'education';
-
-/// Under the prefix of the other sensitive-area answers, so that erasing a
-/// guest removes it with them.
-String nehirHassasAnahtari(String scope) => 'memory.sensitive.river.$scope';
 
 final _nehirAyarlarProvider = FutureProvider<SharedPreferences>(
   (_) => SharedPreferences.getInstance(),
@@ -33,14 +30,13 @@ class NehirHassasTercihi extends Notifier<bool> {
   bool build() {
     ref.watch(financeOwnerEpochProvider);
     final prefs = ref.watch(_nehirAyarlarProvider).value;
-    return prefs?.getBool(nehirHassasAnahtari(ScopeService.currentScope())) ??
-        false;
+    if (prefs == null) return false;
+    return RiverSensitiveChoice.read(prefs, ScopeService.currentScope());
   }
 
   Future<void> sec(bool acik) async {
     final scope = ScopeService.currentScope();
-    final prefs = await SharedPreferences.getInstance();
-    if (!await prefs.setBool(nehirHassasAnahtari(scope), acik)) return;
+    if (!await RiverSensitiveChoice.write(scope, acik)) return;
     if (ref.mounted) ref.invalidateSelf();
   }
 }

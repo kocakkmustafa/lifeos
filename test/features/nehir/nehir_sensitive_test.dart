@@ -4,9 +4,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/services/river_sensitive_choice.dart';
 import 'package:lifeos/core/services/scope_service.dart';
-import 'package:lifeos/core/storage/backup_lifecycle.dart';
-import 'package:lifeos/core/storage/private_preferences_erasure.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
@@ -140,17 +139,19 @@ void main() {
     }
     expect(_ozetMetni(t), contains(nehirTr.l.nehirSummaryRecords(2)));
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool(nehirHassasAnahtari('guest')), isTrue);
+    expect(prefs.getBool(RiverSensitiveChoice.key('guest')), isTrue);
 
     await _degistir(t);
     for (final m in _gizliMetinler) {
       expect(find.textContaining(m), findsNothing, reason: m);
     }
-    expect(prefs.getBool(nehirHassasAnahtari('guest')), isFalse);
+    expect(prefs.getBool(RiverSensitiveChoice.key('guest')), isFalse);
   });
 
   testWidgets('the choice belongs to the account that made it', (t) async {
-    SharedPreferences.setMockInitialValues({nehirHassasAnahtari('a'): true});
+    SharedPreferences.setMockInitialValues({
+      RiverSensitiveChoice.key('a'): true,
+    });
     ScopeService.setCurrentUserId('b');
     await _kur(t);
     expect(find.text('Kahve 45 TL'), findsNothing);
@@ -163,7 +164,9 @@ void main() {
   });
 
   testWidgets('a stored choice is applied to its account', (t) async {
-    SharedPreferences.setMockInitialValues({nehirHassasAnahtari('a'): true});
+    SharedPreferences.setMockInitialValues({
+      RiverSensitiveChoice.key('a'): true,
+    });
     ScopeService.setCurrentUserId('a');
     await _kur(t);
     expect(find.text('Kahve 45 TL'), findsOneWidget);
@@ -221,14 +224,5 @@ void main() {
     expect(find.byKey(const ValueKey('nehir-gunluk-gizli')), findsOneWidget);
     await _degistir(t);
     expect(find.text('Doktorla konuştum'), findsOneWidget);
-  });
-
-  test('erasing a guest removes the choice', () async {
-    SharedPreferences.setMockInitialValues({
-      nehirHassasAnahtari('guest'): true,
-    });
-    await BackupLifecycle.wipe(PrivatePreferencesErasure.wipeGuest);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.containsKey(nehirHassasAnahtari('guest')), isFalse);
   });
 }

@@ -1408,6 +1408,12 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_s, 'memory_facts.last_purge_at', _counter),
   LegacyKindEntry.exempt(_s, 'mentor.notice.frequency', 'screen preference'),
   LegacyKindEntry.exempt(_s, 'mentor_persona_id', 'screen preference'),
+  LegacyKindEntry.protect(
+    _s,
+    'nehir.sensitive::<scope>',
+    'the person\'s choice to show sensitive records in the day stream',
+    _suffix,
+  ),
   LegacyKindEntry.exempt(_s, 'notice.clocks', _marker),
   LegacyKindEntry.exempt(_s, 'notice.done.<press>', _marker),
   LegacyKindEntry.exempt(_s, 'notice.off', 'screen preference'),

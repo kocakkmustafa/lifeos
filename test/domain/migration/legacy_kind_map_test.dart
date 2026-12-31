@@ -219,6 +219,7 @@ const Map<String, String> _dynamicKeys = {
   'core/storage/gratitude_journal_store.dart:place': 'gratitude_<day>_l<n>',
   'core/services/memory_category_preferences.dart:key':
       'memory.sensitive.<category>',
+  'core/services/river_sensitive_choice.dart:name': 'nehir.sensitive::<scope>',
   'core/search/search_document.dart:MemoryCategoryPreferences.key':
       'memory.sensitive.<category>',
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$activeId\'':
@@ -319,6 +320,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/storage/gratitude_journal_store.dart:place': 1,
   'core/integrity/failure_journal.dart:key': 8,
   'core/services/memory_category_preferences.dart:key': 3,
+  'core/services/river_sensitive_choice.dart:name': 3,
   'core/services/notice_store.dart:\'\$_donePrefix\$id.\${pressed.millisecondsSinceEpoch}\'':
       1,
   // L2-104: read and dropped one by one; the loop of the full erasure.
