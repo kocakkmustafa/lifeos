@@ -4,13 +4,14 @@
 Usage: ios_manage_holder_trial.py UDID OUTPUT_DIR
 
 Builds the app with that file as its entry point, sets the largest text size
-and starts it once per screen and language. Invented data only, no purchase.
+and starts it once. Invented data only, no purchase.
 """
 
 import pathlib
 import subprocess
 import sys
 
+import ios_device_trial
 from ios_device_trial import Failed, Trial, simctl
 
 APP = "build/ios/iphonesimulator/Runner.app"
@@ -24,30 +25,19 @@ def main():
          "-t", "integration_test/manage_holder_test.dart"],
         check=True,
     )
+    # One start looks at every screen and takes many pictures.
+    ios_device_trial.STEP_TIMEOUT = 600
     trial = Trial(udid, APP, out.resolve())
-    failures = []
     trial.fresh_install()
     simctl("ui", udid, "content_size", "accessibility-extra-extra-extra-large")
     try:
-        for language, region in (("tr", "tr_TR"), ("ar", "ar_SA")):
-            # Every start runs, so one run shows every fault.
-            for screen in ("plus", "premium", "delete"):
-                try:
-                    trial.step(
-                        f"{screen}-{language}",
-                        f"{screen}-{language}",
-                        "-AppleLanguages",
-                        f"({language})",
-                        "-AppleLocale",
-                        region,
-                    )
-                except (Failed, subprocess.CalledProcessError) as error:
-                    failures.append(str(error))
+        trial.step("manage-holder", "all", "-AppleLanguages", "(en)")
+    except (Failed, subprocess.CalledProcessError) as error:
+        print("::error::" + str(error).replace("\n", " "))
+        return 1
     finally:
         simctl("ui", udid, "content_size", "large")
-    for line in failures:
-        print("::error::" + line.replace("\n", " "))
-    return 1 if failures else 0
+    return 0
 
 
 if __name__ == "__main__":

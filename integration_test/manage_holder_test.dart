@@ -1,7 +1,7 @@
 // Screen test for the iPhone simulator. It is not run by `flutter test`:
 // integration_test/ios_manage_holder_trial.py builds the app with this file as
-// its entry point and starts it once per screen and language, with the phone's
-// text size at its largest. The two screens are the app's own; the sign-in and
+// its entry point and starts it once, with the phone's text size at its
+// largest. The two screens are the app's own; the sign-in and
 // the plan are stand-ins, so no purchase and no server is involved.
 import 'dart:io';
 
@@ -48,44 +48,61 @@ void main() {
 
   testWidgets('manage entry and holder screen', (tester) async {
     final documents = await getApplicationDocumentsDirectory();
-    final phase = (await File(
-      '${documents.path}/trial_phase',
-    ).readAsString()).trim();
     final result = File('${documents.path}/trial_result');
-    try {
-      final [screen, language] = phase.split('-');
-      await tester.pumpWidget(_app(screen));
-      await pumpFor(tester, const Duration(seconds: 3));
-      final at = tester.element(find.byType(Scaffold).first);
-      expect(Localizations.localeOf(at).languageCode, language);
-      // The largest size of iOS is a little over three times the usual one.
-      expect(MediaQuery.textScalerOf(at).scale(10), greaterThan(27));
-
-      if (screen == 'delete') {
-        await _checkManageEntry(tester, documents);
-      } else {
-        await _checkWholeScreen(
-          tester,
-          documents,
-          find.byType(PaywallScreen),
-          find.byType(ListView),
-        );
-        // A holder is offered no second plan.
-        expect(
-          find.byKey(const ValueKey('premium-purchase-button')),
-          findsNothing,
-        );
+    // Every screen is looked at, so one run shows every fault.
+    final faults = <String>[];
+    for (final language in ['tr', 'ar']) {
+      for (final screen in ['plus', 'premium', 'delete']) {
+        final name = '$screen-$language';
+        try {
+          await _check(tester, documents, name, screen, language);
+        } catch (error) {
+          faults.add('$name: $error');
+          await _picture(tester, documents, '$name-failed');
+        }
       }
-      await result.writeAsString('PASS', flush: true);
-    } catch (error) {
-      await _picture(tester, documents, 'failed');
-      await result.writeAsString('FAIL: $error', flush: true);
-      rethrow;
     }
+    await result.writeAsString(
+      faults.isEmpty ? 'PASS' : 'FAIL: ${faults.join(' | ')}',
+      flush: true,
+    );
+    expect(faults, isEmpty);
   });
 }
 
-Widget _app(String screen) => ProviderScope(
+Future<void> _check(
+  WidgetTester tester,
+  Directory documents,
+  String name,
+  String screen,
+  String language,
+) async {
+  _storePageAsked = 0;
+  await tester.pumpWidget(_app(screen, language));
+  await pumpFor(tester, const Duration(seconds: 2));
+  final at = tester.element(find.byType(Scaffold).first);
+  expect(Localizations.localeOf(at).languageCode, language);
+  // The largest size of iOS is a little over three times the usual one.
+  expect(MediaQuery.textScalerOf(at).scale(10), greaterThan(27));
+
+  if (screen == 'delete') {
+    await _checkManageEntry(tester, documents, name);
+  } else {
+    // A holder is offered no second plan.
+    expect(find.byKey(const ValueKey('premium-purchase-button')), findsNothing);
+    await _checkWholeScreen(
+      tester,
+      documents,
+      name,
+      find.byType(PaywallScreen),
+      find.byType(ListView),
+    );
+  }
+}
+
+Widget _app(String screen, String language) => ProviderScope(
+  // A new one for each screen: nothing of the screen before stays.
+  key: UniqueKey(),
   overrides: [
     authServiceProvider.overrideWithValue(_SignedIn()),
     aiAvailableProvider.overrideWith((ref) async => false),
@@ -97,6 +114,7 @@ Widget _app(String screen) => ProviderScope(
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: buildAppTheme(),
+    locale: Locale(language),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: screen == 'delete'
@@ -124,7 +142,11 @@ Widget _app(String screen) => ProviderScope(
 
 /// The deletion question offers the store's subscriptions page; a tap on it
 /// deletes nothing and the question stays.
-Future<void> _checkManageEntry(WidgetTester tester, Directory documents) async {
+Future<void> _checkManageEntry(
+  WidgetTester tester,
+  Directory documents,
+  String name,
+) async {
   await tester.tap(find.byKey(const ValueKey('open-deletion')));
   await pumpFor(tester);
   final link = find.byKey(const Key('accountDeletionManageSubscription'));
@@ -132,6 +154,7 @@ Future<void> _checkManageEntry(WidgetTester tester, Directory documents) async {
   await _checkWholeScreen(
     tester,
     documents,
+    name,
     find.byType(AlertDialog),
     find.descendant(
       of: find.byType(AlertDialog),
@@ -140,7 +163,7 @@ Future<void> _checkManageEntry(WidgetTester tester, Directory documents) async {
   );
   await tester.ensureVisible(link);
   await pumpFor(tester);
-  await _picture(tester, documents, 'manage-entry');
+  await _picture(tester, documents, '$name-manage-entry');
   await tester.tap(link);
   await pumpFor(tester);
   expect(_storePageAsked, 1);
@@ -152,6 +175,7 @@ Future<void> _checkManageEntry(WidgetTester tester, Directory documents) async {
 Future<void> _checkWholeScreen(
   WidgetTester tester,
   Directory documents,
+  String name,
   Finder root,
   Finder list,
 ) async {
@@ -169,7 +193,7 @@ Future<void> _checkWholeScreen(
     position.jumpTo(offset.clamp(0, position.maxScrollExtent));
     await pumpFor(tester, const Duration(milliseconds: 500));
     cut.addAll(cutTexts(tester, root));
-    await _picture(tester, documents, 'part-$page');
+    await _picture(tester, documents, '$name-$page');
     if (offset >= position.maxScrollExtent) break;
   }
   expect(cut, isEmpty);
