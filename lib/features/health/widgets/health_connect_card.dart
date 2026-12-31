@@ -138,7 +138,7 @@ class HealthConnectCard extends ConsumerWidget {
             )
           else if (steps != null && steps > 0)
             Text(
-              l10n.healthConnectStepsToday('$steps'),
+              l10n.healthConnectStepsToday(steps),
               style: LifeType.body(context).copyWith(
                 fontSize: 14,
                 color: LifePalette.of(context).inkSecondary,

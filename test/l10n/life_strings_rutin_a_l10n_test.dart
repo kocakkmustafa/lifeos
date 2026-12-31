@@ -173,8 +173,16 @@ void main() {
 
   test('tr/en ARB values equal the old constants', () {
     for (final e in _old.entries) {
-      expect(arbs['tr']![e.key], e.value.$1, reason: e.key);
-      expect(arbs['en']![e.key], e.value.$2, reason: e.key);
+      expect(
+        otherForm(arbs['tr']![e.key] as String),
+        e.value.$1,
+        reason: e.key,
+      );
+      expect(
+        otherForm(arbs['en']![e.key] as String),
+        e.value.$2,
+        reason: e.key,
+      );
     }
   });
 
@@ -218,7 +226,7 @@ void main() {
       // German writes the percent sign after a no-break space (CLDR), not `62%`.
       expect(
         de[k],
-        _fill(arbs['de']![k] as String, tr: false, pct: '62\u00A0%'),
+        _fill(otherForm(arbs['de']![k] as String), tr: false, pct: '62\u00A0%'),
         reason: k,
       );
       expect(trLoc[k], _fill(_old[k]!.$1, tr: true), reason: k);

@@ -76,7 +76,7 @@ class ChronicCareScreen extends ConsumerWidget {
           if (d.isAfter(latestDay)) latestDay = d;
         }
         return l10n.chronicBloodworkSummary(
-          '${panelDays.length}',
+          panelDays.length,
           DateFormat.yMMMd().format(latestDay),
         );
       },
