@@ -13,6 +13,7 @@ on:
       - "integration_test/device_trial_test.dart"
       - "integration_test/helpers/pump_app.dart"
       - "integration_test/ios_device_trial.py"
+      - "integration_test/*manage_holder*"
       - "pubspec.lock"
       - "lib/main.dart"
       - "lib/app/shell/**"
@@ -112,6 +113,10 @@ jobs:
         run: |
           python3 integration_test/ios_device_trial.py "$SIMULATOR_UDID" \
             build/ios/iphonesimulator/Runner.app build/trial
+
+      - name: Manage entry and holder screen at the largest text
+        if: ${{ !cancelled() && steps.simulator.outcome == 'success' }}
+        run: python3 integration_test/ios_manage_holder_trial.py "${{ steps.simulator.outputs.udid }}" build/trial
 
       - name: Keep the pictures and logs
         if: ${{ !cancelled() }}
