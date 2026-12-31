@@ -21,7 +21,9 @@ STEP_TIMEOUT = 600
 
 
 def adb(*args, check=True, binary=False):
-    done = subprocess.run(["adb", *args], capture_output=True, text=not binary)
+    # The app's log may hold bytes that are no text: they never end the run.
+    text = {} if binary else {"text": True, "errors": "replace"}
+    done = subprocess.run(["adb", *args], capture_output=True, **text)
     if check and done.returncode != 0:
         # The reason stands in adb's own words, not only its exit code.
         raise SystemExit(

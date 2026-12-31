@@ -76,7 +76,11 @@ void main() {
           .join('\n');
       final report = 'FAIL: $error\n$where';
       debugPrint(report);
-      await trial.picture('failed-$phase');
+      try {
+        await trial.picture('failed-$phase');
+      } catch (noPicture) {
+        debugPrint('no picture of the failure: ${noPicture.runtimeType}');
+      }
       await result.writeAsString(report, flush: true);
       rethrow;
     }
@@ -224,8 +228,9 @@ class _Trial {
     String? title() =>
         _there(rows) ? tester.widget<LifeRow>(rows.first).title : null;
     await until(
-      'the mood of today is "$wanted" (shown: ${title()})',
+      'the mood of today is "$wanted"',
       () => title() == wanted,
+      seen: () => 'shown: ${title()}',
     );
     expect(rows, findsOneWidget);
     final row = tester.widget<LifeRow>(rows);
@@ -267,8 +272,9 @@ class _Trial {
     // A screen that is still sliding in, or a closing keyboard, would take
     // the tap: wait until the thing itself is hit.
     await until(
-      'can be tapped: $finder',
+      'it can be tapped',
       () => _there(finder.first.hitTestable()),
+      seen: () => _name(finder),
     );
     await tester.tap(finder.first);
     await pumpFor(tester);
@@ -294,7 +300,7 @@ class _Trial {
       );
       return;
     }
-    fail('not on the screen: $finder');
+    fail('not on the screen: ${_name(finder)}');
   }
 
   Finder _byPrefix(String prefix) => find.byWidgetPredicate((w) {
@@ -307,12 +313,28 @@ class _Trial {
 
   bool _there(Finder finder) => finder.evaluate().isNotEmpty;
 
-  Future<void> until(String what, bool Function() done) async {
+  /// What [finder] looks for, without what an earlier search found: printing
+  /// that fails once the screen was built anew.
+  String _name(Finder finder) => finder.toString(describeSelf: true);
+
+  /// Waits until [done]. [seen] adds to the failure line; it is asked only
+  /// then, and a fault in it never takes the place of the failure.
+  Future<void> until(
+    String what,
+    bool Function() done, {
+    String Function()? seen,
+  }) async {
     for (var i = 0; i < 300; i++) {
       if (done()) return;
       await pumpFor(tester, const Duration(milliseconds: 200));
     }
-    fail('not reached within 60 seconds: $what');
+    var more = '';
+    try {
+      if (seen != null) more = ' (${seen()})';
+    } catch (error) {
+      more = ' (no detail: ${error.runtimeType})';
+    }
+    fail('not reached within 60 seconds: $what$more');
   }
 
   /// Asks the host for a picture of the whole screen.
