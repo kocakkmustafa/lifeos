@@ -25,6 +25,7 @@ import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/age_lock.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -869,6 +870,8 @@ class AccountDeletionService {
     // The remote account is gone by now: a plugin that never answers must not
     // hold the wipe.
     await _clearOutsideApp();
+    // Deleting an account does not open the age lock.
+    await AgeLock.keepOverErase();
     final userId = plan.userId;
     if (userId != null) await _deleteSyncKeys(userId);
     return SecureWipeService.wipeAllData(

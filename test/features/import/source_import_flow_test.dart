@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/sources/bank_statement_adapter.dart'
+    show kBankPdfSourceId;
 import 'package:lifeos/application/sources/file_adapters.dart';
 import 'package:lifeos/application/sources/import_run_undo.dart';
 import 'package:lifeos/application/sources/source_file_import.dart';
@@ -277,7 +279,13 @@ void main() {
     );
     expect(find.text(_en.srcImportAsk), findsOneWidget);
     for (final id in kFileImportSources) {
-      expect(find.byKey(ValueKey('src-ask-$id')), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('src-ask-$id')),
+        // A PDF is known by its content and never asked, so this table is
+        // not offered as one.
+        id == kBankPdfSourceId ? findsNothing : findsOneWidget,
+        reason: id,
+      );
     }
     await tester.tap(find.byKey(const ValueKey('src-ask-other')));
     await tester.pumpAndSettle();

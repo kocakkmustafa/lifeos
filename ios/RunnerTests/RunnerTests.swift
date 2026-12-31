@@ -28,7 +28,10 @@ class RunnerTests: XCTestCase {
       try FileManager.default.removeItem(at: url)
       try Data("b".utf8).write(to: url)
     }
-    // Files made new in a marked folder are covered by the folder.
+    // A file made new does not report the mark itself. The folder keeps it, and
+    // a marked folder keeps its contents out; the next pass marks each again.
+    XCTAssertTrue(try excluded(""))
+    XCTAssertTrue(DeviceBackupExclusion.apply(to: [root]))
     for name in names { XCTAssertTrue(try excluded(name), name) }
 
     // Folder and files made new: the mark is gone until it is set again.

@@ -5,25 +5,39 @@
 /// habits and mood labels only the person can answer; then the preview with
 /// its counts; a save only after "yes"; one undo for the whole import.
 ///
+/// L2-155, L2-160 — a bank or card statement and the Monarch export go the
+/// same way; their questions, movements and the choice for a movement that
+/// may be saved already are in `statement_import_view.dart`.
+///
 /// The screen pops `false` when the person says the file is from none of
-/// these apps: the import screen then goes on with its own path.
+/// these apps, or when a PDF does not read as a statement: the import screen
+/// then goes on with its own path.
 library;
 
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:lifeos/application/sources/bank_statement_adapter.dart';
 import 'package:lifeos/application/sources/dayone_adapter.dart';
 import 'package:lifeos/application/sources/file_adapters.dart';
 import 'package:lifeos/application/sources/import_run_undo.dart';
+import 'package:lifeos/application/sources/monarch_adapter.dart'
+    show kRejectTransfer;
 import 'package:lifeos/application/sources/source_file_import.dart';
 import 'package:lifeos/application/sources/streaks_adapter.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart'
     show kMoodDayTaken;
+import 'package:lifeos/domain/compute/import_parsers/bank_statement_parser.dart'
+    show BankReadError, BankRowReject;
 import 'package:lifeos/domain/compute/import_parsers/dayone_parser.dart'
     show DayOneReject;
 import 'package:lifeos/domain/compute/import_parsers/streaks_parser.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart' show SourceFile;
 import 'package:lifeos/domain/sources/source_types.dart';
+import 'package:lifeos/features/finance/domain/services/currency_service.dart';
+import 'package:lifeos/features/sources/source_status_view.dart'
+    show sourceErrorText;
+import 'package:lifeos/features/sources/statement_import_view.dart';
 import 'package:lifeos/features/story/confirm_strip_view.dart'
     show stripNoteText;
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -40,7 +54,15 @@ String sourceAppName(SourceId id) => switch (id) {
   kLoopSourceId => 'Loop Habit Tracker',
   kDayOneSourceId => 'Day One',
   kStreaksSourceId => 'Streaks',
+  kMonarchSourceId => 'Monarch',
   _ => id,
+};
+
+/// The name the person sees: the app's, or what a statement is called in
+/// their language.
+String sourceFileName(AppLocalizations l10n, SourceId id) => switch (id) {
+  kBankCsvSourceId || kBankPdfSourceId => l10n.srcStatementName,
+  _ => sourceAppName(id),
 };
 
 /// The person's words for a reason a row was not taken.
@@ -49,7 +71,11 @@ String sourceRejectText(AppLocalizations l10n, String reason) =>
       FileRowReject.badDate => l10n.srcImportReasonDate,
       FileRowReject.unknownMood => l10n.srcImportReasonMood,
       FileRowReject.unknownValue ||
-      StreaksReject.unknownValue => l10n.srcImportReasonValue,
+      StreaksReject.unknownValue ||
+      BankRowReject.badNumber ||
+      BankRowReject.ambiguousNumber ||
+      BankRowReject.zeroAmount ||
+      BankRowReject.noAmount => l10n.srcImportReasonValue,
       FileRowReject.outsidePeriod => l10n.srcImportReasonPeriod,
       FileRowReject.noTarget ||
       DayOneReject.emptyEntry => l10n.srcImportReasonNoTarget,
@@ -57,6 +83,8 @@ String sourceRejectText(AppLocalizations l10n, String reason) =>
       StreaksReject.notMarked => l10n.srcImportReasonNotMarked,
       kStreaksMissed => l10n.srcImportReasonMissed,
       kStreaksSameDay => l10n.srcImportReasonSameDay,
+      kRejectTransfer => l10n.srcImportReasonTransfer,
+      kRejectOtherCurrency => l10n.srcImportReasonCurrency,
       _ => l10n.srcImportReasonOther,
     };
 
@@ -67,6 +95,15 @@ String sourceNotSavedText(AppLocalizations l10n, NotSavedReason r) =>
     : stripNoteText(l10n, r.note) ?? l10n.stripFailed;
 
 enum _Stage { ask, busy, questions, preview, saved, undone, failed }
+
+/// Read errors an answer of the person can put right: asked again.
+const _askAgain = {
+  BankReadError.signRuleNeeded,
+  BankReadError.directionUnknown,
+  BankReadError.currencyNeeded,
+  BankReadError.dateOrderNeeded,
+  BankReadError.accountNeeded,
+};
 
 /// The failed stage after a save that stopped with an error.
 const kSaveStopped = 'save_stopped';
@@ -100,10 +137,12 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
   List<RoutineChoice> _routines = const [];
   final Map<String, String> _habitRoutine = {};
   final Map<String, int> _moodLevel = {};
+  final Map<String, String> _statement = {};
   FilePreview? _preview;
   FileSaved? _saved;
   RunUndoReport? _undone;
   String? _error;
+  SourceStatus? _errorStatus;
   bool _working = false;
   bool _undoStopped = false;
 
@@ -127,6 +166,7 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
       for (final e in _habitRoutine.entries)
         if (e.value.isNotEmpty) loopHabitOption(e.key): e.value,
       for (final e in _moodLevel.entries) daylioMoodOption(e.key): '${e.value}',
+      ..._statement,
     },
   );
 
@@ -150,16 +190,22 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
       return _fail(FileReadError.unreadable);
     }
     if (q.isEmpty) return _showPreview();
+    // The account the file names stands as a suggestion; the person sees
+    // and may change it before anything is read with it.
+    if (q.statement.account && q.statement.accountMark != null) {
+      _statement[BankOption.account] = q.statement.accountMark!;
+    }
     setState(() {
       _questions = q;
       _stage = _Stage.questions;
     });
   }
 
-  void _fail(String code) {
+  void _fail(String code, [SourceStatus? status]) {
     if (!mounted) return;
     setState(() {
       _error = code;
+      _errorStatus = status;
       _stage = _Stage.failed;
     });
   }
@@ -173,8 +219,20 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
       return _fail(FileReadError.unreadable);
     }
     if (!mounted) return;
-    if (p.error != null) return _fail(p.error!);
+    final error = p.error;
+    if (error != null) {
+      if (_askAgain.contains(error) && !_questions.statement.isEmpty) {
+        // The answer does not fit the file (no amount has a minus): the
+        // questions stand again with the reason.
+        return setState(() {
+          _errorStatus = p.batch.status;
+          _stage = _Stage.questions;
+        });
+      }
+      return _fail(error, p.batch.status);
+    }
     setState(() {
+      _errorStatus = null;
       _preview = p;
       _stage = _Stage.preview;
     });
@@ -227,7 +285,7 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
     final l10n = AppLocalizations.of(context)!;
     final title = _source == null
         ? l10n.srcImportTitle
-        : '${l10n.srcImportTitle} · ${sourceAppName(_source!)}';
+        : '${l10n.srcImportTitle} · ${sourceFileName(l10n, _source!)}';
     return LifeScreenScaffold(
       title: title,
       showBack: true,
@@ -259,15 +317,17 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
 
   List<Widget> _ask(BuildContext context, AppLocalizations l10n) => [
     _text(context, l10n.srcImportAsk),
+    // A PDF never comes here to be asked: it is recognised by its content.
     for (final id in widget.importer.offered)
-      Padding(
-        padding: const EdgeInsets.only(bottom: LifeTokens.space2),
-        child: LifeButton.ghost(
-          key: ValueKey('src-ask-$id'),
-          label: sourceAppName(id),
-          onPressed: () => _start(id),
+      if (id != kBankPdfSourceId)
+        Padding(
+          padding: const EdgeInsets.only(bottom: LifeTokens.space2),
+          child: LifeButton.ghost(
+            key: ValueKey('src-ask-$id'),
+            label: sourceFileName(l10n, id),
+            onPressed: () => _start(id),
+          ),
         ),
-      ),
     LifeButton.ghost(
       key: const ValueKey('src-ask-other'),
       label: l10n.srcImportAskOther,
@@ -326,11 +386,24 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
           ),
         ),
     ],
+    if (!_questions.statement.isEmpty) ...[
+      if (_errorStatus case final s?)
+        if (sourceErrorText(l10n, s) case final why?)
+          _text(context, why, key: const ValueKey('src-ask-again')),
+      StatementQuestionsView(
+        needs: _questions.statement,
+        answers: _statement,
+        currencies: CurrencyService.supportedCurrencies,
+        onAnswer: (option, value) => setState(() => _statement[option] = value),
+      ),
+    ],
     const SizedBox(height: LifeTokens.space3),
     LifeButton.accent(
       key: const ValueKey('src-show-preview'),
       label: l10n.srcImportShowPreview,
-      onPressed: _showPreview,
+      onPressed: statementAnswered(_questions.statement, _statement)
+          ? _showPreview
+          : null,
     ),
   ];
 
@@ -376,7 +449,18 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
             style: LifeType.caption(context),
           ),
         ),
+      if (statementNote(l10n, p.sourceId) case final note?)
+        _text(context, note, key: const ValueKey('src-statement-note')),
       const SizedBox(height: LifeTokens.space3),
+      ...statementMovements(
+        context,
+        preview: p,
+        onKeepBoth: _working
+            ? null
+            : (itemId, keepBoth) => setState(
+                () => _preview = p.answered(itemId, keepBoth: keepBoth),
+              ),
+      ),
       if (p.toAdd == 0)
         _text(context, l10n.srcImportNothingNew)
       else
@@ -490,7 +574,11 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
     _text(context, switch (_error) {
       FileReadError.tooLarge => l10n.srcImportTooLarge,
       kSaveStopped => l10n.srcImportSaveStopped,
-      _ => l10n.srcImportFileError,
+      _ => switch (_errorStatus) {
+        final s? when kStatementImportSources.contains(s.sourceId) =>
+          sourceErrorText(l10n, s) ?? l10n.srcImportFileError,
+        _ => l10n.srcImportFileError,
+      },
     }, key: const ValueKey('src-failed')),
     LifeButton.accent(
       key: const ValueKey('src-close'),
@@ -498,9 +586,11 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
       // A file whose app the person named but that did not read as one goes
       // on the import screen's own path; a stopped save never does (it
       // would write twice).
-      onPressed: () => Navigator.of(
-        context,
-      ).pop(!(widget.guess.guess == FileGuess.ask && _error != kSaveStopped)),
+      onPressed: () => Navigator.of(context).pop(
+        !((widget.guess.guess == FileGuess.ask ||
+                _source == kBankPdfSourceId) &&
+            _error != kSaveStopped),
+      ),
     ),
   ];
 }

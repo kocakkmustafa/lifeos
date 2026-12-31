@@ -31,7 +31,7 @@ class ImagePickerReceiptSource implements ReceiptImageSource {
 }
 
 /// Cihazdaki metin tanıma: iOS'ta Apple Vision (`AppDelegate.swift`),
-/// Android'de uygulamayla gelen ML Kit modeli (`MainActivity.kt`).
+/// Android'de uygulamayla gelen Tesseract (`ImageTextService.kt`).
 /// Model indirme ya da ağ çağrısı yok.
 class PlatformReceiptTextReader implements ReceiptTextReader {
   const PlatformReceiptTextReader();

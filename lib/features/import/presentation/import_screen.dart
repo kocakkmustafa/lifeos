@@ -334,11 +334,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
-  /// L2-156 — hands a file of Daylio, Loop, Day One or Streaks to
-  /// [SourceImportFlow]. The bytes are read once and the picker's copy is
-  /// removed at once. Null when the flow took the file; else the file (from
-  /// memory) for this screen's own path (Fuelio, Drivvo, a PDF, a table, or
-  /// "none of these").
+  /// L2-156 — hands a file of Daylio, Loop, Day One, Streaks or Monarch and
+  /// a bank or card statement to [SourceImportFlow]. The bytes are read once
+  /// and the picker's copy is removed at once. Null when the flow took the
+  /// file; else the file (from memory) for this screen's own path (Fuelio,
+  /// Drivvo, a table, "none of these", or a PDF while no statement source is
+  /// on).
   Future<_Picked?> _offerSourceFlow(
     SourceFileImport importer,
     XFile picked,
@@ -347,7 +348,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final bytes = await picked.readAsBytes();
     await AppTempFiles.deleteAfterUse(picked.path);
     final rest = _Picked.memory(picked.name, bytes);
-    final guess = recogniseSourceFile(picked.name, bytes);
+    final guess = recogniseSourceFile(
+      picked.name,
+      bytes,
+      offered: importer.offered,
+    );
     if (guess.guess == FileGuess.legacy) return rest;
     if (!mounted) return null;
     setState(() => _loading = false);
@@ -366,6 +371,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         ),
       ),
     );
+    // Movements a statement saved or took back show in today's list at once.
+    if (mounted) ref.invalidate(todayTransactionsProvider);
     if (handled ?? true) return null;
     if (mounted) setState(() => _loading = true);
     return rest;
