@@ -11,11 +11,14 @@ import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
+import 'package:uuid/uuid.dart';
 
 /// Result of the double read of one mapped table for one owner. Refs and
 /// column names only, never a value of the person.
@@ -44,10 +47,36 @@ List<LegacyKindEntry> get legacyMappedDriftEntries => [
 
 /// The double read of an owner: old rows against their records.
 class LegacyDoubleRead {
-  LegacyDoubleRead(this.db, {int Function()? nowMs})
+  /// [family]: only the tables of that family (L2-229). Its screens will read
+  /// the records, so every row has to become one: a row whose id is no uuid
+  /// gets a new uuid as record id (the old id stays in the source ref).
+  /// Without it every mapped table is read and such a row stays a hold.
+  LegacyDoubleRead(this.db, {int Function()? nowMs, this.family})
     : nowMs = nowMs ?? (() => DateTime.now().toUtc().millisecondsSinceEpoch);
 
   final AppDatabase db;
+  final SingleStoreFamily? family;
+
+  List<LegacyKindEntry> get _entries => [
+    for (final e in legacyMappedDriftEntries)
+      if (family == null || family!.tables.contains(legacyColumnOf(e.name))) e,
+  ];
+
+  /// The record of [row]; [had] = the record that stands for it already.
+  LegacyConversion _convert(
+    LegacyKindEntry e,
+    String owner,
+    Map<String, Object?> row,
+    QueryRow? had,
+  ) => legacyRecordOf(
+    e,
+    owner,
+    row,
+    nowMs: nowMs(),
+    idOf: family == null
+        ? null
+        : () => had?.read<String>('id') ?? const Uuid().v4(),
+  );
   final int Function() nowMs;
 
   /// Old rows of [owner] in [table], read the way the copy reads them (the
@@ -89,17 +118,17 @@ class LegacyDoubleRead {
   /// (revision 1, same id); an id another record already uses is never
   /// taken over. What is not written shows as a difference in [check].
   Future<void> fill(String owner) async {
-    for (final e in legacyMappedDriftEntries) {
+    for (final e in _entries) {
       final table = legacyColumnOf(e.name);
+      final form = recordFormOfTable(table)!;
       final existing = await _records(table, owner);
       for (final v in await _oldRows(table, e, owner)) {
         if (v.ownerRef != owner) continue;
         final row = v.value;
         if (row is! Map<String, Object?>) continue;
-        final c = legacyRecordOf(e, owner, row, nowMs: nowMs());
-        final r = c.record;
-        if (r == null) continue;
         final had = existing[v.sourceRef];
+        final r = _convert(e, owner, row, had).record;
+        if (r == null) continue;
         if (had != null) {
           if (had.read<String>('id') != r.id ||
               had.read<int>('revision') != 1) {
@@ -108,8 +137,11 @@ class LegacyDoubleRead {
         } else {
           final taken = await db
               .customSelect(
-                'SELECT 1 FROM records WHERE id = ?',
-                variables: [Variable.withString(r.id)],
+                'SELECT 1 FROM records WHERE owner_ref = ? AND id = ?',
+                variables: [
+                  Variable.withString(owner),
+                  Variable.withString(r.id),
+                ],
               )
               .get();
           if (taken.isNotEmpty) continue;
@@ -117,14 +149,17 @@ class LegacyDoubleRead {
         await db.customStatement(
           'INSERT INTO records (id, owner_ref, source_ref, kind, kind_version, '
           'occurred_at, recorded_at, local_day, utc_offset_minutes, source, '
-          'revision, deleted, payload) VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?) '
+          'revision, deleted, payload, form, natural_key, updated_at, '
+          'deleted_at) VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?) '
           'ON CONFLICT(owner_ref, source_ref) DO UPDATE SET '
           'kind = excluded.kind, kind_version = excluded.kind_version, '
           'occurred_at = excluded.occurred_at, '
           'recorded_at = excluded.recorded_at, local_day = excluded.local_day, '
           'utc_offset_minutes = excluded.utc_offset_minutes, '
           'source = excluded.source, deleted = excluded.deleted, '
-          'payload = excluded.payload',
+          'payload = excluded.payload, form = excluded.form, '
+          'natural_key = excluded.natural_key, '
+          'updated_at = excluded.updated_at, deleted_at = excluded.deleted_at',
           [
             r.id,
             owner,
@@ -138,6 +173,10 @@ class LegacyDoubleRead {
             r.source.name,
             r.deletedAt == null ? 0 : 1,
             jsonEncode(r.payload),
+            form.form,
+            naturalKeyOf(form, localDay: r.localDay, payload: r.payload),
+            r.payload['updatedAt'],
+            r.deletedAt,
           ],
         );
       }
@@ -148,7 +187,7 @@ class LegacyDoubleRead {
   /// mapped table.
   Future<List<LegacyTableCheck>> check(String owner) async {
     final out = <LegacyTableCheck>[];
-    for (final e in legacyMappedDriftEntries) {
+    for (final e in _entries) {
       final table = legacyColumnOf(e.name);
       final t = LegacyTableCheck(table);
       final records = await _records(table, owner);
@@ -158,7 +197,7 @@ class LegacyDoubleRead {
         final rec = records.remove(v.sourceRef);
         // A Drift source gives every row as a map of its columns.
         final row = v.value! as Map<String, Object?>;
-        final c = legacyRecordOf(e, owner, row, nowMs: nowMs());
+        final c = _convert(e, owner, row, rec);
         if (c.record == null) {
           if (rec != null) {
             t.differences[v.sourceRef] = 'record for a row that stays held';
@@ -189,7 +228,13 @@ class LegacyDoubleRead {
           t.differences[v.sourceRef] = 'no record';
           continue;
         }
-        final what = _compare(e, row, c.record!, rec);
+        final what = _compare(
+          e,
+          row,
+          c.record!,
+          rec,
+          rowId: family == null ? null : row['id'] as String?,
+        );
         if (what == null) {
           t.equal++;
         } else {
@@ -209,8 +254,9 @@ class LegacyDoubleRead {
     LegacyKindEntry e,
     Map<String, Object?> old,
     RegistryEnvelope want,
-    QueryRow rec,
-  ) {
+    QueryRow rec, {
+    String? rowId,
+  }) {
     if (rec.read<String>('id') != want.id) return 'id differs';
     if (rec.read<String>('kind') != want.kind ||
         rec.read<int>('kind_version') != want.kindVersion) {
@@ -241,6 +287,7 @@ class LegacyDoubleRead {
       old,
       got,
       deleted: rec.read<bool>('deleted'),
+      rowId: rowId,
     );
     if (cols.isNotEmpty) return 'columns differ: ${cols.join(', ')}';
     // Every field of the record must be the one the row gives, exactly
@@ -253,6 +300,10 @@ class LegacyDoubleRead {
         rec.read<bool>('deleted') != (want.deletedAt != null) ||
         got.revision != 1) {
       return 'envelope differs';
+    }
+    if (rec.read<String?>('form') !=
+        recordFormOfTable(legacyColumnOf(e.name))!.form) {
+      return 'form differs';
     }
     if (!legacyDeepEquals(payload, want.payload)) return 'payload differs';
     return null;
@@ -277,6 +328,11 @@ typedef LegacyHandoverMark = ({bool on, int at, String reason});
 /// The handover mark per owner. Kept in `legacy_copy_runs` under run id
 /// [runId] (store `handover`, name `on` or `off`, reason in `last_key`):
 /// rows are only added, never changed; the newest row is the state.
+///
+/// Two marks (L2-229). The one of a [SingleStoreFamily]
+/// (`handover/<family>`, [switchFamily]) is the one screens and writers go
+/// by ([SingleStoreMarks]). The one of the whole old store ([switchOwner])
+/// says that every mapped table was copied and equal; no screen goes by it.
 class LegacyHandover {
   LegacyHandover(
     this.db, {
@@ -292,13 +348,16 @@ class LegacyHandover {
   final int Function() nowMs;
   final Map<String, LegacyMoneyOf> moneyOf;
 
-  static const runId = 'handover';
+  static const runId = SingleStoreMarks.runId;
 
   LegacyHandoverOutcome _refused(String why, [List<LegacyTableCheck>? c]) =>
       LegacyHandoverOutcome(LegacyHandoverStep.refused, why, c ?? const []);
 
   /// The log of [owner] in the order it was written (never by the clock).
-  Future<List<LegacyHandoverMark>> log(String owner) async {
+  Future<List<LegacyHandoverMark>> log(
+    String owner, {
+    SingleStoreFamily? family,
+  }) async {
     final rows = await db
         .customSelect(
           'SELECT name, finished_at, last_key FROM legacy_copy_runs '
@@ -306,7 +365,7 @@ class LegacyHandover {
           'ORDER BY rowid',
           variables: [
             Variable.withString(runId),
-            Variable.withString(runId),
+            Variable.withString(SingleStoreMarks.storeOf(family)),
             Variable.withString(owner),
           ],
         )
@@ -322,21 +381,27 @@ class LegacyHandover {
   }
 
   /// True when the newest mark of [owner] hands it over.
-  Future<bool> isOn(String owner) async {
-    final l = await log(owner);
+  Future<bool> isOn(String owner, {SingleStoreFamily? family}) async {
+    final l = await log(owner, family: family);
     return l.isNotEmpty && l.last.on;
   }
 
-  Future<void> _mark(String owner, bool on, String reason) async {
+  Future<void> _mark(
+    String owner,
+    bool on,
+    String reason,
+    SingleStoreFamily? family,
+  ) async {
     final at = nowMs();
-    final n = (await log(owner)).length;
+    final n = (await log(owner, family: family)).length;
+    final store = SingleStoreMarks.storeOf(family);
     await db.customStatement(
       'INSERT INTO legacy_copy_runs (id, run_id, store, name, owner_ref, '
       'codec_version, last_key, finished_at) VALUES (?,?,?,?,?,1,?,?)',
       [
-        '$runId|$owner|$at|$n',
+        '$store|$owner|$at|$n',
         runId,
-        runId,
+        store,
         on ? 'on' : 'off',
         owner,
         reason,
@@ -353,10 +418,31 @@ class LegacyHandover {
   Future<LegacyHandoverOutcome> switchOwner(
     String owner,
     List<LegacyCopySource> sources,
+  ) => _switch(owner, sources, null);
+
+  /// Hands [owner]'s rows of [family] over (L2-229): from the mark on its
+  /// screens read the records and its writers write only them. Checked like
+  /// [switchOwner], but only the family's own tables are filled and read
+  /// twice, and every row of them must have become a record: one that cannot
+  /// ([LegacyTableCheck.held]) leaves the family on the old store, whole.
+  /// Rows without an owner do not hold it up: the money screens never showed
+  /// one to anybody; they stay where they are and in the protected area.
+  Future<LegacyHandoverOutcome> switchFamily(
+    String owner,
+    SingleStoreFamily family,
+    List<LegacyCopySource> sources,
+  ) => _switch(owner, sources, family);
+
+  Future<LegacyHandoverOutcome> _switch(
+    String owner,
+    List<LegacyCopySource> sources,
+    SingleStoreFamily? family,
   ) async {
     if (!enabled) return _refused('switched off');
     if (!isClaimedOwnerRef(owner)) return _refused('no claimed owner');
-    if (await isOn(owner)) return _refused('already handed over');
+    if (await isOn(owner, family: family)) {
+      return _refused('already handed over');
+    }
     if (!sources.any((s) => s.store == 'brain' && s.name == 'cells') ||
         !sources.any((s) => s.store == 'brain' && s.name == 'edges')) {
       return _refused('the run does not read the brain');
@@ -398,7 +484,7 @@ class LegacyHandover {
         return _refused('copy refused values of ${s.store}/${s.name}');
       }
     }
-    final read = LegacyDoubleRead(db, nowMs: nowMs);
+    final read = LegacyDoubleRead(db, nowMs: nowMs, family: family);
     try {
       return await db.transaction(() async {
         await read.fill(owner);
@@ -409,12 +495,18 @@ class LegacyHandover {
         ];
         if (bad.isNotEmpty) throw _NotEqual(checks, bad.first);
         for (final c in checks) {
-          if (c.unclaimed > 0) {
+          if (family == null && c.unclaimed > 0) {
             throw _NotEqual(checks, 'unclaimed rows of ${c.table} wait');
+          }
+          if (family != null && c.held.isNotEmpty) {
+            throw _NotEqual(
+              checks,
+              'no record for ${c.held.keys.first}: ${c.held.values.first}',
+            );
           }
         }
         final held = checks.fold<int>(0, (n, c) => n + c.held.length);
-        await _mark(owner, true, 'equal; rows kept as holds: $held');
+        await _mark(owner, true, 'equal; rows kept as holds: $held', family);
         return LegacyHandoverOutcome(
           LegacyHandoverStep.switched,
           'equal',
@@ -434,22 +526,47 @@ class LegacyHandover {
   /// The way back for [owner]: only before its first new write in the new
   /// store; after it a blind return is refused and every new record and
   /// the write journal stay.
-  Future<LegacyHandoverOutcome> rollback(String owner, String reason) =>
-      db.transaction(() => _rollback(owner, reason));
+  /// With [family]: that family's way back. Its records are untouched copies
+  /// then and go, so that nothing reads a copy the old store has outgrown.
+  Future<LegacyHandoverOutcome> rollback(
+    String owner,
+    String reason, {
+    SingleStoreFamily? family,
+  }) => db.transaction(() => _rollback(owner, reason, family));
 
-  Future<LegacyHandoverOutcome> _rollback(String owner, String reason) async {
-    if (!await isOn(owner)) return _refused('not handed over');
+  Future<LegacyHandoverOutcome> _rollback(
+    String owner,
+    String reason,
+    SingleStoreFamily? family,
+  ) async {
+    if (!await isOn(owner, family: family)) return _refused('not handed over');
+    final forms = [...?family?.forms];
+    final ofFamily = family == null
+        ? ''
+        : 'AND form IN (${List.filled(forms.length, '?').join(', ')}) ';
+    final variables = [
+      Variable.withString(owner),
+      for (final f in forms) Variable.withString(f),
+    ];
     final wrote = await db
         .customSelect(
-          'SELECT 1 FROM records WHERE owner_ref = ? AND (revision > 1 OR '
-          "substr(source_ref, 1, 4) = 'new/') LIMIT 1",
-          variables: [Variable.withString(owner)],
+          'SELECT 1 FROM records WHERE owner_ref = ? $ofFamily'
+          "AND (revision > 1 OR substr(source_ref, 1, 4) = 'new/') LIMIT 1",
+          variables: variables,
         )
         .get();
     if (wrote.isNotEmpty) {
       return _refused('new writes since the handover: no blind return');
     }
-    await _mark(owner, false, reason);
+    if (family != null) {
+      await db.customUpdate(
+        'DELETE FROM records WHERE owner_ref = ? $ofFamily',
+        variables: variables,
+        updates: {db.records},
+        updateKind: UpdateKind.delete,
+      );
+    }
+    await _mark(owner, false, reason, family);
     return LegacyHandoverOutcome(LegacyHandoverStep.rolledBack, reason);
   }
 }
