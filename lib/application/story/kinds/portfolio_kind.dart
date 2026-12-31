@@ -692,20 +692,14 @@ class PortfolioWriter implements KindWriter {
               now.value != old.value) {
             throw const PortfolioChanged();
           }
-          return nameTakenBy(
-                rows,
-                c.recordId,
-                idOf: (r) => r.id,
-                keyOf: (r) => _nameKey(r.name),
-                key: key,
-              ) ||
-              nameTakenBy(
-                rows,
-                c.recordId,
-                idOf: (r) => r.id,
-                keyOf: (r) => spelledKey(r.name),
-                key: spelledKey(p.name!),
-              );
+          return renameTakenBy(
+            rows,
+            c.recordId,
+            idOf: (r) => r.id,
+            nameOf: (r) => r.name,
+            name: p.name!,
+            key: _nameKey,
+          );
         },
       );
     }
