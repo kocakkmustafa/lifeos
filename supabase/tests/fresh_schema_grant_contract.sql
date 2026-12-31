@@ -100,6 +100,9 @@ $catalog$;
 
 INSERT INTO auth.users(id) VALUES
  ('91100000-0000-0000-0000-000000000001'),('91100000-0000-0000-0000-000000000002');
+-- The sign-in of the first owner: the tracker tables ask for one.
+INSERT INTO auth.sessions(id,user_id) VALUES
+ ('91100000-0000-0000-0000-000000000001','91100000-0000-0000-0000-000000000001');
 INSERT INTO public.trackers(id,user_id,title) VALUES
  ('91100000-0000-0000-0000-000000000101','91100000-0000-0000-0000-000000000001','owner A'),
  ('91100000-0000-0000-0000-000000000102','91100000-0000-0000-0000-000000000002','owner B');
@@ -128,7 +131,7 @@ RESET ROLE;
 \echo 'PASS SQL anon: permission denied (not misreported as RLS-empty)'
 
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claims','{"sub":"91100000-0000-0000-0000-000000000001","role":"authenticated"}',true);
+SELECT set_config('request.jwt.claims','{"sub":"91100000-0000-0000-0000-000000000001","role":"authenticated","session_id":"91100000-0000-0000-0000-000000000001"}',true);
 DO $owner$
 DECLARE t text; n integer;
 BEGIN

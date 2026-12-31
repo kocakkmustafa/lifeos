@@ -68,7 +68,8 @@ def rows(db):
 
 def app_row(tracker, title, scale):
     """The columns TrackerDto.toRow writes, as the signed-in owner."""
-    return (f"set request.jwt.claims = '{{\"sub\": \"{USER}\"}}'; set role authenticated; "
+    return (f"insert into auth.sessions (id, user_id) values ('{USER}', '{USER}') on conflict do nothing; "
+            f"set request.jwt.claims = '{{\"sub\": \"{USER}\", \"session_id\": \"{USER}\"}}'; set role authenticated; "
             "insert into public.trackers (id, user_id, title, icon, color, sort_order, is_archived, value_type, unit,"
             " scale_min, scale_max, device_id, created_at, updated_at) values "
             f"('{tracker}', '{USER}', '{title}', 'i', '#000', 1, false, 'scale', '', {scale}, 5, 'dev', now(), now())")
