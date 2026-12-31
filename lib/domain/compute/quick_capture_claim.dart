@@ -258,6 +258,7 @@ final _paidVerb = _re(
   r'yukle(?:dim|dik)|yolla(?:dim|dik)|dagit(?:tim|tik)|(?!bitir)\p{L}+t[iu]r(?:dim|dum|ttim|ttum)|ran me|set me back|all in|'
   'made(?=.*(?<!\\p{L})$_payThing)|'
   r'left(?=.*(?<!\p{L})tips?(?!\p{L}))|yaptir(?:dim|dik)|satin aldim|(?:alisveris|odeme|masraf|harcama)\p{L}*\s+yap(?:tim|tik)|biraktim|'
+  r'(?:benzin|mazot|yakit)\p{L}* (?:\p{L}+ )?koydum|costing me|'
   r'spent|paid|payed|bought|cost|gave|sent|ordered|donated|tipped|grabbed|'
   r'purchased|dropped|blew|splurged|topped up|filled up|'
   r'wired|handed(?! me)(?: over)?|(?:shelled|forked) out|coughed up|chipped in|'
@@ -351,7 +352,8 @@ final _gave = _re(
   r'left|tipped|gave(?! me)|paid(?! me)|ver(?:dim|dik)|birak(?:tim|tik)',
 );
 final _paymentMoved = _re(
-  r'(?:rent|payment|invoice)s? (?:cleared|came through|came in|arrived|landed)',
+  r'(?:rent|payment|invoice)s? (?:(?:finally|just|has|have) )*'
+  r'(?:cleared|came through|came in|arrived|landed)',
 );
 final _orderCame = _re(r'(?:siparis|kargo|paket)\p{L}*(?=.*geldi)');
 // Açıkça ödendiği söylenen parada anlamı değiştirmeyen sözler:
@@ -440,6 +442,7 @@ final _onlySeen = _re(
 final _usual = _re(
   r'averag(?:e|es|ed|ing)|typically|usually|normally|ortalama\p{L}*|genelde|genellikle',
 );
+final _soldMine = _re(r'sat(?:tim|tik)');
 // Toplam: ödendiği söyleniyorsa tutardır ("toplam 615 lira tuttu").
 final _sum = _re(r'toplam\p{L}*|total');
 // "2025'te", "in 2025": gün belli değil.
@@ -677,7 +680,10 @@ MoneyMeaning _meaningOf(
   if (_moneyDoubt.hasMatch(doubt) || _wholeYear.hasMatch(f)) {
     return MoneyMeaning.ask;
   }
-  if (_sum.hasMatch(f) && !paid) return MoneyMeaning.ask;
+  // "3 elbise sattım, toplam 720 lira": the total of one sale is the amount.
+  if (_sum.hasMatch(f) && !paid && !_soldMine.hasMatch(f)) {
+    return MoneyMeaning.ask;
+  }
   if (_payApp.hasMatch(f) && !paid && !earned) return MoneyMeaning.ask;
   if (_states.hasMatch(f) && !paid && !earned) return MoneyMeaning.ask;
   if (_someones.hasMatch(f) && !paid && !earned) return MoneyMeaning.ask;
@@ -873,7 +879,7 @@ bool captureOnTheWay(String raw) => _onTheWay.hasMatch(captureFold(raw));
 /// sleep" değil).
 final _slept = _re(
   r'kestir(?:dim|dik)|sizdim|napped|dozed|snoozed|overslept|out cold|caught|'
-  r'uyudum|uyuduk|uyuyabildim|uyumus(?:um|tum)|uyuyakal\p{L}*|uyku (?:cektim|aldim)|uyuyup|managed|slept|asleep|got|had|(?:managed|able) to sleep',
+  r'uyudum|uyuduk|uyuyabildim|uyumus(?:um|tum)|uyuyakal\p{L}*|uyku (?:cektim|aldim)|uyuyup|took (?:an? )?(?:\d[\d.,]* )?(?:\p{L}+ )?nap|managed|slept|asleep|got|had|(?:managed|able) to sleep',
 );
 bool captureSlept(String raw) => _slept.hasMatch(captureFold(raw));
 
@@ -993,6 +999,21 @@ bool captureRepeatsUnsubscribed(String raw) {
       (_paidToPerson(f) && (_paidVerb.hasMatch(f) || _paysNow.hasMatch(f)));
 }
 
+// A membership that was renewed, or paid into again: it comes back, also for
+// a reader that does not take "renewed" alone.
+final _renewedMembership = _re(
+  r'(?:subscription|membership|(?<!meal |data |phone )plan) (?:\p{L}+ )?renewed|'
+  r'renewed (?:my|our|the) (?:\p{L}+ )?(?:subscription|membership)|'
+  r'(?:aylik|yillik) (?:uyelik|abonelik)\p{L}* (?:\p{L}+ )?yenile(?:ndi|nmis)|'
+  r'(?:uyelig|abonelig)\p{L}*(?=.*(?<!\p{L})(?:yine|gene)(?!\p{L}))',
+);
+
+/// "Adobe yıllık üyelik yenilendi, 5.499 TL": the renewal stands in the words
+/// before the amount.
+bool captureMembershipRenewed(String head) =>
+    !RegExp(r'\d').hasMatch(head) &&
+    _renewedMembership.hasMatch(captureFold(head));
+
 final _endedRepeat = _re(r'cancel\p{L}*|iptal\p{L}*|refund\p{L}*|iade\p{L}*');
 
 /// The words of a payment say that it comes back: "iCloud ayda 40 TL",
@@ -1008,6 +1029,7 @@ bool captureRepeats(String raw, {bool bareRenewal = true}) {
   if (_paidToPerson(f) && _paidVerb.hasMatch(f)) return false;
   return _everyPeriod.hasMatch(f) ||
       (bareRenewal && _renewedNow.hasMatch(f)) ||
+      _renewedMembership.hasMatch(f) ||
       (_thisMonth.hasMatch(f) && _chargedNow.hasMatch(f)) ||
       (_namedMembership.hasMatch(f) && !_paidVerb.hasMatch(f));
 }

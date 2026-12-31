@@ -1182,9 +1182,15 @@ CapturedEntry _judged(
   // "60 rupees": hangi ülkenin rupisi, belli değil.
   if (money && _explicitCurrencyCodes(text).contains(_anyRupee)) sure = false;
   // İki sayı ("mood 5 ... 3", "2 kahve 3 çay"): hangisi, belli değil.
+  // A clock time ("at 3pm", "saat 3") is no second number, and never the
+  // count itself ("saat 9'da bir latte").
   if ((type == CaptureType.mood || type == CaptureType.caffeine) &&
       _numbers.allMatches(text).length > 1) {
-    sure = false;
+    final rest = [
+      for (final m in _numbers.allMatches(_withoutTimes(text)))
+        double.tryParse(m[0]!.replaceAll(',', '.')),
+    ];
+    if (rest.length != 1 || rest.single != e.amount) sure = false;
   }
   if (type == CaptureType.workout && sure) {
     sure = _workoutSure(plain, languageCode);

@@ -235,6 +235,11 @@ class _Reader {
     final frac = _fractions[at(i)];
     if (frac != null) return (frac, i + 1, false, true);
     if (at(i) == 'yarim') return (0.5, i + 1, false, true);
+    // "bi bardak su": "bir", only before a cup.
+    if (at(i) == 'bi' &&
+        const {'bardak', 'fincan', 'kupa'}.contains(at(i + 1))) {
+      return (1, i + 1, false, true);
+    }
     if (_quarter(i) case final q?) return q;
     if (at(i) == 'half' && (at(i + 1) == 'a' || at(i + 1) == 'an')) {
       return (0.5, i + 2, false, true);

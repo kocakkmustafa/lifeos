@@ -74,7 +74,7 @@ double? _durationMinutes(String raw) {
 
 final _sleptVerb = _kw(
   r'kestirdim|kestirdik|sızdım|sizdim|napped|dozed|snoozed|overslept|out cold|shut-?eye|'
-  r'uykusu|uykuda|uyudum|uyuyup|uyumuştum|uyumustum|uyuyabildim|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
+  r'nap(?<=took (?:an? )?(?:[\w.,]+ ){0,3}nap)|uykusu|uykuda|uyudum|uyuyup|uyumuştum|uyumustum|uyuyabildim|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
 );
 
 double _sumMinutes(List<RegExpMatch> parts) {

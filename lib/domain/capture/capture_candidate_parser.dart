@@ -108,7 +108,8 @@ List<CaptureCandidate> parseCaptureCandidates(
               )) ||
           (askRepeats &&
               entry.type == CaptureType.expense &&
-              captureRepeats(seg, bareRenewal: false)) ||
+              (captureRepeats(seg, bareRenewal: false) ||
+                  (i > 0 && captureMembershipRenewed(segments[i - 1])))) ||
           (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
           (entry.type == CaptureType.caffeine &&
               captureCupsApart(seg, [

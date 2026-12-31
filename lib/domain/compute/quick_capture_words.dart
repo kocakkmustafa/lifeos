@@ -118,7 +118,7 @@ final _incomeWords = _kw(
 );
 final _sleepWords = RegExp(
   '(?<![$_ltr])(uyu[$_ltr]*|uyku(?:m|yu|dan)?|sleep|slept|asleep|napped|dozed|snoozed|'
-  'overslept|shut-?eye|sleeping|kestir(?:dim|dik)|s[ıi]zd[ıi]m|out cold)(?![$_ltr])|$quickCaptureSleepPattern',
+  'overslept|shut-?eye|sleeping|nap(?<=took (?:an? )?(?:[\\w.,]+ ){0,3}nap)|kestir(?:dim|dik)|s[ıi]zd[ıi]m|out cold)(?![$_ltr])|$quickCaptureSleepPattern',
   caseSensitive: false,
 );
 // Kestirilen saç, uykuya dalma süresi ve uyuşan ayak uyku değildir.
