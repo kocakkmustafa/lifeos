@@ -153,7 +153,7 @@ class GateMoodEntryPort implements MoodEntryPort, MoodSettler {
         if (existing != null)
           for (final k in const ['note', 'gratitude', 'factors'])
             if (existing.data[k] != null) k: existing.data[k],
-        'value': existing?.data['value'] ?? value,
+        'value': value,
         'source': kStoryEntrySource,
         if (c.op == WriteOp.create) kMoodSaidRecord: c.recordId,
       }),
