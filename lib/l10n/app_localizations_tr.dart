@@ -15294,6 +15294,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get todayFocusOnbTitle => 'Bugün neyi öne çıkarsın? (isteğe bağlı)';
 
   @override
+  String get nehirSensitiveShow => 'Hassas kayıtları göster';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Sağlık, para ve kişisel kayıtlar bu gün akışında. Sen açmadıkça kapalı.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Hassas kayıtlar kapalıyken geçmiş günlük yazıları gizli kalır.';
+
+  @override
   String get nehirAxisPast => 'Geçmiş';
 
   @override

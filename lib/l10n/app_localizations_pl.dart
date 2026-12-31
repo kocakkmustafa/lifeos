@@ -15674,6 +15674,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get todayFocusOnbTitle => 'Co ma wyróżniać Dziś? (opcjonalnie)';
 
   @override
+  String get nehirSensitiveShow => 'Pokazuj wrażliwe wpisy';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Zdrowie, pieniądze i sprawy osobiste w tym przebiegu dnia. Wyłączone, dopóki nie włączysz.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Dawne wpisy w dzienniku pozostają ukryte, gdy wrażliwe wpisy są wyłączone.';
+
+  @override
   String get nehirAxisPast => 'Przeszłość';
 
   @override

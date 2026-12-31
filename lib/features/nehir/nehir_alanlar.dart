@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart'
     show todayStudyLogsProvider;
 import 'package:lifeos/features/nehir/nehir_alan_ozet.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
@@ -63,7 +64,8 @@ class _AlanlarSayfasi extends ConsumerWidget {
     final b = NehirB.of(context);
     final c = NehirC.of(context);
     final p = LifePalette.of(context);
-    final o = ref.watch(nehirAlanOzetProvider).value ?? NehirAlanOzeti.bos;
+    final tum = ref.watch(nehirAlanOzetProvider).value ?? NehirAlanOzeti.bos;
+    final o = ref.watch(nehirHassasProvider) ? tum : tum.hassassiz();
     String etiket(String k) => switch (k) {
       'finance' => b.areaFinance,
       'health' => b.areaHealth,

@@ -14943,6 +14943,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get todayFocusOnbTitle => '오늘에서 무엇을 먼저 보여 줄까요? (선택)';
 
   @override
+  String get nehirSensitiveShow => '민감한 기록 표시';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      '이 하루 흐름에 건강, 돈, 개인 기록을 표시합니다. 직접 켜기 전에는 꺼져 있습니다.';
+
+  @override
+  String get nehirSensitiveJournalHidden => '민감한 기록이 꺼져 있으면 지난 일기는 숨겨집니다.';
+
+  @override
   String get nehirAxisPast => '지난 일';
 
   @override
