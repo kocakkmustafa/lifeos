@@ -124,6 +124,7 @@ void expectOtherLanguagesTranslated(
     for (final k in keys) {
       final v = arbs[tag]![k] as String;
       final e = en[k] as String;
+      // The words are compared, not how many plural forms the language has.
       expect(v.trim(), isNotEmpty, reason: '$tag/$k');
       expect(
         _placeholders(v),
@@ -131,10 +132,42 @@ void expectOtherLanguagesTranslated(
         reason: '$tag/$k placeholders',
       );
       if (same.contains(k)) {
-        expect(v, e, reason: '$tag/$k is listed as the same as English');
+        expect(
+          otherForm(v),
+          otherForm(e),
+          reason: '$tag/$k is listed as the same as English',
+        );
       } else {
-        expect(v, isNot(e), reason: '$tag/$k is still English');
+        expect(
+          otherForm(v),
+          isNot(otherForm(e)),
+          reason: '$tag/$k is still English',
+        );
       }
     }
   }
+}
+
+/// [message] as it reads for a number that is not one: each plural in it is
+/// replaced by its `other` branch.
+String otherForm(String message) {
+  var text = message;
+  final start = RegExp(r'\{(\w+), plural,');
+  for (var m = start.firstMatch(text); m != null; m = start.firstMatch(text)) {
+    final end = _closing(text, m.start);
+    final plural = text.substring(m.start, end + 1);
+    final other = plural.indexOf(' other{') + ' other'.length;
+    final branch = plural.substring(other + 1, _closing(plural, other));
+    text = text.replaceRange(m.start, end + 1, branch);
+  }
+  return text;
+}
+
+int _closing(String text, int open) {
+  var depth = 0;
+  for (var i = open; i < text.length; i++) {
+    if (text[i] == '{') depth++;
+    if (text[i] == '}' && --depth == 0) return i;
+  }
+  throw FormatException('unbalanced braces', text);
 }

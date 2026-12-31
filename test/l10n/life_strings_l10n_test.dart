@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/l10n/app_localizations_de.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 
+import 'translated_texts_helper.dart';
+
 /// 17 ARB dosyası (14 ürün dili + es/pt/zh türetilmiş takma adlar).
 const _allTags = [
   'en', 'tr', 'es', 'es_419', 'pt', 'pt_BR', 'zh', 'zh_Hans', //
@@ -266,8 +268,16 @@ void main() {
         .replaceAll('{total}', '5')
         .replaceAll('{n}', '4');
     for (final e in _old.entries) {
-      expect(fill(arbs['tr']![e.key] as String), e.value.$1, reason: e.key);
-      expect(fill(arbs['en']![e.key] as String), e.value.$2, reason: e.key);
+      expect(
+        fill(otherForm(arbs['tr']![e.key] as String)),
+        e.value.$1,
+        reason: e.key,
+      );
+      expect(
+        fill(otherForm(arbs['en']![e.key] as String)),
+        e.value.$2,
+        reason: e.key,
+      );
     }
   });
 

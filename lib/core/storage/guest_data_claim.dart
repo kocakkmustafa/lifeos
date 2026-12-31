@@ -70,9 +70,22 @@ class GuestDataClaim {
     ...ProfileStreakAdoption.metaFlagKeys,
     ...HealthEntryStore.metaFlagKeys,
     metaKey,
+    claimedAtKey,
     brainLegacyMetaKey,
     memoryLegacyMetaKey,
   };
+
+  /// When what the guest had became the first account's: `{owner: <ms>,
+  /// <unit>: <ms>}`. [ownerField]: the moment the device got its first account;
+  /// a unit: when its claim was settled. Lives with [metaKey].
+  static const String claimedAtKey = 'guestDataClaimedAt';
+
+  /// The time noted under [field] (a unit or [ownerField]); null: not noted.
+  static int? claimedAt(Map<String, dynamic> meta, String field) {
+    final raw = meta[claimedAtKey];
+    final at = raw is Map ? raw[field] : null;
+    return at is int ? at : null;
+  }
 
   /// YENI-78: who may see brain cells written before per-account stamping
   /// (`BrainLegacyClaim`). Describes the install like [metaKey]; it must live
@@ -208,9 +221,17 @@ class GuestDataClaim {
     Future<void> mark(Map<String, Object> fields) async {
       final fresh = readMeta() ?? <String, dynamic>{};
       final s = _state(fresh);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final times = fresh[claimedAtKey];
       await writeMeta({
         ...fresh,
         metaKey: {...s, ownerField: scope, ...fields},
+        claimedAtKey: {
+          if (times is Map) ...Map<String, dynamic>.from(times),
+          if (ownerOf(fresh) == null) ownerField: now,
+          for (final f in fields.entries)
+            if (f.value == true && s[f.key] != true) f.key: now,
+        },
       });
     }
 

@@ -165,4 +165,6 @@ dependencies {
     // L2-165: Google's data layer to the LifeOS Wear OS app, pinned. Used only
     // after Dart sent the owner tag (release switch kQuickIntents).
     implementation("com.google.android.gms:play-services-wearable:20.0.1")
+    // Test only, never shipped: plain unit tests, as in the Wear OS module.
+    testImplementation("junit:junit:4.13.2")
 }

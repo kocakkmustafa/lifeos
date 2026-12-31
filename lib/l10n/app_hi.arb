@@ -93,10 +93,10 @@
   "rutinStringsInsightsStatActive": "सक्रिय दिनचर्याएँ",
   "rutinStringsInsightsStatLast30": "पिछले 30 दिन",
   "rutinStringsInsightsStatTotal": "कुल",
-  "rutinStringsInsightTop": "पिछले 30 दिनों में आपकी सबसे ज़्यादा पूरी की गई दिनचर्या: {name} ({n} दिन)।",
+  "rutinStringsInsightTop": "पिछले 30 दिनों में आपकी सबसे ज़्यादा पूरी की गई दिनचर्या: {name} ({n, plural, =1{{n}} one{{n}} other{{n}}} दिन)।",
   "rutinStringsInsightWeekday": "आपका सबसे मज़बूत दिन: {day}।",
   "rutinStringsInsightsModulesTitle": "क्षेत्र के अनुसार",
-  "rutinStringsInsightsModuleValue": "{count} बार पूरा · {pct}",
+  "rutinStringsInsightsModuleValue": "{count, plural, =1{{count}} one{{count}} other{{count}}} बार पूरा · {pct}",
   "rutinStringsInsightsHealthTitle": "स्वास्थ्य डेटा",
   "rutinStringsRoutineStreakCaption": "दिन का सिलसिला",
   "rutinStringsRoutineLongest": "सबसे लंबा",
@@ -119,13 +119,13 @@
   "rutinStringsHeatmapLegendDone": "पूरा",
   "rutinStringsHeatmapLegendSkipped": "छोड़ा गया",
   "rutinStringsHeatmapLegendNone": "कोई रिकॉर्ड नहीं",
-  "rutinStringsHeatmapSummary": "पिछले 12 सप्ताह में: {done} दिन पूरे, {skipped} दिन छोड़े गए।",
+  "rutinStringsHeatmapSummary": "पिछले 12 सप्ताह में: {done, plural, =1{{done} दिन पूरा} one{{done} दिन पूरा} other{{done} दिन पूरे}}, {skipped, plural, =1{{skipped} दिन छोड़ा गया} one{{skipped} दिन छोड़ा गया} other{{skipped} दिन छोड़े गए}}।",
   "rutinStringsHeatmapStateDone": "पूरा",
   "rutinStringsHeatmapStateSkipped": "छोड़ा गया",
   "rutinStringsHeatmapStateNone": "कोई रिकॉर्ड नहीं",
   "rutinStringsWeeklyTitle": "साप्ताहिक पूर्णता",
   "rutinStringsWeeklyChartLabel": "प्रति सप्ताह पूरे हुए दिन: {list}",
-  "rutinStringsWeeklySummary": "12 सप्ताह में {total} दिन पूरे हुए। सबसे अच्छा सप्ताह: {best} दिन।",
+  "rutinStringsWeeklySummary": "12 सप्ताह में {total, plural, =1{{total} दिन पूरा हुआ} one{{total} दिन पूरा हुआ} other{{total} दिन पूरे हुए}}। सबसे अच्छा सप्ताह: {best, plural, =1{{best}} one{{best}} other{{best}}} दिन।",
   "rutinStringsWeeklyEmpty": "इस अवधि में कोई दिन पूरा नहीं हुआ।",
   "rutinStringsRoutineNotesTitle": "नोट्स",
   "routinesSuggestFinanceWeeklyHeadline": "रविवार 20:00 — साप्ताहिक समीक्षा",
@@ -211,11 +211,15 @@
   "brainInsightsEmpty": "अभी कोई पैटर्न नहीं है। विश्लेषण के लिए कम से कम 14 दिनों का एक-दूसरे से जुड़ा डेटा चाहिए, जैसे उन्हीं दिनों की मनोदशा और नींद। पर्याप्त डेटा होने पर भी पैटर्न मिलना तय नहीं है।",
   "brainInsightsEmptyCta": "किसी टेम्पलेट से शुरू करें",
   "brainInsightActionCta": "इसे दिनचर्या बनाएँ",
-  "brainInsightsSummary": "मुझे {total} संबंध मिले — इनमें {strong} मज़बूत संकेत हैं। आप किसे देखना चाहते हैं?",
+  "brainInsightsSummary": "मुझे {total, plural, =1{{total} संबंध मिला} one{{total} संबंध मिला} other{{total} संबंध मिले}} — इनमें {strong, plural, =1{{strong} मज़बूत संकेत है} one{{strong} मज़बूत संकेत है} other{{strong} मज़बूत संकेत हैं}}। आप किसे देखना चाहते हैं?",
   "@brainInsightsSummary": {
     "placeholders": {
-      "total": {},
-      "strong": {}
+      "total": {
+        "type": "int"
+      },
+      "strong": {
+        "type": "int"
+      }
     }
   },
   "brainFilterAll": "सभी · {count}",
@@ -248,11 +252,13 @@
   },
   "brainVerdictStrong": "मज़बूत",
   "brainVerdictCandidate": "संभावित",
-  "brainInsightDetailStats": "{n} साझा दिनों में मापा गया (r = {r})।",
+  "brainInsightDetailStats": "{n, plural, =1{{n} साझा दिन में} one{{n} साझा दिन में} other{{n} साझा दिनों में}} मापा गया (r = {r})।",
   "@brainInsightDetailStats": {
     "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
-      "n": {},
+      "n": {
+        "type": "int"
+      },
       "r": {}
     }
   },
@@ -293,17 +299,17 @@
   "periodSummarySourceAbsent": "नहीं हुआ",
   "periodSummaryHiddenNote": "जिन क्षेत्रों की श्रेणी मेमोरी सेटिंग में बंद है, वे यहां नहीं दिखाए जाते।",
   "periodSummaryNearZero": "लगभग 0",
-  "brainInsightConfDays": "{n} दिन का डेटा",
-  "brainInsightConfInsufficient": "डेटा अपर्याप्त ({n} दिन) — कोई संबंध नहीं बताया जा रहा",
+  "brainInsightConfDays": "{n, plural, =1{{n}} one{{n}} other{{n}}} दिन का डेटा",
+  "brainInsightConfInsufficient": "डेटा अपर्याप्त ({n, plural, =1{{n}} one{{n}} other{{n}}} दिन) — कोई संबंध नहीं बताया जा रहा",
   "brainInsightConfNotCausationShort": "संबंध है, कारण नहीं",
   "brainInsightSentenceLaggedPositive": "जिस दिन \"{a}\" ज़्यादा हो, उसके अगले दिन \"{b}\" अक्सर ज़्यादा रहता है।",
   "brainInsightSentenceLaggedNegative": "जिस दिन \"{a}\" ज़्यादा हो, उसके अगले दिन \"{b}\" अक्सर कम रहता है।",
   "brainInsightDetailInterval": "r के लिए 95% दायरा: {low} से {high}।",
   "brainInsightDetailSplit": "\"{a}\" ज़्यादा वाले दिन (n={highDays}): \"{b}\" का औसत {highMean} · कम वाले दिन (n={lowDays}): {lowMean}।",
   "brainInsightDetailSplitLagged": "\"{a}\" ज़्यादा वाले दिनों के बाद (n={highDays}): अगले दिन \"{b}\" का औसत {highMean} · कम वाले दिनों के बाद (n={lowDays}): {lowMean}।",
-  "brainInsightSentenceLaterPositive": "जिस दिन \"{a}\" ज़्यादा हो, उसके {days} दिन बाद \"{b}\" अक्सर ज़्यादा रहता है।",
-  "brainInsightSentenceLaterNegative": "जिस दिन \"{a}\" ज़्यादा हो, उसके {days} दिन बाद \"{b}\" अक्सर कम रहता है।",
-  "brainInsightDetailSplitLater": "\"{a}\" ज़्यादा वाले दिनों के बाद (n={highDays}): {days} दिन बाद \"{b}\" का औसत {highMean} · कम वाले दिनों के बाद (n={lowDays}): {lowMean}।",
+  "brainInsightSentenceLaterPositive": "जिस दिन \"{a}\" ज़्यादा हो, उसके {days, plural, =1{{days}} one{{days}} other{{days}}} दिन बाद \"{b}\" अक्सर ज़्यादा रहता है।",
+  "brainInsightSentenceLaterNegative": "जिस दिन \"{a}\" ज़्यादा हो, उसके {days, plural, =1{{days}} one{{days}} other{{days}}} दिन बाद \"{b}\" अक्सर कम रहता है।",
+  "brainInsightDetailSplitLater": "\"{a}\" ज़्यादा वाले दिनों के बाद (n={highDays}): {days, plural, =1{{days}} one{{days}} other{{days}}} दिन बाद \"{b}\" का औसत {highMean} · कम वाले दिनों के बाद (n={lowDays}): {lowMean}।",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": अभी पर्याप्त साझा दिन नहीं — और चाहिए: {days}।",
   "appLockTitle": "LifeOS लॉक है",
   "appLockSubtitle": "जारी रखने के लिए अनलॉक करें।",
@@ -354,10 +360,12 @@
   "todayCaptureVoiceStart": "अपना दिन बताइए",
   "todayCaptureVoiceStop": "रोकें और टेक्स्ट जोड़ें",
   "todayCaptureVoiceUnavailable": "इस डिवाइस या भाषा में वॉइस इनपुट उपलब्ध नहीं है। आप टाइप कर सकते हैं।",
-  "todayCaptureSaved": "{count} प्रविष्टियाँ सहेजी गईं",
+  "todayCaptureSaved": "{count, plural, =1{{count} प्रविष्टि सहेजी गई} one{{count} प्रविष्टि सहेजी गई} other{{count} प्रविष्टियाँ सहेजी गईं}}",
   "@todayCaptureSaved": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetTitle": "मैंने यह समझा",
@@ -366,10 +374,12 @@
   "captureSheetLowConfidence": "इसे जाँचें",
   "captureSheetEdit": "मान सुधारें",
   "captureSheetEditInvalid": "यह मान इस प्रविष्टि प्रकार के लिए सही नहीं है।",
-  "captureSheetApply": "{count} प्रविष्टियाँ जोड़ें",
+  "captureSheetApply": "{count, plural, =1{{count} प्रविष्टि} one{{count} प्रविष्टि} other{{count} प्रविष्टियाँ}} जोड़ें",
   "@captureSheetApply": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetCancel": "रद्द करें",
@@ -459,10 +469,12 @@
   "brainAskFieldHint": "अपने ब्रेन से कोई सवाल पूछें…",
   "brainAnswerNeedsModel": "AI उपलब्ध नहीं है। आपका सहेजा डेटा और स्थानीय पैटर्न उपलब्ध हैं।",
   "brainAnswerRoleTag": "ब्रेन",
-  "brainAnswerGroundedCells": "{count} सेल पर आधारित — केवल आपका डेटा।",
+  "brainAnswerGroundedCells": "{count, plural, =1{{count}} one{{count}} other{{count}}} सेल पर आधारित — केवल आपका डेटा।",
   "@brainAnswerGroundedCells": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsTopBar": "ब्रेन सेटिंग",
@@ -515,10 +527,12 @@
   "brainCapabilityTranscribe": "आवाज़ से पाठ",
   "brainCapabilityVision": "दृश्य जानकारी समझना",
   "brainSettingsCellCountEmpty": "आपके ब्रेन में अभी कोई जानकारी वाला सेल नहीं है। “ब्रेन सेटअप” से जानकारी जोड़ें या “Z-रिपोर्ट” में अपने दिन को प्रोसेस करें।",
-  "brainSettingsCellCount": "आपके ब्रेन में {count} जानकारी वाले सेल हैं।",
+  "brainSettingsCellCount": "आपके ब्रेन में {count, plural, =1{{count} जानकारी वाला सेल है} one{{count} जानकारी वाला सेल है} other{{count} जानकारी वाले सेल हैं}}।",
   "@brainSettingsCellCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsDownloadFailed": "मॉडल लोड नहीं हो सका। डिवाइस में उपलब्ध मेमोरी जाँचें। नए डाउनलोड के लिए नेटवर्क कनेक्शन, डाउनलोड की सहमति और सत्यापित Hugging Face क्रेडेंशियल चाहिए। आप फिर कोशिश कर सकते हैं।",
@@ -552,16 +566,20 @@
   "brainSetupBuildButton": "मेरा ब्रेन बनाएँ",
   "brainSetupSkipButton": "अभी छोड़ें",
   "brainSetupNeedAtLeastOne": "अपना ब्रेन बनाने के लिए कम से कम एक जानकारी जोड़ें (स्वास्थ्य स्थिति, लक्ष्य या “अभी का मैं”)।",
-  "brainSetupBuiltSnack": "{count} जानकारियों से आपका ब्रेन तैयार हुआ।",
+  "brainSetupBuiltSnack": "{count, plural, =1{{count} जानकारी} one{{count} जानकारी} other{{count} जानकारियों}} से आपका ब्रेन तैयार हुआ।",
   "@brainSetupBuiltSnack": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "brainSetupResultSuccess": "{count} जानकारियों से आपका ब्रेन तैयार हुआ। अब यह केवल आपके डेटा के आधार पर आपके दिनों को समझने के लिए तैयार है।",
+  "brainSetupResultSuccess": "{count, plural, =1{{count} जानकारी} one{{count} जानकारी} other{{count} जानकारियों}} से आपका ब्रेन तैयार हुआ। अब यह केवल आपके डेटा के आधार पर आपके दिनों को समझने के लिए तैयार है।",
   "@brainSetupResultSuccess": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSetupResultEmpty": "ब्रेन में जोड़ने के लिए कोई जानकारी नहीं मिली। चाहें तो फ़ील्ड भरकर फिर कोशिश करें।",
@@ -589,10 +607,12 @@
   "brainZReportProcessing": "ब्रेन प्रोसेस कर रहा है…",
   "brainZReportEmptyNote": "प्रोसेस करने के लिए पहले अपने दिन के बारे में कुछ वाक्य लिखें या खाने की तस्वीर जोड़ें।",
   "brainZReportNoMetrics": "इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी।",
-  "brainZReportResultProcessed": "{count} माप ब्रेन में प्रोसेस किए गए। आपका दिन अब अलग-अलग क्षेत्रों के पैटर्न का हिस्सा है।",
+  "brainZReportResultProcessed": "{count, plural, =1{{count} माप ब्रेन में प्रोसेस किया गया} one{{count} माप ब्रेन में प्रोसेस किया गया} other{{count} माप ब्रेन में प्रोसेस किए गए}}। आपका दिन अब अलग-अलग क्षेत्रों के पैटर्न का हिस्सा है।",
   "@brainZReportResultProcessed": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainZReportResultRoleTag": "ब्रेन · प्रोसेस किया गया",
@@ -621,10 +641,12 @@
   "brainCycleClear": "साफ़ करें",
   "brainCycleSaving": "सहेजा जा रहा है…",
   "brainCycleSave": "सहेजें",
-  "brainCycleStepperDays": "{value} दिन",
+  "brainCycleStepperDays": "{value, plural, =1{{value}} one{{value}} other{{value}}} दिन",
   "@brainCycleStepperDays": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "int"
+      }
     }
   },
   "brainCycleChange": "बदलें",
@@ -654,10 +676,12 @@
   "saglikDetayStringsProgramPaused": "रुका हुआ",
   "brainCycleEdit": "बदलें",
   "brainCycleLengthRow": "चक्र की अवधि",
-  "brainCycleLengthDaysValue": "{count} दिन",
+  "brainCycleLengthDaysValue": "{count, plural, =1{{count}} one{{count}} other{{count}}} दिन",
   "@brainCycleLengthDaysValue": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainCycleStatusRow": "स्थिति",
@@ -709,17 +733,21 @@
   },
   "brainStreakCurrent": "मौजूदा सिलसिला",
   "brainStreakLongest": "सबसे लंबा",
-  "brainStreakRestart": "फिर शुरू करें — आपका सबसे अच्छा सिलसिला {days} दिन था 💪",
+  "brainStreakRestart": "फिर शुरू करें — आपका सबसे अच्छा सिलसिला {days, plural, =1{{days}} one{{days}} other{{days}}} दिन था 💪",
   "@brainStreakRestart": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "brainStreakOneDay": "1 दिन",
-  "brainStreakDays": "{count} दिन",
+  "brainStreakDays": "{count, plural, =1{{count}} one{{count}} other{{count}}} दिन",
   "@brainStreakDays": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainStreakFreezeActive": "फ़्रीज़ चालू है — आपका सिलसिला सुरक्षित है",
@@ -786,11 +814,13 @@
   "educationHeroThisWeek": "इस सप्ताह",
   "educationHeroStudyLabel": "पढ़ाई की",
   "educationPomodoroAppBar": "शिक्षा · Pomodoro",
-  "educationPomodoroSessionHeadline": "सत्र {session} · {minutes} मिनट बाकी।",
+  "educationPomodoroSessionHeadline": "सत्र {session} · {minutes, plural, =1{{minutes}} one{{minutes}} other{{minutes}}} मिनट बाकी।",
   "@educationPomodoroSessionHeadline": {
     "placeholders": {
       "session": {},
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationPomodoroFocusMode": "एकाग्रता मोड",
@@ -853,10 +883,10 @@
   "saglikStringsSleepDetail": "नींद का विवरण",
   "saglikStringsWeek": "सप्ताह",
   "saglikStringsMonth": "महीना",
-  "saglikStringsSleepAvgLabel": "पिछली {days} रातें · औसत",
+  "saglikStringsSleepAvgLabel": "{days, plural, =1{पिछली {days} रात} one{पिछली {days} रात} other{पिछली {days} रातें}} · औसत",
   "saglikStringsSleepBest": "सबसे अच्छी",
   "saglikStringsSleepShortest": "सबसे छोटी",
-  "saglikStringsSleepChartTitle": "पिछली {days} रातें",
+  "saglikStringsSleepChartTitle": "{days, plural, =1{पिछली {days} रात} one{पिछली {days} रात} other{पिछली {days} रातें}}",
   "saglikStringsSleepTarget7": "लक्ष्य 7 घं",
   "saglikStringsLastNight": "बीती रात",
   "saglikStringsSleepTotal": "सोने का समय",
@@ -866,7 +896,7 @@
   "saglikStringsSleepEfficiency": "दक्षता",
   "saglikStringsSleepEmpty": "अभी कोई नींद का रिकॉर्ड नहीं है। आप चैट में बता सकते हैं।",
   "saglikStringsSleepInsightBelow": "इस अवधि में आपकी औसत नींद लक्ष्य से {pct}% कम है।",
-  "saglikStringsSleepInsightMeets": "{nights} दर्ज रातों का औसत आपके लक्ष्य के बराबर या उससे ऊपर है।",
+  "saglikStringsSleepInsightMeets": "{nights, plural, =1{{nights} दर्ज रात} one{{nights} दर्ज रात} other{{nights} दर्ज रातों का औसत}} आपके लक्ष्य के बराबर या उससे ऊपर है।",
   "saglikStringsHourUnit": "घं",
   "saglikStringsMinUnit": "मिनट",
   "saglikStringsNoData": "अभी कोई डेटा नहीं है।",
@@ -903,10 +933,12 @@
   "educationTrackerDetailNotFound": "माप नहीं मिला।",
   "educationTrackerDetailCurrentProgress": "मौजूदा प्रगति",
   "educationTrackerDetailThisWeek": "इस सप्ताह",
-  "educationTrackerDetailBehindByMinutes": "लक्ष्य से {minutes} मिनट पीछे",
+  "educationTrackerDetailBehindByMinutes": "लक्ष्य से {minutes, plural, =1{{minutes}} one{{minutes}} other{{minutes}}} मिनट पीछे",
   "@educationTrackerDetailBehindByMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationTrackerDetailOnPlan": "योजना के अनुसार",
@@ -1239,7 +1271,7 @@
   "healthStringsAreaTimelineSub": "स्वास्थ्य घटनाओं का क्रम",
   "healthStringsAreaHealthAnalytics": "स्वास्थ्य एनालिटिक्स",
   "healthStringsAreaHealthAnalyticsSub": "रुझान और विस्तृत विश्लेषण",
-  "healthStringsSessionsValue": "{n} सेशन",
+  "healthStringsSessionsValue": "{n, plural, =1{{n}} one{{n}} other{{n}}} सेशन",
   "healthStringsActiveMedsValue": "{n} सक्रिय",
   "healthStringsLoading": "लोड हो रहा है",
   "healthStringsLoadError": "डेटा लोड नहीं हो सका।",
@@ -1281,10 +1313,12 @@
   "healthSparklineSoon": "स्पार्कलाइन (जल्द)",
   "healthTrainingProgramHeader": "प्रशिक्षण कार्यक्रम",
   "healthNoPlan": "कोई योजना नहीं",
-  "healthActiveMinutes": "{minutes} सक्रिय मिनट",
+  "healthActiveMinutes": "{minutes, plural, =1{{minutes}} one{{minutes}} other{{minutes}}} सक्रिय मिनट",
   "@healthActiveMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "healthBodyCompositionHeader": "शरीर की संरचना",
@@ -1351,11 +1385,13 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{total} में से {active} क्षेत्रों में पर्याप्त डेटा है · औसत भरोसे का स्तर {percent}%",
+  "healthHowDataQuality": "{total, plural, =1{{total} में से {active} क्षेत्र में} one{{total} में से {active} क्षेत्र में} other{{total} में से {active} क्षेत्रों में}} पर्याप्त डेटा है · औसत भरोसे का स्तर {percent}%",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "percent": {}
     }
   },
@@ -1438,10 +1474,12 @@
       "hours": {}
     }
   },
-  "homeMetricStreak": "{days} दिनों का सिलसिला",
+  "homeMetricStreak": "{days, plural, =1{{days} दिन का} one{{days} दिन का} other{{days} दिनों का}} सिलसिला",
   "@homeMetricStreak": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "healthStringsTrainingSessions": "हाल के सेशन",
@@ -1480,11 +1518,13 @@
       "minutes": {}
     }
   },
-  "homeMetricTasks": "{completed}/{total} काम",
+  "homeMetricTasks": "{completed}/{total, plural, =1{{total}} one{{total}} other{{total}}} काम",
   "@homeMetricTasks": {
     "placeholders": {
       "completed": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeMetricAlignment": "तालमेल {score}/10",
@@ -1807,10 +1847,12 @@
       "total": {}
     }
   },
-  "miscProgramDurationDays": "{days} दिन",
+  "miscProgramDurationDays": "{days, plural, =1{{days}} one{{days}} other{{days}}} दिन",
   "@miscProgramDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCtaActive": "सक्रिय",
@@ -1836,11 +1878,13 @@
       "name": {}
     }
   },
-  "miscProgramDayDoneWithRoutines": "✓ दिन {day} पूरा हुआ · {count} नई दिनचर्याएँ जोड़ी गईं",
+  "miscProgramDayDoneWithRoutines": "✓ दिन {day} पूरा हुआ · {count, plural, =1{{count} नई दिनचर्या जोड़ी गई} one{{count} नई दिनचर्या जोड़ी गई} other{{count} नई दिनचर्याएँ जोड़ी गईं}}",
   "@miscProgramDayDoneWithRoutines": {
     "placeholders": {
       "day": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscProgramDayDone": "✓ दिन {day} पूरा हुआ",
@@ -1909,10 +1953,12 @@
   "miscProgramTodayDone": "आज पूरा हुआ ✓",
   "miscProgramCompleteToday": "आज का दिन पूरा करें",
   "miscProgramFinishedBadge": "पूरा हुआ",
-  "miscProgramDaysCompleted": "{days} दिन पूरे हुए 🎉",
+  "miscProgramDaysCompleted": "{days, plural, =1{{days} दिन पूरा हुआ} one{{days} दिन पूरा हुआ} other{{days} दिन पूरे हुए}} 🎉",
   "@miscProgramDaysCompleted": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCreateOwnRoutine": "Smart Builder में अपनी दिनचर्या बनाएँ",
@@ -1925,10 +1971,12 @@
   },
   "miscProgramLetterPreparing": "आपका पत्र तैयार हो रहा है…",
   "miscZRaporuTopBarLabel": "जीवन · Z-रिपोर्ट",
-  "miscZRaporuReportCount": "{count} रिपोर्ट",
+  "miscZRaporuReportCount": "{count, plural, =1{{count}} one{{count}} other{{count}}} रिपोर्ट",
   "@miscZRaporuReportCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuTitle": "दैनिक Z-रिपोर्ट",
@@ -1945,10 +1993,12 @@
   "miscZRaporuSubmit": "मेरी रिपोर्ट जमा करें",
   "miscZRaporuExtractedData": "निकाला गया डेटा",
   "miscZRaporuPreviousReports": "पिछली रिपोर्ट",
-  "miscZRaporuDataExtractedCount": "{count} डेटा बिंदु निकाले गए",
+  "miscZRaporuDataExtractedCount": "{count, plural, =1{{count} डेटा बिंदु निकाला गया} one{{count} डेटा बिंदु निकाला गया} other{{count} डेटा बिंदु निकाले गए}}",
   "@miscZRaporuDataExtractedCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuEnterTextOrRecord": "कृपया पाठ दर्ज करें या रिकॉर्ड करें",
@@ -2331,14 +2381,14 @@
   "settingsSyncHeldDialogTitle": "रोके गए रिकॉर्ड",
   "settingsSyncHeldDialogBody": "यह डिवाइस 30 दिन से ज़्यादा ऑफ़लाइन रहा, इसलिए जो रिकॉर्ड अब सर्वर पर नहीं हैं वे अपलोड नहीं हुए — हो सकता है किसी दूसरे डिवाइस ने उन्हें हटा दिया हो। दोबारा सिंक पहले इस डिवाइस पर बैकअप सहेजता है, फिर सर्वर की पूरी स्थिति लोड करता है (सर्वर मान्य है, हटाए गए रिकॉर्ड हटे रहते हैं) और आपके न भेजे गए बदलाव फिर से भेजता है। कहीं और हटाए गए रिकॉर्ड के बदलाव छोड़ दिए जाते हैं।",
   "settingsSyncResyncAction": "दोबारा सिंक करें",
-  "settingsSyncResyncDone": "दोबारा सिंक पूरा: {requeued} बदलाव फिर भेजे गए, {discarded} छोड़े गए क्योंकि रिकॉर्ड कहीं और हटाया गया था। बैकअप इस डिवाइस पर रहता है।",
+  "settingsSyncResyncDone": "दोबारा सिंक पूरा: {requeued, plural, =1{{requeued} बदलाव फिर भेजा गया} one{{requeued} बदलाव फिर भेजा गया} other{{requeued} बदलाव फिर भेजे गए}}, {discarded, plural, =1{{discarded} छोड़ा गया} one{{discarded} छोड़ा गया} other{{discarded} छोड़े गए}} क्योंकि रिकॉर्ड कहीं और हटाया गया था। बैकअप इस डिवाइस पर रहता है।",
   "syncBackupsTitle": "सिंक बैकअप",
   "syncBackupsIntro": "हर दोबारा सिंक से पहले न भेजे गए बदलाव और रोके गए रिकॉर्ड इस डिवाइस पर सहेजे जाते हैं। बहाली उन्हें वापस लिखती और फिर से भेजती है; बैकअप बना रहता है।",
   "syncBackupsEmpty": "अभी कोई बैकअप नहीं है। पहली बार दोबारा सिंक करने पर यहाँ दिखेगा।",
-  "syncBackupsRunTitle": "{when} · {count} रिकॉर्ड",
+  "syncBackupsRunTitle": "{when} · {count, plural, =1{{count}} one{{count}} other{{count}}} रिकॉर्ड",
   "syncBackupsMore": "+{count} और",
   "syncBackupsRestoreAction": "बहाल करें",
-  "syncBackupsRestored": "{restored} रिकॉर्ड बहाल, {skipped} छोड़े गए (हमेशा के लिए हटाए गए या माप नहीं मिला)।",
+  "syncBackupsRestored": "{restored, plural, =1{{restored}} one{{restored}} other{{restored}}} रिकॉर्ड बहाल, {skipped, plural, =1{{skipped} छोड़ा गया (हमेशा के लिए हटाया गया या माप नहीं मिला)} one{{skipped} छोड़ा गया (हमेशा के लिए हटाया गया या माप नहीं मिला)} other{{skipped} छोड़े गए (हमेशा के लिए हटाए गए या माप नहीं मिला)}}।",
   "syncBackupsConfirmBody": "बहाली इन रिकॉर्ड के मौजूदा संस्करण को इस डिवाइस पर और सिंक के बाद आपके दूसरे डिवाइस पर बदल देगी। जारी रखें?",
   "settingsSyncBackupsRowTitle": "सिंक बैकअप",
   "settingsSyncBackupsRowSub": "दोबारा सिंक से पहले सहेजे गए रिकॉर्ड",
@@ -2421,10 +2471,12 @@
   "settingsDomainCalendar": "कैलेंडर",
   "settingsDomainEducation": "शिक्षा",
   "settingsMemoryHero": "AI को क्या याद रहता है।",
-  "settingsMemoryFactsCount": "{count} बातें सहेजी गईं",
+  "settingsMemoryFactsCount": "{count, plural, =1{{count} बात सहेजी गई} one{{count} बात सहेजी गई} other{{count} बातें सहेजी गईं}}",
   "@settingsMemoryFactsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsMemoryComposerHint": "नई बात जोड़ें...",
@@ -2487,11 +2539,11 @@
   "mentorAskHelper": "जवाब सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से, नीचे स्रोत के साथ। ऑफ़लाइन चलता है।",
   "mentorAskHint": "जैसे: मेरी नींद कैसी चल रही है?",
   "mentorAskButton": "पूछें",
-  "mentorAnswerMetric": "{label}: पिछले 7 दिनों में औसत {recent} ({recentDays} दिन), उससे पहले के 30 दिनों में {baseline} ({baselineDays} दिन)।",
-  "mentorAnswerMetricRecentOnly": "{label}: पिछले 7 दिनों में औसत {recent} ({recentDays} दिन); तुलना के लिए पहले का डेटा नहीं।",
-  "mentorAnswerMetricBaselineOnly": "{label}: पिछले 7 दिनों में कोई रिकॉर्ड नहीं; उससे पहले के 30 दिनों में औसत {baseline} ({baselineDays} दिन)।",
+  "mentorAnswerMetric": "{label}: पिछले 7 दिनों में औसत {recent} ({recentDays, plural, =1{{recentDays}} one{{recentDays}} other{{recentDays}}} दिन), उससे पहले के 30 दिनों में {baseline} ({baselineDays, plural, =1{{baselineDays}} one{{baselineDays}} other{{baselineDays}}} दिन)।",
+  "mentorAnswerMetricRecentOnly": "{label}: पिछले 7 दिनों में औसत {recent} ({recentDays, plural, =1{{recentDays}} one{{recentDays}} other{{recentDays}}} दिन); तुलना के लिए पहले का डेटा नहीं।",
+  "mentorAnswerMetricBaselineOnly": "{label}: पिछले 7 दिनों में कोई रिकॉर्ड नहीं; उससे पहले के 30 दिनों में औसत {baseline} ({baselineDays, plural, =1{{baselineDays}} one{{baselineDays}} other{{baselineDays}}} दिन)।",
   "mentorAnswerMetricStale": "{label}: पिछले 37 दिनों में कोई रिकॉर्ड नहीं।",
-  "mentorAnswerSource": "स्रोत: आपके {days} दिनों के रिकॉर्ड। पैटर्न कारण नहीं है।",
+  "mentorAnswerSource": "स्रोत: आपके {days, plural, =1{{days} दिन के} one{{days} दिन के} other{{days} दिनों के}} रिकॉर्ड। पैटर्न कारण नहीं है।",
   "mentorAnswerNotUnderstood": "यह सवाल आपके रिकॉर्ड से नहीं जुड़ पाया। आपके रिकॉर्ड इनमें हैं: {list}।",
   "mentorAnswerNoRecords": "जवाब देने के लिए अभी कोई रिकॉर्ड नहीं।",
   "peopleSuggestLabel": "व्यक्ति कार्ड से जोड़ें (वैकल्पिक)",
@@ -2572,10 +2624,12 @@
   "todayGreetingAfternoon": "शुभ दोपहर",
   "todayGreetingEvening": "शुभ संध्या",
   "todayGreetingNight": "शुभ रात्रि",
-  "todayStreakDays": "{days} दिन",
+  "todayStreakDays": "{days, plural, =1{{days}} one{{days}} other{{days}}} दिन",
   "@todayStreakDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "todaySectionQuickAdd": "तुरंत जोड़ें",
@@ -2617,7 +2671,7 @@
   "todayWeekdayShortSun": "रवि",
   "todayTabToday": "आज",
   "todayTabAreas": "खोजें",
-  "discoverAreaCount": "{count} क्षेत्र",
+  "discoverAreaCount": "{count, plural, =1{{count}} one{{count}} other{{count}}} क्षेत्र",
   "discoverAskInChat": "चैट में पूछें",
   "discoverNotMedical": "यह चिकित्सीय सलाह नहीं है।",
   "discoverNotInvestment": "यह निवेश सलाह नहीं है।",
@@ -2722,11 +2776,13 @@
   "todaySaveButtonAlt": "सहेजें",
   "todayWorkoutTitle": "व्यायाम",
   "todayWorkoutRestDay": "आराम का दिन — कोई व्यायाम नहीं।",
-  "todayWorkoutSetsCompleted": "{done}/{total} सेट पूरे हुए",
+  "todayWorkoutSetsCompleted": "{done}/{total, plural, =1{{total} सेट पूरा हुआ} one{{total} सेट पूरा हुआ} other{{total} सेट पूरे हुए}}",
   "@todayWorkoutSetsCompleted": {
     "placeholders": {
       "done": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "todayWorkoutSetLabel": "सेट {number}",
@@ -2735,10 +2791,12 @@
       "number": {}
     }
   },
-  "todayWorkoutRepsLabel": "{count} बार",
+  "todayWorkoutRepsLabel": "{count, plural, =1{{count}} one{{count}} other{{count}}} बार",
   "@todayWorkoutRepsLabel": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "todayStretchTitle": "स्ट्रेचिंग और गतिशीलता",
@@ -2796,10 +2854,12 @@
       "total": {}
     }
   },
-  "lifeQpWeeksLeft": "{weeks} सप्ताह बाकी",
+  "lifeQpWeeksLeft": "{weeks, plural, =1{{weeks}} one{{weeks}} other{{weeks}}} सप्ताह बाकी",
   "@lifeQpWeeksLeft": {
     "placeholders": {
-      "weeks": {}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "lifeQpPriority": "प्राथमिकता {priority}",
@@ -2835,10 +2895,12 @@
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "{years} वर्ष में · 4% सुरक्षित निकासी दर",
+  "lifeFreedomYearsSwr": "{years, plural, =1{{years}} one{{years}} other{{years}}} वर्ष में · 4% सुरक्षित निकासी दर",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
-      "years": {}
+      "years": {
+        "type": "int"
+      }
     }
   },
   "lifeMeditationProgramStarted": "{title} कार्यक्रम शुरू हुआ",
@@ -2853,10 +2915,12 @@
       "title": {}
     }
   },
-  "lifeVisionReadQuote": "“आपने इसे दिसंबर 2025 में लिखा और पिछले 4 महीनों में 3 बार पढ़ा। {count} अनुच्छेद अभी भी नहीं बदले हैं।”",
+  "lifeVisionReadQuote": "“आपने इसे दिसंबर 2025 में लिखा और पिछले 4 महीनों में 3 बार पढ़ा। {count, plural, =1{{count} अनुच्छेद अभी भी नहीं बदला है} one{{count} अनुच्छेद अभी भी नहीं बदला है} other{{count} अनुच्छेद अभी भी नहीं बदले हैं}}।”",
   "@lifeVisionReadQuote": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "lifeCenterTodayEntries": "आज की प्रविष्टियाँ ({count})",
@@ -2865,18 +2929,22 @@
       "count": {}
     }
   },
-  "logEditValueUnitRecords": "{value} {unit} • {count} रिकॉर्ड",
+  "logEditValueUnitRecords": "{value} {unit} • {count, plural, =1{{count}} one{{count}} other{{count}}} रिकॉर्ड",
   "@logEditValueUnitRecords": {
     "placeholders": {
       "value": {},
       "unit": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "logEditRecordsCount": "{count} रिकॉर्ड",
+  "logEditRecordsCount": "{count, plural, =1{{count}} one{{count}} other{{count}}} रिकॉर्ड",
   "@logEditRecordsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "logEditValueLabel": "मान: {value} {unit}",
@@ -2886,32 +2954,40 @@
       "unit": {}
     }
   },
-  "onboardingItemsCount": "{count} मदें",
+  "onboardingItemsCount": "{count, plural, =1{{count} मद} one{{count} मद} other{{count} मदें}}",
   "@onboardingItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "programsDurationDays": "{days} दिन",
+  "programsDurationDays": "{days, plural, =1{{days}} one{{days}} other{{days}}} दिन",
   "@programsDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
-  "programsGraduationSummary": "आपकी “{programName}” यात्रा पूरी हुई। आपने {completed}/{total} दिन पूरे किए ({consistency}% निरंतरता){missedSuffix}।",
+  "programsGraduationSummary": "आपकी “{programName}” यात्रा पूरी हुई। आपने {completed}/{total, plural, =1{{total} दिन पूरा किया} one{{total} दिन पूरा किया} other{{total} दिन पूरे किए}} ({consistency}% निरंतरता){missedSuffix}।",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
       "completed": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "consistency": {},
       "missedSuffix": {}
     }
   },
-  "programsGraduationMissedSuffix": " · {missedDays} दिन छूटे",
+  "programsGraduationMissedSuffix": " · {missedDays, plural, =1{{missedDays} दिन छूटा} one{{missedDays} दिन छूटा} other{{missedDays} दिन छूटे}}",
   "@programsGraduationMissedSuffix": {
     "placeholders": {
-      "missedDays": {}
+      "missedDays": {
+        "type": "int"
+      }
     }
   },
   "programsWeeklyLetterHigh": "सप्ताह {week} पूरा हो गया और आपने लगभग हर दिन पूरा किया ({days}/7)। आप “{program}” की लय में ढल रहे हैं — याद रखें कि यह पहले कितना मुश्किल लगता था। पिछले सप्ताह यह दूर लग सकता था; अब यह आदत बन रहा है। यह रफ़्तार बहुत अच्छी है।",
@@ -2948,17 +3024,21 @@
       "time": {}
     }
   },
-  "routinesInsightTopRoutine": "{name} · पिछले 30 दिनों में {count} बार",
+  "routinesInsightTopRoutine": "{name} · पिछले 30 दिनों में {count, plural, =1{{count}} one{{count}} other{{count}}} बार",
   "@routinesInsightTopRoutine": {
     "placeholders": {
       "name": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "routinesHealthSyncCompleted": "✓ स्वास्थ्य डेटा से {count} दिनचर्याएँ पूरी हुईं।",
+  "routinesHealthSyncCompleted": "✓ स्वास्थ्य डेटा से {count, plural, =1{{count} दिनचर्या पूरी हुई} one{{count} दिनचर्या पूरी हुई} other{{count} दिनचर्याएँ पूरी हुईं}}।",
   "@routinesHealthSyncCompleted": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "routinesCompletedToday": "✓ आज के लिए “{name}” पूरी हुई",
@@ -2967,10 +3047,12 @@
       "name": {}
     }
   },
-  "routinesCountRegistered": "{total} दिनचर्याएँ सहेजी गईं",
+  "routinesCountRegistered": "{total, plural, =1{{total} दिनचर्या सहेजी गई} one{{total} दिनचर्या सहेजी गई} other{{total} दिनचर्याएँ सहेजी गईं}}",
   "@routinesCountRegistered": {
     "placeholders": {
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "routinesCountFromTemplate": "{base} · टेम्पलेट से या शुरुआत से",
@@ -3024,22 +3106,28 @@
       "target": {}
     }
   },
-  "templatesExpertDesignsTagline": "{count} विशेषज्ञ डिज़ाइन · चुनें → अपने अनुसार बदलें → इस्तेमाल करें",
+  "templatesExpertDesignsTagline": "{count, plural, =1{{count}} one{{count}} other{{count}}} विशेषज्ञ डिज़ाइन · चुनें → अपने अनुसार बदलें → इस्तेमाल करें",
   "@templatesExpertDesignsTagline": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesCount": "{count} टेम्पलेट",
+  "templatesCount": "{count, plural, =1{{count}} one{{count}} other{{count}}} टेम्पलेट",
   "@templatesCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesStepsCount": "{count} चरण",
+  "templatesStepsCount": "{count, plural, =1{{count}} one{{count}} other{{count}}} चरण",
   "@templatesStepsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesDomainTitle": "{domain} · टेम्पलेट",
@@ -3048,10 +3136,12 @@
       "domain": {}
     }
   },
-  "templatesItemsCount": "{count} मदें",
+  "templatesItemsCount": "{count, plural, =1{{count} मद} one{{count} मद} other{{count} मदें}}",
   "@templatesItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesCustomizeSoon": "“{title}” को मनमुताबिक बदलना जल्द उपलब्ध होगा",
@@ -3653,11 +3743,11 @@
   "healthConnectAppleReadAccessHint": "पढ़ने की पहुँच Apple Health में सँभालें। LifeOS यह नहीं जाँच सकता कि आपने किन डेटा प्रकारों की अनुमति दी है।",
   "healthConnectSyncNow": "अभी सिंक करें",
   "healthConnectSyncing": "सिंक हो रहा है…",
-  "healthConnectStepsToday": "आज {steps} कदम",
+  "healthConnectStepsToday": "आज {steps, plural, =1{{steps}} one{{steps}} other{{steps}}} कदम",
   "@healthConnectStepsToday": {
     "placeholders": {
       "steps": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3704,11 +3794,11 @@
     }
   },
   "chronicEmptyMeasurements": "अभी कोई माप दर्ज नहीं है। जोड़ने के लिए टैप करें।",
-  "chronicBloodworkSummary": "{count} पैनल दर्ज · आखिरी: {date}",
+  "chronicBloodworkSummary": "{count, plural, =1{{count}} one{{count}} other{{count}}} पैनल दर्ज · आखिरी: {date}",
   "@chronicBloodworkSummary": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       },
       "date": {
         "type": "String"
@@ -3766,7 +3856,7 @@
   "healthTrainingTypeHiit": "HIIT",
   "healthTrainingTypeMobility": "गतिशीलता",
   "healthTrainingTypeOther": "अन्य",
-  "healthTrainingSessionsCount": "{count} सत्र · {minutes} मिनट",
+  "healthTrainingSessionsCount": "{count, plural, =1{{count}} one{{count}} other{{count}}} सत्र · {minutes} मिनट",
   "@healthTrainingSessionsCount": {
     "placeholders": {
       "count": {
@@ -3813,7 +3903,7 @@
   "weeklyMetricFocus": "एकाग्रता का समय",
   "monthlySummarySection": "महीने का सारांश",
   "weeklyMetricHabits": "आदतें",
-  "weeklyValueCompletions": "{count} बार पूरा किया",
+  "weeklyValueCompletions": "{count, plural, =1{{count}} one{{count}} other{{count}}} बार पूरा किया",
   "@weeklyValueCompletions": {
     "placeholders": {
       "count": {
@@ -4101,7 +4191,7 @@
   "quickAddEmptyMessage": "तुरंत जोड़ें इस्तेमाल करने के लिए श्रेणियाँ पिन करें।",
   "quickAddAddAllFilled": "सभी भरी हुई प्रविष्टियाँ जोड़ें",
   "quickAddNothingToAdd": "जोड़ने के लिए कुछ नहीं है",
-  "quickAddAddedEntries": "{count} प्रविष्टियाँ जोड़ी गईं",
+  "quickAddAddedEntries": "{count, plural, =1{{count} प्रविष्टि जोड़ी गई} one{{count} प्रविष्टि जोड़ी गई} other{{count} प्रविष्टियाँ जोड़ी गईं}}",
   "@quickAddAddedEntries": {
     "placeholders": {
       "count": {
@@ -4166,7 +4256,7 @@
   "healthNutritionCarbsG": "कार्बोहाइड्रेट (g)",
   "healthNutritionFatsG": "वसा (g)",
   "healthNutritionMealsPerDay": "रोज़ के भोजन",
-  "healthNutritionMealsCount": "{count} भोजन",
+  "healthNutritionMealsCount": "{count, plural, =1{{count}} one{{count}} other{{count}}} भोजन",
   "@healthNutritionMealsCount": {
     "placeholders": {
       "count": {
@@ -4286,7 +4376,7 @@
     }
   },
   "healthStressDailyLogTitle": "रोज़ का तनाव रिकॉर्ड",
-  "healthStressDailySummary": "इस सप्ताह: {count} प्रविष्टियाँ, {average}",
+  "healthStressDailySummary": "इस सप्ताह: {count, plural, =1{{count} प्रविष्टि} one{{count} प्रविष्टि} other{{count} प्रविष्टियाँ}}, {average}",
   "@healthStressDailySummary": {
     "placeholders": {
       "count": {
@@ -4300,7 +4390,7 @@
   "healthStressDailyHint": "रोज़ का त्वरित इनपुट (0–10)। PSS-10 उपलब्ध न होने पर इस्तेमाल होता है।",
   "healthStressLogToday": "आज का तनाव दर्ज करें",
   "healthStressBreathworkTitle": "श्वसन अभ्यास और ध्यान",
-  "healthStressBreathworkSessions": "इस सप्ताह {count} सत्र",
+  "healthStressBreathworkSessions": "इस सप्ताह {count, plural, =1{{count}} one{{count}} other{{count}}} सत्र",
   "@healthStressBreathworkSessions": {
     "placeholders": {
       "count": {
@@ -4312,7 +4402,7 @@
   "healthStressMoodTitle": "मनोदशा और संज्ञान",
   "healthStressMoodEmpty": "इस अवधि में मनोदशा की कोई प्रविष्टि नहीं है। आज स्क्रीन से अपनी मनोदशा दर्ज करें।",
   "healthStressMoodSummaryTitle": "मनोदशा का सारांश",
-  "healthStressMoodCount": "इस अवधि में मनोदशा की {count} प्रविष्टियाँ",
+  "healthStressMoodCount": "इस अवधि में मनोदशा की {count, plural, =1{{count} प्रविष्टि} one{{count} प्रविष्टि} other{{count} प्रविष्टियाँ}}",
   "@healthStressMoodCount": {
     "placeholders": {
       "count": {
@@ -4517,7 +4607,7 @@
     }
   },
   "archiveDeleteOneBody": "यह कार्रवाई वापस नहीं ली जा सकती। यह माप, इसकी प्रविष्टियाँ और योजनाएँ मिटा दी जाएँगी। क्लाउड से मिटाने के लिए कनेक्शन चाहिए और पुष्टि होने तक यह लंबित रहेगा।",
-  "archiveDeleteManyTitle": "{count} श्रेणियाँ स्थायी रूप से मिटाएँ?",
+  "archiveDeleteManyTitle": "{count, plural, =1{{count} श्रेणी} one{{count} श्रेणी} other{{count} श्रेणियाँ}} स्थायी रूप से मिटाएँ?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
       "count": {
@@ -4532,7 +4622,7 @@
   "archiveSelectionChanged": "संग्रह बदल गया है। अपना चयन जाँचकर फिर कोशिश करें।",
   "archiveSnackRestored": "बहाल किया गया",
   "archiveSnackDeleted": "स्थायी रूप से मिटाया गया",
-  "archiveSnackDeletedMany": "{count} श्रेणियाँ स्थायी रूप से मिटाई गईं",
+  "archiveSnackDeletedMany": "{count, plural, =1{{count} श्रेणी स्थायी रूप से मिटाई गई} one{{count} श्रेणी स्थायी रूप से मिटाई गई} other{{count} श्रेणियाँ स्थायी रूप से मिटाई गईं}}",
   "@archiveSnackDeletedMany": {
     "placeholders": {
       "count": {
@@ -4542,7 +4632,7 @@
   },
   "archiveDateToday": "आज",
   "archiveDateYesterday": "कल",
-  "archiveDateDaysAgo": "{count} दिन पहले",
+  "archiveDateDaysAgo": "{count, plural, =1{{count}} one{{count}} other{{count}}} दिन पहले",
   "@archiveDateDaysAgo": {
     "placeholders": {
       "count": {
@@ -4581,7 +4671,7 @@
   "exportFieldCategory": "श्रेणी",
   "exportIncludeArchived": "संग्रहीत श्रेणियाँ शामिल करें",
   "exportRangeCustom": "मनमुताबिक",
-  "exportPreviewWillExport": "निर्यात होगा: {count} प्रविष्टियाँ",
+  "exportPreviewWillExport": "निर्यात होगा: {count, plural, =1{{count} प्रविष्टि} one{{count} प्रविष्टि} other{{count} प्रविष्टियाँ}}",
   "@exportPreviewWillExport": {
     "placeholders": {
       "count": {
@@ -4755,7 +4845,7 @@
       }
     }
   },
-  "templatesMetaMarkerCount": "{count} मार्कर",
+  "templatesMetaMarkerCount": "{count, plural, =1{{count}} one{{count}} other{{count}}} मार्कर",
   "@templatesMetaMarkerCount": {
     "placeholders": {
       "count": {
@@ -4771,7 +4861,7 @@
       }
     }
   },
-  "templatesMetaHours": "{hours} घंटे",
+  "templatesMetaHours": "{hours, plural, =1{{hours} घंटा} one{{hours} घंटा} other{{hours} घंटे}}",
   "@templatesMetaHours": {
     "placeholders": {
       "hours": {
@@ -4779,7 +4869,7 @@
       }
     }
   },
-  "templatesMetaWeeks": "{weeks} सप्ताह",
+  "templatesMetaWeeks": "{weeks, plural, =1{{weeks}} one{{weeks}} other{{weeks}}} सप्ताह",
   "@templatesMetaWeeks": {
     "placeholders": {
       "weeks": {
@@ -4787,7 +4877,7 @@
       }
     }
   },
-  "templatesMetaDaysPerWeek": "{days} दिन / सप्ताह",
+  "templatesMetaDaysPerWeek": "{days, plural, =1{{days}} one{{days}} other{{days}}} दिन / सप्ताह",
   "@templatesMetaDaysPerWeek": {
     "placeholders": {
       "days": {
@@ -4899,7 +4989,7 @@
   "financeGoalsEmptyTitle": "आपने अभी कोई लक्ष्य नहीं जोड़ा है।",
   "financeGoalsEmptyBody": "बचत का लक्ष्य तय करें; हम आपकी प्रगति और पूरा होने के अनुमानित समय को ट्रैक करेंगे।",
   "financeGoalsAddButton": "लक्ष्य जोड़ें",
-  "financeGoalsActiveAverage": "{count} सक्रिय लक्ष्य · औसत",
+  "financeGoalsActiveAverage": "{count, plural, =1{{count}} one{{count}} other{{count}}} सक्रिय लक्ष्य · औसत",
   "@financeGoalsActiveAverage": {
     "placeholders": {
       "count": {
@@ -4908,7 +4998,7 @@
     }
   },
   "financeGoalsEtaCompleted": "पूरा किया गया",
-  "financeGoalsEtaMonths": "~{months} महीने · {amount}/महीना",
+  "financeGoalsEtaMonths": "~{months, plural, =1{{months} महीना} one{{months} महीना} other{{months} महीने}} · {amount}/महीना",
   "@financeGoalsEtaMonths": {
     "placeholders": {
       "months": {
@@ -4929,7 +5019,7 @@
   "financeSubsEmptyTitle": "आपने अभी कोई सदस्यता नहीं जोड़ी है।",
   "financeSubsEmptyBody": "अपनी सक्रिय सदस्यताएँ जोड़ें; उनकी कुल मासिक लागत एक जगह देखें।",
   "financeSubsAddSubscriptionButton": "सदस्यता जोड़ें",
-  "financeSubsActiveCount": "{count} सक्रिय सदस्यताएँ",
+  "financeSubsActiveCount": "{count, plural, =1{{count} सक्रिय सदस्यता} one{{count} सक्रिय सदस्यता} other{{count} सक्रिय सदस्यताएँ}}",
   "@financeSubsActiveCount": {
     "placeholders": {
       "count": {
@@ -4964,7 +5054,7 @@
   "aiJournalStatusApplying": "लागू किया जा रहा है…",
   "aiJournalStatusCancelled": "रद्द किया गया।",
   "aiJournalNothingApplied": "कुछ भी सहेजा नहीं जा सका — आपका लिखा हुआ अभी यहीं है। फिर कोशिश करें या खुद दर्ज करें।",
-  "aiJournalStatusApplied": "{count} कार्रवाइयाँ लागू की गईं",
+  "aiJournalStatusApplied": "{count, plural, =1{{count} कार्रवाई लागू की गई} one{{count} कार्रवाई लागू की गई} other{{count} कार्रवाइयाँ लागू की गईं}}",
   "@aiJournalStatusApplied": {
     "placeholders": {
       "count": {
@@ -5175,7 +5265,7 @@
   "brainCyclePhaseOvulation": "अंडोत्सर्जन",
   "brainCyclePhaseLuteal": "ल्यूटियल",
   "onboardingRecoAddFailed": "जोड़ा नहीं जा सका। कृपया फिर कोशिश करें।",
-  "onboardingRecoAddedWithProgram": "✓ {count} दिनचर्याएँ + 1 कार्यक्रम जोड़ा गया",
+  "onboardingRecoAddedWithProgram": "✓ {count, plural, =1{{count} दिनचर्या} one{{count} दिनचर्या} other{{count} दिनचर्याएँ}} + 1 कार्यक्रम जोड़ा गया",
   "@onboardingRecoAddedWithProgram": {
     "placeholders": {
       "count": {
@@ -5183,7 +5273,7 @@
       }
     }
   },
-  "onboardingRecoAddedRoutinesOnly": "✓ {count} दिनचर्याएँ जोड़ी गईं",
+  "onboardingRecoAddedRoutinesOnly": "✓ {count, plural, =1{{count} दिनचर्या जोड़ी गई} one{{count} दिनचर्या जोड़ी गई} other{{count} दिनचर्याएँ जोड़ी गईं}}",
   "@onboardingRecoAddedRoutinesOnly": {
     "placeholders": {
       "count": {
@@ -5719,7 +5809,7 @@
     }
   },
   "importPreviewButton": "प्रीव्यू",
-  "importPreviewCounts": "{read} पंक्तियाँ पढ़ीं · {errors} त्रुटियाँ",
+  "importPreviewCounts": "{read, plural, =1{{read} पंक्ति पढ़ी} one{{read} पंक्ति पढ़ी} other{{read} पंक्तियाँ पढ़ीं}} · {errors, plural, =1{{errors} त्रुटि} one{{errors} त्रुटि} other{{errors} त्रुटियाँ}}",
   "@importPreviewCounts": {
     "placeholders": {
       "read": {
@@ -5787,7 +5877,7 @@
   "importDecisionNoTarget": "कोई लक्ष्य नहीं",
   "importApplyCta": "आयात करें",
   "importResultTitle": "आयात पूरा हुआ",
-  "importResultSummary": "{written} लिखीं · {duplicates} दोहराई गई पंक्तियाँ छोड़ीं · {noTarget} बिना लक्ष्य की पंक्तियाँ छोड़ीं",
+  "importResultSummary": "{written, plural, =1{{written} लिखी} one{{written} लिखी} other{{written} लिखीं}} · {duplicates, plural, =1{{duplicates} दोहराई गई पंक्ति छोड़ी} one{{duplicates} दोहराई गई पंक्ति छोड़ी} other{{duplicates} दोहराई गई पंक्तियाँ छोड़ीं}} · {noTarget, plural, =1{{noTarget} बिना लक्ष्य की पंक्ति छोड़ी} one{{noTarget} बिना लक्ष्य की पंक्ति छोड़ी} other{{noTarget} बिना लक्ष्य की पंक्तियाँ छोड़ीं}}",
   "@importResultSummary": {
     "placeholders": {
       "written": {
@@ -6076,7 +6166,7 @@
   "mcpCategoriesLabel": "श्रेणियाँ",
   "mcpCategoryOffHint": "मार्गदर्शक की मेमोरी में बंद",
   "mcpDurationLabel": "अवधि",
-  "mcpDurationDays": "{days} दिन",
+  "mcpDurationDays": "{days, plural, =1{{days}} one{{days}} other{{days}}} दिन",
   "mcpCreate": "कनेक्शन बनाएँ",
   "mcpNoCategory": "कम से कम एक श्रेणी चुनें।",
   "mcpTokenOnceTitle": "अपना टोकन अभी कॉपी करें",
@@ -6091,7 +6181,7 @@
   "mcpRevoke": "रद्द करें",
   "mcpAccessLog": "एक्सेस लॉग",
   "mcpAccessLogEmpty": "अभी कोई एक्सेस नहीं।",
-  "mcpAccessEntry": "{tool} · {category} · {count} आइटम",
+  "mcpAccessEntry": "{tool} · {category} · {count, plural, =1{{count}} one{{count}} other{{count}}} आइटम",
   "mcpUnavailable": "कनेक्शन सर्वर अभी तैयार नहीं है।",
   "mcpApproveTitle": "पहुँच का अनुरोध",
   "mcpApproveWho": "{client} आपके रिकॉर्ड का सारांश पढ़ना चाहता है। जवाब {host} पर जाता है।",
@@ -6144,7 +6234,7 @@
   "dataPlaceSpeechService": "फ़ोन की स्पीच पहचान सेवा, जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है",
   "dataPlaceAiProviderUnnamed": "ऑनलाइन AI प्रदाता, हर भेजने से पहले नाम बताया जाता है",
   "mcpConsentNeeded": "बाहरी AI एक्सेस बंद है, इसलिए कुछ नहीं भेजा गया। पहले अनुमतियों में इसे चालू करें।",
-  "aiShareHistoryNote": "इस चैट के पिछले {count} संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।",
+  "aiShareHistoryNote": "{count, plural, =1{इस चैट का पिछला संदेश (आपका सवाल या AI का जवाब) भी संदर्भ के रूप में भेजा जाता है। LifeOS इसे अपने सर्वर पर नहीं रखता।} other{इस चैट के पिछले {count} संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।}}",
   "aiAnswerConversationOnly": "केवल इस चैट पर आधारित। आपके सहेजे गए रिकॉर्ड साझा नहीं किए गए।",
   "brainChatNew": "नई चैट",
   "brainChatDeviceOnly": "यह चैट केवल इस डिवाइस की मेमोरी में रहती है। इसे न सहेजा जाता है, न सिंक किया जाता है।",
@@ -6220,7 +6310,7 @@
   "nehirAxisFuture": "आगामी",
   "nehirAxisDayEnd": "दिन का अंत",
   "nehirAxisTimed": "समय सहित",
-  "nehirTomorrowRows": "कल · {n} आइटम",
+  "nehirTomorrowRows": "कल · {n, plural, =1{{n}} one{{n}} other{{n}}} आइटम",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -6377,13 +6467,13 @@
   "lifeStringsTasksName": "दैनिक कार्य",
   "lifeStringsWaterName": "पानी",
   "lifeStringsCaloriesIn": "ली गई कैलोरी",
-  "lifeStringsTasksValue": "{done} / {total} कार्य",
+  "lifeStringsTasksValue": "{done} / {total, plural, =1{{total}} one{{total}} other{{total}}} कार्य",
   "lifeStringsRoutines": "दिनचर्या",
   "lifeStringsRoutinesDone": "{done} / {total} पूरी",
   "lifeStringsRoutinesEmpty": "अभी कोई दिनचर्या नहीं।",
   "lifeStringsTasksTitle": "आज के कार्य",
   "lifeStringsDiscover": "एक्सप्लोर करें",
-  "lifeStringsAreaCount": "{n} क्षेत्र",
+  "lifeStringsAreaCount": "{n, plural, =1{{n}} one{{n}} other{{n}}} क्षेत्र",
   "lifeStringsInsights": "विश्लेषण",
   "lifeStringsPatternsTag": "पैटर्न",
   "lifeStringsInsightTag": "विश्लेषण",
@@ -6426,7 +6516,7 @@
   "benStringsLogsEntriesSection": "प्रविष्टियां",
   "yasamStringsGratitudeScreenTitle": "कृतज्ञता डायरी",
   "yasamStringsGratitudeWeekLabel": "पिछले 7 दिन",
-  "yasamStringsGratitudeNoteCount": "{n} नोट्स",
+  "yasamStringsGratitudeNoteCount": "{n, plural, =1{{n} नोट} one{{n} नोट} other{{n} नोट्स}}",
   "yasamStringsGratitudeYesterday": "कल",
   "yasamStringsGratitudeEmpty": "अभी कोई कृतज्ञता नोट नहीं है।",
   "yasamStringsMeditationScreenTitle": "ध्यान",
@@ -6515,8 +6605,8 @@
   "chatHintAiOff": "अभी लिखें; बाद में प्रोसेस होगा",
   "chatAiOffTitle": "अभी एआई बंद है",
   "chatAiOffBody": "आपने जो लिखा, उसे मैंने नोट के रूप में सहेज लिया है। एआई चालू होने पर मैं उसे रिकॉर्ड में बदलकर आपकी मंज़ूरी माँगूँगा।",
-  "chatPending": "{n} नोट लंबित",
-  "chatPendingReady": "एआई चालू है। क्या मैं आपके {n} लंबित नोट को रिकॉर्ड में बदल दूँ?",
+  "chatPending": "{n, plural, =1{{n}} one{{n}} other{{n}}} नोट लंबित",
+  "chatPendingReady": "एआई चालू है। क्या मैं आपके {n, plural, =1{{n}} one{{n}} other{{n}}} लंबित नोट को रिकॉर्ड में बदल दूँ?",
   "chatProcessNow": "अभी प्रोसेस करें",
   "chatAdd": "जोड़ें",
   "chatPhoto": "फ़ोटो",
@@ -6533,10 +6623,10 @@
   "chatVoiceStart": "बोलकर लिखें",
   "chatVoiceStop": "सुनना बंद करें",
   "chatSend": "भेजें",
-  "chatCandidates": "मुझे {n} रिकॉर्ड मिले। आपकी मंज़ूरी मिलते ही मैं उन्हें सहेज दूँगा:",
+  "chatCandidates": "{n, plural, =1{मुझे {n} रिकॉर्ड मिला। आपकी मंज़ूरी मिलते ही मैं उसे सहेज दूँगा} one{मुझे {n} रिकॉर्ड मिला। आपकी मंज़ूरी मिलते ही मैं उसे सहेज दूँगा} other{मुझे {n} रिकॉर्ड मिले। आपकी मंज़ूरी मिलते ही मैं उन्हें सहेज दूँगा}}:",
   "chatApprove": "मंज़ूर करें",
   "chatFix": "बदलें",
-  "chatApplied": "{n} रिकॉर्ड सहेजे गए।",
+  "chatApplied": "{n, plural, =1{{n} रिकॉर्ड सहेजा गया} one{{n} रिकॉर्ड सहेजा गया} other{{n} रिकॉर्ड सहेजे गए}}।",
   "chatNothingApplied": "कुछ भी सहेजा नहीं जा सका। आपका टेक्स्ट बना हुआ है; दोबारा कोशिश कर सकते हैं।",
   "chatFixHint": "संदेश बदलकर दोबारा भेजें।",
   "chatFixKeptPending": "बॉक्स में टेक्स्ट है; आपका लंबित नोट बना रहेगा।",
@@ -6577,7 +6667,7 @@
   "chatMedRow": "{kind} योजना: {name} · {dose} · {freq}{timing} · शुरुआत: आज",
   "chatMedExists": "{name} आपकी योजना में पहले से है; दोबारा नहीं जोड़ा।",
   "chatHabitFreqDaily": "हर दिन",
-  "chatHabitFreqWeekly": "हफ़्ते में {n} दिन",
+  "chatHabitFreqWeekly": "हफ़्ते में {n, plural, =1{{n}} one{{n}} other{{n}}} दिन",
   "chatHabitAddRow": "नई आदत: {name} · {freq}",
   "chatHabitExists": "आदत {name} पहले से है; दोबारा नहीं जोड़ी।",
   "chatHabitDoneRow": "आदत पूरी हुई: {name}",
