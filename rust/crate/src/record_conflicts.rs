@@ -1,0 +1,929 @@
+//! Decides what happens to a record that two phones changed, and to two records that are the same
+//! thing (L2-230). Pure: no storage, clock or network; the time of a new version comes in as
+//! [`RecordStamp`].
+//!
+//! A rival is recognised by the version both sides started from (the base), never by a clock. Two
+//! different values are never added, averaged or picked by time: both stay as an open choice until
+//! the person picks one. What loses otherwise is handed back as `kept`.
+//!
+//! Dart twin: `lib/domain/write_gate/record_conflicts.dart`. Shared examples:
+//! `test/fixtures/record_sync/decisions.json`.
+
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+
+use serde_json::{json, Value};
+
+use crate::conflict_rules::{compare_text, compare_versions, VersionFact, VersionState};
+use crate::record_rules::{record_sync_form_of, RecordRule, RecordSyncForm, UNKNOWN_FORM};
+use crate::record_version::{
+    canonical_text, content_key_of, content_tag_of, content_text_of, deletion_of, named_source,
+    present, without, DeletedRecord, Object, OpenChoice, RecordState, RecordVersion, WHOLE_RECORD,
+};
+use crate::registry::{natural_key_of, record_form_named};
+
+/// More sides than this are not asked at once; the next one is kept instead.
+pub const OPEN_SIDES_LIMIT: usize = 5;
+
+/// Who writes a new version, and when.
+#[derive(Debug, Clone, Copy)]
+pub struct RecordStamp<'a> {
+    pub now_ms: i64,
+    pub device_id: &'a str,
+}
+
+impl RecordStamp<'_> {
+    /// Always later than the versions it replaces, also when this clock is behind.
+    fn after(&self, a: i64, b: i64) -> i64 {
+        self.now_ms.max(a.max(b).saturating_add(1))
+    }
+}
+
+/// A version that lost and stays readable on this phone.
+#[derive(Debug, Clone, PartialEq)]
+pub struct KeptVersion {
+    /// [`WHOLE_RECORD`] or the part.
+    pub part: String,
+    /// The whole version, or `value`, `updatedAt` and `deviceId` of the part.
+    pub version: Object,
+}
+
+fn kept_whole(v: &RecordVersion) -> KeptVersion {
+    KeptVersion {
+        part: WHOLE_RECORD.to_owned(),
+        version: v.to_map(),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecordAction {
+    /// Nothing to write and nothing to send.
+    Keep,
+    /// Store the server's state as it is.
+    Take,
+    /// `result` stays here and goes to the server.
+    Send,
+    /// `result` is new: store it and send it.
+    Merge,
+    /// Erase the record, its base, its open choice and every kept version.
+    Erase,
+    /// Write nothing and send nothing; the server's row stays as it is.
+    Hold,
+    /// Never write this.
+    Refuse,
+}
+
+impl RecordAction {
+    pub fn name(self) -> &'static str {
+        match self {
+            RecordAction::Keep => "keep",
+            RecordAction::Take => "take",
+            RecordAction::Send => "send",
+            RecordAction::Merge => "merge",
+            RecordAction::Erase => "erase",
+            RecordAction::Hold => "hold",
+            RecordAction::Refuse => "refuse",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct RecordDecision {
+    pub action: RecordAction,
+    /// What this phone holds afterwards.
+    pub result: Option<RecordState>,
+    pub kept: Vec<KeptVersion>,
+    /// The record is deleted because it became part of another one, and this version was changed
+    /// since. Its id is that other one's; the Dart twin says how to ask again.
+    pub carry: Option<RecordVersion>,
+}
+
+impl RecordDecision {
+    fn new(action: RecordAction, result: Option<RecordState>) -> Self {
+        RecordDecision {
+            action,
+            result,
+            kept: Vec::new(),
+            carry: None,
+        }
+    }
+
+    fn keeping(self, kept: Vec<KeptVersion>) -> Self {
+        RecordDecision { kept, ..self }
+    }
+
+    fn carrying(self, carry: Option<RecordVersion>) -> Self {
+        RecordDecision { carry, ..self }
+    }
+}
+
+/// What a side holds: read, not there, or not readable.
+#[derive(Debug, Clone, Copy)]
+pub enum StateLookup<'a> {
+    Unreadable,
+    Absent,
+    Found(&'a RecordState),
+}
+
+/// What is asked about one id.
+#[derive(Debug, Clone, Copy)]
+pub struct RecordQuestion<'a> {
+    pub local: StateLookup<'a>,
+    /// This phone has a change the server does not have.
+    pub unsent: bool,
+    /// The state that change was made from.
+    pub base: Option<&'a RecordState>,
+    pub remote: StateLookup<'a>,
+    /// The version of the server's row is another one than the base's.
+    pub remote_moved: bool,
+}
+
+pub fn decide_record(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordDecision {
+    use RecordAction as A;
+    use RecordState as S;
+
+    let found = |l: StateLookup<'_>| match l {
+        StateLookup::Found(S::Erased(id)) => Some(id.clone()),
+        _ => None,
+    };
+    if let Some(id) = found(q.local).or_else(|| found(q.remote)) {
+        return RecordDecision::new(A::Erase, Some(S::Erased(id)));
+    }
+    let (here, there) = match (q.local, q.remote) {
+        (StateLookup::Unreadable, _) | (_, StateLookup::Unreadable) => {
+            return RecordDecision::new(A::Hold, None);
+        }
+        (StateLookup::Absent, StateLookup::Absent) => return RecordDecision::new(A::Keep, None),
+        (StateLookup::Absent, StateLookup::Found(there)) => {
+            return RecordDecision::new(A::Take, Some(there.clone()));
+        }
+        (StateLookup::Found(here), StateLookup::Absent) => {
+            let action = if q.unsent { A::Send } else { A::Keep };
+            return RecordDecision::new(action, Some(here.clone()));
+        }
+        (StateLookup::Found(here), StateLookup::Found(there)) => (here, there),
+    };
+    let other_form = matches!((here, there), (S::Living(a), S::Living(b)) if a.form != b.form);
+    if here.id() != there.id() || q.base.is_some_and(|b| b.id() != here.id()) || other_form {
+        return RecordDecision::new(A::Refuse, None);
+    }
+    let take = || RecordDecision::new(A::Take, Some(there.clone()));
+    if !q.unsent {
+        return if same(here, there) && here.at() == there.at() {
+            RecordDecision::new(A::Keep, Some(here.clone()))
+        } else {
+            take()
+        };
+    }
+    if !q.remote_moved {
+        return send(here, there);
+    }
+    let was_deleted = matches!(q.base, Some(S::Deleted(_)));
+    match (here, there) {
+        (S::Deleted(mine), S::Deleted(theirs)) => {
+            if mine.merged_into.is_some() && theirs.merged_into.is_none() {
+                send(here, there)
+            } else {
+                take()
+            }
+        }
+        (S::Living(mine), S::Deleted(theirs)) => match &theirs.merged_into {
+            Some(target) => take().carrying(carried(q.base, mine, target)),
+            // The deletion was there before: bringing the record back is the change.
+            None if was_deleted => send(here, there),
+            None => take().keeping(changed_since(q.base, mine)),
+        },
+        (S::Deleted(mine), S::Living(theirs)) => match &mine.merged_into {
+            None if was_deleted => take(),
+            Some(target) => send(here, there).carrying(carried(q.base, theirs, target)),
+            None => send(here, there).keeping(changed_since(q.base, theirs)),
+        },
+        (S::Living(mine), S::Living(theirs)) => {
+            let base = match q.base {
+                Some(S::Living(b)) => Some(b.as_ref()),
+                _ => None,
+            };
+            let (merged, kept) = merge(base, mine, theirs, false);
+            let text = content_text_of(&merged, true);
+            if text == content_text_of(theirs, true) {
+                return take().keeping(kept);
+            }
+            if text == content_text_of(mine, true) {
+                return send(here, there).keeping(kept);
+            }
+            let result = RecordVersion {
+                updated_at: stamp.after(mine.updated_at, theirs.updated_at),
+                device_id: stamp.device_id.to_owned(),
+                ..merged
+            };
+            RecordDecision::new(A::Merge, Some(result.into())).keeping(kept)
+        }
+        // Erased records were answered above.
+        _ => RecordDecision::new(A::Refuse, None),
+    }
+}
+
+fn same(a: &RecordState, b: &RecordState) -> bool {
+    match (a, b) {
+        (RecordState::Living(x), RecordState::Living(y)) => {
+            content_text_of(x, true) == content_text_of(y, true)
+        }
+        (RecordState::Deleted(x), RecordState::Deleted(y)) => x.merged_into == y.merged_into,
+        _ => false,
+    }
+}
+
+/// This phone's state goes out, stamped later than the row it replaces.
+fn send(mine: &RecordState, theirs: &RecordState) -> RecordDecision {
+    let at = if mine.at() > theirs.at() {
+        mine.at()
+    } else {
+        theirs.at().saturating_add(1)
+    };
+    let mut result = mine.clone();
+    match &mut result {
+        RecordState::Living(v) => v.updated_at = at,
+        RecordState::Deleted(d) => d.deleted_at = at,
+        RecordState::Erased(_) => {}
+    }
+    RecordDecision::new(RecordAction::Send, Some(result))
+}
+
+/// `v` is kept when it says something `base` did not.
+fn changed_since(base: Option<&RecordState>, v: &RecordVersion) -> Vec<KeptVersion> {
+    match base {
+        Some(RecordState::Living(b)) if content_text_of(b, true) == content_text_of(v, true) => {
+            Vec::new()
+        }
+        _ => vec![kept_whole(v)],
+    }
+}
+
+fn carried(base: Option<&RecordState>, v: &RecordVersion, target: &str) -> Option<RecordVersion> {
+    (!changed_since(base, v).is_empty()).then(|| RecordVersion {
+        id: target.to_owned(),
+        ..v.clone()
+    })
+}
+
+// ------------------------------------------------------------------------------------------------
+// Two living versions.
+
+/// One candidate of a value: `key` is what is weighed, `text` all it says.
+#[derive(Debug, Clone)]
+struct Side {
+    key: String,
+    text: String,
+    at: i64,
+    device: String,
+    map: Object,
+}
+
+impl Side {
+    fn order(&self, o: &Side) -> Ordering {
+        self.at
+            .cmp(&o.at)
+            .then_with(|| compare_text(&self.device, &o.device))
+            .then_with(|| compare_text(&self.text, &o.text))
+    }
+
+    /// The very same writing. A value chosen again is a new one.
+    fn is_writing_of(&self, o: &Side) -> bool {
+        self.at == o.at && self.device == o.device && self.text == o.text
+    }
+}
+
+fn with_key<'a>(list: &'a [Side], key: &str) -> Option<&'a Side> {
+    list.iter().find(|s| s.key == key)
+}
+
+/// The server's candidates without those this phone took away, and those this phone added, both
+/// measured from `base`; then those that lost.
+fn weigh(base: &[Side], mine: &[Side], theirs: &[Side]) -> (Vec<Side>, Vec<Side>) {
+    let known = |s: &Side| base.iter().any(|x| x.key == s.key && x.text == s.text);
+    let mut result: Vec<Side> = Vec::new();
+    for t in theirs {
+        match with_key(mine, &t.key) {
+            None if with_key(base, &t.key).is_some() => {}
+            None => result.push(t.clone()),
+            Some(m) => {
+                let takes_mine = if m.text != t.text && known(t) {
+                    true
+                } else if m.text != t.text && known(m) {
+                    false
+                } else {
+                    m.order(t) == Ordering::Greater
+                };
+                result.push(if takes_mine { m.clone() } else { t.clone() });
+            }
+        }
+    }
+    let added = mine
+        .iter()
+        .filter(|m| with_key(base, &m.key).is_none() && with_key(theirs, &m.key).is_none());
+    result.extend(added.cloned());
+    // Both settled the same choice differently: the one stored first counts.
+    if result.is_empty() {
+        result = theirs.to_vec();
+    }
+    result.truncate(OPEN_SIDES_LIMIT);
+    let mut standing: HashSet<&str> = result.iter().map(|r| r.text.as_str()).collect();
+    let mut lost: Vec<Side> = Vec::new();
+    for s in mine.iter().chain(theirs) {
+        if !base.iter().any(|b| b.is_writing_of(s)) && standing.insert(s.text.as_str()) {
+            lost.push(s.clone());
+        }
+    }
+    // Every phone writes the sides in one order.
+    result.sort_by(|a, b| compare_text(&a.key, &b.key).then_with(|| a.order(b)));
+    (result, lost)
+}
+
+type Merged = (RecordVersion, Vec<KeptVersion>);
+
+/// `twins`: two ids of one thing, so the moments they were made at are no difference.
+fn merge(
+    base: Option<&RecordVersion>,
+    mine: &RecordVersion,
+    theirs: &RecordVersion,
+    twins: bool,
+) -> Merged {
+    let form = record_sync_form_of(&mine.form).unwrap_or(&UNKNOWN_FORM);
+    match form.rule_for(&mine.payload) {
+        RecordRule::Value => merge_values(form, base, mine, theirs, twins),
+        RecordRule::Parts => merge_parts(form, base, mine, theirs, twins),
+        RecordRule::Set => merge_set(form, base, mine, theirs, twins),
+        RecordRule::Text => later(form, base, mine, theirs, twins),
+        RecordRule::Later => (later(form, base, mine, theirs, twins).0, Vec::new()),
+    }
+}
+
+/// The changed one; of two changed ones the later. The other is kept.
+fn later(
+    form: &RecordSyncForm,
+    base: Option<&RecordVersion>,
+    mine: &RecordVersion,
+    theirs: &RecordVersion,
+    twins: bool,
+) -> Merged {
+    later_of(form, base, mine, theirs, twins, RecordVersion::clone)
+}
+
+/// [`later`], looking only at what `of` leaves of a version.
+fn later_of(
+    form: &RecordSyncForm,
+    base: Option<&RecordVersion>,
+    mine: &RecordVersion,
+    theirs: &RecordVersion,
+    twins: bool,
+    of: impl Fn(&RecordVersion) -> RecordVersion,
+) -> Merged {
+    let says = |v: &RecordVersion| content_text_of(&of(v), !twins);
+    let (m, t) = (says(mine), says(theirs));
+    if let Some(b) = base.map(says) {
+        if m == b {
+            return (theirs.clone(), Vec::new());
+        }
+        if t == b {
+            return (mine.clone(), Vec::new());
+        }
+    }
+    let marked = |v: &RecordVersion| {
+        form.beats
+            .is_some_and(|f| v.payload.get(f) == Some(&Value::Bool(true)))
+    };
+    let takes_mine = if marked(mine) != marked(theirs) {
+        marked(mine)
+    } else {
+        compare_versions(&fact(mine), &fact(theirs)) == Ordering::Greater
+    };
+    let (stays, goes) = if takes_mine {
+        (mine, theirs)
+    } else {
+        (theirs, mine)
+    };
+    let kept = if m == t {
+        Vec::new()
+    } else {
+        vec![kept_whole(goes)]
+    };
+    (stays.clone(), kept)
+}
+
+fn fact(v: &RecordVersion) -> VersionFact {
+    VersionFact {
+        owner: String::new(),
+        record_id: v.id.clone(),
+        state: VersionState::Live,
+        updated_at_ms: v.updated_at,
+        device_id: v.device_id.clone(),
+        content_key: content_key_of(v),
+        changed: true,
+    }
+}
+
+fn field(v: &RecordVersion, name: &str) -> Value {
+    if name == "localDay" {
+        v.local_day.as_str().into()
+    } else {
+        v.payload.get(name).cloned().unwrap_or(Value::Null)
+    }
+}
+
+fn merge_values(
+    form: &RecordSyncForm,
+    base: Option<&RecordVersion>,
+    mine: &RecordVersion,
+    theirs: &RecordVersion,
+    twins: bool,
+) -> Merged {
+    let sides = |v: &RecordVersion| -> Vec<Side> {
+        v.candidates()
+            .iter()
+            .map(|c| Side {
+                key: canonical_text(&form.fields.iter().map(|f| field(c, f)).collect()),
+                text: content_text_of(c, !twins),
+                at: c.updated_at,
+                device: c.device_id.clone(),
+                map: c.as_side(),
+            })
+            .collect()
+    };
+    // A value picked again counts as written again: it is kept when it loses.
+    let (result, lost) = weigh(
+        &base.map(sides).unwrap_or_default(),
+        &sides(mine),
+        &sides(theirs),
+    );
+    // The record around the sides is the same on both, but for its start.
+    let frame = theirs.settled();
+    let whole = |s: &Side| frame.of_side(&s.map).unwrap_or_else(|| frame.clone());
+    let kept = lost.iter().map(|s| kept_whole(&whole(s))).collect();
+    let first = result.first().map_or_else(|| frame.clone(), &whole);
+    if result.len() < 2 {
+        return (first, kept);
+    }
+    let common = if twins { None } else { common_of(base, theirs) };
+    let choice = OpenChoice {
+        base: common.as_ref().map_or(Value::Null, |c| {
+            let values = form.fields.iter().map(|f| ((*f).to_owned(), field(c, f)));
+            Value::Object(values.filter(|(_, v)| !v.is_null()).collect())
+        }),
+        sides: result.into_iter().map(|s| s.map).collect(),
+    };
+    let open = BTreeMap::from([(WHOLE_RECORD.to_owned(), choice)]);
+    (
+        RecordVersion {
+            open,
+            ..common.unwrap_or(first)
+        },
+        kept,
+    )
+}
+
+/// The last version both sides knew, settled; `None` = there was none.
+fn common_of(base: Option<&RecordVersion>, theirs: &RecordVersion) -> Option<RecordVersion> {
+    for v in [Some(theirs), base].into_iter().flatten() {
+        if let Some(open) = v.open.get(WHOLE_RECORD) {
+            return (!open.base.is_null()).then(|| v.settled());
+        }
+    }
+    base.cloned()
+}
+
+/// `v` without the fields the rule of `form` weighs for themselves.
+fn rest(form: &RecordSyncForm, v: &RecordVersion) -> RecordVersion {
+    RecordVersion {
+        payload: without(&v.payload, form.fields),
+        ..v.clone()
+    }
+}
+
+fn part_sides(v: &RecordVersion, part: &str) -> Vec<Side> {
+    let side = |map: Object| {
+        let text = canonical_text(map.get("value").unwrap_or(&Value::Null));
+        Side {
+            key: text.clone(),
+            text,
+            at: map
+                .get("updatedAt")
+                .and_then(Value::as_i64)
+                .unwrap_or_default(),
+            device: map
+                .get("deviceId")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
+            map,
+        }
+    };
+    match v.open.get(part) {
+        Some(choice) => choice.sides.iter().cloned().map(side).collect(),
+        None => {
+            let own = json!({
+                "value": field(v, part),
+                "updatedAt": v.updated_at,
+                "deviceId": v.device_id,
+            });
+            own.as_object().cloned().map(side).into_iter().collect()
+        }
+    }
+}
+
+/// The value of a part that is not open.
+fn only_value(sides: &[Side]) -> Option<&Value> {
+    match sides {
+        [one] => Some(one.map.get("value").unwrap_or(&Value::Null)),
+        _ => None,
+    }
+}
+
+fn merge_parts(
+    form: &RecordSyncForm,
+    base: Option<&RecordVersion>,
+    mine: &RecordVersion,
+    theirs: &RecordVersion,
+    twins: bool,
+) -> Merged {
+    let settled_rest = |v: &RecordVersion| rest(form, &v.settled());
+    let (frame, mut kept) = later_of(form, base, mine, theirs, twins, settled_rest);
+    let mut payload = without(&frame.payload, form.fields);
+    let mut open = BTreeMap::new();
+
+    let is_null = |s: &[Side]| only_value(s).is_some_and(Value::is_null);
+    let unsaid = |s: &[Side]| {
+        only_value(s).is_some_and(|v| match v {
+            Value::Null => true,
+            Value::Number(n) => form.zero_is_unsaid && n.as_f64() == Some(0.0),
+            Value::Bool(b) => form.zero_is_unsaid && !b,
+            _ => false,
+        })
+    };
+
+    for part in form.fields {
+        let known = base.map(|b| part_sides(b, part)).unwrap_or_default();
+        // The time is that of the whole record: a part that still says the same was not written by
+        // it.
+        let of = |v: &RecordVersion| {
+            let list = part_sides(v, part);
+            match (known.as_slice(), list.as_slice()) {
+                ([k], [l]) if k.key == l.key => known.clone(),
+                _ => list,
+            }
+        };
+        let (mut m, mut t) = (of(mine), of(theirs));
+        if base.is_none() {
+            if unsaid(&m) != unsaid(&t) {
+                // Nobody said it there: the number counts, the other is noted.
+                let silent = if unsaid(&m) { &m } else { &t };
+                if let ([s], false) = (silent.as_slice(), is_null(silent)) {
+                    kept.push(kept_part(part, s));
+                }
+                if unsaid(&m) {
+                    m.clone_from(&t);
+                } else {
+                    t.clone_from(&m);
+                }
+            } else if is_null(&m) {
+                m.clone_from(&t);
+            } else if is_null(&t) {
+                t.clone_from(&m);
+            }
+        }
+        let (result, lost) = weigh(&known, &m, &t);
+        kept.extend(lost.iter().map(|s| kept_part(part, s)));
+        let value = match only_value(&result) {
+            Some(v) => v.clone(),
+            None => {
+                let before = theirs
+                    .open
+                    .get(*part)
+                    .or_else(|| base.and_then(|b| b.open.get(*part)));
+                let value = match (twins, before) {
+                    (true, _) => Value::Null,
+                    (false, Some(choice)) => choice.base.clone(),
+                    (false, None) => base.map_or(Value::Null, |b| field(b, part)),
+                };
+                open.insert(
+                    (*part).to_owned(),
+                    OpenChoice {
+                        base: value.clone(),
+                        sides: result.into_iter().map(|s| s.map).collect(),
+                    },
+                );
+                value
+            }
+        };
+        if !value.is_null() {
+            payload.insert((*part).to_owned(), value);
+        }
+    }
+    (
+        RecordVersion {
+            kind_version: mine.kind_version.max(theirs.kind_version),
+            payload,
+            open,
+            ..frame
+        },
+        kept,
+    )
+}
+
+fn kept_part(part: &str, side: &Side) -> KeptVersion {
+    KeptVersion {
+        part: part.to_owned(),
+        version: side.map.clone(),
+    }
+}
+
+fn merge_set(
+    form: &RecordSyncForm,
+    base: Option<&RecordVersion>,
+    mine: &RecordVersion,
+    theirs: &RecordVersion,
+    twins: bool,
+) -> Merged {
+    let mut joined = Object::new();
+    for name in form.fields {
+        let list = |v: Option<&RecordVersion>| match v.and_then(|v| present(&v.payload, name)) {
+            None => Some(Vec::new()),
+            Some(stored) => entries_of(stored),
+        };
+        let (Some(known), Some(here), Some(there)) =
+            (list(base), list(Some(mine)), list(Some(theirs)))
+        else {
+            return later(form, base, mine, theirs, twins);
+        };
+        let mut result: Vec<Entry> = there
+            .iter()
+            .filter(|x| !known.contains(x) || here.contains(x))
+            .chain(here.iter().filter(|x| !known.contains(x)))
+            .cloned()
+            .collect();
+        result.sort();
+        result.dedup();
+        if !(result.is_empty() && present(&theirs.payload, name).is_none()) {
+            let list: Value = result.iter().map(Entry::value).collect();
+            joined.insert((*name).to_owned(), list.to_string().into());
+        }
+    }
+    let (frame, kept) = later_of(form, base, mine, theirs, twins, |v| rest(form, v));
+    let mut payload = without(&frame.payload, form.fields);
+    payload.extend(joined);
+    (RecordVersion { payload, ..frame }, kept)
+}
+
+/// An entry of a set: numbers by size, then words by UTF-16 unit.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+enum Entry {
+    Number(i64),
+    Word(Vec<u16>, String),
+}
+
+impl Entry {
+    fn value(&self) -> Value {
+        match self {
+            Entry::Number(n) => (*n).into(),
+            Entry::Word(_, s) => s.as_str().into(),
+        }
+    }
+}
+
+/// The list of numbers or words a set field holds as JSON text; `None` = not readable as one.
+fn entries_of(stored: &Value) -> Option<Vec<Entry>> {
+    let list: Value = serde_json::from_str(stored.as_str()?).ok()?;
+    list.as_array()?
+        .iter()
+        .map(|x| match (x.as_i64(), x.as_str()) {
+            (Some(n), _) => Some(Entry::Number(n)),
+            (_, Some(s)) => Some(Entry::Word(s.encode_utf16().collect(), s.to_owned())),
+            _ => None,
+        })
+        .collect()
+}
+
+// ------------------------------------------------------------------------------------------------
+// What the person does.
+
+/// The person picked `side` of `part`. A new version, so another choice made at the same time is
+/// noticed. `None`: the side is damaged.
+pub fn choose_side(
+    v: &RecordVersion,
+    part: &str,
+    side: &Object,
+    stamp: &RecordStamp<'_>,
+) -> Option<RecordVersion> {
+    let mut settled = if part == WHOLE_RECORD {
+        v.of_side(side)?
+    } else {
+        let mut next = v.clone();
+        next.open.remove(part);
+        next.payload.remove(part);
+        if let Some(value) = present(side, "value") {
+            next.payload.insert(part.to_owned(), value.clone());
+        }
+        next
+    };
+    settled.updated_at = stamp.after(v.updated_at, 0);
+    settled.device_id = stamp.device_id.to_owned();
+    Some(settled)
+}
+
+/// The person wrote `next` over `was`: that settles an open choice of the whole record, and of each
+/// part whose value is another now or that `settles` names. The other parts stay open.
+pub fn edited_version(
+    was: &RecordVersion,
+    next: &RecordVersion,
+    stamp: &RecordStamp<'_>,
+    settles: &[&str],
+) -> RecordVersion {
+    let mut open = was.open.clone();
+    open.retain(|part, _| {
+        part != WHOLE_RECORD
+            && !settles.contains(&part.as_str())
+            && canonical_text(&field(was, part)) == canonical_text(&field(next, part))
+    });
+    RecordVersion {
+        updated_at: stamp.after(was.updated_at, 0),
+        device_id: stamp.device_id.to_owned(),
+        open,
+        ..next.clone()
+    }
+}
+
+// ------------------------------------------------------------------------------------------------
+// Two ids of one thing.
+
+/// What becomes of two records that are the same thing.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct TwinDecision {
+    /// The record both became; `None`: neither changed its content.
+    pub record: Option<RecordVersion>,
+    /// Deletions to write, each over the row of its own id.
+    pub deletions: Vec<DeletedRecord>,
+    pub kept: Vec<KeptVersion>,
+}
+
+/// Whether `a` and `b`, of two ids, are the same thing: made from the same old record, or two living
+/// ones with one natural key.
+pub fn same_thing(a: &RecordState, b: &RecordState) -> bool {
+    if a.id() == b.id() {
+        return false;
+    }
+    let forms = match (a, b) {
+        (RecordState::Living(x), RecordState::Living(y)) => Some((x, y)),
+        _ => None,
+    };
+    if forms.is_some_and(|(x, y)| x.form != y.form) {
+        return false;
+    }
+    let source = source_of(a);
+    (source.is_some() && source == source_of(b))
+        || forms.is_some_and(|(x, y)| x.natural_key.is_some() && x.natural_key == y.natural_key)
+}
+
+fn source_of(s: &RecordState) -> Option<String> {
+    match s {
+        RecordState::Living(v) => named_source(&v.source_ref),
+        RecordState::Deleted(d) => d.source_ref.clone(),
+        RecordState::Erased(_) => None,
+    }
+}
+
+/// The answer does not depend on the order of `a` and `b`, so every phone that holds both gives the
+/// same one.
+pub fn decide_twins(a: &RecordState, b: &RecordState, stamp: &RecordStamp<'_>) -> TwinDecision {
+    use RecordState as S;
+    if !same_thing(a, b) {
+        return TwinDecision::default();
+    }
+    match (a, b) {
+        (S::Living(x), S::Living(y)) => join(x, y, stamp),
+        (S::Deleted(d), S::Living(v)) | (S::Living(v), S::Deleted(d)) => settle(d, v, stamp),
+        _ => TwinDecision::default(),
+    }
+}
+
+fn join(x: &RecordVersion, y: &RecordVersion, stamp: &RecordStamp<'_>) -> TwinDecision {
+    let x_stays = compare_text(&x.id.to_lowercase(), &y.id.to_lowercase()) == Ordering::Less;
+    let (stays, goes) = if x_stays { (x, y) } else { (y, x) };
+    let (merged, kept) = merge(None, goes, stays, true);
+    let at = stamp.after(x.updated_at, y.updated_at);
+    // A source that names an old record is worth more than one that does not: a third phone may
+    // still bring it.
+    let source_ref = named_source(&stays.source_ref)
+        .or_else(|| named_source(&goes.source_ref))
+        .unwrap_or_else(|| stays.source_ref.clone());
+    TwinDecision {
+        record: Some(RecordVersion {
+            id: stays.id.clone(),
+            source_ref,
+            recorded_at: stays.recorded_at.min(goes.recorded_at),
+            updated_at: at,
+            device_id: stamp.device_id.to_owned(),
+            ..merged
+        }),
+        deletions: vec![DeletedRecord {
+            id: goes.id.clone(),
+            deleted_at: at,
+            device_id: stamp.device_id.to_owned(),
+            source_ref: named_source(&goes.source_ref),
+            merged_into: Some(stays.id.clone()),
+            ..DeletedRecord::default()
+        }],
+        kept,
+    }
+}
+
+/// The person deleted one and the other lives. The same content was meant by that deletion; any
+/// other stays, and the question is closed for good.
+fn settle(d: &DeletedRecord, v: &RecordVersion, stamp: &RecordStamp<'_>) -> TwinDecision {
+    let Some(tag) = d.content_tag.as_ref().filter(|_| d.merged_into.is_none()) else {
+        return TwinDecision::default();
+    };
+    let at = stamp.after(d.deleted_at, v.updated_at);
+    let deletion = if *tag == content_tag_of(v) {
+        deletion_of(v, at, stamp.device_id)
+    } else {
+        DeletedRecord {
+            deleted_at: at,
+            device_id: stamp.device_id.to_owned(),
+            merged_into: Some(v.id.clone()),
+            ..d.clone()
+        }
+    };
+    TwinDecision {
+        deletions: vec![deletion],
+        ..TwinDecision::default()
+    }
+}
+
+/// Deleted id and the id it became part of.
+pub type MergedInto = BTreeMap<String, String>;
+
+/// The ids a deletion of `id` leads to, in order.
+fn becomes<'a>(id: &'a str, merged_into: &'a MergedInto) -> Vec<&'a str> {
+    let mut seen = BTreeSet::from([id]);
+    let mut path = Vec::new();
+    let mut next = merged_into.get(id);
+    while let Some(to) = next.filter(|to| seen.insert(to.as_str())) {
+        path.push(to.as_str());
+        next = merged_into.get(to);
+    }
+    path
+}
+
+/// The id `id` lives on under.
+pub fn final_id_of<'a>(id: &'a str, merged_into: &'a MergedInto) -> &'a str {
+    becomes(id, merged_into).last().copied().unwrap_or(id)
+}
+
+/// Every id an erasure of `id` removes: also those that became part of it.
+pub fn ids_erased_with(id: &str, merged_into: &MergedInto) -> BTreeSet<String> {
+    let others = merged_into
+        .keys()
+        .filter(|other| becomes(other, merged_into).contains(&id));
+    std::iter::once(id.to_owned())
+        .chain(others.cloned())
+        .collect()
+}
+
+/// `v` with every reference to another record replaced as `ids` says, chains included, and its
+/// natural key made again. The same record when nothing changed.
+pub fn follow_references(v: &RecordVersion, ids: &MergedInto) -> RecordVersion {
+    let references = record_sync_form_of(&v.form).map_or(&[][..], |f| f.references);
+    let moves = |c: &RecordVersion| {
+        references.iter().any(|r| {
+            c.payload
+                .get(*r)
+                .and_then(Value::as_str)
+                .is_some_and(|id| ids.contains_key(id))
+        })
+    };
+    let candidates = v.candidates();
+    if !candidates.iter().chain([v]).any(moves) {
+        return v.clone();
+    }
+    let follow = |c: &RecordVersion| {
+        let mut payload = c.payload.clone();
+        for r in references {
+            if let Some(Value::String(id)) = payload.get_mut(*r) {
+                *id = final_id_of(id, ids).to_owned();
+            }
+        }
+        RecordVersion {
+            natural_key: record_form_named(&c.form)
+                .and_then(|f| natural_key_of(f, &c.local_day, &payload)),
+            payload,
+            ..c.clone()
+        }
+    };
+    let mut moved = follow(v);
+    if let Some(choice) = moved.open.get_mut(WHOLE_RECORD) {
+        choice.sides = candidates.iter().map(|c| follow(c).as_side()).collect();
+    }
+    moved
+}
+
+#[cfg(test)]
+mod tests;

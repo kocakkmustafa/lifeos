@@ -26,6 +26,9 @@ String _shape(Map<String, Object?> s) {
       return s['pattern'] == r'\S' ? 'string' : 'rawString';
     case 'array':
       return 'array<${_shape(_m(s['items']))}>';
+    case null:
+      // Any JSON value: the empty schema.
+      return s.isEmpty ? 'any' : 'unknown $s';
     default:
       return '${s['type']}';
   }
@@ -39,6 +42,7 @@ String _dartShape(PayloadFieldType t) => switch (t) {
   PayloadFieldType.stringList => 'array<string>',
   PayloadFieldType.uuidList => 'array<uuid>',
   PayloadFieldType.text => 'rawString',
+  PayloadFieldType.any => 'any',
 };
 
 /// Şemadaki her `oneOf` girdisi: (kind, kindVersion) → tanım.
@@ -77,9 +81,10 @@ void main() {
     };
     expect(kinds.keys.toSet(), dart);
     // 8 kinds; version 2 (L2-047) for movement, measurement, event, intent
-    // and asset. Version 1 of every kind stays.
-    expect(kKindRegistry.length, 8);
-    expect(dart.length, 13);
+    // and asset. Version 1 of every kind stays. L2-230: the kind `setting`,
+    // version 3 of event, measurement, movement and intent, memory 2.
+    expect(kKindRegistry.length, 9);
+    expect(dart.length, 19);
     for (final k in kKindRegistry.keys) {
       expect(dart, contains((k, 1)), reason: k);
     }

@@ -1,0 +1,301 @@
+// Invented phones that change records, lose connections and answers and have
+// clocks that go wrong. They use only the pure rules (L2-230), so a run is a
+// test of the rules and of what the rules ask from their caller.
+import 'dart:math';
+
+import 'package:lifeos/domain/registry/record_forms.dart';
+import 'package:lifeos/domain/write_gate/conflict_rules.dart';
+import 'package:lifeos/domain/write_gate/record_conflicts.dart';
+import 'package:lifeos/domain/write_gate/record_version.dart';
+import 'package:lifeos/domain/write_gate/write_rules.dart';
+
+const kDayMs = 86400000;
+const kStartMs = 1789288200000;
+
+/// Kind and kind version of the forms the tests use.
+const Map<String, (String, int)> kTestKinds = {
+  'finance_entry': ('movement', 3),
+  'finance_budget': ('intent', 2),
+  'health_day': ('measurement', 2),
+  'routine_day': ('event', 2),
+  'journal_entry': ('memory', 2),
+  'gratitude_line': ('memory', 2),
+  'programme_run': ('intent', 2),
+  'portfolio_day': ('asset', 2),
+  'memory_fact': ('memory', 2),
+  'health_document': ('memory', 2),
+};
+
+RecordVersion version(
+  String form,
+  Map<String, Object?> payload, {
+  String id = 'r-1',
+  int at = kStartMs,
+  String by = 'phone-0',
+  String? source,
+  String localDay = '2026-09-13',
+  Map<String, OpenChoice> open = const {},
+  Map<String, Object?> unknown = const {},
+}) {
+  final (kind, kindVersion) = kTestKinds[form]!;
+  return RecordVersion(
+    id: id,
+    form: form,
+    kind: kind,
+    kindVersion: kindVersion,
+    sourceRef: source ?? 'new/$id',
+    naturalKey: naturalKeyOf(
+      anyRecordFormNamed(form)!,
+      localDay: localDay,
+      payload: payload,
+    ),
+    occurredAt: kStartMs,
+    recordedAt: kStartMs,
+    localDay: localDay,
+    utcOffsetMinutes: 180,
+    source: 'userStated',
+    updatedAt: at,
+    deviceId: by,
+    payload: payload,
+    open: open,
+    unknown: unknown,
+  );
+}
+
+/// How a phone answers when both sides may have changed.
+typedef Decide =
+    RecordDecision Function({
+      required Lookup<RecordState> local,
+      required bool unsent,
+      required RecordState? base,
+      required Lookup<RecordState> remote,
+      required bool remoteMoved,
+      required RecordStamp stamp,
+    });
+
+/// The rule this is measured against: the later version counts, nothing is
+/// said about the other one.
+RecordDecision oneWins({
+  required Lookup<RecordState> local,
+  required bool unsent,
+  required RecordState? base,
+  required Lookup<RecordState> remote,
+  required bool remoteMoved,
+  required RecordStamp stamp,
+}) {
+  final here = local.found, there = remote.found;
+  if (here is! RecordVersion || there is! RecordVersion || !unsent) {
+    return decideRecord(
+      local: local,
+      unsent: unsent,
+      base: base,
+      remote: remote,
+      remoteMoved: remoteMoved,
+      stamp: stamp,
+    );
+  }
+  VersionFact fact(RecordVersion v) => VersionFact(
+    owner: 'u',
+    recordId: v.id,
+    state: VersionState.live,
+    updatedAtMs: v.updatedAt,
+    deviceId: v.deviceId,
+    contentKey: contentKeyOf(v),
+    changed: true,
+  );
+  return compareVersions(fact(here), fact(there)) > 0
+      ? RecordDecision(RecordAction.send, result: here)
+      : RecordDecision(RecordAction.take, result: there);
+}
+
+class Server {
+  final Map<String, (int, RecordState)> rows = {};
+  int _next = 0;
+
+  /// Stores [state] when the row still has [version] (null: no row).
+  bool put(RecordState state, int? version) {
+    if (rows[state.id]?.$1 != version) return false;
+    rows[state.id] = (++_next, state);
+    return true;
+  }
+}
+
+class Slot {
+  RecordState? local;
+  RecordState? base;
+  int? baseVersion;
+  bool unsent = false;
+}
+
+class Phone {
+  Phone(this.name, this.server, {this.decide = decideRecord});
+
+  final String name;
+  final Server server;
+  final Decide decide;
+
+  /// This phone's clock against the real one.
+  int clockOffset = 0;
+  int now = kStartMs;
+  final Map<String, Slot> slots = {};
+  final List<KeptVersion> kept = [];
+
+  RecordStamp get stamp =>
+      RecordStamp(nowMs: now + clockOffset, deviceId: name);
+
+  Slot slot(String id) => slots[id] ??= Slot();
+
+  RecordVersion? living(String id) => switch (slots[id]?.local) {
+    final RecordVersion v => v,
+    _ => null,
+  };
+
+  Iterable<RecordVersion> get allLiving =>
+      slots.values.map((s) => s.local).whereType<RecordVersion>();
+
+  Map<String, String> get mergedInto => {
+    for (final s in slots.values)
+      if (s.local case DeletedRecord(:final id, mergedInto: final to?)) id: to,
+  };
+
+  /// A change of the person, or one the rules ask for.
+  void write(RecordState next) {
+    final s = slot(next.id);
+    if (!s.unsent) {
+      s.base = s.local;
+      s.unsent = true;
+    }
+    s.local = next;
+  }
+
+  void edit(String id, Map<String, Object?> change) {
+    final was = living(id)!;
+    write(
+      editedVersion(
+        was,
+        was.copyWith(payload: {...was.payload, ...change}),
+        stamp,
+      ),
+    );
+  }
+
+  void choose(String id, String part, int side) {
+    final v = living(id)!;
+    write(chooseSide(v, part, v.open[part]!.sides[side], stamp));
+  }
+
+  void delete(String id) {
+    write(deletionOf(living(id)!, nowMs: stamp.nowMs, deviceId: name));
+  }
+
+  /// Reads the row [id] and answers it. [between] runs before the write.
+  /// [lostRequest], [lostAnswer]: the connection breaks before or after the
+  /// server stored the row.
+  void sync(
+    String id, {
+    void Function()? between,
+    bool lostRequest = false,
+    bool lostAnswer = false,
+  }) {
+    final row = server.rows[id];
+    final s = slot(id);
+    final d = decide(
+      local: s.local == null ? const Lookup.absent() : Lookup.found(s.local!),
+      unsent: s.unsent,
+      base: s.base,
+      remote: row == null ? const Lookup.absent() : Lookup.found(row.$2),
+      remoteMoved: row?.$1 != s.baseVersion,
+      stamp: stamp,
+    );
+    kept.addAll(d.kept);
+    final oldBase = s.base;
+    switch (d.action) {
+      case RecordAction.keep || RecordAction.hold || RecordAction.refuse:
+        return;
+      case RecordAction.take || RecordAction.erase:
+        s
+          ..local = d.result
+          ..base = null
+          ..unsent = false
+          ..baseVersion = row?.$1;
+      case RecordAction.send || RecordAction.merge:
+        // What goes out was weighed against the row that was read.
+        s
+          ..local = d.result
+          ..base = row?.$2
+          ..baseVersion = row?.$1
+          ..unsent = true;
+    }
+    if (d.carry case final v?) {
+      // The change belongs to the record this one became.
+      final target = slot(v.id);
+      final here = target.local;
+      final from = oldBase is RecordVersion ? oldBase.copyWith(id: v.id) : null;
+      if (here == null) {
+        // Not read yet: the change waits for it with the base it has.
+        target
+          ..local = v
+          ..base = from
+          ..unsent = true;
+      } else {
+        final c = decideRecord(
+          local: Lookup.found(v),
+          unsent: true,
+          base: from,
+          remote: Lookup.found(here),
+          remoteMoved: true,
+          stamp: stamp,
+        );
+        kept.addAll(c.kept);
+        if (c.action != RecordAction.take) write(c.result!);
+      }
+    }
+    if (!s.unsent) return;
+    between?.call();
+    if (lostRequest) return;
+    final sent = s.local!;
+    if (!server.put(sent, s.baseVersion) || lostAnswer) return;
+    s
+      ..base = null
+      ..unsent = false
+      ..baseVersion = server.rows[id]!.$1;
+  }
+
+  /// Every row, then the same things under two ids, then every row again.
+  void syncAll() {
+    for (final id in {...server.rows.keys, ...slots.keys}) {
+      sync(id);
+    }
+    joinTwins();
+    for (final id in {...slots.keys}) {
+      if (slots[id]!.unsent) sync(id);
+    }
+  }
+
+  void joinTwins() {
+    final ids = [...slots.keys];
+    for (var i = 0; i < ids.length; i++) {
+      for (var j = i + 1; j < ids.length; j++) {
+        final a = slots[ids[i]]!.local, b = slots[ids[j]]!.local;
+        if (a == null || b == null) continue;
+        final d = decideTwins(a, b, stamp);
+        if (d.record case final r?) write(r);
+        d.deletions.forEach(write);
+        kept.addAll(d.kept);
+      }
+    }
+  }
+}
+
+/// Lets every phone read and write undisturbed until nothing changes.
+void settle(List<Phone> phones) {
+  for (var round = 0; round < 12; round++) {
+    for (final p in phones) {
+      p.syncAll();
+    }
+  }
+}
+
+extension Pick on Random {
+  T of<T>(List<T> list) => list[nextInt(list.length)];
+}

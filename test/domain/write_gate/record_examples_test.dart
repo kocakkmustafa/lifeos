@@ -1,0 +1,788 @@
+// L2-230: Dart and Rust give one answer to every shared example.
+//
+// WRITE_RECORD_SYNC=1 flutter test <this file>   writes the files again. The
+// calls stand below, the answers are those of the Dart rules; what each answer
+// has to be stands in record_conflicts_test.dart and record_seal_test.dart.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/write_gate/record_version.dart';
+
+import 'record_examples.dart';
+import 'record_phones.dart';
+
+const _folder = 'test/fixtures/record_sync';
+const _now = kStartMs + 9000;
+
+RecordVersion _entry(
+  Object amount, {
+  String note = 'coffee',
+  int at = 0,
+  String by = 'phone-0',
+  String id = 'r-1',
+  Json more = const {},
+}) => version(
+  'finance_entry',
+  {'amount': amount, 'currency': 'TRY', 'note': note, ...more},
+  id: id,
+  at: kStartMs + at,
+  by: by,
+);
+
+RecordVersion _day(Json p, {int at = 0, String by = 'phone-0', String? id}) =>
+    version('health_day', p, at: kStartMs + at, by: by, id: id ?? 'r-1');
+
+RecordVersion _choice(String key, Object value, int at) =>
+    RecordVersion.fromMap({
+      ...version('memory_fact', {}, at: kStartMs + at).toMap(),
+      'form': 'choice',
+      'kind': 'setting',
+      'kindVersion': 1,
+      'naturalKey': '${key.length}:$key;',
+      'payload': {'key': key, 'value': value},
+    });
+
+Json _decide(
+  RecordState? base,
+  Object? local,
+  Object? remote, {
+  bool unsent = true,
+  bool moved = true,
+}) => {
+  'call': 'decide',
+  'base': stateJson(base),
+  'local': local is RecordState ? stateJson(local) : local,
+  'remote': remote is RecordState ? stateJson(remote) : remote,
+  'unsent': unsent,
+  'moved': moved,
+  'now': _now,
+  'device': 'phone-1',
+};
+
+RecordVersion _after(Json call) =>
+    stateOf((answer(call)! as Json)['result'])! as RecordVersion;
+
+Json _twins(RecordState a, RecordState b) => {
+  'call': 'twins',
+  'a': stateJson(a),
+  'b': stateJson(b),
+  'now': _now,
+  'device': 'phone-1',
+};
+
+DeletedRecord _gone(RecordVersion v, {int at = 10, String by = 'phone-0'}) =>
+    deletionOf(v, nowMs: kStartMs + at, deviceId: by);
+
+Map<String, Json> _decisions() {
+  final base = _entry(100.0);
+  final a = _entry(120.0, at: 1);
+  final b = _entry(150.0, at: 2, by: 'phone-1');
+  final c = _entry(130.0, at: 3, by: 'phone-2');
+  final note = _entry(100.0, note: 'tea', at: 5, by: 'phone-1');
+  final two = _after(_decide(base, a, b));
+  final three = _after(_decide(base, c, two));
+  RecordVersion chosen(RecordVersion v, int side, int now, String by) =>
+      RecordVersion.fromMap(
+        answer({
+              'call': 'choose',
+              'record': v.toMap(),
+              'part': kWholeRecord,
+              'side': side,
+              'now': kStartMs + now,
+              'device': by,
+            })!
+            as Json,
+      );
+  var five = a;
+  for (var i = 1; i < 5; i++) {
+    five = _after(_decide(base, _entry(120.0 + i, at: i, by: 'p$i'), five));
+  }
+
+  final dayBase = _day({'waterMl': 1000, 'protein': 50, 'sleepHours': 7.5});
+  final dayA = _day({'waterMl': 1200, 'protein': 60, 'sleepHours': 7.5}, at: 1);
+  final dayB = _day(
+    {'waterMl': 1500, 'protein': 80, 'sleepHours': 7.5, 'notes': 'long'},
+    at: 2,
+    by: 'phone-1',
+  );
+  final dayTwo = _after(_decide(dayBase, dayA, dayB));
+
+  RecordVersion text(String s, int at, [Json more = const {}]) =>
+      version('journal_entry', {'content': s, ...more}, at: kStartMs + at);
+  RecordVersion fact(Json p, int at, [String id = 'r-1']) =>
+      version('memory_fact', p, at: kStartMs + at, id: id);
+  RecordVersion run(Object? days, int at) => version('programme_run', {
+    'completedDaysJson': days,
+    'title': 'run $at',
+  }, at: kStartMs + at);
+  RecordVersion line(String id, String s, {int at = 0}) => version(
+    'gratitude_line',
+    {'text': s, 'line': 1},
+    id: id,
+    at: kStartMs + at,
+    source: 'hive/gratitude/1',
+  );
+  RecordVersion pay(String id, Object amount, int at) => _entry(
+    amount,
+    id: id,
+    at: at,
+    more: {'subscriptionId': 's', 'dueDay': '2026-09-15'},
+  );
+  RecordVersion tick(String id, int value, {int at = 0}) => version(
+    'routine_day',
+    {'routineId': 'routine-old', 'value': value},
+    id: id,
+    at: kStartMs + at,
+  );
+  final merged = const DeletedRecord(
+    id: 'r-1',
+    deletedAt: kStartMs + 20,
+    deviceId: 'phone-0',
+    mergedInto: 'r-0',
+    unknown: {'later': 1},
+  );
+  const erased = ErasedRecord('r-1');
+  final emoji = {'content': '\u{1F600} b', 'z': 1, '\uFB01': 2, '\u{1F600}': 3};
+
+  return {
+    // Who changed.
+    'nothing anywhere': _decide(null, null, null, unsent: false),
+    'new on the server': _decide(null, null, a, unsent: false),
+    'new here': _decide(null, a, null),
+    'sent and unchanged': _decide(null, a, a, unsent: false, moved: false),
+    'the server is newer': _decide(null, a, b, unsent: false),
+    'the server moved to an earlier time': _decide(
+      null,
+      b,
+      base,
+      unsent: false,
+    ),
+    'changed here only': _decide(base, a, base, moved: false),
+    'changed here, clock behind': _decide(
+      _entry(100.0, at: 99999),
+      a,
+      _entry(100.0, at: 99999),
+      moved: false,
+    ),
+    'changed here, the row was written again unchanged': _decide(
+      base,
+      a,
+      _entry(100, at: 7),
+    ),
+    'the same change on both': _decide(base, a, _entry(120, at: 9, by: 'q')),
+    'a row that cannot be read': _decide(base, a, kUnreadable),
+    'the own record cannot be read': _decide(base, kUnreadable, a),
+    // Values.
+    'two amounts': _decide(base, a, b),
+    'two amounts, asked by the other phone': _decide(base, b, a),
+    'a third amount': _decide(base, c, two),
+    'a sixth amount': _decide(base, _entry(199.0, at: 6), five),
+    'amount here, note there': _decide(base, a, note),
+    'note here, amount there': _decide(base, note, a),
+    'two notes, one amount': _decide(
+      base,
+      note,
+      _entry(100.0, note: 'cocoa', at: 6),
+    ),
+    'equal amounts, two notes': _decide(
+      base,
+      _entry(120, note: 'x', at: 6),
+      _entry(120.0, note: 'y', at: 6),
+    ),
+    'an amount and a currency': _decide(
+      base,
+      a,
+      _entry(100.0, at: 2, more: {'currency': 'EUR'}),
+    ),
+    'two amounts without a base': _decide(null, a, b),
+    'the common amount typed again': _decide(
+      base,
+      _entry(100.0, note: 'again', at: 3),
+      _entry(170.0, at: 4),
+    ),
+    'both chose differently': _decide(
+      two,
+      chosen(two, 0, 10, 'phone-0'),
+      chosen(two, 1, 11, 'phone-1'),
+    ),
+    'both chose the same': _decide(
+      two,
+      chosen(two, 0, 10, 'phone-0'),
+      chosen(two, 0, 11, 'phone-1'),
+    ),
+    'chosen here, a third amount there': _decide(
+      two,
+      chosen(two, 1, 10, 'phone-0'),
+      three,
+    ),
+    'a third amount here, chosen there': _decide(
+      two,
+      three,
+      chosen(two, 1, 10, 'phone-0'),
+    ),
+    'a choice that is open, the other note there': _decide(base, note, two),
+    'a day moved and an amount changed': _decide(
+      base,
+      version(
+        'finance_entry',
+        base.payload,
+        at: kStartMs + 3,
+        localDay: '2026-09-14',
+      ),
+      a,
+    ),
+    'a choice of rules': _decide(
+      _choice('finance_rules', [1], 0),
+      _choice('finance_rules', [1, 2], 1),
+      _choice('finance_rules', [1, 3], 2),
+    ),
+    'a choice of units': _decide(
+      _choice('units', 'km', 0),
+      _choice('units', 'mi', 1),
+      _choice('units', 'm', 2),
+    ),
+    // Parts.
+    'two values of a day sheet': _decide(dayBase, dayA, dayB),
+    'one value on each side': _decide(
+      dayBase,
+      _day({'waterMl': 1200, 'protein': 50, 'sleepHours': 7.5}, at: 1),
+      _day({'waterMl': 1000, 'protein': 80, 'sleepHours': 8}, at: 2),
+    ),
+    'a value taken away': _decide(
+      dayBase,
+      _day({'waterMl': 1000, 'protein': 50}, at: 1),
+      _day({'waterMl': 1500, 'protein': 50, 'sleepHours': 7.5}, at: 2),
+    ),
+    'one part chosen on each side': _decide(
+      dayTwo,
+      chooseJson(dayTwo, 'waterMl', 0, 'phone-0'),
+      chooseJson(dayTwo, 'protein', 1, 'phone-1'),
+    ),
+    'one part chosen on both sides': _decide(
+      dayTwo,
+      chooseJson(dayTwo, 'waterMl', 0, 'phone-0'),
+      chooseJson(dayTwo, 'waterMl', 1, 'phone-1'),
+    ),
+    'a sheet without a base': _decide(
+      null,
+      _day({'waterMl': 0, 'protein': 5, 'workoutCompleted': false}, at: 1),
+      _day({'waterMl': 900, 'protein': 0.0, 'carbs': 3}, at: 2),
+    ),
+    // Sets.
+    'days added and taken away': _decide(
+      run('[1,2,3]', 0),
+      run('[1,2,3,10]', 1),
+      run('[2,3,4,"x"]', 2),
+    ),
+    'days without a base': _decide(null, run('[1]', 1), run('[2]', 2)),
+    'all days taken away': _decide(run('[1]', 0), run('[]', 1), run(null, 2)),
+    'days that are no list': _decide(
+      run('[1]', 0),
+      run('{}', 1),
+      run('[2]', 2),
+    ),
+    // Texts and values nobody typed.
+    'two texts': _decide(text('a', 0), text('b', 1), text('c', 2)),
+    'two texts, one time': _decide(text('a', 0), text('b', 5), text('c', 5)),
+    'two texts, one time, one says more': _decide(
+      text('a', 0),
+      text('b', 5, {'moodTag': 'calm'}),
+      text('c', 5),
+    ),
+    'a text nobody touched there': _decide(
+      text('a', 0),
+      text('b', 1),
+      text('a', 99),
+    ),
+    'texts beyond the basic plane': _decide(
+      text('a', 0),
+      version('journal_entry', emoji, at: kStartMs + 5),
+      version('journal_entry', {
+        ...emoji,
+        'content': '\uFFFD b',
+      }, at: kStartMs + 5),
+    ),
+    'a portfolio day': _decide(
+      null,
+      version('portfolio_day', {'totalValue': 1.0}, at: kStartMs + 1),
+      version('portfolio_day', {'totalValue': 2.0}, at: kStartMs + 2),
+    ),
+    'a fact marked as not true': _decide(
+      fact({'text': 'tea'}, 0),
+      fact({'text': 'tea', 'rejectionMarker': true}, 1),
+      fact({'text': 'green tea'}, 2),
+    ),
+    'a form without a rule': _decide(
+      null,
+      RecordVersion.fromMap({...text('a', 1).toMap(), 'form': 'later_form'}),
+      RecordVersion.fromMap({...text('b', 2).toMap(), 'form': 'later_form'}),
+    ),
+    // Deletion and erase.
+    'deleted there, changed here': _decide(base, a, _gone(base)),
+    'deleted there, unchanged here': _decide(base, base, _gone(base)),
+    'deleted here, changed there': _decide(base, _gone(base), a),
+    'deleted here, unchanged there': _decide(
+      base,
+      _gone(base),
+      _entry(100, at: 50),
+    ),
+    'deleted on both': _decide(base, _gone(base), _gone(base, at: 70)),
+    'brought back here': _decide(_gone(base), a, _gone(base, at: 11)),
+    'brought back there': _decide(_gone(base), _gone(base, at: 11), a),
+    'merged there, changed here': _decide(base, a, merged),
+    'merged there, unchanged here': _decide(base, base, merged),
+    'merged here, changed there': _decide(base, merged, a),
+    'merged here, deleted there': _decide(base, merged, _gone(base)),
+    'erased there': _decide(base, two, erased),
+    'erased here': _decide(null, erased, a, unsent: false),
+    'erased here, unreadable there': _decide(null, erased, kUnreadable),
+    // Never.
+    'another id': _decide(base, a, _entry(1, id: 'r-2')),
+    'another form': _decide(base, a, text('a', 1)),
+    'a base of another id': _decide(_entry(1, id: 'r-2'), a, b),
+    // Two ids of one thing.
+    'a payment on two phones': _twins(pay('x-1', 9.5, 1), pay('x-2', 9.5, 2)),
+    'two amounts of one payment': _twins(
+      pay('x-2', 9.5, 1),
+      pay('X-1', 9.75, 2),
+    ),
+    'a day sheet on two phones': _twins(
+      _day({'waterMl': 0, 'protein': 5, 'carbs': 7}, id: 'd-2'),
+      _day({'waterMl': 900, 'protein': 8, 'carbs': 7}, id: 'd-1', by: 'q'),
+    ),
+    'a routine tick on two phones': _twins(tick('t-1', 1), tick('t-2', 2)),
+    'one source, two texts': _twins(line('g-2', 'a', at: 3), line('g-1', 'b')),
+    'deleted and living, the same content': _twins(
+      _gone(line('g-1', 'a')),
+      line('g-2', 'a', at: 99),
+    ),
+    'deleted and living, other content': _twins(
+      line('g-0', 'b'),
+      _gone(line('g-1', 'a')),
+    ),
+    'deleted and living, settled before': _twins(
+      _gone(line('g-1', 'a')).into('g-3', at: kStartMs, by: 'q'),
+      line('g-2', 'a'),
+    ),
+    'a deleted tick and a new one': _twins(
+      _gone(tick('t-1', 1)),
+      tick('t-2', 1),
+    ),
+    'two equal purchases': _twins(_entry(45, id: 'c-1'), _entry(45, id: 'c-2')),
+    'two facts of one key': _twins(
+      fact({'text': 'a', 'derivedKey': 'k'}, 1, 'f-1'),
+      fact({'text': 'b', 'derivedKey': 'k', 'rejectionMarker': true}, 0, 'f-2'),
+    ),
+    // What the person does.
+    'the second amount is chosen': {
+      'call': 'choose',
+      'record': three.toMap(),
+      'part': kWholeRecord,
+      'side': 1,
+      'now': kStartMs,
+      'device': 'phone-2',
+    },
+    'one part is chosen': {
+      'call': 'choose',
+      'record': dayTwo.toMap(),
+      'part': 'protein',
+      'side': 0,
+      'now': _now + 5,
+      'device': 'phone-2',
+    },
+    'an open amount is written over': {
+      'call': 'edit',
+      'record': two.toMap(),
+      'next': two.copyWith(payload: {...two.payload, 'amount': 140.0}).toMap(),
+      'settles': <String>[],
+      'now': _now + 5,
+      'device': 'phone-2',
+    },
+    'one open part is written over, one is settled as it is': {
+      'call': 'edit',
+      'record': dayTwo.toMap(),
+      'next': dayTwo.copyWith(payload: {...dayTwo.payload, 'carbs': 3}).toMap(),
+      'settles': ['protein'],
+      'now': _now + 5,
+      'device': 'phone-2',
+    },
+    'a record of an old source is deleted': {
+      'call': 'delete',
+      'record': line('g-1', 'a', at: 77).toMap(),
+      'now': kStartMs,
+      'device': 'phone-2',
+    },
+    'an open record is deleted': {
+      'call': 'delete',
+      'record': two.toMap(),
+      'now': _now + 77,
+      'device': 'phone-2',
+    },
+    'a tick follows its routine': {
+      'call': 'follow',
+      'record': tick('t-1', 1).toMap(),
+      'ids': {'routine-old': 'routine-mid', 'routine-mid': 'routine-new'},
+    },
+    'an open payment follows its subscription': {
+      'call': 'follow',
+      'record':
+          (answer(_twins(pay('x-1', 1, 1), pay('x-2', 2, 2)))!
+              as Json)['record'],
+      'ids': {'s': 'subscription-new'},
+    },
+    'nothing to follow': {
+      'call': 'follow',
+      'record': tick('t-1', 1).toMap(),
+      'ids': {'other': 'x'},
+    },
+    'ids that became one': {
+      'call': 'ids',
+      'id': 'c',
+      'mergedInto': {'a': 'b', 'b': 'c', 'x': 'y'},
+    },
+    'an id that went on': {
+      'call': 'ids',
+      'id': 'a',
+      'mergedInto': {'a': 'b', 'b': 'c'},
+    },
+    'ids in a ring': {
+      'call': 'ids',
+      'id': 'a',
+      'mergedInto': {'a': 'b', 'b': 'a'},
+    },
+    // Content.
+    'content of every type of value': {
+      'call': 'content',
+      'record': RecordVersion.fromMap({
+        ...text('line\n"q" \\ / \u007f \u0001 \u2028 ğ', 1, {
+          'whole': 5.0,
+          'negative zero': -0.0,
+          'big': 9007199254740993,
+          'big double': 9007199254740992.0,
+          'huge': 1e21,
+          'almost huge': 1e20,
+          'small': 0.000001,
+          'tiny': 1.5e-7,
+          'third': 1 / 3,
+          'none': null,
+          'nested': {
+            'b': [1, 2.0, null, true, <String, Object?>{}],
+            'a': {'none': null},
+          },
+          '\u{1F600}': 1,
+          '\uFFFD': 2,
+        }).toMap(),
+        'later': {'x': 1.0},
+        'laterNull': null,
+      }).toMap(),
+    },
+    'content of an open record': {'call': 'content', 'record': two.toMap()},
+    'content of an open sheet': {'call': 'content', 'record': dayTwo.toMap()},
+    'content of a record without a common value': {
+      'call': 'content',
+      'record':
+          (answer(_twins(pay('x-1', 1, 1), pay('x-2', 2, 2)))!
+              as Json)['record'],
+    },
+    // Natural keys.
+    for (final (name, form, payload) in [
+      ('of a day', 'health_day', <String, Object?>{}),
+      ('of a budget', 'finance_budget', {'category': 'a|b', 'currency': 'TRY'}),
+      ('with a part missing', 'finance_budget', {'category': 'food'}),
+      (
+        'of a bank row',
+        'finance_entry',
+        {
+          'source': 'bank',
+          'sourceRowKey': '\u{1F600}|1',
+          'subscriptionId': 's',
+          'dueDay': 'd',
+        },
+      ),
+      ('of a payment', 'finance_entry', {'subscriptionId': 's', 'dueDay': 'd'}),
+      ('of a purchase', 'finance_entry', {'amount': 5.0}),
+      ('of a dose', 'medicine_dose', {'medicineId': 'm', 'scheduledTime': '8'}),
+      (
+        'of a dose by name',
+        'medicine_dose',
+        {'name': 'm', 'scheduledTime': '8'},
+      ),
+      ('of a reading', 'reading', {'metricKey': 'hr', 'timestamp': kStartMs}),
+      ('of a line', 'gratitude_line', {'line': 2}),
+      ('of a score', 'day_note', {'score': 4}),
+      ('of a comment', 'day_note', {'note': 'x'}),
+      ('of a choice', 'choice', {'key': 'units'}),
+      ('of a form without one', 'thing', {'name': 'car'}),
+    ])
+      'natural key $name': {
+        'call': 'naturalKey',
+        'form': form,
+        'localDay': '2026-09-13',
+        'payload': payload,
+      },
+  };
+}
+
+RecordVersion chooseJson(RecordVersion v, String part, int side, String by) =>
+    RecordVersion.fromMap(
+      answer({
+            'call': 'choose',
+            'record': v.toMap(),
+            'part': part,
+            'side': side,
+            'now': kStartMs + 10,
+            'device': by,
+          })!
+          as Json,
+    );
+
+Map<String, Json> _seals() {
+  final two = _after(
+    _decide(_entry(100), _entry(120, at: 1), _entry(150, at: 2, by: 'phone-1')),
+  );
+  final sheet = _after(
+    _decide(
+      _day({'waterMl': 1000}),
+      _day({'waterMl': 1200}, at: 1),
+      _day({'waterMl': 1500, 'sleepHours': 7}, at: 2, by: 'phone-1'),
+    ),
+  );
+  final document = version(
+    'health_document',
+    {'title': 'scan', 'encryptedFilePath': 'files/scan'},
+    unknown: {'later': 5},
+  );
+  final gone = _gone(document);
+  Json sealed(RecordState s) =>
+      answer({'call': 'write', 'state': stateJson(s)})! as Json;
+  Json read(
+    Json sealed, {
+    String type = 'record',
+    Object? id,
+    int? updatedAt,
+    int? deletedAt,
+    String? deviceId,
+  }) => {
+    'call': 'read',
+    'recordType': type,
+    'id': id ?? sealed['id'],
+    'updatedAt': updatedAt ?? sealed['updatedAt'] ?? sealed['deletedAtEpochMs'],
+    'deletedAt': deletedAt ?? sealed['deletedAtEpochMs'],
+    'deviceId': deviceId ?? sealed['deviceId'],
+    'sealed': sealed,
+  };
+  final entry = sealed(
+    RecordVersion.fromMap({
+      ..._entry(
+        5,
+        more: {
+          'later': {'n': 1},
+          'aiConfidence': null,
+        },
+      ).toMap(),
+      'laterTop': [1, 2.5],
+    }),
+  );
+  final open = sealed(two);
+  final openSheet = sealed(sheet);
+  final deleted = sealed(
+    DeletedRecord(
+      id: gone.id,
+      deletedAt: gone.deletedAt,
+      deviceId: gone.deviceId,
+      sourceRef: 'hive/doc/1',
+      contentTag: gone.contentTag,
+      unknown: const {'later': 'x'},
+    ),
+  );
+  Json without(Json m, String key) => {...m}..remove(key);
+  Json side(Json m, Json change) {
+    final copy = jsonDecode(jsonEncode(m)) as Json;
+    (((copy['open']! as Json).values.first! as Json)['sides']! as List)[1]
+        .addAll(change);
+    return copy;
+  }
+
+  return {
+    'write a number field given as a whole number': {
+      'call': 'write',
+      'state': stateJson(_entry(5, more: {'later': 5})),
+    },
+    'write an open amount': {'call': 'write', 'state': stateJson(two)},
+    'write an open part': {'call': 'write', 'state': stateJson(sheet)},
+    'write a document without its file': {
+      'call': 'write',
+      'state': stateJson(document),
+    },
+    'write a deletion': {'call': 'write', 'state': stateJson(gone)},
+    'read a record with fields nobody knows': read(entry),
+    'read an open amount': read(open),
+    'read an open part': read(openSheet),
+    'read a deletion': read(deleted, type: 'tombstone'),
+    'read another id than the row has': read(entry, id: 'r-9'),
+    'read another device than the row has': read(entry, deviceId: 'x'),
+    'read another time than the row has': read(entry, updatedAt: 1),
+    'read a record on a row marked as deleted': read(entry, deletedAt: 1),
+    'read a record as a deletion': read({
+      ...entry,
+      'deletedAtEpochMs': kStartMs,
+    }, type: 'tombstone'),
+    'read a deletion of another type': read({
+      ...deleted,
+      'entityType': 'entry',
+    }, type: 'tombstone'),
+    'read a deletion with a broken tag': read({
+      ...deleted,
+      'contentTag': 5,
+    }, type: 'tombstone'),
+    'read a deletion of another time': read(
+      deleted,
+      type: 'tombstone',
+      deletedAt: 5,
+    ),
+    for (final name in ['form', 'payload', 'localDay', 'recordedAt'])
+      'read without $name': read(without(entry, name)),
+    'read a form of a newer app': read({...entry, 'form': 'later_form'}),
+    'read a kind version of a newer app': read({...entry, 'kindVersion': 9}),
+    'read another kind than the form has': read({...entry, 'kind': 'asset'}),
+    'read a day that is none': read({...entry, 'localDay': '2026-02-30'}),
+    'read an offset that is none': read({...entry, 'utcOffsetMinutes': 2000}),
+    'read a natural key that is no text': read({...entry, 'naturalKey': 5}),
+    'read an open part that the form does not have': read({
+      ...openSheet,
+      'open': {'notes': (openSheet['open']! as Json)['waterMl']},
+    }),
+    'read a choice with one side': read({
+      ...open,
+      'open': {
+        kWholeRecord: {
+          'base': null,
+          'sides': [
+            (((open['open']! as Json)[kWholeRecord]! as Json)['sides']! as List)
+                .first,
+          ],
+        },
+      },
+    }),
+    'read a side without a time': read(side(open, {'updatedAt': null})),
+    'read a side of a newer app': read(side(open, {'kindVersion': 9})),
+    'read a side on a day that is none': read(side(open, {'localDay': 'x'})),
+    for (final (type, format, records) in [
+      ('record', 1, true),
+      ('record', 2, true),
+      ('record', 3, true),
+      ('record', 2, false),
+      ('tombstone', 1, false),
+      ('tombstone', 2, false),
+      ('tombstone', 2, true),
+      ('tombstone', 3, true),
+      ('entry', 1, true),
+      ('entry', 2, true),
+      ('entry', 0, true),
+      ('later', 1, true),
+    ])
+      'classify $type $format ${records ? 'with' : 'without'} records': {
+        'call': 'classify',
+        'recordType': type,
+        'format': format,
+        'records': records,
+      },
+    for (final (form, version, onServer) in [
+      ('finance_entry', 2, null),
+      ('finance_entry', 3, 2),
+      ('finance_entry', 4, null),
+      ('finance_entry', 3, 3),
+      ('task', 1, 1),
+      ('health_plan', 3, null),
+    ])
+      'format of $form $version over $onServer': {
+        'call': 'writeFormat',
+        'form': form,
+        'kindVersion': version,
+        'onServer': onServer,
+      },
+    for (final (type, format) in [
+      ('record', 2),
+      ('record', 3),
+      ('entry', 1),
+      ('entry', 2),
+    ])
+      'format of the deletion of $type $format': {
+        'call': 'deletionFormat',
+        'recordType': type,
+        'format': format,
+      },
+  };
+}
+
+void main() {
+  final files = {'decisions': _decisions(), 'seals': _seals()};
+
+  if (Platform.environment['WRITE_RECORD_SYNC'] == '1') {
+    test('write the shared examples', () {
+      void write(String name, String about, String list, Iterable<Json> rows) {
+        File('$_folder/$name.json')
+          ..createSync(recursive: true)
+          ..writeAsStringSync(
+            '{"about":${jsonEncode(about)},"$list":[\n'
+            '${rows.map(jsonEncode).join(',\n')}\n]}\n',
+          );
+      }
+
+      write(
+        'forms',
+        'Every form that can be synced and its rule (L2-230). Read by Dart '
+            'and Rust.',
+        'forms',
+        formTable(),
+      );
+      for (final MapEntry(key: name, value: calls) in files.entries) {
+        write(
+          name,
+          'Calls and their answers (L2-230), invented content. Read by Dart '
+              'and Rust.',
+          'examples',
+          [
+            for (final e in calls.entries)
+              {'name': e.key, ...e.value, 'answer': answer(_plain(e.value))},
+          ],
+        );
+      }
+    });
+    return;
+  }
+
+  List<Json> rows(String name, String list) => [
+    ...((jsonDecode(File('$_folder/$name.json').readAsStringSync())
+                as Json)[list]!
+            as List)
+        .cast<Json>(),
+  ];
+
+  test('the table of forms is the one Rust reads', () {
+    expect(exactText(rows('forms', 'forms')), exactText(formTable()));
+  });
+
+  for (final MapEntry(key: name, value: calls) in files.entries) {
+    test('$name: every shared example has its answer', () {
+      final all = rows(name, 'examples');
+      expect(all.map((e) => e['name']), calls.keys);
+      for (final e in all) {
+        expect(
+          exactText(answer(e)),
+          exactText(e['answer']),
+          reason: '${e['name']}',
+        );
+        expect(
+          exactText({...e}..remove('answer')),
+          exactText({'name': e['name'], ...calls[e['name']]!}),
+          reason: '${e['name']}: written with WRITE_RECORD_SYNC=1',
+        );
+      }
+    });
+  }
+}
+
+/// [v] as it comes out of a file.
+Json _plain(Json v) => jsonDecode(jsonEncode(v)) as Json;

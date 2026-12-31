@@ -1,0 +1,436 @@
+//! A version of a record as it travels between two phones, and what counts as its content (L2-230).
+//! Pure: no storage, clock or network.
+//!
+//! Dart twin: `lib/domain/write_gate/record_version.dart`. Shared examples:
+//! `test/fixtures/record_sync/decisions.json`.
+
+use std::collections::BTreeMap;
+
+use serde_json::{json, Map, Value};
+
+use crate::conflict_rules::compare_text;
+use crate::human_code::sha256::sha256;
+use crate::record_rules::record_sync_form_of;
+
+pub type Object = Map<String, Value>;
+
+/// The whole record, for forms whose values are not weighed one by one.
+pub const WHOLE_RECORD: &str = "*";
+
+/// Prefix of the source of a record born in the record store: it names no other record.
+pub const NEW_SOURCE_PREFIX: &str = "new/";
+
+/// What this phone, or the server, holds of one record id.
+#[derive(Debug, Clone, PartialEq)]
+pub enum RecordState {
+    /// Erased for good: only the id is left.
+    Erased(String),
+    /// A deletion that can be taken back.
+    Deleted(DeletedRecord),
+    Living(Box<RecordVersion>),
+}
+
+impl RecordState {
+    pub fn id(&self) -> &str {
+        match self {
+            RecordState::Erased(id) => id,
+            RecordState::Deleted(d) => &d.id,
+            RecordState::Living(v) => &v.id,
+        }
+    }
+
+    /// UTC epoch ms at which this state was written.
+    pub fn at(&self) -> i64 {
+        match self {
+            RecordState::Erased(_) => 0,
+            RecordState::Deleted(d) => d.deleted_at,
+            RecordState::Living(v) => v.updated_at,
+        }
+    }
+}
+
+impl From<RecordVersion> for RecordState {
+    fn from(v: RecordVersion) -> Self {
+        RecordState::Living(Box::new(v))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct DeletedRecord {
+    pub id: String,
+    pub deleted_at: i64,
+    pub device_id: String,
+    /// Source of the deleted record; `None` when it was born in the record store.
+    pub source_ref: Option<String>,
+    /// [`content_tag_of`] of the version that was deleted.
+    pub content_tag: Option<String>,
+    /// The record this one became part of. Such a deletion never counts for another id.
+    pub merged_into: Option<String>,
+    /// Fields a newer app wrote.
+    pub unknown: Object,
+}
+
+/// Two or more values of one part that wait for the person.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OpenChoice {
+    /// The last value both sides knew; null = there was none. Of a whole record its value fields.
+    pub base: Value,
+    /// Of a whole record: each version without what all share. Of a part: `value`, `updatedAt`,
+    /// `deviceId`.
+    pub sides: Vec<Object>,
+}
+
+/// A living version.
+///
+/// With an open choice of the whole record its own fields are those of the last common version;
+/// without one, those of one side, and the record is no part of any total ([`version_for_totals`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RecordVersion {
+    pub id: String,
+    pub form: String,
+    pub kind: String,
+    pub kind_version: i64,
+    pub source_ref: String,
+    pub natural_key: Option<String>,
+    pub occurred_at: i64,
+    pub recorded_at: i64,
+    /// The day the person wrote it for; never computed again.
+    pub local_day: String,
+    pub utc_offset_minutes: i64,
+    pub source: String,
+    pub updated_at: i64,
+    /// The device that wrote this version.
+    pub device_id: String,
+    pub payload: Object,
+    /// Part, or [`WHOLE_RECORD`], and what waits for the person.
+    pub open: BTreeMap<String, OpenChoice>,
+    /// Top-level fields a newer app wrote. Unknown payload fields stay in `payload`.
+    pub unknown: Object,
+}
+
+/// The fields of [`RecordVersion::to_map`]; every other one is unknown.
+const FIELD_NAMES: &[&str] = &[
+    "id",
+    "form",
+    "kind",
+    "kindVersion",
+    "sourceRef",
+    "naturalKey",
+    "occurredAt",
+    "recordedAt",
+    "localDay",
+    "utcOffsetMinutes",
+    "source",
+    "updatedAt",
+    "deviceId",
+    "payload",
+    "open",
+];
+
+/// What two versions of one record always share, so a side leaves it out.
+const SHARED: &[&str] = &["id", "form", "kind", "sourceRef", "recordedAt", "open"];
+
+/// `map` without the fields of `names`.
+pub(crate) fn without(map: &Object, names: &[&str]) -> Object {
+    map.iter()
+        .filter(|(k, _)| !names.contains(&k.as_str()))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
+}
+
+/// The value of `name`; a null is like a field that is not there.
+pub(crate) fn present<'a>(map: &'a Object, name: &str) -> Option<&'a Value> {
+    map.get(name).filter(|v| !v.is_null())
+}
+
+impl RecordVersion {
+    pub fn to_map(&self) -> Object {
+        let mut map = without(&self.unknown, FIELD_NAMES);
+        let known = [
+            ("id", self.id.as_str().into()),
+            ("form", self.form.as_str().into()),
+            ("kind", self.kind.as_str().into()),
+            ("kindVersion", self.kind_version.into()),
+            ("sourceRef", self.source_ref.as_str().into()),
+            ("occurredAt", self.occurred_at.into()),
+            ("recordedAt", self.recorded_at.into()),
+            ("localDay", self.local_day.as_str().into()),
+            ("utcOffsetMinutes", self.utc_offset_minutes.into()),
+            ("source", self.source.as_str().into()),
+            ("updatedAt", self.updated_at.into()),
+            ("deviceId", self.device_id.as_str().into()),
+            ("payload", Value::Object(self.payload.clone())),
+        ];
+        map.extend(known.map(|(k, v): (&str, Value)| (k.to_owned(), v)));
+        if let Some(key) = &self.natural_key {
+            map.insert("naturalKey".to_owned(), key.as_str().into());
+        }
+        if !self.open.is_empty() {
+            let open = self
+                .open
+                .iter()
+                .map(|(part, c)| (part.clone(), json!({"base": c.base, "sides": c.sides})));
+            map.insert("open".to_owned(), Value::Object(open.collect()));
+        }
+        map
+    }
+
+    /// `None` for a missing or wrong-typed field.
+    pub fn from_map(map: &Object) -> Option<RecordVersion> {
+        let text = |name: &str| map.get(name)?.as_str().map(str::to_owned);
+        let int = |name: &str| map.get(name)?.as_i64();
+        let open = match present(map, "open") {
+            None => BTreeMap::new(),
+            Some(open) => open
+                .as_object()?
+                .iter()
+                .map(|(part, c)| Some((part.clone(), open_of(c)?)))
+                .collect::<Option<_>>()?,
+        };
+        Some(RecordVersion {
+            id: text("id")?,
+            form: text("form")?,
+            kind: text("kind")?,
+            kind_version: int("kindVersion")?,
+            source_ref: text("sourceRef")?,
+            natural_key: match present(map, "naturalKey") {
+                None => None,
+                Some(key) => Some(key.as_str()?.to_owned()),
+            },
+            occurred_at: int("occurredAt")?,
+            recorded_at: int("recordedAt")?,
+            local_day: text("localDay")?,
+            utc_offset_minutes: int("utcOffsetMinutes")?,
+            source: text("source")?,
+            updated_at: int("updatedAt")?,
+            device_id: text("deviceId")?,
+            payload: map.get("payload")?.as_object()?.clone(),
+            open,
+            unknown: without(map, FIELD_NAMES),
+        })
+    }
+
+    /// This version as one side of an open choice.
+    pub fn as_side(&self) -> Object {
+        without(&self.to_map(), SHARED)
+    }
+
+    /// The version that `side` of this record stands for, settled. `None`: the side is damaged.
+    pub fn of_side(&self, side: &Object) -> Option<RecordVersion> {
+        let mut map = side.clone();
+        let shared: [(&str, Value); 5] = [
+            ("id", self.id.as_str().into()),
+            ("form", self.form.as_str().into()),
+            ("kind", self.kind.as_str().into()),
+            ("sourceRef", self.source_ref.as_str().into()),
+            ("recordedAt", self.recorded_at.into()),
+        ];
+        map.extend(shared.map(|(k, v)| (k.to_owned(), v)));
+        RecordVersion::from_map(&map)
+    }
+
+    /// The versions this record offers: its open sides, or itself.
+    pub fn candidates(&self) -> Vec<RecordVersion> {
+        match self.open.get(WHOLE_RECORD) {
+            None => vec![self.clone()],
+            Some(choice) => choice
+                .sides
+                .iter()
+                .filter_map(|side| self.of_side(side))
+                .collect(),
+        }
+    }
+
+    /// This version without its open choices.
+    pub(crate) fn settled(&self) -> RecordVersion {
+        RecordVersion {
+            open: BTreeMap::new(),
+            ..self.clone()
+        }
+    }
+}
+
+fn open_of(v: &Value) -> Option<OpenChoice> {
+    let sides: Vec<Object> = v
+        .get("sides")?
+        .as_array()?
+        .iter()
+        .map(|side| {
+            side.get("updatedAt")?.as_i64()?;
+            side.get("deviceId")?.as_str()?;
+            side.as_object().cloned()
+        })
+        .collect::<Option<_>>()?;
+    (sides.len() >= 2).then(|| OpenChoice {
+        base: v.get("base").cloned().unwrap_or(Value::Null),
+        sides,
+    })
+}
+
+/// One text for one JSON value: keys sorted by UTF-16 unit, a null field left out, 5 and 5.0 the
+/// same number. Dart and Rust write the same text.
+pub fn canonical_text(value: &Value) -> String {
+    let mut out = String::new();
+    canonical(value, &mut out);
+    out
+}
+
+fn canonical(value: &Value, out: &mut String) {
+    match value {
+        Value::Object(map) => {
+            let mut fields: Vec<_> = map.iter().filter(|(_, v)| !v.is_null()).collect();
+            fields.sort_by(|a, b| compare_text(a.0, b.0));
+            out.push('{');
+            for (i, (k, v)) in fields.into_iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                out.push_str(&Value::from(k.as_str()).to_string());
+                out.push(':');
+                canonical(v, out);
+            }
+            out.push('}');
+        }
+        Value::Array(list) => {
+            out.push('[');
+            for (i, v) in list.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                canonical(v, out);
+            }
+            out.push(']');
+        }
+        Value::Number(n) => out.push_str(&match (n.as_i64(), n.as_f64()) {
+            (Some(whole), _) => whole.to_string(),
+            (None, Some(d)) => double_text(d),
+            (None, None) => n.to_string(),
+        }),
+        _ => out.push_str(&value.to_string()),
+    }
+}
+
+/// A double as Dart prints it, a whole one below 2^53 without a decimal point.
+fn double_text(d: f64) -> String {
+    const WHOLE_BELOW: f64 = 9_007_199_254_740_992.0;
+    if d == d.trunc() && d.abs() < WHOLE_BELOW {
+        return format!("{}", d.trunc() as i64);
+    }
+    if (1e-6..1e21).contains(&d.abs()) {
+        let text = d.to_string();
+        return if text.contains('.') {
+            text
+        } else {
+            text + ".0"
+        };
+    }
+    let text = format!("{d:e}");
+    match text.split_once('e') {
+        Some((digits, power)) if !power.starts_with('-') => format!("{digits}e+{power}"),
+        _ => text,
+    }
+}
+
+/// The payload without what is no content: its own time of change and what stays on this phone.
+fn said(form: &str, payload: &Object) -> Object {
+    let local = record_sync_form_of(form).map_or(&[][..], |f| f.local_only);
+    payload
+        .iter()
+        .filter(|(k, v)| *k != "updatedAt" && !v.is_null() && !local.contains(&k.as_str()))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
+}
+
+const BOOKKEEPING: &[&str] = &[
+    "id",
+    "updatedAt",
+    "deviceId",
+    "recordedAt",
+    "sourceRef",
+    "naturalKey",
+    "kindVersion",
+    "source",
+];
+
+const TIMES: &[&str] = &["occurredAt", "utcOffsetMinutes"];
+
+fn content(v: &RecordVersion, times: bool) -> Value {
+    let mut map = without(&v.to_map(), BOOKKEEPING);
+    if !times {
+        map = without(&map, TIMES);
+    }
+    map.insert(
+        "payload".to_owned(),
+        Value::Object(said(&v.form, &v.payload)),
+    );
+    if !v.open.is_empty() {
+        let open = v.open.iter().map(|(part, choice)| {
+            let mut sides: Vec<String> = choice
+                .sides
+                .iter()
+                .map(|side| {
+                    if part == WHOLE_RECORD {
+                        v.of_side(side)
+                            .map_or_else(String::new, |s| canonical_text(&content(&s, times)))
+                    } else {
+                        canonical_text(side.get("value").unwrap_or(&Value::Null))
+                    }
+                })
+                .collect();
+            sides.sort_by(|a, b| compare_text(a, b));
+            (part.clone(), json!({"base": choice.base, "sides": sides}))
+        });
+        map.insert("open".to_owned(), Value::Object(open.collect()));
+    }
+    Value::Object(map)
+}
+
+/// What the person sees of `v`. Equal texts are the same content. Without `times` also of two
+/// records that were made at different moments.
+pub fn content_text_of(v: &RecordVersion, times: bool) -> String {
+    canonical_text(&content(v, times))
+}
+
+/// The last step of the order of two versions: the one with more filled fields is the later one,
+/// then the text decides.
+pub fn content_key_of(v: &RecordVersion) -> String {
+    let filled = said(&v.form, &v.payload).len()
+        + v.unknown.values().filter(|x| !x.is_null()).count()
+        + v.open.len();
+    format!("{filled:04}:{}", content_text_of(v, true))
+}
+
+/// Tag of the content of `v`, times left out. It stands only inside the seal.
+pub fn content_tag_of(v: &RecordVersion) -> String {
+    sha256(content_text_of(v, false).as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+/// The deletion of `v`.
+pub fn deletion_of(v: &RecordVersion, now_ms: i64, device_id: &str) -> DeletedRecord {
+    DeletedRecord {
+        id: v.id.clone(),
+        deleted_at: now_ms.max(v.updated_at.saturating_add(1)),
+        device_id: device_id.to_owned(),
+        source_ref: named_source(&v.source_ref),
+        content_tag: Some(content_tag_of(v)),
+        merged_into: None,
+        unknown: Object::new(),
+    }
+}
+
+/// A source that names an old record.
+pub(crate) fn named_source(source_ref: &str) -> Option<String> {
+    (!source_ref.starts_with(NEW_SOURCE_PREFIX)).then(|| source_ref.to_owned())
+}
+
+/// The version totals, budgets, charts and scores read: the last value both sides knew. `None`:
+/// there was none, the record is left out and the total says so.
+pub fn version_for_totals(v: &RecordVersion) -> Option<&RecordVersion> {
+    match v.open.get(WHOLE_RECORD) {
+        Some(choice) if choice.base.is_null() => None,
+        _ => Some(v),
+    }
+}

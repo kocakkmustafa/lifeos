@@ -95,6 +95,10 @@ const _ownerAware = {
   // which reads the full export (one owner's rows, see above).
   'lib/core/export/records_pdf_kinds.dart':
       'Every table and box that [FullExportService] writes',
+  // L2-230: opens no store; names the key of two settings to say that their
+  // values are asked about when two phones differ.
+  'lib/domain/write_gate/record_rules.dart':
+      'Choices that hold amounts; every other choice follows',
 };
 
 void main() {

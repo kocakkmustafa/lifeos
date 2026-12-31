@@ -157,6 +157,15 @@ fn parse_local_day(s: &str) -> Option<(i64, i64, i64)> {
     Some((year, month, day))
 }
 
+/// Gerçek bir takvim gününün `YYYY-MM-DD` metni.
+pub(crate) fn is_local_day(s: &str) -> bool {
+    parse_local_day(s).is_some()
+}
+
+pub(crate) fn is_utc_offset(minutes: i64) -> bool {
+    (MIN_UTC_OFFSET_MINUTES..=MAX_UTC_OFFSET_MINUTES).contains(&minutes)
+}
+
 /// Yerel epoch ms -> (yıl, ay, gün); yıl 1..=9999 dışındaysa `None`.
 fn civil_from_local_ms(local_ms: i64) -> Option<(i64, i64, i64)> {
     let z = local_ms.div_euclid(MS_PER_DAY) + 719_468;
@@ -172,7 +181,7 @@ fn civil_from_local_ms(local_ms: i64) -> Option<(i64, i64, i64)> {
 }
 
 fn check_local_day(e: &Envelope, v: &mut Vec<Violation>) {
-    if !(MIN_UTC_OFFSET_MINUTES..=MAX_UTC_OFFSET_MINUTES).contains(&e.utc_offset_minutes) {
+    if !is_utc_offset(e.utc_offset_minutes) {
         v.push(Violation::InvalidUtcOffset);
         return;
     }
@@ -198,6 +207,7 @@ fn type_matches(t: FieldType, value: &Value) -> bool {
         FieldType::StringList | FieldType::UuidList => value
             .as_array()
             .is_some_and(|a| a.iter().all(Value::is_string)),
+        FieldType::Any => true,
     }
 }
 
@@ -211,7 +221,11 @@ fn content_ok(t: FieldType, value: &Value) -> bool {
         FieldType::Str => value.as_str().is_some_and(|s| !is_blank(s)),
         FieldType::StringList => all_strings(|s| !is_blank(s)),
         FieldType::UuidList => all_strings(is_uuid),
-        FieldType::Integer | FieldType::Number | FieldType::Boolean | FieldType::Text => true,
+        FieldType::Integer
+        | FieldType::Number
+        | FieldType::Boolean
+        | FieldType::Text
+        | FieldType::Any => true,
     }
 }
 
@@ -251,7 +265,7 @@ fn check_payload(e: &Envelope, spec: &KindSpec, v: &mut Vec<Violation>) {
         return; // tür bazlı kurallar tip güvenli değil
     }
     if e.kind_version >= 2 {
-        check_version2(e.kind.as_str(), p, v);
+        check_version2(e.kind.as_str(), e.kind_version, p, v);
         return;
     }
     match e.kind.as_str() {
@@ -278,7 +292,10 @@ fn check_payload(e: &Envelope, spec: &KindSpec, v: &mut Vec<Violation>) {
 
 /// Sürüm 2 (L2-047; Dart `_checkVersion2`): sürüm 1 alanları isteğe bağlıdır;
 /// biri varsa sürüm 1 kuralı onlara aynen uygulanır.
-fn check_version2(kind: &str, p: &Map<String, Value>, v: &mut Vec<Violation>) {
+///
+/// Sürüm 3 (L2-230): para listesinin hareketi `amount` ve `currency` taşır, küçük birim tutarı yoktur;
+/// ölçümde sürüm 1 kuralını yalnız `metric` ve `absent` ister.
+fn check_version2(kind: &str, version: i64, p: &Map<String, Value>, v: &mut Vec<Violation>) {
     match kind {
         KIND_MOVEMENT => {
             if let Some(d) = present(p, "direction") {
@@ -287,7 +304,8 @@ fn check_version2(kind: &str, p: &Map<String, Value>, v: &mut Vec<Violation>) {
                 }
             }
             let amount = present(p, "amountMinor");
-            if amount.is_some() != present(p, "currency").is_some() {
+            let currency = present(p, "currency");
+            if amount.is_some() != currency.is_some() && (version < 3 || currency.is_none()) {
                 v.push(Violation::InvalidMoney);
             } else if amount.is_some() {
                 check_money(p, v);
@@ -297,10 +315,12 @@ fn check_version2(kind: &str, p: &Map<String, Value>, v: &mut Vec<Violation>) {
             }
         }
         KIND_MEASUREMENT => {
-            if ["metric", "unit", "value", "absent"]
-                .iter()
-                .any(|k| present(p, k).is_some())
-            {
+            let asks: &[&str] = if version < 3 {
+                &["metric", "unit", "value", "absent"]
+            } else {
+                &["metric", "absent"]
+            };
+            if asks.iter().any(|k| present(p, k).is_some()) {
                 check_measurement(p, v);
             }
         }

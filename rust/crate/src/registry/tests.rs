@@ -19,8 +19,8 @@ const VECTORS_JSON: &str = include_str!("../../../../test/fixtures/registry/vect
 const CAPTURE_JSON: &str = include_str!("../../../../test/fixtures/registry/capture_meaning.json");
 const SCHEMA_JSON: &str = include_str!("../../../../assets/registry/kinds.schema.json");
 
-const EXPECTED_VALID: usize = 38;
-const EXPECTED_INVALID: usize = 102;
+const EXPECTED_VALID: usize = 46;
+const EXPECTED_INVALID: usize = 109;
 const EXPECTED_TRANSITIONS: usize = 11;
 
 fn vectors() -> &'static Value {
@@ -231,7 +231,11 @@ const UUID_PATTERN: &str =
 
 /// Şema özelliğini Rust alan türüne çevirir.
 fn schema_field_type(prop: &Value) -> FieldType {
-    match prop["type"].as_str().unwrap() {
+    let Some(ty) = prop.get("type") else {
+        assert_eq!(prop, &json!({}));
+        return FieldType::Any;
+    };
+    match ty.as_str().unwrap() {
         "string" if prop["pattern"] == "\\S" => FieldType::Str,
         "string" => FieldType::Text,
         "integer" => FieldType::Integer,
