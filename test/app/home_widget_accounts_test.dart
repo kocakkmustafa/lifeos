@@ -281,7 +281,7 @@ void main() {
     test('a restart whose first update fails still empties it', () async {
       phone.showing('user-a', 'Today 1/2');
       start(signedIn: 'user-b');
-      final read = Completer<void>();
+      final read = Completer<void>()..future.ignore();
       final update = HomeWidgetService(
         app.routines,
         afterRead: () => read.future,

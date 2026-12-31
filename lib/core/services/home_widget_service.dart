@@ -47,36 +47,14 @@ class HomeWidgetService {
   /// yeniden kurulsa da uçuştaki güncelleme eski nesli taşır.
   static int _generation = 0;
 
-  /// L2-162: writing, clearing and the start check use the shared store one
-  /// after the other: each of them needs several answers of the platform, and
-  /// two at a time could take away each other's keys. [_queue] is the end of
-  /// the one that came last, null when none runs.
-  static Future<void>? _queue;
-  static int _turns = 0;
-  static int _turn = 0;
+  /// L2-162: clearings of the store so far. A clearing is sent in one go
+  /// ([_removeAll]), so nothing can fall into it; an update that one fell
+  /// into writes its keys again.
+  static int _clearings = 0;
 
-  /// Only for a platform call that never answers: the next one then goes on,
-  /// so that a sign-out still clears (callers wait five seconds for it).
-  static const _stuckAfter = Duration(seconds: 3);
-
-  /// Runs [body] when those before it have ended. `passed` turns true when
-  /// the next one did not wait any longer ([_stuckAfter]).
-  static Future<T> _alone<T>(
-    Future<T> Function(bool Function() passed) body,
-  ) async {
-    final before = _queue;
-    final ended = Completer<void>();
-    final mine = _queue = ended.future;
-    final turn = ++_turns;
-    if (before != null) await before.timeout(_stuckAfter, onTimeout: () {});
-    _turn = turn;
-    try {
-      return await body(() => _turn != turn);
-    } finally {
-      ended.complete();
-      if (identical(_queue, mine)) _queue = null;
-    }
-  }
+  /// L2-162: owner tags sent so far. A start check that saw one go out while
+  /// it read leaves the store to that update.
+  static int _tagsWritten = 0;
 
   /// L2-162: updates still running.
   static int _updatesRunning = 0;
@@ -164,23 +142,26 @@ class HomeWidgetService {
             );
       final dateLabel = DateFormat.MMMd(localeCode).format(now);
 
-      await _alone((_) async {
+      int clearings;
+      do {
+        clearings = _clearings;
         if (stale()) return;
         await HomeWidget.saveWidgetData<String>('summary', summary);
         if (stale()) return;
         await HomeWidget.saveWidgetData<String>('date', dateLabel);
         if (stale()) return;
+        _tagsWritten++;
         await HomeWidget.saveWidgetData<String>(
           ownerKey,
           widgetOwnerTag(owner),
         );
-        if (stale()) return;
-        await HomeWidget.updateWidget(
-          androidName: _androidWidgetName,
-          iOSName: _iosWidgetKind,
-        );
-        if (kDebugMode) debugPrint('[HomeWidget] wrote "$summary"');
-      });
+      } while (clearings != _clearings);
+      if (stale()) return;
+      await HomeWidget.updateWidget(
+        androidName: _androidWidgetName,
+        iOSName: _iosWidgetKind,
+      );
+      if (kDebugMode) debugPrint('[HomeWidget] wrote "$summary"');
     } catch (e) {
       // Widget güncellemesi uygulamayı asla kırmaz — kullanıcı widget
       // eklemediyse veya platform kanalı yoksa (test ortamı) sessiz no-op.
@@ -214,8 +195,9 @@ class HomeWidgetService {
   static Future<bool> settleOwner(
     String? userId, {
     bool Function()? stillCurrent,
-  }) => _alone((passed) async {
+  }) async {
     final want = widgetOwnerTag(userId);
+    final written = _tagsWritten;
     try {
       await HomeWidget.setAppGroupId(_appGroupId);
       final tag = await HomeWidget.getWidgetData<String>(ownerKey);
@@ -227,43 +209,52 @@ class HomeWidgetService {
     } catch (e) {
       _log.fine('settleOwner read failed (clearing): $e');
     }
-    // What was read is no longer what is stored.
-    if (passed()) return false;
+    // An update that wrote its tag meanwhile: the store is the owner's now.
+    if (written != _tagsWritten) return false;
     if (stillCurrent != null && !stillCurrent()) return false;
     await _removeAll();
     return true;
-  });
+  }
 
   /// [clear] without a service instance: the full wipe (L2-013) runs while the
   /// providers are closed.
   static Future<void> clearStored() async {
     // YENİ-32: önce nesli artır; uçuştaki güncellemeler artık yazmaz.
     _generation++;
-    await _alone((_) => _removeAll());
+    await _removeAll();
   }
 
-  /// Only inside [_alone]. The tag first: without it the widgets show nothing
-  /// of the rest. Each step on its own, so one that fails does not leave the
-  /// others undone. Never throws.
+  /// Removes the tag, the summary and the date and redraws. All calls are sent
+  /// at once, before any answer: the platform takes them in this order, so
+  /// nothing is written in between and none waits for another that fails or
+  /// never answers. The values are plain text, never a file to delete.
+  /// Never throws.
   static Future<void> _removeAll() async {
+    _clearings++;
     var failed = false;
-    for (final step in <Future<Object?> Function()>[
-      () => HomeWidget.setAppGroupId(_appGroupId),
-      for (final key in const [ownerKey, 'summary', 'date'])
-        () => HomeWidget.saveWidgetData<String>(key, null),
-      () => HomeWidget.updateWidget(
-        androidName: _androidWidgetName,
-        iOSName: _iosWidgetKind,
-      ),
-    ]) {
+    Future<void> settled(Future<Object?> call) async {
       try {
-        await step();
+        await call;
       } catch (e) {
         failed = true;
         _log.fine('clear failed (ignoring): $e');
         if (kDebugMode) debugPrint('[HomeWidget] clear FAILED: $e');
       }
     }
+
+    await Future.wait([
+      settled(HomeWidget.setAppGroupId(_appGroupId)),
+      for (final key in const [ownerKey, 'summary', 'date'])
+        settled(
+          HomeWidget.saveWidgetData<String>(key, null, deleteFile: false),
+        ),
+      settled(
+        HomeWidget.updateWidget(
+          androidName: _androidWidgetName,
+          iOSName: _iosWidgetKind,
+        ),
+      ),
+    ]);
     if (kDebugMode && !failed) debugPrint('[HomeWidget] cleared');
   }
 }
