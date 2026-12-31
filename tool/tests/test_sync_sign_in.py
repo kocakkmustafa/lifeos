@@ -7,11 +7,13 @@ token as session_id. The last class takes each protection of the two migrations 
 written for it fails then.
 
 L2-233: an erasure marker asks for the same sign-in as the encrypted records (20261230120000, class Markers).
+L2-234: the plain sync tables ask for the same sign-in as the encrypted records (20261230130000, class Plain).
 """
 import importlib.util
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -30,6 +32,10 @@ MARKER_KEY = "20261230120000"
 MARKER_BEFORE = str(int(MARKER_KEY) - 1)
 MARKER_MIGRATION = ROOT / f"supabase/migrations/{MARKER_KEY}_erasure_marker_sign_in.sql"
 MARKER_BACK = ROOT / f"supabase/rollbacks/{MARKER_KEY}_erasure_marker_sign_in.sql"
+PLAIN_KEY = "20261230130000"
+PLAIN_BEFORE = str(int(PLAIN_KEY) - 1)
+PLAIN_MIGRATION = ROOT / f"supabase/migrations/{PLAIN_KEY}_plain_sync_sign_in.sql"
+PLAIN_BACK = ROOT / f"supabase/rollbacks/{PLAIN_KEY}_plain_sync_sign_in.sql"
 A, B = base.A, base.B
 OLD, NEW, LATER, OTHER = (f"a1240000-0000-4000-8000-0000000000{n}" for n in ("a1", "a2", "a3", "b1"))
 TABLES = ("encrypted_sync_records", "sync_pairing_sessions", "sync_root_claims", "sync_recovery_wrappers",
@@ -231,7 +237,9 @@ class SignIn(unittest.TestCase):
     def test_the_way_back_and_forward_again(self):
         db = self.database()
         self.act(db, "select public.sync_end_other_sign_ins()")
-        db.file(MARKER_BACK)  # the newest way back first: its rule calls the function that BACK drops
+        # The newest way back first: these rules call the function that BACK drops.
+        db.file(PLAIN_BACK)
+        db.file(MARKER_BACK)
         db.file(BACK)
         self.assertEqual(db.sql("select to_regclass('public.sync_access') is null"), "t")
         self.assertEqual(self.act(db, record(A, 5), OLD), "written")
@@ -258,7 +266,7 @@ WAYS = {
 
 
 class Markers(unittest.TestCase):
-    """L2-233: who may add an erasure marker, and that the plain tables answer as before."""
+    """L2-233: who may add an erasure marker, and that a valid sign-in writes the plain tables as before."""
     migrations, before = None, MARKER_BEFORE
     setUpClass = classmethod(SignIn.setUpClass.__func__)
     session, act, server = SignIn.session, SignIn.act, SignIn.server
@@ -370,17 +378,20 @@ class Markers(unittest.TestCase):
             found[who] = self.answers(db, {
                 "read the markers": f"select count(*) from {MARKERS}",
                 "add": add(fresh),
-                "change": f"update public.trackers set title = 'again' where id = '{fresh}' returning title",
+                "change": f"update public.trackers set title = 'again' where id = '{TRACKER}' returning title",
                 "add an entry": note(fresh),
                 # Refused by the erasure guard, not by the sign-in.
                 "add an erased one": add(GONE),
                 "add an entry to an erased one": note(GONE)}, session, **extra)
-            wanted[who] = {"read the markers": "1", "add": "written", "change": "again", "add an entry": "written",
+            wanted[who] = {"read the markers": "1", "add": "LS401", "change": "LS401", "add an entry": "LS401",
                            "add an erased one": "23514", "add an entry to an erased one": "23514"}
+        # The plain tables ask for the sign-in themselves (L2-234, class Plain).
+        wanted["kept"].update({"add": "written", "change": "again", "add an entry": "written"})
         self.assertEqual(found, wanted)
         # The same without any marker.
         db.sql(f"delete from {MARKERS}")
-        self.assertEqual(self.act(db, add(FREE), OLD), "written")
+        self.assertEqual(self.answers(db, {"add": add(FREE)}, OLD), {"add": "LS401"})
+        self.assertEqual(self.act(db, add(FREE)), "written")
 
     def test_the_stop_switch_answers_first_and_an_account_takes_its_markers_along(self):
         db = self.database()
@@ -413,6 +424,244 @@ class Markers(unittest.TestCase):
             self.assertEqual((shape(), self.stored(db)), (new, stored))
         self.act(db, "select public.sync_end_other_sign_ins()")
         self.refused(db, OLD)
+
+
+PLAIN = {  # table: columns and values of an own row, a column to change
+    "trackers": ("title", "'{word}'", "title"),
+    "tracker_entries": ("tracker_id, occurred_at, note", "'{tracker}', now(), '{word}'", "note"),
+    "user_categories": ("name, type, device_id", "'{word}', 'number', 'd'", "name"),
+    "user_entries": ("category_id, entry_date, value_number, device_id", "'{category}', current_date, 1, '{word}'",
+                     "device_id"),
+}
+COMMANDS = ("select", "insert", "update", "delete")
+
+
+def plain_id(table, owner=A, n=0):
+    return f"a2340000-0000-4000-8000-0000000{'a' if owner == A else 'b'}{n}{list(PLAIN).index(table):03d}"
+
+
+def plain_row(table, owner=A, n=0, word="synthetic", end=""):
+    columns, values, _ = PLAIN[table]
+    values = values.format(word=word, tracker=plain_id("trackers", owner), category=plain_id("user_categories", owner))
+    return (f"insert into public.{table} (id, user_id, {columns})"
+            f" values ('{plain_id(table, owner, n)}', '{owner}', {values}){end}")
+
+
+def plain_requests(owner=A):
+    """Every command on every plain table: aimed at one row, as an app sends it, and without naming a row or column."""
+    found = {}
+    for table, (_, _, column) in PLAIN.items():
+        name, row = f"public.{table}", plain_id(table, owner)
+        found.update({
+            f"{table} select": f"select count(*) from {name}",
+            f"{table} select aimed": f"select {column} from {name} where id = '{row}'",
+            f"{table} insert": plain_row(table, owner, 1),
+            f"{table} insert aimed": plain_row(table, owner, 2, end=" returning id"),
+            f"{table} insert over a stored one": plain_row(
+                table, owner, word="over", end=f" on conflict (id) do update set {column} = excluded.{column}"),
+            f"{table} update": f"update {name} set {column} = 'changed'",
+            f"{table} update aimed": f"update {name} set {column} = 'changed' where id = '{row}' returning {column}",
+            f"{table} delete": f"delete from {name}",
+            f"{table} delete aimed": f"delete from {name} where id = '{row}' returning id",
+        })
+    return found
+
+
+class Plain(unittest.TestCase):
+    """L2-234: every command on the plain sync tables asks for the sign-in of the encrypted records."""
+    migrations, before = None, PLAIN_BEFORE
+    setUpClass = classmethod(SignIn.setUpClass.__func__)
+    session, act, server, answers = SignIn.session, SignIn.act, SignIn.server, Markers.answers
+
+    def database(self):
+        db = SignIn.database(self)
+        # One row of each account in every table; no sealed record, so only the plain tables can ask.
+        db.sql("; ".join(plain_row(table, owner) for owner in (A, B) for table in PLAIN))
+        db.sql("delete from public.encrypted_sync_records")
+        return db
+
+    def stored(self, db, owner=None):
+        whose = f" where t.user_id = '{owner}'" if owner else ""
+        return db.sql(" union all ".join(
+            f"select '{table}', to_jsonb(t)::text from public.{table} t{whose}" for table in PLAIN) + " order by 1, 2")
+
+    def refused(self, db, session=NEW, **extra):
+        before, requests = self.stored(db), plain_requests()
+        self.assertEqual(self.answers(db, requests, session, **extra), dict.fromkeys(requests, "LS401"))
+        self.assertEqual(self.stored(db), before)
+
+    def works(self, db, session=NEW):
+        """Reads, adds, changes and takes away in every table, and never meets a row of B."""
+        others = self.stored(db, B)
+        for table, (_, _, column) in reversed(PLAIN.items()):
+            row = f"where id = '{plain_id(table, n=1)}'"
+            steps = {
+                "read": (f"select count(*) from public.{table}", "1"),
+                "add": (plain_row(table, n=1, end=" returning 'added'"), "added"),
+                "add over": (plain_row(table, n=1, word="over", end=f" on conflict (id) do update set {column} ="
+                                       f" excluded.{column} returning {column}"), "over"),
+                "change": (f"update public.{table} set {column} = 'changed' {row} returning {column}", "changed"),
+                "read again": (f"select {column} from public.{table} {row}", "changed"),
+                "take away": (f"delete from public.{table} {row} returning 'gone'", "gone"),
+                "change all": (f"with x as (update public.{table} set {column} = 'all' returning 1)"
+                               " select count(*) from x", "1"),
+                "take all away": (f"with x as (delete from public.{table} returning 1) select count(*) from x", "1"),
+            }
+            self.assertEqual(self.answers(db, {step: text for step, (text, _) in steps.items()}, session),
+                             {step: answer for step, (_, answer) in steps.items()}, table)
+        self.assertEqual((self.stored(db, A), self.stored(db, B)), ("", others))
+
+    def test_an_ended_sign_in_is_refused_and_the_kept_one_works(self):
+        db = self.database()
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        self.refused(db, OLD)
+        self.works(db, NEW)
+
+    def test_a_sign_in_made_after_the_ending_works(self):
+        db = self.database()
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        db.sql(f"insert into auth.sessions (id, user_id) values ('{LATER}', '{A}')")
+        self.works(db, LATER)
+
+    def test_a_valid_sign_in_works_without_any_ending(self):
+        db = self.database()
+        db.sql("delete from public.sync_access")
+        self.works(db, OLD)
+
+    def test_a_sign_in_the_auth_service_does_not_hold_is_refused(self):
+        db = self.database()
+        self.refused(db, None)
+        self.refused(db, OTHER)  # a sign-in of B in a token of A
+        db.sql(f"update auth.sessions set not_after = now() - interval '1 second' where id = '{OLD}'")
+        self.refused(db, OLD)
+        db.sql(f"delete from auth.sessions where id = '{OLD}'")
+        self.refused(db, OLD)
+
+    def test_an_anonymous_a_banned_and_a_deleted_account_are_refused(self):
+        db = self.database()
+        self.refused(db, NEW, is_anonymous=True)
+        for state in ("is_anonymous = true", "is_anonymous = false, banned_until = now() + interval '1 day'",
+                      "banned_until = null, deleted_at = now()"):
+            db.sql(f"update auth.users set {state} where id = '{A}'")
+            self.refused(db, NEW)
+
+    def test_the_rows_of_another_account_stay_out_of_reach(self):
+        db = self.database()
+        before = self.stored(db)
+        for table, (_, _, column) in PLAIN.items():
+            row = f"where id = '{plain_id(table)}'"
+            self.assertEqual(self.answers(db, {
+                "read": f"select id from public.{table} {row}",
+                "change": f"update public.{table} set {column} = 'x' {row} returning id",
+                "take away": f"delete from public.{table} {row} returning id",
+                "add": plain_row(table, n=3)}, OTHER, owner=B),
+                {"read": "", "change": "", "take away": "", "add": "42501"}, table)
+        self.assertEqual(self.stored(db), before)
+
+    def test_an_erasure_takes_the_plain_rows_only_with_a_valid_sign_in(self):
+        db = self.database()
+        erase = {"tracker": f"select public.erase_tracker_records(array['{plain_id('trackers')}']::uuid[])",
+                 # The ids of a tracker and an entry are left out, so the answer is false.
+                 "record": f"select public.erase_sync_records(array['{plain_id('trackers')}',"
+                           f" '{plain_id('tracker_entries')}']::uuid[])"}
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        before = self.stored(db)
+        # The markers' own rule out of the way: what answers here is the rule of the plain tables.
+        db.sql(f"drop policy sync_sign_in on {MARKERS}")
+        self.assertEqual(self.answers(db, erase, OLD), dict.fromkeys(erase, "LS401"))
+        self.assertEqual((self.stored(db), db.sql(f"select count(*) from {MARKERS}")), (before, "0"))
+        db.file(MARKER_MIGRATION)
+        self.assertEqual(self.answers(db, erase, OLD), dict.fromkeys(erase, "LS401"))
+        others = self.stored(db, B)
+        self.assertEqual(self.answers(db, {"record": erase["record"]}), {"record": "f"})
+        self.assertEqual((self.stored(db), db.sql(f"select count(*) from {MARKERS}")), (before, "0"))
+        for _ in range(2):
+            self.assertEqual(self.answers(db, {"tracker": erase["tracker"]}), {"tracker": "t"})
+            self.assertEqual(self.server(db, "select count(*) from public.trackers t full join public.tracker_entries e"
+                                             f" on false where '{A}' in (t.user_id, e.user_id)"), "0")
+        self.assertEqual(self.stored(db, B), others)
+
+    def test_the_stop_switch_still_answers(self):
+        db = self.database()
+        before, requests = self.stored(db), plain_requests()
+        db.sql("select ops_private.service_stop(array['sync'], 'test')")
+        self.assertEqual(self.answers(db, requests), dict.fromkeys(requests, "PT423"))
+        self.assertEqual(self.stored(db), before)
+        db.sql("select ops_private.service_resume(array['sync'], 'test')")
+        self.works(db)
+
+    def test_the_paths_of_the_server_are_not_asked(self):
+        db = self.database()
+        db.sql("delete from auth.sessions")
+        self.assertEqual(self.server(db, "select source, state, records from ops_private.plain_sync_state()"),
+                         "tracker_entries|not_converted|2\ntrackers|not_converted|2\n"
+                         "user_categories|never_read|2\nuser_entries|never_read|2")
+        self.assertEqual(self.server(db, "select source, records from ops_private.plain_sync_remove()"),
+                         "tracker_entries|0\ntrackers|0")
+        # The deletion of an account: its steps, then the account itself.
+        others = self.stored(db, B)
+        for step in ("tracker-entries", "trackers"):
+            self.assertEqual(self.server(db, "set role service_role;"
+                                             f" select public.delete_account_cleanup_step('{A}', '{step}')"), "")
+        self.assertNotIn("tracker", self.stored(db, A))
+        self.assertEqual(self.server(db, f"delete from auth.users where id = '{A}'"), "")
+        self.assertEqual((self.stored(db, A), self.stored(db, B)), ("", others))
+
+    def test_the_way_there_twice_and_back(self):
+        db = self.database()
+
+        def shape():
+            return db.sql("select tablename, policyname, permissive, roles, cmd, qual, with_check from pg_policies"
+                          " where schemaname = 'public'"
+                          " union all select relname, relacl::text, relrowsecurity::text, null, null, null, null"
+                          " from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' order by 1, 2")
+
+        new, stored = shape(), self.stored(db)
+        db.file(PLAIN_BACK)
+        old = shape()
+        self.assertEqual(sorted(line.split("|")[:5] for line in set(new.splitlines()) - set(old.splitlines())),
+                         sorted([table, "sync_sign_in", "RESTRICTIVE", "{authenticated}", "ALL"] for table in PLAIN))
+        self.assertLess(set(old.splitlines()), set(new.splitlines()))
+        for _ in range(2):
+            db.file(PLAIN_BACK)
+            self.assertEqual((shape(), self.stored(db)), (old, stored))
+        for _ in range(2):
+            db.file(PLAIN_MIGRATION)
+            self.assertEqual((shape(), self.stored(db)), (new, stored))
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        self.refused(db, OLD)
+
+    def test_a_command_or_a_table_left_out_is_noticed(self):
+        """The rule of one table without one command, or for another role: exactly those requests answer otherwise."""
+        db = self.database()
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        requests = {name: f"begin; {text}; rollback" for name, text in plain_requests().items()}
+        whole = dict.fromkeys(requests, "LS401")
+        self.assertEqual(self.answers(db, requests, OLD), whole)
+
+        def noticed(change):
+            db.sql(change)
+            found = self.answers(db, requests, OLD)
+            db.file(PLAIN_MIGRATION)
+            return {name for name in requests if found[name] != "LS401"}
+
+        ok = "(select public.sync_sign_in_ok())"
+        for table in PLAIN:
+            away = f"drop policy sync_sign_in on public.{table}"
+            with self.subTest(table=table):
+                self.assertEqual(noticed(away), {name for name in requests if name.startswith(f"{table} ")})
+            for left_out in COMMANDS:
+                rest = [f"create policy left_{command} on public.{table} as restrictive for {command} to authenticated"
+                        + (f" using ({ok})" if command != "insert" else "")
+                        + (f" with check ({ok})" if command in ("insert", "update") else "")
+                        for command in COMMANDS if command != left_out]
+                with self.subTest(table=table, left_out=left_out):
+                    found = noticed("; ".join([away, *rest]))
+                    self.assertIn(f"{table} {left_out}", found)
+                    self.assertLessEqual({name.split(" ")[0] for name in found}, {table})
+                db.sql("; ".join(f"drop policy left_{command} on public.{table}"
+                                 for command in COMMANDS if command != left_out))
+        self.assertEqual(self.answers(db, requests, OLD), whole)
 
 
 ANON = "test_no_sign_in_a_foreign_one_an_expired_one_and_an_anonymous_account_are_refused"
@@ -465,15 +714,34 @@ MARKER_MUTATIONS = [
     (MARKER_CHECK, "    with check (false);\n", "test_a_sign_in_made_after_the_ending_erases"),
 ]
 
+PLAIN_ENDED = "test_an_ended_sign_in_is_refused_and_the_kept_one_works"
+PLAIN_POLICIES = {table: f"  create policy sync_sign_in on public.{table} as restrictive for all to authenticated\n"
+                         "    using ((select public.sync_sign_in_ok())) with check ((select public.sync_sign_in_ok()));\n"
+                  for table in PLAIN}
+PLAIN_MUTATIONS = [
+    *((policy, policy.replace(old, new), PLAIN_ENDED) for policy in PLAIN_POLICIES.values() for old, new in (
+        ("to authenticated", "to service_role"), ("as restrictive", "as permissive"),
+        # The new row is not asked: adding stays possible.
+        ("with check ((select public.sync_sign_in_ok()))", "with check (true)"),
+        # The stored row is not asked: reading and taking away stay possible.
+        ("using ((select public.sync_sign_in_ok()))", "using (true)"))),
+    (PLAIN_POLICIES["trackers"], PLAIN_POLICIES["trackers"].replace("(select public.sync_sign_in_ok())", "false"),
+     "test_a_sign_in_made_after_the_ending_works"),
+]
+
 
 class EachProtectionCounts(unittest.TestCase):
     def test_each_protection_taken_out_makes_its_test_fail(self):
         self.each(MIGRATION, SignIn, MUTATIONS)
 
     def test_each_protection_of_the_markers_taken_out_makes_its_test_fail(self):
-        self.each(MARKER_MIGRATION, Markers, MARKER_MUTATIONS)
+        self.each(MARKER_MIGRATION, Markers, MARKER_MUTATIONS, later=(PLAIN_MIGRATION,))
 
-    def each(self, migration, tests, mutations):
+    def test_each_protection_of_the_plain_tables_taken_out_makes_its_test_fail(self):
+        self.each(PLAIN_MIGRATION, Plain, PLAIN_MUTATIONS)
+
+    def each(self, migration, tests, mutations, later=()):
+        """`later`: migrations after the changed one that its tests count on, as they are."""
         if replay.server_tools() is None:
             self.skipTest("no Postgres server tools")
         text = migration.read_text(encoding="utf-8")
@@ -481,6 +749,8 @@ class EachProtectionCounts(unittest.TestCase):
             with self.subTest(name=name, old=old[:60]), tempfile.TemporaryDirectory(prefix="lifeos-l2-124-") as folder:
                 self.assertEqual(text.count(old), 1, old)
                 pathlib.Path(folder, migration.name).write_text(text.replace(old, new), encoding="utf-8")
+                for unchanged in later:
+                    shutil.copy(unchanged, folder)
                 mutated = type("Mutated", (tests,), {"migrations": pathlib.Path(folder),
                                                      "tools": replay.server_tools()})
                 result = unittest.TestResult()
