@@ -19868,6 +19868,57 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'Bank- oder Kartenauszug';
+
+  @override
+  String get srcStatementAccount => 'Kontoname';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Verwende für dieses Konto immer denselben Namen, damit seine Bewegungen in jeder Datei erkannt werden.';
+
+  @override
+  String get srcStatementSignMinus => 'Ausgaben haben ein Minus';
+
+  @override
+  String get srcStatementSignPlus =>
+      'Ausgaben haben ein Plus oder kein Zeichen';
+
+  @override
+  String get srcStatementDayFirst => 'Tag zuerst';
+
+  @override
+  String get srcStatementMonthFirst => 'Monat zuerst';
+
+  @override
+  String get srcStatementDecimal => 'Wie schreibt diese Datei Dezimalzahlen?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Eingang: $income · Ausgang: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Prüfe Beträge und Vorzeichen, bevor du Ja sagst.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Diese sind vielleicht schon in deinen Einträgen. Der gespeicherte bleibt; wähle „Beide behalten“ nur, wenn es eine andere Bewegung ist.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'in einer anderen Währung als dein Finanzprofil';
+
+  @override
+  String get srcImportReasonTransfer =>
+      'eine Umbuchung zwischen deinen eigenen Konten';
+
+  @override
+  String get srcMonarchNote =>
+      'Umbuchungen zwischen deinen eigenen Konten werden ausgelassen, wenn sie die englischen Kategorienamen von Monarch tragen.';
+
+  @override
   String get affordTitle => 'Kann ich mir das leisten?';
 
   @override
