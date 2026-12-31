@@ -300,7 +300,92 @@ const Map<String, _Language> _languages = {
   ),
 };
 
+/// What may stand where the amount belongs and is no amount, in any language.
+const _malformed = [
+  // Dates, times, ranges.
+  '25.12.2026',
+  '12.50.00',
+  '12,50,00',
+  '12,5,0',
+  '1.25.0',
+  '25.12.',
+  '25/12',
+  '25/12/2026',
+  '2026-12-25',
+  '10:30',
+  '25:00', '20-25', '20–25', '20 - 25', '20~25', '20/25',
+  // Two separators, or one at the wrong place.
+  '1.250,50.00', '1,250.50,00', '1.2.3', '1,2,3', '25..50', '25,,50',
+  '25.,50', '25,.50', '1.25.000', '12345,678', '12345.678', '25.', '25,',
+  '.50', ',50', "1'250", '1_250', '25,1234', '25.1234', '1.250.', '1,250,',
+  // Signs, percent, fractions.
+  '-25', '−25', '+25', '25-', '25+', '--25', '25%', '%25', '1/2', '½',
+  '25½', '~25', '≈25', '#25', '25*', '(25)', '=25', '25!', '25?', '25;',
+  // Letters and signs of other sums at the digits.
+  '25k', '25x', 'x25', '25a', 'o25', '2o', '1e3', '0x19', '25²', r'$$25',
+  '€€25', r'€$25', '₺25€',
+  // Spaces inside.
+  '2 5', '25 50', '25 000', '1 250', '1\u00a0250', '1\u202f250', '25 .50',
+  '25, 50', '25 ,50',
+  // Digits of other scripts.
+  '٢٥', '２５', '२५', '2५', '25٫50', '৫',
+  // Nothing, and far too much.
+  '0', '00', '0.00', '0,00', '0.0', '025', '00025', '1000000', '9999999999',
+  '99999999999999999999999',
+];
+
+/// Amounts as each language writes them, with their value; and those that can
+/// be read two ways there or are written as another language does.
+const Map<String, (Map<String, double>, List<String>)> _amounts = {
+  'en': (
+    {'7': 7, '12.50': 12.5, '1250': 1250, '1,250.75': 1250.75, '0.50': .5},
+    ['1.250', '1,250', '1,25', '12,50', '1.250,75'],
+  ),
+  'tr': (
+    {'7': 7, '12,50': 12.5, '12,5': 12.5, '1250': 1250, '1.250,75': 1250.75},
+    ['1.250', '1,250', '1.25', '1,250.75'],
+  ),
+  'de': (
+    {'7': 7, '12,50': 12.5, '1250': 1250, '1.250,75': 1250.75},
+    ['1.250', '1,250', '1.25', '1,250.75'],
+  ),
+  // Spain and Latin America write the two signs the other way round.
+  'es': (
+    {'7': 7, '12,50': 12.5, '1250': 1250},
+    ['1.250', '1,250', '1.250,75', '1,250.75'],
+  ),
+  'fr': (
+    {'7': 7, '12,50': 12.5, '1250': 1250},
+    ['1.250', '1,250', '1.250,75', '1,250.75'],
+  ),
+  'it': (
+    {'7': 7, '12,50': 12.5, '1250': 1250, '1.250,75': 1250.75},
+    ['1.250', '1,250', '1.25', '1,250.75'],
+  ),
+  'pt': (
+    {'7': 7, '12,50': 12.5, '1250': 1250, '1250,75': 1250.75},
+    ['1.250', '1,250', '1.25', '1,250.75'],
+  ),
+  'pl': (
+    {'7': 7, '12,50': 12.5, '1250': 1250},
+    ['1.250', '1,250', '1.250,75', '1,250.75'],
+  ),
+  'zh': (
+    {'7': 7, '12.50': 12.5, '1250': 1250},
+    ['1.250', '1,250', '1,25', '1.250,75'],
+  ),
+  'hi': (
+    {'7': 7, '12.50': 12.5, '1250': 1250},
+    ['1.250', '1,250', '1,25', '1.250,75'],
+  ),
+  'ar': (
+    {'7': 7, '12.50': 12.5, '1250': 1250},
+    ['1.250', '1,250', '1.250,75', '1,250.75'],
+  ),
+};
+
 void main() {
+  final digits = RegExp(r'\d+');
   for (final MapEntry(key: lang, value: l) in _languages.entries) {
     List<String> saved(String text) => [
       for (final (what, _) in savedDays(text, lang, currency: l.currency)) what,
@@ -401,6 +486,31 @@ void main() {
             '$bare, $bare',
             '- $bare',
           ]) {
+            asks(text, text, whole: base == l.clear.first);
+          }
+        }
+      });
+
+      test('an amount in the form of the language is saved as written', () {
+        final forms = _amounts[lang]?.$1 ?? const {};
+        for (final base in l.clear) {
+          for (final MapEntry(key: written, value: sum) in forms.entries) {
+            final text = base.replaceFirst(digits, written);
+            expect(clearExpenseAmount(text), sum, reason: text);
+            if (base == l.clear.first) {
+              expect(saved(text), [
+                describeAmount('expense', sum, l.currency),
+              ], reason: text);
+            }
+          }
+        }
+      });
+
+      test('anything else where the amount belongs: it asks', () {
+        final twoWays = _amounts[lang]?.$2 ?? const [];
+        for (final base in l.clear) {
+          for (final written in [...twoWays, ..._malformed]) {
+            final text = base.replaceFirst(digits, written);
             asks(text, text, whole: base == l.clear.first);
           }
         }

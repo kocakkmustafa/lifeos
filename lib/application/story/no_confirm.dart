@@ -238,7 +238,7 @@ Set<AutoSaveStop> autoSaveStops(
       break;
     }
   }
-  if (p is ExpenseProposal && !isClearExpense(item.input.text)) {
+  if (p is ExpenseProposal && !_wholeSentence(p, item.input)) {
     stops.add(AutoSaveStop.notWholeSentence);
   }
   if (p is ExpenseProposal && !_quickEntrySure(p, item.input)) {
@@ -249,6 +249,16 @@ Set<AutoSaveStop> autoSaveStops(
   }
   if (entry != null && !entry.ready) stops.add(AutoSaveStop.notReady);
   return stops;
+}
+
+/// Every word of the message is explained, and its amount, read as a whole, is
+/// the one the kind found: a reader may have taken a part of the digits.
+bool _wholeSentence(ExpenseProposal p, StoryInput input) {
+  final sum = clearExpenseAmount(input.text);
+  final money = p.money;
+  return sum != null &&
+      money != null &&
+      sum == fromMinor(money.minor, money.currency);
 }
 
 /// The quick entry reads the whole message, the kind only its part: a clause

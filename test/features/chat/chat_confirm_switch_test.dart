@@ -50,6 +50,7 @@ void main() {
       "spent 25 dollars on a taxi, don't save this",
       'spent 25 dollars on a taxi. Ask me first',
       'every day I spent 25 dollars on a taxi',
+      'spent 25.12.2026 dollars on a taxi',
     ].indexed) {
       await desk.send(t, said);
       await ChatDesk.settle(t);

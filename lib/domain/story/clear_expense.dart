@@ -2,8 +2,8 @@
 /// asking off only these are saved without a tap.
 ///
 /// Closed: EVERY word of the message stands in a shape below (perhaps one
-/// word for the day, "I", one deed in the past, one amount with its currency,
-/// one everyday thing it went for). One word more, another clause, a
+/// word for the day, "I", one deed in the past, one amount with its currency
+/// in the form of the language, one everyday thing it went for). One word more, another clause, a
 /// quotation, a question or a second amount, and it is no such sentence. No
 /// list of forbidden words stands here, and none is to be added: what is not
 /// known asks. A thing or a deed is added only when the sentence with it can
@@ -13,9 +13,10 @@
 /// nothing for them yet. The sentences were not read by native speakers.
 library;
 
-/// Is the whole of [text] one clear expense of the person who wrote it?
-bool isClearExpense(String text) {
-  if (text.length > 120) return false;
+/// The amount of [text] when the whole of it is one clear expense of the
+/// person who wrote it; null when anything in it is not explained.
+double? clearExpenseAmount(String text) {
+  if (text.length > 120) return null;
   final s = text
       .trim()
       .replaceAll('İ', 'i')
@@ -24,17 +25,55 @@ bool isClearExpense(String text) {
       .replaceAll('\u00a0', ' ')
       .replaceAll(RegExp(' +'), ' ')
       .replaceFirst(RegExp(r'(?<![.!。।])[.!。।]$'), '');
-  return _shapes.any((shape) => shape.hasMatch(s));
+  for (final shape in _shapes) {
+    final m = shape.firstMatch(s);
+    if (m == null) continue;
+    // The number is the only group of a shape, once in each of its forms.
+    final written = [for (var i = 1; i <= m.groupCount; i++) ?m[i]].single;
+    final sum = _valueOf(written);
+    return sum > 0 ? sum : null;
+  }
+  return null;
 }
 
-const _number = r'\d+(?:[.,]\d+)*';
+/// See [clearExpenseAmount].
+bool isClearExpense(String text) => clearExpenseAmount(text) != null;
 
-/// One amount with its currency; an amount without one asks.
-const _sum =
-    '(?:(?:[\$€£₺₹¥]|r\\\$) ?$_number|'
-    '$_number ?(?:[\$€£₺₹¥]|dollars?|bucks|usd|euros?|eur|pounds?|gbp|'
-    'lira|tl|try|dolar|avro|sterlin|zł|zl|pln|reais|brl|रुपये|inr|ريال|ريالا|ريالاً|sar))';
-const _sumZh = '(?:[¥￥]$_number|$_number(?:元|块|块钱|人民币))';
+/// The last separator with one or two digits behind it is the decimal one
+/// (every form below); what stands before it only parts the thousands.
+double _valueOf(String written) {
+  final m = RegExp(r'^(.*?)(?:[.,](\d{1,2}))?$').firstMatch(written)!;
+  final whole = m[1]!.replaceAll(RegExp('[.,]'), '');
+  return double.parse('$whole.${m[2] ?? '0'}');
+}
+
+// A number is one closed form: below a million, no zero in front, decimals of
+// one or two digits, and thousands parted only where decimals stand behind
+// them. "1.250" and "1,250" can be read two ways and are no form anywhere.
+const _int = r'(?:0|[1-9]\d{0,5})';
+
+/// 12.50 and 1,250.50
+const _dot = '($_int(?:\\.\\d{1,2})?|[1-9]\\d{0,2},\\d{3}\\.\\d{1,2})';
+
+/// 12,50 and 1.250,50
+const _comma = '($_int(?:,\\d{1,2})?|[1-9]\\d{0,2}\\.\\d{3},\\d{1,2})';
+
+/// Where both signs are in use, by country: 12,50 and 12.50, no thousands.
+const _either = '($_int(?:[.,]\\d{1,2})?)';
+
+/// 12,50, thousands with a space only: not taken.
+const _commaOnly = '($_int(?:,\\d{1,2})?)';
+
+/// 12.50, no thousands.
+const _dotOnly = '($_int(?:\\.\\d{1,2})?)';
+
+/// [number] with its currency; an amount without one asks.
+String _sum(String number) =>
+    '(?:(?:[\$€£₺₹¥]|r\\\$) ?$number|'
+    '$number ?(?:[\$€£₺₹¥]|dollars?|bucks|usd|euros?|eur|pounds?|gbp|'
+    'lira|tl|try|dolar|avro|sterlin|zł|zl|pln|reais|brl|रुपये|inr|ريال|ريالا|'
+    'ريالاً|sar))';
+const _sumZh = '(?:[¥￥]$_dotOnly|$_dotOnly(?:元|块|块钱|人民币))';
 
 RegExp _whole(String shape) => RegExp('^(?:$shape)\$', unicode: true);
 
@@ -60,7 +99,7 @@ const _trThing =
     'taksi|otobüs bileti|sinema bileti|otopark|benzin|ilaç|kıyafet|ayakkabı|'
     'kitap)';
 const _trWhen = '(?:bugün|dün|bu sabah)';
-const _trLira = '(?:$_number ?liraya|₺$_number(?:\'?(?:y[ea]|[ea]))?)';
+const _trLira = '(?:$_comma ?liraya|₺$_comma(?:\'?(?:y[ea]|[ea]))?)';
 
 const _de =
     '(?:(?:ein |eine |einen |das |den |die )?(?:kaffee|tee|frühstück|'
@@ -111,41 +150,41 @@ const _ar = '(?:على (?:ال)?$_arThing|لل$_arThing|في السوبرمار�
 final List<RegExp> _shapes = [
   _dated(
     'today|yesterday|this morning',
-    '(?:i )?spent $_sum (?:on $_en|at $_enPlace)|'
-        '(?:i )?paid $_sum for $_en|'
-        '(?:i )?bought $_en for $_sum',
+    '(?:i )?spent ${_sum(_dot)} (?:on $_en|at $_enPlace)|'
+        '(?:i )?paid ${_sum(_dot)} for $_en|'
+        '(?:i )?bought $_en for ${_sum(_dot)}',
   ),
   _whole(
-    '(?:$_trWhen )?(?:$_trTo (?:$_trWhen )?$_sum (?:harcad[ıi]m|ödedim|verdim)|'
-    '$_trThing için $_sum (?:harcad[ıi]m|ödedim|verdim)|'
+    '(?:$_trWhen )?(?:$_trTo (?:$_trWhen )?${_sum(_comma)} (?:harcad[ıi]m|ödedim|verdim)|'
+    '$_trThing için ${_sum(_comma)} (?:harcad[ıi]m|ödedim|verdim)|'
     '$_trLira $_trThing ald[ıi]m)',
   ),
   _whole(
     '(?:(?:ich )?habe (?:$_deWhen )?|$_deWhen (?:habe ich )?)?'
-    '$_sum für $_de $_deDeed',
+    '${_sum(_comma)} für $_de $_deDeed',
   ),
   _dated(
     'hoy|ayer|esta mañana',
-    '(?:yo )?gasté $_sum en $_es|(?:yo )?pagué $_sum por $_es',
+    '(?:yo )?gasté ${_sum(_either)} en $_es|(?:yo )?pagué ${_sum(_either)} por $_es',
   ),
   _dated(
     "aujourd'hui|hier|ce matin",
-    "j'ai (?:dépensé|payé) $_sum (?:pour|en) $_fr",
+    "j'ai (?:dépensé|payé) ${_sum(_commaOnly)} (?:pour|en) $_fr",
   ),
   _dated(
     'oggi|ieri|stamattina',
-    'ho (?:speso|pagato) $_sum (?:per $_it|in farmacia|al supermercato)',
+    'ho (?:speso|pagato) ${_sum(_comma)} (?:per $_it|in farmacia|al supermercato)',
   ),
   _dated(
     'hoje|ontem',
-    '(?:eu )?gastei $_sum (?:(?:em|com) $_pt|no (?:mercado|supermercado)|'
-        'na farmácia)|(?:eu )?paguei $_sum (?:por|pelo|pela|pelos) $_pt',
+    '(?:eu )?gastei ${_sum(_comma)} (?:(?:em|com) $_pt|no (?:mercado|supermercado)|'
+        'na farmácia)|(?:eu )?paguei ${_sum(_comma)} (?:por|pelo|pela|pelos) $_pt',
   ),
   _dated(
     'dziś|dzisiaj|wczoraj',
-    '(?:wydałem|wydałam) $_sum na $_pl|(?:zapłaciłem|zapłaciłam) $_sum za $_pl',
+    '(?:wydałem|wydałam) ${_sum(_commaOnly)} na $_pl|(?:zapłaciłem|zapłaciłam) ${_sum(_commaOnly)} za $_pl',
   ),
   _whole('(?:我$_zhWhen?|$_zhWhen我?)?$_zh花了$_sumZh'),
-  _whole('(?:आज )?(?:मैंने )?(?:आज )?$_hi पर $_sum खर्च किए'),
-  _dated('اليوم|أمس', '(?:أنفقت|دفعت|صرفت) $_sum $_ar'),
+  _whole('(?:आज )?(?:मैंने )?(?:आज )?$_hi पर ${_sum(_dotOnly)} खर्च किए'),
+  _dated('اليوم|أمس', '(?:أنفقت|دفعت|صرفت) ${_sum(_dotOnly)} $_ar'),
 ];
