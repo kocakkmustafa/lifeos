@@ -23,6 +23,8 @@ import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import 'story_binding_harness.dart';
 
@@ -38,6 +40,20 @@ class _Pdf implements StatementTextPort {
       '01.12.2026 MARKET -12.50 USD\n'
       '02.12.2026 SALARY 1500.00 USD\n'
       '03.12.2026 CAFE -4.50 USD\n';
+}
+
+/// A gate whose undo is cut before it begins.
+class _CutGate implements JournaledWriter {
+  _CutGate(this._inner);
+  final JournaledWriter _inner;
+
+  @override
+  Future<WriteResult> run(TxWrite w, Future<void> Function() apply) =>
+      _inner.run(w, apply);
+
+  @override
+  Future<UndoResult> undo(String journalId, {required String ownerRef}) =>
+      throw StateError('cut');
 }
 
 const _statement =
@@ -204,7 +220,7 @@ void main() {
 
     final undo = await imp.undo(s);
     // One journal row, three movements: the person is told of three.
-    expect((undo!.undone, undo.finished), (3, true));
+    expect((undo!.undone, undo.undoneNow, undo.finished), (3, 3, true));
     expect(await movements(), isEmpty);
 
     // The strip knows them as undone (run marks in the stored status row);
@@ -213,6 +229,28 @@ void main() {
     expect((asked.toAdd, asked.alreadyThere), (3, 0));
     expect((await imp.save(asked)).saved, 3);
     expect(await movements(), all);
+  });
+
+  test('an undo that was cut is carried on by the resume of the start, once; '
+      'a later press takes nothing back again', () async {
+    final imp = bindOn();
+    final s = await imp.save(
+      await imp.preview(kBankCsvSourceId, _file(_statement)),
+    );
+    expect(s.saved, 3);
+    final gate = JournaledWriters.current!;
+    JournaledWriters.current = _CutGate(gate);
+    await expectLater(imp.undo(s), throwsStateError);
+    JournaledWriters.current = gate;
+    expect(await movements(), hasLength(3));
+
+    final done = await imp.undoer.resume(ownerRefNow: storyBindingOwnerA);
+    expect((done.single.finished, done.single.undoneNow), (true, 1));
+    expect(await movements(), isEmpty);
+    final rows = (await journal()).length;
+    final late = await imp.undo(s);
+    expect((late!.undone, late.undoneNow), (3, 0));
+    expect(await journal(), hasLength(rows));
   });
 
   test('an undone run is known to the strip as undone, not as new', () async {

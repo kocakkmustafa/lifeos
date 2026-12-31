@@ -607,6 +607,7 @@ class SourceFileImport {
     return RunUndoReport(
       runId: r.runId,
       undone: r.undone * n,
+      undoneNow: r.undoneNow * n,
       keptChanged: r.keptChanged * n,
       expired: r.expired * n,
       foreign: r.foreign * n,
