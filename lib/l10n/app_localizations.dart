@@ -30398,6 +30398,30 @@ abstract class AppLocalizations {
   /// **'Another account is signed in now, so the deletion did not continue.'**
   String get settingsDeleteOtherAccountNow;
 
+  /// Shown when an account is deleted on the server but its records on this phone could not be erased; offers a retry and the button settingsEraseEverythingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted from our server. Erasing your records on this phone did not finish; one of them may be unreadable. Try again first. If it stops again, you can erase everything the app has on this phone.'**
+  String get settingsDeleteStoppedBody;
+
+  /// Button and dialog title: erases all data of the app on this phone, after the typed word.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase everything on this phone'**
+  String get settingsEraseEverythingButton;
+
+  /// First line of the confirmation dialog of settingsEraseEverythingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything the app keeps on this phone is erased, and the app starts again from setup. Nothing else on the phone is touched.'**
+  String get settingsEraseEverythingIntro;
+
+  /// Second line of that dialog: other people's records on the phone go too.
+  ///
+  /// In en, this message translates to:
+  /// **'• This includes the guest area and the records of other accounts used on this phone, if there are any. Records kept only on this phone cannot be brought back.'**
+  String get settingsEraseEverythingOthers;
+
   /// L2-073: confirm strip item of a subscription from chat: its name, amount (with currency, already formatted) and period (already a word).
   ///
   /// In en, this message translates to:

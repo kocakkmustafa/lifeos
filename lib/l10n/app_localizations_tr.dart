@@ -18019,6 +18019,21 @@ class AppLocalizationsTr extends AppLocalizations {
       'Artık başka bir hesapla oturum açık; bu yüzden silme devam etmedi.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Hesabın sunucumuzdan silindi. Bu telefondaki kayıtlarının silinmesi ise tamamlanamadı; içlerinden biri okunamıyor olabilir. Önce yeniden dene. Yine takılırsa uygulamanın bu telefondaki her şeyini silebilirsin.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Bu telefondaki her şeyi sil';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Uygulamanın bu telefonda tuttuğu her şey silinir ve uygulama kurulumdan yeniden başlar. Telefondaki başka hiçbir şeye dokunulmaz.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Varsa misafir alanının ve bu telefonda kullanılan diğer hesapların kayıtları da silinir. Yalnız bu telefonda duran kayıtlar geri getirilemez.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Abonelik: $name · $amount / $period';
   }

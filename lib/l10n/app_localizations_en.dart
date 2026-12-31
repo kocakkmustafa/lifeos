@@ -18069,6 +18069,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another account is signed in now, so the deletion did not continue.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Your account has been deleted from our server. Erasing your records on this phone did not finish; one of them may be unreadable. Try again first. If it stops again, you can erase everything the app has on this phone.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Erase everything on this phone';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Everything the app keeps on this phone is erased, and the app starts again from setup. Nothing else on the phone is touched.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• This includes the guest area and the records of other accounts used on this phone, if there are any. Records kept only on this phone cannot be brought back.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Subscription: $name · $amount / $period';
   }

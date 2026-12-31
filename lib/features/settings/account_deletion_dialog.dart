@@ -374,6 +374,22 @@ Future<bool> _confirmErasure(
   return confirmed == true;
 }
 
+/// Asks before everything the app has on this phone is erased, offered when
+/// the records of a deleted account could not be erased on their own. The app
+/// cannot always tell whose the unreadable ones are, so the text says that
+/// other people's records here go too. Same typed word as account deletion.
+Future<bool> confirmEraseEverything(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  return _confirmErasure(
+    context,
+    title: l10n.settingsEraseEverythingButton,
+    intro: l10n.settingsEraseEverythingIntro,
+    bullets: [l10n.settingsEraseEverythingOthers],
+    warning: l10n.settingsDeleteDialogBulletIrreversible,
+    button: l10n.guestEraseButton,
+  );
+}
+
 /// Erasing for a person without an account (the guest area), offered in
 /// Settings and on the age lock, where account deletion has nothing to
 /// delete. Same typed-word confirmation as account deletion; nothing is

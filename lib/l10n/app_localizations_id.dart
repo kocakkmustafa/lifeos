@@ -18146,6 +18146,21 @@ class AppLocalizationsId extends AppLocalizations {
       'Sekarang akun lain yang masuk, jadi penghapusan tidak dilanjutkan.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Akun Anda sudah dihapus dari server kami. Penghapusan catatan Anda di ponsel ini belum selesai; mungkin salah satunya tidak dapat dibaca. Coba lagi dulu. Jika terhenti lagi, Anda dapat menghapus semua yang disimpan aplikasi di ponsel ini.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Hapus semuanya di ponsel ini';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Semua yang disimpan aplikasi di ponsel ini dihapus dan aplikasi mulai lagi dari penyiapan. Hal lain di ponsel tidak disentuh.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Ini termasuk area tamu dan catatan akun lain yang dipakai di ponsel ini, jika ada. Catatan yang hanya ada di ponsel ini tidak dapat dikembalikan.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Langganan: $name · $amount / $period';
   }

@@ -18567,6 +18567,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم تسجيل الدخول الآن بحساب آخر، لذلك لم يستمر الحذف.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'حُذف حسابك من خادمنا. لكن مسح سجلاتك على هذا الهاتف لم يكتمل؛ فقد يكون أحدها غير قابل للقراءة. حاول مرة أخرى أولًا. وإذا توقف المسح مجددًا، يمكنك مسح كل ما يحفظه التطبيق على هذا الهاتف.';
+
+  @override
+  String get settingsEraseEverythingButton => 'مسح كل شيء على هذا الهاتف';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'يُمسح كل ما يحفظه التطبيق على هذا الهاتف، ويبدأ التطبيق من الإعداد من جديد. ولا يُمس أي شيء آخر على الهاتف.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• يشمل ذلك منطقة الضيف وسجلات الحسابات الأخرى المستخدمة على هذا الهاتف، إن وُجدت. ولا يمكن استعادة السجلات المحفوظة على هذا الهاتف فقط.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'اشتراك: $name · $amount / $period';
   }

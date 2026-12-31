@@ -18238,6 +18238,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jetzt ist ein anderes Konto angemeldet, deshalb wurde das Löschen nicht fortgesetzt.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Dein Konto wurde von unserem Server gelöscht. Das Löschen deiner Einträge auf diesem Telefon wurde aber nicht abgeschlossen; einer davon ist vielleicht nicht lesbar. Versuche es zuerst erneut. Bleibt es wieder stehen, kannst du alles löschen, was die App auf diesem Telefon hat.';
+
+  @override
+  String get settingsEraseEverythingButton =>
+      'Alles auf diesem Telefon löschen';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Alles, was die App auf diesem Telefon speichert, wird gelöscht, und die App beginnt wieder mit der Einrichtung. Sonst wird auf dem Telefon nichts angerührt.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Dazu gehören auch der Gastbereich und die Einträge anderer Konten, die auf diesem Telefon genutzt werden, falls es sie gibt. Einträge, die nur auf diesem Telefon liegen, lassen sich nicht zurückholen.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Abo: $name · $amount / $period';
   }

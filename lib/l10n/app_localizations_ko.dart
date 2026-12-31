@@ -17592,6 +17592,21 @@ class AppLocalizationsKo extends AppLocalizations {
       '지금 다른 계정으로 로그인되어 있어 삭제가 계속되지 않았습니다.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      '계정이 서버에서 삭제되었습니다. 하지만 이 휴대폰의 기록 지우기는 끝나지 않았습니다. 읽을 수 없는 기록이 있을 수 있습니다. 먼저 다시 시도하세요. 또 멈추면 이 휴대폰에 있는 앱의 모든 데이터를 지울 수 있습니다.';
+
+  @override
+  String get settingsEraseEverythingButton => '이 휴대폰의 모든 것 지우기';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      '앱이 이 휴대폰에 보관하는 모든 것이 지워지고 앱이 설정부터 다시 시작합니다. 휴대폰의 다른 것은 건드리지 않습니다.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• 게스트 영역과 이 휴대폰에서 사용한 다른 계정의 기록이 있으면 함께 지워집니다. 이 휴대폰에만 있는 기록은 되돌릴 수 없습니다.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return '구독: $name · $amount / $period';
   }
