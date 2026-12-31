@@ -359,21 +359,14 @@ class BudgetWriter implements KindWriter {
           category: p.category!,
           limit: p.limit!,
         ),
-        taken: () async =>
-            nameTakenBy(
-              await port.budgets(c.ownerRef),
-              c.recordId,
-              idOf: (r) => r.id,
-              keyOf: (r) => _same(r.category),
-              key: cat,
-            ) ||
-            nameTakenBy(
-              await port.budgets(c.ownerRef),
-              c.recordId,
-              idOf: (r) => r.id,
-              keyOf: (r) => spelledKey(financeCategoryKey(r.category)),
-              key: spelledKey(financeCategoryKey(p.category!)),
-            ),
+        taken: () async => renameTakenBy(
+          await port.budgets(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          nameOf: (r) => financeCategoryKey(r.category),
+          name: financeCategoryKey(p.category!),
+          key: _fold,
+        ),
       );
     }
     final List<BudgetRecord> saved;
