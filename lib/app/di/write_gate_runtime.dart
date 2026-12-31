@@ -15,6 +15,7 @@ import 'package:lifeos/app/di/body_story_port_binding.dart';
 import 'package:lifeos/app/di/habit_check_port_binding.dart';
 import 'package:lifeos/app/di/health_story_port_binding.dart';
 import 'package:lifeos/app/di/journal_entry_port_binding.dart';
+import 'package:lifeos/app/di/legacy_hold_erasure_binding.dart';
 import 'package:lifeos/app/di/memory_chat_control_binding.dart';
 import 'package:lifeos/app/di/mood_entry_port_binding.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -109,6 +110,7 @@ class WriteGateRuntime {
     JournaledWriters.current = null;
     RecordErasureHook.handler = null;
     RecordErasureHook.ownedHandler = null;
+    RecordErasureHook.copyHandler = null;
     RecordErasureHook.pendingFilter = null;
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
@@ -212,6 +214,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   JournaledWriters.current = null;
   RecordErasureHook.handler = null;
   RecordErasureHook.ownedHandler = null;
+  RecordErasureHook.copyHandler = null;
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;
@@ -302,6 +305,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-063: where a saved story record came from; after the erasure
     // handlers and locks above (it wraps the owned one).
     bindStoryOrigins();
+    // L2-045: an erased record leaves the copy of the old store too; it
+    // widens the pending filter set above.
+    bindLegacyHoldErasure(db);
     // L2-062: the expense and measure kinds meet their families.
     bindExpensePort(db);
     bindMeasurePort();

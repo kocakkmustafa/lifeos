@@ -4,6 +4,8 @@
 /// İşleyici yoksa (test, erken açılış) sessiz geçer; hata silmeyi düşürmez.
 library;
 
+import 'package:flutter/foundation.dart';
+
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 
@@ -79,15 +81,31 @@ abstract final class RecordErasureHook {
   static Future<void> erased(String recordId, {String? ownerRef}) async {
     final owned = ownedHandler;
     final h = handler;
-    if (owned == null && h == null) return;
+    final owner = ownerRef ?? currentOwnerRef();
     try {
       if (owned != null) {
-        await owned(recordId, ownerRef ?? currentOwnerRef());
+        await owned(recordId, owner);
       } else {
-        await h!(recordId);
+        await h?.call(recordId);
       }
     } catch (_) {
       // Ters bilgi temizliği silmeyi engellemez; saklama süresi yine boşaltır.
+    }
+    await forgotten(recordId, ownerRef: owner);
+  }
+
+  /// Bound by the composition root: takes an erased record out of the
+  /// protected copy of the old store (L2-045).
+  static RecordOwnedErasureHandler? copyHandler;
+
+  /// For what is erased for good without undo data of its own (the sentence a
+  /// record was told in, a remembered fact): only the copy is cleaned.
+  /// [erased] calls it itself. Never throws.
+  static Future<void> forgotten(String id, {required String ownerRef}) async {
+    try {
+      await copyHandler?.call(id, ownerRef);
+    } catch (e) {
+      debugPrint('record_copy_forget: ${e.runtimeType}');
     }
   }
 }
