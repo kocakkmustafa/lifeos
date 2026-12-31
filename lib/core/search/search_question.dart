@@ -212,10 +212,13 @@ List<String> questionTerms(
   bool every = false,
 }) {
   final money = moneyAsked(text, language);
+  var plain = language.joined(plainLetters(text));
+  final price = language.asked.priceAsked;
+  if (price.isNotEmpty) {
+    plain = plain.replaceAll(_alone(plainLetters(price), language), ' ');
+  }
   final out = <String>{};
-  for (final (run, unspaced) in scriptRuns(
-    language.joined(plainLetters(text)),
-  )) {
+  for (final (run, unspaced) in scriptRuns(plain)) {
     if (unspaced) {
       // Chinese writes "coffee expenses" as one word.
       final pieces = money == MoneyAsked.no || !run.runes.every(isHan)
@@ -249,6 +252,49 @@ List<String> questionTerms(
     (t) => language.measuresOf(t).isEmpty && language.isBeside(t, measures),
   );
   return out.take(kQuestionMaxTerms).toList();
+}
+
+/// [terms] without their verbs of consuming ([SearchLanguage.intake]) and the
+/// units beside them, or null when they hold none or name nothing else: asked
+/// for in addition, so that "when did I swallow the medicine" finds it. Beside
+/// water such a verb asks for the water as drinking does; where the question
+/// is about money ([money]) it is left out there too.
+List<String>? termsBesideIntake(
+  List<String> terms,
+  SearchLanguage language, {
+  required MoneyAsked money,
+}) {
+  final before = language.intakeBefore.isEmpty
+      ? null
+      : RegExp('^(?:${plainLetters(language.intakeBefore)})');
+  String thing(String term) {
+    if (language.isIntake(term)) return '';
+    return before == null ? term : term.replaceFirst(before, '');
+  }
+
+  final things = [
+    for (final term in terms)
+      if (!language.isUnit(term) && thing(term).isNotEmpty) thing(term),
+  ];
+  if (things.isEmpty || terms.every((t) => thing(t) == t)) return null;
+  final water = things.any((t) => language.measuresOf(t).contains('water'));
+  final aboutMoney = switch (money) {
+    MoneyAsked.no || MoneyAsked.other || MoneyAsked.maybe => false,
+    _ => true,
+  };
+  final drink = language.drinkVerb;
+  if (!water || aboutMoney || drink == null) return things;
+  // Water and another thing: the other one is asked for alone.
+  if (things.any((t) => !language.measuresOf(t).contains('water'))) {
+    return things;
+  }
+  final asDrunk = {
+    for (final term in terms)
+      thing(term) == term || language.measuresOf(term).contains('water')
+          ? term
+          : drink,
+  }.toList();
+  return asDrunk.join(' ') == terms.join(' ') ? null : asDrunk;
 }
 
 RegExp _anyOf(Set<String> words) => RegExp(

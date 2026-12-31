@@ -594,6 +594,149 @@ void main() {
       }
     });
 
+    test('a verb of consuming names no thing where another one is named, and '
+        'a way to ask a price finds the payment (L2-239)', () async {
+      // Per language: a medicine and a gym as recorded, questions of water,
+      // of the medicine, and of the price of the gym.
+      const asked =
+          <String, (String, String, List<String>, List<String>, List<String>)>{
+            'tr': (
+              'İlaç',
+              'Spor salonu',
+              ['kaç litre su tükettim'],
+              [
+                'ilacı ne zaman içtim',
+                'ilacı ne zaman yuttum',
+                'ilaç tükettim mi',
+              ],
+              ['spor salonu bana kaça patladı'],
+            ),
+            'en': (
+              'Medicine',
+              'Gym',
+              ['how many litres of water did i consume'],
+              [
+                'when did i swallow the medicine',
+                'did i eat the medicine',
+                'when did i consume medicine',
+              ],
+              ['how much did the gym set me back'],
+            ),
+            'de': (
+              'Medizin',
+              'Fitnessstudio',
+              ['wie viel Wasser habe ich konsumiert'],
+              ['wann habe ich die Medizin eingenommen'],
+              ['wie viel habe ich für das Fitnessstudio hingelegt'],
+            ),
+            'es': (
+              'Medicina',
+              'Gimnasio',
+              ['cuántos litros de agua consumí'],
+              ['cuándo consumí la medicina', 'cuándo tragué la medicina'],
+              ['cuánto me salió el gimnasio'],
+            ),
+            'fr': (
+              'Médicament',
+              'Salle',
+              ["combien de litres d'eau ai-je consommé"],
+              ['quand ai-je avalé le médicament'],
+              ["combien la salle m'est revenue"],
+            ),
+            'it': (
+              'Medicina',
+              'Palestra',
+              ['quanti litri di acqua ho consumato'],
+              ['quando ho assunto la medicina'],
+              ['quanto mi è venuta la palestra'],
+            ),
+            'pt': (
+              'Remédio',
+              'Academia',
+              ['quantos litros de água consumi'],
+              ['quando engoli o remédio'],
+              ['quanto saiu a academia'],
+            ),
+            'pl': (
+              'Lek',
+              'Siłownia',
+              ['ile litrów wody spożyłem'],
+              ['kiedy brałam lek'],
+              ['ile wyszła siłownia'],
+            ),
+            'id': (
+              'Obat',
+              'Gym',
+              ['berapa liter air yang saya konsumsi'],
+              ['kapan saya minum obat'],
+              ['gym kena berapa'],
+            ),
+            'ar': (
+              'الدواء',
+              'النادي',
+              ['كم لتر ماء استهلكت'],
+              ['متى شربت الدواء', 'متى تناولت الدواء'],
+              ['كم كلفني النادي'],
+            ),
+            'hi': (
+              'दवा',
+              'जिम',
+              ['कितने लीटर पानी का सेवन किया'],
+              ['दवा कब खाई'],
+              ['जिम कितने का पड़ा'],
+            ),
+            'ko': (
+              '감기약',
+              '헬스장',
+              ['물 몇 리터 섭취했어'],
+              ['감기약 언제 먹었어', '감기약 언제 복용했어'],
+              ['헬스장에 얼마 들었어'],
+            ),
+            'ja': (
+              '薬',
+              'ジム',
+              ['水を何リットル摂取した'],
+              ['薬をいつ飲んだ', '薬をいつ食べた', '薬を服用したのはいつ'],
+              ['ジムにいくらかかった', 'ジムにいくらかかりましたか'],
+            ),
+            'zh': (
+              '药',
+              '健身房',
+              ['我摄入了多少水'],
+              ['什么时候吃的药', '什么时候喝的药', '什么时候服药'],
+              ['健身房花了多少'],
+            ),
+          };
+      final wrong = <String>[];
+      for (final locale in AppLocale.supported) {
+        final tag = locale.toLanguageTag();
+        final (medicine, gym, water, taken, price) =
+            asked[locale.languageCode]!;
+        final index = SearchIndex(
+          _Records([
+            _Records.used('used:medicine', medicine),
+            _Records.bought('medicine', medicine),
+            _Records.bought('gym', gym),
+          ]),
+          labels: searchLabelsOf(() => tag),
+        );
+        for (final (questions, want) in [
+          (water, _answers['water']!),
+          (taken, {'used:medicine', 'paid:medicine'}),
+          (price, {'paid:gym'}),
+        ]) {
+          for (final question in questions) {
+            final refs = await _ask(index, question, tag);
+            if (refs.length != want.length || !refs.containsAll(want)) {
+              wrong.add('$tag: $question -> $refs');
+            }
+          }
+        }
+        index.dispose();
+      }
+      expect(wrong, isEmpty);
+    });
+
     test('with a verb of spending: whether a sum is asked, and what says that '
         'the money went to it', () {
       const spent = MoneyAsked.spent, howMuch = MoneyAsked.howMuchSpent;

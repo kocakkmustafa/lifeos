@@ -111,6 +111,17 @@ Future<List<SearchHit>> searchRecords(
           );
         }
       }
+      // A verb of consuming names no thing: the other words alone too.
+      if (termsBesideIntake(terms, speaks, money: money)
+          case final List<String> things) {
+        final refs = {for (final hit in near) hit.ref};
+        near = [
+          ...near,
+          for (final hit in await ask(words, terms: things, money: money))
+            if (!refs.contains(hit.ref)) hit,
+        ];
+        if (limit > 0) near = near.take(limit).toList();
+      }
       if (!meaning || !index.hasMeaning) return near;
       // The forms of the words first, then what is close in meaning.
       final refs = {for (final hit in near) hit.ref};
