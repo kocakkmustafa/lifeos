@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_planning_writes.dart';
 import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
 import 'package:lifeos/domain/finance/finance_category.dart';
@@ -109,14 +110,18 @@ class FinancePlanningRepository {
   }
 
   // ── Budgets ──────────────────────────────────────────────
-  Future<List<FinanceBudgetData>> getBudgets() => _ownedRead(
-    (owner) =>
-        (_db.select(_db.financeBudgets)
-              ..where((t) => t.ownerRef.equals(owner))
-              ..where((t) => t.deletedAt.isNull())
-              ..orderBy([(t) => OrderingTerm(expression: t.category)]))
-            .get(),
-  );
+  Future<List<FinanceBudgetData>> getBudgets() => _ownedRead((owner) async {
+    // L2-229: an owner whose rows are records is read from there.
+    final records = SingleStoreRows(_db, _db.financeBudgets);
+    if (await records.holds(owner)) {
+      return records.active(owner, by: 'category');
+    }
+    return (_db.select(_db.financeBudgets)
+          ..where((t) => t.ownerRef.equals(owner))
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.category)]))
+        .get();
+  });
 
   Future<String> upsertBudget({
     String? id,
@@ -178,14 +183,15 @@ class FinancePlanningRepository {
   );
 
   // ── Goals ────────────────────────────────────────────────
-  Future<List<FinanceGoalData>> getGoals() => _ownedRead(
-    (owner) =>
-        (_db.select(_db.financeGoals)
-              ..where((t) => t.ownerRef.equals(owner))
-              ..where((t) => t.deletedAt.isNull())
-              ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-            .get(),
-  );
+  Future<List<FinanceGoalData>> getGoals() => _ownedRead((owner) async {
+    final records = SingleStoreRows(_db, _db.financeGoals);
+    if (await records.holds(owner)) return records.active(owner);
+    return (_db.select(_db.financeGoals)
+          ..where((t) => t.ownerRef.equals(owner))
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .get();
+  });
 
   Future<String> upsertGoal({
     String? id,
@@ -276,14 +282,17 @@ class FinancePlanningRepository {
   );
 
   // ── Subscriptions (recurring fixed expenses) ─────────────
-  Future<List<SubscriptionData>> getSubscriptions() => _ownedRead(
-    (owner) =>
-        (_db.select(_db.subscriptions)
-              ..where((t) => t.ownerRef.equals(owner))
-              ..where((t) => t.deletedAt.isNull())
-              ..orderBy([(t) => OrderingTerm(expression: t.title)]))
-            .get(),
-  );
+  Future<List<SubscriptionData>> getSubscriptions() => _ownedRead((
+    owner,
+  ) async {
+    final records = SingleStoreRows(_db, _db.subscriptions);
+    if (await records.holds(owner)) return records.active(owner, by: 'title');
+    return (_db.select(_db.subscriptions)
+          ..where((t) => t.ownerRef.equals(owner))
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.title)]))
+        .get();
+  });
 
   Future<String> upsertSubscription({
     String? id,
@@ -329,21 +338,27 @@ class FinancePlanningRepository {
   /// v2 L4.1 — vadesi gelmiş tekrarlayanlar (nextChargeDate <= bugün).
   /// Tarihi olmayan satırlar envanter kaydıdır, vade akışına girmez.
   Future<List<SubscriptionData>> getDueSubscriptions(String todayIso) =>
-      _ownedRead(
-        (owner) =>
-            (_db.select(_db.subscriptions)
-                  ..where(
-                    (t) =>
-                        t.ownerRef.equals(owner) &
-                        t.deletedAt.isNull() &
-                        t.nextChargeDate.isNotNull() &
-                        t.nextChargeDate.isSmallerOrEqualValue(todayIso),
-                  )
-                  ..orderBy([
-                    (t) => OrderingTerm(expression: t.nextChargeDate),
-                  ]))
-                .get(),
-      );
+      _ownedRead((owner) async {
+        final records = SingleStoreRows(_db, _db.subscriptions);
+        if (await records.holds(owner)) {
+          return [
+            for (final s in await records.active(owner, by: 'next_charge_date'))
+              if (s.nextChargeDate case final due?
+                  when due.compareTo(todayIso) <= 0)
+                s,
+          ];
+        }
+        return (_db.select(_db.subscriptions)
+              ..where(
+                (t) =>
+                    t.ownerRef.equals(owner) &
+                    t.deletedAt.isNull() &
+                    t.nextChargeDate.isNotNull() &
+                    t.nextChargeDate.isSmallerOrEqualValue(todayIso),
+              )
+              ..orderBy([(t) => OrderingTerm(expression: t.nextChargeDate)]))
+            .get();
+      });
 
   /// This owner's active finance profile currency, or null.
   Future<String?> profileCurrency() async {
@@ -361,14 +376,10 @@ class FinancePlanningRepository {
   /// Earliest future-or-past due date of this owner's recurring items, for
   /// the scheduled reminder. Null without a ready owner or without dates.
   Future<String?> earliestDueDate() async {
-    final rows = await _ownedRead(
-      (owner) =>
-          (_db.select(_db.subscriptions)
-                ..where((t) => t.ownerRef.equals(owner))
-                ..where((t) => t.deletedAt.isNull())
-                ..where((t) => t.nextChargeDate.isNotNull()))
-              .get(),
-    );
+    final rows = [
+      for (final s in await getSubscriptions())
+        if (s.nextChargeDate != null) s,
+    ];
     DateTime? earliest;
     String? earliestIso;
     for (final s in rows) {

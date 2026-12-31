@@ -247,7 +247,7 @@ class HealthInsightsService {
               ? l10n.healthInsightSystemStrainTitleHigh
               : l10n.healthInsightSystemStrainTitleElevated,
           reason: l10n.healthInsightSystemStrainReason(
-            systemStrain.finalScore.round(),
+            systemStrain.finalScore.floor(),
             systemStrain.contributingFactors.isNotEmpty
                 ? systemStrain.contributingFactors.first
                 : l10n.healthInsightSystemStrainFallbackFactor,

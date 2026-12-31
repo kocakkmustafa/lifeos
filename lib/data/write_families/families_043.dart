@@ -10,6 +10,7 @@ library;
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
     show FinanceImportRuns, financeImportTxId, financeImportIdPrefix;
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -64,13 +65,13 @@ List<TxFamily> families043(AppDatabase db) => [
     db.financeTransactions,
     FinanceTransactionData.fromJson,
   ),
-  _RowFamily<$FinanceBudgetsTable, FinanceBudgetData>(
+  _MovedRowFamily<$FinanceBudgetsTable, FinanceBudgetData>(
     FinanceKinds.budget,
     db,
     db.financeBudgets,
     FinanceBudgetData.fromJson,
   ),
-  _RowFamily<$FinanceGoalsTable, FinanceGoalData>(
+  _MovedRowFamily<$FinanceGoalsTable, FinanceGoalData>(
     FinanceKinds.goal,
     db,
     db.financeGoals,
@@ -82,7 +83,7 @@ List<TxFamily> families043(AppDatabase db) => [
     db.assets,
     AssetData.fromJson,
   ),
-  _RowFamily<$SubscriptionsTable, SubscriptionData>(
+  _MovedRowFamily<$SubscriptionsTable, SubscriptionData>(
     FinanceKinds.subscription,
     db,
     db.subscriptions,
@@ -120,6 +121,38 @@ class _RowFamily<T extends Table, D extends Insertable<D>> implements TxFamily {
     if (state != null) {
       await _db.into(_table).insert(_fromJson(Map.of(state)));
     }
+  }
+}
+
+/// A row that is a record once its owner was handed over (L2-229). Its state
+/// has the same form in both stores, so a write made before the handover can
+/// still be undone after it, in the store that counts now.
+class _MovedRowFamily<T extends Table, D extends Insertable<D>>
+    extends _RowFamily<T, D>
+    implements OwnedTxFamily {
+  _MovedRowFamily(super.kind, super._db, super._table, super._fromJson);
+
+  late final SingleStoreRows<T, D> _records = SingleStoreRows(_db, _table);
+
+  @override
+  Future<Map<String, Object?>?> readOf(String ownerRef, String recordId) async {
+    if (!await _records.holds(ownerRef)) return read(recordId);
+    final row = await _records.byId(ownerRef, recordId);
+    return row == null ? null : (row as DataClass).toJson();
+  }
+
+  @override
+  Future<void> restoreOf(
+    String ownerRef,
+    String recordId,
+    Map<String, Object?>? state,
+  ) async {
+    if (!await _records.holds(ownerRef)) return restore(recordId, state);
+    await _records.put(
+      ownerRef,
+      recordId,
+      state == null ? null : _fromJson(Map.of(state)),
+    );
   }
 }
 
