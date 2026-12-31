@@ -79,6 +79,22 @@ abstract interface class TxFamily {
   Future<void> restore(String recordId, Map<String, Object?>? state);
 }
 
+/// A family whose record is found by its owner AND its id: two owners of one
+/// phone may hold the same id, and which store holds the record can depend on
+/// the owner (L2-229). The gate calls these two instead of [read] and
+/// [restore] and names the owner of the write or of the undone journal row.
+abstract interface class OwnedTxFamily implements TxFamily {
+  /// Like [TxFamily.read], for [ownerRef]'s record only.
+  Future<Map<String, Object?>?> readOf(String ownerRef, String recordId);
+
+  /// Like [TxFamily.restore], for [ownerRef]'s record only.
+  Future<void> restoreOf(
+    String ownerRef,
+    String recordId,
+    Map<String, Object?>? state,
+  );
+}
+
 enum UndoStatus {
   /// The prior state is back; a new journal row records the undo.
   undone,

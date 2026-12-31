@@ -716,11 +716,11 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_d, 'WriteJournals', _journal, _column),
   LegacyKindEntry.exempt(_d, 'WriteJournalSteps', _journal, _device),
   LegacyKindEntry.exempt(_d, 'Records', _newStore, _column),
-  LegacyKindEntry.exemptChild(
+  LegacyKindEntry.exempt(
     _d,
     'RecordOutbox',
     'local sync queue of the new store; its records are in Records',
-    parent: 'Records',
+    _column,
   ),
   LegacyKindEntry.exempt(_d, 'LegacyHolds', _newStore, _column),
   LegacyKindEntry.exempt(

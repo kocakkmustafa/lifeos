@@ -434,6 +434,8 @@ void main() {
 
   testWidgets('another owner\'s records: nothing to send', (tester) async {
     await tester.runAsync(() async {
+      // The same id under another owner is another record: the own ones go.
+      await db.delete(db.records).go();
       await put('s1', sleep(6), owner: 'acct:b');
       await put('s2', sleep(8), owner: 'acct:b', day: '2026-12-23');
       await pump(tester);
