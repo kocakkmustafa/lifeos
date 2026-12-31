@@ -233,6 +233,32 @@ void _guards() {
     expect(got, isEmpty);
   });
 
+  // Every verb of walking means other things too: only "how many steps" asks
+  // for them.
+  test('a question that only sounds like steps is no answer', () async {
+    final set =
+        jsonDecode(
+              File(
+                'test/core/search/walking_look_alikes.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, Object?>;
+    final got = <String, List<String>>{};
+    for (final MapEntry(key: tag, value: questions) in set.entries) {
+      for (final question in (questions! as List).cast<String>()) {
+        // Steps, meals and study time are recorded; nothing is named.
+        final refs = await _ask(
+          const _Records({}),
+          question,
+          tag,
+          labelled: false,
+        );
+        if (refs.contains('steps')) got['$tag $question'] = refs;
+      }
+    }
+    expect(got, isEmpty);
+  });
+
   test('a meal of the meal list is what was eaten', () async {
     expect(
       await _ask(

@@ -30,7 +30,9 @@ class Deed {
     this.metrics = const [],
     this.lists = const [],
     this.namedIn,
-  }) : verbs = _words(verbs),
+    List<String> asked = const [],
+  }) : asked = [for (final p in asked) plainLetters(p)],
+       verbs = _words(verbs),
        counts = _words('$counts $needs'),
        needs = _words(needs),
        names = _words(names);
@@ -45,6 +47,10 @@ class Deed {
   /// other things too.
   final Set<String> needs;
 
+  /// The phrases one of which the question must say, word for word ("how
+  /// many steps"); empty: the words are enough.
+  final List<String> asked;
+
   /// Words a record of the deed is called by.
   final Set<String> names;
 
@@ -58,18 +64,25 @@ class Deed {
   /// value.
   final String? namedIn;
 
-  /// Whether [terms] ask about this deed and about nothing else.
-  bool asks(List<String> terms) =>
+  /// Whether [terms], the words of [text], ask about this deed and about
+  /// nothing else.
+  bool asks(String text, List<String> terms) =>
       terms.any(verbs.contains) &&
       (needs.isEmpty || terms.any(needs.contains)) &&
-      terms.every((t) => verbs.contains(t) || counts.contains(t));
+      terms.every((t) => verbs.contains(t) || counts.contains(t)) &&
+      (asked.isEmpty || _says(text, asked));
 
   /// Whether [hit], found by one of [names], is a record of this deed: a
   /// value logged under that whole word.
   bool holds(SearchHit hit) {
     final list = namedIn;
     if (list != null ? !hit.ref.startsWith(list) : !isLogged(hit)) return false;
-    final words = plainLetters(hit.body).split(_between).toSet();
+    // By what it is called, not by a note about it.
+    final words = {
+      for (final part in hit.parts)
+        if (part.field == 'title' || part.field == 'name')
+          ...plainLetters(part.value).split(_between),
+    };
     return names.any(words.contains);
   }
 
@@ -81,14 +94,28 @@ class Deed {
 
 final RegExp _between = RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true);
 
-/// A value a person logged: a measurement that is no item of a list of things
-/// or plans (a medicine, a stock item, a training plan).
-bool isLogged(SearchHit hit) =>
-    hit.kind == kKindMeasurement &&
-    !hit.ref.startsWith(kBoughtRefPrefix) &&
-    (!hit.ref.startsWith('box:') || _loggedLists.any(hit.ref.startsWith));
+/// Whether [text] says one of [phrases]: as whole words, or anywhere in a
+/// language written without spaces.
+bool _says(String text, List<String> phrases) {
+  final plain = plainLetters(text);
+  final spaced = ' ${plain.split(_between).join(' ')} ';
+  return phrases.any(
+    (p) =>
+        isUnspaced(p.runes.first) ? plain.contains(p) : spaced.contains(' $p '),
+  );
+}
 
-const List<String> _loggedLists = [
+/// A value a person logged: one of a list of logged values, or a measurement
+/// that is no item of a list of things or plans (a medicine, a stock item, a
+/// training plan).
+bool isLogged(SearchHit hit) =>
+    kLoggedLists.any(hit.ref.startsWith) ||
+    hit.kind == kKindMeasurement &&
+        !hit.ref.startsWith(kBoughtRefPrefix) &&
+        !hit.ref.startsWith('box:');
+
+/// The lists of the older stores whose entries say what was done.
+const List<String> kLoggedLists = [
   'box:habitLog:',
   'box:lifestyle:',
   'box:nutrition:',
@@ -140,9 +167,9 @@ bool holdsWhole(SearchHit hit, List<String> things) {
 const List<String> _caseEndings = ['i', 'u', 'yi', 'yu', 'ni', 'nu'];
 
 /// The deed [terms] ask about in [language] (a tag), or null.
-Deed? deedAsked(List<String> terms, String? language) {
+Deed? deedAsked(String text, List<String> terms, String? language) {
   for (final deed in kDeeds[_code(language)] ?? const <Deed>[]) {
-    if (deed.asks(terms)) return deed;
+    if (deed.asks(text, terms)) return deed;
   }
   return null;
 }
@@ -150,7 +177,11 @@ Deed? deedAsked(List<String> terms, String? language) {
 String _code(String? language) =>
     language?.split(RegExp('[-_]')).first.toLowerCase() ?? '';
 
-const List<String> _steps = ['steps'];
+/// The steps are asked only with "how many steps": every verb of walking has
+/// other meanings ("did not work", "what I went through").
+Deed _walked(String words, List<String> asked) =>
+    Deed(words, asked: asked, metrics: const ['steps']);
+
 const List<String> _studied = ['study', 'study_minutes'];
 
 Deed _ate(String verbs) => Deed(
@@ -164,15 +195,14 @@ Deed _ran(String verbs, String names) =>
 
 final Map<String, List<Deed>> kDeeds = {
   'tr': [
-    Deed('yürüdüm yürüdük', metrics: _steps),
-    Deed('attım attık', needs: 'adım', metrics: _steps),
+    _walked('adım attım attık yürüdüm yürüdük', ['kaç adım', 'ne kadar adım']),
     _ate('yedim yedik yemişim'),
     _ran('koştum koştuk', 'koşu'),
     Deed('meditasyon', needs: 'dakika', names: 'meditasyon'),
     Deed('okudum okuduk', needs: 'sayfa', names: 'okudum okuma'),
   ],
   'en': [
-    Deed('walk walked', counts: 'steps', metrics: _steps),
+    _walked('steps walk walked', ['how many steps']),
     _ate('eat ate eaten'),
     Deed('study studied', metrics: _studied),
     _ran('run ran', 'run running'),
@@ -180,14 +210,14 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('read', needs: 'pages', names: 'read reading'),
   ],
   'de': [
-    Deed('schritte', metrics: _steps),
+    _walked('schritte', ['wie viele schritte']),
     _ate('gegessen'),
     Deed('gelernt studiert', metrics: _studied),
     Deed('meditiert', needs: 'minuten', names: 'meditation'),
     Deed('gelesen', needs: 'seiten', names: 'gelesen'),
   ],
   'es': [
-    Deed('caminé caminado', counts: 'pasos', metrics: _steps),
+    _walked('pasos caminé caminado', ['cuántos pasos']),
     _ate('comí comido'),
     Deed('estudié estudiado', metrics: _studied),
     _ran('corrí corrido', 'carrera correr'),
@@ -195,7 +225,7 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('leí leído', needs: 'páginas', names: 'leí lectura'),
   ],
   'fr': [
-    Deed('marché', needs: 'pas', metrics: _steps),
+    _walked('pas marché', ['combien de pas']),
     _ate('mangé'),
     Deed('étudié', metrics: _studied),
     _ran('couru', 'course'),
@@ -203,15 +233,14 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('lu lues', needs: 'pages', names: 'lu lecture'),
   ],
   'it': [
-    Deed('passi camminato', counts: 'passi', metrics: _steps),
+    _walked('passi camminato', ['quanti passi']),
     _ate('mangiato'),
     Deed('studiato', metrics: _studied),
     Deed('meditato', needs: 'minuti', names: 'meditazione'),
     Deed('letto', needs: 'pagine', names: 'letto lettura'),
   ],
   'pt': [
-    Deed('caminhei', counts: 'passos', metrics: _steps),
-    Deed('andei', needs: 'passos', metrics: _steps),
+    _walked('passos andei caminhei', ['quantos passos']),
     _ate('comi'),
     Deed('estudei', metrics: _studied),
     _ran('corri', 'corrida'),
@@ -219,7 +248,7 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('li', needs: 'páginas', names: 'li leitura'),
   ],
   'pl': [
-    Deed('kroków przeszedłem przeszłam', counts: 'kroków', metrics: _steps),
+    _walked('kroków przeszedłem przeszłam', ['ile kroków']),
     _ate('jadłem jadłam'),
     Deed('uczyłem uczyłam', counts: 'czego', metrics: _studied),
     _ran('biegałem biegałam', 'bieg bieganie'),
@@ -231,7 +260,7 @@ final Map<String, List<Deed>> kDeeds = {
     ),
   ],
   'id': [
-    Deed('berjalan', needs: 'langkah', metrics: _steps),
+    _walked('langkah berjalan', ['berapa langkah']),
     _ate('makan'),
     Deed('belajar', metrics: _studied),
     _ran('berlari', 'lari'),
@@ -239,7 +268,7 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('baca membaca', needs: 'halaman', names: 'baca membaca'),
   ],
   'ar': [
-    Deed('مشيت', counts: 'خطوة', metrics: _steps),
+    _walked('خطوة مشيت', ['كم خطوة']),
     _ate('أكلت'),
     Deed('درست', metrics: _studied),
     _ran('ركضت', 'جري ركض'),
@@ -247,7 +276,7 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('قرأت', needs: 'صفحة', names: 'قرأت قراءة'),
   ],
   'hi': [
-    Deed('चला चली', needs: 'कदम', metrics: _steps),
+    _walked('कदम चला चली', ['कितने कदम']),
     _ate('खाया'),
     Deed('पढ़ाई', metrics: _studied),
     _ran('दौड़ा दौड़ी', 'दौड़'),
@@ -255,7 +284,7 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('पढ़े पढ़ी', needs: 'पन्ने', names: 'पढ़ी पढ़े'),
   ],
   'ko': [
-    Deed('걸었어', needs: '걸음', metrics: _steps),
+    _walked('걸음 걸었어', ['몇 걸음']),
     _ate('먹었어'),
     Deed('공부했어', metrics: _studied),
     _ran('달렸어 뛰었어', '달리기'),
@@ -263,12 +292,12 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('읽었어', needs: '쪽', names: '읽었음 읽음 독서'),
   ],
   'ja': [
-    Deed('歩歩 歩数', metrics: _steps),
+    _walked('歩歩 歩数', ['何歩']),
     _ate('食'),
     Deed('勉強', metrics: _studied),
   ],
   'zh': [
-    Deed('走', needs: '步', metrics: _steps),
+    _walked('走 步', ['多少步']),
     _ate('吃'),
     Deed('学习', metrics: _studied),
   ],

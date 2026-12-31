@@ -233,7 +233,7 @@ Future<List<SearchHit>> _deeds(
     ];
     if (named.isNotEmpty) return named;
   }
-  final deed = deedAsked(terms, language);
+  final deed = deedAsked(words.text, terms, language);
   if (deed == null) return const [];
   final found = <String, SearchHit>{};
   for (final metric in deed.metrics) {
