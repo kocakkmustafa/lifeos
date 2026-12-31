@@ -139,6 +139,20 @@ void main() {
     },
   );
 
+  test('L2-173: without the consent the sum of the day follows a deletion '
+      'and its undo', () async {
+    await tell('300 ml su içtim');
+    await tell('200 ml su içtim');
+    final gate = bindFakeHealthGate();
+    final r = await c
+        .read(savedDayEntryChangeProvider)
+        .delete(entries(TrackerTypes.hydrationMl).first);
+    expect(await cell('water'), 300);
+    expect(await r.undo!(), RecordChange.done);
+    expect(await cell('water'), 500);
+    expect(gate.asked, isEmpty);
+  });
+
   test('an undo after a later correction takes nothing back', () async {
     await tell('300 ml su içtim');
     final change = c.read(savedDayEntryChangeProvider);

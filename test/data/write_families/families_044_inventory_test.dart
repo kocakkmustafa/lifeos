@@ -185,9 +185,9 @@ const _allowed = <String, (int, int, int, String)>{
   // write repository above.
   'lib/core/storage/bloodwork_entry_store.dart': (
     0,
-    2,
+    3,
     0,
-    'bloodwork store of the owner (follow-up: a gate kind)',
+    'bloodwork store of the owner: save, two removals (follow-up: a gate kind)',
   ),
 };
 

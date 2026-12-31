@@ -31,6 +31,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/ai_answer_confirmed.dart';
+import '../../helpers/health_value_gate_fake.dart';
 import 'story_binding_harness.dart';
 
 void main() {
@@ -349,6 +350,40 @@ void main() {
     await tell({'sleep_hours': 5});
     expect(await r.undo!(), RecordChange.done);
     expect((await row()).sleepHours, 5);
+  });
+
+  test('L2-173: without the consent an entry goes with its copy, both come '
+      'back, and a correction goes back', () async {
+    await tell({'water_ml': 500});
+    await tell({'water_ml': 200});
+    await tell({'sleep_hours': 7.5});
+    final figure = change;
+    final entries = c.read(savedDayEntryChangeProvider);
+    final r = await entries.correct(entry(TrackerTypes.sleepTstMin), 360);
+    await tell({'calories': 600});
+
+    final gate = bindFakeHealthGate();
+    expect(await r.undo!(), RecordChange.done);
+    expect((await row()).sleepHours, 7.5);
+    final gone = await entries.delete(
+      c
+          .read(dailyEntryRepositoryProvider)
+          .listEntriesByDate(today)
+          .singleWhere((e) => e.value == 200),
+    );
+    expect(gone.change, RecordChange.done);
+    expect((await row()).waterMl, 500);
+    expect(await gone.undo!(), RecordChange.done);
+    expect((await row()).waterMl, 200);
+
+    final meal = await figure().delete(await of(HealthDayFigure.calories));
+    expect((await row()).caloriesConsumed, 0);
+    expect(await meal.undo!(), RecordChange.done);
+    expect((await row()).caloriesConsumed, 600);
+    expect(gate.asked, isEmpty);
+    final no = await figure().correct(await of(HealthDayFigure.calories), 700);
+    expect((no.change, no.told), (RecordChange.notDone, true));
+    expect((await row()).caloriesConsumed, 600);
   });
 
   test('a day whose night was deleted does not lower the average', () async {

@@ -1,5 +1,6 @@
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/features/brain/domain/reconciliation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
@@ -247,6 +248,10 @@ class BrainService {
     if (selected.length != selectedIds.length ||
         selected.any((c) => !preview.canSave(c))) {
       throw const BrainReviewConflict();
+    }
+    if (selected.any((c) => c.domain == LifeDomain.health)) {
+      await HealthValueConsent.require();
+      checkPreview();
     }
     final token = const Uuid().v4();
     final now = DateTime.now();

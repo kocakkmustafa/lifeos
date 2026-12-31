@@ -9,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
+import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/core/privacy/health_value_consent.dart';
@@ -130,4 +133,19 @@ void main() {
       expect(asked.asked, hasLength(1));
     },
   );
+
+  test('L2-173: a number is taken back without the consent', () async {
+    final session = BrainStore(
+      repository: InMemoryBrainRepository(),
+      index: InMemorySemanticIndex(),
+      erase: () async {},
+    ).session;
+    final own = CaptureBrainBridge(session.repository, (_) async {});
+    await own.ingest(CaptureType.water, 500, day, mutationId: 'a');
+    await own.ingest(CaptureType.water, 200, day, mutationId: 'b');
+    final gate = bindFakeHealthGate();
+    await own.withdraw(CaptureType.water, day, 'b');
+    expect((await session.repository.queryCells()).single.data['value'], 500);
+    expect(gate.asked, isEmpty);
+  });
 }

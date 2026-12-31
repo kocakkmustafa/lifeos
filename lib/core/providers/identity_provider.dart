@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 final identityProvider = NotifierProvider<IdentityProvider, UserIdentity>(() {
@@ -128,6 +129,7 @@ class IdentityProvider extends Notifier<UserIdentity> {
   }
 
   Future<void> saveIdentity() async {
+    await HealthValueConsent.require();
     // Ensure targets are fresh
     _recalculateTargets();
     await HiveService.saveUserIdentity(state.toMap());

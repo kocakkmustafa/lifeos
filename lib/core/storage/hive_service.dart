@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/security/hive_key_cross_guard.dart';
@@ -824,8 +825,8 @@ class HiveService {
   }
 
   static Future<void> saveUserIdentity(Map<String, dynamic> data) async {
-    final scope = _scope();
-    await _userIdentityBox.put(_scopedKey(scope, 'current'), data);
+    HealthValueConsent.check();
+    await _userIdentityBox.put(_scopedKey(_scope(), 'current'), data);
     // Auto-mark onboarding as completed when identity is saved
     await writeOnboardingCompleted(true);
     _notifyDataChanged();
@@ -850,21 +851,20 @@ class HiveService {
   }
 
   static Future<void> updateSupplementStock(String name, int change) async {
-    final scope = _scope();
-    final key = _scopedKey(scope, name);
+    final key = _scopedKey(_scope(), name);
     final existing = _healthInventoryBox.get(key);
-    if (existing != null) {
-      final current = existing['currentServings'] as int? ?? 0;
-      final updated = Map<String, dynamic>.from(existing);
-      updated['currentServings'] = (current + change).clamp(0, 10000);
-      await _healthInventoryBox.put(key, updated);
-      _notifyDataChanged();
-    }
+    if (existing == null) return;
+    HealthValueConsent.check();
+    final current = existing['currentServings'] as int? ?? 0;
+    final updated = Map<String, dynamic>.from(existing);
+    updated['currentServings'] = (current + change).clamp(0, 10000);
+    await _healthInventoryBox.put(key, updated);
+    _notifyDataChanged();
   }
 
   static Future<void> addSupplement(Map<String, dynamic> item) async {
-    final name = item['name'] as String;
-    await _healthInventoryBox.put(_scopedKey(_scope(), name), item);
+    HealthValueConsent.check();
+    await _healthInventoryBox.put(_scopedKey(_scope(), item['name']), item);
     _notifyDataChanged();
   }
 
@@ -1461,8 +1461,8 @@ class HiveService {
     return raw is Map ? Map<String, dynamic>.from(raw) : null;
   }
 
-  static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
-      UserProfileStore.write(profile);
+  static Future<bool> writeUserProfile(Map<String, dynamic> profile) =>
+      UserProfileStore.write(profile, legacy: _legacyUserProfile());
 
   /// YENİ-10a, L2-018: `app_meta` içindeki profiller → `user_profile` kutusu.
   static Future<void> _migrateUserProfile() => AppMetaProfileMigration.run(

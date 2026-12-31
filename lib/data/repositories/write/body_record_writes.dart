@@ -108,7 +108,8 @@ Future<void> _storeWrite(
 ) async {
   final s = HealthRecordsStore.store;
   await s.open();
-  await s.put(scope, list, v);
+  // The gate's own step: asked before the write began, an undo is free.
+  await HealthValueConsent.kept(() => s.put(scope, list, v));
 }
 
 /// The elements of the list map [raw] as plain maps; empty when [raw] is

@@ -6,6 +6,7 @@ library;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/day_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
@@ -77,6 +78,7 @@ class HealthDayWrites {
     required bool Function(num now) asSeen,
     required num value,
   }) async {
+    if (value != 0) HealthValueConsent.check(owner.scope);
     final seen = await standing(owner, date);
     if (seen == null || !asSeen(figure.of(seen))) return null;
     var refused = false;
@@ -125,53 +127,60 @@ class HealthDayWrites {
     int ml,
     DateTime now, {
     void Function()? check,
-  }) => ownedGateWrite<void>(
-    _db,
-    kind: Kinds042.healthDay,
-    op: WriteOp.update,
-    recordId: Kinds042.healthDayId(owner.scope, date),
-    owner: owner,
-    occurredAt: now,
-    body: () async {
-      check?.call();
-      final saved = await _db
-          .into(_db.healthDailyLogs)
-          .insertReturning(
-            HealthDailyLogsCompanion.insert(
-              ownerRef: Value(owner.rowOwner),
-              date: date,
-              caloriesConsumed: 0,
-              protein: 0,
-              carbs: 0,
-              fats: 0,
-              waterMl: ml,
-              sleepHours: 0,
-              workoutCompleted: false,
-              cardioMinutes: 0,
-              stretchCompleted: false,
-              id: const Uuid().v4(),
-              createdAt: now,
-              updatedAt: now,
-            ),
-            onConflict: DoUpdate(
-              (old) => HealthDailyLogsCompanion.custom(
-                waterMl: old.waterMl + Variable(ml),
-                updatedAt: Variable(now),
+  }) async {
+    HealthValueConsent.check(owner.scope);
+    await ownedGateWrite<void>(
+      _db,
+      kind: Kinds042.healthDay,
+      op: WriteOp.update,
+      recordId: Kinds042.healthDayId(owner.scope, date),
+      owner: owner,
+      occurredAt: now,
+      body: () async {
+        check?.call();
+        final saved = await _db
+            .into(_db.healthDailyLogs)
+            .insertReturning(
+              HealthDailyLogsCompanion.insert(
+                ownerRef: Value(owner.rowOwner),
+                date: date,
+                caloriesConsumed: 0,
+                protein: 0,
+                carbs: 0,
+                fats: 0,
+                waterMl: ml,
+                sleepHours: 0,
+                workoutCompleted: false,
+                cardioMinutes: 0,
+                stretchCompleted: false,
+                id: const Uuid().v4(),
+                createdAt: now,
+                updatedAt: now,
               ),
-              target: [_db.healthDailyLogs.ownerRef, _db.healthDailyLogs.date],
-              // An archived day is not permission to restore private data.
-              where: (old) => old.deletedAt.isNull(),
-            ),
-          );
-      check?.call();
-      final actual =
-          await (selectOf(_db, owner, _db.healthDailyLogs)..where(
-                (row) =>
-                    row.date.equals(date) & row.ownerRef.equals(owner.rowOwner),
-              ))
-              .getSingleOrNull();
-      if (actual != saved) throw StateError('Water record was not saved');
-      check?.call();
-    },
-  );
+              onConflict: DoUpdate(
+                (old) => HealthDailyLogsCompanion.custom(
+                  waterMl: old.waterMl + Variable(ml),
+                  updatedAt: Variable(now),
+                ),
+                target: [
+                  _db.healthDailyLogs.ownerRef,
+                  _db.healthDailyLogs.date,
+                ],
+                // An archived day is not permission to restore private data.
+                where: (old) => old.deletedAt.isNull(),
+              ),
+            );
+        check?.call();
+        final actual =
+            await (selectOf(_db, owner, _db.healthDailyLogs)..where(
+                  (row) =>
+                      row.date.equals(date) &
+                      row.ownerRef.equals(owner.rowOwner),
+                ))
+                .getSingleOrNull();
+        if (actual != saved) throw StateError('Water record was not saved');
+        check?.call();
+      },
+    );
+  }
 }

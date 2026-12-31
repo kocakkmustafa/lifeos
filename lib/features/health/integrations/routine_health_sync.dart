@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
@@ -124,7 +125,10 @@ class RoutineHealthSync {
     for (final id in ids) {
       await _repo.markCompleted(id, today);
       // Beyin köprüsü: otomatik (HealthKit) tamamlama da beyni besler (varsa).
-      await _brainSync?.ingestCompletion(routineId: id, date: today);
+      // Read from the health platform, under its own permission.
+      await HealthValueConsent.kept(
+        () async => _brainSync?.ingestCompletion(routineId: id, date: today),
+      );
     }
     return ids.length;
   }

@@ -29,6 +29,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
   @override
   Future<void> insertHealthProfile(HealthProfile profile) async {
+    HealthValueConsent.check();
     final now = DateTime.now().toUtc();
     final companion = profile.toCompanion();
     final prepared = companion.copyWith(
@@ -40,6 +41,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
   @override
   Future<void> insertDietTarget(DietTarget target) async {
+    HealthValueConsent.check();
     final now = DateTime.now().toUtc();
     final companion = target.toCompanion();
     final prepared = companion.copyWith(
@@ -52,6 +54,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
   @override
   Future<void> insertHydrationTarget(HydrationTarget target) async {
+    HealthValueConsent.check();
     final now = DateTime.now().toUtc();
     final companion = target.toCompanion();
     final prepared = companion.copyWith(
@@ -66,6 +69,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
   @override
   Future<void> insertSleepTarget(SleepTarget target) async {
+    HealthValueConsent.check();
     final now = DateTime.now().toUtc();
     final companion = target.toCompanion();
     final prepared = companion.copyWith(
@@ -78,6 +82,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
   @override
   Future<void> insertWorkoutProgram(WorkoutProgram program) async {
+    HealthValueConsent.check();
     final now = DateTime.now().toUtc();
     final companion = program.toCompanion();
     final prepared = companion.copyWith(
@@ -92,6 +97,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
   @override
   Future<void> insertWorkoutExercise(WorkoutExercise exercise) async {
+    HealthValueConsent.check();
     final now = DateTime.now().toUtc();
     final companion = exercise.toCompanion();
     final prepared = companion.copyWith(
@@ -106,6 +112,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
   @override
   Future<void> insertSupplementList(Supplement supplement) async {
+    HealthValueConsent.check();
     final now = DateTime.now().toUtc();
     final companion = supplement.toCompanion();
     final prepared = companion.copyWith(

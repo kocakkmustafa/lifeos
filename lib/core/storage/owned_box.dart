@@ -25,6 +25,7 @@ class OwnedBox<E> {
     this.scopedKey,
     this.beforeMove,
     this.combine,
+    this.beforePut,
   });
 
   final String name;
@@ -51,6 +52,10 @@ class OwnedBox<E> {
   /// when a part of [bare] is not in `joined`: the bare record is then kept
   /// aside, once ([asideKey]). Without this function both records stay.
   final ({E joined, bool whole}) Function(E own, E bare)? combine;
+
+  /// Runs right before [put] writes; a throw there writes nothing. Moves,
+  /// joins and a restored backup do not pass here.
+  final void Function(String scope, E? before, E value)? beforePut;
 
   /// Rises when records changed their key: a list held in memory is old then.
   static final moves = ValueNotifier<int>(0);
@@ -131,6 +136,7 @@ class OwnedBox<E> {
   Future<void> put(String scope, String id, E value) async {
     final box = openBox;
     final k = key(scope, id);
+    beforePut?.call(scope, get(scope, id), value);
     final own = box.get(k);
     final guestKey = key(ScopeService.guestScope, id);
     final replaced = [

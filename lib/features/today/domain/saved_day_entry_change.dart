@@ -68,9 +68,10 @@ class SavedDayEntryChange {
   Future<RecordChangeAnswer> correct(DailyEntry e, double value) async =>
       !value.isFinite ||
           value <= 0 ||
-          (_kindOf(e) == EraseKind.sleep && value > 24 * 60) ||
-          !await HealthValueConsent.given()
+          (_kindOf(e) == EraseKind.sleep && value > 24 * 60)
       ? const RecordChangeAnswer.notDone()
+      : !await HealthValueConsent.given()
+      ? const RecordChangeAnswer.refused()
       : _change(e, value);
 
   Future<RecordChangeAnswer> delete(DailyEntry e) => _change(e, null);
@@ -94,7 +95,11 @@ class SavedDayEntryChange {
         // "deleted", and only the value of a standing one changes.
         final now = await _writes.stored(owner, e.id);
         if (now == null) return null;
-        copy = await _changeCopy(e, now['value'], value, scope);
+        Future<_Copy?> follow() => _changeCopy(e, now['value'], value, scope);
+        // After a deletion the row shows an entry that was there before.
+        copy = await (value == null
+            ? HealthValueConsent.kept(follow)
+            : follow());
         final w = await _writes.write(
           HealthEntryWrite(
             ownerRef: owner,
@@ -183,13 +188,15 @@ class SavedDayEntryChange {
     final owner = OwnerAtWrite(scope);
     final r = await gate.undo(copy.journalId, ownerRef: owner.ownerRef);
     if (r.status != UndoStatus.interfered) return;
-    await _day.changeFigure(
-      gate,
-      owner,
-      copy.date,
-      copy.figure,
-      asSeen: (now) => (now - copy.to).abs() < .5 / 60,
-      value: copy.from,
+    await HealthValueConsent.kept(
+      () => _day.changeFigure(
+        gate,
+        owner,
+        copy.date,
+        copy.figure,
+        asSeen: (now) => (now - copy.to).abs() < .5 / 60,
+        value: copy.from,
+      ),
     );
   }
 

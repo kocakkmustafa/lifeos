@@ -123,20 +123,27 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     if (p == null) return;
     _nameController.text = (p['name'] as String?) ?? '';
     _emailController.text = (p['email'] as String?) ?? '';
-    _heightController.text = (p['heightCm']?.toString()) ?? '';
-    _weightController.text = (p['weightKg']?.toString()) ?? '';
     _gender = p['gender'] as String?;
-    _bloodType = p['bloodType'] as String?;
     final birth = p['birthDate'] as String?;
     if (birth != null) _birthDate = DateTime.tryParse(birth);
+    _showHealth();
+  }
+
+  /// The health fields as they are saved.
+  void _showHealth() {
+    final p = HiveService.readUserProfile() ?? const <String, dynamic>{};
+    _heightController.text = (p['heightCm']?.toString()) ?? '';
+    _weightController.text = (p['weightKg']?.toString()) ?? '';
+    _bloodType = p['bloodType'] as String?;
+    _chronicDiseases.clear();
     final chronic = p['chronicDiseases'];
     if (chronic is List) {
       // Eski Türkçe-metin kayıtları kararlı anahtara göç ettirilir; aksi hâlde
       // kayıtlı hastalıklar hiçbir çiple eşleşmez, ekran BOŞ görünür ve ilk
       // kaydetmede kullanıcının sağlık verisi silinirdi.
-      _chronicDiseases
-        ..clear()
-        ..addAll(chronic.map((e) => _normalizeChronicKey(e.toString())));
+      _chronicDiseases.addAll(
+        chronic.map((e) => _normalizeChronicKey(e.toString())),
+      );
     }
     _allergiesController.text = (p['allergies'] as String?) ?? '';
   }
@@ -697,7 +704,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     // 600 ms sahte gecikme vardı ve ardından "Profil güncellendi" BAŞARI
     // mesajı gösteriliyordu — kullanıcı gerçek boy/kilo/kan grubu/kronik
     // hastalık girip onay alıyor, veri hiçbir yere yazılmıyordu.
-    await HiveService.writeUserProfile({
+    final health = await HiveService.writeUserProfile({
       'name': _nameController.text.trim(),
       'email': _emailController.text.trim(),
       'birthDate': _birthDate?.toIso8601String(),
@@ -708,6 +715,10 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
       'chronicDiseases': _chronicDiseases.toList(),
       'allergies': _allergiesController.text.trim(),
     });
+
+    // L2-173: without the consent the health fields stay as they were (the
+    // person was told); the form shows them so again.
+    if (!health && mounted) setState(_showHealth);
 
     // Su hedefi profil kaydına DEĞİL, kendi kanonik yerine yazılır — ikinci bir
     // yazar açmamak için mevcut tek-yazar yolu (`setHydrationGoalMl`)

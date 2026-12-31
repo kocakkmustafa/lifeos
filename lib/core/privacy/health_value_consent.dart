@@ -2,11 +2,14 @@
 ///
 /// Asked where the values are saved, not on one screen: the chat, the day
 /// screens, the mood card and an import all end in the same few writers, and
-/// each of them calls [HealthValueConsent.require]. Deleting and taking back
-/// need no consent. The question itself (the sheet) and the record are bound
-/// at the start of the app ([HealthValueConsent.gate], `lib/app/di/`).
+/// each of them calls [HealthValueConsent.require]. Under them the stores
+/// refuse a new value whose writer did not ask ([HealthValueConsent.check]).
+/// Deleting and taking back need no consent ([HealthValueConsent.kept]). The
+/// question itself (the sheet) and the record are bound at the start of the
+/// app ([HealthValueConsent.gate], `lib/app/di/`).
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:lifeos/core/services/scope_service.dart';
@@ -59,6 +62,23 @@ abstract final class HealthValueConsent {
     final of = scope ?? ScopeService.currentScope();
     return blocks(of) ? require(of).then((_) => save()) : save();
   }
+
+  /// The stores' own line, right before a new or changed health value is
+  /// written: refuses it without the consent and never asks, since a lock may
+  /// be held here. A writer that forgot to ask saves nothing.
+  static void check([String? scope]) {
+    if (Zone.current[_kept] == true) return;
+    if (blocks(scope ?? ScopeService.currentScope())) {
+      throw const HealthValueNotAllowed();
+    }
+  }
+
+  static final _kept = Object();
+
+  /// [write] brings no new value: it takes a change back, deletes a part, or
+  /// carries out what was allowed before. [check] lets it pass.
+  static T kept<T>(T Function() write) =>
+      runZoned(write, zoneValues: {_kept: true});
 
   /// [save], or [refused] when the person did not agree (they were told).
   static Future<T> orElse<T>(T refused, Future<T> Function() save) async {

@@ -68,6 +68,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/models/identity_models.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/providers/identity_provider.dart';
 import 'package:lifeos/core/search/old_record_search.dart';
 import 'package:lifeos/core/search/search_document.dart';
@@ -90,8 +91,35 @@ import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/search/records/search_hit_place.dart';
 
 import 'story_binding_harness.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 const _all = SearchSensitive.all;
+
+/// L2-173: every delete of this file runs as if the consent for health values
+/// were missing, and asks for nothing: what is deleted needs none.
+class _WithoutConsent {
+  _WithoutConsent(this._d);
+  final FoundRecordDelete _d;
+
+  Future<bool> offered(SearchHit hit) => _d.offered(hit);
+
+  Future<FoundDeleteResult> delete(SearchHit hit, {required String owner}) =>
+      _closed(() => _d.delete(hit, owner: owner));
+
+  Future<bool> forgetCapture(String id, {required String owner}) =>
+      _closed(() => _d.forgetCapture(id, owner: owner));
+
+  static Future<T> _closed<T>(Future<T> Function() body) async {
+    final gate = FakeHealthValueGate();
+    HealthValueConsent.gate = gate;
+    try {
+      return await body();
+    } finally {
+      HealthValueConsent.gate = null;
+      expect(gate.asked, isEmpty);
+    }
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -164,7 +192,8 @@ void main() {
   String owner() => RecordErasureHook.currentOwnerRef();
   String scope() => ScopeService.currentScope();
   SearchIndex index() => container.read(searchIndexProvider);
-  FoundRecordDelete deletes() => container.read(foundRecordDeleteProvider);
+  _WithoutConsent deletes() =>
+      _WithoutConsent(container.read(foundRecordDeleteProvider));
 
   Future<List<String>> search(String words) => index().search(
     SearchQuery(text: words),

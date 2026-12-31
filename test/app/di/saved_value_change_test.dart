@@ -19,6 +19,7 @@ import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'story_binding_harness.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 typedef _Answer = Future<RecordChangeAnswer>;
 
@@ -291,6 +292,59 @@ void main() {
       expect(await k.all(), theirs);
     });
   }
+
+  // L2-173: which of the kinds are health values.
+  const health = {'lab value', 'medicine', 'stress result'};
+  for (final k in _kinds) {
+    final asks = health.contains(k.name);
+    if (k.correct case final correct?) {
+      test(
+        '${k.name}: ${asks ? 'without the consent not corrected, and the '
+                  'person was told' : 'no health value, corrected without a question'}',
+        () async {
+          await k.seed();
+          final before = await k.all();
+          final gate = bindFakeHealthGate();
+          final r = await correct(k.slot(), changed);
+          expect(gate.asked, asks ? [_scope] : isEmpty);
+          expect(r.change, asks ? RecordChange.notDone : RecordChange.done);
+          expect(r.told, asks);
+          expect(await k.all(), asks ? before : isNot(before));
+          if (!asks) return;
+          gate.yes = true;
+          final yes = await correct(k.slot(), changed);
+          expect(yes.change, RecordChange.done);
+          // Taken back also after the consent was withdrawn.
+          gate.open = false;
+          expect(await yes.undo!(), RecordChange.done);
+          expect(await k.all(), before);
+          expect(gate.asked, hasLength(2));
+        },
+      );
+    }
+
+    test('${k.name}: deleted and brought back without the consent', () async {
+      await k.seed();
+      final before = await k.all();
+      final gate = bindFakeHealthGate();
+      final r = await k.slot().delete(changed: changed);
+      expect(r.change, RecordChange.done);
+      expect(await k.all(), isNot(before));
+      expect(await r.undo!(), RecordChange.done);
+      expect(await k.all(), before);
+      expect(gate.asked, isEmpty);
+    });
+  }
+
+  test('a stress result is not corrected either', () async {
+    final k = _kinds.singleWhere((k) => k.name == 'stress result');
+    await k.seed();
+    final before = await k.all();
+    bindFakeHealthGate();
+    final r = await k.slot().correct({'totalScore': 1}, changed: changed);
+    expect(r.told, isTrue);
+    expect(await k.all(), before);
+  });
 
   test('a deleted habit takes its days, not those of the other', () async {
     await _seedHabits();

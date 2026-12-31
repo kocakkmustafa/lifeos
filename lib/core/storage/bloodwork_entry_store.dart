@@ -1,5 +1,6 @@
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
@@ -16,13 +17,19 @@ class BloodworkEntryStore {
     openEncrypted: () => EncryptedBoxOpener.open<Map>(boxName),
     claimUnit: 'bloodwork',
     beforeMove: _finishGuestErasures,
+    beforePut: (scope, _, _) => HealthValueConsent.check(scope),
   );
 
+  /// Its caller asks for the consent; without it nothing is saved.
   static Future<void> save(
     String scope,
     String id,
     Map<String, dynamic> row,
-  ) async => (await store.open()).put(OwnedBox.key(scope, id), row);
+  ) async {
+    final box = await store.open();
+    HealthValueConsent.check(scope);
+    await box.put(OwnedBox.key(scope, id), row);
+  }
 
   /// Rows of [scope] only.
   static Future<List<Map<String, dynamic>>> read(String scope) async {

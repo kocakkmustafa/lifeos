@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
@@ -331,7 +332,8 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   @override
   Future<void> putBrainCell(Cell cell) async {
     final brain = _ref.read(brainServiceProvider);
-    await brain.repo.upsertCell(cell);
+    // The eraser's: what stays or stands again, never a new value.
+    await HealthValueConsent.kept(() => brain.repo.upsertCell(cell));
     await brain.indexAndLink(cell);
   }
 

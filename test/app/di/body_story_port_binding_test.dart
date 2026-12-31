@@ -38,6 +38,7 @@ import 'package:lifeos/features/health/data/models/health_timeseries_models.dart
 import 'package:lifeos/features/health/data/repositories/health_repository_v2.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -135,10 +136,13 @@ void main() {
       kBodyRecordKind,
       kBodyRecordKind,
     ]);
+    // L2-173: an undo needs no consent.
+    final health = bindFakeHealthGate();
     await c.undo(w, ownerRefNow: a);
     await c.undo(m, ownerRefNow: a);
     expect(await weights(), isEmpty);
     expect(await port.bodyEntries(a, day), isEmpty);
+    expect(health.asked, isEmpty);
   });
 
   test('the same weight from a health app is a question, not a second '
@@ -172,6 +176,7 @@ void main() {
     expect((await weights()).map((b) => (b.id, b.value, b.source)), [
       ('hk-1', 72.0, MetricDataSource.manual),
     ]);
+    bindFakeHealthGate();
     await commit().undo(replaced, ownerRefNow: a);
     expect((await weights()).map((b) => (b.id, b.value, b.source)), [
       ('hk-1', 72.1, MetricDataSource.healthApi),

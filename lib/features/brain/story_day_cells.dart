@@ -11,6 +11,7 @@
 /// ([storyShareOf]).
 library;
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -275,36 +276,39 @@ class StoryDayCells {
   }) {
     final imported = _imported(share, day);
     final kind = _kindOf(id);
-    return repo.upsertCell(
-      Cell(
-        id: id,
-        family: CellFamily.measurement,
-        domain: LifeDomain.health,
-        kind: kind,
-        label: cell?.label ?? kind,
-        occurredAt: DateTime.parse(id.substring(id.indexOf(':') + 1)),
-        recordedAt: recordedAt ?? DateTime.now(),
-        provenance: cell?.provenance ?? Provenance.userStated,
-        confidence: cell?.confidence ?? 1.0,
-        data:
-            <String, Object?>{
-              // The quick capture's mark: its readers and the eraser recompute
-              // such a cell and keep the share of the story.
-              'source': 'quick_capture',
-              ...?cell?.data,
-              'value': value,
-              kStoryShare: share,
-              if (before != null) ...{
-                _before: _valueOf(before),
-                _beforeAt: before.recordedAt.millisecondsSinceEpoch,
-              },
-              kCellHoldsImported: imported,
-            }..removeWhere(
-              (k, _) =>
-                  (k == kCellHoldsImported && !imported) ||
-                  (share.isEmpty &&
-                      const {kStoryShare, _before, _beforeAt}.contains(k)),
-            ),
+    // Follows entries that were kept with the consent, or lost one of them.
+    return HealthValueConsent.kept(
+      () => repo.upsertCell(
+        Cell(
+          id: id,
+          family: CellFamily.measurement,
+          domain: LifeDomain.health,
+          kind: kind,
+          label: cell?.label ?? kind,
+          occurredAt: DateTime.parse(id.substring(id.indexOf(':') + 1)),
+          recordedAt: recordedAt ?? DateTime.now(),
+          provenance: cell?.provenance ?? Provenance.userStated,
+          confidence: cell?.confidence ?? 1.0,
+          data:
+              <String, Object?>{
+                // The quick capture's mark: its readers and the eraser recompute
+                // such a cell and keep the share of the story.
+                'source': 'quick_capture',
+                ...?cell?.data,
+                'value': value,
+                kStoryShare: share,
+                if (before != null) ...{
+                  _before: _valueOf(before),
+                  _beforeAt: before.recordedAt.millisecondsSinceEpoch,
+                },
+                kCellHoldsImported: imported,
+              }..removeWhere(
+                (k, _) =>
+                    (k == kCellHoldsImported && !imported) ||
+                    (share.isEmpty &&
+                        const {kStoryShare, _before, _beforeAt}.contains(k)),
+              ),
+        ),
       ),
     );
   }

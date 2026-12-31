@@ -150,6 +150,7 @@ Future<bool> changeSavedRecord(
   } on Object {
     answer = const RecordChangeAnswer.notDone();
   }
+  if (answer.told) return false;
   final undo = answer.undo;
   _tell(
     messenger,

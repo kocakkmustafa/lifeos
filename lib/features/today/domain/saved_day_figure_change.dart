@@ -41,11 +41,10 @@ class SavedDayFigureChange {
 
   /// The row keeps whole numbers: a part of one is refused, never rounded.
   Future<RecordChangeAnswer> correct(DayFigure f, double value) async =>
-      value > 0 &&
-          value <= max &&
-          value % 1 == 0 &&
-          await HealthValueConsent.given()
-      ? _change(f, value.toInt())
+      value > 0 && value <= max && value % 1 == 0
+      ? await HealthValueConsent.given()
+            ? _change(f, value.toInt())
+            : const RecordChangeAnswer.refused()
       : const RecordChangeAnswer.notDone();
 
   Future<RecordChangeAnswer> delete(DayFigure f) => _change(f, 0);

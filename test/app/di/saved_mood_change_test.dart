@@ -33,6 +33,7 @@ import 'package:lifeos/shared/widgets/story_origin_line.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'story_binding_harness.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 const _day = '2026-12-24';
 const _id = 'mood:$_day';
@@ -215,6 +216,33 @@ void main() {
       });
     });
   }
+
+  test('L2-173: without the consent a mood is not corrected, but deleted and '
+      'brought back; a correction goes back after a withdrawal', () async {
+    await checkIn(4);
+    await tell('ruh halim 3');
+    final before = await cell(_id);
+    final gate = bindFakeHealthGate();
+    final no = await change().correct(await shown(), 2);
+    expect((no.change, no.told), (RecordChange.notDone, true));
+    expect(await cell(_id), before);
+    expect(gate.asked, hasLength(1));
+
+    // The mood it had replaced stands again, and goes again.
+    final gone = await change().delete(await shown());
+    expect(gone.change, RecordChange.done);
+    expect(await value(), 4);
+    expect(await gone.undo!(), RecordChange.done);
+    expect(await cell(_id), before);
+    expect(gate.asked, hasLength(1));
+
+    gate.yes = true;
+    final yes = await change().correct(await shown(), 2);
+    expect(await value(), 2);
+    gate.open = false;
+    expect(await yes.undo!(), RecordChange.done);
+    expect(await cell(_id), before);
+  });
 
   test('a mood told since the list was read is not touched', () async {
     await tell('ruh halim 4');

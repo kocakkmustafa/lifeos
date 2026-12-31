@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -10,6 +11,8 @@ import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
+
+import '../../helpers/health_value_gate_fake.dart';
 
 class _Embedder implements BrainEmbedder {
   _Embedder({this.gate, this.invalidVector = false});
@@ -439,5 +442,25 @@ void main() {
     await expectLater(svc.undoZReport(receipt), throwsA(anything));
     expect(await counts(), [2, 0, 2]);
     expect(receipt.undone, isFalse);
+  });
+
+  test('L2-173: a reviewed health number is not kept without the consent, and '
+      'taken back also without it', () async {
+    final svc = service();
+    final preview = await svc.ingestZReport('water', day: day);
+    final ids = preview.cells.map((c) => c.id).toSet();
+    final gate = bindFakeHealthGate();
+    await expectLater(
+      svc.confirmZReport(preview, ids),
+      throwsA(isA<HealthValueNotAllowed>()),
+    );
+    expect(await counts(), [0, 0, 0]);
+    gate.yes = true;
+    final receipt = await svc.confirmZReport(preview, ids);
+    expect(await repo.cellCount(), ids.length);
+    gate.open = false;
+    await svc.undoZReport(receipt);
+    expect(await counts(), [0, 0, 0]);
+    expect(gate.asked, hasLength(2));
   });
 }

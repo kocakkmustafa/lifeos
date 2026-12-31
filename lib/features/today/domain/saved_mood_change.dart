@@ -12,6 +12,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart'
     show MoodEntryPorts, MoodSettler;
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -89,9 +90,14 @@ class SavedMoodChange {
     return story.isEmpty ? null : story;
   }
 
-  Future<RecordChangeAnswer> correct(ShownMood mood, double value) =>
-      value != value.roundToDouble() || value < 1 || value > 5
-      ? Future.value(_no)
+  Future<RecordChangeAnswer> correct(ShownMood mood, double value) async =>
+      value != value.roundToDouble() ||
+          value < 1 ||
+          value > 5 ||
+          !covers(mood.cell)
+      ? _no
+      : !await HealthValueConsent.given()
+      ? const RecordChangeAnswer.refused()
       : _hold(mood, (session) async {
           final w = await session.upsertCellKeyed(
             mood.cell.id,

@@ -50,6 +50,7 @@ class OnboardingService {
     required FinanceProfile financeProfile,
     required LifeProfile lifeProfile,
   }) async {
+    await HealthValueConsent.require();
     await _coreRepo.insertUserProfile(coreProfile);
     await _healthRepo.insertHealthProfile(healthProfile);
     await _eduRepo.insertEducationProfile(eduProfile);

@@ -200,7 +200,7 @@ class CaptureBrainBridge {
       },
     );
     owner?.check();
-    await _repo.upsertCell(cell);
+    await HealthValueConsent.kept(() => _repo.upsertCell(cell));
     await _index(cell);
   }
 }

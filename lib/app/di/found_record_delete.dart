@@ -21,6 +21,7 @@ import 'package:lifeos/application/story/kinds/study_kind.dart'
     show studyNameKey;
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/providers/identity_provider.dart';
 import 'package:lifeos/core/search/old_row_words.dart' show archiveWords;
 import 'package:lifeos/core/search/search_fold.dart';
@@ -703,13 +704,16 @@ class FoundRecordDelete {
             .getSingleOrNull();
     if (row == null) return null;
     return plain(
-      () => DayWrites(db).upsertHealthDay(owner, row.date, (saved) {
-        if (saved == null || saved.id != id) throw const NotOwnedRecord();
-        return saved
-            .copyWithCompanion(cleared)
-            .toCompanion(true)
-            .copyWith(updatedAt: Value(DateTime.now().toUtc()));
-      }),
+      // One number less, none more.
+      () => HealthValueConsent.kept(
+        () => DayWrites(db).upsertHealthDay(owner, row.date, (saved) {
+          if (saved == null || saved.id != id) throw const NotOwnedRecord();
+          return saved
+              .copyWithCompanion(cleared)
+              .toCompanion(true)
+              .copyWith(updatedAt: Value(DateTime.now().toUtc()));
+        }),
+      ),
     );
   }
 
@@ -753,16 +757,19 @@ class FoundRecordDelete {
         final health = saved['health'];
         final words = health is Map ? health[field] : null;
         if (words is List && words.any((x) => x is String && same(x))) {
-          await HiveService.saveUserIdentity({
-            ...saved,
-            'health': {
-              ...health as Map,
-              field: [
-                for (final x in words)
-                  if (!(x is String && same(x))) x,
-              ],
-            },
-          });
+          // A word less, none more.
+          await HealthValueConsent.kept(
+            () => HiveService.saveUserIdentity({
+              ...saved,
+              'health': {
+                ...health as Map,
+                field: [
+                  for (final x in words)
+                    if (!(x is String && same(x))) x,
+                ],
+              },
+            }),
+          );
           _ref.invalidate(identityProvider);
         }
       }

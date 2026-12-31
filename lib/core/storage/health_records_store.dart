@@ -13,6 +13,7 @@ abstract final class HealthRecordsStore {
     openEncrypted: () => EncryptedBoxOpener.open<Map>(boxName),
     claimUnit: 'healthRecords',
     combine: joinLists,
+    beforePut: _check,
   );
 
   /// Before [value] is saved under [key] of [scope]: a new or changed element
@@ -20,12 +21,19 @@ abstract final class HealthRecordsStore {
   /// missing; [HealthValueNotAllowed] without it). A list that only got shorter
   /// needs none. Called before the write starts, never inside it.
   static Future<void> consentTo(String scope, String key, Map value) async {
-    if (!HealthValueConsent.blocks(scope)) return;
-    final before = store.get(scope, key)?['list'];
-    if (HealthValueConsent.addsTo(before, value['list'])) {
+    if (_isNew(scope, store.get(scope, key), value)) {
       await HealthValueConsent.require(scope);
     }
   }
+
+  /// The same at the write itself, for one that did not ask.
+  static void _check(String scope, Map? before, Map value) {
+    if (_isNew(scope, before, value)) HealthValueConsent.check(scope);
+  }
+
+  static bool _isNew(String scope, Map? before, Map value) =>
+      HealthValueConsent.blocks(scope) &&
+      HealthValueConsent.addsTo(before?['list'], value['list']);
 
   /// `{'list': [...]}` of both, joined by [OwnedJoin.lists].
   static ({Map joined, bool whole}) joinLists(Map own, Map bare) {

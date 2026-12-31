@@ -13,6 +13,7 @@ library;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
@@ -53,6 +54,7 @@ class DayWrites {
     String date,
     HealthDailyLogsCompanion Function(HealthDailyLogData? saved) build,
   ) async {
+    HealthValueConsent.check(owner.scope);
     await ownedGateWrite<void>(
       _db,
       kind: Kinds042.healthDay,

@@ -16,8 +16,12 @@ enum RecordChange {
 /// The answer of one change; [undo] takes exactly this change back and is
 /// there only when the change was written.
 class RecordChangeAnswer {
-  const RecordChangeAnswer(this.change, {this.undo});
+  const RecordChangeAnswer(this.change, {this.undo, this.told = false});
   const RecordChangeAnswer.notDone() : this(RecordChange.notDone);
+
+  /// Not done, and the person was already told why.
+  const RecordChangeAnswer.refused() : this(RecordChange.notDone, told: true);
   final RecordChange change;
   final Future<RecordChange> Function()? undo;
+  final bool told;
 }

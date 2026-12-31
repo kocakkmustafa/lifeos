@@ -18,6 +18,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/repositories/gate_writes.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
@@ -35,8 +36,26 @@ abstract final class StreakGateWriter {
     }
   }
 
+  /// L2-173: "sick" and "injured" say something about the person's health; a
+  /// planned rest does not.
+  static bool _isHealth(String status) =>
+      const {'sick', 'injured'}.contains(status);
+
   /// [scope]'ta [dateKey] gününün durumunu [status] (ör. `resting`) yapar.
-  static Future<void> setDay(String scope, String dateKey, String status) {
+  /// A health status asks for the consent; without it nothing is written (the
+  /// person was told).
+  static Future<void> setDay(String scope, String dateKey, String status) =>
+      _isHealth(status)
+      ? HealthValueConsent.orElse(
+          null,
+          () => HealthValueConsent.guard(
+            () => _setDay(scope, dateKey, status),
+            scope,
+          ),
+        )
+      : _setDay(scope, dateKey, status);
+
+  static Future<void> _setDay(String scope, String dateKey, String status) {
     final stored = <String, dynamic>{'status': status};
     Future<void> direct() =>
         HiveService.putTrackerRecordInScope(_box, scope, dateKey, stored);
@@ -82,6 +101,9 @@ abstract final class StreakGateWriter {
   }
 
   /// "Şimdiki durum" türevini [scope]'a yazar (hata eskisi gibi yutulur).
-  static Future<void> setCurrent(String scope, String status) =>
-      _oldWay(() => putStreakCurrentInScope(scope, status));
+  static Future<void> setCurrent(String scope, String status) async {
+    // [setDay] has asked already.
+    if (_isHealth(status) && HealthValueConsent.blocks(scope)) return;
+    await _oldWay(() => putStreakCurrentInScope(scope, status));
+  }
 }

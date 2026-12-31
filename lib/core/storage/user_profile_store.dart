@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
@@ -58,15 +59,55 @@ class UserProfileStore {
   /// Kapsam, kutu açılışı BEKLENMEDEN yakalanır: açılış sürerken hesap
   /// değişirse profil başlatan hesabın anahtarına yazılır, yeni hesabınkine
   /// değil.
-  static Future<void> write(
+  ///
+  /// L2-173: a new or changed health field needs the consent, asked here.
+  /// After a no the other fields are saved and the health fields stay as they
+  /// were; false then. [legacy]: the earlier profile when the box has none.
+  static Future<bool> write(
     Map<String, dynamic> profile, {
     String? scope,
+    Map<String, dynamic>? legacy,
   }) async {
-    final key = scopedKey(scope ?? ScopeService.currentScope());
+    final owner = scope ?? ScopeService.currentScope();
+    final key = scopedKey(owner);
     final box = await _open();
-    await box.put(key, profile);
+    Map before() => switch (box.get(key)) {
+      final Map m => m,
+      _ => legacy ?? const {},
+    };
+    final allowed =
+        !HealthValueConsent.blocks(owner) ||
+        !_givesHealth(before(), profile) ||
+        await HealthValueConsent.given(owner);
+    final had = allowed ? const {} : before();
+    await box.put(key, {
+      ...profile,
+      if (!allowed)
+        for (final f in healthFields)
+          if (had.containsKey(f) || profile.containsKey(f)) f: had[f],
+    });
     await box.flush();
+    return allowed;
   }
+
+  /// The health values of a profile.
+  static const healthFields = [
+    'heightCm',
+    'weightKg',
+    'bloodType',
+    'chronicDiseases',
+    'allergies',
+  ];
+
+  /// A health field of [after] says something [before] does not say; one that
+  /// was emptied or only lost a part does not.
+  static bool _givesHealth(Map before, Map after) => healthFields.any(
+    (f) => switch (after[f]) {
+      null || '' => false,
+      final List l => HealthValueConsent.addsTo(before[f], l),
+      final v => v != before[f],
+    },
+  );
 
   /// Yalnız [scope]'un profilini siler (hesap silme). Silinen sayısını döner.
   /// Kutu kapalıysa ama diskte varsa şifreli açıcıyla açılır; açılamazsa hata

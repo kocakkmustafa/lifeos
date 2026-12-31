@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
@@ -11,10 +12,15 @@ class LifestyleRepository {
 
   // ── CREATE / UPDATE ────────────────────────────────────────────
 
-  Future<void> save(LifestyleFactor factor) => _lifetime.run(() async {
-    await LifestyleGateWriter.write('lf_${factor.dateKey}', factor.toJson());
-    debugPrint('LifestyleRepo: Saved lifestyle factors for ${factor.dateKey}');
-  });
+  /// Caffeine, alcohol, stress of a day: asks for the consent (L2-173).
+  Future<void> save(LifestyleFactor factor) => HealthValueConsent.guard(
+    () => _lifetime.run(() async {
+      await LifestyleGateWriter.write('lf_${factor.dateKey}', factor.toJson());
+      debugPrint(
+        'LifestyleRepo: Saved lifestyle factors for ${factor.dateKey}',
+      );
+    }),
+  );
 
   // ── READ ───────────────────────────────────────────────────────
 

@@ -1,3 +1,4 @@
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 
 import 'dart:async';
@@ -459,6 +460,7 @@ const kCellKeyedRefused = 'refused';
 final class BrainSession {
   BrainSession._(this._store, this._generation)
     : _accountRevision = BackupLifecycle.revision,
+      _scope = ScopeService.currentScope(),
       _financeOwnerRef = FinanceOwnerRefs.forScope(
         ScopeService.currentScope(),
       ) {
@@ -469,6 +471,7 @@ final class BrainSession {
   final BrainStore _store;
   final int _generation;
   final int _accountRevision;
+  final String _scope;
   final String _financeOwnerRef;
   late final BrainRepository repository;
   late final SemanticIndex index;
@@ -488,6 +491,15 @@ final class BrainSession {
 
   /// The owner every write of this session is stamped with.
   String get ownerRef => _financeOwnerRef;
+
+  /// L2-173: a health cell brings a value the person gave (a goal is none).
+  void _checkHealth(Iterable<Cell> cells) {
+    if (cells.any(
+      (c) => c.domain == LifeDomain.health && c.family != CellFamily.goal,
+    )) {
+      HealthValueConsent.check(_scope);
+    }
+  }
 
   /// L2-156 — the cell [logicalId] as ONE journaled write under
   /// [idempotencyKey]: a repeated key answers duplicate, never a second
@@ -514,6 +526,7 @@ final class BrainSession {
         error: kCellKeyedRefused,
       );
     }
+    _checkHealth([cell]);
     return _putKeyed(view, logicalId, cell, idempotencyKey, source);
   });
 
@@ -623,6 +636,7 @@ final class _SessionRepository
     BrainReviewBatch batch, {
     void Function()? checkCurrent,
   }) => session._write(() async {
+    session._checkHealth(batch.cells);
     final view = session._view();
     final stored = await view.toPhysical(_stamped(batch));
     for (final slot in stored.ids) {
@@ -674,6 +688,7 @@ final class _SessionRepository
 
   @override
   Future<void> upsertCell(Cell cell) => session._write(() async {
+    session._checkHealth([cell]);
     final finance = BrainFinanceOwnership.isFinanceCell(cell);
     final key = finance
         ? BrainFinanceOwnership.financeOwnerKey

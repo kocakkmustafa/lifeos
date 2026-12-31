@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
@@ -25,12 +26,15 @@ import 'package:lifeos/domain/capture/saved_record_change.dart';
 /// Where one record is stored. Made at the tap: it stays with the account
 /// whose list was tapped.
 class SavedValueSlot {
-  SavedValueSlot._(this.id, this._read, this._write)
+  SavedValueSlot._(this.id, this._read, this._write, {this._health = false})
     : _scope = ScopeService.currentScope();
 
   final String id;
   final String _scope;
   final _lifetime = PrivateDataLifetime();
+
+  /// A new value needs the consent (L2-173).
+  final bool _health;
 
   /// The account of the tap is still the one signed in, and its data was not
   /// wiped since.
@@ -46,17 +50,21 @@ class SavedValueSlot {
   static Map<String, dynamic> _map(Object? v) =>
       Map<String, dynamic>.from(v! as Map);
 
-  static SavedValueSlot _inView(OwnedView<Map> view, String id) =>
-      SavedValueSlot._(
-        id,
-        () async {
-          await view.open();
-          return view.get(id);
-        },
-        (v) => BackupLifecycle.run(
-          (_) => v == null ? view.delete(id) : view.put(id, _map(v)),
-        ),
-      );
+  static SavedValueSlot _inView(
+    OwnedView<Map> view,
+    String id, {
+    bool health = false,
+  }) => SavedValueSlot._(
+    id,
+    () async {
+      await view.open();
+      return view.get(id);
+    },
+    (v) => BackupLifecycle.run(
+      (_) => v == null ? view.delete(id) : view.put(id, _map(v)),
+    ),
+    health: health,
+  );
 
   /// One row of the list [field] in the record [at] of [view]. Every other
   /// row, also one this version cannot read, stays as it is stored.
@@ -64,8 +72,9 @@ class SavedValueSlot {
     OwnedView<Map> view,
     String at,
     String field,
-    String id,
-  ) {
+    String id, {
+    bool health = false,
+  }) {
     var place = 0;
     List<Object?> rows() => switch (view.get(at)?[field]) {
       final List<Object?> l => l,
@@ -93,17 +102,22 @@ class SavedValueSlot {
         }
         await view.put(at, {..._map(whole), field: l});
       }),
+      health: health,
     );
   }
 
-  factory SavedValueSlot.lab(String id) =>
-      _inView(BloodworkEntryStore.store.view(ScopeService.currentScope()), id);
+  factory SavedValueSlot.lab(String id) => _inView(
+    BloodworkEntryStore.store.view(ScopeService.currentScope()),
+    id,
+    health: true,
+  );
 
   factory SavedValueSlot.medicine(String id) => _inList(
     HealthRecordsStore.store.view(ScopeService.currentScope()),
     'health_meds_management',
     'list',
     id,
+    health: true,
   );
 
   /// A result of the stress questionnaire.
@@ -112,6 +126,7 @@ class SavedValueSlot {
     'pss10_list',
     'list',
     id,
+    health: true,
   );
 
   factory SavedValueSlot.quarterGoal(String planId, String goalId) => _inList(
@@ -216,7 +231,10 @@ class SavedValueSlot {
         if (!_mine) return RecordChange.notDone;
         final now = await _read();
         if (!ScopeKeyMove.deepEq(now, after)) return RecordChange.changedSince;
-        if (!await _put(before, orElse: now)) return RecordChange.notDone;
+        final back = await HealthValueConsent.kept(
+          () => _put(before, orElse: now),
+        );
+        if (!back) return RecordChange.notDone;
         changed();
         return RecordChange.done;
       }),
@@ -233,7 +251,7 @@ class SavedValueSlot {
     } catch (e) {
       debugPrint('SavedValueSlot: not written: ${e.runtimeType}');
       if (ScopeKeyMove.deepEq(await _read(), value)) return true;
-      if (_mine) await _write(orElse);
+      if (_mine) await HealthValueConsent.kept(() => _write(orElse));
       return false;
     }
   }
@@ -246,7 +264,9 @@ class SavedValueSlot {
   Future<RecordChangeAnswer> correct(
     Map<String, Object?> fields, {
     required void Function() changed,
-  }) => _change((v) => {..._map(v), ...fields}, changed);
+  }) async => _health && !await HealthValueConsent.given(_scope)
+      ? const RecordChangeAnswer.refused()
+      : _change((v) => {..._map(v), ...fields}, changed);
 
   /// Sets the name of a habit; its days stay.
   Future<RecordChangeAnswer> renameHabit(

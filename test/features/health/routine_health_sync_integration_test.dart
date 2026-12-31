@@ -5,6 +5,12 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
+import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
+import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 /// A scripted [HealthPlatformService] so the routine-completion bridge can be
 /// exercised end-to-end without a device. Only the read paths the sync touches
@@ -193,5 +199,34 @@ void main() {
 
     expect(await sync.syncToday(), 0);
     expect(await hasCompletion(id), isFalse);
+  });
+
+  test('L2-173: what the health platform completed reaches the memory under '
+      'the permission of the platform; a hand tick does not', () async {
+    final id = await repo.createCustom(
+      name: 'Günlük adım',
+      moduleType: 'health',
+      frequency: 'Her gün',
+      metadata: {'healthSource': 'steps', 'stepTarget': 7000},
+    );
+    final session = BrainStore(
+      repository: InMemoryBrainRepository(),
+      index: InMemorySemanticIndex(),
+      erase: () async {},
+    ).session;
+    final brain = RoutineBrainSync(
+      brain: BrainService(repo: session.repository, index: session.index),
+      lookupRoutine: repo.byId,
+    );
+    final gate = bindFakeHealthGate();
+    await brain.ingestCompletion(routineId: id, date: DateTime(2026, 5, 29));
+    expect(await session.repository.queryCells(), isEmpty);
+    await RoutineHealthSync(
+      _FakeHealth(steps: 8200),
+      repo,
+      brainSync: brain,
+    ).syncToday();
+    expect(await session.repository.queryCells(), hasLength(1));
+    expect(gate.asked, isEmpty);
   });
 }

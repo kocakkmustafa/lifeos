@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/routine_metric_mapper.dart';
 import 'package:lifeos/features/brain/routine_brain_sync.dart';
+
+import '../../helpers/health_value_gate_fake.dart';
 
 Routine _routine({
   required String id,
@@ -115,6 +118,29 @@ void main() {
       expect(template!.data['healthSource'], 'health_connect');
       final plain = await ingest('h3', '{}');
       expect(plain!.data.containsKey('healthSource'), isFalse);
+    });
+
+    test('L2-173: without the consent a ticked health routine leaves no health '
+        'cell and asks nothing; another routine still does', () async {
+      final store = BrainStore(
+        repository: repo,
+        index: InMemorySemanticIndex(),
+        erase: () async {},
+      );
+      final session = store.session;
+      final gate = bindFakeHealthGate();
+      Future<Cell?> tick(String name, String module) => RoutineBrainSync(
+        brain: BrainService(repo: session.repository, index: session.index),
+        lookupRoutine: (id) async =>
+            _routine(id: id, name: name, moduleType: module),
+      ).ingestCompletion(routineId: name, date: DateTime(2026, 5, 31));
+      expect(await tick('Su iç', 'health'), isNull);
+      expect(await repo.queryCells(), isEmpty);
+      expect(gate.asked, isEmpty);
+      expect(await tick('Günlük yaz', 'bilinmeyen'), isNotNull);
+      gate.open = true;
+      expect(await tick('Su iç', 'health'), isNotNull);
+      expect(await repo.queryCells(), hasLength(2));
     });
 
     test('value yoksa 1.0 (checkbox tamamlama beyne de yansır)', () async {
