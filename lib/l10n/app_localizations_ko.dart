@@ -19169,6 +19169,52 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => '은행 또는 카드 명세서';
+
+  @override
+  String get srcStatementAccount => '계좌 이름';
+
+  @override
+  String get srcStatementAccountHint =>
+      '이 계좌에는 항상 같은 이름을 사용하세요. 그래야 모든 파일에서 거래를 알아볼 수 있어요.';
+
+  @override
+  String get srcStatementSignMinus => '나간 돈에 마이너스가 있음';
+
+  @override
+  String get srcStatementSignPlus => '나간 돈에 플러스가 있거나 부호가 없음';
+
+  @override
+  String get srcStatementDayFirst => '일 먼저';
+
+  @override
+  String get srcStatementMonthFirst => '월 먼저';
+
+  @override
+  String get srcStatementDecimal => '이 파일은 소수를 어떻게 표시하나요?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return '들어온 돈: $income · 나간 돈: $expense';
+  }
+
+  @override
+  String get srcStatementCheck => '저장하기 전에 금액과 부호를 확인하세요.';
+
+  @override
+  String get srcStatementMaybe =>
+      '이미 기록에 있을 수 있어요. 저장된 것은 그대로 유지돼요. 다른 거래일 때만 ‘둘 다 유지’를 선택하세요.';
+
+  @override
+  String get srcImportReasonCurrency => '재무 프로필과 다른 통화';
+
+  @override
+  String get srcImportReasonTransfer => '내 계좌 간 이체';
+
+  @override
+  String get srcMonarchNote => '내 계좌 간 이체는 Monarch의 영어 카테고리 이름이 있을 때 제외돼요.';
+
+  @override
   String get affordTitle => '이걸 살 여유가 있을까?';
 
   @override

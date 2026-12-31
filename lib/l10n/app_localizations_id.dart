@@ -19778,6 +19778,56 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'Laporan bank atau kartu';
+
+  @override
+  String get srcStatementAccount => 'Nama rekening';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Selalu gunakan nama yang sama untuk rekening ini, agar transaksinya dikenali di setiap file.';
+
+  @override
+  String get srcStatementSignMinus => 'Uang keluar memakai tanda minus';
+
+  @override
+  String get srcStatementSignPlus =>
+      'Uang keluar memakai tanda plus atau tanpa tanda';
+
+  @override
+  String get srcStatementDayFirst => 'Hari dulu';
+
+  @override
+  String get srcStatementMonthFirst => 'Bulan dulu';
+
+  @override
+  String get srcStatementDecimal => 'Bagaimana file ini menulis angka desimal?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Uang masuk: $income · Uang keluar: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Periksa jumlah dan tandanya sebelum menjawab ya.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Transaksi ini mungkin sudah ada di catatanmu. Yang tersimpan tetap ada; pilih “Simpan keduanya” hanya jika ini transaksi lain.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'dalam mata uang yang berbeda dari profil keuanganmu';
+
+  @override
+  String get srcImportReasonTransfer => 'pemindahan antar rekeningmu sendiri';
+
+  @override
+  String get srcMonarchNote =>
+      'Pemindahan antar rekeningmu sendiri dilewati jika memakai nama kategori bahasa Inggris dari Monarch.';
+
+  @override
   String get affordTitle => 'Apakah saya mampu membelinya?';
 
   @override

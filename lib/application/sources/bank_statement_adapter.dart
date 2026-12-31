@@ -185,6 +185,86 @@ bool _sameCurrency(String a, String b) {
   return n(a) == n(b);
 }
 
+/// What only the person can say about one statement before its preview: the
+/// options its read would stop at, all of them at once.
+class StatementNeeds {
+  const StatementNeeds({
+    this.sign = false,
+    this.dateOrder = false,
+    this.currency = false,
+    this.decimal = false,
+    this.account = false,
+    this.accountMark,
+  });
+
+  /// [BankOption.sign], [BankOption.monthFirst], [BankOption.currency],
+  /// [BankOption.decimal] and [BankOption.account] in this order.
+  final bool sign, dateOrder, currency, decimal, account;
+
+  /// The one account the file names for all its rows: only the suggestion
+  /// for the person's answer, so that one real account can keep one mark
+  /// across its files.
+  final String? accountMark;
+
+  bool get isEmpty => !(sign || dateOrder || currency || decimal || account);
+}
+
+/// The questions of the statement [text] besides those [options] answer.
+/// Nothing is taken from the stand-in answers used to look behind the first
+/// question; a text that is no statement has no question (its read says
+/// why).
+StatementNeeds statementNeeds(String text, Map<String, String> options) {
+  final o = {...options};
+  var sign = false, dateOrder = false, currency = false;
+  // Each turn answers one more question: at most one per kind and the
+  // second sign rule.
+  for (var turn = 0; turn < 6; turn++) {
+    final parse = parseBankStatement(
+      text,
+      optionsOf(o),
+      digits: currencyDigits,
+    );
+    switch (parse.error) {
+      case BankReadError.signRuleNeeded:
+        sign = true;
+        o[BankOption.sign] = 'negative_out';
+      case BankReadError.directionUnknown:
+        sign = true;
+        o[BankOption.sign] = 'positive_out';
+      case BankReadError.dateOrderNeeded:
+        dateOrder = true;
+        o[BankOption.monthFirst] = 'false';
+      case BankReadError.currencyNeeded:
+        currency = true;
+        o[BankOption.currency] = 'XXX';
+      case null:
+        final decimal =
+            options[BankOption.decimal] == null &&
+            parse.rejects.any((r) => r.reason == BankRowReject.ambiguousNumber);
+        if (parse.rows.isEmpty && !decimal) return const StatementNeeds();
+        final own = options[BankOption.ownAccountColumn] == 'true';
+        final marks = {
+          for (final r in parse.rows) normalAccount(r.account ?? ''),
+        };
+        return StatementNeeds(
+          sign: sign,
+          dateOrder: dateOrder,
+          currency: currency,
+          decimal: decimal,
+          account:
+              (!own || marks.contains('')) &&
+              normalAccount(options[BankOption.account] ?? '').isEmpty,
+          accountMark: !own && marks.length == 1 && marks.single.isNotEmpty
+              ? parse.rows.first.account
+              : null,
+        );
+      default:
+        return const StatementNeeds();
+    }
+  }
+  return const StatementNeeds();
+}
+
 /// The ports a statement read needs, bound by the app where the strip opens.
 abstract final class BankStatementPorts {
   static StatementTextPort? pdf;
@@ -222,6 +302,50 @@ class BankStatementAdapter implements SourceAdapter {
   @override
   Future<Map<String, TypeAccess>> askAccess(Set<String> types) => access(types);
 
+  /// The questions the person answers before the preview of [file]
+  /// ([statementNeeds]); none for a file that gives no text (its read says
+  /// why). Reads only.
+  Future<StatementNeeds> needs(SourceFile file) async {
+    final t = await _textOf(file);
+    return t.error == null
+        ? statementNeeds(t.text, file.options)
+        : const StatementNeeds();
+  }
+
+  /// The statement's rows as CSV text, with the PDF lines that are no
+  /// movement, or why there is none (a [BankFileError]/[BankReadError]).
+  Future<({String text, List<SourceReject> rejects, String? error})> _textOf(
+    SourceFile file,
+  ) async {
+    ({String text, List<SourceReject> rejects, String? error}) none(
+      String code,
+    ) => (text: '', rejects: const [], error: code);
+    if (_isPdf) {
+      if (!_looksLikePdf(file.bytes)) return none(BankFileError.notPdf);
+      final port = pdf ?? BankStatementPorts.pdf;
+      if (port == null) return none(BankFileError.pdfUnavailable);
+      try {
+        final rows = statementRowsFromText(await port.pdfText(file.bytes));
+        // No movement and no line with a day: not a statement we can read.
+        if (rows.rejects.isEmpty && !rows.csv.trim().contains('\n')) {
+          return none(BankReadError.wrongFormat);
+        }
+        return (text: rows.csv, rejects: rows.rejects, error: null);
+      } on StatementTextFailure catch (e) {
+        return none(e.code);
+      }
+    }
+    if (_looksLikePdf(file.bytes)) return none(BankFileError.notText);
+    final String text;
+    try {
+      text = utf8.decode(file.bytes);
+    } on FormatException {
+      return none(BankFileError.notText);
+    }
+    if (text.contains('\u0000')) return none(BankFileError.notText);
+    return (text: text, rejects: const <SourceReject>[], error: null);
+  }
+
   @override
   Future<SourceRead> read(SourceReadRequest r, SourceCancel cancel) async {
     final readAt = DateTime.now();
@@ -234,32 +358,8 @@ class BankStatementAdapter implements SourceAdapter {
     final file = r.file;
     if (file == null) return failed(BankFileError.noFile);
 
-    String text;
-    var lineRejects = const <SourceReject>[];
-    if (_isPdf) {
-      if (!_looksLikePdf(file.bytes)) return failed(BankFileError.notPdf);
-      final port = pdf ?? BankStatementPorts.pdf;
-      if (port == null) return failed(BankFileError.pdfUnavailable);
-      try {
-        final rows = statementRowsFromText(await port.pdfText(file.bytes));
-        text = rows.csv;
-        lineRejects = rows.rejects;
-        // No movement and no line with a day: not a statement we can read.
-        if (rows.rejects.isEmpty && !rows.csv.trim().contains('\n')) {
-          return failed(BankReadError.wrongFormat);
-        }
-      } on StatementTextFailure catch (e) {
-        return failed(e.code);
-      }
-    } else {
-      if (_looksLikePdf(file.bytes)) return failed(BankFileError.notText);
-      try {
-        text = utf8.decode(file.bytes);
-      } on FormatException {
-        return failed(BankFileError.notText);
-      }
-      if (text.contains('\u0000')) return failed(BankFileError.notText);
-    }
+    final (:text, rejects: lineRejects, error: textError) = await _textOf(file);
+    if (textError != null) return failed(textError);
     if (cancel.cancelled) return _cancelled(readAt);
 
     final parse = parseBankStatement(
@@ -377,18 +477,25 @@ class BankStatementAdapter implements SourceAdapter {
 /// every row has it and it is one mark for the whole file: a column whose
 /// values differ (it may name the other side of each movement) or a file
 /// with two accounts asks. A format whose account column names the own
-/// account of each row ([BankOption.ownAccountColumn]) keeps each row's.
+/// account of each row ([BankOption.ownAccountColumn]) keeps each row's; the
+/// person's choice stands only for its rows that name none.
 /// Null = ask; a row is never taken without an account.
 List<String>? statementAccounts(
   List<BankRow> rows,
   Map<String, String> options,
 ) {
   if (rows.isEmpty) return const [];
+  final chosen = normalAccount(options[BankOption.account] ?? '');
   if (options[BankOption.ownAccountColumn] == 'true') {
-    final each = [for (final r in rows) normalAccount(r.account ?? '')];
+    final each = [
+      for (final r in rows)
+        if (normalAccount(r.account ?? '') case final a when a.isNotEmpty)
+          a
+        else
+          chosen,
+    ];
     return each.any((a) => a.isEmpty) ? null : each;
   }
-  final chosen = normalAccount(options[BankOption.account] ?? '');
   if (chosen.isNotEmpty) return List.filled(rows.length, chosen);
   final marks = {for (final r in rows) normalAccount(r.account ?? '')};
   if (marks.length != 1 || marks.single.isEmpty) return null;

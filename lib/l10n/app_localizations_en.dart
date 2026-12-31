@@ -19683,6 +19683,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'Bank or card statement';
+
+  @override
+  String get srcStatementAccount => 'Account name';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Use the same name for this account every time, so that its movements are recognised in every file.';
+
+  @override
+  String get srcStatementSignMinus => 'Money out has a minus';
+
+  @override
+  String get srcStatementSignPlus => 'Money out has a plus or no sign';
+
+  @override
+  String get srcStatementDayFirst => 'Day first';
+
+  @override
+  String get srcStatementMonthFirst => 'Month first';
+
+  @override
+  String get srcStatementDecimal => 'How does this file write decimals?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Money in: $income · Money out: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Check the amounts and signs before you say yes.';
+
+  @override
+  String get srcStatementMaybe =>
+      'These may be in your records already. The saved one stays; choose “Keep both” only if it is another movement.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'in another currency than your finance profile';
+
+  @override
+  String get srcImportReasonTransfer => 'a move between your own accounts';
+
+  @override
+  String get srcMonarchNote =>
+      'Moves between your own accounts are left out when they carry Monarch\'s English category names.';
+
+  @override
   String get affordTitle => 'Can I afford this?';
 
   @override
