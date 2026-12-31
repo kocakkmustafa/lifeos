@@ -74,7 +74,6 @@ double? _durationMinutes(String raw) {
 
 final _sleptVerb = _kw(
   r'kestirdim|kestirdik|sızdım|sizdim|napped|dozed|snoozed|overslept|out cold|shut-?eye|'
-  '$_tookNap|'
   r'uykusu|uykuda|uyudum|uyuyup|uyumuştum|uyumustum|uyuyabildim|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
 );
 

@@ -6,6 +6,7 @@
 /// olunmayan parça hazır kayıt sayılmaz; kullanıcıya sorulur.
 library;
 
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
@@ -258,7 +259,6 @@ final _paidVerb = _re(
   r'yukle(?:dim|dik)|yolla(?:dim|dik)|dagit(?:tim|tik)|(?!bitir)\p{L}+t[iu]r(?:dim|dum|ttim|ttum)|ran me|set me back|all in|'
   'made(?=.*(?<!\\p{L})$_payThing)|'
   r'left(?=.*(?<!\p{L})tips?(?!\p{L}))|yaptir(?:dim|dik)|satin aldim|(?:alisveris|odeme|masraf|harcama)\p{L}*\s+yap(?:tim|tik)|biraktim|'
-  r'(?:benzin|mazot|yakit) (?:(?!para|icin)\p{L}+ )?koydum|(?<!almost )(?:ended|wound) up costing me|'
   r'spent|paid|payed|bought|cost|gave|sent|ordered|donated|tipped|grabbed|'
   r'purchased|dropped|blew|splurged|topped up|filled up|'
   r'wired|handed(?! me)(?: over)?|(?:shelled|forked) out|coughed up|chipped in|'
@@ -441,11 +441,6 @@ final _onlySeen = _re(
 );
 final _usual = _re(
   r'averag(?:e|es|ed|ing)|typically|usually|normally|ortalama\p{L}*|genelde|genellikle',
-);
-// The total of a sale: the sum stands right behind the word, no fee between.
-final _soldTotal = _re(
-  r'sat(?:tim|tik)(?=.*(?<!\p{L})toplam\p{L}* [₺$€£]?\d)|'
-  r'(?<=(?<!\p{L})toplam\p{L}* [₺$€£]?\d.*)sat(?:tim|tik)',
 );
 // Toplam: ödendiği söyleniyorsa tutardır ("toplam 615 lira tuttu").
 final _sum = _re(r'toplam\p{L}*|total');
@@ -653,7 +648,7 @@ MoneyMeaning _meaningOf(
   required bool incomeWord,
   String? languageCode,
 }) {
-  final paid = _paidVerb.hasMatch(f);
+  final paid = _paidVerb.hasMatch(f) || captureClearSpent(f);
   if (_priceFact.hasMatch(f)) {
     return earned || paid ? MoneyMeaning.ask : MoneyMeaning.none;
   }
@@ -685,7 +680,7 @@ MoneyMeaning _meaningOf(
     return MoneyMeaning.ask;
   }
   // "3 elbise sattım, toplam 720 lira": the total of one sale is the amount.
-  if (_sum.hasMatch(f) && !paid && !_soldTotal.hasMatch(f)) {
+  if (_sum.hasMatch(f) && !paid && !captureClearSold(f)) {
     return MoneyMeaning.ask;
   }
   if (_payApp.hasMatch(f) && !paid && !earned) return MoneyMeaning.ask;
@@ -883,7 +878,7 @@ bool captureOnTheWay(String raw) => _onTheWay.hasMatch(captureFold(raw));
 /// sleep" değil).
 final _slept = _re(
   r'kestir(?:dim|dik)|sizdim|napped|dozed|snoozed|overslept|out cold|caught|'
-  r'uyudum|uyuduk|uyuyabildim|uyumus(?:um|tum)|uyuyakal\p{L}*|uyku (?:cektim|aldim)|uyuyup|took (?:an? )?(?:\d[\d.,]* )?(?:\p{L}+ )?nap|managed|slept|asleep|got|had|(?:managed|able) to sleep',
+  r'uyudum|uyuduk|uyuyabildim|uyumus(?:um|tum)|uyuyakal\p{L}*|uyku (?:cektim|aldim)|uyuyup|managed|slept|asleep|got|had|(?:managed|able) to sleep',
 );
 bool captureSlept(String raw) => _slept.hasMatch(captureFold(raw));
 
@@ -1033,7 +1028,7 @@ bool captureRepeats(String raw, {bool bareRenewal = true}) {
   if (_paidToPerson(f) && _paidVerb.hasMatch(f)) return false;
   return _everyPeriod.hasMatch(f) ||
       (bareRenewal && _renewedNow.hasMatch(f)) ||
-      _renewedMembership.hasMatch(f) ||
+      (bareRenewal ? captureClearRenewal(f) : _renewedMembership.hasMatch(f)) ||
       (_thisMonth.hasMatch(f) && _chargedNow.hasMatch(f)) ||
       (_namedMembership.hasMatch(f) && !_paidVerb.hasMatch(f));
 }

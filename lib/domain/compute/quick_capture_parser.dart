@@ -16,6 +16,7 @@
 library;
 
 import 'package:lifeos/domain/compute/quick_capture_claim.dart';
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
 import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
@@ -180,6 +181,7 @@ List<String> _splitTwoDeeds(String s) {
         .trim();
     final right = s.substring(m.end).trim();
     if (left.isEmpty || right.isEmpty) continue;
+    if (captureClearByShape(left) || captureClearByShape(right)) continue;
     final now = DateTime(2000, 1, 3);
     final a = _parseSegment(left, null, now);
     final b = _parseSegment(right, null, now);
@@ -1066,7 +1068,9 @@ CapturedEntry _parseSegment(
   String? languageCode,
   DateTime? now,
 ]) {
-  final spelled = readSpelledNumbers(_plainMood(captureDashAsSpace(source)));
+  final spelled = readSpelledNumbers(
+    _plainMood(captureDashAsSpace(captureClearNap(source) ?? source)),
+  );
   final plain = spelled.text;
   final scan = _DayScan(
     plain,
@@ -1182,15 +1186,11 @@ CapturedEntry _judged(
   // "60 rupees": hangi ülkenin rupisi, belli değil.
   if (money && _explicitCurrencyCodes(text).contains(_anyRupee)) sure = false;
   // İki sayı ("mood 5 ... 3", "2 kahve 3 çay"): hangisi, belli değil.
-  // A clock time ("at 3pm", "saat 3") is no second number, and never the
-  // count itself ("saat 9'da bir latte").
+  // Beside cups a clock time ("had two coffees at 3pm") is no second number.
   if ((type == CaptureType.mood || type == CaptureType.caffeine) &&
       _numbers.allMatches(text).length > 1) {
-    final rest = [
-      for (final m in _numbers.allMatches(_withoutTimes(text)))
-        double.tryParse(m[0]!.replaceAll(',', '.')),
-    ];
-    if (rest.length != 1 || rest.single != e.amount) sure = false;
+    final cups = type == CaptureType.caffeine ? captureClearCups(plain) : null;
+    if (cups == null || cups != e.amount) sure = false;
   }
   if (type == CaptureType.workout && sure) {
     sure = _workoutSure(plain, languageCode);

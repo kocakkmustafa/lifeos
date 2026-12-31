@@ -4,6 +4,7 @@ library;
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart'
     show captureCupsApart;
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show
         captureOnlyTakenBack,
@@ -338,11 +339,12 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
       back ? '${c.first}, $near' : near,
       own:
           parseCaptureSegment(
-            near,
-            languageCode: ctx.input.appLanguage,
-            now: ctx.input.writtenAt,
-          ).type !=
-          CaptureType.unknown,
+                near,
+                languageCode: ctx.input.appLanguage,
+                now: ctx.input.writtenAt,
+              ).type !=
+              CaptureType.unknown &&
+          captureClearNap(near) == null,
     );
   }
 
@@ -358,6 +360,10 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
     ),
   );
   final last = clause(splitCaptureSegments(ahead, englishAnd: true).reversed);
+  final clearInPart = captureClearWordsInPart(
+    placed ? p.span.of(text) : part.text,
+    text,
+  );
   var out = p;
   for (final f in p.fields) {
     final (double value, bool money)? said = switch (f.value) {
@@ -373,6 +379,7 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
           each: each,
           own: own,
         ) ||
+        clearInPart ||
         captureChangedBeside(
           alone,
           money: said.$2,

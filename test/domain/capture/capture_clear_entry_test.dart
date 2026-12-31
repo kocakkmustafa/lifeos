@@ -21,7 +21,6 @@ void main() {
     ('tr', 'arabaya 1,5k liralık benzin koydum', 'expense 1500 TRY'),
     ('tr', 'arabaya benzin koydum 500 lira', 'expense 500 TRY'),
     ('en', 'took a nap at 3pm for 2 hours', 'sleep 2 h'),
-    ('en', 'took a nap 30 min', 'sleep 0.5 h'),
     ('tr', '3 elbise sattık toplam 720 lira', 'income 720 TRY'),
     // A nap without a length of its own takes nothing from the rest.
     ('en', 'took a nap and paid 600 dollars', 'expense 600 USD'),
@@ -88,5 +87,102 @@ void main() {
       amountsOfQuickEntry('I will take a 2 hour nap', 'en').records,
       isEmpty,
     );
+  });
+
+  // One word more than the closed shape, and the shape does not count.
+  group('no part of a sentence is taken for the whole:', () {
+    void never(String lang, String text, String kind) {
+      for (final (name, read) in [
+        ('quick entry', amountsOfQuickEntry),
+        ('story card', amountsOnCard),
+      ]) {
+        expect(
+          read(text, lang).records.where((r) => r.startsWith(kind)),
+          isEmpty,
+          reason: '$name: $text',
+        );
+      }
+    }
+
+    test('a cost or a loss beside a sale is no income', () {
+      for (final fee in ['komisyon', 'masraf', 'noter', 'vergi', 'zarar']) {
+        for (final item in ['telefon', 'hisse']) {
+          never('tr', '$item sattım $fee toplam 720 lira', 'income');
+          never('tr', '$item sattım toplam $fee 720 lira', 'income');
+          never('tr', '$item sattım toplam 720 lira $fee', 'income');
+          never('tr', '$item sattım toplam 720 lira $fee ettim', 'income');
+          never('tr', 'toplam 720 lira $fee verip $item sattım', 'income');
+        }
+      }
+      never('tr', 'evi sattım toplam 5000 lira vergi çıktı', 'income');
+    });
+
+    test('a cost that did not come is no expense', () {
+      for (final word in ['almost', 'nearly', 'practically', 'virtually']) {
+        never('en', 'the repair $word ended up costing me 300 dollars', 'exp');
+        never('en', '$word the repair ended up costing me 300 dollars', 'exp');
+      }
+    });
+
+    test('petrol money put aside is no expense', () {
+      never('tr', 'benzin fonuna koydum 500 lira', 'expense');
+      never('tr', 'benzin zarfına koydum 500 lira', 'expense');
+      never('tr', 'benzin hesabına 500 lira koydum', 'expense');
+    });
+
+    test('a nap takes no other length', () {
+      for (final text in [
+        'worked for 3 hours before I took a 30 minute nap',
+        'worked 3 hours before a half hour nap',
+        'studied 2 hours before I took a nap for 30 minutes',
+        'took a nap 2 hours before work',
+        'took a nap 30 minutes after lunch',
+        'almost took a 2 hour nap',
+        'my son took a 2 hour nap',
+        'took a 2 hour nap. not really',
+      ]) {
+        never('en', text, 'sleep');
+      }
+    });
+
+    test('a nap takes no other record away', () {
+      for (final (text, record) in [
+        ('paid 20 dollars before I took a 2 hour nap', 'expense 20 USD'),
+        ('paid 20 dollars before a 2 hour nap', 'expense 20 USD'),
+        (
+          'bought lunch for 12 dollars after I took a 30 minute nap',
+          'expense 12 USD',
+        ),
+        (
+          'took a nap for 30 minutes after I got 600 dollars salary',
+          'income 600 USD',
+        ),
+        (
+          'walked 3000 steps before I took a nap for 30 minutes',
+          'steps 3000 steps',
+        ),
+      ]) {
+        expect(amountsOfQuickEntry(text, 'en').records, [record], reason: text);
+        expect(amountsOnCard(text, 'en').records, [record], reason: text);
+      }
+    });
+
+    test('another clause beside it: asked', () {
+      never('en', 'had 2 coffees at 3pm and 5pm', 'caffeine');
+      never('en', 'had 2 coffees at 3pm. not really', 'caffeine');
+      never('en', 'yesterday took a 2 hour nap this afternoon', 'sleep');
+      never('en', 'lunch ended up costing me 30 dollars. not really', 'exp');
+      never('en', 'Emily said, lunch ended up costing me 30 dollars', 'exp');
+      never('tr', 'telefon sattım, toplam 720 lira, vergi 20 lira', 'income');
+      never('tr', 'arabaya 500 lira benzin koydum, şaka', 'expense');
+    });
+
+    test('a thing named beside a renewal is one payment', () {
+      final got = amountsOfQuickEntry(
+        'gym membership renewed, lunch 20 dollars',
+        'en',
+      );
+      expect(got.records, ['expense 20 USD']);
+    });
   });
 }

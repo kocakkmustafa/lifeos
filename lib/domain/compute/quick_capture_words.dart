@@ -116,18 +116,9 @@ final _incomeWords = _kw(
   r'gelir(?:im)?|maaş|maas|maaş[ıi]m|maas[ıi]m|income|salary|paycheck|wages?|'
   r'kazandım|kazandim|kazandık|earned',
 );
-// "took a 2 hour nap", "took a nap for 30 minutes": a nap is a sleep to log
-// only with its own length; "took a nap and paid 20 dollars" stays a payment.
-const _napLength = r'\d[\d.,]*[ -]?(?:hours?|hrs?|h|minutes?|mins?|m)(?![a-z])';
-const _tookNap =
-    '(?:nap(?<=took (?:an? )?(?:[a-z]+ )?(?:$_napLength )?$_napLength(?: [a-z]+)? nap)|'
-    r'nap(?<=took (?:an? )?(?:[a-z]+ ){0,2}nap)(?=,? '
-    r'(?:(?:at \d[\d:.]*(?: ?[ap]m)? |this [a-z]+ |today |yesterday )?'
-    r'(?:for|of) (?:about |around |almost |over |just )?)?'
-    '$_napLength))';
 final _sleepWords = RegExp(
   '(?<![$_ltr])(uyu[$_ltr]*|uyku(?:m|yu|dan)?|sleep|slept|asleep|napped|dozed|snoozed|'
-  'overslept|shut-?eye|sleeping|$_tookNap|kestir(?:dim|dik)|s[ıi]zd[ıi]m|out cold)(?![$_ltr])|$quickCaptureSleepPattern',
+  'overslept|shut-?eye|sleeping|kestir(?:dim|dik)|s[ıi]zd[ıi]m|out cold)(?![$_ltr])|$quickCaptureSleepPattern',
   caseSensitive: false,
 );
 // Kestirilen saç, uykuya dalma süresi ve uyuşan ayak uyku değildir.

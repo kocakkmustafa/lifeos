@@ -1,5 +1,6 @@
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart';
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 
@@ -48,11 +49,12 @@ List<CaptureCandidate> parseCaptureCandidates(
     own:
         _documentKinds(segments[i], languageCode: languageCode).isNotEmpty ||
         parseCaptureSegment(
-              segments[i],
-              languageCode: languageCode,
-              now: now,
-            ).type !=
-            CaptureType.unknown,
+                  segments[i],
+                  languageCode: languageCode,
+                  now: now,
+                ).type !=
+                CaptureType.unknown &&
+            captureClearNap(segments[i]) == null,
   );
   for (var i = 0; i < segments.length; i++) {
     final seg = segments[i];
@@ -85,7 +87,8 @@ List<CaptureCandidate> parseCaptureCandidates(
       );
       final money =
           entry.type == CaptureType.expense || entry.type == CaptureType.income;
-      if ((entry.type == CaptureType.expense &&
+      if (captureClearInPart(seg, input) ||
+          (entry.type == CaptureType.expense &&
               i > 0 &&
               capturePlanClouds(segments[i - 1], seg)) ||
           // "coffee 5 euros, 1 euro discount": what was paid is asked.
@@ -109,7 +112,9 @@ List<CaptureCandidate> parseCaptureCandidates(
           (askRepeats &&
               entry.type == CaptureType.expense &&
               (captureRepeats(seg, bareRenewal: false) ||
-                  (i > 0 && captureMembershipRenewed(segments[i - 1])))) ||
+                  (i > 0 &&
+                      captureMembershipRenewed(segments[i - 1]) &&
+                      captureSumOnly(seg)))) ||
           (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
           (entry.type == CaptureType.caffeine &&
               captureCupsApart(seg, [

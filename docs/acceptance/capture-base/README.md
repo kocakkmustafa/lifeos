@@ -325,14 +325,17 @@ subscription, so a payment that comes back is asked. Without the sentences that
 hold a subscription it asks about 14 of 168 (8.3 %). To reach 12 % with them,
 the quick entry needs a subscription it can offer.
 
-What was repaired, on the known sets: a clock time is no second count; "took a
-2 hour nap" (a nap without its length is no record), "bi bardak", "ended up
-costing me", "benzin koydum", the total of a sale; a renewed membership and
-money on an invoice are asked, no longer offered as one expense. On the known
-sets 1 and 2 the quick entry now has 118 of 118 and 134 of 135 right and asks
-about 36 of 188 and 32 of 200. "Üyeliğimi yeniledim, 480 lira ödedim" stays one
-expense: the base set labels such a sentence as an expense, set 2 as a
-subscription.
+What was repaired, on the known sets: "had two coffees at 3pm" (the clock time
+is no second count), "took a 2 hour nap", "bi bardak su", "the car repair ended
+up costing me 300 dollars", "arabaya 500 lira benzin koydum", "3 elbise sattım,
+toplam 720 lira". Each is read only as a whole sentence of a closed shape
+(`quick_capture_clear.dart`); with one word more ("komisyon toplam 30 lira",
+"nearly ended up costing me") the shape does not count, and with another clause
+beside it the entry is asked. A renewed membership and money on an invoice are
+asked, no longer offered as one expense. On the known sets 1 and 2 the quick
+entry now has 118 of 118 and 134 of 135 right and asks about 36 of 188 and 32
+of 200. "Üyeliğimi yeniledim, 480 lira ödedim" stays one expense: the base set
+labels such a sentence as an expense, set 2 as a subscription.
 
 ## The test that keeps the number
 

@@ -6,6 +6,7 @@
 /// UYDURULMAZ: `unclear` true döner ve miktar sorulur.
 library;
 
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
 
@@ -235,12 +236,6 @@ class _Reader {
     final frac = _fractions[at(i)];
     if (frac != null) return (frac, i + 1, false, true);
     if (at(i) == 'yarim') return (0.5, i + 1, false, true);
-    // "bi bardak su": "bir", only before a cup.
-    if (at(i) == 'bi' &&
-        !(i > 0 && (isDigits(i - 1) || _number(i - 1))) &&
-        const {'bardak', 'fincan', 'kupa'}.contains(at(i + 1))) {
-      return (1, i + 1, false, true);
-    }
     if (_quarter(i) case final q?) return q;
     if (at(i) == 'half' && (at(i + 1) == 'a' || at(i + 1) == 'an')) {
       return (0.5, i + 2, false, true);
@@ -600,7 +595,7 @@ List<(int, int)> captureJoinedAmounts(String raw) {
 
 /// [raw] metnindeki yazıyla ve parça parça sayıları rakamla yazar.
 ({String text, bool unclear}) readSpelledNumbers(String raw) {
-  final r = _Reader(_ungluedTr(raw));
+  final r = _Reader(_ungluedTr(captureClearCup(raw)));
   var s = r.read();
   String cents(String major, String minor) =>
       '${major.replaceAll(RegExp('[.,]'), '')}.${minor.padLeft(2, '0')}';
