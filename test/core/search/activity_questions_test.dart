@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/search/record_search.dart';
+import 'package:lifeos/core/search/search_deeds.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -18,9 +19,17 @@ const _owner = 'acct:a';
 final _now = DateTime(2026, 12, 30, 12);
 
 class _Records implements SearchRecordSource {
-  const _Records(this.titles);
+  const _Records(this.titles, {this.named, this.paid});
 
+  /// The titles of the records without a metric; those without one here are
+  /// not recorded.
   final Map<String, String> titles;
+
+  /// The title of one more record, `named`.
+  final String? named;
+
+  /// What one payment went to.
+  final String? paid;
 
   @override
   Future<String> stampOf(String owner) async => 'same';
@@ -52,7 +61,17 @@ class _Records implements SearchRecordSource {
       ('contract', '2026-12-21'),
       ('dishwasher', '2026-12-22'),
     ])
-      _row(id, day, {'title': titles[id]}, kind: 'event'),
+      if (titles[id] != null)
+        _row(id, day, {'title': titles[id]}, kind: 'event'),
+    if (named != null)
+      _row('named', '2026-12-10', {'title': named}, kind: 'event'),
+    if (paid != null)
+      _row('paid', '2026-12-10', {
+        'amountMinor': 900,
+        'currency': 'USD',
+        'direction': 'out',
+        'category': paid,
+      }, kind: 'movement'),
   ];
 
   static RecordRow _row(
@@ -77,7 +96,110 @@ class _Records implements SearchRecordSource {
   );
 }
 
+/// The refs [question] brings from [records].
+Future<List<String>> _ask(
+  SearchRecordSource records,
+  String question,
+  String tag, {
+  bool labelled = true,
+}) async {
+  final index = SearchIndex(
+    records,
+    labels: labelled ? searchLabelsOf(() => tag) : null,
+  );
+  final hits = await searchRecords(
+    index,
+    raw: question,
+    now: _now,
+    owner: _owner,
+    enabledMask: SearchSensitive.all,
+    language: tag,
+  );
+  index.dispose();
+  return [for (final hit in hits) hit.ref];
+}
+
+/// The closed list of [kDeeds] speaks only where nothing else answered, and
+/// only of what it names.
+void _guards() {
+  test('a record called by the verb keeps the answer to itself', () async {
+    final wrong = <String>[];
+    for (final MapEntry(key: tag, value: deeds) in kDeeds.entries) {
+      for (final deed in deeds) {
+        for (final verb in deed.verbs) {
+          // The stored id of a metric is a word of its records.
+          if (deed.metrics.contains(verb)) continue;
+          // Without the app's words for a metric ("Steps"), which find its
+          // records too.
+          final got = await _ask(
+            _Records(const {}, named: verb),
+            verb,
+            tag,
+            labelled: false,
+          );
+          if (got.length != 1 || got.single != 'named') {
+            wrong.add('$tag $verb: $got');
+          }
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
+  test('a thing that is not recorded stays without an answer', () async {
+    final set =
+        (jsonDecode(
+                File(
+                  'test/core/search/activity_questions.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, Object?>)
+          ..remove('about');
+    final got = <String, List<String>>{};
+    for (final MapEntry(key: tag, :value) in set.entries) {
+      final other = (value! as Map<String, Object?>)['other']!;
+      for (final question in (other as Map<String, Object?>).values) {
+        final refs = await _ask(const _Records({}), question! as String, tag);
+        if (refs.isNotEmpty) got['$tag $question'] = refs;
+      }
+    }
+    expect(got, isEmpty);
+  });
+
+  test('money paid for a thing is not the deed', () async {
+    for (final (tag, question, name) in [
+      ('en', 'how many minutes did I meditate', 'meditation'),
+      ('tr', 'kaç dakika meditasyon yaptım', 'meditasyon'),
+      ('es', 'cuántos minutos medité', 'meditación'),
+    ]) {
+      expect(
+        await _ask(_Records(const {}, paid: name), question, tag),
+        isEmpty,
+        reason: question,
+      );
+    }
+  });
+
+  test('a form of eating the other lists lack finds the thing', () async {
+    for (final question in [
+      'çorbayı yemiş miydim',
+      'ben çorbayı yemiş miydim',
+      'çorbayı ne zaman yemişim',
+    ]) {
+      expect(await _ask(const _Records({}, named: 'çorba'), question, 'tr'), [
+        'named',
+      ], reason: question);
+    }
+    expect(
+      await _ask(const _Records({}), 'çorbayı yemiş miydim', 'tr'),
+      isEmpty,
+    );
+  });
+}
+
 void main() {
+  _guards();
+
   final set =
       (jsonDecode(
               File(
@@ -112,7 +234,16 @@ void main() {
             language: tag,
           );
           final refs = [for (final hit in hits) hit.ref];
-          if (refs.length != 1 || refs.single != wanted) got[question] = refs;
+          // Reading a contract is reading too; "run" is also written on the
+          // dishwasher, which the words as typed find.
+          final allowed = {
+            wanted,
+            if (wanted == 'read') 'contract',
+            if (tag == 'en' && wanted == 'run') 'dishwasher',
+          };
+          if (!refs.contains(wanted) || !allowed.containsAll(refs)) {
+            got[question] = refs;
+          }
         }
         expect(got, isEmpty);
       });

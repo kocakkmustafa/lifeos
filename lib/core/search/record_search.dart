@@ -1,3 +1,4 @@
+import 'package:lifeos/core/search/search_deeds.dart';
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_language.dart';
@@ -133,7 +134,39 @@ Future<List<SearchHit>> searchRecords(
           ];
         }
       }
-      if (!meaning || !index.hasMeaning) return near;
+      Future<List<SearchHit>> deeds() => _deeds(
+        words,
+        terms,
+        language: language,
+        money: money,
+        limit: limit,
+        entity: filters.entity,
+        ask: ask,
+        askEntity: (entity) => _find(
+          index,
+          SearchWords(
+            text: '',
+            fromDay: words.fromDay ?? 0,
+            toDay: words.toDay,
+          ),
+          owner: owner,
+          enabledMask: enabledMask,
+          filters: RecordSearchFilters(
+            kinds: filters.kinds,
+            areas: filters.areas,
+            entity: entity,
+            fromDay: filters.fromDay,
+            toDay: filters.toDay,
+          ),
+          limit: kSearchMaxLimit,
+          meaning: false,
+          terms: const [],
+          money: MoneyAsked.no,
+        ),
+      );
+      if (!meaning || !index.hasMeaning) {
+        return near.isEmpty ? await deeds() : near;
+      }
       // The forms of the words first, then what is close in meaning.
       final refs = {for (final hit in near) hit.ref};
       final all = [
@@ -143,6 +176,7 @@ Future<List<SearchHit>> searchRecords(
               !(money == MoneyAsked.yes && hit.kind == kKindMeasurement))
             hit,
       ];
+      if (all.isEmpty) return await deeds();
       return limit > 0 ? all.take(limit).toList() : all;
     }
     // Nothing but what was spent ("how much did I spend"): the expenses. The
@@ -165,6 +199,53 @@ Future<List<SearchHit>> searchRecords(
     // An invalid query (too long, too many kinds) finds nothing.
     return const [];
   }
+}
+
+/// The records of a question about what a person did ([deedAsked]), the
+/// latest first, marked [SearchHit.near]; asked only where nothing answered.
+Future<List<SearchHit>> _deeds(
+  SearchWords words,
+  List<String> terms, {
+  required String? language,
+  required MoneyAsked money,
+  required int limit,
+  required String? entity,
+  required Future<List<SearchHit>> Function(
+    SearchWords words, {
+    List<String> terms,
+  })
+  ask,
+  required Future<List<SearchHit>> Function(String entity) askEntity,
+}) async {
+  // "How many minutes" is no money; a question of a sum or a payment is.
+  if (money != MoneyAsked.no &&
+      money != MoneyAsked.other &&
+      money != MoneyAsked.maybe) {
+    return const [];
+  }
+  if (termsWithoutEating(terms, language) case final List<String> things) {
+    final named = await ask(words, terms: things);
+    if (named.isNotEmpty) return named;
+  }
+  final deed = deedAsked(terms, language);
+  if (deed == null) return const [];
+  final found = <String, SearchHit>{};
+  // A chosen entity stays the only one: the records of a metric are one too.
+  if (entity == null) {
+    for (final metric in deed.metrics) {
+      for (final hit in await askEntity('metric:$metric')) {
+        found[hit.ref] = hit.asNear();
+      }
+    }
+  }
+  for (final name in deed.names) {
+    for (final hit in await ask(words, terms: [name])) {
+      // Money paid for a thing is not the deed.
+      if (hit.kind != kKindMovement) found[hit.ref] ??= hit;
+    }
+  }
+  final out = found.values.toList()..sort((a, b) => b.day.compareTo(a.day));
+  return limit > 0 ? out.take(limit).toList() : out;
 }
 
 Future<List<SearchHit>> _find(

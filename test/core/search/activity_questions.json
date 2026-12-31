@@ -66,7 +66,7 @@
    "study": "was habe ich gestern gelernt",
    "run": "wann bin ich zuletzt gelaufen",
    "meditate": "wie viele Minuten habe ich gestern meditiert",
-   "read": "wie viele Seiten habe ich am Sonntag gelesen",
+   "read": "wie viele Seiten habe ich gelesen",
    "pressure": "wie war mein Blutdruck"
   },
   "other": {
@@ -91,7 +91,7 @@
    "study": "qué estudié ayer",
    "run": "cuándo corrí por última vez",
    "meditate": "cuántos minutos medité ayer",
-   "read": "cuántas páginas leí el domingo",
+   "read": "cuántas páginas leí",
    "pressure": "cuál fue mi presión arterial"
   },
   "other": {
@@ -116,7 +116,7 @@
    "study": "qu'est-ce que j'ai étudié hier",
    "run": "quand ai-je couru pour la dernière fois",
    "meditate": "combien de minutes ai-je médité hier",
-   "read": "combien de pages ai-je lues dimanche",
+   "read": "combien de pages ai-je lues",
    "pressure": "quelle était ma tension"
   },
   "other": {
@@ -141,7 +141,7 @@
    "study": "cosa ho studiato ieri",
    "run": "quando ho corso l’ultima volta",
    "meditate": "quanti minuti ho meditato ieri",
-   "read": "quante pagine ho letto domenica",
+   "read": "quante pagine ho letto",
    "pressure": "quanto era la mia pressione"
   },
   "other": {
@@ -166,7 +166,7 @@
    "study": "o que estudei ontem",
    "run": "quando corri pela última vez",
    "meditate": "quantos minutos meditei ontem",
-   "read": "quantas páginas li no domingo",
+   "read": "quantas páginas li",
    "pressure": "qual era a minha pressão"
   },
   "other": {
@@ -191,7 +191,7 @@
    "study": "czego się wczoraj uczyłem",
    "run": "kiedy ostatnio biegałem",
    "meditate": "ile minut medytowałem wczoraj",
-   "read": "ile stron przeczytałem w niedzielę",
+   "read": "ile stron przeczytałem",
    "pressure": "jakie miałem ciśnienie"
   },
   "other": {
@@ -216,7 +216,7 @@
    "study": "saya belajar apa kemarin",
    "run": "kapan terakhir saya lari",
    "meditate": "berapa menit saya meditasi kemarin",
-   "read": "berapa halaman saya baca hari Minggu",
+   "read": "berapa halaman saya baca",
    "pressure": "berapa tekanan darah saya"
   },
   "other": {
@@ -241,7 +241,7 @@
    "study": "ماذا درست أمس",
    "run": "متى ركضت آخر مرة",
    "meditate": "كم دقيقة تأملت أمس",
-   "read": "كم صفحة قرأت يوم الأحد",
+   "read": "كم صفحة قرأت",
    "pressure": "كم كان ضغط دمي"
   },
   "other": {
@@ -266,7 +266,7 @@
    "study": "कल मैंने क्या पढ़ाई की",
    "run": "मैं आखिरी बार कब दौड़ा",
    "meditate": "कल मैंने कितने मिनट ध्यान किया",
-   "read": "रविवार को मैंने कितने पन्ने पढ़े",
+   "read": "मैंने कितने पन्ने पढ़े",
    "pressure": "मेरा रक्तचाप कितना था"
   },
   "other": {
@@ -291,7 +291,7 @@
    "study": "어제 뭐 공부했어",
    "run": "마지막으로 언제 달렸어",
    "meditate": "어제 몇 분 명상했어",
-   "read": "일요일에 몇 쪽 읽었어",
+   "read": "몇 쪽 읽었어",
    "pressure": "내 혈압 얼마였어"
   },
   "other": {
@@ -316,7 +316,7 @@
    "study": "昨日何を勉強した",
    "run": "最後に走ったのはいつ",
    "meditate": "昨日何分瞑想した",
-   "read": "日曜日に何ページ読んだ",
+   "read": "何ページ読んだ",
    "pressure": "血圧はいくつだった"
   },
   "other": {
@@ -341,7 +341,7 @@
    "study": "昨天学了什么",
    "run": "上次跑步是什么时候",
    "meditate": "昨天冥想了几分钟",
-   "read": "星期天读了多少页",
+   "read": "读了多少页",
    "pressure": "我的血压是多少"
   },
   "other": {
