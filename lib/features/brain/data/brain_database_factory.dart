@@ -75,7 +75,7 @@ Future<BrainOpenResult> openEncryptedBrainDatabase() async {
 /// farklıdır.
 Future<QueryExecutor> _openEncryptedExecutor() async {
   final dbFolder = await getApplicationDocumentsDirectory();
-  final encryptedFile = File(p.join(dbFolder.path, 'brain.sqlite'));
+  final encryptedFile = File(p.join(dbFolder.path, 'brain_$pid.sqlite'));
 
   // Ana DB ile AYNI anahtar (secure storage; macOS dev'de deterministik
   // fallback). Anahtar üretimi/saklama tek elden EncryptionKeyManager'da.
