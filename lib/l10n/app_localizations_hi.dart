@@ -19735,6 +19735,55 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'बैंक या कार्ड स्टेटमेंट';
+
+  @override
+  String get srcStatementAccount => 'खाते का नाम';
+
+  @override
+  String get srcStatementAccountHint =>
+      'इस खाते के लिए हर बार एक ही नाम रखें, ताकि इसके लेन-देन हर फ़ाइल में पहचाने जा सकें।';
+
+  @override
+  String get srcStatementSignMinus => 'जाने वाले पैसे पर माइनस है';
+
+  @override
+  String get srcStatementSignPlus =>
+      'जाने वाले पैसे पर प्लस है या कोई चिह्न नहीं';
+
+  @override
+  String get srcStatementDayFirst => 'पहले दिन';
+
+  @override
+  String get srcStatementMonthFirst => 'पहले महीना';
+
+  @override
+  String get srcStatementDecimal => 'यह फ़ाइल दशमलव कैसे लिखती है?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'आया: $income · गया: $expense';
+  }
+
+  @override
+  String get srcStatementCheck => 'हाँ कहने से पहले राशि और चिह्न जाँच लें।';
+
+  @override
+  String get srcStatementMaybe =>
+      'ये शायद आपके रिकॉर्ड में पहले से हैं। सहेजा हुआ बना रहता है; “दोनों रखें” तभी चुनें जब यह कोई दूसरा लेन-देन हो।';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'आपकी वित्त प्रोफ़ाइल से अलग मुद्रा में';
+
+  @override
+  String get srcImportReasonTransfer => 'आपके अपने खातों के बीच ट्रांसफ़र';
+
+  @override
+  String get srcMonarchNote =>
+      'आपके अपने खातों के बीच के ट्रांसफ़र तब छोड़ दिए जाते हैं जब उन पर Monarch के अंग्रेज़ी श्रेणी नाम हों।';
+
+  @override
   String get affordTitle => 'क्या यह मेरे बजट में है?';
 
   @override

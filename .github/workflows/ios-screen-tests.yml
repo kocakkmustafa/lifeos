@@ -1,0 +1,123 @@
+name: ios-screen-tests
+
+# Screen tests on an iPhone simulator: the XCTests of ios/RunnerTests, then the
+# app itself (integration_test/device_trial_test.dart, driven by
+# integration_test/ios_device_trial.py). Not a required check. It uses no key and no secret.
+# It runs only when files it covers change (macOS runners are few).
+on:
+  push:
+    branches: ["main"]
+    paths: &covered
+      - ".github/workflows/ios-screen-tests.yml"
+      - "ios/**"
+      - "integration_test/device_trial_test.dart"
+      - "integration_test/helpers/pump_app.dart"
+      - "integration_test/ios_device_trial.py"
+      - "pubspec.lock"
+      - "lib/main.dart"
+      - "lib/app/shell/**"
+      - "lib/core/storage/**"
+      - "lib/core/services/routine_notification_service.dart"
+      - "lib/features/transfer/presentation/legacy_backup_*"
+      - "lib/shared/design/status_bar_style.dart"
+  pull_request:
+    branches: ["main"]
+    paths: *covered
+
+permissions:
+  contents: read
+
+jobs:
+  ios-screen-tests:
+    name: ios-screen-tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+
+      - run: flutter pub get --enforce-lockfile
+
+      - name: Rust toolchain for the build hook
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Prepare the Xcode project
+        run: flutter build ios --config-only --simulator --debug --no-pub
+
+      - name: Boot an iPhone simulator
+        id: simulator
+        run: |
+          udid="$(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
+          best = None
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              found = re.search(r"SimRuntime\.iOS-(\d+)-(\d+)", runtime)
+              for device in devices if found else []:
+                  if device.get("isAvailable") and "SimDeviceType.iPhone" in device.get("deviceTypeIdentifier", ""):
+                      key = (int(found.group(1)), int(found.group(2)), device["name"])
+                      if best is None or key > best[0]:
+                          best = (key, device["udid"])
+          if best:
+              print(best[1])
+              print(best[0], file=sys.stderr)
+          ')"
+          if [ -z "$udid" ]; then
+            echo "no iPhone simulator on this runner"
+            exit 1
+          fi
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: RunnerTests (no test or no result is red)
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/runner-tests"
+          mkdir -p "$out"
+          status=0
+          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug \
+            -destination "id=$SIMULATOR_UDID" -only-testing:RunnerTests -parallel-testing-enabled NO \
+            -resultBundlePath "$out/run.xcresult" CODE_SIGNING_ALLOWED=NO || status=$?
+          xcrun xcresulttool get test-results summary --path "$out/run.xcresult" > "$out/summary.json" || status=1
+          expected="$(cat ios/RunnerTests/*.swift | grep -cE '^ *func test[A-Za-z0-9_]*\(\)')"
+          python3 - "$out/summary.json" "$expected" <<'PY' || status=1
+          import json, sys
+          summary = json.load(open(sys.argv[1], encoding="utf-8"))
+          expected = int(sys.argv[2])
+          passed = summary.get("passedTests")
+          print(f"passed: {passed}, tests in the source: {expected}")
+          sys.exit(0 if expected > 0 and passed == expected and summary.get("result") == "Passed" else 1)
+          PY
+          exit "$status"
+
+      # Also after a red RunnerTests: each part is judged on its own.
+      - name: Build the app with the screen test as its entry point
+        if: ${{ !cancelled() && steps.simulator.outcome == 'success' }}
+        id: build
+        run: flutter build ios --simulator --debug --no-pub -t integration_test/device_trial_test.dart
+
+      - name: Banner and reminder on the simulator
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
+        run: |
+          python3 integration_test/ios_device_trial.py "$SIMULATOR_UDID" \
+            build/ios/iphonesimulator/Runner.app build/trial
+
+      - name: Keep the pictures and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-screen-tests
+          path: build/trial
+          if-no-files-found: ignore
+          retention-days: 7

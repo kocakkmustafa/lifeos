@@ -33,20 +33,35 @@ void main() {
     expect(reading.single, endsWith('/>'), reason: 'no intent filter');
   });
 
+  final reader = _code('TextReader.kt');
+  final activity = _code('MainActivity.kt');
+
   test('the library is called only inside that service, never in the '
       'process of the app', () {
-    expect(service, contains('TextRecognition.getClient('));
-    for (final code in [bridge, photo]) {
+    expect(service, contains('TextReader(assets).lines('));
+    for (final code in [bridge, photo, activity]) {
       expect(
-        RegExp(r'TextRecogni[tz]|InputImage|MlKit').hasMatch(code),
+        RegExp(r'TextReader|loadLibrary|TessBaseAPI').hasMatch(code),
         isFalse,
       );
     }
-    final activity = _code('MainActivity.kt');
-    expect(activity, contains('ImageTextBridge(applicationContext'));
-    // The only other caller is the receipt scan, which was there before.
-    expect('TextRecognition.getClient('.allMatches(activity), hasLength(1));
+    expect(activity, contains('ImageTextBridge.photo(applicationContext'));
     expect(activity, isNot(contains('"lifeos.image.text"')));
+  });
+
+  test('the reader and its language data come with the app', () {
+    final models = RegExp(
+      r'"[a-z]{2}" to "([a-z]{3})"',
+    ).allMatches(reader).map((m) => '${m.group(1)}.traineddata').toSet();
+    expect(models, containsAll(['tur.traineddata', 'eng.traineddata']));
+    final data = Directory('android/app/src/main/assets/tessdata')
+        .listSync()
+        .map((f) => f.uri.pathSegments.last)
+        .where((name) => name.endsWith('.traineddata'));
+    expect(data.toSet(), models);
+    // Read from the package into memory, never unpacked to a file.
+    expect(reader, contains(r'assets.open("tessdata/$model.traineddata")'));
+    expect(reader, contains('ByteBuffer.allocateDirect('));
   });
 
   // What a Bundle, an Intent or a Message is given.
@@ -66,11 +81,7 @@ void main() {
     expect(handedOver(bridge), [
       'putParcelable(ImageTextService.PIXELS, pixels)',
     ]);
-    final reader = service.substring(
-      0,
-      service.indexOf('private class InMemoryContext'),
-    );
-    expect(handedOver(reader), [
+    expect(handedOver(service), [
       'putStringArrayList(TEXT, ArrayList(lines)) }',
     ]);
   });
@@ -88,21 +99,24 @@ void main() {
   });
 
   test('nothing is written, sent or logged on the way', () {
+    final native = File(
+      'android/app/src/main/cpp/text_reader.c',
+    ).readAsStringSync().replaceAll(RegExp(r'/\*[\s\S]*?\*/|//[^\n]*'), '');
+    expect(
+      RegExp(r'__android_log|f?printf|fopen|\bopen\(|fwrite').hasMatch(native),
+      isFalse,
+    );
     final leaks = RegExp(
       r'https?:|java\.net|okhttp|socket|outputstream|writer|appendText|'
       r'writeBytes|writeText|createTempFile|openFile|\.compress\(|'
       r'MediaStore|ContentResolver|\bLog\.|println|printStackTrace|decodeFile\(',
       caseSensitive: false,
     );
-    for (final code in [service, bridge, photo]) {
+    for (final code in [service, bridge, photo, reader, native]) {
       expect(leaks.firstMatch(code)?.group(0), isNull);
     }
     // The photo is opened by this code itself: Android's opening by path
     // writes the path of a missing file to the system log.
     expect(photo, contains('FileInputStream(path).use'));
-    // The library's own small store is in memory, never a file.
-    expect(service, contains('MlKit.initialize(InMemoryContext(this))'));
-    expect(service, contains('getApplicationContext(): Context = this'));
-    expect(service, isNot(contains('super.getSharedPreferences')));
   });
 }

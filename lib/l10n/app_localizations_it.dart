@@ -19895,6 +19895,55 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'Estratto conto bancario o della carta';
+
+  @override
+  String get srcStatementAccount => 'Nome del conto';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Usa sempre lo stesso nome per questo conto, così i suoi movimenti vengono riconosciuti in ogni file.';
+
+  @override
+  String get srcStatementSignMinus => 'Le uscite hanno il meno';
+
+  @override
+  String get srcStatementSignPlus => 'Le uscite hanno il più o nessun segno';
+
+  @override
+  String get srcStatementDayFirst => 'Prima il giorno';
+
+  @override
+  String get srcStatementMonthFirst => 'Prima il mese';
+
+  @override
+  String get srcStatementDecimal => 'Come scrive i decimali questo file?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Entrate: $income · Uscite: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Controlla importi e segni prima di dire di sì.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Questi potrebbero essere già tra i tuoi dati. Quello salvato resta; scegli «Tienili entrambi» solo se è un altro movimento.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'in una valuta diversa dal tuo profilo finanziario';
+
+  @override
+  String get srcImportReasonTransfer => 'un trasferimento tra i tuoi conti';
+
+  @override
+  String get srcMonarchNote =>
+      'I trasferimenti tra i tuoi conti vengono esclusi quando hanno i nomi di categoria inglesi di Monarch.';
+
+  @override
   String get affordTitle => 'Posso permettermelo?';
 
   @override

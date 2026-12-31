@@ -19635,6 +19635,55 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'Banka veya kart ekstresi';
+
+  @override
+  String get srcStatementAccount => 'Hesap adı';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Bu hesap için her seferinde aynı adı kullan; böylece hareketleri her dosyada tanınır.';
+
+  @override
+  String get srcStatementSignMinus => 'Çıkan parada eksi var';
+
+  @override
+  String get srcStatementSignPlus => 'Çıkan parada artı var ya da işaret yok';
+
+  @override
+  String get srcStatementDayFirst => 'Önce gün';
+
+  @override
+  String get srcStatementMonthFirst => 'Önce ay';
+
+  @override
+  String get srcStatementDecimal => 'Bu dosyada ondalıklar nasıl yazılıyor?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Giren: $income · Çıkan: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Evet demeden önce tutarları ve işaretleri kontrol et.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Bunlar kayıtlarında zaten olabilir. Kayıtlı olan kalır; yalnız başka bir hareketse “İkisi de kalsın”ı seç.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'finans profilinden farklı bir para biriminde';
+
+  @override
+  String get srcImportReasonTransfer => 'kendi hesapların arasında aktarım';
+
+  @override
+  String get srcMonarchNote =>
+      'Kendi hesapların arasındaki aktarımlar, Monarch\'ın İngilizce kategori adlarını taşıyorsa dışarıda bırakılır.';
+
+  @override
   String get affordTitle => 'Bunu karşılayabilir miyim?';
 
   @override

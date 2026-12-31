@@ -1,9 +1,12 @@
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_language.dart';
+import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/core/search/search_money.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/search/search_words.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
 
 /// What the person chose next to the words: kinds, areas, one entity and a
 /// day range. Dates said in the words are intersected with the range.
@@ -56,6 +59,7 @@ Future<List<SearchHit>> searchRecords(
     SearchWords words, {
     bool close = false,
     List<String> terms = const [],
+    MoneyAsked money = MoneyAsked.no,
   }) => _find(
     index,
     words,
@@ -65,6 +69,7 @@ Future<List<SearchHit>> searchRecords(
     limit: limit,
     meaning: close,
     terms: terms,
+    money: money,
   );
   try {
     if (speaks == null || searchTokens(words.text).isEmpty) {
@@ -76,6 +81,9 @@ Future<List<SearchHit>> searchRecords(
           ? await ask(words, close: true)
           : asWritten;
     }
+    if (takeLastNight(raw, speaks, now: now) case final SearchWords night) {
+      words = night;
+    }
     if (takeMonth(words, speaks, now: now) case final SearchWords month) {
       words = month;
       if (searchTokens(words.text).isNotEmpty) {
@@ -83,20 +91,46 @@ Future<List<SearchHit>> searchRecords(
         if (inMonth.isNotEmpty) return inMonth;
       }
     }
+    words = takeAsWritten(raw, words, speaks);
     final terms = questionTerms(words.text, speaks);
     if (terms.isNotEmpty) {
-      final near = await ask(words, terms: terms);
+      final money = moneyAsked(words.text, speaks);
+      var near = await ask(words, terms: terms, money: money);
+      if (near.isEmpty && money != MoneyAsked.other) {
+        // A word left out may be a part of a name ("spor salonu"): what else
+        // than a measurement holds most of all the words.
+        final every = questionTerms(words.text, speaks, every: true);
+        if (every.length > terms.length) {
+          near = await ask(
+            words,
+            terms: every,
+            money: switch (money) {
+              MoneyAsked.no || MoneyAsked.maybe => MoneyAsked.yes,
+              _ => money,
+            },
+          );
+        }
+      }
       if (!meaning || !index.hasMeaning) return near;
       // The forms of the words first, then what is close in meaning.
       final refs = {for (final hit in near) hit.ref};
       final all = [
         ...near,
         for (final hit in await ask(words, close: true))
-          if (!refs.contains(hit.ref)) hit,
+          if (!refs.contains(hit.ref) &&
+              !(money == MoneyAsked.yes && hit.kind == kKindMeasurement))
+            hit,
       ];
       return limit > 0 ? all.take(limit).toList() : all;
     }
-    // Only a time was asked for ("what did I buy yesterday"): its records.
+    // Nothing but what was spent ("how much did I spend"): the expenses. The
+    // verb alone is no question: it is looked for as written, above.
+    if (spendingTerm(words.text, speaks) case final String spent
+        when plainLetters(raw).trim() != spent) {
+      final expenses = await ask(words, terms: [spent]);
+      if (expenses.isNotEmpty) return expenses;
+    }
+    // Only a time was asked for ("what did I do yesterday"): its records.
     if (words.fromDay == null && words.toDay == null) {
       // Nothing but quiet words: as they are, by meaning when that is on.
       return meaning ? await ask(words, close: true) : const [];
@@ -120,6 +154,7 @@ Future<List<SearchHit>> _find(
   required int limit,
   required bool meaning,
   required List<String> terms,
+  required MoneyAsked money,
 }) async {
   int? later(int? a, int? b) => a == null || (b != null && b > a) ? b : a;
   int? earlier(int? a, int? b) => a == null || (b != null && b < a) ? b : a;
@@ -144,6 +179,7 @@ Future<List<SearchHit>> _find(
       limit: limit,
       meaning: meaning,
       terms: terms,
+      money: money,
     ),
     owner: owner,
     enabledMask: enabledMask,

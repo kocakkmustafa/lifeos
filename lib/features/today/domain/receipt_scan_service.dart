@@ -8,7 +8,7 @@ import 'package:lifeos/domain/compute/receipt_parser.dart';
 ///
 /// Gizlilik sözleşmesi (karar 2026-11-01):
 /// - Görüntü yalnız bu tarama için çekilir ve cihazda okunur
-///   (iOS Vision, Android paketli ML Kit).
+///   (iOS Vision, Android Tesseract).
 /// - Görüntü SAKLANMAZ: kameranın yazdığı geçici dosya, sonuç ne olursa olsun
 ///   (bulundu, bulunamadı, okuyucu hata verdi) `finally` içinde silinir.
 /// - Görüntü YÜKLENMEZ: bu servisin ağ, bulut ya da AI bağımlılığı yoktur;

@@ -438,17 +438,22 @@ class FoundRecordDelete {
         final at = _split(rest);
         return at == null ? null : _archive(at.$1, at.$2, hit, plain);
       case 'stock':
-        // Two items may differ by the spaces of their names only: the ref
-        // names the one that was found.
-        return _taken(() {
-          var found = false;
-          return removeSupplementsInScope(
-            ScopeService.currentScope(),
-            (x) =>
-                !found &&
-                x['name'] is String &&
-                (found = stockRef(x['name'] as String) == hit.ref),
-          );
+        // Two items may have the same name: the ref names the one that was
+        // found.
+        return _taken(() async {
+          final scope = ScopeService.currentScope();
+          bool isIt(String id, Object? name) =>
+              name is String && stockRef(name, id: id) == hit.ref;
+          for (final MapEntry(key: id, value: item)
+              in readSupplementInventoryInScope(scope).entries) {
+            if (!isIt(id, item['name'])) continue;
+            return removeSupplementInScope(
+              scope,
+              id,
+              (now) => isIt(id, now['name']),
+            );
+          }
+          return 0;
         });
       case 'journal':
         return plain(
