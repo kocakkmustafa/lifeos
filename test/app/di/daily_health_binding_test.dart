@@ -2,7 +2,9 @@
 // surface asks the bound suggestion once when it opens, and yesterday's
 // workout of the connected source stands first in the strip as an open item
 // (it asks; nothing is written by itself). Once a day per owner; while the
-// source strip is switched off nothing is read. All data is invented.
+// source strip is switched off nothing is read. With data, without data,
+// stale data and a refused source; the card's whole wording. All data is
+// invented.
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -30,6 +32,8 @@ import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
+import 'package:lifeos/data/sources/health_connect_adapter.dart'
+    show kHealthConnectSourceId;
 import 'package:lifeos/data/sources/health_read_port.dart';
 import 'package:lifeos/data/sources/healthkit_adapter.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
@@ -52,6 +56,8 @@ class _Port implements HealthReadPort {
   @override
   HealthPlatform? platform = HealthPlatform.appleHealth;
   final workouts = <HealthSample>[];
+  final sleep = <HealthSample>[];
+  bool refused = false;
   int reads = 0;
   void Function()? onRead;
   Completer<void>? hold;
@@ -60,7 +66,9 @@ class _Port implements HealthReadPort {
   Future<Map<HealthReadType, TypeAccess>> access(
     Set<HealthReadType> t, {
     String? owner,
-  }) async => {for (final x in t) x: TypeAccess.granted};
+  }) async => {
+    for (final x in t) x: refused ? TypeAccess.refused : TypeAccess.granted,
+  };
 
   @override
   Future<Map<HealthReadType, TypeAccess>> askAccess(Set<HealthReadType> t) =>
@@ -84,7 +92,11 @@ class _Port implements HealthReadPort {
     onRead?.call();
     final h = hold;
     if (h != null) await h.future;
-    return type == HealthReadType.workout ? workouts : const [];
+    return switch (type) {
+      HealthReadType.workout => workouts,
+      HealthReadType.sleep => sleep,
+      _ => const [],
+    };
   }
 }
 
@@ -323,4 +335,156 @@ void main() {
     expect(measures(again), [(MeasureType.workout, 40.0)]);
     await t.pumpWidget(const SizedBox());
   });
+
+  /// Every text on screen, in the order it is laid out.
+  List<String> shownTexts(WidgetTester t) => [
+    for (final w in t.widgetList<Text>(find.byType(Text))) ?w.data,
+  ];
+
+  HealthSample night(String id, DateTime from, DateTime to) =>
+      HealthSample(id: id, type: HealthReadType.sleep, from: from, to: to);
+
+  testWidgets('with data: the night and the workout of yesterday are two open '
+      'cards that show only what was read and where from', (t) async {
+    port.sleep.add(
+      night('night-1', DateTime(2026, 3, 8, 23), DateTime(2026, 3, 9, 6, 30)),
+    );
+    bind();
+    final strip = await open(t);
+    expect(measures(strip), [
+      (MeasureType.sleep, 7.5),
+      (MeasureType.workout, 40.0),
+    ]);
+    expect(
+      strip.itemsOf(owner()).every((i) => i.state == StripItemState.open),
+      isTrue,
+    );
+    expect(Hive.box<Map>(HealthEntryStore.boxName).values, isEmpty);
+    // The whole wording of the suggestion: no advice beside the values.
+    expect(shownTexts(t), _cardTexts);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the card names the health store of an Android phone, and the '
+      'app or device where the record names one', (t) async {
+    port
+      ..platform = HealthPlatform.healthConnect
+      ..sleep.add(
+        night('night-1', DateTime(2026, 3, 8, 23), DateTime(2026, 3, 9, 6)),
+      );
+    port.workouts
+      ..clear()
+      ..add(
+        HealthSample(
+          id: 'run-2',
+          type: HealthReadType.workout,
+          from: DateTime(2026, 3, 9, 7),
+          to: DateTime(2026, 3, 9, 7, 40),
+          origin: 'Watch',
+        ),
+      );
+    adapter = HealthSourceAdapter(
+      sourceId: kHealthConnectSourceId,
+      platform: HealthPlatform.healthConnect,
+      now: () => now,
+      port: port,
+    );
+    await status.put(
+      owner(),
+      const SourceStatus(
+        sourceId: kHealthConnectSourceId,
+        state: SourceState.ok,
+      ),
+    );
+    bind();
+    await open(t);
+    expect(shownTexts(t).where((x) => x.startsWith('From ')), [
+      'From Health Connect',
+      'From Watch',
+    ]);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('without data: no card and no empty value; nothing is written', (
+    t,
+  ) async {
+    port.workouts.clear();
+    bind();
+    final strip = await open(t);
+    expect(port.reads, greaterThan(0));
+    expect(strip.itemsOf(owner()), isEmpty);
+    expect(find.byType(Card), findsNothing);
+    expect(Hive.box<Map>(HealthEntryStore.boxName).values, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('stale data: a source whose newest records are older than '
+      'yesterday offers nothing; an old value is never shown as yesterday\'s', (
+    t,
+  ) async {
+    port.workouts
+      ..clear()
+      ..add(
+        HealthSample(
+          id: 'old-run',
+          type: HealthReadType.workout,
+          from: DateTime(2026, 3, 7, 7),
+          to: DateTime(2026, 3, 7, 7, 40),
+        ),
+      );
+    port.sleep.add(
+      night('old-night', DateTime(2026, 3, 6, 23), DateTime(2026, 3, 7, 6)),
+    );
+    // The last finished read lies a week back.
+    await status.put(
+      owner(),
+      SourceStatus(
+        sourceId: 'healthkit',
+        state: SourceState.ok,
+        lastReadAt: DateTime(2026, 3, 3, 9),
+      ),
+    );
+    bind();
+    final strip = await open(t);
+    expect(port.reads, greaterThan(0));
+    expect(strip.itemsOf(owner()), isEmpty);
+    expect(find.byType(Card), findsNothing);
+    expect(Hive.box<Map>(HealthEntryStore.boxName).values, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a refused source: no card, no record is asked from it, nothing '
+      'written', (t) async {
+    port.refused = true;
+    bind();
+    final strip = await open(t);
+    expect(port.reads, 0);
+    expect(strip.itemsOf(owner()), isEmpty);
+    expect(find.byType(Card), findsNothing);
+    expect(Hive.box<Map>(HealthEntryStore.boxName).values, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
 }
+
+const _cardTexts = <String>[
+  'Measurement',
+  'Sleep',
+  'From Apple Health',
+  'Value:',
+  '7.5 h',
+  'Day:',
+  'Mar 9, 2026',
+  'Save',
+  'Fix',
+  'Drop',
+  'Measurement',
+  'Exercise',
+  'From Apple Health',
+  'Value:',
+  '40 min',
+  'Day:',
+  'Mar 9, 2026',
+  'Save',
+  'Fix',
+  'Drop',
+];
