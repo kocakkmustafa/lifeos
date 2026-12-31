@@ -134,12 +134,26 @@ enum SingleStoreFamily {
   moneyPlans({'finance_budgets', 'finance_goals'}),
 
   /// Subscriptions, bills, rents and a recurring income.
-  recurringPayments({'subscriptions'});
+  recurringPayments({'subscriptions'}),
 
-  const SingleStoreFamily(this.tables);
+  /// The things of a person with their services and reminders. The rows of
+  /// the last two belong to the owner of their thing.
+  things({
+    'physical_assets',
+    'asset_maintenance_records',
+    'asset_reminders',
+  }, showsUnnamed: true);
+
+  const SingleStoreFamily(this.tables, {this.showsUnnamed = false});
 
   /// Tables whose rows the family's screens show.
   final Set<String> tables;
+
+  /// The family's screens also show rows without a named owner: those of a
+  /// guest before the phone has an account, which the first account takes.
+  /// While one exists nobody is handed over, and what such a guest wrote as
+  /// records goes to that account like the rows do.
+  final bool showsUnnamed;
 
   /// The family of the rows of [table]; null = its screens still read the
   /// table.

@@ -26,6 +26,7 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/journal_gate_writer.dart';
 import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/streak_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_gate_writer.dart';
@@ -39,6 +40,7 @@ import 'package:lifeos/data/repositories/write/vitals_record_writes.dart'
     show kVitalsRecordKind;
 import 'package:lifeos/data/write_families/families_042.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 
 /// Those of the brain ids that are a record of the owner now.
 typedef BrainHeldBy =
@@ -302,6 +304,23 @@ class MovedRecords {
         if (r.mine) movable.add(r.id);
         (r.mine ? own : others).add(r.id);
       }
+    }
+    // L2-229: a row that is a record now, by the id its screens know.
+    final refs = {
+      for (final family in SingleStoreFamily.values)
+        for (final table in family.tables)
+          for (final id in ids)
+            for (final ref in SingleStoreRows.sourceRefsOf(table, id)) ref: id,
+    };
+    for (final r in await _select(
+      'records',
+      'source_ref',
+      refs.keys,
+      OwnedRows.condition('records', scope),
+    )) {
+      final id = refs[r.id]!;
+      if (r.mine) movable.add(id);
+      (r.mine ? own : others).add(id);
     }
     return (own: own, others: others, movable: movable);
   }

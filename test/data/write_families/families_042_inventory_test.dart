@@ -54,8 +54,9 @@ const _allowed = <String, (int, String)>{
   // L2-067: a thing, its warranty and its reminder told in a story; every
   // call stands in the apply step of the kind's gatedStoryWrite. L2-080: a
   // thing or a reminder corrected or deleted from the history, through
-  // storyRowChange and the same gatedStoryWrite.
-  'lib/data/repositories/write/asset_story_writes.dart': (6, _gate),
+  // storyRowChange and the same gatedStoryWrite. (The warranty is written by
+  // the one change of a thing.)
+  'lib/data/repositories/write/asset_story_writes.dart': (5, _gate),
   // L2-094: a course and its first session as one record (2 of the 10), and
   // the delete of a course with its sessions and its plan (3), one record too.
   'lib/data/repositories/write/education_writes.dart': (11, _gate),
