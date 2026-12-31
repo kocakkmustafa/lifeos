@@ -119,7 +119,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     if (arrival == null) return;
     _started = true;
     _letGo();
-    _type = arrival.link?.type;
+    _type = arrival.type;
     _sentTo = null;
     _sendError = null;
     // The token belongs to the link before. Without the challenge on screen the
@@ -128,6 +128,10 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     // Two failed links in a row keep the same challenge on screen.
     _turnstile.reset().ignore();
     _arrivals++;
+    if (arrival.old) {
+      _fail(AuthFailureKind.recoveryExpired);
+      return;
+    }
     unawaited(_openLink(arrival.link));
   }
 
