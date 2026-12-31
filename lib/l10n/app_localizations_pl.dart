@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15176,7 +15175,8 @@ class AppLocalizationsPl extends AppLocalizations {
           'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.',
       few:
           'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.',
-      one: 'Ostatnia wiadomość z tej rozmowy (Twoje pytanie lub odpowiedź AI) jest również wysyłana jako kontekst. LifeOS nie przechowuje jej na swoim serwerze.',
+      one:
+          'Ostatnia wiadomość z tej rozmowy (Twoje pytanie lub odpowiedź AI) jest również wysyłana jako kontekst. LifeOS nie przechowuje jej na swoim serwerze.',
     );
     return '$_temp0';
   }

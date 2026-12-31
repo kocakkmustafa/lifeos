@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15050,7 +15049,8 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Les $count derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas',
-      one: 'Le dernier message de cette conversation (votre question ou la réponse de l’IA) est aussi envoyé comme contexte. LifeOS ne le conserve pas',
+      one:
+          'Le dernier message de cette conversation (votre question ou la réponse de l’IA) est aussi envoyé comme contexte. LifeOS ne le conserve pas',
     );
     return '$_temp0 sur son serveur.';
   }

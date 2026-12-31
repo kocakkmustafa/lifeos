@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14812,7 +14811,8 @@ class AppLocalizationsTr extends AppLocalizations {
       locale: localeName,
       other:
           'Bu sohbetin son $count mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.',
-      one: 'Bu sohbetin son mesajı (sorun veya AI yanıtı) da bağlam olarak gönderilir. LifeOS bunu sunucusunda saklamaz.',
+      one:
+          'Bu sohbetin son mesajı (sorun veya AI yanıtı) da bağlam olarak gönderilir. LifeOS bunu sunucusunda saklamaz.',
     );
     return '$_temp0';
   }

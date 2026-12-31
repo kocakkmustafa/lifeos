@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14996,7 +14995,8 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other:
           'También se envían como contexto los últimos $count mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda',
-      one: 'También se envía como contexto el último mensaje de este chat (tu pregunta o la respuesta de la IA). LifeOS no lo guarda',
+      one:
+          'También se envía como contexto el último mensaje de este chat (tu pregunta o la respuesta de la IA). LifeOS no lo guarda',
     );
     return '$_temp0 en su servidor.';
   }
@@ -36220,7 +36220,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       locale: localeName,
       other:
           'También se envían como contexto los últimos $count mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda',
-      one: 'También se envía como contexto el último mensaje de este chat (tu pregunta o la respuesta de la IA). LifeOS no lo guarda',
+      one:
+          'También se envía como contexto el último mensaje de este chat (tu pregunta o la respuesta de la IA). LifeOS no lo guarda',
     );
     return '$_temp0 en su servidor.';
   }

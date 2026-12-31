@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14893,7 +14892,8 @@ class AppLocalizationsHi extends AppLocalizations {
       locale: localeName,
       other:
           'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।',
-      one: 'इस चैट का पिछला संदेश (आपका सवाल या AI का जवाब) भी संदर्भ के रूप में भेजा जाता है। LifeOS इसे अपने सर्वर पर नहीं रखता।',
+      one:
+          'इस चैट का पिछला संदेश (आपका सवाल या AI का जवाब) भी संदर्भ के रूप में भेजा जाता है। LifeOS इसे अपने सर्वर पर नहीं रखता।',
     );
     return '$_temp0';
   }
