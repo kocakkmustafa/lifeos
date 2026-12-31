@@ -20,6 +20,7 @@ import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
 import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
+import 'package:lifeos/domain/compute/quick_capture_told.dart';
 
 part 'quick_capture_day_words.dart';
 part 'quick_capture_past_weekday.dart';
@@ -1126,8 +1127,12 @@ CapturedEntry _judged(
   String? languageCode,
 }) {
   if (e.type == CaptureType.unknown) return e;
-  final claim = captureClaimOf(source, languageCode: languageCode);
   final money = e.type == CaptureType.expense || e.type == CaptureType.income;
+  // Only a whole text that tells it, see [captureTold].
+  final told = money ? captureTold : null;
+  final claim = told == CaptureTold.cameIn
+      ? CaptureClaim.made
+      : captureClaimOf(source, languageCode: languageCode);
   // Ruh hâli sözcükle de söylenir ("fena değil"): olumsuzluk orada anlamdır.
   final asksDay = money && openDay && claim == CaptureClaim.planned;
   if (e.type != CaptureType.mood &&
@@ -1151,7 +1156,10 @@ CapturedEntry _judged(
     sure = false;
   }
   if (money && _oneDecimalPounds.hasMatch(text)) sure = false;
-  if (money && !quickCaptureIncomeWords.hasMatch(source)) {
+  if (told != null) {
+    if (told == CaptureTold.open) sure = false;
+    if (told == CaptureTold.cameIn) type = CaptureType.income;
+  } else if (money && !quickCaptureIncomeWords.hasMatch(source)) {
     final meaning = captureMoneyMeaning(
       plain,
       incomeWord: _incomeWords.hasMatch(plain),

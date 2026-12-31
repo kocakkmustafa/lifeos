@@ -15,6 +15,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
+import 'package:lifeos/domain/compute/quick_capture_told.dart';
 
 const Symbol _key = #lifeos.captureReadWhole;
 
@@ -23,9 +24,17 @@ const Symbol _key = #lifeos.captureReadWhole;
 T captureReadWhole<T>(String text, T Function() read) =>
     Zone.current[_key] != null
     ? read()
-    : runZoned(read, zoneValues: {_key: _isShape(text)});
+    : runZoned(
+        read,
+        zoneValues: {_key: (shape: _isShape(text), told: captureToldOf(text))},
+      );
 
-bool get _on => Zone.current[_key] == true;
+({bool shape, CaptureTold? told})? get _decided =>
+    Zone.current[_key] as ({bool shape, CaptureTold? told})?;
+bool get _on => _decided?.shape ?? false;
+
+/// Who paid, when the whole text is one of the sentences that tell it.
+CaptureTold? get captureTold => _decided?.told;
 
 const _when =
     '(?:today|yesterday|tonight|last night|earlier today|'
