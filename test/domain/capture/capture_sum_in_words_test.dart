@@ -43,6 +43,10 @@ const Map<String, List<_Case>> _closed = {
     ('lunch - #', 'out', 'out'),
     ('today groceries - #', 'out', 'out'),
     ('salary - #', 'in', 'in'),
+    ('vet bill paid, #', 'out', 'out'),
+    ('haircut on Saturday cost me #', 'out', 'out'),
+    ('annual gym membership renewed for #', 'ask', 'sub'),
+    ('renewed my annual Netflix subscription for #', 'ask', 'sub'),
     ('# monthly', 'ask', 'sub'),
     ('Netflix # a month', 'ask', 'sub'),
     ('my Netflix subscription is # a month', 'ask', 'sub'),
@@ -56,6 +60,9 @@ const Map<String, List<_Case>> _closed = {
     ('dün su faturası için # ödedik', 'out', 'out'),
     ('market - #', 'out', 'out'),
     ('maaş - #', 'in', 'in'),
+    ('# elektrik faturası yatırdım', 'out', 'out'),
+    ('Spotify aylık # ödendi', 'ask', 'sub'),
+    ('ChatGPT aboneliği # çekildi', 'ask', 'sub'),
     ('aylık #', 'ask', 'sub'),
     ('Netflix aboneliğim aylık #', 'ask', 'sub'),
     ('Spotify üyeliğim yenilendi, #', 'ask', 'sub'),
@@ -186,7 +193,7 @@ void main() {
     }
     // A payment is no visit to come.
     final visit = amountsOfQuickEntry(
-      'haircut on saturday cost me thirty five euros',
+      'Tom says the haircut cost me thirty five euros on Wednesday',
       'en',
     );
     expect(visit.records, isEmpty);

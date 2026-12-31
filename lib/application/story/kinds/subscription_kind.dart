@@ -1041,6 +1041,19 @@ class SubscriptionKind
     ];
   }
 
+  /// Whether the story, its sums in words written in digits, gives a
+  /// subscription of [amount].
+  static bool inDigits(Money amount, StoryContext ctx) {
+    final digits = captureNamesSumInWords(ctx.input.text);
+    if (digits == null) return false;
+    final kind = SubscriptionKind();
+    final read = storyContextOf(ctx.input.withText(digits), ctx.now);
+    return read.parts
+        .where((p) => kind.routes.contains(p.route))
+        .expand((p) => kind._propose(p, read))
+        .any((p) => p.amount == amount);
+  }
+
   /// A closed sentence with its sum in words: what the same sentence gives in
   /// digits, with its places in the words of the person.
   List<Proposal> _proposeInDigits(

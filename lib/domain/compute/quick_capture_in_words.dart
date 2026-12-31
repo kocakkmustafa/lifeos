@@ -58,6 +58,9 @@ const _billEn =
 const _billTr =
     '(?:(?:elektrik|su|dogalgaz|internet|telefon|kredi karti) )?'
     'fatura(?:yi|mi|mizi|si|sini)?';
+// Without the sum a visit still to come.
+const _visit = '(?:haircut|physio|dentist|eye exam)';
+const _weekday = '(?:mon|tues|wednes|thurs|fri|satur|sun)day';
 const _paidTr = '(?:odedi[mk]|yatirdi[mk])';
 final _bills = [
   '(?:i |we )?${_done}paid $_billEn,? $_sum',
@@ -65,6 +68,10 @@ final _bills = [
   '$_billTr $_sum $_paidTr',
   '$_billTr $_paidTr $_sum',
   '$_billTr icin $_sum $_paidTr',
+  '$_sum $_billTr $_paidTr',
+  '(?:the |my |our )?(?:electric|gas|water|phone|internet|vet) bill '
+      'paid(?: today)?,? $_sum',
+  '(?:the |my )?$_visit(?: on $_weekday)? cost me $_sum(?: on $_weekday)?',
   // Money that came in.
   '(?:the|my|our) (?:client|customer|employer|company|studio|agency) '
       '(?:has )?${_done}paid (?:my|our) invoice $_sum',
@@ -83,7 +90,7 @@ const _dashed = '$_thing [-−] $_sum';
 
 const _service =
     '(?:netflix|spotify(?: premium)?|youtube(?: premium)?|icloud|disney(?: plus)?|'
-    '(?:amazon )?prime|hbo max|hulu|apple (?:music|tv)|chatgpt|'
+    '(?:amazon )?prime|hbo max|hulu|apple (?:music|tv)|chatgpt(?: plus)?|'
     'adobe|canva|notion|dropbox|duolingo|audible|playstation plus|'
     'xbox game pass|blutv|exxen|mubi|deezer|gym|spor salonu|gazete)';
 const _member = '(?:subscription|membership|plan)';
@@ -91,15 +98,21 @@ const _memberTr = '(?:abonelik|uyelik|(?:abonelig|uyelig)(?:i|im|imiz))';
 const _period =
     '(?:monthly|yearly|annually|weekly|(?:a|per|every) (?:month|year|week))';
 const _periodTr = '(?:aylik|yillik|haftalik|ayda|yilda|her (?:ay|yil|hafta))';
+const _yearly = '(?:annual |yearly |monthly )?';
+const _goesTr = '(?: (?:oldu|oduyorum|odendi|kesildi|cekildi))?';
 final _subscriptions = [
   '(?:my |our |the )?$_service(?: $_member)?(?: is)? $_sum $_period',
-  '(?:my |our |the )?$_service $_member (?:just )?renewed,?(?: for)? $_sum',
+  '(?:my |our |the )?$_yearly$_service $_member (?:just )?renewed,?(?: for)? '
+      '$_sum',
+  '(?:i |we )?(?:just )?renewed (?:my |our )?$_yearly$_service $_member'
+      '(?: for)? $_sum',
   '(?:i |we )?${_done}paid (?:for )?(?:my |our )?$_service(?: $_member)? '
       '$_sum $_period',
   '$_sum $_period(?: for (?:my |our )?$_service(?: $_member)?)?',
-  '$_service(?: $_memberTr)? $_periodTr $_sum(?: oldu| oduyorum)?',
-  '$_periodTr $_service(?: $_memberTr)? $_sum(?: oldu| oduyorum)?',
+  '$_service(?: $_memberTr)? $_periodTr $_sum$_goesTr',
+  '$_periodTr $_service(?: $_memberTr)? $_sum$_goesTr',
   '$_service $_memberTr (?:yenilendi|kesildi|cekildi),? $_sum',
+  '$_service $_memberTr $_sum (?:kesildi|cekildi)',
   '$_periodTr $_sum',
 ];
 
