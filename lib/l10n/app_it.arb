@@ -7655,6 +7655,7 @@
   "srcStatementAccountHint": "Usa sempre lo stesso nome per questo conto, così i suoi movimenti vengono riconosciuti in ogni file.",
   "srcStatementSignMinus": "Le uscite hanno il meno",
   "srcStatementSignPlus": "Le uscite hanno il più o nessun segno",
+  "srcStatementSignAllIn": "Nessuna uscita, sono tutte entrate",
   "srcStatementDayFirst": "Prima il giorno",
   "srcStatementMonthFirst": "Prima il mese",
   "srcStatementDecimal": "Come scrive i decimali questo file?",

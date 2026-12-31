@@ -20146,6 +20146,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get srcStatementSignPlus => 'Wydatki mają plus albo nie mają znaku';
 
   @override
+  String get srcStatementSignAllIn => 'Brak wydatków, same wpływy';
+
+  @override
   String get srcStatementDayFirst => 'Najpierw dzień';
 
   @override

@@ -7655,6 +7655,7 @@
   "srcStatementAccountHint": "इस खाते के लिए हर बार एक ही नाम रखें, ताकि इसके लेन-देन हर फ़ाइल में पहचाने जा सकें।",
   "srcStatementSignMinus": "जाने वाले पैसे पर माइनस है",
   "srcStatementSignPlus": "जाने वाले पैसे पर प्लस है या कोई चिह्न नहीं",
+  "srcStatementSignAllIn": "कोई पैसा बाहर नहीं गया, सारा पैसा आया है",
   "srcStatementDayFirst": "पहले दिन",
   "srcStatementMonthFirst": "पहले महीना",
   "srcStatementDecimal": "यह फ़ाइल दशमलव कैसे लिखती है?",

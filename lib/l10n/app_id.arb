@@ -7655,6 +7655,7 @@
   "srcStatementAccountHint": "Selalu gunakan nama yang sama untuk rekening ini, agar transaksinya dikenali di setiap file.",
   "srcStatementSignMinus": "Uang keluar memakai tanda minus",
   "srcStatementSignPlus": "Uang keluar memakai tanda plus atau tanpa tanda",
+  "srcStatementSignAllIn": "Tidak ada uang keluar, semuanya uang masuk",
   "srcStatementDayFirst": "Hari dulu",
   "srcStatementMonthFirst": "Bulan dulu",
   "srcStatementDecimal": "Bagaimana file ini menulis angka desimal?",

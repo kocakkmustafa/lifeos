@@ -19185,6 +19185,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get srcStatementSignPlus => '나간 돈에 플러스가 있거나 부호가 없음';
 
   @override
+  String get srcStatementSignAllIn => '나간 돈 없이 모두 들어온 돈';
+
+  @override
   String get srcStatementDayFirst => '일 먼저';
 
   @override

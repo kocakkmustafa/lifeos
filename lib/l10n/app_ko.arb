@@ -7655,6 +7655,7 @@
   "srcStatementAccountHint": "이 계좌에는 항상 같은 이름을 사용하세요. 그래야 모든 파일에서 거래를 알아볼 수 있어요.",
   "srcStatementSignMinus": "나간 돈에 마이너스가 있음",
   "srcStatementSignPlus": "나간 돈에 플러스가 있거나 부호가 없음",
+  "srcStatementSignAllIn": "나간 돈 없이 모두 들어온 돈",
   "srcStatementDayFirst": "일 먼저",
   "srcStatementMonthFirst": "월 먼저",
   "srcStatementDecimal": "이 파일은 소수를 어떻게 표시하나요?",

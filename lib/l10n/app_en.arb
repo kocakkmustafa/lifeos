@@ -10040,6 +10040,7 @@
   "srcStatementAccountHint": "Use the same name for this account every time, so that its movements are recognised in every file.",
   "srcStatementSignMinus": "Money out has a minus",
   "srcStatementSignPlus": "Money out has a plus or no sign",
+  "srcStatementSignAllIn": "No money out, all of it came in",
   "srcStatementDayFirst": "Day first",
   "srcStatementMonthFirst": "Month first",
   "srcStatementDecimal": "How does this file write decimals?",

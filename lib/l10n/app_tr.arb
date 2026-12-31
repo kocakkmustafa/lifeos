@@ -7523,6 +7523,7 @@
   "srcStatementAccountHint": "Bu hesap için her seferinde aynı adı kullan; böylece hareketleri her dosyada tanınır.",
   "srcStatementSignMinus": "Çıkan parada eksi var",
   "srcStatementSignPlus": "Çıkan parada artı var ya da işaret yok",
+  "srcStatementSignAllIn": "Çıkan para yok, hepsi gelen para",
   "srcStatementDayFirst": "Önce gün",
   "srcStatementMonthFirst": "Önce ay",
   "srcStatementDecimal": "Bu dosyada ondalıklar nasıl yazılıyor?",

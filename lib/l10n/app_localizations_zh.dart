@@ -18914,6 +18914,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcStatementSignPlus => '支出带加号或没有符号';
 
   @override
+  String get srcStatementSignAllIn => '没有支出，全部是收入';
+
+  @override
   String get srcStatementDayFirst => '日在前';
 
   @override
@@ -39084,6 +39087,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get srcStatementSignPlus => '支出带加号或没有符号';
+
+  @override
+  String get srcStatementSignAllIn => '没有支出，全部是收入';
 
   @override
   String get srcStatementDayFirst => '日在前';

@@ -7655,6 +7655,7 @@
   "srcStatementAccountHint": "Używaj zawsze tej samej nazwy dla tego konta, aby jego operacje były rozpoznawane w każdym pliku.",
   "srcStatementSignMinus": "Wydatki mają minus",
   "srcStatementSignPlus": "Wydatki mają plus albo nie mają znaku",
+  "srcStatementSignAllIn": "Brak wydatków, same wpływy",
   "srcStatementDayFirst": "Najpierw dzień",
   "srcStatementMonthFirst": "Najpierw miesiąc",
   "srcStatementDecimal": "Jak ten plik zapisuje ułamki dziesiętne?",
