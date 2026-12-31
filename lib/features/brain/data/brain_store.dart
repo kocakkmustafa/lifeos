@@ -209,6 +209,18 @@ final class BrainStore {
     );
   }
 
+  /// Removes the finance cells no owner was ever stamped on, with their edges
+  /// and vectors. For the erase of [ownerRef] when nobody else ever used the
+  /// phone; a cell whose id or data names an owner stays.
+  Future<int> purgeUnownedFinance(String ownerRef) => _purge(
+    ownerRef,
+    (cell) =>
+        BrainFinanceOwnership.isFinanceCell(cell) &&
+        !cell.data.containsKey(BrainFinanceOwnership.financeOwnerKey) &&
+        !cell.data.containsKey(BrainCellOwnership.ownerKey) &&
+        !BrainIdScope.looksScoped(cell.id),
+  );
+
   /// Is any stored cell stamped with an owner other than [ownerRef]?
   /// Unstamped legacy cells have no owner and do not count.
   Future<bool> hasOtherOwners(String ownerRef) async =>

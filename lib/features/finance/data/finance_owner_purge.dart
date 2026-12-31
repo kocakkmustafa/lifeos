@@ -48,56 +48,15 @@ final class FinanceOwnerPurge {
     }
     var deleted = 0;
     await _db.transaction(() async {
-      for (final table in financeRollbackTables) {
-        deleted += await _db.customUpdate(
-          'DELETE FROM "$table" WHERE owner_ref = ?',
-          variables: [Variable.withString(ownerRef)],
-          updateKind: UpdateKind.delete,
-        );
-      }
-      // LIFE-P0-03: onaylı aday kayıtlar (fatura/dekont tutarı, ham metin) da
-      // hesabın kişisel verisidir; aynı işlemde silinir ve doğrulanır.
-      deleted += await _db.customUpdate(
-        'DELETE FROM "capture_candidates" WHERE owner_ref = ?',
-        variables: [Variable.withString(ownerRef)],
-        updateKind: UpdateKind.delete,
-      );
-      final candidatesLeft = await _db
-          .customSelect(
-            'SELECT COUNT(*) AS n FROM "capture_candidates" WHERE owner_ref = ?',
-            variables: [Variable.withString(ownerRef)],
-          )
-          .getSingle();
-      if (candidatesLeft.read<int>('n') != 0) {
-        throw const FinanceOwnerPurgeIncomplete('capture_candidates');
-      }
-      // LIFE-UX-05d: onaylanmamış taslaklar (ham metin, tutar) de aynı
-      // hesabın kişisel verisidir; aynı işlemde silinir ve doğrulanır.
-      deleted += await _db.customUpdate(
-        'DELETE FROM "pending_capture_drafts" WHERE owner_ref = ?',
-        variables: [Variable.withString(ownerRef)],
-        updateKind: UpdateKind.delete,
-      );
-      final draftsLeft = await _db
-          .customSelect(
-            'SELECT COUNT(*) AS n FROM "pending_capture_drafts" '
-            'WHERE owner_ref = ?',
-            variables: [Variable.withString(ownerRef)],
-          )
-          .getSingle();
-      if (draftsLeft.read<int>('n') != 0) {
-        throw const FinanceOwnerPurgeIncomplete('pending_capture_drafts');
-      }
-      for (final table in financeRollbackTables) {
-        final left = await _db
-            .customSelect(
-              'SELECT COUNT(*) AS n FROM "$table" WHERE owner_ref = ?',
-              variables: [Variable.withString(ownerRef)],
-            )
-            .getSingle();
-        if (left.read<int>('n') != 0) {
-          throw FinanceOwnerPurgeIncomplete(table);
-        }
+      for (final table in [
+        ...financeRollbackTables,
+        // LIFE-P0-03: onaylı aday kayıtlar (fatura/dekont tutarı, ham metin) da
+        // hesabın kişisel verisidir; aynı işlemde silinir ve doğrulanır.
+        'capture_candidates',
+        // LIFE-UX-05d: onaylanmamış taslaklar (ham metin, tutar) de öyle.
+        'pending_capture_drafts',
+      ]) {
+        deleted += await _deleteRows(table, ownerRef);
       }
     });
     for (final name in _rowBoxes) {
@@ -126,6 +85,60 @@ final class FinanceOwnerPurge {
         throw FinanceOwnerPurgeIncomplete(name);
       }
     }
+    return deleted;
+  }
+
+  /// Deletes the money records that carry no owner (written before the owner
+  /// was noted), in the finance tables and boxes. Records of any named owner
+  /// stay, and so does one whose owner cannot be told. Only the caller knows
+  /// that nobody but the guest ever used this phone; without that proof it
+  /// must not ask. Safe to repeat. Told sentences always name an owner and are
+  /// not looked at.
+  Future<int> purgeUnowned() async {
+    var deleted = 0;
+    await _db.transaction(() async {
+      for (final table in financeRollbackTables) {
+        deleted += await _deleteRows(table, FinanceOwnerRefs.unclaimed);
+      }
+    });
+    for (final name in [..._rowBoxes, ..._keyedBoxes]) {
+      if (!await _exists(name)) continue;
+      final box = name == financePrefsBoxName
+          ? await _openDynamic(name)
+          : await _openMap(name);
+      bool unowned(dynamic key) =>
+          !'$key'.startsWith('o:') &&
+          switch (box.get(key)) {
+            final Map<dynamic, dynamic> row => const {
+              null,
+              FinanceOwnerRefs.unclaimed,
+            }.contains(row[FinanceOwnerEnvelope.key]),
+            _ => true,
+          };
+      deleted += await _deleteAndCompact(
+        box,
+        box.keys.where(unowned).toList(),
+        name,
+      );
+      if (box.keys.any(unowned)) throw FinanceOwnerPurgeIncomplete(name);
+    }
+    return deleted;
+  }
+
+  /// Deletes the rows of [ownerRef] and reads back that none is left.
+  Future<int> _deleteRows(String table, String ownerRef) async {
+    final deleted = await _db.customUpdate(
+      'DELETE FROM "$table" WHERE owner_ref = ?',
+      variables: [Variable.withString(ownerRef)],
+      updateKind: UpdateKind.delete,
+    );
+    final left = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS n FROM "$table" WHERE owner_ref = ?',
+          variables: [Variable.withString(ownerRef)],
+        )
+        .getSingle();
+    if (left.read<int>('n') != 0) throw FinanceOwnerPurgeIncomplete(table);
     return deleted;
   }
 

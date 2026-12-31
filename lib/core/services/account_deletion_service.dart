@@ -28,7 +28,9 @@ import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
+import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
@@ -625,6 +627,43 @@ class AccountDeletionService {
     return others;
   }
 
+  /// Did only the guest ever use this phone? Asked once nobody else was found
+  /// to have records here ([_othersHaveData]): an account that is known here
+  /// but left no record may be the one old records without an owner are of.
+  /// What cannot be read counts as "no".
+  bool _onlyGuestEver() {
+    try {
+      final meta = HiveService.readAppMeta(orThrow: true);
+      final consent = _container.read(consentStoreProvider);
+      return meta != null &&
+          LegacyScopeClaim.decide(
+                meta: meta,
+                currentScope: ScopeService.guestScope,
+                metaKey: GuestDataClaim.brainLegacyMetaKey,
+                tokenOf: FinanceOwnerRefs.forScope,
+              ).claimant ==
+              FinanceOwnerRefs.guest &&
+          !consent.hasUnreadableRecords &&
+          (consent.knownAccounts()?.isEmpty ?? false);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// L2-225: money records that carry no owner go with the guest when nobody
+  /// else ever used the phone; otherwise they stay.
+  Future<int> _eraseUnownedMoney() async {
+    if (!_onlyGuestEver()) return 0;
+    final db = _container.read(appDatabaseProvider);
+    final rows = await FinanceOwnerPurge(db).purgeUnowned();
+    // Once more: the profile such a record hangs on had stayed for it.
+    final own = await OwnedRows.deleteOf(db, ScopeService.guestScope);
+    final cells = await _container
+        .read(brainStoreProvider)
+        .purgeUnownedFinance(FinanceOwnerRefs.guest);
+    return rows + own + cells;
+  }
+
   /// L2-225: what the guest leaves in places that name no owner: gratitude
   /// lines, personal choices, the rest of the undo history, and that the first
   /// setup was done. The app then begins as on its first start. The age
@@ -793,7 +832,10 @@ class AccountDeletionService {
       documentsDir,
       sharedPhone: sharedPhone,
     );
-    if (userId == null && !others) await _eraseGuestTraces();
+    if (userId == null && !others) {
+      removed += await _eraseUnownedMoney();
+      await _eraseGuestTraces();
+    }
     final failed = await _dropStaleRollbackPoint(documentsDir);
     return (removed: removed, rollbackPointFailed: failed);
   });
