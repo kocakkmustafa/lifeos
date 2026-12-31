@@ -105,4 +105,28 @@ void main() {
       );
     }
   });
+
+  test('a mark on an e or o takes nothing away, the last letter too', () {
+    const markers = {'glucose': LabMarkerInfo('glucose', 'Glucose', 'mg/dL')};
+    final r = parseLocalHealth('glucose\u0302 95', markers: markers);
+    expect(r.labs.single.markerId, 'glucose');
+    expect(r.labs.single.part, 'glucose\u0302 95');
+    expect(
+      MemoryQuestionParser.normalize('coffee\u0302 to\u0302day'),
+      'coffee today',
+    );
+    expect(routineMetricKind('Coffee\u0302', const {}), 'caffeine');
+    final items = proposeStory(
+      StoryInput(
+        inputId: 'in1',
+        text: '30 minutes gym coffee\u0302',
+        ownerRef: 'acct:a',
+        writtenAt: now,
+        appLanguage: 'en',
+      ),
+      [WorkoutKind()],
+      now: now,
+    );
+    expect(items, isEmpty);
+  });
 }

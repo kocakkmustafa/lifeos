@@ -48,11 +48,9 @@ String withoutCircumflex(String s) => circumflexFree(s).text;
 /// [s] as it is spelled: a letter with the separate mark written as the
 /// joined one, case (İ and I as i) and extra spaces aside. The circumflex and
 /// the dotless ı stay.
-String spelledKey(String s) => joinedCircumflex(s).text
-    .replaceAll('İ', 'i')
-    .toLowerCase()
-    .trim()
-    .replaceAll(RegExp(r'\s+'), ' ');
+String spelledKey(String s) => joinedCircumflex(
+  s,
+).replaceAll('İ', 'i').toLowerCase().trim().replaceAll(RegExp(r'\s+'), ' ');
 
 /// How near [written] is to the spelling of [name], for two texts that
 /// compare equal: 0 as spelled, 1 with the same circumflexes but another
@@ -60,7 +58,7 @@ String spelledKey(String s) => joinedCircumflex(s).text
 /// i, so "IŞIL" is as near to "Işıl" as to "İşil".
 int spellingRank(String written, String name) {
   String open(String s) =>
-      spelledKey(joinedCircumflex(s).text.replaceAll('I', _capitalI));
+      spelledKey(joinedCircumflex(s).replaceAll('I', _capitalI));
   final a = open(written), b = open(name);
   if (a.length != b.length) return 2;
   var rank = 0;

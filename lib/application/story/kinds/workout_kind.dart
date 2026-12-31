@@ -586,7 +586,7 @@ class WorkoutKind implements StoryKind, KindDuplicates, KindLeads {
       for (final s in splitCaptureSegments(part.text, englishAnd: true))
         // "45 dakika koştum sonra 2 bardak su içtim": the water is no reason
         // to drop a run told with its own time.
-        if (_notMine.hasMatch(joinedCircumflex(s).text))
+        if (_notMine.hasMatch(withoutCircumflexMark(s)))
           for (final c in s.split(_thenWord)) (c, true)
         else
           (s, false),
@@ -595,7 +595,7 @@ class WorkoutKind implements StoryKind, KindDuplicates, KindLeads {
       if (at >= 0) from = at + seg.length;
       // Money, a watched game and the words of another measure (steps,
       // water, sleep, coffee, mood) stay with their own kinds.
-      final read = joinedCircumflex(seg).text;
+      final read = withoutCircumflexMark(seg);
       if (_money.hasMatch(seg) || _notMine.hasMatch(read)) continue;
       final found = _workoutsIn(seg, durationFirst: part.language == 'tr');
       if (found.isEmpty) continue;

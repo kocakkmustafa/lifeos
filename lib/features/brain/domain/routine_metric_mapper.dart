@@ -86,7 +86,7 @@ String? _canonicalKindFromName(String name) {
 
 /// Türkçe-fold + küçült: aksanları sadeleştirir (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u).
 String _fold(String s) {
-  final lower = joinedCircumflex(s).text.toLowerCase();
+  final lower = withoutCircumflexMark(s).toLowerCase();
   const map = {
     'ç': 'c', 'ğ': 'g', 'ı': 'i', 'i̇': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u',
     'â': 'a', 'î': 'i', 'û': 'u',

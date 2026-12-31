@@ -88,7 +88,7 @@ const _kLongFreeText = 60;
 
 CandidateKind? _ambiguousKind(String raw) {
   if (_sleep.hasMatch(raw)) return CandidateKind.sleep;
-  if (_mood.hasMatch(joinedCircumflex(raw).text)) return CandidateKind.mood;
+  if (_mood.hasMatch(withoutCircumflexMark(raw))) return CandidateKind.mood;
   if (_income.hasMatch(raw)) return CandidateKind.income;
   if (_expense.hasMatch(raw)) return CandidateKind.expense;
   if (_water.hasMatch(raw)) return CandidateKind.water;

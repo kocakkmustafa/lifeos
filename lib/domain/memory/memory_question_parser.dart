@@ -68,7 +68,7 @@ class MemoryQuestionParser {
   /// Büyük/küçük harf ve Türkçe harf güvenli normalleştirme.
   static String normalize(String input) {
     final b = StringBuffer();
-    for (final rune in joinedCircumflex(input).text.runes) {
+    for (final rune in withoutCircumflexMark(input).runes) {
       final ch = String.fromCharCode(rune);
       final mapped = switch (ch) {
         'İ' || 'I' || 'ı' || 'î' || 'Î' => 'i',

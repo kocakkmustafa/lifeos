@@ -234,12 +234,17 @@ LocalHealthParse parseLocalHealth(
   String text, {
   required Map<String, LabMarkerInfo> markers,
 }) {
-  // A letter with the separate mark is one letter: words are read on [joined]
-  // and cut out of [text] by their places.
-  final joined = joinedCircumflex(text);
-  final f = foldTr(joined.text);
-  String typed(int a, int b) => joined.text.length == f.length
-      ? text.substring(joined.at[a], joined.at[b])
+  // Words are read without the separate circumflex mark and cut out of [text]
+  // by their places.
+  final places = [
+    for (var i = 0; i < text.length; i++)
+      if (text[i] != circumflexMark) i,
+    text.length,
+  ];
+  final plain = withoutCircumflexMark(text);
+  final f = foldTr(plain);
+  String typed(int a, int b) => plain.length == f.length
+      ? text.substring(places[a], places[b])
       : f.substring(a, b);
   // İlaç fiili ya da başkasının tahlili: aday/soru üretilmez; metin eskisi
   // gibi (08a yolu → bekleyen not) ilerler.

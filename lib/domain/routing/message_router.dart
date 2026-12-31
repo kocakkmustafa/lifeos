@@ -19,7 +19,6 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureDayOf, splitCaptureSegments;
 import 'package:lifeos/domain/routing/route_language.dart';
 import 'package:lifeos/domain/routing/route_rules.dart';
-import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 export 'package:lifeos/domain/routing/route_language.dart'
     show routeBaseLanguage, routeLanguageOf;
@@ -330,15 +329,15 @@ _Joint _joint(RegExpMatch m) =>
     (start: m.start, end: m.end, pattern: m.pattern);
 
 /// The joining words of [lang] in [part]. Latin words are found in the folded
-/// part, where a separate circumflex mark is no character, so their places are
-/// carried back to [part].
+/// part, which has another length than [part], so their places are carried
+/// back to [part].
 Iterable<_Joint> _wordJoints(String part, String lang) {
   final words = _words(_joints[lang] ?? _joints['en']!);
   if (!routeLatinLanguage(lang)) return words.allMatches(part).map(_joint);
-  final joined = joinedCircumflex(part);
+  final folded = routeFoldWithPlaces(part);
   return [
-    for (final m in words.allMatches(routeFold(joined.text)))
-      (start: joined.at[m.start], end: joined.at[m.end], pattern: m.pattern),
+    for (final m in words.allMatches(folded.text))
+      (start: folded.at[m.start], end: folded.at[m.end], pattern: m.pattern),
   ];
 }
 

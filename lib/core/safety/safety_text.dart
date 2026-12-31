@@ -5,11 +5,9 @@ library;
 import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 String normalizeSafetyText(String s) {
-  final lowered = joinedCircumflex(s).text
-      .replaceAll('İ', 'i')
-      .replaceAll('I', 'i')
-      .toLowerCase()
-      .replaceAll('̇', '');
+  final lowered = withoutCircumflexMark(
+    s,
+  ).replaceAll('İ', 'i').replaceAll('I', 'i').toLowerCase().replaceAll('̇', '');
   const map = {
     'ı': 'i',
     'ş': 's',

@@ -118,14 +118,33 @@ final _wordSets = {
 
 /// Folds Latin letters to plain ASCII-like form, lowercase. Turkish dotted and
 /// dotless i both become "i".
-String routeFold(String s) {
+String routeFold(String s) => routeFoldWithPlaces(s).text;
+
+/// [routeFold] of [s], and for each place of the result (and its end) the
+/// place in [s]. The result is longer than [s] (ß, œ) or shorter (the separate
+/// circumflex mark): a place found in it is used on [s] through [at] only.
+({String text, List<int> at}) routeFoldWithPlaces(String s) {
   final b = StringBuffer();
-  final joined = joinedCircumflex(s).text;
-  for (final r in joined.replaceAll('İ', 'i').replaceAll('I', 'ı').runes) {
-    final c = String.fromCharCode(r).toLowerCase();
-    b.write(_fold[c] ?? c);
+  final at = <int>[];
+  var i = 0;
+  for (final r in s.runes) {
+    final typed = String.fromCharCode(r);
+    if (typed != circumflexMark) {
+      final c = switch (typed) {
+        'İ' => 'i',
+        'I' => 'ı',
+        _ => typed,
+      }.toLowerCase();
+      final out = c == '’' ? "'" : _fold[c] ?? c;
+      for (var k = 0; k < out.length; k++) {
+        at.add(i);
+      }
+      b.write(out);
+    }
+    i += typed.length;
   }
-  return b.toString().replaceAll('’', "'");
+  at.add(s.length);
+  return (text: b.toString(), at: at);
 }
 
 const _fold = <String, String>{
@@ -184,7 +203,7 @@ String? routeLanguageEvidence(String part, {String? appLanguage}) {
   }
   if (_arabic.hasMatch(part)) return 'ar';
   if (_devanagari.hasMatch(part)) return 'hi';
-  final lower = joinedCircumflex(part).text.replaceAll('İ', 'i').toLowerCase();
+  final lower = joinedCircumflex(part).replaceAll('İ', 'i').toLowerCase();
   final score = <String, int>{};
   for (final MapEntry(:key, :value) in _strongLetters.entries) {
     for (final ch in value.split('')) {
