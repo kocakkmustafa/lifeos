@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/own_marks.dart';
 
@@ -66,7 +67,19 @@ class MentorPersonaService {
     return MentorPersonaPrompt.fromId(raw is String ? raw : null);
   }
 
+  /// An erase waits until a choice that has begun is written whole, then
+  /// takes it like any other. While one runs, no choice begins
+  /// ([BackupOperationCancelled]).
   static Future<void> setPersona(MentorPersona persona) async {
+    final running = BackupLifecycle.begin();
+    try {
+      await _choose(persona);
+    } finally {
+      running.close();
+    }
+  }
+
+  static Future<void> _choose(MentorPersona persona) async {
     final scope = ScopeService.currentScope();
     final mark = OwnMarks.digest(_key, persona.id);
     // The same manner once more: one's own choice too when somebody else is
@@ -87,12 +100,7 @@ class MentorPersonaService {
   static Future<void> forget(String scope) async {
     final mark = (await OwnMarks.forErase(scope))[_key];
     final now = HiveService.readSecureSetting(_key);
-    if (mark == null ||
-        now is! String ||
-        !OwnMarks.names(mark, OwnMarks.digest(_key, now)) ||
-        OwnMarks.othersHave(scope, _key, mark)) {
-      return;
-    }
+    if (now is! String || !OwnMarks.onlyOwn(scope, _key, now, mark)) return;
     await HiveService.deleteSecureSetting(_key);
     if (HiveService.readSecureSetting(_key) != null) {
       throw StateError('Private settings erasure readback failed');
@@ -111,7 +119,11 @@ class MentorPersonaNotifier extends StateNotifier<MentorPersona> {
   MentorPersonaNotifier() : super(MentorPersonaService.currentSync());
 
   Future<void> select(MentorPersona persona) async {
-    await MentorPersonaService.setPersona(persona);
+    try {
+      await MentorPersonaService.setPersona(persona);
+    } on BackupOperationCancelled {
+      return; // an erase runs: the choice was not made
+    }
     if (!mounted) return;
     state = persona;
   }
