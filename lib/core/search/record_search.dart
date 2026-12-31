@@ -111,6 +111,28 @@ Future<List<SearchHit>> searchRecords(
           );
         }
       }
+      // A verb of consuming names no thing: only where nothing answered, the
+      // other words alone. It may be a part of a name ("energy drink").
+      if (near.isEmpty) {
+        if (termsBesideIntake(terms, speaks, money: money)
+            case final List<String> things) {
+          near = await ask(words, terms: things, money: money);
+        }
+      }
+      // A phrase that asks a price, only where nothing answered: the payments.
+      if (near.isEmpty) {
+        final priced = priceTerms(words.text, speaks);
+        if (priced.isNotEmpty) {
+          near = [
+            for (final hit in await ask(
+              words,
+              terms: priced,
+              money: MoneyAsked.yes,
+            ))
+              if (hit.kind != kKindMeasurement) hit,
+          ];
+        }
+      }
       if (!meaning || !index.hasMeaning) return near;
       // The forms of the words first, then what is close in meaning.
       final refs = {for (final hit in near) hit.ref};
