@@ -175,3 +175,9 @@ CaptureTold? captureToldOf(String text) {
       ? CaptureTold.open
       : null;
 }
+
+final _anySum = RegExp(_sum, unicode: true);
+
+/// [text] names one sum of money.
+bool captureOneSum(String text) =>
+    _anySum.allMatches(captureFold(readSpelledNumbers(text).text)).length == 1;

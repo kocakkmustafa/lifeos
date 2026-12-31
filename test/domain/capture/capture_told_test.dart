@@ -2,6 +2,7 @@
 // although they can be read both ways, and clear income that was asked.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/compute/quick_capture_clear.dart';
+import 'package:lifeos/domain/compute/quick_capture_others_pay.dart';
 
 import '../../support/amount_measurement.dart';
 
@@ -167,11 +168,31 @@ void main() {
     };
     const joins = [', ', '. ', '; ', '\n', ' '];
 
+    // Beside these sentences only one rule may still speak: somebody else paid
+    // a rent or an invoice (capture_others_pay_test.dart). It takes the word
+    // "sure" from an expense and does nothing else.
     void same(String text, String lang) {
       for (final MapEntry(key: name, value: read) in _readers.entries) {
+        final got = read(text, lang);
+        final before = captureReadWhole('', () => read(text, lang));
+        if (_told(got) == _told(before)) continue;
+        final left = [...before.records];
+        for (final r in got.records) {
+          expect(left.remove(r), isTrue, reason: '$name, new: $text');
+        }
         expect(
-          _told(read(text, lang)),
-          _untold(read, text, lang),
+          captureOthersPay(text) || captureOthersPayAcross(text),
+          isTrue,
+          reason: '$name: $text',
+        );
+        expect(
+          left.where((r) => !r.startsWith('expense')),
+          isEmpty,
+          reason: '$name: $text',
+        );
+        expect(
+          got.asked.length,
+          before.asked.length + left.length,
           reason: '$name: $text',
         );
       }

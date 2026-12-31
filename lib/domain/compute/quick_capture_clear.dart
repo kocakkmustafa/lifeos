@@ -11,6 +11,7 @@ library;
 
 import 'dart:async' show Zone, runZoned;
 
+import 'package:lifeos/domain/compute/quick_capture_others_pay.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
@@ -26,15 +27,28 @@ T captureReadWhole<T>(String text, T Function() read) =>
     ? read()
     : runZoned(
         read,
-        zoneValues: {_key: (shape: _isShape(text), told: captureToldOf(text))},
+        zoneValues: {
+          _key: (
+            shape: _isShape(text),
+            told: captureToldOf(text),
+            read: text.trim().isNotEmpty,
+            across: captureOthersPayAcross(text) && captureOneSum(text),
+          ),
+        },
       );
 
-({bool shape, CaptureTold? told})? get _decided =>
-    Zone.current[_key] as ({bool shape, CaptureTold? told})?;
+typedef _Decided = ({bool shape, CaptureTold? told, bool read, bool across});
+_Decided? get _decided => Zone.current[_key] as _Decided?;
 bool get _on => _decided?.shape ?? false;
 
 /// Who paid, when the whole text is one of the sentences that tell it.
 CaptureTold? get captureTold => _decided?.told;
+
+/// Somebody else paid what [part] of the text says: no sure expense.
+bool captureSomeoneElsePaid(String part) =>
+    _decided != null &&
+    _decided!.read &&
+    (_decided!.across || captureOthersPay(part));
 
 const _when =
     '(?:today|yesterday|tonight|last night|earlier today|'

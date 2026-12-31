@@ -1171,6 +1171,9 @@ CapturedEntry _judged(
     if (meaning == MoneyMeaning.ask) sure = false;
     if (meaning == MoneyMeaning.income) type = CaptureType.income;
   }
+  if (sure && type == CaptureType.expense && captureSomeoneElsePaid(plain)) {
+    sure = false;
+  }
   if (type == CaptureType.caffeine && sure) sure = _caffeineSure(plain);
   if (type == CaptureType.sleep && sure) sure = _sleepSure(plain);
   if (type == CaptureType.steps && sure) {
