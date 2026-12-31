@@ -174,28 +174,29 @@ void main() {
       isFalse,
     );
 
-    final kotlin = File(
-      'android/app/src/main/kotlin/com/mustafakaankocak/lifeos/MainActivity.kt',
-    ).readAsStringSync();
-    expect(kotlin, contains('TextRecognizerOptions.DEFAULT_OPTIONS'));
+    // Android: the receipt goes the way of a picked photo, to the reader in
+    // the process without network (test/platform/android_image_text_test.dart).
+    const kt = 'android/app/src/main/kotlin/com/mustafakaankocak/lifeos';
+    final activity = File('$kt/MainActivity.kt').readAsStringSync();
+    expect(activity, contains('ImageTextBridge.receipt(applicationContext'));
+    final native = File('$kt/ImageTextBridge.kt').readAsStringSync();
+    expect(native, contains('"lifeos.receipt.ocr", "readLines"'));
     expect(
       RegExp(
         r'HttpURLConnection|OkHttp|writeBytes|outputStream|MediaStore',
-      ).hasMatch(kotlin),
+      ).hasMatch(activity + native),
       isFalse,
     );
 
-    // Android: paketli model (indirilen play-services sürümü değil).
+    // The open-source reader, one pinned version; Google's reader is gone.
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();
-    expect(gradle, contains('com.google.mlkit:text-recognition:'));
-    expect(gradle, isNot(contains('play-services-mlkit-text-recognition')));
-    // 16 KiB kapısı: yalnız 32 bit OCR kopyası çıkarılır, 64 bit kalır;
-    // köprü eksik kütüphaneyi (Error) yakalayıp "kullanılamıyor" döner.
     expect(
       gradle,
-      contains('"lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so"'),
+      contains('"cz.adaptech.tesseract4android:tesseract4android:4.9.0"'),
     );
-    expect(gradle, isNot(contains('arm64-v8a/libmlkit_google_ocr_pipeline')));
-    expect(kotlin, contains('catch (e: Throwable)'));
+    expect(gradle, isNot(contains('mlkit')));
+    // 16 KiB: only the 32-bit ARM copy is left out, 64 bit stays.
+    expect(gradle, contains('"lib/armeabi-v7a/libtesseract.so"'));
+    expect(gradle, isNot(contains('arm64-v8a/lib')));
   });
 }

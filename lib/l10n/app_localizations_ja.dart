@@ -19104,6 +19104,52 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => '銀行またはカードの明細';
+
+  @override
+  String get srcStatementAccount => '口座名';
+
+  @override
+  String get srcStatementAccountHint =>
+      'この口座には毎回同じ名前を使ってください。どのファイルでも同じ取引だとわかります。';
+
+  @override
+  String get srcStatementSignMinus => '出金にマイナスが付いている';
+
+  @override
+  String get srcStatementSignPlus => '出金にプラスが付いている、または記号がない';
+
+  @override
+  String get srcStatementDayFirst => '日が先';
+
+  @override
+  String get srcStatementMonthFirst => '月が先';
+
+  @override
+  String get srcStatementDecimal => 'このファイルの小数の書き方はどちらですか？';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return '入金：$income · 出金：$expense';
+  }
+
+  @override
+  String get srcStatementCheck => '保存する前に金額と符号を確認してください。';
+
+  @override
+  String get srcStatementMaybe =>
+      'すでに記録にあるかもしれません。保存済みのものはそのまま残ります。別の取引の場合だけ「両方残す」を選んでください。';
+
+  @override
+  String get srcImportReasonCurrency => 'お金のプロフィールと違う通貨';
+
+  @override
+  String get srcImportReasonTransfer => '自分の口座間の移動';
+
+  @override
+  String get srcMonarchNote => '自分の口座間の移動は、Monarch の英語のカテゴリ名が付いている場合に除外されます。';
+
+  @override
   String get affordTitle => 'これを買う余裕はある？';
 
   @override

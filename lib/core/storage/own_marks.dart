@@ -58,6 +58,15 @@ abstract final class OwnMarks {
     );
   }
 
+  /// May an erase of [scope], whose mark there is [mark], take the [value]
+  /// that stands at [place] now? Only when [scope] put exactly that there and
+  /// nobody else did too. A mark can name two values: asked is always the one
+  /// that stands there.
+  static bool onlyOwn(String scope, String place, String value, String? mark) {
+    final now = digest(place, value);
+    return names(mark, now) && !othersHave(scope, place, now);
+  }
+
   static Future<void> _tail = Future.value();
 
   /// Sets ([value]) or takes away (null) marks of [scope]. Never throws: a

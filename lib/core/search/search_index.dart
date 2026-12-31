@@ -12,12 +12,14 @@ import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/core/search/search_money.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
 
 /// What a search asks for; the owner and the areas come from the caller's
 /// state, never from the request.
@@ -34,6 +36,7 @@ class SearchQuery {
     this.ref,
     this.meaning = false,
     this.terms = const [],
+    this.money = MoneyAsked.no,
   });
 
   final String text;
@@ -65,6 +68,14 @@ class SearchQuery {
   /// documents that hold most of it are the hits, each marked
   /// [SearchHit.near], and [text], [mode] and [meaning] are not used.
   final List<String> terms;
+
+  /// Whether [terms] are asked about money (`moneyAsked`). For a sum: no
+  /// measurement is a hit, but an item of the medicine stock when nothing
+  /// else is. Perhaps: what holds the words comes, measurements first, and
+  /// what was measured under them when nothing does. With a verb of spending
+  /// what holds the words comes, but no measurement of the thing that a sum
+  /// was asked for ([spentOn]).
+  final MoneyAsked money;
 
   bool get _filtersAfter => areas != 0 || entity != null;
 }
@@ -150,6 +161,22 @@ final class SearchIndexFailure implements Exception {
   @override
   String toString() => 'SearchIndexFailure';
 }
+
+/// Ref prefixes of the older training lists (workouts and cardio), whose
+/// records carry no metric.
+const List<String> kOldTrainingRefPrefixes = ['box:workouts:', 'box:cardio:'];
+
+/// Ref prefix of an item of the medicine stock: a thing that is bought,
+/// though it is kept as a measurement.
+const String kBoughtRefPrefix = 'stock:';
+
+/// The metrics of a training and of the weight.
+const Set<String> _trainedOrWeighed = {
+  'workout',
+  'workout_minutes',
+  'cardio_minutes',
+  'weight',
+};
 
 /// Reads one owner's records and a stamp that changes when they change.
 abstract interface class SearchRecordSource {
@@ -732,13 +759,28 @@ class SearchIndex implements PrivateDataResource {
     SearchLanguage? speaks,
   ) {
     final refs = _allowed(db, query, owner, mask);
-    final allowed = {
-      for (final r in db.select('SELECT id, ref, day FROM search_docs'))
-        if (refs.contains(r['ref'])) r['id'] as int: r['day'] as int,
-    };
-    final measured = {
-      for (final term in query.terms)
-        if (speaks?.measuresOf(term) case final metrics?
+    final sure = query.money == MoneyAsked.yes;
+    final allowed = <int, int>{};
+    final stock = <int, int>{};
+    final measurements = <int>{};
+    final stocked = <int>{};
+    for (final r in db.select('SELECT id, ref, kind, day FROM search_docs')) {
+      final ref = r['ref'] as String;
+      if (!refs.contains(ref)) continue;
+      final id = r['id'] as int;
+      final measurement = r['kind'] == kKindMeasurement;
+      if (measurement) measurements.add(id);
+      if (measurement && ref.startsWith(kBoughtRefPrefix)) stocked.add(id);
+      if (sure && measurement && !ref.startsWith(kBoughtRefPrefix)) continue;
+      (sure && measurement ? stock : allowed)[id] = r['day'] as int;
+    }
+    // Per term the records of what it measures, as far as [counts] it.
+    Map<String, Set<int>> measuredBy(
+      List<String> terms,
+      bool Function(String metric) counts,
+    ) => {
+      for (final term in terms)
+        if ([...?speaks?.measuresOf(term).where(counts)] case final metrics
             when metrics.isNotEmpty)
           term: {
             for (final metric in metrics)
@@ -753,17 +795,105 @@ class SearchIndex implements PrivateDataResource {
     final limit = query.limit <= 0
         ? kSearchDefaultLimit
         : (query.limit > kSearchMaxLimit ? kSearchMaxLimit : query.limit);
+    List<int> among(
+      Map<int, int> documents, {
+      bool Function(String metric)? counts,
+    }) => nearDocuments(
+      db,
+      query.terms,
+      documents,
+      measured: measuredBy(query.terms, counts ?? (_) => true),
+      forms: query.money == MoneyAsked.no || query.money == MoneyAsked.other
+          ? null
+          : speaks?.formsOf,
+    );
+    bool spent(String metric) => metric == kSpentMeasure;
+    List<int> measuredFirst(List<int> all) => [
+      ...all.where(measurements.contains),
+      ...all.where((id) => !measurements.contains(id)),
+    ];
+    final List<int> found;
+    switch (query.money) {
+      case MoneyAsked.no:
+        found = among(allowed);
+      case MoneyAsked.other:
+        // "How many hours of gym": the trainings, not the fee.
+        final all = among(allowed);
+        final measures = all.where(measurements.contains).toList();
+        final only = query.terms.every(
+          (t) => speaks?.measuresOf(t).any((m) => !spent(m)) ?? false,
+        );
+        found = only && measures.isNotEmpty ? measures : all;
+      case MoneyAsked.yes:
+        final paid = among(allowed, counts: spent);
+        found = paid.isEmpty ? among(stock, counts: spent) : paid;
+      case MoneyAsked.maybe:
+        // "How much was the gym": what is called so, its price too, before
+        // every training.
+        final called = among(
+          allowed,
+          counts: (metric) => !_trainedOrWeighed.contains(metric),
+        );
+        final all = called.isEmpty ? among(allowed) : called;
+        found = measuredFirst(all);
+      case MoneyAsked.paid:
+        // "When did I buy the medicine": the payments, then the medicine.
+        final all = among(
+          allowed,
+          counts: (metric) => !_trainedOrWeighed.contains(metric),
+        );
+        found = [
+          ...all.where((id) => !measurements.contains(id)),
+          ...all.where(measurements.contains),
+        ];
+      case MoneyAsked.spent || MoneyAsked.howMuchSpent:
+        // What is called so always comes ("when did I use up the medicine"),
+        // but where a sum is asked: no measurement of the very thing that
+        // the money went to.
+        final all = among(
+          allowed,
+          counts: (metric) => !_trainedOrWeighed.contains(metric),
+        );
+        final things = speaks == null
+            ? const <int>{}
+            : {
+                for (final (:word, :ending) in spentOn(query.text, speaks))
+                  ...documentsOf(
+                    db,
+                    word,
+                    allowed,
+                    measured: measuredBy([word], (_) => true),
+                    forms: speaks.formsOf,
+                  ).difference(ending ? holding(db, word) : const {}),
+              };
+        final kept = [
+          for (final id in all)
+            if (query.money == MoneyAsked.spent ||
+                !measurements.contains(id) ||
+                !things.contains(id))
+              id,
+        ];
+        final bought = [
+          for (final id in all)
+            if (stocked.contains(id)) id,
+        ];
+        found = kept.isEmpty
+            ? bought
+            : kept.any(
+                (id) => !measurements.contains(id) && things.contains(id),
+              )
+            ? [
+                ...kept.where((id) => !measurements.contains(id)),
+                ...kept.where(measurements.contains),
+              ]
+            : measuredFirst(kept);
+    }
     final docs = db.prepare(
       'SELECT ref, kind, day, sensitive, body FROM search_docs WHERE id = ?',
     );
     try {
       return [
-        for (final id in nearDocuments(
-          db,
-          query.terms,
-          allowed,
-          measured: measured,
-        ).take(limit))
+        for (final id in found.take(limit))
           () {
             final doc = docs.select([id]).single;
             return SearchHit(
@@ -780,6 +910,20 @@ class SearchIndex implements PrivateDataResource {
     } finally {
       docs.close();
     }
+  }
+
+  /// The metrics [doc] is a record of: the stored one, money that went out
+  /// as [kSpentMeasure], a training of the older lists as `workout`.
+  static Iterable<String> _measuredIn(SearchDocument doc) sync* {
+    for (final (:field, :value) in doc.parts) {
+      if (field == 'metric') yield value;
+      if (doc.kind == kKindMovement &&
+          (field == 'direction' && value == 'out' ||
+              field == 'txType' && value == 'expense')) {
+        yield kSpentMeasure;
+      }
+    }
+    if (kOldTrainingRefPrefixes.any(doc.ref.startsWith)) yield 'workout';
   }
 
   /// The words of [doc] as the index holds them: its text and the words the
@@ -914,8 +1058,7 @@ class SearchIndex implements PrivateDataResource {
           );
           for (final entity in {
             ...doc.entities,
-            for (final part in doc.parts)
-              if (part.field == 'metric') 'metric:${part.value}',
+            for (final metric in _measuredIn(doc)) 'metric:$metric',
           }) {
             name.executeWith(sql.StatementParameters([doc.ref, entity]));
           }

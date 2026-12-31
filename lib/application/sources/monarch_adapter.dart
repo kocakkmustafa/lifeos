@@ -33,9 +33,45 @@ const _transferCategories = {
   'balance adjustments',
 };
 
+/// Whether the first row of [text] has the columns every Monarch export has.
+bool isMonarchHeader(String text) {
+  final rows = readCsvRows(text);
+  final head = rows.isEmpty
+      ? const <String>[]
+      : [
+          for (final h in rows.first.cells)
+            h.replaceAll('\uFEFF', '').trim().toLowerCase(),
+        ];
+  const columns = ['date', 'merchant', 'category', 'account', 'amount'];
+  return columns.every(head.contains);
+}
+
 class MonarchAdapter extends BankStatementAdapter {
   const MonarchAdapter({super.release, super.keys})
     : super(sourceId: kMonarchSourceId);
+
+  /// What the format says; the person may still choose the sign.
+  SourceFile _withRules(SourceFile file) => SourceFile(
+    name: file.name,
+    bytes: file.bytes,
+    options: {
+      BankOption.sign: 'negative_out',
+      ...file.options,
+      BankOption.ownAccountColumn: 'true',
+    },
+  );
+
+  @override
+  Future<StatementNeeds> needs(SourceFile file) async {
+    try {
+      if (!isMonarchHeader(utf8.decode(file.bytes))) {
+        return const StatementNeeds();
+      }
+    } on FormatException {
+      return const StatementNeeds();
+    }
+    return super.needs(_withRules(file));
+  }
 
   @override
   Future<SourceRead> read(SourceReadRequest r, SourceCancel cancel) async {
@@ -47,15 +83,7 @@ class MonarchAdapter extends BankStatementAdapter {
     } on FormatException {
       return super.read(r, cancel); // says not_text
     }
-    final rows = readCsvRows(text);
-    final head = rows.isEmpty
-        ? const <String>[]
-        : [
-            for (final h in rows.first.cells)
-              h.replaceAll('﻿', '').trim().toLowerCase(),
-          ];
-    const columns = ['date', 'merchant', 'category', 'account', 'amount'];
-    if (!columns.every(head.contains)) {
+    if (!isMonarchHeader(text)) {
       return SourceRead(
         sourceId: sourceId,
         readAt: DateTime.now(),
@@ -69,15 +97,7 @@ class MonarchAdapter extends BankStatementAdapter {
         types: r.types,
         from: r.from,
         to: r.to,
-        file: SourceFile(
-          name: file.name,
-          bytes: file.bytes,
-          options: {
-            BankOption.sign: 'negative_out',
-            ...file.options,
-            BankOption.ownAccountColumn: 'true',
-          },
-        ),
+        file: _withRules(file),
       ),
       cancel,
     );

@@ -22,7 +22,7 @@ anything. The owner decides the final answers; nothing here was submitted.
 | 6b | Native crash/hang reports | corrected: the native handlers start only after the same switch and consent as row 6 (`lib/core/services/crash_reporting_runtime.dart`) | Sentry | possibly (installation id) | no |
 | 7 | Provider API keys the user saves (Hugging Face, CoinGecko) | user saves a key in Settings | validated directly with that provider; key stays in Keychain/Keystore | no | no |
 | 8 | new: robot check in a web view on the sign-in and "check your email" screens | **only if `TURNSTILE_SITE_KEY` is set** and one of these screens is opened | Cloudflare; a one-time token goes to Supabase Auth | owner decides | owner decides |
-| 9 | new: Google ML Kit text recognition on Android; the library is bundled with the app and LifeOS sends no picture | receipt scan | the library's own diagnostics: owner decides | owner decides | owner decides |
+| 9 | new: text of a receipt or a picked photo on Android, read on the phone by the open-source reader Tesseract; library and language data come with the app, the reading process has no network permission | receipt scan; photo text (off) | nobody: LifeOS sends neither the picture nor its text, and the library cannot reach the network | no | no |
 | 10 | new: support mail and AI answer report | the user sends it from the own mail app | support mailbox | yes (email address) | no |
 | 11 | new: voice while dictating | user starts voice typing; on-device recognition is not requested | speech service of Apple or Google | owner decides | no by LifeOS |
 
@@ -60,7 +60,7 @@ what the binary does not transmit, and add Crash/Performance Data if a DSN is se
   Other user-generated content (only if online AI is enabled). None shared for
   advertising; processing by Supabase, Sentry, Anthropic and Google Play is
   "service provider" processing — **owner/legal confirms** the "shared" answer.
-- Rows 8 to 11 (robot check, ML Kit, support mail, voice): owner decides.
+- Rows 8, 10 and 11 (robot check, support mail, voice): owner decides. Row 9 (text of a photo): not collected.
 - Encrypted in transit: Yes (HTTPS). Deletion: in app (Me → Account → Delete account) and
   `https://yulalab.com/delete-account/lifeos`.
 - Health Connect: read-only permissions for steps, sleep, exercise and

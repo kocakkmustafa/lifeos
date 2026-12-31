@@ -44,12 +44,17 @@ const String kGratitudeRefPrefix = 'gratitude:';
 /// Ref prefix of a medicine stock item.
 const String kStockRefPrefix = 'stock:';
 
-/// The ref of the stock item stored as [name]: its name without the spaces
-/// around it, and the stored one after it when it has some, so that two items
-/// that look the same are two records.
-String stockRef(String name) {
+/// The ref of the stock item named [name] and kept under [id]: its name
+/// without the spaces around it, and the stored one after it when it has
+/// some; an item kept under anything but its name has the id after both. So
+/// two items that look the same, or have the same name, are two records.
+String stockRef(String name, {required String id}) {
   final shown = name.trim();
-  return '$kStockRefPrefix$shown${shown == name ? '' : '\n$name'}';
+  return [
+    '$kStockRefPrefix$shown',
+    if (shown != name || id != name) name,
+    if (id != name) id,
+  ].join('\n');
 }
 
 /// Ref prefix of a people card.
@@ -66,7 +71,7 @@ class PersonalWordsSearchSource implements SearchRecordSource {
     Map<String, dynamic> Function(String scope)? personalMeta,
     Future<Map<String, String>> Function()? keyStore,
     Future<Map<String, String>> Function()? oldPreferences,
-    List<Map<String, dynamic>> Function(String scope, {bool bare})? stock,
+    Map<String, Map<String, dynamic>> Function(String scope)? stock,
     List<Map<String, Object?>> Function(String scope)? people,
     DateTime Function()? now,
   }) : _scope = scope ?? ScopeService.currentScope,
@@ -83,7 +88,7 @@ class PersonalWordsSearchSource implements SearchRecordSource {
   final Map<String, dynamic> Function(String scope) _personalMeta;
   final Future<Map<String, String>> Function() _keyStore;
   final Future<Map<String, String>> Function() _oldPreferences;
-  final List<Map<String, dynamic>> Function(String scope, {bool bare}) _stock;
+  final Map<String, Map<String, dynamic>> Function(String scope) _stock;
   final List<Map<String, Object?>> Function(String scope) _people;
   final DateTime Function() _now;
 
@@ -134,7 +139,7 @@ class PersonalWordsSearchSource implements SearchRecordSource {
     );
     // Only the items of the scope: the stock screen shows no bare item, so
     // a hit of one could lead nowhere.
-    final stock = _stockOf(owner, _stock(scope, bare: false), today);
+    final stock = _stockOf(owner, _stock(scope), today);
     final people = _peopleOf(owner, _people(scope));
     final gratitude = bare
         ? _gratitudeOf(owner, {
@@ -173,20 +178,18 @@ class PersonalWordsSearchSource implements SearchRecordSource {
   ];
 
   /// The medicine stock: the name the person gave an item, its servings.
-  /// An item has no day of its own: it stands on today. Two items whose names
-  /// differ only by spaces are two records.
+  /// An item has no day of its own: it stands on today. Two items are two
+  /// records, whatever their names.
   List<RecordRow> _stockOf(
     String owner,
-    List<Map<String, dynamic>> items,
+    Map<String, Map<String, dynamic>> items,
     String today,
   ) {
-    final seen = <String>{};
     return [
-      for (final item in items)
-        if (item['name'] case final String name
-            when name.trim().isNotEmpty && seen.add(name))
+      for (final MapEntry(key: id, value: item) in items.entries)
+        if (item['name'] case final String name when name.trim().isNotEmpty)
           _row(
-            id: stockRef(name),
+            id: stockRef(name, id: id),
             owner: owner,
             sourceRef: 'health_inventory/$name',
             kind: kKindMeasurement,
