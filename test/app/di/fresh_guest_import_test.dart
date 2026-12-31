@@ -1,7 +1,8 @@
 // L2-156 — a fresh guest imports a file as the FIRST thing they do. The app
 // starts through its real start screen (BootScreen) with the real encrypted
 // databases, nothing is opened by hand and no port has a stand-in: whatever
-// a file of Daylio, Loop, Day One or Streaks needs must be there by then.
+// a file of Daylio, Loop, Day One, Streaks or Monarch or a bank statement
+// (table or PDF) needs must be there by then.
 // Only the release of the sources is given on. All files are invented.
 import 'dart:convert';
 import 'dart:io';
@@ -15,11 +16,14 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/di/source_file_import_binding.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
+import 'package:lifeos/application/sources/bank_statement_adapter.dart';
 import 'package:lifeos/application/sources/dayone_adapter.dart';
 import 'package:lifeos/application/sources/file_adapters.dart';
+import 'package:lifeos/application/sources/monarch_adapter.dart';
 import 'package:lifeos/application/sources/source_file_import.dart';
 import 'package:lifeos/application/sources/sources.dart';
 import 'package:lifeos/application/sources/streaks_adapter.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
 import 'package:lifeos/application/story/kinds/journal_entry_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
@@ -50,6 +54,7 @@ import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Paths extends PathProviderPlatform {
@@ -100,6 +105,39 @@ final _dayOne = jsonEncode({
     },
   ],
 });
+
+const _statement =
+    'Date,Description,Amount,Currency\n'
+    '2026-12-05,MARKET,-12.50,USD\n'
+    '2026-12-06,SALARY,1500.00,USD\n';
+
+const _monarch =
+    'Date,Merchant,Category,Account,Original Statement,Notes,Amount,Tags\n'
+    '2026-12-05,Market,Groceries,Checking,MARKET 1,,-12.50,\n'
+    '2026-12-06,Employer,Paychecks,Checking,PAYROLL,,1500.00,\n';
+
+/// A real PDF with its text, one line per movement.
+Future<Uint8List> _statementPdf() {
+  final doc = pw.Document()
+    ..addPage(
+      pw.Page(
+        build: (_) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Text('Statement of the month'),
+            pw.Text('05.12.2026 MARKET -12.50 USD'),
+            pw.Text('06.12.2026 SALARY 1500.00 USD'),
+          ],
+        ),
+      ),
+    );
+  return doc.save();
+}
+
+const _statementAnswers = {
+  BankOption.sign: 'negative_out',
+  BankOption.account: 'My account',
+};
 
 SourceFile _file(String name, String text, [Map<String, String>? options]) =>
     SourceFile(
@@ -237,11 +275,21 @@ void main() {
         LoopAdapter(release: KindRelease.on),
         DayOneAdapter(release: KindRelease.on),
         StreaksAdapter(release: KindRelease.on),
+        BankStatementAdapter(
+          sourceId: kBankCsvSourceId,
+          release: KindRelease.on,
+        ),
+        BankStatementAdapter(
+          sourceId: kBankPdfSourceId,
+          release: KindRelease.on,
+        ),
+        MonarchAdapter(release: KindRelease.on),
       ]),
       kinds: StoryKinds.forTest([
         MeasureKind(),
         HabitCheckKind(),
         JournalEntryKind(),
+        ExpenseKind(),
       ]),
     );
     return SourceFileImports.current!;
@@ -267,6 +315,12 @@ void main() {
     kDayOneSourceId: _file('Journal.json', _dayOne),
     kStreaksSourceId: _file('streaks.csv', _streaks, {
       loopHabitOption('Read'): 'r-read',
+    }),
+    kBankCsvSourceId: _file('statement.csv', _statement, _statementAnswers),
+    // Its bytes are made in the test: a real PDF ([_statementPdf]).
+    kBankPdfSourceId: _file('statement.pdf', '', _statementAnswers),
+    kMonarchSourceId: _file('transactions.csv', _monarch, {
+      BankOption.currency: 'USD',
     }),
   };
 
@@ -341,11 +395,18 @@ void main() {
     );
   });
 
-  for (final MapEntry(key: id, value: file) in files.entries) {
+  for (final MapEntry(key: id, value: given) in files.entries) {
     guestTest('$id: the first thing a fresh guest does saves two records and '
         'takes them back', (tester) async {
       final db = container.read(appDatabaseProvider);
       final way = importer(db);
+      final file = id != kBankPdfSourceId
+          ? given
+          : SourceFile(
+              name: given.name,
+              bytes: await real(tester, _statementPdf),
+              options: given.options,
+            );
       await real(tester, () async {
         if (id != kLoopSourceId && id != kStreaksSourceId) return;
         final at = DateTime.utc(2026, 11, 1);

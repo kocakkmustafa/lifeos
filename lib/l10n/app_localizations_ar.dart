@@ -20242,6 +20242,53 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'كشف حساب بنكي أو كشف بطاقة';
+
+  @override
+  String get srcStatementAccount => 'اسم الحساب';
+
+  @override
+  String get srcStatementAccountHint =>
+      'استخدم الاسم نفسه لهذا الحساب في كل مرة، كي يتم التعرّف على حركاته في كل ملف.';
+
+  @override
+  String get srcStatementSignMinus => 'المال الخارج بعلامة ناقص';
+
+  @override
+  String get srcStatementSignPlus => 'المال الخارج بعلامة زائد أو بلا علامة';
+
+  @override
+  String get srcStatementDayFirst => 'اليوم أولًا';
+
+  @override
+  String get srcStatementMonthFirst => 'الشهر أولًا';
+
+  @override
+  String get srcStatementDecimal => 'كيف يكتب هذا الملف الكسور العشرية؟';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'الداخل: $income · الخارج: $expense';
+  }
+
+  @override
+  String get srcStatementCheck => 'راجع المبالغ والعلامات قبل أن توافق.';
+
+  @override
+  String get srcStatementMaybe =>
+      'قد تكون هذه الحركات موجودة في سجلاتك بالفعل. تبقى الحركة المحفوظة؛ اختر «الإبقاء على الاثنين» فقط إذا كانت حركة أخرى.';
+
+  @override
+  String get srcImportReasonCurrency => 'بعملة مختلفة عن عملة ملفك المالي';
+
+  @override
+  String get srcImportReasonTransfer => 'تحويل بين حساباتك';
+
+  @override
+  String get srcMonarchNote =>
+      'تُستبعد التحويلات بين حساباتك عندما تحمل أسماء فئات Monarch الإنجليزية.';
+
+  @override
   String get affordTitle => 'هل أستطيع تحمّل هذا؟';
 
   @override

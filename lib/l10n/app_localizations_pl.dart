@@ -20130,6 +20130,55 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'Wyciąg z banku lub karty';
+
+  @override
+  String get srcStatementAccount => 'Nazwa konta';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Używaj zawsze tej samej nazwy dla tego konta, aby jego operacje były rozpoznawane w każdym pliku.';
+
+  @override
+  String get srcStatementSignMinus => 'Wydatki mają minus';
+
+  @override
+  String get srcStatementSignPlus => 'Wydatki mają plus albo nie mają znaku';
+
+  @override
+  String get srcStatementDayFirst => 'Najpierw dzień';
+
+  @override
+  String get srcStatementMonthFirst => 'Najpierw miesiąc';
+
+  @override
+  String get srcStatementDecimal => 'Jak ten plik zapisuje ułamki dziesiętne?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Wpływy: $income · Wydatki: $expense';
+  }
+
+  @override
+  String get srcStatementCheck => 'Sprawdź kwoty i znaki, zanim powiesz tak.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Te operacje mogą już być w Twoich zapisach. Zapisana zostaje; wybierz „Zostaw oba” tylko wtedy, gdy to inna operacja.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'w innej walucie niż Twój profil finansowy';
+
+  @override
+  String get srcImportReasonTransfer =>
+      'przelew między Twoimi własnymi kontami';
+
+  @override
+  String get srcMonarchNote =>
+      'Przelewy między Twoimi własnymi kontami są pomijane, gdy mają angielskie nazwy kategorii Monarch.';
+
+  @override
   String get affordTitle => 'Czy mnie na to stać?';
 
   @override

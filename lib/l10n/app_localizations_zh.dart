@@ -18899,6 +18899,50 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => '银行或银行卡对账单';
+
+  @override
+  String get srcStatementAccount => '账户名称';
+
+  @override
+  String get srcStatementAccountHint => '每次都为此账户使用相同的名称，这样每个文件中的交易都能被识别。';
+
+  @override
+  String get srcStatementSignMinus => '支出带减号';
+
+  @override
+  String get srcStatementSignPlus => '支出带加号或没有符号';
+
+  @override
+  String get srcStatementDayFirst => '日在前';
+
+  @override
+  String get srcStatementMonthFirst => '月在前';
+
+  @override
+  String get srcStatementDecimal => '此文件如何书写小数？';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return '收入：$income · 支出：$expense';
+  }
+
+  @override
+  String get srcStatementCheck => '确认之前，请检查金额和正负号。';
+
+  @override
+  String get srcStatementMaybe => '这些可能已在你的记录中。已保存的会保留；只有当它是另一笔交易时才选择“两者都保留”。';
+
+  @override
+  String get srcImportReasonCurrency => '货币与你的财务资料不同';
+
+  @override
+  String get srcImportReasonTransfer => '你自己账户之间的转账';
+
+  @override
+  String get srcMonarchNote => '你自己账户之间的转账，如果带有 Monarch 的英文类别名称，则不会导入。';
+
+  @override
   String get affordTitle => '我负担得起吗？';
 
   @override
@@ -39025,6 +39069,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String srcImportUndoOpen(int count) {
     return '尚未撤回：$count。请再次撤销。';
   }
+
+  @override
+  String get srcStatementName => '银行或银行卡对账单';
+
+  @override
+  String get srcStatementAccount => '账户名称';
+
+  @override
+  String get srcStatementAccountHint => '每次都为此账户使用相同的名称，这样每个文件中的交易都能被识别。';
+
+  @override
+  String get srcStatementSignMinus => '支出带减号';
+
+  @override
+  String get srcStatementSignPlus => '支出带加号或没有符号';
+
+  @override
+  String get srcStatementDayFirst => '日在前';
+
+  @override
+  String get srcStatementMonthFirst => '月在前';
+
+  @override
+  String get srcStatementDecimal => '此文件如何书写小数？';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return '收入：$income · 支出：$expense';
+  }
+
+  @override
+  String get srcStatementCheck => '确认之前，请检查金额和正负号。';
+
+  @override
+  String get srcStatementMaybe => '这些可能已在你的记录中。已保存的会保留；只有当它是另一笔交易时才选择“两者都保留”。';
+
+  @override
+  String get srcImportReasonCurrency => '货币与你的财务资料不同';
+
+  @override
+  String get srcImportReasonTransfer => '你自己账户之间的转账';
+
+  @override
+  String get srcMonarchNote => '你自己账户之间的转账，如果带有 Monarch 的英文类别名称，则不会导入。';
 
   @override
   String get affordTitle => '我负担得起吗？';

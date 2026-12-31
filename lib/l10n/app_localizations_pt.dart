@@ -19871,6 +19871,57 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'Extrato bancário ou do cartão';
+
+  @override
+  String get srcStatementAccount => 'Nome da conta';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Use sempre o mesmo nome para esta conta, para que as movimentações dela sejam reconhecidas em todos os arquivos.';
+
+  @override
+  String get srcStatementSignMinus => 'O dinheiro que sai tem um menos';
+
+  @override
+  String get srcStatementSignPlus =>
+      'O dinheiro que sai tem um mais ou nenhum sinal';
+
+  @override
+  String get srcStatementDayFirst => 'Dia primeiro';
+
+  @override
+  String get srcStatementMonthFirst => 'Mês primeiro';
+
+  @override
+  String get srcStatementDecimal => 'Como este arquivo escreve os decimais?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Entradas: $income · Saídas: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Confira os valores e os sinais antes de dizer sim.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Estas podem já estar nos seus registros. A que está salva fica; escolha “Manter os dois” só se for outra movimentação.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'em outra moeda que não a do seu perfil financeiro';
+
+  @override
+  String get srcImportReasonTransfer =>
+      'uma transferência entre suas próprias contas';
+
+  @override
+  String get srcMonarchNote =>
+      'Transferências entre suas próprias contas ficam de fora quando têm os nomes de categoria em inglês do Monarch.';
+
+  @override
   String get affordTitle => 'Posso pagar por isso?';
 
   @override
@@ -41049,6 +41100,57 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String srcImportUndoOpen(int count) {
     return 'Ainda não retirados: $count. Tente desfazer de novo.';
   }
+
+  @override
+  String get srcStatementName => 'Extrato bancário ou do cartão';
+
+  @override
+  String get srcStatementAccount => 'Nome da conta';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Use sempre o mesmo nome para esta conta, para que as movimentações dela sejam reconhecidas em todos os arquivos.';
+
+  @override
+  String get srcStatementSignMinus => 'O dinheiro que sai tem um menos';
+
+  @override
+  String get srcStatementSignPlus =>
+      'O dinheiro que sai tem um mais ou nenhum sinal';
+
+  @override
+  String get srcStatementDayFirst => 'Dia primeiro';
+
+  @override
+  String get srcStatementMonthFirst => 'Mês primeiro';
+
+  @override
+  String get srcStatementDecimal => 'Como este arquivo escreve os decimais?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Entradas: $income · Saídas: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Confira os valores e os sinais antes de dizer sim.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Estas podem já estar nos seus registros. A que está salva fica; escolha “Manter os dois” só se for outra movimentação.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'em outra moeda que não a do seu perfil financeiro';
+
+  @override
+  String get srcImportReasonTransfer =>
+      'uma transferência entre suas próprias contas';
+
+  @override
+  String get srcMonarchNote =>
+      'Transferências entre suas próprias contas ficam de fora quando têm os nomes de categoria em inglês do Monarch.';
 
   @override
   String get affordTitle => 'Posso pagar por isso?';
