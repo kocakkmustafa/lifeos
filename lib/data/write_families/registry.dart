@@ -5,6 +5,8 @@
 library;
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/tracker_gate_writer.dart';
+import 'package:lifeos/data/repositories/tracker_plan_gate_writer.dart';
 import 'package:lifeos/data/write_families/families_041.dart';
 import 'package:lifeos/data/write_families/families_042.dart';
 import 'package:lifeos/data/write_families/families_043.dart';
@@ -24,6 +26,8 @@ const plannedKinds = {
   Kinds044.brainVector,
   Kinds077.bodyRecord,
   Kinds078.vitalsRecord,
+  TrackerGateWriter.kind,
+  TrackerPlanGateWriter.kind,
 };
 
 /// Families by kind. Throws [StateError] when a kind appears twice or is one

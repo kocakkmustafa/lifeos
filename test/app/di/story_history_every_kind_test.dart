@@ -34,20 +34,16 @@ void main() {
     expect(readers.keys.toSet().difference(kinds), isEmpty);
   });
 
-  // A kind whose store is bound with its own release step saves nothing yet,
-  // so it has nothing in the history. Bound, it leaves this list.
-  test('the kinds that wait for their store are exactly these', () {
-    expect(
-      {
-        if (TrackerStoryPorts.current == null) 'tracker',
-        if (CategoryStoryPorts.current == null) 'category',
-        if (PlanStoryPorts.current == null) 'tracker_plan',
-        if (HealthStoryPorts.current == null) ...['workout', 'meal'],
-        if (BodyStoryPorts.current == null) 'body',
-        if (VitalsStoryPorts.current == null) 'vitals',
-      },
-      {'tracker', 'category', 'tracker_plan'},
-    );
+  // A kind without its store saves nothing, so it has nothing in the history.
+  test('no kind waits for its store after the start', () {
+    expect({
+      if (TrackerStoryPorts.current == null) 'tracker',
+      if (CategoryStoryPorts.current == null) 'category',
+      if (PlanStoryPorts.current == null) 'tracker_plan',
+      if (HealthStoryPorts.current == null) ...['workout', 'meal'],
+      if (BodyStoryPorts.current == null) 'body',
+      if (VitalsStoryPorts.current == null) 'vitals',
+    }, isEmpty);
   });
 
   test('a reader of a missing record answers null, for every kind', () async {
