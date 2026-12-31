@@ -13158,7 +13158,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get legalPrivacyTitle => 'Gizlilik Politikası';
 
   @override
-  String get legalPrivacyUpdatedDate => '20 Ekim 2026';
+  String get legalPrivacyUpdatedDate => '30 Aralık 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -13271,7 +13271,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS6P1 =>
-      'LifeOS 13 yaş altı kullanıcılara yönelik değildir. 13-18 yaş arası kullanım için ebeveyn onayı tavsiye edilir.';
+      'LifeOS yalnızca yetişkinler içindir. Kullanmak için 18 yaşında veya daha büyük olmalısın.';
 
   @override
   String get legalPrivacyS7Heading => '7. Değişiklikler';
@@ -17994,7 +17994,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'Giriş yapmadın, bu yüzden silinecek bir hesap yok. Kayıtların yalnızca bu telefonda. Silersen:';
+      'Giriş yapmadın. Bir hesabın varsa, o kalır. Onu silmek için önce giriş yap. Kayıtların yalnızca bu telefonda. Onları silersen:';
 
   @override
   String get guestEraseDialogBulletRecords =>

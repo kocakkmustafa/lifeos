@@ -13200,7 +13200,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get legalPrivacyTitle => 'Privacy Policy';
 
   @override
-  String get legalPrivacyUpdatedDate => '20 October 2026';
+  String get legalPrivacyUpdatedDate => '30 December 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -13313,7 +13313,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS6P1 =>
-      'LifeOS is not intended for users under 13. Parental consent is recommended for use between ages 13 and 18.';
+      'LifeOS is for adults only. You must be 18 or older to use it.';
 
   @override
   String get legalPrivacyS7Heading => '7. Changes';
@@ -18044,7 +18044,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:';
+      'You are not signed in. If you have an account, it stays. To delete it, sign in first. Your records are only on this phone. If you erase them:';
 
   @override
   String get guestEraseDialogBulletRecords =>

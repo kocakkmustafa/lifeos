@@ -12823,7 +12823,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get legalPrivacyTitle => 'プライバシーポリシー';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026年10月20日';
+  String get legalPrivacyUpdatedDate => '2026年12月30日';
 
   @override
   String get legalPrivacyContact =>
@@ -12930,8 +12930,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get legalPrivacyS6Heading => '6. 子どものプライバシー';
 
   @override
-  String get legalPrivacyS6P1 =>
-      'LifeOSは13歳未満の方を対象としていません。13〜18歳の利用には保護者の同意を推奨します。';
+  String get legalPrivacyS6P1 => 'LifeOSは成人専用です。ご利用には18歳以上である必要があります。';
 
   @override
   String get legalPrivacyS7Heading => '7. 変更';
@@ -17506,7 +17505,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'ログインしていないため、削除するアカウントはありません。記録はこのスマートフォンにのみあります。消去すると：';
+      'ログインしていません。アカウントをお持ちの場合、アカウントは残ります。アカウントを削除するには、先にログインしてください。記録はこのスマートフォンにのみあります。記録を消去すると：';
 
   @override
   String get guestEraseDialogBulletRecords =>
