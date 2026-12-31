@@ -48,6 +48,10 @@ void main() {
 
   for (final language in recordSearchQuestions.keys) {
     testWidgets('$language: every question shows its records', (tester) async {
+      // As on the simulator, where nothing stands in for the keyboard: a
+      // field takes text only while it really holds the focus.
+      tester.testTextInput.unregister();
+      addTearDown(tester.testTextInput.register);
       final router = GoRouter(
         initialLocation: '/search',
         routes: [

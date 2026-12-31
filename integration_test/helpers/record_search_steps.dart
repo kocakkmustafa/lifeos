@@ -10,6 +10,8 @@ import 'package:lifeos/features/search/records/record_search_views.dart';
 import 'package:lifeos/features/search/search_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
+import 'enter_text_with_focus.dart';
+
 const _water = 'health:log:log-1:water_ml';
 const _sleep = 'health:log:log-1:sleep_hours';
 const _food = 'money:tx-food';
@@ -78,12 +80,17 @@ Future<void> askRecordSearch(
 
   Future<void> ask(String question) async {
     final field = find.byType(TextField, skipOffstage: false).first;
-    // Seeing an answer may have scrolled the field away.
-    await tester.ensureVisible(field);
+    // Seeing an answer may have scrolled the field away: back to the top.
+    tester
+        .state<NestedScrollViewState>(find.byType(NestedScrollView))
+        .outerController
+        .jumpTo(0);
     await settle();
-    await tester.enterText(field, '');
+    // Back from a record the field has no connection to the keyboard; the
+    // helper taps it first.
+    await enterTextWithFocus(tester, field, '');
     await until('empty before "$question"', () => _shown().isEmpty);
-    await tester.enterText(field, question);
+    await enterTextWithFocus(tester, field, question);
     await settle();
     // The keyboard would cover the answers in the pictures.
     FocusManager.instance.primaryFocus?.unfocus();
