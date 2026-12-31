@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Drives integration_test/device_trial_android_test.dart on a booted emulator.
+
+Usage: android_device_trial.py app-debug.apk OUTPUT_DIR
+
+The app is installed fresh and started once per phase, so the second start
+finds only what the first one stored. The test asks for the pictures; this
+script takes them. Invented data only.
+"""
+
+import pathlib
+import subprocess
+import sys
+import time
+
+PACKAGE = "com.mustafakaankocak.lifeos"
+ACTIVITY = f"{PACKAGE}/.MainActivity"
+DOCUMENTS = "app_flutter"  # getApplicationDocumentsDirectory on Android
+STEP_TIMEOUT = 600
+
+
+def adb(*args, check=True, binary=False):
+    done = subprocess.run(
+        ["adb", *args], check=check, capture_output=True, text=not binary
+    )
+    return done.stdout if binary else done.stdout.strip()
+
+
+def as_app(command):
+    """Runs a shell command as the app, inside its own data folder."""
+    return adb("shell", f"run-as {PACKAGE} sh -c '{command}'", check=False)
+
+
+def read(name):
+    return as_app(f"cat {DOCUMENTS}/{name} 2>/dev/null")
+
+
+def screenshot(path):
+    path.write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+def step(phase, out):
+    """One start of the app; returns when it wrote its result."""
+    adb("shell", "am", "force-stop", PACKAGE)
+    as_app(
+        f"mkdir -p {DOCUMENTS} && rm -f {DOCUMENTS}/trial_result "
+        f"{DOCUMENTS}/trial_shot && echo {phase} > {DOCUMENTS}/trial_phase"
+    )
+    if read("trial_phase") != phase:
+        raise SystemExit("could not write into the app's folder")
+    adb("logcat", "-c", check=False)
+    adb("shell", "am", "start", "-W", "-n", ACTIVITY)
+    deadline = time.monotonic() + STEP_TIMEOUT
+    try:
+        while time.monotonic() < deadline:
+            shot = read("trial_shot")
+            if shot:
+                time.sleep(2)
+                screenshot(out / f"{shot}.png")
+                as_app(f"rm {DOCUMENTS}/trial_shot")
+            result = read("trial_result")
+            if result == "PASS":
+                print(f"ok   {phase}")
+                return True
+            if result.startswith("FAIL"):
+                print(f"::error::{phase}: {result.splitlines()[0]}")
+                print(result)
+                return False
+            time.sleep(1)
+        screenshot(out / f"timeout-{phase}.png")
+        print(f"::error::{phase}: no result within {STEP_TIMEOUT} s")
+        return False
+    finally:
+        log = adb("logcat", "-d", "-s", "flutter:*", "AndroidRuntime:E", check=False)
+        (out / f"{phase}.log").write_text(log)
+        adb("shell", "am", "force-stop", PACKAGE)
+
+
+def main():
+    apk, out = sys.argv[1], pathlib.Path(sys.argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+    adb("uninstall", PACKAGE, check=False)
+    adb("install", "-t", apk)
+    # No system dialog may cover the app.
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    # The second phase always runs, so one run shows every fault.
+    results = [step(phase, out) for phase in ("main", "restarted")]
+    return 0 if all(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
