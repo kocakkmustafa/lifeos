@@ -330,9 +330,10 @@ is no second count), "took a 2 hour nap", "bi bardak su", "the car repair ended
 up costing me 300 dollars", "arabaya 500 lira benzin koydum", "3 elbise sattım,
 toplam 720 lira". Each is read only as a whole sentence of a closed shape
 (`quick_capture_clear.dart`); with one word more ("komisyon toplam 30 lira",
-"nearly ended up costing me") the shape does not count, and with another clause
-beside it the entry is asked. A renewed membership and money on an invoice are
-asked, no longer offered as one expense. On the known sets 1 and 2 the quick
+"nearly ended up costing me") or another clause beside it no shape counts and
+the text is read as if there were none (`captureReadWhole`, once for the whole
+text, in quick entry and on the story card). A renewed membership and money on
+an invoice, written alone, are asked, no longer offered as one expense. On the known sets 1 and 2 the quick
 entry now has 118 of 118 and 134 of 135 right and asks about 36 of 188 and 32
 of 200. "Üyeliğimi yeniledim, 480 lira ödedim" stays one expense: the base set
 labels such a sentence as an expense, set 2 as a subscription.

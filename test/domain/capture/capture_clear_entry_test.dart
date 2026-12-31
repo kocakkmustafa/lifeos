@@ -1,6 +1,7 @@
 // L2-058 — clear entries that were asked about or lost, and payments that come
 // back that were offered as one expense.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 
 import '../../support/amount_measurement.dart';
 
@@ -183,6 +184,124 @@ void main() {
         'en',
       );
       expect(got.records, ['expense 20 USD']);
+    });
+  });
+
+  // The shapes and every way another clause can stand beside them. Inside
+  // `captureReadWhole('')` no shape counts: that is the reading without them.
+  group('a shape counts only as the whole text:', () {
+    const shapes = {
+      'en': [
+        'took a 2 hour nap',
+        'took a nap for 30 minutes',
+        'had two coffees at 3pm',
+        'four coffees down since 7am',
+        'the car repair ended up costing me 300 dollars',
+        'my icloud plan renewed for 2.99 dollars',
+        'renewed my gym plan for 40 dollars',
+        'the invoice finally cleared 600 dollars',
+        'rent finally cleared 900 dollars',
+        'the payment has cleared 300 dollars',
+      ],
+      'tr': [
+        'bi bardak su içtim',
+        'bi fincan kahve',
+        'ofiste iki çay içtim saat 3 gibi',
+        "iki kahve içtim saat 9'da",
+        'arabaya 500 lira benzin koydum',
+        'benzin koydum 500 lira',
+        'telefon sattım toplam 5000 lira',
+        '3 elbise sattım toplam 720 lira',
+        'Adobe yıllık üyelik yenilendi, 5.499 TL tek çekim',
+        'icloud aboneliğine 39,99 ₺ gitti yine',
+      ],
+    };
+    const beside = {
+      'en': [
+        'slept 7 hours',
+        'had 3 teas',
+        'paid 20 dollars',
+        'I did not pay',
+        'not received yet',
+        'not really',
+      ],
+      'tr': [
+        '7 saat uyudum',
+        '3 çay içtim',
+        '20 lira ödedim',
+        'parasını almadım',
+        'geri aldım',
+        'değil',
+      ],
+    };
+    const joins = {
+      'en': [' then ', ', then ', ' and ', ' but ', ', ', '. ', '; ', ' so '],
+      'tr': [' sonra ', ', sonra ', ' ve ', ' ama ', ', ', '. ', '; ', ' '],
+    };
+    String told(({List<String> records, List<String> asked}) r) =>
+        '${r.records} asked ${r.asked}';
+    const readers = {
+      'quick entry': amountsOfQuickEntry,
+      'story card': amountsOnCard,
+    };
+
+    for (final lang in shapes.keys) {
+      test('[$lang] beside another clause it changes nothing', () {
+        for (final shape in shapes[lang]!) {
+          for (final other in beside[lang]!) {
+            for (final join in joins[lang]!) {
+              for (final text in ['$shape$join$other', '$other$join$shape']) {
+                for (final MapEntry(key: name, value: read)
+                    in readers.entries) {
+                  expect(
+                    told(read(text, lang)),
+                    told(captureReadWhole('', () => read(text, lang))),
+                    reason: '$name: $text',
+                  );
+                }
+              }
+            }
+          }
+        }
+      });
+
+      test('[$lang] alone it does', () {
+        for (final shape in shapes[lang]!) {
+          expect(
+            readers.values.any(
+              (read) =>
+                  told(read(shape, lang)) !=
+                  told(captureReadWhole('', () => read(shape, lang))),
+            ),
+            isTrue,
+            reason: shape,
+          );
+        }
+      });
+    }
+
+    test('both records of two clauses stay', () {
+      const text = 'slept 7 hours then rent finally cleared 900 dollars';
+      for (final read in readers.values) {
+        expect(read(text, 'en').records, ['sleep 7 h', 'expense 900 USD']);
+      }
+    });
+
+    test('a clause that takes it back: no sure record', () {
+      for (final (lang, text) in [
+        ('tr', 'telefon sattım toplam 5000 lira ama parasını almadım'),
+        ('tr', 'arabaya 500 lira benzin koydum ama henüz ödemedim'),
+        (
+          'en',
+          'the car repair ended up costing me 300 dollars but my wife paid',
+        ),
+        ('en', 'took a 2 hour nap but not really'),
+        ('en', 'had 2 coffees at 3pm but not really'),
+      ]) {
+        for (final read in readers.values) {
+          expect(read(text, lang).records, isEmpty, reason: text);
+        }
+      }
     });
   });
 }

@@ -181,7 +181,6 @@ List<String> _splitTwoDeeds(String s) {
         .trim();
     final right = s.substring(m.end).trim();
     if (left.isEmpty || right.isEmpty) continue;
-    if (captureClearByShape(left) || captureClearByShape(right)) continue;
     final now = DateTime(2000, 1, 3);
     final a = _parseSegment(left, null, now);
     final b = _parseSegment(right, null, now);

@@ -1,17 +1,31 @@
-/// Whole sentences that are clear although a single word in them is not.
+/// Whole texts that are clear although a single word in them is not.
 ///
 /// "nap", "toplam", "koydum", "costing me" or a second number are open words:
-/// beside any other word they may mean something else ("took a nap 2 hours
-/// before work", "komisyon toplam 30 lira"). Here they count only when EVERY
-/// word of the sentence stands in a closed shape. One word more, and the
-/// sentence is read as if this file did not exist; another clause beside it,
-/// and it is asked ([captureClearInPart]).
+/// beside any other word they may mean something else. Here they count only
+/// when the WHOLE text of the person is one closed shape: no other clause, no
+/// joining word, no second statement. [captureReadWhole] decides that once, on
+/// the text as it was written, for every reader (the quick entry and the story
+/// card); in every other case all functions of this file answer as if it did
+/// not exist.
 library;
 
+import 'dart:async' show Zone, runZoned;
+
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureFold, splitCaptureSegments;
+    show captureFold;
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
+
+const Symbol _key = #lifeos.captureReadWhole;
+
+/// Runs [read] on [text], the whole text of the person. Parts of it that are
+/// read inside keep the decision of the outermost call.
+T captureReadWhole<T>(String text, T Function() read) =>
+    Zone.current[_key] != null
+    ? read()
+    : runZoned(read, zoneValues: {_key: _isShape(text)});
+
+bool get _on => Zone.current[_key] == true;
 
 const _when =
     '(?:today|yesterday|tonight|last night|earlier today|'
@@ -59,7 +73,9 @@ final _napLengthLast = _whole(
 
 /// "took a 2 hour nap this afternoon" as "slept 2 hour"; null when a word is
 /// left over.
-String? captureClearNap(String raw) {
+String? captureClearNap(String raw) => _on ? _napOf(raw) : null;
+
+String? _napOf(String raw) {
   if (!raw.toLowerCase().contains('nap')) return null;
   final s = _plain(readSpelledNumbers(raw).text);
   final m = _napLengthFirst.firstMatch(s) ?? _napLengthLast.firstMatch(s);
@@ -81,7 +97,9 @@ final _cupsAtTime = _whole(
 );
 
 /// The cups of "had two coffees at 10:30": the other number is a clock time.
-double? captureClearCups(String raw) {
+double? captureClearCups(String raw) => _on ? _cupsOf(raw) : null;
+
+double? _cupsOf(String raw) {
   final m = _cupsAtTime.firstMatch(_plain(readSpelledNumbers(raw).text));
   if (m == null) return null;
   final n = _said(m).single;
@@ -95,7 +113,7 @@ final _bi = RegExp(r'(?<!\p{L})bi(?= )', caseSensitive: false, unicode: true);
 
 /// "bi bardak su" with "bi" written out.
 String captureClearCup(String raw) =>
-    _biCup.hasMatch(_plain(raw)) ? raw.replaceFirst(_bi, 'bir') : raw;
+    _on && _biCup.hasMatch(_plain(raw)) ? raw.replaceFirst(_bi, 'bir') : raw;
 
 // ── Money ────────────────────────────────────────────────────────────────
 
@@ -118,10 +136,10 @@ final _sold = _whole(
 
 /// "the car repair ended up costing me 300 dollars", "arabaya 500 lira benzin
 /// koydum": [raw] is one payment and nothing else.
-bool captureClearSpent(String raw) => _isWhole(_spent, raw);
+bool captureClearSpent(String raw) => _on && _isWhole(_spent, raw);
 
 /// "3 elbise sattım, toplam 720 lira": the total of one sale and nothing else.
-bool captureClearSold(String raw) => _isWhole(_sold, raw);
+bool captureClearSold(String raw) => _on && _isWhole(_sold, raw);
 
 const _service =
     '(?:icloud|netflix|spotify|youtube|adobe|disney|prime|amazon prime|gym|'
@@ -138,40 +156,20 @@ final _renewed = _whole(
 );
 
 /// "my icloud plan renewed for 2.99 dollars": a subscription and nothing else.
-bool captureClearRenewal(String raw) => _isWhole(_renewed, raw);
+bool captureClearRenewal(String raw) => _on && _isWhole(_renewed, raw);
 
-final _sumOnly = RegExp('^$_sum(?: (?:tek cekim|pesin))?\$');
+final _moved = _whole(
+  '(?:the |my |our |freelance )?(?:invoice|payment|rent) '
+  '(?:(?:has )?(?:finally|just)|has) '
+  '(?:cleared|came through|came in|come in|arrived|landed):? $_sum',
+);
 
-/// "5.499 TL tek çekim": an amount that names no thing of its own.
-bool captureSumOnly(String raw) => _isWhole(_sumOnly, raw);
+/// "Freelance invoice finally cleared: 600 dollars": it does not say which way
+/// the money went.
+bool captureClearMoved(String raw) => _on && _isWhole(_moved, raw);
 
-bool _isClear(String raw) =>
-    captureClearNap(raw) != null ||
-    captureClearCups(raw) != null ||
-    captureClearCup(raw) != raw ||
-    captureClearSpent(raw) ||
-    captureClearSold(raw);
-
-/// Is [clause] clear only by a shape of this file, and only a part of what
-/// was said in [text]? The rest may say whose it is, or that it did not
-/// happen: then it is asked.
-bool captureClearInPart(String clause, String text) =>
-    _isClear(clause) && !_isClear(text);
-
-/// The same for a record whose words stand somewhere in [text].
-bool captureClearWordsInPart(String words, String text) =>
-    !_isClear(text) &&
-    text.split(_sentenceEnd).any((sentence) {
-      final s = splitCaptureSegments(sentence, englishAnd: true);
-      return [
-        ...s,
-        // "telefon sattım, toplam 720 lira" is one saying in two parts.
-        for (var i = 1; i < s.length; i++) '${s[i - 1]}, ${s[i]}',
-      ].any((c) => (c.contains(words) || words.contains(c)) && _isClear(c));
-    });
-
-final _sentenceEnd = RegExp(r'[.!?;]+\s+|\n');
-
-/// A clause that only this file reads is no record of its own for its
-/// neighbours: they are read as if it said nothing.
-bool captureClearByShape(String clause) => _isClear(clause);
+bool _isShape(String text) =>
+    _napOf(text) != null ||
+    _cupsOf(text) != null ||
+    _biCup.hasMatch(_plain(text)) ||
+    [_spent, _sold, _renewed, _moved].any((s) => _isWhole(s, text));

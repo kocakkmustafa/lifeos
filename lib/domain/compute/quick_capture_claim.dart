@@ -352,8 +352,7 @@ final _gave = _re(
   r'left|tipped|gave(?! me)|paid(?! me)|ver(?:dim|dik)|birak(?:tim|tik)',
 );
 final _paymentMoved = _re(
-  r'(?:rent|payment|invoice)s? (?:(?:finally|just|has|have) )*'
-  r'(?:cleared|came through|came in|arrived|landed)',
+  r'(?:rent|payment|invoice)s? (?:cleared|came through|came in|arrived|landed)',
 );
 final _orderCame = _re(r'(?:siparis|kargo|paket)\p{L}*(?=.*geldi)');
 // Açıkça ödendiği söylenen parada anlamı değiştirmeyen sözler:
@@ -707,7 +706,10 @@ MoneyMeaning _meaningOf(
   }
   if (_orderCame.hasMatch(f)) return MoneyMeaning.out;
   // "garson bana 450 liralık hesap verdi", "my car payment cleared": sorulur.
-  if (!paid && (_cameToMe.hasMatch(f) || _paymentMoved.hasMatch(f))) {
+  if (!paid &&
+      (_cameToMe.hasMatch(f) ||
+          _paymentMoved.hasMatch(f) ||
+          captureClearMoved(f))) {
     return MoneyMeaning.ask;
   }
   if (!paid && _re(r'got|geldi|yatti').hasMatch(f)) return MoneyMeaning.ask;
@@ -998,21 +1000,6 @@ bool captureRepeatsUnsubscribed(String raw) {
       (_paidToPerson(f) && (_paidVerb.hasMatch(f) || _paysNow.hasMatch(f)));
 }
 
-// A membership that was renewed, or paid into again: it comes back, also for
-// a reader that does not take "renewed" alone.
-final _renewedMembership = _re(
-  r'(?:subscription|membership|(?<!meal |data |phone )plan) (?:\p{L}+ )?renewed|'
-  r'renewed (?:my|our|the) (?:\p{L}+ )?(?:subscription|membership)|'
-  r'(?:aylik|yillik) (?:uyelik|abonelik)\p{L}* (?:\p{L}+ )?yenile(?:ndi|nmis)|'
-  r'(?:uyelig|abonelig)\p{L}*(?=.*(?<!\p{L})(?:yine|gene)(?!\p{L}))',
-);
-
-/// "Adobe yıllık üyelik yenilendi, 5.499 TL": the renewal stands in the words
-/// before the amount.
-bool captureMembershipRenewed(String head) =>
-    !RegExp(r'\d').hasMatch(head) &&
-    _renewedMembership.hasMatch(captureFold(head));
-
 final _endedRepeat = _re(r'cancel\p{L}*|iptal\p{L}*|refund\p{L}*|iade\p{L}*');
 
 /// The words of a payment say that it comes back: "iCloud ayda 40 TL",
@@ -1028,7 +1015,7 @@ bool captureRepeats(String raw, {bool bareRenewal = true}) {
   if (_paidToPerson(f) && _paidVerb.hasMatch(f)) return false;
   return _everyPeriod.hasMatch(f) ||
       (bareRenewal && _renewedNow.hasMatch(f)) ||
-      (bareRenewal ? captureClearRenewal(f) : _renewedMembership.hasMatch(f)) ||
+      captureClearRenewal(f) ||
       (_thisMonth.hasMatch(f) && _chargedNow.hasMatch(f)) ||
       (_namedMembership.hasMatch(f) && !_paidVerb.hasMatch(f));
 }

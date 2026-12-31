@@ -220,6 +220,16 @@ List<StripItem> proposeStory(
   List<StoryKind> kinds, {
   required DateTime now,
   List<Map<String, Object?>>? modelRows,
+}) => captureReadWhole(
+  input.text,
+  () => _proposeStory(input, kinds, now: now, modelRows: modelRows),
+);
+
+List<StripItem> _proposeStory(
+  StoryInput input,
+  List<StoryKind> kinds, {
+  required DateTime now,
+  List<Map<String, Object?>>? modelRows,
 }) {
   final ctx = storyContextOf(input, now);
   final found = <_Found>[];
@@ -339,12 +349,11 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
       back ? '${c.first}, $near' : near,
       own:
           parseCaptureSegment(
-                near,
-                languageCode: ctx.input.appLanguage,
-                now: ctx.input.writtenAt,
-              ).type !=
-              CaptureType.unknown &&
-          captureClearNap(near) == null,
+            near,
+            languageCode: ctx.input.appLanguage,
+            now: ctx.input.writtenAt,
+          ).type !=
+          CaptureType.unknown,
     );
   }
 
@@ -360,10 +369,6 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
     ),
   );
   final last = clause(splitCaptureSegments(ahead, englishAnd: true).reversed);
-  final clearInPart = captureClearWordsInPart(
-    placed ? p.span.of(text) : part.text,
-    text,
-  );
   var out = p;
   for (final f in p.fields) {
     final (double value, bool money)? said = switch (f.value) {
@@ -379,7 +384,6 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
           each: each,
           own: own,
         ) ||
-        clearInPart ||
         captureChangedBeside(
           alone,
           money: said.$2,
