@@ -184,7 +184,7 @@ class RecordSearchTab extends ConsumerWidget {
     subtitle: hitText(context, hit),
     trailing: Icon(_kindIcon(hit.kind), size: 18),
     divider: divider,
-    onTap: () => context.push(recordSearchPath(hit.ref)),
+    onTap: () {},
   );
 }
 
