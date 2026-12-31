@@ -36,6 +36,7 @@
 | `gate-extras.yml:osv` | `osv` | Aynı betik; yerelde araç ya da ağ yoksa UNRUN. |
 | `gate-extras.yml:license` | `license` `pubget` | Aynı betik; `rust/` pub get yerelde `pubget` adımındadır. |
 | `ios-screen-tests.yml:ios-screen-tests` | YOK | L2-026: iPhone simülatöründe RunnerTests ve ekran testi (`integration_test/ios_device_trial.py`). macOS ve simülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
+| `ios-screen-tests.yml:ios-manage-holder` | YOK | iPhone simülatöründe en büyük yazıda abonelik yönetme girişi ve plan sahibi ekranı (`integration_test/ios_manage_holder_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
 | `harici:Supabase Preview` | YOK | Supabase GitHub uygulamasının denetimi; iş akışı bu depoda değil, ne zaman koştuğu buradan doğrulanamaz. En yakın yerel kanıt `sql` adımıdır (çalışan yerel stack ister). |
 
 Yalnız yerelde olan: `arch_test` (`test/architecture_test.dart` erken koşusu).
