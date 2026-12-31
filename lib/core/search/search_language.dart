@@ -241,7 +241,7 @@ class SearchLanguage {
         find(asked.notSum) != null && find(asked.howMuchSpent) == null
         ? MoneyAsked.paid
         : MoneyAsked.yes;
-    if (said(_price) || find(asked.priceAsked) != null) return named();
+    if (said(_price)) return named();
     final pay = said(_pay) || said(_named) || !unspaced && said(money);
     if (pay && sum() || said(_buy) && find(asked.forHowMuch) != null) {
       return MoneyAsked.yes;

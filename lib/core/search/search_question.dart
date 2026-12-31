@@ -212,13 +212,10 @@ List<String> questionTerms(
   bool every = false,
 }) {
   final money = moneyAsked(text, language);
-  var plain = language.joined(plainLetters(text));
-  final price = language.asked.priceAsked;
-  if (price.isNotEmpty) {
-    plain = plain.replaceAll(_alone(plainLetters(price), language), ' ');
-  }
   final out = <String>{};
-  for (final (run, unspaced) in scriptRuns(plain)) {
+  for (final (run, unspaced) in scriptRuns(
+    language.joined(plainLetters(text)),
+  )) {
     if (unspaced) {
       // Chinese writes "coffee expenses" as one word.
       final pieces = money == MoneyAsked.no || !run.runes.every(isHan)
@@ -254,6 +251,36 @@ List<String> questionTerms(
   return out.take(kQuestionMaxTerms).toList();
 }
 
+/// What [text] asks the price of where it says so with a phrase of
+/// [MoneyWords.priceAsked], or empty. Empty too where it names a time, an
+/// amount or a distance ([MoneyWords.counted]), water, sleep or weight, or
+/// asks when or where: the phrase then has another meaning. To be asked only
+/// where nothing else found an answer, so that it takes none away.
+List<String> priceTerms(String text, SearchLanguage language) {
+  final asked = language.asked;
+  if (asked.priceAsked.isEmpty) return const [];
+  final plain = language.joined(plainLetters(text));
+  final price = _alone(plainLetters(asked.priceAsked), language);
+  if (!price.hasMatch(plain)) return const [];
+  for (final pattern in [asked.counted, asked.notSum]) {
+    if (pattern.isNotEmpty &&
+        _alone(plainLetters(pattern), language).hasMatch(plain)) {
+      return const [];
+    }
+  }
+  final terms = questionTerms(plain.replaceAll(price, ' '), language);
+  final measured = terms.any(
+    (t) => language
+        .measuresOf(t)
+        .any((m) => const {'water', 'sleep', 'weight'}.contains(m)),
+  );
+  if (measured) return const [];
+  return [
+    for (final term in terms)
+      if (!language.moneyWords.contains(term)) term,
+  ];
+}
+
 /// [terms] without their verbs of consuming ([SearchLanguage.intake]) and the
 /// units beside them, or null when they hold none or name nothing else: asked
 /// for in addition, so that "when did I swallow the medicine" finds it. Beside
@@ -284,7 +311,8 @@ List<String>? termsBesideIntake(
   };
   final drink = language.drinkVerb;
   if (!water || aboutMoney || drink == null) return things;
-  // Water and another thing: the other one is asked for alone.
+  // Water and another thing are asked for together, as before: "water" may be
+  // a part of the other one's name.
   if (things.any((t) => !language.measuresOf(t).contains('water'))) {
     return things;
   }

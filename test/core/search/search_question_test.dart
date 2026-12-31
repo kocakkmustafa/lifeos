@@ -737,6 +737,64 @@ void main() {
       expect(wrong, isEmpty);
     });
 
+    test('words that can also ask a price take no answer away: hours, water '
+        'and sleep beside them are found (L2-239)', () async {
+      const asked = <(String, String, List<String>)>[
+        (
+          'ja',
+          'training',
+          ['運動に時間はいくらかかった', '運動の時間はいくらかかりましたか', 'ジムに時間はいくらかかる'],
+        ),
+        ('ja', 'sleep', ['睡眠時間はいくらかかった', '寝るのに時間はいくらかかった']),
+        ('fr', 'water', ["combien d'eau ai-je bu quand je suis revenu"]),
+        (
+          'fr',
+          'sleep',
+          ['combien de temps de sommeil dormi depuis que je suis revenu'],
+        ),
+        (
+          'it',
+          'water',
+          [
+            'quanto acqua ho bevuto quando sono venuto',
+            'quanto ho bevuto di acqua quando è venuto',
+          ],
+        ),
+        ('es', 'water', ['cuánto bebí de agua cuando salió']),
+        ('es', 'sleep', ['cuánto sueño dormí cuando salió']),
+        ('pt', 'water', ['quanto bebi de água quando saiu']),
+        ('pt', 'sleep', ['quanto tempo dormi de sono quando ela saiu']),
+        ('de', 'water', ['wie viel Wasser getrunken und hingelegt']),
+        ('id', 'water', ['berapa air saya minum kena']),
+        ('pl', 'water', ['ile wyszło wody wypiłem']),
+        ('hi', 'water', ['कितना पड़ा पानी पिया']),
+        ('ko', 'water', ['물에 얼마 들었어 마셨어']),
+        ('tr', 'water', ['ne kadar su içtim patladı']),
+      ];
+      final wrong = <String>[];
+      for (final (tag, subject, questions) in asked) {
+        final labels = searchLabelsOf(() => tag);
+        // Also beside a payment of the name of what was measured.
+        for (final records in [
+          const _Records(),
+          _Records([
+            _Records.bought('water', 'Water'),
+            _Records.bought('gym', 'Gym'),
+          ]),
+        ]) {
+          final index = SearchIndex(records, labels: labels);
+          for (final question in questions) {
+            final refs = await _ask(index, question, tag);
+            if (refs.isEmpty || !_answers[subject]!.containsAll(refs)) {
+              wrong.add('$tag: $question -> $refs');
+            }
+          }
+          index.dispose();
+        }
+      }
+      expect(wrong, isEmpty);
+    });
+
     test('with a verb of spending: whether a sum is asked, and what says that '
         'the money went to it', () {
       const spent = MoneyAsked.spent, howMuch = MoneyAsked.howMuchSpent;

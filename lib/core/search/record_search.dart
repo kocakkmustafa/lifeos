@@ -122,6 +122,20 @@ Future<List<SearchHit>> searchRecords(
         ];
         if (limit > 0) near = near.take(limit).toList();
       }
+      // A phrase that asks a price, only where nothing answered: the payments.
+      if (near.isEmpty) {
+        final priced = priceTerms(words.text, speaks);
+        if (priced.isNotEmpty) {
+          near = [
+            for (final hit in await ask(
+              words,
+              terms: priced,
+              money: MoneyAsked.yes,
+            ))
+              if (hit.kind != kKindMeasurement) hit,
+          ];
+        }
+      }
       if (!meaning || !index.hasMeaning) return near;
       // The forms of the words first, then what is close in meaning.
       final refs = {for (final hit in near) hit.ref};
