@@ -7,6 +7,7 @@ import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
 import 'package:lifeos/features/settings/notice_controls.dart';
 import 'package:lifeos/features/settings/streak_controls.dart';
+import 'package:lifeos/features/story/confirm_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,7 +48,8 @@ import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/app_lock_providers.dart';
 import 'package:lifeos/core/security/app_lock.dart';
-import 'package:lifeos/features/ritual/ritual_providers.dart' show ritualOn;
+import 'package:lifeos/features/ritual/ritual_providers.dart'
+    show ritualOn, ritualOwnerProvider;
 import 'package:lifeos/features/ritual/ritual_today_card.dart';
 
 /// `/settings` — Ben hub'ı, Gümüş Erik (tuval Ben / Ben1).
@@ -381,6 +383,13 @@ class SettingsScreen extends ConsumerWidget {
               () => context.push('/settings/your-data'),
             ),
             (d) => _AppLockRow(divider: d),
+            // L2-055: ask before every record of the chat, on until the
+            // person turns it off; only while the chat saves through the strip.
+            if (ConfirmSwitch.offered)
+              (d) => ConfirmSwitchRow(
+                ownerRefNow: ref.read(ritualOwnerProvider),
+                divider: d,
+              ),
             // L2-164: Siri's two permissions, each off until turned on.
             if (showAssistantPermissions) ...[
               (d) => AssistantPermissionRow(

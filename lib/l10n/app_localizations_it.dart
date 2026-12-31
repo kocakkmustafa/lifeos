@@ -21251,4 +21251,24 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Non è stato possibile aprire la finestra dei file o il file. Non è stato modificato nulla. Riprova o scegli un altro file.';
+
+  @override
+  String get confirmSwitchTitle => 'Chiedi prima di salvare';
+
+  @override
+  String get confirmSwitchSub =>
+      'Se disattivato, una nuova spesa chiara che scrivi in chat viene salvata subito, segnata come “Salvato senza chiedere”, e puoi annullarla. Per tutto il resto la domanda resta.';
+
+  @override
+  String get confirmSwitchCardOff => 'Salva le spese chiare senza chiedere';
+
+  @override
+  String get confirmSwitchCardOn => 'Chiedi di nuovo prima di salvare';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'D’ora in poi salvo una nuova spesa chiara senza chiedere. Puoi annullarla, e per tutto il resto chiedo ancora. Per tornare indietro scrivi “chiedi prima di salvare”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Chiedo prima di salvare.';
 }

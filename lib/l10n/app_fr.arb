@@ -8019,5 +8019,11 @@
   "healthStoreNeedsUpdate": "{source} n'est pas installé ou doit être mis à jour. Faites-le d'abord, puis réessayez.",
   "healthStoreGet": "Ouvrir la boutique",
   "healthSheetFailed": "L'écran d'autorisation de {source} ne s'est pas ouvert. Rien n'a été lu.",
-  "importPickerFailed": "La fenêtre des fichiers ou le fichier n'a pas pu être ouvert. Rien n'a été modifié. Réessayez ou choisissez un autre fichier."
+  "importPickerFailed": "La fenêtre des fichiers ou le fichier n'a pas pu être ouvert. Rien n'a été modifié. Réessayez ou choisissez un autre fichier.",
+  "confirmSwitchTitle": "Demander avant d’enregistrer",
+  "confirmSwitchSub": "Si désactivé, une nouvelle dépense claire écrite dans le chat est enregistrée aussitôt, marquée « Enregistré sans demander », et tu peux l’annuler. Pour tout le reste, la question est toujours posée.",
+  "confirmSwitchCardOff": "Enregistrer les dépenses claires sans demander",
+  "confirmSwitchCardOn": "Redemander avant d’enregistrer",
+  "confirmSwitchSaidOff": "Désormais, j’enregistre une nouvelle dépense claire sans demander. Tu peux l’annuler, et je demande toujours pour tout le reste. Pour revenir en arrière, écris « demande avant d’enregistrer ».",
+  "confirmSwitchSaidOn": "Je demande avant d’enregistrer."
 }

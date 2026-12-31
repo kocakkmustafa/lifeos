@@ -8019,5 +8019,11 @@
   "healthStoreNeedsUpdate": "{source}: brak instalacji lub potrzebna aktualizacja. Zrób to najpierw, a potem spróbuj ponownie.",
   "healthStoreGet": "Otwórz sklep",
   "healthSheetFailed": "Ekran uprawnień {source} się nie otworzył. Niczego nie odczytano.",
-  "importPickerFailed": "Nie udało się otworzyć okna plików lub samego pliku. Niczego nie zmieniono. Spróbuj ponownie lub wybierz inny plik."
+  "importPickerFailed": "Nie udało się otworzyć okna plików lub samego pliku. Niczego nie zmieniono. Spróbuj ponownie lub wybierz inny plik.",
+  "confirmSwitchTitle": "Pytaj przed zapisaniem",
+  "confirmSwitchSub": "Gdy wyłączone, jasny nowy wydatek wpisany na czacie jest zapisywany od razu, z oznaczeniem „Zapisano bez pytania”, i można go cofnąć. O wszystko inne aplikacja nadal pyta.",
+  "confirmSwitchCardOff": "Zapisuj jasne wydatki bez pytania",
+  "confirmSwitchCardOn": "Znów pytaj przed zapisaniem",
+  "confirmSwitchSaidOff": "Od teraz zapisuję jasny nowy wydatek bez pytania. Możesz go cofnąć, a o wszystko inne nadal pytam. Aby to zmienić, napisz „pytaj przed zapisaniem”.",
+  "confirmSwitchSaidOn": "Pytam przed zapisaniem."
 }

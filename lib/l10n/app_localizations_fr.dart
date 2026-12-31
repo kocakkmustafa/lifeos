@@ -21304,4 +21304,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'La fenêtre des fichiers ou le fichier n\'a pas pu être ouvert. Rien n\'a été modifié. Réessayez ou choisissez un autre fichier.';
+
+  @override
+  String get confirmSwitchTitle => 'Demander avant d’enregistrer';
+
+  @override
+  String get confirmSwitchSub =>
+      'Si désactivé, une nouvelle dépense claire écrite dans le chat est enregistrée aussitôt, marquée « Enregistré sans demander », et tu peux l’annuler. Pour tout le reste, la question est toujours posée.';
+
+  @override
+  String get confirmSwitchCardOff =>
+      'Enregistrer les dépenses claires sans demander';
+
+  @override
+  String get confirmSwitchCardOn => 'Redemander avant d’enregistrer';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Désormais, j’enregistre une nouvelle dépense claire sans demander. Tu peux l’annuler, et je demande toujours pour tout le reste. Pour revenir en arrière, écris « demande avant d’enregistrer ».';
+
+  @override
+  String get confirmSwitchSaidOn => 'Je demande avant d’enregistrer.';
 }

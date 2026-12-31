@@ -21216,6 +21216,26 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'No se pudo abrir la ventana de archivos o el archivo. No se cambió nada. Vuelve a intentarlo o elige otro archivo.';
+
+  @override
+  String get confirmSwitchTitle => 'Preguntar antes de guardar';
+
+  @override
+  String get confirmSwitchSub =>
+      'Si está desactivado, un gasto nuevo y claro que escribas en el chat se guarda al momento, marcado como «Guardado sin preguntar», y puedes deshacerlo. Todo lo demás se sigue preguntando.';
+
+  @override
+  String get confirmSwitchCardOff => 'Guardar gastos claros sin preguntar';
+
+  @override
+  String get confirmSwitchCardOn => 'Volver a preguntar antes de guardar';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Desde ahora guardo un gasto nuevo y claro sin preguntar. Puedes deshacerlo, y todo lo demás lo sigo preguntando. Para volver atrás, escribe «pregunta antes de guardar».';
+
+  @override
+  String get confirmSwitchSaidOn => 'Pregunto antes de guardar.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -42430,4 +42450,24 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get importPickerFailed =>
       'No se pudo abrir la ventana de archivos o el archivo. No se cambió nada. Vuelve a intentarlo o elige otro archivo.';
+
+  @override
+  String get confirmSwitchTitle => 'Preguntar antes de guardar';
+
+  @override
+  String get confirmSwitchSub =>
+      'Si está desactivado, un gasto nuevo y claro que escribas en el chat se guarda al momento, marcado como «Guardado sin preguntar», y puedes deshacerlo. Todo lo demás se sigue preguntando.';
+
+  @override
+  String get confirmSwitchCardOff => 'Guardar gastos claros sin preguntar';
+
+  @override
+  String get confirmSwitchCardOn => 'Volver a preguntar antes de guardar';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Desde ahora guardo un gasto nuevo y claro sin preguntar. Puedes deshacerlo, y todo lo demás lo sigo preguntando. Para volver atrás, escribe «pregunta antes de guardar».';
+
+  @override
+  String get confirmSwitchSaidOn => 'Pregunto antes de guardar.';
 }

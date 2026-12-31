@@ -71,6 +71,7 @@ class FinanceExpensePort implements ExpenseMovementPort {
         day: d,
         note: note,
         source: c.source,
+        origin: c.origin,
         occurredAt: c.occurredAt,
       );
     } on FinanceStoryKeyTakenBack {

@@ -21602,4 +21602,24 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'تعذّر فتح نافذة الملفات أو الملف. لم يتغيّر شيء. حاول مرة أخرى أو اختر ملفًا آخر.';
+
+  @override
+  String get confirmSwitchTitle => 'السؤال قبل الحفظ';
+
+  @override
+  String get confirmSwitchSub =>
+      'عند الإيقاف، يُحفظ فورًا كل مصروف جديد وواضح تكتبه في الدردشة، مع علامة «تم الحفظ دون سؤال»، ويمكنك التراجع عنه. وكل ما عداه يبقى السؤال عنه.';
+
+  @override
+  String get confirmSwitchCardOff => 'حفظ المصروفات الواضحة دون سؤال';
+
+  @override
+  String get confirmSwitchCardOn => 'العودة إلى السؤال قبل الحفظ';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'من الآن أحفظ المصروف الجديد الواضح دون سؤال. يمكنك التراجع عنه، وأستمر في السؤال عن كل ما عداه. للعودة اكتب «اسأل قبل الحفظ».';
+
+  @override
+  String get confirmSwitchSaidOn => 'أسأل قبل الحفظ.';
 }

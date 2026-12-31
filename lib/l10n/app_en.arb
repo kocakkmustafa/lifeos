@@ -11177,5 +11177,17 @@
   "healthSheetFailed": "The permission screen of {source} did not open. Nothing was read.",
   "@healthSheetFailed": {"description": "L2-153: health source screen, why nothing can be asked now and the way on.", "placeholders": {"source": {"type": "String"}}},
   "importPickerFailed": "The file window or the file could not be opened. Nothing was changed. Try again or choose another file.",
-  "@importPickerFailed": {"description": "L2-156: import screen, the system's file window did not open, or it failed to hand over the picked file."}
+  "@importPickerFailed": {"description": "L2-156: import screen, the system's file window did not open, or it failed to hand over the picked file."},
+  "confirmSwitchTitle": "Ask before saving",
+  "@confirmSwitchTitle": {"description": "Settings row: the switch that makes the app ask before it saves a record written in the chat. On at the start."},
+  "confirmSwitchSub": "When off, a clear new expense you write in the chat is saved right away, marked “Saved without asking”, and you can undo it. Everything else still asks.",
+  "@confirmSwitchSub": {"description": "Under the switch: what happens when it is off. The quoted words are stripSavedWithoutAsking."},
+  "confirmSwitchCardOff": "Save clear expenses without asking",
+  "@confirmSwitchCardOff": {"description": "Button on a saved expense card in the chat: turns asking off."},
+  "confirmSwitchCardOn": "Ask before saving again",
+  "@confirmSwitchCardOn": {"description": "Button on a saved expense card in the chat while asking is off: turns asking on again."},
+  "confirmSwitchSaidOff": "From now on I save a clear new expense without asking. You can undo it, and everything else still asks. To change this back, write “ask before saving”.",
+  "@confirmSwitchSaidOff": {"description": "Answer in the chat, and notice after the card button: asking is off now."},
+  "confirmSwitchSaidOn": "I ask before saving.",
+  "@confirmSwitchSaidOn": {"description": "Answer in the chat, and notice after the card button: asking is on."}
 }

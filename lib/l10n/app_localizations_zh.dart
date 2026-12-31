@@ -20174,6 +20174,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
+
+  @override
+  String get confirmSwitchTitle => '保存前询问';
+
+  @override
+  String get confirmSwitchSub =>
+      '关闭后，你在聊天中写下的明确的新支出会立即保存，标记为“已保存，未询问”，并且可以撤销。其他内容仍会询问。';
+
+  @override
+  String get confirmSwitchCardOff => '明确的支出直接保存，不询问';
+
+  @override
+  String get confirmSwitchCardOn => '保存前重新询问';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      '从现在起，明确的新支出会直接保存，不再询问。你可以撤销，其他内容仍会询问。要改回来，请写“保存前询问”。';
+
+  @override
+  String get confirmSwitchSaidOn => '保存前会先询问。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -40346,4 +40366,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
+
+  @override
+  String get confirmSwitchTitle => '保存前询问';
+
+  @override
+  String get confirmSwitchSub =>
+      '关闭后，你在聊天中写下的明确的新支出会立即保存，标记为“已保存，未询问”，并且可以撤销。其他内容仍会询问。';
+
+  @override
+  String get confirmSwitchCardOff => '明确的支出直接保存，不询问';
+
+  @override
+  String get confirmSwitchCardOn => '保存前重新询问';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      '从现在起，明确的新支出会直接保存，不再询问。你可以撤销，其他内容仍会询问。要改回来，请写“保存前询问”。';
+
+  @override
+  String get confirmSwitchSaidOn => '保存前会先询问。';
 }

@@ -21501,4 +21501,24 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Nie udało się otworzyć okna plików lub samego pliku. Niczego nie zmieniono. Spróbuj ponownie lub wybierz inny plik.';
+
+  @override
+  String get confirmSwitchTitle => 'Pytaj przed zapisaniem';
+
+  @override
+  String get confirmSwitchSub =>
+      'Gdy wyłączone, jasny nowy wydatek wpisany na czacie jest zapisywany od razu, z oznaczeniem „Zapisano bez pytania”, i można go cofnąć. O wszystko inne aplikacja nadal pyta.';
+
+  @override
+  String get confirmSwitchCardOff => 'Zapisuj jasne wydatki bez pytania';
+
+  @override
+  String get confirmSwitchCardOn => 'Znów pytaj przed zapisaniem';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Od teraz zapisuję jasny nowy wydatek bez pytania. Możesz go cofnąć, a o wszystko inne nadal pytam. Aby to zmienić, napisz „pytaj przed zapisaniem”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Pytam przed zapisaniem.';
 }

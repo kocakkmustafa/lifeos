@@ -21232,4 +21232,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei.';
+
+  @override
+  String get confirmSwitchTitle => 'Vor dem Speichern fragen';
+
+  @override
+  String get confirmSwitchSub =>
+      'Wenn aus, wird eine eindeutige neue Ausgabe, die du im Chat schreibst, sofort gespeichert, als „Ohne Nachfrage gespeichert“ markiert und lässt sich rückgängig machen. Bei allem anderen wird weiter gefragt.';
+
+  @override
+  String get confirmSwitchCardOff =>
+      'Eindeutige Ausgaben ohne Nachfrage speichern';
+
+  @override
+  String get confirmSwitchCardOn => 'Vor dem Speichern wieder fragen';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Ab jetzt speichere ich eine eindeutige neue Ausgabe ohne Nachfrage. Du kannst sie rückgängig machen, bei allem anderen frage ich weiter. Zum Zurückstellen schreibe „frag vor dem Speichern“.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Ich frage vor dem Speichern.';
 }
