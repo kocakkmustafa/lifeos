@@ -41,6 +41,7 @@ class SearchLanguage {
     String lastNight = '',
     String intake = '',
     this.intakeBefore = '',
+    this.intakeBehind = '',
     this.dayEnding = '',
     this.unspaced = false,
   }) : quiet = _words(quiet),
@@ -294,8 +295,9 @@ class SearchLanguage {
   final Set<String> intake;
 
   /// In an unspaced language: such a verb written onto its thing, as a
-  /// pattern of the beginning of a term.
+  /// pattern of the beginning and one of the end of a term.
   final String intakeBefore;
+  final String intakeBehind;
 
   bool isIntake(String term) => _among(intake, term);
 
@@ -359,7 +361,8 @@ class SearchLanguage {
           'içilen içme tükettim tükettik tüketmişim tüketmiştim tükettiğim '
           'tüketiyorum tüketirim tüketildi tüketim tüketimi yedim yedik '
           'yediğim yemişim yemiştim yiyorum yerim yenildi yuttum yutmuşum '
-          'yuttuğum kullandım kullanmışım kullandığım',
+          'yuttuğum kullandım kullanmışım kullandığım'
+          ' içildi içilmiş içmiş içmeyi yuttun yutuldu miydim mıydım muydum müydüm',
     ),
     'en': SearchLanguage._(
       asked: kMoneyWords['en']!,
@@ -497,7 +500,8 @@ class SearchLanguage {
       intake:
           'beber bebo bebí bebida bebido bebía comí comimos comido comer '
           'consumí consumimos consumido consumir consumo tomado tomo tomamos '
-          'tomando tragué tragado tragar ingerí ingerido ingerir',
+          'tomando tragué tragado tragar ingerí ingerido ingerir'
+          ' tomada tomaste ingerida',
     ),
     'fr': SearchLanguage._(
       asked: kMoneyWords['fr']!,
@@ -638,7 +642,8 @@ class SearchLanguage {
           'beber bebo bebi bebeu bebido bebendo comi comemos comeu comido '
           'comer consumi consumiu consumimos consumido consumir consumo '
           'ingeri ingerido ingerir engoli engolido engolir tomado tomo '
-          'tomando',
+          'tomando'
+          ' tomou você',
     ),
     'pl': SearchLanguage._(
       asked: kMoneyWords['pl']!,
@@ -696,7 +701,8 @@ class SearchLanguage {
           'zjadłem zjadłam zjeść spożyłem spożyłam spożyć spożywałem '
           'spożywałam spożywam spożycie brałem brałam biorę brać połknąłem '
           'połknęłam łyknąłem łyknęłam zażyłem zażyłam zażywałem zażywałam '
-          'zażywam zażyć',
+          'zażywam zażyć'
+          ' wzięty brany przyjąłem przyjęłam zażyty zażyta',
     ),
     'id': SearchLanguage._(
       asked: kMoneyWords['id']!,
@@ -737,7 +743,8 @@ class SearchLanguage {
       intake:
           'minum meminum diminum kuminum minumnya makan memakan dimakan '
           'kumakan konsumsi mengonsumsi mengkonsumsi dikonsumsi kukonsumsi '
-          'telan menelan ditelan kutelan',
+          'telan menelan ditelan kutelan'
+          ' sudahkah udah',
     ),
     'ar': SearchLanguage._(
       asked: kMoneyWords['ar']!,
@@ -775,7 +782,8 @@ class SearchLanguage {
       lastNight: '(?:في )?(?:الليله الماضيه|ليله امس|ليله البارحه|امس ليلا)',
       intake:
           'شربت شربنا أشرب شرب بشرب تناولت تناولنا أتناول تناول أكلت أكلنا '
-          'آكل أكل استهلكت استهلكنا أستهلك استهلاك بلعت ابتلعت',
+          'آكل أكل استهلكت استهلكنا أستهلك استهلاك بلعت ابتلعت'
+          ' تناولته تناولتها شربته شربتها أكلته أكلتها بلعته استهلكته',
     ),
     'hi': SearchLanguage._(
       asked: kMoneyWords['hi']!,
@@ -810,7 +818,8 @@ class SearchLanguage {
       lastNight: 'कल रात|पिछली रात|बीती रात',
       intake:
           'पिया पिए पी पीना पीता पीती खाया खाई खाए खायी खाता खाती सेवन निगला '
-          'निगली निगले',
+          'निगली निगले'
+          ' खा',
     ),
     'ko': SearchLanguage._(
       asked: kMoneyWords['ko']!,
@@ -840,7 +849,9 @@ class SearchLanguage {
       money: '돈 돈을 돈은 원 만원',
       apart: '운동화 운동회 운동장 수면제 체중계 수분크림',
       lastNight: '어젯밤|지난 ?밤|간밤|어제 ?밤',
-      intake: '마셨 마신 마셔 마시 먹었 먹은 먹을 먹는 먹였 섭취 복용 삼켰 드셨',
+      intake:
+          '마셨 마신 마셔 마시 먹었 먹은 먹을 먹는 먹였 섭취 복용 삼켰 드셨'
+          ' 적',
     ),
     'ja': SearchLanguage._(
       asked: kMoneyWords['ja']!,
@@ -870,6 +881,7 @@ class SearchLanguage {
       money: '円 金 お金',
       lastNight: '昨夜|昨晩|ゆうべ|夕べ',
       intake: '飲 呑 食 食べ 摂 摂取 服用',
+      intakeBehind: '飲|呑|(?<![和洋夕朝昼定軽夜間外給主副飲])食べ?|摂取?|服用',
     ),
     'zh': SearchLanguage._(
       asked: kMoneyWords['zh']!,
@@ -897,8 +909,16 @@ class SearchLanguage {
       units: '杯 升 瓶 毫升 小时 小時 分钟 分鐘 时间 時間 晚上 夜里 好 得 样 公斤 斤 千克 称',
       money: '钱 块钱 块 元',
       lastNight: '昨晚|昨夜|昨天晚上|昨天夜里',
-      intake: '喝 吃 服用 摄入 摄取 食用 消耗 吞 吞服 攝入 攝取',
-      intakeBefore: '喝|吃|服用|摄入|摄取|食用|攝入|攝取|服(?=药|藥)',
+      intake:
+          '喝 吃 服用 摄入 摄取 食用 消耗 吞 吞服 攝入 攝取'
+          ' 已经 已經 嗎',
+      intakeBefore:
+          '(?:我|今天|昨天)?(?:已经|已經)?'
+          '(?:喝|吃|服用|摄入|摄取|食用|攝入|攝取|服(?=过?药|過?藥))[过過]?',
+      intakeBehind:
+          '(?:已经|已經|有)?'
+          '(?:(?<![小好零])吃|喝|服用|摄入|摄取|攝入|攝取|(?<=[药藥])服)[过過]?'
+          '|(?<![所没拥只还])有',
     ),
   };
 }

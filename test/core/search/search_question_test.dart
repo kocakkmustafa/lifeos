@@ -795,6 +795,344 @@ void main() {
       expect(wrong, isEmpty);
     });
 
+    test('the thing before or behind the verb, the yes and no form, and each '
+        'ending of the asking word (L2-239)', () async {
+      // Per language: the names of a medicine and of a gym as recorded,
+      // whether the medicine was taken, and what the gym cost.
+      const things = {
+        'tr': ('İlaç', 'Spor salonu'),
+        'en': ('Medicine', 'Gym'),
+        'de': ('Medizin', 'Fitnessstudio'),
+        'es': ('Medicina', 'Gimnasio'),
+        'fr': ('Médicament', 'Salle'),
+        'it': ('Medicina', 'Palestra'),
+        'pt': ('Remédio', 'Academia'),
+        'pl': ('Lek', 'Siłownia'),
+        'id': ('Obat', 'Gym'),
+        'ar': ('الدواء', 'النادي'),
+        'hi': ('दवा', 'जिम'),
+        'ko': ('감기약', '헬스장'),
+        'ja': ('薬', 'ジム'),
+        'zh': ('药', '健身房'),
+      };
+      const asked = {
+        'tr': (
+          [
+            'ilaç içtim mi',
+            'ilacı içtim mi bugün',
+            'ilaç içildi mi',
+            'ilacı içmiş miydim',
+            'ilacımı içtim mi',
+            'ilaç içmiş mi',
+            'ilaç alındı mı',
+            'ilacı yuttum mu',
+            'ilaç kullandım mı',
+            'ilacı içmeyi ne zaman',
+            'ilaç ne zaman içilmiş',
+            'ilaç yuttun mu',
+          ],
+          [
+            'spor salonu ne kadara patladı',
+            'spor salonu kaça patladı',
+            'spor salonu kaç paraya patladı',
+            'spor salonu kaç liraya patladı',
+            'spor salonu ne kadar patladı',
+            'spor salonu ne kadara mal oldu',
+            'spor salonu kaça mal oldu',
+            'spor salonu kaça geldi',
+            'spor salonu ne kadara geldi',
+            'spor salonu kaça patlamış',
+            'spor salonu bana kaçtan patladı',
+          ],
+        ),
+        'en': (
+          [
+            'did i take the medicine',
+            'have i taken my medicine',
+            'medicine taken?',
+            'was the medicine swallowed',
+            'the medicine i drank',
+            'have i eaten the medicine',
+            'did i have the medicine',
+            'medicine consumed today',
+          ],
+          [
+            'how much did the gym set me back',
+            'how much has the gym set me back',
+            'how much does the gym set me back',
+            'how much is the gym setting me back',
+            'what did the gym run me',
+          ],
+        ),
+        'de': (
+          [
+            'habe ich die Medizin genommen',
+            'Medizin genommen?',
+            'habe ich die Medizin schon eingenommen',
+            'wurde die Medizin eingenommen',
+            'nahm ich die Medizin ein',
+            'habe ich die Medizin geschluckt',
+            'die Medizin getrunken?',
+            'nehme ich die Medizin ein',
+          ],
+          [
+            'wie viel habe ich für das Fitnessstudio hingeblättert',
+            'wieviel habe ich für das Fitnessstudio berappt',
+            'wie viel musste ich für das Fitnessstudio hinlegen',
+            'wie viel musste ich fürs Fitnessstudio blechen',
+            'wie teuer war das Fitnessstudio',
+            'wie viel hat mich das Fitnessstudio gekostet',
+          ],
+        ),
+        'es': (
+          [
+            '¿me tomé la medicina?',
+            '¿me he tomado la medicina?',
+            '¿ya tomé la medicina?',
+            'la medicina tomada',
+            '¿he ingerido la medicina?',
+            '¿tragué la medicina?',
+            '¿me he bebido la medicina?',
+            '¿comí la medicina?',
+            '¿me tomaste la medicina?',
+          ],
+          [
+            'cuánto me salió el gimnasio',
+            'cuánto me ha salido el gimnasio',
+            'cuánto me sale el gimnasio',
+            'en cuánto me salió el gimnasio',
+            'por cuánto me salió el gimnasio',
+          ],
+        ),
+        'fr': (
+          [
+            'ai-je pris le médicament',
+            'est-ce que j’ai pris le médicament',
+            'le médicament a-t-il été pris',
+            'ai-je avalé le médicament',
+            'est-ce que j’ai bu le médicament',
+            'j’ai mangé le médicament ?',
+            'ai-je ingéré le médicament',
+          ],
+          [
+            'combien la salle m’est revenue',
+            'à combien m’est revenue la salle',
+            'combien me revient la salle',
+            'combien la salle m’a-t-elle coûté',
+          ],
+        ),
+        'it': (
+          [
+            'ho preso la medicina',
+            'l’ho presa la medicina?',
+            'ho già assunto la medicina',
+            'la medicina è stata assunta',
+            'ho ingerito la medicina',
+            'ho bevuto la medicina',
+            'ho ingoiato la medicina',
+          ],
+          [
+            'quanto mi è venuta la palestra',
+            'quanto mi viene la palestra',
+            'a quanto mi è venuta la palestra',
+            'quanto è venuta la palestra',
+          ],
+        ),
+        'pt': (
+          [
+            'tomei o remédio?',
+            'já tomei o remédio',
+            'o remédio foi tomado',
+            'engoli o remédio?',
+            'ingeri o remédio?',
+            'bebi o remédio?',
+            'você tomou o remédio',
+          ],
+          [
+            'quanto saiu a academia',
+            'quanto ficou a academia',
+            'em quanto ficou a academia',
+            'por quanto saiu a academia',
+            'quanto me saiu a academia',
+          ],
+        ),
+        'pl': (
+          [
+            'czy wziąłem lek',
+            'czy lek wzięty',
+            'czy brałem lek',
+            'czy zażyłem lek',
+            'czy zażyłam już lek',
+            'czy połknąłem lek',
+            'czy wypiłem lek',
+            'lek zażyty?',
+            'czy lek był brany',
+            'czy przyjąłem lek',
+          ],
+          [
+            'ile wyszła siłownia',
+            'ile mnie wyniosła siłownia',
+            'na ile wyszła siłownia',
+            'ile wyniosła siłownia',
+          ],
+        ),
+        'id': (
+          [
+            'sudah minum obat belum',
+            'obat sudah diminum',
+            'apakah saya sudah makan obat',
+            'udah minum obat',
+            'sudahkah saya minum obat',
+            'obatnya sudah saya telan',
+            'obat sudah dikonsumsi belum',
+          ],
+          [
+            'gym kena berapa',
+            'kena berapa gym',
+            'gym habis berapa',
+            'gym habisnya berapa',
+          ],
+        ),
+        'ar': (
+          [
+            'هل أخذت الدواء',
+            'هل شربت الدواء',
+            'هل تناولت الدواء',
+            'الدواء هل تناولته',
+            'الدواء شربته',
+            'هل أكلت الدواء',
+            'هل بلعت الدواء',
+            'هل تم تناول الدواء',
+            'هل استهلكت الدواء',
+          ],
+          [
+            'كم طلع النادي',
+            'بكم طلع النادي',
+            'كم كلفني النادي',
+            'بكم طلع علي النادي',
+          ],
+        ),
+        'hi': (
+          [
+            'क्या मैंने दवा ली',
+            'दवा खा ली',
+            'दवा खा ली क्या',
+            'क्या दवा खाई',
+            'दवा पी ली',
+            'दवा खा लिया',
+            'दवा खाई थी क्या',
+            'दवा निगली क्या',
+          ],
+          [
+            'जिम कितने का पड़ा',
+            'जिम कितने में पड़ा',
+            'जिम कितना पड़ा',
+            'जिम कितनी की पड़ी',
+          ],
+        ),
+        'ko': (
+          [
+            '감기약 먹었나',
+            '감기약 먹었니',
+            '감기약 먹었어?',
+            '감기약 먹었나요',
+            '감기약 복용했나',
+            '감기약 드셨어',
+            '감기약 먹은 적 있어',
+            '감기약 마셨지',
+            '감기약 먹었던가',
+          ],
+          [
+            '헬스장에 얼마 들었어',
+            '헬스장 얼마 들었어',
+            '헬스장에 얼마 들었지',
+            '헬스장에 얼마 나갔어',
+            '헬스장에 얼마나 들었어',
+            '헬스장 얼마 나갔지',
+          ],
+        ),
+        'ja': (
+          [
+            '薬を飲んだ？',
+            '薬飲んだ',
+            '薬は飲んだか',
+            '薬飲んだっけ',
+            '薬を飲みましたか',
+            '薬は飲んでいた',
+            '薬食べた',
+            '薬服用した',
+            '薬を服用しましたか',
+            '飲んだ薬',
+            '薬を摂取したか',
+            '薬もう飲んだ',
+          ],
+          [
+            'ジムにいくらかかった',
+            'ジムにいくらかかってる',
+            'ジムはいくらかかりましたか',
+            'ジムにいくらぐらいかかるの',
+            'ジムはいくらかかったっけ',
+            'ジムいくらかかった',
+          ],
+        ),
+        'zh': (
+          [
+            '药吃了吗',
+            '药吃了没有',
+            '今天药吃了没',
+            '药喝了吗',
+            '药服了吗',
+            '什么时候吃过药',
+            '我吃过药了吗',
+            '今天吃过药吗',
+            '有没有吃药',
+            '吃药了没',
+            '药吃过了吗',
+            '吃了药没有',
+            '药服用了吗',
+            '药吃没吃',
+            '今天的药吃了吗',
+            '药已经吃了吗',
+            '吃没吃药',
+            '药有没有吃',
+            '我是不是吃药了',
+            '药喝过没',
+          ],
+          ['健身房花了多少', '健身房多少钱', '健身房花了多少钱', '健身房一共花费多少'],
+        ),
+      };
+      final wrong = <String>[];
+      for (final locale in AppLocale.supported) {
+        final tag = locale.toLanguageTag();
+        final (medicine, gym) = things[locale.languageCode]!;
+        final (taken, price) = asked[locale.languageCode]!;
+        final index = SearchIndex(
+          _Records([
+            _Records.used('used:medicine', medicine),
+            _Records.bought('medicine', medicine),
+            _Records.bought('gym', gym),
+          ]),
+          labels: searchLabelsOf(() => tag),
+        );
+        for (final question in taken) {
+          final refs = await _ask(index, question, tag);
+          if (!refs.contains('used:medicine') ||
+              !const {'used:medicine', 'paid:medicine'}.containsAll(refs)) {
+            wrong.add('$tag: $question -> $refs');
+          }
+        }
+        for (final question in price) {
+          final refs = await _ask(index, question, tag);
+          // In Arabic the verb is also a word that counts a measure.
+          if (!refs.contains('paid:gym') || tag != 'ar' && refs.length != 1) {
+            wrong.add('$tag: $question -> $refs');
+          }
+        }
+        index.dispose();
+      }
+      expect(wrong, isEmpty);
+    });
+
     test('with a verb of spending: whether a sum is asked, and what says that '
         'the money went to it', () {
       const spent = MoneyAsked.spent, howMuch = MoneyAsked.howMuchSpent;

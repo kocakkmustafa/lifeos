@@ -268,7 +268,11 @@ List<String> priceTerms(String text, SearchLanguage language) {
       return const [];
     }
   }
-  final terms = questionTerms(plain.replaceAll(price, ' '), language);
+  var rest = plain.replaceAll(price, ' ');
+  if (asked.asking.isNotEmpty) {
+    rest = rest.replaceAll(_alone(plainLetters(asked.asking), language), ' ');
+  }
+  final terms = questionTerms(rest, language);
   final measured = terms.any(
     (t) => language
         .measuresOf(t)
@@ -291,18 +295,20 @@ List<String>? termsBesideIntake(
   SearchLanguage language, {
   required MoneyAsked money,
 }) {
-  final before = language.intakeBefore.isEmpty
-      ? null
-      : RegExp('^(?:${plainLetters(language.intakeBefore)})');
-  String thing(String term) {
-    if (language.isIntake(term)) return '';
-    return before == null ? term : term.replaceFirst(before, '');
-  }
+  final onto = [
+    if (language.intakeBefore.isNotEmpty)
+      RegExp('^(?:${plainLetters(language.intakeBefore)})'),
+    if (language.intakeBehind.isNotEmpty)
+      RegExp('(?:${plainLetters(language.intakeBehind)})\$'),
+  ];
+  String thing(String term) => language.isIntake(term)
+      ? ''
+      : onto.fold(term, (t, verb) => t.replaceFirst(verb, ''));
 
-  final things = [
+  final things = {
     for (final term in terms)
       if (!language.isUnit(term) && thing(term).isNotEmpty) thing(term),
-  ];
+  }.toList();
   if (things.isEmpty || terms.every((t) => thing(t) == t)) return null;
   final water = things.any((t) => language.measuresOf(t).contains('water'));
   final aboutMoney = switch (money) {

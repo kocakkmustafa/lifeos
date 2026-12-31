@@ -83,6 +83,7 @@ class MoneyWords {
     this.phrase = '',
     this.priceAsked = '',
     this.counted = '',
+    this.asking = '',
   });
 
   final String pay;
@@ -138,6 +139,10 @@ class MoneyWords {
   /// Pattern of a word of time, amount or distance.
   final String counted;
 
+  /// Pattern of the asking words that go with a phrase of [priceAsked] and
+  /// name no thing ("ne kadara").
+  final String asking;
+
   /// Every word said of spending, for a question of nothing else.
   String get spent => '$pay $buy $expense $spend $unclearSpent';
 }
@@ -185,9 +190,12 @@ const Map<String, MoneyWords> kMoneyWords = {
     phrase:
         'giderimi?z? (?:[^ ]+ )*ne kadar|ne kadar (?:[^ ]+ )*giderim(?:iz)?|'
         '(?:günlük|haftalık|aylık|yıllık|toplam) giderim(?:iz)?',
-    priceAsked: r'(?<=(?:kaça|ne kadara?) (?:.* )?)(?:patladı|patlamış)',
+    priceAsked:
+        r'(?<=(?:kaça|kaçtan|ne kadara?|kaç (?:para|lira|tl)(?:ya)?) (?:.* )?)'
+        r'(?:patladı|patlamış|geldi|mal ?oldu|mal ?olmuş)',
     counted:
         r'(?:saat|dakika|süre|gün|hafta|litre|bardak|şişe|kilo|kilometre|km|metre|mesafe|adım|kez|kere|defa)[^ ]*',
+    asking: r'ne kadara?|kaça|kaçtan|kaç (?:para|lira|tl)(?:ya)?',
   ),
   'en': MoneyWords(
     pay:
@@ -213,7 +221,8 @@ const Map<String, MoneyWords> kMoneyWords = {
     span:
         'how long|(?<!last |what |first |next )time|many days|hours?|'
         'minutes?|mins?|of (?:the|my) (?:day|night|week)',
-    priceAsked: r'(?<=(?:how much|what) (?:.* )?)set (?:me|us) back',
+    priceAsked:
+        r'(?<=(?:how ?much|what).* )(?:set(?:ting)? (?:me|us) back|run (?:me|us))',
     counted:
         r'time|long|hours?|minutes?|days?|weeks?|lit(?:er|re)s?|glass(?:es)?|cups?|bottles?|kilos?|kilomet(?:er|re)s?|km|miles?|met(?:er|re)s?|distance|steps?|times|many',
   ),
@@ -245,9 +254,11 @@ const Map<String, MoneyWords> kMoneyWords = {
         '(?:wie ?viel|was) (?:[^ ]+ )*(?:zahle (?:ich|wir|man) (?:[^ ]+ )*für|'
         'für (?:[^ ]+ )+zahlen)',
     priceAsked:
-        r'(?<=wie ?viel (?:.* )?)(?:hingelegt|hingeblättert|geblecht|berappt)',
+        r'(?<=wie ?viel (?:.* )?)'
+        r'(?:hingelegt|hinlegen|hingeblättert|geblecht|blechen|berappt|berappen)',
     counted:
         r'zeit|lange|stunden?|minuten?|tage?|wochen?|liter|glas|gläser|tassen?|flaschen?|kilo[^ ]*|km|meter|strecke|schritte|mal|oft',
+    asking: r'wieviel|musste|mussten|fürs',
   ),
   'es': MoneyWords(
     pay:
@@ -278,7 +289,7 @@ const Map<String, MoneyWords> kMoneyWords = {
         'cuánto_era_el cuánto_era_la',
     energy: 'calorias?|energia|esfuerzo|caloric[oa]',
     span: 'tiempo|horas?|minutos?|dormir|dormirme|entrenar',
-    priceAsked: r'(?<=cuánto (?:.* )?)(?:salió|salieron|sale)',
+    priceAsked: r'(?<=cuánto (?:.* )?)(?:salió|salieron|sale|salido)',
     counted:
         r'tiempo|horas?|minutos?|días?|semanas?|litros?|vasos?|tazas?|botellas?|kilos?|kilómetros?|km|metros?|distancia|pasos|veces',
   ),
@@ -365,7 +376,7 @@ const Map<String, MoneyWords> kMoneyWords = {
         'quanto_era_o',
     energy: 'calorias?|energia|esforço|caloric[oa]',
     span: 'tempo|horas?|minutos?|dormir|treinar',
-    priceAsked: r'(?<=quanto (?:.* )?)(?:saiu|saíram|sai)',
+    priceAsked: r'(?<=quanto (?:.* )?)(?:saiu|saíram|sai|ficou|ficaram)',
     counted:
         r'tempo|horas?|minutos?|dias?|semanas?|litros?|copos?|xícaras?|garrafas?|quilos?|quilômetros?|km|metros?|distância|passos|vezes',
   ),
@@ -395,7 +406,9 @@ const Map<String, MoneyWords> kMoneyWords = {
     span:
         'czasu|godzin|godziny|godzinę|minut|minuty|wydaje (?:mi )?się|'
         'się wydaje|mi się',
-    priceAsked: r'(?<=ile (?:(?!razy)[^ ]+ )*)(?:wyszło|wyszła|wyszedł|wyszły)',
+    priceAsked:
+        r'(?<=ile (?:(?!razy)[^ ]+ )*)'
+        r'(?:wyszło|wyszła|wyszedł|wyszły|wyniosło|wyniosła|wyniósł|wyniosły)',
     counted:
         r'czasu?|godzin[^ ]*|minut[^ ]*|dni|dzień|tygodni[^ ]*|litr[^ ]*|szklan[^ ]*|butel[^ ]*|kilo[^ ]*|km|metr[^ ]*|krok[^ ]*|razy',
   ),
@@ -422,7 +435,8 @@ const Map<String, MoneyWords> kMoneyWords = {
     phrase:
         '(?:ribu|juta) (?:[^ ]+ )*(?:ku|di|meng)?habis(?:kan)?|'
         '(?:ku|di|meng)?habis(?:kan)? (?:[^ ]+ )*(?:ribu|juta)',
-    priceAsked: r'(?<=berapa (?:.* )?)kena|kena(?= berapa)',
+    priceAsked:
+        r'(?<=berapa (?:.* )?)(?:kena|habisnya)|(?:kena|habisnya)(?= berapa)',
     counted:
         r'waktu|lama|jam|menit|hari|minggu|liter|gelas|cangkir|botol|kilo[^ ]*|km|meter|jarak|langkah|kali',
   ),
@@ -487,7 +501,7 @@ const Map<String, MoneyWords> kMoneyWords = {
     howMuch: r'얼마나$',
     energy: '칼로리(?:를|가)?|에너지(?:를|가)?|힘(?:을|이)?',
     span: '운동에 얼마나 (?:썼|쓴)[^ ]*|시간(?:을|이|은|동안)?|분|기록(?:을)?|땀(?:을)?|일기(?:를)?',
-    priceAsked: r'(?<=에 얼마 )(?:들었|나갔)[^ ]*',
+    priceAsked: r'(?<=얼마(?:나)? )(?:들었|나갔)[^ ]*',
     counted: r'(?:시간|분|거리|리터|킬로|미터|걸음|km)[^ ]*|몇',
   ),
   'ja': MoneyWords(
@@ -508,8 +522,11 @@ const Map<String, MoneyWords> kMoneyWords = {
     energy: 'カロリー|エネルギー|体力',
     span: '時間|分間|いくら(?:寝|眠|飲|走|運動|痩|太|水分|摂)',
     phrase: '(?<![時世交年古現近永])代(?:は|が|を|に|いくら)',
-    priceAsked: r'(?<=いくら(?:ぐらい|くらい)?)かか(?:りました|ります|った|る)(?:か)?',
+    priceAsked:
+        r'(?<=いくら(?:ぐらい|くらい)?)'
+        r'かか(?:りました|ります|っている|ってる|った|る)(?:っけ|か|の)?',
     counted: r'時間|分間|何分|何日|何回|何杯|何本|キロ|km|メートル|距離|リットル|歩',
+    asking: r'いくら(?:ぐらい|くらい)?',
   ),
   'zh': MoneyWords(
     pay: '钱 錢 付了 付款 付过 支付 缴费 交费',
