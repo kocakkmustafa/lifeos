@@ -197,13 +197,13 @@ class SingleStoreRows<T extends Table, D> {
   }
 
   /// The place in the record that carries the table's [column].
-  Expression<T> _field<T extends Object>($RecordsTable r, String column) {
+  Expression<V> _field<V extends Object>($RecordsTable r, String column) {
     final target = _entry.carries.entries
         .firstWhere((c) => legacyColumnOf(c.key) == column)
         .value;
     return target == 'localDay'
-        ? r.localDay as Expression<T>
-        : CustomExpression<T>("json_extract(payload, '\$.$target')");
+        ? r.localDay as Expression<V>
+        : CustomExpression<V>("json_extract(payload, '\$.$target')");
   }
 
   /// The columns of every row of [owner], deleted ones too, as the table
