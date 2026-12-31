@@ -1343,6 +1343,96 @@ void main() {
       }
     });
 
+    // A sign ends a clause: what stands before it does not pay, and it does
+    // not hide a payer either.
+    test('signs between the clauses, in both directions', () {
+      const signs = [
+        ' - ',
+        ' — ',
+        ' (',
+        ') ',
+        ' [',
+        ' / ',
+        ' ✅ ',
+        ' • ',
+        ' + ',
+        ' & ',
+        ' … ',
+        ': ',
+        '; ',
+        '\n',
+      ];
+      void never(String kind, String text, String lang) {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(
+            read(text, lang).records.where((r) => r.startsWith(kind)),
+            isEmpty,
+            reason: text,
+          );
+        }
+      }
+
+      for (final sign in signs) {
+        for (final before in [
+          'the gym is open',
+          'the exam is booked',
+          'my license came',
+          'the lesson was great',
+          'the kids are registered',
+        ]) {
+          for (final what in ['my fee', 'our invoice']) {
+            never('income', '$before${sign}paid $what 600 dollars', 'en');
+          }
+          never('income', '$before${sign}I paid my fee 600 dollars', 'en');
+        }
+        for (final before in ['dad came', 'Emily agreed', 'my client called']) {
+          never(
+            'expense',
+            '$before${sign}finally paid my invoice 600 dollars',
+            'en',
+          );
+        }
+        for (final (before, spent) in [
+          ('spor salonu açık', 'ücretimi ödedim'),
+          ('kurs harikaydı', 'faturamı ödedim'),
+          ('müşteri aradı', 'kahve aldım'),
+        ]) {
+          never('income', '$before$sign$spent 600 lira', 'tr');
+        }
+        for (final before in ['babam geldi', 'müşteri aradı']) {
+          never('expense', '$before${sign}bana 600 lira gönderdi', 'tr');
+        }
+      }
+    });
+
+    for (final text in [
+      'agency representing Tom and me paid my invoice 600 dollars',
+      'people hiring Tom and me paid our fee 600 dollars',
+      'label signing Tom and me paid my invoice 600 dollars',
+      'tenant above Tom and me paid my invoice 600 dollars',
+      'promoter thanked Tom and me paid my invoice 600 dollars',
+      'me and Tom met Emily paid my invoice 600 dollars',
+      'the client that booked Emily and I also paid the invoice 600 dollars',
+    ]) {
+      test(text, () => neverSpent(text));
+    }
+
+    test('nothing but a sign stands before the amount', () {
+      for (final text in [
+        'received (600 dollars)',
+        'my client sent me ✅ 600 dollars',
+        'the homeowner paid my salary (600 dollars monthly',
+      ]) {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(
+            read(text, 'en').records.where((r) => r.startsWith('expense')),
+            isEmpty,
+            reason: text,
+          );
+        }
+      }
+    });
+
     test('Turkish clauses in front of the payment', () {
       for (final who in ['babam', 'müşteri', 'kiracım', 'patron', 'Elif']) {
         for (final did in ['aradı', 'geldi', 'söz verdi']) {
@@ -1363,7 +1453,8 @@ void main() {
     for (final text in [
       'I finally paid my invoice 60 dollars',
       'yesterday I still paid my invoice 60 dollars',
-      'Emily called and I finally paid my invoice 60 dollars',
+      'my client said I paid my invoice 60 dollars',
+      'me and Tom finally paid our fee 60 dollars',
       'at the gym we both paid our fee 60 dollars',
     ]) {
       test('one says that one pays: $text', () {

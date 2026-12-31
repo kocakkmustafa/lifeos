@@ -575,6 +575,30 @@ MoneyMeaning captureMoneyMeaning(
   if (_onlySeen.hasMatch(f) && !_paidVerb.hasMatch(f)) return MoneyMeaning.ask;
   final (:earned, :open) = _direction(f, raw, incomeWord: incomeWord);
   if (open) return MoneyMeaning.ask;
+  MoneyMeaning meaning({required bool earned}) => _meaningOf(
+    f,
+    earned: earned,
+    incomeWord: incomeWord,
+    languageCode: languageCode,
+  );
+  final told = meaning(earned: earned);
+  // The words alone, without who acts, say the opposite just as surely: only
+  // a sentence that opens with one of a few shapes settles it, else asked.
+  final words = _saysNothing(f) ? null : meaning(earned: _wordsEarn(f));
+  final turned =
+      (told == MoneyMeaning.income && words == MoneyMeaning.out) ||
+      (told == MoneyMeaning.out && words == MoneyMeaning.income);
+  return turned && !_opensSure(f, raw, told) ? MoneyMeaning.ask : told;
+}
+
+/// [f] with the question of who acts already answered: did money come in
+/// ([earned])?
+MoneyMeaning _meaningOf(
+  String f, {
+  required bool earned,
+  required bool incomeWord,
+  String? languageCode,
+}) {
   final paid = _paidVerb.hasMatch(f);
   if (_priceFact.hasMatch(f)) {
     return earned || paid ? MoneyMeaning.ask : MoneyMeaning.none;

@@ -102,6 +102,8 @@ final _joins = _re('and|but|so|then|while|because');
 /// [ask] when the words leave it open, null when they name nobody. [raw] has
 /// the letters as written.
 MoneyMeaning? _payerMeaning(String f, String raw) {
+  f = _signsEnd(f);
+  raw = _signsEnd(raw);
   MoneyMeaning? found;
   for (final act in _payerActs.allMatches(f)) {
     final named = _payer.allMatches(f.substring(0, act.start)).lastOrNull;
@@ -456,6 +458,7 @@ final _sums = RegExp(
 /// Who got paid: [income] for the person, [out] for a bill of one's own, [ask]
 /// for everything else, null when nothing got paid.
 MoneyMeaning? _paidMeaning(String f) {
+  f = _signsEnd(f);
   final m = _gotPaid.firstMatch(f);
   if (m == null) return null;
   // "the rent was paid by my tenant".
@@ -512,9 +515,12 @@ const _self = r"(?:i|we|i've|we've|ive|i'd|we'd|i'll|we'll)";
 // "me and Tom" is one phrase, "the client who likes Tom and me" is not.
 const _notWho =
     '(?!(?:who|whom|whose|that|which|has|have|had|$_with|$_after|and|but|so|then)(?!\\p{L}))';
+// One person beside me; "agency representing Tom and me" may pay.
+const _beside = '(?:$_anyDet )?$_notWho(?!$_anyDet )\\p{L}+';
+const _littleWords = '(?: (?:have|just|also|already|then|today|$_manner))*';
 final _selfAndOther = RegExp(
-  '^(?:me|myself|us) and (?:$_notWho\\p{L}+ ?){1,3}\$|^(?:the )?(?:both|two|three|all) of us\$|'
-  '^(?:$_notWho\\p{L}+ ){1,3}and (?:me|i|myself|us)\$',
+  '^(?:(?:me|myself|us) and $_beside|(?:the )?(?:both|two|three|all) of us|'
+  '$_beside and (?:me|i|myself|us))$_littleWords\$',
   unicode: true,
 );
 final _meAnd = _re('(?:me|us|myself) and|and (?:me|us|myself)');
@@ -573,6 +579,8 @@ final _joinWord = _re('and|but|so|then|while|because');
 /// company, [out] when it is one's own payment, [ask] when it stays open.
 /// [raw] has the letters as written.
 MoneyMeaning? _paidMineMeaning(String f, String raw) {
+  f = _signsEnd(f);
+  raw = _signsEnd(raw);
   MoneyMeaning? found;
   for (final m in _paidMine.allMatches(f)) {
     var one = _paidMineAt(m, f, raw);
@@ -667,6 +675,10 @@ MoneyMeaning _paidMineAt(RegExpMatch m, String f, String raw) {
   final named = det ? words.skip(1).toList() : words;
   if (who.isEmpty ||
       named.isEmpty ||
+      // "the kids are registered paid my fee": two sentences.
+      named.any(
+        (w) => _isAll('is|are|was|were|am|be|got|came|went|\\p{L}+ed', w),
+      ) ||
       named.length > 3 ||
       (!det && _openPlace.hasMatch(aside)) ||
       named.any((w) => _isAll('$_anyDet|$_self|$_with|$_after', w)) ||
@@ -699,10 +711,11 @@ MoneyMeaning _paidMineAt(RegExpMatch m, String f, String raw) {
 //
 // Where the words alone say that money came in ("finally paid my invoice"),
 // an expense is sure only when the one who pays is named and is oneself:
-//   1. "I finally", "we" right before the verb, whatever stands before;
-//   2. "yesterday I still", "we both": "I" opens the sentence, and only times,
+//   1. "yesterday I still", "we both": "I" opens the sentence, and only times,
 //      places and means stand around it;
-//   3. "me and Tom", "both of us" open the sentence.
+//   2. "me and Tom", "my wife and me", "both of us" open the sentence.
+// "I" as the very next word ("my client said I paid") is sure by the words
+// alone.
 // Everything else is asked, also a sentence without "I": the one who pays may
 // stand in the sentence before ("Emily called, finally paid my invoice").
 // The shapes with a client in them ("for my client sent", "saw my tenant and
@@ -712,7 +725,6 @@ final _iWithPhrases = RegExp('^(.*?)(?:^| )$_self(?: (.*))?\$', unicode: true);
 
 /// [before] is all that stands in front of "paid my invoice".
 bool _iPay(String before) {
-  if (_selfActs.hasMatch(before)) return true;
   final all = _plainWords(before);
   if (_clauseEnd.hasMatch(before) || all.split(' ').length > _tooLong) {
     return false;
@@ -736,6 +748,79 @@ bool _saysNoOther(String after) =>
 final _otherActs = _re(
   '$_someoneWord|and|but|so|then|because|while|that|by (?!(?:$_anyDet )?(?:$_plain )?$_means)',
 );
+
+// ── What the words alone say, and the sentences that overrule them ───────
+
+final _signs = RegExp(
+  r"(?<![\p{L}\d])[-/]|[-/](?![\p{L}\d]|(?<=(?<!\p{L})[Ww]/) )|\n|"
+  r"[^\p{L}\p{M}\d\s\p{Sc}'’.,;:!?%/-]",
+  unicode: true,
+);
+
+/// A dash, a bracket, an emoji ends a clause as a full stop does. Of the same
+/// length as [s].
+String _signsEnd(String s) =>
+    s.replaceAllMapped(_signs, (m) => '.' * m[0]!.length);
+
+// Money of a person who is named anywhere before the verb.
+final _wordsPay = _re(
+  r'sold|(?:got|been|was) paid|(?:gave|sent) me|'
+  r'(?:tenants?|clients?|customers?|employer|buyers?)(?= .*(?<!\p{L})(?:sent(?! (?:back|me back|(?:(?:me|the|an?|his|her|their) )*(?:invoice|bill)))|transferred|wired|deposited|'
+  r'paid (?:the |his |her |their )?(?:rent|invoice|bill|deposit))(?!\p{L}))|'
+  r'(?:kiraci|musteri|alici|isveren|patron)(?:m|miz|lar|lari|si)?(?= .*(?<!\p{L})(?<!fatura |faturayi |faturasini )(?:gonderdi|yatirdi|yolladi|havale etti)(?!\p{L}))',
+);
+final _wordsToMe = _re(
+  r'(?:kiraci|patron|musteri|isveren|sirket)(?:m|im|si|mi?z|imiz|ler|lar)?(?=.*(?<!\p{L})(?:gonderdi|yolladi|verdi|yatirdi)(?!\p{L}))',
+);
+
+/// The words alone, wherever they stand, say that money came in.
+bool _wordsEarn(String f) =>
+    _earnedVerb.hasMatch(f) || _wordsPay.hasMatch(f) || _wordsGive(f);
+bool _wordsGive(String f) =>
+    !_notToMe.hasMatch(f) &&
+    (_cameToMe.hasMatch(f) ||
+        _paidMineAlone.hasMatch(f) ||
+        _wordsToMe.hasMatch(f));
+
+/// The words alone leave it to another person: no answer to go against.
+bool _saysNothing(String f) =>
+    _otherEn.hasMatch(f) || (_othersVerb.hasMatch(f) && !_wordsGive(f));
+
+// "my boss already paid my commission", "they have just paid our invoice".
+final _opensPayer = RegExp(
+  '^(?:(?:$_someoneWord|(?:$_anyDet )?(?:$_whichOne )*$_payingParty)$_littleWords'
+  '(?: has)?$_littleWords $_paidMineWords|'
+  '(?:my|our) (?:invoice|salary|wage|fee|commission)s?$_littleWords were paid)(?!\\p{L})',
+  unicode: true,
+);
+// "my client said I paid", "my tenant left and I paid": the very next word.
+final _iRightBefore = RegExp(
+  "(?<![\\p{L}'])(?<!(?:not|than|like|as|with) )(?:i|we|i've|we've)\\s+\$",
+  unicode: true,
+);
+final _bringsIn = _re(
+  'who|whom|whose|which|(?<!(?:said|says|told \\p{L}+|told $_anyDet \\p{L}+) )that',
+);
+
+/// A sentence that opens with a shape in which the one who pays is certain.
+bool _opensSure(String f, String raw, MoneyMeaning told) {
+  final s = _signsEnd(f).trim();
+  if (told == MoneyMeaning.income) return _opensPayer.hasMatch(s);
+  if (_soldMeThing.hasMatch(s)) return true;
+  final acts = [
+    ..._paidMine.allMatches(s),
+    ..._payerActs.allMatches(s),
+    ..._gotPaid.allMatches(s),
+  ];
+  return acts.isNotEmpty &&
+      acts.every((m) {
+        final before = s.substring(0, m.start);
+        if (_iRightBefore.hasMatch(before)) return !_bringsIn.hasMatch(before);
+        if (_selfActs.hasMatch(before)) return _iPay(before);
+        // Every other shape is one clause from the first word to the verb.
+        return !_clauseEnd.hasMatch(before);
+      });
+}
 
 // ── What is given: money, or a thing with a price ────────────────────────
 
@@ -775,9 +860,10 @@ bool _namesThing(String rest) {
         ),
       )
       .first
-      .replaceAll(_beforeSum, ' ')
-      .trim();
-  return thing.isNotEmpty && !_moneyNoun.hasMatch(_wordsOf(thing).last);
+      .replaceAll(_beforeSum, ' ');
+  // "received (80 dollars)", "received ✅ 80 dollars" name nothing.
+  final words = _wordsOf(thing);
+  return words.isNotEmpty && !_moneyNoun.hasMatch(words.last);
 }
 
 // "salary for the nanny": paid to somebody; "salary for december" is not.
