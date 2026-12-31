@@ -246,7 +246,8 @@ class SickDayService {
           id: 'program:${run.id}',
           owner: owner,
           title: program.name,
-          putOff: () => programs.postponeOneDay(run.id, from: start),
+          putOff: () =>
+              programs.postponeOneDay(run.id, from: start, dayNumber: n),
         ),
       );
     }
@@ -274,6 +275,8 @@ class SickDayService {
             final t = studyTasks.getTask(open.task.id);
             final due = t?.dueDate;
             if (t == null || due == null) return false;
+            final done = studyProgress.aggregatedProgress(t.id, today);
+            if (done >= 100) return true;
             await studyTasks.updateTask(
               t.copyWith(
                 dueDate: DateTime(
