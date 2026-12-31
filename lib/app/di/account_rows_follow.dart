@@ -6,15 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
 
 /// Lets the rows and the reminders of the main database follow the account:
 /// at the start of the app and after every change of account.
 class AccountRowsFollow {
-  AccountRowsFollow(this._db, this._reminders);
+  AccountRowsFollow(this._db, this._reminders, {this.settleMoved});
+
+  /// Runs after the rows have followed (`OwnerTraces.settleMoved`).
+  final Future<void> Function()? settleMoved;
 
   final GeneratedDatabase _db;
   final RoutineNotificationService _reminders;
@@ -61,6 +66,12 @@ class AccountRowsFollow {
       // this account are armed all the same.
       debugPrint('AccountRowsFollow: rows put off: ${e.runtimeType}');
     }
+    if (_stopped) return;
+    try {
+      await settleMoved?.call();
+    } catch (e) {
+      debugPrint('AccountRowsFollow: undo data put off: ${e.runtimeType}');
+    }
     final scope = ScopeService.currentScope();
     final others = await _db
         .customSelect(
@@ -77,10 +88,20 @@ class AccountRowsFollow {
   }
 }
 
+final ownerTracesProvider = Provider<OwnerTraces>(
+  (ref) => OwnerTraces(
+    ref.watch(appDatabaseProvider),
+    cellKeys: (owner) => ref.read(brainStoreProvider).captureKeysOf(owner),
+    brainHeldBy: (owner, ids) =>
+        ref.read(brainStoreProvider).heldBy(owner, ids),
+  ),
+);
+
 final accountRowsFollowProvider = Provider<AccountRowsFollow>((ref) {
   final follow = AccountRowsFollow(
     ref.watch(appDatabaseProvider),
     ref.watch(routineNotificationServiceProvider),
+    settleMoved: ref.watch(ownerTracesProvider).settleMoved,
   );
   ref.onDispose(follow.dispose);
   return follow;

@@ -93,10 +93,10 @@
   "rutinStringsInsightsStatActive": "有効なルーティン",
   "rutinStringsInsightsStatLast30": "直近30日",
   "rutinStringsInsightsStatTotal": "合計",
-  "rutinStringsInsightTop": "直近30日でいちばん多く完了したルーティン：{name}（{n}日）。",
+  "rutinStringsInsightTop": "直近30日でいちばん多く完了したルーティン：{name}（{n, plural, =1{{n}} other{{n}}}日）。",
   "rutinStringsInsightWeekday": "いちばん多く完了した曜日：{day}。",
   "rutinStringsInsightsModulesTitle": "分野別",
-  "rutinStringsInsightsModuleValue": "完了 {count}件 · {pct}",
+  "rutinStringsInsightsModuleValue": "完了 {count, plural, =1{{count}} other{{count}}}件 · {pct}",
   "rutinStringsInsightsHealthTitle": "健康データ",
   "rutinStringsRoutineStreakCaption": "日連続",
   "rutinStringsRoutineLongest": "最長",
@@ -119,13 +119,13 @@
   "rutinStringsHeatmapLegendDone": "完了",
   "rutinStringsHeatmapLegendSkipped": "スキップ",
   "rutinStringsHeatmapLegendNone": "記録なし",
-  "rutinStringsHeatmapSummary": "直近12週間：{done}日完了、{skipped}日スキップ。",
+  "rutinStringsHeatmapSummary": "直近12週間：{done, plural, =1{{done}} other{{done}}}日完了、{skipped, plural, =1{{skipped}} other{{skipped}}}日スキップ。",
   "rutinStringsHeatmapStateDone": "完了",
   "rutinStringsHeatmapStateSkipped": "スキップ",
   "rutinStringsHeatmapStateNone": "記録なし",
   "rutinStringsWeeklyTitle": "週ごとの完了数",
   "rutinStringsWeeklyChartLabel": "週ごとの完了日数：{list}",
-  "rutinStringsWeeklySummary": "12週間で合計{total}日完了。最も多かった週：{best}日。",
+  "rutinStringsWeeklySummary": "12週間で合計{total, plural, =1{{total}} other{{total}}}日完了。最も多かった週：{best, plural, =1{{best}} other{{best}}}日。",
   "rutinStringsWeeklyEmpty": "この期間に完了した日はありません。",
   "rutinStringsRoutineNotesTitle": "メモ",
   "routinesSuggestFinanceWeeklyHeadline": "日曜20:00 — 一週間の振り返り",
@@ -211,11 +211,15 @@
   "brainInsightsEmpty": "まだパターンがありません。分析には、同じ日の気分と睡眠など、重なり合うデータが14日分以上必要です。十分なデータがあっても、パターンが見つかるとは限りません。",
   "brainInsightsEmptyCta": "テンプレートから始める",
   "brainInsightActionCta": "これをルーティンにする",
-  "brainInsightsSummary": "{total}件の関連が見つかりました。うち{strong}件は強い関連です。どれを見てみますか？",
+  "brainInsightsSummary": "{total, plural, =1{{total}} other{{total}}}件の関連が見つかりました。うち{strong, plural, =1{{strong}} other{{strong}}}件は強い関連です。どれを見てみますか？",
   "@brainInsightsSummary": {
     "placeholders": {
-      "total": {},
-      "strong": {}
+      "total": {
+        "type": "int"
+      },
+      "strong": {
+        "type": "int"
+      }
     }
   },
   "brainFilterAll": "すべて · {count}",
@@ -248,11 +252,13 @@
   },
   "brainVerdictStrong": "強い関連",
   "brainVerdictCandidate": "関連の可能性",
-  "brainInsightDetailStats": "共通する{n}日間で測定（r = {r}）。",
+  "brainInsightDetailStats": "共通する{n, plural, =1{{n}} other{{n}}}日間で測定（r = {r}）。",
   "@brainInsightDetailStats": {
     "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
-      "n": {},
+      "n": {
+        "type": "int"
+      },
       "r": {}
     }
   },
@@ -293,17 +299,17 @@
   "periodSummarySourceAbsent": "なかった",
   "periodSummaryHiddenNote": "メモリー設定でカテゴリがオフになっている分野は、ここには表示されません。",
   "periodSummaryNearZero": "ほぼ0",
-  "brainInsightConfDays": "{n}日分のデータ",
-  "brainInsightConfInsufficient": "データ不足（{n}日）— 関係は主張しません",
+  "brainInsightConfDays": "{n, plural, =1{{n}} other{{n}}}日分のデータ",
+  "brainInsightConfInsufficient": "データ不足（{n, plural, =1{{n}} other{{n}}}日）— 関係は主張しません",
   "brainInsightConfNotCausationShort": "関係であり、原因ではありません",
   "brainInsightSentenceLaggedPositive": "「{a}」が高かった翌日は、「{b}」も高くなる傾向があります。",
   "brainInsightSentenceLaggedNegative": "「{a}」が高かった翌日は、「{b}」が低くなる傾向があります。",
   "brainInsightDetailInterval": "r の95%範囲：{low}〜{high}。",
   "brainInsightDetailSplit": "「{a}」が高い日（n={highDays}）：「{b}」の平均 {highMean} ・低い日（n={lowDays}）：{lowMean}。",
   "brainInsightDetailSplitLagged": "「{a}」が高い日の翌日（n={highDays}）：「{b}」の平均 {highMean} ・低い日の翌日（n={lowDays}）：{lowMean}。",
-  "brainInsightSentenceLaterPositive": "「{a}」が高かった日の{days}日後は、「{b}」も高くなる傾向があります。",
-  "brainInsightSentenceLaterNegative": "「{a}」が高かった日の{days}日後は、「{b}」が低くなる傾向があります。",
-  "brainInsightDetailSplitLater": "「{a}」が高い日の{days}日後（n={highDays}）：「{b}」の平均 {highMean} ・低い日の{days}日後（n={lowDays}）：{lowMean}。",
+  "brainInsightSentenceLaterPositive": "「{a}」が高かった日の{days, plural, =1{{days}} other{{days}}}日後は、「{b}」も高くなる傾向があります。",
+  "brainInsightSentenceLaterNegative": "「{a}」が高かった日の{days, plural, =1{{days}} other{{days}}}日後は、「{b}」が低くなる傾向があります。",
+  "brainInsightDetailSplitLater": "「{a}」が高い日の{days, plural, =1{{days}} other{{days}}}日後（n={highDays}）：「{b}」の平均 {highMean} ・低い日の{days}日後（n={lowDays}）：{lowMean}。",
   "brainInsightPendingNote": "「{a}」×「{b}」：共通の日がまだ足りません — あと必要な日数：{days}。",
   "appLockTitle": "LifeOS はロックされています",
   "appLockSubtitle": "続けるにはロックを解除してください。",
@@ -354,10 +360,12 @@
   "todayCaptureVoiceStart": "一日を話す",
   "todayCaptureVoiceStop": "停止してテキストを入力",
   "todayCaptureVoiceUnavailable": "このデバイスまたは言語では音声入力を使えません。入力で記録できます。",
-  "todayCaptureSaved": "{count}件の記録を保存しました",
+  "todayCaptureSaved": "{count, plural, =1{{count}} other{{count}}}件の記録を保存しました",
   "@todayCaptureSaved": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetTitle": "読み取った内容",
@@ -366,10 +374,12 @@
   "captureSheetLowConfidence": "要確認",
   "captureSheetEdit": "値を修正",
   "captureSheetEditInvalid": "この値はこの記録の種類に合いません。",
-  "captureSheetApply": "{count}件の記録を追加",
+  "captureSheetApply": "{count, plural, =1{{count}} other{{count}}}件の記録を追加",
   "@captureSheetApply": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetCancel": "キャンセル",
@@ -459,10 +469,12 @@
   "brainAskFieldHint": "Brainに質問を入力…",
   "brainAnswerNeedsModel": "AIは利用できません。保存済みのデータと端末内のパターンは引き続き利用できます。",
   "brainAnswerRoleTag": "BRAIN",
-  "brainAnswerGroundedCells": "{count}個のセルをもとにしています。使用するのはあなたのデータだけです。",
+  "brainAnswerGroundedCells": "{count, plural, =1{{count}} other{{count}}}個のセルをもとにしています。使用するのはあなたのデータだけです。",
   "@brainAnswerGroundedCells": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsTopBar": "Brainの設定",
@@ -515,10 +527,12 @@
   "brainCapabilityTranscribe": "音声からテキストへ",
   "brainCapabilityVision": "画像の理解",
   "brainSettingsCellCountEmpty": "Brainにはまだ知識セルがありません。「Brainセットアップ」で初期データを入れるか、「Z-Report」で一日を処理しましょう。",
-  "brainSettingsCellCount": "Brainには{count}個の知識セルがあります。",
+  "brainSettingsCellCount": "Brainには{count, plural, =1{{count}} other{{count}}}個の知識セルがあります。",
   "@brainSettingsCellCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsDownloadFailed": "モデルを読み込めませんでした。端末の空きメモリを確認してください。新規ダウンロードにはネットワーク接続、ダウンロードへの同意、検証済みのHugging Face認証情報が必要です。再試行できます。",
@@ -552,16 +566,20 @@
   "brainSetupBuildButton": "自分のBrainを作成",
   "brainSetupSkipButton": "今はスキップ",
   "brainSetupNeedAtLeastOne": "Brainを作成するには、持病、目標、「今の自分」など、少なくとも一つの情報を入力してください。",
-  "brainSetupBuiltSnack": "{count}件の情報からBrainを作成しました。",
+  "brainSetupBuiltSnack": "{count, plural, =1{{count}} other{{count}}}件の情報からBrainを作成しました。",
   "@brainSetupBuiltSnack": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "brainSetupResultSuccess": "{count}件の情報からBrainを作成しました。これからは、あなたのデータだけをもとに日々を読み取ります。",
+  "brainSetupResultSuccess": "{count, plural, =1{{count}} other{{count}}}件の情報からBrainを作成しました。これからは、あなたのデータだけをもとに日々を読み取ります。",
   "@brainSetupResultSuccess": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSetupResultEmpty": "Brainに追加する情報が見つかりませんでした。必要に応じて項目を入力し、再試行してください。",
@@ -589,10 +607,12 @@
   "brainZReportProcessing": "Brainが処理しています…",
   "brainZReportEmptyNote": "処理するには、まず一日の内容を数文で入力するか、食事の写真を追加してください。",
   "brainZReportNoMetrics": "このレポートから測定可能な情報をまだ抽出できませんでした。",
-  "brainZReportResultProcessed": "{count}件の測定値をBrainに取り込みました。この日のデータが分野をまたぐパターンに反映されます。",
+  "brainZReportResultProcessed": "{count, plural, =1{{count}} other{{count}}}件の測定値をBrainに取り込みました。この日のデータが分野をまたぐパターンに反映されます。",
   "@brainZReportResultProcessed": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainZReportResultRoleTag": "BRAIN · 処理済み",
@@ -621,10 +641,12 @@
   "brainCycleClear": "クリア",
   "brainCycleSaving": "保存中…",
   "brainCycleSave": "保存",
-  "brainCycleStepperDays": "{value}日",
+  "brainCycleStepperDays": "{value, plural, =1{{value}} other{{value}}}日",
   "@brainCycleStepperDays": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "int"
+      }
     }
   },
   "brainCycleChange": "変更",
@@ -654,10 +676,12 @@
   "saglikDetayStringsProgramPaused": "一時停止中",
   "brainCycleEdit": "編集",
   "brainCycleLengthRow": "周期日数",
-  "brainCycleLengthDaysValue": "{count}日",
+  "brainCycleLengthDaysValue": "{count, plural, =1{{count}} other{{count}}}日",
   "@brainCycleLengthDaysValue": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainCycleStatusRow": "状態",
@@ -709,17 +733,21 @@
   },
   "brainStreakCurrent": "現在の継続日数",
   "brainStreakLongest": "最長記録",
-  "brainStreakRestart": "また始めましょう。これまでの最長は{days}日です 💪",
+  "brainStreakRestart": "また始めましょう。これまでの最長は{days, plural, =1{{days}} other{{days}}}日です 💪",
   "@brainStreakRestart": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "brainStreakOneDay": "1日",
-  "brainStreakDays": "{count}日",
+  "brainStreakDays": "{count, plural, =1{{count}} other{{count}}}日",
   "@brainStreakDays": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainStreakFreezeActive": "フリーズ中 — 継続記録は保護されています",
@@ -786,11 +814,13 @@
   "educationHeroThisWeek": "今週",
   "educationHeroStudyLabel": "学習済み",
   "educationPomodoroAppBar": "学習 · ポモドーロ",
-  "educationPomodoroSessionHeadline": "セッション{session} · 残り{minutes}分。",
+  "educationPomodoroSessionHeadline": "セッション{session} · 残り{minutes, plural, =1{{minutes}} other{{minutes}}}分。",
   "@educationPomodoroSessionHeadline": {
     "placeholders": {
       "session": {},
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationPomodoroFocusMode": "集中モード",
@@ -853,10 +883,10 @@
   "saglikStringsSleepDetail": "睡眠の詳細",
   "saglikStringsWeek": "週",
   "saglikStringsMonth": "月",
-  "saglikStringsSleepAvgLabel": "直近{days}夜 · 平均",
+  "saglikStringsSleepAvgLabel": "直近{days, plural, =1{{days}} other{{days}}}夜 · 平均",
   "saglikStringsSleepBest": "最高",
   "saglikStringsSleepShortest": "最短",
-  "saglikStringsSleepChartTitle": "直近{days}夜",
+  "saglikStringsSleepChartTitle": "直近{days, plural, =1{{days}} other{{days}}}夜",
   "saglikStringsSleepTarget7": "目標 7時間",
   "saglikStringsLastNight": "昨夜",
   "saglikStringsSleepTotal": "睡眠時間",
@@ -866,7 +896,7 @@
   "saglikStringsSleepEfficiency": "睡眠効率",
   "saglikStringsSleepEmpty": "睡眠の記録はまだありません。チャットで伝えることもできます。",
   "saglikStringsSleepInsightBelow": "この期間の平均睡眠時間は、目標より{pct}%少なくなっています。",
-  "saglikStringsSleepInsightMeets": "記録された{nights}夜の平均は、目標と同じかそれ以上です。",
+  "saglikStringsSleepInsightMeets": "記録された{nights, plural, =1{{nights}} other{{nights}}}夜の平均は、目標と同じかそれ以上です。",
   "saglikStringsHourUnit": "時間",
   "saglikStringsMinUnit": "分",
   "saglikStringsNoData": "データはまだありません。",
@@ -903,10 +933,12 @@
   "educationTrackerDetailNotFound": "測定が見つかりません。",
   "educationTrackerDetailCurrentProgress": "現在の進捗",
   "educationTrackerDetailThisWeek": "今週",
-  "educationTrackerDetailBehindByMinutes": "目標まであと{minutes}分",
+  "educationTrackerDetailBehindByMinutes": "目標まであと{minutes, plural, =1{{minutes}} other{{minutes}}}分",
   "@educationTrackerDetailBehindByMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationTrackerDetailOnPlan": "予定どおり",
@@ -1239,7 +1271,7 @@
   "healthStringsAreaTimelineSub": "健康に関する出来事の流れ",
   "healthStringsAreaHealthAnalytics": "健康分析",
   "healthStringsAreaHealthAnalyticsSub": "傾向と詳しい分析",
-  "healthStringsSessionsValue": "{n}セッション",
+  "healthStringsSessionsValue": "{n, plural, =1{{n}} other{{n}}}セッション",
   "healthStringsActiveMedsValue": "有効 {n}件",
   "healthStringsLoading": "読み込み中",
   "healthStringsLoadError": "データを読み込めませんでした。",
@@ -1281,10 +1313,12 @@
   "healthSparklineSoon": "スパークライン（近日対応）",
   "healthTrainingProgramHeader": "トレーニングプログラム",
   "healthNoPlan": "プランなし",
-  "healthActiveMinutes": "活動時間{minutes}分",
+  "healthActiveMinutes": "活動時間{minutes, plural, =1{{minutes}} other{{minutes}}}分",
   "@healthActiveMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "healthBodyCompositionHeader": "体組成",
@@ -1351,11 +1385,13 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{total}分野中{active}分野でデータが十分です · 平均信頼度{percent}%",
+  "healthHowDataQuality": "{total, plural, =1{{total}} other{{total}}}分野中{active}分野でデータが十分です · 平均信頼度{percent}%",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "percent": {}
     }
   },
@@ -1439,10 +1475,12 @@
       "hours": {}
     }
   },
-  "homeMetricStreak": "{days}日継続",
+  "homeMetricStreak": "{days, plural, =1{{days}} other{{days}}}日継続",
   "@homeMetricStreak": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "healthStringsTrainingSessions": "最近のセッション",
@@ -1481,11 +1519,13 @@
       "minutes": {}
     }
   },
-  "homeMetricTasks": "タスク{completed}/{total}件",
+  "homeMetricTasks": "タスク{completed}/{total, plural, =1{{total}} other{{total}}}件",
   "@homeMetricTasks": {
     "placeholders": {
       "completed": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeMetricAlignment": "価値観との一致{score}/10",
@@ -1808,10 +1848,12 @@
       "total": {}
     }
   },
-  "miscProgramDurationDays": "{days}日間",
+  "miscProgramDurationDays": "{days, plural, =1{{days}} other{{days}}}日間",
   "@miscProgramDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCtaActive": "実施中",
@@ -1837,11 +1879,13 @@
       "name": {}
     }
   },
-  "miscProgramDayDoneWithRoutines": "✓ {day}日目を完了 · 新しいルーティンを{count}件追加しました",
+  "miscProgramDayDoneWithRoutines": "✓ {day}日目を完了 · 新しいルーティンを{count, plural, =1{{count}} other{{count}}}件追加しました",
   "@miscProgramDayDoneWithRoutines": {
     "placeholders": {
       "day": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscProgramDayDone": "✓ {day}日目を完了",
@@ -1910,10 +1954,12 @@
   "miscProgramTodayDone": "今日は完了しました ✓",
   "miscProgramCompleteToday": "今日の分を完了",
   "miscProgramFinishedBadge": "達成済み",
-  "miscProgramDaysCompleted": "{days}日間を完了 🎉",
+  "miscProgramDaysCompleted": "{days, plural, =1{{days}} other{{days}}}日間を完了 🎉",
   "@miscProgramDaysCompleted": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCreateOwnRoutine": "Smart Builderで自分のルーティンを作成",
@@ -1926,10 +1972,12 @@
   },
   "miscProgramLetterPreparing": "手紙を準備中…",
   "miscZRaporuTopBarLabel": "暮らし · Z-Report",
-  "miscZRaporuReportCount": "レポート{count}件",
+  "miscZRaporuReportCount": "レポート{count, plural, =1{{count}} other{{count}}}件",
   "@miscZRaporuReportCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuTitle": "一日のZ-Report",
@@ -1946,10 +1994,12 @@
   "miscZRaporuSubmit": "レポートを送信",
   "miscZRaporuExtractedData": "抽出したデータ",
   "miscZRaporuPreviousReports": "過去のレポート",
-  "miscZRaporuDataExtractedCount": "{count}件のデータを抽出しました",
+  "miscZRaporuDataExtractedCount": "{count, plural, =1{{count}} other{{count}}}件のデータを抽出しました",
   "@miscZRaporuDataExtractedCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuEnterTextOrRecord": "テキストを入力するか、録音してください",
@@ -2332,14 +2382,14 @@
   "settingsSyncHeldDialogTitle": "保留中のレコード",
   "settingsSyncHeldDialogBody": "この端末は30日以上オフラインだったため、サーバーに存在しないレコードはアップロードしていません。別の端末で削除された可能性があります。再同期では、まずこの端末にバックアップを保存し、サーバーの全状態を読み込み（サーバーが優先され、削除済みは削除のまま）、未送信の変更を再送します。他で削除されたレコードへの変更は破棄されます。",
   "settingsSyncResyncAction": "再同期",
-  "settingsSyncResyncDone": "再同期が完了しました：{requeued}件の変更を再送し、{discarded}件はレコードが他で削除されていたため破棄しました。バックアップはこの端末に残ります。",
+  "settingsSyncResyncDone": "再同期が完了しました：{requeued, plural, =1{{requeued}} other{{requeued}}}件の変更を再送し、{discarded, plural, =1{{discarded}} other{{discarded}}}件はレコードが他で削除されていたため破棄しました。バックアップはこの端末に残ります。",
   "syncBackupsTitle": "同期バックアップ",
   "syncBackupsIntro": "再同期の前に、未送信の変更と保留中のレコードがこの端末に保存されます。復元すると書き戻して再送信します。バックアップは残ります。",
   "syncBackupsEmpty": "バックアップはまだありません。最初の再同期でここに表示されます。",
-  "syncBackupsRunTitle": "{when} · {count} 件",
+  "syncBackupsRunTitle": "{when} · {count, plural, =1{{count}} other{{count}}} 件",
   "syncBackupsMore": "他 {count} 件",
   "syncBackupsRestoreAction": "復元",
-  "syncBackupsRestored": "{restored} 件を復元、{skipped} 件をスキップ（完全に削除済み、または測定なし）。",
+  "syncBackupsRestored": "{restored, plural, =1{{restored}} other{{restored}}} 件を復元、{skipped, plural, =1{{skipped}} other{{skipped}}} 件をスキップ（完全に削除済み、または測定なし）。",
   "syncBackupsConfirmBody": "復元すると、これらのレコードの現在のバージョンがこの端末で、同期後は他の端末でも上書きされます。続けますか？",
   "settingsSyncBackupsRowTitle": "同期バックアップ",
   "settingsSyncBackupsRowSub": "再同期の前に保存されたレコード",
@@ -2422,10 +2472,12 @@
   "settingsDomainCalendar": "カレンダー",
   "settingsDomainEducation": "学習",
   "settingsMemoryHero": "AIが覚えていること。",
-  "settingsMemoryFactsCount": "保存済みの情報{count}件",
+  "settingsMemoryFactsCount": "保存済みの情報{count, plural, =1{{count}} other{{count}}}件",
   "@settingsMemoryFactsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsMemoryComposerHint": "新しい情報を追加…",
@@ -2488,11 +2540,11 @@
   "mentorAskHelper": "答えは確認済みの記録だけから作り、下に出典を示します。オフラインで動きます。",
   "mentorAskHint": "例：睡眠はどう？",
   "mentorAskButton": "きく",
-  "mentorAnswerMetric": "{label}：直近7日の平均 {recent}（{recentDays}日）、その前の30日は {baseline}（{baselineDays}日）。",
-  "mentorAnswerMetricRecentOnly": "{label}：直近7日の平均 {recent}（{recentDays}日）。比較できる以前の記録はありません。",
-  "mentorAnswerMetricBaselineOnly": "{label}：直近7日の記録なし。その前の30日の平均 {baseline}（{baselineDays}日）。",
+  "mentorAnswerMetric": "{label}：直近7日の平均 {recent}（{recentDays, plural, =1{{recentDays}} other{{recentDays}}}日）、その前の30日は {baseline}（{baselineDays, plural, =1{{baselineDays}} other{{baselineDays}}}日）。",
+  "mentorAnswerMetricRecentOnly": "{label}：直近7日の平均 {recent}（{recentDays, plural, =1{{recentDays}} other{{recentDays}}}日）。比較できる以前の記録はありません。",
+  "mentorAnswerMetricBaselineOnly": "{label}：直近7日の記録なし。その前の30日の平均 {baseline}（{baselineDays, plural, =1{{baselineDays}} other{{baselineDays}}}日）。",
   "mentorAnswerMetricStale": "{label}：直近37日の記録はありません。",
-  "mentorAnswerSource": "出典：{days}日分の記録。傾向は原因ではありません。",
+  "mentorAnswerSource": "出典：{days, plural, =1{{days}} other{{days}}}日分の記録。傾向は原因ではありません。",
   "mentorAnswerNotUnderstood": "この質問を記録に結びつけられませんでした。記録がある項目：{list}。",
   "mentorAnswerNoRecords": "答えられる記録がまだありません。",
   "peopleSuggestLabel": "人物カードにリンク（任意）",
@@ -2573,10 +2625,12 @@
   "todayGreetingAfternoon": "こんにちは",
   "todayGreetingEvening": "こんばんは",
   "todayGreetingNight": "おやすみなさい",
-  "todayStreakDays": "{days}日間",
+  "todayStreakDays": "{days, plural, =1{{days}} other{{days}}}日間",
   "@todayStreakDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "todaySectionQuickAdd": "クイック追加",
@@ -2618,7 +2672,7 @@
   "todayWeekdayShortSun": "日",
   "todayTabToday": "今日",
   "todayTabAreas": "見つける",
-  "discoverAreaCount": "{count}件の分野",
+  "discoverAreaCount": "{count, plural, =1{{count}} other{{count}}}件の分野",
   "discoverAskInChat": "チャットで質問",
   "discoverNotMedical": "これは医療上のアドバイスではありません。",
   "discoverNotInvestment": "投資アドバイスではありません。",
@@ -2723,11 +2777,13 @@
   "todaySaveButtonAlt": "保存",
   "todayWorkoutTitle": "トレーニング",
   "todayWorkoutRestDay": "休養日 — トレーニングはありません。",
-  "todayWorkoutSetsCompleted": "{done}/{total}セット完了",
+  "todayWorkoutSetsCompleted": "{done}/{total, plural, =1{{total}} other{{total}}}セット完了",
   "@todayWorkoutSetsCompleted": {
     "placeholders": {
       "done": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "todayWorkoutSetLabel": "セット{number}",
@@ -2736,10 +2792,12 @@
       "number": {}
     }
   },
-  "todayWorkoutRepsLabel": "{count}回",
+  "todayWorkoutRepsLabel": "{count, plural, =1{{count}} other{{count}}}回",
   "@todayWorkoutRepsLabel": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "todayStretchTitle": "ストレッチと可動域",
@@ -2797,10 +2855,12 @@
       "total": {}
     }
   },
-  "lifeQpWeeksLeft": "残り{weeks}週間",
+  "lifeQpWeeksLeft": "残り{weeks, plural, =1{{weeks}} other{{weeks}}}週間",
   "@lifeQpWeeksLeft": {
     "placeholders": {
-      "weeks": {}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "lifeQpPriority": "優先度{priority}",
@@ -2836,10 +2896,12 @@
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "{years}年後 · 安全な取り崩し率4%",
+  "lifeFreedomYearsSwr": "{years, plural, =1{{years}} other{{years}}}年後 · 安全な取り崩し率4%",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
-      "years": {}
+      "years": {
+        "type": "int"
+      }
     }
   },
   "lifeMeditationProgramStarted": "{title}プログラムを開始しました",
@@ -2854,10 +2916,12 @@
       "title": {}
     }
   },
-  "lifeVisionReadQuote": "「2025年12月に書いてから、過去4か月で3回読み返しました。{count}段落はまだ変更されていません。」",
+  "lifeVisionReadQuote": "「2025年12月に書いてから、過去4か月で3回読み返しました。{count, plural, =1{{count}} other{{count}}}段落はまだ変更されていません。」",
   "@lifeVisionReadQuote": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "lifeCenterTodayEntries": "今日の記録（{count}件）",
@@ -2866,18 +2930,22 @@
       "count": {}
     }
   },
-  "logEditValueUnitRecords": "{value} {unit} • 記録{count}件",
+  "logEditValueUnitRecords": "{value} {unit} • 記録{count, plural, =1{{count}} other{{count}}}件",
   "@logEditValueUnitRecords": {
     "placeholders": {
       "value": {},
       "unit": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "logEditRecordsCount": "記録{count}件",
+  "logEditRecordsCount": "記録{count, plural, =1{{count}} other{{count}}}件",
   "@logEditRecordsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "logEditValueLabel": "値：{value} {unit}",
@@ -2887,32 +2955,40 @@
       "unit": {}
     }
   },
-  "onboardingItemsCount": "{count}項目",
+  "onboardingItemsCount": "{count, plural, =1{{count}} other{{count}}}項目",
   "@onboardingItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "programsDurationDays": "{days}日間",
+  "programsDurationDays": "{days, plural, =1{{days}} other{{days}}}日間",
   "@programsDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
-  "programsGraduationSummary": "「{programName}」の取り組みが完了しました。{total}日中{completed}日を完了（継続率{consistency}%）しました{missedSuffix}。",
+  "programsGraduationSummary": "「{programName}」の取り組みが完了しました。{total, plural, =1{{total}} other{{total}}}日中{completed}日を完了（継続率{consistency}%）しました{missedSuffix}。",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
       "completed": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "consistency": {},
       "missedSuffix": {}
     }
   },
-  "programsGraduationMissedSuffix": " · お休みは{missedDays}日でした",
+  "programsGraduationMissedSuffix": " · お休みは{missedDays, plural, =1{{missedDays}} other{{missedDays}}}日でした",
   "@programsGraduationMissedSuffix": {
     "placeholders": {
-      "missedDays": {}
+      "missedDays": {
+        "type": "int"
+      }
     }
   },
   "programsWeeklyLetterHigh": "{week}週目が終わり、ほぼ毎日取り組めました（{days}/7日）。「{program}」のリズムが身についてきています。今週難なくできたことも、以前は大変だったことを忘れないでください。先週は遠く感じたことが、今では習慣になりつつあります。素晴らしいペースです。",
@@ -2949,17 +3025,21 @@
       "time": {}
     }
   },
-  "routinesInsightTopRoutine": "{name} · 過去30日間で{count}回",
+  "routinesInsightTopRoutine": "{name} · 過去30日間で{count, plural, =1{{count}} other{{count}}}回",
   "@routinesInsightTopRoutine": {
     "placeholders": {
       "name": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "routinesHealthSyncCompleted": "✓ ヘルスデータから{count}件のルーティンを完了にしました。",
+  "routinesHealthSyncCompleted": "✓ ヘルスデータから{count, plural, =1{{count}} other{{count}}}件のルーティンを完了にしました。",
   "@routinesHealthSyncCompleted": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "routinesCompletedToday": "✓ 今日の「{name}」を完了しました",
@@ -2968,10 +3048,12 @@
       "name": {}
     }
   },
-  "routinesCountRegistered": "ルーティン{total}件を保存済み",
+  "routinesCountRegistered": "ルーティン{total, plural, =1{{total}} other{{total}}}件を保存済み",
   "@routinesCountRegistered": {
     "placeholders": {
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "routinesCountFromTemplate": "{base} · テンプレートまたは自分で作成",
@@ -3025,22 +3107,28 @@
       "target": {}
     }
   },
-  "templatesExpertDesignsTagline": "専門家による{count}種類の設計 · 選択 → 調整 → 利用",
+  "templatesExpertDesignsTagline": "専門家による{count, plural, =1{{count}} other{{count}}}種類の設計 · 選択 → 調整 → 利用",
   "@templatesExpertDesignsTagline": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesCount": "テンプレート{count}件",
+  "templatesCount": "テンプレート{count, plural, =1{{count}} other{{count}}}件",
   "@templatesCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesStepsCount": "{count}ステップ",
+  "templatesStepsCount": "{count, plural, =1{{count}} other{{count}}}ステップ",
   "@templatesStepsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesDomainTitle": "{domain} · テンプレート",
@@ -3049,10 +3137,12 @@
       "domain": {}
     }
   },
-  "templatesItemsCount": "{count}項目",
+  "templatesItemsCount": "{count, plural, =1{{count}} other{{count}}}項目",
   "@templatesItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesCustomizeSoon": "「{title}」のカスタマイズは近日対応予定です",
@@ -3654,11 +3744,11 @@
   "healthConnectAppleReadAccessHint": "読み取り権限はAppleヘルスケアで管理してください。LifeOSでは、どのデータの種類を許可したか確認できません。",
   "healthConnectSyncNow": "今すぐ同期",
   "healthConnectSyncing": "同期中…",
-  "healthConnectStepsToday": "今日{steps}歩",
+  "healthConnectStepsToday": "今日{steps, plural, =1{{steps}} other{{steps}}}歩",
   "@healthConnectStepsToday": {
     "placeholders": {
       "steps": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3705,11 +3795,11 @@
     }
   },
   "chronicEmptyMeasurements": "測定の記録はまだありません。タップして追加できます。",
-  "chronicBloodworkSummary": "検査記録{count}件 · 最新：{date}",
+  "chronicBloodworkSummary": "検査記録{count, plural, =1{{count}} other{{count}}}件 · 最新：{date}",
   "@chronicBloodworkSummary": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       },
       "date": {
         "type": "String"
@@ -3767,7 +3857,7 @@
   "healthTrainingTypeHiit": "HIIT",
   "healthTrainingTypeMobility": "可動域",
   "healthTrainingTypeOther": "その他",
-  "healthTrainingSessionsCount": "{count}セッション · {minutes}分",
+  "healthTrainingSessionsCount": "{count, plural, =1{{count}} other{{count}}}セッション · {minutes}分",
   "@healthTrainingSessionsCount": {
     "placeholders": {
       "count": {
@@ -3814,7 +3904,7 @@
   "weeklyMetricFocus": "集中時間",
   "monthlySummarySection": "月間のまとめ",
   "weeklyMetricHabits": "習慣",
-  "weeklyValueCompletions": "{count}回完了",
+  "weeklyValueCompletions": "{count, plural, =1{{count}} other{{count}}}回完了",
   "@weeklyValueCompletions": {
     "placeholders": {
       "count": {
@@ -4102,7 +4192,7 @@
   "quickAddEmptyMessage": "クイック追加を使うには、カテゴリをピン留めしてください。",
   "quickAddAddAllFilled": "入力済みをすべて追加",
   "quickAddNothingToAdd": "追加する内容がありません",
-  "quickAddAddedEntries": "{count}件の記録を追加しました",
+  "quickAddAddedEntries": "{count, plural, =1{{count}} other{{count}}}件の記録を追加しました",
   "@quickAddAddedEntries": {
     "placeholders": {
       "count": {
@@ -4167,7 +4257,7 @@
   "healthNutritionCarbsG": "炭水化物（g）",
   "healthNutritionFatsG": "脂質（g）",
   "healthNutritionMealsPerDay": "一日あたりの食事回数",
-  "healthNutritionMealsCount": "食事{count}回",
+  "healthNutritionMealsCount": "食事{count, plural, =1{{count}} other{{count}}}回",
   "@healthNutritionMealsCount": {
     "placeholders": {
       "count": {
@@ -4289,7 +4379,7 @@
   },
   "healthStressPss10Citation": "PSS-10は、自己申告によるストレスの感じ方を測ります。診断やスコアの判定基準値を示すものではありません。",
   "healthStressDailyLogTitle": "毎日のストレス記録",
-  "healthStressDailySummary": "今週：記録{count}件、{average}",
+  "healthStressDailySummary": "今週：記録{count, plural, =1{{count}} other{{count}}}件、{average}",
   "@healthStressDailySummary": {
     "placeholders": {
       "count": {
@@ -4303,7 +4393,7 @@
   "healthStressDailyHint": "毎日すばやく入力（0〜10）。PSS-10がない場合に使います。",
   "healthStressLogToday": "今日のストレスを記録",
   "healthStressBreathworkTitle": "呼吸法と瞑想",
-  "healthStressBreathworkSessions": "今週{count}セッション",
+  "healthStressBreathworkSessions": "今週{count, plural, =1{{count}} other{{count}}}セッション",
   "@healthStressBreathworkSessions": {
     "placeholders": {
       "count": {
@@ -4315,7 +4405,7 @@
   "healthStressMoodTitle": "気分と認知",
   "healthStressMoodEmpty": "この期間の気分の記録はありません。「今日」画面から記録してください。",
   "healthStressMoodSummaryTitle": "気分のまとめ",
-  "healthStressMoodCount": "この期間の気分の記録{count}件",
+  "healthStressMoodCount": "この期間の気分の記録{count, plural, =1{{count}} other{{count}}}件",
   "@healthStressMoodCount": {
     "placeholders": {
       "count": {
@@ -4520,7 +4610,7 @@
     }
   },
   "archiveDeleteOneBody": "この操作は取り消せません。この測定と、その記録・計画が削除されます。クラウドでの削除には接続が必要で、確認されるまで保留になります。",
-  "archiveDeleteManyTitle": "{count}件のカテゴリを完全に削除しますか？",
+  "archiveDeleteManyTitle": "{count, plural, =1{{count}} other{{count}}}件のカテゴリを完全に削除しますか？",
   "@archiveDeleteManyTitle": {
     "placeholders": {
       "count": {
@@ -4535,7 +4625,7 @@
   "archiveSelectionChanged": "アーカイブの内容が変わりました。選択を確認して、再試行してください。",
   "archiveSnackRestored": "復元しました",
   "archiveSnackDeleted": "完全に削除しました",
-  "archiveSnackDeletedMany": "{count}件のカテゴリを完全に削除しました",
+  "archiveSnackDeletedMany": "{count, plural, =1{{count}} other{{count}}}件のカテゴリを完全に削除しました",
   "@archiveSnackDeletedMany": {
     "placeholders": {
       "count": {
@@ -4545,7 +4635,7 @@
   },
   "archiveDateToday": "今日",
   "archiveDateYesterday": "昨日",
-  "archiveDateDaysAgo": "{count}日前",
+  "archiveDateDaysAgo": "{count, plural, =1{{count}} other{{count}}}日前",
   "@archiveDateDaysAgo": {
     "placeholders": {
       "count": {
@@ -4584,7 +4674,7 @@
   "exportFieldCategory": "カテゴリ",
   "exportIncludeArchived": "アーカイブしたカテゴリを含める",
   "exportRangeCustom": "カスタム",
-  "exportPreviewWillExport": "書き出し予定：記録{count}件",
+  "exportPreviewWillExport": "書き出し予定：記録{count, plural, =1{{count}} other{{count}}}件",
   "@exportPreviewWillExport": {
     "placeholders": {
       "count": {
@@ -4758,7 +4848,7 @@
       }
     }
   },
-  "templatesMetaMarkerCount": "検査項目{count}件",
+  "templatesMetaMarkerCount": "検査項目{count, plural, =1{{count}} other{{count}}}件",
   "@templatesMetaMarkerCount": {
     "placeholders": {
       "count": {
@@ -4774,7 +4864,7 @@
       }
     }
   },
-  "templatesMetaHours": "{hours}時間",
+  "templatesMetaHours": "{hours, plural, =1{{hours}} other{{hours}}}時間",
   "@templatesMetaHours": {
     "placeholders": {
       "hours": {
@@ -4782,7 +4872,7 @@
       }
     }
   },
-  "templatesMetaWeeks": "{weeks}週間",
+  "templatesMetaWeeks": "{weeks, plural, =1{{weeks}} other{{weeks}}}週間",
   "@templatesMetaWeeks": {
     "placeholders": {
       "weeks": {
@@ -4790,7 +4880,7 @@
       }
     }
   },
-  "templatesMetaDaysPerWeek": "週{days}日",
+  "templatesMetaDaysPerWeek": "週{days, plural, =1{{days}} other{{days}}}日",
   "@templatesMetaDaysPerWeek": {
     "placeholders": {
       "days": {
@@ -4902,7 +4992,7 @@
   "financeGoalsEmptyTitle": "目標をまだ追加していません。",
   "financeGoalsEmptyBody": "貯蓄目標を設定すると、進捗と達成時期の目安を確認できます。",
   "financeGoalsAddButton": "目標を追加",
-  "financeGoalsActiveAverage": "取り組み中の目標{count}件 · 平均",
+  "financeGoalsActiveAverage": "取り組み中の目標{count, plural, =1{{count}} other{{count}}}件 · 平均",
   "@financeGoalsActiveAverage": {
     "placeholders": {
       "count": {
@@ -4911,7 +5001,7 @@
     }
   },
   "financeGoalsEtaCompleted": "完了",
-  "financeGoalsEtaMonths": "約{months}か月 · {amount}／月",
+  "financeGoalsEtaMonths": "約{months, plural, =1{{months}} other{{months}}}か月 · {amount}／月",
   "@financeGoalsEtaMonths": {
     "placeholders": {
       "months": {
@@ -4932,7 +5022,7 @@
   "financeSubsEmptyTitle": "サブスクリプションをまだ追加していません。",
   "financeSubsEmptyBody": "利用中のサブスクリプションを追加して、月々の合計費用を一か所で確認しましょう。",
   "financeSubsAddSubscriptionButton": "サブスクリプションを追加",
-  "financeSubsActiveCount": "利用中のサブスクリプション{count}件",
+  "financeSubsActiveCount": "利用中のサブスクリプション{count, plural, =1{{count}} other{{count}}}件",
   "@financeSubsActiveCount": {
     "placeholders": {
       "count": {
@@ -4967,7 +5057,7 @@
   "aiJournalStatusApplying": "適用中…",
   "aiJournalStatusCancelled": "キャンセルしました。",
   "aiJournalNothingApplied": "保存できませんでした。入力したテキストは残っています。再試行するか、手動で記録してください。",
-  "aiJournalStatusApplied": "{count}件の操作を適用しました",
+  "aiJournalStatusApplied": "{count, plural, =1{{count}} other{{count}}}件の操作を適用しました",
   "@aiJournalStatusApplied": {
     "placeholders": {
       "count": {
@@ -5178,7 +5268,7 @@
   "brainCyclePhaseOvulation": "排卵期",
   "brainCyclePhaseLuteal": "黄体期",
   "onboardingRecoAddFailed": "追加できませんでした。もう一度お試しください。",
-  "onboardingRecoAddedWithProgram": "✓ ルーティン{count}件とプログラム1件を追加しました",
+  "onboardingRecoAddedWithProgram": "✓ ルーティン{count, plural, =1{{count}} other{{count}}}件とプログラム1件を追加しました",
   "@onboardingRecoAddedWithProgram": {
     "placeholders": {
       "count": {
@@ -5186,7 +5276,7 @@
       }
     }
   },
-  "onboardingRecoAddedRoutinesOnly": "✓ ルーティン{count}件を追加しました",
+  "onboardingRecoAddedRoutinesOnly": "✓ ルーティン{count, plural, =1{{count}} other{{count}}}件を追加しました",
   "@onboardingRecoAddedRoutinesOnly": {
     "placeholders": {
       "count": {
@@ -5523,7 +5613,7 @@
     }
   },
   "legalPrivacyTitle": "プライバシーポリシー",
-  "legalPrivacyUpdatedDate": "2026年10月20日",
+  "legalPrivacyUpdatedDate": "2026年12月30日",
   "legalPrivacyContact": "データの削除、ポータビリティ、処理への異議申し立ては、support@yulalab.comまでご連絡ください。GDPR／KVKKに基づき、30日以内に回答します。",
   "legalPrivacyS1Heading": "1. 収集するデータ",
   "legalPrivacyS1P1": "LifeOSは主に、健康、家計、学習、暮らしのデータを端末内で処理します。アカウントを作成すると、メールアドレスと認証記録がSupabaseに保存されます。また、インストール環境や同期の競合を区別するため、無作為に生成した端末識別子を使います。",
@@ -5554,7 +5644,7 @@
   "legalPrivacyS5P5": "• 処理への異議申し立て",
   "legalPrivacyS5P6": "• 別のサービスへのデータの移行（JSON書き出し）",
   "legalPrivacyS6Heading": "6. 子どものプライバシー",
-  "legalPrivacyS6P1": "LifeOSは13歳未満の方を対象としていません。13〜18歳の利用には保護者の同意を推奨します。",
+  "legalPrivacyS6P1": "LifeOSは成人専用です。ご利用には18歳以上である必要があります。",
   "legalPrivacyS7Heading": "7. 変更",
   "legalPrivacyS7P1": "このポリシーを変更する場合は、アプリ内で通知します。重要な変更については、改めて同意を求めます。",
   "legalTermsTitle": "利用規約",
@@ -5723,7 +5813,7 @@
     }
   },
   "importPreviewButton": "プレビュー",
-  "importPreviewCounts": "読み取り{read}行 · エラー{errors}件",
+  "importPreviewCounts": "読み取り{read, plural, =1{{read}} other{{read}}}行 · エラー{errors, plural, =1{{errors}} other{{errors}}}件",
   "@importPreviewCounts": {
     "placeholders": {
       "read": {
@@ -5791,7 +5881,7 @@
   "importDecisionNoTarget": "対象なし",
   "importApplyCta": "読み込む",
   "importResultTitle": "読み込み完了",
-  "importResultSummary": "書き込み{written}件 · 重複{duplicates}件を除外 · 対象なし{noTarget}件を除外",
+  "importResultSummary": "書き込み{written, plural, =1{{written}} other{{written}}}件 · 重複{duplicates, plural, =1{{duplicates}} other{{duplicates}}}件を除外 · 対象なし{noTarget, plural, =1{{noTarget}} other{{noTarget}}}件を除外",
   "@importResultSummary": {
     "placeholders": {
       "written": {
@@ -6076,7 +6166,7 @@
   "mcpCategoriesLabel": "カテゴリ",
   "mcpCategoryOffHint": "メンターメモリーでオフ",
   "mcpDurationLabel": "期間",
-  "mcpDurationDays": "{days}日",
+  "mcpDurationDays": "{days, plural, =1{{days}} other{{days}}}日",
   "mcpCreate": "接続を作成",
   "mcpNoCategory": "カテゴリを1つ以上選んでください。",
   "mcpTokenOnceTitle": "トークンを今コピー",
@@ -6091,7 +6181,7 @@
   "mcpRevoke": "取り消す",
   "mcpAccessLog": "アクセスログ",
   "mcpAccessLogEmpty": "まだアクセスはありません。",
-  "mcpAccessEntry": "{tool} · {category} · {count}件",
+  "mcpAccessEntry": "{tool} · {category} · {count, plural, =1{{count}} other{{count}}}件",
   "mcpUnavailable": "接続サーバーはまだ準備ができていません。",
   "mcpApproveTitle": "アクセスのリクエスト",
   "mcpApproveWho": "{client} があなたの記録の要約を読みたいと求めています。応答は {host} に送られます。",
@@ -6144,7 +6234,7 @@
   "dataPlaceSpeechService": "端末の音声認識サービス（音声がオンラインで処理されることがあります）",
   "dataPlaceAiProviderUnnamed": "オンラインAIの提供元（送信のたびに事前に表示）",
   "mcpConsentNeeded": "外部AIアクセスがオフのため、何も送信されていません。先に「許可」でオンにしてください。",
-  "aiShareHistoryNote": "このチャットの直近 {count} 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。",
+  "aiShareHistoryNote": "このチャットの直近 {count, plural, =1{{count}} other{{count}}} 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。",
   "aiAnswerConversationOnly": "このチャットの内容だけをもとにしています。保存済みの記録は共有されていません。",
   "brainChatNew": "新しいチャット",
   "brainChatDeviceOnly": "このチャットはこの端末のメモリ上にのみ存在し、保存も同期もされません。",
@@ -6220,7 +6310,7 @@
   "nehirAxisFuture": "今後",
   "nehirAxisDayEnd": "一日の終わり",
   "nehirAxisTimed": "時刻あり",
-  "nehirTomorrowRows": "明日 · {n} 件",
+  "nehirTomorrowRows": "明日 · {n, plural, =1{{n}} other{{n}}} 件",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -6377,13 +6467,13 @@
   "lifeStringsTasksName": "毎日のタスク",
   "lifeStringsWaterName": "水分",
   "lifeStringsCaloriesIn": "摂取カロリー",
-  "lifeStringsTasksValue": "{done} / {total} 件のタスク",
+  "lifeStringsTasksValue": "{done} / {total, plural, =1{{total}} other{{total}}} 件のタスク",
   "lifeStringsRoutines": "ルーティン",
   "lifeStringsRoutinesDone": "{done} / {total} 完了",
   "lifeStringsRoutinesEmpty": "ルーティンはまだありません。",
   "lifeStringsTasksTitle": "今日のタスク",
   "lifeStringsDiscover": "見つける",
-  "lifeStringsAreaCount": "{n}件の分野",
+  "lifeStringsAreaCount": "{n, plural, =1{{n}} other{{n}}}件の分野",
   "lifeStringsInsights": "インサイト",
   "lifeStringsPatternsTag": "パターン",
   "lifeStringsInsightTag": "インサイト",
@@ -6426,7 +6516,7 @@
   "benStringsLogsEntriesSection": "ログ",
   "yasamStringsGratitudeScreenTitle": "感謝日記",
   "yasamStringsGratitudeWeekLabel": "直近7日間",
-  "yasamStringsGratitudeNoteCount": "{n}件のメモ",
+  "yasamStringsGratitudeNoteCount": "{n, plural, =1{{n}} other{{n}}}件のメモ",
   "yasamStringsGratitudeYesterday": "昨日",
   "yasamStringsGratitudeEmpty": "感謝のメモはまだありません。",
   "yasamStringsMeditationScreenTitle": "瞑想",
@@ -6515,8 +6605,8 @@
   "chatHintAiOff": "今書く、あとで処理",
   "chatAiOffTitle": "現在 AI はオフです",
   "chatAiOffBody": "書いた内容をメモとして保存しました。AI がオンになったら記録に変換し、承認をお願いします。",
-  "chatPending": "保留中のメモ {n} 件",
-  "chatPendingReady": "AI がオンです。保留中のメモ {n} 件を記録に変換しますか？",
+  "chatPending": "保留中のメモ {n, plural, =1{{n}} other{{n}}} 件",
+  "chatPendingReady": "AI がオンです。保留中のメモ {n, plural, =1{{n}} other{{n}}} 件を記録に変換しますか？",
   "chatProcessNow": "今すぐ処理",
   "chatAdd": "追加",
   "chatPhoto": "写真",
@@ -6533,10 +6623,10 @@
   "chatVoiceStart": "音声入力",
   "chatVoiceStop": "聞き取りを停止",
   "chatSend": "送信",
-  "chatCandidates": "{n} 件の記録が見つかりました。承認いただければ保存します：",
+  "chatCandidates": "{n, plural, =1{{n}} other{{n}}} 件の記録が見つかりました。承認いただければ保存します：",
   "chatApprove": "承認",
   "chatFix": "修正",
-  "chatApplied": "{n} 件の記録を保存しました。",
+  "chatApplied": "{n, plural, =1{{n}} other{{n}}} 件の記録を保存しました。",
   "chatNothingApplied": "何も保存できませんでした。テキストは残してあります。もう一度お試しください。",
   "chatFixHint": "メッセージを修正してもう一度送信してください。",
   "chatFixKeptPending": "入力欄にテキストがあります。保留中のメモはそのまま残しました。",
@@ -6577,7 +6667,7 @@
   "chatMedRow": "{kind}プラン：{name} · {dose} · {freq}{timing} · 開始：今日",
   "chatMedExists": "{name} はすでにプランにあります。再追加はしませんでした。",
   "chatHabitFreqDaily": "毎日",
-  "chatHabitFreqWeekly": "週{n}日",
+  "chatHabitFreqWeekly": "週{n, plural, =1{{n}} other{{n}}}日",
   "chatHabitAddRow": "新しい習慣：{name} · {freq}",
   "chatHabitExists": "習慣「{name}」はすでにあります。再追加はしませんでした。",
   "chatHabitDoneRow": "習慣を達成：{name}",
@@ -7141,7 +7231,7 @@
   "settingsDeleteUnconfirmedSnack": "削除を確認できませんでした。このスマートフォンのデータは残ります。当社のサーバーが削除を確認するまで何も消去されず、このアカウントにサインインしたままであれば、次にアプリを起動したときにもう一度確認します。もう一度お試しください。外部データサービス用にご自身で入力したキーは、すでに削除されている場合があります。",
   "ageGateEraseGuestData": "このスマートフォンのデータを消去",
   "guestEraseDialogTitle": "このスマートフォンのデータを消去",
-  "guestEraseDialogIntro": "ログインしていないため、削除するアカウントはありません。記録はこのスマートフォンにのみあります。消去すると：",
+  "guestEraseDialogIntro": "ログインしていません。アカウントをお持ちの場合、アカウントは残ります。アカウントを削除するには、先にログインしてください。記録はこのスマートフォンにのみあります。記録を消去すると：",
   "guestEraseDialogBulletRecords": "• このスマートフォンのアプリ内の記録と、外部データサービス用にご自身で入力したキーが消去されます。",
   "guestEraseDialogBulletBackups": "• このスマートフォン上のアプリ自身のバックアップも消去される場合があります。",
   "guestEraseButton": "消去",
@@ -7560,6 +7650,21 @@
   "srcImportNothingUndone": "取り消すものはありませんでした。",
   "srcImportUndoOpen": "まだ取り消されていない件数：{count}。もう一度取り消してください。",
   "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}},
+  "srcStatementName": "銀行またはカードの明細",
+  "srcStatementAccount": "口座名",
+  "srcStatementAccountHint": "この口座には毎回同じ名前を使ってください。どのファイルでも同じ取引だとわかります。",
+  "srcStatementSignMinus": "出金にマイナスが付いている",
+  "srcStatementSignPlus": "出金にプラスが付いている、または記号がない",
+  "srcStatementDayFirst": "日が先",
+  "srcStatementMonthFirst": "月が先",
+  "srcStatementDecimal": "このファイルの小数の書き方はどちらですか？",
+  "srcStatementTotals": "入金：{income} · 出金：{expense}",
+  "@srcStatementTotals": {"placeholders": {"income": {"type": "String"}, "expense": {"type": "String"}}},
+  "srcStatementCheck": "保存する前に金額と符号を確認してください。",
+  "srcStatementMaybe": "すでに記録にあるかもしれません。保存済みのものはそのまま残ります。別の取引の場合だけ「両方残す」を選んでください。",
+  "srcImportReasonCurrency": "お金のプロフィールと違う通貨",
+  "srcImportReasonTransfer": "自分の口座間の移動",
+  "srcMonarchNote": "自分の口座間の移動は、Monarch の英語のカテゴリ名が付いている場合に除外されます。",
   "affordTitle": "これを買う余裕はある？",
   "affordIntro": "先月までの3か月分のあなた自身のお金の記録を、入力した価格と並べて表示します。金融アドバイスではありません。決めるのはあなたです。",
   "affordPriceLabel": "価格",

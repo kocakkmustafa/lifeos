@@ -23,11 +23,11 @@ Found, of the questions asked (wrong answers in brackets):
 |---|---|---|---|---|---|
 | words as written | 68 | 63 | 68 | 68 | 68 |
 | typed in haste | 34 | 23 | 34 | 28 | 29 |
-| whole question or other form | 102 | 0 | 101 | 83 | 90 |
+| whole question or other form | 102 | 0 | 101 | 83 | 93 |
 | with a day or a month | 34 | 3 | 34 | 22 | 32 |
 | older money, water or sleep entry | 34 | 18 (3) | 34 | 33 | 34 |
 | nothing answers it | 68 | 68 | 68 | 65 (3) | 65 (3) |
-| **all** | **340** | **175 (3)** | **339** | **299 (3)** | **318 (3)** |
+| **all** | **340** | **175 (3)** | **339** | **299 (3)** | **321 (3)** |
 
 - **The number to quote is 299 of 340 (88 %), with 3 wrong answers.** It mixes easy and hard questions: whole questions and questions with a day alone are 105 of 136 (77 %).
 - The same run per language, of 20: Indonesian 20; Turkish, Spanish, Portuguese (both), Chinese (traditional or unmarked) 19; Spanish (Latin America), Italian, Polish, Japanese, Chinese (simplified) 18; French, Hindi 17; English, German 16; **Korean and Arabic 14**.
@@ -43,13 +43,24 @@ Found, of the questions asked (wrong answers in brackets):
 4. Hindi words were cut at their vowel signs, which also gave a wrong hit.
 5. Letters typed one for the other: ł, ß, alef with and without hamza, katakana and hiragana, full-width letters, the dot of a Hindi letter, the Arabic article, two words typed as one.
 6. Stored values such as `water_ml` are found by the word the screens show, in the language of the app.
-7. When the words as written find nothing, water and sleep are also found by what a person says of them ("drank", "slept", "hydration"), a short list per language (`SearchLanguage.water`, `.sleep`). Written by us with an AI; nobody whose mother tongue it is has checked it.
+7. When the words as written find nothing, water, sleep, weight, training and money that went out are also found by what a person says of them ("drank", "slept", "how much do I weigh", "worked out", "spent"), a list per language (`SearchLanguage.water`, `.sleep`, `.weight`, `.training`, `.spent`). Beside such a word the words that only say how it is counted ("hours", "glasses", "on average") are left out; without one they are asked for ("how many hours did I work" finds nothing). "Last night" is yesterday and today, asked only when the words as written find nothing. Written by us with an AI; nobody whose mother tongue it is has checked it.
+
+## Everyday questions
+
+How a person asks about water, sleep, spending, training and weight, in the 14 languages of the app, over one made-up person's records with others beside them (`test/core/search/search_question_test.dart`). A question is right when only records of what was asked for come, or nothing where nothing answers.
+
+| set | asked | before | after |
+|---|---|---|---|
+| ours (`everyday_questions.json`), written together with the lists | 658 | 245 | 658 |
+| written by an AI session that saw neither the code nor the lists, first run | 504 | 204 (21 wrong) | **420 (1 wrong)** |
+
+The number to quote is 420 of 504 (83 %). Its misses were read afterwards and common words added, so no later run of it is fair; the set is not kept here. What still finds nothing: a glass or a kilo without a word of the measure ("how many glasses today"), pictures ("where did my money go" in some forms), rare verbs.
 
 ## Limits
 
 - A hit of a whole question is marked (`SearchHit.near`), and no sum or count is made over a list that holds one.
 - The three wrong answers of v2 are a gift for a brother (the record: a gift for a sister) twice, and a Chinese fee found by a shared part of a word. Two of three words agree there; the search cannot know that the third is the one that matters.
-- Still missed (19 of v2): other words of the same meaning; verb forms in Korean, Arabic, Polish and Turkish; "hair cut" for "haircut"; words joined or split in a way that leaves a part of two letters or an ending between ("detrabajo", "vorstellungs gesprach"); a wrong letter inside a word.
+- Still missed (16 of v2): other words of the same meaning; verb forms in Korean, Arabic, Polish and Turkish; "hair cut" for "haircut"; words joined or split in a way that leaves a part of two letters or an ending between ("detrabajo", "vorstellungs gesprach"); a wrong letter inside a word.
 - A loose hit can be a neighbour in spelling ("plan" and "plant"). It is marked as loose.
 - A month name typed alone, when no record holds the word, lists that month, also where the word means something else ("march").
 - The words the screens show for stored values are in the index for every search, not only for questions.

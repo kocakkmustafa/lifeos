@@ -5,29 +5,35 @@
 /// be told to have written stays.
 library;
 
-import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
 
-import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/core/services/moved_records.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/own_marks.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/capture_sentence_rows.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/domain/capture/surface_key.dart';
 
 class OwnerTraces {
   /// [cellKeys]: the capture keys the brain cells of an owner carry.
-  OwnerTraces(this._db, {required this.cellKeys})
-    : _sentences = CaptureSentenceRows(_db);
+  ///
+  /// [brainHeldBy]: which brain ids are a record of an owner now.
+  OwnerTraces(
+    this._db, {
+    required this.cellKeys,
+    required BrainHeldBy brainHeldBy,
+  }) : _sentences = CaptureSentenceRows(_db),
+       _moved = MovedRecords(_db, brainHeldBy, _boxKeys);
   final AppDatabase _db;
+  final MovedRecords _moved;
   final Future<Set<String>> Function(String ownerRef) cellKeys;
   final CaptureSentenceRows _sentences;
 
@@ -87,8 +93,23 @@ class OwnerTraces {
     await DriftWriteJournalStore(_db).eraseTracesOf({
       FinanceOwnerRefs.guest,
       FinanceOwnerRefs.unclaimed,
-    }, (ids) => _onlyOf(scope, ids));
+    }, (rows) => _moved.rowsOf(scope, rows));
     return sentences.length;
+  }
+
+  /// Right after the guest's records became the first account's: empties the
+  /// undo data the guest left of them. Nobody could use it any more (an undo
+  /// asks for the owner of the write). Safe to repeat; it runs again at the
+  /// next start when it was cut.
+  Future<void> settleMoved() async {
+    final meta = HiveService.readAppMeta();
+    final scope = meta == null ? null : GuestDataClaim.ownerOf(meta);
+    if (scope == null || scope == ScopeService.guestScope) return;
+    await DriftWriteJournalStore(_db).eraseTracesOf(
+      {FinanceOwnerRefs.guest},
+      (rows) => _moved.rowsOf(scope, rows),
+      finishedOnly: true,
+    );
   }
 
   /// Takes what [scope] put in places that name nobody (`OwnMarks`), with
@@ -115,48 +136,13 @@ class OwnerTraces {
     return lines + removed;
   }
 
-  /// Those of [ids] that name a record of [scope] and of nobody else.
-  Future<Set<String>> _onlyOf(String scope, Set<String> ids) async {
-    final own = <String>{};
-    final others = <String>{};
+  /// Every key of the open boxes with keys by scope.
+  static Iterable<({String box, String key})> _boxKeys() sync* {
     for (final name in HiveService.allAccountScopedBoxNames) {
       if (!Hive.isBoxOpen(name)) continue;
       for (final k in OwnedBoxes.keysOf(name)) {
-        final at = '$k'.indexOf('::');
-        if (at < 0) continue;
-        final id = '$k'.substring(at + 2);
-        if (ids.contains(id)) {
-          ('$k'.substring(0, at) == scope ? own : others).add(id);
-        }
+        yield (box: name, key: '$k');
       }
     }
-    final all = ids.toList();
-    for (final table in [
-      ...financeRollbackTables,
-      ...OwnedRows.roots.keys,
-      ...OwnedRows.children.keys,
-    ]) {
-      final info = _db.allTables.firstWhere((t) => t.actualTableName == table);
-      if (!info.$columns.any((c) => c.name == 'id')) continue;
-      final mine = financeRollbackTables.contains(table)
-          ? "\"owner_ref\" = '${_quoted(FinanceOwnerRefs.forScope(scope))}'"
-          : OwnedRows.condition(table, scope);
-      for (var i = 0; i < all.length; i += 500) {
-        final part = all.skip(i).take(500).toList();
-        final rows = await _db
-            .customSelect(
-              'SELECT CAST("id" AS TEXT) AS i, ($mine) AS m FROM "$table" '
-              'WHERE "id" IN (${List.filled(part.length, '?').join(', ')})',
-              variables: [for (final id in part) Variable.withString(id)],
-            )
-            .get();
-        for (final r in rows) {
-          (r.read<bool>('m') ? own : others).add(r.read<String>('i'));
-        }
-      }
-    }
-    return own.difference(others);
   }
-
-  static String _quoted(String s) => s.replaceAll("'", "''");
 }

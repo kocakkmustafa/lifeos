@@ -10,6 +10,7 @@
 library;
 
 import 'package:drift/drift.dart';
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
@@ -246,10 +247,10 @@ class LifePlanStoryWrites {
     body: () async {
       final old = await _standingPlan(w);
       // Only a new name can meet another plan's.
-      if (keyOf(old.title) != keyOf(title) &&
-          (await activePlans(
-            w.owner,
-          )).any((g) => g.id != old.id && keyOf(g.title) == keyOf(title))) {
+      if (renameMeets(title, old.title, [
+        for (final g in await activePlans(w.owner))
+          if (g.id != old.id) g.title,
+      ], keyOf)) {
         throw const _Refused('exists');
       }
       await _writePlanRow(

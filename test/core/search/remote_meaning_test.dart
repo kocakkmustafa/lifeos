@@ -236,6 +236,73 @@ void main() {
     await expectLater(pending, throwsA(isA<MeaningRefused>()));
   });
 
+  group('the consent is asked once it can be told', () {
+    late Completer<void> read;
+    late RemoteMeaningEmbedder waiting;
+
+    setUp(() {
+      read = Completer<void>();
+      consent['acct:a'] = true;
+      consent['acct:b'] = true;
+      waiting = RemoteMeaningEmbedder(
+        provider,
+        activeAccount: RecordErasureHook.currentOwnerRef,
+        generation: () => ScopeService.generation,
+        allowed: (account) => read.isCompleted && (consent[account] ?? false),
+        ready: () => read.future,
+        limit: const Duration(milliseconds: 40),
+        clock: () => now,
+      );
+    });
+
+    test('nothing is sent before, and the answer comes after', () async {
+      final pending = waiting.embed(['Araba servisi']);
+      await pumpEventQueue();
+      expect(provider.started, isEmpty);
+      read.complete();
+      expect(await pending, hasLength(1));
+      expect(provider.started, ['acct:a']);
+    });
+
+    test('another account, or a withdrawal, meanwhile: nothing is '
+        'sent', () async {
+      for (final change in [
+        () => ScopeService.setCurrentUserId('b'),
+        () {
+          ScopeService.setCurrentUserId('b');
+          ScopeService.setCurrentUserId('a');
+        },
+        () => consent['acct:a'] = false,
+      ]) {
+        ScopeService.setCurrentUserId('a');
+        read = Completer<void>();
+        final refused = expectLater(
+          waiting.embedAll(['Araba servisi']),
+          throwsA(isA<MeaningRefused>()),
+        );
+        change();
+        read.complete();
+        await refused;
+      }
+      expect(provider.started, isEmpty);
+    });
+
+    test('never told: given up, and not waited for again at once', () async {
+      await expectLater(
+        waiting.embed(['Araba']),
+        throwsA(isA<MeaningRefused>()),
+      );
+      read.complete();
+      await expectLater(
+        waiting.embed(['Araba']),
+        throwsA(isA<MeaningRefused>()),
+      );
+      now = now.add(const Duration(minutes: 2));
+      expect(await waiting.embed(['Araba']), hasLength(1));
+      expect(provider.started, ['acct:a']);
+    });
+  });
+
   test('a withdrawal while the service answers keeps nothing', () async {
     consent['acct:a'] = true;
     provider.hold = Completer<void>();
@@ -592,14 +659,20 @@ void main() {
 
   group('MeaningConsentStore', () {
     Map<String, Map<String, dynamic>> box = {};
+    String? phone;
     MeaningConsentStore store({bool open = true}) => MeaningConsentStore(
       read: ({scope}) => box[scope] ?? const {},
       write: (data, {scope}) async => box[scope!] = {...?box[scope], ...data},
       isOpen: () => open,
       clock: () => DateTime.utc(2026, 12, 25, 8),
+      phone: () => phone,
+      ensurePhone: () async => phone ??= 'phone-new',
     );
 
-    setUp(() => box = {});
+    setUp(() {
+      box = {};
+      phone = 'phone-1';
+    });
 
     test('unanswered is off; given is on for that owner only', () async {
       final s = store();
@@ -612,6 +685,7 @@ void main() {
         'granted': true,
         'at': '2026-12-25T08:00:00.000Z',
         'forget': false,
+        'phone': 'phone-1',
       });
       await s.withdraw(scope: 'a');
       expect(s.granted(scope: 'a'), isFalse);
@@ -661,8 +735,13 @@ void main() {
 
     test('a closed box, a broken value or the guest is off', () async {
       box['a'] = {
-        meaningConsentKey: {'v': meaningConsentVersion, 'granted': true},
+        meaningConsentKey: {
+          'v': meaningConsentVersion,
+          'granted': true,
+          'phone': 'phone-1',
+        },
       };
+      expect(store().granted(scope: 'a'), isTrue);
       expect(store(open: false).granted(scope: 'a'), isFalse);
       box['b'] = {meaningConsentKey: true};
       expect(store().granted(scope: 'b'), isFalse);
@@ -672,6 +751,58 @@ void main() {
         () => store().grant(scope: ScopeService.guestScope),
         throwsStateError,
       );
+    });
+
+    test('a consent given on another phone does not count here', () async {
+      await store().grant(scope: 'a');
+      for (final here in ['phone-2', null, '']) {
+        phone = here;
+        expect(store().granted(scope: 'a'), isFalse, reason: '$here');
+        expect(store().grantedAnyVersion(scope: 'a'), isTrue);
+      }
+      // Agreed to here: it counts here, and no longer on the first phone.
+      phone = 'phone-2';
+      await store().grant(scope: 'a');
+      expect(store().granted(scope: 'a'), isTrue);
+      phone = 'phone-1';
+      expect(store().granted(scope: 'a'), isFalse);
+    });
+
+    test('a consent that names no phone does not count', () {
+      for (final mark in <Object?>[null, '', 7]) {
+        box['a'] = {
+          meaningConsentKey: {
+            'v': meaningConsentVersion,
+            'granted': true,
+            'phone': ?mark,
+          },
+        };
+        for (final here in ['phone-1', null, '']) {
+          phone = here;
+          expect(store().granted(scope: 'a'), isFalse, reason: '$mark $here');
+        }
+      }
+    });
+
+    test('a consent from another phone can be withdrawn here', () async {
+      await store().grant(scope: 'a');
+      phone = null;
+      final at = await store().withdraw(scope: 'a');
+      expect(store().grantedAnyVersion(scope: 'a'), isFalse);
+      expect(store().owedSince(scope: 'a'), at);
+      expect(phone, isNull, reason: 'a withdrawal needs no mark');
+    });
+
+    test('a mark that cannot be kept: nothing is stored', () async {
+      final s = MeaningConsentStore(
+        read: ({scope}) => box[scope] ?? const {},
+        write: (data, {scope}) async => box[scope!] = data,
+        isOpen: () => true,
+        phone: () => null,
+        ensurePhone: () async => throw StateError('locked'),
+      );
+      await expectLater(s.grant(scope: 'a'), throwsStateError);
+      expect(box, isEmpty);
     });
   });
 }

@@ -102,10 +102,10 @@
   "rutinStringsInsightsStatActive": "الروتينات النشطة",
   "rutinStringsInsightsStatLast30": "آخر 30 يومًا",
   "rutinStringsInsightsStatTotal": "الإجمالي",
-  "rutinStringsInsightTop": "أكثر روتين أكملته في آخر 30 يومًا: {name} (عدد الأيام: {n}).",
+  "rutinStringsInsightTop": "أكثر روتين أكملته في آخر 30 يومًا: {name} (عدد الأيام: {n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}).",
   "rutinStringsInsightWeekday": "أقوى يوم في الأسبوع لديك: {day}.",
   "rutinStringsInsightsModulesTitle": "حسب المجال",
-  "rutinStringsInsightsModuleValue": "مرات الإكمال: {count} · {pct}",
+  "rutinStringsInsightsModuleValue": "مرات الإكمال: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}} · {pct}",
   "rutinStringsInsightsHealthTitle": "بيانات الصحة",
   "rutinStringsRoutineStreakCaption": "أيام متتالية",
   "rutinStringsRoutineLongest": "الأطول",
@@ -128,13 +128,13 @@
   "rutinStringsHeatmapLegendDone": "تم",
   "rutinStringsHeatmapLegendSkipped": "تم التخطي",
   "rutinStringsHeatmapLegendNone": "لا سجل",
-  "rutinStringsHeatmapSummary": "في آخر 12 أسبوعًا: الأيام المكتملة {done}، والأيام التي تم تخطيها {skipped}.",
+  "rutinStringsHeatmapSummary": "في آخر 12 أسبوعًا: الأيام المكتملة {done, plural, =1{{done}} zero{{done}} one{{done}} two{{done}} few{{done}} many{{done}} other{{done}}}، والأيام التي تم تخطيها {skipped, plural, =1{{skipped}} zero{{skipped}} one{{skipped}} two{{skipped}} few{{skipped}} many{{skipped}} other{{skipped}}}.",
   "rutinStringsHeatmapStateDone": "تم",
   "rutinStringsHeatmapStateSkipped": "تم التخطي",
   "rutinStringsHeatmapStateNone": "لا سجل",
   "rutinStringsWeeklyTitle": "الإكمال الأسبوعي",
   "rutinStringsWeeklyChartLabel": "الأيام المكتملة في كل أسبوع: {list}",
-  "rutinStringsWeeklySummary": "الأيام المكتملة في 12 أسبوعًا: {total}. الأيام المكتملة في أفضل أسبوع: {best}.",
+  "rutinStringsWeeklySummary": "الأيام المكتملة في 12 أسبوعًا: {total, plural, =1{{total}} zero{{total}} one{{total}} two{{total}} few{{total}} many{{total}} other{{total}}}. الأيام المكتملة في أفضل أسبوع: {best, plural, =1{{best}} zero{{best}} one{{best}} two{{best}} few{{best}} many{{best}} other{{best}}}.",
   "rutinStringsWeeklyEmpty": "لا أيام مكتملة في هذه الفترة.",
   "rutinStringsRoutineNotesTitle": "ملاحظات",
   "routinesSuggestFinanceWeeklyHeadline": "الأحد 20:00 — مراجعة أسبوعية",
@@ -211,11 +211,15 @@
   "brainInsightsEmpty": "لا توجد أنماط بعد. يحتاج التحليل إلى بيانات متداخلة لمدة 14 يومًا على الأقل؛ مثل المزاج والنوم في الأيام نفسها. لا نضمن ظهور نمط حتى مع توافر بيانات كافية.",
   "brainInsightsEmptyCta": "ابدأ بقالب",
   "brainInsightActionCta": "حوّل هذا إلى روتين",
-  "brainInsightsSummary": "العلاقات التي رصدتُها: {total} — منها إشارات قوية: {strong}. أيّها تريد استكشافها؟",
+  "brainInsightsSummary": "العلاقات التي رصدتُها: {total, plural, =1{{total}} zero{{total}} one{{total}} two{{total}} few{{total}} many{{total}} other{{total}}} — منها إشارات قوية: {strong, plural, =1{{strong}} zero{{strong}} one{{strong}} two{{strong}} few{{strong}} many{{strong}} other{{strong}}}. أيّها تريد استكشافها؟",
   "@brainInsightsSummary": {
     "placeholders": {
-      "total": {},
-      "strong": {}
+      "total": {
+        "type": "int"
+      },
+      "strong": {
+        "type": "int"
+      }
     }
   },
   "brainFilterAll": "الكل · {count}",
@@ -248,11 +252,13 @@
   },
   "brainVerdictStrong": "قوي",
   "brainVerdictCandidate": "محتمل",
-  "brainInsightDetailStats": "قيس خلال {n} يومًا مشتركًا (r = {r}).",
+  "brainInsightDetailStats": "قيس خلال {n, plural, =1{يوم مشترك واحد} zero{{n} يوم مشترك} one{يوم مشترك واحد} two{يومين مشتركين ({n})} few{{n} أيام مشتركة} many{{n} يومًا مشتركًا} other{{n} يوم مشترك}} (r = {r}).",
   "@brainInsightDetailStats": {
     "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
-      "n": {},
+      "n": {
+        "type": "int"
+      },
       "r": {}
     }
   },
@@ -293,17 +299,17 @@
   "periodSummarySourceAbsent": "لم يحدث",
   "periodSummaryHiddenNote": "المجالات التي أُوقفت فئتها في إعدادات الذاكرة لا تظهر هنا.",
   "periodSummaryNearZero": "تقريبًا 0",
-  "brainInsightConfDays": "بيانات {n} يومًا",
-  "brainInsightConfInsufficient": "بيانات غير كافية (عدد الأيام: {n}) — لا يُزعم وجود علاقة",
+  "brainInsightConfDays": "بيانات {n, plural, =1{يوم واحد} zero{{n} يوم} one{يوم واحد} two{يومين ({n})} few{{n} أيام} many{{n} يومًا} other{{n} يوم}}",
+  "brainInsightConfInsufficient": "بيانات غير كافية (عدد الأيام: {n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}) — لا يُزعم وجود علاقة",
   "brainInsightConfNotCausationShort": "علاقة وليست سببًا",
   "brainInsightSentenceLaggedPositive": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الارتفاع في اليوم التالي.",
   "brainInsightSentenceLaggedNegative": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الانخفاض في اليوم التالي.",
   "brainInsightDetailInterval": "نطاق 95٪ لمعامل r: من {low} إلى {high}.",
   "brainInsightDetailSplit": "أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" ‏{highMean} · الأيام الأدنى (n={lowDays}): {lowMean}.",
   "brainInsightDetailSplitLagged": "بعد أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" في اليوم التالي {highMean} · بعد الأيام الأدنى (n={lowDays}): {lowMean}.",
-  "brainInsightSentenceLaterPositive": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الارتفاع بعد {days} من الأيام.",
-  "brainInsightSentenceLaterNegative": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الانخفاض بعد {days} من الأيام.",
-  "brainInsightDetailSplitLater": "بعد أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" بعد {days} من الأيام {highMean} · بعد الأيام الأدنى (n={lowDays}): {lowMean}.",
+  "brainInsightSentenceLaterPositive": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الارتفاع بعد {days, plural, =1{يوم واحد} zero{{days} يوم} one{يوم واحد} two{يومين ({days})} few{{days} أيام} many{{days} يومًا} other{{days} يوم}}.",
+  "brainInsightSentenceLaterNegative": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الانخفاض بعد {days, plural, =1{يوم واحد} zero{{days} يوم} one{يوم واحد} two{يومين ({days})} few{{days} أيام} many{{days} يومًا} other{{days} يوم}}.",
+  "brainInsightDetailSplitLater": "بعد أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" بعد {days, plural, =1{يوم واحد} zero{{days} يوم} one{يوم واحد} two{يومين ({days})} few{{days} أيام} many{{days} يومًا} other{{days} يوم}} {highMean} · بعد الأيام الأدنى (n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": لا توجد أيام مشتركة كافية بعد — المطلوب أيضًا: {days}.",
   "appLockTitle": "LifeOS مقفل",
   "appLockSubtitle": "افتح القفل للمتابعة.",
@@ -354,10 +360,12 @@
   "todayCaptureVoiceStart": "احكِ يومك",
   "todayCaptureVoiceStop": "أوقف وأدرج النص",
   "todayCaptureVoiceUnavailable": "الإدخال الصوتي غير متاح على هذا الجهاز أو بهذه اللغة. يمكنك الكتابة بدلًا من ذلك.",
-  "todayCaptureSaved": "عدد السجلات المحفوظة: {count}",
+  "todayCaptureSaved": "عدد السجلات المحفوظة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@todayCaptureSaved": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetTitle": "هذا ما فهمته",
@@ -366,10 +374,12 @@
   "captureSheetLowConfidence": "تحقّق من هذا",
   "captureSheetEdit": "تصحيح القيمة",
   "captureSheetEditInvalid": "هذه القيمة لا تناسب نوع الإدخال هذا.",
-  "captureSheetApply": "إضافة {count} من السجلات",
+  "captureSheetApply": "إضافة {count, plural, =1{سجل واحد} zero{{count} سجل} one{سجل واحد} two{سجلين ({count})} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}",
   "@captureSheetApply": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetCancel": "إلغاء",
@@ -459,10 +469,12 @@
   "brainAskFieldHint": "اطرح سؤالًا على عقلك…",
   "brainAnswerNeedsModel": "الذكاء الاصطناعي غير متاح. تظل بياناتك المحفوظة والأنماط المحلية متاحة.",
   "brainAnswerRoleTag": "العقل",
-  "brainAnswerGroundedCells": "استنادًا إلى {count} من الخلايا — من بياناتك وحدها.",
+  "brainAnswerGroundedCells": "استنادًا إلى {count, plural, =1{خلية واحدة} zero{{count} خلية} one{خلية واحدة} two{خليتين ({count})} few{{count} خلايا} many{{count} خلية} other{{count} خلية}} — من بياناتك وحدها.",
   "@brainAnswerGroundedCells": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsTopBar": "إعدادات العقل",
@@ -515,10 +527,12 @@
   "brainCapabilityTranscribe": "تحويل الكلام إلى نص",
   "brainCapabilityVision": "فهم الصور",
   "brainSettingsCellCountEmpty": "لا توجد خلايا معرفة في عقلك بعد. زوّده بمعلومات من «إعداد العقل» أو عالج يومك باستخدام «تقرير Z».",
-  "brainSettingsCellCount": "عدد خلايا المعرفة في عقلك: {count}.",
+  "brainSettingsCellCount": "عدد خلايا المعرفة في عقلك: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}.",
   "@brainSettingsCellCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsDownloadFailed": "تعذّر تحميل النموذج. تحقّق من الذاكرة المتاحة على الجهاز. تتطلّب التنزيلات الجديدة اتصالًا بالشبكة وموافقة على التنزيل وبيانات اعتماد Hugging Face متحقّقًا منها. يمكنك المحاولة مجددًا.",
@@ -552,16 +566,20 @@
   "brainSetupBuildButton": "بناء عقلي",
   "brainSetupSkipButton": "التخطّي الآن",
   "brainSetupNeedAtLeastOne": "أضف معلومة واحدة على الأقل لبناء عقلك (حالة صحية، أو هدف، أو «شخصيتي الحالية»).",
-  "brainSetupBuiltSnack": "تم بناء عقلك باستخدام {count} من المعلومات.",
+  "brainSetupBuiltSnack": "تم بناء عقلك باستخدام {count, plural, =1{معلومة واحدة} zero{{count} معلومة} one{معلومة واحدة} two{معلومتين ({count})} few{{count} معلومات} many{{count} معلومة} other{{count} معلومة}}.",
   "@brainSetupBuiltSnack": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "brainSetupResultSuccess": "تم بناء عقلك باستخدام {count} من المعلومات. وهو جاهز الآن لفهم أيامك من بياناتك وحدها.",
+  "brainSetupResultSuccess": "تم بناء عقلك باستخدام {count, plural, =1{معلومة واحدة} zero{{count} معلومة} one{معلومة واحدة} two{معلومتين ({count})} few{{count} معلومات} many{{count} معلومة} other{{count} معلومة}}. وهو جاهز الآن لفهم أيامك من بياناتك وحدها.",
   "@brainSetupResultSuccess": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSetupResultEmpty": "لم نعثر على معلومات لإضافتها إلى العقل. املأ الحقول وحاول مجددًا إن أردت.",
@@ -589,10 +607,12 @@
   "brainZReportProcessing": "العقل يعالج البيانات…",
   "brainZReportEmptyNote": "للمعالجة، صِف يومك أولًا ببضع جمل أو أضف صورة طعام.",
   "brainZReportNoMetrics": "لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد.",
-  "brainZReportResultProcessed": "عدد القياسات التي أُدخلت إلى العقل: {count}. أصبح يومك جزءًا من أنماطك العابرة للمجالات.",
+  "brainZReportResultProcessed": "عدد القياسات التي أُدخلت إلى العقل: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}. أصبح يومك جزءًا من أنماطك العابرة للمجالات.",
   "@brainZReportResultProcessed": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainZReportResultRoleTag": "العقل · تمت المعالجة",
@@ -621,10 +641,12 @@
   "brainCycleClear": "مسح",
   "brainCycleSaving": "جارٍ الحفظ…",
   "brainCycleSave": "حفظ",
-  "brainCycleStepperDays": "{value} يومًا",
+  "brainCycleStepperDays": "{value, plural, =1{يوم واحد} zero{{value} يوم} one{يوم واحد} two{يومان ({value})} few{{value} أيام} many{{value} يومًا} other{{value} يوم}}",
   "@brainCycleStepperDays": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "int"
+      }
     }
   },
   "brainCycleChange": "تغيير",
@@ -654,10 +676,12 @@
   "saglikDetayStringsProgramPaused": "متوقف مؤقتًا",
   "brainCycleEdit": "تعديل",
   "brainCycleLengthRow": "طول الدورة",
-  "brainCycleLengthDaysValue": "{count} يومًا",
+  "brainCycleLengthDaysValue": "{count, plural, =1{يوم واحد} zero{{count} يوم} one{يوم واحد} two{يومان ({count})} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
   "@brainCycleLengthDaysValue": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainCycleStatusRow": "الحالة",
@@ -709,17 +733,21 @@
   },
   "brainStreakCurrent": "سلسلة الاستمرار الحالية",
   "brainStreakLongest": "الأطول",
-  "brainStreakRestart": "ابدأ من جديد — أطول سلسلة لك بالأيام: {days} 💪",
+  "brainStreakRestart": "ابدأ من جديد — أطول سلسلة لك بالأيام: {days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}} 💪",
   "@brainStreakRestart": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "brainStreakOneDay": "يوم واحد",
-  "brainStreakDays": "عدد الأيام: {count}",
+  "brainStreakDays": "عدد الأيام: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@brainStreakDays": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainStreakFreezeActive": "التجميد مفعّل — سلسلة استمرارك محمية",
@@ -786,11 +814,13 @@
   "educationHeroThisWeek": "هذا الأسبوع",
   "educationHeroStudyLabel": "دراسة",
   "educationPomodoroAppBar": "التعليم · بومودورو",
-  "educationPomodoroSessionHeadline": "الجلسة {session} · المتبقّي {minutes} د.",
+  "educationPomodoroSessionHeadline": "الجلسة {session} · المتبقّي {minutes, plural, =1{{minutes}} zero{{minutes}} one{{minutes}} two{{minutes}} few{{minutes}} many{{minutes}} other{{minutes}}} د.",
   "@educationPomodoroSessionHeadline": {
     "placeholders": {
       "session": {},
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationPomodoroFocusMode": "وضع التركيز",
@@ -853,10 +883,10 @@
   "saglikStringsSleepDetail": "تفاصيل النوم",
   "saglikStringsWeek": "أسبوع",
   "saglikStringsMonth": "شهر",
-  "saglikStringsSleepAvgLabel": "الليالي الأخيرة ({days}) · المتوسط",
+  "saglikStringsSleepAvgLabel": "الليالي الأخيرة ({days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}}) · المتوسط",
   "saglikStringsSleepBest": "الأفضل",
   "saglikStringsSleepShortest": "الأقصر",
-  "saglikStringsSleepChartTitle": "الليالي الأخيرة ({days})",
+  "saglikStringsSleepChartTitle": "الليالي الأخيرة ({days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}})",
   "saglikStringsSleepTarget7": "الهدف 7 س",
   "saglikStringsLastNight": "الليلة الماضية",
   "saglikStringsSleepTotal": "وقت النوم",
@@ -866,7 +896,7 @@
   "saglikStringsSleepEfficiency": "الكفاءة",
   "saglikStringsSleepEmpty": "لا سجلات نوم بعد. يمكنك إخبار المحادثة.",
   "saglikStringsSleepInsightBelow": "متوسط نومك في هذه الفترة أقل من هدفك بنسبة {pct}٪.",
-  "saglikStringsSleepInsightMeets": "متوسط الليالي المسجلة ({nights}) يساوي هدفك أو يزيد عليه.",
+  "saglikStringsSleepInsightMeets": "متوسط الليالي المسجلة ({nights, plural, =1{{nights}} zero{{nights}} one{{nights}} two{{nights}} few{{nights}} many{{nights}} other{{nights}}}) يساوي هدفك أو يزيد عليه.",
   "saglikStringsHourUnit": "س",
   "saglikStringsMinUnit": "د",
   "saglikStringsNoData": "لا بيانات بعد.",
@@ -903,10 +933,12 @@
   "educationTrackerDetailNotFound": "لم يُعثَر على القياس.",
   "educationTrackerDetailCurrentProgress": "التقدّم الحالي",
   "educationTrackerDetailThisWeek": "هذا الأسبوع",
-  "educationTrackerDetailBehindByMinutes": "أقل من الهدف بمقدار {minutes} د",
+  "educationTrackerDetailBehindByMinutes": "أقل من الهدف بمقدار {minutes, plural, =1{{minutes}} zero{{minutes}} one{{minutes}} two{{minutes}} few{{minutes}} many{{minutes}} other{{minutes}}} د",
   "@educationTrackerDetailBehindByMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationTrackerDetailOnPlan": "وفق الخطة",
@@ -1239,7 +1271,7 @@
   "healthStringsAreaTimelineSub": "تسلسل الأحداث الصحية",
   "healthStringsAreaHealthAnalytics": "تحليلات الصحة",
   "healthStringsAreaHealthAnalyticsSub": "الاتجاهات والتحليل المفصل",
-  "healthStringsSessionsValue": "الجلسات: {n}",
+  "healthStringsSessionsValue": "الجلسات: {n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}",
   "healthStringsActiveMedsValue": "{n} نشطة",
   "healthStringsLoading": "جارٍ التحميل",
   "healthStringsLoadError": "تعذّر تحميل البيانات.",
@@ -1281,10 +1313,12 @@
   "healthSparklineSoon": "رسم اتجاه مصغّر (قريبًا)",
   "healthTrainingProgramHeader": "برنامج التدريب",
   "healthNoPlan": "لا توجد خطة",
-  "healthActiveMinutes": "دقائق النشاط: {minutes}",
+  "healthActiveMinutes": "دقائق النشاط: {minutes, plural, =1{{minutes}} zero{{minutes}} one{{minutes}} two{{minutes}} few{{minutes}} many{{minutes}} other{{minutes}}}",
   "@healthActiveMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "healthBodyCompositionHeader": "تركيب الجسم",
@@ -1351,11 +1385,13 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "المجالات التي تتوافر لها بيانات كافية: {active} من {total} · متوسط الثقة {percent}٪",
+  "healthHowDataQuality": "المجالات التي تتوافر لها بيانات كافية: {active} من {total, plural, =1{{total}} zero{{total}} one{{total}} two{{total}} few{{total}} many{{total}} other{{total}}} · متوسط الثقة {percent}٪",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "percent": {}
     }
   },
@@ -1439,10 +1475,12 @@
       "hours": {}
     }
   },
-  "homeMetricStreak": "سلسلة الاستمرار بالأيام: {days}",
+  "homeMetricStreak": "سلسلة الاستمرار بالأيام: {days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}}",
   "@homeMetricStreak": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "healthStringsTrainingSessions": "الجلسات الأخيرة",
@@ -1481,11 +1519,13 @@
       "minutes": {}
     }
   },
-  "homeMetricTasks": "{completed}/{total} من المهام",
+  "homeMetricTasks": "{completed}/{total, plural, =1{{total}} zero{{total}} one{{total}} two{{total}} few{{total}} many{{total}} other{{total}}} من المهام",
   "@homeMetricTasks": {
     "placeholders": {
       "completed": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeMetricAlignment": "التوافق {score}/10",
@@ -1808,10 +1848,12 @@
       "total": {}
     }
   },
-  "miscProgramDurationDays": "المدة بالأيام: {days}",
+  "miscProgramDurationDays": "المدة بالأيام: {days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}}",
   "@miscProgramDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCtaActive": "نشط",
@@ -1837,11 +1879,13 @@
       "name": {}
     }
   },
-  "miscProgramDayDoneWithRoutines": "✓ اكتمل اليوم {day} · أُضيفت {count} من الروتينات الجديدة",
+  "miscProgramDayDoneWithRoutines": "✓ اكتمل اليوم {day} · {count, plural, =1{أُضيف روتين جديد واحد} zero{أُضيف {count} روتين جديد} one{أُضيف روتين جديد واحد} two{أُضيف روتينان جديدان ({count})} few{أُضيفت {count} روتينات جديدة} many{أُضيف {count} روتينًا جديدًا} other{أُضيف {count} روتين جديد}}",
   "@miscProgramDayDoneWithRoutines": {
     "placeholders": {
       "day": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscProgramDayDone": "✓ اكتمل اليوم {day}",
@@ -1910,10 +1954,12 @@
   "miscProgramTodayDone": "اكتمل اليوم ✓",
   "miscProgramCompleteToday": "إكمال اليوم",
   "miscProgramFinishedBadge": "مكتمل",
-  "miscProgramDaysCompleted": "أيام مكتملة: {days} 🎉",
+  "miscProgramDaysCompleted": "أيام مكتملة: {days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}} 🎉",
   "@miscProgramDaysCompleted": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCreateOwnRoutine": "أنشئ روتينك الخاص باستخدام المنشئ الذكي",
@@ -1926,10 +1972,12 @@
   },
   "miscProgramLetterPreparing": "جارٍ تحضير رسالتك…",
   "miscZRaporuTopBarLabel": "الحياة · تقرير Z",
-  "miscZRaporuReportCount": "عدد التقارير: {count}",
+  "miscZRaporuReportCount": "عدد التقارير: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@miscZRaporuReportCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuTitle": "تقرير Z اليومي",
@@ -1946,10 +1994,12 @@
   "miscZRaporuSubmit": "إرسال تقريري",
   "miscZRaporuExtractedData": "البيانات المستخرَجة",
   "miscZRaporuPreviousReports": "التقارير السابقة",
-  "miscZRaporuDataExtractedCount": "عدد نقاط البيانات المستخرَجة: {count}",
+  "miscZRaporuDataExtractedCount": "عدد نقاط البيانات المستخرَجة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@miscZRaporuDataExtractedCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuEnterTextOrRecord": "يرجى إدخال نص أو تسجيل صوت",
@@ -2332,14 +2382,14 @@
   "settingsSyncHeldDialogTitle": "سجلات معلّقة",
   "settingsSyncHeldDialogBody": "ظل هذا الجهاز دون اتصال لأكثر من 30 يومًا، لذلك لم يتم رفع بعض السجلات التي لم تعد موجودة على الخادم — ربما حذفها جهاز آخر. تحفظ إعادة المزامنة نسخة احتياطية على هذا الجهاز أولًا، ثم تحمّل الحالة الكاملة من الخادم (الخادم هو المرجع وتبقى السجلات المحذوفة محذوفة)، وتعيد إرسال تغييراتك غير المرسلة. تُهمل التغييرات على السجلات المحذوفة في مكان آخر.",
   "settingsSyncResyncAction": "إعادة المزامنة",
-  "settingsSyncResyncDone": "اكتملت إعادة المزامنة. التغييرات التي أُعيد إرسالها: {requeued}، والتغييرات التي أُهملت لأن السجل حُذف في مكان آخر: {discarded}. تبقى نسخة احتياطية على هذا الجهاز.",
+  "settingsSyncResyncDone": "اكتملت إعادة المزامنة. التغييرات التي أُعيد إرسالها: {requeued, plural, =1{{requeued}} zero{{requeued}} one{{requeued}} two{{requeued}} few{{requeued}} many{{requeued}} other{{requeued}}}، والتغييرات التي أُهملت لأن السجل حُذف في مكان آخر: {discarded, plural, =1{{discarded}} zero{{discarded}} one{{discarded}} two{{discarded}} few{{discarded}} many{{discarded}} other{{discarded}}}. تبقى نسخة احتياطية على هذا الجهاز.",
   "syncBackupsTitle": "نسخ المزامنة الاحتياطية",
   "syncBackupsIntro": "قبل كل إعادة مزامنة تُحفظ على هذا الجهاز التغييرات غير المرسلة والسجلات المعلّقة. تعيدها الاستعادة وترسلها من جديد، وتبقى النسخة الاحتياطية.",
   "syncBackupsEmpty": "لا توجد نسخ احتياطية بعد. ستظهر هنا أول نسخة عند أول إعادة مزامنة.",
-  "syncBackupsRunTitle": "{when} · السجلات: {count}",
+  "syncBackupsRunTitle": "{when} · السجلات: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "syncBackupsMore": "+{count} أخرى",
   "syncBackupsRestoreAction": "استعادة",
-  "syncBackupsRestored": "السجلات المستعادة: {restored}، والسجلات التي تم تخطيها: {skipped} (محذوفة نهائيًا أو بلا قياسها).",
+  "syncBackupsRestored": "السجلات المستعادة: {restored, plural, =1{{restored}} zero{{restored}} one{{restored}} two{{restored}} few{{restored}} many{{restored}} other{{restored}}}، والسجلات التي تم تخطيها: {skipped, plural, =1{{skipped}} zero{{skipped}} one{{skipped}} two{{skipped}} few{{skipped}} many{{skipped}} other{{skipped}}} (محذوفة نهائيًا أو بلا قياسها).",
   "syncBackupsConfirmBody": "ستؤدي الاستعادة إلى استبدال النسخة الحالية من هذه السجلات على هذا الجهاز، وبعد المزامنة على أجهزتك الأخرى. هل تتابع؟",
   "settingsSyncBackupsRowTitle": "نسخ المزامنة الاحتياطية",
   "settingsSyncBackupsRowSub": "سجلات حُفظت قبل إعادة المزامنة",
@@ -2422,10 +2472,12 @@
   "settingsDomainCalendar": "التقويم",
   "settingsDomainEducation": "التعليم",
   "settingsMemoryHero": "ما يتذكّره الذكاء الاصطناعي.",
-  "settingsMemoryFactsCount": "عدد المعلومات المحفوظة: {count}",
+  "settingsMemoryFactsCount": "عدد المعلومات المحفوظة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@settingsMemoryFactsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsMemoryComposerHint": "إضافة معلومة جديدة...",
@@ -2488,11 +2540,11 @@
   "mentorAskHelper": "الإجابات من السجلات التي أكدتها فقط، مع المصدر أسفلها. تعمل دون اتصال.",
   "mentorAskHint": "مثال: كيف حال نومي؟",
   "mentorAskButton": "اسأل",
-  "mentorAnswerMetric": "{label}: المتوسط {recent} في آخر 7 أيام (عدد الأيام: {recentDays})، و{baseline} في الثلاثين يومًا السابقة (عدد الأيام: {baselineDays}).",
-  "mentorAnswerMetricRecentOnly": "{label}: المتوسط {recent} في آخر 7 أيام (عدد الأيام: {recentDays})؛ لا توجد بيانات سابقة للمقارنة.",
-  "mentorAnswerMetricBaselineOnly": "{label}: لا سجلات في آخر 7 أيام؛ المتوسط {baseline} في الثلاثين يومًا السابقة (عدد الأيام: {baselineDays}).",
+  "mentorAnswerMetric": "{label}: المتوسط {recent} في آخر 7 أيام (عدد الأيام: {recentDays, plural, =1{{recentDays}} zero{{recentDays}} one{{recentDays}} two{{recentDays}} few{{recentDays}} many{{recentDays}} other{{recentDays}}})، و{baseline} في الثلاثين يومًا السابقة (عدد الأيام: {baselineDays, plural, =1{{baselineDays}} zero{{baselineDays}} one{{baselineDays}} two{{baselineDays}} few{{baselineDays}} many{{baselineDays}} other{{baselineDays}}}).",
+  "mentorAnswerMetricRecentOnly": "{label}: المتوسط {recent} في آخر 7 أيام (عدد الأيام: {recentDays, plural, =1{{recentDays}} zero{{recentDays}} one{{recentDays}} two{{recentDays}} few{{recentDays}} many{{recentDays}} other{{recentDays}}})؛ لا توجد بيانات سابقة للمقارنة.",
+  "mentorAnswerMetricBaselineOnly": "{label}: لا سجلات في آخر 7 أيام؛ المتوسط {baseline} في الثلاثين يومًا السابقة (عدد الأيام: {baselineDays, plural, =1{{baselineDays}} zero{{baselineDays}} one{{baselineDays}} two{{baselineDays}} few{{baselineDays}} many{{baselineDays}} other{{baselineDays}}}).",
   "mentorAnswerMetricStale": "{label}: لا سجلات في آخر 37 يومًا.",
-  "mentorAnswerSource": "المصدر: سجلاتك (عدد الأيام: {days}). النمط ليس سببًا.",
+  "mentorAnswerSource": "المصدر: سجلاتك (عدد الأيام: {days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}}). النمط ليس سببًا.",
   "mentorAnswerNotUnderstood": "لم أستطع ربط السؤال بسجلاتك. لديك سجلات في: {list}.",
   "mentorAnswerNoRecords": "لا توجد سجلات بعد للإجابة.",
   "peopleSuggestLabel": "اربط ببطاقة شخص (اختياري)",
@@ -2573,10 +2625,12 @@
   "todayGreetingAfternoon": "نهارك سعيد",
   "todayGreetingEvening": "مساء الخير",
   "todayGreetingNight": "تصبح على خير",
-  "todayStreakDays": "الأيام: {days}",
+  "todayStreakDays": "الأيام: {days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}}",
   "@todayStreakDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "todaySectionQuickAdd": "إضافة سريعة",
@@ -2618,7 +2672,7 @@
   "todayWeekdayShortSun": "الأحد",
   "todayTabToday": "اليوم",
   "todayTabAreas": "اكتشف",
-  "discoverAreaCount": "{count} مجالات",
+  "discoverAreaCount": "{count, plural, =1{مجال واحد} zero{{count} مجال} one{مجال واحد} two{مجالان ({count})} few{{count} مجالات} many{{count} مجالًا} other{{count} مجال}}",
   "discoverAskInChat": "اسأل في المحادثة",
   "discoverNotMedical": "هذه ليست نصيحة طبية.",
   "discoverNotInvestment": "هذه ليست نصيحة استثمارية.",
@@ -2723,11 +2777,13 @@
   "todaySaveButtonAlt": "حفظ",
   "todayWorkoutTitle": "حصة تمرين",
   "todayWorkoutRestDay": "يوم راحة — لا يوجد تمرين.",
-  "todayWorkoutSetsCompleted": "اكتملت {done}/{total} من المجموعات",
+  "todayWorkoutSetsCompleted": "اكتملت {done}/{total, plural, =1{{total}} zero{{total}} one{{total}} two{{total}} few{{total}} many{{total}} other{{total}}} من المجموعات",
   "@todayWorkoutSetsCompleted": {
     "placeholders": {
       "done": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "todayWorkoutSetLabel": "المجموعة {number}",
@@ -2736,10 +2792,12 @@
       "number": {}
     }
   },
-  "todayWorkoutRepsLabel": "التكرارات: {count}",
+  "todayWorkoutRepsLabel": "التكرارات: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@todayWorkoutRepsLabel": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "todayStretchTitle": "الإطالة وتحسين الحركة",
@@ -2797,10 +2855,12 @@
       "total": {}
     }
   },
-  "lifeQpWeeksLeft": "أسابيع متبقية: {weeks}",
+  "lifeQpWeeksLeft": "أسابيع متبقية: {weeks, plural, =1{{weeks}} zero{{weeks}} one{{weeks}} two{{weeks}} few{{weeks}} many{{weeks}} other{{weeks}}}",
   "@lifeQpWeeksLeft": {
     "placeholders": {
-      "weeks": {}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "lifeQpPriority": "الأولوية {priority}",
@@ -2836,10 +2896,12 @@
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "عدد السنوات المتبقية: {years} · معدل سحب آمن 4٪",
+  "lifeFreedomYearsSwr": "عدد السنوات المتبقية: {years, plural, =1{{years}} zero{{years}} one{{years}} two{{years}} few{{years}} many{{years}} other{{years}}} · معدل سحب آمن 4٪",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
-      "years": {}
+      "years": {
+        "type": "int"
+      }
     }
   },
   "lifeMeditationProgramStarted": "بدأ برنامج {title}",
@@ -2854,10 +2916,12 @@
       "title": {}
     }
   },
-  "lifeVisionReadQuote": "«كتبتَ هذا في ديسمبر 2025 وقرأته ثلاث مرات خلال الأشهر الأربعة الماضية. ما زال عدد الفقرات دون تغيير: {count}».",
+  "lifeVisionReadQuote": "«كتبتَ هذا في ديسمبر 2025 وقرأته ثلاث مرات خلال الأشهر الأربعة الماضية. ما زال عدد الفقرات دون تغيير: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}».",
   "@lifeVisionReadQuote": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "lifeCenterTodayEntries": "سجلات اليوم ({count})",
@@ -2866,18 +2930,22 @@
       "count": {}
     }
   },
-  "logEditValueUnitRecords": "{value} {unit} • عدد السجلات: {count}",
+  "logEditValueUnitRecords": "{value} {unit} • عدد السجلات: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@logEditValueUnitRecords": {
     "placeholders": {
       "value": {},
       "unit": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "logEditRecordsCount": "عدد السجلات: {count}",
+  "logEditRecordsCount": "عدد السجلات: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@logEditRecordsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "logEditValueLabel": "القيمة: {value} {unit}",
@@ -2887,32 +2955,40 @@
       "unit": {}
     }
   },
-  "onboardingItemsCount": "عدد العناصر: {count}",
+  "onboardingItemsCount": "عدد العناصر: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@onboardingItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "programsDurationDays": "المدة بالأيام: {days}",
+  "programsDurationDays": "المدة بالأيام: {days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}}",
   "@programsDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
-  "programsGraduationSummary": "اكتمل مسارك في «{programName}». الأيام المنجزة: {completed}/{total} (انتظام {consistency}٪){missedSuffix}.",
+  "programsGraduationSummary": "اكتمل مسارك في «{programName}». الأيام المنجزة: {completed}/{total, plural, =1{{total}} zero{{total}} one{{total}} two{{total}} few{{total}} many{{total}} other{{total}}} (انتظام {consistency}٪){missedSuffix}.",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
       "completed": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "consistency": {},
       "missedSuffix": {}
     }
   },
-  "programsGraduationMissedSuffix": " · أيام فائتة: {missedDays}",
+  "programsGraduationMissedSuffix": " · أيام فائتة: {missedDays, plural, =1{{missedDays}} zero{{missedDays}} one{{missedDays}} two{{missedDays}} few{{missedDays}} many{{missedDays}} other{{missedDays}}}",
   "@programsGraduationMissedSuffix": {
     "placeholders": {
-      "missedDays": {}
+      "missedDays": {
+        "type": "int"
+      }
     }
   },
   "programsWeeklyLetterHigh": "انتهى الأسبوع {week} وأنجزت المهمة في كل يوم تقريبًا ({days}/7). بدأتَ تعتاد إيقاع «{program}»؛ ولا تنسَ كم كان ما أنجزته هذا الأسبوع صعبًا سابقًا. ربما بدا بعيدًا الأسبوع الماضي، لكنه يتحوّل الآن إلى عادة. هذه وتيرة رائعة.",
@@ -2949,17 +3025,21 @@
       "time": {}
     }
   },
-  "routinesInsightTopRoutine": "{name} · عدد المرات في آخر 30 يومًا: {count}",
+  "routinesInsightTopRoutine": "{name} · عدد المرات في آخر 30 يومًا: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@routinesInsightTopRoutine": {
     "placeholders": {
       "name": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "routinesHealthSyncCompleted": "✓ الروتينات المكتملة من البيانات الصحية: {count}.",
+  "routinesHealthSyncCompleted": "✓ الروتينات المكتملة من البيانات الصحية: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}.",
   "@routinesHealthSyncCompleted": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "routinesCompletedToday": "✓ اكتمل «{name}» لهذا اليوم",
@@ -2968,10 +3048,12 @@
       "name": {}
     }
   },
-  "routinesCountRegistered": "عدد الروتينات المحفوظة: {total}",
+  "routinesCountRegistered": "عدد الروتينات المحفوظة: {total, plural, =1{{total}} zero{{total}} one{{total}} two{{total}} few{{total}} many{{total}} other{{total}}}",
   "@routinesCountRegistered": {
     "placeholders": {
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "routinesCountFromTemplate": "{base} · من قالب أو من البداية",
@@ -3025,22 +3107,28 @@
       "target": {}
     }
   },
-  "templatesExpertDesignsTagline": "{count} من تصاميم الخبراء · اختر ← خصّص ← استخدم",
+  "templatesExpertDesignsTagline": "{count, plural, =1{تصميم خبراء واحد} zero{{count} تصميم من الخبراء} one{تصميم خبراء واحد} two{تصميمان من الخبراء ({count})} few{{count} تصاميم من الخبراء} many{{count} تصميمًا من الخبراء} other{{count} تصميم من الخبراء}} · اختر ← خصّص ← استخدم",
   "@templatesExpertDesignsTagline": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesCount": "عدد القوالب: {count}",
+  "templatesCount": "عدد القوالب: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@templatesCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesStepsCount": "عدد الخطوات: {count}",
+  "templatesStepsCount": "عدد الخطوات: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@templatesStepsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesDomainTitle": "{domain} · قالب",
@@ -3049,10 +3137,12 @@
       "domain": {}
     }
   },
-  "templatesItemsCount": "عدد العناصر: {count}",
+  "templatesItemsCount": "عدد العناصر: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@templatesItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesCustomizeSoon": "تخصيص «{title}» قريبًا",
@@ -3654,11 +3744,11 @@
   "healthConnectAppleReadAccessHint": "أدِر صلاحية القراءة في Apple Health. لا يستطيع LifeOS التحقّق من أنواع البيانات التي سمحت بها.",
   "healthConnectSyncNow": "المزامنة الآن",
   "healthConnectSyncing": "جارٍ المزامنة…",
-  "healthConnectStepsToday": "خطوات اليوم: {steps}",
+  "healthConnectStepsToday": "خطوات اليوم: {steps, plural, =1{{steps}} zero{{steps}} one{{steps}} two{{steps}} few{{steps}} many{{steps}} other{{steps}}}",
   "@healthConnectStepsToday": {
     "placeholders": {
       "steps": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3705,11 +3795,11 @@
     }
   },
   "chronicEmptyMeasurements": "لم تُسجَّل قياسات بعد. اضغط لإضافة قياس.",
-  "chronicBloodworkSummary": "التحاليل المسجّلة: {count} · الأحدث: {date}",
+  "chronicBloodworkSummary": "التحاليل المسجّلة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}} · الأحدث: {date}",
   "@chronicBloodworkSummary": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       },
       "date": {
         "type": "String"
@@ -3767,7 +3857,7 @@
   "healthTrainingTypeHiit": "HIIT",
   "healthTrainingTypeMobility": "تحسين الحركة",
   "healthTrainingTypeOther": "أخرى",
-  "healthTrainingSessionsCount": "عدد الجلسات: {count} · {minutes} د",
+  "healthTrainingSessionsCount": "عدد الجلسات: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}} · {minutes} د",
   "@healthTrainingSessionsCount": {
     "placeholders": {
       "count": {
@@ -3814,7 +3904,7 @@
   "weeklyMetricFocus": "وقت التركيز",
   "monthlySummarySection": "ملخّص الشهر",
   "weeklyMetricHabits": "العادات",
-  "weeklyValueCompletions": "مرات الإكمال: {count}",
+  "weeklyValueCompletions": "مرات الإكمال: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@weeklyValueCompletions": {
     "placeholders": {
       "count": {
@@ -4102,7 +4192,7 @@
   "quickAddEmptyMessage": "ثبّت فئات لاستخدام الإضافة السريعة.",
   "quickAddAddAllFilled": "إضافة جميع الحقول المعبّأة",
   "quickAddNothingToAdd": "لا يوجد ما يُضاف",
-  "quickAddAddedEntries": "السجلات المضافة: {count}",
+  "quickAddAddedEntries": "السجلات المضافة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@quickAddAddedEntries": {
     "placeholders": {
       "count": {
@@ -4167,7 +4257,7 @@
   "healthNutritionCarbsG": "الكربوهيدرات (غ)",
   "healthNutritionFatsG": "الدهون (غ)",
   "healthNutritionMealsPerDay": "الوجبات يوميًا",
-  "healthNutritionMealsCount": "عدد الوجبات: {count}",
+  "healthNutritionMealsCount": "عدد الوجبات: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@healthNutritionMealsCount": {
     "placeholders": {
       "count": {
@@ -4289,7 +4379,7 @@
   },
   "healthStressPss10Citation": "يقيس PSS-10 الضغط النفسي المُدرَك وفق التقييم الذاتي. ولا يقدّم تشخيصًا أو حدودًا فاصلة للدرجات.",
   "healthStressDailyLogTitle": "سجل التوتر اليومي",
-  "healthStressDailySummary": "هذا الأسبوع: {count} من السجلات، {average}",
+  "healthStressDailySummary": "هذا الأسبوع: {count, plural, =1{سجل واحد} zero{{count} سجل} one{سجل واحد} two{سجلان ({count})} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}، {average}",
   "@healthStressDailySummary": {
     "placeholders": {
       "count": {
@@ -4303,7 +4393,7 @@
   "healthStressDailyHint": "إدخال يومي سريع (0–10). يُستخدم عند عدم توافر PSS-10.",
   "healthStressLogToday": "تسجيل توتر اليوم",
   "healthStressBreathworkTitle": "التنفّس والتأمل",
-  "healthStressBreathworkSessions": "جلسات هذا الأسبوع: {count}",
+  "healthStressBreathworkSessions": "جلسات هذا الأسبوع: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@healthStressBreathworkSessions": {
     "placeholders": {
       "count": {
@@ -4315,7 +4405,7 @@
   "healthStressMoodTitle": "المزاج والإدراك",
   "healthStressMoodEmpty": "لا توجد سجلات مزاج في هذه الفترة. سجّل مزاجك من شاشة اليوم.",
   "healthStressMoodSummaryTitle": "ملخّص المزاج",
-  "healthStressMoodCount": "سجلات المزاج في هذه الفترة: {count}",
+  "healthStressMoodCount": "سجلات المزاج في هذه الفترة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@healthStressMoodCount": {
     "placeholders": {
       "count": {
@@ -4520,7 +4610,7 @@
     }
   },
   "archiveDeleteOneBody": "لا يمكن التراجع عن هذا الإجراء. سيُحذف هذا القياس وسجلاته وخططه. يتطلّب الحذف السحابي اتصالًا ويظل معلّقًا حتى تأكيده.",
-  "archiveDeleteManyTitle": "هل تريد حذف {count} من الفئات نهائيًا؟",
+  "archiveDeleteManyTitle": "هل تريد حذف {count, plural, =1{فئة واحدة} zero{{count} فئة} one{فئة واحدة} two{فئتين ({count})} few{{count} فئات} many{{count} فئة} other{{count} فئة}} نهائيًا؟",
   "@archiveDeleteManyTitle": {
     "placeholders": {
       "count": {
@@ -4535,7 +4625,7 @@
   "archiveSelectionChanged": "تغيّر الأرشيف. راجع اختيارك وحاول مجددًا.",
   "archiveSnackRestored": "تمت الاستعادة",
   "archiveSnackDeleted": "حُذف نهائيًا",
-  "archiveSnackDeletedMany": "الفئات المحذوفة نهائيًا: {count}",
+  "archiveSnackDeletedMany": "الفئات المحذوفة نهائيًا: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@archiveSnackDeletedMany": {
     "placeholders": {
       "count": {
@@ -4545,7 +4635,7 @@
   },
   "archiveDateToday": "اليوم",
   "archiveDateYesterday": "أمس",
-  "archiveDateDaysAgo": "قبل {count} من الأيام",
+  "archiveDateDaysAgo": "قبل {count, plural, =1{يوم واحد} zero{{count} يوم} one{يوم واحد} two{يومين ({count})} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
   "@archiveDateDaysAgo": {
     "placeholders": {
       "count": {
@@ -4584,7 +4674,7 @@
   "exportFieldCategory": "الفئة",
   "exportIncludeArchived": "تضمين الفئات المؤرشفة",
   "exportRangeCustom": "مخصّص",
-  "exportPreviewWillExport": "سيُصدَّر {count} من السجلات",
+  "exportPreviewWillExport": "سيُصدَّر {count, plural, =1{سجل واحد} zero{{count} سجل} one{سجل واحد} two{سجلان ({count})} few{{count} سجلات} many{{count} سجلًا} other{{count} سجل}}",
   "@exportPreviewWillExport": {
     "placeholders": {
       "count": {
@@ -4758,7 +4848,7 @@
       }
     }
   },
-  "templatesMetaMarkerCount": "عدد المؤشرات: {count}",
+  "templatesMetaMarkerCount": "عدد المؤشرات: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@templatesMetaMarkerCount": {
     "placeholders": {
       "count": {
@@ -4774,7 +4864,7 @@
       }
     }
   },
-  "templatesMetaHours": "{hours} س",
+  "templatesMetaHours": "{hours, plural, =1{{hours}} zero{{hours}} one{{hours}} two{{hours}} few{{hours}} many{{hours}} other{{hours}}} س",
   "@templatesMetaHours": {
     "placeholders": {
       "hours": {
@@ -4782,7 +4872,7 @@
       }
     }
   },
-  "templatesMetaWeeks": "الأسابيع: {weeks}",
+  "templatesMetaWeeks": "الأسابيع: {weeks, plural, =1{{weeks}} zero{{weeks}} one{{weeks}} two{{weeks}} few{{weeks}} many{{weeks}} other{{weeks}}}",
   "@templatesMetaWeeks": {
     "placeholders": {
       "weeks": {
@@ -4790,7 +4880,7 @@
       }
     }
   },
-  "templatesMetaDaysPerWeek": "{days} أيام / أسبوع",
+  "templatesMetaDaysPerWeek": "{days, plural, =1{يوم واحد} zero{{days} يوم} one{يوم واحد} two{يومان ({days})} few{{days} أيام} many{{days} يومًا} other{{days} يوم}} / أسبوع",
   "@templatesMetaDaysPerWeek": {
     "placeholders": {
       "days": {
@@ -4902,7 +4992,7 @@
   "financeGoalsEmptyTitle": "لم تضف أي أهداف بعد.",
   "financeGoalsEmptyBody": "حدّد هدفًا للادخار؛ وسنتتبّع تقدّمك والموعد المتوقع لإنجازه.",
   "financeGoalsAddButton": "إضافة هدف",
-  "financeGoalsActiveAverage": "الأهداف النشطة: {count} · المتوسط",
+  "financeGoalsActiveAverage": "الأهداف النشطة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}} · المتوسط",
   "@financeGoalsActiveAverage": {
     "placeholders": {
       "count": {
@@ -4911,7 +5001,7 @@
     }
   },
   "financeGoalsEtaCompleted": "مكتمل",
-  "financeGoalsEtaMonths": "الأشهر المتبقية: نحو {months} · {amount}/شهر",
+  "financeGoalsEtaMonths": "الأشهر المتبقية: نحو {months, plural, =1{{months}} zero{{months}} one{{months}} two{{months}} few{{months}} many{{months}} other{{months}}} · {amount}/شهر",
   "@financeGoalsEtaMonths": {
     "placeholders": {
       "months": {
@@ -4932,7 +5022,7 @@
   "financeSubsEmptyTitle": "لم تضف أي اشتراكات بعد.",
   "financeSubsEmptyBody": "أضف اشتراكاتك النشطة؛ لتطّلع على تكلفتها الشهرية الإجمالية في مكان واحد.",
   "financeSubsAddSubscriptionButton": "إضافة اشتراك",
-  "financeSubsActiveCount": "الاشتراكات النشطة: {count}",
+  "financeSubsActiveCount": "الاشتراكات النشطة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@financeSubsActiveCount": {
     "placeholders": {
       "count": {
@@ -4967,7 +5057,7 @@
   "aiJournalStatusApplying": "جارٍ التطبيق…",
   "aiJournalStatusCancelled": "تم الإلغاء.",
   "aiJournalNothingApplied": "تعذّر حفظ أي شيء؛ وما زال نصك هنا. حاول مجددًا أو سجّله يدويًا.",
-  "aiJournalStatusApplied": "الإجراءات المُطبَّقة: {count}",
+  "aiJournalStatusApplied": "الإجراءات المُطبَّقة: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "@aiJournalStatusApplied": {
     "placeholders": {
       "count": {
@@ -5178,7 +5268,7 @@
   "brainCyclePhaseOvulation": "الإباضة",
   "brainCyclePhaseLuteal": "المرحلة الأصفرية",
   "onboardingRecoAddFailed": "تعذّرت الإضافة. يرجى المحاولة مجددًا.",
-  "onboardingRecoAddedWithProgram": "✓ أُضيفت {count} من الروتينات وبرنامج واحد",
+  "onboardingRecoAddedWithProgram": "✓ أُضيف برنامج واحد و{count, plural, =1{روتين واحد} zero{{count} روتين} one{روتين واحد} two{روتينان ({count})} few{{count} روتينات} many{{count} روتينًا} other{{count} روتين}}",
   "@onboardingRecoAddedWithProgram": {
     "placeholders": {
       "count": {
@@ -5186,7 +5276,7 @@
       }
     }
   },
-  "onboardingRecoAddedRoutinesOnly": "✓ أُضيفت {count} من الروتينات",
+  "onboardingRecoAddedRoutinesOnly": "✓ {count, plural, =1{أُضيف روتين واحد} zero{أُضيف {count} روتين} one{أُضيف روتين واحد} two{أُضيف روتينان ({count})} few{أُضيفت {count} روتينات} many{أُضيف {count} روتينًا} other{أُضيف {count} روتين}}",
   "@onboardingRecoAddedRoutinesOnly": {
     "placeholders": {
       "count": {
@@ -5523,7 +5613,7 @@
     }
   },
   "legalPrivacyTitle": "سياسة الخصوصية",
-  "legalPrivacyUpdatedDate": "20 أكتوبر 2026",
+  "legalPrivacyUpdatedDate": "30 ديسمبر 2026",
   "legalPrivacyContact": "لطلبات حذف البيانات أو نقلها أو الاعتراض على معالجتها: support@yulalab.com — يُرَد خلال 30 يومًا بموجب GDPR/KVKK.",
   "legalPrivacyS1Heading": "1. البيانات التي نجمعها",
   "legalPrivacyS1P1": "يعالج LifeOS بيانات الصحة والمال والتعليم والحياة على جهازك بشكل أساسي. إذا أنشأت حسابًا، يُخزَّن بريدك الإلكتروني وسجل المصادقة في Supabase. يستخدم التطبيق معرّف جهاز مولّدًا عشوائيًا لتمييز عمليات التثبيت وتعارضات المزامنة.",
@@ -5554,7 +5644,7 @@
   "legalPrivacyS5P5": "• الاعتراض على المعالجة",
   "legalPrivacyS5P6": "• نقل بياناتك إلى خدمة أخرى (تصدير JSON)",
   "legalPrivacyS6Heading": "6. خصوصية الأطفال",
-  "legalPrivacyS6P1": "LifeOS غير مخصّص لمن تقل أعمارهم عن 13 سنة. يُنصح بموافقة الوالدين للاستخدام بين 13 و18 سنة.",
+  "legalPrivacyS6P1": "LifeOS مخصّص للبالغين فقط. يجب أن يكون عمرك 18 سنة أو أكثر لاستخدامه.",
   "legalPrivacyS7Heading": "7. التغييرات",
   "legalPrivacyS7P1": "عند تغيير هذه السياسة، سنرسل إشعارًا داخل التطبيق. وللتغييرات الجوهرية، سنطلب موافقتك مجددًا.",
   "legalTermsTitle": "شروط الخدمة",
@@ -5723,7 +5813,7 @@
     }
   },
   "importPreviewButton": "معاينة",
-  "importPreviewCounts": "الصفوف المقروءة: {read} · الأخطاء: {errors}",
+  "importPreviewCounts": "الصفوف المقروءة: {read, plural, =1{{read}} zero{{read}} one{{read}} two{{read}} few{{read}} many{{read}} other{{read}}} · الأخطاء: {errors, plural, =1{{errors}} zero{{errors}} one{{errors}} two{{errors}} few{{errors}} many{{errors}} other{{errors}}}",
   "@importPreviewCounts": {
     "placeholders": {
       "read": {
@@ -5791,7 +5881,7 @@
   "importDecisionNoTarget": "بلا هدف",
   "importApplyCta": "استيراد",
   "importResultTitle": "اكتمل الاستيراد",
-  "importResultSummary": "كُتب {written} · تُخطّي {duplicates} من المكرّرات · تُخطّي {noTarget} من الصفوف بلا هدف",
+  "importResultSummary": "كُتب {written, plural, =1{{written}} zero{{written}} one{{written}} two{{written}} few{{written}} many{{written}} other{{written}}} · {duplicates, plural, =1{تُخطّي مكرّر واحد} zero{تُخطّي {duplicates} مكرّر} one{تُخطّي مكرّر واحد} two{تُخطّي مكرّران ({duplicates})} few{تُخطّيت {duplicates} مكرّرات} many{تُخطّي {duplicates} مكرّرًا} other{تُخطّي {duplicates} مكرّر}} · {noTarget, plural, =1{تُخطّي صف واحد بلا هدف} zero{تُخطّي {noTarget} صف بلا هدف} one{تُخطّي صف واحد بلا هدف} two{تُخطّي صفّان بلا هدف ({noTarget})} few{تُخطّيت {noTarget} صفوف بلا هدف} many{تُخطّي {noTarget} صفًّا بلا هدف} other{تُخطّي {noTarget} صف بلا هدف}}",
   "@importResultSummary": {
     "placeholders": {
       "written": {
@@ -6076,7 +6166,7 @@
   "mcpCategoriesLabel": "الفئات",
   "mcpCategoryOffHint": "معطّلة في ذاكرة المرشد",
   "mcpDurationLabel": "المدة",
-  "mcpDurationDays": "المدة بالأيام: {days}",
+  "mcpDurationDays": "المدة بالأيام: {days, plural, =1{{days}} zero{{days}} one{{days}} two{{days}} few{{days}} many{{days}} other{{days}}}",
   "mcpCreate": "إنشاء الاتصال",
   "mcpNoCategory": "اختر فئة واحدة على الأقل.",
   "mcpTokenOnceTitle": "انسخ رمزك الآن",
@@ -6091,7 +6181,7 @@
   "mcpRevoke": "إلغاء",
   "mcpAccessLog": "سجل الوصول",
   "mcpAccessLogEmpty": "لا يوجد وصول بعد.",
-  "mcpAccessEntry": "{tool} · {category} · العناصر: {count}",
+  "mcpAccessEntry": "{tool} · {category} · العناصر: {count, plural, =1{{count}} zero{{count}} one{{count}} two{{count}} few{{count}} many{{count}} other{{count}}}",
   "mcpUnavailable": "خادم الاتصال ليس جاهزاً بعد.",
   "mcpApproveTitle": "طلب وصول",
   "mcpApproveWho": "يطلب {client} قراءة ملخص لسجلاتك. يذهب الرد إلى {host}.",
@@ -6144,7 +6234,7 @@
   "dataPlaceSpeechService": "خدمة التعرف على الكلام في الهاتف، وقد تعالج صوتك عبر الإنترنت",
   "dataPlaceAiProviderUnnamed": "مزوّد الذكاء الاصطناعي عبر الإنترنت، ويُذكر اسمه قبل كل إرسال",
   "mcpConsentNeeded": "الوصول الخارجي للذكاء الاصطناعي متوقف، لذلك لم يُرسل شيء. شغّله أولًا من الأذونات.",
-  "aiShareHistoryNote": "تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها {count} (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.",
+  "aiShareHistoryNote": "{count, plural, =1{تُرسَل أيضًا آخر رسالة في هذه المحادثة (سؤالك أو رد الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.} zero{تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها {count} (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.} one{تُرسَل أيضًا آخر رسالة في هذه المحادثة (سؤالك أو رد الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.} two{تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها {count} (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.} few{تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها {count} (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.} many{تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها {count} (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.} other{تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها {count} (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.}}",
   "aiAnswerConversationOnly": "استنادًا إلى هذه المحادثة فقط. لم تُشارَك سجلاتك المحفوظة.",
   "brainChatNew": "محادثة جديدة",
   "brainChatDeviceOnly": "تبقى هذه المحادثة في ذاكرة هذا الجهاز فقط، ولا تُحفظ ولا تُزامَن.",
@@ -6220,7 +6310,7 @@
   "nehirAxisFuture": "القادم",
   "nehirAxisDayEnd": "نهاية اليوم",
   "nehirAxisTimed": "بوقت محدد",
-  "nehirTomorrowRows": "غدًا · العناصر: {n}",
+  "nehirTomorrowRows": "غدًا · العناصر: {n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -6377,13 +6467,13 @@
   "lifeStringsTasksName": "المهام اليومية",
   "lifeStringsWaterName": "الماء",
   "lifeStringsCaloriesIn": "السعرات المتناولة",
-  "lifeStringsTasksValue": "المهام: {done} / {total}",
+  "lifeStringsTasksValue": "المهام: {done} / {total, plural, =1{{total}} zero{{total}} one{{total}} two{{total}} few{{total}} many{{total}} other{{total}}}",
   "lifeStringsRoutines": "الروتينات",
   "lifeStringsRoutinesDone": "{done} / {total} مكتملة",
   "lifeStringsRoutinesEmpty": "لا توجد روتينات بعد.",
   "lifeStringsTasksTitle": "مهام اليوم",
   "lifeStringsDiscover": "استكشف",
-  "lifeStringsAreaCount": "المجالات: {n}",
+  "lifeStringsAreaCount": "المجالات: {n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}",
   "lifeStringsInsights": "رؤى",
   "lifeStringsPatternsTag": "نمط",
   "lifeStringsInsightTag": "رؤية",
@@ -6426,7 +6516,7 @@
   "benStringsLogsEntriesSection": "السجلات",
   "yasamStringsGratitudeScreenTitle": "يوميات الامتنان",
   "yasamStringsGratitudeWeekLabel": "آخر 7 أيام",
-  "yasamStringsGratitudeNoteCount": "الملاحظات: {n}",
+  "yasamStringsGratitudeNoteCount": "الملاحظات: {n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}",
   "yasamStringsGratitudeYesterday": "أمس",
   "yasamStringsGratitudeEmpty": "لا ملاحظات امتنان بعد.",
   "yasamStringsMeditationScreenTitle": "التأمل",
@@ -6515,8 +6605,8 @@
   "chatHintAiOff": "اكتب الآن؛ وتتم المعالجة لاحقًا",
   "chatAiOffTitle": "الذكاء الاصطناعي متوقف حاليًا",
   "chatAiOffBody": "حفظتُ ما كتبته كملاحظة. عند تشغيل الذكاء الاصطناعي سأحوّلها إلى سجل وأطلب موافقتك.",
-  "chatPending": "الملاحظات المعلّقة: {n}",
-  "chatPendingReady": "الذكاء الاصطناعي يعمل. هل أحوّل ملاحظاتك المعلّقة ({n}) إلى سجلات؟",
+  "chatPending": "الملاحظات المعلّقة: {n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}",
+  "chatPendingReady": "الذكاء الاصطناعي يعمل. هل أحوّل ملاحظاتك المعلّقة ({n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}) إلى سجلات؟",
   "chatProcessNow": "عالج الآن",
   "chatAdd": "إضافة",
   "chatPhoto": "صورة",
@@ -6533,10 +6623,10 @@
   "chatVoiceStart": "إملاء صوتي",
   "chatVoiceStop": "إيقاف الاستماع",
   "chatSend": "إرسال",
-  "chatCandidates": "وجدتُ {n} سجل(ات). سأحفظها عند موافقتك:",
+  "chatCandidates": "وجدتُ {n, plural, =1{سجلًا واحدًا. سأحفظه} zero{{n} سجل. سأحفظها} one{سجلًا واحدًا. سأحفظه} two{سجلين ({n}). سأحفظهما} few{{n} سجلات. سأحفظها} many{{n} سجلًا. سأحفظها} other{{n} سجل. سأحفظها}} عند موافقتك:",
   "chatApprove": "موافقة",
   "chatFix": "تعديل",
-  "chatApplied": "تم حفظ {n} سجل(ات).",
+  "chatApplied": "{n, plural, =1{تم حفظ سجل واحد} zero{تم حفظ {n} سجل} one{تم حفظ سجل واحد} two{تم حفظ سجلين ({n})} few{تم حفظ {n} سجلات} many{تم حفظ {n} سجلًا} other{تم حفظ {n} سجل}}.",
   "chatNothingApplied": "تعذّر حفظ أي شيء. نصّك محفوظ؛ يمكنك المحاولة مجددًا.",
   "chatFixHint": "عدّل الرسالة وأرسلها مرة أخرى.",
   "chatFixKeptPending": "في الحقل نص؛ ملاحظتك المعلّقة لم تُحذف.",
@@ -6577,7 +6667,7 @@
   "chatMedRow": "خطة {kind}: {name} · {dose} · {freq}{timing} · البدء: اليوم",
   "chatMedExists": "{name} موجود بالفعل في خطتك؛ لم يُضف مرة أخرى.",
   "chatHabitFreqDaily": "كل يوم",
-  "chatHabitFreqWeekly": "عدد الأيام أسبوعيًا: {n}",
+  "chatHabitFreqWeekly": "عدد الأيام أسبوعيًا: {n, plural, =1{{n}} zero{{n}} one{{n}} two{{n}} few{{n}} many{{n}} other{{n}}}",
   "chatHabitAddRow": "عادة جديدة: {name} · {freq}",
   "chatHabitExists": "العادة {name} موجودة بالفعل؛ لم تُضف مرة أخرى.",
   "chatHabitDoneRow": "تمت العادة: {name}",
@@ -7141,7 +7231,7 @@
   "settingsDeleteUnconfirmedSnack": "تعذّر تأكيد الحذف. تبقى بياناتك على هذا الهاتف: لا يُمسح شيء حتى يؤكد خادمنا الحذف، ويسأل التطبيق عن ذلك مرة أخرى عند تشغيله التالي ما دمت مسجّلًا الدخول بهذا الحساب. حاول مرة أخرى. قد تكون المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية قد أُزيلت بالفعل.",
   "ageGateEraseGuestData": "امسح بياناتي على هذا الهاتف",
   "guestEraseDialogTitle": "مسح البيانات على هذا الهاتف",
-  "guestEraseDialogIntro": "أنت لم تسجّل الدخول، لذلك لا يوجد حساب لحذفه. سجلاتك موجودة على هذا الهاتف فقط. إذا مسحتها:",
+  "guestEraseDialogIntro": "أنت لم تسجّل الدخول. إذا كان لديك حساب، فسيبقى. لحذفه، سجّل الدخول أولًا. سجلاتك موجودة على هذا الهاتف فقط. إذا مسحتها:",
   "guestEraseDialogBulletRecords": "• تُمسح سجلاتك في التطبيق على هذا الهاتف، وكذلك المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية.",
   "guestEraseDialogBulletBackups": "• قد تُمسح أيضاً النسخ الاحتياطية الخاصة بالتطبيق على هذا الهاتف.",
   "guestEraseButton": "مسح",
@@ -7560,6 +7650,21 @@
   "srcImportNothingUndone": "لم يكن هناك ما يمكن التراجع عنه.",
   "srcImportUndoOpen": "لم يتم التراجع عنها بعد: {count}. حاول التراجع مرة أخرى.",
   "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}},
+  "srcStatementName": "كشف حساب بنكي أو كشف بطاقة",
+  "srcStatementAccount": "اسم الحساب",
+  "srcStatementAccountHint": "استخدم الاسم نفسه لهذا الحساب في كل مرة، كي يتم التعرّف على حركاته في كل ملف.",
+  "srcStatementSignMinus": "المال الخارج بعلامة ناقص",
+  "srcStatementSignPlus": "المال الخارج بعلامة زائد أو بلا علامة",
+  "srcStatementDayFirst": "اليوم أولًا",
+  "srcStatementMonthFirst": "الشهر أولًا",
+  "srcStatementDecimal": "كيف يكتب هذا الملف الكسور العشرية؟",
+  "srcStatementTotals": "الداخل: {income} · الخارج: {expense}",
+  "@srcStatementTotals": {"placeholders": {"income": {"type": "String"}, "expense": {"type": "String"}}},
+  "srcStatementCheck": "راجع المبالغ والعلامات قبل أن توافق.",
+  "srcStatementMaybe": "قد تكون هذه الحركات موجودة في سجلاتك بالفعل. تبقى الحركة المحفوظة؛ اختر «الإبقاء على الاثنين» فقط إذا كانت حركة أخرى.",
+  "srcImportReasonCurrency": "بعملة مختلفة عن عملة ملفك المالي",
+  "srcImportReasonTransfer": "تحويل بين حساباتك",
+  "srcMonarchNote": "تُستبعد التحويلات بين حساباتك عندما تحمل أسماء فئات Monarch الإنجليزية.",
   "affordTitle": "هل أستطيع تحمّل هذا؟",
   "affordIntro": "سجلاتك المالية لآخر ثلاثة أشهر كاملة بجانب السعر الذي تكتبه. هذه ليست نصيحة مالية؛ القرار لك.",
   "affordPriceLabel": "السعر",

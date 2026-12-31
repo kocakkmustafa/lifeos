@@ -449,6 +449,8 @@ class AccountDeletionService {
     db,
     cellKeys: (owner) =>
         _container.read(brainStoreProvider).captureKeysOf(owner),
+    brainHeldBy: (owner, ids) =>
+        _container.read(brainStoreProvider).heldBy(owner, ids),
   );
 
   Future<int> _purgeFinanceOwner(String ownerRef) async {

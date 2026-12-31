@@ -10,6 +10,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'translated_texts_helper.dart';
+
 Map<String, dynamic> _arb(String tag) =>
     jsonDecode(File('lib/l10n/app_$tag.arb').readAsStringSync())
         as Map<String, dynamic>;
@@ -51,7 +53,7 @@ void main() {
       for (final k in en.keys) {
         final v = en[k];
         if (k.startsWith('@') || v is! String || !_hasLetters(v)) continue;
-        if (arb[k] == v && !(listed[v]?.contains(tag) ?? false)) {
+        if (arb[k] == v && !(listed[otherForm(v)]?.contains(tag) ?? false)) {
           missing.add('$tag:$k="$v"');
         }
       }
@@ -66,7 +68,10 @@ void main() {
       for (final k in en.keys) {
         final v = en[k];
         if (k.startsWith('@') || v is! String) continue;
-        if (arb[k] == v) english.putIfAbsent(v, () => {}).add(tag);
+        final words = otherForm(v);
+        if (otherForm(arb[k] as String) == words) {
+          english.putIfAbsent(words, () => {}).add(tag);
+        }
       }
     }
     final stale = <String>[];

@@ -739,7 +739,7 @@ class SyncService {
       observed.plainIds.add(dto.id);
       final at = dto.toLocal().updatedAtEpochMs;
       maxSeen = _max(maxSeen, at);
-      if (observed.plainIsKnown('tracker', dto.id, at)) continue;
+      if (await observed.plainIsKnown('tracker', dto.id, at)) continue;
       await _takePlain(lifetime, observed, 'tracker', dto.id, at, () {
         return _applyRemoteTracker(dto, stats, lifetime.checkCurrent);
       });
@@ -754,7 +754,7 @@ class SyncService {
       observed.plainIds.add(dto.id);
       final at = dto.toLocal().updatedAtEpochMs;
       maxSeen = _max(maxSeen, at);
-      if (observed.plainIsKnown('entry', dto.id, at)) continue;
+      if (await observed.plainIsKnown('entry', dto.id, at)) continue;
       final again = observed.pulledEntries.contains(dto.id);
       await _takePlain(lifetime, observed, 'entry', dto.id, at, () {
         return _pullEntry(
@@ -854,6 +854,7 @@ class SyncService {
         place == null ||
         _readResurrectionHeld().isNotEmpty ||
         SyncSendQueue.read().asksForAbsence;
+    observed.readIds = () => repo.readIds(userId);
     if (after > 0 && observed.hasAllIds) {
       observed.remoteEncryptedIds.addAll(await repo.readIds(userId));
     }

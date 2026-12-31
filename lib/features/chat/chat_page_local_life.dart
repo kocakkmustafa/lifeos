@@ -484,7 +484,9 @@ extension _ChatLocalLife on _ChatPageState {
 
     for (final g in parsed.gratitudes) {
       final store = ref.read(chatGratitudeStoreProvider);
-      final day = DateTime.now().toIso8601String().substring(0, 10);
+      // The card names this day and writes to it, also after midnight.
+      final now = ref.read(clockProvider).now();
+      final day = _ChatPageState._ymd(now);
       List<String> lines;
       try {
         lines = await store.readDay(day);
@@ -507,8 +509,9 @@ extension _ChatLocalLife on _ChatPageState {
         _Msg.card(
           _Card(
             original: text,
-            day: DateTime.now(),
+            day: now,
             health: _HealthItem(
+              showDay: true,
               track: ChatWrite(
                 kind: EditKind.gratitude,
                 id: '',

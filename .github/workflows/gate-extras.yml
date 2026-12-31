@@ -29,10 +29,15 @@ jobs:
           version: 3.6.0
       - name: yerel kapı kalıp testi (sahte psql; yerel olmayan adres reddi)
         run: bash tool/tests/test_local_gate_patterns.sh
+      - name: heartbeat (fake server)
+        run: node --test supabase/ops/heartbeat/worker.test.js
       - name: Yerel Postgres (migrations + seed)
         run: supabase db start
       - name: supabase/tests/*.sql
         run: bash tool/ci_local_extra.sh sql
+      # Uydurma satırlar, iki yerel veritabanı: kopya al, boş projeye geri yükle, karşılaştır.
+      - name: veritabanı kopyası, gidiş ve dönüş (yalnız yerel)
+        run: sudo apt-get install -y -q age && python3 -I supabase/ops/backup/drill.py
 
   rust:
     name: Gate extras · rust

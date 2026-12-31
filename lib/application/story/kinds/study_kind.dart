@@ -9,6 +9,7 @@
 /// written as a number, two times in one sentence and an open day are asked.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/saved_row_change.dart';
 import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart';
@@ -50,9 +51,10 @@ const kStudyNameMax = 80;
 const kStudyMinutesMax = 1440;
 
 /// The name as the store compares it: trimmed, one space, lower case, every
-/// dotted or dotless i the same.
-String studyNameKey(String name) =>
-    _fold(name.trim().replaceAll(RegExp(r'\s+'), ' ')).replaceAll('ı', 'i');
+/// dotted or dotless i the same, the circumflex aside.
+String studyNameKey(String name) => _fold(
+  withoutCircumflex(name).trim().replaceAll(RegExp(r'\s+'), ' '),
+).replaceAll('ı', 'i');
 
 /// Lower case of [s] with the same length (spans stay valid).
 String _fold(String s) {
@@ -602,14 +604,19 @@ class StudyKind implements StoryKind, KindDuplicates {
     final name = data['course_name'];
     SourcedField course = _askedCourse;
     if (placed && name is String && name.trim().isNotEmpty) {
-      final at = _wordAt(_fold(part.text), _fold(name.trim()));
-      if (at >= 0) {
-        final n = name.trim();
+      final free = circumflexFree(part.text);
+      final n = withoutCircumflex(name.trim());
+      final found = placeNaming(part.text, name.trim(), [
+        for (final at in _wordsAt(_fold(free.text), _fold(n)))
+          (free.at[at], free.at[at + n.length]),
+      ]);
+      if (found != null) {
+        final (at, end) = found;
         course = SourcedField(
           key: 'course',
           spec: const TextSpec(maxLength: kStudyNameMax),
-          value: part.text.substring(at, at + n.length),
-          span: SourceSpan(part.start + at, part.start + at + n.length),
+          value: part.text.substring(at, end),
+          span: SourceSpan(part.start + at, part.start + end),
           checkFields: const {SourceField.type},
         );
       }
@@ -862,17 +869,16 @@ const _notWhat = {
   'hasta',
 };
 
-/// The first place of [word] in [text] as a whole word; -1 when none.
-int _wordAt(String text, String word) {
-  if (word.isEmpty) return -1;
+/// Every place of [word] in [text] as a whole word.
+Iterable<int> _wordsAt(String text, String word) sync* {
+  if (word.isEmpty) return;
   bool letter(int i) =>
       i >= 0 &&
       i < text.length &&
       RegExp('[0-9a-z$_letters]').hasMatch(text[i]);
   for (var at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
-    if (!letter(at - 1) && !letter(at + word.length)) return at;
+    if (!letter(at - 1) && !letter(at + word.length)) yield at;
   }
-  return -1;
 }
 
 // Words that end a name: days, times of day, small words, pronouns.

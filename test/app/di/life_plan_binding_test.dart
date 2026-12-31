@@ -4,6 +4,8 @@
 // second row, undo takes it away, another owner is refused, and a reset (a
 // new database or an account switch) clears the port. The kinds stay off.
 // Invented values only.
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
@@ -145,5 +147,82 @@ void main() {
     expect(await h.db.select(h.db.longTermGoals).get(), hasLength(1));
     ScopeService.setCurrentUserId('user-a');
     expect(await LifePlanStoryPorts.current!.plans(a), hasLength(1));
+  });
+
+  test('progress goes to the plan spelled as said', () async {
+    for (final (id, title) in [('old', 'Kar'), ('new', 'Kâr')]) {
+      await LifeWriteRepositoryImpl(h.db).insertLongTermGoal(
+        LongTermGoal(
+          id: id,
+          horizon: '1Y',
+          title: title,
+          description: '',
+          targetDate: '',
+          linkedModule: 'project',
+          createdAt: h.now,
+          updatedAt: h.now,
+        ),
+      );
+    }
+    final r = await LifePlanStoryPorts.current!.writeProgress(
+      KindWriteContext(
+        ownerRef: a,
+        key: 'story:twin',
+        recordId: 'twin',
+        source: WriteSource.chat,
+        occurredAt: h.now,
+        gate: JournaledWriters.current!,
+      ),
+      plan: 'Kâr',
+      percent: 40,
+      day: '2026-12-23',
+    );
+    expect(r.status, WriteStatus.applied, reason: '${r.error}');
+    final logs = await h.db.select(h.db.goalProgressLogs).get();
+    expect(logs.single.goalId, 'new');
+  });
+
+  test('a new title through the writer: another plan spelled exactly so keeps '
+      'it, one that differs by the circumflex does not', () async {
+    for (final (id, title) in [('other', 'Kar'), ('mine', 'Ders')]) {
+      await LifeWriteRepositoryImpl(h.db).insertLongTermGoal(
+        LongTermGoal(
+          id: id,
+          horizon: '1Y',
+          title: title,
+          description: '',
+          targetDate: '',
+          linkedModule: 'project',
+          createdAt: h.now,
+          updatedAt: h.now,
+        ),
+      );
+    }
+    Future<WriteResult> rename(String title, String key) =>
+        (LifePlanStoryPorts.current! as GateLifePlanStoryPort).amendPlan(
+          KindWriteContext(
+            ownerRef: a,
+            key: key,
+            recordId: 'mine',
+            source: WriteSource.ui,
+            occurredAt: h.now,
+            gate: JournaledWriters.current!,
+            op: WriteOp.update,
+          ),
+          type: 'project',
+          title: title,
+          horizon: '1Y',
+        );
+    Future<String> title() async =>
+        (await h.db.select(h.db.longTermGoals).get())
+            .singleWhere((g) => g.id == 'mine')
+            .title;
+
+    final refused = await rename('Kar', 'k1');
+    expect(refused.status, WriteStatus.rejected);
+    expect(await title(), 'Ders');
+    final accepted = await rename('Kâr', 'k2');
+    expect(accepted.status, WriteStatus.applied, reason: accepted.error);
+    expect(await title(), 'Kâr');
   });
 }

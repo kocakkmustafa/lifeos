@@ -117,7 +117,7 @@ flutter test integration_test/ --dart-define=E2E=true # E2E, cihaz ya da simüla
 2. CI yeşil olmalı (`flutter analyze` + `flutter test` + architecture check + smoke build).
 3. PR template tam doldurulmalı.
 4. Ekran değişikliği varsa **before/after screenshots** ekle.
-5. Maintainer review onaylar → squash merge.
+5. Yeşil CI ve incelemeden sonra, iş emrinin adını verdiği taraf (iş emri yoksa maintainer) normal merge commit ile birleştirir; squash ve rebase yapılmaz. Dağıtım (deploy) ve mağaza işi proje sahibindedir.
 
 ### CI yeşili için minimum
 

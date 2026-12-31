@@ -13,7 +13,7 @@ import java.io.FileDescriptor
 import java.io.FileInputStream
 
 /**
- * L2-065: a picked photo as pixels. It is opened in the app's own process,
+ * L2-065: a photo as pixels. It is opened in the app's own process,
  * because Android decodes HEIC with a system service that an isolated process
  * cannot reach.
  */
@@ -130,7 +130,7 @@ internal object ImageTextPhoto {
         return cut
     }
 
-    /** The library refuses a very small picture; a small part is made larger. */
+    /** Very small letters cannot be read; a small part is made larger. */
     private fun largeEnough(image: Bitmap): Bitmap {
         val shortest = minOf(image.width, image.height)
         if (shortest >= SHORTEST_SIDE) return image

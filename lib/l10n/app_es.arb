@@ -93,10 +93,10 @@
   "rutinStringsInsightsStatActive": "Rutinas activas",
   "rutinStringsInsightsStatLast30": "Últimos 30 días",
   "rutinStringsInsightsStatTotal": "Total",
-  "rutinStringsInsightTop": "Tu rutina más completada en los últimos 30 días: {name} ({n} días).",
+  "rutinStringsInsightTop": "Tu rutina más completada en los últimos 30 días: {name} ({n, plural, =1{{n} día} other{{n} días}}).",
   "rutinStringsInsightWeekday": "Tu día de la semana más fuerte: {day}.",
   "rutinStringsInsightsModulesTitle": "Por área",
-  "rutinStringsInsightsModuleValue": "{count} completadas · {pct}",
+  "rutinStringsInsightsModuleValue": "{count, plural, =1{{count} completada} other{{count} completadas}} · {pct}",
   "rutinStringsInsightsHealthTitle": "Datos de salud",
   "rutinStringsRoutineStreakCaption": "días de racha",
   "rutinStringsRoutineLongest": "Más larga",
@@ -119,13 +119,13 @@
   "rutinStringsHeatmapLegendDone": "Hecho",
   "rutinStringsHeatmapLegendSkipped": "Omitido",
   "rutinStringsHeatmapLegendNone": "Sin registro",
-  "rutinStringsHeatmapSummary": "En las últimas 12 semanas: {done} días hechos, {skipped} omitidos.",
+  "rutinStringsHeatmapSummary": "En las últimas 12 semanas: {done, plural, =1{{done} día hecho} other{{done} días hechos}}, {skipped, plural, =1{{skipped} omitido} other{{skipped} omitidos}}.",
   "rutinStringsHeatmapStateDone": "hecho",
   "rutinStringsHeatmapStateSkipped": "omitido",
   "rutinStringsHeatmapStateNone": "sin registro",
   "rutinStringsWeeklyTitle": "Cumplimiento semanal",
   "rutinStringsWeeklyChartLabel": "Días hechos por semana: {list}",
-  "rutinStringsWeeklySummary": "{total} días hechos en 12 semanas. Mejor semana: {best} días.",
+  "rutinStringsWeeklySummary": "{total, plural, =1{{total} día hecho} other{{total} días hechos}} en 12 semanas. Mejor semana: {best, plural, =1{{best} día} other{{best} días}}.",
   "rutinStringsWeeklyEmpty": "No hay días completados en este periodo.",
   "rutinStringsRoutineNotesTitle": "Notas",
   "routinesSuggestFinanceWeeklyHeadline": "Domingo 20:00 — revisión semanal",
@@ -211,11 +211,15 @@
   "brainInsightsEmpty": "Aún no hay patrones. El análisis necesita al menos 14 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.",
   "brainInsightsEmptyCta": "Comenzar con una plantilla",
   "brainInsightActionCta": "Convertir esto en una rutina",
-  "brainInsightsSummary": "Encontré {total} relaciones: {strong} señales fuertes. ¿Cuál quieres explorar?",
+  "brainInsightsSummary": "Encontré {total, plural, =1{{total} relación} other{{total} relaciones}}: {strong, plural, =1{{strong} señal fuerte} other{{strong} señales fuertes}}. ¿Cuál quieres explorar?",
   "@brainInsightsSummary": {
     "placeholders": {
-      "total": {},
-      "strong": {}
+      "total": {
+        "type": "int"
+      },
+      "strong": {
+        "type": "int"
+      }
     }
   },
   "brainFilterAll": "Todas · {count}",
@@ -248,11 +252,13 @@
   },
   "brainVerdictStrong": "fuerte",
   "brainVerdictCandidate": "posible",
-  "brainInsightDetailStats": "Medido en {n} días compartidos (r = {r}).",
+  "brainInsightDetailStats": "Medido en {n, plural, =1{{n} día compartido} other{{n} días compartidos}} (r = {r}).",
   "@brainInsightDetailStats": {
     "description": "Source-transparency line under an expanded correlation row.",
     "placeholders": {
-      "n": {},
+      "n": {
+        "type": "int"
+      },
       "r": {}
     }
   },
@@ -293,17 +299,17 @@
   "periodSummarySourceAbsent": "no ocurrió",
   "periodSummaryHiddenNote": "Las áreas cuya categoría está desactivada en los ajustes de memoria no se muestran aquí.",
   "periodSummaryNearZero": "casi 0",
-  "brainInsightConfDays": "{n} días de datos",
-  "brainInsightConfInsufficient": "Datos insuficientes ({n} días): no se afirma ninguna relación",
+  "brainInsightConfDays": "{n, plural, =1{{n} día} other{{n} días}} de datos",
+  "brainInsightConfInsufficient": "Datos insuficientes ({n, plural, =1{{n} día} other{{n} días}}): no se afirma ninguna relación",
   "brainInsightConfNotCausationShort": "Una relación, no una causa",
   "brainInsightSentenceLaggedPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto al día siguiente.",
   "brainInsightSentenceLaggedNegative": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más bajo al día siguiente.",
   "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
   "brainInsightDetailSplit": "Días con \"{a}\" más alto (n={highDays}): \"{b}\" promedió {highMean} · días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightDetailSplitLagged": "Tras días con \"{a}\" más alto (n={highDays}): \"{b}\" al día siguiente promedió {highMean} · tras días más bajos (n={lowDays}): {lowMean}.",
-  "brainInsightSentenceLaterPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto {days} días después.",
-  "brainInsightSentenceLaterNegative": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más bajo {days} días después.",
-  "brainInsightDetailSplitLater": "Tras días con \"{a}\" más alto (n={highDays}): \"{b}\" {days} días después promedió {highMean} · tras días más bajos (n={lowDays}): {lowMean}.",
+  "brainInsightSentenceLaterPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto {days, plural, =1{{days} día} other{{days} días}} después.",
+  "brainInsightSentenceLaterNegative": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más bajo {days, plural, =1{{days} día} other{{days} días}} después.",
+  "brainInsightDetailSplitLater": "Tras días con \"{a}\" más alto (n={highDays}): \"{b}\" {days, plural, =1{{days} día} other{{days} días}} después promedió {highMean} · tras días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": aún no hay suficientes días en común — faltan: {days}.",
   "appLockTitle": "LifeOS está bloqueada",
   "appLockSubtitle": "Desbloquea para continuar.",
@@ -354,10 +360,12 @@
   "todayCaptureVoiceStart": "Cuenta tu día",
   "todayCaptureVoiceStop": "Detener e insertar el texto",
   "todayCaptureVoiceUnavailable": "La entrada de voz no está disponible en este dispositivo o idioma. Puedes escribir en su lugar.",
-  "todayCaptureSaved": "{count} registros guardados",
+  "todayCaptureSaved": "{count, plural, =1{{count} registro guardado} other{{count} registros guardados}}",
   "@todayCaptureSaved": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetTitle": "ESTO ES LO QUE ENTENDÍ",
@@ -366,10 +374,12 @@
   "captureSheetLowConfidence": "revisa esto",
   "captureSheetEdit": "Corregir valor",
   "captureSheetEditInvalid": "Este valor no corresponde a este tipo de registro.",
-  "captureSheetApply": "Agregar {count} registros",
+  "captureSheetApply": "Agregar {count, plural, =1{{count} registro} other{{count} registros}}",
   "@captureSheetApply": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "captureSheetCancel": "Cancelar",
@@ -459,10 +469,12 @@
   "brainAskFieldHint": "Hazle una pregunta a tu Cerebro…",
   "brainAnswerNeedsModel": "La IA no está disponible. Tus datos guardados y los patrones locales siguen disponibles.",
   "brainAnswerRoleTag": "CEREBRO",
-  "brainAnswerGroundedCells": "Basado en {count} celdas: solo tus datos.",
+  "brainAnswerGroundedCells": "Basado en {count, plural, =1{{count} celda} other{{count} celdas}}: solo tus datos.",
   "@brainAnswerGroundedCells": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsTopBar": "Configuración del Cerebro",
@@ -515,10 +527,12 @@
   "brainCapabilityTranscribe": "Transcripción de voz",
   "brainCapabilityVision": "Comprensión visual",
   "brainSettingsCellCountEmpty": "Tu Cerebro aún no tiene celdas de conocimiento. Agrega información con “Configurar Cerebro” o procesa tu día con “Z-Report”.",
-  "brainSettingsCellCount": "Tu Cerebro tiene {count} celdas de conocimiento.",
+  "brainSettingsCellCount": "Tu Cerebro tiene {count, plural, =1{{count} celda} other{{count} celdas}} de conocimiento.",
   "@brainSettingsCellCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSettingsDownloadFailed": "No se pudo cargar el modelo. Revisa la memoria disponible del dispositivo. Las descargas nuevas requieren conexión, autorización de descarga y una credencial verificada de Hugging Face. Puedes reintentarlo.",
@@ -552,16 +566,20 @@
   "brainSetupBuildButton": "Crear mi Cerebro",
   "brainSetupSkipButton": "Omitir por ahora",
   "brainSetupNeedAtLeastOne": "Agrega al menos un dato para crear tu Cerebro: una enfermedad, una meta o “mi yo actual”.",
-  "brainSetupBuiltSnack": "Tu Cerebro se creó con {count} datos.",
+  "brainSetupBuiltSnack": "Tu Cerebro se creó con {count, plural, =1{{count} dato} other{{count} datos}}.",
   "@brainSetupBuiltSnack": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "brainSetupResultSuccess": "Tu Cerebro se creó con {count} datos. Ya puede interpretar tus días usando solo tu información.",
+  "brainSetupResultSuccess": "Tu Cerebro se creó con {count, plural, =1{{count} dato} other{{count} datos}}. Ya puede interpretar tus días usando solo tu información.",
   "@brainSetupResultSuccess": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainSetupResultEmpty": "No se encontró información para agregar al Cerebro. Si quieres, completa los campos e inténtalo de nuevo.",
@@ -589,10 +607,12 @@
   "brainZReportProcessing": "El Cerebro está procesando…",
   "brainZReportEmptyNote": "Para procesar, primero describe tu día en unas frases o agrega una foto de comida.",
   "brainZReportNoMetrics": "Aún no se pudo extraer nada medible de este reporte.",
-  "brainZReportResultProcessed": "Se procesaron {count} mediciones en el Cerebro. Tu día ya forma parte de los patrones entre áreas.",
+  "brainZReportResultProcessed": "{count, plural, =1{Se procesó {count} medición} other{Se procesaron {count} mediciones}} en el Cerebro. Tu día ya forma parte de los patrones entre áreas.",
   "@brainZReportResultProcessed": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainZReportResultRoleTag": "CEREBRO · PROCESADO",
@@ -621,10 +641,12 @@
   "brainCycleClear": "borrar",
   "brainCycleSaving": "Guardando…",
   "brainCycleSave": "Guardar",
-  "brainCycleStepperDays": "{value} días",
+  "brainCycleStepperDays": "{value, plural, =1{{value} día} other{{value} días}}",
   "@brainCycleStepperDays": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "int"
+      }
     }
   },
   "brainCycleChange": "cambiar",
@@ -654,10 +676,12 @@
   "saglikDetayStringsProgramPaused": "En pausa",
   "brainCycleEdit": "Editar",
   "brainCycleLengthRow": "Duración del ciclo",
-  "brainCycleLengthDaysValue": "{count} días",
+  "brainCycleLengthDaysValue": "{count, plural, =1{{count} día} other{{count} días}}",
   "@brainCycleLengthDaysValue": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainCycleStatusRow": "Estado",
@@ -709,17 +733,21 @@
   },
   "brainStreakCurrent": "Racha actual",
   "brainStreakLongest": "Más larga",
-  "brainStreakRestart": "Vuelve a empezar: tu mejor racha fue de {days} días 💪",
+  "brainStreakRestart": "Vuelve a empezar: tu mejor racha fue de {days, plural, =1{{days} día} other{{days} días}} 💪",
   "@brainStreakRestart": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "brainStreakOneDay": "1 día",
-  "brainStreakDays": "{count} días",
+  "brainStreakDays": "{count, plural, =1{{count} día} other{{count} días}}",
   "@brainStreakDays": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "brainStreakFreezeActive": "Protección activa: tu racha está a salvo",
@@ -786,11 +814,13 @@
   "educationHeroThisWeek": "ESTA SEMANA",
   "educationHeroStudyLabel": "estudiado",
   "educationPomodoroAppBar": "Educación · Pomodoro",
-  "educationPomodoroSessionHeadline": "Sesión {session} · quedan {minutes} minutos.",
+  "educationPomodoroSessionHeadline": "Sesión {session} · {minutes, plural, =1{queda {minutes} minuto} other{quedan {minutes} minutos}}.",
   "@educationPomodoroSessionHeadline": {
     "placeholders": {
       "session": {},
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationPomodoroFocusMode": "modo de concentración",
@@ -853,10 +883,10 @@
   "saglikStringsSleepDetail": "Detalles del sueño",
   "saglikStringsWeek": "Semana",
   "saglikStringsMonth": "Mes",
-  "saglikStringsSleepAvgLabel": "Últimas {days} noches · promedio",
+  "saglikStringsSleepAvgLabel": "{days, plural, =1{Última noche} other{Últimas {days} noches}} · promedio",
   "saglikStringsSleepBest": "Mejor",
   "saglikStringsSleepShortest": "Más corta",
-  "saglikStringsSleepChartTitle": "Últimas {days} noches",
+  "saglikStringsSleepChartTitle": "{days, plural, =1{Última noche} other{Últimas {days} noches}}",
   "saglikStringsSleepTarget7": "objetivo 7 h",
   "saglikStringsLastNight": "Anoche",
   "saglikStringsSleepTotal": "Tiempo dormido",
@@ -866,7 +896,7 @@
   "saglikStringsSleepEfficiency": "Eficiencia",
   "saglikStringsSleepEmpty": "Aún no hay registros de sueño. Puedes decírselo al chat.",
   "saglikStringsSleepInsightBelow": "Tu sueño promedio en este periodo está un {pct} % por debajo de tu objetivo.",
-  "saglikStringsSleepInsightMeets": "El promedio de las {nights} noches registradas está en tu objetivo o por encima.",
+  "saglikStringsSleepInsightMeets": "{nights, plural, =1{La {nights} noche registrada está} other{El promedio de las {nights} noches registradas está}} en tu objetivo o por encima.",
   "saglikStringsHourUnit": "h",
   "saglikStringsMinUnit": "min",
   "saglikStringsNoData": "Aún no hay datos.",
@@ -903,10 +933,12 @@
   "educationTrackerDetailNotFound": "No se encontró la medición.",
   "educationTrackerDetailCurrentProgress": "PROGRESO ACTUAL",
   "educationTrackerDetailThisWeek": "Esta semana",
-  "educationTrackerDetailBehindByMinutes": "{minutes} minutos por debajo del objetivo",
+  "educationTrackerDetailBehindByMinutes": "{minutes, plural, =1{{minutes} minuto} other{{minutes} minutos}} por debajo del objetivo",
   "@educationTrackerDetailBehindByMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "educationTrackerDetailOnPlan": "Según lo planeado",
@@ -1239,7 +1271,7 @@
   "healthStringsAreaTimelineSub": "Flujo de eventos de salud",
   "healthStringsAreaHealthAnalytics": "Analítica de salud",
   "healthStringsAreaHealthAnalyticsSub": "Tendencias y análisis detallado",
-  "healthStringsSessionsValue": "{n} sesiones",
+  "healthStringsSessionsValue": "{n, plural, =1{{n} sesión} other{{n} sesiones}}",
   "healthStringsActiveMedsValue": "{n} activos",
   "healthStringsLoading": "Cargando",
   "healthStringsLoadError": "No se pudieron cargar los datos.",
@@ -1281,10 +1313,12 @@
   "healthSparklineSoon": "Minigráfica (próximamente)",
   "healthTrainingProgramHeader": "PROGRAMA DE ENTRENAMIENTO",
   "healthNoPlan": "Sin plan",
-  "healthActiveMinutes": "{minutes} minutos activos",
+  "healthActiveMinutes": "{minutes, plural, =1{{minutes} minuto activo} other{{minutes} minutos activos}}",
   "@healthActiveMinutes": {
     "placeholders": {
-      "minutes": {}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "healthBodyCompositionHeader": "COMPOSICIÓN CORPORAL",
@@ -1351,11 +1385,13 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{active} de {total} áreas tienen datos suficientes · confianza promedio {percent} %",
+  "healthHowDataQuality": "{active} de {total, plural, =1{{total} área tiene} other{{total} áreas tienen}} datos suficientes · confianza promedio {percent} %",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "percent": {}
     }
   },
@@ -1439,10 +1475,12 @@
       "hours": {}
     }
   },
-  "homeMetricStreak": "Racha de {days} días",
+  "homeMetricStreak": "Racha de {days, plural, =1{{days} día} other{{days} días}}",
   "@homeMetricStreak": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "healthStringsTrainingSessions": "Sesiones recientes",
@@ -1481,11 +1519,13 @@
       "minutes": {}
     }
   },
-  "homeMetricTasks": "{completed}/{total} tareas",
+  "homeMetricTasks": "{completed}/{total, plural, =1{{total} tarea} other{{total} tareas}}",
   "@homeMetricTasks": {
     "placeholders": {
       "completed": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeMetricAlignment": "Alineación {score}/10",
@@ -1808,10 +1848,12 @@
       "total": {}
     }
   },
-  "miscProgramDurationDays": "{days} días",
+  "miscProgramDurationDays": "{days, plural, =1{{days} día} other{{days} días}}",
   "@miscProgramDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCtaActive": "Activo",
@@ -1837,11 +1879,13 @@
       "name": {}
     }
   },
-  "miscProgramDayDoneWithRoutines": "✓ Día {day} completado · {count} rutinas nuevas agregadas",
+  "miscProgramDayDoneWithRoutines": "✓ Día {day} completado · {count, plural, =1{{count} rutina nueva agregada} other{{count} rutinas nuevas agregadas}}",
   "@miscProgramDayDoneWithRoutines": {
     "placeholders": {
       "day": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscProgramDayDone": "✓ Día {day} completado",
@@ -1910,10 +1954,12 @@
   "miscProgramTodayDone": "Completado hoy ✓",
   "miscProgramCompleteToday": "Completar hoy",
   "miscProgramFinishedBadge": "COMPLETADO",
-  "miscProgramDaysCompleted": "{days} días completados 🎉",
+  "miscProgramDaysCompleted": "{days, plural, =1{{days} día completado} other{{days} días completados}} 🎉",
   "@miscProgramDaysCompleted": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "miscProgramCreateOwnRoutine": "Crea tu propia rutina en el creador inteligente",
@@ -1926,10 +1972,12 @@
   },
   "miscProgramLetterPreparing": "Preparando tu carta…",
   "miscZRaporuTopBarLabel": "Vida · Z-Report",
-  "miscZRaporuReportCount": "{count} reportes",
+  "miscZRaporuReportCount": "{count, plural, =1{{count} reporte} other{{count} reportes}}",
   "@miscZRaporuReportCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuTitle": "Z-Report diario",
@@ -1946,10 +1994,12 @@
   "miscZRaporuSubmit": "Enviar mi reporte",
   "miscZRaporuExtractedData": "Datos extraídos",
   "miscZRaporuPreviousReports": "Reportes anteriores",
-  "miscZRaporuDataExtractedCount": "{count} datos extraídos",
+  "miscZRaporuDataExtractedCount": "{count, plural, =1{{count} dato extraído} other{{count} datos extraídos}}",
   "@miscZRaporuDataExtractedCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "miscZRaporuEnterTextOrRecord": "Escribe un texto o graba",
@@ -2332,14 +2382,14 @@
   "settingsSyncHeldDialogTitle": "Registros retenidos",
   "settingsSyncHeldDialogBody": "Este dispositivo estuvo sin conexión más de 30 días, así que algunos registros que ya no están en el servidor no se subieron — otro dispositivo pudo haberlos eliminado. Al volver a sincronizar se guarda primero una copia de seguridad en este dispositivo, luego se carga el estado completo del servidor (el servidor manda y lo eliminado sigue eliminado) y se reenvían tus cambios sin enviar. Los cambios en registros eliminados en otro lugar se descartan.",
   "settingsSyncResyncAction": "Volver a sincronizar",
-  "settingsSyncResyncDone": "Sincronización lista: {requeued} cambios reenviados, {discarded} descartados porque el registro se eliminó en otro lugar. La copia de seguridad queda en este dispositivo.",
+  "settingsSyncResyncDone": "Sincronización lista: {requeued, plural, =1{{requeued} cambio reenviado} other{{requeued} cambios reenviados}}, {discarded, plural, =1{{discarded} descartado} other{{discarded} descartados}} porque el registro se eliminó en otro lugar. La copia de seguridad queda en este dispositivo.",
   "syncBackupsTitle": "Copias de sincronización",
   "syncBackupsIntro": "Antes de cada resincronización, los cambios sin enviar y los registros retenidos se guardan en este dispositivo. Al restaurar se vuelven a escribir y se envían de nuevo; la copia permanece.",
   "syncBackupsEmpty": "Aún no hay copias. Aparecerá una la primera vez que vuelvas a sincronizar.",
-  "syncBackupsRunTitle": "{when} · {count} registros",
+  "syncBackupsRunTitle": "{when} · {count, plural, =1{{count} registro} other{{count} registros}}",
   "syncBackupsMore": "+{count} más",
   "syncBackupsRestoreAction": "Restaurar",
-  "syncBackupsRestored": "{restored} registros restaurados, {skipped} omitidos (eliminados definitivamente o sin su medición).",
+  "syncBackupsRestored": "{restored, plural, =1{{restored} registro restaurado} other{{restored} registros restaurados}}, {skipped, plural, =1{{skipped} omitido (eliminado definitivamente o sin su medición)} other{{skipped} omitidos (eliminados definitivamente o sin su medición)}}.",
   "syncBackupsConfirmBody": "Al restaurar se sobrescribe la versión actual de estos registros en este dispositivo y, tras sincronizar, en tus otros dispositivos. ¿Continuar?",
   "settingsSyncBackupsRowTitle": "Copias de sincronización",
   "settingsSyncBackupsRowSub": "Registros guardados antes de volver a sincronizar",
@@ -2422,10 +2472,12 @@
   "settingsDomainCalendar": "Calendario",
   "settingsDomainEducation": "Educación",
   "settingsMemoryHero": "Lo que la IA recuerda.",
-  "settingsMemoryFactsCount": "{count} DATOS GUARDADOS",
+  "settingsMemoryFactsCount": "{count, plural, =1{{count} DATO GUARDADO} other{{count} DATOS GUARDADOS}}",
   "@settingsMemoryFactsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "settingsMemoryComposerHint": "Agregar un nuevo dato...",
@@ -2488,11 +2540,11 @@
   "mentorAskHelper": "Las respuestas salen solo de registros que confirmaste, con la fuente debajo. Funciona sin conexión.",
   "mentorAskHint": "p. ej., ¿cómo va mi sueño?",
   "mentorAskButton": "Preguntar",
-  "mentorAnswerMetric": "{label}: media de {recent} en los últimos 7 días ({recentDays} días), {baseline} en los 30 días anteriores ({baselineDays} días).",
-  "mentorAnswerMetricRecentOnly": "{label}: media de {recent} en los últimos 7 días ({recentDays} días); no hay datos anteriores para comparar.",
-  "mentorAnswerMetricBaselineOnly": "{label}: sin registros en los últimos 7 días; media de {baseline} en los 30 días anteriores ({baselineDays} días).",
+  "mentorAnswerMetric": "{label}: media de {recent} en los últimos 7 días ({recentDays, plural, =1{{recentDays} día} other{{recentDays} días}}), {baseline} en los 30 días anteriores ({baselineDays, plural, =1{{baselineDays} día} other{{baselineDays} días}}).",
+  "mentorAnswerMetricRecentOnly": "{label}: media de {recent} en los últimos 7 días ({recentDays, plural, =1{{recentDays} día} other{{recentDays} días}}); no hay datos anteriores para comparar.",
+  "mentorAnswerMetricBaselineOnly": "{label}: sin registros en los últimos 7 días; media de {baseline} en los 30 días anteriores ({baselineDays, plural, =1{{baselineDays} día} other{{baselineDays} días}}).",
   "mentorAnswerMetricStale": "{label}: sin registros en los últimos 37 días.",
-  "mentorAnswerSource": "Fuente: {days} días de tus registros. Un patrón no es una causa.",
+  "mentorAnswerSource": "Fuente: {days, plural, =1{{days} día} other{{days} días}} de tus registros. Un patrón no es una causa.",
   "mentorAnswerNotUnderstood": "No pude vincular esta pregunta con tus registros. Tienes registros de: {list}.",
   "mentorAnswerNoRecords": "Aún no hay registros para responder.",
   "peopleSuggestLabel": "Vincular a una tarjeta de persona (opcional)",
@@ -2573,10 +2625,12 @@
   "todayGreetingAfternoon": "Buenas tardes",
   "todayGreetingEvening": "Buenas noches",
   "todayGreetingNight": "Que descanses",
-  "todayStreakDays": "{days} días",
+  "todayStreakDays": "{days, plural, =1{{days} día} other{{days} días}}",
   "@todayStreakDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "todaySectionQuickAdd": "AGREGAR RÁPIDO",
@@ -2618,7 +2672,7 @@
   "todayWeekdayShortSun": "Dom",
   "todayTabToday": "Hoy",
   "todayTabAreas": "Explorar",
-  "discoverAreaCount": "{count} áreas",
+  "discoverAreaCount": "{count, plural, =1{{count} área} other{{count} áreas}}",
   "discoverAskInChat": "Preguntar en el chat",
   "discoverNotMedical": "Esto no es consejo médico.",
   "discoverNotInvestment": "No es asesoría de inversión.",
@@ -2723,11 +2777,13 @@
   "todaySaveButtonAlt": "Guardar",
   "todayWorkoutTitle": "Entrenamiento",
   "todayWorkoutRestDay": "Día de descanso: sin entrenamiento.",
-  "todayWorkoutSetsCompleted": "{done}/{total} series completadas",
+  "todayWorkoutSetsCompleted": "{done}/{total, plural, =1{{total} serie completada} other{{total} series completadas}}",
   "@todayWorkoutSetsCompleted": {
     "placeholders": {
       "done": {},
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "todayWorkoutSetLabel": "Serie {number}",
@@ -2736,10 +2792,12 @@
       "number": {}
     }
   },
-  "todayWorkoutRepsLabel": "{count} repeticiones",
+  "todayWorkoutRepsLabel": "{count, plural, =1{{count} repetición} other{{count} repeticiones}}",
   "@todayWorkoutRepsLabel": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "todayStretchTitle": "Estiramiento y movilidad",
@@ -2797,10 +2855,12 @@
       "total": {}
     }
   },
-  "lifeQpWeeksLeft": "Quedan {weeks} semanas",
+  "lifeQpWeeksLeft": "{weeks, plural, =1{Queda {weeks} semana} other{Quedan {weeks} semanas}}",
   "@lifeQpWeeksLeft": {
     "placeholders": {
-      "weeks": {}
+      "weeks": {
+        "type": "int"
+      }
     }
   },
   "lifeQpPriority": "Prioridad {priority}",
@@ -2836,10 +2896,12 @@
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "en {years} años · tasa de retiro seguro del 4 %",
+  "lifeFreedomYearsSwr": "en {years, plural, =1{{years} año} other{{years} años}} · tasa de retiro seguro del 4 %",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
-      "years": {}
+      "years": {
+        "type": "int"
+      }
     }
   },
   "lifeMeditationProgramStarted": "Programa {title} iniciado",
@@ -2854,10 +2916,12 @@
       "title": {}
     }
   },
-  "lifeVisionReadQuote": "“Lo escribiste en diciembre de 2025 y lo leíste 3 veces en los últimos 4 meses. {count} párrafos siguen sin cambios”.",
+  "lifeVisionReadQuote": "“Lo escribiste en diciembre de 2025 y lo leíste 3 veces en los últimos 4 meses. {count, plural, =1{{count} párrafo sigue} other{{count} párrafos siguen}} sin cambios”.",
   "@lifeVisionReadQuote": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "lifeCenterTodayEntries": "REGISTROS DE HOY ({count})",
@@ -2866,18 +2930,22 @@
       "count": {}
     }
   },
-  "logEditValueUnitRecords": "{value} {unit} • {count} registros",
+  "logEditValueUnitRecords": "{value} {unit} • {count, plural, =1{{count} registro} other{{count} registros}}",
   "@logEditValueUnitRecords": {
     "placeholders": {
       "value": {},
       "unit": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "logEditRecordsCount": "{count} registros",
+  "logEditRecordsCount": "{count, plural, =1{{count} registro} other{{count} registros}}",
   "@logEditRecordsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "logEditValueLabel": "Valor: {value} {unit}",
@@ -2887,32 +2955,40 @@
       "unit": {}
     }
   },
-  "onboardingItemsCount": "{count} elementos",
+  "onboardingItemsCount": "{count, plural, =1{{count} elemento} other{{count} elementos}}",
   "@onboardingItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "programsDurationDays": "{days} días",
+  "programsDurationDays": "{days, plural, =1{{days} día} other{{days} días}}",
   "@programsDurationDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "int"
+      }
     }
   },
-  "programsGraduationSummary": "Tu recorrido “{programName}” terminó. Completaste {completed}/{total} días ({consistency} % de constancia){missedSuffix}.",
+  "programsGraduationSummary": "Tu recorrido “{programName}” terminó. Completaste {completed}/{total, plural, =1{{total} día} other{{total} días}} ({consistency} % de constancia){missedSuffix}.",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
       "completed": {},
-      "total": {},
+      "total": {
+        "type": "int"
+      },
       "consistency": {},
       "missedSuffix": {}
     }
   },
-  "programsGraduationMissedSuffix": " · omitiste {missedDays} días",
+  "programsGraduationMissedSuffix": " · omitiste {missedDays, plural, =1{{missedDays} día} other{{missedDays} días}}",
   "@programsGraduationMissedSuffix": {
     "placeholders": {
-      "missedDays": {}
+      "missedDays": {
+        "type": "int"
+      }
     }
   },
   "programsWeeklyLetterHigh": "Terminó la semana {week} y completaste casi todos los días ({days}/7). Estás encontrando el ritmo de “{program}”; recuerda lo difícil que antes parecía lo que esta semana ya te resultó fácil. La semana pasada quizá parecía lejano; ahora se está volviendo un hábito. Este ritmo es excelente.",
@@ -2949,17 +3025,21 @@
       "time": {}
     }
   },
-  "routinesInsightTopRoutine": "{name} · {count} veces en los últimos 30 días",
+  "routinesInsightTopRoutine": "{name} · {count, plural, =1{{count} vez} other{{count} veces}} en los últimos 30 días",
   "@routinesInsightTopRoutine": {
     "placeholders": {
       "name": {},
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "routinesHealthSyncCompleted": "✓ Se completaron {count} rutinas con datos de salud.",
+  "routinesHealthSyncCompleted": "✓ {count, plural, =1{Se completó {count} rutina} other{Se completaron {count} rutinas}} con datos de salud.",
   "@routinesHealthSyncCompleted": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "routinesCompletedToday": "✓ “{name}” completada para hoy",
@@ -2968,10 +3048,12 @@
       "name": {}
     }
   },
-  "routinesCountRegistered": "{total} rutinas guardadas",
+  "routinesCountRegistered": "{total, plural, =1{{total} rutina guardada} other{{total} rutinas guardadas}}",
   "@routinesCountRegistered": {
     "placeholders": {
-      "total": {}
+      "total": {
+        "type": "int"
+      }
     }
   },
   "routinesCountFromTemplate": "{base} · desde una plantilla o desde cero",
@@ -3025,22 +3107,28 @@
       "target": {}
     }
   },
-  "templatesExpertDesignsTagline": "{count} diseños de expertos · elige → personaliza → usa",
+  "templatesExpertDesignsTagline": "{count, plural, =1{{count} diseño de expertos} other{{count} diseños de expertos}} · elige → personaliza → usa",
   "@templatesExpertDesignsTagline": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesCount": "{count} plantillas",
+  "templatesCount": "{count, plural, =1{{count} plantilla} other{{count} plantillas}}",
   "@templatesCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
-  "templatesStepsCount": "{count} pasos",
+  "templatesStepsCount": "{count, plural, =1{{count} paso} other{{count} pasos}}",
   "@templatesStepsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesDomainTitle": "{domain} · Plantilla",
@@ -3049,10 +3137,12 @@
       "domain": {}
     }
   },
-  "templatesItemsCount": "{count} elementos",
+  "templatesItemsCount": "{count, plural, =1{{count} elemento} other{{count} elementos}}",
   "@templatesItemsCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "templatesCustomizeSoon": "La personalización de “{title}” estará disponible pronto",
@@ -3654,11 +3744,11 @@
   "healthConnectAppleReadAccessHint": "Administra el acceso de lectura en Apple Health. LifeOS no puede comprobar qué tipos de datos autorizaste.",
   "healthConnectSyncNow": "Sincronizar ahora",
   "healthConnectSyncing": "Sincronizando…",
-  "healthConnectStepsToday": "{steps} pasos hoy",
+  "healthConnectStepsToday": "{steps, plural, =1{{steps} paso} other{{steps} pasos}} hoy",
   "@healthConnectStepsToday": {
     "placeholders": {
       "steps": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3705,11 +3795,11 @@
     }
   },
   "chronicEmptyMeasurements": "Aún no hay mediciones registradas. Toca para agregar una.",
-  "chronicBloodworkSummary": "Paneles registrados: {count} · último: {date}",
+  "chronicBloodworkSummary": "Paneles registrados: {count, plural, =1{{count}} other{{count}}} · último: {date}",
   "@chronicBloodworkSummary": {
     "placeholders": {
       "count": {
-        "type": "String"
+        "type": "int"
       },
       "date": {
         "type": "String"
@@ -3767,7 +3857,7 @@
   "healthTrainingTypeHiit": "HIIT",
   "healthTrainingTypeMobility": "Movilidad",
   "healthTrainingTypeOther": "Otra",
-  "healthTrainingSessionsCount": "{count} sesiones · {minutes} min",
+  "healthTrainingSessionsCount": "{count, plural, =1{{count} sesión} other{{count} sesiones}} · {minutes} min",
   "@healthTrainingSessionsCount": {
     "placeholders": {
       "count": {
@@ -3814,7 +3904,7 @@
   "weeklyMetricFocus": "Tiempo de concentración",
   "monthlySummarySection": "RESUMEN DEL MES",
   "weeklyMetricHabits": "Hábitos",
-  "weeklyValueCompletions": "{count} veces completadas",
+  "weeklyValueCompletions": "{count, plural, =1{{count} vez completada} other{{count} veces completadas}}",
   "@weeklyValueCompletions": {
     "placeholders": {
       "count": {
@@ -4102,7 +4192,7 @@
   "quickAddEmptyMessage": "Fija categorías para usar el ingreso rápido.",
   "quickAddAddAllFilled": "Agregar todos los campos completados",
   "quickAddNothingToAdd": "No hay nada que agregar",
-  "quickAddAddedEntries": "Se agregaron {count} entradas",
+  "quickAddAddedEntries": "{count, plural, =1{Se agregó {count} entrada} other{Se agregaron {count} entradas}}",
   "@quickAddAddedEntries": {
     "placeholders": {
       "count": {
@@ -4167,7 +4257,7 @@
   "healthNutritionCarbsG": "Carbohidratos (g)",
   "healthNutritionFatsG": "Grasas (g)",
   "healthNutritionMealsPerDay": "Comidas al día",
-  "healthNutritionMealsCount": "{count} comidas",
+  "healthNutritionMealsCount": "{count, plural, =1{{count} comida} other{{count} comidas}}",
   "@healthNutritionMealsCount": {
     "placeholders": {
       "count": {
@@ -4289,7 +4379,7 @@
   },
   "healthStressPss10Citation": "El PSS-10 mide el estrés percibido que la persona reporta. No proporciona un diagnóstico ni puntos de corte para las puntuaciones.",
   "healthStressDailyLogTitle": "Registro diario de estrés",
-  "healthStressDailySummary": "Esta semana: {count} registros, {average}",
+  "healthStressDailySummary": "Esta semana: {count, plural, =1{{count} registro} other{{count} registros}}, {average}",
   "@healthStressDailySummary": {
     "placeholders": {
       "count": {
@@ -4303,7 +4393,7 @@
   "healthStressDailyHint": "Registro diario rápido (0-10). Se usa cuando PSS-10 no está disponible.",
   "healthStressLogToday": "Registrar el estrés de hoy",
   "healthStressBreathworkTitle": "Respiración y meditación",
-  "healthStressBreathworkSessions": "{count} sesiones esta semana",
+  "healthStressBreathworkSessions": "{count, plural, =1{{count} sesión} other{{count} sesiones}} esta semana",
   "@healthStressBreathworkSessions": {
     "placeholders": {
       "count": {
@@ -4315,7 +4405,7 @@
   "healthStressMoodTitle": "Ánimo y cognición",
   "healthStressMoodEmpty": "No hay registros de ánimo en este período. Registra tu ánimo desde Hoy.",
   "healthStressMoodSummaryTitle": "Resumen del ánimo",
-  "healthStressMoodCount": "{count} registros de ánimo en este período",
+  "healthStressMoodCount": "{count, plural, =1{{count} registro} other{{count} registros}} de ánimo en este período",
   "@healthStressMoodCount": {
     "placeholders": {
       "count": {
@@ -4520,7 +4610,7 @@
     }
   },
   "archiveDeleteOneBody": "Esta acción no se puede deshacer. Se eliminarán esta medición, sus entradas y sus planes. La eliminación en la nube requiere conexión y quedará pendiente hasta que se confirme.",
-  "archiveDeleteManyTitle": "¿Eliminar {count} categorías permanentemente?",
+  "archiveDeleteManyTitle": "¿Eliminar {count, plural, =1{{count} categoría} other{{count} categorías}} permanentemente?",
   "@archiveDeleteManyTitle": {
     "placeholders": {
       "count": {
@@ -4535,7 +4625,7 @@
   "archiveSelectionChanged": "El archivo cambió. Revisa tu selección e inténtalo de nuevo.",
   "archiveSnackRestored": "Restaurado",
   "archiveSnackDeleted": "Eliminado permanentemente",
-  "archiveSnackDeletedMany": "{count} categorías eliminadas permanentemente",
+  "archiveSnackDeletedMany": "{count, plural, =1{{count} categoría eliminada} other{{count} categorías eliminadas}} permanentemente",
   "@archiveSnackDeletedMany": {
     "placeholders": {
       "count": {
@@ -4545,7 +4635,7 @@
   },
   "archiveDateToday": "hoy",
   "archiveDateYesterday": "ayer",
-  "archiveDateDaysAgo": "hace {count} días",
+  "archiveDateDaysAgo": "hace {count, plural, =1{{count} día} other{{count} días}}",
   "@archiveDateDaysAgo": {
     "placeholders": {
       "count": {
@@ -4584,7 +4674,7 @@
   "exportFieldCategory": "Categoría",
   "exportIncludeArchived": "Incluir categorías archivadas",
   "exportRangeCustom": "Personalizado",
-  "exportPreviewWillExport": "Se exportarán {count} entradas",
+  "exportPreviewWillExport": "{count, plural, =1{Se exportará {count} entrada} other{Se exportarán {count} entradas}}",
   "@exportPreviewWillExport": {
     "placeholders": {
       "count": {
@@ -4758,7 +4848,7 @@
       }
     }
   },
-  "templatesMetaMarkerCount": "{count} marcadores",
+  "templatesMetaMarkerCount": "{count, plural, =1{{count} marcador} other{{count} marcadores}}",
   "@templatesMetaMarkerCount": {
     "placeholders": {
       "count": {
@@ -4774,7 +4864,7 @@
       }
     }
   },
-  "templatesMetaHours": "{hours} horas",
+  "templatesMetaHours": "{hours, plural, =1{{hours} hora} other{{hours} horas}}",
   "@templatesMetaHours": {
     "placeholders": {
       "hours": {
@@ -4782,7 +4872,7 @@
       }
     }
   },
-  "templatesMetaWeeks": "{weeks} semanas",
+  "templatesMetaWeeks": "{weeks, plural, =1{{weeks} semana} other{{weeks} semanas}}",
   "@templatesMetaWeeks": {
     "placeholders": {
       "weeks": {
@@ -4790,7 +4880,7 @@
       }
     }
   },
-  "templatesMetaDaysPerWeek": "{days} días / semana",
+  "templatesMetaDaysPerWeek": "{days, plural, =1{{days} día} other{{days} días}} / semana",
   "@templatesMetaDaysPerWeek": {
     "placeholders": {
       "days": {
@@ -4902,7 +4992,7 @@
   "financeGoalsEmptyTitle": "Aún no agregaste metas.",
   "financeGoalsEmptyBody": "Define una meta de ahorro; registraremos tu progreso y el plazo estimado para alcanzarla.",
   "financeGoalsAddButton": "Agregar meta",
-  "financeGoalsActiveAverage": "{count} metas activas · promedio",
+  "financeGoalsActiveAverage": "{count, plural, =1{{count} meta activa} other{{count} metas activas}} · promedio",
   "@financeGoalsActiveAverage": {
     "placeholders": {
       "count": {
@@ -4911,7 +5001,7 @@
     }
   },
   "financeGoalsEtaCompleted": "completada",
-  "financeGoalsEtaMonths": "~{months} meses · {amount}/mes",
+  "financeGoalsEtaMonths": "~{months, plural, =1{{months} mes} other{{months} meses}} · {amount}/mes",
   "@financeGoalsEtaMonths": {
     "placeholders": {
       "months": {
@@ -4932,7 +5022,7 @@
   "financeSubsEmptyTitle": "Aún no agregaste suscripciones.",
   "financeSubsEmptyBody": "Agrega tus suscripciones activas y consulta su costo mensual total en un lugar.",
   "financeSubsAddSubscriptionButton": "Agregar suscripción",
-  "financeSubsActiveCount": "{count} suscripciones activas",
+  "financeSubsActiveCount": "{count, plural, =1{{count} suscripción activa} other{{count} suscripciones activas}}",
   "@financeSubsActiveCount": {
     "placeholders": {
       "count": {
@@ -4967,7 +5057,7 @@
   "aiJournalStatusApplying": "Aplicando…",
   "aiJournalStatusCancelled": "Cancelado.",
   "aiJournalNothingApplied": "No se pudo guardar nada: tu texto sigue aquí. Inténtalo de nuevo o regístralo manualmente.",
-  "aiJournalStatusApplied": "Se aplicaron {count} acciones",
+  "aiJournalStatusApplied": "{count, plural, =1{Se aplicó {count} acción} other{Se aplicaron {count} acciones}}",
   "@aiJournalStatusApplied": {
     "placeholders": {
       "count": {
@@ -5178,7 +5268,7 @@
   "brainCyclePhaseOvulation": "Ovulación",
   "brainCyclePhaseLuteal": "Lútea",
   "onboardingRecoAddFailed": "No se pudo agregar. Inténtalo de nuevo.",
-  "onboardingRecoAddedWithProgram": "✓ Se agregaron {count} rutinas y 1 programa",
+  "onboardingRecoAddedWithProgram": "✓ {count, plural, =1{Se agregaron {count} rutina} other{Se agregaron {count} rutinas}} y 1 programa",
   "@onboardingRecoAddedWithProgram": {
     "placeholders": {
       "count": {
@@ -5186,7 +5276,7 @@
       }
     }
   },
-  "onboardingRecoAddedRoutinesOnly": "✓ Se agregaron {count} rutinas",
+  "onboardingRecoAddedRoutinesOnly": "✓ {count, plural, =1{Se agregó {count} rutina} other{Se agregaron {count} rutinas}}",
   "@onboardingRecoAddedRoutinesOnly": {
     "placeholders": {
       "count": {
@@ -5523,7 +5613,7 @@
     }
   },
   "legalPrivacyTitle": "Política de privacidad",
-  "legalPrivacyUpdatedDate": "20 de octubre de 2026",
+  "legalPrivacyUpdatedDate": "30 de diciembre de 2026",
   "legalPrivacyContact": "Solicitudes de eliminación, portabilidad u oposición: support@yulalab.com; se responden en un plazo de 30 días conforme a GDPR/KVKK.",
   "legalPrivacyS1Heading": "1. Datos que recopilamos",
   "legalPrivacyS1P1": "LifeOS procesa tus datos de salud, finanzas, educación y vida principalmente en tu dispositivo. Si creas una cuenta, tu correo y el registro de autenticación se guardan en Supabase. La app usa un identificador aleatorio del dispositivo para distinguir instalaciones y conflictos de sincronización.",
@@ -5554,7 +5644,7 @@
   "legalPrivacyS5P5": "• Oponerte al procesamiento",
   "legalPrivacyS5P6": "• Transferir tus datos a otro servicio (exportación JSON)",
   "legalPrivacyS6Heading": "6. Privacidad de menores",
-  "legalPrivacyS6P1": "LifeOS no está destinado a menores de 13 años. Se recomienda consentimiento parental para su uso entre los 13 y los 18 años.",
+  "legalPrivacyS6P1": "LifeOS es solo para personas adultas. Debes tener 18 años o más para usarlo.",
   "legalPrivacyS7Heading": "7. Cambios",
   "legalPrivacyS7P1": "Cuando esta política cambie, enviaremos una notificación en la app. Si los cambios son importantes, volveremos a solicitar tu consentimiento.",
   "legalTermsTitle": "Términos del servicio",
@@ -5723,7 +5813,7 @@
     }
   },
   "importPreviewButton": "Vista previa",
-  "importPreviewCounts": "{read} filas leídas · {errors} errores",
+  "importPreviewCounts": "{read, plural, =1{{read} fila leída} other{{read} filas leídas}} · {errors, plural, =1{{errors} error} other{{errors} errores}}",
   "@importPreviewCounts": {
     "placeholders": {
       "read": {
@@ -5791,7 +5881,7 @@
   "importDecisionNoTarget": "Sin destino",
   "importApplyCta": "Importar",
   "importResultTitle": "Importación completada",
-  "importResultSummary": "{written} escritas · {duplicates} duplicadas omitidas · {noTarget} filas sin destino omitidas",
+  "importResultSummary": "{written, plural, =1{{written} escrita} other{{written} escritas}} · {duplicates, plural, =1{{duplicates} duplicada omitida} other{{duplicates} duplicadas omitidas}} · {noTarget, plural, =1{{noTarget} fila sin destino omitida} other{{noTarget} filas sin destino omitidas}}",
   "@importResultSummary": {
     "placeholders": {
       "written": {
@@ -6076,7 +6166,7 @@
   "mcpCategoriesLabel": "Categorías",
   "mcpCategoryOffHint": "Desactivada en la memoria del mentor",
   "mcpDurationLabel": "Duración",
-  "mcpDurationDays": "{days} días",
+  "mcpDurationDays": "{days, plural, =1{{days} día} other{{days} días}}",
   "mcpCreate": "Crear conexión",
   "mcpNoCategory": "Elige al menos una categoría.",
   "mcpTokenOnceTitle": "Copia tu token ahora",
@@ -6091,7 +6181,7 @@
   "mcpRevoke": "Revocar",
   "mcpAccessLog": "Registro de acceso",
   "mcpAccessLogEmpty": "Aún no hay accesos.",
-  "mcpAccessEntry": "{tool} · {category} · {count} elementos",
+  "mcpAccessEntry": "{tool} · {category} · {count, plural, =1{{count} elemento} other{{count} elementos}}",
   "mcpUnavailable": "El servidor de conexión aún no está listo.",
   "mcpApproveTitle": "Solicitud de acceso",
   "mcpApproveWho": "{client} pide leer un resumen de tus registros. La respuesta va a {host}.",
@@ -6144,7 +6234,7 @@
   "dataPlaceSpeechService": "el servicio de reconocimiento de voz del teléfono, que puede procesar tu voz en línea",
   "dataPlaceAiProviderUnnamed": "el proveedor de la IA en línea, nombrado antes de cada envío",
   "mcpConsentNeeded": "El acceso de IA externa está desactivado, así que no se envió nada. Actívalo primero en Permisos.",
-  "aiShareHistoryNote": "También se envían como contexto los últimos {count} mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda en su servidor.",
+  "aiShareHistoryNote": "{count, plural, =1{También se envía como contexto el último mensaje de este chat (tu pregunta o la respuesta de la IA). LifeOS no lo guarda} other{También se envían como contexto los últimos {count} mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda}} en su servidor.",
   "aiAnswerConversationOnly": "Basado solo en este chat. Tus registros guardados no se compartieron.",
   "brainChatNew": "Nuevo chat",
   "brainChatDeviceOnly": "Este chat solo se mantiene en la memoria de este dispositivo. No se guarda ni se sincroniza.",
@@ -6220,7 +6310,7 @@
   "nehirAxisFuture": "Próximamente",
   "nehirAxisDayEnd": "Fin del día",
   "nehirAxisTimed": "Con hora",
-  "nehirTomorrowRows": "Mañana · {n} elementos",
+  "nehirTomorrowRows": "Mañana · {n, plural, =1{{n} elemento} other{{n} elementos}}",
   "@nehirTomorrowRows": {
     "placeholders": {
       "n": {
@@ -6377,13 +6467,13 @@
   "lifeStringsTasksName": "Tareas diarias",
   "lifeStringsWaterName": "Agua",
   "lifeStringsCaloriesIn": "Calorías consumidas",
-  "lifeStringsTasksValue": "{done} / {total} tareas",
+  "lifeStringsTasksValue": "{done} / {total, plural, =1{{total} tarea} other{{total} tareas}}",
   "lifeStringsRoutines": "Rutinas",
   "lifeStringsRoutinesDone": "{done} / {total} completadas",
   "lifeStringsRoutinesEmpty": "Aún no hay rutinas.",
   "lifeStringsTasksTitle": "Tareas de hoy",
   "lifeStringsDiscover": "Descubrir",
-  "lifeStringsAreaCount": "{n} áreas",
+  "lifeStringsAreaCount": "{n, plural, =1{{n} área} other{{n} áreas}}",
   "lifeStringsInsights": "Análisis",
   "lifeStringsPatternsTag": "Patrón",
   "lifeStringsInsightTag": "Análisis",
@@ -6426,7 +6516,7 @@
   "benStringsLogsEntriesSection": "Entradas",
   "yasamStringsGratitudeScreenTitle": "Diario de gratitud",
   "yasamStringsGratitudeWeekLabel": "Últimos 7 días",
-  "yasamStringsGratitudeNoteCount": "{n} notas",
+  "yasamStringsGratitudeNoteCount": "{n, plural, =1{{n} nota} other{{n} notas}}",
   "yasamStringsGratitudeYesterday": "Ayer",
   "yasamStringsGratitudeEmpty": "Aún no hay notas de gratitud.",
   "yasamStringsMeditationScreenTitle": "Meditación",
@@ -6515,8 +6605,8 @@
   "chatHintAiOff": "Escribe ahora; se procesa después",
   "chatAiOffTitle": "La IA está desactivada ahora",
   "chatAiOffBody": "Guardé lo que escribiste como nota. Cuando la IA esté activada, la convertiré en un registro y te pediré tu aprobación.",
-  "chatPending": "{n} nota(s) pendiente(s)",
-  "chatPendingReady": "La IA está activada. ¿Convierto tus {n} nota(s) pendiente(s) en registros?",
+  "chatPending": "{n, plural, =1{{n} nota pendiente} other{{n} notas pendientes}}",
+  "chatPendingReady": "La IA está activada. ¿Convierto {n, plural, =1{tu {n} nota pendiente en un registro} other{tus {n} notas pendientes en registros}}?",
   "chatProcessNow": "Procesar ahora",
   "chatAdd": "Añadir",
   "chatPhoto": "Foto",
@@ -6533,10 +6623,10 @@
   "chatVoiceStart": "Dictar",
   "chatVoiceStop": "Dejar de escuchar",
   "chatSend": "Enviar",
-  "chatCandidates": "Encontré {n} registro(s). Los guardaré cuando lo apruebes:",
+  "chatCandidates": "Encontré {n, plural, =1{{n} registro. Lo guardaré} other{{n} registros. Los guardaré}} cuando lo apruebes:",
   "chatApprove": "Aprobar",
   "chatFix": "Editar",
-  "chatApplied": "{n} registro(s) guardado(s).",
+  "chatApplied": "{n, plural, =1{{n} registro guardado} other{{n} registros guardados}}.",
   "chatNothingApplied": "No se pudo guardar nada. Tu texto sigue ahí; puedes intentarlo de nuevo.",
   "chatFixHint": "Edita el mensaje y envíalo de nuevo.",
   "chatFixKeptPending": "El cuadro tiene texto; tu nota pendiente se conservó.",
@@ -6577,7 +6667,7 @@
   "chatMedRow": "Plan de {kind}: {name} · {dose} · {freq}{timing} · inicio: hoy",
   "chatMedExists": "{name} ya está en tu plan; no se añadió de nuevo.",
   "chatHabitFreqDaily": "a diario",
-  "chatHabitFreqWeekly": "{n} días a la semana",
+  "chatHabitFreqWeekly": "{n, plural, =1{{n} día} other{{n} días}} a la semana",
   "chatHabitAddRow": "Nuevo hábito: {name} · {freq}",
   "chatHabitExists": "El hábito {name} ya existe; no se añadió de nuevo.",
   "chatHabitDoneRow": "Hábito cumplido: {name}",
@@ -7141,7 +7231,7 @@
   "settingsDeleteUnconfirmedSnack": "No se pudo confirmar la eliminación. Tus datos en este teléfono se quedan: no se borra nada hasta que nuestro servidor confirme la eliminación, y la app vuelve a preguntarlo la próxima vez que se abra, mientras sigas con la sesión iniciada en esta cuenta. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.",
   "ageGateEraseGuestData": "Borrar mis datos de este teléfono",
   "guestEraseDialogTitle": "Borrar datos de este teléfono",
-  "guestEraseDialogIntro": "No iniciaste sesión, así que no hay ninguna cuenta que eliminar. Tus registros solo están en este teléfono. Si los borras:",
+  "guestEraseDialogIntro": "No iniciaste sesión. Si tienes una cuenta, se conserva. Para eliminarla, primero inicia sesión. Tus registros solo están en este teléfono. Si los borras:",
   "guestEraseDialogBulletRecords": "• Se borran tus registros de la app en este teléfono y también las claves que ingresaste tú para servicios de datos externos.",
   "guestEraseDialogBulletBackups": "• También pueden borrarse las copias de seguridad propias de la app en este teléfono.",
   "guestEraseButton": "Borrar",
@@ -7560,6 +7650,21 @@
   "srcImportNothingUndone": "No había nada que quitar.",
   "srcImportUndoOpen": "Aún sin quitar: {count}. Intenta deshacer de nuevo.",
   "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}},
+  "srcStatementName": "Extracto bancario o de tarjeta",
+  "srcStatementAccount": "Nombre de la cuenta",
+  "srcStatementAccountHint": "Usa siempre el mismo nombre para esta cuenta, así sus movimientos se reconocen en todos los archivos.",
+  "srcStatementSignMinus": "El dinero que sale lleva un menos",
+  "srcStatementSignPlus": "El dinero que sale lleva un más o ningún signo",
+  "srcStatementDayFirst": "Primero el día",
+  "srcStatementMonthFirst": "Primero el mes",
+  "srcStatementDecimal": "¿Cómo escribe este archivo los decimales?",
+  "srcStatementTotals": "Entradas: {income} · Salidas: {expense}",
+  "@srcStatementTotals": {"placeholders": {"income": {"type": "String"}, "expense": {"type": "String"}}},
+  "srcStatementCheck": "Revisa los importes y los signos antes de decir que sí.",
+  "srcStatementMaybe": "Puede que estos ya estén en tus registros. El guardado se queda; elige «Conservar ambos» solo si es otro movimiento.",
+  "srcImportReasonCurrency": "en otra moneda que la de tu perfil financiero",
+  "srcImportReasonTransfer": "un traspaso entre tus propias cuentas",
+  "srcMonarchNote": "Los traspasos entre tus propias cuentas se dejan fuera cuando llevan los nombres de categoría en inglés de Monarch.",
   "affordTitle": "¿Me lo puedo permitir?",
   "affordIntro": "Tus propios registros de dinero de los últimos tres meses completos, junto al precio que escribas. No es asesoría financiera; tú decides.",
   "affordPriceLabel": "Precio",

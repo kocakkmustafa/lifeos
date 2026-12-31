@@ -9,7 +9,9 @@ import 'package:lifeos/core/crypto/mcp_code_grant.dart';
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
 import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
@@ -283,8 +285,10 @@ class McpConnectService {
   final Random? random;
 
   /// One answer per request ([McpAuthorizeRequest.key]): a second tap or a
-  /// retry after a lost answer gets the first one, and no second grant.
-  final OneAnswerPerKey<McpApproval> _answers = OneAnswerPerKey();
+  /// retry after a lost answer gets the first one, and no second grant. Held
+  /// only for [_answersOf]: an erase of the device's data forgets them all.
+  OneAnswerPerKey<McpApproval> _answers = OneAnswerPerKey();
+  PrivateDataLifetime _answersOf = PrivateDataLifetime();
 
   /// Who asks, for the approval screen, or null when the server does not know
   /// the client with this return address. Without a consent nothing is asked.
@@ -303,7 +307,9 @@ class McpConnectService {
   /// The person approved [request] for [categories] and [periodDays] of data.
   /// The summary is made and sealed here, the server gets the digest of a new
   /// code and the key sealed with it; the client gets the code in the answer.
-  /// What the server did not take leaves nothing here.
+  /// What the server did not take leaves nothing here. When the data of the
+  /// device is erased meanwhile, the approval ends with
+  /// [BackupOperationCancelled] and leaves nothing here either.
   Future<McpApproval> approve({
     required McpAuthorizeRequest request,
     required String clientName,
@@ -323,6 +329,12 @@ class McpConnectService {
     if (expectedOwner != null && owner != expectedOwner) {
       throw const McpNotOwner();
     }
+    if (!_answersOf.isCurrent) {
+      final lifetime = PrivateDataLifetime()..checkCurrent();
+      _answers = OneAnswerPerKey();
+      _answersOf = lifetime;
+    }
+    final lifetime = _answersOf;
     return _answers.answer(
       '$owner\n${request.key}',
       () => _approve(
@@ -332,6 +344,7 @@ class McpConnectService {
         periodDays: periodDays,
         enabledSensitive: enabledSensitive,
         snapshot: snapshot,
+        lifetime: lifetime,
       ),
     );
   }
@@ -343,6 +356,7 @@ class McpConnectService {
     required int periodDays,
     required Set<String> enabledSensitive,
     required McpSnapshotSource snapshot,
+    required PrivateDataLifetime lifetime,
   }) async {
     // [approve] asked the consent and the account just before.
     final owner = accountId();
@@ -371,33 +385,32 @@ class McpConnectService {
       key: secret.key,
       tokenId: secret.tokenId,
     );
+    final wrappedKey = await McpCodeGrant.wrapKey(
+      code: code,
+      tokenId: secret.tokenId,
+      key: secret.key,
+    );
+    lifetime.checkCurrent();
     await remote.authorize(
       request: request,
       record: record,
       codeSha256: McpCodeGrant.codeSha256Hex(code),
       keySha256: McpEnvelope.keySha256Hex(secret.key),
-      wrappedKey: await McpCodeGrant.wrapKey(
-        code: code,
-        tokenId: secret.tokenId,
-        key: secret.key,
-      ),
+      wrappedKey: wrappedKey,
       envelope: envelope,
     );
     try {
-      await vault.write(secret.tokenId, secret.key);
-      await _append(record);
+      await _keep(record, secret.key, lifetime);
     } catch (_) {
       // Not kept here means not listed and not revocable here: the server
-      // ends it at once, and the client never gets the code.
-      try {
-        await vault.delete(secret.tokenId);
-      } catch (_) {
-        // Ended on the server below all the same.
-      }
-      try {
-        await remote.revoke(secret.tokenId);
-      } catch (_) {
-        // The unused code ends by itself within minutes.
+      // ends it at once, and the client never gets the code. Asked with the
+      // session of the account that made it, and no other.
+      if (accountId() == owner) {
+        try {
+          await remote.revoke(secret.tokenId);
+        } catch (_) {
+          // The unused code ends by itself within minutes.
+        }
       }
       rethrow;
     }
@@ -410,6 +423,37 @@ class McpConnectService {
       throw const McpConsentRequired();
     }
     return McpApproval(request.answer({'code': code}), record: record);
+  }
+
+  /// Keeps the key and the record of a new connection, both or none. An erase
+  /// of the device's data that begins meanwhile waits until they are taken
+  /// back; after one nothing is written.
+  Future<void> _keep(
+    McpTokenRecord record,
+    List<int> key,
+    PrivateDataLifetime lifetime,
+  ) async {
+    lifetime.checkCurrent();
+    final operation = BackupLifecycle.begin();
+    try {
+      await vault.write(record.tokenId, key);
+      await _append(record);
+      lifetime.checkCurrent();
+    } catch (_) {
+      try {
+        await vault.delete(record.tokenId);
+      } catch (_) {
+        // The server ends the connection all the same.
+      }
+      try {
+        await _remove(record.tokenId);
+      } catch (_) {
+        // The same.
+      }
+      rethrow;
+    } finally {
+      operation.close();
+    }
   }
 
   /// Ends [tokenId] here at once and asks the server only while [owner] is
@@ -491,20 +535,24 @@ class McpConnectService {
     required McpSnapshotSource snapshot,
   }) async {
     if (!consentGranted() || !remote.available || !isAdult()) return;
+    final lifetime = PrivateDataLifetime();
     final now = _clock();
     for (final r in await list()) {
       if (!r.isActive(now)) continue;
       final key = await vault.read(r.tokenId);
       if (key == null) continue;
       final scope = r.effectiveCategories(enabledSensitive);
+      final envelope = await McpEnvelope.seal(
+        snapshot: await snapshot(scope, r.periodDays),
+        key: key,
+        tokenId: r.tokenId,
+      );
+      // Erased since: what was read before it does not go.
+      if (!lifetime.isCurrent) return;
       await remote.refresh(
         tokenId: r.tokenId,
         categories: scope,
-        envelope: await McpEnvelope.seal(
-          snapshot: await snapshot(scope, r.periodDays),
-          key: key,
-          tokenId: r.tokenId,
-        ),
+        envelope: envelope,
       );
     }
   }
@@ -577,25 +625,33 @@ class McpConnectService {
   static McpTokenRecord _settled(McpTokenRecord r) =>
       r.revokePending ? r.revoked(r.revokedAt!) : r;
 
-  /// One change of one record, read fresh and written in turn with the
-  /// others of this service.
+  /// One change of one record.
   Future<void> _edit(
     String tokenId,
     McpTokenRecord Function(McpTokenRecord) change,
-  ) {
-    final next = _writes.then((_) async {
-      await store.saveAll([
-        for (final r in await store.list())
-          r.tokenId == tokenId ? change(r) : r,
-      ]);
-    });
-    _writes = next.then<void>((_) {}, onError: (Object _) {});
-    return next;
-  }
+  ) => _write(
+    (records) => [
+      for (final r in records) r.tokenId == tokenId ? change(r) : r,
+    ],
+  );
 
-  Future<void> _append(McpTokenRecord record) {
+  Future<void> _append(McpTokenRecord record) =>
+      _write((records) => [...records, record]);
+
+  Future<void> _remove(String tokenId) => _write(
+    (records) => [
+      for (final r in records)
+        if (r.tokenId != tokenId) r,
+    ],
+  );
+
+  /// One change of the list, read fresh and written in turn with the others
+  /// of this service.
+  Future<void> _write(
+    List<McpTokenRecord> Function(List<McpTokenRecord>) change,
+  ) {
     final next = _writes.then(
-      (_) async => store.saveAll([...await store.list(), record]),
+      (_) async => store.saveAll(change(await store.list())),
     );
     _writes = next.then<void>((_) {}, onError: (Object _) {});
     return next;

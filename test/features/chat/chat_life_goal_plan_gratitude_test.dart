@@ -3,7 +3,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/features/chat/chat_life_providers.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
@@ -120,8 +123,16 @@ QuarterlyPlan _activePlan({List<QuarterlyGoal> goals = const []}) {
   );
 }
 
+class _MovingClock implements Clock {
+  _MovingClock(this.at);
+  DateTime at;
+  @override
+  DateTime now() => at;
+}
+
 Future<_Env> _pump(
   WidgetTester tester, {
+  Clock? clock,
   String lang = 'tr',
   QuarterlyPlan? plan,
   List<String>? gratToday,
@@ -139,6 +150,7 @@ Future<_Env> _pump(
   final container = ProviderContainer(
     overrides: [
       aiAvailableProvider.overrideWith((ref) async => false),
+      if (clock != null) clockProvider.overrideWithValue(clock),
       chatPendingStoreProvider.overrideWithValue(mem.store),
       medsManagementRepoProvider.overrideWithValue(meds),
       habitRepositoryProvider.overrideWithValue(habits),
@@ -492,6 +504,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(e.grat.days[_today], ['ilk', 'ailem sağlıklı', '']);
       expect(e.grat.writes, 1);
+    });
+
+    testWidgets('şükran: kart yazacağı günü gösterir; gece yarısı geçse de '
+        'o güne yazar', (tester) async {
+      final clock = _MovingClock(DateTime(2025, 3, 14, 23, 58));
+      final e = await _pump(tester, clock: clock);
+      await _send(tester, 'şükran: ailem');
+      final shown = DateFormat.yMMMEd('tr').format(DateTime(2025, 3, 14));
+      expect(find.text(shown), findsOneWidget);
+      clock.at = DateTime(2025, 3, 15, 0, 2);
+      tester.element(find.byType(ChatPage)).markNeedsBuild();
+      await tester.pumpAndSettle();
+      expect(find.text(shown), findsOneWidget);
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.grat.days.keys, ['2025-03-14']);
+      expect(e.grat.days['2025-03-14'], ['ailem', '', '']);
     });
 
     testWidgets('şükran: 3 satır dolu → yazmaz, sorar/uyarır', (tester) async {
