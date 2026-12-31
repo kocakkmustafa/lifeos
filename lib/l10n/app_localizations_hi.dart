@@ -18434,6 +18434,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyTasksDone => 'आज पूरे हुए';
 
   @override
+  String get storyTasksLater => 'बाद में';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri सहेज सकता है';
 
   @override

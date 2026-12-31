@@ -9369,6 +9369,8 @@
   "@storyTasksOpen": {"description": "Today screen: heading of tasks told in the chat that are still open."},
   "storyTasksDone": "Done today",
   "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."},
+  "storyTasksLater": "Later",
+  "@storyTasksLater": {"description": "Today screen: small heading of tasks told in the chat that are due on a later day; each one stands below it with its day."},
   "assistantSaveSettingTitle": "Siri can save",
   "@assistantSaveSettingTitle": {"description": "Settings, privacy: switch title, whether Siri may hand over words to save."},
   "assistantSaveSettingSub": "Words you say to Siri go into the chat box. Nothing is saved without your yes.",

@@ -7194,6 +7194,7 @@
   "storyHistoryValueOther": "Bir ayrıntı daha kayıtlı",
   "storyTasksOpen": "Yapılacak",
   "storyTasksDone": "Bugün yapılanlar",
+  "storyTasksLater": "Sonraki günler",
   "assistantSaveSettingTitle": "Siri kaydedebilir",
   "assistantSaveSettingSub": "Siri'ye söylediklerin sohbet kutusuna gelir. Senin onayın olmadan hiçbir şey kaydedilmez.",
   "assistantMemorySettingTitle": "Siri hafızana sorabilir",

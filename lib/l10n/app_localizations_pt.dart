@@ -18548,6 +18548,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyTasksDone => 'Feito hoje';
 
   @override
+  String get storyTasksLater => 'Depois';
+
+  @override
   String get assistantSaveSettingTitle => 'A Siri pode salvar';
 
   @override
@@ -39777,6 +39780,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyTasksDone => 'Feito hoje';
+
+  @override
+  String get storyTasksLater => 'Depois';
 
   @override
   String get assistantSaveSettingTitle => 'A Siri pode salvar';

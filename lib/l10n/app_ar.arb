@@ -7326,6 +7326,7 @@
   "storyHistoryValueOther": "تم حفظ تفصيل آخر",
   "storyTasksOpen": "للإنجاز",
   "storyTasksDone": "أُنجز اليوم",
+  "storyTasksLater": "لاحقًا",
   "assistantSaveSettingTitle": "يمكن لـ Siri الحفظ",
   "assistantSaveSettingSub": "ما تقوله لـ Siri يذهب إلى مربع المحادثة. لا يُحفظ شيء دون موافقتك.",
   "assistantMemorySettingTitle": "يمكن لـ Siri سؤال ذاكرتك",

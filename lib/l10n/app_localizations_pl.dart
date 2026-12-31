@@ -18779,6 +18779,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyTasksDone => 'Zrobione dziś';
 
   @override
+  String get storyTasksLater => 'Później';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri może zapisywać';
 
   @override

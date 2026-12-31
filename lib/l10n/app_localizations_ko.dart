@@ -17892,6 +17892,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyTasksDone => '오늘 한 일';
 
   @override
+  String get storyTasksLater => '나중에';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri로 저장';
 
   @override

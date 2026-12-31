@@ -7326,6 +7326,7 @@
   "storyHistoryValueOther": "Há mais um detalhe salvo",
   "storyTasksOpen": "A fazer",
   "storyTasksDone": "Feito hoje",
+  "storyTasksLater": "Depois",
   "assistantSaveSettingTitle": "A Siri pode salvar",
   "assistantSaveSettingSub": "O que você diz à Siri vai para a caixa do chat. Nada é salvo sem o seu sim.",
   "assistantMemorySettingTitle": "A Siri pode consultar sua memória",

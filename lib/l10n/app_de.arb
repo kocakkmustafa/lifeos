@@ -7326,6 +7326,7 @@
   "storyHistoryValueOther": "Ein weiteres Detail ist gespeichert",
   "storyTasksOpen": "Zu erledigen",
   "storyTasksDone": "Heute erledigt",
+  "storyTasksLater": "Später",
   "assistantSaveSettingTitle": "Siri darf speichern",
   "assistantSaveSettingSub": "Was du Siri sagst, landet im Chatfeld. Ohne dein Ja wird nichts gespeichert.",
   "assistantMemorySettingTitle": "Siri darf dein Gedächtnis fragen",

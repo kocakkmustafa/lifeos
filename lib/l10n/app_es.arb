@@ -7326,6 +7326,7 @@
   "storyHistoryValueOther": "Hay un dato más guardado",
   "storyTasksOpen": "Por hacer",
   "storyTasksDone": "Hecho hoy",
+  "storyTasksLater": "Más adelante",
   "assistantSaveSettingTitle": "Siri puede guardar",
   "assistantSaveSettingSub": "Lo que le dices a Siri va al cuadro del chat. Nada se guarda sin tu sí.",
   "assistantMemorySettingTitle": "Siri puede consultar tu memoria",

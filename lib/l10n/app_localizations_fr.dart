@@ -18630,6 +18630,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyTasksDone => 'Fait aujourd’hui';
 
   @override
+  String get storyTasksLater => 'Plus tard';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri peut enregistrer';
 
   @override

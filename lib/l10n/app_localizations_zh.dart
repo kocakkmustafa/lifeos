@@ -17632,6 +17632,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyTasksDone => '今天完成';
 
   @override
+  String get storyTasksLater => '以后';
+
+  @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
 
   @override
@@ -37802,6 +37805,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get storyTasksLater => '以后';
 
   @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
