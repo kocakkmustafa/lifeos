@@ -105,6 +105,7 @@ Future<void> askRecordSearch(
   var number = 0;
   for (final (question, expected) in recordSearchQuestions[language]!) {
     number++;
+    debugPrint('trial: question $number: $question');
     await ask(question);
     if (expected.isEmpty) {
       await until(

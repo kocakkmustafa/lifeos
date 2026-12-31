@@ -12,7 +12,9 @@ Invented data only.
 import pathlib
 import subprocess
 import sys
+import time
 
+import ios_device_trial
 from ios_device_trial import Failed, Trial, simctl
 
 SWITCH = pathlib.Path("lib/core/search/search_switch.dart")
@@ -21,6 +23,9 @@ ON = "const bool kRecordSearch = true;"
 ENTRY = "integration_test/record_search_trial_test.dart"
 APP = "build/ios/iphonesimulator/Runner.app"
 LANGUAGES = {"tr": "tr_TR", "en": "en_US"}
+# One start asks every question of a language and opens a record: minutes on a
+# runner, more than the few seconds of one step of device_trial_test.dart.
+ios_device_trial.STEP_TIMEOUT = 600
 
 
 def build():
@@ -50,6 +55,7 @@ def main():
     simctl("ui", udid, "appearance", "light")
     # Every language runs, so one run shows every fault.
     for language, locale in LANGUAGES.items():
+        started = time.monotonic()
         try:
             trial.fresh_install()
             trial.step(
@@ -62,6 +68,13 @@ def main():
             )
         except (Failed, subprocess.CalledProcessError) as error:
             failures.append(str(error))
+        # How far it came and how long it took, also when it gave no result.
+        log = out / f"search-{language}.log"
+        if log.exists():
+            for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+                if "trial: " in line:
+                    print(line)
+        print(f"{language}: {time.monotonic() - started:.0f} s")
     for line in failures:
         print(f"::error::record search: {line}")
     return 1 if failures else 0
