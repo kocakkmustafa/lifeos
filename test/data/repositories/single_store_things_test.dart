@@ -483,11 +483,15 @@ void main() {
       test('what is somebody else\'s, or not there, is refused and changes '
           'nothing', () async {
         await moved(_b);
-        // Of the guest only the old row stands.
-        final before = await everything();
         final r = repo();
+        signIn(_b);
+        await r.upsertAsset(id: 't-new', name: 'their new', kind: 'other');
+        await r.upsertReminder(id: 'r-new', assetId: 't-new', title: 'new');
+        signIn(_a);
+        // Of the guest only the old row stands, of these two only records.
+        final before = await everything();
         Matcher refused() => throwsA(isA<NotOwnedRecord>());
-        for (final id in ['t-b', 't-g']) {
+        for (final id in ['t-b', 't-g', 't-new']) {
           await expectLater(
             r.upsertAsset(id: id, name: 'x', kind: 'other'),
             refused(),
@@ -509,10 +513,13 @@ void main() {
           );
         }
         // An id that the other owner's child has.
-        await expectLater(
-          r.upsertReminder(id: 'r-b', assetId: _uuid, title: 'x'),
-          refused(),
-        );
+        for (final id in ['r-b', 'r-new']) {
+          await expectLater(
+            r.upsertReminder(id: id, assetId: _uuid, title: 'x'),
+            refused(),
+            reason: id,
+          );
+        }
         await r.softDeleteReminder('r-b');
         expect(await r.softDeleteRecord('s-b'), isNull);
         await r.setRecordFinanceTx('s-b', 'x');
@@ -945,6 +952,8 @@ void main() {
 
     test('the undo data of the records goes with them', () async {
       final id = await asGuest();
+      // One whose record has an id of its own.
+      await repo().upsertAsset(id: 'asset:story:9', name: 'pan', kind: 'other');
       await use(_a);
       final emptied = await DriftWriteJournalStore(db).eraseTracesOf(
         {_guest},
@@ -954,7 +963,7 @@ void main() {
           () => const [],
         ).rowsOf('user-a', rows),
       );
-      expect(emptied, 3);
+      expect(emptied, 4);
       expect((await repo().getAsset(id))!.name, 'kettle');
     });
 
