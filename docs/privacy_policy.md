@@ -289,8 +289,6 @@ Uygulama yerel olarak çalışır ve veriler cihaz üzerinde saklanır. Ancak, i
 
 LifeOS yalnızca yetişkinler içindir. Kullanmak için 18 yaşında veya daha büyük olmalısın.
 
-18 yaşın altında bir kişinin verilerine erişimimiz varsa veriler derhal silinecektir. Lütfen support@yulalab.com ile iletişim kurun.
-
 ## 11. Gizlilik Politikası'nın Güncellenmesi
 
 Bu Gizlilik Politikası, mevzuata uyum ve uygulamada yapılan değişikliklere göre güncellenebilir.

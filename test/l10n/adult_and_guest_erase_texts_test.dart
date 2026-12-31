@@ -119,11 +119,9 @@ void main() {
       final section = page.substring(from, until < 0 ? page.length : until);
       final body = section.substring(section.indexOf('\n', 1));
 
-      expect(body, contains(_text('tr', 'legalPrivacyS6P1')), reason: path);
-      expect(RegExp(r'\d+').allMatches(body).map((m) => m[0]).toSet(), {
-        '18',
-      }, reason: path);
-      expect(body, isNot(matches(RegExp('ebeveyn|veli|vasi|vain'))));
+      // The sentence the app shows and nothing else: the section adds no
+      // promise of its own.
+      expect(body.trim(), _text('tr', 'legalPrivacyS6P1'), reason: path);
     }
   });
 }
