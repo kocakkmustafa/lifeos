@@ -13,6 +13,11 @@ on:
       - "integration_test/device_trial_test.dart"
       - "integration_test/helpers/pump_app.dart"
       - "integration_test/ios_device_trial.py"
+      - "integration_test/record_search_trial_test.dart"
+      - "integration_test/ios_record_search_trial.py"
+      - "integration_test/helpers/record_search_*"
+      - "lib/core/search/**"
+      - "lib/features/search/**"
       - "pubspec.lock"
       - "lib/main.dart"
       - "lib/app/shell/**"
@@ -112,6 +117,12 @@ jobs:
         run: |
           python3 integration_test/ios_device_trial.py "$SIMULATOR_UDID" \
             build/ios/iphonesimulator/Runner.app build/trial
+
+      - name: Record search on the simulator
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
+        run: python3 integration_test/ios_record_search_trial.py "$SIMULATOR_UDID" build/trial
 
       - name: Keep the pictures and logs
         if: ${{ !cancelled() }}
