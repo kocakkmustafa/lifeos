@@ -221,7 +221,7 @@ class LegacyHoldEraser {
       try {
         return await _write(h, LegacyCopyPlan.holdOf(v).payload);
       } on LegacyCodecRefused {
-        return _delete(h);
+        return; // no answer the copy could hold
       }
     }
     switch (how) {

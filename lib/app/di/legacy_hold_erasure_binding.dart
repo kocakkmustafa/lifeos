@@ -57,7 +57,7 @@ final class LegacyLiveValues {
     final key = rest.join('/');
     switch (store) {
       case 'hive':
-        final box = _openBox(name);
+        final box = _boxNow(name);
         if (box == null) return null;
         return (value: HiveBoxCopySource(box).valueOf(sourceRef));
       case 'drift':
@@ -85,7 +85,7 @@ final class LegacyLiveValues {
 
   /// The box when it is open with plain values; a closed one, or one of typed
   /// objects (the day summaries, which are computed), gives no answer.
-  static Box<dynamic>? _openBox(String name) {
+  static Box<dynamic>? _boxNow(String name) {
     if (!Hive.isBoxOpen(name)) return null;
     final tries = <Box<dynamic> Function()>[
       () => Hive.box<dynamic>(name),
