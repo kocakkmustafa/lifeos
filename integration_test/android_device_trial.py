@@ -62,6 +62,7 @@ def step(phase, out):
             if shot:
                 time.sleep(2)
                 screenshot(out / f"{shot}.png")
+                print(f"     picture {shot}", flush=True)
                 as_app(f"rm {DOCUMENTS}/trial_shot")
             result = read("trial_result")
             if result == "PASS":
@@ -78,6 +79,10 @@ def step(phase, out):
     finally:
         log = adb("logcat", "-d", "-s", "flutter:*", "AndroidRuntime:E", check=False)
         (out / f"{phase}.log").write_text(log)
+        if read("trial_result") != "PASS":
+            # The job's own log must say why; the data is invented.
+            print(f"--- end of the app log, {phase} ---")
+            print("\n".join(log.splitlines()[-150:]))
         adb("shell", "am", "force-stop", PACKAGE)
 
 

@@ -68,9 +68,16 @@ void main() {
           fail('unknown phase $phase');
       }
       await result.writeAsString('PASS', flush: true);
-    } catch (error) {
+    } catch (error, stack) {
+      // Said first: the picture itself can fail.
+      final where = '$stack'
+          .split('\n')
+          .where((line) => line.contains('device_trial'))
+          .join('\n');
+      final report = 'FAIL: $error\n$where';
+      debugPrint(report);
       await trial.picture('failed-$phase');
-      await result.writeAsString('FAIL: $error', flush: true);
+      await result.writeAsString(report, flush: true);
       rethrow;
     }
   });
@@ -205,6 +212,10 @@ class _Trial {
       () => _there(find.byKey(const ValueKey('mood-list-open'))),
     );
     await tapWhenThere(const ValueKey('mood-list-open'));
+    await until(
+      'the list of moods is open',
+      () => _there(find.byType(MoodListScreen)),
+    );
     final rows = find.descendant(
       of: find.byType(MoodListScreen),
       matching: find.byType(LifeRow),
@@ -253,6 +264,12 @@ class _Trial {
     await _find(finder);
     await tester.ensureVisible(finder.first);
     await pumpFor(tester, const Duration(milliseconds: 500));
+    // A screen that is still sliding in, or a closing keyboard, would take
+    // the tap: wait until the thing itself is hit.
+    await until(
+      'can be tapped: $finder',
+      () => _there(finder.first.hitTestable()),
+    );
     await tester.tap(finder.first);
     await pumpFor(tester);
   }
