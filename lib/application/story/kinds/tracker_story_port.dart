@@ -38,15 +38,19 @@ class GateTrackerStoryPort
     required this.allowsOneMore,
     StoreExecutor? Function()? executor,
     DateTime Function()? clock,
-    this.deviceId,
+    String? deviceId,
+    Future<String?> Function()? readDeviceId,
     this.afterWrite,
-  }) : _executor = executor ?? (() => TrackerEntryGateWriter.executor),
+  }) : _readDeviceId = readDeviceId ?? (() async => deviceId),
+       _executor = executor ?? (() => TrackerEntryGateWriter.executor),
        _clock = clock ?? DateTime.now;
 
-  /// The port the wiring installs: the screen's limit, and the screen's sync
-  /// after a durable local write.
+  /// The port the wiring installs: the screen's limit, the id of this device
+  /// on each row as the screen puts it, and the screen's sync after a durable
+  /// local write.
   factory GateTrackerStoryPort.product() => GateTrackerStoryPort(
     allowsOneMore: productTrackerLimit,
+    readDeviceId: HiveService.getOrCreateDeviceId,
     afterWrite: SyncService.scheduleSync,
   );
 
@@ -54,7 +58,7 @@ class GateTrackerStoryPort
   final TrackerLimit allowsOneMore;
   final StoreExecutor? Function() _executor;
   final DateTime Function() _clock;
-  final String? deviceId;
+  final Future<String?> Function() _readDeviceId;
 
   /// Called after a new applied write (the screen schedules its sync the same
   /// way); its failure never changes the answer.
@@ -99,7 +103,7 @@ class GateTrackerStoryPort
   }) => _write(
     c,
     title,
-    (id, now) => Tracker(
+    (id, now, device) => Tracker(
       id: id,
       title: title.trim(),
       icon: 'category',
@@ -109,7 +113,7 @@ class GateTrackerStoryPort
       targetValue: target,
       valueType: TrackerValueType.numeric,
       unit: unit.trim(),
-      deviceId: deviceId,
+      deviceId: device,
       createdAtEpochMs: now,
       updatedAtEpochMs: now,
     ),
@@ -124,7 +128,7 @@ class GateTrackerStoryPort
   }) => _write(
     c,
     title,
-    (id, now) => Tracker(
+    (id, now, device) => Tracker(
       id: id,
       title: title.trim(),
       icon: categoryIcon,
@@ -133,7 +137,7 @@ class GateTrackerStoryPort
       isArchived: false,
       valueType: TrackerValueType.boolean,
       unit: '',
-      deviceId: deviceId,
+      deviceId: device,
       createdAtEpochMs: now,
       updatedAtEpochMs: now,
     ),
@@ -177,7 +181,7 @@ class GateTrackerStoryPort
       List<KnownTracker> known,
     )
     change,
-  ) => _queued(c, (scope, ex, known, checkCurrent) async {
+  ) => _queued(c, (scope, ex, known, device, checkCurrent) async {
     final id = c.recordId;
     final row = HiveService.readTrackerRecordInScope('trackers', scope, id);
     if (row == null || !known.any((t) => t.id == id && !t.archived)) {
@@ -202,12 +206,17 @@ class GateTrackerStoryPort
             op: WriteOp.update,
             target: 'trackers/$scope/$id',
             // Later than the stored version, so a sync keeps the change.
-            payload:
-                TrackerEntryGateWriter.laterThanStored('trackers', scope, id, {
-                  ...next,
-                  'deviceId': deviceId,
-                  'updatedAtEpochMs': _clock().millisecondsSinceEpoch,
-                }),
+            payload: TrackerEntryGateWriter.laterThanStored(
+              'trackers',
+              scope,
+              id,
+              {
+                ...next,
+                // Unread now: the author it had stays.
+                'deviceId': device ?? row['deviceId'],
+                'updatedAtEpochMs': _clock().millisecondsSinceEpoch,
+              },
+            ),
           ),
         ],
       ),
@@ -219,8 +228,8 @@ class GateTrackerStoryPort
   Future<WriteResult> _write(
     KindWriteContext c,
     String title,
-    Tracker Function(String id, int now) build,
-  ) => _queued(c, (scope, ex, known, checkCurrent) async {
+    Tracker Function(String id, int now, String? device) build,
+  ) => _queued(c, (scope, ex, known, device, checkCurrent) async {
     final id = trackerIdOf(c.recordId);
     // Inside the queue: a tracker of the same name made meanwhile (the
     // screen, a sync) is never doubled; the item's own tracker is no other.
@@ -233,7 +242,7 @@ class GateTrackerStoryPort
       return _refused('limit');
     }
     checkCurrent();
-    final tracker = build(id, _clock().millisecondsSinceEpoch);
+    final tracker = build(id, _clock().millisecondsSinceEpoch, device);
     return GateWrites.steps(
       StepsWriteRequest(
         kind: 'tracker',
@@ -259,18 +268,25 @@ class GateTrackerStoryPort
   });
 
   /// [body] in the trackers' own queue, with the owner's scope and records
-  /// read there.
+  /// read there and the id of this device.
   Future<WriteResult> _queued(
     KindWriteContext c,
     Future<WriteResult> Function(
       String scope,
       StoreExecutor ex,
       List<KnownTracker> known,
+      String? device,
       void Function() checkCurrent,
     )
     body,
   ) async {
     if (_executor() == null) return _refused('noGate');
+    String? device;
+    try {
+      device = await _readDeviceId();
+    } on Object {
+      device = null; // a missing id never stops the write
+    }
     WriteResult? answered;
     final WriteResult r;
     try {
@@ -291,7 +307,13 @@ class GateTrackerStoryPort
             error: 'unread',
           );
         }
-        return answered = await body(scope, ex, known, lease.checkCurrent);
+        return answered = await body(
+          scope,
+          ex,
+          known,
+          device,
+          lease.checkCurrent,
+        );
       });
     } on BackupOperationCancelled {
       // A write the gate already answered stays answered (a scope change after

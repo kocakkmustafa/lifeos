@@ -50,6 +50,7 @@ import 'package:lifeos/app/di/story_brain_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
 import 'package:lifeos/app/di/study_story_binding.dart';
 import 'package:lifeos/app/di/task_story_binding.dart';
+import 'package:lifeos/app/di/tracker_story_binding.dart';
 import 'package:lifeos/app/di/person_story_binding.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart'
     show PersonStoryPorts;
@@ -126,6 +127,7 @@ class WriteGateRuntime {
     unbindHealthStoryPort();
     unbindBodyStoryPort();
     unbindVitalsStoryPort();
+    unbindTrackerStoryPorts();
     PersonStoryPorts.current = null;
     MoodEntryPorts.current = null;
     HabitCheckPorts.current = null;
@@ -223,6 +225,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindHealthStoryPort();
   unbindBodyStoryPort();
   unbindVitalsStoryPort();
+  unbindTrackerStoryPorts();
   PersonStoryPorts.current = null;
   // L2-156: the source ports of the old instance (bound again below).
   MoodEntryPorts.current = null;
@@ -305,6 +308,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     bindHealthStoryPort(); // L2-075, L2-076: workouts and meals of a story
     bindBodyStoryPort(); // L2-077: body measures of a story
     bindVitalsStoryPort(); // L2-078: pulse and pressure of a story
+    bindTrackerStoryPorts(); // L2-068, L2-069: trackers, categories, plans
     bindStoryBrain(); // L2-100: a story's water and sleep in the insights
     // L2-082: the routine kind meets the routines family.
     bindRoutineStoryPort(db);
