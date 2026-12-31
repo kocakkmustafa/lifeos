@@ -552,6 +552,41 @@ class LegacyHandover {
       (family == null ||
           (family.showsUnnamed && !OwnedRows.children.containsKey(c.table)));
 
+  /// The protected copies follow the old rows [OwnedRows.adopt] gave to
+  /// [owner]: a copy made while a row had no named owner is the account's
+  /// with the row, else every later handover of anybody would wait for it.
+  Future<void> holdsFollow(String owner) async {
+    if (!isClaimedOwnerRef(owner)) return;
+    final tables = {
+      for (final t in [...OwnedRows.roots.keys, ...OwnedRows.children.keys])
+        if (!OwnedRows.unclaimedStays.contains(t)) t,
+    };
+    final holds = LegacyHoldReader(db);
+    final waiting = {
+      for (final h in await holds.unclaimed())
+        if (h.legacyStore == 'drift' &&
+            tables.contains(legacyColumnOf(h.legacyName)))
+          h.sourceRef: h,
+    };
+    for (final table in {
+      for (final h in waiting.values) legacyColumnOf(h.legacyName),
+    }) {
+      final rows = DriftTableCopySource(db, table, legacyDriftEntry(table)!);
+      String? after;
+      while (true) {
+        final page = await rows.read(after: after, limit: 500);
+        for (final v in page.values) {
+          final hold = waiting[v.sourceRef];
+          if (hold != null && v.ownerRef == owner) {
+            await holds.claim(hold.id, owner);
+          }
+        }
+        if (page.done || page.lastKey == null) break;
+        after = page.lastKey;
+      }
+    }
+  }
+
   /// Gives [owner], the first account of the phone, what the guest wrote as
   /// records before there was one: the counterpart of [OwnedRows.adopt] for
   /// the families that show rows without a named owner. The records keep

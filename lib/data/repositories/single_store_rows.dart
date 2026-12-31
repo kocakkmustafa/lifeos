@@ -188,7 +188,7 @@ class SingleStoreRows<T extends Table, D> {
     if (day != null) query.where((r) => r.localDay.equals(day));
     if (of != null) {
       final key = OwnedRows.children[_name]!.key;
-      query.where((r) => _field(r, key).equals(of));
+      query.where((r) => _field<String>(r, key).equals(of));
     }
     return [
       for (final r in await query.get())
@@ -197,13 +197,13 @@ class SingleStoreRows<T extends Table, D> {
   }
 
   /// The place in the record that carries the table's [column].
-  Expression<Object> _field($RecordsTable r, String column) {
+  Expression<T> _field<T extends Object>($RecordsTable r, String column) {
     final target = _entry.carries.entries
         .firstWhere((c) => legacyColumnOf(c.key) == column)
         .value;
     return target == 'localDay'
-        ? r.localDay
-        : CustomExpression<Object>("json_extract(payload, '\$.$target')");
+        ? r.localDay as Expression<T>
+        : CustomExpression<T>("json_extract(payload, '\$.$target')");
   }
 
   /// The columns of every row of [owner], deleted ones too, as the table

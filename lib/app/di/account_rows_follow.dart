@@ -105,10 +105,10 @@ class AccountRowsFollow {
     final meta = HiveService.readAppMeta();
     final first = meta == null ? null : GuestDataClaim.ownerOf(meta);
     if (db is! AppDatabase || first == null) return;
-    final moved = await LegacyHandover(
-      db,
-      enabled: false,
-    ).takeGuestRecords(FinanceOwnerRefs.forScope(first));
+    final owner = FinanceOwnerRefs.forScope(first);
+    final handover = LegacyHandover(db, enabled: false);
+    await handover.holdsFollow(owner);
+    final moved = await handover.takeGuestRecords(owner);
     if (moved > 0) OwnedBox.moves.value++;
   }
 }
