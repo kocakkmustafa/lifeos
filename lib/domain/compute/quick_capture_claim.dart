@@ -616,6 +616,16 @@ bool capturePayerUnsure(String clause, {required bool beside}) {
 
 bool _payerUnsure(String clause, {required bool beside}) {
   final f = _foldFor(clause, null);
+  if (_buyerTr.hasMatch(f)) {
+    // "alıcı para gönderdi 600 lira ve market".
+    final and = f.indexOf(' ve ');
+    final head = and < 0 ? f : f.substring(0, and);
+    if ((beside || and >= 0) &&
+        _amountAt.hasMatch(head) &&
+        _payerMeaningTr(head) == MoneyMeaning.income) {
+      return true;
+    }
+  }
   return [false, true].any((incomeWord) {
     final (:earned, :open) = _direction(f, clause, incomeWord: incomeWord);
     if (open) return false;

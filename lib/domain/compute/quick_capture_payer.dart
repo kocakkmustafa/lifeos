@@ -934,6 +934,13 @@ final _toOtherTr = _re(
 // "kiracı faturayı 900 lira gönderdi": a bill came, not money.
 final _billTr = _re(r'(?:fatura|hesap|ceza|masraf|gider|vergi)\p{L}*');
 
+final _buyerTr = _re(r'alici\p{L}*');
+final _andTr = _re('ve');
+
+/// Does a clause with a word of its own begin inside [s]?
+bool _nextClause(String s) =>
+    _signsEnd(s).split(_clauseEnd).skip(1).any((c) => _wordsOf(c).isNotEmpty);
+
 /// The same for "müşteri 850 euro gönderdi", "patron arabayı servise
 /// yolladı".
 MoneyMeaning? _payerMeaningTr(String f) {
@@ -960,6 +967,20 @@ MoneyMeaning? _payerMeaningTr(String f) {
       objects.isEmpty ||
       _re(_moneyTr).stringMatch(objects.last) == objects.last;
   final after = sumBefore ? '' : _untilAmount(f.substring(act.end)) ?? '';
+  // "alıcı kirayı yatırdı. kira 600 lira": the sum is named in a clause of
+  // its own.
+  if (_nextClause(after)) return MoneyMeaning.ask;
+  if (_buyerTr.hasMatch(who[0]!)) {
+    // Also the one who receives: the sum right behind the verb, then nothing.
+    final sum = sumBefore ? null : _sums.allMatches(f, act.end).firstOrNull;
+    final tail = f.substring(sum?.end ?? act.end);
+    if (!_onlyWords(after, _smallWordsTr) ||
+        _nextClause(tail) ||
+        _andTr.hasMatch('$after $tail') ||
+        !_onlyWords(tail, _smallWordsTr)) {
+      return MoneyMeaning.ask;
+    }
+  }
   return money && _onlyWords(after, _moneyWordsTr)
       ? MoneyMeaning.income
       : MoneyMeaning.ask;

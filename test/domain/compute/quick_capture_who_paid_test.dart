@@ -1526,6 +1526,35 @@ void main() {
       }
     });
 
+    test('Turkish: the sum in a clause of its own', () {
+      for (final text in [
+        for (final who in ['alıcı', 'müşteri', 'kiracım'])
+          for (final link in ['. ', ' - ', ' ('])
+            '$who kirayı yatırdı${link}kira 600 lira',
+        'alıcı para gönderdi. ödeme 600 lira',
+        'alıcı kirayı yatırdı kira 600 lira',
+        'alıcı kaporayı gönderdi 600 lira babama',
+        'alıcı 600 lira para gönderdi babama',
+        'alıcı kirayı yatırdı 600 lira, babama',
+        'alıcı para gönderdi 600 lira ve market',
+        'alıcı kirayı yatırdı 600 lira. babama',
+      ]) {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(read(text, 'tr').records, isEmpty, reason: text);
+        }
+      }
+      for (final text in [
+        'alıcı kaporayı gönderdi 600 lira',
+        'alıcı bugün hesabıma 600 lira yatırdı',
+        'müşteri parayı yolladı, 600 lira',
+        'kiracım kirayı yatırdı 600 lira',
+      ]) {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(read(text, 'tr').records, ['income 600 TRY'], reason: text);
+        }
+      }
+    });
+
     test('nothing but a sign stands before the amount', () {
       for (final text in [
         'received (600 dollars)',
