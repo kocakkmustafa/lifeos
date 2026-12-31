@@ -31,6 +31,7 @@ import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/core/services/owner_traces.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
@@ -998,6 +999,9 @@ void main() {
       'time of the first account': {
         'is no map': () => mark(GuestDataClaim.claimedAtKey, 7),
       },
+      'account behind the lock': {
+        'is no yes': () => mark(GuestDataClaim.behindLockKey, 'x'),
+      },
       for (final key in [
         ...GuestDataClaim.legacyOwnerKeys,
         JournalStore.adoptedByKey,
@@ -1100,6 +1104,47 @@ void main() {
         });
       }
     }
+
+    // The functions the start of the app and a sign-in run.
+    Future<void> settle(String? userId) async {
+      ScopeService.setCurrentUserId(userId);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    }
+
+    for (final (declared, later) in [
+      ('under18', null),
+      ('under18', 'adult'),
+      ('adult', null),
+    ]) {
+      test('declared $declared, an account signs in and out again'
+          '${later == null ? '' : ', then $later'}: they stay', () async {
+        await seedOld();
+        await settle(null);
+        await HiveService.writeAgeDeclaration(declared);
+        await settle('user-b');
+        await settle(null);
+        if (later != null) await HiveService.writeAgeDeclaration(later);
+        for (var i = 0; i < 2; i++) {
+          await erase();
+          expect(await left(), everywhere);
+        }
+        expect(
+          '${HiveService.readAppMeta()}'.contains('user-b'),
+          !(declared == 'under18'),
+        );
+      });
+    }
+
+    test('behind the lock, no account ever signed in: they go', () async {
+      await seedOld();
+      await settle(null);
+      await HiveService.writeAgeDeclaration('under18');
+      await settle(null);
+      await erase();
+      expect(await left(), isEmpty);
+      expect(HiveService.readAgeDeclaration(), 'under18');
+    });
 
     test('a box with records is closed: they stay', () async {
       await seedOld();

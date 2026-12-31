@@ -59,6 +59,11 @@ abstract final class GuestOnlyProof {
     // Written only together with a first account.
     'time of the first account': () =>
         _mark(GuestDataClaim.claimedAtKey, _anyMap),
+    // Behind the age lock an account leaves this one alone.
+    'account behind the lock': () => _mark(
+      GuestDataClaim.behindLockKey,
+      (v) => v == true ? TraceAnswer.something : TraceAnswer.unreadable,
+    ),
     for (final key in [
       ...GuestDataClaim.legacyOwnerKeys,
       JournalStore.adoptedByKey,
