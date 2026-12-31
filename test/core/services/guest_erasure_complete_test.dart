@@ -2,6 +2,7 @@
 // every table, every box, the settings, the secure storage, the brain, the
 // app's own backups. A store added later is found by the inventory below.
 // Invented data only.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart'
@@ -27,6 +28,7 @@ import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
@@ -935,6 +937,43 @@ void main() {
       expectWholePhoneErased();
     });
 
+    for (final closed in [false, true]) {
+      test(
+        'the day total the app noted for the guest is nobody else: the '
+        'whole phone is erased (${closed ? 'closed' : 'open'} box)',
+        () async {
+          await FinanceRepository().ensureYesterdaySnapshot();
+          final box = await open(FinanceRepository.snapshotsBoxName);
+          expect(box.keys.single, startsWith('o:guest|'));
+          await seedOwn();
+          if (closed) await box.close();
+          seedBackup();
+          await delete();
+          expectWholePhoneErased();
+        },
+      );
+    }
+
+    for (final name in [
+      FinanceRepository.assetsBoxName,
+      FinanceRepository.entriesBoxName,
+    ]) {
+      test('a day total beside a record of the guest in $name: both stay, and '
+          'so do the backups', () async {
+        await FinanceRepository().ensureYesterdaySnapshot();
+        final totals = await open(FinanceRepository.snapshotsBoxName);
+        final before = totals.toMap();
+        await seedOwn();
+        final row = {'id': theirs, FinanceOwnerEnvelope.key: 'guest'};
+        await (await open(name)).put(theirs, row);
+        final backup = seedBackup();
+        await delete();
+        expect(backup.existsSync(), isTrue);
+        expect((await open(name)).toMap(), {theirs: row});
+        expect(totals.toMap(), before);
+      });
+    }
+
     test('a deletion that is cut and tried again keeps them', () async {
       await seedOwn();
       const name = FinanceRepository.assetsBoxName;
@@ -1310,6 +1349,49 @@ void main() {
           expect((await store.readDay(day)).first, 'same');
         });
 
+        test(
+          'a line corrected by one and written again in the same words by '
+          'the other stays (${guest ? 'guest' : 'account'} erased)',
+          () async {
+            for (final restarted in [false, true]) {
+              AccountDeletionService.resetPendingForTesting();
+              await seedBoxes(ScopeService.guestScope);
+              await seedBoxes('user-b');
+              await seedBoxes(own);
+              await write(me, ['first', 'mine', '']);
+              await write(me, ['same', 'mine, corrected', '']);
+              await write(them, ['', 'mine, corrected', '']);
+              if (restarted) GratitudeJournalStore.resetSimMemory();
+              await write(them, ['same', 'mine, corrected', '']);
+              await eraseMe();
+              expect(await store.readDay(day), ['same', '', '']);
+            }
+          },
+        );
+
+        test('a manner chosen while an erase begins goes with it '
+            '(${guest ? 'guest' : 'account'})', () async {
+          final scope = me ?? ScopeService.guestScope;
+          await seedBoxes('user-b');
+          ScopeService.setCurrentUserId(me);
+          // Earlier marks still being written: the choice waits for them.
+          for (var i = 0; i < 40; i++) {
+            unawaited(OwnMarks.note('user-b', {'place$i': 'x'}));
+          }
+          final choice = MentorPersonaService.setPersona(MentorPersona.tough);
+          final erased = BackupLifecycle.wipe(
+            () => OwnerTraces.erasePlaces(
+              scope,
+              () => HiveService.clearScopeData(scope),
+            ),
+          );
+          await choice;
+          await erased;
+          expect(OwnMarks.of(scope), isEmpty);
+          expect(MentorPersonaService.currentSync(), MentorPersona.calm);
+          expect(OwnMarks.of('user-b'), hasLength(40));
+        });
+
         test("the mentor's manner (${guest ? 'guest' : 'account'}): the own "
             'choice goes, the one of others stays', () async {
           Future<void> choose(String? user, MentorPersona persona) async {
@@ -1318,17 +1400,23 @@ void main() {
             ScopeService.setCurrentUserId(null);
           }
 
+          final (tough, stoic) = (MentorPersona.tough, MentorPersona.stoic);
           for (final (mine, theirs, left) in [
-            (MentorPersona.tough, null, MentorPersona.calm),
-            (MentorPersona.tough, MentorPersona.stoic, MentorPersona.stoic),
-            (MentorPersona.tough, MentorPersona.tough, MentorPersona.tough),
+            ([tough], null, MentorPersona.calm),
+            ([tough], stoic, stoic),
+            ([tough], tough, tough),
+            ([tough, stoic], null, MentorPersona.calm),
+            ([tough, stoic], stoic, stoic),
+            ([tough, stoic], tough, tough),
           ]) {
             AccountDeletionService.resetPendingForTesting();
             await seedBoxes(ScopeService.guestScope);
             await seedBoxes('user-b');
             await seedBoxes(own);
             await HiveService.deleteSecureSetting('mentor_persona_id');
-            await choose(me, mine);
+            for (final persona in mine) {
+              await choose(me, persona);
+            }
             if (theirs != null) await choose(them, theirs);
             await eraseMe();
             expect(MentorPersonaService.currentSync(), left);
