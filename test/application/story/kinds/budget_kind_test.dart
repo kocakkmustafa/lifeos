@@ -1,6 +1,7 @@
 // L2-071: a budget from chat. One budget per period and category, real
 // spending apart, money never guessed (requests/L2-062.md section 6).
 // Synthetic values only.
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/budget_kind.dart';
@@ -140,6 +141,9 @@ const _worded = [
   ('set a pet budget of \$120 per month', 'pet', '\$120', 'per month', 'USD'),
   ('monthly gift budget 100 dollars', 'gift', '100 dollars', 'monthly', 'USD'),
 ];
+
+/// Joined letter, plain letter, and the letter with a separate mark.
+const _circumflexPairs = [('Kâğıt', 'Kağıt'), ('Kağıt', 'Ka\u0302ğıt')];
 
 void main() {
   late AppDatabase db;
@@ -499,6 +503,15 @@ void main() {
       expect(kind.same(one('İÇKİ bütçem aylık 800 TL'), saved.single), isTrue);
     });
 
+    test('a category is the same with and without the circumflex', () {
+      final p = one('market bütçem aylık 5000 TL olsun');
+      for (final (saved, said) in _circumflexPairs) {
+        final a = p.withField('category', saved);
+        final b = p.withField('category', said);
+        expect(kind.sameProposal(a, b), isTrue, reason: said);
+      }
+    });
+
     test('two proposals of one category are the same thing', () {
       expect(
         kind.sameProposal(
@@ -660,6 +673,35 @@ void main() {
       final ctx = contextOf(inputOf('market bütçem aylık 5000 TL olsun'));
       expect(kind.fromModel(const {'kind': budgetKind}, 0, ctx), isNull);
     });
+  });
+
+  group('two saved names that differ only by a mark or a dot', () {
+    for (final (older, newer) in [('Kar', 'Kâr'), ('kır', 'kir')]) {
+      test('$older and $newer: each is met by its own spelling', () async {
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          await port.put(
+            ownerA,
+            id,
+            BudgetRecord(
+              id: id,
+              category: name,
+              limit: const Money(100000, 'TRY'),
+            ),
+            create: true,
+          );
+        }
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          final twin = await savedTwin(
+            kind,
+            one(
+              'market bütçem aylık 5000 TL olsun',
+            ).withField('category', name),
+            ownerA,
+          );
+          expect(twin?.recordId, id, reason: name);
+        }
+      });
+    }
   });
 }
 

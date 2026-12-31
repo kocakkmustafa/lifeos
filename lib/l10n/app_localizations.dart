@@ -468,7 +468,7 @@ abstract class AppLocalizations {
   /// Routine insights: most completed routine sentence.
   ///
   /// In en, this message translates to:
-  /// **'Your most completed routine in the last 30 days: {name} ({n} days).'**
+  /// **'Your most completed routine in the last 30 days: {name} ({n, plural, =1{{n} day} other{{n} days}}).'**
   String rutinStringsInsightTop(String name, int n);
 
   /// Routine insights: strongest weekday sentence.
@@ -486,7 +486,7 @@ abstract class AppLocalizations {
   /// Routine insights: area row value; pct is a preformatted percentage such as 62%.
   ///
   /// In en, this message translates to:
-  /// **'{count} completions · {pct}'**
+  /// **'{count, plural, =1{{count} completion} other{{count} completions}} · {pct}'**
   String rutinStringsInsightsModuleValue(int count, String pct);
 
   /// Routine insights: health data section title.
@@ -624,7 +624,7 @@ abstract class AppLocalizations {
   /// Routine heatmap: accessibility summary of done and skipped days.
   ///
   /// In en, this message translates to:
-  /// **'In the last 12 weeks: {done} days done, {skipped} skipped.'**
+  /// **'In the last 12 weeks: {done, plural, =1{{done} day} other{{done} days}} done, {skipped, plural, =1{{skipped} skipped} other{{skipped} skipped}}.'**
   String rutinStringsHeatmapSummary(int done, int skipped);
 
   /// Routine heatmap: cell state word, done.
@@ -660,7 +660,7 @@ abstract class AppLocalizations {
   /// Routine weekly chart: summary of total and best week.
   ///
   /// In en, this message translates to:
-  /// **'{total} days done in 12 weeks. Best week: {best} days.'**
+  /// **'{total, plural, =1{{total} day} other{{total} days}} done in 12 weeks. Best week: {best, plural, =1{{best} day} other{{best} days}}.'**
   String rutinStringsWeeklySummary(int total, int best);
 
   /// Routine weekly chart: empty state.
@@ -1140,8 +1140,8 @@ abstract class AppLocalizations {
   /// No description provided for @brainInsightsSummary.
   ///
   /// In en, this message translates to:
-  /// **'I caught {total} relationships — {strong} strong signals. Which one do you want to look at?'**
-  String brainInsightsSummary(Object total, Object strong);
+  /// **'I caught {total, plural, =1{{total} relationship} other{{total} relationships}} — {strong, plural, =1{{strong} strong signal} other{{strong} strong signals}}. Which one do you want to look at?'**
+  String brainInsightsSummary(int total, int strong);
 
   /// No description provided for @brainFilterAll.
   ///
@@ -1194,8 +1194,8 @@ abstract class AppLocalizations {
   /// Source-transparency line under an expanded correlation row.
   ///
   /// In en, this message translates to:
-  /// **'Measured over {n} shared days (r = {r}).'**
-  String brainInsightDetailStats(Object n, Object r);
+  /// **'Measured over {n, plural, =1{{n} shared day} other{{n} shared days}} (r = {r}).'**
+  String brainInsightDetailStats(int n, Object r);
 
   /// Date window the correlation is based on (source transparency).
   ///
@@ -1380,14 +1380,14 @@ abstract class AppLocalizations {
   /// Number of matched days of data behind a relationship (n). Shown on the insight card.
   ///
   /// In en, this message translates to:
-  /// **'{n} days of data'**
-  String brainInsightConfDays(Object n);
+  /// **'{n, plural, =1{{n} day} other{{n} days}} of data'**
+  String brainInsightConfDays(int n);
 
   /// Shown instead of an insight sentence when fewer than 14 matched days exist. Must not claim a relationship.
   ///
   /// In en, this message translates to:
-  /// **'Not enough data ({n} days) — no relationship claimed'**
-  String brainInsightConfInsufficient(Object n);
+  /// **'Not enough data ({n, plural, =1{{n} day} other{{n} days}}) — no relationship claimed'**
+  String brainInsightConfInsufficient(int n);
 
   /// No description provided for @brainInsightConfNotCausationShort.
   ///
@@ -1442,19 +1442,19 @@ abstract class AppLocalizations {
   /// Insight sentence for a lagged (2 to 7 days later) positive association. Never implies causation.
   ///
   /// In en, this message translates to:
-  /// **'After a day with higher \"{a}\", \"{b}\" tends to be higher {days} days later.'**
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be higher {days, plural, =1{{days} day} other{{days} days}} later.'**
   String brainInsightSentenceLaterPositive(Object a, Object b, int days);
 
   /// Insight sentence for a lagged (2 to 7 days later) negative association. Never implies causation.
   ///
   /// In en, this message translates to:
-  /// **'After a day with higher \"{a}\", \"{b}\" tends to be lower {days} days later.'**
+  /// **'After a day with higher \"{a}\", \"{b}\" tends to be lower {days, plural, =1{{days} day} other{{days} days}} later.'**
   String brainInsightSentenceLaterNegative(Object a, Object b, int days);
 
   /// Median split for a lagged pattern 2 to 7 days later: earlier-day a vs later-day b.
   ///
   /// In en, this message translates to:
-  /// **'After higher \"{a}\" days (n={highDays}): \"{b}\" {days} days later averaged {highMean} · after lower days (n={lowDays}): {lowMean}.'**
+  /// **'After higher \"{a}\" days (n={highDays}): \"{b}\" {days, plural, =1{{days} day} other{{days} days}} later averaged {highMean} · after lower days (n={lowDays}): {lowMean}.'**
   String brainInsightDetailSplitLater(
     Object a,
     Object b,
@@ -1738,8 +1738,8 @@ abstract class AppLocalizations {
   /// No description provided for @todayCaptureSaved.
   ///
   /// In en, this message translates to:
-  /// **'{count} entries saved'**
-  String todayCaptureSaved(Object count);
+  /// **'{count, plural, =1{{count} entry} other{{count} entries}} saved'**
+  String todayCaptureSaved(int count);
 
   /// No description provided for @captureSheetTitle.
   ///
@@ -1780,8 +1780,8 @@ abstract class AppLocalizations {
   /// No description provided for @captureSheetApply.
   ///
   /// In en, this message translates to:
-  /// **'Add {count} entries'**
-  String captureSheetApply(Object count);
+  /// **'Add {count, plural, =1{{count} entry} other{{count} entries}}'**
+  String captureSheetApply(int count);
 
   /// No description provided for @captureSheetCancel.
   ///
@@ -2122,8 +2122,8 @@ abstract class AppLocalizations {
   /// No description provided for @brainAnswerGroundedCells.
   ///
   /// In en, this message translates to:
-  /// **'Based on {count} cells — only your data.'**
-  String brainAnswerGroundedCells(Object count);
+  /// **'Based on {count, plural, =1{{count} cell} other{{count} cells}} — only your data.'**
+  String brainAnswerGroundedCells(int count);
 
   /// No description provided for @brainSettingsTopBar.
   ///
@@ -2380,8 +2380,8 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsCellCount.
   ///
   /// In en, this message translates to:
-  /// **'Your brain has {count} knowledge cells.'**
-  String brainSettingsCellCount(Object count);
+  /// **'Your brain has {count, plural, =1{{count} knowledge cell} other{{count} knowledge cells}}.'**
+  String brainSettingsCellCount(int count);
 
   /// No description provided for @brainSettingsDownloadFailed.
   ///
@@ -2572,14 +2572,14 @@ abstract class AppLocalizations {
   /// No description provided for @brainSetupBuiltSnack.
   ///
   /// In en, this message translates to:
-  /// **'Your brain was built with {count} pieces of information.'**
-  String brainSetupBuiltSnack(Object count);
+  /// **'Your brain was built with {count, plural, =1{{count} piece} other{{count} pieces}} of information.'**
+  String brainSetupBuiltSnack(int count);
 
   /// No description provided for @brainSetupResultSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Your brain was built with {count} pieces of information. It\'s now ready to read your days from your data alone.'**
-  String brainSetupResultSuccess(Object count);
+  /// **'Your brain was built with {count, plural, =1{{count} piece} other{{count} pieces}} of information. It\'s now ready to read your days from your data alone.'**
+  String brainSetupResultSuccess(int count);
 
   /// No description provided for @brainSetupResultEmpty.
   ///
@@ -2734,8 +2734,8 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportResultProcessed.
   ///
   /// In en, this message translates to:
-  /// **'{count} measurements were processed into the brain. Your day is now part of your cross-domain patterns.'**
-  String brainZReportResultProcessed(Object count);
+  /// **'{count, plural, =1{{count} measurement was} other{{count} measurements were}} processed into the brain. Your day is now part of your cross-domain patterns.'**
+  String brainZReportResultProcessed(int count);
 
   /// No description provided for @brainZReportResultRoleTag.
   ///
@@ -2866,8 +2866,8 @@ abstract class AppLocalizations {
   /// No description provided for @brainCycleStepperDays.
   ///
   /// In en, this message translates to:
-  /// **'{value} days'**
-  String brainCycleStepperDays(Object value);
+  /// **'{value, plural, =1{{value} day} other{{value} days}}'**
+  String brainCycleStepperDays(int value);
 
   /// No description provided for @brainCycleChange.
   ///
@@ -3034,8 +3034,8 @@ abstract class AppLocalizations {
   /// No description provided for @brainCycleLengthDaysValue.
   ///
   /// In en, this message translates to:
-  /// **'{count} days'**
-  String brainCycleLengthDaysValue(Object count);
+  /// **'{count, plural, =1{{count} day} other{{count} days}}'**
+  String brainCycleLengthDaysValue(int count);
 
   /// No description provided for @brainCycleStatusRow.
   ///
@@ -3256,8 +3256,8 @@ abstract class AppLocalizations {
   /// No description provided for @brainStreakRestart.
   ///
   /// In en, this message translates to:
-  /// **'Start again — your best was {days} days 💪'**
-  String brainStreakRestart(Object days);
+  /// **'Start again — your best was {days, plural, =1{{days} day} other{{days} days}} 💪'**
+  String brainStreakRestart(int days);
 
   /// No description provided for @brainStreakOneDay.
   ///
@@ -3268,8 +3268,8 @@ abstract class AppLocalizations {
   /// No description provided for @brainStreakDays.
   ///
   /// In en, this message translates to:
-  /// **'{count} days'**
-  String brainStreakDays(Object count);
+  /// **'{count, plural, =1{{count} day} other{{count} days}}'**
+  String brainStreakDays(int count);
 
   /// No description provided for @brainStreakFreezeActive.
   ///
@@ -3658,8 +3658,8 @@ abstract class AppLocalizations {
   /// No description provided for @educationPomodoroSessionHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Session {session} · {minutes} minutes left.'**
-  String educationPomodoroSessionHeadline(Object session, Object minutes);
+  /// **'Session {session} · {minutes, plural, =1{{minutes} minute} other{{minutes} minutes}} left.'**
+  String educationPomodoroSessionHeadline(Object session, int minutes);
 
   /// No description provided for @educationPomodoroFocusMode.
   ///
@@ -3934,7 +3934,7 @@ abstract class AppLocalizations {
   /// Sleep screen: average label for the chosen range.
   ///
   /// In en, this message translates to:
-  /// **'Last {days} nights · average'**
+  /// **'{days, plural, =1{Last night} other{Last {days} nights}} · average'**
   String saglikStringsSleepAvgLabel(int days);
 
   /// Sleep screen: best night label.
@@ -3952,7 +3952,7 @@ abstract class AppLocalizations {
   /// Sleep screen: chart title for the chosen range.
   ///
   /// In en, this message translates to:
-  /// **'Last {days} nights'**
+  /// **'{days, plural, =1{Last night} other{Last {days} nights}}'**
   String saglikStringsSleepChartTitle(int days);
 
   /// Sleep screen: chart target note (7 hours).
@@ -4012,7 +4012,7 @@ abstract class AppLocalizations {
   /// Sleep screen: insight when average sleep meets the target.
   ///
   /// In en, this message translates to:
-  /// **'The average of {nights} recorded nights is at or above your target.'**
+  /// **'{nights, plural, =1{The {nights} recorded night is} other{The average of {nights} recorded nights is}} at or above your target.'**
   String saglikStringsSleepInsightMeets(int nights);
 
   /// Short unit for hours.
@@ -4162,8 +4162,8 @@ abstract class AppLocalizations {
   /// No description provided for @educationTrackerDetailBehindByMinutes.
   ///
   /// In en, this message translates to:
-  /// **'{minutes} minutes behind goal'**
-  String educationTrackerDetailBehindByMinutes(Object minutes);
+  /// **'{minutes, plural, =1{{minutes} minute} other{{minutes} minutes}} behind goal'**
+  String educationTrackerDetailBehindByMinutes(int minutes);
 
   /// No description provided for @educationTrackerDetailOnPlan.
   ///
@@ -5812,7 +5812,7 @@ abstract class AppLocalizations {
   /// Health home: training session count value.
   ///
   /// In en, this message translates to:
-  /// **'{n} sessions'**
+  /// **'{n, plural, =1{{n} session} other{{n} sessions}}'**
   String healthStringsSessionsValue(int n);
 
   /// Health home: active medication count value.
@@ -6064,8 +6064,8 @@ abstract class AppLocalizations {
   /// No description provided for @healthActiveMinutes.
   ///
   /// In en, this message translates to:
-  /// **'{minutes} active minutes'**
-  String healthActiveMinutes(Object minutes);
+  /// **'{minutes, plural, =1{{minutes} active minute} other{{minutes} active minutes}}'**
+  String healthActiveMinutes(int minutes);
 
   /// No description provided for @healthBodyCompositionHeader.
   ///
@@ -6226,8 +6226,8 @@ abstract class AppLocalizations {
   /// No description provided for @healthHowDataQuality.
   ///
   /// In en, this message translates to:
-  /// **'{active} of {total} areas have enough data · average confidence {percent}%'**
-  String healthHowDataQuality(Object active, Object total, Object percent);
+  /// **'{active} of {total, plural, =1{{total} area has} other{{total} areas have}} enough data · average confidence {percent}%'**
+  String healthHowDataQuality(Object active, int total, Object percent);
 
   /// No description provided for @healthFactors.
   ///
@@ -6562,8 +6562,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeMetricStreak.
   ///
   /// In en, this message translates to:
-  /// **'Streak {days} days'**
-  String homeMetricStreak(Object days);
+  /// **'Streak {days, plural, =1{{days} day} other{{days} days}}'**
+  String homeMetricStreak(int days);
 
   /// Health training: recent sessions heading.
   ///
@@ -6754,8 +6754,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeMetricTasks.
   ///
   /// In en, this message translates to:
-  /// **'{completed}/{total} tasks'**
-  String homeMetricTasks(Object completed, Object total);
+  /// **'{completed}/{total, plural, =1{{total} task} other{{total} tasks}}'**
+  String homeMetricTasks(Object completed, int total);
 
   /// No description provided for @homeMetricAlignment.
   ///
@@ -8506,8 +8506,8 @@ abstract class AppLocalizations {
   /// No description provided for @miscProgramDurationDays.
   ///
   /// In en, this message translates to:
-  /// **'{days} days'**
-  String miscProgramDurationDays(Object days);
+  /// **'{days, plural, =1{{days} day} other{{days} days}}'**
+  String miscProgramDurationDays(int days);
 
   /// No description provided for @miscProgramCtaActive.
   ///
@@ -8552,8 +8552,8 @@ abstract class AppLocalizations {
   /// No description provided for @miscProgramDayDoneWithRoutines.
   ///
   /// In en, this message translates to:
-  /// **'✓ Day {day} completed · {count} new routines added'**
-  String miscProgramDayDoneWithRoutines(Object day, Object count);
+  /// **'✓ Day {day} completed · {count, plural, =1{{count} new routine} other{{count} new routines}} added'**
+  String miscProgramDayDoneWithRoutines(Object day, int count);
 
   /// No description provided for @miscProgramDayDone.
   ///
@@ -8684,8 +8684,8 @@ abstract class AppLocalizations {
   /// No description provided for @miscProgramDaysCompleted.
   ///
   /// In en, this message translates to:
-  /// **'{days} days completed 🎉'**
-  String miscProgramDaysCompleted(Object days);
+  /// **'{days, plural, =1{{days} day} other{{days} days}} completed 🎉'**
+  String miscProgramDaysCompleted(int days);
 
   /// No description provided for @miscProgramCreateOwnRoutine.
   ///
@@ -8720,8 +8720,8 @@ abstract class AppLocalizations {
   /// No description provided for @miscZRaporuReportCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} reports'**
-  String miscZRaporuReportCount(Object count);
+  /// **'{count, plural, =1{{count} report} other{{count} reports}}'**
+  String miscZRaporuReportCount(int count);
 
   /// No description provided for @miscZRaporuTitle.
   ///
@@ -8810,8 +8810,8 @@ abstract class AppLocalizations {
   /// No description provided for @miscZRaporuDataExtractedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} data points extracted'**
-  String miscZRaporuDataExtractedCount(Object count);
+  /// **'{count, plural, =1{{count} data point} other{{count} data points}} extracted'**
+  String miscZRaporuDataExtractedCount(int count);
 
   /// No description provided for @miscZRaporuEnterTextOrRecord.
   ///
@@ -11036,8 +11036,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncResyncDone.
   ///
   /// In en, this message translates to:
-  /// **'Re-sync complete: {requeued} changes sent again, {discarded} discarded because the record was deleted elsewhere. A backup stays on this device.'**
-  String settingsSyncResyncDone(Object discarded, Object requeued);
+  /// **'Re-sync complete: {requeued, plural, =1{{requeued} change} other{{requeued} changes}} sent again, {discarded, plural, =1{{discarded} discarded} other{{discarded} discarded}} because the record was deleted elsewhere. A backup stays on this device.'**
+  String settingsSyncResyncDone(int requeued, int discarded);
 
   /// No description provided for @syncBackupsTitle.
   ///
@@ -11060,8 +11060,8 @@ abstract class AppLocalizations {
   /// No description provided for @syncBackupsRunTitle.
   ///
   /// In en, this message translates to:
-  /// **'{when} · {count} records'**
-  String syncBackupsRunTitle(Object count, Object when);
+  /// **'{when} · {count, plural, =1{{count} record} other{{count} records}}'**
+  String syncBackupsRunTitle(String when, int count);
 
   /// No description provided for @syncBackupsMore.
   ///
@@ -11078,8 +11078,8 @@ abstract class AppLocalizations {
   /// No description provided for @syncBackupsRestored.
   ///
   /// In en, this message translates to:
-  /// **'{restored} records restored, {skipped} skipped (deleted for good or missing their measurement).'**
-  String syncBackupsRestored(Object restored, Object skipped);
+  /// **'{restored, plural, =1{{restored} record} other{{restored} records}} restored, {skipped, plural, =1{{skipped} skipped} other{{skipped} skipped}} (deleted for good or missing their measurement).'**
+  String syncBackupsRestored(int restored, int skipped);
 
   /// No description provided for @syncBackupsConfirmBody.
   ///
@@ -11546,8 +11546,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMemoryFactsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} FACTS SAVED'**
-  String settingsMemoryFactsCount(Object count);
+  /// **'{count, plural, =1{{count} FACT} other{{count} FACTS}} SAVED'**
+  String settingsMemoryFactsCount(int count);
 
   /// No description provided for @settingsMemoryComposerHint.
   ///
@@ -11732,7 +11732,7 @@ abstract class AppLocalizations {
   /// No description provided for @mentorAnswerMetric.
   ///
   /// In en, this message translates to:
-  /// **'{label}: {recent} on average over the last 7 days ({recentDays} days), {baseline} over the 30 days before ({baselineDays} days).'**
+  /// **'{label}: {recent} on average over the last 7 days ({recentDays, plural, =1{{recentDays} day} other{{recentDays} days}}), {baseline} over the 30 days before ({baselineDays, plural, =1{{baselineDays} day} other{{baselineDays} days}}).'**
   String mentorAnswerMetric(
     String label,
     String recent,
@@ -11744,7 +11744,7 @@ abstract class AppLocalizations {
   /// No description provided for @mentorAnswerMetricRecentOnly.
   ///
   /// In en, this message translates to:
-  /// **'{label}: {recent} on average over the last 7 days ({recentDays} days); nothing earlier to compare.'**
+  /// **'{label}: {recent} on average over the last 7 days ({recentDays, plural, =1{{recentDays} day} other{{recentDays} days}}); nothing earlier to compare.'**
   String mentorAnswerMetricRecentOnly(
     String label,
     String recent,
@@ -11754,7 +11754,7 @@ abstract class AppLocalizations {
   /// No description provided for @mentorAnswerMetricBaselineOnly.
   ///
   /// In en, this message translates to:
-  /// **'{label}: no entries in the last 7 days; {baseline} on average over the 30 days before ({baselineDays} days).'**
+  /// **'{label}: no entries in the last 7 days; {baseline} on average over the 30 days before ({baselineDays, plural, =1{{baselineDays} day} other{{baselineDays} days}}).'**
   String mentorAnswerMetricBaselineOnly(
     String label,
     String baseline,
@@ -11770,7 +11770,7 @@ abstract class AppLocalizations {
   /// No description provided for @mentorAnswerSource.
   ///
   /// In en, this message translates to:
-  /// **'Source: {days} days of your records. A pattern is not a cause.'**
+  /// **'Source: {days, plural, =1{{days} day} other{{days} days}} of your records. A pattern is not a cause.'**
   String mentorAnswerSource(int days);
 
   /// No description provided for @mentorAnswerNotUnderstood.
@@ -12256,8 +12256,8 @@ abstract class AppLocalizations {
   /// No description provided for @todayStreakDays.
   ///
   /// In en, this message translates to:
-  /// **'{days} days'**
-  String todayStreakDays(Object days);
+  /// **'{days, plural, =1{{days} day} other{{days} days}}'**
+  String todayStreakDays(int days);
 
   /// No description provided for @todaySectionQuickAdd.
   ///
@@ -12496,8 +12496,8 @@ abstract class AppLocalizations {
   /// No description provided for @discoverAreaCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} areas'**
-  String discoverAreaCount(Object count);
+  /// **'{count, plural, =1{{count} area} other{{count} areas}}'**
+  String discoverAreaCount(int count);
 
   /// No description provided for @discoverAskInChat.
   ///
@@ -12940,8 +12940,8 @@ abstract class AppLocalizations {
   /// No description provided for @todayWorkoutSetsCompleted.
   ///
   /// In en, this message translates to:
-  /// **'{done}/{total} sets completed'**
-  String todayWorkoutSetsCompleted(Object done, Object total);
+  /// **'{done}/{total, plural, =1{{total} set} other{{total} sets}} completed'**
+  String todayWorkoutSetsCompleted(Object done, int total);
 
   /// No description provided for @todayWorkoutSetLabel.
   ///
@@ -12952,8 +12952,8 @@ abstract class AppLocalizations {
   /// No description provided for @todayWorkoutRepsLabel.
   ///
   /// In en, this message translates to:
-  /// **'{count} reps'**
-  String todayWorkoutRepsLabel(Object count);
+  /// **'{count, plural, =1{{count} rep} other{{count} reps}}'**
+  String todayWorkoutRepsLabel(int count);
 
   /// No description provided for @todayStretchTitle.
   ///
@@ -13096,8 +13096,8 @@ abstract class AppLocalizations {
   /// No description provided for @lifeQpWeeksLeft.
   ///
   /// In en, this message translates to:
-  /// **'{weeks} weeks left'**
-  String lifeQpWeeksLeft(Object weeks);
+  /// **'{weeks, plural, =1{{weeks} week} other{{weeks} weeks}} left'**
+  String lifeQpWeeksLeft(int weeks);
 
   /// No description provided for @lifeQpPriority.
   ///
@@ -13132,8 +13132,8 @@ abstract class AppLocalizations {
   /// No description provided for @lifeFreedomYearsSwr.
   ///
   /// In en, this message translates to:
-  /// **'in {years} years · 4% safe withdrawal rate'**
-  String lifeFreedomYearsSwr(Object years);
+  /// **'in {years, plural, =1{{years} year} other{{years} years}} · 4% safe withdrawal rate'**
+  String lifeFreedomYearsSwr(int years);
 
   /// No description provided for @lifeMeditationProgramStarted.
   ///
@@ -13150,8 +13150,8 @@ abstract class AppLocalizations {
   /// No description provided for @lifeVisionReadQuote.
   ///
   /// In en, this message translates to:
-  /// **'\"You wrote it in December 2025 and read it 3 times in the last 4 months. {count} paragraphs are still unchanged.\"'**
-  String lifeVisionReadQuote(Object count);
+  /// **'\"You wrote it in December 2025 and read it 3 times in the last 4 months. {count, plural, =1{{count} paragraph is} other{{count} paragraphs are}} still unchanged.\"'**
+  String lifeVisionReadQuote(int count);
 
   /// No description provided for @lifeCenterTodayEntries.
   ///
@@ -13162,14 +13162,14 @@ abstract class AppLocalizations {
   /// No description provided for @logEditValueUnitRecords.
   ///
   /// In en, this message translates to:
-  /// **'{value} {unit} • {count} records'**
-  String logEditValueUnitRecords(Object value, Object unit, Object count);
+  /// **'{value} {unit} • {count, plural, =1{{count} record} other{{count} records}}'**
+  String logEditValueUnitRecords(Object value, Object unit, int count);
 
   /// No description provided for @logEditRecordsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} records'**
-  String logEditRecordsCount(Object count);
+  /// **'{count, plural, =1{{count} record} other{{count} records}}'**
+  String logEditRecordsCount(int count);
 
   /// No description provided for @logEditValueLabel.
   ///
@@ -13180,23 +13180,23 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingItemsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} items'**
-  String onboardingItemsCount(Object count);
+  /// **'{count, plural, =1{{count} item} other{{count} items}}'**
+  String onboardingItemsCount(int count);
 
   /// No description provided for @programsDurationDays.
   ///
   /// In en, this message translates to:
-  /// **'{days} days'**
-  String programsDurationDays(Object days);
+  /// **'{days, plural, =1{{days} day} other{{days} days}}'**
+  String programsDurationDays(int days);
 
   /// No description provided for @programsGraduationSummary.
   ///
   /// In en, this message translates to:
-  /// **'Your \"{programName}\" journey is complete. You checked off {completed}/{total} days ({consistency}% consistency){missedSuffix}.'**
+  /// **'Your \"{programName}\" journey is complete. You checked off {completed}/{total, plural, =1{{total} day} other{{total} days}} ({consistency}% consistency){missedSuffix}.'**
   String programsGraduationSummary(
     Object programName,
     Object completed,
-    Object total,
+    int total,
     Object consistency,
     Object missedSuffix,
   );
@@ -13204,8 +13204,8 @@ abstract class AppLocalizations {
   /// No description provided for @programsGraduationMissedSuffix.
   ///
   /// In en, this message translates to:
-  /// **' · you missed {missedDays} days'**
-  String programsGraduationMissedSuffix(Object missedDays);
+  /// **' · you missed {missedDays, plural, =1{{missedDays} day} other{{missedDays} days}}'**
+  String programsGraduationMissedSuffix(int missedDays);
 
   /// No description provided for @programsWeeklyLetterHigh.
   ///
@@ -13240,14 +13240,14 @@ abstract class AppLocalizations {
   /// No description provided for @routinesInsightTopRoutine.
   ///
   /// In en, this message translates to:
-  /// **'{name} · {count} times in the last 30 days'**
-  String routinesInsightTopRoutine(Object name, Object count);
+  /// **'{name} · {count, plural, =1{{count} time} other{{count} times}} in the last 30 days'**
+  String routinesInsightTopRoutine(Object name, int count);
 
   /// No description provided for @routinesHealthSyncCompleted.
   ///
   /// In en, this message translates to:
-  /// **'✓ {count} routines completed from health data.'**
-  String routinesHealthSyncCompleted(Object count);
+  /// **'✓ {count, plural, =1{{count} routine} other{{count} routines}} completed from health data.'**
+  String routinesHealthSyncCompleted(int count);
 
   /// No description provided for @routinesCompletedToday.
   ///
@@ -13258,8 +13258,8 @@ abstract class AppLocalizations {
   /// No description provided for @routinesCountRegistered.
   ///
   /// In en, this message translates to:
-  /// **'{total} routines saved'**
-  String routinesCountRegistered(Object total);
+  /// **'{total, plural, =1{{total} routine} other{{total} routines}} saved'**
+  String routinesCountRegistered(int total);
 
   /// No description provided for @routinesCountFromTemplate.
   ///
@@ -13312,20 +13312,20 @@ abstract class AppLocalizations {
   /// No description provided for @templatesExpertDesignsTagline.
   ///
   /// In en, this message translates to:
-  /// **'{count} expert designs · pick → customize → use'**
-  String templatesExpertDesignsTagline(Object count);
+  /// **'{count, plural, =1{{count} expert design} other{{count} expert designs}} · pick → customize → use'**
+  String templatesExpertDesignsTagline(int count);
 
   /// No description provided for @templatesCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} templates'**
-  String templatesCount(Object count);
+  /// **'{count, plural, =1{{count} template} other{{count} templates}}'**
+  String templatesCount(int count);
 
   /// No description provided for @templatesStepsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} steps'**
-  String templatesStepsCount(Object count);
+  /// **'{count, plural, =1{{count} step} other{{count} steps}}'**
+  String templatesStepsCount(int count);
 
   /// No description provided for @templatesDomainTitle.
   ///
@@ -13336,8 +13336,8 @@ abstract class AppLocalizations {
   /// No description provided for @templatesItemsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} items'**
-  String templatesItemsCount(Object count);
+  /// **'{count, plural, =1{{count} item} other{{count} items}}'**
+  String templatesItemsCount(int count);
 
   /// No description provided for @templatesCustomizeSoon.
   ///
@@ -16366,8 +16366,8 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectStepsToday.
   ///
   /// In en, this message translates to:
-  /// **'{steps} steps today'**
-  String healthConnectStepsToday(String steps);
+  /// **'{steps, plural, =1{{steps} step} other{{steps} steps}} today'**
+  String healthConnectStepsToday(int steps);
 
   /// No description provided for @healthConnectDenied.
   ///
@@ -16546,8 +16546,8 @@ abstract class AppLocalizations {
   /// No description provided for @chronicBloodworkSummary.
   ///
   /// In en, this message translates to:
-  /// **'{count} recorded panel(s) · last: {date}'**
-  String chronicBloodworkSummary(String count, String date);
+  /// **'{count, plural, =1{{count} recorded panel} other{{count} recorded panels}} · last: {date}'**
+  String chronicBloodworkSummary(int count, String date);
 
   /// No description provided for @chronicEmptyBloodwork.
   ///
@@ -16858,7 +16858,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthTrainingSessionsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} sessions · {minutes} min'**
+  /// **'{count, plural, =1{{count} session} other{{count} sessions}} · {minutes} min'**
   String healthTrainingSessionsCount(int count, int minutes);
 
   /// No description provided for @healthBodyCompAllMeasurements.
@@ -16936,7 +16936,7 @@ abstract class AppLocalizations {
   /// No description provided for @weeklyValueCompletions.
   ///
   /// In en, this message translates to:
-  /// **'{count} completions'**
+  /// **'{count, plural, =1{{count} completion} other{{count} completions}}'**
   String weeklyValueCompletions(int count);
 
   /// No description provided for @weeklyMetricRoutines.
@@ -17650,7 +17650,7 @@ abstract class AppLocalizations {
   /// No description provided for @quickAddAddedEntries.
   ///
   /// In en, this message translates to:
-  /// **'Added {count} entries'**
+  /// **'Added {count, plural, =1{{count} entry} other{{count} entries}}'**
   String quickAddAddedEntries(int count);
 
   /// No description provided for @quickAddInvalidNumber.
@@ -17956,7 +17956,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthNutritionMealsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} meals'**
+  /// **'{count, plural, =1{{count} meal} other{{count} meals}}'**
   String healthNutritionMealsCount(int count);
 
   /// No description provided for @healthNutritionNotes.
@@ -18358,7 +18358,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthStressDailySummary.
   ///
   /// In en, this message translates to:
-  /// **'This week: {count} entries, {average}'**
+  /// **'This week: {count, plural, =1{{count} entry} other{{count} entries}}, {average}'**
   String healthStressDailySummary(int count, String average);
 
   /// No description provided for @healthStressDailyHint.
@@ -18382,7 +18382,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthStressBreathworkSessions.
   ///
   /// In en, this message translates to:
-  /// **'{count} sessions this week'**
+  /// **'{count, plural, =1{{count} session} other{{count} sessions}} this week'**
   String healthStressBreathworkSessions(int count);
 
   /// No description provided for @healthStressBreathworkNote.
@@ -18412,7 +18412,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthStressMoodCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} mood entries this period'**
+  /// **'{count, plural, =1{{count} mood entry} other{{count} mood entries}} this period'**
   String healthStressMoodCount(int count);
 
   /// No description provided for @healthStressCorrelationTitle.
@@ -19312,7 +19312,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDeleteManyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete {count} categories permanently?'**
+  /// **'Delete {count, plural, =1{{count} category} other{{count} categories}} permanently?'**
   String archiveDeleteManyTitle(int count);
 
   /// No description provided for @archiveDeleteManyBody.
@@ -19360,7 +19360,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveSnackDeletedMany.
   ///
   /// In en, this message translates to:
-  /// **'{count} categories deleted permanently'**
+  /// **'{count, plural, =1{{count} category} other{{count} categories}} deleted permanently'**
   String archiveSnackDeletedMany(int count);
 
   /// No description provided for @archiveDateToday.
@@ -19378,7 +19378,7 @@ abstract class AppLocalizations {
   /// No description provided for @archiveDateDaysAgo.
   ///
   /// In en, this message translates to:
-  /// **'{count} days ago'**
+  /// **'{count, plural, =1{{count} day} other{{count} days}} ago'**
   String archiveDateDaysAgo(int count);
 
   /// No description provided for @archiveDateOn.
@@ -19450,7 +19450,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportPreviewWillExport.
   ///
   /// In en, this message translates to:
-  /// **'Will export: {count} entries'**
+  /// **'Will export: {count, plural, =1{{count} entry} other{{count} entries}}'**
   String exportPreviewWillExport(int count);
 
   /// No description provided for @exportPreviewSkipped.
@@ -19894,7 +19894,7 @@ abstract class AppLocalizations {
   /// No description provided for @templatesMetaMarkerCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} markers'**
+  /// **'{count, plural, =1{{count} marker} other{{count} markers}}'**
   String templatesMetaMarkerCount(int count);
 
   /// No description provided for @templatesMetaMinutes.
@@ -19906,19 +19906,19 @@ abstract class AppLocalizations {
   /// No description provided for @templatesMetaHours.
   ///
   /// In en, this message translates to:
-  /// **'{hours} hours'**
+  /// **'{hours, plural, =1{{hours} hour} other{{hours} hours}}'**
   String templatesMetaHours(int hours);
 
   /// No description provided for @templatesMetaWeeks.
   ///
   /// In en, this message translates to:
-  /// **'{weeks} weeks'**
+  /// **'{weeks, plural, =1{{weeks} week} other{{weeks} weeks}}'**
   String templatesMetaWeeks(int weeks);
 
   /// No description provided for @templatesMetaDaysPerWeek.
   ///
   /// In en, this message translates to:
-  /// **'{days} days / week'**
+  /// **'{days, plural, =1{{days} day} other{{days} days}} / week'**
   String templatesMetaDaysPerWeek(int days);
 
   /// No description provided for @templatesMetaFastCycle.
@@ -20464,7 +20464,7 @@ abstract class AppLocalizations {
   /// No description provided for @financeGoalsActiveAverage.
   ///
   /// In en, this message translates to:
-  /// **'{count} active goals · average'**
+  /// **'{count, plural, =1{{count} active goal} other{{count} active goals}} · average'**
   String financeGoalsActiveAverage(int count);
 
   /// No description provided for @financeGoalsEtaCompleted.
@@ -20476,7 +20476,7 @@ abstract class AppLocalizations {
   /// No description provided for @financeGoalsEtaMonths.
   ///
   /// In en, this message translates to:
-  /// **'~{months} months · {amount}/month'**
+  /// **'~{months, plural, =1{{months} month} other{{months} months}} · {amount}/month'**
   String financeGoalsEtaMonths(int months, String amount);
 
   /// No description provided for @financeGoalsEtaNoContribution.
@@ -20542,7 +20542,7 @@ abstract class AppLocalizations {
   /// No description provided for @financeSubsActiveCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} active subscriptions'**
+  /// **'{count, plural, =1{{count} active subscription} other{{count} active subscriptions}}'**
   String financeSubsActiveCount(int count);
 
   /// No description provided for @financeSubsPerMonth.
@@ -20710,7 +20710,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiJournalStatusApplied.
   ///
   /// In en, this message translates to:
-  /// **'Applied {count} actions'**
+  /// **'Applied {count, plural, =1{{count} action} other{{count} actions}}'**
   String aiJournalStatusApplied(int count);
 
   /// No description provided for @aiJournalCloudDisabled.
@@ -21412,13 +21412,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingRecoAddedWithProgram.
   ///
   /// In en, this message translates to:
-  /// **'✓ {count} routines + 1 program added'**
+  /// **'✓ {count, plural, =1{{count} routine} other{{count} routines}} + 1 program added'**
   String onboardingRecoAddedWithProgram(int count);
 
   /// No description provided for @onboardingRecoAddedRoutinesOnly.
   ///
   /// In en, this message translates to:
-  /// **'✓ {count} routines added'**
+  /// **'✓ {count, plural, =1{{count} routine} other{{count} routines}} added'**
   String onboardingRecoAddedRoutinesOnly(int count);
 
   /// No description provided for @onboardingRecoProgramSleepReset7.
@@ -22523,7 +22523,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyUpdatedDate.
   ///
   /// In en, this message translates to:
-  /// **'20 October 2026'**
+  /// **'30 December 2026'**
   String get legalPrivacyUpdatedDate;
 
   /// No description provided for @legalPrivacyContact.
@@ -22709,7 +22709,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS6P1.
   ///
   /// In en, this message translates to:
-  /// **'LifeOS is not intended for users under 13. Parental consent is recommended for use between ages 13 and 18.'**
+  /// **'LifeOS is for adults only. You must be 18 or older to use it.'**
   String get legalPrivacyS6P1;
 
   /// No description provided for @legalPrivacyS7Heading.
@@ -23471,7 +23471,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPreviewCounts.
   ///
   /// In en, this message translates to:
-  /// **'{read} rows read · {errors} errors'**
+  /// **'{read, plural, =1{{read} row} other{{read} rows}} read · {errors, plural, =1{{errors} error} other{{errors} errors}}'**
   String importPreviewCounts(int read, int errors);
 
   /// No description provided for @importErrorLine.
@@ -23639,7 +23639,7 @@ abstract class AppLocalizations {
   /// No description provided for @importResultSummary.
   ///
   /// In en, this message translates to:
-  /// **'{written} written · {duplicates} duplicates skipped · {noTarget} no-target rows skipped'**
+  /// **'{written, plural, =1{{written} written} other{{written} written}} · {duplicates, plural, =1{{duplicates} duplicate} other{{duplicates} duplicates}} skipped · {noTarget, plural, =1{{noTarget} no-target row} other{{noTarget} no-target rows}} skipped'**
   String importResultSummary(int written, int duplicates, int noTarget);
 
   /// No description provided for @importResultByKind.
@@ -24793,7 +24793,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpDurationDays.
   ///
   /// In en, this message translates to:
-  /// **'{days} days'**
+  /// **'{days, plural, =1{{days} day} other{{days} days}}'**
   String mcpDurationDays(int days);
 
   /// No description provided for @mcpCreate.
@@ -24883,7 +24883,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpAccessEntry.
   ///
   /// In en, this message translates to:
-  /// **'{tool} · {category} · {count} items'**
+  /// **'{tool} · {category} · {count, plural, =1{{count} item} other{{count} items}}'**
   String mcpAccessEntry(String tool, String category, int count);
 
   /// No description provided for @mcpUnavailable.
@@ -25201,7 +25201,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiShareHistoryNote.
   ///
   /// In en, this message translates to:
-  /// **'The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.'**
+  /// **'{count, plural, =1{The last message of this chat (your question or the AI reply) is} other{The last {count} messages of this chat (your questions and the AI replies) are}} also sent as context. LifeOS does not {count, plural, =1{store that message on its server} other{store them on its server}}.'**
   String aiShareHistoryNote(int count);
 
   /// No description provided for @aiAnswerConversationOnly.
@@ -25969,7 +25969,7 @@ abstract class AppLocalizations {
   /// No description provided for @nehirTomorrowRows.
   ///
   /// In en, this message translates to:
-  /// **'Tomorrow · {n} items'**
+  /// **'Tomorrow · {n, plural, =1{{n} item} other{{n} items}}'**
   String nehirTomorrowRows(int n);
 
   /// No description provided for @nehirTomorrowNone.
@@ -26473,7 +26473,7 @@ abstract class AppLocalizations {
   /// Tasks completed out of total.
   ///
   /// In en, this message translates to:
-  /// **'{done} / {total} tasks'**
+  /// **'{done} / {total, plural, =1{{total} task} other{{total} tasks}}'**
   String lifeStringsTasksValue(int done, int total);
 
   /// Section title for routines on the Today screen.
@@ -26509,7 +26509,7 @@ abstract class AppLocalizations {
   /// Number of areas; languages with plural rules may use ICU plural.
   ///
   /// In en, this message translates to:
-  /// **'{n} areas'**
+  /// **'{n, plural, =1{{n} area} other{{n} areas}}'**
   String lifeStringsAreaCount(int n);
 
   /// Title of the Insights screen.
@@ -26767,7 +26767,7 @@ abstract class AppLocalizations {
   /// Gratitude journal: number of notes (no plural form, as before).
   ///
   /// In en, this message translates to:
-  /// **'{n} notes'**
+  /// **'{n, plural, =1{{n} note} other{{n} notes}}'**
   String yasamStringsGratitudeNoteCount(int n);
 
   /// Gratitude journal: day label for yesterday.
@@ -27109,13 +27109,13 @@ abstract class AppLocalizations {
   /// No description provided for @chatPending.
   ///
   /// In en, this message translates to:
-  /// **'{n} pending note(s)'**
+  /// **'{n, plural, =1{{n} pending note} other{{n} pending notes}}'**
   String chatPending(int n);
 
   /// No description provided for @chatPendingReady.
   ///
   /// In en, this message translates to:
-  /// **'AI is on. Shall I turn your {n} pending note(s) into records?'**
+  /// **'AI is on. Shall I turn your {n, plural, =1{{n} pending note into a record} other{{n} pending notes into records}}?'**
   String chatPendingReady(int n);
 
   /// No description provided for @chatProcessNow.
@@ -27217,7 +27217,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatCandidates.
   ///
   /// In en, this message translates to:
-  /// **'I found {n} record(s). I will save them once you approve:'**
+  /// **'I found {n, plural, =1{{n} record. I will save it} other{{n} records. I will save them}} once you approve:'**
   String chatCandidates(int n);
 
   /// No description provided for @chatApprove.
@@ -27235,7 +27235,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatApplied.
   ///
   /// In en, this message translates to:
-  /// **'{n} record(s) saved.'**
+  /// **'{n, plural, =1{{n} record} other{{n} records}} saved.'**
   String chatApplied(int n);
 
   /// No description provided for @chatNothingApplied.
@@ -27487,7 +27487,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatHabitFreqWeekly.
   ///
   /// In en, this message translates to:
-  /// **'{n} days a week'**
+  /// **'{n, plural, =1{{n} day} other{{n} days}} a week'**
   String chatHabitFreqWeekly(int n);
 
   /// No description provided for @chatHabitAddRow.
@@ -30359,7 +30359,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestEraseDialogIntro.
   ///
   /// In en, this message translates to:
-  /// **'You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:'**
+  /// **'You are not signed in. If you have an account, it stays. To delete it, sign in first. Your records are only on this phone. If you erase them:'**
   String get guestEraseDialogIntro;
 
   /// No description provided for @guestEraseDialogBulletRecords.

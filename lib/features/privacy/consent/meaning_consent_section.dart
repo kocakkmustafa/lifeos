@@ -2,7 +2,8 @@
 /// outside meaning service (texts: L2-174). Shown only while a service is
 /// bound (switches [kMeaningSearch] and [kMeaningRemote] on) and an account
 /// is signed in; otherwise it takes no space. Nothing is stored until the
-/// person taps "I agree"; withdrawing is one tap.
+/// person taps "I agree"; withdrawing is one tap. A consent given on another
+/// phone is asked for again here.
 library;
 
 import 'package:flutter/material.dart';
@@ -25,6 +26,7 @@ class MeaningConsentSection extends ConsumerStatefulWidget {
 class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
   MeaningConsentOutcome? _last;
   bool _busy = false;
+  Listenable? _changes;
 
   @override
   void initState() {
@@ -38,6 +40,7 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
   @override
   void dispose() {
     ScopeService.changes.removeListener(_ownerChanged);
+    _changes?.removeListener(_stateRead);
     super.dispose();
   }
 
@@ -46,6 +49,17 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
     if (!mounted) return;
     setState(() => _last = null);
     ref.read(meaningConsentControlProvider)?.retryForget();
+  }
+
+  /// The stored state can be told only now (this phone's mark was read).
+  void _stateRead() {
+    if (mounted) setState(() {});
+  }
+
+  void _follow(Listenable? changes) {
+    if (identical(changes, _changes)) return;
+    _changes?.removeListener(_stateRead);
+    _changes = changes?..addListener(_stateRead);
   }
 
   Future<void> _run(Future<MeaningConsentOutcome> Function() action) async {
@@ -68,6 +82,7 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
   @override
   Widget build(BuildContext context) {
     final control = ref.watch(meaningConsentControlProvider);
+    _follow(control?.changes);
     if (control == null || !control.canAsk) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
@@ -104,8 +119,8 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
             Wrap(
               spacing: 8,
               children: [
-                // Also for a consent to an older text, which no longer
-                // counts but can still be withdrawn.
+                // Also for a consent to an older text or from another phone,
+                // which does not count but can still be withdrawn.
                 if (on || control.canWithdraw)
                   OutlinedButton(
                     key: const ValueKey('consent-meaning-withdraw'),

@@ -213,7 +213,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return 'أكثر روتين أكملته في آخر 30 يومًا: $name (عدد الأيام: $n).';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'أكثر روتين أكملته في آخر 30 يومًا: $name (عدد الأيام: $_temp0).';
   }
 
   @override
@@ -226,7 +236,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rutinStringsInsightsModuleValue(int count, String pct) {
-    return 'مرات الإكمال: $count · $pct';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'مرات الإكمال: $_temp0 · $pct';
   }
 
   @override
@@ -300,7 +320,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rutinStringsHeatmapSummary(int done, int skipped) {
-    return 'في آخر 12 أسبوعًا: الأيام المكتملة $done، والأيام التي تم تخطيها $skipped.';
+    String _temp0 = intl.Intl.pluralLogic(
+      done,
+      locale: localeName,
+      other: '$done',
+      many: '$done',
+      few: '$done',
+      two: '$done',
+      one: '$done',
+      zero: '$done',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped',
+      many: '$skipped',
+      few: '$skipped',
+      two: '$skipped',
+      one: '$skipped',
+      zero: '$skipped',
+    );
+    return 'في آخر 12 أسبوعًا: الأيام المكتملة $_temp0، والأيام التي تم تخطيها $_temp1.';
   }
 
   @override
@@ -322,7 +362,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rutinStringsWeeklySummary(int total, int best) {
-    return 'الأيام المكتملة في 12 أسبوعًا: $total. الأيام المكتملة في أفضل أسبوع: $best.';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      many: '$total',
+      few: '$total',
+      two: '$total',
+      one: '$total',
+      zero: '$total',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      best,
+      locale: localeName,
+      other: '$best',
+      many: '$best',
+      few: '$best',
+      two: '$best',
+      one: '$best',
+      zero: '$best',
+    );
+    return 'الأيام المكتملة في 12 أسبوعًا: $_temp0. الأيام المكتملة في أفضل أسبوع: $_temp1.';
   }
 
   @override
@@ -577,8 +637,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainInsightActionCta => 'حوّل هذا إلى روتين';
 
   @override
-  String brainInsightsSummary(Object total, Object strong) {
-    return 'العلاقات التي رصدتُها: $total — منها إشارات قوية: $strong. أيّها تريد استكشافها؟';
+  String brainInsightsSummary(int total, int strong) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      many: '$total',
+      few: '$total',
+      two: '$total',
+      one: '$total',
+      zero: '$total',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      strong,
+      locale: localeName,
+      other: '$strong',
+      many: '$strong',
+      few: '$strong',
+      two: '$strong',
+      one: '$strong',
+      zero: '$strong',
+    );
+    return 'العلاقات التي رصدتُها: $_temp0 — منها إشارات قوية: $_temp1. أيّها تريد استكشافها؟';
   }
 
   @override
@@ -615,8 +695,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainVerdictCandidate => 'محتمل';
 
   @override
-  String brainInsightDetailStats(Object n, Object r) {
-    return 'قيس خلال $n يومًا مشتركًا (r = $r).';
+  String brainInsightDetailStats(int n, Object r) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n يوم مشترك',
+      many: '$n يومًا مشتركًا',
+      few: '$n أيام مشتركة',
+      two: 'يومين مشتركين ($n)',
+      one: 'يوم مشترك واحد',
+      zero: '$n يوم مشترك',
+    );
+    return 'قيس خلال $_temp0 (r = $r).';
   }
 
   @override
@@ -786,13 +876,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodSummaryNearZero => 'تقريبًا 0';
 
   @override
-  String brainInsightConfDays(Object n) {
-    return 'بيانات $n يومًا';
+  String brainInsightConfDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n يوم',
+      many: '$n يومًا',
+      few: '$n أيام',
+      two: 'يومين ($n)',
+      one: 'يوم واحد',
+      zero: '$n يوم',
+    );
+    return 'بيانات $_temp0';
   }
 
   @override
-  String brainInsightConfInsufficient(Object n) {
-    return 'بيانات غير كافية (عدد الأيام: $n) — لا يُزعم وجود علاقة';
+  String brainInsightConfInsufficient(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'بيانات غير كافية (عدد الأيام: $_temp0) — لا يُزعم وجود علاقة';
   }
 
   @override
@@ -839,12 +949,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
-    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع بعد $days من الأيام.';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين ($days)',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الارتفاع بعد $_temp0.';
   }
 
   @override
   String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
-    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض بعد $days من الأيام.';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين ($days)',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return 'بعد يوم يكون فيه \"$a\" أعلى، يميل \"$b\" إلى الانخفاض بعد $_temp0.';
   }
 
   @override
@@ -857,7 +987,17 @@ class AppLocalizationsAr extends AppLocalizations {
     Object lowDays,
     Object lowMean,
   ) {
-    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" بعد $days من الأيام $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومين ($days)',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return 'بعد أيام \"$a\" الأعلى (n=$highDays): متوسط \"$b\" بعد $_temp0 $highMean · بعد الأيام الأدنى (n=$lowDays): $lowMean.';
   }
 
   @override
@@ -1014,8 +1154,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإدخال الصوتي غير متاح على هذا الجهاز أو بهذه اللغة. يمكنك الكتابة بدلًا من ذلك.';
 
   @override
-  String todayCaptureSaved(Object count) {
-    return 'عدد السجلات المحفوظة: $count';
+  String todayCaptureSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد السجلات المحفوظة: $_temp0';
   }
 
   @override
@@ -1037,8 +1187,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get captureSheetEditInvalid => 'هذه القيمة لا تناسب نوع الإدخال هذا.';
 
   @override
-  String captureSheetApply(Object count) {
-    return 'إضافة $count من السجلات';
+  String captureSheetApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلين ($count)',
+      one: 'سجل واحد',
+      zero: '$count سجل',
+    );
+    return 'إضافة $_temp0';
   }
 
   @override
@@ -1229,8 +1389,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainAnswerRoleTag => 'العقل';
 
   @override
-  String brainAnswerGroundedCells(Object count) {
-    return 'استنادًا إلى $count من الخلايا — من بياناتك وحدها.';
+  String brainAnswerGroundedCells(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خلية',
+      many: '$count خلية',
+      few: '$count خلايا',
+      two: 'خليتين ($count)',
+      one: 'خلية واحدة',
+      zero: '$count خلية',
+    );
+    return 'استنادًا إلى $_temp0 — من بياناتك وحدها.';
   }
 
   @override
@@ -1371,8 +1541,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد خلايا معرفة في عقلك بعد. زوّده بمعلومات من «إعداد العقل» أو عالج يومك باستخدام «تقرير Z».';
 
   @override
-  String brainSettingsCellCount(Object count) {
-    return 'عدد خلايا المعرفة في عقلك: $count.';
+  String brainSettingsCellCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد خلايا المعرفة في عقلك: $_temp0.';
   }
 
   @override
@@ -1476,13 +1656,33 @@ class AppLocalizationsAr extends AppLocalizations {
       'أضف معلومة واحدة على الأقل لبناء عقلك (حالة صحية، أو هدف، أو «شخصيتي الحالية»).';
 
   @override
-  String brainSetupBuiltSnack(Object count) {
-    return 'تم بناء عقلك باستخدام $count من المعلومات.';
+  String brainSetupBuiltSnack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معلومة',
+      many: '$count معلومة',
+      few: '$count معلومات',
+      two: 'معلومتين ($count)',
+      one: 'معلومة واحدة',
+      zero: '$count معلومة',
+    );
+    return 'تم بناء عقلك باستخدام $_temp0.';
   }
 
   @override
-  String brainSetupResultSuccess(Object count) {
-    return 'تم بناء عقلك باستخدام $count من المعلومات. وهو جاهز الآن لفهم أيامك من بياناتك وحدها.';
+  String brainSetupResultSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معلومة',
+      many: '$count معلومة',
+      few: '$count معلومات',
+      two: 'معلومتين ($count)',
+      one: 'معلومة واحدة',
+      zero: '$count معلومة',
+    );
+    return 'تم بناء عقلك باستخدام $_temp0. وهو جاهز الآن لفهم أيامك من بياناتك وحدها.';
   }
 
   @override
@@ -1574,8 +1774,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد.';
 
   @override
-  String brainZReportResultProcessed(Object count) {
-    return 'عدد القياسات التي أُدخلت إلى العقل: $count. أصبح يومك جزءًا من أنماطك العابرة للمجالات.';
+  String brainZReportResultProcessed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد القياسات التي أُدخلت إلى العقل: $_temp0. أصبح يومك جزءًا من أنماطك العابرة للمجالات.';
   }
 
   @override
@@ -1647,8 +1857,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainCycleSave => 'حفظ';
 
   @override
-  String brainCycleStepperDays(Object value) {
-    return '$value يومًا';
+  String brainCycleStepperDays(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value يوم',
+      many: '$value يومًا',
+      few: '$value أيام',
+      two: 'يومان ($value)',
+      one: 'يوم واحد',
+      zero: '$value يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1745,8 +1965,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainCycleLengthRow => 'طول الدورة';
 
   @override
-  String brainCycleLengthDaysValue(Object count) {
-    return '$count يومًا';
+  String brainCycleLengthDaysValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان ($count)',
+      one: 'يوم واحد',
+      zero: '$count يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1867,16 +2097,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainStreakLongest => 'الأطول';
 
   @override
-  String brainStreakRestart(Object days) {
-    return 'ابدأ من جديد — أطول سلسلة لك بالأيام: $days 💪';
+  String brainStreakRestart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'ابدأ من جديد — أطول سلسلة لك بالأيام: $_temp0 💪';
   }
 
   @override
   String get brainStreakOneDay => 'يوم واحد';
 
   @override
-  String brainStreakDays(Object count) {
-    return 'عدد الأيام: $count';
+  String brainStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد الأيام: $_temp0';
   }
 
   @override
@@ -2079,8 +2329,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationPomodoroAppBar => 'التعليم · بومودورو';
 
   @override
-  String educationPomodoroSessionHeadline(Object session, Object minutes) {
-    return 'الجلسة $session · المتبقّي $minutes د.';
+  String educationPomodoroSessionHeadline(Object session, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes',
+      many: '$minutes',
+      few: '$minutes',
+      two: '$minutes',
+      one: '$minutes',
+      zero: '$minutes',
+    );
+    return 'الجلسة $session · المتبقّي $_temp0 د.';
   }
 
   @override
@@ -2228,7 +2488,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String saglikStringsSleepAvgLabel(int days) {
-    return 'الليالي الأخيرة ($days) · المتوسط';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'الليالي الأخيرة ($_temp0) · المتوسط';
   }
 
   @override
@@ -2239,7 +2509,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String saglikStringsSleepChartTitle(int days) {
-    return 'الليالي الأخيرة ($days)';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'الليالي الأخيرة ($_temp0)';
   }
 
   @override
@@ -2276,7 +2556,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String saglikStringsSleepInsightMeets(int nights) {
-    return 'متوسط الليالي المسجلة ($nights) يساوي هدفك أو يزيد عليه.';
+    String _temp0 = intl.Intl.pluralLogic(
+      nights,
+      locale: localeName,
+      other: '$nights',
+      many: '$nights',
+      few: '$nights',
+      two: '$nights',
+      one: '$nights',
+      zero: '$nights',
+    );
+    return 'متوسط الليالي المسجلة ($_temp0) يساوي هدفك أو يزيد عليه.';
   }
 
   @override
@@ -2359,8 +2649,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get educationTrackerDetailThisWeek => 'هذا الأسبوع';
 
   @override
-  String educationTrackerDetailBehindByMinutes(Object minutes) {
-    return 'أقل من الهدف بمقدار $minutes د';
+  String educationTrackerDetailBehindByMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes',
+      many: '$minutes',
+      few: '$minutes',
+      two: '$minutes',
+      one: '$minutes',
+      zero: '$minutes',
+    );
+    return 'أقل من الهدف بمقدار $_temp0 د';
   }
 
   @override
@@ -3236,7 +3536,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthStringsSessionsValue(int n) {
-    return 'الجلسات: $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'الجلسات: $_temp0';
   }
 
   @override
@@ -3366,8 +3676,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthNoPlan => 'لا توجد خطة';
 
   @override
-  String healthActiveMinutes(Object minutes) {
-    return 'دقائق النشاط: $minutes';
+  String healthActiveMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes',
+      many: '$minutes',
+      few: '$minutes',
+      two: '$minutes',
+      one: '$minutes',
+      zero: '$minutes',
+    );
+    return 'دقائق النشاط: $_temp0';
   }
 
   @override
@@ -3464,8 +3784,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String healthHowDataQuality(Object active, Object total, Object percent) {
-    return 'المجالات التي تتوافر لها بيانات كافية: $active من $total · متوسط الثقة $percent٪';
+  String healthHowDataQuality(Object active, int total, Object percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      many: '$total',
+      few: '$total',
+      two: '$total',
+      one: '$total',
+      zero: '$total',
+    );
+    return 'المجالات التي تتوافر لها بيانات كافية: $active من $_temp0 · متوسط الثقة $percent٪';
   }
 
   @override
@@ -3651,8 +3981,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String homeMetricStreak(Object days) {
-    return 'سلسلة الاستمرار بالأيام: $days';
+  String homeMetricStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'سلسلة الاستمرار بالأيام: $_temp0';
   }
 
   @override
@@ -3757,8 +4097,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String homeMetricTasks(Object completed, Object total) {
-    return '$completed/$total من المهام';
+  String homeMetricTasks(Object completed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      many: '$total',
+      few: '$total',
+      two: '$total',
+      one: '$total',
+      zero: '$total',
+    );
+    return '$completed/$_temp0 من المهام';
   }
 
   @override
@@ -4683,8 +5033,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String miscProgramDurationDays(Object days) {
-    return 'المدة بالأيام: $days';
+  String miscProgramDurationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'المدة بالأيام: $_temp0';
   }
 
   @override
@@ -4716,8 +5076,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String miscProgramDayDoneWithRoutines(Object day, Object count) {
-    return '✓ اكتمل اليوم $day · أُضيفت $count من الروتينات الجديدة';
+  String miscProgramDayDoneWithRoutines(Object day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيف $count روتين جديد',
+      many: 'أُضيف $count روتينًا جديدًا',
+      few: 'أُضيفت $count روتينات جديدة',
+      two: 'أُضيف روتينان جديدان ($count)',
+      one: 'أُضيف روتين جديد واحد',
+      zero: 'أُضيف $count روتين جديد',
+    );
+    return '✓ اكتمل اليوم $day · $_temp0';
   }
 
   @override
@@ -4802,8 +5172,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get miscProgramFinishedBadge => 'مكتمل';
 
   @override
-  String miscProgramDaysCompleted(Object days) {
-    return 'أيام مكتملة: $days 🎉';
+  String miscProgramDaysCompleted(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'أيام مكتملة: $_temp0 🎉';
   }
 
   @override
@@ -4825,8 +5205,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get miscZRaporuTopBarLabel => 'الحياة · تقرير Z';
 
   @override
-  String miscZRaporuReportCount(Object count) {
-    return 'عدد التقارير: $count';
+  String miscZRaporuReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد التقارير: $_temp0';
   }
 
   @override
@@ -4873,8 +5263,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get miscZRaporuPreviousReports => 'التقارير السابقة';
 
   @override
-  String miscZRaporuDataExtractedCount(Object count) {
-    return 'عدد نقاط البيانات المستخرَجة: $count';
+  String miscZRaporuDataExtractedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد نقاط البيانات المستخرَجة: $_temp0';
   }
 
   @override
@@ -6050,8 +6450,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsSyncResyncAction => 'إعادة المزامنة';
 
   @override
-  String settingsSyncResyncDone(Object discarded, Object requeued) {
-    return 'اكتملت إعادة المزامنة. التغييرات التي أُعيد إرسالها: $requeued، والتغييرات التي أُهملت لأن السجل حُذف في مكان آخر: $discarded. تبقى نسخة احتياطية على هذا الجهاز.';
+  String settingsSyncResyncDone(int requeued, int discarded) {
+    String _temp0 = intl.Intl.pluralLogic(
+      requeued,
+      locale: localeName,
+      other: '$requeued',
+      many: '$requeued',
+      few: '$requeued',
+      two: '$requeued',
+      one: '$requeued',
+      zero: '$requeued',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      discarded,
+      locale: localeName,
+      other: '$discarded',
+      many: '$discarded',
+      few: '$discarded',
+      two: '$discarded',
+      one: '$discarded',
+      zero: '$discarded',
+    );
+    return 'اكتملت إعادة المزامنة. التغييرات التي أُعيد إرسالها: $_temp0، والتغييرات التي أُهملت لأن السجل حُذف في مكان آخر: $_temp1. تبقى نسخة احتياطية على هذا الجهاز.';
   }
 
   @override
@@ -6066,8 +6486,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد نسخ احتياطية بعد. ستظهر هنا أول نسخة عند أول إعادة مزامنة.';
 
   @override
-  String syncBackupsRunTitle(Object count, Object when) {
-    return '$when · السجلات: $count';
+  String syncBackupsRunTitle(String when, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return '$when · السجلات: $_temp0';
   }
 
   @override
@@ -6079,8 +6509,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncBackupsRestoreAction => 'استعادة';
 
   @override
-  String syncBackupsRestored(Object restored, Object skipped) {
-    return 'السجلات المستعادة: $restored، والسجلات التي تم تخطيها: $skipped (محذوفة نهائيًا أو بلا قياسها).';
+  String syncBackupsRestored(int restored, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      restored,
+      locale: localeName,
+      other: '$restored',
+      many: '$restored',
+      few: '$restored',
+      two: '$restored',
+      one: '$restored',
+      zero: '$restored',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped',
+      many: '$skipped',
+      few: '$skipped',
+      two: '$skipped',
+      one: '$skipped',
+      zero: '$skipped',
+    );
+    return 'السجلات المستعادة: $_temp0، والسجلات التي تم تخطيها: $_temp1 (محذوفة نهائيًا أو بلا قياسها).';
   }
 
   @override
@@ -6347,8 +6797,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsMemoryHero => 'ما يتذكّره الذكاء الاصطناعي.';
 
   @override
-  String settingsMemoryFactsCount(Object count) {
-    return 'عدد المعلومات المحفوظة: $count';
+  String settingsMemoryFactsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد المعلومات المحفوظة: $_temp0';
   }
 
   @override
@@ -6470,7 +6930,27 @@ class AppLocalizationsAr extends AppLocalizations {
     String baseline,
     int baselineDays,
   ) {
-    return '$label: المتوسط $recent في آخر 7 أيام (عدد الأيام: $recentDays)، و$baseline في الثلاثين يومًا السابقة (عدد الأيام: $baselineDays).';
+    String _temp0 = intl.Intl.pluralLogic(
+      recentDays,
+      locale: localeName,
+      other: '$recentDays',
+      many: '$recentDays',
+      few: '$recentDays',
+      two: '$recentDays',
+      one: '$recentDays',
+      zero: '$recentDays',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      baselineDays,
+      locale: localeName,
+      other: '$baselineDays',
+      many: '$baselineDays',
+      few: '$baselineDays',
+      two: '$baselineDays',
+      one: '$baselineDays',
+      zero: '$baselineDays',
+    );
+    return '$label: المتوسط $recent في آخر 7 أيام (عدد الأيام: $_temp0)، و$baseline في الثلاثين يومًا السابقة (عدد الأيام: $_temp1).';
   }
 
   @override
@@ -6479,7 +6959,17 @@ class AppLocalizationsAr extends AppLocalizations {
     String recent,
     int recentDays,
   ) {
-    return '$label: المتوسط $recent في آخر 7 أيام (عدد الأيام: $recentDays)؛ لا توجد بيانات سابقة للمقارنة.';
+    String _temp0 = intl.Intl.pluralLogic(
+      recentDays,
+      locale: localeName,
+      other: '$recentDays',
+      many: '$recentDays',
+      few: '$recentDays',
+      two: '$recentDays',
+      one: '$recentDays',
+      zero: '$recentDays',
+    );
+    return '$label: المتوسط $recent في آخر 7 أيام (عدد الأيام: $_temp0)؛ لا توجد بيانات سابقة للمقارنة.';
   }
 
   @override
@@ -6488,7 +6978,17 @@ class AppLocalizationsAr extends AppLocalizations {
     String baseline,
     int baselineDays,
   ) {
-    return '$label: لا سجلات في آخر 7 أيام؛ المتوسط $baseline في الثلاثين يومًا السابقة (عدد الأيام: $baselineDays).';
+    String _temp0 = intl.Intl.pluralLogic(
+      baselineDays,
+      locale: localeName,
+      other: '$baselineDays',
+      many: '$baselineDays',
+      few: '$baselineDays',
+      two: '$baselineDays',
+      one: '$baselineDays',
+      zero: '$baselineDays',
+    );
+    return '$label: لا سجلات في آخر 7 أيام؛ المتوسط $baseline في الثلاثين يومًا السابقة (عدد الأيام: $_temp0).';
   }
 
   @override
@@ -6498,7 +6998,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mentorAnswerSource(int days) {
-    return 'المصدر: سجلاتك (عدد الأيام: $days). النمط ليس سببًا.';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'المصدر: سجلاتك (عدد الأيام: $_temp0). النمط ليس سببًا.';
   }
 
   @override
@@ -6763,8 +7273,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayGreetingNight => 'تصبح على خير';
 
   @override
-  String todayStreakDays(Object days) {
-    return 'الأيام: $days';
+  String todayStreakDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'الأيام: $_temp0';
   }
 
   @override
@@ -6885,8 +7405,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayTabAreas => 'اكتشف';
 
   @override
-  String discoverAreaCount(Object count) {
-    return '$count مجالات';
+  String discoverAreaCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مجال',
+      many: '$count مجالًا',
+      few: '$count مجالات',
+      two: 'مجالان ($count)',
+      one: 'مجال واحد',
+      zero: '$count مجال',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7132,8 +7662,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get todayWorkoutRestDay => 'يوم راحة — لا يوجد تمرين.';
 
   @override
-  String todayWorkoutSetsCompleted(Object done, Object total) {
-    return 'اكتملت $done/$total من المجموعات';
+  String todayWorkoutSetsCompleted(Object done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      many: '$total',
+      few: '$total',
+      two: '$total',
+      one: '$total',
+      zero: '$total',
+    );
+    return 'اكتملت $done/$_temp0 من المجموعات';
   }
 
   @override
@@ -7142,8 +7682,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String todayWorkoutRepsLabel(Object count) {
-    return 'التكرارات: $count';
+  String todayWorkoutRepsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'التكرارات: $_temp0';
   }
 
   @override
@@ -7238,8 +7788,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String lifeQpWeeksLeft(Object weeks) {
-    return 'أسابيع متبقية: $weeks';
+  String lifeQpWeeksLeft(int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks',
+      many: '$weeks',
+      few: '$weeks',
+      two: '$weeks',
+      one: '$weeks',
+      zero: '$weeks',
+    );
+    return 'أسابيع متبقية: $_temp0';
   }
 
   @override
@@ -7268,8 +7828,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String lifeFreedomYearsSwr(Object years) {
-    return 'عدد السنوات المتبقية: $years · معدل سحب آمن 4٪';
+  String lifeFreedomYearsSwr(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years',
+      many: '$years',
+      few: '$years',
+      two: '$years',
+      one: '$years',
+      zero: '$years',
+    );
+    return 'عدد السنوات المتبقية: $_temp0 · معدل سحب آمن 4٪';
   }
 
   @override
@@ -7283,8 +7853,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String lifeVisionReadQuote(Object count) {
-    return '«كتبتَ هذا في ديسمبر 2025 وقرأته ثلاث مرات خلال الأشهر الأربعة الماضية. ما زال عدد الفقرات دون تغيير: $count».';
+  String lifeVisionReadQuote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return '«كتبتَ هذا في ديسمبر 2025 وقرأته ثلاث مرات خلال الأشهر الأربعة الماضية. ما زال عدد الفقرات دون تغيير: $_temp0».';
   }
 
   @override
@@ -7293,13 +7873,33 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String logEditValueUnitRecords(Object value, Object unit, Object count) {
-    return '$value $unit • عدد السجلات: $count';
+  String logEditValueUnitRecords(Object value, Object unit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return '$value $unit • عدد السجلات: $_temp0';
   }
 
   @override
-  String logEditRecordsCount(Object count) {
-    return 'عدد السجلات: $count';
+  String logEditRecordsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد السجلات: $_temp0';
   }
 
   @override
@@ -7308,29 +7908,69 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String onboardingItemsCount(Object count) {
-    return 'عدد العناصر: $count';
+  String onboardingItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد العناصر: $_temp0';
   }
 
   @override
-  String programsDurationDays(Object days) {
-    return 'المدة بالأيام: $days';
+  String programsDurationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'المدة بالأيام: $_temp0';
   }
 
   @override
   String programsGraduationSummary(
     Object programName,
     Object completed,
-    Object total,
+    int total,
     Object consistency,
     Object missedSuffix,
   ) {
-    return 'اكتمل مسارك في «$programName». الأيام المنجزة: $completed/$total (انتظام $consistency٪)$missedSuffix.';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      many: '$total',
+      few: '$total',
+      two: '$total',
+      one: '$total',
+      zero: '$total',
+    );
+    return 'اكتمل مسارك في «$programName». الأيام المنجزة: $completed/$_temp0 (انتظام $consistency٪)$missedSuffix.';
   }
 
   @override
-  String programsGraduationMissedSuffix(Object missedDays) {
-    return ' · أيام فائتة: $missedDays';
+  String programsGraduationMissedSuffix(int missedDays) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missedDays,
+      locale: localeName,
+      other: '$missedDays',
+      many: '$missedDays',
+      few: '$missedDays',
+      two: '$missedDays',
+      one: '$missedDays',
+      zero: '$missedDays',
+    );
+    return ' · أيام فائتة: $_temp0';
   }
 
   @override
@@ -7359,13 +7999,33 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String routinesInsightTopRoutine(Object name, Object count) {
-    return '$name · عدد المرات في آخر 30 يومًا: $count';
+  String routinesInsightTopRoutine(Object name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return '$name · عدد المرات في آخر 30 يومًا: $_temp0';
   }
 
   @override
-  String routinesHealthSyncCompleted(Object count) {
-    return '✓ الروتينات المكتملة من البيانات الصحية: $count.';
+  String routinesHealthSyncCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return '✓ الروتينات المكتملة من البيانات الصحية: $_temp0.';
   }
 
   @override
@@ -7374,8 +8034,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String routinesCountRegistered(Object total) {
-    return 'عدد الروتينات المحفوظة: $total';
+  String routinesCountRegistered(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      many: '$total',
+      few: '$total',
+      two: '$total',
+      one: '$total',
+      zero: '$total',
+    );
+    return 'عدد الروتينات المحفوظة: $_temp0';
   }
 
   @override
@@ -7419,18 +8089,48 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String templatesExpertDesignsTagline(Object count) {
-    return '$count من تصاميم الخبراء · اختر ← خصّص ← استخدم';
+  String templatesExpertDesignsTagline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تصميم من الخبراء',
+      many: '$count تصميمًا من الخبراء',
+      few: '$count تصاميم من الخبراء',
+      two: 'تصميمان من الخبراء ($count)',
+      one: 'تصميم خبراء واحد',
+      zero: '$count تصميم من الخبراء',
+    );
+    return '$_temp0 · اختر ← خصّص ← استخدم';
   }
 
   @override
-  String templatesCount(Object count) {
-    return 'عدد القوالب: $count';
+  String templatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد القوالب: $_temp0';
   }
 
   @override
-  String templatesStepsCount(Object count) {
-    return 'عدد الخطوات: $count';
+  String templatesStepsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد الخطوات: $_temp0';
   }
 
   @override
@@ -7439,8 +8139,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String templatesItemsCount(Object count) {
-    return 'عدد العناصر: $count';
+  String templatesItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد العناصر: $_temp0';
   }
 
   @override
@@ -9094,8 +9804,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthConnectSyncing => 'جارٍ المزامنة…';
 
   @override
-  String healthConnectStepsToday(String steps) {
-    return 'خطوات اليوم: $steps';
+  String healthConnectStepsToday(int steps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$steps',
+      many: '$steps',
+      few: '$steps',
+      two: '$steps',
+      one: '$steps',
+      zero: '$steps',
+    );
+    return 'خطوات اليوم: $_temp0';
   }
 
   @override
@@ -9206,8 +9926,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم تُسجَّل قياسات بعد. اضغط لإضافة قياس.';
 
   @override
-  String chronicBloodworkSummary(String count, String date) {
-    return 'التحاليل المسجّلة: $count · الأحدث: $date';
+  String chronicBloodworkSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'التحاليل المسجّلة: $_temp0 · الأحدث: $date';
   }
 
   @override
@@ -9378,7 +10108,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthTrainingSessionsCount(int count, int minutes) {
-    return 'عدد الجلسات: $count · $minutes د';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد الجلسات: $_temp0 · $minutes د';
   }
 
   @override
@@ -9435,7 +10175,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String weeklyValueCompletions(int count) {
-    return 'مرات الإكمال: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'مرات الإكمال: $_temp0';
   }
 
   @override
@@ -9860,7 +10610,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quickAddAddedEntries(int count) {
-    return 'السجلات المضافة: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'السجلات المضافة: $_temp0';
   }
 
   @override
@@ -10022,7 +10782,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthNutritionMealsCount(int count) {
-    return 'عدد الوجبات: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد الوجبات: $_temp0';
   }
 
   @override
@@ -10245,7 +11015,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthStressDailySummary(int count, String average) {
-    return 'هذا الأسبوع: $count من السجلات، $average';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان ($count)',
+      one: 'سجل واحد',
+      zero: '$count سجل',
+    );
+    return 'هذا الأسبوع: $_temp0، $average';
   }
 
   @override
@@ -10260,7 +11040,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthStressBreathworkSessions(int count) {
-    return 'جلسات هذا الأسبوع: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'جلسات هذا الأسبوع: $_temp0';
   }
 
   @override
@@ -10279,7 +11069,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthStressMoodCount(int count) {
-    return 'سجلات المزاج في هذه الفترة: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'سجلات المزاج في هذه الفترة: $_temp0';
   }
 
   @override
@@ -10771,7 +11571,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String archiveDeleteManyTitle(int count) {
-    return 'هل تريد حذف $count من الفئات نهائيًا؟';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فئة',
+      many: '$count فئة',
+      few: '$count فئات',
+      two: 'فئتين ($count)',
+      one: 'فئة واحدة',
+      zero: '$count فئة',
+    );
+    return 'هل تريد حذف $_temp0 نهائيًا؟';
   }
 
   @override
@@ -10801,7 +11611,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String archiveSnackDeletedMany(int count) {
-    return 'الفئات المحذوفة نهائيًا: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'الفئات المحذوفة نهائيًا: $_temp0';
   }
 
   @override
@@ -10812,7 +11632,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String archiveDateDaysAgo(int count) {
-    return 'قبل $count من الأيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين ($count)',
+      one: 'يوم واحد',
+      zero: '$count يوم',
+    );
+    return 'قبل $_temp0';
   }
 
   @override
@@ -10854,7 +11684,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String exportPreviewWillExport(int count) {
-    return 'سيُصدَّر $count من السجلات';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان ($count)',
+      one: 'سجل واحد',
+      zero: '$count سجل',
+    );
+    return 'سيُصدَّر $_temp0';
   }
 
   @override
@@ -11106,7 +11946,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String templatesMetaMarkerCount(int count) {
-    return 'عدد المؤشرات: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'عدد المؤشرات: $_temp0';
   }
 
   @override
@@ -11116,17 +11966,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String templatesMetaHours(int hours) {
-    return '$hours س';
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours',
+      many: '$hours',
+      few: '$hours',
+      two: '$hours',
+      one: '$hours',
+      zero: '$hours',
+    );
+    return '$_temp0 س';
   }
 
   @override
   String templatesMetaWeeks(int weeks) {
-    return 'الأسابيع: $weeks';
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks',
+      many: '$weeks',
+      few: '$weeks',
+      two: '$weeks',
+      one: '$weeks',
+      zero: '$weeks',
+    );
+    return 'الأسابيع: $_temp0';
   }
 
   @override
   String templatesMetaDaysPerWeek(int days) {
-    return '$days أيام / أسبوع';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومان ($days)',
+      one: 'يوم واحد',
+      zero: '$days يوم',
+    );
+    return '$_temp0 / أسبوع';
   }
 
   @override
@@ -11410,7 +12290,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String financeGoalsActiveAverage(int count) {
-    return 'الأهداف النشطة: $count · المتوسط';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'الأهداف النشطة: $_temp0 · المتوسط';
   }
 
   @override
@@ -11418,7 +12308,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String financeGoalsEtaMonths(int months, String amount) {
-    return 'الأشهر المتبقية: نحو $months · $amount/شهر';
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months',
+      many: '$months',
+      few: '$months',
+      two: '$months',
+      one: '$months',
+      zero: '$months',
+    );
+    return 'الأشهر المتبقية: نحو $_temp0 · $amount/شهر';
   }
 
   @override
@@ -11454,7 +12354,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String financeSubsActiveCount(int count) {
-    return 'الاشتراكات النشطة: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'الاشتراكات النشطة: $_temp0';
   }
 
   @override
@@ -11543,7 +12453,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiJournalStatusApplied(int count) {
-    return 'الإجراءات المُطبَّقة: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'الإجراءات المُطبَّقة: $_temp0';
   }
 
   @override
@@ -11961,12 +12881,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String onboardingRecoAddedWithProgram(int count) {
-    return '✓ أُضيفت $count من الروتينات وبرنامج واحد';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count روتين',
+      many: '$count روتينًا',
+      few: '$count روتينات',
+      two: 'روتينان ($count)',
+      one: 'روتين واحد',
+      zero: '$count روتين',
+    );
+    return '✓ أُضيف برنامج واحد و$_temp0';
   }
 
   @override
   String onboardingRecoAddedRoutinesOnly(int count) {
-    return '✓ أُضيفت $count من الروتينات';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيف $count روتين',
+      many: 'أُضيف $count روتينًا',
+      few: 'أُضيفت $count روتينات',
+      two: 'أُضيف روتينان ($count)',
+      one: 'أُضيف روتين واحد',
+      zero: 'أُضيف $count روتين',
+    );
+    return '✓ $_temp0';
   }
 
   @override
@@ -12633,7 +13573,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legalPrivacyTitle => 'سياسة الخصوصية';
 
   @override
-  String get legalPrivacyUpdatedDate => '20 أكتوبر 2026';
+  String get legalPrivacyUpdatedDate => '30 ديسمبر 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -12746,7 +13686,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS6P1 =>
-      'LifeOS غير مخصّص لمن تقل أعمارهم عن 13 سنة. يُنصح بموافقة الوالدين للاستخدام بين 13 و18 سنة.';
+      'LifeOS مخصّص للبالغين فقط. يجب أن يكون عمرك 18 سنة أو أكثر لاستخدامه.';
 
   @override
   String get legalPrivacyS7Heading => '7. التغييرات';
@@ -13201,7 +14141,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String importPreviewCounts(int read, int errors) {
-    return 'الصفوف المقروءة: $read · الأخطاء: $errors';
+    String _temp0 = intl.Intl.pluralLogic(
+      read,
+      locale: localeName,
+      other: '$read',
+      many: '$read',
+      few: '$read',
+      two: '$read',
+      one: '$read',
+      zero: '$read',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      errors,
+      locale: localeName,
+      other: '$errors',
+      many: '$errors',
+      few: '$errors',
+      two: '$errors',
+      one: '$errors',
+      zero: '$errors',
+    );
+    return 'الصفوف المقروءة: $_temp0 · الأخطاء: $_temp1';
   }
 
   @override
@@ -13296,7 +14256,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String importResultSummary(int written, int duplicates, int noTarget) {
-    return 'كُتب $written · تُخطّي $duplicates من المكرّرات · تُخطّي $noTarget من الصفوف بلا هدف';
+    String _temp0 = intl.Intl.pluralLogic(
+      written,
+      locale: localeName,
+      other: '$written',
+      many: '$written',
+      few: '$written',
+      two: '$written',
+      one: '$written',
+      zero: '$written',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      duplicates,
+      locale: localeName,
+      other: 'تُخطّي $duplicates مكرّر',
+      many: 'تُخطّي $duplicates مكرّرًا',
+      few: 'تُخطّيت $duplicates مكرّرات',
+      two: 'تُخطّي مكرّران ($duplicates)',
+      one: 'تُخطّي مكرّر واحد',
+      zero: 'تُخطّي $duplicates مكرّر',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      noTarget,
+      locale: localeName,
+      other: 'تُخطّي $noTarget صف بلا هدف',
+      many: 'تُخطّي $noTarget صفًّا بلا هدف',
+      few: 'تُخطّيت $noTarget صفوف بلا هدف',
+      two: 'تُخطّي صفّان بلا هدف ($noTarget)',
+      one: 'تُخطّي صف واحد بلا هدف',
+      zero: 'تُخطّي $noTarget صف بلا هدف',
+    );
+    return 'كُتب $_temp0 · $_temp1 · $_temp2';
   }
 
   @override
@@ -14008,7 +14998,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mcpDurationDays(int days) {
-    return 'المدة بالأيام: $days';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      many: '$days',
+      few: '$days',
+      two: '$days',
+      one: '$days',
+      zero: '$days',
+    );
+    return 'المدة بالأيام: $_temp0';
   }
 
   @override
@@ -14059,7 +15059,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · العناصر: $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return '$tool · $category · العناصر: $_temp0';
   }
 
   @override
@@ -14263,7 +15273,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiShareHistoryNote(int count) {
-    return 'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.',
+      many:
+          'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.',
+      few:
+          'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.',
+      two:
+          'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.',
+      one:
+          'تُرسَل أيضًا آخر رسالة في هذه المحادثة (سؤالك أو رد الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.',
+      zero:
+          'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -14783,7 +15809,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String nehirTomorrowRows(int n) {
-    return 'غدًا · العناصر: $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'غدًا · العناصر: $_temp0';
   }
 
   @override
@@ -15115,7 +16151,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeStringsTasksValue(int done, int total) {
-    return 'المهام: $done / $total';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      many: '$total',
+      few: '$total',
+      two: '$total',
+      one: '$total',
+      zero: '$total',
+    );
+    return 'المهام: $done / $_temp0';
   }
 
   @override
@@ -15137,7 +16183,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeStringsAreaCount(int n) {
-    return 'المجالات: $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'المجالات: $_temp0';
   }
 
   @override
@@ -15275,7 +16331,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String yasamStringsGratitudeNoteCount(int n) {
-    return 'الملاحظات: $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'الملاحظات: $_temp0';
   }
 
   @override
@@ -15464,12 +16530,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatPending(int n) {
-    return 'الملاحظات المعلّقة: $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'الملاحظات المعلّقة: $_temp0';
   }
 
   @override
   String chatPendingReady(int n) {
-    return 'الذكاء الاصطناعي يعمل. هل أحوّل ملاحظاتك المعلّقة ($n) إلى سجلات؟';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'الذكاء الاصطناعي يعمل. هل أحوّل ملاحظاتك المعلّقة ($_temp0) إلى سجلات؟';
   }
 
   @override
@@ -15528,7 +16614,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatCandidates(int n) {
-    return 'وجدتُ $n سجل(ات). سأحفظها عند موافقتك:';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n سجل. سأحفظها',
+      many: '$n سجلًا. سأحفظها',
+      few: '$n سجلات. سأحفظها',
+      two: 'سجلين ($n). سأحفظهما',
+      one: 'سجلًا واحدًا. سأحفظه',
+      zero: '$n سجل. سأحفظها',
+    );
+    return 'وجدتُ $_temp0 عند موافقتك:';
   }
 
   @override
@@ -15539,7 +16635,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatApplied(int n) {
-    return 'تم حفظ $n سجل(ات).';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تم حفظ $n سجل',
+      many: 'تم حفظ $n سجلًا',
+      few: 'تم حفظ $n سجلات',
+      two: 'تم حفظ سجلين ($n)',
+      one: 'تم حفظ سجل واحد',
+      zero: 'تم حفظ $n سجل',
+    );
+    return '$_temp0.';
   }
 
   @override
@@ -15694,7 +16800,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatHabitFreqWeekly(int n) {
-    return 'عدد الأيام أسبوعيًا: $n';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      many: '$n',
+      few: '$n',
+      two: '$n',
+      one: '$n',
+      zero: '$n',
+    );
+    return 'عدد الأيام أسبوعيًا: $_temp0';
   }
 
   @override
@@ -17426,7 +18542,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'أنت لم تسجّل الدخول، لذلك لا يوجد حساب لحذفه. سجلاتك موجودة على هذا الهاتف فقط. إذا مسحتها:';
+      'أنت لم تسجّل الدخول. إذا كان لديك حساب، فسيبقى. لحذفه، سجّل الدخول أولًا. سجلاتك موجودة على هذا الهاتف فقط. إذا مسحتها:';
 
   @override
   String get guestEraseDialogBulletRecords =>

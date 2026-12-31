@@ -13,6 +13,7 @@ import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/search/meaning_consent_store.dart';
+import 'package:lifeos/data/search/meaning_phone_mark.dart';
 
 /// The service; null while either switch is off.
 final meaningProviderProvider = Provider<MeaningProvider?>(
@@ -41,5 +42,7 @@ final remoteMeaningEmbedderProvider = Provider<MeaningEmbedder?>((ref) {
     // The embedder asks only for the account signed in now (it compares
     // before and after the call), so the consent read is that owner's.
     allowed: (_) => consent.granted(scope: ScopeService.currentScope()),
+    // The first search after a start: the mark of this phone is not read yet.
+    ready: MeaningPhoneMark.load,
   );
 });

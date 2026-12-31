@@ -185,6 +185,21 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(null)
             }
+        // L2-198: the handler for uncaught Java and Kotlin errors, on only while
+        // crash reporting is on; it never runs without its text filter.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CrashReports.CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method != "set") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (call.argument<Boolean>("on") == true) {
+                    result.success(CrashReports.turnOn())
+                } else {
+                    CrashReports.turnOff()
+                    result.success(false)
+                }
+            }
         // L2-103: where the phone is, for the help lines of the crisis card:
         // the country of the mobile network (needs no permission) and the
         // time zone id. Read on each call; nothing is kept, logged or sent.

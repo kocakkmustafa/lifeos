@@ -4,6 +4,7 @@
 /// comes back with it, unless something else is kept on it.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/study_kind.dart'
     show studyNameKey;
 import 'package:lifeos/core/services/account_switch_barrier.dart';
@@ -15,6 +16,10 @@ import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:uuid/uuid.dart';
+
+/// The course that went with a session: its name, and the other courses of
+/// that name standing then.
+typedef _Went = ({String name, Set<String> stood});
 
 /// Made at the tap: it stays with the account whose list was tapped.
 class SavedStudyChange {
@@ -66,9 +71,20 @@ class SavedStudyChange {
               ? await _writes.removeSession(w(id), now: now)
               : await _writes.removeStart(w(course.id), session: id, now: now),
           stood: stood,
-          went: course?.name,
+          went: course == null
+              ? null
+              : (name: course.name, stood: await _sameKey(owner, course)),
         );
       });
+
+  /// The other courses standing now that read as [course]'s name.
+  Future<Set<String>> _sameKey(OwnerAtWrite owner, CourseData course) async {
+    final key = studyNameKey(course.name);
+    return {
+      for (final c in await _writes.activeCourses(owner))
+        if (c.id != course.id && studyNameKey(c.name) == key) c.id,
+    };
+  }
 
   /// The gate and the owner while the account of the tap is still in.
   (JournaledWriter, OwnerAtWrite)? _now() {
@@ -80,7 +96,7 @@ class SavedStudyChange {
   Future<RecordChangeAnswer> _change(
     String id,
     WriteOp op,
-    Future<({WriteResult result, bool stood, String? went})?> Function(
+    Future<({WriteResult result, bool stood, _Went? went})?> Function(
       StudyStoryWrite Function(String replaces) w,
     )
     write,
@@ -117,17 +133,19 @@ class SavedStudyChange {
     String id,
     String journalId, {
     required bool stood,
-    required String? went,
+    required _Went? went,
   }) => AccountSwitchBarrier.hold(
     () => RecordErasureHook.guard([id], () async {
       final at = _now();
       if (at == null) return RecordChange.notDone;
       final (gate, owner) = at;
       if (went != null) {
-        // A course of that name was made since: not two of one name.
-        final name = studyNameKey(went);
+        // Not two of one name: a course made since, or one spelled the same.
+        // One spelled differently that stood before is no reason.
+        final name = studyNameKey(went.name), spelled = spelledKey(went.name);
         for (final c in await _writes.activeCourses(owner)) {
-          if (studyNameKey(c.name) == name) {
+          if (studyNameKey(c.name) == name &&
+              (!went.stood.contains(c.id) || spelledKey(c.name) == spelled)) {
             return RecordChange.changedSince;
           }
         }

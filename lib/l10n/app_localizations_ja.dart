@@ -199,7 +199,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return '直近30日でいちばん多く完了したルーティン：$name（$n日）。';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '直近30日でいちばん多く完了したルーティン：$name（$_temp0日）。';
   }
 
   @override
@@ -212,7 +218,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String rutinStringsInsightsModuleValue(int count, String pct) {
-    return '完了 $count件 · $pct';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '完了 $_temp0件 · $pct';
   }
 
   @override
@@ -285,7 +297,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String rutinStringsHeatmapSummary(int done, int skipped) {
-    return '直近12週間：$done日完了、$skipped日スキップ。';
+    String _temp0 = intl.Intl.pluralLogic(
+      done,
+      locale: localeName,
+      other: '$done',
+      one: '$done',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped',
+      one: '$skipped',
+    );
+    return '直近12週間：$_temp0日完了、$_temp1日スキップ。';
   }
 
   @override
@@ -307,7 +331,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String rutinStringsWeeklySummary(int total, int best) {
-    return '12週間で合計$total日完了。最も多かった週：$best日。';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '$total',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      best,
+      locale: localeName,
+      other: '$best',
+      one: '$best',
+    );
+    return '12週間で合計$_temp0日完了。最も多かった週：$_temp1日。';
   }
 
   @override
@@ -555,8 +591,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainInsightActionCta => 'これをルーティンにする';
 
   @override
-  String brainInsightsSummary(Object total, Object strong) {
-    return '$total件の関連が見つかりました。うち$strong件は強い関連です。どれを見てみますか？';
+  String brainInsightsSummary(int total, int strong) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '$total',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      strong,
+      locale: localeName,
+      other: '$strong',
+      one: '$strong',
+    );
+    return '$_temp0件の関連が見つかりました。うち$_temp1件は強い関連です。どれを見てみますか？';
   }
 
   @override
@@ -593,8 +641,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainVerdictCandidate => '関連の可能性';
 
   @override
-  String brainInsightDetailStats(Object n, Object r) {
-    return '共通する$n日間で測定（r = $r）。';
+  String brainInsightDetailStats(int n, Object r) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '共通する$_temp0日間で測定（r = $r）。';
   }
 
   @override
@@ -739,13 +793,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get periodSummaryNearZero => 'ほぼ0';
 
   @override
-  String brainInsightConfDays(Object n) {
-    return '$n日分のデータ';
+  String brainInsightConfDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '$_temp0日分のデータ';
   }
 
   @override
-  String brainInsightConfInsufficient(Object n) {
-    return 'データ不足（$n日）— 関係は主張しません';
+  String brainInsightConfInsufficient(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return 'データ不足（$_temp0日）— 関係は主張しません';
   }
 
   @override
@@ -792,12 +858,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String brainInsightSentenceLaterPositive(Object a, Object b, int days) {
-    return '「$a」が高かった日の$days日後は、「$b」も高くなる傾向があります。';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '「$a」が高かった日の$_temp0日後は、「$b」も高くなる傾向があります。';
   }
 
   @override
   String brainInsightSentenceLaterNegative(Object a, Object b, int days) {
-    return '「$a」が高かった日の$days日後は、「$b」が低くなる傾向があります。';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '「$a」が高かった日の$_temp0日後は、「$b」が低くなる傾向があります。';
   }
 
   @override
@@ -810,7 +888,13 @@ class AppLocalizationsJa extends AppLocalizations {
     Object lowDays,
     Object lowMean,
   ) {
-    return '「$a」が高い日の$days日後（n=$highDays）：「$b」の平均 $highMean ・低い日の$days日後（n=$lowDays）：$lowMean。';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '「$a」が高い日の$_temp0日後（n=$highDays）：「$b」の平均 $highMean ・低い日の$days日後（n=$lowDays）：$lowMean。';
   }
 
   @override
@@ -964,8 +1048,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'このデバイスまたは言語では音声入力を使えません。入力で記録できます。';
 
   @override
-  String todayCaptureSaved(Object count) {
-    return '$count件の記録を保存しました';
+  String todayCaptureSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の記録を保存しました';
   }
 
   @override
@@ -987,8 +1077,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get captureSheetEditInvalid => 'この値はこの記録の種類に合いません。';
 
   @override
-  String captureSheetApply(Object count) {
-    return '$count件の記録を追加';
+  String captureSheetApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の記録を追加';
   }
 
   @override
@@ -1176,8 +1272,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainAnswerRoleTag => 'BRAIN';
 
   @override
-  String brainAnswerGroundedCells(Object count) {
-    return '$count個のセルをもとにしています。使用するのはあなたのデータだけです。';
+  String brainAnswerGroundedCells(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0個のセルをもとにしています。使用するのはあなたのデータだけです。';
   }
 
   @override
@@ -1316,8 +1418,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'Brainにはまだ知識セルがありません。「Brainセットアップ」で初期データを入れるか、「Z-Report」で一日を処理しましょう。';
 
   @override
-  String brainSettingsCellCount(Object count) {
-    return 'Brainには$count個の知識セルがあります。';
+  String brainSettingsCellCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return 'Brainには$_temp0個の知識セルがあります。';
   }
 
   @override
@@ -1420,13 +1528,25 @@ class AppLocalizationsJa extends AppLocalizations {
       'Brainを作成するには、持病、目標、「今の自分」など、少なくとも一つの情報を入力してください。';
 
   @override
-  String brainSetupBuiltSnack(Object count) {
-    return '$count件の情報からBrainを作成しました。';
+  String brainSetupBuiltSnack(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の情報からBrainを作成しました。';
   }
 
   @override
-  String brainSetupResultSuccess(Object count) {
-    return '$count件の情報からBrainを作成しました。これからは、あなたのデータだけをもとに日々を読み取ります。';
+  String brainSetupResultSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の情報からBrainを作成しました。これからは、あなたのデータだけをもとに日々を読み取ります。';
   }
 
   @override
@@ -1515,8 +1635,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainZReportNoMetrics => 'このレポートから測定可能な情報をまだ抽出できませんでした。';
 
   @override
-  String brainZReportResultProcessed(Object count) {
-    return '$count件の測定値をBrainに取り込みました。この日のデータが分野をまたぐパターンに反映されます。';
+  String brainZReportResultProcessed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の測定値をBrainに取り込みました。この日のデータが分野をまたぐパターンに反映されます。';
   }
 
   @override
@@ -1587,8 +1713,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainCycleSave => '保存';
 
   @override
-  String brainCycleStepperDays(Object value) {
-    return '$value日';
+  String brainCycleStepperDays(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value',
+      one: '$value',
+    );
+    return '$_temp0日';
   }
 
   @override
@@ -1685,8 +1817,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainCycleLengthRow => '周期日数';
 
   @override
-  String brainCycleLengthDaysValue(Object count) {
-    return '$count日';
+  String brainCycleLengthDaysValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0日';
   }
 
   @override
@@ -1804,16 +1942,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainStreakLongest => '最長記録';
 
   @override
-  String brainStreakRestart(Object days) {
-    return 'また始めましょう。これまでの最長は$days日です 💪';
+  String brainStreakRestart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return 'また始めましょう。これまでの最長は$_temp0日です 💪';
   }
 
   @override
   String get brainStreakOneDay => '1日';
 
   @override
-  String brainStreakDays(Object count) {
-    return '$count日';
+  String brainStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0日';
   }
 
   @override
@@ -2011,8 +2161,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationPomodoroAppBar => '学習 · ポモドーロ';
 
   @override
-  String educationPomodoroSessionHeadline(Object session, Object minutes) {
-    return 'セッション$session · 残り$minutes分。';
+  String educationPomodoroSessionHeadline(Object session, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes',
+      one: '$minutes',
+    );
+    return 'セッション$session · 残り$_temp0分。';
   }
 
   @override
@@ -2159,7 +2315,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String saglikStringsSleepAvgLabel(int days) {
-    return '直近$days夜 · 平均';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '直近$_temp0夜 · 平均';
   }
 
   @override
@@ -2170,7 +2332,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String saglikStringsSleepChartTitle(int days) {
-    return '直近$days夜';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '直近$_temp0夜';
   }
 
   @override
@@ -2206,7 +2374,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String saglikStringsSleepInsightMeets(int nights) {
-    return '記録された$nights夜の平均は、目標と同じかそれ以上です。';
+    String _temp0 = intl.Intl.pluralLogic(
+      nights,
+      locale: localeName,
+      other: '$nights',
+      one: '$nights',
+    );
+    return '記録された$_temp0夜の平均は、目標と同じかそれ以上です。';
   }
 
   @override
@@ -2289,8 +2463,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationTrackerDetailThisWeek => '今週';
 
   @override
-  String educationTrackerDetailBehindByMinutes(Object minutes) {
-    return '目標まであと$minutes分';
+  String educationTrackerDetailBehindByMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes',
+      one: '$minutes',
+    );
+    return '目標まであと$_temp0分';
   }
 
   @override
@@ -3149,7 +3329,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthStringsSessionsValue(int n) {
-    return '$nセッション';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '$_temp0セッション';
   }
 
   @override
@@ -3278,8 +3464,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthNoPlan => 'プランなし';
 
   @override
-  String healthActiveMinutes(Object minutes) {
-    return '活動時間$minutes分';
+  String healthActiveMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes',
+      one: '$minutes',
+    );
+    return '活動時間$_temp0分';
   }
 
   @override
@@ -3376,8 +3568,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String healthHowDataQuality(Object active, Object total, Object percent) {
-    return '$total分野中$active分野でデータが十分です · 平均信頼度$percent%';
+  String healthHowDataQuality(Object active, int total, Object percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '$total',
+    );
+    return '$_temp0分野中$active分野でデータが十分です · 平均信頼度$percent%';
   }
 
   @override
@@ -3561,8 +3759,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String homeMetricStreak(Object days) {
-    return '$days日継続';
+  String homeMetricStreak(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '$_temp0日継続';
   }
 
   @override
@@ -3665,8 +3869,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String homeMetricTasks(Object completed, Object total) {
-    return 'タスク$completed/$total件';
+  String homeMetricTasks(Object completed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '$total',
+    );
+    return 'タスク$completed/$_temp0件';
   }
 
   @override
@@ -4568,8 +4778,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String miscProgramDurationDays(Object days) {
-    return '$days日間';
+  String miscProgramDurationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '$_temp0日間';
   }
 
   @override
@@ -4601,8 +4817,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String miscProgramDayDoneWithRoutines(Object day, Object count) {
-    return '✓ $day日目を完了 · 新しいルーティンを$count件追加しました';
+  String miscProgramDayDoneWithRoutines(Object day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '✓ $day日目を完了 · 新しいルーティンを$_temp0件追加しました';
   }
 
   @override
@@ -4687,8 +4909,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscProgramFinishedBadge => '達成済み';
 
   @override
-  String miscProgramDaysCompleted(Object days) {
-    return '$days日間を完了 🎉';
+  String miscProgramDaysCompleted(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '$_temp0日間を完了 🎉';
   }
 
   @override
@@ -4709,8 +4937,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscZRaporuTopBarLabel => '暮らし · Z-Report';
 
   @override
-  String miscZRaporuReportCount(Object count) {
-    return 'レポート$count件';
+  String miscZRaporuReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return 'レポート$_temp0件';
   }
 
   @override
@@ -4757,8 +4991,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscZRaporuPreviousReports => '過去のレポート';
 
   @override
-  String miscZRaporuDataExtractedCount(Object count) {
-    return '$count件のデータを抽出しました';
+  String miscZRaporuDataExtractedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件のデータを抽出しました';
   }
 
   @override
@@ -5899,8 +6139,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSyncResyncAction => '再同期';
 
   @override
-  String settingsSyncResyncDone(Object discarded, Object requeued) {
-    return '再同期が完了しました：$requeued件の変更を再送し、$discarded件はレコードが他で削除されていたため破棄しました。バックアップはこの端末に残ります。';
+  String settingsSyncResyncDone(int requeued, int discarded) {
+    String _temp0 = intl.Intl.pluralLogic(
+      requeued,
+      locale: localeName,
+      other: '$requeued',
+      one: '$requeued',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      discarded,
+      locale: localeName,
+      other: '$discarded',
+      one: '$discarded',
+    );
+    return '再同期が完了しました：$_temp0件の変更を再送し、$_temp1件はレコードが他で削除されていたため破棄しました。バックアップはこの端末に残ります。';
   }
 
   @override
@@ -5914,8 +6166,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncBackupsEmpty => 'バックアップはまだありません。最初の再同期でここに表示されます。';
 
   @override
-  String syncBackupsRunTitle(Object count, Object when) {
-    return '$when · $count 件';
+  String syncBackupsRunTitle(String when, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$when · $_temp0 件';
   }
 
   @override
@@ -5927,8 +6185,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncBackupsRestoreAction => '復元';
 
   @override
-  String syncBackupsRestored(Object restored, Object skipped) {
-    return '$restored 件を復元、$skipped 件をスキップ（完全に削除済み、または測定なし）。';
+  String syncBackupsRestored(int restored, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      restored,
+      locale: localeName,
+      other: '$restored',
+      one: '$restored',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped',
+      one: '$skipped',
+    );
+    return '$_temp0 件を復元、$_temp1 件をスキップ（完全に削除済み、または測定なし）。';
   }
 
   @override
@@ -6185,8 +6455,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryHero => 'AIが覚えていること。';
 
   @override
-  String settingsMemoryFactsCount(Object count) {
-    return '保存済みの情報$count件';
+  String settingsMemoryFactsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '保存済みの情報$_temp0件';
   }
 
   @override
@@ -6303,7 +6579,19 @@ class AppLocalizationsJa extends AppLocalizations {
     String baseline,
     int baselineDays,
   ) {
-    return '$label：直近7日の平均 $recent（$recentDays日）、その前の30日は $baseline（$baselineDays日）。';
+    String _temp0 = intl.Intl.pluralLogic(
+      recentDays,
+      locale: localeName,
+      other: '$recentDays',
+      one: '$recentDays',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      baselineDays,
+      locale: localeName,
+      other: '$baselineDays',
+      one: '$baselineDays',
+    );
+    return '$label：直近7日の平均 $recent（$_temp0日）、その前の30日は $baseline（$_temp1日）。';
   }
 
   @override
@@ -6312,7 +6600,13 @@ class AppLocalizationsJa extends AppLocalizations {
     String recent,
     int recentDays,
   ) {
-    return '$label：直近7日の平均 $recent（$recentDays日）。比較できる以前の記録はありません。';
+    String _temp0 = intl.Intl.pluralLogic(
+      recentDays,
+      locale: localeName,
+      other: '$recentDays',
+      one: '$recentDays',
+    );
+    return '$label：直近7日の平均 $recent（$_temp0日）。比較できる以前の記録はありません。';
   }
 
   @override
@@ -6321,7 +6615,13 @@ class AppLocalizationsJa extends AppLocalizations {
     String baseline,
     int baselineDays,
   ) {
-    return '$label：直近7日の記録なし。その前の30日の平均 $baseline（$baselineDays日）。';
+    String _temp0 = intl.Intl.pluralLogic(
+      baselineDays,
+      locale: localeName,
+      other: '$baselineDays',
+      one: '$baselineDays',
+    );
+    return '$label：直近7日の記録なし。その前の30日の平均 $baseline（$_temp0日）。';
   }
 
   @override
@@ -6331,7 +6631,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String mentorAnswerSource(int days) {
-    return '出典：$days日分の記録。傾向は原因ではありません。';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '出典：$_temp0日分の記録。傾向は原因ではありません。';
   }
 
   @override
@@ -6592,8 +6898,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayGreetingNight => 'おやすみなさい';
 
   @override
-  String todayStreakDays(Object days) {
-    return '$days日間';
+  String todayStreakDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '$_temp0日間';
   }
 
   @override
@@ -6714,8 +7026,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayTabAreas => '見つける';
 
   @override
-  String discoverAreaCount(Object count) {
-    return '$count件の分野';
+  String discoverAreaCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の分野';
   }
 
   @override
@@ -6956,8 +7274,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get todayWorkoutRestDay => '休養日 — トレーニングはありません。';
 
   @override
-  String todayWorkoutSetsCompleted(Object done, Object total) {
-    return '$done/$totalセット完了';
+  String todayWorkoutSetsCompleted(Object done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '$total',
+    );
+    return '$done/$_temp0セット完了';
   }
 
   @override
@@ -6966,8 +7290,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String todayWorkoutRepsLabel(Object count) {
-    return '$count回';
+  String todayWorkoutRepsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0回';
   }
 
   @override
@@ -7058,8 +7388,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String lifeQpWeeksLeft(Object weeks) {
-    return '残り$weeks週間';
+  String lifeQpWeeksLeft(int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks',
+      one: '$weeks',
+    );
+    return '残り$_temp0週間';
   }
 
   @override
@@ -7088,8 +7424,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String lifeFreedomYearsSwr(Object years) {
-    return '$years年後 · 安全な取り崩し率4%';
+  String lifeFreedomYearsSwr(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: '$years',
+      one: '$years',
+    );
+    return '$_temp0年後 · 安全な取り崩し率4%';
   }
 
   @override
@@ -7103,8 +7445,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String lifeVisionReadQuote(Object count) {
-    return '「2025年12月に書いてから、過去4か月で3回読み返しました。$count段落はまだ変更されていません。」';
+  String lifeVisionReadQuote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '「2025年12月に書いてから、過去4か月で3回読み返しました。$_temp0段落はまだ変更されていません。」';
   }
 
   @override
@@ -7113,13 +7461,25 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String logEditValueUnitRecords(Object value, Object unit, Object count) {
-    return '$value $unit • 記録$count件';
+  String logEditValueUnitRecords(Object value, Object unit, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$value $unit • 記録$_temp0件';
   }
 
   @override
-  String logEditRecordsCount(Object count) {
-    return '記録$count件';
+  String logEditRecordsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '記録$_temp0件';
   }
 
   @override
@@ -7128,29 +7488,53 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String onboardingItemsCount(Object count) {
-    return '$count項目';
+  String onboardingItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0項目';
   }
 
   @override
-  String programsDurationDays(Object days) {
-    return '$days日間';
+  String programsDurationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '$_temp0日間';
   }
 
   @override
   String programsGraduationSummary(
     Object programName,
     Object completed,
-    Object total,
+    int total,
     Object consistency,
     Object missedSuffix,
   ) {
-    return '「$programName」の取り組みが完了しました。$total日中$completed日を完了（継続率$consistency%）しました$missedSuffix。';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '$total',
+    );
+    return '「$programName」の取り組みが完了しました。$_temp0日中$completed日を完了（継続率$consistency%）しました$missedSuffix。';
   }
 
   @override
-  String programsGraduationMissedSuffix(Object missedDays) {
-    return ' · お休みは$missedDays日でした';
+  String programsGraduationMissedSuffix(int missedDays) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missedDays,
+      locale: localeName,
+      other: '$missedDays',
+      one: '$missedDays',
+    );
+    return ' · お休みは$_temp0日でした';
   }
 
   @override
@@ -7179,13 +7563,25 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String routinesInsightTopRoutine(Object name, Object count) {
-    return '$name · 過去30日間で$count回';
+  String routinesInsightTopRoutine(Object name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$name · 過去30日間で$_temp0回';
   }
 
   @override
-  String routinesHealthSyncCompleted(Object count) {
-    return '✓ ヘルスデータから$count件のルーティンを完了にしました。';
+  String routinesHealthSyncCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '✓ ヘルスデータから$_temp0件のルーティンを完了にしました。';
   }
 
   @override
@@ -7194,8 +7590,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String routinesCountRegistered(Object total) {
-    return 'ルーティン$total件を保存済み';
+  String routinesCountRegistered(int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '$total',
+    );
+    return 'ルーティン$_temp0件を保存済み';
   }
 
   @override
@@ -7239,18 +7641,36 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String templatesExpertDesignsTagline(Object count) {
-    return '専門家による$count種類の設計 · 選択 → 調整 → 利用';
+  String templatesExpertDesignsTagline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '専門家による$_temp0種類の設計 · 選択 → 調整 → 利用';
   }
 
   @override
-  String templatesCount(Object count) {
-    return 'テンプレート$count件';
+  String templatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return 'テンプレート$_temp0件';
   }
 
   @override
-  String templatesStepsCount(Object count) {
-    return '$countステップ';
+  String templatesStepsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0ステップ';
   }
 
   @override
@@ -7259,8 +7679,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String templatesItemsCount(Object count) {
-    return '$count項目';
+  String templatesItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0項目';
   }
 
   @override
@@ -8861,8 +9287,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthConnectSyncing => '同期中…';
 
   @override
-  String healthConnectStepsToday(String steps) {
-    return '今日$steps歩';
+  String healthConnectStepsToday(int steps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$steps',
+      one: '$steps',
+    );
+    return '今日$_temp0歩';
   }
 
   @override
@@ -8965,8 +9397,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chronicEmptyMeasurements => '測定の記録はまだありません。タップして追加できます。';
 
   @override
-  String chronicBloodworkSummary(String count, String date) {
-    return '検査記録$count件 · 最新：$date';
+  String chronicBloodworkSummary(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '検査記録$_temp0件 · 最新：$date';
   }
 
   @override
@@ -9129,7 +9567,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthTrainingSessionsCount(int count, int minutes) {
-    return '$countセッション · $minutes分';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0セッション · $minutes分';
   }
 
   @override
@@ -9182,7 +9626,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String weeklyValueCompletions(int count) {
-    return '$count回完了';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0回完了';
   }
 
   @override
@@ -9595,7 +10045,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String quickAddAddedEntries(int count) {
-    return '$count件の記録を追加しました';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の記録を追加しました';
   }
 
   @override
@@ -9754,7 +10210,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthNutritionMealsCount(int count) {
-    return '食事$count回';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '食事$_temp0回';
   }
 
   @override
@@ -9972,7 +10434,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthStressDailySummary(int count, String average) {
-    return '今週：記録$count件、$average';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '今週：記録$_temp0件、$average';
   }
 
   @override
@@ -9986,7 +10454,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthStressBreathworkSessions(int count) {
-    return '今週$countセッション';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '今週$_temp0セッション';
   }
 
   @override
@@ -10003,7 +10477,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthStressMoodCount(int count) {
-    return 'この期間の気分の記録$count件';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return 'この期間の気分の記録$_temp0件';
   }
 
   @override
@@ -10488,7 +10968,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String archiveDeleteManyTitle(int count) {
-    return '$count件のカテゴリを完全に削除しますか？';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件のカテゴリを完全に削除しますか？';
   }
 
   @override
@@ -10516,7 +11002,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String archiveSnackDeletedMany(int count) {
-    return '$count件のカテゴリを完全に削除しました';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件のカテゴリを完全に削除しました';
   }
 
   @override
@@ -10527,7 +11019,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String archiveDateDaysAgo(int count) {
-    return '$count日前';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0日前';
   }
 
   @override
@@ -10569,7 +11067,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String exportPreviewWillExport(int count) {
-    return '書き出し予定：記録$count件';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '書き出し予定：記録$_temp0件';
   }
 
   @override
@@ -10817,7 +11321,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String templatesMetaMarkerCount(int count) {
-    return '検査項目$count件';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '検査項目$_temp0件';
   }
 
   @override
@@ -10827,17 +11337,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String templatesMetaHours(int hours) {
-    return '$hours時間';
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours',
+      one: '$hours',
+    );
+    return '$_temp0時間';
   }
 
   @override
   String templatesMetaWeeks(int weeks) {
-    return '$weeks週間';
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks',
+      one: '$weeks',
+    );
+    return '$_temp0週間';
   }
 
   @override
   String templatesMetaDaysPerWeek(int days) {
-    return '週$days日';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '週$_temp0日';
   }
 
   @override
@@ -11118,7 +11646,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String financeGoalsActiveAverage(int count) {
-    return '取り組み中の目標$count件 · 平均';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '取り組み中の目標$_temp0件 · 平均';
   }
 
   @override
@@ -11126,7 +11660,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String financeGoalsEtaMonths(int months, String amount) {
-    return '約$monthsか月 · $amount／月';
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months',
+      one: '$months',
+    );
+    return '約$_temp0か月 · $amount／月';
   }
 
   @override
@@ -11161,7 +11701,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String financeSubsActiveCount(int count) {
-    return '利用中のサブスクリプション$count件';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '利用中のサブスクリプション$_temp0件';
   }
 
   @override
@@ -11248,7 +11794,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String aiJournalStatusApplied(int count) {
-    return '$count件の操作を適用しました';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の操作を適用しました';
   }
 
   @override
@@ -11645,12 +12197,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String onboardingRecoAddedWithProgram(int count) {
-    return '✓ ルーティン$count件とプログラム1件を追加しました';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '✓ ルーティン$_temp0件とプログラム1件を追加しました';
   }
 
   @override
   String onboardingRecoAddedRoutinesOnly(int count) {
-    return '✓ ルーティン$count件を追加しました';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '✓ ルーティン$_temp0件を追加しました';
   }
 
   @override
@@ -12259,7 +12823,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get legalPrivacyTitle => 'プライバシーポリシー';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026年10月20日';
+  String get legalPrivacyUpdatedDate => '2026年12月30日';
 
   @override
   String get legalPrivacyContact =>
@@ -12366,8 +12930,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get legalPrivacyS6Heading => '6. 子どものプライバシー';
 
   @override
-  String get legalPrivacyS6P1 =>
-      'LifeOSは13歳未満の方を対象としていません。13〜18歳の利用には保護者の同意を推奨します。';
+  String get legalPrivacyS6P1 => 'LifeOSは成人専用です。ご利用には18歳以上である必要があります。';
 
   @override
   String get legalPrivacyS7Heading => '7. 変更';
@@ -12798,7 +13361,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String importPreviewCounts(int read, int errors) {
-    return '読み取り$read行 · エラー$errors件';
+    String _temp0 = intl.Intl.pluralLogic(
+      read,
+      locale: localeName,
+      other: '$read',
+      one: '$read',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      errors,
+      locale: localeName,
+      other: '$errors',
+      one: '$errors',
+    );
+    return '読み取り$_temp0行 · エラー$_temp1件';
   }
 
   @override
@@ -12892,7 +13467,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String importResultSummary(int written, int duplicates, int noTarget) {
-    return '書き込み$written件 · 重複$duplicates件を除外 · 対象なし$noTarget件を除外';
+    String _temp0 = intl.Intl.pluralLogic(
+      written,
+      locale: localeName,
+      other: '$written',
+      one: '$written',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      duplicates,
+      locale: localeName,
+      other: '$duplicates',
+      one: '$duplicates',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      noTarget,
+      locale: localeName,
+      other: '$noTarget',
+      one: '$noTarget',
+    );
+    return '書き込み$_temp0件 · 重複$_temp1件を除外 · 対象なし$_temp2件を除外';
   }
 
   @override
@@ -13576,7 +14169,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String mcpDurationDays(int days) {
-    return '$days日';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days',
+      one: '$days',
+    );
+    return '$_temp0日';
   }
 
   @override
@@ -13626,7 +14225,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String mcpAccessEntry(String tool, String category, int count) {
-    return '$tool · $category · $count件';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$tool · $category · $_temp0件';
   }
 
   @override
@@ -13819,7 +14424,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String aiShareHistoryNote(int count) {
-    return 'このチャットの直近 $count 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return 'このチャットの直近 $_temp0 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。';
   }
 
   @override
@@ -14300,7 +14911,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String nehirTomorrowRows(int n) {
-    return '明日 · $n 件';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '明日 · $_temp0 件';
   }
 
   @override
@@ -14609,7 +15226,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lifeStringsTasksValue(int done, int total) {
-    return '$done / $total 件のタスク';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total',
+      one: '$total',
+    );
+    return '$done / $_temp0 件のタスク';
   }
 
   @override
@@ -14631,7 +15254,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String lifeStringsAreaCount(int n) {
-    return '$n件の分野';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '$_temp0件の分野';
   }
 
   @override
@@ -14768,7 +15397,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String yasamStringsGratitudeNoteCount(int n) {
-    return '$n件のメモ';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '$_temp0件のメモ';
   }
 
   @override
@@ -14955,12 +15590,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatPending(int n) {
-    return '保留中のメモ $n 件';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '保留中のメモ $_temp0 件';
   }
 
   @override
   String chatPendingReady(int n) {
-    return 'AI がオンです。保留中のメモ $n 件を記録に変換しますか？';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return 'AI がオンです。保留中のメモ $_temp0 件を記録に変換しますか？';
   }
 
   @override
@@ -15017,7 +15664,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatCandidates(int n) {
-    return '$n 件の記録が見つかりました。承認いただければ保存します：';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '$_temp0 件の記録が見つかりました。承認いただければ保存します：';
   }
 
   @override
@@ -15028,7 +15681,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatApplied(int n) {
-    return '$n 件の記録を保存しました。';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '$_temp0 件の記録を保存しました。';
   }
 
   @override
@@ -15180,7 +15839,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatHabitFreqWeekly(int n) {
-    return '週$n日';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n',
+      one: '$n',
+    );
+    return '週$_temp0日';
   }
 
   @override
@@ -16840,7 +17505,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'ログインしていないため、削除するアカウントはありません。記録はこのスマートフォンにのみあります。消去すると：';
+      'ログインしていません。アカウントをお持ちの場合、アカウントは残ります。アカウントを削除するには、先にログインしてください。記録はこのスマートフォンにのみあります。記録を消去すると：';
 
   @override
   String get guestEraseDialogBulletRecords =>

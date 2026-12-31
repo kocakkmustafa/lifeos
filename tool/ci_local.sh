@@ -133,7 +133,7 @@ step_gates() {
   python3 -I tool/build_settings.py source || rc=1
   PYTHONDONTWRITEBYTECODE=1 python3 -I tool/tests/test_policy_check.py || rc=1
   if command -v node >/dev/null 2>&1; then
-    node --test tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs || rc=1
+    node --test tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs supabase/ops/heartbeat/worker.test.js || rc=1
   else
     echo "node gerekli (hukuk sayfası eşliği)" >&2; rc=1
   fi

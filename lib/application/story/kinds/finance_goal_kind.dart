@@ -16,6 +16,7 @@
 ///   or a past saving ("biriktirdim") is no target.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -138,9 +139,10 @@ final _saveFollow = _re(
   r'(?:little|bit|few)|some)',
 );
 
-/// Case and dotted/dotless i aside.
-String _fold(String s) =>
-    s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
+/// Case and dotted/dotless i and the circumflex aside.
+String _fold(String s) => withoutCircumflex(
+  s,
+).trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 final _word = RegExp(r"[^\s.,;:!?()]+", unicode: true);
 final _plainWord = RegExp(r'^[\p{L}\-]+$', unicode: true);
@@ -399,13 +401,21 @@ class FinanceGoalWriter implements KindWriter {
           name: p.name!,
           target: p.target!,
         ),
-        taken: () async => nameTakenBy(
-          await port.goals(c.ownerRef),
-          c.recordId,
-          idOf: (r) => r.id,
-          keyOf: (r) => _fold(r.name),
-          key: name,
-        ),
+        taken: () async =>
+            nameTakenBy(
+              await port.goals(c.ownerRef),
+              c.recordId,
+              idOf: (r) => r.id,
+              keyOf: (r) => _fold(r.name),
+              key: name,
+            ) ||
+            nameTakenBy(
+              await port.goals(c.ownerRef),
+              c.recordId,
+              idOf: (r) => r.id,
+              keyOf: (r) => spelledKey(r.name),
+              key: spelledKey(p.name!),
+            ),
       );
     }
     final List<FinanceGoalRecord> saved;
@@ -511,7 +521,7 @@ String financeGoalSummary(FinanceGoalRecord g) {
 // ── Kind ─────────────────────────────────────────────────────────────────
 
 class FinanceGoalKind
-    implements StoryKind, KindDuplicates, KindDaylessTwins, KindLeads {
+    implements StoryKind, KindSpelledTwins, KindDaylessTwins, KindLeads {
   FinanceGoalKind({
     FinanceGoalPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -697,6 +707,13 @@ class FinanceGoalKind
           currency: g.target.currency,
         ),
     ];
+  }
+
+  @override
+  int spelling(Proposal p, ExistingRecord e) {
+    final n = p is FinanceGoalProposal ? p.name : null;
+    final i = e.summary.lastIndexOf(' · ');
+    return n != null && i > 0 ? spellingRank(n, e.summary.substring(0, i)) : 1;
   }
 
   /// Same name (case aside) = the same goal.

@@ -116,6 +116,7 @@ function public.encrypted_sync_records_current_root() caller-rights
 function public.encrypted_sync_records_forbid_user_id_change() caller-rights anon authenticated service_role
 function public.encrypted_sync_records_keep_format() caller-rights
 function public.encrypted_sync_records_number_change() caller-rights
+function public.erase_sync_records(uuid[]) caller-rights authenticated
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
 function public.mcp_access_log(text) owner-rights authenticated
@@ -132,6 +133,7 @@ function public.ops_alarm_sent(uuid) owner-rights service_role
 function public.ops_alarm_status() owner-rights service_role
 function public.ops_alarm_take() owner-rights service_role
 function public.ops_call_refused(text,integer) owner-rights service_role
+function public.ping() caller-rights anon
 function public.purge_expired_server_records(integer) owner-rights service_role
 function public.purge_sync_pairing_sessions(interval) caller-rights service_role
 function public.redrive_failed_subscription_writes(integer,integer) owner-rights
@@ -217,24 +219,29 @@ policy public.sync_root_claims sync_root_claims_insert_own INSERT public using -
 policy public.sync_root_claims sync_root_claims_select_own SELECT public using own check -
 policy public.sync_root_claims sync_sign_in ALL RESTRICTIVE authenticated using (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok) check (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok)
 policy public.sync_root_claims sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
+policy public.tracker_entries sync_sign_in ALL RESTRICTIVE authenticated using (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok) check (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok)
 policy public.tracker_entries sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_entries tracker_entries_delete_own DELETE public using own check -
 policy public.tracker_entries tracker_entries_insert_own INSERT public using - check own
 policy public.tracker_entries tracker_entries_select_own SELECT public using own check -
 policy public.tracker_entries tracker_entries_update_own UPDATE public using own check own
+policy public.tracker_erasure_markers sync_sign_in INSERT RESTRICTIVE authenticated using - check (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok)
 policy public.tracker_erasure_markers sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_erasure_markers tracker_erasure_markers_insert_own INSERT authenticated using - check own
 policy public.tracker_erasure_markers tracker_erasure_markers_select_own SELECT authenticated using own check -
+policy public.trackers sync_sign_in ALL RESTRICTIVE authenticated using (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok) check (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok)
 policy public.trackers sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.trackers trackers_delete_own DELETE public using own check -
 policy public.trackers trackers_insert_own INSERT public using - check own
 policy public.trackers trackers_select_own SELECT public using own check -
 policy public.trackers trackers_update_own UPDATE public using own check own
+policy public.user_categories sync_sign_in ALL RESTRICTIVE authenticated using (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok) check (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok)
 policy public.user_categories sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.user_categories user_categories_delete_own DELETE authenticated using own check -
 policy public.user_categories user_categories_insert_own INSERT authenticated using - check own
 policy public.user_categories user_categories_select_own SELECT authenticated using own check -
 policy public.user_categories user_categories_update_own UPDATE authenticated using own check own
+policy public.user_entries sync_sign_in ALL RESTRICTIVE authenticated using (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok) check (SELECTpublic.sync_sign_in_ok()ASsync_sign_in_ok)
 policy public.user_entries sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.user_entries user_entries_delete_own DELETE authenticated using own check -
 policy public.user_entries user_entries_insert_own INSERT authenticated using - check own

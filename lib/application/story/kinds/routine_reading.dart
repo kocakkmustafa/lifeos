@@ -8,6 +8,8 @@
 /// words. Every value keeps the place of its words.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
+
 /// Done or skipped (a log), never both.
 enum RoutineLogState {
   done('storyRoutineStateDone'),
@@ -130,7 +132,7 @@ String routineFold(String s) {
 
 /// The name key of a routine (folded words, one space).
 String routineNameKey(String s) =>
-    routineFold(s.trim()).split(RegExp(r'\s+')).join(' ');
+    routineFold(withoutCircumflex(s).trim()).split(RegExp(r'\s+')).join(' ');
 
 final _token = RegExp(r"[\p{L}\p{N}']+", unicode: true);
 

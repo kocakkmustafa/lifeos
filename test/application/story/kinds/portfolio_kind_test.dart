@@ -4,6 +4,7 @@
 // 6). Synthetic values only.
 import 'dart:io';
 
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
@@ -285,6 +286,9 @@ const _worded = [
     'für 1500 Euro',
   ),
 ];
+
+/// Joined letter, plain letter, and the letter with a separate mark.
+const _circumflexPairs = [('Kâğıt', 'Kağıt'), ('Kağıt', 'Ka\u0302ğıt')];
 
 void main() {
   late AppDatabase db;
@@ -664,6 +668,15 @@ void main() {
       expect(await port.holdings(ownerA), hasLength(1));
     });
 
+    test('a holding name is the same with and without the circumflex', () {
+      final p = one(t);
+      for (final (saved, said) in _circumflexPairs) {
+        final a = p.withField('name', saved);
+        final b = p.withField('name', said);
+        expect(kind.sameProposal(a, b), isTrue, reason: said);
+      }
+    });
+
     test('BTC and Bitcoin are one holding', () {
       final a = one('I bought 0.5 BTC for 20000 TL');
       final b = one('1 bitcoin aldım toplam 40000 TL');
@@ -933,6 +946,31 @@ void main() {
       ];
       expect(kinds, containsAll(['expense', portfolioKind]));
     });
+  });
+
+  group('two saved names that differ only by a mark or a dot', () {
+    for (final (older, newer) in [('Kar', 'Kâr'), ('kır', 'kir')]) {
+      test('$older and $newer: each is met by its own spelling', () async {
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          await port.put(
+            ownerA,
+            id,
+            PortfolioRecord(id: id, name: name, type: 'stock', quantity: 1),
+            create: true,
+          );
+        }
+        for (final (id, name) in [('old', older), ('new', newer)]) {
+          final twin = await savedTwin(
+            kind,
+            one(
+              "10 Apple hissem var, tanesi 180 TL'den aldım",
+            ).withField('name', name),
+            ownerA,
+          );
+          expect(twin?.recordId, id, reason: name);
+        }
+      });
+    }
   });
 }
 

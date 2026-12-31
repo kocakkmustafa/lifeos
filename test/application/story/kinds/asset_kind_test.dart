@@ -232,6 +232,43 @@ void main() {
       expect(p.dueDay, '2027-01-15');
     });
 
+    group('two names that differ by the circumflex', () {
+      Future<List<String>> offered(String words) async => [
+        ...((await ready(words)).field('thing')!.spec as ChoiceSpec).options,
+      ];
+
+      test('each is met by its own spelling', () async {
+        final plain = await seed('Lale', 'vehicle');
+        final marked = await seed('Lâle', 'vehicle');
+        expect(
+          (await ready("Lale'nin yağ değişimi 15.01.2027")).thingId,
+          plain,
+        );
+        expect(
+          (await ready("Lâle'nin yağ değişimi 15.01.2027")).thingId,
+          marked,
+        );
+      });
+
+      test('both in the words: both are offered', () async {
+        final plain = await seed('Lale', 'vehicle');
+        final marked = await seed('Lâle', 'vehicle');
+        expect(await offered('Lale ve Lâle yağ değişimi 15.01.2027'), [
+          assetOptionOf(plain),
+          assetOptionOf(marked),
+        ]);
+      });
+
+      test('a name after "hâlâ" (still) is found', () async {
+        await seed('Clio', 'vehicle');
+        final hala = await seed('Hala', 'vehicle');
+        const t = "hâlâ Hala'nın yağ değişimi 15.01.2027";
+        final p = await ready(t);
+        expect(p.thingId, hala);
+        expect(p.field('thing')!.span!.of(t), 'Hala');
+      });
+    });
+
     test('two things of the class: asked, then the chosen one', () async {
       await seed('Clio', 'vehicle');
       final corolla = await seed('Corolla', 'vehicle');
