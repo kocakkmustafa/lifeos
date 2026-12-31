@@ -21,7 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 NATIVE_FILES = {".ttf", ".otf", ".ttc", ".woff", ".woff2", ".mp3", ".wav", ".caf", ".m4a", ".aac", ".ogg", ".aiff", ".mp4",
-                ".so", ".a", ".dylib", ".jar", ".aar", ".wasm", ".tflite", ".onnx", ".gguf"}
+                ".so", ".a", ".dylib", ".jar", ".aar", ".wasm", ".tflite", ".onnx", ".gguf", ".traineddata"}
 SKIP_DIRS = {"build", "Pods", ".gradle", ".cxx", ".symlinks", "ephemeral", "Flutter", ".git", "DerivedData"}
 # Araç zincirinin kendi sarmalayıcısı: `flutter build` üretir, depoda izlenmez, uygulamaya girmez.
 NOT_SHIPPED = {"android/gradle/wrapper/gradle-wrapper.jar"}
