@@ -352,6 +352,10 @@ const Map<String, String> kNotSearched = {
   'setting/own_marks':
       'which places without an owner the person wrote, each with a digest; '
       'never a word (the gratitude lines themselves are searched)',
+  'setting/nutrition_targets': _plan,
+  'setting/sick_day_answer':
+      'whether the plans of a sick day were put off (a day, an answer, ids); '
+      'never a word',
   // ---- keys of the secure settings, secure storage and preferences
   'setting/chat_pending_notes_v1': _draft,
   'setting/consent.records.v1': _proof,

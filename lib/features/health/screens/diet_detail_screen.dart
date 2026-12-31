@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/health/widgets/health_ui04.dart';
+import 'package:lifeos/features/health/widgets/nutrition_target_row.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/features/today/domain/providers/journal_food_provider.dart';
 import 'package:lifeos/features/today/domain/saved_day_figure_change.dart';
@@ -26,7 +27,8 @@ String healthPillMacroDetail(AppLocalizations l10n, NutritionRecord record) =>
 
 /// `/health/nutrition` — günün beslenme özeti (Gümüş Erik, UI-04).
 /// Yalnız okur: toplam `dailyNutritionAggregateProvider`, öğünler
-/// `nutritionRecordsProvider`. Hedef yoksa oran çubuğu çizilmez. Sohbetin
+/// `nutritionRecordsProvider`. Hedef yoksa oran çubuğu çizilmez; hedefi kişi
+/// [NutritionTargetRow] ile kendisi koyar. Sohbetin
 /// yazdığı kalori/makro bu kaynakları henüz beslemez (UI-08); bu yüzden
 /// bağlantı "Sohbette sor". L2-080: what the AI journal saved is listed below,
 /// not summed up, so that it can be corrected and deleted.
@@ -89,6 +91,8 @@ class DietDetailScreen extends ConsumerWidget {
               error: (_, _) => HealthNote(s.loadError),
             ),
           ],
+          const SizedBox(height: 12),
+          const NutritionTargetRow(),
           const _JournalFood(),
           HealthFooter(chatLabel: s.chatAsk),
         ],
