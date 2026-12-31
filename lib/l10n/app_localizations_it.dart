@@ -16908,7 +16908,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Consenti che i dati della tua piattaforma salute siano elaborati nell\'app.';
+      'Consenti che i dati sulla salute della tua piattaforma salute e quelli che scrivi siano elaborati nell\'app. Senza questa autorizzazione i nuovi valori sulla salute non vengono salvati; il resto dell\'app funziona allo stesso modo. Le tue voci precedenti non vengono eliminate; puoi esportarle o eliminarle.';
 
   @override
   String get consentHealthGrant => 'Consenti i dati sulla salute';
@@ -16919,6 +16919,36 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get consentHealthReconsent =>
       'Conferma di nuovo l\'autorizzazione salute';
+
+  @override
+  String get healthConsentAskTitle =>
+      'Per salvare un valore sulla salute serve la tua autorizzazione';
+
+  @override
+  String get healthConsentRefused =>
+      'Il valore sulla salute non è stato salvato. Puoi dare l\'autorizzazione in qualsiasi momento in Autorizzazioni, nelle Impostazioni.';
+
+  @override
+  String get consentAiHealthTitle => 'Invio di dati sulla salute all\'IA';
+
+  @override
+  String get consentAiHealthBody =>
+      'Consenti che i testi inviati all\'IA contengano anche informazioni sulla salute. Questa autorizzazione è separata da quella per conservare le voci sulla salute nell\'app.';
+
+  @override
+  String get consentAiHealthGrant =>
+      'Consenti l\'invio di dati sulla salute all\'IA';
+
+  @override
+  String get consentAiHealthWithdraw => 'Revoca questa autorizzazione';
+
+  @override
+  String get consentAiHealthReconsent =>
+      'Conferma di nuovo questa autorizzazione';
+
+  @override
+  String get supportMailHealthNote =>
+      'Non è necessario scrivere informazioni sulla salute. Se lo fai comunque, ci consenti di usarle solo per rispondere al tuo problema; puoi revocare questa autorizzazione in qualsiasi momento via e-mail.';
 
   @override
   String get consentCrashTitle => 'Report di arresto anomalo';

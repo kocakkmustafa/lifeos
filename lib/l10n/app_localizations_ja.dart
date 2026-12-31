@@ -16256,7 +16256,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consentHealthTitle => '健康データ';
 
   @override
-  String get consentHealthBody => 'ヘルスプラットフォームのデータをアプリで処理することを許可します。';
+  String get consentHealthBody =>
+      'ヘルスプラットフォームの健康データと、あなたが入力した健康データをアプリで処理することを許可します。許可しない場合、新しい健康の値は保存されませんが、アプリのほかの部分は同じように使えます。これまでの記録は削除されず、書き出すことも削除することもできます。';
 
   @override
   String get consentHealthGrant => '健康データを許可';
@@ -16266,6 +16267,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => '健康の許可をもう一度確認';
+
+  @override
+  String get healthConsentAskTitle => '健康の値を保存するには、あなたの許可が必要です';
+
+  @override
+  String get healthConsentRefused => '健康の値は保存されませんでした。設定の「許可」からいつでも許可できます。';
+
+  @override
+  String get consentAiHealthTitle => 'AIへの健康データの送信';
+
+  @override
+  String get consentAiHealthBody =>
+      'AIへ送信されるテキストに健康情報が含まれることを許可します。この許可は、アプリに健康の記録を保存するための許可とは別のものです。';
+
+  @override
+  String get consentAiHealthGrant => 'AIへの健康データの送信を許可';
+
+  @override
+  String get consentAiHealthWithdraw => 'この許可を取り消す';
+
+  @override
+  String get consentAiHealthReconsent => 'この許可をもう一度確認';
+
+  @override
+  String get supportMailHealthNote =>
+      '健康情報を書く必要はありません。それでも書いた場合は、問題への回答のためだけに使うことを許可したことになります。この許可はいつでもメールで取り消せます。';
 
   @override
   String get consentCrashTitle => 'クラッシュレポート';

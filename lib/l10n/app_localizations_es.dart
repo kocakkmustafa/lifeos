@@ -16882,7 +16882,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Permites que los datos de tu plataforma de salud se procesen en la app.';
+      'Permites que los datos de salud de tu plataforma de salud y los que escribes se procesen en la app. Sin este permiso, los nuevos valores de salud no se guardan; el resto de la app funciona igual. Tus registros anteriores no se eliminan; puedes exportarlos o eliminarlos.';
 
   @override
   String get consentHealthGrant => 'Permitir datos de salud';
@@ -16892,6 +16892,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => 'Confirmar de nuevo el permiso de salud';
+
+  @override
+  String get healthConsentAskTitle =>
+      'Para guardar un valor de salud necesitamos tu permiso';
+
+  @override
+  String get healthConsentRefused =>
+      'El valor de salud no se guardó. Puedes dar el permiso cuando quieras en Permisos, en Configuración.';
+
+  @override
+  String get consentAiHealthTitle => 'Envío de datos de salud a la IA';
+
+  @override
+  String get consentAiHealthBody =>
+      'Permites que los textos enviados a la IA incluyan también información de salud. Este permiso es independiente del que das para guardar registros de salud en la app.';
+
+  @override
+  String get consentAiHealthGrant =>
+      'Permitir el envío de datos de salud a la IA';
+
+  @override
+  String get consentAiHealthWithdraw => 'Retirar este permiso';
+
+  @override
+  String get consentAiHealthReconsent => 'Confirmar de nuevo este permiso';
+
+  @override
+  String get supportMailHealthNote =>
+      'No hace falta que escribas información de salud. Si aun así lo haces, nos permites usarla solo para responder a tu problema; puedes retirar este permiso en cualquier momento por correo electrónico.';
 
   @override
   String get consentCrashTitle => 'Informes de fallos';
@@ -38096,7 +38125,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get consentHealthBody =>
-      'Permites que los datos de tu plataforma de salud se procesen en la app.';
+      'Permites que los datos de salud de tu plataforma de salud y los que escribes se procesen en la app. Sin este permiso, los nuevos valores de salud no se guardan; el resto de la app funciona igual. Tus registros anteriores no se eliminan; puedes exportarlos o eliminarlos.';
 
   @override
   String get consentHealthGrant => 'Permitir datos de salud';
@@ -38106,6 +38135,35 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get consentHealthReconsent => 'Confirmar de nuevo el permiso de salud';
+
+  @override
+  String get healthConsentAskTitle =>
+      'Para guardar un valor de salud necesitamos tu permiso';
+
+  @override
+  String get healthConsentRefused =>
+      'El valor de salud no se guardó. Puedes dar el permiso cuando quieras en Permisos, en Configuración.';
+
+  @override
+  String get consentAiHealthTitle => 'Envío de datos de salud a la IA';
+
+  @override
+  String get consentAiHealthBody =>
+      'Permites que los textos enviados a la IA incluyan también información de salud. Este permiso es independiente del que das para guardar registros de salud en la app.';
+
+  @override
+  String get consentAiHealthGrant =>
+      'Permitir el envío de datos de salud a la IA';
+
+  @override
+  String get consentAiHealthWithdraw => 'Retirar este permiso';
+
+  @override
+  String get consentAiHealthReconsent => 'Confirmar de nuevo este permiso';
+
+  @override
+  String get supportMailHealthNote =>
+      'No hace falta que escribas información de salud. Si aun así lo haces, nos permites usarla solo para responder a tu problema; puedes retirar este permiso en cualquier momento por correo electrónico.';
 
   @override
   String get consentCrashTitle => 'Informes de fallos';

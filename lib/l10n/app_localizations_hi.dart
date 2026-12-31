@@ -16774,7 +16774,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'आप अपने हेल्थ प्लेटफ़ॉर्म के डेटा को ऐप में प्रोसेस करने की अनुमति देते हैं।';
+      'आप अपने हेल्थ प्लेटफ़ॉर्म के और अपने लिखे सेहत के डेटा को ऐप में प्रोसेस करने की अनुमति देते हैं। इस अनुमति के बिना सेहत के नए मान सेव नहीं होते; बाकी ऐप पहले की तरह काम करता है। आपकी पुरानी प्रविष्टियाँ हटाई नहीं जातीं; आप उन्हें एक्सपोर्ट कर सकते हैं या हटा सकते हैं।';
 
   @override
   String get consentHealthGrant => 'सेहत के डेटा की अनुमति दें';
@@ -16784,6 +16784,34 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => 'सेहत की अनुमति की दोबारा पुष्टि करें';
+
+  @override
+  String get healthConsentAskTitle =>
+      'सेहत का मान सेव करने के लिए आपकी अनुमति चाहिए';
+
+  @override
+  String get healthConsentRefused =>
+      'सेहत का मान सेव नहीं हुआ। आप सेटिंग के अनुमतियाँ भाग में कभी भी अनुमति दे सकते हैं।';
+
+  @override
+  String get consentAiHealthTitle => 'सेहत का डेटा AI को भेजना';
+
+  @override
+  String get consentAiHealthBody =>
+      'आप अनुमति देते हैं कि AI को भेजे गए टेक्स्ट में सेहत की जानकारी भी हो। यह अनुमति ऐप में सेहत की प्रविष्टियाँ रखने की अनुमति से अलग है।';
+
+  @override
+  String get consentAiHealthGrant => 'सेहत का डेटा AI को भेजने की अनुमति दें';
+
+  @override
+  String get consentAiHealthWithdraw => 'यह अनुमति वापस लें';
+
+  @override
+  String get consentAiHealthReconsent => 'इस अनुमति की दोबारा पुष्टि करें';
+
+  @override
+  String get supportMailHealthNote =>
+      'आपको सेहत की कोई जानकारी लिखने की ज़रूरत नहीं है। फिर भी लिखने पर आप हमें इसका इस्तेमाल सिर्फ़ आपकी समस्या का जवाब देने के लिए करने की अनुमति देते हैं; आप यह अनुमति कभी भी ईमेल से वापस ले सकते हैं।';
 
   @override
   String get consentCrashTitle => 'क्रैश रिपोर्ट';

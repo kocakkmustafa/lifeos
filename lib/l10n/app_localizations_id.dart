@@ -16803,7 +16803,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Anda mengizinkan data di platform kesehatan Anda diproses di aplikasi.';
+      'Anda mengizinkan data kesehatan di platform kesehatan Anda dan data kesehatan yang Anda ketik diproses di aplikasi. Tanpa izin ini, nilai kesehatan baru tidak disimpan; bagian lain aplikasi tetap berfungsi sama. Catatan Anda sebelumnya tidak dihapus; Anda dapat mengekspor atau menghapusnya.';
 
   @override
   String get consentHealthGrant => 'Izinkan data kesehatan';
@@ -16813,6 +16813,34 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => 'Konfirmasi ulang izin kesehatan';
+
+  @override
+  String get healthConsentAskTitle =>
+      'Menyimpan nilai kesehatan memerlukan izin Anda';
+
+  @override
+  String get healthConsentRefused =>
+      'Nilai kesehatan tidak disimpan. Anda dapat memberi izin kapan saja di bagian Izin di Pengaturan.';
+
+  @override
+  String get consentAiHealthTitle => 'Mengirim data kesehatan ke AI';
+
+  @override
+  String get consentAiHealthBody =>
+      'Anda mengizinkan teks yang dikirim ke AI juga berisi informasi kesehatan. Izin ini terpisah dari izin untuk menyimpan catatan kesehatan di aplikasi.';
+
+  @override
+  String get consentAiHealthGrant => 'Izinkan pengiriman data kesehatan ke AI';
+
+  @override
+  String get consentAiHealthWithdraw => 'Cabut izin ini';
+
+  @override
+  String get consentAiHealthReconsent => 'Konfirmasi ulang izin ini';
+
+  @override
+  String get supportMailHealthNote =>
+      'Anda tidak perlu menulis informasi kesehatan. Jika Anda tetap menulisnya, Anda mengizinkan kami menggunakannya hanya untuk menjawab masalah Anda; Anda dapat mencabut izin ini kapan saja lewat email.';
 
   @override
   String get consentCrashTitle => 'Laporan kerusakan';

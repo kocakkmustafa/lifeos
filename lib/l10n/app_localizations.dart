@@ -28135,7 +28135,7 @@ abstract class AppLocalizations {
   /// No description provided for @consentHealthBody.
   ///
   /// In en, this message translates to:
-  /// **'You allow the data in your health platform to be processed in the app.'**
+  /// **'You allow the health data in your health platform and the health data you type to be processed in the app. Without this permission, new health values are not saved; the rest of the app works the same. Your earlier entries are not deleted; you can export or delete them.'**
   String get consentHealthBody;
 
   /// No description provided for @consentHealthGrant.
@@ -28155,6 +28155,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm health permission again'**
   String get consentHealthReconsent;
+
+  /// No description provided for @healthConsentAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a health value needs your permission'**
+  String get healthConsentAskTitle;
+
+  /// No description provided for @healthConsentRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The health value was not saved. You can give permission at any time under Permissions in Settings.'**
+  String get healthConsentRefused;
+
+  /// No description provided for @consentAiHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending health data to AI'**
+  String get consentAiHealthTitle;
+
+  /// No description provided for @consentAiHealthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You allow texts sent to AI to include health information as well. This permission is separate from the one for keeping health entries in the app.'**
+  String get consentAiHealthBody;
+
+  /// No description provided for @consentAiHealthGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow sending health data to AI'**
+  String get consentAiHealthGrant;
+
+  /// No description provided for @consentAiHealthWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this permission'**
+  String get consentAiHealthWithdraw;
+
+  /// No description provided for @consentAiHealthReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this permission again'**
+  String get consentAiHealthReconsent;
+
+  /// No description provided for @supportMailHealthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not need to write any health information. If you still do, you allow us to use it only to answer your problem; you can withdraw this permission at any time by email.'**
+  String get supportMailHealthNote;
 
   /// No description provided for @consentCrashTitle.
   ///

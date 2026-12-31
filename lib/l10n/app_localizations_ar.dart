@@ -17234,7 +17234,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'تسمح بمعالجة بيانات منصتك الصحية داخل التطبيق.';
+      'تسمح بأن تُعالَج داخل التطبيق البيانات الصحية الموجودة في منصتك الصحية والبيانات الصحية التي تكتبها. من دون هذا الإذن لا تُحفظ القيم الصحية الجديدة، ويعمل باقي التطبيق كما هو. لا تُحذف سجلاتك السابقة، ويمكنك تصديرها أو حذفها.';
 
   @override
   String get consentHealthGrant => 'السماح بالبيانات الصحية';
@@ -17244,6 +17244,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => 'تأكيد الإذن الصحي مجددًا';
+
+  @override
+  String get healthConsentAskTitle => 'حفظ قيمة صحية يحتاج إلى إذنك';
+
+  @override
+  String get healthConsentRefused =>
+      'لم تُحفظ القيمة الصحية. يمكنك منح الإذن في أي وقت من قسم الأذونات في الإعدادات.';
+
+  @override
+  String get consentAiHealthTitle =>
+      'إرسال البيانات الصحية إلى الذكاء الاصطناعي';
+
+  @override
+  String get consentAiHealthBody =>
+      'تسمح بأن تتضمن النصوص المرسلة إلى الذكاء الاصطناعي معلومات صحية أيضًا. هذا الإذن منفصل عن إذن الاحتفاظ بالسجلات الصحية في التطبيق.';
+
+  @override
+  String get consentAiHealthGrant =>
+      'السماح بإرسال البيانات الصحية إلى الذكاء الاصطناعي';
+
+  @override
+  String get consentAiHealthWithdraw => 'سحب هذا الإذن';
+
+  @override
+  String get consentAiHealthReconsent => 'تأكيد هذا الإذن مجددًا';
+
+  @override
+  String get supportMailHealthNote =>
+      'لا حاجة إلى كتابة أي معلومات صحية. إذا كتبتها رغم ذلك، فأنت تسمح لنا باستخدامها للرد على مشكلتك فقط، ويمكنك سحب هذا الإذن في أي وقت عبر البريد الإلكتروني.';
 
   @override
   String get consentCrashTitle => 'تقارير الأعطال';

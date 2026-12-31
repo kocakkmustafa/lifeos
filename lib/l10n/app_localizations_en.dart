@@ -16732,7 +16732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'You allow the data in your health platform to be processed in the app.';
+      'You allow the health data in your health platform and the health data you type to be processed in the app. Without this permission, new health values are not saved; the rest of the app works the same. Your earlier entries are not deleted; you can export or delete them.';
 
   @override
   String get consentHealthGrant => 'Allow health data';
@@ -16742,6 +16742,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => 'Confirm health permission again';
+
+  @override
+  String get healthConsentAskTitle =>
+      'Saving a health value needs your permission';
+
+  @override
+  String get healthConsentRefused =>
+      'The health value was not saved. You can give permission at any time under Permissions in Settings.';
+
+  @override
+  String get consentAiHealthTitle => 'Sending health data to AI';
+
+  @override
+  String get consentAiHealthBody =>
+      'You allow texts sent to AI to include health information as well. This permission is separate from the one for keeping health entries in the app.';
+
+  @override
+  String get consentAiHealthGrant => 'Allow sending health data to AI';
+
+  @override
+  String get consentAiHealthWithdraw => 'Withdraw this permission';
+
+  @override
+  String get consentAiHealthReconsent => 'Confirm this permission again';
+
+  @override
+  String get supportMailHealthNote =>
+      'You do not need to write any health information. If you still do, you allow us to use it only to answer your problem; you can withdraw this permission at any time by email.';
 
   @override
   String get consentCrashTitle => 'Crash reports';

@@ -16684,7 +16684,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Sağlık platformundaki verilerin uygulamada işlenmesine izin verirsin.';
+      'Sağlık platformundaki ve senin yazdığın sağlık verilerinin uygulamada işlenmesine izin verirsin. İzin vermezsen yeni sağlık değerleri kaydedilmez; uygulamanın geri kalanı aynı çalışır. Önceki kayıtların silinmez; onları dışa aktarabilir ya da silebilirsin.';
 
   @override
   String get consentHealthGrant => 'Sağlık verisine izin ver';
@@ -16694,6 +16694,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => 'Sağlık iznini yeniden onayla';
+
+  @override
+  String get healthConsentAskTitle =>
+      'Sağlık değerini kaydetmek için iznin gerekiyor';
+
+  @override
+  String get healthConsentRefused =>
+      'Sağlık değeri kaydedilmedi. İzni istediğin zaman Ayarlar\'daki İzinler bölümünden verebilirsin.';
+
+  @override
+  String get consentAiHealthTitle => 'Sağlık verisini yapay zekâya gönderme';
+
+  @override
+  String get consentAiHealthBody =>
+      'Yapay zekâya gönderilen metinlerde sağlık bilgilerinin de yer almasına izin verirsin. Bu izin, sağlık kayıtlarının uygulamada tutulması için verdiğin izinden ayrıdır.';
+
+  @override
+  String get consentAiHealthGrant =>
+      'Sağlık verisini yapay zekâya göndermeye izin ver';
+
+  @override
+  String get consentAiHealthWithdraw => 'Bu izni geri çek';
+
+  @override
+  String get consentAiHealthReconsent => 'Bu izni yeniden onayla';
+
+  @override
+  String get supportMailHealthNote =>
+      'Sağlık bilgisi yazmana gerek yok. Yine de yazarsan, bunu yalnız sorunu yanıtlamak için kullanmamıza izin vermiş olursun; izni istediğin an bir postayla geri alabilirsin.';
 
   @override
   String get consentCrashTitle => 'Çökme raporu';

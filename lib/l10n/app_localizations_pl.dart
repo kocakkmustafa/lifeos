@@ -17098,7 +17098,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Zezwalasz na przetwarzanie w aplikacji danych z Twojej platformy zdrowotnej.';
+      'Zezwalasz na przetwarzanie w aplikacji danych o zdrowiu z Twojej platformy zdrowotnej oraz tych, które wpisujesz. Bez tej zgody nowe wartości zdrowotne nie są zapisywane; reszta aplikacji działa tak samo. Twoje wcześniejsze wpisy nie są usuwane; możesz je wyeksportować lub usunąć.';
 
   @override
   String get consentHealthGrant => 'Zezwól na dane o zdrowiu';
@@ -17109,6 +17109,35 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get consentHealthReconsent =>
       'Potwierdź ponownie zgodę na dane o zdrowiu';
+
+  @override
+  String get healthConsentAskTitle =>
+      'Zapisanie wartości zdrowotnej wymaga Twojej zgody';
+
+  @override
+  String get healthConsentRefused =>
+      'Wartość zdrowotna nie została zapisana. Zgody możesz udzielić w każdej chwili w sekcji Uprawnienia w Ustawieniach.';
+
+  @override
+  String get consentAiHealthTitle => 'Wysyłanie danych o zdrowiu do AI';
+
+  @override
+  String get consentAiHealthBody =>
+      'Zezwalasz, aby teksty wysyłane do AI zawierały także informacje o zdrowiu. Ta zgoda jest niezależna od zgody na przechowywanie wpisów o zdrowiu w aplikacji.';
+
+  @override
+  String get consentAiHealthGrant =>
+      'Zezwól na wysyłanie danych o zdrowiu do AI';
+
+  @override
+  String get consentAiHealthWithdraw => 'Cofnij tę zgodę';
+
+  @override
+  String get consentAiHealthReconsent => 'Potwierdź ponownie tę zgodę';
+
+  @override
+  String get supportMailHealthNote =>
+      'Nie musisz podawać informacji o zdrowiu. Jeśli mimo to je podasz, zezwalasz nam na użycie ich wyłącznie do odpowiedzi na Twój problem; tę zgodę możesz cofnąć w każdej chwili e-mailem.';
 
   @override
   String get consentCrashTitle => 'Raporty o awariach';

@@ -16946,7 +16946,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Vous autorisez le traitement dans l\'app des données de votre plateforme de santé.';
+      'Vous autorisez le traitement dans l\'app des données de santé de votre plateforme de santé et de celles que vous saisissez. Sans cette autorisation, les nouvelles valeurs de santé ne sont pas enregistrées ; le reste de l\'app fonctionne de la même façon. Vos entrées précédentes ne sont pas supprimées ; vous pouvez les exporter ou les supprimer.';
 
   @override
   String get consentHealthGrant => 'Autoriser les données de santé';
@@ -16957,6 +16957,36 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get consentHealthReconsent =>
       'Confirmer à nouveau l\'autorisation santé';
+
+  @override
+  String get healthConsentAskTitle =>
+      'L\'enregistrement d\'une valeur de santé nécessite votre autorisation';
+
+  @override
+  String get healthConsentRefused =>
+      'La valeur de santé n\'a pas été enregistrée. Vous pouvez donner l\'autorisation à tout moment dans Autorisations, dans les Réglages.';
+
+  @override
+  String get consentAiHealthTitle => 'Envoi de données de santé à l\'IA';
+
+  @override
+  String get consentAiHealthBody =>
+      'Vous autorisez que les textes envoyés à l\'IA contiennent aussi des informations de santé. Cette autorisation est distincte de celle qui permet de conserver des entrées de santé dans l\'app.';
+
+  @override
+  String get consentAiHealthGrant =>
+      'Autoriser l\'envoi de données de santé à l\'IA';
+
+  @override
+  String get consentAiHealthWithdraw => 'Retirer cette autorisation';
+
+  @override
+  String get consentAiHealthReconsent =>
+      'Confirmer à nouveau cette autorisation';
+
+  @override
+  String get supportMailHealthNote =>
+      'Vous n\'avez pas besoin d\'écrire d\'informations de santé. Si vous le faites quand même, vous nous autorisez à les utiliser uniquement pour répondre à votre problème ; vous pouvez retirer cette autorisation à tout moment par e-mail.';
 
   @override
   String get consentCrashTitle => 'Rapports de plantage';

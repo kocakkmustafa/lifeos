@@ -16078,7 +16078,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consentHealthTitle => '健康数据';
 
   @override
-  String get consentHealthBody => '你允许在应用中处理健康平台里的数据。';
+  String get consentHealthBody =>
+      '你允许在应用中处理健康平台里的健康数据和你输入的健康数据。没有此权限时，新的健康数值不会保存；应用的其余部分照常使用。你以前的记录不会被删除；你可以导出或删除它们。';
 
   @override
   String get consentHealthGrant => '允许健康数据';
@@ -16088,6 +16089,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => '重新确认健康权限';
+
+  @override
+  String get healthConsentAskTitle => '保存健康数值需要你的许可';
+
+  @override
+  String get healthConsentRefused => '健康数值未保存。你可以随时在“设置”的“权限”中给予许可。';
+
+  @override
+  String get consentAiHealthTitle => '将健康数据发送给 AI';
+
+  @override
+  String get consentAiHealthBody =>
+      '你允许发送给 AI 的文字中也包含健康信息。此权限与在应用中保存健康记录的权限是分开的。';
+
+  @override
+  String get consentAiHealthGrant => '允许将健康数据发送给 AI';
+
+  @override
+  String get consentAiHealthWithdraw => '撤回此权限';
+
+  @override
+  String get consentAiHealthReconsent => '重新确认此权限';
+
+  @override
+  String get supportMailHealthNote =>
+      '你不需要写任何健康信息。如果你仍然写了，即表示你允许我们仅用它来回答你的问题；你可以随时通过邮件撤回此许可。';
 
   @override
   String get consentCrashTitle => '崩溃报告';
@@ -36250,7 +36277,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get consentHealthTitle => '健康数据';
 
   @override
-  String get consentHealthBody => '你允许在应用中处理健康平台里的数据。';
+  String get consentHealthBody =>
+      '你允许在应用中处理健康平台里的健康数据和你输入的健康数据。没有此权限时，新的健康数值不会保存；应用的其余部分照常使用。你以前的记录不会被删除；你可以导出或删除它们。';
 
   @override
   String get consentHealthGrant => '允许健康数据';
@@ -36260,6 +36288,32 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get consentHealthReconsent => '重新确认健康权限';
+
+  @override
+  String get healthConsentAskTitle => '保存健康数值需要你的许可';
+
+  @override
+  String get healthConsentRefused => '健康数值未保存。你可以随时在“设置”的“权限”中给予许可。';
+
+  @override
+  String get consentAiHealthTitle => '将健康数据发送给 AI';
+
+  @override
+  String get consentAiHealthBody =>
+      '你允许发送给 AI 的文字中也包含健康信息。此权限与在应用中保存健康记录的权限是分开的。';
+
+  @override
+  String get consentAiHealthGrant => '允许将健康数据发送给 AI';
+
+  @override
+  String get consentAiHealthWithdraw => '撤回此权限';
+
+  @override
+  String get consentAiHealthReconsent => '重新确认此权限';
+
+  @override
+  String get supportMailHealthNote =>
+      '你不需要写任何健康信息。如果你仍然写了，即表示你允许我们仅用它来回答你的问题；你可以随时通过邮件撤回此许可。';
 
   @override
   String get consentCrashTitle => '崩溃报告';

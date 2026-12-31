@@ -16883,7 +16883,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get consentHealthBody =>
-      'Du erlaubst, dass die Daten deiner Gesundheitsplattform in der App verarbeitet werden.';
+      'Du erlaubst, dass die Gesundheitsdaten deiner Gesundheitsplattform und die Gesundheitsdaten, die du eingibst, in der App verarbeitet werden. Ohne diese Erlaubnis werden neue Gesundheitswerte nicht gespeichert; der Rest der App funktioniert wie bisher. Deine früheren Einträge werden nicht gelöscht; du kannst sie exportieren oder löschen.';
 
   @override
   String get consentHealthGrant => 'Gesundheitsdaten erlauben';
@@ -16893,6 +16893,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => 'Gesundheitserlaubnis erneut bestätigen';
+
+  @override
+  String get healthConsentAskTitle =>
+      'Zum Speichern eines Gesundheitswerts brauchen wir deine Erlaubnis';
+
+  @override
+  String get healthConsentRefused =>
+      'Der Gesundheitswert wurde nicht gespeichert. Du kannst die Erlaubnis jederzeit in den Einstellungen unter „Berechtigungen“ geben.';
+
+  @override
+  String get consentAiHealthTitle => 'Gesundheitsdaten an die KI senden';
+
+  @override
+  String get consentAiHealthBody =>
+      'Du erlaubst, dass Texte, die an die KI gesendet werden, auch Gesundheitsangaben enthalten. Diese Erlaubnis ist getrennt von der Erlaubnis, Gesundheitseinträge in der App zu speichern.';
+
+  @override
+  String get consentAiHealthGrant =>
+      'Senden von Gesundheitsdaten an die KI erlauben';
+
+  @override
+  String get consentAiHealthWithdraw => 'Diese Erlaubnis widerrufen';
+
+  @override
+  String get consentAiHealthReconsent => 'Diese Erlaubnis erneut bestätigen';
+
+  @override
+  String get supportMailHealthNote =>
+      'Du musst keine Gesundheitsangaben machen. Wenn du es trotzdem tust, erlaubst du uns, sie nur zur Beantwortung deines Problems zu verwenden; du kannst diese Erlaubnis jederzeit per E-Mail widerrufen.';
 
   @override
   String get consentCrashTitle => 'Absturzberichte';

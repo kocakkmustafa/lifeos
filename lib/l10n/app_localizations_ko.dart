@@ -16311,7 +16311,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentHealthTitle => '건강 데이터';
 
   @override
-  String get consentHealthBody => '건강 플랫폼의 데이터를 앱에서 처리하는 것을 허용해요.';
+  String get consentHealthBody =>
+      '건강 플랫폼의 건강 데이터와 내가 입력한 건강 데이터를 앱에서 처리하는 것을 허용해요. 허용하지 않으면 새 건강 값은 저장되지 않고, 앱의 나머지는 똑같이 작동해요. 이전 기록은 삭제되지 않으며, 내보내거나 삭제할 수 있어요.';
 
   @override
   String get consentHealthGrant => '건강 데이터 허용';
@@ -16321,6 +16322,33 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get consentHealthReconsent => '건강 권한 다시 확인';
+
+  @override
+  String get healthConsentAskTitle => '건강 값을 저장하려면 허용이 필요해요';
+
+  @override
+  String get healthConsentRefused =>
+      '건강 값이 저장되지 않았어요. 설정의 권한에서 언제든지 허용할 수 있어요.';
+
+  @override
+  String get consentAiHealthTitle => 'AI로 건강 데이터 보내기';
+
+  @override
+  String get consentAiHealthBody =>
+      'AI로 보내는 텍스트에 건강 정보도 포함되는 것을 허용해요. 이 권한은 앱에 건강 기록을 보관하기 위한 권한과 별개예요.';
+
+  @override
+  String get consentAiHealthGrant => 'AI로 건강 데이터 보내기 허용';
+
+  @override
+  String get consentAiHealthWithdraw => '이 권한 철회';
+
+  @override
+  String get consentAiHealthReconsent => '이 권한 다시 확인';
+
+  @override
+  String get supportMailHealthNote =>
+      '건강 정보는 쓰지 않아도 돼요. 그래도 쓰면 문제에 답하는 데에만 사용하도록 허용하는 것이며, 이 허용은 언제든지 이메일로 철회할 수 있어요.';
 
   @override
   String get consentCrashTitle => '충돌 보고서';
