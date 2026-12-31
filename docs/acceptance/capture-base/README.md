@@ -326,12 +326,13 @@ hold a subscription it asks about 14 of 168 (8.3 %). To reach 12 % with them,
 the quick entry needs a subscription it can offer.
 
 What was repaired, on the known sets: a clock time is no second count; "took a
-nap", "bi bardak", "costing me", "benzin koydum", the total of a sale; a
-renewed membership and money on an invoice are asked, no longer offered as one
-expense. On the known sets 1 and 2 the quick entry now has 118 of 118 and 134
-of 135 right and asks about 36 of 188 and 32 of 200. "Üyeliğimi yeniledim,
-480 lira ödedim" stays one expense: the base set labels such a sentence as an
-expense, set 2 as a subscription.
+2 hour nap" (a nap without its length is no record), "bi bardak", "ended up
+costing me", "benzin koydum", the total of a sale; a renewed membership and
+money on an invoice are asked, no longer offered as one expense. On the known
+sets 1 and 2 the quick entry now has 118 of 118 and 134 of 135 right and asks
+about 36 of 188 and 32 of 200. "Üyeliğimi yeniledim, 480 lira ödedim" stays one
+expense: the base set labels such a sentence as an expense, set 2 as a
+subscription.
 
 ## The test that keeps the number
 

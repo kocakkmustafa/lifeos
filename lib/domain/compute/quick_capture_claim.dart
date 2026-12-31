@@ -258,7 +258,7 @@ final _paidVerb = _re(
   r'yukle(?:dim|dik)|yolla(?:dim|dik)|dagit(?:tim|tik)|(?!bitir)\p{L}+t[iu]r(?:dim|dum|ttim|ttum)|ran me|set me back|all in|'
   'made(?=.*(?<!\\p{L})$_payThing)|'
   r'left(?=.*(?<!\p{L})tips?(?!\p{L}))|yaptir(?:dim|dik)|satin aldim|(?:alisveris|odeme|masraf|harcama)\p{L}*\s+yap(?:tim|tik)|biraktim|'
-  r'(?:benzin|mazot|yakit)\p{L}* (?:\p{L}+ )?koydum|costing me|'
+  r'(?:benzin|mazot|yakit) (?:(?!para|icin)\p{L}+ )?koydum|(?<!almost )(?:ended|wound) up costing me|'
   r'spent|paid|payed|bought|cost|gave|sent|ordered|donated|tipped|grabbed|'
   r'purchased|dropped|blew|splurged|topped up|filled up|'
   r'wired|handed(?! me)(?: over)?|(?:shelled|forked) out|coughed up|chipped in|'
@@ -442,7 +442,11 @@ final _onlySeen = _re(
 final _usual = _re(
   r'averag(?:e|es|ed|ing)|typically|usually|normally|ortalama\p{L}*|genelde|genellikle',
 );
-final _soldMine = _re(r'sat(?:tim|tik)');
+// The total of a sale: the sum stands right behind the word, no fee between.
+final _soldTotal = _re(
+  r'sat(?:tim|tik)(?=.*(?<!\p{L})toplam\p{L}* [₺$€£]?\d)|'
+  r'(?<=(?<!\p{L})toplam\p{L}* [₺$€£]?\d.*)sat(?:tim|tik)',
+);
 // Toplam: ödendiği söyleniyorsa tutardır ("toplam 615 lira tuttu").
 final _sum = _re(r'toplam\p{L}*|total');
 // "2025'te", "in 2025": gün belli değil.
@@ -681,7 +685,7 @@ MoneyMeaning _meaningOf(
     return MoneyMeaning.ask;
   }
   // "3 elbise sattım, toplam 720 lira": the total of one sale is the amount.
-  if (_sum.hasMatch(f) && !paid && !_soldMine.hasMatch(f)) {
+  if (_sum.hasMatch(f) && !paid && !_soldTotal.hasMatch(f)) {
     return MoneyMeaning.ask;
   }
   if (_payApp.hasMatch(f) && !paid && !earned) return MoneyMeaning.ask;

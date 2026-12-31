@@ -237,6 +237,7 @@ class _Reader {
     if (at(i) == 'yarim') return (0.5, i + 1, false, true);
     // "bi bardak su": "bir", only before a cup.
     if (at(i) == 'bi' &&
+        !(i > 0 && (isDigits(i - 1) || _number(i - 1))) &&
         const {'bardak', 'fincan', 'kupa'}.contains(at(i + 1))) {
       return (1, i + 1, false, true);
     }
