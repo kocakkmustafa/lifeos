@@ -405,6 +405,81 @@ class WriteGateBoxTests(unittest.TestCase):
             self.assertIn("arttı", out)
 
 
+class WriteGateBoxSourceTests(unittest.TestCase):
+    """L2-048: a box is followed by what opens it, whatever it is called."""
+
+    OPEN = "await EncryptedBoxOpener.open<Map>(n)"
+    A = "features/f/data/a.dart"
+
+    def count(self, files, rel=A):
+        if isinstance(files, str):
+            files = {rel: files}
+        with make_repo(files) as root:
+            f, _s, _c, _n = AR.collect(root)
+            return sum(int(t) for r, a, t in f if r == "GATE-BOX" and a == rel)
+
+    def check(self, cases, want=1):
+        for name, text in cases.items():
+            self.assertEqual(self.count(text), want, name)
+
+    def test_any_name(self):
+        self.check({
+            "opener": "final rows = %s;\nawait rows.delete('a');\n" % self.OPEN,
+            "store open": {"core/storage/health_entry_store.dart":
+                           "class HealthEntryStore {\n  static Future<Box<Map>> open() => x;\n}\n",
+                           self.A: "final s = await HealthEntryStore.open();\nawait s.delete('a');\n"},
+            "ternary": "final r = Hive.isBoxOpen(n) ? Hive.box<Map>(n) : await X.open(n);\nr.delete('a');\n",
+            "assigned twice": "final a = %s;\nfinal b = a;\nfinal c = b;\nc.clear();\n" % self.OPEN,
+            "cast": "final r = x as Box<Map>;\nr.clear();\n",
+            "tear off": "final r = %s;\nfinal f = r.delete;\n" % self.OPEN,
+        })
+
+    def test_field_getter_parameter_and_returned(self):
+        self.check({
+            "field assigned": "class C {\n  late final _rows;\n  i() async { _rows = %s; }\n"
+                              "  f() => _rows.delete('a');\n}\n" % self.OPEN,
+            "getter without type": "get _rows => Hive.box<Map>(n);\nf() => _rows.delete('a');\n",
+            "typed parameter": "f(Box<Map> rows) => rows.delete('a');\n",
+            "returned, arrow": "_rows() => Hive.box<Map>(n);\nf() => _rows().delete('a');\n",
+            "returned, body": "_rows() async {\n  return %s;\n}\nf() async => (await _rows()).delete('a');\n"
+                              % self.OPEN,
+            "member of another class": {
+                "core/storage/s.dart": "class S {\n  static final store = OwnedBox<Map>('n');\n}\n",
+                self.A: "await S.store.remove(scope, 'a');\n"},
+            "made by a helper": {
+                "core/storage/s.dart": "class OwnedBox<E> {\n  OwnedView<E> view(String s) => x;\n}\n"
+                                       "class S {\n  static OwnedBox<Map> _maps(String n) => OwnedBox<Map>(n);\n"
+                                       "  static final habits = _maps('h');\n}\n",
+                self.A: "await S.habits.view(scope).delete('a');\n"},
+            "owned view field": "final OwnedView<Map> _habits;\nf() => _habits.delete('a');\n",
+        })
+
+    def test_straight_on_the_call(self):
+        self.check({
+            "awaited opener": "(%s).delete('a');\n" % self.OPEN,
+            "call inside the brackets": "Hive.box<Map>(name(x)).delete('a');\n",
+            "from disk": "await Hive.deleteBoxFromDisk(name(x));\n",
+            "box from disk": "final r = %s;\nawait r.deleteFromDisk();\n" % self.OPEN,
+        })
+
+    def test_cascade_on_any_name(self):
+        self.check({"named": "final r = %s;\nr\n  ..delete('a')\n  ..clear();\n" % self.OPEN,
+                    "on the call": "Hive.box<Map>(n)..delete('a')..clear();\n"}, 2)
+
+    def test_put_counts_on_any_receiver(self):
+        self.check({
+            "untyped parameter": "f(rows) => rows.put('a', 1);\n",
+            "unknown call": "x.somewhere().putAll({});\n",
+            "by position": "r.putAt(0, 1);\n",
+        })
+
+    def test_collections_files_and_reads_are_not_boxes(self):
+        self.assertEqual(self.count(
+            "final rows = %s;\nfinal keys = rows.keys.toList();\nkeys.add('a'); keys.clear(); keys.remove('a');\n"
+            "final v = rows.get('a'); v.addAll(m); final n = rows.length;\n\n"
+            "await file.delete(); await storage.deleteAll(); map.putIfAbsent(k, f); C({this.deleteAt, this.put});\n" % self.OPEN), 0)
+
+
 class GateExemptNamedTests(unittest.TestCase):
     """LIFE-099c2f1: adlı muafiyet dosyaları kayıt kilidini çağırmak zorunda; liste en çok dört."""
 

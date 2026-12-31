@@ -18,7 +18,8 @@ katman kurallarını denetler:
   SIZE         dosya boyutu tavanı (SIZE_CEILING satır; üretilmiş kod hariç)
   GATE-HIVE    (LIFE-099 M1) kayıt yazan HiveService API'sine yazma kapısı dışından çağrı; dosya başına SAYI
   GATE-DRIFT   (LIFE-099 M1) kayıt tablosuna doğrudan Drift into/update/delete; dosya başına SAYI
-  GATE-BOX     (L2-048) Hive kutusuna doğrudan put/add/delete/clear (servis üzerinden değil); dosya başına SAYI
+  GATE-BOX     (L2-048) Hive kutusuna (OwnedBox/OwnedView dahil) doğrudan yazım; kutu açandan izlenir. put ailesi her
+               alıcıda sayılır; dosya başına SAYI
   GATE-LIST    (L2-048) tabandaki her GATE-* satırı ve kapı dışı her `records` yazıcısı tool/gate_writers.tsv'de
                gerekçe + satır/takip ile durur; listede karşılığı olmayan satır da kırar (tabana yazılamaz)
                M1 yalnız lib/domain/write_gate/**, lib/data/** (yürütücü/repository) ve hive_service.dart'ın
@@ -207,40 +208,217 @@ def gate_counts(text):
     return hive, drift
 
 
-# L2-048 — kutuya doğrudan yazım. Kutu sayılan alıcı: adı `box` ile biten; `Box`/`LazyBox`/`BoxBase` tipiyle bildirilen
-# (alan, parametre, getter, işlev dönüşü); Hive'dan ya da başka bir kutudan atanan ad; `Hive.box(..)` ve
-# `(await ..openBox()/store.open())` ifadeleri. `OwnedBox`/`OwnedView` sarmalayıcı çağrıları sayılmaz.
-_BOX_TYPE = r"(?:Box|LazyBox|BoxBase)\b(?:\s*<(?:[^<>()]|<(?:[^<>]|<[^<>]*>)*>)*>)?\??"
-_BOX_WRITE = r"(?:put|putAll|putAt|add|addAll|delete|deleteAll|deleteAt|clear)"
-BOX_DECL_RES = (
-    re.compile(r"(?<![\w.<])%s\s+(?:get\s+)?(\w+)" % _BOX_TYPE),
-    re.compile(r"\bFuture(?:Or)?<\s*%s\s*>\s+(?:get\s+)?(\w+)" % _BOX_TYPE),
-)
+# L2-048 — kutuya doğrudan yazım. Kutu, ADINA göre değil onu AÇANA göre izlenir: `Box`/`LazyBox`/`BoxBase` ve
+# sarmalayıcıları `OwnedBox`/`OwnedView` tipli her bildirim (alan, parametre, getter, işlev dönüşü; sınıf üyeleri
+# bütün lib/ için), `Hive`/`EncryptedBoxOpener` açılışları ve bunlardan atanan, döndürülen her ad.
+# Sayılan yazım:
+#   put/putAll/putAt/deleteAt  HER alıcıda (koleksiyonlarda bu adlar yok; kaynağı izlenemeyen alıcı da sayılır ve
+#                              listede gerekçesiyle durur)
+#   add/addAll/delete/deleteAll/clear/remove/deleteFromDisk  alıcısı kutu ise (ya da adı `box` ile bitiyorsa)
+#   Hive.deleteBoxFromDisk
+_BOX_NAMES = r"(?:Box|LazyBox|BoxBase|OwnedBox|OwnedView)\b"
+_BOX_TYPE = _BOX_NAMES + r"(?:\s*<(?:[^<>()]|\((?:[^()])*\)|<(?:[^<>]|<[^<>]*>)*>)*>)?\??"
+BOX_DECL_RE = re.compile(
+    r"(?<![\w.<])(?:%(t)s|Future(?:Or)?<\s*%(t)s\s*>)(?:\s+Function\s*\([^()]*\))?\s+(?:get\s+)?(\w+)" % {"t": _BOX_TYPE})
+BOX_ASSIGN_RE = re.compile(r"\b(\w+)\s*(?:\?\?)?=(?![=>])")
+BOX_ARROW_RE = re.compile(r"(?:\bget\s+(\w+)|\b(\w+)\s*\([^()]*\))\s*(?:async\s*)?=>")
+BOX_BODY_RE = re.compile(r"\b(\w+)\s*\([^()]*\)\s*(?:async\s*)?\{")
+BOX_CLASS_RE = re.compile(r"\b(?:class|mixin|enum|extension)\s+(\w+)[^{;]*\{")
+BOX_WRITE_RE = re.compile(
+    r"(?P<op>\?\.\.|\.\.|\?\.|\.)\s*(?P<w>put|putAll|putAt|deleteAt|add|addAll|delete|deleteAll|clear|remove|"
+    r"deleteFromDisk|deleteBoxFromDisk)\b(?=\s*[(,;)\]}])")
+BOX_ANY_RECEIVER = {"put", "putAll", "putAt", "deleteAt"}
+_KEYWORDS = {"if", "for", "while", "switch", "catch", "return", "await", "else"}
 
 
-def gate_box_count(text):
+def _matching_open(code, i):
+    """code[i] is ')' or ']': index of its opening bracket, or -1."""
+    depth = 0
+    while i >= 0:
+        if code[i] in ")]}":
+            depth += 1
+        elif code[i] in "([{":
+            depth -= 1
+            if not depth:
+                return i
+        i -= 1
+    return -1
+
+
+def _receiver(code, end):
+    """The expression that ends before [end]: (parenthesised inside or None, [member names from left to right])."""
+    names, i = [], end - 1
+    while True:
+        while i >= 0 and code[i] in " \t\r\n!?":
+            i -= 1
+        called = False
+        while i >= 0 and code[i] in ")]":
+            j = _matching_open(code, i)
+            if j < 0:
+                return None, names
+            inside, called = code[j + 1:i], code[i] == ")"
+            i = j - 1
+            while i >= 0 and code[i] in " \t\r\n!?":
+                i -= 1
+            if i >= 0 and code[i] == ">":  # open<Map>(..)
+                depth = 0
+                while i >= 0:
+                    depth += {">": 1, "<": -1}.get(code[i], 0)
+                    i -= 1
+                    if not depth:
+                        break
+            if called and (i < 0 or not (code[i].isalnum() or code[i] == "_")):
+                return inside, names
+        j = i
+        while j >= 0 and (code[j].isalnum() or code[j] in "_$"):
+            j -= 1
+        name = code[j + 1:i + 1]
+        if not name or name in _KEYWORDS:
+            return (inside if called else None), names
+        names.insert(0, name)
+        i = j
+        while i >= 0 and code[i] in " \t\r\n":
+            i -= 1
+        if i < 0 or code[i] != ".":
+            return None, names
+        if i > 0 and code[i - 1] == ".":  # an earlier section of the same cascade
+            names.pop(0)
+            i -= 2
+        else:
+            i -= 1
+
+
+def _box_chain(parts, names, members):
+    inside, chain = parts
+    if not chain:
+        return inside is not None and _box_value(inside, names, members)
+    last, owner = chain[-1], chain[-2] if len(chain) > 1 else None
+    if owner == "Hive":
+        return last in ("box", "lazyBox", "openBox", "openLazyBox")
+    if owner == "EncryptedBoxOpener":
+        return last == "open"
+    if owner and "%s.%s" % (owner, last) in members:
+        return True
+    if owner in (None, "this"):
+        return last in names or re.fullmatch(r"\w*[bB]ox", last) is not None
+    return last in members or re.fullmatch(r"\w*[bB]ox", last) is not None
+
+
+def _box_value(expr, names, members):
+    """Can the expression [expr] give a box? Every branch of `?:` and `??` counts."""
+    depth, start, parts = 0, 0, []
+    for i, c in enumerate(expr):
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        elif not depth and (c == ":" or (c == "?" and expr[i + 1:i + 2] not in (".", ""))):
+            parts.append(expr[start:i])
+            start = i + 1
+    parts.append(expr[start:])
+    for part in parts:
+        part = part.strip()
+        if re.search(r"\bas\s+%s$" % _BOX_TYPE, part) or _box_chain(_receiver(part, len(part)), names, members):
+            return True
+    return False
+
+
+def _expression(code, i):
+    """From [i] to the end of the statement or argument."""
+    depth, j = 0, i
+    while j < len(code):
+        c = code[j]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if not depth:
+                break
+            depth -= 1
+        elif c in ";," and not depth:
+            break
+        j += 1
+    return code[i:j]
+
+
+def _bindings(code):
+    """(name, expression) of every `name = x`, `get name => x` and `name(..) => x`."""
+    return [(next(g for g in m.groups() if g), _expression(code, m.end()))
+            for rx in (BOX_ASSIGN_RE, BOX_ARROW_RE) for m in rx.finditer(code)]
+
+
+def _bound_names(code, names, members):
+    """Names of one file that hold or give a box, until nothing new is found."""
+    names = set(names) | set(BOX_DECL_RE.findall(code))
+    bindings = _bindings(code)
+    for m in BOX_BODY_RE.finditer(code):
+        if m.group(1) in _KEYWORDS:
+            continue
+        depth, j = 1, m.end()
+        while j < len(code) and depth:
+            depth += {"{": 1, "}": -1}.get(code[j], 0)
+            j += 1
+        bindings += [(m.group(1), _expression(code, m.end() + r.end()))
+                     for r in re.finditer(r"\breturn\b", code[m.end():j])]
+    grown = True
+    while grown:
+        grown = False
+        for name, expr in bindings:
+            if name not in names and _box_value(expr, names, members):
+                names.add(name)
+                grown = True
+    return names
+
+
+def _blank(code, start, opening, closing):
+    """[code] from [start] to the matching [closing], what lies deeper in [opening] left out."""
+    depth, j, top = 1, start, []
+    while j < len(code) and depth:
+        depth += {opening: 1, closing: -1}.get(code[j], 0)
+        top.append(code[j] if depth == 1 else " ")
+        j += 1
+    return "".join(top)
+
+
+def box_members(texts):
+    """`Class.member` (and, when public, `member`) of the class members of all of lib/ that are declared with a box
+    type or are bound to a box: fields, getters and functions, never their parameters or locals."""
+    bodies = []
+    for text in texts:
+        code = GATE_STRIP_RE.sub(_gate_strip, text)
+        bodies += [(m.group(1), _blank(code, m.end(), "{", "}")) for m in BOX_CLASS_RE.finditer(code)]
+    members = set()
+
+    def add(owner, name):
+        members.add("%s.%s" % (owner, name))
+        if not name.startswith("_") and name not in ("open", "store"):
+            members.add(name)
+
+    for owner, body in bodies:
+        outside = re.sub(r"\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)", "()", body)
+        for name in BOX_DECL_RE.findall(outside):
+            add(owner, name)
+    bound = [(owner, name, expr) for owner, body in bodies for name, expr in _bindings(body)]
+    while True:
+        before = len(members)
+        for owner, name, expr in bound:
+            names = {x.split(".", 1)[1] for x in members if x.startswith(owner + ".")}
+            if _box_value(expr, names, members):
+                add(owner, name)
+        if len(members) == before:
+            return members
+
+
+def gate_box_count(text, members=frozenset()):
     """Kutuya doğrudan yazım sayısı; yorum ve dize içeriği atılır."""
     code = GATE_STRIP_RE.sub(_gate_strip, text)
-    names = {n for rx in BOX_DECL_RES for n in rx.findall(code)}
-    while True:
-        known = "|".join(sorted(map(re.escape, names))) or "(?!)"
-        assigned = re.findall(
-            r"\b(\w+)\s*(?:\?\?)?=\s*(?:await\s+)?(?:Hive\s*\.\s*(?:box|lazyBox|openBox|openLazyBox)\b"
-            r"|(?:[\w.]+\.)?(?:%s|\w*[bB]ox)\s*(?:\([^()]*\))?\s*!?\s*(?:;|\?\?))" % known, code)
-        if set(assigned) <= names:
-            break
-        names.update(assigned)
-    write = re.compile(
-        r"(?:\bHive\s*\.\s*(?:box|lazyBox)\s*(?:<[^()]*>)?\s*\([^()]*\)"
-        r"|\(\s*await\s+(?:(?:[\w.]+\.)?\w*[bB]ox\w*|[\w.]*[sS]tore\.open)\s*\([^()]*\)\s*\)"
-        r"|\b(?:%s|\w*[bB]ox)\b\s*(?:\([^()]*\))?)"
-        r"\s*[!?]?\s*(?P<op>\.\.|\?\.|\.)\s*%s\s*\(" % (known, _BOX_WRITE))
-    cascade = re.compile(r"\.\.\s*%s\s*\(" % _BOX_WRITE)
+    names = _bound_names(code, (), members)
     count = 0
-    for m in write.finditer(code):
-        count += 1
-        if m.group("op") == "..":
-            count += len(cascade.findall(code[m.end():].split(";", 1)[0]))
+    for m in BOX_WRITE_RE.finditer(code):
+        called = code[m.end():].lstrip().startswith("(")
+        if called and (m.group("w") in BOX_ANY_RECEIVER or m.group("w") == "deleteBoxFromDisk"):
+            count += 1
+        elif _box_chain(_receiver(code, m.start()), names, members):
+            count += 1
     return count
 
 
@@ -441,13 +619,19 @@ def collect(root):
         with open(os.path.join(lib_dir, src), encoding="utf-8", errors="replace") as fh:
             if has_empty_catch(fh.read()):
                 found.add(("EMPTY-CATCH", src, "catch"))
+    texts = {}
+    for src in files:
+        if not is_generated(src):
+            with open(os.path.join(lib_dir, src), encoding="utf-8", errors="replace") as fh:
+                texts[src] = fh.read()
+    members = box_members(texts.values())
     for src in files:
         if is_generated(src) or gate_allowed(src):
             continue
         with open(os.path.join(lib_dir, src), encoding="utf-8", errors="replace") as fh:
             text = fh.read()
         hive, drift = gate_counts(text)
-        box = gate_box_count(text)
+        box = gate_box_count(text, members)
         if hive:
             found.add(("GATE-HIVE", src, str(hive)))
         if drift:
