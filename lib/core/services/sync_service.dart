@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lifeos/core/domain/category_models.dart' as models;
 import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/age_lock.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -88,6 +89,7 @@ class SyncService {
   static bool get isEnabled {
     if (!cloudSyncAvailable) return false;
     if (!HiveService.isInitialized) return false;
+    if (AgeLock.holds(HiveService.readAppMeta())) return false;
     final meta = HiveService.readScopedMeta();
     return (meta['syncEnabled'] as bool? ?? false) &&
         !kE2E &&
