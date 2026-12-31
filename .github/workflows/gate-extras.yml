@@ -29,6 +29,8 @@ jobs:
           version: 3.6.0
       - name: yerel kapı kalıp testi (sahte psql; yerel olmayan adres reddi)
         run: bash tool/tests/test_local_gate_patterns.sh
+      - name: heartbeat (fake server)
+        run: node --test supabase/ops/heartbeat/worker.test.js
       - name: Yerel Postgres (migrations + seed)
         run: supabase db start
       - name: supabase/tests/*.sql

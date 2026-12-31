@@ -132,8 +132,10 @@ final class FinanceOwnerPurge {
   /// Does a finance box hold a row of another named owner? Rows without an
   /// owner (the unclaimed archive) do not count. A box that is on the disk and
   /// does not open throws: the caller takes that for "yes". One that is not
-  /// there is not created. A choice made as a guest is no record: whoever
-  /// began without an account and then made one is not two people.
+  /// there is not created. A choice made as a guest and the day total the app
+  /// notes by itself are no records: whoever began without an account and then
+  /// made one is not two people. What a guest owns and enters stands in the
+  /// row boxes and counts there.
   static Future<bool> boxesHoldOthers(String ownerRef) async {
     for (final name in _rowBoxes) {
       if (!await _exists(name)) continue;
@@ -152,12 +154,11 @@ final class FinanceOwnerPurge {
       final box = name == financePrefsBoxName
           ? await _openDynamic(name)
           : await _openMap(name);
-      final prefs = name == financePrefsBoxName;
       if (box.keys.any(
         (k) =>
             '$k'.startsWith('o:') &&
             !'$k'.startsWith(own) &&
-            !(prefs && '$k'.startsWith(guest)),
+            !'$k'.startsWith(guest),
       )) {
         return true;
       }

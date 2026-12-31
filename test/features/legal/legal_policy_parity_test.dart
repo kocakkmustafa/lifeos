@@ -119,8 +119,10 @@ void main() {
     // copy to that source; it is not a published-page or legal acceptance.
     // 2026-10-23: the privacy policy moved to the same 20 October 2026
     // revision as the terms (online AI and speech-recognition sections).
-    expect(_value(en, 'legalPrivacyUpdatedDate'), '20 October 2026');
-    expect(_value(tr, 'legalPrivacyUpdatedDate'), '20 Ekim 2026');
+    // 2026-12-30: the privacy policy got a new age sentence and that day's
+    // date; the terms did not change.
+    expect(_value(en, 'legalPrivacyUpdatedDate'), '30 December 2026');
+    expect(_value(tr, 'legalPrivacyUpdatedDate'), '30 Aralık 2026');
     expect(_value(en, 'legalTermsUpdatedDate'), '20 October 2026');
     expect(_value(tr, 'legalTermsUpdatedDate'), '20 Ekim 2026');
     final privacyPage = File('docs/legal/index.html').readAsStringSync();

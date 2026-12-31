@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 void main() {
@@ -37,5 +38,15 @@ void main() {
     await notifier.select(MentorPersona.tough);
     expect(notifier.state, MentorPersona.tough);
     expect(MentorPersonaService.currentSync(), MentorPersona.tough);
+  });
+
+  test('a choice made while an erase runs is not kept', () async {
+    final notifier = MentorPersonaNotifier();
+    addTearDown(notifier.dispose);
+    await BackupLifecycle.wipe(() => notifier.select(MentorPersona.tough));
+    expect(notifier.state, MentorPersona.calm);
+    expect(MentorPersonaService.currentSync(), MentorPersona.calm);
+    await notifier.select(MentorPersona.stoic);
+    expect(notifier.state, MentorPersona.stoic);
   });
 }

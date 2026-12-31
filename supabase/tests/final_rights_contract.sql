@@ -133,6 +133,7 @@ function public.ops_alarm_sent(uuid) owner-rights service_role
 function public.ops_alarm_status() owner-rights service_role
 function public.ops_alarm_take() owner-rights service_role
 function public.ops_call_refused(text,integer) owner-rights service_role
+function public.ping() caller-rights anon
 function public.purge_expired_server_records(integer) owner-rights service_role
 function public.purge_sync_pairing_sessions(interval) caller-rights service_role
 function public.redrive_failed_subscription_writes(integer,integer) owner-rights

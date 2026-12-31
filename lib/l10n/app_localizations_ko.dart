@@ -12858,7 +12858,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get legalPrivacyTitle => '개인정보 처리방침';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026년 10월 20일';
+  String get legalPrivacyUpdatedDate => '2026년 12월 30일';
 
   @override
   String get legalPrivacyContact =>
@@ -12966,8 +12966,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get legalPrivacyS6Heading => '6. 아동 개인정보 보호';
 
   @override
-  String get legalPrivacyS6P1 =>
-      'LifeOS는 13세 미만 사용자를 대상으로 하지 않습니다. 13세 이상 18세 이하 사용자는 부모의 동의를 받는 것이 권장됩니다.';
+  String get legalPrivacyS6P1 => 'LifeOS는 성인 전용입니다. 만 18세 이상이어야 사용할 수 있습니다.';
 
   @override
   String get legalPrivacyS7Heading => '7. 변경';
@@ -17568,7 +17567,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      '로그인하지 않았으므로 삭제할 계정이 없습니다. 기록은 이 휴대폰에만 있습니다. 지우면:';
+      '로그인하지 않았습니다. 계정이 있다면 그대로 남습니다. 계정을 삭제하려면 먼저 로그인하세요. 기록은 이 휴대폰에만 있습니다. 기록을 지우면:';
 
   @override
   String get guestEraseDialogBulletRecords =>
