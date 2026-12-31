@@ -9,6 +9,7 @@
 /// day is asked.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 
 /// Open (still to do) or done.
@@ -62,7 +63,7 @@ String _fold(String w) {
 
 /// Folded for comparing names: lower case, no marks, single spaces.
 String taskNameKey(String s) => _fold(
-  taskLower(s.trim(), tr: true),
+  taskLower(withoutCircumflex(s).trim(), tr: true),
 ).replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ').trim();
 
 const _stop = {

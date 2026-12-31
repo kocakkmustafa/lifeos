@@ -2,6 +2,7 @@
 /// entities a story names.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
@@ -55,22 +56,35 @@ class EntityMention {
 /// entities whose names stand in the words are candidates of the first
 /// mention, so two different names are a choice too. Null when none stands.
 EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
-  final low = _fold(words);
-  final hits = <(int, int, EntityRef)>[];
+  final free = circumflexFree(words);
+  final low = _fold(free.text);
+  // Every place each name stands at.
+  final found = <(EntityRef, List<(int, int)>)>[];
   for (final e in entities) {
-    final name = _fold(e.label.trim());
+    final label = withoutCircumflex(e.label).trim();
+    final name = _fold(label);
     if (name.isEmpty) continue;
-    var from = 0;
-    while (true) {
-      final at = low.indexOf(name, from);
-      if (at < 0) break;
+    final places = <(int, int)>[];
+    for (var at = low.indexOf(name); at >= 0; at = low.indexOf(name, at + 1)) {
       final end = at + name.length;
-      if (_edge(low, at - 1) && (_edge(low, end) || _thingTail(e, low, end))) {
-        hits.add((at, end, e));
-        break;
+      if (_edge(low, at - 1) &&
+          (_edge(low, end) || _thingTail(e, label, low, end))) {
+        places.add((free.at[at], free.at[end]));
       }
-      from = at + 1;
     }
+    if (places.isNotEmpty) found.add((e, places));
+  }
+  // "hâlâ" names no Hala, and a place spelled as one of two names is that
+  // one's.
+  final hits = <(int, int, EntityRef)>[];
+  for (final (e, places) in found) {
+    final at = placeNaming(
+      words,
+      e.label,
+      places,
+      others: [for (final (o, _) in found) o.label],
+    );
+    if (at != null) hits.add((at.$1, at.$2, e));
   }
   if (hits.isEmpty) return null;
   // A hit inside a longer hit is that longer name's part, not a name.
@@ -93,9 +107,9 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
 /// ("arabaya", "buzdolabının", "arabamın"): plural, possessive and case
 /// endings only, so "kitapçıda" or "arabacıya" are not the thing; a person's,
 /// an account's or a place's name takes none ("Aliye" is not "Ali").
-bool _thingTail(EntityRef e, String low, int end) =>
+bool _thingTail(EntityRef e, String label, String low, int end) =>
     e.kind == EntityKind.thing &&
-    e.label.trim().length >= 4 &&
+    label.length >= 4 &&
     _tail.hasMatch(low.substring(end));
 
 const _v = '[ıiuü]', _a = '[ae]';

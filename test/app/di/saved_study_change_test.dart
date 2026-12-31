@@ -103,6 +103,16 @@ void main() {
         expect(told, 2);
       });
 
+      test('a course made beside one spelled differently comes back', () async {
+        await study(30, course: 'Kağıt');
+        await study(45, course: 'Kâğıt');
+        final id = (await sessions()).last.id;
+        final r = await change().delete(id);
+        expect(await courses(), ['Kağıt']);
+        expect(await r.undo!(), RecordChange.done);
+        expect(await courses(), unorderedEquals(['Kağıt', 'Kâğıt']));
+      });
+
       test('deleted and brought back, a course of the person stays', () async {
         await ownCourse();
         await study(45);

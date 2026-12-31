@@ -157,7 +157,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(e.sinks.calls, writes);
       expect(
-        find.text(lang == 'tr' ? '1 kayıt işlendi.' : '1 record(s) saved.'),
+        find.text(lang == 'tr' ? '1 kayıt işlendi.' : '1 record saved.'),
         findsOneWidget,
       );
       expect(e.mem.store.load(), isEmpty);

@@ -96,6 +96,59 @@ class FakeMemory implements MemoryControlPort {
 }
 
 void main() {
+  group('the circumflex is optional', () {
+    test('a word that differs only by it is replaced', () {
+      for (final (content, target) in [
+        ('Kâğıt işleri cuma günü', 'kağıt'),
+        ('Kağıt işleri cuma günü', 'kâğıt'),
+        ('Ka\u0302ğıt işleri cuma günü', 'kağıt'),
+        ('Kağıt işleri cuma günü', 'ka\u0302ğıt'),
+      ]) {
+        expect(
+          replaceWords(content, target, 'Dosya'),
+          'Dosya işleri cuma günü',
+          reason: '$content / $target',
+        );
+      }
+    });
+
+    test('the place spelled as the target is the one replaced', () {
+      for (final (content, target, want) in [
+        ('hâlâ Hala ile', 'Hala', 'hâlâ X ile'),
+        ('Hala ile hâlâ', 'Hala', 'X ile hâlâ'),
+        ('Hala ile hâlâ', 'hâlâ', 'Hala ile X'),
+        ('ha\u0302la\u0302 Hala ile', 'hala', 'ha\u0302la\u0302 X ile'),
+        ('Kâr arttı, Kar yağdı', 'Kar', 'Kâr arttı, X yağdı'),
+        ('Kar yağdı, Kâr arttı', 'kâr', 'Kar yağdı, X arttı'),
+        ('Kârı ve KARI', 'karı', 'Kârı ve X'),
+        ('ılık ve ilik', 'ilik', 'ılık ve X'),
+      ]) {
+        expect(
+          replaceWords(content, target, 'X'),
+          want,
+          reason: '$content / $target',
+        );
+      }
+    });
+
+    test('"hâlâ" is not the word Hala', () {
+      expect(replaceWords('hâlâ evde', 'Hala', 'X'), isNull);
+    });
+
+    test('the words around it stay as written', () {
+      expect(
+        replaceWords('a\u0302b ka\u0302ğıt hâlâ', 'kağıt', 'kalem'),
+        'a\u0302b kalem hâlâ',
+      );
+    });
+
+    test('a fact is found with the separate mark', () {
+      final facts = [fact('1', 'Ka\u0302ğıt işleri')];
+      expect(factsNamedBy('kağıt', facts), hasLength(1));
+      expect(factsNamedBy('ka\u0302ğıt', [fact('2', 'kağıt')]), hasLength(1));
+    });
+  });
+
   group('parser', () {
     MemoryCommand? p(String s) => MemoryCommandParser.parse(s);
 

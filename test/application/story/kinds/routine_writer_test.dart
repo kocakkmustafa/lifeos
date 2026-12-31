@@ -592,6 +592,37 @@ void main() {
     expect(await port.numbersOn(owner(), 'not a day'), isEmpty);
     await kind.writer.settle(owner(), today);
   });
+
+  for (final user in [null, 'synthetic-a']) {
+    test('a new name through the writer: another routine spelled exactly so '
+        'keeps it, one that differs by the circumflex does not, '
+        '${user == null ? 'guest' : 'account'}', () async {
+      ScopeService.setCurrentUserId(user);
+      await ownRoutine('Kar');
+      final id = await ownRoutine('Ders');
+      Future<WriteResult> rename(String name, String key) => port.amendRoutine(
+        KindWriteContext(
+          ownerRef: owner(),
+          key: key,
+          recordId: id,
+          source: WriteSource.ui,
+          occurredAt: now,
+          gate: gate,
+          op: WriteOp.update,
+        ),
+        name: name,
+      );
+      Future<String> name() async =>
+          (await routines()).singleWhere((r) => r.id == id).name;
+
+      final refused = await rename('Kar', 'k1');
+      expect(refused.status, WriteStatus.rejected);
+      expect(await name(), 'Ders');
+      final accepted = await rename('Kâr', 'k2');
+      expect(accepted.status, WriteStatus.applied, reason: accepted.error);
+      expect(await name(), 'Kâr');
+    });
+  }
 }
 
 class _Other extends Proposal {

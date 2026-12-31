@@ -325,8 +325,8 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
     _s,
     'meaning_consent',
     'whether the person consented to send the texts the search may read to '
-        'an outside meaning service (text version, yes or no, time); a '
-        'decision of the person',
+        'an outside meaning service (text version, yes or no, time, mark of '
+        'the phone); a decision of the person',
     _scope,
   ),
   LegacyKindEntry.protect(
@@ -353,5 +353,11 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
     _s,
     'meaning_forget_owed',
     'accounts the outside meaning service must still forget; stays in place',
+  ),
+  // L2-190: which phone a meaning consent was given on.
+  LegacyKindEntry.exempt(
+    _s,
+    'meaning_phone_mark',
+    'random mark of this phone; stays in place',
   ),
 ];

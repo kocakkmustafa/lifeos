@@ -10,6 +10,7 @@
 library;
 
 import 'package:drift/drift.dart';
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
@@ -78,18 +79,18 @@ class StudyStoryWrites {
             ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
           .get();
 
-  /// The owner's active course whose name gives [nameKey] (the oldest when
-  /// two share it).
+  /// The owner's active course [name] names by [keyOf]: the one spelled as
+  /// [name] is, else the oldest of the others that share the key.
   Future<CourseData?> courseNamed(
     OwnerAtWrite owner,
-    String nameKey,
+    String name,
     String Function(String) keyOf,
-  ) async {
-    for (final c in await activeCourses(owner)) {
-      if (keyOf(c.name) == nameKey) return c;
-    }
-    return null;
-  }
+  ) async => namedBy(
+    await activeCourses(owner),
+    name,
+    nameOf: (c) => c.name,
+    key: keyOf,
+  ).firstOrNull;
 
   /// The owner's sessions of [day] (not deleted).
   Future<List<StudyDailyLogData>> sessionsOn(OwnerAtWrite owner, String day) =>
@@ -184,7 +185,7 @@ class StudyStoryWrites {
         body: () async => throw const _Refused('exists'),
       );
     }
-    final found = await courseNamed(owner, nameKey, keyOf);
+    final found = await courseNamed(owner, course, keyOf);
     // The course this item made itself on an earlier try stays the same
     // record, so the gate answers the same key with the same journal row.
     if (found != null && found.id != courseId) {
@@ -214,7 +215,7 @@ class StudyStoryWrites {
       body: () async {
         // A course of that name made meanwhile (a screen, a sync) is never
         // doubled: nothing is written, the next try finds it.
-        final other = await courseNamed(owner, nameKey, keyOf);
+        final other = await courseNamed(owner, course, keyOf);
         if (other != null && other.id != courseId) {
           throw const _Refused('exists');
         }
@@ -387,12 +388,11 @@ class StudyStoryWrites {
         final saved = await standingStart(w.owner, id);
         if (saved == null) throw const _Refused('gone');
         final (log, was) = saved;
-        if (keyOf(course) != keyOf(was.name)) {
-          for (final c in await activeCourses(w.owner)) {
-            if (c.id != id && keyOf(c.name) == keyOf(course)) {
-              throw const _Refused('exists');
-            }
-          }
+        if (renameMeets(course, was.name, [
+          for (final c in await activeCourses(w.owner))
+            if (c.id != id) c.name,
+        ], keyOf)) {
+          throw const _Refused('exists');
         }
         await _writeCourse(
           w,

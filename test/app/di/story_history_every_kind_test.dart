@@ -46,15 +46,7 @@ void main() {
         if (BodyStoryPorts.current == null) 'body',
         if (VitalsStoryPorts.current == null) 'vitals',
       },
-      {
-        'tracker',
-        'category',
-        'tracker_plan',
-        'workout',
-        'meal',
-        'body',
-        'vitals',
-      },
+      {'tracker', 'category', 'tracker_plan'},
     );
   });
 

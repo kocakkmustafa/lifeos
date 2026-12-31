@@ -9,6 +9,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:permission_handler/permission_handler.dart'
     show openAppSettings;
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
@@ -459,7 +461,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     ZReportResult? result;
     var fromAi = false;
     try {
-      final now = DateTime.now();
+      final now = ref.read(clockProvider).now();
       final day = DateTime(now.year, now.month, now.day);
 
       if (transcript.isEmpty) {
@@ -1056,6 +1058,13 @@ class _ResultView extends StatelessWidget {
       children: [
         Text(l10n.brainZReportPreviewTitle, style: LifeType.h2(context)),
         Text(l10n.brainZReportPreviewBody),
+        // The day the preview was made for is the day it saves to.
+        if (result.cells.firstOrNull case final cell?)
+          Text(
+            DateFormat.yMMMEd(
+              Localizations.localeOf(context).toLanguageTag(),
+            ).format(cell.occurredAt),
+          ),
         for (final cell in result.cells) ...[
           // L2-177: the mark sits on each value the AI made, never over the
           // values already saved that are listed below a cell.
