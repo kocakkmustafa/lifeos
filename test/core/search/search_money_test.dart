@@ -51,42 +51,64 @@ const Map<String, List<String>> _ways = {
   'zh': ['{t}{w}多少', '{t}的{w}'],
 };
 
-/// Verbs of spending that also mean giving, using up, handing in or throwing
-/// away, and ways to ask when, how often or whether that was done to the
-/// thing itself: no question about money.
-const Map<String, (String, List<String>)> _given = {
+/// Ways to ask with a verb of spending. First where a sum is asked and the
+/// thing says that the money went to it: the payment alone. Then every other:
+/// the verb can mean using, giving or handing in, so the thing itself has to
+/// come as well.
+const Map<String, (List<String>, List<String>)> _spendWays = {
   'tr': (
-    'verdim verdik vermişim vermiştim veriyorum',
-    ['{t} {w} mi', '{t} ne zaman {w}', 'en son ne zaman {t} {w}', '{t} {w}'],
+    ['{t} için ne kadar {w}', '{t} için {w} ne kadar'],
+    ['{t} {w}', '{t} ne zaman {w}', '{t} nerede {w}', '{t} {w} mi'],
+  ),
+  'en': (
+    ['how much {w} for {t}', 'how much {w} on {t}'],
+    ['{t} {w}', 'when {w} {t}', 'where {w} {t}', 'how much {t} {w}'],
   ),
   'de': (
-    'ausgegeben',
-    ['wann habe ich {t} {w}', 'wie oft habe ich {t} {w}', 'habe ich {t} {w}'],
+    ['wie viel {w} für {t}', 'wie viel für {t} {w}'],
+    ['{t} {w}', 'wann {t} {w}', 'wo habe ich {t} {w}', 'wie viel {t} {w}'],
   ),
-  'es': ('gasté gastamos', ['cuándo {w} {t}', 'cuántas veces {w} {t}']),
+  'es': (
+    ['cuánto {w} en {t}', 'cuánto {w} para {t}'],
+    ['{t} {w}', 'cuándo {w} {t}', 'dónde {w} {t}', 'cuánto {t} {w}'],
+  ),
   'fr': (
-    'dépensé claqué',
-    ["quand ai-je {w} {t}", "combien de fois j'ai {w} {t}", "j'ai {w} {t}"],
+    ['combien {w} pour {t}', 'combien {w} en {t}'],
+    ['{t} {w}', "quand j'ai {w} {t}", 'où {w} {t}', 'combien de {t} {w}'],
   ),
-  'it': ('speso buttato', ['quando ho {w} {t}', 'quante volte ho {w} {t}']),
-  'pt': ('gastei gastamos torrei', ['quando {w} {t}', 'quantas vezes {w} {t}']),
+  'it': (
+    ['quanto {w} per {t}', 'quanto {w} in {t}'],
+    ['{t} {w}', 'quando {w} {t}', 'dove {w} {t}', 'quante {t} {w}'],
+  ),
+  'pt': (
+    ['quanto {w} com {t}', 'quanto {w} em {t}'],
+    ['{t} {w}', 'quando {w} {t}', 'onde {w} {t}', 'quanto {t} {w}'],
+  ),
   'pl': (
-    'wydałem wydałam wydaliśmy',
-    ['kiedy {w} {t}', 'ile razy {w} {t}', 'czy {w} {t}', 'kiedy {t} {w}'],
+    ['ile {w} na {t}', 'ile na {t} {w}'],
+    ['{t} {w}', 'kiedy {w} {t}', 'gdzie {w} {t}', 'czy {w} {t}', 'ile {t} {w}'],
+  ),
+  'id': (
+    ['berapa {w} untuk {t}', 'berapa saya {w} untuk {t}'],
+    ['{t} {w}', 'kapan {t} {w}', 'dimana {t} {w}', '{t} {w} berapa'],
   ),
   'ar': (
-    'صرفت صرفنا أصرف بذرت',
-    ['متى {w} {t}', 'كم مرة {w} {t}', 'هل {w} {t}'],
+    ['كم {w} على {t}', 'كم {w} في {t}'],
+    ['{t} {w}', 'متى {w} {t}', 'أين {w} {t}', 'هل {w} {t}', 'كم {t} {w}'],
   ),
   'hi': (
-    'खर्च उड़ाए',
-    ['{t} कब {w}', '{t} कितनी बार {w}', 'क्या मैंने {t} {w} किया'],
+    ['{t} पर कितना {w}', '{t} का {w} कितना है'],
+    ['{t} {w}', '{t} कब {w}', '{t} कहाँ {w}', 'क्या मैंने {t} {w}'],
   ),
   'ko': (
-    '썼지 썼나 썼어 썼더 썼다 썼습 썼는 썼니 냈지 냈나 냈어 냈더 냈다 냈습 냈는 냈니 긁었',
-    ['{t} 언제 {w}', '{t} 몇 번 {w}', '{t} 얼마나 자주 {w}', '{t} {w}', '{t}을 {w}'],
+    ['{t}에 얼마나 {w}', '{t}에 얼마 {w}'],
+    ['{t} {w}', '{t} 언제 {w}', '{t} 어디에 {w}', '{t} 얼마나 {w}', '{t} 얼마 {w}'],
   ),
-  'ja': ('に使った', ['{t}をいつ何{w}', '{t}は何回何{w}', 'いつ{t}を何{w}']),
+  'ja': (
+    ['{t}にいくら{w}', '{t}には合計いくら{w}'],
+    ['{t}{w}', '{t}はいつ何{w}', '{t}はどこ{w}'],
+  ),
+  'zh': (['{t}{w}多少', '{t}一共{w}多少'], ['{t}{w}', '{t}什么时候{w}', '什么时候{w}{t}']),
 };
 
 RecordRow _row(String id, String kind, Map<String, Object?> payload) =>
@@ -139,7 +161,7 @@ void main() {
     for (final MapEntry(:key, :value) in kMoneyWords.entries) {
       final clear = _split(
         '${value.pay} ${value.price} ${value.expense} ${value.spend} '
-        '${value.cost} ${value.given} ${value.named}',
+        '${value.cost} ${value.named}',
       );
       final unclear = _split('${value.unclear} ${value.unclearSpent}');
       expect(clear.toSet().intersection(unclear.toSet()), isEmpty);
@@ -228,16 +250,19 @@ void main() {
           }
 
           for (final word in _split(
-            '${money.pay} ${money.price} ${money.expense} ${money.spend} '
-            '${money.cost} ${money.given}',
+            '${money.pay} ${money.price} ${money.expense} '
+            '${money.cost}',
           )) {
             final (question, with_, without) = await both(word);
             // It costs sleep: unclear, so the sleep comes first.
             final idiom = thing == 'sleep' && _split(money.cost).contains(word);
-            // "Kilo verdim" is weight that was lost, not money given for it.
-            final lost =
-                code == 'tr' && thing == 'weight' && word.startsWith('ver');
-            final right = idiom || lost
+            // The value of the weight is a number, not a price.
+            final value =
+                code == 'ko' &&
+                thing == 'weight' &&
+                word.startsWith('값') &&
+                way.startsWith('{t} ');
+            final right = idiom || value
                 ? with_.first == 'used:$thing' && without.length == 1
                 : with_.length == 1 &&
                       with_.single == 'paid:$thing' &&
@@ -270,22 +295,35 @@ void main() {
           }
         }
       }
-      // The same verbs where nothing was paid: the thing itself first.
-      if (_given[code] case (final verbs, final ways)) {
-        for (final thing in ['coffee', 'medicine', 'food']) {
-          for (final word in _split(verbs)) {
-            for (final way in ways) {
-              final question = way
-                  .replaceAll('{t}', names[thing]!)
-                  .replaceAll('{w}', word);
-              count += 2;
-              final with_ = await ask(paid, question);
-              final without = await ask(unpaid, question);
-              if (with_.join(' ') != 'used:$thing paid:$thing' ||
-                  without.join(' ') != 'used:$thing') {
-                wrong.add('given $word: $question -> $with_ | $without');
-              }
-            }
+      final (sure, open) = _spendWays[code]!;
+      for (final word in _split(money.spend)) {
+        for (final MapEntry(key: thing, value: name) in names.entries) {
+          for (final way in [...sure, ...open]) {
+            final question = way
+                .replaceAll('{t}', name)
+                .replaceAll('{w}', word);
+            final with_ = await ask(paid, question);
+            final without = await ask(unpaid, question);
+            count += 2;
+            // A gym is called so by its payment only: no training comes.
+            final called =
+                !sure.contains(way) &&
+                (!word.endsWith('多少') || way.endsWith('{t}')) &&
+                thing != 'gym';
+            final right =
+                code == 'tr' &&
+                    (thing == 'weight' && word.startsWith('ver') ||
+                        way.contains('ne zaman') && word.startsWith('gider'))
+                // "Kilo verdim" is weight that was lost, "ne zaman giderim"
+                // asks for the trainings.
+                ? without.contains('used:$thing')
+                : {...with_}.containsAll([
+                        'paid:$thing',
+                        if (called) 'used:$thing',
+                      ]) &&
+                      with_.length == (called ? 2 : 1) &&
+                      without.join(' ') == (called ? 'used:$thing' : '');
+            if (!right) wrong.add('$way $word: $question -> $with_ | $without');
           }
         }
       }

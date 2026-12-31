@@ -8,12 +8,12 @@
   "weight": ["kaç kiloyum", "kilom kaç", "kaç kilo oldum", "en son ne zaman tartıldım", "ne kadar kilo verdim", "kaç kilo aldım", "şu an kaç kiloyum", "kilom ne kadar"],
   "none": ["kaç saat çalıştım", "kaç bardak kahve içtim", "trene en son ne zaman bindim", "su faturasını ödedim mi", "kaç sayfa okudum"],
   "paid": {
-   "gym": ["Spor salonu", "spor salonuna ne kadar ödedim", "spora ne kadar harcadım", "spor salonu kaç para", "spor salonu üyeliği", "spor masrafım ne kadar", "spor giderlerim ne kadar", "spor harcamam ne kadar"],
-   "water": ["Su", "su için ne kadar ödedim", "suya kaç lira harcadım", "su masrafım ne kadar", "su giderim ne kadar", "su harcamam ne kadar", "suya ne kadar verdim"],
-   "coffee": ["Kahve", "kahveye ne kadar harcadım", "kahve için ne kadar ödedim"],
-   "medicine": ["İlaç", "ilaç için ne kadar ödedim"],
+   "gym": ["Spor salonu", "spor salonuna ne kadar ödedim", "spora ne kadar harcadım", "spor salonu kaç para", "spor salonu üyeliği", "spor masrafım ne kadar", "spor giderlerim ne kadar", "spor harcamam ne kadar", "spora giderim ne kadar", "spora aylık giderim ne kadar"],
+   "water": ["Su", "su için ne kadar ödedim", "suya kaç lira harcadım", "su masrafım ne kadar", "su giderim ne kadar", "su harcamam ne kadar", "suya ne kadar verdim", "suya giderim ne kadar"],
+   "coffee": ["Kahve", "kahveye ne kadar harcadım", "kahve için ne kadar ödedim", "kahveye giderim ne kadar", "kahveye aylık giderim ne kadar"],
+   "medicine": ["İlaç", "ilaç için ne kadar ödedim", "ilaca aylık giderim ne kadar"],
    "shoes": ["Koşu ayakkabısı", "koşu ayakkabısına ne kadar ödedim", "koşu ayakkabısı kaç para tuttu"],
-   "food": ["Yemek", "yemeğe ne kadar harcadım", "yemek için ne kadar para verdim"],
+   "food": ["Yemek", "yemeğe ne kadar harcadım", "yemek için ne kadar para verdim", "yemeğe giderim ne kadar"],
    "time": ["sporda kaç saat harcadım", "spora ne kadar zaman harcadım"]
   },
   "amount": {
@@ -28,7 +28,10 @@
    "medicine": ["ilaca ne kadar verdim"]
   },
   "given": {
-   "medicine": ["Parol", "parol verdim mi", "parol ne zaman verdim", "parolü ne zaman verdim", "parolü en son ne zaman verdik", "parolü ne kadar verdim", "parolü ne zaman harcadım"],
+   "apple": ["Elma", "ne kadar elma verdim", "elma ne kadar verdim"],
+   "soup": ["Çorba", "ne kadar çorba verdim", "çorba ne kadar verdim"],
+   "omega": ["Omega", "omega ne kadar verdim"],
+   "medicine": ["Parol", "parol verdim mi", "parol ne zaman verdim", "parolü ne zaman verdim", "parolü en son ne zaman verdik", "parolü ne kadar verdim", "parolü ne zaman harcadım", "parol kaç verdim"],
    "drug": ["İlaç", "ilacı ne zaman verdim", "bugün ilaç verdim mi", "ilacı kaç kere verdim"],
    "vitamin": ["D vitamini", "d vitamini verdim mi", "d vitaminini ne zaman verdim"],
    "blood test": ["Kan tahlili", "kan tahlili verdim mi", "kan tahlili ne zaman verdim", "kan tahlilini ne zaman verdim", "tahlil verdim mi"],
@@ -236,7 +239,7 @@
   "price or amount": {
   },
   "given": {
-   "medicine": ["Leki", "kiedy wydałam leki", "czy wydałem leki", "ile razy wydałem leki", "kiedy leki wydałam ostatnio"]
+   "medicine": ["Leki", "kiedy wydałam leki", "czy wydałem leki", "ile razy wydałem leki", "kiedy leki wydałam ostatnio", "gdzie wydałem leki", "wydałem leki"]
   }
  },
  "id": {
@@ -294,7 +297,7 @@
    "gym": ["كم كان النادي"]
   },
   "given": {
-   "medicine": ["دواء", "متى صرفت الدواء", "هل صرفت الدواء", "كم مرة صرفت الدواء"]
+   "medicine": ["دواء", "متى صرفت الدواء", "هل صرفت الدواء", "كم مرة صرفت الدواء", "كم دواء صرفت"]
   }
  },
  "hi": {
@@ -323,7 +326,7 @@
    "gym": ["जिम कितना था"]
   },
   "given": {
-   "medicine": ["दवा", "दवा कब खर्च की", "कब दवा खर्च हुई", "दवा कितनी बार खर्च की"]
+   "medicine": ["दवा", "दवा कब खर्च की", "कब दवा खर्च हुई", "दवा कितनी बार खर्च की", "दवा कहाँ खर्च की", "दवा खर्च की"]
   }
  },
  "ko": {
@@ -352,9 +355,10 @@
    "gym": ["헬스장 얼마"]
   },
   "given": {
-   "eye drops": ["안약", "안약 언제 썼어", "안약 몇 번 썼어", "안약 얼마나 자주 썼어"],
-   "insulin": ["인슐린", "인슐린 언제 썼지", "인슐린 오늘 썼나", "인슐린 몇 번 썼어", "인슐린 얼마나 썼어"],
-   "urine test": ["소변 검사", "소변 검사 언제 냈어", "소변 검사 냈어"],
+   "ointment": ["연고", "연고 어디에 썼어", "연고를 어디에 썼지"],
+   "eye drops": ["안약", "안약 언제 썼어", "안약 몇 번 썼어", "안약 얼마나 자주 썼어", "안약 어디에 썼어"],
+   "insulin": ["인슐린", "인슐린 언제 썼지", "인슐린 오늘 썼나", "인슐린 몇 번 썼어", "인슐린 얼마나 썼어", "인슐린 어디에 썼어", "인슐린 얼마 썼어", "인슐린 오늘 얼마 썼어"],
+   "urine test": ["소변 검사", "소변 검사 언제 냈어", "소변 검사 냈어", "소변 검사 병원에 냈어", "소변 검사를 병원에 냈나", "소변 검사 보건소에 냈나", "소변 검사 어디에 냈어"],
    "blood sugar": ["혈당", "혈당 값이 얼마였어", "혈당 값은 얼마"]
   }
  },
@@ -385,7 +389,7 @@
    "coffee": ["コーヒーはいくら"]
   },
   "given": {
-   "eye drops": ["目薬", "目薬をいつ目に使ったか", "目薬を目に使った", "目薬は何回目に使った"]
+   "eye drops": ["目薬", "目薬をいつ目に使ったか", "目薬を目に使った", "目薬は何回目に使った", "目薬はどこに使った", "目薬は何に使った"]
   }
  },
  "zh": {

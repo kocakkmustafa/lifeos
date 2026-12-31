@@ -51,7 +51,6 @@ class SearchLanguage {
        _expense = _words(asked.expense),
        _spend = _words(asked.spend),
        _cost = _words(asked.cost),
-       _given = _words(asked.given),
        _named = _words(asked.named),
        _unclear = _words('${asked.unclear} ${asked.unclearSpent}'),
        beside = _words(beside),
@@ -137,7 +136,6 @@ class SearchLanguage {
   final Set<String> _expense;
   final Set<String> _spend;
   final Set<String> _cost;
-  final Set<String> _given;
   final Set<String> _named;
   final Set<String> _unclear;
 
@@ -148,7 +146,6 @@ class SearchLanguage {
     ..._expense,
     ..._spend,
     ..._cost,
-    ..._given,
     ..._unclear,
     if (!unspaced) ...money,
   };
@@ -224,6 +221,7 @@ class SearchLanguage {
     bool said(Set<String> list) => unspaced
         ? list.any(plain.contains)
         : words.any((word) => _among(list, word));
+    if (find(asked.notPaid) != null) return MoneyAsked.maybe;
     if (said(_paid) || said(_named) || (!unspaced && said(money))) {
       return MoneyAsked.yes;
     }
@@ -231,34 +229,16 @@ class SearchLanguage {
     if (said(_expense)) return MoneyAsked.yes;
     if (find(asked.span) != null) return MoneyAsked.other;
     if (find(asked.phrase) != null) return MoneyAsked.yes;
-    final cost = said(_cost);
-    final spend = said(_spend);
-    final given = said(_given);
-    if (cost || spend || given) {
-      // "It cost me my sleep"; "cuánta agua gasté", but not "cuánto más".
-      final used = find(asked.used);
-      final idiom = cost && said(sleep);
-      // "When did I give the medicine": nothing says that money was given.
-      final only = given && !cost && !spend && find(asked.givenFor) == null;
-      return idiom || only || used != null && _isThing(used)
-          ? MoneyAsked.maybe
-          : MoneyAsked.yes;
+    // "It cost me my sleep".
+    if (said(_cost)) return said(sleep) ? MoneyAsked.maybe : MoneyAsked.yes;
+    if (said(_spend)) {
+      return find(asked.howMuchSpent) == null
+          ? MoneyAsked.spent
+          : MoneyAsked.howMuchSpent;
     }
     return said(_unclear) || find(asked.howMuch) != null
         ? MoneyAsked.maybe
         : MoneyAsked.no;
-  }
-
-  /// Whether the group of [m] names a thing, or none is asked for.
-  bool _isThing(RegExpMatch m) {
-    if (m.groupCount == 0) return true;
-    for (var i = 1; i <= m.groupCount; i++) {
-      if (m[i] case final String word) {
-        return ![quiet, beside, money, moneyWords].any((l) => _among(l, word));
-      }
-    }
-    // An alternative without a group.
-    return true;
   }
 
   /// Whether [term] only says how one of [measures] is counted.

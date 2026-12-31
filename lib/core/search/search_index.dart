@@ -72,7 +72,9 @@ class SearchQuery {
   /// Whether [terms] are asked about money (`moneyAsked`). Surely: no
   /// measurement is a hit, but an item of the medicine stock when nothing
   /// else is. Perhaps: what holds the words comes, measurements first, and
-  /// what was measured under them when nothing does.
+  /// what was measured under them when nothing does. With a verb of spending
+  /// what holds the words comes, but no measurement of the thing that a sum
+  /// was asked for ([spentOn]).
   final MoneyAsked money;
 
   bool get _filtersAfter => areas != 0 || entity != null;
@@ -761,18 +763,23 @@ class SearchIndex implements PrivateDataResource {
     final allowed = <int, int>{};
     final stock = <int, int>{};
     final measurements = <int>{};
+    final stocked = <int>{};
     for (final r in db.select('SELECT id, ref, kind, day FROM search_docs')) {
       final ref = r['ref'] as String;
       if (!refs.contains(ref)) continue;
       final id = r['id'] as int;
       final measurement = r['kind'] == kKindMeasurement;
       if (measurement) measurements.add(id);
+      if (measurement && ref.startsWith(kBoughtRefPrefix)) stocked.add(id);
       if (sure && measurement && !ref.startsWith(kBoughtRefPrefix)) continue;
       (sure && measurement ? stock : allowed)[id] = r['day'] as int;
     }
     // Per term the records of what it measures, as far as [counts] it.
-    Map<String, Set<int>> measured(bool Function(String metric) counts) => {
-      for (final term in query.terms)
+    Map<String, Set<int>> measuredBy(
+      List<String> terms,
+      bool Function(String metric) counts,
+    ) => {
+      for (final term in terms)
         if ([...?speaks?.measuresOf(term).where(counts)] case final metrics
             when metrics.isNotEmpty)
           term: {
@@ -795,10 +802,16 @@ class SearchIndex implements PrivateDataResource {
       db,
       query.terms,
       documents,
-      measured: measured(counts ?? (_) => true),
-      forms: sure || query.money == MoneyAsked.maybe ? speaks?.formsOf : null,
+      measured: measuredBy(query.terms, counts ?? (_) => true),
+      forms: query.money == MoneyAsked.no || query.money == MoneyAsked.other
+          ? null
+          : speaks?.formsOf,
     );
     bool spent(String metric) => metric == kSpentMeasure;
+    List<int> measuredFirst(List<int> all) => [
+      ...all.where(measurements.contains),
+      ...all.where((id) => !measurements.contains(id)),
+    ];
     final List<int> found;
     switch (query.money) {
       case MoneyAsked.no:
@@ -822,10 +835,48 @@ class SearchIndex implements PrivateDataResource {
           counts: (metric) => !_trainedOrWeighed.contains(metric),
         );
         final all = called.isEmpty ? among(allowed) : called;
-        found = [
-          ...all.where(measurements.contains),
-          ...all.where((id) => !measurements.contains(id)),
+        found = measuredFirst(all);
+      case MoneyAsked.spent || MoneyAsked.howMuchSpent:
+        // What is called so always comes ("when did I use up the medicine"),
+        // but where a sum is asked: no measurement of the very thing that
+        // the money went to.
+        final all = among(
+          allowed,
+          counts: (metric) => !_trainedOrWeighed.contains(metric),
+        );
+        final things = speaks == null
+            ? const <int>{}
+            : {
+                for (final (:word, :ending) in spentOn(query.text, speaks))
+                  ...documentsOf(
+                    db,
+                    word,
+                    allowed,
+                    measured: measuredBy([word], (_) => true),
+                    forms: speaks.formsOf,
+                  ).difference(ending ? holding(db, word) : const {}),
+              };
+        final kept = [
+          for (final id in all)
+            if (query.money == MoneyAsked.spent ||
+                !measurements.contains(id) ||
+                !things.contains(id))
+              id,
         ];
+        final bought = [
+          for (final id in all)
+            if (stocked.contains(id)) id,
+        ];
+        found = kept.isEmpty
+            ? bought
+            : kept.any(
+                (id) => !measurements.contains(id) && things.contains(id),
+              )
+            ? [
+                ...kept.where((id) => !measurements.contains(id)),
+                ...kept.where(measurements.contains),
+              ]
+            : measuredFirst(kept);
     }
     final docs = db.prepare(
       'SELECT ref, kind, day, sensitive, body FROM search_docs WHERE id = ?',

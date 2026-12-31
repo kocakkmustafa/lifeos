@@ -243,7 +243,7 @@ List<String> questionTerms(
   }
   final measures = {
     for (final t in out) ...language.measuresOf(t),
-    if (money == MoneyAsked.yes || money == MoneyAsked.maybe) kSpentMeasure,
+    if (money != MoneyAsked.no && money != MoneyAsked.other) kSpentMeasure,
   };
   out.removeWhere(
     (t) => language.measuresOf(t).isEmpty && language.isBeside(t, measures),
@@ -268,6 +268,34 @@ MoneyAsked moneyAsked(String text, SearchLanguage language) {
         ? null
         : _alone(plainLetters(pattern), language).firstMatch(plain),
   );
+}
+
+/// The words of [text] that say what the money went to ("on coffee",
+/// "kahveye"); `ending`: only the ending of the word says so.
+List<({String word, bool ending})> spentOn(
+  String text,
+  SearchLanguage language,
+) {
+  final plain = language.joined(plainLetters(text));
+  Iterable<String> said(String pattern) => pattern.isEmpty
+      ? const []
+      : _alone(plainLetters(pattern), language)
+            .allMatches(plain)
+            .expand((m) => [for (var i = 1; i <= m.groupCount; i++) ?m[i]]);
+  Iterable<String> wordsOf(String part) => language.unspaced
+      ? scriptRuns(part).expand((run) => _unspacedTerms(run.$1, language))
+      : searchTokens(part);
+  bool names(String word) => ![
+    language.quiet,
+    language.beside,
+    language.moneyWords,
+  ].any((list) => list.contains(word));
+  return [
+    for (final word in said(language.asked.spentOn).expand(wordsOf))
+      if (names(word)) (word: word, ending: false),
+    for (final word in said(language.asked.ending).expand(wordsOf))
+      if (names(word)) (word: word, ending: true),
+  ];
 }
 
 /// The word of [text] that asks what was spent ("spent", "paid"), a quiet
@@ -473,6 +501,27 @@ Set<String> _relatedInIndex(
   }
   return out;
 }
+
+/// The documents that are called [word]: as [nearDocuments] finds them, but a
+/// single Han character only where it stands for itself (目 is no 目薬).
+Set<int> documentsOf(
+  sql.Database db,
+  String word,
+  Map<int, int> allowed, {
+  required Map<String, Set<int>> measured,
+  required Iterable<String> Function(String term) forms,
+}) => word.runes.length == 1 && isUnspaced(word.runes.first)
+    ? {...holding(db, word), ...?measured[word]}
+    : nearDocuments(
+        db,
+        [word],
+        allowed,
+        measured: measured,
+        forms: forms,
+      ).toSet();
+
+/// The documents that hold [word] in this very form.
+Set<int> holding(sql.Database db, String word) => _holding(db, _quoted(word));
 
 Set<int> _holding(sql.Database db, String match) => {
   for (final row in db.select(

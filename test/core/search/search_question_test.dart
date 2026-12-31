@@ -559,20 +559,6 @@ void main() {
         ('en', 'how much water did I drink', false),
         ('en', 'time spent at the gym', false),
         ('en', 'how much is the weight I lost', false),
-        ('ko', '눈에 안약 썼어', false),
-        ('ko', '안약 아침에 썼어', false),
-        ('ko', '커피에 많이 썼어', true),
-        ('ko', '커피 값 언제 냈어', true),
-        ('ja', 'コーヒーに使った', true),
-        ('zh', '眼睛检查花了多少', true),
-        ('es', 'cuándo gasté más en medicina', true),
-        ('de', 'wann habe ich für Medikamente ausgegeben', true),
-        ('pl', 'kiedy wydałem na leki', true),
-        ('hi', 'दवा पर कब खर्च किया', true),
-        ('ar', 'متى صرفت على الدواء', true),
-        ('fr', 'quand me suis-je dépensé au sport', false),
-        ('en', 'how much did I spend a week on coffee', true),
-        ('en', 'when did I last spend the night at the lake', false),
       ]) {
         expect(
           moneyAsked(text, _of(tag)) == MoneyAsked.yes,
@@ -580,6 +566,59 @@ void main() {
           reason: '$tag $text',
         );
       }
+    });
+
+    test('with a verb of spending: whether a sum is asked, and what says that '
+        'the money went to it', () {
+      const spent = MoneyAsked.spent, howMuch = MoneyAsked.howMuchSpent;
+      for (final (tag, text, money, on) in [
+        ('en', 'how much did I spend on coffee', howMuch, ['coffee']),
+        ('en', 'how much did I spend a week on coffee', howMuch, ['coffee']),
+        ('en', 'when did I last spend on coffee', spent, ['coffee']),
+        ('de', 'was habe ich für Kaffee ausgegeben', howMuch, ['kaffee']),
+        ('es', 'cuánta medicina gasté en casa', howMuch, ['casa']),
+        ('es', 'gasté la medicina', spent, <String>[]),
+        ('it', "quanto ho speso all'ospedale", howMuch, ['ospedale']),
+        ('pl', 'ile razy wydałem na leki', spent, ['leki']),
+        ('pl', 'gdzie wydałem leki', spent, <String>[]),
+        ('id', 'berapa kali obat habis', spent, <String>[]),
+        ('ar', 'كم صرفت على الدواء', howMuch, ['الدواء']),
+        ('ar', 'كم مرة صرفت الدواء', spent, <String>[]),
+        ('hi', 'दवा पर कितना खर्च किया', howMuch, ['दवा']),
+        ('hi', 'अस्पताल में दवा कितनी खर्च की', howMuch, ['अस्पताल']),
+        ('tr', 'su için ne kadar harcadım', howMuch, ['su']),
+        ('tr', 'kahveye ne kadar harcadım', howMuch, ['kahveye']),
+        ('tr', 'ilacı ne zaman verdim', spent, <String>[]),
+        ('ko', '소변 검사 병원에 얼마 냈어', howMuch, ['병원에']),
+        ('ko', '인슐린 얼마나 자주 썼어', spent, <String>[]),
+        ('ja', '目薬を目にいくら使った', howMuch, ['目']),
+        ('ja', 'コーヒーに使った', spent, ['コーヒー']),
+        ('zh', '咖啡花了多少', howMuch, ['咖啡']),
+        ('zh', '今天花了多少水', howMuch, <String>[]),
+        ('zh', '眼睛花了', spent, <String>[]),
+      ]) {
+        final asked = takeDays(SearchWords(text: text), _of(tag), now: _now);
+        expect(moneyAsked(asked.text, _of(tag)), money, reason: '$tag $text');
+        expect(
+          [
+            for (final (:word, ending: _) in spentOn(asked.text, _of(tag)))
+              word,
+          ],
+          [for (final word in on) plainLetters(word)],
+          reason: '$tag $text',
+        );
+      }
+      // The value of the blood sugar is no price, "I receive" no receipt.
+      expect(moneyAsked('혈당 값이 얼마였어', _of('ko')), MoneyAsked.maybe);
+      expect(moneyAsked('커피 값 언제 냈어', _of('ko')), MoneyAsked.yes);
+      expect(
+        moneyAsked('cuándo recibo la medicina', _of('es')),
+        MoneyAsked.maybe,
+      );
+      expect(moneyAsked('recibo del gimnasio', _of('es')), MoneyAsked.yes);
+      // "Kahveye giderim": my expense where a sum is asked, else "I go".
+      expect(moneyAsked('kahveye aylık giderim', _of('tr')), MoneyAsked.yes);
+      expect(moneyAsked('spora giderim', _of('tr')), spent);
     });
   });
 }

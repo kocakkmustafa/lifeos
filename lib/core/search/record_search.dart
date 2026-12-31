@@ -95,13 +95,19 @@ Future<List<SearchHit>> searchRecords(
     final terms = questionTerms(words.text, speaks);
     if (terms.isNotEmpty) {
       final money = moneyAsked(words.text, speaks);
+      final spending =
+          money == MoneyAsked.spent || money == MoneyAsked.howMuchSpent;
       var near = await ask(words, terms: terms, money: money);
       if (near.isEmpty && money != MoneyAsked.other) {
         // A word left out may be a part of a name ("spor salonu"): what else
         // than a measurement holds most of all the words.
         final every = questionTerms(words.text, speaks, every: true);
         if (every.length > terms.length) {
-          near = await ask(words, terms: every, money: MoneyAsked.yes);
+          near = await ask(
+            words,
+            terms: every,
+            money: spending ? money : MoneyAsked.yes,
+          );
         }
       }
       if (!meaning || !index.hasMeaning) return near;
