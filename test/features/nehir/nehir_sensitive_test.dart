@@ -10,7 +10,6 @@ import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
-import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 
 import 'nehir_test_harness.dart';

@@ -517,7 +517,7 @@ const String _kindsV2Note = 'kinds v2 (L2-047): held until the handover';
 final List<LegacyKindEntry> kLegacyKindMap = List.unmodifiable([
   ..._kLegacyMapHead,
   ..._legacyDriftV2(_kLegacyDriftV2),
-  ..._kLegacyMapTail,
+  ..._kLegacyMapEnd,
 ]);
 
 const List<LegacyKindEntry> _kLegacyMapHead = [
@@ -1408,12 +1408,6 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_s, 'memory_facts.last_purge_at', _counter),
   LegacyKindEntry.exempt(_s, 'mentor.notice.frequency', 'screen preference'),
   LegacyKindEntry.exempt(_s, 'mentor_persona_id', 'screen preference'),
-  LegacyKindEntry.protect(
-    _s,
-    'nehir.sensitive::<scope>',
-    'the person\'s choice to show sensitive records in the day stream',
-    _suffix,
-  ),
   LegacyKindEntry.exempt(_s, 'notice.clocks', _marker),
   LegacyKindEntry.exempt(_s, 'notice.done.<press>', _marker),
   LegacyKindEntry.exempt(_s, 'notice.off', 'screen preference'),

@@ -5,6 +5,18 @@
 // entry of kind version 2, a child entry when it names a `parent`.
 part of 'legacy_kind_map.dart';
 
+/// [_kLegacyMapTail] and the settings entries that stand here because the
+/// main file is at its size limit.
+const List<LegacyKindEntry> _kLegacyMapEnd = [
+  ..._kLegacyMapTail,
+  LegacyKindEntry.protect(
+    _s,
+    'nehir.sensitive::<scope>',
+    'the person\'s choice to show sensitive records in the day stream',
+    _suffix,
+  ),
+];
+
 const List<Map<String, Object?>> _kLegacyDriftV2 = [
   {
     'name': 'HealthDailyLogs',
