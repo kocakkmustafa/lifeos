@@ -369,6 +369,7 @@ void main() {
           'amount',
           'price or amount',
           'given',
+          'bought',
         }, reason: key);
         for (final MapEntry(key: subject, value: list) in value.entries) {
           if (list is! List) continue;
@@ -457,6 +458,26 @@ void main() {
             if (none.isNotEmpty) wrong.add('$key, unpaid: $question -> $none');
           }
         }
+        // Not for a sum: the payment first, then the thing; no training that
+        // is not called so.
+        for (final MapEntry(:key, :value)
+            in (own['bought']! as Map<String, Object?>).entries) {
+          final [name, ...questions] = (value! as List).cast<String>();
+          expect(name, things[key]!.first);
+          for (final question in questions) {
+            final own = {'used:$key', ...?_answers[key]};
+            final refs = await _ask(paid, question, tag);
+            if (refs.firstOrNull != 'paid:$key' ||
+                !own.containsAll(refs.skip(1)) ||
+                !refs.contains('used:$key')) {
+              wrong.add('$key bought: $question -> $refs');
+            }
+            final none = await _ask(unpaid, question, tag);
+            if (none.isEmpty || !own.containsAll(none)) {
+              wrong.add('$key bought, unpaid: $question -> $none');
+            }
+          }
+        }
         // Hours are spent too: they ask for the trainings.
         final trained = SearchIndex(const _Records(), labels: labels);
         addTearDown(trained.dispose);
@@ -525,18 +546,23 @@ void main() {
       });
     }
 
-    test('an item of the medicine stock answers only when no money does; '
+    test('an item of the medicine stock answers after the payments, and not '
+        'where a sum is asked; '
         'other words for money and hours', () async {
       expect(kBoughtRefPrefix, kStockRefPrefix);
       final item = _Records.used('stock:Magnesium', 'Magnesium');
       final labels = searchLabelsOf(() => 'en');
-      const question = 'when did I buy magnesium';
-      for (final (records, want) in [
-        ([item], 'stock:Magnesium'),
-        ([item, _Records.bought('magnesium', 'Magnesium')], 'paid:magnesium'),
+      const when = 'when did I buy magnesium';
+      const howMuch = 'how much did I pay for magnesium';
+      final bought = _Records.bought('magnesium', 'Magnesium');
+      for (final (records, question, want) in [
+        ([item], when, ['stock:Magnesium']),
+        ([item, bought], when, ['paid:magnesium', 'stock:Magnesium']),
+        ([item], howMuch, ['stock:Magnesium']),
+        ([item, bought], howMuch, ['paid:magnesium']),
       ]) {
         final index = SearchIndex(_Records(records), labels: labels);
-        expect(await _ask(index, question, 'en'), {want});
+        expect((await _ask(index, question, 'en')).toList(), want);
         index.dispose();
       }
       // "şu" (that) is no water where it is typed with its own letters.
@@ -571,9 +597,25 @@ void main() {
     test('with a verb of spending: whether a sum is asked, and what says that '
         'the money went to it', () {
       const spent = MoneyAsked.spent, howMuch = MoneyAsked.howMuchSpent;
+      const paid = MoneyAsked.paid;
       for (final (tag, text, money, on) in [
         ('en', 'how much did I spend on coffee', howMuch, ['coffee']),
+        ('en', 'how much did I pay for coffee', MoneyAsked.yes, ['coffee']),
+        ('en', 'when did I pay for coffee', paid, ['coffee']),
+        ('en', 'how much coffee did I pay for', paid, <String>[]),
+        ('en', 'how much coffee did I buy', paid, <String>[]),
+        ('en', 'how many dollars for coffee', MoneyAsked.yes, ['coffee']),
+        ('en', 'how many times did I pay for coffee', paid, ['coffee']),
+        ('es', 'cuántas veces pagué el café', paid, <String>[]),
+        ('de', 'wie viel Kaffee habe ich gekauft', paid, <String>[]),
+        ('tr', 'ne kadar çay satın aldım', paid, <String>[]),
+        ('tr', 'kahveyi kaça satın aldım', MoneyAsked.yes, <String>[]),
+        ('ko', '커피를 얼마에 샀어', MoneyAsked.yes, ['얼마에']),
+        ('zh', '买了多少咖啡', paid, <String>[]),
         ('en', 'how much did I spend a week on coffee', howMuch, ['coffee']),
+        ('en', 'when was my last expense for coffee', paid, ['coffee']),
+        ('en', 'my expenses for coffee', MoneyAsked.yes, ['coffee']),
+        ('ja', 'コーヒーの出費はいつも', MoneyAsked.yes, <String>[]),
         ('en', 'when did I last spend on coffee', spent, ['coffee']),
         ('de', 'was habe ich für Kaffee ausgegeben', howMuch, ['kaffee']),
         ('es', 'cuánta medicina gasté en casa', howMuch, ['casa']),
@@ -610,12 +652,12 @@ void main() {
       }
       // The value of the blood sugar is no price, "I receive" no receipt.
       expect(moneyAsked('혈당 값이 얼마였어', _of('ko')), MoneyAsked.maybe);
-      expect(moneyAsked('커피 값 언제 냈어', _of('ko')), MoneyAsked.yes);
+      expect(moneyAsked('커피 값 언제 냈어', _of('ko')), paid);
       expect(
         moneyAsked('cuándo recibo la medicina', _of('es')),
         MoneyAsked.maybe,
       );
-      expect(moneyAsked('recibo del gimnasio', _of('es')), MoneyAsked.yes);
+      expect(moneyAsked('recibo del gimnasio', _of('es')), paid);
       // "Kahveye giderim": my expense where a sum is asked, else "I go".
       expect(moneyAsked('kahveye aylık giderim', _of('tr')), MoneyAsked.yes);
       expect(moneyAsked('spora giderim', _of('tr')), spent);

@@ -104,11 +104,44 @@ const Map<String, (List<String>, List<String>)> _spendWays = {
     ['{t}에 얼마나 {w}', '{t}에 얼마 {w}'],
     ['{t} {w}', '{t} 언제 {w}', '{t} 어디에 {w}', '{t} 얼마나 {w}', '{t} 얼마 {w}'],
   ),
-  'ja': (
-    ['{t}にいくら{w}', '{t}には合計いくら{w}'],
-    ['{t}{w}', '{t}はいつ何{w}', '{t}はどこ{w}'],
-  ),
+  'ja': (['{t}にいくら{w}', '{t}には合計いくら{w}'], ['{t}{w}', '{t}はどこ{w}']),
   'zh': (['{t}{w}多少', '{t}一共{w}多少'], ['{t}{w}', '{t}什么时候{w}', '什么时候{w}{t}']),
+};
+
+/// Of the second ways those that ask for a sum beside a verb of costing.
+const Map<String, List<String>> _costWays = {
+  'en': ['how much {t} {w}'],
+  'de': ['wie viel {t} {w}'],
+  'es': ['cuánto {t} {w}'],
+  'fr': ['combien de {t} {w}'],
+  'it': ['quante {t} {w}'],
+  'pt': ['quanto {t} {w}'],
+  'pl': ['ile {t} {w}'],
+  'ar': ['كم {t} {w}'],
+};
+
+/// Of the second ways those that ask for a sum beside a word of paying.
+const Map<String, List<String>> _payWays = {
+  'id': ['{t} {w} berapa'],
+  'ko': ['{t} 얼마나 {w}', '{t} 얼마 {w}'],
+};
+
+/// A price asked beside a word of buying.
+const Map<String, String> _priceWays = {
+  'tr': '{t} kaça {w}',
+  'en': 'for how much {w} {t}',
+  'de': 'für wie viel {w} {t}',
+  'es': 'por cuánto {w} {t}',
+  'fr': 'pour combien {w} {t}',
+  'it': 'per quanto {w} {t}',
+  'pt': 'por quanto {w} {t}',
+  'pl': 'za ile {w} {t}',
+  'id': 'dengan berapa {w} {t}',
+  'ar': 'بكم {w} {t}',
+  'hi': '{t} कितने में {w}',
+  'ko': '{t} 얼마에 {w}',
+  'ja': '{t}をいくらで{w}',
+  'zh': '{w}{t}多少钱',
 };
 
 RecordRow _row(String id, String kind, Map<String, Object?> payload) =>
@@ -160,7 +193,7 @@ void main() {
     });
     for (final MapEntry(:key, :value) in kMoneyWords.entries) {
       final clear = _split(
-        '${value.pay} ${value.price} ${value.expense} ${value.spend} '
+        '${value.pay} ${value.buy} ${value.price} ${value.expense} ${value.spend} '
         '${value.cost} ${value.named}',
       );
       final unclear = _split('${value.unclear} ${value.unclearSpent}');
@@ -249,31 +282,20 @@ void main() {
             );
           }
 
-          for (final word in _split(
-            '${money.pay} ${money.price} ${money.expense} '
-            '${money.cost}',
-          )) {
+          for (final word in _split('${money.price} ${money.expense}')) {
             final (question, with_, without) = await both(word);
-            // It costs sleep: unclear, so the sleep comes first.
-            final idiom = thing == 'sleep' && _split(money.cost).contains(word);
             // The value of the weight is a number, not a price.
             final value =
                 code == 'ko' &&
                 thing == 'weight' &&
                 word.startsWith('값') &&
                 way.startsWith('{t} ');
-            final right = idiom || value
+            final right = value
                 ? with_.first == 'used:$thing' && without.length == 1
                 : with_.length == 1 &&
                       with_.single == 'paid:$thing' &&
                       without.isEmpty;
             if (!right) wrong.add('$word: $question -> $with_ | $without');
-          }
-          for (final word in _split(money.named)) {
-            final (question, with_, without) = await both(word);
-            if (with_.any((r) => r != 'paid:$thing') || without.isNotEmpty) {
-              wrong.add('$word: $question -> $with_ | $without');
-            }
           }
           for (final word in _split('${money.unclear} ${money.unclearSpent}')) {
             final (question, with_, without) = await both(word);
@@ -296,6 +318,51 @@ void main() {
         }
       }
       final (sure, open) = _spendWays[code]!;
+      final asks = RegExp(money.notSum);
+      final whenOrWhere = [...open.where(asks.hasMatch)];
+      for (final (words, sum) in [
+        (money.pay, [...sure, ..._payWays[code] ?? const []]),
+        (money.buy, [_priceWays[code]!]),
+        (money.named, sure),
+        (money.cost, [...sure, ..._costWays[code] ?? const []]),
+        ('${money.price} ${money.expense}', sure),
+      ]) {
+        final named = words.startsWith(money.price);
+        for (final word in _split(words)) {
+          for (final MapEntry(key: thing, value: name) in names.entries) {
+            for (final way in [...sum, ...named ? whenOrWhere : open]) {
+              final question = way
+                  .replaceAll('{t}', name)
+                  .replaceAll('{w}', word);
+              final with_ = await ask(paid, question);
+              final without = await ask(unpaid, question);
+              count += 2;
+              if (words == money.cost && thing == 'sleep') {
+                // "It cost me my sleep": unclear, so the sleep comes first.
+                if (with_.first != 'used:sleep' || without.length != 1) {
+                  wrong.add('$way $word: $question -> $with_ | $without');
+                }
+                continue;
+              }
+              // Where no sum is asked nothing that is called so is left out.
+              final called =
+                  !sum.contains(way) &&
+                  word != '何円' &&
+                  word != 'いくらかか' &&
+                  thing != 'gym';
+              final right = words == money.named
+                  // A bill is looked for by its name too.
+                  ? called || without.isEmpty && !with_.contains('used:$thing')
+                  : with_.join(' ') ==
+                            'paid:$thing${called ? ' used:$thing' : ''}' &&
+                        without.join(' ') == (called ? 'used:$thing' : '');
+              if (!right) {
+                wrong.add('$way $word: $question -> $with_ | $without');
+              }
+            }
+          }
+        }
+      }
       for (final word in _split(money.spend)) {
         for (final MapEntry(key: thing, value: name) in names.entries) {
           for (final way in [...sure, ...open]) {

@@ -1,18 +1,25 @@
 /// L2-093 — the words of money in a question, per language, in one place.
 ///
-/// CLEAR words ask about money, whatever measure stands beside them: no
-/// training, drink, sleep or weight is then an answer.
-///   [MoneyWords.pay]      paying and buying, and the money itself
+/// One rule holds for all: a measurement is left out only where a sum is
+/// asked for. In every other question what is called so comes, as without any
+/// word of money, and no question brings a training that is not called so.
+///
+/// WORDS THAT NAME A SUM: no measurement is an answer, unless the question is
+/// when, where, why or how often ([MoneyWords.notSum]).
 ///   [MoneyWords.price]    what is asked for it: price, fee
 ///   [MoneyWords.expense]  nouns of spending
+/// WORDS OF PAYING: the same where a sum is asked ("how much did I pay");
+/// else ("when did I buy the medicine") the payments first, then the thing.
+///   [MoneyWords.pay]      paying, and the money itself
+///   [MoneyWords.buy]      buying; a sum only with [MoneyWords.forHowMuch]:
+///                         "how much coffee did I buy" asks for an amount
 ///   [MoneyWords.cost]     verbs of costing; "it cost me my sleep" is unclear
-///   [MoneyWords.named]    bill, subscription: clear, and a part of the name
-///                         of the thing, so they are looked for
+///   [MoneyWords.named]    bill, subscription: also a part of the name of the
+///                         thing, so they are looked for
 /// VERBS OF SPENDING, [MoneyWords.spend], can also say that a thing was given,
 /// used up or handed in ("ilacı verdim", "안약 썼어", "gasté la medicina"). No
-/// list of such meanings is ever complete, so none is kept: what is called so
-/// always comes, as without any word of money. Left out is only a measurement
-/// of the very thing that the money went to, and only where a sum is asked
+/// list of such meanings is ever complete, so none is kept. Left out is only a
+/// measurement of the very thing that the money went to, where a sum is asked
 /// ([MoneyWords.howMuchSpent]) and the thing says so itself
 /// ([MoneyWords.spentOn], [MoneyWords.ending]): "how much did I spend on
 /// coffee". That the money went to a thing puts its payment first.
@@ -30,7 +37,8 @@
 ///     does not bring a payment that says only "Water".
 ///   - A price asked in words of neither list, such as slang, is read as an
 ///     amount.
-///   - "When did I spend on coffee" brings the payment and then the coffee.
+///   - "When did I buy coffee" and "when did I spend on coffee" bring the
+///     payments and then the coffee.
 ///   - Spanish "pesos" is always money, never gym weights.
 ///
 /// Every word of both kinds is asked with every subject in
@@ -40,14 +48,18 @@ library;
 /// Whether a question asks about money: surely, perhaps ("how much was the
 /// workout" may mean its price or its length), not at all, or about something
 /// [other] that is spent, such as hours. With a verb of spending: [spent], or
-/// [howMuchSpent] where a sum is asked.
-enum MoneyAsked { no, other, maybe, spent, howMuchSpent, yes }
+/// [howMuchSpent] where a sum is asked. [paid]: about paying or buying, but
+/// not for the sum.
+enum MoneyAsked { no, other, maybe, spent, howMuchSpent, paid, yes }
 
 /// Lists are words with spaces between them, `_` between words that count
 /// only together; patterns are read on folded text.
 class MoneyWords {
   const MoneyWords({
     required this.pay,
+    required this.buy,
+    required this.forHowMuch,
+    required this.howMany,
     required this.price,
     required this.expense,
     required this.spend,
@@ -56,6 +68,7 @@ class MoneyWords {
     this.spentOn = '',
     this.ending = '',
     this.notPaid = '',
+    required this.notSum,
     required this.named,
     this.unclear = '',
     this.unclearSpent = '',
@@ -66,12 +79,19 @@ class MoneyWords {
   });
 
   final String pay;
+  final String buy;
+
+  /// Pattern: a price is asked beside a word of [buy].
+  final String forHowMuch;
+
+  /// Pattern: a sum is asked beside the name of a currency.
+  final String howMany;
   final String price;
   final String expense;
   final String spend;
   final String cost;
 
-  /// Pattern: a sum is asked beside a verb of [spend].
+  /// Pattern: a sum is asked beside a verb of [spend] or [pay].
   final String howMuchSpent;
 
   /// Pattern whose group is what the money went to ("on coffee").
@@ -83,6 +103,9 @@ class MoneyWords {
 
   /// Pattern: a word of money that is none here.
   final String notPaid;
+
+  /// Pattern: asked is when, where, why or how often, and so not for a sum.
+  final String notSum;
   final String named;
   final String unclear;
 
@@ -102,7 +125,7 @@ class MoneyWords {
   final String phrase;
 
   /// Every word said of spending, for a question of nothing else.
-  String get spent => '$pay $expense $spend $unclearSpent';
+  String get spent => '$pay $buy $expense $spend $unclearSpent';
 }
 
 const Map<String, MoneyWords> kMoneyWords = {
@@ -110,8 +133,11 @@ const Map<String, MoneyWords> kMoneyWords = {
     pay:
         'ödedim ödedik ödediğim ödediğimiz ödemişim ödemişiz ödemiştim '
         'ödüyorum ödüyoruz öderim ödedi ödendi ödenen ödemek ödeme '
-        'ödemem ödemesi ödemeleri ödemelerim satın param_nereye '
-        'para_gitti para_gitmiş para_verdim para_vermişim',
+        'ödemem ödemesi ödemeleri ödemelerim param_nereye para_gitti '
+        'para_gitmiş para_verdim para_vermişim',
+    buy: 'satın',
+    forHowMuch: 'kaça|kaç para',
+    howMany: 'kaç',
     price:
         'fiyat fiyatı fiyatları ücret ücreti ücretini ücretleri maliyet '
         'maliyeti bedel bedeli',
@@ -124,10 +150,13 @@ const Map<String, MoneyWords> kMoneyWords = {
         'harcadım harcadık harcadığım harcamışım harcamışız harcamıştım '
         'harcıyorum harcıyoruz harcarım harcadı harcandı harcamak '
         'giderim giderimiz verdim verdik vermişim vermiştim veriyorum',
-    howMuchSpent: 'ne kadar(?! (?:zaman|süre|sık))|kaç (?:harca|ver)[^ ]*|kaça',
+    howMuchSpent:
+        'ne kadara?(?! (?:zaman|süre|sık))|kaç (?:harca|ver|öde)[^ ]*|ne öde[^ ]*|kaça',
     spentOn: '([^ ]+(?: [^ ]+)*) için',
     ending: '([^ ]+[ae])',
     cost: 'mal_oldu mal_olmuş',
+    notSum:
+        'ne zaman|nerede|nereden|nereye|neden|niye|niçin|hangi gün|kaç (?:kez|kere|defa)',
     named:
         'fatura faturası faturasını faturaları faturam aidat aidatı abonelik '
         'aboneliği üyelik üyeliği taksit taksiti taksidi',
@@ -145,15 +174,18 @@ const Map<String, MoneyWords> kMoneyWords = {
   ),
   'en': MoneyWords(
     pay:
-        'pay pays paying paid payment payments buy buys buying bought '
-        'purchase purchases purchased purchasing my_money_gone '
+        'pay pays paying paid payment payments my_money_gone '
         'my_money_go my_money_going money_went_out cash_went_out',
+    buy: 'buy buys buying bought purchase purchases purchased purchasing',
+    forHowMuch: 'for how much|how much (?:[^ ]+ )+for',
+    howMany: 'how many',
     price: 'price prices priced expensive fee fees',
     expense: 'expense expenses expenditure expenditures costs spendings',
     spend: 'spend spends spent spending',
     howMuchSpent: 'how much|what(?! (?:day|date|time|month|year))|in total',
     spentOn: '(?:on|for|at) (.*)',
     cost: 'cost',
+    notSum: 'when|where|why|how often|how many times|(?:what|which) day',
     named:
         'bill bills invoice invoices subscription subscriptions membership '
         'memberships receipt receipts',
@@ -168,15 +200,20 @@ const Map<String, MoneyWords> kMoneyWords = {
   'de': MoneyWords(
     pay:
         'bezahle bezahlst bezahlt bezahlte bezahlten bezahlen zahlte '
-        'zahlten gezahlt bezahlung zahlung zahlungen kaufe kaufen kaufte '
-        'kauften gekauft einkauf einkäufe eingekauft geht_mein_geld '
+        'zahlten gezahlt bezahlung zahlung zahlungen geht_mein_geld '
         'ging_mein_geld',
+    buy:
+        'kaufe kaufen kaufte kauften gekauft einkauf einkäufe '
+        'eingekauft',
+    forHowMuch: 'für wie ?viel|wie teuer',
+    howMany: 'wie viele',
     price: 'preis preise teuer gebühr gebühren',
     expense: 'ausgabe ausgaben gesamtausgaben kosten unkosten gesamtkosten',
     spend: 'ausgegeben ausgebe ausgeben rausgehauen draufgegangen',
     howMuchSpent: 'wie ?viel|was|insgesamt',
     spentOn: '(?:für|im|in|beim|bei) (.*)',
     cost: 'kostet kostete kosteten gekostet',
+    notSum: 'wann|wo|warum|wieso|weshalb|wie oft|welchem tag',
     named:
         'rechnung rechnungen abo abonnement mitgliedschaft mitgliedsbeitrag '
         'beitrag beiträge quittung',
@@ -184,14 +221,20 @@ const Map<String, MoneyWords> kMoneyWords = {
     howMuch: 'wie viel (?:ist|war|sind|waren) (?:das|der|die)',
     energy: 'kalorien|energie|kraft|anstrengung',
     span: 'wie lange|zeit|stunden?|minuten?',
-    phrase: 'zahle (?:ich|wir|man) (?:[^ ]+ )*für|für (?:[^ ]+ )+zahlen',
+    phrase:
+        '(?:wie ?viel|was) (?:[^ ]+ )*(?:zahle (?:ich|wir|man) (?:[^ ]+ )*für|'
+        'für (?:[^ ]+ )+zahlen)',
   ),
   'es': MoneyWords(
     pay:
         'pagué pagó pago pagos pagar pagamos pagado pagada pagaba '
-        'pagando compré compró compramos comprar comprado comprada '
-        'compra compras comprando va_el_dinero va_mi_dinero '
-        'fue_mi_dinero fue_la_plata fue_el_dinero pesos',
+        'pagando va_el_dinero va_mi_dinero fue_mi_dinero fue_la_plata '
+        'fue_el_dinero pesos',
+    buy:
+        'compré compró compramos comprar comprado comprada compra '
+        'compras comprando',
+    forHowMuch: '(?:por|a|en) cuánto',
+    howMany: 'cuant[oa]s',
     price: 'precio precios tarifa tarifas caro cuota cuotas',
     expense: 'gastos costos costes',
     spend:
@@ -200,6 +243,7 @@ const Map<String, MoneyWords> kMoneyWords = {
     howMuchSpent: 'cuant[oa]|^(?:en )?que(?! (?:día|fecha|hora|mes|año))|total',
     spentOn: '(?:en|por(?! que)|para|con) (.*)',
     cost: 'costó cuesta cuestan costaron costado costaba costar coste',
+    notSum: 'cuándo|dónde|por qué|cuántas veces|qué día',
     named:
         'factura facturas recibo recibos suscripción suscripciones membresía '
         'mensualidad',
@@ -214,9 +258,12 @@ const Map<String, MoneyWords> kMoneyWords = {
   'fr': MoneyWords(
     pay:
         'payé payée payés payées payer paye paie payait payais paiement '
-        'paiements acheté achetée achetés achetées acheter achète '
-        'achetais achat achats part_mon_argent passe_mon_argent '
-        'passé_mon_argent',
+        'paiements part_mon_argent passe_mon_argent passé_mon_argent',
+    buy:
+        'acheté achetée achetés achetées acheter achète achetais achat '
+        'achats',
+    forHowMuch: '(?:pour|à) combien',
+    howMany: 'combien',
     price: 'prix tarif tarifs cher chère cotisation cotisations',
     expense: 'dépenses coût coûts',
     spend:
@@ -225,6 +272,7 @@ const Map<String, MoneyWords> kMoneyWords = {
     howMuchSpent: 'combien(?! de fois)|total',
     spentOn: '(?:pour|en|dans|au|aux|sur|chez) (.*)',
     cost: 'coûté coûte coûtent coûtait coûter',
+    notSum: 'quand|où|pourquoi|combien de fois|quel jour',
     named: 'facture factures abonnement abonnements adhésion',
     unclear: 'frais',
     howMuch: "c'(?:est|était) combien|combien (?:est|était)",
@@ -237,15 +285,20 @@ const Map<String, MoneyWords> kMoneyWords = {
   'it': MoneyWords(
     pay:
         'pagato pagata pagati pagate pagare pago pagavo pagamento '
-        'pagamenti comprato comprata comprati comprate comprare compro '
-        'acquistato acquistata acquistare acquisto acquisti '
-        'finiscono_i_miei_soldi finiti_i_miei_soldi vanno_i_miei_soldi',
+        'pagamenti finiscono_i_miei_soldi finiti_i_miei_soldi '
+        'vanno_i_miei_soldi',
+    buy:
+        'comprato comprata comprati comprate comprare compro acquistato '
+        'acquistata acquistare acquisto acquisti',
+    forHowMuch: '(?:a|per) quanto',
+    howMany: 'quant[ie]',
     price: 'prezzo prezzi tariffa tariffe caro quota',
     expense: 'spesa spese costi costo',
     spend: 'speso spesi spendere spendo spendevo spendiamo buttato',
     howMuchSpent: 'quant[oaie](?! volte)|totale',
     spentOn: "(?:in|per|al|allo|alla|nel|nello|nella) (.*)|(?:all|nell)'(.*)",
     cost: 'costato costata costati costate costa costano costava costare',
+    notSum: 'quando|dove|perché|quante volte|che giorno',
     named:
         'bolletta bollette fattura fatture abbonamento abbonamenti '
         'iscrizione',
@@ -258,9 +311,12 @@ const Map<String, MoneyWords> kMoneyWords = {
   'pt': MoneyWords(
     pay:
         'paguei pagar pagou pagamos pago pagava pagando pagamento '
-        'pagamentos comprei comprar comprou compramos comprado comprada '
-        'compra compras comprando indo_meu_dinheiro foi_meu_dinheiro '
-        'vai_meu_dinheiro',
+        'pagamentos indo_meu_dinheiro foi_meu_dinheiro vai_meu_dinheiro',
+    buy:
+        'comprei comprar comprou compramos comprado comprada compra '
+        'compras comprando',
+    forHowMuch: '(?:por|a) quanto',
+    howMany: 'quant[oa]s',
     price: 'preço preços tarifa tarifas caro mensalidade mensalidades',
     expense: 'gastos despesa despesas custo custos',
     spend:
@@ -269,6 +325,7 @@ const Map<String, MoneyWords> kMoneyWords = {
     howMuchSpent: 'quant[oa]|total',
     spentOn: '(?:com|em|na|no|nas|nos|num|numa|para|pra) (.*)',
     cost: 'custou custa custam custaram custava custar',
+    notSum: 'quando|onde|por que|quantas vezes|que dia',
     named: 'fatura faturas boleto boletos recibo assinatura matrícula',
     unclear:
         'quanto_foi_a quanto_foi_o quanto_é_a quanto_é_o quanto_era_a '
@@ -278,19 +335,23 @@ const Map<String, MoneyWords> kMoneyWords = {
   ),
   'pl': MoneyWords(
     pay:
-        'kupiłem kupiłam kupić kupiliśmy kupuję zakup zakupy zapłaciłem '
-        'zapłaciłam zapłacić zapłaciliśmy płacę płacić płaciłem płaciłam '
-        'płatność płatności idą_moje_pieniądze poszły_moje_pieniądze',
+        'zapłaciłem zapłaciłam zapłacić zapłaciliśmy płacę płacić '
+        'płaciłem płaciłam płatność płatności idą_moje_pieniądze '
+        'poszły_moje_pieniądze',
+    buy: 'kupiłem kupiłam kupić kupiliśmy kupuję zakup zakupy',
+    forHowMuch: 'za ile',
+    howMany: 'ile',
     price: 'cena cenę ceny opłata opłatę opłaty opłat',
     expense: 'wydatek wydatki wydatków wydatkach koszt koszty kosztów',
     spend:
         'wydałem wydałam wydaliśmy wydaję wydawałem wydawałam wydać '
         'wydawać wydawanie wydawaniem',
     howMuchSpent: 'ile(?! razy)|razem|łącznie',
-    spentOn: 'na (.*)',
+    spentOn: '(?:na|za) (.*)',
     cost:
         'kosztował kosztowała kosztowało kosztowały kosztuje kosztują '
         'kosztować',
+    notSum: 'kiedy|gdzie|dlaczego|czemu|ile razy|którego dnia',
     named:
         'rachunek rachunki rachunku faktura faktury abonament karnet karnetu '
         'składka składki',
@@ -301,9 +362,11 @@ const Map<String, MoneyWords> kMoneyWords = {
   ),
   'id': MoneyWords(
     pay:
-        'bayar membayar dibayar dibayarkan kubayar pembayaran beli '
-        'membeli dibeli kubeli pembelian uangku_habis uang_saya_habis '
-        'keluar_uang',
+        'bayar membayar dibayar dibayarkan kubayar pembayaran '
+        'uangku_habis uang_saya_habis keluar_uang',
+    buy: 'beli membeli dibeli kubeli pembelian',
+    forHowMuch: 'dengan berapa',
+    howMany: 'berapa',
     price: 'harga harganya biaya biayanya tarif ongkos iuran',
     expense: 'pengeluaran pengeluaranku pengeluarannya belanja belanjaan',
     spend:
@@ -311,6 +374,7 @@ const Map<String, MoneyWords> kMoneyWords = {
         'menghabiskan dihabiskan boros',
     howMuchSpent: 'berapa(?! (?:kali|sering|hari))|total',
     spentOn: '(?:untuk|buat) (.*)',
+    notSum: 'kapan|di mana|dimana|kenapa|mengapa|berapa kali',
     named: 'tagihan langganan keanggotaan cicilan',
     unclear: 'ribu juta',
     howMuch: r'berapa$',
@@ -322,8 +386,11 @@ const Map<String, MoneyWords> kMoneyWords = {
   ),
   'ar': MoneyWords(
     pay:
-        'دفعت دفعنا أدفع ندفع دفعته دفعتها مدفوعات اشتريت اشتري اشترينا '
-        'اشتريته اشتريتها شراء مشتريات ذهبت_فلوسي ذهبت_أموالي ذهب_مالي',
+        'دفعت دفعنا أدفع ندفع دفعته دفعتها مدفوعات ذهبت_فلوسي '
+        'ذهبت_أموالي ذهب_مالي',
+    buy: 'اشتريت اشتري اشترينا اشتريته اشتريتها شراء مشتريات',
+    forHowMuch: 'بكم',
+    howMany: 'كم',
     price: 'سعر أسعار ثمن رسوم أجرة',
     expense:
         'مصروف مصروفي مصاريف مصاريفي مصروفات مصروفاتي نفقة نفقات نفقاتي '
@@ -333,6 +400,7 @@ const Map<String, MoneyWords> kMoneyWords = {
     spentOn: '(?:على|في) (.*)',
     ending: '(ل[^ ]+)',
     cost: 'كلف كلفت كلفني كلفتني يكلف',
+    notSum: 'متى|امتى|إمتى|أين|وين|فين|لماذا|ليش|ليه|كم مرة',
     named: 'فاتورة فواتير اشتراك اشتراكات عضوية',
     unclear: 'دفع',
     howMuch: 'كم (?:كان|كانت)',
@@ -340,21 +408,26 @@ const Map<String, MoneyWords> kMoneyWords = {
     span: 'ساعة|ساعات|دقيقة|دقائق|وقت|وقتا|الوقت',
   ),
   'hi': MoneyWords(
-    pay:
-        'खरीदा खरीदी खरीदे खरीदना खरीद खरीदारी भुगतान चुकाया चुकाए चुकाई '
-        'पैसा_कहाँ',
+    pay: 'भुगतान चुकाया चुकाए चुकाई पैसा_कहाँ',
+    buy: 'खरीदा खरीदी खरीदे खरीदना खरीद खरीदारी',
+    forHowMuch: 'कितने (?:में|का)',
+    howMany: 'कितने',
     price: 'दाम कीमत मूल्य शुल्क फीस',
     expense: 'खर्चे खर्चों लागत',
     spend: 'खर्च खर्चा उड़ाए',
     howMuchSpent: 'कितना|कितने|कितनी(?! बार)|कुल',
     spentOn: '(.*?) (?:पर|के लिए|में|का|के)',
+    notSum: 'कब|कहाँ|कहां|क्यों|कितनी बार',
     named: 'बिल सदस्यता किस्त',
     howMuch: r'(?:कितना|कितनी|कितने)(?: है| था| थी)?$',
     energy: 'कैलोरी|ऊर्जा|ताकत',
     span: 'समय|घंटे|घंटा|घंटों|मिनट',
   ),
   'ko': MoneyWords(
-    pay: '샀지 샀나 샀어 샀더 샀다 샀습 샀는 샀니 결제 지불 납부 구매 구입 돈_다_어디',
+    pay: '결제 지불 납부 돈_다_어디',
+    buy: '샀지 샀나 샀어 샀더 샀다 샀습 샀는 샀니 구매 구입',
+    forHowMuch: '얼마에|얼마 주고',
+    howMany: '몇',
     price: '가격 값 값이 값은 회비 비싸 비쌌',
     // The value of the blood sugar.
     notPaid: '(?:혈당|혈압|검사|수치|콜레스테롤|체중|맥박|심박|체온|산소)[^ ]* 값(?:이|은|을)?',
@@ -362,6 +435,7 @@ const Map<String, MoneyWords> kMoneyWords = {
     spend: '썼지 썼나 썼어 썼더 썼다 썼습 썼는 썼니 쓴 냈지 냈나 냈어 냈더 냈다 냈습 냈는 냈니 낸 긁었',
     howMuchSpent: '얼마(?!나 (?:자주|오래))[^ ]*',
     ending: '([^ ]+(?:에|에다|에는|에만|에도|로))',
+    notSum: '언제|어디|어디서|어디에|왜|몇 번',
     named: '요금 청구서 영수증 구독 회원권 멤버십 이용권',
     unclear: '들었 산 얼마 소비',
     howMuch: r'얼마나$',
@@ -369,13 +443,17 @@ const Map<String, MoneyWords> kMoneyWords = {
     span: '운동에 얼마나 (?:썼|쓴)[^ ]*|시간(?:을|이|은|동안)?|분|기록(?:을)?|땀(?:을)?|일기(?:를)?',
   ),
   'ja': MoneyWords(
-    pay: '払 買 購入 お金 現金 何円 万円 千円 円使',
+    pay: '払 お金 現金 何円 万円 千円 円使',
+    buy: '買 購入',
+    forHowMuch: 'いくら',
+    howMany: '何',
     price: '値段 料金 代金 会費 価格 月謝',
     expense: '出費 支出 費用 経費',
     spend: 'いくら使 に使った',
     cost: 'いくらかか',
-    howMuchSpent: 'いくら|合計|総額',
+    howMuchSpent: 'いくら|合計|総額|何円|何[千万]円',
     spentOn: '([^がをはも]+?)に(?:は)?(?!い?っ)',
+    notSum: 'いつ(?!も)|どこ|なぜ|なんで|どうして|何回',
     named: '請求書 領収書 会員権',
     unclear: 'いくら',
     unclearSpent: '使いすぎ',
@@ -384,12 +462,16 @@ const Map<String, MoneyWords> kMoneyWords = {
     phrase: '(?<![時世交年古現近永])代(?:は|が|を|に|いくら)',
   ),
   'zh': MoneyWords(
-    pay: '钱 錢 买 買 付了 付款 付过 支付 缴费 交费 购买 購買',
+    pay: '钱 錢 付了 付款 付过 支付 缴费 交费',
+    buy: '买 買 购买 購買',
+    forHowMuch: '多少钱|多少錢',
+    howMany: '几|多少',
     price: '价格 價格 费用 費用 会费 月费 价位',
     expense: '支出 开销 開銷 开支 花销 消费',
     spend: '花了 花费 花費 花多少 花掉 花太多 花多了',
-    howMuchSpent: '多少|一共|总共',
+    howMuchSpent: '多少|一共|总共|几块钱',
     spentOn: '在(.+?)(?:上|上面)?花|(.+?)(?:一共|总共|都|就)?花.*多少',
+    notSum: '什么时候|什麼時候|何时|哪里|哪裡|哪儿|哪天|为什么|為什麼|几次|幾次',
     named: '账单 发票 会员 订阅 月卡 年卡',
     unclear: '交了多少',
     howMuch: r'多少$',

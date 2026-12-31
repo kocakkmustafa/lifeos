@@ -69,7 +69,7 @@ class SearchQuery {
   /// [SearchHit.near], and [text], [mode] and [meaning] are not used.
   final List<String> terms;
 
-  /// Whether [terms] are asked about money (`moneyAsked`). Surely: no
+  /// Whether [terms] are asked about money (`moneyAsked`). For a sum: no
   /// measurement is a hit, but an item of the medicine stock when nothing
   /// else is. Perhaps: what holds the words comes, measurements first, and
   /// what was measured under them when nothing does. With a verb of spending
@@ -836,6 +836,16 @@ class SearchIndex implements PrivateDataResource {
         );
         final all = called.isEmpty ? among(allowed) : called;
         found = measuredFirst(all);
+      case MoneyAsked.paid:
+        // "When did I buy the medicine": the payments, then the medicine.
+        final all = among(
+          allowed,
+          counts: (metric) => !_trainedOrWeighed.contains(metric),
+        );
+        found = [
+          ...all.where((id) => !measurements.contains(id)),
+          ...all.where(measurements.contains),
+        ];
       case MoneyAsked.spent || MoneyAsked.howMuchSpent:
         // What is called so always comes ("when did I use up the medicine"),
         // but where a sum is asked: no measurement of the very thing that

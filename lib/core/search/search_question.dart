@@ -267,7 +267,46 @@ MoneyAsked moneyAsked(String text, SearchLanguage language) {
     (pattern) => pattern.isEmpty
         ? null
         : _alone(plainLetters(pattern), language).firstMatch(plain),
+    () => _asksSum(plain, language),
   );
+}
+
+/// Whether [plain] asks for a sum ("how much did I pay", "how many dollars")
+/// and not how much of a thing ("how much coffee did I pay for").
+bool _asksSum(String plain, SearchLanguage language) {
+  Iterable<String> after(RegExpMatch m) {
+    final rest = plain.substring(m.end);
+    return language.unspaced
+        ? scriptRuns(rest).expand((run) => _unspacedTerms(run.$1, language))
+        : searchTokens(rest);
+  }
+
+  final many = _alone(plainLetters(language.asked.howMany), language);
+  if (many
+      .allMatches(plain)
+      .any((m) => language.money.contains(after(m).firstOrNull))) {
+    return true;
+  }
+  final much = _alone(
+    plainLetters(language.asked.howMuchSpent),
+    language,
+  ).firstMatch(plain);
+  if (much == null) return false;
+  final rest = plain.substring(much.end);
+  if (language.unspaced && language.moneyWords.any(rest.startsWith)) {
+    return true;
+  }
+  for (final word in after(much)) {
+    if (language.moneyWords.contains(word) || language.bills.contains(word)) {
+      return true;
+    }
+    if (language.quiet.contains(word) || language.beside.contains(word)) {
+      continue;
+    }
+    // What the money went to, or how much of a thing.
+    return spentOn(plain, language).any((on) => !on.ending && on.word == word);
+  }
+  return true;
 }
 
 /// The words of [text] that say what the money went to ("on coffee",

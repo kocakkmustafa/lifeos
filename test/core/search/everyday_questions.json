@@ -1,5 +1,5 @@
 {
- "about": "Everyday questions per language of the app, asked of the real search in search_question_test.dart. Written by us with an AI; nobody whose mother tongue it is has checked them. 'none' questions have no answer among the records. 'paid': a thing's name as bought, then questions about its money; 'time' asks for hours, not money. 'amount': an amount, asked with words that can mean money. 'price or amount': it cannot be told which; the payment is among what comes. 'given': a thing's name, then questions of when or how often it was given, used or handed in, with verbs that can mean money; the record of it comes first.",
+ "about": "Everyday questions per language of the app, asked of the real search in search_question_test.dart. Written by us with an AI; nobody whose mother tongue it is has checked them. 'none' questions have no answer among the records. 'paid': a thing's name as bought, then questions about its money; 'time' asks for hours, not money. 'bought': about paying or buying, but not for a sum; the payment comes first, then the thing. 'amount': an amount, asked with words that can mean money. 'price or amount': it cannot be told which; the payment is among what comes. 'given': a thing's name, then questions of when or how often it was given, used or handed in, with verbs that can mean money; the record of it comes first.",
  "tr": {
   "water": ["kaç bardak su içtim", "ne kadar su içtim", "bugün kaç bardak su içtim", "bugün ne kadar su içmişim", "kaç litre su içtim", "ne kadar su", "bu hafta ortalama ne kadar su içtim", "su içtim mi", "günde kaç bardak su içiyorum", "en son ne zaman su içtim"],
   "sleep": ["kaç saat uyudum", "kaç saat uyumuşum", "ne kadar uyudum", "dün gece kaç saat uyudum", "bugün kaç saat uyudum", "bu hafta kaç saat uyudum", "günde kaç saat uyuyorum", "ortalama kaç saat uyuyorum", "uykum nasıldı", "gece ne kadar uyumuşum"],
@@ -8,7 +8,7 @@
   "weight": ["kaç kiloyum", "kilom kaç", "kaç kilo oldum", "en son ne zaman tartıldım", "ne kadar kilo verdim", "kaç kilo aldım", "şu an kaç kiloyum", "kilom ne kadar"],
   "none": ["kaç saat çalıştım", "kaç bardak kahve içtim", "trene en son ne zaman bindim", "su faturasını ödedim mi", "kaç sayfa okudum"],
   "paid": {
-   "gym": ["Spor salonu", "spor salonuna ne kadar ödedim", "spora ne kadar harcadım", "spor salonu kaç para", "spor salonu üyeliği", "spor masrafım ne kadar", "spor giderlerim ne kadar", "spor harcamam ne kadar", "spora giderim ne kadar", "spora aylık giderim ne kadar"],
+   "gym": ["Spor salonu", "spor salonuna ne kadar ödedim", "spora ne kadar harcadım", "spor salonu kaç para", "spor masrafım ne kadar", "spor giderlerim ne kadar", "spor harcamam ne kadar", "spora giderim ne kadar", "spora aylık giderim ne kadar"],
    "water": ["Su", "su için ne kadar ödedim", "suya kaç lira harcadım", "su masrafım ne kadar", "su giderim ne kadar", "su harcamam ne kadar", "suya ne kadar verdim", "suya giderim ne kadar"],
    "coffee": ["Kahve", "kahveye ne kadar harcadım", "kahve için ne kadar ödedim", "kahveye giderim ne kadar", "kahveye aylık giderim ne kadar"],
    "medicine": ["İlaç", "ilaç için ne kadar ödedim", "ilaca aylık giderim ne kadar"],
@@ -26,6 +26,9 @@
    "gym": ["spor salonuna ne kadar verdim", "spor salonu ne kadar"],
    "water": ["suyu kaça aldım"],
    "medicine": ["ilaca ne kadar verdim"]
+  },
+  "bought": {
+   "gym": ["Spor salonu", "spor salonu üyeliği"]
   },
   "given": {
    "apple": ["Elma", "ne kadar elma verdim", "elma ne kadar verdim"],
@@ -47,11 +50,11 @@
   "weight": ["how much do I weigh", "what is my weight", "how much did I weigh last month", "how many kilos do I weigh", "how much weight did I lose", "when did I last weigh myself", "what do I weigh now", "how many pounds do I weigh"],
   "none": ["how many hours did I work", "how many glasses of wine did I drink", "when did I take the train", "did I pay the water bill", "how many pages did I read"],
   "paid": {
-   "gym": ["Gym", "how much did I pay for the gym", "how much did I spend on the gym", "did I pay the gym this month", "how much did the gym cost"],
-   "water": ["Water", "how much did I pay for water", "how much money did I spend on water", "when did I buy water"],
+   "gym": ["Gym", "how much did I pay for the gym", "how much did I spend on the gym", "how much did the gym cost"],
+   "water": ["Water", "how much did I pay for water", "how much money did I spend on water"],
    "coffee": ["Coffee", "how much did I spend on coffee", "how much did I pay for coffee"],
    "medicine": ["Medicine", "how much did I pay for medicine", "what did the medicine cost"],
-   "shoes": ["Running shoes", "how much did I pay for running shoes", "when did I buy the running shoes"],
+   "shoes": ["Running shoes", "how much did I pay for running shoes"],
    "food": ["Food", "how much did I spend on food", "how much money did I spend on food this month"],
    "time": ["how many hours did I spend at the gym", "how much time did I spend training"]
   },
@@ -63,6 +66,11 @@
   },
   "price or amount": {
    "gym": ["how much was the gym"]
+  },
+  "bought": {
+   "gym": ["Gym", "did I pay the gym this month"],
+   "water": ["Water", "when did I buy water"],
+   "shoes": ["Running shoes", "when did I buy the running shoes"]
   },
   "given": {
    "evening": ["Medicine evening", "when did I last spend the evening without medicine", "how often did I spend the evening without medicine"]
@@ -79,8 +87,8 @@
    "gym": ["Fitnessstudio", "wie viel habe ich für das Fitnessstudio bezahlt", "wie viel habe ich für das Fitnessstudio ausgegeben", "was hat das Fitnessstudio gekostet", "wie viel zahle ich für das Fitnessstudio"],
    "water": ["Wasser", "wie viel habe ich für Wasser bezahlt", "wie viel Geld habe ich für Wasser ausgegeben", "wie viel zahle ich für Wasser"],
    "coffee": ["Kaffee", "wie viel habe ich für Kaffee ausgegeben", "wie viel hat der Kaffee gekostet"],
-   "medicine": ["Medikamente", "wie viel habe ich für Medikamente bezahlt", "wann habe ich Medikamente gekauft"],
-   "shoes": ["Laufschuhe", "wie viel habe ich für die Laufschuhe bezahlt", "wann habe ich die Laufschuhe gekauft"],
+   "medicine": ["Medikamente", "wie viel habe ich für Medikamente bezahlt"],
+   "shoes": ["Laufschuhe", "wie viel habe ich für die Laufschuhe bezahlt"],
    "food": ["Essen", "wie viel habe ich für Essen ausgegeben", "wie viel Geld habe ich für Essen ausgegeben"],
    "time": ["wie viele Stunden habe ich trainiert"]
   },
@@ -92,6 +100,10 @@
   },
   "price or amount": {
    "gym": ["wie viel war das Fitnessstudio", "wie viel für das Fitnessstudio zahlen"]
+  },
+  "bought": {
+   "medicine": ["Medikamente", "wann habe ich Medikamente gekauft"],
+   "shoes": ["Laufschuhe", "wann habe ich die Laufschuhe gekauft"]
   },
   "given": {
    "medicine": ["Medikamente", "wann habe ich Medikamente ausgegeben", "habe ich die Medikamente zuletzt ausgegeben", "wie oft habe ich Medikamente ausgegeben"]
@@ -109,7 +121,7 @@
    "water": ["Agua", "cuánto pagué por el agua", "cuánto dinero gasté en agua", "cuántos pesos gasté en agua", "cuánto llevo gastado en agua"],
    "coffee": ["Café", "cuánto gasté en café", "cuánto pagué por el café"],
    "medicine": ["Medicinas", "cuánto pagué por las medicinas", "cuánto gasté en medicinas"],
-   "shoes": ["Zapatillas de correr", "cuánto pagué por las zapatillas de correr", "cuándo compré las zapatillas de correr"],
+   "shoes": ["Zapatillas de correr", "cuánto pagué por las zapatillas de correr"],
    "food": ["Comida", "cuánto gasté en comida", "cuánto dinero gasté en comida este mes"],
    "time": ["cuántas horas entrené"]
   },
@@ -121,6 +133,9 @@
   },
   "price or amount": {
    "gym": ["cuánto fue el gimnasio"]
+  },
+  "bought": {
+   "shoes": ["Zapatillas de correr", "cuándo compré las zapatillas de correr"]
   },
   "given": {
    "medicine": ["Medicina", "cuándo gasté la medicina", "gasté la medicina", "cuántas veces he gastado la medicina"]
@@ -134,11 +149,11 @@
   "weight": ["combien je pèse", "quel est mon poids", "combien de kilos je pèse", "combien ai-je maigri", "combien de kilos ai-je perdus", "quand me suis-je pesé pour la dernière fois", "combien de poids ai-je perdu"],
   "none": ["combien d'heures ai-je travaillé", "combien de verres de vin ai-je commandés", "quand ai-je pris le train", "ai-je payé la facture d'eau", "combien de pages ai-je lues"],
   "paid": {
-   "gym": ["Salle de sport", "combien ai-je payé la salle de sport", "combien ai-je dépensé pour le sport", "combien m'a coûté la salle de sport", "abonnement salle de sport"],
+   "gym": ["Salle de sport", "combien ai-je payé la salle de sport", "combien ai-je dépensé pour le sport", "combien m'a coûté la salle de sport"],
    "water": ["Eau", "combien ai-je payé l'eau", "combien d'argent ai-je dépensé en eau", "c'est combien mes dépenses en eau"],
    "coffee": ["Café", "combien ai-je dépensé en café", "combien ai-je payé le café"],
-   "medicine": ["Médicaments", "combien ai-je payé les médicaments", "quand ai-je acheté les médicaments"],
-   "shoes": ["Chaussures de course", "combien ai-je payé les chaussures de course", "quand ai-je acheté les chaussures de course"],
+   "medicine": ["Médicaments", "combien ai-je payé les médicaments"],
+   "shoes": ["Chaussures de course", "combien ai-je payé les chaussures de course"],
    "food": ["Nourriture", "combien ai-je dépensé en nourriture", "combien d'argent ai-je dépensé en nourriture"],
    "time": ["combien d'heures de sport"]
   },
@@ -150,6 +165,11 @@
   },
   "price or amount": {
    "gym": ["c'est combien la salle de sport"]
+  },
+  "bought": {
+   "gym": ["Salle de sport", "abonnement salle de sport"],
+   "medicine": ["Médicaments", "quand ai-je acheté les médicaments"],
+   "shoes": ["Chaussures de course", "quand ai-je acheté les chaussures de course"]
   },
   "given": {
    "medicine": ["Médicament", "quand ai-je dépensé le médicament", "j'ai claqué le médicament"]
@@ -166,8 +186,8 @@
    "gym": ["Palestra", "quanto ho pagato la palestra", "quanto ho speso per la palestra", "quanto mi è costata la palestra"],
    "water": ["Acqua", "quanto ho pagato l'acqua", "quanti soldi ho speso per l'acqua"],
    "coffee": ["Caffè", "quanto ho speso per il caffè", "quanto ho pagato il caffè"],
-   "medicine": ["Medicine", "quanto ho pagato le medicine", "quando ho comprato le medicine"],
-   "shoes": ["Scarpe da corsa", "quanto ho pagato le scarpe da corsa", "quando ho comprato le scarpe da corsa"],
+   "medicine": ["Medicine", "quanto ho pagato le medicine"],
+   "shoes": ["Scarpe da corsa", "quanto ho pagato le scarpe da corsa"],
    "food": ["Cibo", "quanto ho speso per il cibo", "quanti soldi ho speso per il cibo"],
    "time": ["quante ore mi sono allenato"]
   },
@@ -179,6 +199,10 @@
   },
   "price or amount": {
    "gym": ["quanto era la palestra"]
+  },
+  "bought": {
+   "medicine": ["Medicine", "quando ho comprato le medicine"],
+   "shoes": ["Scarpe da corsa", "quando ho comprato le scarpe da corsa"]
   },
   "given": {
    "medicine": ["Medicine", "quando ho buttato le medicine", "ho buttato le medicine", "quante medicine ho buttato"]
@@ -195,8 +219,8 @@
    "gym": ["Academia", "quanto paguei na academia", "quanto gastei com a academia", "quanto custou a academia", "quanto mais gastei com a academia"],
    "water": ["Água", "quanto paguei pela água", "quanto dinheiro gastei com água"],
    "coffee": ["Café", "quanto gastei com café", "quanto paguei pelo café"],
-   "medicine": ["Remédios", "quanto paguei pelos remédios", "quando comprei os remédios"],
-   "shoes": ["Tênis de corrida", "quanto paguei pelo tênis de corrida", "quando comprei o tênis de corrida"],
+   "medicine": ["Remédios", "quanto paguei pelos remédios"],
+   "shoes": ["Tênis de corrida", "quanto paguei pelo tênis de corrida"],
    "food": ["Comida", "quanto gastei com comida", "quanto dinheiro gastei com comida"],
    "time": ["quantas horas treinei"]
   },
@@ -208,6 +232,10 @@
   },
   "price or amount": {
    "gym": ["quanto foi a academia"]
+  },
+  "bought": {
+   "medicine": ["Remédios", "quando comprei os remédios"],
+   "shoes": ["Tênis de corrida", "quando comprei o tênis de corrida"]
   },
   "given": {
    "medicine": ["Remédio", "quando gastei o remédio", "gastei o remédio", "quantas vezes gastei o remédio"],
@@ -225,8 +253,8 @@
    "gym": ["Siłownia", "ile zapłaciłem za siłownię", "ile wydałam na siłownię", "ile kosztowała siłownia", "ile razem wydałem na siłownię", "ile ostatnio wydałem na siłownię", "ile łącznie wydałem na siłownię", "ile wydaję na siłownię"],
    "water": ["Woda", "ile zapłaciłam za wodę", "ile pieniędzy wydałem na wodę", "ile wydaję na wodę", "ile razem wydałem na wodę"],
    "coffee": ["Cappuccino", "ile wydałem na cappuccino", "ile zapłaciłam za cappuccino"],
-   "medicine": ["Leki", "ile zapłaciłem za leki", "kiedy kupiłam leki"],
-   "shoes": ["Buty do biegania", "ile zapłaciłem za buty do biegania", "kiedy kupiłem buty do biegania"],
+   "medicine": ["Leki", "ile zapłaciłem za leki"],
+   "shoes": ["Buty do biegania", "ile zapłaciłem za buty do biegania"],
    "food": ["Jedzenie", "ile wydałem na jedzenie", "ile pieniędzy wydałam na jedzenie"],
    "time": ["ile godzin trenowałem"]
   },
@@ -237,6 +265,10 @@
    "weight": ["ile ważę"]
   },
   "price or amount": {
+  },
+  "bought": {
+   "medicine": ["Leki", "kiedy kupiłam leki"],
+   "shoes": ["Buty do biegania", "kiedy kupiłem buty do biegania"]
   },
   "given": {
    "medicine": ["Leki", "kiedy wydałam leki", "czy wydałem leki", "ile razy wydałem leki", "kiedy leki wydałam ostatnio", "gdzie wydałem leki", "wydałem leki"]
@@ -253,8 +285,8 @@
    "gym": ["Gym", "berapa saya bayar gym", "berapa uang yang saya habiskan untuk gym", "berapa biaya gym", "pengeluaran gym berapa", "berapa saya habiskan untuk gym", "berapa ribu habis untuk gym"],
    "water": ["Air minum", "berapa saya bayar untuk air minum", "berapa uang yang saya habiskan untuk air minum", "pengeluaran air minum berapa", "berapa ribu saya habiskan untuk air minum"],
    "coffee": ["Kopi", "berapa uang yang saya habiskan untuk kopi", "berapa saya bayar kopi"],
-   "medicine": ["Obat", "berapa saya bayar obat", "kapan saya beli obat"],
-   "shoes": ["Sepatu lari", "berapa saya bayar sepatu lari", "kapan saya beli sepatu lari"],
+   "medicine": ["Obat", "berapa saya bayar obat"],
+   "shoes": ["Sepatu lari", "berapa saya bayar sepatu lari"],
    "food": ["Makanan", "berapa uang yang saya habiskan untuk makanan", "berapa saya bayar makanan"],
    "time": ["berapa jam saya habiskan untuk olahraga"]
   },
@@ -266,6 +298,10 @@
   },
   "price or amount": {
    "gym": ["gym habis berapa", "gym berapa"]
+  },
+  "bought": {
+   "medicine": ["Obat", "kapan saya beli obat"],
+   "shoes": ["Sepatu lari", "kapan saya beli sepatu lari"]
   },
   "given": {
    "medicine": ["Obat", "kapan obat habis", "obat sudah habis", "berapa kali obat habis"]
@@ -282,8 +318,8 @@
    "gym": ["النادي", "كم دفعت للنادي", "كم صرفت على النادي", "كم كلفني النادي", "كم كانت مصاريف النادي", "كم كانت تكلفة النادي"],
    "water": ["ماء", "كم دفعت ثمن الماء", "كم صرفت على الماء", "كم كان مصروف الماء", "كم كانت تكلفة الماء"],
    "coffee": ["قهوة", "كم صرفت على القهوة", "كم دفعت ثمن القهوة"],
-   "medicine": ["دواء", "كم دفعت ثمن الدواء", "متى اشتريت الدواء"],
-   "shoes": ["حذاء الجري", "كم دفعت ثمن حذاء الجري", "متى اشتريت حذاء الجري"],
+   "medicine": ["دواء", "كم دفعت ثمن الدواء"],
+   "shoes": ["حذاء الجري", "كم دفعت ثمن حذاء الجري"],
    "food": ["طعام", "كم صرفت على الطعام", "كم أنفقت من المال على الطعام"],
    "time": ["كم ساعة تمرنت"]
   },
@@ -295,6 +331,10 @@
   },
   "price or amount": {
    "gym": ["كم كان النادي"]
+  },
+  "bought": {
+   "medicine": ["دواء", "متى اشتريت الدواء"],
+   "shoes": ["حذاء الجري", "متى اشتريت حذاء الجري"]
   },
   "given": {
    "medicine": ["دواء", "متى صرفت الدواء", "هل صرفت الدواء", "كم مرة صرفت الدواء", "كم دواء صرفت"]
@@ -311,8 +351,8 @@
    "gym": ["जिम", "जिम पर कितना खर्च किया", "जिम के लिए कितना भुगतान किया", "जिम में कितने पैसे दिए", "जिम का खर्च कितना है"],
    "water": ["पानी", "पानी पर कितना खर्च किया", "पानी के लिए कितने पैसे दिए"],
    "coffee": ["कॉफी", "कॉफी पर कितना खर्च किया", "कॉफी के लिए कितने पैसे दिए"],
-   "medicine": ["दवा", "दवा पर कितना खर्च किया", "दवा कब खरीदी"],
-   "shoes": ["दौड़ने के जूते", "दौड़ने के जूते कब खरीदे", "दौड़ने के जूते पर कितना खर्च किया"],
+   "medicine": ["दवा", "दवा पर कितना खर्च किया"],
+   "shoes": ["दौड़ने के जूते", "दौड़ने के जूते पर कितना खर्च किया"],
    "food": ["खाना", "खाना पर कितना खर्च किया", "खाना के लिए कितने पैसे दिए"],
    "time": ["जिम में कितने घंटे कसरत की"]
   },
@@ -324,6 +364,10 @@
   },
   "price or amount": {
    "gym": ["जिम कितना था"]
+  },
+  "bought": {
+   "medicine": ["दवा", "दवा कब खरीदी"],
+   "shoes": ["दौड़ने के जूते", "दौड़ने के जूते कब खरीदे"]
   },
   "given": {
    "medicine": ["दवा", "दवा कब खर्च की", "कब दवा खर्च हुई", "दवा कितनी बार खर्च की", "दवा कहाँ खर्च की", "दवा खर्च की"]
@@ -340,8 +384,8 @@
    "gym": ["헬스장", "헬스장에 얼마 냈어", "헬스장에 돈을 얼마나 썼어", "헬스장 비용 얼마였지", "헬스장에 얼마나 냈어", "헬스장에 얼마나 썼어", "헬스장 지출 얼마나"],
    "water": ["물", "물에 얼마 썼어", "물을 얼마에 샀어", "물에 얼마나 냈어"],
    "coffee": ["커피", "커피에 얼마 썼어", "커피에 얼마 냈어"],
-   "medicine": ["감기약", "감기약에 얼마 썼어", "감기약을 언제 샀어"],
-   "shoes": ["운동화", "운동화에 얼마 썼어", "운동화 언제 샀지"],
+   "medicine": ["감기약", "감기약에 얼마 썼어"],
+   "shoes": ["운동화", "운동화에 얼마 썼어"],
    "food": ["식비", "식비에 얼마 썼어", "식비로 얼마 냈어"],
    "time": ["운동에 시간을 얼마나 썼어"]
   },
@@ -353,6 +397,10 @@
   },
   "price or amount": {
    "gym": ["헬스장 얼마"]
+  },
+  "bought": {
+   "medicine": ["감기약", "감기약을 언제 샀어"],
+   "shoes": ["운동화", "운동화 언제 샀지"]
   },
   "given": {
    "ointment": ["연고", "연고 어디에 썼어", "연고를 어디에 썼지"],
@@ -373,8 +421,8 @@
    "gym": ["ジム", "ジムにいくら払った", "ジムにいくら使った", "ジムの料金はいくら", "ジムにお金をいくら使った"],
    "water": ["水", "水にいくら払った", "水をいくらで買った", "水にお金をいくら使った"],
    "coffee": ["コーヒー", "コーヒーにいくら使った", "コーヒーをいくらで買った"],
-   "medicine": ["薬", "薬にいくら払った", "薬はいつ買った"],
-   "shoes": ["運動靴", "運動靴にいくら払った", "運動靴はいつ買った"],
+   "medicine": ["薬", "薬にいくら払った"],
+   "shoes": ["運動靴", "運動靴にいくら払った"],
    "food": ["食料品", "食料品にいくら使った", "食料品にいくら払った"],
    "time": ["何時間運動した"]
   },
@@ -387,6 +435,10 @@
   "price or amount": {
    "gym": ["ジムはいくら"],
    "coffee": ["コーヒーはいくら"]
+  },
+  "bought": {
+   "medicine": ["薬", "薬はいつ買った"],
+   "shoes": ["運動靴", "運動靴はいつ買った"]
   },
   "given": {
    "eye drops": ["目薬", "目薬をいつ目に使ったか", "目薬を目に使った", "目薬は何回目に使った", "目薬はどこに使った", "目薬は何に使った"]
@@ -401,10 +453,10 @@
   "none": ["我工作了几个小时", "我买了几杯牛奶", "我什么时候坐的火车", "水费交了没有", "运动鞋什么时候买的", "我读了多少页"],
   "paid": {
    "gym": ["健身房", "健身房花了多少钱", "健身房付了多少钱", "健身房花了多少", "健身房花费多少", "健身房支出多少"],
-   "water": ["水", "买水花了多少钱", "水什么时候买的", "水的支出多少", "水的花费是多少"],
+   "water": ["水", "买水花了多少钱", "水的支出多少", "水的花费是多少"],
    "coffee": ["咖啡", "咖啡花了多少钱", "买咖啡花了多少"],
-   "medicine": ["药", "买药花了多少钱", "药是什么时候买的"],
-   "shoes": ["运动鞋", "运动鞋花了多少钱", "运动鞋什么时候买的"],
+   "medicine": ["药", "买药花了多少钱"],
+   "shoes": ["运动鞋", "运动鞋花了多少钱"],
    "food": ["食品", "食品花了多少钱", "买食品花了多少"],
    "time": ["我花了多少时间健身", "我健身花了几个小时"]
   },
@@ -416,6 +468,11 @@
   },
   "price or amount": {
    "gym": ["健身房多少"]
+  },
+  "bought": {
+   "water": ["水", "水什么时候买的"],
+   "medicine": ["药", "药是什么时候买的"],
+   "shoes": ["运动鞋", "运动鞋什么时候买的"]
   },
   "given": {
    "eyes": ["眼睛", "眼睛什么时候花了", "眼睛花了"]

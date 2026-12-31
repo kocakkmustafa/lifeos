@@ -47,7 +47,9 @@ class SearchLanguage {
        weight = _words(weight),
        training = _words(training),
        spent = _words(asked.spent),
-       _paid = _words('${asked.pay} ${asked.price}'),
+       _pay = _words(asked.pay),
+       _buy = _words(asked.buy),
+       _price = _words(asked.price),
        _expense = _words(asked.expense),
        _spend = _words(asked.spend),
        _cost = _words(asked.cost),
@@ -132,7 +134,9 @@ class SearchLanguage {
 
   /// The words and patterns of money ([kMoneyWords]).
   final MoneyWords asked;
-  final Set<String> _paid;
+  final Set<String> _pay;
+  final Set<String> _buy;
+  final Set<String> _price;
   final Set<String> _expense;
   final Set<String> _spend;
   final Set<String> _cost;
@@ -142,13 +146,18 @@ class SearchLanguage {
   /// The words that only say that it is asked about money. A bill or a
   /// subscription is a part of the name and not among them.
   late final Set<String> moneyWords = {
-    ..._paid,
+    ..._pay,
+    ..._buy,
+    ..._price,
     ..._expense,
     ..._spend,
     ..._cost,
     ..._unclear,
     if (!unspaced) ...money,
   };
+
+  /// The words for a bill or a subscription.
+  Set<String> get bills => _named;
 
   /// A quiet word that is another word once folded: Turkish "şu" (that) and
   /// "su" (water). Quiet only where it is typed with its own letters.
@@ -212,25 +221,43 @@ class SearchLanguage {
   }
 
   /// Whether [plain], a question folded and [joined], asks about money
-  /// (search_money.dart). [find] looks for a pattern standing alone.
+  /// (search_money.dart). [find] looks for a pattern standing alone; [sum]
+  /// says whether a sum is asked, and not how much of a thing.
   MoneyAsked moneyIn(
     String plain,
     List<String> words,
     RegExpMatch? Function(String pattern) find,
+    bool Function() sum,
   ) {
     bool said(Set<String> list) => unspaced
         ? list.any(plain.contains)
         : words.any((word) => _among(list, word));
     if (find(asked.notPaid) != null) return MoneyAsked.maybe;
-    if (said(_paid) || said(_named) || (!unspaced && said(money))) {
+    // "The price of the medicine" asks for a sum, "when" or "where" does not.
+    MoneyAsked named() =>
+        find(asked.notSum) != null && find(asked.howMuchSpent) == null
+        ? MoneyAsked.paid
+        : MoneyAsked.yes;
+    if (said(_price)) return named();
+    final pay = said(_pay) || said(_named) || !unspaced && said(money);
+    if (pay && sum() || said(_buy) && find(asked.forHowMuch) != null) {
       return MoneyAsked.yes;
     }
+    if (pay || said(_buy)) {
+      return said(_spend) && sum() ? MoneyAsked.howMuchSpent : MoneyAsked.paid;
+    }
     if (find(asked.energy) != null) return MoneyAsked.other;
-    if (said(_expense)) return MoneyAsked.yes;
+    if (said(_expense)) return named();
     if (find(asked.span) != null) return MoneyAsked.other;
     if (find(asked.phrase) != null) return MoneyAsked.yes;
     // "It cost me my sleep".
-    if (said(_cost)) return said(sleep) ? MoneyAsked.maybe : MoneyAsked.yes;
+    if (said(_cost)) {
+      if (said(sleep)) return MoneyAsked.maybe;
+      // Beside "gekostet" the thing may have been tasted.
+      return find(asked.howMuchSpent) == null
+          ? MoneyAsked.paid
+          : MoneyAsked.yes;
+    }
     if (said(_spend)) {
       return find(asked.howMuchSpent) == null
           ? MoneyAsked.spent
@@ -653,7 +680,7 @@ class SearchLanguage {
     'ar': SearchLanguage._(
       asked: kMoneyWords['ar']!,
       quiet:
-          'قديش أديش اللي الآن حاليا شاهدت شاهدنا شاهدته رأيت '
+          'بكم قديش أديش اللي الآن حاليا شاهدت شاهدنا شاهدته رأيت '
           'ما ماذا من متى أين كيف كم لماذا هل أي أية إلى على في عن مع قبل بعد '
           'منذ حتى و أو ثم أن إن التي الذي هذا هذه ذلك تلك أنا لي لدي عندي كان '
           'كانت كنت يكون تم قد لقد آخر أخر الأخيرة الأخير مرة مرات يوم تاريخ '
