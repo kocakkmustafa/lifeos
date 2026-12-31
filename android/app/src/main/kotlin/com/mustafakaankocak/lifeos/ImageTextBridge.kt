@@ -12,27 +12,31 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
-import com.google.mlkit.vision.text.Text
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executors
 
 /**
- * L2-065: `lifeos.image.text`, the same channel as on the iPhone. This side
+ * L2-065: the text of a photo, on the same channels as on the iPhone. This side
  * only opens the photo ([ImageTextPhoto]) and hands its pixels to
  * [ImageTextService], which reads them in a process without network; the library
  * is never called here. Deleting the photo stays with Dart.
  */
-class ImageTextBridge(private val context: Context, messenger: BinaryMessenger) {
-    private val channel = MethodChannel(messenger, "lifeos.image.text")
+class ImageTextBridge private constructor(
+    private val context: Context,
+    messenger: BinaryMessenger,
+    channelName: String,
+    private val readMethod: String,
+) {
+    private val channel = MethodChannel(messenger, channelName)
     private val open = mutableSetOf<Reading>()
     private val opener = Executors.newSingleThreadExecutor()
 
     init {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
-                "readText" -> read(call, result)
+                readMethod -> read(call, result)
                 "cancel" -> {
                     stopAll()
                     result.success(null)
@@ -153,32 +157,16 @@ class ImageTextBridge(private val context: Context, messenger: BinaryMessenger) 
         }
     }
 
-    private companion object {
-        const val LONGEST_WAIT_MS = 30_000L
-    }
-}
+    companion object {
+        // A full page of small letters takes a slow phone many seconds.
+        private const val LONGEST_WAIT_MS = 60_000L
 
-/**
- * The library may give the columns of one line as blocks of their own ("TOTAL"
- * on the left, "245.90" on the right). Lines at the same height become one
- * row, top to bottom, left to right.
- */
-internal fun textRows(lines: List<Text.Line>): List<String> {
-    val boxed = lines.filter { it.boundingBox != null }
-        .sortedWith(compareBy({ it.boundingBox!!.centerY() }, { it.boundingBox!!.left }))
-    val rows = mutableListOf<MutableList<Text.Line>>()
-    for (line in boxed) {
-        val box = line.boundingBox!!
-        val row = rows.lastOrNull()
-        val anchor = row?.first()?.boundingBox
-        if (row != null && anchor != null &&
-            kotlin.math.abs(anchor.centerY() - box.centerY()) < minOf(anchor.height(), box.height()) / 2
-        ) {
-            row.add(line)
-        } else {
-            rows.add(mutableListOf(line))
-        }
+        /** A picked photo, or the marked part of it. */
+        fun photo(context: Context, messenger: BinaryMessenger) =
+            ImageTextBridge(context, messenger, "lifeos.image.text", "readText")
+
+        /** FK6: the photo of a receipt. */
+        fun receipt(context: Context, messenger: BinaryMessenger) =
+            ImageTextBridge(context, messenger, "lifeos.receipt.ocr", "readLines")
     }
-    return rows.map { row -> row.sortedBy { it.boundingBox!!.left }.joinToString(" ") { it.text } } +
-        lines.filter { it.boundingBox == null }.map { it.text }
 }
