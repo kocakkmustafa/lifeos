@@ -75,16 +75,27 @@ final class SyncPullSnapshot {
       !fromPlain.contains(record.id) &&
       (place?.has(record) ?? false);
 
+  /// Reads all ids of the server; null: this pull reads no encrypted records.
+  Future<Set<String>> Function()? readIds;
+
   /// Whether the plain version of [at] says nothing new: this device has it, or
   /// the encrypted record is there and left neither a row nor a deletion here.
-  /// Then it cannot be read yet, and the older version would be shown instead.
+  /// Then it cannot be read or applied yet, and the older version would be
+  /// shown instead, or a deleted record would come back. Such a record need not
+  /// have arrived in this pull (it arrived before an interruption, or in an
+  /// earlier run), so that is asked of all ids.
   /// A plain edit after a deletion is weighed against that deletion (L2-133).
-  bool plainIsKnown(String kind, String id, int at) =>
-      SyncConflicts.hasVersion(kind, id, at) ||
-      (remoteEncryptedIds.contains(id) &&
-          HiveService.readTombstone(id) == null &&
-          (kind == 'tracker'
-                  ? HiveService.readTracker(id)
-                  : HiveService.readEntry(id)) ==
-              null);
+  Future<bool> plainIsKnown(String kind, String id, int at) async {
+    if (SyncConflicts.hasVersion(kind, id, at)) return true;
+    final here = kind == 'tracker'
+        ? HiveService.readTracker(id)
+        : HiveService.readEntry(id);
+    if (here != null || HiveService.readTombstone(id) != null) return false;
+    final read = readIds;
+    if (!hasAllIds && read != null && !remoteEncryptedIds.contains(id)) {
+      remoteEncryptedIds.addAll(await read());
+      hasAllIds = true;
+    }
+    return remoteEncryptedIds.contains(id);
+  }
 }
