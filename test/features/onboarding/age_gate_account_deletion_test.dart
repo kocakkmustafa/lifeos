@@ -317,12 +317,14 @@ void main() {
       final l10n = await pumpGuest(t, service);
       expect(find.byKey(const Key('ageGateDeleteAccount')), findsNothing);
       expect(find.byKey(const Key('ageGateEraseGuestData')), findsOneWidget);
+      // The third one signs in first (test/app/age_lock_sign_in_test.dart).
+      expect(find.byKey(const Key('ageGateSignInToDelete')), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(const Key('ageGateLocked')),
           matching: find.byType(InkWell),
         ),
-        findsNWidgets(2),
+        findsNWidgets(3),
       );
       final dialog = await openErase(t);
       expect(find.text(l10n.guestEraseDialogIntro), findsOneWidget);
@@ -352,6 +354,7 @@ void main() {
       expect(find.byKey(const Key('ageGateExport')), findsOneWidget);
       expect(find.byKey(const Key('ageGateEraseGuestData')), findsNothing);
       expect(find.byKey(const Key('ageGateDeleteAccount')), findsNothing);
+      expect(find.byKey(const Key('ageGateSignInToDelete')), findsNothing);
     });
 
     testWidgets('erases only after the typed word, once', (t) async {
