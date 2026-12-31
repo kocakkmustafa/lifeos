@@ -16,7 +16,7 @@ import 'package:lifeos/shared/design/life_strings_health.dart';
 class NutritionTargetRow extends ConsumerWidget {
   const NutritionTargetRow({super.key});
 
-  static Future<void> _open(BuildContext context, WidgetRef ref) async {
+  static Future<void> _edit(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final now = ref.read(nutritionTargetsProvider);
@@ -52,7 +52,7 @@ class NutritionTargetRow extends ConsumerWidget {
               ? l10n.lifeTextTrkNoTarget
               : '${lifeGrouped(t.kcal!)} kcal',
           divider: false,
-          onTap: () => _open(context, ref),
+          onTap: () => _edit(context, ref),
         ),
       ],
     );
