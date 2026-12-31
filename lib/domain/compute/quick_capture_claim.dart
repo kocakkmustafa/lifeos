@@ -8,6 +8,8 @@ library;
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
+import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
+    show readSpelledNumbers;
 
 part 'quick_capture_payer.dart';
 
@@ -196,13 +198,21 @@ String _foldFor(String raw, String? languageCode) {
   return _foreign(languageCode) ? f.replaceAll(_foreignWords, ' ') : f;
 }
 
+/// The words as the question of who paid reads them: a sum in words ("six
+/// hundred dollars") is one amount, the same as in digits.
+({String f, String raw}) _forPayer(String raw, String? languageCode) {
+  final read = readSpelledNumbers(raw).text;
+  return (f: _foldFor(read, languageCode), raw: read);
+}
+
 /// Kayıt mı, plan / olumsuz / başkasınınki mi?
 CaptureClaim captureClaimOf(String raw, {String? languageCode}) {
   final f = _foldFor(raw, languageCode);
+  final who = _forPayer(raw, languageCode);
   if (_question.hasMatch(f) ||
       // "they already paid my invoice": the money is one's own.
       (_otherEn.hasMatch(f) &&
-          (_paidMineMeaning(f, raw) != MoneyMeaning.income ||
+          (_paidMineMeaning(who.f, who.raw) != MoneyMeaning.income ||
               _notToMe.hasMatch(f))) ||
       _othersKin.hasMatch(f) ||
       _otherTr.hasMatch(f)) {
@@ -221,8 +231,10 @@ CaptureClaim captureClaimOf(String raw, {String? languageCode}) {
   // kullanıcının.
   final others =
       _othersVerb.hasMatch(f) &&
-      !_moneyToMe(f, raw) &&
-      _payerMeaningTr(f) != MoneyMeaning.income;
+      !(_wordsGive(who.f)
+          ? _moneyToMe(who.f, who.raw) ||
+                _payerMeaningTr(who.f) == MoneyMeaning.income
+          : _opensSure(who.f, MoneyMeaning.income));
   return others || (!foreign && _someoneElseDid(f))
       ? CaptureClaim.ask
       : CaptureClaim.made;
@@ -538,8 +550,10 @@ enum MoneyMeaning { out, income, ask, none }
 }
 
 /// The words leave it open who paid whom: "my client called, deposited".
-bool capturePayerOpen(String raw, {String? languageCode}) =>
-    _direction(_foldFor(raw, languageCode), raw, incomeWord: false).open;
+bool capturePayerOpen(String raw, {String? languageCode}) {
+  final who = _forPayer(raw, languageCode);
+  return _direction(who.f, who.raw, incomeWord: false).open;
+}
 
 // "finally paid my invoice": without "I", "and" or the like right before it.
 final _paidMineAlone = _re(
@@ -551,8 +565,8 @@ final _paidMineAlone = _re(
 /// of period makes no subscription, whoever paid in the end.
 /// "the fine got paid weekly", "yesterday paid my fee, 60 dollars monthly".
 bool captureIsNoSubscription(String raw, {String? languageCode}) {
-  final f = _foldFor(raw, languageCode);
-  final (:earned, :open) = _direction(f, raw, incomeWord: false);
+  final (:f, raw: read) = _forPayer(raw, languageCode);
+  final (:earned, :open) = _direction(f, read, incomeWord: false);
   return earned ||
       open ||
       _gotPaid.hasMatch(f) ||
@@ -570,10 +584,10 @@ MoneyMeaning captureMoneyMeaning(
   required bool incomeWord,
   String? languageCode,
 }) {
-  final f = _foldFor(raw, languageCode);
+  final (:f, raw: read) = _forPayer(raw, languageCode);
   if (_signedMoney.hasMatch(f)) return MoneyMeaning.ask;
   if (_onlySeen.hasMatch(f) && !_paidVerb.hasMatch(f)) return MoneyMeaning.ask;
-  final (:earned, :open) = _direction(f, raw, incomeWord: incomeWord);
+  final (:earned, :open) = _direction(f, read, incomeWord: incomeWord);
   if (open) return MoneyMeaning.ask;
   MoneyMeaning meaning({required bool earned}) => _meaningOf(
     f,
@@ -587,19 +601,16 @@ MoneyMeaning captureMoneyMeaning(
       : told;
 }
 
-/// The words alone, without who acts, say the opposite just as surely: only a
-/// sentence that opens with one of a few shapes settles it, else asked.
+/// The words alone, without who acts, are not as sure or say the opposite:
+/// only a sentence that opens with one of a few shapes settles it, else asked.
 bool _turned(
   String f,
   MoneyMeaning told,
   MoneyMeaning Function({required bool earned}) meaning,
 ) {
+  if (told != MoneyMeaning.income && told != MoneyMeaning.out) return false;
   final words = _saysNothing(f) ? null : meaning(earned: _wordsEarn(f));
-  return (told == MoneyMeaning.income &&
-          (words == MoneyMeaning.out ||
-              // "they already paid": the words leave it to another person.
-              (words != MoneyMeaning.income && _paidMine.hasMatch(f)))) ||
-      (told == MoneyMeaning.out && words == MoneyMeaning.income);
+  return words != told;
 }
 
 /// Is [clause] sure only because of who acts in it? Then it holds alone: with
@@ -615,19 +626,10 @@ bool capturePayerUnsure(String clause, {required bool beside}) {
 }
 
 bool _payerUnsure(String clause, {required bool beside}) {
-  final f = _foldFor(clause, null);
-  if (_buyerTr.hasMatch(f)) {
-    // "alıcı para gönderdi 600 lira ve market".
-    final and = f.indexOf(' ve ');
-    final head = and < 0 ? f : f.substring(0, and);
-    if ((beside || and >= 0) &&
-        _amountAt.hasMatch(head) &&
-        _payerMeaningTr(head) == MoneyMeaning.income) {
-      return true;
-    }
-  }
+  final (:f, :raw) = _forPayer(clause, null);
+  if (_buyerPaid(f, beside: beside)) return true;
   return [false, true].any((incomeWord) {
-    final (:earned, :open) = _direction(f, clause, incomeWord: incomeWord);
+    final (:earned, :open) = _direction(f, raw, incomeWord: incomeWord);
     if (open) return false;
     MoneyMeaning meaning({required bool earned}) =>
         _meaningOf(f, earned: earned, incomeWord: incomeWord);

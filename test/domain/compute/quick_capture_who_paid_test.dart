@@ -1555,6 +1555,99 @@ void main() {
       }
     });
 
+    test('a sum in words is read as the same sum in digits', () {
+      for (final (lang, digits, words, texts) in [
+        (
+          'en',
+          '600 dollars',
+          'six hundred dollars',
+          [
+            'the rent was paid #',
+            'the rent was paid #, by my tenant',
+            'the rent was paid #, to me',
+            'the rent was paid #. my tenant did it',
+            'my tenant called, the rent was paid #',
+            'the rent got paid #, finally my tenant did it',
+            'coffee 5 dollars, I finally paid my fee #',
+            'I finally paid my fee #',
+            'me and Tom paid our fee #, by my tenant',
+            'our fees were paid #, to the plumber',
+            'our fees were paid to the plumber #',
+            'the studio already paid our fee #',
+            'the studio already paid our fee, dinner was #',
+            'saw my tenant and sent the rent #',
+            'my client sent #',
+          ],
+        ),
+        (
+          'tr',
+          '600 lira',
+          'altı yüz lira',
+          [
+            'müşteri # gönderdi',
+            'kiracı # yatırdı',
+            'şirket # yatırdı',
+            'patron # prim verdi',
+            'müşteri # kargo gönderdi',
+            'alıcı # kapora gönderdi',
+            'alıcı # gönderdi ama hesabıma geçmedi',
+            'alıcı kirayı yatırdı. kira #',
+            'müşteri para gönderdi, market #',
+            'bugün alıcı #lık hasar verdi',
+          ],
+        ),
+      ]) {
+        for (final text in texts) {
+          for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+            expect(
+              read(text.replaceAll('#', words), lang).records,
+              read(text.replaceAll('#', digits), lang).records,
+              reason: text,
+            );
+          }
+        }
+      }
+      for (final text in [
+        'müşteri altı yüz lira gönderdi',
+        'kiracı beş bin lira yatırdı',
+        'şirket altı yüz lira yatırdı',
+      ]) {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(
+            read(text, 'tr').records.single,
+            startsWith('income'),
+            reason: text,
+          );
+        }
+      }
+      neverSpent('the rent was paid six hundred dollars, by my tenant');
+      // The bill reader asks here, with the sum in words.
+      neverSpent('our invoices were paid six hundred dollars');
+      neverSpent('my tenant called, the rent was paid six hundred dollars');
+    });
+
+    // Where the words alone are asked, who acts makes nothing sure.
+    test('Turkish: a thing worth the sum is no money that came in', () {
+      for (final text in [
+        'bugün alıcı 600 liralık hasar verdi',
+        'bugün alıcı 600 liralık kazak verdi',
+        for (final who in ['müşteri', 'kiracı', 'patron'])
+          'bugün $who 600 liralık sipariş verdi',
+        for (final who in ['müşteri', 'kiracı', 'patron', 'alıcı'])
+          '$who 600 lira kargo gönderdi',
+        'alıcı 600 liralık bozuk telefon gönderdi',
+        'alıcı 600 lira beni taksiyle gönderdi',
+        'alıcı 600 lira ürünü gönderdi',
+        'alıcı çiçek 600 lira gönderdi',
+        'banka söyledi alıcı 600 lira gönderdi',
+        'alıcı 600 lira gönderdi ama hesabıma geçmedi',
+      ]) {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(read(text, 'tr').records, isEmpty, reason: text);
+        }
+      }
+    });
+
     test('nothing but a sign stands before the amount', () {
       for (final text in [
         'received (600 dollars)',

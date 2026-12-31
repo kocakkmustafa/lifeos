@@ -819,7 +819,9 @@ bool _opensSure(String f, MoneyMeaning told) {
   final s = _signsEnd(f).trim();
   if (told == MoneyMeaning.income) {
     final opens = _opensPayer.firstMatch(s);
-    return opens != null && _sumEnds.hasMatch(s.substring(opens.end));
+    return opens != null
+        ? _sumEnds.hasMatch(s.substring(opens.end))
+        : _buyerTr.hasMatch(f) && _payerMeaningTr(f) == MoneyMeaning.income;
   }
   if (_soldMeEnds.hasMatch(s)) return true;
   final acts = [
@@ -936,6 +938,24 @@ final _billTr = _re(r'(?:fatura|hesap|ceza|masraf|gider|vergi)\p{L}*');
 
 final _buyerTr = _re(r'alici\p{L}*');
 final _andTr = _re('ve');
+final _worthTr = RegExp(
+  r"\d\s?(?:bin |milyon )?(?:tl|lira|dolar|euro|avro|sterlin)'?l[iu]k(?!\p{L})",
+  unicode: true,
+);
+
+/// "alıcı para gönderdi 600 lira ve market": the payment is followed by more,
+/// or another clause stands [beside] it.
+bool _buyerPaid(String f, {required bool beside}) {
+  final who = _payerTr.firstMatch(f);
+  if (who == null || !_buyerTr.hasMatch(who[0]!)) return false;
+  final act = _givesTr.allMatches(f, who.end).first;
+  final sum = _amountAt.hasMatch(f.substring(who.end, act.start))
+      ? null
+      : _sums.allMatches(f, act.end).firstOrNull;
+  final end = sum?.end ?? act.end;
+  return _payerMeaningTr(f.substring(0, end)) == MoneyMeaning.income &&
+      (beside || _payerMeaningTr(f) != MoneyMeaning.income);
+}
 
 /// Does a clause with a word of its own begin inside [s]?
 bool _nextClause(String s) =>
@@ -961,6 +981,8 @@ MoneyMeaning? _payerMeaningTr(String f) {
       )) {
     return MoneyMeaning.ask;
   }
+  // "600 liralık hasar": a thing worth that sum.
+  if (_worthTr.hasMatch(f)) return MoneyMeaning.ask;
   // The last word that says something is the object.
   final money =
       sumBefore ||
@@ -974,7 +996,9 @@ MoneyMeaning? _payerMeaningTr(String f) {
     // Also the one who receives: the sum right behind the verb, then nothing.
     final sum = sumBefore ? null : _sums.allMatches(f, act.end).firstOrNull;
     final tail = f.substring(sum?.end ?? act.end);
-    if (!_onlyWords(after, _smallWordsTr) ||
+    if (!_onlyWords(f.substring(0, who.start), _smallWordsTr) ||
+        !_onlyWords(between, _moneyWordsTr) ||
+        !_onlyWords(after, _smallWordsTr) ||
         _nextClause(tail) ||
         _andTr.hasMatch('$after $tail') ||
         !_onlyWords(tail, _smallWordsTr)) {
