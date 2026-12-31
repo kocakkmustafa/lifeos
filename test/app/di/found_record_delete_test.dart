@@ -89,6 +89,8 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/search/records/search_hit_place.dart';
 
+import 'package:lifeos/app/di/search_language_provider.dart';
+import 'package:lifeos/core/search/record_search.dart';
 import 'story_binding_harness.dart';
 
 const _all = SearchSensitive.all;
@@ -109,6 +111,8 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(h.db),
         brainStoreProvider.overrideWithValue(BrainStore.bound!),
+        // The words the screens show, in Turkish.
+        searchLanguageProvider.overrideWithValue('tr'),
         if (eraser != null)
           captureRecordEraserProvider.overrideWithValue(eraser),
       ],
@@ -1066,6 +1070,39 @@ void main() {
         );
         expect(await captures(), ['300 ml su içtim']);
       });
+
+      for (final (told, other, word, value) in [
+        ('250 ml su içtim', '7 saat uyudum', 'su', 250.0),
+        ('7 saat uyudum', '250 ml su içtim', 'uyku', 420.0),
+      ]) {
+        test('a told entry of an older form is found by "$word" and, deleted, '
+            'keeps none of its words', () async {
+          Future<List<SearchHit>> ask() => searchRecords(
+            index(),
+            raw: word,
+            now: DateTime(2026, 11, 9),
+            owner: owner(),
+            enabledMask: _all,
+            language: 'tr',
+          );
+          await tell(told);
+          await tell(other);
+          final box = Hive.box<Map>(HealthEntryStore.boxName);
+          final entry = container
+              .read(healthEntriesProvider(day))
+              .singleWhere((e) => e.value == value);
+          final key = HealthEntryStore.key(scope(), entry.id);
+          await box.put(key, {...box.get(key)!}..remove('module'));
+          final hit = (await ask()).single;
+          expect(hit.ref, 'health:${entry.id}');
+          expect(
+            await deletes().delete(await open(hit.ref), owner: owner()),
+            FoundDeleteResult.deleted,
+          );
+          expect(await captures(), [other]);
+          expect(await ask(), isEmpty);
+        });
+      }
 
       test('a run of a program', () async {
         await h.db
