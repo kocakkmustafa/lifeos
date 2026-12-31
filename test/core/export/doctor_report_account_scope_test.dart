@@ -22,14 +22,19 @@ import 'package:lifeos/core/storage/hive_service.dart';
 String _daysAgo(int n) =>
     DateTime.now().subtract(Duration(days: n)).toIso8601String().split('T')[0];
 
-/// PDF'teki bütün akışları (sıkıştırılmışsa açarak) tek metne döker.
+/// PDF'teki yazılar: yalnız dizgi sabitleri `( … )`, çizim koordinatları (ör.
+/// `53.3`) aramayı bozmasın. Akışlar açılarak, aralarındaki nesneler olduğu
+/// gibi okunur; her parça ayrı aranır. Sıkıştırılmış baytlar yazı değildir:
+/// içlerindeki bir `(`, rastgele belge kimliğine kadar uzanan sahte bir dizgi
+/// açabilir.
 String _pdfText(Uint8List bytes) {
   final raw = latin1.decode(bytes);
-  final out = StringBuffer(raw);
+  final parts = <String>[];
   var from = 0;
   while (true) {
     final s = raw.indexOf('stream', from);
     if (s < 0) break;
+    parts.add(raw.substring(from, s));
     var start = s + 'stream'.length;
     if (raw.startsWith('\r\n', start)) {
       start += 2;
@@ -37,24 +42,25 @@ String _pdfText(Uint8List bytes) {
       start += 1;
     }
     final e = raw.indexOf('endstream', start);
-    if (e < 0) break;
+    if (e < 0) fail('Kapanmayan PDF akışı');
     try {
-      out.write(
+      parts.add(
         latin1.decode(
           const ZLibDecoder().decodeBytes(bytes.sublist(start, e)),
           allowInvalid: true,
         ),
       );
     } catch (_) {
-      // Sıkıştırılmamış akış: ham metin zaten `out` içinde.
+      parts.add(raw.substring(start, e)); // sıkıştırılmamış akış
     }
     from = e + 'endstream'.length;
   }
-  // Yalnız PDF dizgi sabitleri `( … )`: çizim koordinatları (ör. `53.3`)
-  // aramayı bozmasın.
-  return RegExp(
-    r'\(((?:\\.|[^\\)])*)\)',
-  ).allMatches(out.toString()).map((m) => m.group(1)).join('\n');
+  parts.add(raw.substring(from));
+  final literal = RegExp(r'\(((?:\\.|[^\\)])*)\)');
+  return parts
+      .expand((part) => literal.allMatches(part))
+      .map((m) => m.group(1))
+      .join('\n');
 }
 
 void main() {
