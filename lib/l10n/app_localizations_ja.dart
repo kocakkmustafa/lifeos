@@ -11150,6 +11150,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchNoResultsMessage => '別の言葉で検索してください。';
 
   @override
+  String get searchAreasOffNote => 'オフになっているメモリーのカテゴリの記録は検索されません。';
+
+  @override
+  String get searchAreasOffOpen => 'メモリーの設定を開く';
+
+  @override
   String searchShowingLatest(int count) {
     return '最新$count件を表示中（条件を絞ると、ほかの結果も確認できます）';
   }

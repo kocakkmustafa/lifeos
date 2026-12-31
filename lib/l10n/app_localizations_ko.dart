@@ -11175,6 +11175,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchNoResultsMessage => '다른 검색어로 시도하세요.';
 
   @override
+  String get searchAreasOffNote => '꺼져 있는 기억 카테고리의 기록은 검색되지 않아요.';
+
+  @override
+  String get searchAreasOffOpen => '기억 설정 열기';
+
+  @override
   String searchShowingLatest(int count) {
     return '최근 $count개 표시 중(더 보려면 검색을 좁히세요)';
   }

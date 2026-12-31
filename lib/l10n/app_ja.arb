@@ -4741,6 +4741,8 @@
   "searchCategoriesHint": "タイトルでカテゴリを検索します。",
   "searchNoResultsTitle": "結果がありません",
   "searchNoResultsMessage": "別の言葉で検索してください。",
+  "searchAreasOffNote": "オフになっているメモリーのカテゴリの記録は検索されません。",
+  "searchAreasOffOpen": "メモリーの設定を開く",
   "searchShowingLatest": "最新{count}件を表示中（条件を絞ると、ほかの結果も確認できます）",
   "@searchShowingLatest": {
     "placeholders": {

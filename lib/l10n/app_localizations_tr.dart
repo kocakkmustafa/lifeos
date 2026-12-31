@@ -11412,6 +11412,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchNoResultsMessage => 'Başka bir arama dene.';
 
   @override
+  String get searchAreasOffNote =>
+      'Kapalı hafıza kategorilerindeki kayıtlar aranmaz.';
+
+  @override
+  String get searchAreasOffOpen => 'Hafıza ayarlarını aç';
+
+  @override
   String searchShowingLatest(int count) {
     return 'En son $count gösteriliyor (daha fazlası için aramayı daralt)';
   }

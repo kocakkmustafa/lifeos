@@ -4741,6 +4741,8 @@
   "searchCategoriesHint": "ابحث في الفئات بحسب العنوان.",
   "searchNoResultsTitle": "لا توجد نتائج",
   "searchNoResultsMessage": "جرّب بحثًا آخر.",
+  "searchAreasOffNote": "لا يشمل البحث السجلات في فئات الذاكرة المتوقفة.",
+  "searchAreasOffOpen": "فتح إعدادات الذاكرة",
   "searchShowingLatest": "عرض آخر {count} (حدّد البحث أكثر لرؤية المزيد)",
   "@searchShowingLatest": {
     "placeholders": {

@@ -4656,6 +4656,8 @@
   "searchCategoriesHint": "Kategorileri başlığa göre ara.",
   "searchNoResultsTitle": "Sonuç yok",
   "searchNoResultsMessage": "Başka bir arama dene.",
+  "searchAreasOffNote": "Kapalı hafıza kategorilerindeki kayıtlar aranmaz.",
+  "searchAreasOffOpen": "Hafıza ayarlarını aç",
   "searchShowingLatest": "En son {count} gösteriliyor (daha fazlası için aramayı daralt)",
   "@searchShowingLatest": {
     "placeholders": {

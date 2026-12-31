@@ -4741,6 +4741,8 @@
   "searchCategoriesHint": "Cerca categorie per titolo.",
   "searchNoResultsTitle": "Nessun risultato",
   "searchNoResultsMessage": "Prova un'altra ricerca.",
+  "searchAreasOffNote": "Le registrazioni delle categorie di memoria disattivate non vengono cercate.",
+  "searchAreasOffOpen": "Apri le impostazioni della memoria",
   "searchShowingLatest": "Ultimi {count} risultati (affina la ricerca per vederne altri)",
   "@searchShowingLatest": {
     "placeholders": {

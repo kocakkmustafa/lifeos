@@ -11772,6 +11772,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchNoResultsMessage => 'جرّب بحثًا آخر.';
 
   @override
+  String get searchAreasOffNote =>
+      'لا يشمل البحث السجلات في فئات الذاكرة المتوقفة.';
+
+  @override
+  String get searchAreasOffOpen => 'فتح إعدادات الذاكرة';
+
+  @override
   String searchShowingLatest(int count) {
     return 'عرض آخر $count (حدّد البحث أكثر لرؤية المزيد)';
   }

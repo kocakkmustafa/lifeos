@@ -5270,6 +5270,8 @@
   "searchCategoriesHint": "Szukaj kategorii według tytułu.",
   "searchNoResultsTitle": "Brak wyników",
   "searchNoResultsMessage": "Spróbuj innego wyszukiwania.",
+  "searchAreasOffNote": "Wpisy z wyłączonych kategorii pamięci nie są przeszukiwane.",
+  "searchAreasOffOpen": "Otwórz ustawienia pamięci",
   "searchShowingLatest": "Wyświetlane ostatnie elementy: {count} (zawęź wyszukiwanie, aby zobaczyć więcej)",
   "searchFieldLabel": "Szukaj",
   "searchFilterAll": "Wszystkie",

@@ -11493,6 +11493,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchNoResultsMessage => 'Coba pencarian lain.';
 
   @override
+  String get searchAreasOffNote =>
+      'Catatan dalam kategori memori yang nonaktif tidak ikut dicari.';
+
+  @override
+  String get searchAreasOffOpen => 'Buka setelan memori';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Menampilkan $count terbaru (persempit pencarian untuk melihat lebih banyak)';
   }

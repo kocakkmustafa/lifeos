@@ -11036,6 +11036,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchNoResultsMessage => '请尝试其他搜索词。';
 
   @override
+  String get searchAreasOffNote => '已关闭的记忆类别中的记录不会被搜索。';
+
+  @override
+  String get searchAreasOffOpen => '打开记忆设置';
+
+  @override
   String searchShowingLatest(int count) {
     return '显示最近 $count 条（细化搜索可查看更多）';
   }
@@ -31162,6 +31168,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get searchNoResultsMessage => '请尝试其他搜索词。';
+
+  @override
+  String get searchAreasOffNote => '已关闭的记忆类别中的记录不会被搜索。';
+
+  @override
+  String get searchAreasOffOpen => '打开记忆设置';
 
   @override
   String searchShowingLatest(int count) {

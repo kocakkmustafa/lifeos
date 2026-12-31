@@ -11476,6 +11476,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchNoResultsMessage => 'कुछ और खोजें।';
 
   @override
+  String get searchAreasOffNote =>
+      'मेमोरी की बंद श्रेणियों के रिकॉर्ड खोजे नहीं जाते।';
+
+  @override
+  String get searchAreasOffOpen => 'मेमोरी सेटिंग खोलें';
+
+  @override
   String searchShowingLatest(int count) {
     return 'नवीनतम $count दिखा रहे हैं (और देखने के लिए खोज सटीक करें)';
   }

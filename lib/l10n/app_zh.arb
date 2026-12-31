@@ -5267,6 +5267,8 @@
   "searchCategoriesHint": "按标题搜索分类。",
   "searchNoResultsTitle": "没有结果",
   "searchNoResultsMessage": "请尝试其他搜索词。",
+  "searchAreasOffNote": "已关闭的记忆类别中的记录不会被搜索。",
+  "searchAreasOffOpen": "打开记忆设置",
   "searchShowingLatest": "显示最近 {count} 条（细化搜索可查看更多）",
   "searchFieldLabel": "搜索",
   "searchFilterAll": "全部",

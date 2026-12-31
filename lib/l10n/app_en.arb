@@ -5284,6 +5284,10 @@
   "searchCategoriesHint": "Search categories by title.",
   "searchNoResultsTitle": "No results",
   "searchNoResultsMessage": "Try another search.",
+  "searchAreasOffNote": "Records in memory categories that are off are not searched.",
+  "@searchAreasOffNote": {"description": "Search screen, records tab: under \"nothing found\" while a memory category is off."},
+  "searchAreasOffOpen": "Open memory settings",
+  "@searchAreasOffOpen": {"description": "Search screen, records tab: button that opens the memory category switches."},
   "searchShowingLatest": "Showing latest {count} (refine to see more)",
   "@searchShowingLatest": {
     "placeholders": {
