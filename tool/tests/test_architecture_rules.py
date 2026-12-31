@@ -342,6 +342,69 @@ class WriteGateTests(unittest.TestCase):
             self.assertIn("giderildi", out)
 
 
+class WriteGateBoxTests(unittest.TestCase):
+    """L2-048: a write made straight on a Hive box is counted like the two store services."""
+
+    def count(self, text, rel="features/f/data/a.dart"):
+        with make_repo({rel: text}) as root:
+            f, _s, _c, _n = AR.collect(root)
+            return sum(int(t) for r, a, t in f if r == "GATE-BOX" and a == rel)
+
+    def test_box_write_forms_are_caught(self):
+        cases = {
+            "local named box": "final box = await _open();\nawait box.put('a', 1);\n",
+            "field by type": "final Box<Map> _rows;\nawait _rows.put('a', 1);\n",
+            "nullable getter by type": "Box<Map>? get _items => x;\nawait _items?.delete('a');\n",
+            "nested type argument": "Box<Map<String, int>> _n;\n_n.add({});\n",
+            "lazy box parameter": "f(LazyBox<String> store) => store.putAll({});\n",
+            "function returning a box": "Box<Map>? _rules() => x;\nawait _rules()!.put('a', 1);\n",
+            "future of a box": "Future<Box<Map>> _open() async => x;\nfinal s = await _open();\ns.clear();\n",
+            "assigned from Hive": "final m = await Hive.openBox<String>('m');\nawait m.put('a', 'b');\n",
+            "assigned from a box": "final Box<Map> _a;\nfinal b = _a;\nb.deleteAll(keys);\n",
+            "direct on Hive.box": "await Hive.box<Map>(name)\n    .put('a', 1);\n",
+            "awaited open": "await (await store.open()).put('a', 1);\n",
+            "multiline": "await box\n    .deleteAt(0);\n",
+            "openBox getter": "await store.openBox.delete('a');\n",
+        }
+        for name, text in cases.items():
+            self.assertEqual(self.count(text), 1, name)
+
+    def test_cascade_counts_each_write(self):
+        self.assertEqual(self.count("box\n  ..put('a', 1)\n  ..delete('b');\nother.add(1);\n"), 2)
+
+    def test_box_write_lookalikes_are_not_caught(self):
+        text = ("final box = x;\nbox.get('a'); box.values.toList(); box.watch();\n"
+                "boxNames.add('a'); map.putIfAbsent(k, f); list.add(1); await file.delete();\n"
+                "final rows = box.keys.toList(); rows.add(1);\nfinal n = box.length; n.add(1);\n"
+                "// box.put('a', 1);\nfinal s = 'box.put(1)';\nawait (await file.open()).add(1);\n")
+        self.assertEqual(self.count(text), 0)
+
+    def test_gate_and_data_layer_are_not_counted(self):
+        for rel in ("domain/write_gate/a.dart", "data/repositories/a.dart", "core/storage/hive_service.dart"):
+            self.assertEqual(self.count("await box.put('a', 1);\n", rel), 0, rel)
+
+    def test_a_new_direct_write_breaks_the_gate(self):
+        with make_repo({"features/f/data/a.dart": "await box.put('a', 1);\n"}) as root:
+            open(os.path.join(root, "tool", "architecture_baseline.tsv"), "w").close()
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("GATE-BOX  features/f/data/a.dart  1", out)
+
+    def test_growth_fails_and_a_listed_writer_passes(self):
+        with make_repo({"features/f/data/a.dart": "await box.put('a', 1);\n"}) as root:
+            run(root, "--update-baseline")
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("GATE-BOX tabanda, listede izni yok", out.replace("  ", " "))
+            allow(root, ("GATE-BOX", "features/f/data/a.dart"))
+            self.assertEqual(run(root)[0], 0)
+            with open(os.path.join(root, "lib", "features", "f", "data", "a.dart"), "a", encoding="utf-8") as fh:
+                fh.write("await box.delete('a');\n")
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("arttı", out)
+
+
 class GateExemptNamedTests(unittest.TestCase):
     """LIFE-099c2f1: adlı muafiyet dosyaları kayıt kilidini çağırmak zorunda; liste en çok dört."""
 
@@ -405,9 +468,10 @@ class GateListTests(unittest.TestCase):
         listed, _p = AR.read_gate_list(self.REPO)
         self.assertIn(("RECORDS", "data/repositories/legacy_handover.dart"), listed)
         self.assertIn("L2-083", listed[("GATE-HIVE", "features/brain/data/people_store.dart")])
-        self.assertIn("follow-up", listed[("UNCOUNTED", "core/storage/bloodwork_entry_store.dart")])
-        gate_rows = {tuple(ln.split("\t")[:2]) for ln in base if ln.split("\t")[0] in ("GATE-HIVE", "GATE-DRIFT")}
-        self.assertEqual({k for k in listed if k[0] in ("GATE-HIVE", "GATE-DRIFT")}, gate_rows)
+        self.assertIn("follow-up", listed[("GATE-BOX", "core/storage/bloodwork_entry_store.dart")])
+        kinds = ("GATE-HIVE", "GATE-DRIFT", "GATE-BOX")
+        gate_rows = {tuple(ln.split("\t")[:2]) for ln in base if ln.split("\t")[0] in kinds}
+        self.assertEqual({k for k in listed if k[0] in kinds}, gate_rows)
 
     def test_a_baselined_writer_without_permission_breaks_the_gate(self):
         rc, out, got = self.problems({"features/f/a.dart": HIVE_CALL})

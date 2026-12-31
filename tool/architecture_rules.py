@@ -18,6 +18,7 @@ katman kurallarını denetler:
   SIZE         dosya boyutu tavanı (SIZE_CEILING satır; üretilmiş kod hariç)
   GATE-HIVE    (LIFE-099 M1) kayıt yazan HiveService API'sine yazma kapısı dışından çağrı; dosya başına SAYI
   GATE-DRIFT   (LIFE-099 M1) kayıt tablosuna doğrudan Drift into/update/delete; dosya başına SAYI
+  GATE-BOX     (L2-048) Hive kutusuna doğrudan put/add/delete/clear (servis üzerinden değil); dosya başına SAYI
   GATE-LIST    (L2-048) tabandaki her GATE-* satırı ve kapı dışı her `records` yazıcısı tool/gate_writers.tsv'de
                gerekçe + satır/takip ile durur; listede karşılığı olmayan satır da kırar (tabana yazılamaz)
                M1 yalnız lib/domain/write_gate/**, lib/data/** (yürütücü/repository) ve hive_service.dart'ın
@@ -103,7 +104,7 @@ RULES = [
      lambda s, k, t: is_presentation(s)
      and ((k == "pkg" and t in STORE_PACKAGES) or (_lib(k) and t.startswith(STORE_PATH_PREFIXES)))),
 ]
-RULE_IDS = [r[0] for r in RULES] + ["EMPTY-CATCH", "CYCLE", "SIZE", "GATE-HIVE", "GATE-DRIFT", "GATE-EXEMPT"]
+RULE_IDS = [r[0] for r in RULES] + ["EMPTY-CATCH", "CYCLE", "SIZE", "GATE-HIVE", "GATE-DRIFT", "GATE-BOX", "GATE-EXEMPT"]
 
 # LIFE-099 M1 — tek yazma kapısı. Çağrı SAYISI dosya başına sayılır (satır:sayı değil; kayma taban kırmasın).
 # İzinli çağıranlar (kapı ve yürütücüleri): lib/domain/write_gate/**, lib/data/** (repository/yürütücü),
@@ -174,7 +175,7 @@ GATE_DRIFT_SELF_RE = re.compile(
 )
 # Kayıt olmayan Drift tabloları (ayar): kapı kapsamı dışı. Açık ve küçük tutulur.
 GATE_DRIFT_EXEMPT_TABLES = {"todayCardConfigs"}  # Bugün kartı yapılandırması = ayar, kullanıcı kaydı değil
-GATE_COUNT_RULES = ("SIZE", "GATE-HIVE", "GATE-DRIFT")
+GATE_COUNT_RULES = ("SIZE", "GATE-HIVE", "GATE-DRIFT", "GATE-BOX")
 # Dize içeriği ve yorumlar atılır; dize içindeki `//` (URL) sonrasını yorum sanmaz.
 GATE_STRIP_RE = re.compile(
     r"'''.*?'''|\"\"\".*?\"\"\"|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|//[^\n]*|/\*.*?\*/", re.S
@@ -205,12 +206,51 @@ def gate_counts(text):
                 drift += 1
     return hive, drift
 
-# L2-048 — kapı dışı yazıcılar listesi (tool/gate_writers.tsv). Tabandaki HER GATE-HIVE/GATE-DRIFT satırı listede
+
+# L2-048 — kutuya doğrudan yazım. Kutu sayılan alıcı: adı `box` ile biten; `Box`/`LazyBox`/`BoxBase` tipiyle bildirilen
+# (alan, parametre, getter, işlev dönüşü); Hive'dan ya da başka bir kutudan atanan ad; `Hive.box(..)` ve
+# `(await ..openBox()/store.open())` ifadeleri. `OwnedBox`/`OwnedView` sarmalayıcı çağrıları sayılmaz.
+_BOX_TYPE = r"(?:Box|LazyBox|BoxBase)\b(?:\s*<(?:[^<>()]|<(?:[^<>]|<[^<>]*>)*>)*>)?\??"
+_BOX_WRITE = r"(?:put|putAll|putAt|add|addAll|delete|deleteAll|deleteAt|clear)"
+BOX_DECL_RES = (
+    re.compile(r"(?<![\w.<])%s\s+(?:get\s+)?(\w+)" % _BOX_TYPE),
+    re.compile(r"\bFuture(?:Or)?<\s*%s\s*>\s+(?:get\s+)?(\w+)" % _BOX_TYPE),
+)
+
+
+def gate_box_count(text):
+    """Kutuya doğrudan yazım sayısı; yorum ve dize içeriği atılır."""
+    code = GATE_STRIP_RE.sub(_gate_strip, text)
+    names = {n for rx in BOX_DECL_RES for n in rx.findall(code)}
+    while True:
+        known = "|".join(sorted(map(re.escape, names))) or "(?!)"
+        assigned = re.findall(
+            r"\b(\w+)\s*(?:\?\?)?=\s*(?:await\s+)?(?:Hive\s*\.\s*(?:box|lazyBox|openBox|openLazyBox)\b"
+            r"|(?:[\w.]+\.)?(?:%s|\w*[bB]ox)\s*(?:\([^()]*\))?\s*!?\s*(?:;|\?\?))" % known, code)
+        if set(assigned) <= names:
+            break
+        names.update(assigned)
+    write = re.compile(
+        r"(?:\bHive\s*\.\s*(?:box|lazyBox)\s*(?:<[^()]*>)?\s*\([^()]*\)"
+        r"|\(\s*await\s+(?:(?:[\w.]+\.)?\w*[bB]ox\w*|[\w.]*[sS]tore\.open)\s*\([^()]*\)\s*\)"
+        r"|\b(?:%s|\w*[bB]ox)\b\s*(?:\([^()]*\))?)"
+        r"\s*[!?]?\s*(?P<op>\.\.|\?\.|\.)\s*%s\s*\(" % (known, _BOX_WRITE))
+    cascade = re.compile(r"\.\.\s*%s\s*\(" % _BOX_WRITE)
+    count = 0
+    for m in write.finditer(code):
+        count += 1
+        if m.group("op") == "..":
+            count += len(cascade.findall(code[m.end():].split(";", 1)[0]))
+    return count
+
+
+# L2-048 — kapı dışı yazıcılar listesi (tool/gate_writers.tsv). Tabandaki HER GATE-HIVE/GATE-DRIFT/GATE-BOX satırı listede
 # gerekçesi ve satırıyla (L2-nnn, LIFE-…) ya da adlı takibiyle (follow-up) durur; listede tabanı olmayan satır da
 # kırar. `records` tablosuna (yeni depo) lib/domain/write_gate/ dışından yazan her dosya RECORDS satırıdır.
 # Sayım kurallarının göremediği yazıcı UNCOUNTED satırıdır ve dosyası var olmalıdır. Liste yoksa boş sayılır.
 GATE_LIST_FILE = os.path.join("tool", "gate_writers.tsv")
-GATE_LIST_KINDS = ("GATE-HIVE", "GATE-DRIFT", "RECORDS", "UNCOUNTED")
+GATE_LIST_COUNTED = ("GATE-HIVE", "GATE-DRIFT", "GATE-BOX")
+GATE_LIST_KINDS = GATE_LIST_COUNTED + ("RECORDS", "UNCOUNTED")
 GATE_LIST_REF_RE = re.compile(r"\b(?:L2-\d{3}|LIFE-[0-9A-Za-z-]+)\b|\bfollow-up\b")
 _SQL_WRITE = r"(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM)"
 _SQL_GAP = r"(?:\s|['\"]\s*['\"])+"  # boşluk ya da bitişik dizgelerin ekleri: 'INSERT INTO ' 'records'
@@ -275,7 +315,7 @@ def gate_list_problems(root, baseline):
     gate_rows = set()
     for ln in baseline or ():
         parts = ln.split("\t")
-        if parts[0] in ("GATE-HIVE", "GATE-DRIFT"):
+        if parts[0] in GATE_LIST_COUNTED:
             gate_rows.add((parts[0], parts[1]))
     for kind, src in sorted(gate_rows):
         if (kind, src) not in listed:
@@ -285,7 +325,7 @@ def gate_list_problems(root, baseline):
         if ("RECORDS", src) not in listed:
             problems.append("GATE-LIST\t%s\tRECORDS kapı dışında records yazıyor, listede izni yok" % src)
     for kind, src in sorted(listed):
-        if kind in ("GATE-HIVE", "GATE-DRIFT") and (kind, src) not in gate_rows:
+        if kind in GATE_LIST_COUNTED and (kind, src) not in gate_rows:
             problems.append("GATE-LIST\t%s\t%s listede, tabanda yok (listeden silin)" % (src, kind))
         elif kind == "RECORDS" and src not in writers:
             problems.append("GATE-LIST\t%s\tRECORDS listede, records yazmıyor (listeden silin)" % src)
@@ -405,11 +445,15 @@ def collect(root):
         if is_generated(src) or gate_allowed(src):
             continue
         with open(os.path.join(lib_dir, src), encoding="utf-8", errors="replace") as fh:
-            hive, drift = gate_counts(fh.read())
+            text = fh.read()
+        hive, drift = gate_counts(text)
+        box = gate_box_count(text)
         if hive:
             found.add(("GATE-HIVE", src, str(hive)))
         if drift:
             found.add(("GATE-DRIFT", src, str(drift)))
+        if box:
+            found.add(("GATE-BOX", src, str(box)))
     if len(GATE_EXEMPT_NAMED) > GATE_EXEMPT_MAX:
         found.add(("GATE-EXEMPT", "-", "liste %d > %d" % (len(GATE_EXEMPT_NAMED), GATE_EXEMPT_MAX)))
     for _name, src in GATE_EXEMPT_NAMED:
