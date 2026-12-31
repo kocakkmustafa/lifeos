@@ -1,9 +1,8 @@
 # CLAUDE.md — LifeOS (Flutter app)
 
-Ortak şirket/ürün/servis/durum bağlamı için önce [YULAlab ortak girişini](../../../AGENTS.md) oku. Teknik yöntemi model seçer; bu dosya işlem yetkisi üretmez. Yerel ürün ve güvenlik bilgileri aşağıdadır.
+Teknik yöntemi model seçer; bu dosya işlem yetkisi üretmez. Yerel ürün ve güvenlik bilgileri aşağıdadır.
 
-Offline-first kişisel yaşam işletim sistemi. Vizyon/karar bağlamı: `../VENTURE.md` + workspace defterleri (`../workspace/`).
-
+Offline-first kişisel yaşam işletim sistemi.
 
 ## Mevcut mimari ve repo sözleşmesi (CI: `tool/architecture_check.sh`)
 
@@ -19,6 +18,5 @@ Offline-first kişisel yaşam işletim sistemi. Vizyon/karar bağlamı: `../VENT
 **State:** Riverpod.
 
 ## Proje kuralları
-- Ana dal **main**; iş dalı `<tür>/<BİLET>-<ad>` açılır, PR main'e gider. Kendi dalına commit/push serbesttir; birleştirme, dağıtım ve mağaza işi yalnız yetkili akıştadır.
-- v2 program geçmişi `../workspace/PROGRESS.md` + `DEFTER.md`; güncel kabul/aday ayrımı ortak PROJECTS üzerinden bulunur.
-- Tarihsel iCloud build sorunu için `~/lifeos_buildout` symlink çözümü kayıtlıdır (Vault `30 Deneyimler`); mevcut yolu incelemeden symlink oluşturma/taşıma yapılmaz.
+- Ana dal **main**; iş dalı `<tür>/<BİLET>-<ad>` açılır, PR main'e gider. Kendi dalına commit/push serbesttir; birleştirme kuralı [AGENTS.md](AGENTS.md) içindedir; dağıtım ve mağaza işi proje sahibindedir.
+- Tarihsel iCloud build sorunu için `~/lifeos_buildout` symlink çözümü kayıtlıdır; mevcut yolu incelemeden symlink oluşturma/taşıma yapılmaz.

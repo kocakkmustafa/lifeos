@@ -20,8 +20,11 @@ library;
 // Private fields, named constructor parameters.
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:hive_ce/hive.dart';
+
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/health_records_store.dart';
+import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/data/repositories/gate_writes.dart';
 import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
@@ -180,6 +183,39 @@ class BodyRecordHiveExecutor implements StoreExecutor {
     kVitalsSystolicList,
     kVitalsDiastolicList,
   };
+
+  /// Those of [ids] that are an element of the [lists] of [scope], and those
+  /// in a list of anybody else. Opens nothing; a list of somebody else that
+  /// cannot be read may hold any of them.
+  static Future<({Set<String> mine, Set<String> theirs})> holders(
+    String scope,
+    Set<String> ids,
+  ) async {
+    final mine = <String>{};
+    final theirs = <String>{};
+    final store = HealthRecordsStore.store;
+    if (!Hive.isBoxOpen(box)) {
+      return (mine: mine, theirs: await store.exists() ? ids : theirs);
+    }
+    final records = store.openBox;
+    for (final k in records.keys) {
+      // `<list>`, `<scope>::<list>` or `<scope>::<list>::aside`.
+      final parts = '$k'.split('::');
+      final bare = parts.length == 1;
+      if (!lists.contains(parts[bare ? 0 : 1])) continue;
+      final own = bare ? OwnedBox.ownsBare(scope) : parts.first == scope;
+      final list = records.get(k)?['list'];
+      if (list is! List) {
+        if (!own) theirs.addAll(ids);
+        continue;
+      }
+      for (final e in list) {
+        final id = e is Map ? e['id'] : null;
+        if (ids.contains(id)) (own ? mine : theirs).add(id as String);
+      }
+    }
+    return (mine: mine, theirs: theirs);
+  }
 
   /// The gate's Hive target names `<box>/<scope>/<id>`: the list rides in
   /// the id part, before the first ':' (no list key holds one).

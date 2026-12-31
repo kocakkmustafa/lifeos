@@ -21,6 +21,7 @@
 /// - Done work, a wish, someone else's thing, a question: no proposal.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/asset_rows.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
@@ -387,19 +388,19 @@ String _fold(String s) {
   return b.toString();
 }
 
-/// The key two names of one thing share (case, the letter i, spaces).
+/// The key two names of one thing share (case, the letter i, the circumflex,
+/// spaces).
 String assetNameKey(String name) =>
-    _fold(name.trim()).replaceAll(RegExp(r'\s+'), ' ');
+    _fold(withoutCircumflex(name).trim()).replaceAll(RegExp(r'\s+'), ' ');
 
-/// Where [name] stands in [words] as a whole word, or with an ending after
-/// an apostrophe, or (four letters and more) with a Turkish ending.
-(int, int)? _nameIn(String words, String name) {
-  final low = _fold(words), n = _fold(name.trim());
-  if (n.length < 2) return null;
-  var from = 0;
-  while (true) {
-    final at = low.indexOf(n, from);
-    if (at < 0) return null;
+/// Every place [name] stands at in [words] as a whole word, or with an ending
+/// after an apostrophe, or (four letters and more) with a Turkish ending.
+List<(int, int)> _namesIn(String words, String name) {
+  final free = circumflexFree(words);
+  final low = _fold(free.text), n = _fold(withoutCircumflex(name).trim());
+  final places = <(int, int)>[];
+  if (n.length < 2) return places;
+  for (var at = low.indexOf(n); at >= 0; at = low.indexOf(n, at + 1)) {
     final end = at + n.length;
     final before = at == 0 || !_letter(low[at - 1]);
     final after =
@@ -410,9 +411,9 @@ String assetNameKey(String name) =>
               r"^\p{L}{1,7}(?!\p{L})",
               unicode: true,
             ).hasMatch(low.substring(end)));
-    if (before && after) return (at, end);
-    from = at + 1;
+    if (before && after) places.add((free.at[at], free.at[end]));
   }
+  return places;
 }
 
 bool _letter(String c) => RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(c);
@@ -655,12 +656,23 @@ SourcedField thingFieldOf(AssetProposal p, List<AssetThing> things) {
     span: s,
   );
   // Its saved name first; a name inside a longer found name counts with it.
-  final hits = <(AssetThing, int, int)>[];
+  final found = <(AssetThing, List<(int, int)>)>[];
   final cls0 = p.thingClass;
   for (final t in things) {
     // A name of a thing of another class than the words name is not it.
     if (cls0 != null && t.kind != cls0) continue;
-    final at = _nameIn(p.words, t.name);
+    final places = _namesIn(p.words, t.name);
+    if (places.isNotEmpty) found.add((t, places));
+  }
+  // A place spelled as one of two names is that one's.
+  final hits = <(AssetThing, int, int)>[];
+  for (final (t, places) in found) {
+    final at = placeNaming(
+      p.words,
+      t.name,
+      places,
+      others: [for (final (o, _) in found) o.name],
+    );
     if (at != null) hits.add((t, at.$1, at.$2));
   }
   final named = [
@@ -927,7 +939,7 @@ class AssetEntityDirectory implements EntityDirectory {
 // ── Kind ─────────────────────────────────────────────────────────────────
 
 class AssetKind
-    implements StoryKind, KindDuplicates, KindDaylessTwins, KindPrepare {
+    implements StoryKind, KindSpelledTwins, KindDaylessTwins, KindPrepare {
   AssetKind({
     AssetStoryPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -1419,6 +1431,13 @@ class AssetKind
             p.reminderKind == k.$3,
       AssetAct.warranty => false,
     };
+  }
+
+  @override
+  int spelling(Proposal p, ExistingRecord e) {
+    final n = p is AssetProposal ? p.name : null;
+    final i = e.summary.indexOf(' · ');
+    return n != null && i > 0 ? spellingRank(n, e.summary.substring(0, i)) : 1;
   }
 
   @override

@@ -11,6 +11,8 @@ import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
@@ -66,11 +68,14 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
   /// sealed on approval, nothing made again after it was shown.
   /// What is shown and sealed on allow; [withheld] counts the kinds of the
   /// scope that have no word and so do not go (from the same read).
+  /// [lifetime] began before that read: it ends when the data of this device
+  /// is erased, and with it the summary.
   ({
     Map<String, Object?> summary,
     int withheld,
     Set<McpCategory> scope,
     int period,
+    PrivateDataLifetime lifetime,
   })?
   _shown;
 
@@ -127,6 +132,7 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
       _sample = null;
       return;
     }
+    final lifetime = PrivateDataLifetime();
     final preview = ref.read(mcpPreviewProvider)(scope, period);
     final sample = preview.then((p) => p.summary);
     _sample = sample;
@@ -140,6 +146,7 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
           withheld: p.withheld,
           scope: scope,
           period: period,
+          lifetime: lifetime,
         ),
       );
     }, onError: (Object _) {});
@@ -147,12 +154,14 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
 
   Future<void> _allow() async {
     final request = _request!;
-    if (_shownTo == null || ref.read(consentAccountIdProvider) != _shownTo) {
+    final shown = _shown!;
+    if (_shownTo == null ||
+        ref.read(consentAccountIdProvider) != _shownTo ||
+        !shown.lifetime.isCurrent) {
       return _set(_Stage.refused);
     }
     setState(() => _stage = _Stage.busy);
     try {
-      final shown = _shown!;
       final enabled = await ref.read(memoryCategoryPreferencesProvider.future);
       final approval = await ref
           .read(mcpConnectServiceProvider)
@@ -164,8 +173,10 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
             enabledSensitive: enabled,
             expectedOwner: _shownTo,
             // What was shown, or nothing: other areas or another period
-            // than the shown ones are refused.
+            // than the shown ones are refused, and so is a summary whose
+            // records were erased since.
             snapshot: (scope, days) async {
+              shown.lifetime.checkCurrent();
               if (days != shown.period ||
                   scope.length != shown.scope.length ||
                   !scope.containsAll(shown.scope)) {
@@ -175,10 +186,14 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
             },
           );
       ref.invalidate(mcpTokensProvider);
+      // Erased while the server took it: the client never gets the code.
+      shown.lifetime.checkCurrent();
       _set(_Stage.done);
       await ref.read(mcpAnswerLauncherProvider)(approval.redirect);
     } on McpConsentRequired {
       _set(_Stage.consent);
+    } on BackupOperationCancelled {
+      _set(_Stage.refused);
     } catch (_) {
       _set(_Stage.unavailable);
     }

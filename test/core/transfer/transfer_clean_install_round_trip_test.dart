@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,10 @@ import 'package:lifeos/core/transfer/transfer_format.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/data/repositories/write/task_story_writes.dart';
+import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/data/brain_database_factory.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
@@ -479,6 +484,148 @@ void main() {
     HiveService.debugResetInitializedForTesting();
     DbInstanceGuard.reset();
     root.deleteSync(recursive: true);
+  });
+
+  /// The app's own database on [phone], opened as the start code opens it.
+  Future<T> withDb<T>(
+    _Phone phone,
+    Future<T> Function(AppDatabase db) body,
+  ) async {
+    final registration = DbInstanceRegistration();
+    final db = AppDatabase.forTesting(
+      createAppDatabase(registration: registration),
+    );
+    try {
+      expect(await DbOpenGuard.open(db), DbBootStatus.success);
+      return await body(db);
+    } finally {
+      await db.close();
+      registration.dispose();
+    }
+  }
+
+  test('tasks travel in the package: each owner has the same open and done '
+      'tasks on the new phone, a deleted one stays deleted, a second restore '
+      'is refused and changes none', () async {
+    const today = '2026-12-24';
+    final owners = [
+      for (final s in ['guest', 'synthetic-a', 'synthetic-b']) TaskOwner(s),
+    ];
+
+    /// What the task screens read, per owner, and every stored row.
+    Future<List<Object?>> read(AppDatabase db) async {
+      final writes = TaskStoryWrites(db);
+      Object seen(TaskRow t) =>
+          (t.id, t.title, t.done, t.localDay, t.due, t.week, t.doneOn);
+      return [
+        for (final o in owners) ...[
+          [for (final t in await writes.openOn(o, today)) seen(t)],
+          [for (final t in await writes.doneOn(o, today)) seen(t)],
+          [for (final t in await writes.tasks(o)) seen(t)],
+        ],
+        for (final r in await (db.select(
+          db.records,
+        )..orderBy([(t) => OrderingTerm(expression: t.id)])).get())
+          r.toJson(),
+      ];
+    }
+
+    final oldPhone = _Phone(root, 'old');
+    usePhone(oldPhone, {});
+    await start(oldPhone);
+    final before = await withDb(oldPhone, (db) async {
+      final writes = TaskStoryWrites(db);
+      final gate = DriftJournaledWriter(db, families: writeFamilies(db));
+      for (final o in owners) {
+        TaskStoryWrite w(String key) => TaskStoryWrite(
+          gate: gate,
+          owner: o,
+          key: '${o.scope}-$key',
+          storyRecordId: '${o.scope}-$key',
+          source: WriteSource.ui,
+          occurredAt: now,
+        );
+        Future<String> add(
+          String name,
+          String day, {
+          bool done = false,
+          String? week,
+        }) async {
+          final r = await writes.create(
+            w(name),
+            title: '$name of ${o.scope}',
+            done: done,
+            day: day,
+            week: week,
+            now: now,
+          );
+          expect(r.status, WriteStatus.applied);
+          return taskRecordIdOf('${o.scope}-$name');
+        }
+
+        await add('today', today);
+        await add('overdue', '2026-12-20');
+        await add('later', '2026-12-30');
+        await add('week', '2026-12-21', week: '2026-W52');
+        await add('done', today, done: true);
+        final closed = await add('closed', '2026-12-22');
+        final gone = await add('deleted', today);
+        expect(
+          (await writes.close(
+            w('close'),
+            taskId: closed,
+            day: today,
+            now: now,
+          )).status,
+          WriteStatus.applied,
+        );
+        expect(
+          (await writes.remove(w('remove'), taskId: gone)).status,
+          WriteStatus.applied,
+        );
+        expect(await writes.openOn(o, today), hasLength(3));
+        expect(await writes.doneOn(o, today), hasLength(2));
+        expect(await writes.tasks(o), hasLength(6));
+      }
+      return read(db);
+    });
+
+    final code = TransferCode.generate(Random(61));
+    final package =
+        await TransferExportService(
+          documentsDir: oldPhone.documents,
+          supportDir: oldPhone.support,
+          keyStore: const SecureTransferKeyStore(),
+          live: _Live(),
+          appVersion: '2.0.0+1',
+          workDir: Directory(p.join(root.path, 'old_work'))..createSync(),
+          now: () => DateTime.utc(2026, 12, 23, 8, 0, 0),
+        ).export(
+          code: code,
+          outputDir: Directory(p.join(root.path, 'share'))..createSync(),
+        );
+
+    final newPhone = _Phone(root, 'new');
+    usePhone(newPhone, {});
+    await start(newPhone);
+    await restorer(newPhone, _Live()).restore(package: package, code: code);
+    usePhone(newPhone, Map.of(secure));
+    await start(newPhone);
+    expect(await withDb(newPhone, read), before);
+
+    await expectLater(
+      restorer(newPhone, _Live()).restore(package: package, code: code),
+      throwsA(
+        isA<TransferRestoreException>().having(
+          (e) => e.failure,
+          'failure',
+          TransferRestoreFailure.alreadyHasData,
+        ),
+      ),
+    );
+    usePhone(newPhone, Map.of(secure));
+    await start(newPhone);
+    expect(await withDb(newPhone, read), before);
   });
 
   group('encrypted backup on a clean install (real start code)', () {

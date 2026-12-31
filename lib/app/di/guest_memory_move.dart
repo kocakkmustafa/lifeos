@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/app/di/account_rows_follow.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
@@ -327,6 +328,12 @@ class GuestMemoryMove {
         }
       }
       await _facts.finishGuestMove(job.scope);
+      try {
+        await _ref.read(ownerTracesProvider).settleMoved();
+      } catch (e) {
+        // Everything has moved; the next start goes on with this.
+        debugPrint('Guest memory: undo data put off (${e.runtimeType})');
+      }
     } finally {
       lease.close();
     }

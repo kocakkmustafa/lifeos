@@ -57,6 +57,7 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
     required this.activeAccount,
     required this.generation,
     required this.allowed,
+    this.ready,
     this.limit = const Duration(seconds: 5),
     this.pause = const Duration(minutes: 1),
     this.clock = DateTime.now,
@@ -72,6 +73,11 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
 
   /// Whether [account] gave the meaning consent of the text shown now.
   final bool Function(String account) allowed;
+
+  /// Waited for before [allowed] is asked, up to [limit]: what the consent is
+  /// compared with may still have to be read after the start. Null = nothing
+  /// to wait for.
+  final Future<void> Function()? ready;
 
   /// How long a search waits for one answer; then the words alone count. The
   /// call of all documents goes on after it.
@@ -151,11 +157,24 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
   ) async {
     final account = activeAccount();
     final gen = generation();
-    if (account == null || !allowed(account)) throw const MeaningRefused();
-    if (_within(_restSince) ||
+    if (account == null ||
+        _within(_restSince) ||
         !kNamedCountries.contains(_provider.countryCode)) {
       throw const MeaningRefused();
     }
+    if (ready case final ready?) {
+      try {
+        await ready().timeout(limit);
+      } on TimeoutException {
+        _restSince = clock();
+        throw const MeaningRefused();
+      }
+      // The texts are those of the account that was signed in before.
+      if (generation() != gen || activeAccount() != account) {
+        throw const MeaningRefused();
+      }
+    }
+    if (!allowed(account)) throw const MeaningRefused();
     final call = Future.sync(() => _provider.embed(texts, account: account));
     final ended = call.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     _inFlight.add(ended);

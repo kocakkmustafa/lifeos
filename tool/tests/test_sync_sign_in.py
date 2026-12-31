@@ -3,12 +3,15 @@
 
 On a throwaway PostgreSQL (supabase/local/replay.py), every request its own psql session with the rights of a
 signed-in account. A sign-in is a row of auth.sessions, as the auth service keeps it; its id travels in the
-token as session_id. The last test takes each protection of the migration out once and shows that the test
+token as session_id. The last class takes each protection of the two migrations out once and shows that the test
 written for it fails then.
+
+L2-233: an erasure marker asks for the same sign-in as the encrypted records (20261230120000, class Markers).
 """
 import importlib.util
 import json
 import pathlib
+import re
 import subprocess
 import tempfile
 import unittest
@@ -23,6 +26,10 @@ KEY = "20261224200000"
 BEFORE = str(int(KEY) - 1)
 MIGRATION = ROOT / f"supabase/migrations/{KEY}_sync_sign_in_and_root_version.sql"
 BACK = ROOT / f"supabase/rollbacks/{KEY}_sync_sign_in_and_root_version.sql"
+MARKER_KEY = "20261230120000"
+MARKER_BEFORE = str(int(MARKER_KEY) - 1)
+MARKER_MIGRATION = ROOT / f"supabase/migrations/{MARKER_KEY}_erasure_marker_sign_in.sql"
+MARKER_BACK = ROOT / f"supabase/rollbacks/{MARKER_KEY}_erasure_marker_sign_in.sql"
 A, B = base.A, base.B
 OLD, NEW, LATER, OTHER = (f"a1240000-0000-4000-8000-0000000000{n}" for n in ("a1", "a2", "a3", "b1"))
 TABLES = ("encrypted_sync_records", "sync_pairing_sessions", "sync_root_claims", "sync_recovery_wrappers",
@@ -37,6 +44,7 @@ def record(owner, version=1):
 
 class SignIn(unittest.TestCase):
     migrations = None  # a folder with a changed migration, for the last test
+    before = BEFORE  # what is applied before that folder
 
     @classmethod
     def setUpClass(cls):
@@ -51,8 +59,8 @@ class SignIn(unittest.TestCase):
         if self.migrations is None:
             db.migrate()
         else:
-            db.migrate(until=BEFORE)
-            db.migrate(self.migrations, after=BEFORE)
+            db.migrate(until=self.before)
+            db.migrate(self.migrations, after=self.before)
         db.sql(f"insert into auth.users (id) values ('{A}'), ('{B}')")
         # OLD signed in an hour ago, NEW a minute ago; OTHER is a sign-in of B.
         db.sql("insert into auth.sessions (id, user_id, created_at) values"
@@ -223,12 +231,188 @@ class SignIn(unittest.TestCase):
     def test_the_way_back_and_forward_again(self):
         db = self.database()
         self.act(db, "select public.sync_end_other_sign_ins()")
+        db.file(MARKER_BACK)  # the newest way back first: its rule calls the function that BACK drops
         db.file(BACK)
         self.assertEqual(db.sql("select to_regclass('public.sync_access') is null"), "t")
         self.assertEqual(self.act(db, record(A, 5), OLD), "written")
         db.file(MIGRATION)
         with self.assertRaisesRegex(replay.Failed, "LR004"):
             self.act(db, record(A, 5))
+
+
+MARKERS = "public.tracker_erasure_markers"
+TRACKER, ENTRY, GONE, FREE, PLAN, OPEN = (f"a2330000-0000-4000-8000-0000000000{n:02d}" for n in range(1, 7))
+
+
+def marker(record_id, kind="tracker", owner=A):
+    return f"insert into {MARKERS} (user_id, id, entity_type) values ('{owner}', '{record_id}', '{kind}') returning 't'"
+
+
+# The three ways to a marker. The first names a stored tracker with its entry, so a row could go with it.
+WAYS = {
+    "erase_tracker_records": f"select public.erase_tracker_records(array['{TRACKER}']::uuid[], '{{}}',"
+                             f" array['{PLAN}']::uuid[])",
+    "erase_sync_records": f"select public.erase_sync_records(array['{FREE}']::uuid[])",
+    "insert": marker(OPEN, "entry"),
+}
+
+
+class Markers(unittest.TestCase):
+    """L2-233: who may add an erasure marker, and that the plain tables answer as before."""
+    migrations, before = None, MARKER_BEFORE
+    setUpClass = classmethod(SignIn.setUpClass.__func__)
+    session, act, server = SignIn.session, SignIn.act, SignIn.server
+
+    def database(self):
+        db = SignIn.database(self)
+        # A tracker with an entry, and a marker of a record erased before.
+        db.sql(f"insert into public.trackers (id, user_id, title) values ('{TRACKER}', '{A}', 'synthetic');"
+               " insert into public.tracker_entries (id, user_id, tracker_id, occurred_at, note)"
+               f" values ('{ENTRY}', '{A}', '{TRACKER}', now(), 'synthetic')")
+        db.sql(marker(GONE))
+        # No sealed record: the functions meet none, so only the marker itself can ask for the sign-in.
+        db.sql("delete from public.encrypted_sync_records")
+        return db
+
+    def answers(self, db, ways, session=NEW, **extra):
+        """What each way answers: 't', or the code of its refusal."""
+        found = {}
+        for way, text in ways.items():
+            try:
+                found[way] = self.act(db, text, session, **extra)
+            except replay.Failed as refusal:
+                found[way] = re.search(r"ERROR:  (\w{5}):", str(refusal))[1]
+        return found
+
+    def stored(self, db):
+        """Every marker and every record that an erasure could take."""
+        return db.sql(f"select 'marker', right(id::text, 2), entity_type from {MARKERS}"
+                      " union all select 'tracker', right(id::text, 2), title from public.trackers"
+                      " union all select 'entry', right(id::text, 2), note from public.tracker_entries"
+                      " union all select 'sealed', count(*)::text, '' from public.encrypted_sync_records order by 1, 2")
+
+    def refused(self, db, session=NEW, **extra):
+        before = self.stored(db)
+        self.assertEqual(self.answers(db, WAYS, session, **extra), dict.fromkeys(WAYS, "LS401"))
+        self.assertEqual(self.stored(db), before)
+
+    def erases(self, db, session=NEW):
+        """All three ways, the functions twice, and what is stored afterwards."""
+        self.assertEqual(self.answers(db, WAYS, session), dict.fromkeys(WAYS, "t"))
+        twice = {way: text for way, text in WAYS.items() if way != "insert"}
+        self.assertEqual(self.answers(db, twice, session), dict.fromkeys(twice, "t"))
+        self.assertEqual(self.stored(db), "\n".join((
+            "marker|01|tracker", "marker|02|entry", "marker|03|tracker", "marker|04|record", "marker|05|plan",
+            "marker|06|entry", "sealed|0|")))
+
+    def test_an_ended_sign_in_adds_no_marker_and_the_kept_one_erases(self):
+        db = self.database()
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        self.refused(db, OLD)
+        self.erases(db, NEW)
+
+    def test_a_sign_in_made_after_the_ending_erases(self):
+        db = self.database()
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        db.sql(f"insert into auth.sessions (id, user_id) values ('{LATER}', '{A}')")
+        self.erases(db, LATER)
+
+    def test_a_sign_in_the_auth_service_does_not_hold_adds_no_marker(self):
+        db = self.database()
+        self.refused(db, None)
+        self.refused(db, OTHER)  # a sign-in of B in a token of A
+        db.sql(f"update auth.sessions set not_after = now() - interval '1 second' where id = '{OLD}'")
+        self.refused(db, OLD)
+        db.sql(f"delete from auth.sessions where id = '{OLD}'")
+        self.refused(db, OLD)
+        db.sql(f"update auth.users set banned_until = now() + interval '1 day' where id = '{A}'")
+        self.refused(db, NEW)
+
+    def test_an_anonymous_account_adds_no_marker(self):
+        db = self.database()
+        self.refused(db, NEW, is_anonymous=True)
+        db.sql(f"update auth.users set is_anonymous = true where id = '{A}'")
+        self.refused(db, NEW)
+
+    def test_a_marker_that_is_there_already_is_no_way_past_the_sign_in(self):
+        db = self.database()
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        before = self.stored(db)
+        again = {"erase_tracker_records": f"select public.erase_tracker_records(array['{GONE}']::uuid[])",
+                 "erase_sync_records": f"select public.erase_sync_records(array['{GONE}']::uuid[])",
+                 "insert": marker(GONE).replace(" returning 't'", " on conflict do nothing")}
+        self.assertEqual(self.answers(db, again, OLD), dict.fromkeys(again, "LS401"))
+        self.assertEqual(self.stored(db), before)
+
+    def test_a_marker_still_names_only_the_own_account(self):
+        db = self.database()
+        before = self.stored(db)
+        with self.assertRaisesRegex(replay.Failed, "42501"):
+            self.act(db, marker(FREE, owner=B))
+        self.assertEqual(self.stored(db), before)
+
+    def test_the_plain_tables_and_reading_the_markers_answer_as_before(self):
+        """The erasure guard reads the markers with the rights of the writer: the rule must not reach that read."""
+        db = self.database()
+        self.act(db, "select public.sync_end_other_sign_ins()")
+
+        def add(record_id):
+            return f"insert into public.trackers (id, title) values ('{record_id}', 'plain') returning 'written'"
+
+        def note(tracker_id):
+            return ("insert into public.tracker_entries (tracker_id, occurred_at, note)"
+                    f" values ('{tracker_id}', now(), 'plain') returning 'written'")
+
+        found, wanted = {}, {}
+        for n, (who, session, extra) in enumerate((("kept", NEW, {}), ("ended", OLD, {}), ("none", None, {}),
+                                                   ("anonymous", NEW, {"is_anonymous": True})), 10):
+            fresh = f"a2330000-0000-4000-8000-0000000000{n}"
+            found[who] = self.answers(db, {
+                "read the markers": f"select count(*) from {MARKERS}",
+                "add": add(fresh),
+                "change": f"update public.trackers set title = 'again' where id = '{fresh}' returning title",
+                "add an entry": note(fresh),
+                # Refused by the erasure guard, not by the sign-in.
+                "add an erased one": add(GONE),
+                "add an entry to an erased one": note(GONE)}, session, **extra)
+            wanted[who] = {"read the markers": "1", "add": "written", "change": "again", "add an entry": "written",
+                           "add an erased one": "23514", "add an entry to an erased one": "23514"}
+        self.assertEqual(found, wanted)
+        # The same without any marker.
+        db.sql(f"delete from {MARKERS}")
+        self.assertEqual(self.act(db, add(FREE), OLD), "written")
+
+    def test_the_stop_switch_answers_first_and_an_account_takes_its_markers_along(self):
+        db = self.database()
+        before = self.stored(db)
+        db.sql("select ops_private.service_stop(array['sync'], 'test')")
+        self.assertEqual(self.answers(db, WAYS), dict.fromkeys(WAYS, "PT423"))
+        self.assertEqual(self.stored(db), before)
+        db.sql("select ops_private.service_resume(array['sync'], 'test')")
+        self.erases(db)
+        self.assertEqual(self.server(db, f"delete from auth.users where id = '{A}'; select count(*) from {MARKERS}"), "0")
+
+    def test_the_way_there_twice_and_back(self):
+        db = self.database()
+
+        def shape():
+            return db.sql("select policyname, permissive, roles, cmd, qual, with_check from pg_policies"
+                          " where tablename = 'tracker_erasure_markers'"
+                          " union all select relacl::text, relrowsecurity::text, null, null, null, null from pg_class"
+                          f" where oid = '{MARKERS}'::regclass order by 1")
+
+        new, stored = shape(), self.stored(db)
+        db.file(MARKER_BACK)
+        old = shape()
+        self.assertEqual(len(new.splitlines()), len(old.splitlines()) + 1)
+        for _ in range(2):
+            db.file(MARKER_BACK)
+            self.assertEqual((shape(), self.stored(db)), (old, stored))
+        for _ in range(2):
+            db.file(MARKER_MIGRATION)
+            self.assertEqual((shape(), self.stored(db)), (new, stored))
+        self.act(db, "select public.sync_end_other_sign_ins()")
+        self.refused(db, OLD)
 
 
 ANON = "test_no_sign_in_a_foreign_one_an_expired_one_and_an_anonymous_account_are_refused"
@@ -266,18 +450,39 @@ MUTATIONS = [
      "test_a_new_root_and_a_write_of_the_old_one_never_pass_each_other"),
 ]
 
+MARKER_ENDED = "test_an_ended_sign_in_adds_no_marker_and_the_kept_one_erases"
+MARKER_POLICY = f"  create policy sync_sign_in on {MARKERS} as restrictive for insert to authenticated\n"
+MARKER_CHECK = "    with check ((select public.sync_sign_in_ok()));\n"
+MARKER_MUTATIONS = [
+    (MARKER_POLICY, MARKER_POLICY.replace("to authenticated", "to service_role"), MARKER_ENDED),
+    (MARKER_POLICY, MARKER_POLICY.replace("as restrictive", "as permissive"), MARKER_ENDED),
+    (MARKER_POLICY, MARKER_POLICY.replace("for insert", "for all") + "    using ((select public.sync_sign_in_ok()))\n",
+     "test_the_plain_tables_and_reading_the_markers_answer_as_before"),
+    *((MARKER_CHECK, "    with check (true);\n", name) for name in (
+        MARKER_ENDED, "test_a_sign_in_the_auth_service_does_not_hold_adds_no_marker",
+        "test_an_anonymous_account_adds_no_marker",
+        "test_a_marker_that_is_there_already_is_no_way_past_the_sign_in")),
+    (MARKER_CHECK, "    with check (false);\n", "test_a_sign_in_made_after_the_ending_erases"),
+]
+
 
 class EachProtectionCounts(unittest.TestCase):
     def test_each_protection_taken_out_makes_its_test_fail(self):
+        self.each(MIGRATION, SignIn, MUTATIONS)
+
+    def test_each_protection_of_the_markers_taken_out_makes_its_test_fail(self):
+        self.each(MARKER_MIGRATION, Markers, MARKER_MUTATIONS)
+
+    def each(self, migration, tests, mutations):
         if replay.server_tools() is None:
             self.skipTest("no Postgres server tools")
-        text = MIGRATION.read_text(encoding="utf-8")
-        for old, new, name in MUTATIONS:
+        text = migration.read_text(encoding="utf-8")
+        for old, new, name in mutations:
             with self.subTest(name=name, old=old[:60]), tempfile.TemporaryDirectory(prefix="lifeos-l2-124-") as folder:
                 self.assertEqual(text.count(old), 1, old)
-                pathlib.Path(folder, MIGRATION.name).write_text(text.replace(old, new), encoding="utf-8")
-                mutated = type("Mutated", (SignIn,), {"migrations": pathlib.Path(folder),
-                                                      "tools": replay.server_tools()})
+                pathlib.Path(folder, migration.name).write_text(text.replace(old, new), encoding="utf-8")
+                mutated = type("Mutated", (tests,), {"migrations": pathlib.Path(folder),
+                                                     "tools": replay.server_tools()})
                 result = unittest.TestResult()
                 mutated(name).run(result)
                 # A failed assertion, not a broken set-up: the test saw the protection missing.
@@ -285,7 +490,7 @@ class EachProtectionCounts(unittest.TestCase):
                 self.assertEqual(len(result.failures), 1, f"{name} did not notice: {old!r}")
         # The same run without a change passes, so each failure above is the change's.
         result = unittest.TestResult()
-        type("Unchanged", (SignIn,), {"tools": replay.server_tools()})(MUTATIONS[0][2]).run(result)
+        type("Unchanged", (tests,), {"tools": replay.server_tools()})(mutations[0][2]).run(result)
         self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
 
 
