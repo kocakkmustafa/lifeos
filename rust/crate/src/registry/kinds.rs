@@ -6,6 +6,9 @@
 //! sıfır bağımlılıkla hızlıdır; uyumu `registry::tests` içindeki şema uyum testi
 //! (`include_str!` ile `kinds.schema.json`) sınar, tablo şemadan ayrışırsa test düşer.
 
+use std::collections::BTreeSet;
+use std::sync::LazyLock;
+
 /// Yük alanı değer türü (Dart `PayloadFieldType`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FieldType {
@@ -26,6 +29,9 @@ pub struct PayloadField {
     pub name: &'static str,
     pub ty: FieldType,
     pub required: bool,
+    /// Means something on this phone only: a file path, a handle, an id the device gave
+    /// ([`is_local_field`]).
+    pub local: bool,
 }
 
 /// Görünür grup kapalı kümesi (LIFE-133a, D10; Dart `kVisibleGroups`).
@@ -54,6 +60,7 @@ const fn req(name: &'static str, ty: FieldType) -> PayloadField {
         name,
         ty,
         required: true,
+        local: false,
     }
 }
 
@@ -62,6 +69,17 @@ const fn opt(name: &'static str, ty: FieldType) -> PayloadField {
         name,
         ty,
         required: false,
+        local: false,
+    }
+}
+
+/// An optional field that stays on this phone.
+const fn own(name: &'static str, ty: FieldType) -> PayloadField {
+    PayloadField {
+        name,
+        ty,
+        required: false,
+        local: true,
     }
 }
 
@@ -593,7 +611,7 @@ pub static KINDS: &[KindSpec] = &[
             opt("description", FieldType::Text),
             opt("mimeType", FieldType::Text),
             opt("fileSizeBytes", FieldType::Integer),
-            opt("encryptedFilePath", FieldType::Text),
+            own("encryptedFilePath", FieldType::Text),
             opt("updatedAt", FieldType::Integer),
         ],
     },
@@ -666,4 +684,18 @@ pub static METRICS: &[MetricSpec] = &[
 
 pub fn lookup_metric(name: &str) -> Option<&'static MetricSpec> {
     METRICS.iter().find(|m| m.metric == name)
+}
+
+/// Whether `name` is never sent, never taken from another phone and never lost when versions meet.
+/// The name decides, not the kind: a form or version this app does not know keeps it here too.
+pub fn is_local_field(name: &str) -> bool {
+    static NAMES: LazyLock<BTreeSet<&str>> = LazyLock::new(|| {
+        KINDS
+            .iter()
+            .flat_map(|k| k.fields)
+            .filter(|f| f.local)
+            .map(|f| f.name)
+            .collect()
+    });
+    NAMES.contains(name)
 }

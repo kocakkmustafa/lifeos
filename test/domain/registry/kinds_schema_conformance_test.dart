@@ -150,6 +150,11 @@ void main() {
             _dartShape(f.type),
             reason: '${spec.kind}.${f.name}',
           );
+          expect(
+            _m(props[f.name])['x-local'] ?? false,
+            f.local,
+            reason: '${spec.kind}.${f.name}',
+          );
         }
         // Yük sıkıdır (bilinmeyen alan reddi).
         expect(payload['additionalProperties'], false);

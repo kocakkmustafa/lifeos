@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/write_gate/record_version.dart';
 
 import 'record_examples.dart';
@@ -14,6 +15,8 @@ import 'record_phones.dart';
 
 const _folder = 'test/fixtures/record_sync';
 const _now = kStartMs + 9000;
+
+final List<String> _localFields = [...kLocalFields]..sort();
 
 RecordVersion _entry(
   Object amount, {
@@ -143,6 +146,23 @@ Map<String, Json> _decisions() {
     unknown: {'later': 1},
   );
   const erased = ErasedRecord('r-1');
+  RecordVersion doc(String title, int at, {String id = 'r-1', String? file}) =>
+      version(
+        'health_document',
+        {'title': title, 'encryptedFilePath': ?file},
+        id: id,
+        at: kStartMs + at,
+        source: 'hive/doc/1',
+      );
+  final own = doc('scan', 0, file: 'files/a');
+  final goneDoc = _gone(own);
+  final openPay = _after(
+    _decide(
+      base,
+      _entry(120.0, at: 1, more: {'encryptedFilePath': 'files/a'}),
+      b,
+    ),
+  );
   final emoji = {'content': '\u{1F600} b', 'z': 1, '\uFB01': 2, '\u{1F600}': 3};
 
   return {
@@ -337,6 +357,127 @@ Map<String, Json> _decisions() {
     'erased there': _decide(base, two, erased),
     'erased here': _decide(null, erased, a, unsent: false),
     'erased here, unreadable there': _decide(null, erased, kUnreadable),
+    // What stays on this phone.
+    'a file here, the title changed there': _decide(
+      null,
+      own,
+      doc('blood', 5),
+      unsent: false,
+    ),
+    'a file on each phone': _decide(
+      own,
+      doc('mine', 3, file: 'files/a'),
+      doc('blood', 5, file: 'files/b'),
+    ),
+    'a file only there': _decide(
+      null,
+      doc('scan', 0),
+      doc('blood', 5, file: 'files/b'),
+      unsent: false,
+    ),
+    'a new record with a file of another phone': _decide(
+      null,
+      null,
+      doc('blood', 5, file: 'files/b'),
+      unsent: false,
+    ),
+    'a file here, deleted there': _decide(
+      null,
+      own,
+      _gone(doc('scan', 0)),
+      unsent: false,
+    ),
+    'a file here, brought back there': _decide(
+      null,
+      goneDoc,
+      doc('scan', 50),
+      unsent: false,
+    ),
+    'a file here, two amounts': _decide(
+      base,
+      _entry(120.0, at: 1, more: {'encryptedFilePath': 'files/a'}),
+      b,
+    ),
+    'a file here, a side is chosen': {
+      'call': 'choose',
+      'record': openPay.toMap(),
+      'part': kWholeRecord,
+      'side': 1,
+      'now': _now + 5,
+      'device': 'phone-0',
+    },
+    for (final (name, change) in [
+      ('is not named', <String, Object?>{}),
+      ('is taken away', <String, Object?>{'encryptedFilePath': null}),
+      ('is another', <String, Object?>{'encryptedFilePath': 'files/c'}),
+    ])
+      'an edit in which the file $name': {
+        'call': 'edit',
+        'record': own.toMap(),
+        'next': doc(
+          'new',
+          0,
+        ).copyWith(payload: {'title': 'new', ...change}).toMap(),
+        'settles': <String>[],
+        'now': _now,
+        'device': 'phone-0',
+      },
+    'a deleted document is brought back': {
+      'call': 'restore',
+      'was': stateJson(goneDoc),
+      'record': doc('scan', 0).toMap(),
+      'now': kStartMs,
+      'device': 'phone-0',
+    },
+    'one document, the one with the file goes': _twins(
+      doc('scan', 0, id: 'r-2', file: 'files/a'),
+      doc('scan', 5),
+    ),
+    'one document, a file on both': _twins(
+      doc('scan', 0, id: 'r-2', file: 'files/a'),
+      doc('scan', 5, file: 'files/b'),
+    ),
+    'a document joined there, the file here': {
+      'call': 'handOver',
+      'from': stateJson(goneDoc.into('r-0', at: kStartMs + 9, by: 'phone-1')),
+      'to': doc('blood', 5, id: 'r-0').toMap(),
+    },
+    'a document joined there, another file here': {
+      'call': 'handOver',
+      'from': stateJson(goneDoc.into('r-0', at: kStartMs + 9, by: 'phone-1')),
+      'to': doc('blood', 5, id: 'r-0', file: 'files/b').toMap(),
+    },
+    'a change that is carried on': {
+      'call': 'carried',
+      'carry': doc('mine', 3, id: 'r-0', file: 'files/a').toMap(),
+      'base': stateJson(own),
+      'here': stateJson(doc('scan', 0, id: 'r-0')),
+      'now': _now,
+      'device': 'phone-0',
+    },
+    'a change that is carried on, a file there too': {
+      'call': 'carried',
+      'carry': doc('mine', 3, id: 'r-0', file: 'files/a').toMap(),
+      'base': stateJson(own),
+      'here': stateJson(doc('blood', 9, id: 'r-0', file: 'files/b')),
+      'now': _now,
+      'device': 'phone-0',
+    },
+    'a change that is carried on twice': {
+      'call': 'carried',
+      'carry': a.copyWith(id: 'r-0').toMap(),
+      'base': stateJson(base),
+      'here': stateJson(
+        const DeletedRecord(
+          id: 'r-0',
+          deletedAt: kStartMs + 30,
+          deviceId: 'phone-2',
+          mergedInto: 'r-00',
+        ),
+      ),
+      'now': _now,
+      'device': 'phone-0',
+    },
     // Never.
     'another id': _decide(base, a, _entry(1, id: 'r-2')),
     'another form': _decide(base, a, text('a', 1)),
@@ -643,6 +784,10 @@ Map<String, Json> _seals() {
     ),
     for (final name in ['form', 'payload', 'localDay', 'recordedAt'])
       'read without $name': read(without(entry, name)),
+    'read a document with a path of another phone': read({
+      ...sealed(document),
+      'payload': {'title': 'scan', 'encryptedFilePath': 'files/b'},
+    }),
     'read a form of a newer app': read({...entry, 'form': 'later_form'}),
     'read a kind version of a newer app': read({...entry, 'kindVersion': 9}),
     'read another kind than the form has': read({...entry, 'kind': 'asset'}),
@@ -721,11 +866,18 @@ void main() {
 
   if (Platform.environment['WRITE_RECORD_SYNC'] == '1') {
     test('write the shared examples', () {
-      void write(String name, String about, String list, Iterable<Json> rows) {
+      void write(
+        String name,
+        String about,
+        String list,
+        Iterable<Json> rows, {
+        Json more = const {},
+      }) {
+        final head = {'about': about, ...more};
         File('$_folder/$name.json')
           ..createSync(recursive: true)
           ..writeAsStringSync(
-            '{"about":${jsonEncode(about)},"$list":[\n'
+            '{${[for (final e in head.entries) '"${e.key}":${jsonEncode(e.value)}'].join(',')},"$list":[\n'
             '${rows.map(jsonEncode).join(',\n')}\n]}\n',
           );
       }
@@ -736,6 +888,7 @@ void main() {
             'and Rust.',
         'forms',
         formTable(),
+        more: {'localFields': _localFields},
       );
       for (final MapEntry(key: name, value: calls) in files.entries) {
         write(
@@ -762,6 +915,8 @@ void main() {
 
   test('the table of forms is the one Rust reads', () {
     expect(exactText(rows('forms', 'forms')), exactText(formTable()));
+    final all = jsonDecode(File('$_folder/forms.json').readAsStringSync());
+    expect((all as Json)['localFields'], _localFields);
   });
 
   for (final MapEntry(key: name, value: calls) in files.entries) {

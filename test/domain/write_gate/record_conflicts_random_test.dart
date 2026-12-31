@@ -384,4 +384,85 @@ void main() {
       }
     }
   });
+
+  test('one payment confirmed on 2 to 4 phones and typed again meanwhile: the '
+      'ids join in a chain, no amount is gone, each phone keeps its file', () {
+    for (var seed = 0; seed < _runs; seed++) {
+      final r = Random(seed);
+      final server = Server();
+      final phones = [
+        for (var i = 0; i < 2 + r.nextInt(3); i++)
+          Phone('phone-$i', server)..clockOffset = (r.nextInt(5) - 2) * kDayMs,
+      ];
+      // Amount → whether nobody wrote over it.
+      final standing = <double, bool>{};
+      double typed() {
+        final amount = 1000 + standing.length * 7.25;
+        standing[amount] = true;
+        return amount;
+      }
+
+      for (final (i, p) in phones.indexed) {
+        p.write(
+          version(
+            'finance_entry',
+            {
+              'amount': typed(),
+              'currency': 'TRY',
+              'subscriptionId': 's',
+              'dueDay': '2026-09-15',
+              'encryptedFilePath': 'files/$i',
+            },
+            id: 'x-${9 - i}',
+            by: p.name,
+          ),
+        );
+      }
+      for (var step = 0; step < 10; step++) {
+        final p = r.of(phones);
+        p.now += r.nextInt(600000);
+        final mine = [...p.allLiving];
+        if (mine.isNotEmpty && r.nextInt(3) == 0) {
+          final v = r.of(mine);
+          for (final c in v.candidates) {
+            standing[c.payload['amount']! as double] = false;
+          }
+          p.edit(v.id, {'amount': typed()});
+        } else if (r.nextBool()) {
+          p.syncAll();
+        } else {
+          for (final id in {...server.rows.keys, ...p.slots.keys}) {
+            p.sync(
+              id,
+              lostAnswer: r.nextInt(3) == 0,
+              lostRequest: r.nextInt(4) == 0,
+            );
+          }
+        }
+      }
+      settle(phones);
+      expect(Outcome(phones, server).equal, isTrue, reason: 'run $seed');
+      final there = <Object?>{};
+      for (final (i, p) in phones.indexed) {
+        final v = p.allLiving.single;
+        expect(
+          v.payload['encryptedFilePath'],
+          'files/$i',
+          reason: 'run $seed, ${p.name}',
+        );
+        there.addAll([
+          for (final c in v.candidates) c.payload['amount'],
+          for (final k in p.kept) (k.version['payload'] as Map?)?['amount'],
+        ]);
+      }
+      expect(
+        there,
+        containsAll([
+          for (final e in standing.entries)
+            if (e.value) e.key,
+        ]),
+        reason: 'run $seed',
+      );
+    }
+  });
 }

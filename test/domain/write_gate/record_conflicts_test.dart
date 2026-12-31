@@ -755,7 +755,6 @@ void main() {
         for (final f in [
           ...s.fields,
           ...s.references,
-          ...s.localOnly,
           ?s.beats,
           ...form.naturalKey,
           for (final k in form.otherKeys) ...[...k.fields, ?k.onlyWith],

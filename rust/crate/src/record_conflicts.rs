@@ -59,7 +59,7 @@ fn kept_whole(v: &RecordVersion) -> KeptVersion {
 pub enum RecordAction {
     /// Nothing to write and nothing to send.
     Keep,
-    /// Store the server's state as it is.
+    /// Store `result`: the server's state, with what only this phone knows.
     Take,
     /// `result` stays here and goes to the server.
     Send,
@@ -94,7 +94,7 @@ pub struct RecordDecision {
     pub result: Option<RecordState>,
     pub kept: Vec<KeptVersion>,
     /// The record is deleted because it became part of another one, and this version was changed
-    /// since. Its id is that other one's; the Dart twin says how to ask again.
+    /// since. Its id is that other one's: ask [`decide_carried`], and follow the answer to its end.
     pub carry: Option<RecordVersion>,
 }
 
@@ -114,6 +114,11 @@ impl RecordDecision {
 
     fn carrying(self, carry: Option<RecordVersion>) -> Self {
         RecordDecision { carry, ..self }
+    }
+
+    fn with_local(self, fields: Object) -> Self {
+        let result = self.result.map(|r| r.with_local_fields(fields));
+        RecordDecision { result, ..self }
     }
 }
 
@@ -138,7 +143,49 @@ pub struct RecordQuestion<'a> {
     pub remote_moved: bool,
 }
 
+/// The local fields of the result are those of `local`, whatever side counts.
 pub fn decide_record(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordDecision {
+    let own = match q.local {
+        StateLookup::Found(here) => here.local_fields(),
+        _ => Object::new(),
+    };
+    let there = match q.remote {
+        StateLookup::Found(there) => Some(there.with_local_fields(Object::new())),
+        _ => None,
+    };
+    let remote = there.as_ref().map_or(q.remote, StateLookup::Found);
+    decide(&RecordQuestion { remote, ..*q }, stamp).with_local(own)
+}
+
+/// Where a [`RecordDecision::carry`] goes: `here` is what this phone holds of its id, `base` the
+/// state the change was made from, under its old id.
+pub fn decide_carried(
+    carry: &RecordVersion,
+    base: Option<&RecordState>,
+    here: &RecordState,
+    stamp: &RecordStamp<'_>,
+) -> RecordDecision {
+    let base = match base {
+        Some(RecordState::Living(b)) => Some(RecordState::from(RecordVersion {
+            id: carry.id.clone(),
+            ..b.as_ref().clone()
+        })),
+        _ => None,
+    };
+    let q = RecordQuestion {
+        local: StateLookup::Found(&carry.clone().into()),
+        unsent: true,
+        base: base.as_ref(),
+        remote: StateLookup::Found(here),
+        remote_moved: true,
+    };
+    // Both are held here.
+    let mut own = carry.local_fields();
+    own.extend(here.local_fields());
+    decide_record(&q, stamp).with_local(own)
+}
+
+fn decide(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordDecision {
     use RecordAction as A;
     use RecordState as S;
 
@@ -726,11 +773,13 @@ pub fn choose_side(
     };
     settled.updated_at = stamp.after(v.updated_at, 0);
     settled.device_id = stamp.device_id.to_owned();
-    Some(settled)
+    Some(settled.with_local_fields(v.local_fields()))
 }
 
 /// The person wrote `next` over `was`: that settles an open choice of the whole record, and of each
 /// part whose value is another now or that `settles` names. The other parts stay open.
+///
+/// A local field that `next` does not name stays; with null in it, it is taken away.
 pub fn edited_version(
     was: &RecordVersion,
     next: &RecordVersion,
@@ -743,11 +792,30 @@ pub fn edited_version(
             && !settles.contains(&part.as_str())
             && canonical_text(&field(was, part)) == canonical_text(&field(next, part))
     });
+    let mut payload = was.local_fields();
+    payload.extend(next.payload.clone());
     RecordVersion {
         updated_at: stamp.after(was.updated_at, 0),
         device_id: stamp.device_id.to_owned(),
+        payload,
         open,
         ..next.clone()
+    }
+}
+
+/// The person brought the deleted record back, with the content of `v`.
+pub fn restored_version(
+    was: &DeletedRecord,
+    v: &RecordVersion,
+    stamp: &RecordStamp<'_>,
+) -> RecordVersion {
+    let mut payload = was.local_fields.clone();
+    payload.extend(v.payload.clone());
+    RecordVersion {
+        updated_at: stamp.after(was.deleted_at, v.updated_at),
+        device_id: stamp.device_id.to_owned(),
+        payload,
+        ..v.clone()
     }
 }
 
@@ -814,23 +882,54 @@ fn join(x: &RecordVersion, y: &RecordVersion, stamp: &RecordStamp<'_>) -> TwinDe
     let source_ref = named_source(&stays.source_ref)
         .or_else(|| named_source(&goes.source_ref))
         .unwrap_or_else(|| stays.source_ref.clone());
+    let record = RecordVersion {
+        id: stays.id.clone(),
+        source_ref,
+        recorded_at: stays.recorded_at.min(goes.recorded_at),
+        updated_at: at,
+        device_id: stamp.device_id.to_owned(),
+        ..merged
+    };
+    let gone = DeletedRecord {
+        id: goes.id.clone(),
+        deleted_at: at,
+        device_id: stamp.device_id.to_owned(),
+        source_ref: named_source(&goes.source_ref),
+        merged_into: Some(stays.id.clone()),
+        local_fields: goes.local_fields(),
+        ..DeletedRecord::default()
+    };
+    let mut d = hand_over(&gone, &record.with_local_fields(stays.local_fields()));
+    d.kept.splice(0..0, kept);
+    d
+}
+
+/// Gives what only this phone knows of a deleted record to `to`, the record it became part of
+/// ([`final_id_of`]). To be asked for every deletion whose local fields are not empty, once `to` is
+/// there; both states are to be stored and neither to be sent. What `to` has already counts, the
+/// other is kept.
+pub fn hand_over(from: &DeletedRecord, to: &RecordVersion) -> TwinDecision {
+    let has = to.local_fields();
+    let kept = from
+        .local_fields
+        .iter()
+        .filter(|(k, v)| has.get(*k).is_some_and(|other| other != *v))
+        .map(|(k, v)| KeptVersion {
+            part: k.clone(),
+            version: [
+                ("value".to_owned(), v.clone()),
+                ("updatedAt".to_owned(), from.deleted_at.into()),
+                ("deviceId".to_owned(), from.device_id.as_str().into()),
+            ]
+            .into_iter()
+            .collect(),
+        })
+        .collect();
+    let mut fields = from.local_fields.clone();
+    fields.extend(has);
     TwinDecision {
-        record: Some(RecordVersion {
-            id: stays.id.clone(),
-            source_ref,
-            recorded_at: stays.recorded_at.min(goes.recorded_at),
-            updated_at: at,
-            device_id: stamp.device_id.to_owned(),
-            ..merged
-        }),
-        deletions: vec![DeletedRecord {
-            id: goes.id.clone(),
-            deleted_at: at,
-            device_id: stamp.device_id.to_owned(),
-            source_ref: named_source(&goes.source_ref),
-            merged_into: Some(stays.id.clone()),
-            ..DeletedRecord::default()
-        }],
+        record: Some(to.with_local_fields(fields)),
+        deletions: vec![from.with_local_fields(Object::new())],
         kept,
     }
 }

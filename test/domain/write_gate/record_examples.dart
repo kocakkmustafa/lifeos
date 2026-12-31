@@ -29,21 +29,28 @@ Object? _sorted(Object? v) => switch (v) {
 Object? stateJson(RecordState? s) => switch (s) {
   null => null,
   final RecordVersion v => {'record': v.toMap()},
-  final DeletedRecord d => {'deleted': RecordSeal.write(d)},
+  // Beside the sealed content what stays on this phone.
+  final DeletedRecord d => {
+    'deleted': RecordSeal.write(d),
+    if (d.localFields.isNotEmpty) 'local': d.localFields,
+  },
   ErasedRecord(:final id) => {'erased': id},
 };
 
 RecordState? stateOf(Object? json) => switch (json) {
   null => null,
   {'record': final Json m} => RecordVersion.fromMap(m),
-  {'deleted': final Json m} => RecordSeal.read(
-    recordType: 'tombstone',
-    id: m['id']! as String,
-    updatedAtMs: m['deletedAtEpochMs']! as int,
-    deletedAtMs: m['deletedAtEpochMs']! as int,
-    deviceId: m['deviceId']! as String,
-    sealed: m,
-  ).state!,
+  {'deleted': final Json m} => withLocalFields(
+    RecordSeal.read(
+      recordType: 'tombstone',
+      id: m['id']! as String,
+      updatedAtMs: m['deletedAtEpochMs']! as int,
+      deletedAtMs: m['deletedAtEpochMs']! as int,
+      deviceId: m['deviceId']! as String,
+      sealed: m,
+    ).state!,
+    json['local'] as Json? ?? const {},
+  ),
   {'erased': final String id} => ErasedRecord(id),
   _ => throw ArgumentError.value(json, 'state'),
 };
@@ -58,6 +65,20 @@ List<Json> _kept(List<KeptVersion> kept) => [
   for (final k in kept) {'part': k.part, 'version': k.version},
 ];
 
+Json _decision(RecordDecision d) => {
+  'action': d.action.name,
+  'result': stateJson(d.result),
+  'kept': _kept(d.kept),
+  'carry': d.carry?.toMap(),
+};
+
+Json _joined(TwinDecision d, {required bool same}) => {
+  'same': same,
+  'record': d.record?.toMap(),
+  'deletions': [for (final x in d.deletions) stateJson(x)],
+  'kept': _kept(d.kept),
+};
+
 /// The answer to one call.
 Object? answer(Json c) {
   RecordVersion record([String name = 'record']) =>
@@ -66,29 +87,34 @@ Object? answer(Json c) {
       RecordStamp(nowMs: c['now']! as int, deviceId: c['device']! as String);
   switch (c['call']) {
     case 'decide':
-      final d = decideRecord(
-        local: _lookup(c['local']),
-        unsent: c['unsent']! as bool,
-        base: stateOf(c['base']),
-        remote: _lookup(c['remote']),
-        remoteMoved: c['moved']! as bool,
-        stamp: stamp(),
+      return _decision(
+        decideRecord(
+          local: _lookup(c['local']),
+          unsent: c['unsent']! as bool,
+          base: stateOf(c['base']),
+          remote: _lookup(c['remote']),
+          remoteMoved: c['moved']! as bool,
+          stamp: stamp(),
+        ),
       );
-      return {
-        'action': d.action.name,
-        'result': stateJson(d.result),
-        'kept': _kept(d.kept),
-        'carry': d.carry?.toMap(),
-      };
+    case 'carried':
+      return _decision(
+        decideCarried(
+          carry: record('carry'),
+          base: stateOf(c['base']),
+          here: stateOf(c['here'])!,
+          stamp: stamp(),
+        ),
+      );
     case 'twins':
       final a = stateOf(c['a'])!, b = stateOf(c['b'])!;
-      final d = decideTwins(a, b, stamp());
-      return {
-        'same': sameThing(a, b),
-        'record': d.record?.toMap(),
-        'deletions': [for (final x in d.deletions) RecordSeal.write(x)],
-        'kept': _kept(d.kept),
-      };
+      return _joined(decideTwins(a, b, stamp()), same: sameThing(a, b));
+    case 'handOver':
+      final from = stateOf(c['from'])! as DeletedRecord;
+      return _joined(handOver(from, record('to')), same: true);
+    case 'restore':
+      final was = stateOf(c['was'])! as DeletedRecord;
+      return restoredVersion(was, record(), stamp()).toMap();
     case 'choose':
       final v = record();
       final part = c['part']! as String;
@@ -102,7 +128,7 @@ Object? answer(Json c) {
         settles: {...(c['settles']! as List).cast<String>()},
       ).toMap();
     case 'delete':
-      return RecordSeal.write(
+      return stateJson(
         deletionOf(
           record(),
           nowMs: c['now']! as int,
@@ -182,7 +208,6 @@ List<Json> formTable() => [
         'formats': {for (final e in s.formats.entries) '${e.key}': e.value},
         'fields': s.fields,
         'references': s.references,
-        'localOnly': s.localOnly,
         'zeroIsUnsaid': s.zeroIsUnsaid,
         'beats': s.beats,
       },

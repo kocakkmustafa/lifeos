@@ -50,10 +50,9 @@ abstract final class RecordSeal {
   };
 
   static Map<String, Object?> _sealed(RecordVersion v) {
-    final local = recordSyncFormOf(v.form)?.localOnly ?? const [];
     Map<String, Object?> payload(Object? p, int kindVersion) => {
       for (final e in (p! as Map<String, Object?>).entries)
-        if (!local.contains(e.key))
+        if (!kLocalFields.contains(e.key))
           e.key: _number(v.kind, kindVersion, e.key, e.value),
     };
     Object? field(String name, Object? value) =>
@@ -145,7 +144,8 @@ abstract final class RecordSeal {
             v.kind != anyRecordFormNamed(v.form)?.kind ||
             !v.open.keys.every(parts.contains)
         ? damaged
-        : (state: v, refusal: null);
+        // Another phone's path or handle means nothing here.
+        : (state: withLocalFields(v, const {}), refusal: null);
   }
 
   static bool _plain(RecordVersion v) {

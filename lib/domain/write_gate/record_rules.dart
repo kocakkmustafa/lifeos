@@ -32,7 +32,6 @@ final class RecordSyncForm {
     this.formats = const {2: 2},
     this.fields = const [],
     this.references = const [],
-    this.localOnly = const [],
     this.zeroIsUnsaid = false,
     this.beats,
   });
@@ -49,9 +48,6 @@ final class RecordSyncForm {
 
   /// Payload fields that hold the id of another record.
   final List<String> references;
-
-  /// Payload fields that never leave this phone.
-  final List<String> localOnly;
 
   /// A part stores "not said" as 0 or false.
   final bool zeroIsUnsaid;
@@ -265,11 +261,7 @@ const List<RecordSyncForm> kRecordSyncForms = [
     fields: ['name', 'dosage', 'scheduledTime', 'isTaken'],
     references: ['medicineId'],
   ),
-  RecordSyncForm(
-    'health_document',
-    RecordRule.text,
-    localOnly: ['encryptedFilePath'],
-  ),
+  RecordSyncForm('health_document', RecordRule.text),
   // Study.
   RecordSyncForm('course', RecordRule.text, formats: _v3),
   RecordSyncForm(

@@ -30,7 +30,17 @@ class PayloadField {
   final PayloadFieldType type;
   final bool required;
 
-  const PayloadField(this.name, this.type, {this.required = true});
+  /// Means something on this phone only: a file path, a handle, an id the
+  /// device gave. It is never sent, never taken from another phone and never
+  /// lost when versions meet ([kLocalFields]).
+  final bool local;
+
+  const PayloadField(
+    this.name,
+    this.type, {
+    this.required = true,
+    this.local = false,
+  });
 }
 
 /// Görünür grup kapalı kümesi (LIFE-133a, D10: kullanıcıya görünen sınıflama
@@ -472,7 +482,7 @@ const Map<String, Map<int, KindSpec>> kKindRegistry = {
         PayloadField('description', _t, required: false),
         PayloadField('mimeType', _t, required: false),
         PayloadField('fileSizeBytes', _i, required: false),
-        PayloadField('encryptedFilePath', _t, required: false),
+        PayloadField('encryptedFilePath', _t, required: false, local: true),
         PayloadField('updatedAt', _i, required: false),
       ],
     ),
@@ -666,6 +676,15 @@ const Map<String, Map<int, KindSpec>> kKindRegistry = {
       ],
     ),
   },
+};
+
+/// The names of every field that is [PayloadField.local]. The name decides, not
+/// the kind: a form or version this app does not know keeps it here too.
+final Set<String> kLocalFields = {
+  for (final versions in kKindRegistry.values)
+    for (final spec in versions.values)
+      for (final f in spec.fields)
+        if (f.local) f.name,
 };
 
 /// Tür + sürüm için spec; bilinmeyen tür ya da sürüm için null.

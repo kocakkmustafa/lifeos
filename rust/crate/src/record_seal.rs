@@ -8,7 +8,8 @@ use serde_json::Value;
 
 use crate::record_rules::{record_sync_form_of, RecordRule};
 use crate::record_version::{
-    present, without, DeletedRecord, Object, RecordState, RecordVersion, WHOLE_RECORD,
+    present, without, without_local, DeletedRecord, Object, RecordState, RecordVersion,
+    WHOLE_RECORD,
 };
 use crate::registry::{is_local_day, is_utc_offset, lookup_kind, record_form_named, FieldType};
 use crate::sync_format::Refusal;
@@ -56,7 +57,6 @@ pub fn deletion(d: &DeletedRecord) -> Object {
 }
 
 fn sealed(v: &RecordVersion) -> Object {
-    let local = record_sync_form_of(&v.form).map_or(&[][..], |f| f.local_only);
     let numbers = |map: &Object, version: i64| -> Object {
         map.iter()
             .map(|(k, x)| (k.clone(), number(&v.kind, version, k, x)))
@@ -64,7 +64,7 @@ fn sealed(v: &RecordVersion) -> Object {
     };
     let field = |name: &str, x: &Value| number(&v.kind, v.kind_version, name, x);
     let mut out = v.clone();
-    out.payload = numbers(&without(&v.payload, local), v.kind_version);
+    out.payload = numbers(&without_local(&v.payload), v.kind_version);
     for (part, choice) in &mut out.open {
         let whole = part == WHOLE_RECORD;
         choice.base = match &choice.base {
@@ -79,7 +79,7 @@ fn sealed(v: &RecordVersion) -> Object {
             } else if let (Some(Value::Object(payload)), Some(version)) =
                 (side.get_mut("payload"), version)
             {
-                *payload = numbers(&without(payload, local), version);
+                *payload = numbers(&without_local(payload), version);
             }
         }
     }
@@ -164,7 +164,8 @@ pub fn read(row: &RowColumns<'_>, sealed: &Object) -> Result<RecordState, Refusa
     {
         return damaged;
     }
-    Ok(v.into())
+    // Another phone's path or handle means nothing here.
+    Ok(v.with_local_fields(Object::new()).into())
 }
 
 fn plain(v: &RecordVersion) -> bool {
@@ -189,5 +190,6 @@ pub(crate) fn deletion_from(map: &Object) -> Option<DeletedRecord> {
         content_tag: optional("contentTag")?,
         merged_into: optional("mergedInto")?,
         unknown: without(map, DELETION_FIELDS),
+        local_fields: Object::new(),
     })
 }

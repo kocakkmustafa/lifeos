@@ -7,7 +7,7 @@ library;
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart' show sha256;
-import 'package:lifeos/domain/write_gate/record_rules.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
 
 /// The whole record, for forms whose values are not weighed one by one.
 const String kWholeRecord = '*';
@@ -44,6 +44,7 @@ final class DeletedRecord extends RecordState {
     this.contentTag,
     this.mergedInto,
     this.unknown = const {},
+    this.localFields = const {},
   });
 
   @override
@@ -64,6 +65,10 @@ final class DeletedRecord extends RecordState {
   /// Fields a newer app wrote.
   final Map<String, Object?> unknown;
 
+  /// The [kLocalFields] of the deleted version, for the day it comes back.
+  /// They have to be stored with the deletion and are never sealed.
+  final Map<String, Object?> localFields;
+
   @override
   int get at => deletedAt;
 
@@ -76,6 +81,7 @@ final class DeletedRecord extends RecordState {
         contentTag: contentTag,
         mergedInto: target,
         unknown: unknown,
+        localFields: localFields,
       );
 }
 
@@ -348,12 +354,66 @@ void _canonical(Object? value, StringBuffer out) {
 
 /// The payload without what is no content: its own time of change and what
 /// stays on this phone.
-Map<String, Object?> _said(String form, Map<String, Object?> payload) {
-  final local = recordSyncFormOf(form)?.localOnly ?? const [];
-  return {
+Map<String, Object?> _said(Map<String, Object?> payload) => {
+  for (final e in payload.entries)
+    if (e.key != 'updatedAt' &&
+        e.value != null &&
+        !kLocalFields.contains(e.key))
+      e.key: e.value,
+};
+
+/// What only this phone knows of [state].
+Map<String, Object?> localFieldsOf(RecordState? state) => switch (state) {
+  RecordVersion(:final payload) => {
     for (final e in payload.entries)
-      if (e.key != 'updatedAt' && e.value != null && !local.contains(e.key))
-        e.key: e.value,
+      if (e.value != null && kLocalFields.contains(e.key)) e.key: e.value,
+  },
+  DeletedRecord(:final localFields) => localFields,
+  _ => const {},
+};
+
+/// [state] with [fields] as all that only this phone knows. The sides of an
+/// open choice have none of their own: they are versions of one record, and
+/// this phone holds one file of it.
+RecordState withLocalFields(RecordState state, Map<String, Object?> fields) {
+  if (state is DeletedRecord && fields.isEmpty && state.localFields.isEmpty) {
+    return state;
+  }
+  Map<String, Object?> plain(Map<String, Object?> payload) => {
+    for (final e in payload.entries)
+      if (!kLocalFields.contains(e.key)) e.key: e.value,
+  };
+  return switch (state) {
+    final RecordVersion v => v.copyWith(
+      payload: {...plain(v.payload), ...fields},
+      open: {
+        for (final e in v.open.entries)
+          e.key: e.key != kWholeRecord
+              ? e.value
+              : OpenChoice(
+                  base: e.value.base,
+                  sides: [
+                    for (final side in e.value.sides)
+                      {
+                        ...side,
+                        if (side['payload'] case final Map<String, Object?> p)
+                          'payload': plain(p),
+                      },
+                  ],
+                ),
+      },
+    ),
+    final DeletedRecord d => DeletedRecord(
+      id: d.id,
+      deletedAt: d.deletedAt,
+      deviceId: d.deviceId,
+      sourceRef: d.sourceRef,
+      contentTag: d.contentTag,
+      mergedInto: d.mergedInto,
+      unknown: d.unknown,
+      localFields: fields,
+    ),
+    ErasedRecord() => state,
   };
 }
 
@@ -376,7 +436,7 @@ Map<String, Object?> _content(RecordVersion v, {required bool times}) => {
         !_bookkeeping.contains(e.key) &&
         (times || !_times.contains(e.key)))
       e.key: switch (e.key) {
-        'payload' => _said(v.form, v.payload),
+        'payload' => _said(v.payload),
         'open' => {
           for (final o in v.open.entries)
             o.key: {
@@ -403,7 +463,7 @@ String contentTextOf(RecordVersion v, {bool times = true}) =>
 /// lost a field never wins over the one that has it.
 String contentKeyOf(RecordVersion v) {
   final filled =
-      _said(v.form, v.payload).length +
+      _said(v.payload).length +
       v.unknown.values.where((x) => x != null).length +
       v.open.length;
   return '${'$filled'.padLeft(4, '0')}:${contentTextOf(v)}';
@@ -424,6 +484,7 @@ DeletedRecord deletionOf(
   deviceId: deviceId,
   sourceRef: v.sourceRef.startsWith(kNewSourcePrefix) ? null : v.sourceRef,
   contentTag: contentTagOf(v),
+  localFields: localFieldsOf(v),
 );
 
 /// The version totals, budgets, charts and scores read: the last value both

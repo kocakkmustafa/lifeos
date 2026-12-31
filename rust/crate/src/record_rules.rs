@@ -45,8 +45,6 @@ pub struct RecordSyncForm {
     pub fields: &'static [&'static str],
     /// Payload fields that hold the id of another record.
     pub references: &'static [&'static str],
-    /// Payload fields that never leave this phone.
-    pub local_only: &'static [&'static str],
     /// A part stores "not said" as 0 or false.
     pub zero_is_unsaid: bool,
     /// A version with this field true counts, whatever the times say.
@@ -93,7 +91,6 @@ const fn form(
         formats,
         fields,
         references,
-        local_only: &[],
         zero_is_unsaid: false,
         beats: None,
     }
@@ -392,7 +389,6 @@ pub const RECORD_SYNC_FORMS: &[RecordSyncForm] = &[
         &[],
     ),
     RecordSyncForm {
-        local_only: &["encryptedFilePath"],
         ..form("health_document", RecordRule::Text, &[(2, 2)], &[], &[])
     },
     form("journal_entry", RecordRule::Text, &[(2, 2)], &[], &[]),

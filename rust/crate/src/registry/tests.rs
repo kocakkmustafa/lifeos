@@ -292,6 +292,13 @@ fn schema_matches_kind_table() {
                 spec.kind,
                 f.name
             );
+            assert_eq!(
+                prop.get("x-local").is_some_and(|l| l == true),
+                f.local,
+                "{}.{}",
+                spec.kind,
+                f.name
+            );
             if f.ty == FieldType::Str {
                 assert_eq!(prop["pattern"], "\\S", "{}.{}", spec.kind, f.name);
             }

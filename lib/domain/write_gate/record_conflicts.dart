@@ -54,7 +54,7 @@ enum RecordAction {
   /// Nothing to write and nothing to send.
   keep,
 
-  /// Store the server's state as it is.
+  /// Store `result`: the server's state, with what only this phone knows.
   take,
 
   /// `result` stays here and goes to the server.
@@ -88,10 +88,12 @@ final class RecordDecision {
   final List<KeptVersion> kept;
 
   /// The record is deleted because it became part of another one, and this
-  /// version was changed since. Its id is that other one's: ask again with it
-  /// as `local`, unsent, the base under the same id, and as `remote` what is
-  /// known of that id. Not read yet: keep both until it is, so the change is
-  /// not lost and not asked about.
+  /// version was changed since. Its id is that other one's: ask
+  /// [decideCarried] with what this phone holds of that id. Not read yet: keep
+  /// both until it is, so the change is not lost and not asked about.
+  ///
+  /// The answer to that can carry on, when that record became part of a third:
+  /// follow it to its end, or the change is lost.
   final RecordVersion? carry;
 }
 
@@ -99,7 +101,64 @@ final class RecordDecision {
 /// have. [base]: the state that change was made from. [remote]: what the
 /// server holds now; unreadable = a newer format or damaged. [remoteMoved]:
 /// its version is another one than the base's.
+///
+/// The [kLocalFields] of the result are those of [local], whatever side counts.
 RecordDecision decideRecord({
+  required Lookup<RecordState> local,
+  required bool unsent,
+  required RecordState? base,
+  required Lookup<RecordState> remote,
+  required bool remoteMoved,
+  required RecordStamp stamp,
+}) {
+  final there = remote.found;
+  return _withLocal(
+    _decide(
+      local: local,
+      unsent: unsent,
+      base: base,
+      remote: there == null
+          ? remote
+          : Lookup.found(withLocalFields(there, const {})),
+      remoteMoved: remoteMoved,
+      stamp: stamp,
+    ),
+    localFieldsOf(local.found),
+  );
+}
+
+/// Where a [RecordDecision.carry] goes: [here] is what this phone holds of its
+/// id, [base] the state the change was made from, under its old id.
+RecordDecision decideCarried({
+  required RecordVersion carry,
+  required RecordState? base,
+  required RecordState here,
+  required RecordStamp stamp,
+}) => _withLocal(
+  decideRecord(
+    local: Lookup.found(carry),
+    unsent: true,
+    base: base is RecordVersion ? base.copyWith(id: carry.id) : null,
+    remote: Lookup.found(here),
+    remoteMoved: true,
+    stamp: stamp,
+  ),
+  // Both are held here.
+  {...localFieldsOf(carry), ...localFieldsOf(here)},
+);
+
+RecordDecision _withLocal(RecordDecision d, Map<String, Object?> fields) =>
+    RecordDecision(
+      d.action,
+      result: switch (d.result) {
+        null => null,
+        final r => withLocalFields(r, fields),
+      },
+      kept: d.kept,
+      carry: d.carry,
+    );
+
+RecordDecision _decide({
   required Lookup<RecordState> local,
   required bool unsent,
   required RecordState? base,
@@ -637,15 +696,19 @@ RecordVersion chooseSide(
               if (e.key != part) e.key: e.value,
           },
         );
-  return settled.copyWith(
+  final chosen = settled.copyWith(
     updatedAt: stamp.after(v.updatedAt),
     deviceId: stamp.deviceId,
   );
+  return withLocalFields(chosen, localFieldsOf(v)) as RecordVersion;
 }
 
 /// The person wrote [next] over [was]: that settles an open choice of the
 /// whole record, and of each part whose value is another now or that
 /// [settles] names. The other parts stay open.
+///
+/// One of the [kLocalFields] that [next] does not name stays; with null in it,
+/// it is taken away.
 RecordVersion editedVersion(
   RecordVersion was,
   RecordVersion next,
@@ -654,6 +717,7 @@ RecordVersion editedVersion(
 }) => next.copyWith(
   updatedAt: stamp.after(was.updatedAt),
   deviceId: stamp.deviceId,
+  payload: {...localFieldsOf(was), ...next.payload},
   open: {
     for (final e in was.open.entries)
       if (e.key != kWholeRecord &&
@@ -662,6 +726,17 @@ RecordVersion editedVersion(
               canonicalText(next.payload[e.key]))
         e.key: e.value,
   },
+);
+
+/// The person brought the deleted record back, with the content of [v].
+RecordVersion restoredVersion(
+  DeletedRecord was,
+  RecordVersion v,
+  RecordStamp stamp,
+) => v.copyWith(
+  updatedAt: stamp.after(was.deletedAt, v.updatedAt),
+  deviceId: stamp.deviceId,
+  payload: {...was.localFields, ...v.payload},
 );
 
 // ---------------------------------------------------------------------------
@@ -730,26 +805,54 @@ TwinDecision _join(RecordVersion x, RecordVersion y, RecordStamp stamp) {
   // A source that names an old record is worth more than one that does not: a
   // third phone may still bring it.
   final source = _sourceOf(stays) ?? _sourceOf(goes) ?? stays.sourceRef;
-  return TwinDecision(
-    record: merged.copyWith(
-      id: stays.id,
-      sourceRef: source,
-      recordedAt: stays.recordedAt < goes.recordedAt
-          ? stays.recordedAt
-          : goes.recordedAt,
-      updatedAt: at,
+  final record = merged.copyWith(
+    id: stays.id,
+    sourceRef: source,
+    recordedAt: stays.recordedAt < goes.recordedAt
+        ? stays.recordedAt
+        : goes.recordedAt,
+    updatedAt: at,
+    deviceId: stamp.deviceId,
+  );
+  final d = handOver(
+    DeletedRecord(
+      id: goes.id,
+      deletedAt: at,
       deviceId: stamp.deviceId,
+      sourceRef: _sourceOf(goes),
+      mergedInto: stays.id,
+      localFields: localFieldsOf(goes),
     ),
-    deletions: [
-      DeletedRecord(
-        id: goes.id,
-        deletedAt: at,
-        deviceId: stamp.deviceId,
-        sourceRef: _sourceOf(goes),
-        mergedInto: stays.id,
-      ),
+    withLocalFields(record, localFieldsOf(stays)) as RecordVersion,
+  );
+  return TwinDecision(
+    record: d.record,
+    deletions: d.deletions,
+    kept: [...kept, ...d.kept],
+  );
+}
+
+/// Gives what only this phone knows of a deleted record to [to], the record it
+/// became part of ([finalIdOf]). Another phone may have joined the two, so ask
+/// this for every deletion whose [DeletedRecord.localFields] are not empty,
+/// once [to] is there.
+///
+/// Both states are to be stored and neither to be sent: their content and
+/// their times stay. What [to] has already counts, the other is kept.
+TwinDecision handOver(DeletedRecord from, RecordVersion to) {
+  final has = localFieldsOf(to);
+  return TwinDecision(
+    record: withLocalFields(to, {...from.localFields, ...has}) as RecordVersion,
+    deletions: [withLocalFields(from, const {}) as DeletedRecord],
+    kept: [
+      for (final e in from.localFields.entries)
+        if (has[e.key] case final Object other when other != e.value)
+          KeptVersion(e.key, {
+            'value': e.value,
+            'updatedAt': from.deletedAt,
+            'deviceId': from.deviceId,
+          }),
     ],
-    kept: kept,
   );
 }
 

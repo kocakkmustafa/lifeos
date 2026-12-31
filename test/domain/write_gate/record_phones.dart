@@ -3,6 +3,7 @@
 // test of the rules and of what the rules ask from their caller.
 import 'dart:math';
 
+import 'package:lifeos/core/sync/record_seal.dart';
 import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/domain/write_gate/conflict_rules.dart';
 import 'package:lifeos/domain/write_gate/record_conflicts.dart';
@@ -37,18 +38,16 @@ RecordVersion version(
   Map<String, OpenChoice> open = const {},
   Map<String, Object?> unknown = const {},
 }) {
-  final (kind, kindVersion) = kTestKinds[form]!;
+  final shape = anyRecordFormNamed(form)!;
+  final (kind, kindVersion) =
+      kTestKinds[form] ?? (shape.kind, shape.kindVersion);
   return RecordVersion(
     id: id,
     form: form,
     kind: kind,
     kindVersion: kindVersion,
     sourceRef: source ?? 'new/$id',
-    naturalKey: naturalKeyOf(
-      anyRecordFormNamed(form)!,
-      localDay: localDay,
-      payload: payload,
-    ),
+    naturalKey: naturalKeyOf(shape, localDay: localDay, payload: payload),
     occurredAt: kStartMs,
     recordedAt: kStartMs,
     localDay: localDay,
@@ -112,10 +111,21 @@ class Server {
   final Map<String, (int, RecordState)> rows = {};
   int _next = 0;
 
-  /// Stores [state] when the row still has [version] (null: no row).
+  /// Stores [state] as it comes out of its seal, when the row still has
+  /// [version] (null: no row).
   bool put(RecordState state, int? version) {
     if (rows[state.id]?.$1 != version) return false;
-    rows[state.id] = (++_next, state);
+    final deleted = state is DeletedRecord;
+    final sealed = RecordSeal.write(state);
+    final read = RecordSeal.read(
+      recordType: deleted ? 'tombstone' : 'record',
+      id: state.id,
+      updatedAtMs: state.at,
+      deletedAtMs: deleted ? state.at : null,
+      deviceId: sealed['deviceId']! as String,
+      sealed: sealed,
+    );
+    rows[state.id] = (++_next, read.state!);
     return true;
   }
 }
@@ -188,6 +198,11 @@ class Phone {
     write(deletionOf(living(id)!, nowMs: stamp.nowMs, deviceId: name));
   }
 
+  /// Brings the deleted record [id] back with the content of [v].
+  void restore(String id, RecordVersion v) {
+    write(restoredVersion(slots[id]!.local! as DeletedRecord, v, stamp));
+  }
+
   /// Reads the row [id] and answers it. [between] runs before the write.
   /// [lostRequest], [lostAnswer]: the connection breaks before or after the
   /// server stored the row.
@@ -226,30 +241,7 @@ class Phone {
           ..baseVersion = row?.$1
           ..unsent = true;
     }
-    if (d.carry case final v?) {
-      // The change belongs to the record this one became.
-      final target = slot(v.id);
-      final here = target.local;
-      final from = oldBase is RecordVersion ? oldBase.copyWith(id: v.id) : null;
-      if (here == null) {
-        // Not read yet: the change waits for it with the base it has.
-        target
-          ..local = v
-          ..base = from
-          ..unsent = true;
-      } else {
-        final c = decideRecord(
-          local: Lookup.found(v),
-          unsent: true,
-          base: from,
-          remote: Lookup.found(here),
-          remoteMoved: true,
-          stamp: stamp,
-        );
-        kept.addAll(c.kept);
-        if (c.action != RecordAction.take) write(c.result!);
-      }
-    }
+    if (d.carry case final v?) _carry(v, oldBase);
     if (!s.unsent) return;
     between?.call();
     if (lostRequest) return;
@@ -259,6 +251,29 @@ class Phone {
       ..base = null
       ..unsent = false
       ..baseVersion = server.rows[id]!.$1;
+  }
+
+  /// The change belongs to the record this one became, and to the one that
+  /// became part of, to the end.
+  void _carry(RecordVersion v, RecordState? base) {
+    final target = slot(v.id);
+    final here = target.local;
+    if (here == null) {
+      // Not read yet: the change waits for it with the base it has.
+      target
+        ..local = v
+        ..base = base is RecordVersion ? base.copyWith(id: v.id) : null
+        ..unsent = true;
+      return;
+    }
+    final c = decideCarried(carry: v, base: base, here: here, stamp: stamp);
+    kept.addAll(c.kept);
+    if (c.action == RecordAction.take) {
+      target.local = c.result;
+    } else {
+      write(c.result!);
+    }
+    if (c.carry case final next?) _carry(next, base);
   }
 
   /// Every row, then the same things under two ids, then every row again.
@@ -283,6 +298,17 @@ class Phone {
         d.deletions.forEach(write);
         kept.addAll(d.kept);
       }
+    }
+    for (final s in slots.values) {
+      final from = s.local;
+      if (from is! DeletedRecord || from.localFields.isEmpty) continue;
+      final to = living(finalIdOf(from.id, mergedInto));
+      if (to == null) continue;
+      // Stored, not sent.
+      final d = handOver(from, to);
+      slot(to.id).local = d.record;
+      s.local = d.deletions.single;
+      kept.addAll(d.kept);
     }
   }
 }

@@ -735,7 +735,7 @@
             "description": { "type": "string" },
             "mimeType": { "type": "string" },
             "fileSizeBytes": { "type": "integer" },
-            "encryptedFilePath": { "type": "string" },
+            "encryptedFilePath": { "type": "string", "x-local": true },
             "updatedAt": { "type": "integer" }
           },
           "required": [],

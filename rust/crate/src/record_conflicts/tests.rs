@@ -15,7 +15,7 @@ use super::*;
 use crate::record_rules::RECORD_SYNC_FORMS;
 use crate::record_seal::{self, RowColumns};
 use crate::record_version::version_for_totals;
-use crate::registry::RECORD_FORMS;
+use crate::registry::{is_local_field, KINDS, RECORD_FORMS};
 use crate::sync_format::{classify, classify_with_records, deletion_format, write_format, Refusal};
 
 const FORMS: &str = include_str!("../../../../test/fixtures/record_sync/forms.json");
@@ -35,19 +35,36 @@ fn state_json(s: Option<&RecordState>) -> Value {
     match s {
         None => Value::Null,
         Some(RecordState::Living(v)) => json!({ "record": v.to_map() }),
-        Some(RecordState::Deleted(d)) => json!({ "deleted": record_seal::deletion(d) }),
+        Some(RecordState::Deleted(d)) => deleted_json(d),
         Some(RecordState::Erased(id)) => json!({ "erased": id }),
     }
+}
+
+/// A deletion, and beside its sealed content what stays on this phone.
+fn deleted_json(d: &DeletedRecord) -> Value {
+    let mut json = json!({ "deleted": record_seal::deletion(d) });
+    if !d.local_fields.is_empty() {
+        json["local"] = d.local_fields.clone().into();
+    }
+    json
+}
+
+fn deleted(json: &Value) -> DeletedRecord {
+    let mut d = record_seal::deletion_from(&object(&json["deleted"])).unwrap();
+    d.local_fields = json.get("local").map(object).unwrap_or_default();
+    d
 }
 
 fn state_of(json: &Value) -> Option<RecordState> {
     if json.is_null() {
         return None;
     }
+    if json.get("deleted").is_some() {
+        return Some(RecordState::Deleted(deleted(json)));
+    }
     let (name, v) = json.as_object().unwrap().iter().next().unwrap();
     Some(match name.as_str() {
         "record" => version(v).into(),
-        "deleted" => RecordState::Deleted(record_seal::deletion_from(&object(v)).unwrap()),
         "erased" => RecordState::Erased(v.as_str().unwrap().to_owned()),
         other => panic!("{other}"),
     })
@@ -90,24 +107,23 @@ fn answer(c: &Value) -> Value {
                 remote: lookup(remote, there.as_ref()),
                 remote_moved: flag("moved"),
             };
-            let d = decide_record(&q, &stamp());
-            json!({
-                "action": d.action.name(),
-                "result": state_json(d.result.as_ref()),
-                "kept": kept_json(&d.kept),
-                "carry": d.carry.map(|v| v.to_map()),
-            })
+            decision_json(decide_record(&q, &stamp()))
         }
+        "carried" => decision_json(decide_carried(
+            &version(&c["carry"]),
+            state_of(&c["base"]).as_ref(),
+            &state_of(&c["here"]).unwrap(),
+            &stamp(),
+        )),
         "twins" => {
             let (a, b) = (state_of(&c["a"]).unwrap(), state_of(&c["b"]).unwrap());
             let d = decide_twins(&a, &b, &stamp());
-            json!({
-                "same": same_thing(&a, &b),
-                "record": d.record.map(|v| v.to_map()),
-                "deletions": d.deletions.iter().map(record_seal::deletion).collect::<Vec<_>>(),
-                "kept": kept_json(&d.kept),
-            })
+            twins_json(same_thing(&a, &b), d)
         }
+        "handOver" => twins_json(true, hand_over(&deleted(&c["from"]), &version(&c["to"]))),
+        "restore" => restored_version(&deleted(&c["was"]), &version(&c["record"]), &stamp())
+            .to_map()
+            .into(),
         "choose" => {
             let v = version(&c["record"]);
             let side = &v.open[text("part")].sides[usize::try_from(int("side")).unwrap()];
@@ -128,7 +144,7 @@ fn answer(c: &Value) -> Value {
         }
         "delete" => {
             let v = version(&c["record"]);
-            record_seal::deletion(&deletion_of(&v, int("now"), text("device"))).into()
+            deleted_json(&deletion_of(&v, int("now"), text("device")))
         }
         "follow" => follow_references(&version(&c["record"]), &ids("ids"))
             .to_map()
@@ -184,6 +200,24 @@ fn answer(c: &Value) -> Value {
     }
 }
 
+fn decision_json(d: RecordDecision) -> Value {
+    json!({
+        "action": d.action.name(),
+        "result": state_json(d.result.as_ref()),
+        "kept": kept_json(&d.kept),
+        "carry": d.carry.map(|v| v.to_map()),
+    })
+}
+
+fn twins_json(same: bool, d: TwinDecision) -> Value {
+    json!({
+        "same": same,
+        "record": d.record.map(|v| v.to_map()),
+        "deletions": d.deletions.iter().map(deleted_json).collect::<Vec<_>>(),
+        "kept": kept_json(&d.kept),
+    })
+}
+
 fn lookup<'a>(json: &Value, state: Option<&'a RecordState>) -> StateLookup<'a> {
     match state {
         Some(s) => StateLookup::Found(s),
@@ -211,12 +245,12 @@ fn check(file: &str) -> usize {
 
 #[test]
 fn every_decision_is_the_one_of_dart() {
-    assert_eq!(check(DECISIONS), 107);
+    assert_eq!(check(DECISIONS), 126);
 }
 
 #[test]
 fn every_seal_and_format_is_the_one_of_dart() {
-    assert_eq!(check(SEALS), 54);
+    assert_eq!(check(SEALS), 55);
 }
 
 #[test]
@@ -246,7 +280,6 @@ fn the_table_of_forms_is_the_one_of_dart() {
                 "formats": formats,
                 "fields": s.fields,
                 "references": s.references,
-                "localOnly": s.local_only,
                 "zeroIsUnsaid": s.zero_is_unsaid,
                 "beats": s.beats,
             })
@@ -254,4 +287,12 @@ fn the_table_of_forms_is_the_one_of_dart() {
         .collect();
     assert_eq!(RECORD_FORMS.len(), RECORD_SYNC_FORMS.len());
     assert_eq!(mine, list(FORMS, "forms"));
+    let local: BTreeSet<&str> = KINDS
+        .iter()
+        .flat_map(|k| k.fields)
+        .filter(|f| f.local)
+        .map(|f| f.name)
+        .collect();
+    assert!(local.iter().all(|f| is_local_field(f)));
+    assert_eq!(json!(local), json!(list(FORMS, "localFields")));
 }

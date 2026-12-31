@@ -10,7 +10,7 @@ use serde_json::{json, Map, Value};
 
 use crate::conflict_rules::compare_text;
 use crate::human_code::sha256::sha256;
-use crate::record_rules::record_sync_form_of;
+use crate::registry::is_local_field;
 
 pub type Object = Map<String, Value>;
 
@@ -68,6 +68,9 @@ pub struct DeletedRecord {
     pub merged_into: Option<String>,
     /// Fields a newer app wrote.
     pub unknown: Object,
+    /// The local fields ([`is_local_field`]) of the deleted version, for the day it comes back. They
+    /// have to be stored with the deletion and are never sealed.
+    pub local_fields: Object,
 }
 
 /// Two or more values of one part that wait for the person.
@@ -332,13 +335,76 @@ fn double_text(d: f64) -> String {
 }
 
 /// The payload without what is no content: its own time of change and what stays on this phone.
-fn said(form: &str, payload: &Object) -> Object {
-    let local = record_sync_form_of(form).map_or(&[][..], |f| f.local_only);
+fn said(payload: &Object) -> Object {
     payload
         .iter()
-        .filter(|(k, v)| *k != "updatedAt" && !v.is_null() && !local.contains(&k.as_str()))
+        .filter(|(k, v)| *k != "updatedAt" && !v.is_null() && !is_local_field(k))
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect()
+}
+
+/// `payload` without what stays on this phone.
+pub(crate) fn without_local(payload: &Object) -> Object {
+    payload
+        .iter()
+        .filter(|(k, _)| !is_local_field(k))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
+}
+
+impl DeletedRecord {
+    pub(crate) fn with_local_fields(&self, fields: Object) -> DeletedRecord {
+        DeletedRecord {
+            local_fields: fields,
+            ..self.clone()
+        }
+    }
+}
+
+impl RecordVersion {
+    /// What only this phone knows of this version.
+    pub fn local_fields(&self) -> Object {
+        self.payload
+            .iter()
+            .filter(|(k, v)| !v.is_null() && is_local_field(k))
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect()
+    }
+
+    /// This version with `fields` as all that only this phone knows. The sides of an open choice
+    /// have none of their own: they are versions of one record, and this phone holds one file of it.
+    pub fn with_local_fields(&self, fields: Object) -> RecordVersion {
+        let mut v = self.clone();
+        v.payload = without_local(&v.payload);
+        v.payload.extend(fields);
+        if let Some(choice) = v.open.get_mut(WHOLE_RECORD) {
+            for side in &mut choice.sides {
+                if let Some(Value::Object(payload)) = side.get_mut("payload") {
+                    *payload = without_local(payload);
+                }
+            }
+        }
+        v
+    }
+}
+
+impl RecordState {
+    /// What only this phone knows of this state.
+    pub fn local_fields(&self) -> Object {
+        match self {
+            RecordState::Living(v) => v.local_fields(),
+            RecordState::Deleted(d) => d.local_fields.clone(),
+            RecordState::Erased(_) => Object::new(),
+        }
+    }
+
+    pub fn with_local_fields(&self, fields: Object) -> RecordState {
+        match self {
+            RecordState::Living(v) => v.with_local_fields(fields).into(),
+            RecordState::Deleted(d) => RecordState::Deleted(d.with_local_fields(fields)),
+            RecordState::Erased(_) => self.clone(),
+        }
+    }
 }
 
 const BOOKKEEPING: &[&str] = &[
@@ -359,10 +425,7 @@ fn content(v: &RecordVersion, times: bool) -> Value {
     if !times {
         map = without(&map, TIMES);
     }
-    map.insert(
-        "payload".to_owned(),
-        Value::Object(said(&v.form, &v.payload)),
-    );
+    map.insert("payload".to_owned(), Value::Object(said(&v.payload)));
     if !v.open.is_empty() {
         let open = v.open.iter().map(|(part, choice)| {
             let mut sides: Vec<String> = choice
@@ -394,9 +457,8 @@ pub fn content_text_of(v: &RecordVersion, times: bool) -> String {
 /// The last step of the order of two versions: the one with more filled fields is the later one,
 /// then the text decides.
 pub fn content_key_of(v: &RecordVersion) -> String {
-    let filled = said(&v.form, &v.payload).len()
-        + v.unknown.values().filter(|x| !x.is_null()).count()
-        + v.open.len();
+    let filled =
+        said(&v.payload).len() + v.unknown.values().filter(|x| !x.is_null()).count() + v.open.len();
     format!("{filled:04}:{}", content_text_of(v, true))
 }
 
@@ -418,6 +480,7 @@ pub fn deletion_of(v: &RecordVersion, now_ms: i64, device_id: &str) -> DeletedRe
         content_tag: Some(content_tag_of(v)),
         merged_into: None,
         unknown: Object::new(),
+        local_fields: v.local_fields(),
     }
 }
 
