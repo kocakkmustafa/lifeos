@@ -103,9 +103,7 @@ final class FinanceOwnerPurge {
     });
     for (final name in [..._rowBoxes, ..._keyedBoxes]) {
       if (!await _exists(name)) continue;
-      final box = name == financePrefsBoxName
-          ? await _openDynamic(name)
-          : await _openMap(name);
+      final box = await _openAny(name);
       bool unowned(dynamic key) =>
           !'$key'.startsWith('o:') &&
           switch (box.get(key)) {
@@ -179,6 +177,28 @@ final class FinanceOwnerPurge {
     return false;
   }
 
+  /// Is every record of the finance boxes one of [ownerRef] or one without an
+  /// owner? An owner written in a form this version does not know is neither.
+  static Future<bool> boxesNameOnly(String ownerRef) async {
+    final own = FinanceOwnerEnvelope.qualifiedKey(ownerRef, '');
+    for (final name in [..._rowBoxes, ..._keyedBoxes]) {
+      if (!await _exists(name)) continue;
+      final box = await _openAny(name);
+      for (final MapEntry(:key, value: row) in box.toMap().entries) {
+        if ('$key'.startsWith('o:') && !'$key'.startsWith(own)) return false;
+        if (row is Map &&
+            !{
+              null,
+              FinanceOwnerRefs.unclaimed,
+              ownerRef,
+            }.contains(row[FinanceOwnerEnvelope.key])) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
   static Future<int> _deleteAndCompact(
     Box<dynamic> box,
     List<dynamic> keys,
@@ -198,6 +218,9 @@ final class FinanceOwnerPurge {
       Hive.isBoxOpen(name) ||
       await Hive.boxExists(name) ||
       await Hive.boxExists('${name}__enc');
+
+  static Future<Box<dynamic>> _openAny(String name) =>
+      name == financePrefsBoxName ? _openDynamic(name) : _openMap(name);
 
   static Future<Box<Map>> _openMap(String name) async => Hive.isBoxOpen(name)
       ? Hive.box<Map>(name)

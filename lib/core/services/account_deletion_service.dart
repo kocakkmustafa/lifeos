@@ -20,6 +20,7 @@ import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/usage_counting.dart' show UsageStateStore;
+import 'package:lifeos/core/services/guest_only_proof.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -28,9 +29,7 @@ import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
-import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
-import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
@@ -627,33 +626,39 @@ class AccountDeletionService {
     return others;
   }
 
-  /// Did only the guest ever use this phone? Asked once nobody else was found
-  /// to have records here ([_othersHaveData]): an account that is known here
-  /// but left no record may be the one old records without an owner are of.
-  /// What cannot be read counts as "no".
-  bool _onlyGuestEver() {
-    try {
-      final meta = HiveService.readAppMeta(orThrow: true);
-      final consent = _container.read(consentStoreProvider);
-      return meta != null &&
-          LegacyScopeClaim.decide(
-                meta: meta,
-                currentScope: ScopeService.guestScope,
-                metaKey: GuestDataClaim.brainLegacyMetaKey,
-                tokenOf: FinanceOwnerRefs.forScope,
-              ).claimant ==
-              FinanceOwnerRefs.guest &&
-          !consent.hasUnreadableRecords &&
-          (consent.knownAccounts()?.isEmpty ?? false);
-    } catch (_) {
-      return false;
-    }
+  /// Every trace that decides whether only the guest ever used this phone.
+  /// Asked before the first deletion, beside the question who has records here
+  /// ([_othersHaveData]): an account that is known here but left no record may
+  /// be the one old records without an owner are of.
+  @visibleForTesting
+  Map<String, TraceReader> get guestOnlyTraces {
+    TraceAnswer read(bool whole) =>
+        whole ? TraceAnswer.nothing : TraceAnswer.unreadable;
+    return {
+      ...GuestOnlyProof.marks,
+      ...GuestOnlyProof.consents,
+      // Also what was decided and could not be stored yet.
+      'accounts of the consent store': () =>
+          switch (_container.read(consentStoreProvider).knownAccounts()) {
+            null => TraceAnswer.unreadable,
+            final accounts when accounts.isEmpty => TraceAnswer.nothing,
+            _ => TraceAnswer.something,
+          },
+      'boxes with one entry per person': () async =>
+          read(!await OnePerPersonBoxes.anyUnread()),
+      'owners in the finance boxes': () async =>
+          read(await FinanceOwnerPurge.boxesNameOnly(FinanceOwnerRefs.guest)),
+      'owners of the brain cells': () async => read(
+        await _container
+            .read(brainStoreProvider)
+            .namesOnly(FinanceOwnerRefs.guest),
+      ),
+    };
   }
 
   /// L2-225: money records that carry no owner go with the guest when nobody
-  /// else ever used the phone; otherwise they stay.
+  /// else ever used the phone ([guestOnlyTraces]); otherwise they stay.
   Future<int> _eraseUnownedMoney() async {
-    if (!_onlyGuestEver()) return 0;
     final db = _container.read(appDatabaseProvider);
     final rows = await FinanceOwnerPurge(db).purgeUnowned();
     // Once more: the profile such a record hangs on had stayed for it.
@@ -769,9 +774,9 @@ class AccountDeletionService {
         final rows = await db
             .customSelect(
               // '*' is the cursor row of the copy's progress (L2-045),
-              // never a person.
-              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN (?, ?, \'*\') '
-              'LIMIT 1',
+              // never a person; in any other table it is an unknown owner.
+              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN '
+              '(?, ?${table == 'legacy_copy_runs' ? ", '*'" : ''}) LIMIT 1',
               variables: [
                 Variable.withString(plan.financeOwnerRef),
                 Variable.withString(FinanceOwnerRefs.unclaimed),
@@ -816,6 +821,9 @@ class AccountDeletionService {
       database: () => _container.read(appDatabaseProvider),
     );
     await OnePerPersonBoxes.open();
+    // While every trace is still there; no deletion may answer for one.
+    final guestOnly =
+        plan.userId == null && await GuestOnlyProof.holds(guestOnlyTraces);
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
     removed += await OwnerTraces.erasePlaces(
       plan.scope,
@@ -833,7 +841,7 @@ class AccountDeletionService {
       sharedPhone: sharedPhone,
     );
     if (userId == null && !others) {
-      removed += await _eraseUnownedMoney();
+      if (guestOnly) removed += await _eraseUnownedMoney();
       await _eraseGuestTraces();
     }
     final failed = await _dropStaleRollbackPoint(documentsDir);
