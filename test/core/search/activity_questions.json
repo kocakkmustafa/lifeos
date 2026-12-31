@@ -1,0 +1,353 @@
+{
+ "about": "Questions about what a person did, per language of the app, asked of the real search in activity_questions_test.dart. Written by us with an AI; nobody whose mother tongue it is has checked them. \"ask\": the one record named by the key answers. \"other\": the same verb about another thing; only that record answers.",
+ "tr": {
+  "titles": {
+   "run": "5 km koşu",
+   "read": "Küçük Prens okudum",
+   "meditate": "meditasyon",
+   "pressure": "tansiyon 120/80",
+   "dog": "köpeği gezdirdim",
+   "contract": "sözleşmeyi okudum",
+   "dishwasher": "bulaşık makinesini çalıştırdım"
+  },
+  "ask": {
+   "steps": "dün kaç adım attım",
+   "eat": "dün ne yedim",
+   "study": "dün ne çalıştım",
+   "run": "en son ne zaman koştum",
+   "meditate": "dün kaç dakika meditasyon yaptım",
+   "read": "pazar günü kaç sayfa okudum",
+   "pressure": "tansiyonum kaçtı"
+  },
+  "other": {
+   "dog": "köpeği ne zaman gezdirdim",
+   "contract": "sözleşmeyi ne zaman okudum",
+   "dishwasher": "bulaşık makinesini ne zaman çalıştırdım"
+  }
+ },
+ "en": {
+  "titles": {
+   "run": "5 km run",
+   "read": "read The Little Prince",
+   "meditate": "meditation",
+   "pressure": "blood pressure 120/80",
+   "dog": "walked the dog",
+   "contract": "read the contract",
+   "dishwasher": "run the dishwasher"
+  },
+  "ask": {
+   "steps": "how many steps did I walk yesterday",
+   "eat": "what did I eat yesterday",
+   "study": "what did I study yesterday",
+   "run": "when did I last go for a run",
+   "meditate": "how many minutes did I meditate yesterday",
+   "read": "how many pages did I read on Sunday",
+   "pressure": "what was my blood pressure"
+  },
+  "other": {
+   "dog": "when did I walk the dog",
+   "contract": "when did I read the contract",
+   "dishwasher": "when did I run the dishwasher"
+  }
+ },
+ "de": {
+  "titles": {
+   "run": "5 km Lauf",
+   "read": "Der kleine Prinz gelesen",
+   "meditate": "Meditation",
+   "pressure": "Blutdruck 120/80",
+   "dog": "mit dem Hund draußen",
+   "contract": "Vertrag gelesen",
+   "dishwasher": "die Spülmaschine lief"
+  },
+  "ask": {
+   "steps": "wie viele Schritte bin ich gestern gegangen",
+   "eat": "was habe ich gestern gegessen",
+   "study": "was habe ich gestern gelernt",
+   "run": "wann bin ich zuletzt gelaufen",
+   "meditate": "wie viele Minuten habe ich gestern meditiert",
+   "read": "wie viele Seiten habe ich am Sonntag gelesen",
+   "pressure": "wie war mein Blutdruck"
+  },
+  "other": {
+   "dog": "wann war ich mit dem Hund draußen",
+   "contract": "wann habe ich den Vertrag gelesen",
+   "dishwasher": "wann lief die Spülmaschine"
+  }
+ },
+ "es": {
+  "titles": {
+   "run": "carrera de 5 km",
+   "read": "leí El principito",
+   "meditate": "meditación",
+   "pressure": "presión arterial 120/80",
+   "dog": "paseé al perro",
+   "contract": "leí el contrato",
+   "dishwasher": "puse el lavavajillas"
+  },
+  "ask": {
+   "steps": "cuántos pasos caminé ayer",
+   "eat": "qué comí ayer",
+   "study": "qué estudié ayer",
+   "run": "cuándo corrí por última vez",
+   "meditate": "cuántos minutos medité ayer",
+   "read": "cuántas páginas leí el domingo",
+   "pressure": "cuál fue mi presión arterial"
+  },
+  "other": {
+   "dog": "cuándo paseé al perro",
+   "contract": "cuándo leí el contrato",
+   "dishwasher": "cuándo puse el lavavajillas"
+  }
+ },
+ "fr": {
+  "titles": {
+   "run": "course de 5 km",
+   "read": "lu Le Petit Prince",
+   "meditate": "méditation",
+   "pressure": "tension artérielle 120/80",
+   "dog": "promené le chien",
+   "contract": "lu le contrat",
+   "dishwasher": "lancé le lave-vaisselle"
+  },
+  "ask": {
+   "steps": "combien de pas ai-je marché hier",
+   "eat": "qu'est-ce que j'ai mangé hier",
+   "study": "qu'est-ce que j'ai étudié hier",
+   "run": "quand ai-je couru pour la dernière fois",
+   "meditate": "combien de minutes ai-je médité hier",
+   "read": "combien de pages ai-je lues dimanche",
+   "pressure": "quelle était ma tension"
+  },
+  "other": {
+   "dog": "quand ai-je promené le chien",
+   "contract": "quand ai-je lu le contrat",
+   "dishwasher": "quand ai-je lancé le lave-vaisselle"
+  }
+ },
+ "it": {
+  "titles": {
+   "run": "corsa di 5 km",
+   "read": "letto Il piccolo principe",
+   "meditate": "meditazione",
+   "pressure": "pressione 120/80",
+   "dog": "portato fuori il cane",
+   "contract": "letto il contratto",
+   "dishwasher": "avviato la lavastoviglie"
+  },
+  "ask": {
+   "steps": "quanti passi ho fatto ieri",
+   "eat": "cosa ho mangiato ieri",
+   "study": "cosa ho studiato ieri",
+   "run": "quando ho corso l’ultima volta",
+   "meditate": "quanti minuti ho meditato ieri",
+   "read": "quante pagine ho letto domenica",
+   "pressure": "quanto era la mia pressione"
+  },
+  "other": {
+   "dog": "quando ho portato fuori il cane",
+   "contract": "quando ho letto il contratto",
+   "dishwasher": "quando ho avviato la lavastoviglie"
+  }
+ },
+ "pt": {
+  "titles": {
+   "run": "corrida de 5 km",
+   "read": "li O Pequeno Príncipe",
+   "meditate": "meditação",
+   "pressure": "pressão arterial 120/80",
+   "dog": "passeei com o cachorro",
+   "contract": "li o contrato",
+   "dishwasher": "liguei a lava-louças"
+  },
+  "ask": {
+   "steps": "quantos passos andei ontem",
+   "eat": "o que comi ontem",
+   "study": "o que estudei ontem",
+   "run": "quando corri pela última vez",
+   "meditate": "quantos minutos meditei ontem",
+   "read": "quantas páginas li no domingo",
+   "pressure": "qual era a minha pressão"
+  },
+  "other": {
+   "dog": "quando passeei com o cachorro",
+   "contract": "quando li o contrato",
+   "dishwasher": "quando liguei a lava-louças"
+  }
+ },
+ "pl": {
+  "titles": {
+   "run": "bieg 5 km",
+   "read": "czytałem Małego Księcia",
+   "meditate": "medytacja",
+   "pressure": "ciśnienie 120/80",
+   "dog": "spacer z psem",
+   "contract": "czytałem umowę",
+   "dishwasher": "włączyłem zmywarkę"
+  },
+  "ask": {
+   "steps": "ile kroków zrobiłem wczoraj",
+   "eat": "co jadłem wczoraj",
+   "study": "czego się wczoraj uczyłem",
+   "run": "kiedy ostatnio biegałem",
+   "meditate": "ile minut medytowałem wczoraj",
+   "read": "ile stron przeczytałem w niedzielę",
+   "pressure": "jakie miałem ciśnienie"
+  },
+  "other": {
+   "dog": "kiedy byłem na spacerze z psem",
+   "contract": "kiedy czytałem umowę",
+   "dishwasher": "kiedy włączyłem zmywarkę"
+  }
+ },
+ "id": {
+  "titles": {
+   "run": "lari 5 km",
+   "read": "baca Pangeran Kecil",
+   "meditate": "meditasi",
+   "pressure": "tekanan darah 120/80",
+   "dog": "ajak anjing jalan",
+   "contract": "baca kontrak",
+   "dishwasher": "jalankan mesin cuci piring"
+  },
+  "ask": {
+   "steps": "berapa langkah saya berjalan kemarin",
+   "eat": "saya makan apa kemarin",
+   "study": "saya belajar apa kemarin",
+   "run": "kapan terakhir saya lari",
+   "meditate": "berapa menit saya meditasi kemarin",
+   "read": "berapa halaman saya baca hari Minggu",
+   "pressure": "berapa tekanan darah saya"
+  },
+  "other": {
+   "dog": "kapan saya ajak anjing jalan",
+   "contract": "kapan saya baca kontrak",
+   "dishwasher": "kapan saya jalankan mesin cuci piring"
+  }
+ },
+ "ar": {
+  "titles": {
+   "run": "جري 5 كم",
+   "read": "قرأت الأمير الصغير",
+   "meditate": "تأمل",
+   "pressure": "ضغط الدم 120/80",
+   "dog": "مشيت الكلب",
+   "contract": "قرأت العقد",
+   "dishwasher": "شغلت غسالة الصحون"
+  },
+  "ask": {
+   "steps": "كم خطوة مشيت أمس",
+   "eat": "ماذا أكلت أمس",
+   "study": "ماذا درست أمس",
+   "run": "متى ركضت آخر مرة",
+   "meditate": "كم دقيقة تأملت أمس",
+   "read": "كم صفحة قرأت يوم الأحد",
+   "pressure": "كم كان ضغط دمي"
+  },
+  "other": {
+   "dog": "متى مشيت الكلب",
+   "contract": "متى قرأت العقد",
+   "dishwasher": "متى شغلت غسالة الصحون"
+  }
+ },
+ "hi": {
+  "titles": {
+   "run": "5 किमी दौड़",
+   "read": "द लिटिल प्रिंस पढ़ी",
+   "meditate": "ध्यान",
+   "pressure": "रक्तचाप 120/80",
+   "dog": "कुत्ते को घुमाया",
+   "contract": "अनुबंध पढ़ा",
+   "dishwasher": "डिशवॉशर चलाया"
+  },
+  "ask": {
+   "steps": "कल मैं कितने कदम चला",
+   "eat": "कल मैंने क्या खाया",
+   "study": "कल मैंने क्या पढ़ाई की",
+   "run": "मैं आखिरी बार कब दौड़ा",
+   "meditate": "कल मैंने कितने मिनट ध्यान किया",
+   "read": "रविवार को मैंने कितने पन्ने पढ़े",
+   "pressure": "मेरा रक्तचाप कितना था"
+  },
+  "other": {
+   "dog": "मैंने कुत्ते को कब घुमाया",
+   "contract": "मैंने अनुबंध कब पढ़ा",
+   "dishwasher": "मैंने डिशवॉशर कब चलाया"
+  }
+ },
+ "ko": {
+  "titles": {
+   "run": "5km 달리기",
+   "read": "어린 왕자 읽음",
+   "meditate": "명상",
+   "pressure": "혈압 120/80",
+   "dog": "강아지 산책",
+   "contract": "계약서 읽었음",
+   "dishwasher": "식기세척기 돌렸음"
+  },
+  "ask": {
+   "steps": "어제 몇 걸음 걸었어",
+   "eat": "어제 뭐 먹었어",
+   "study": "어제 뭐 공부했어",
+   "run": "마지막으로 언제 달렸어",
+   "meditate": "어제 몇 분 명상했어",
+   "read": "일요일에 몇 쪽 읽었어",
+   "pressure": "내 혈압 얼마였어"
+  },
+  "other": {
+   "dog": "강아지 산책 언제 했어",
+   "contract": "계약서 언제 읽었어",
+   "dishwasher": "식기세척기 언제 돌렸어"
+  }
+ },
+ "ja": {
+  "titles": {
+   "run": "5kmランニング",
+   "read": "星の王子さまを読んだ",
+   "meditate": "瞑想",
+   "pressure": "血圧 120/80",
+   "dog": "犬の散歩",
+   "contract": "契約書を読んだ",
+   "dishwasher": "食洗機を回した"
+  },
+  "ask": {
+   "steps": "昨日何歩歩いた",
+   "eat": "昨日何を食べた",
+   "study": "昨日何を勉強した",
+   "run": "最後に走ったのはいつ",
+   "meditate": "昨日何分瞑想した",
+   "read": "日曜日に何ページ読んだ",
+   "pressure": "血圧はいくつだった"
+  },
+  "other": {
+   "dog": "犬の散歩はいつした",
+   "contract": "契約書はいつ読んだ",
+   "dishwasher": "食洗機はいつ回した"
+  }
+ },
+ "zh": {
+  "titles": {
+   "run": "5公里跑步",
+   "read": "读了小王子",
+   "meditate": "冥想",
+   "pressure": "血压 120/80",
+   "dog": "遛狗",
+   "contract": "读了合同",
+   "dishwasher": "开了洗碗机"
+  },
+  "ask": {
+   "steps": "昨天走了多少步",
+   "eat": "昨天吃了什么",
+   "study": "昨天学了什么",
+   "run": "上次跑步是什么时候",
+   "meditate": "昨天冥想了几分钟",
+   "read": "星期天读了多少页",
+   "pressure": "我的血压是多少"
+  },
+  "other": {
+   "dog": "什么时候遛的狗",
+   "contract": "什么时候读的合同",
+   "dishwasher": "什么时候开的洗碗机"
+  }
+ }
+}
