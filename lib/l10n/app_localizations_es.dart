@@ -13335,7 +13335,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get legalPrivacyTitle => 'Política de privacidad';
 
   @override
-  String get legalPrivacyUpdatedDate => '20 de octubre de 2026';
+  String get legalPrivacyUpdatedDate => '30 de diciembre de 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -13448,7 +13448,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyS6P1 =>
-      'LifeOS no está destinado a menores de 13 años. Se recomienda consentimiento parental para su uso entre los 13 y los 18 años.';
+      'LifeOS es solo para personas adultas. Debes tener 18 años o más para usarlo.';
 
   @override
   String get legalPrivacyS7Heading => '7. Cambios';
@@ -18210,7 +18210,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'No iniciaste sesión, así que no hay ninguna cuenta que eliminar. Tus registros solo están en este teléfono. Si los borras:';
+      'No iniciaste sesión. Si tienes una cuenta, se conserva. Para eliminarla, primero inicia sesión. Tus registros solo están en este teléfono. Si los borras:';
 
   @override
   String get guestEraseDialogBulletRecords =>
@@ -34499,7 +34499,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get legalPrivacyTitle => 'Política de privacidad';
 
   @override
-  String get legalPrivacyUpdatedDate => '20 de octubre de 2026';
+  String get legalPrivacyUpdatedDate => '30 de diciembre de 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -34612,7 +34612,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get legalPrivacyS6P1 =>
-      'LifeOS no está destinado a menores de 13 años. Se recomienda consentimiento parental para su uso entre los 13 y los 18 años.';
+      'LifeOS es solo para personas adultas. Debes tener 18 años o más para usarlo.';
 
   @override
   String get legalPrivacyS7Heading => '7. Cambios';
@@ -39374,7 +39374,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get guestEraseDialogIntro =>
-      'No iniciaste sesión, así que no hay ninguna cuenta que eliminar. Tus registros solo están en este teléfono. Si los borras:';
+      'No iniciaste sesión. Si tienes una cuenta, se conserva. Para eliminarla, primero inicia sesión. Tus registros solo están en este teléfono. Si los borras:';
 
   @override
   String get guestEraseDialogBulletRecords =>

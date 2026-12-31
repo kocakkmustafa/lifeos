@@ -13263,7 +13263,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get legalPrivacyTitle => 'Kebijakan Privasi';
 
   @override
-  String get legalPrivacyUpdatedDate => '20 Oktober 2026';
+  String get legalPrivacyUpdatedDate => '30 Desember 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -13376,7 +13376,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get legalPrivacyS6P1 =>
-      'LifeOS tidak ditujukan bagi pengguna di bawah 13 tahun. Persetujuan orang tua disarankan untuk penggunaan pada usia 13 hingga 18 tahun.';
+      'LifeOS hanya untuk orang dewasa. Anda harus berusia 18 tahun atau lebih untuk menggunakannya.';
 
   @override
   String get legalPrivacyS7Heading => '7. Perubahan';
@@ -18121,7 +18121,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'Anda belum masuk, jadi tidak ada akun yang bisa dihapus. Catatan Anda hanya ada di ponsel ini. Jika Anda menghapusnya:';
+      'Anda belum masuk. Jika Anda memiliki akun, akun itu tetap ada. Untuk menghapusnya, masuk dulu. Catatan Anda hanya ada di ponsel ini. Jika Anda menghapus catatan itu:';
 
   @override
   String get guestEraseDialogBulletRecords =>

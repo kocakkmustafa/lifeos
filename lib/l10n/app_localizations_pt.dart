@@ -13314,7 +13314,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get legalPrivacyTitle => 'Política de Privacidade';
 
   @override
-  String get legalPrivacyUpdatedDate => '20 de outubro de 2026';
+  String get legalPrivacyUpdatedDate => '30 de dezembro de 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -13427,7 +13427,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalPrivacyS6P1 =>
-      'O LifeOS não se destina a usuários menores de 13 anos. O consentimento dos responsáveis é recomendado para uso entre 13 e 18 anos.';
+      'O LifeOS é somente para adultos. Você precisa ter 18 anos ou mais para usá-lo.';
 
   @override
   String get legalPrivacyS7Heading => '7. Alterações';
@@ -18203,7 +18203,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guestEraseDialogIntro =>
-      'Você não entrou em uma conta, então não há conta para excluir. Seus registros estão só neste celular. Se você apagá-los:';
+      'Você não entrou em uma conta. Se você tem uma conta, ela continua existindo. Para excluí-la, entre nela primeiro. Seus registros estão só neste celular. Se você apagá-los:';
 
   @override
   String get guestEraseDialogBulletRecords =>
@@ -34494,7 +34494,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get legalPrivacyTitle => 'Política de Privacidade';
 
   @override
-  String get legalPrivacyUpdatedDate => '20 de outubro de 2026';
+  String get legalPrivacyUpdatedDate => '30 de dezembro de 2026';
 
   @override
   String get legalPrivacyContact =>
@@ -34607,7 +34607,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get legalPrivacyS6P1 =>
-      'O LifeOS não se destina a usuários menores de 13 anos. O consentimento dos responsáveis é recomendado para uso entre 13 e 18 anos.';
+      'O LifeOS é somente para adultos. Você precisa ter 18 anos ou mais para usá-lo.';
 
   @override
   String get legalPrivacyS7Heading => '7. Alterações';
@@ -39383,7 +39383,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get guestEraseDialogIntro =>
-      'Você não entrou em uma conta, então não há conta para excluir. Seus registros estão só neste celular. Se você apagá-los:';
+      'Você não entrou em uma conta. Se você tem uma conta, ela continua existindo. Para excluí-la, entre nela primeiro. Seus registros estão só neste celular. Se você apagá-los:';
 
   @override
   String get guestEraseDialogBulletRecords =>
