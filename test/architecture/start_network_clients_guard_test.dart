@@ -92,7 +92,7 @@ String _code(File file) => file
 /// call (kQuickIntents), and `WearLaterService` is woken by a message of the
 /// watch, never by the start of the app.
 const _nativeDependencies = {
-  'com.google.mlkit:text-recognition',
+  'cz.adaptech.tesseract4android:tesseract4android',
   'com.google.android.gms:play-services-wearable',
 };
 
