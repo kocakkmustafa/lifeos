@@ -191,7 +191,7 @@ class GateMoodEntryPort implements MoodEntryPort, MoodSettler {
         // in that one would go along: refused.
         (cell) {
           final r = undoMood(cell, (m) => identical(m, cell) && _isSaid(m));
-          return (allowed: r.state == MoodUndo.done, before: r.cell);
+          return (allowed: r.state == MoodUndo.done, before: null);
         },
         idempotencyKey: c.key,
         source: c.source,
