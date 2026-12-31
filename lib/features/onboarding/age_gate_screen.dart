@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/erase_offer.dart';
 import 'package:lifeos/features/settings/account_deletion_dialog.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -16,7 +19,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Tarafsız soru (eşik metinde ima edilmez): doğum yılı + ayı, ön seçili değer
 /// yok. Yalnız SONUÇ saklanır (`adult` | `under18`); yıl/ay saklanmaz.
 /// `under18` → aynı rotada kilit görünümü (veri silinmez; dışa aktarma ve
-/// hesap silme açık, başka hiçbir yol açılmaz).
+/// hesap silme açık, giriş yalnız hesap silmek içindir; başka yol açılmaz).
 class AgeGateScreen extends StatefulWidget {
   const AgeGateScreen({
     super.key,
@@ -27,7 +30,7 @@ class AgeGateScreen extends StatefulWidget {
   /// Test edilebilir saat kaynağı.
   final DateTime Function() now;
 
-  /// Test seam of the account deletion's fresh sign-in (see SettingsScreen).
+  /// Test seam of the sign-in before an account deletion (see SettingsScreen).
   @visibleForTesting
   final Future<bool> Function(BuildContext context)?
   openSignInForAccountDeletion;
@@ -74,7 +77,7 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     if (HiveService.readAgeDeclaration() == 'under18') {
-      return _lockedView(context, l10n);
+      return _lockedView(l10n);
     }
     final nowYear = widget.now().year;
     final locale = Localizations.localeOf(context).toString();
@@ -130,50 +133,95 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
     );
   }
 
-  Widget _lockedView(BuildContext context, AppLocalizations l10n) {
-    return LifeScreenScaffold(
-      title: l10n.ageGateLockedTitle,
-      child: ListView(
-        key: const Key('ageGateLocked'),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        children: [
-          Text(l10n.ageGateLockedBody, style: LifeType.body(context)),
-          const SizedBox(height: LifeTokens.space4),
-          LifeButton(
-            key: const Key('ageGateExport'),
-            label: l10n.ageGateExportData,
-            onPressed: () => context.push('/settings/export-all'),
-          ),
-          const SizedBox(height: LifeTokens.space4),
-          // Deletion runs here, on the lock screen itself: no route behind
-          // the lock is opened for it (the router allows only this screen
-          // and the export).
-          // A person without an account has no account to delete: the lock
-          // offers to erase the records on this phone instead. While it is
-          // not known who is signed in, it offers neither (L2-225).
-          Consumer(
-            builder: (context, ref, _) =>
-                switch (ref.watch(eraseOfferProvider)) {
-                  EraseOffer.unknown => const SizedBox.shrink(),
-                  EraseOffer.guest => LifeButton(
-                    key: const Key('ageGateEraseGuestData'),
-                    label: l10n.ageGateEraseGuestData,
-                    style: LifeButtonStyle.ghost,
-                    onPressed: () => showGuestDataErasure(context, ref),
+  /// Signed out, with an account to delete: the existing sign-in screen, then
+  /// the same confirmation as for somebody who is signed in. The sign-in is
+  /// for the deletion only: who keeps the account is signed out again.
+  Future<void> _signInToDelete(BuildContext context, WidgetRef ref) async {
+    final auth = ref.read(authServiceProvider);
+    final open = widget.openSignInForAccountDeletion;
+    final signedIn = open != null
+        ? await open(context)
+        : await context.push<bool>('/auth') == true;
+    final userId = auth.currentUser?.id;
+    if (!signedIn || userId == null || !context.mounted) return;
+    await showAccountDeletion(context, ref, openSignIn: open);
+    if (await _deletionUnsettled(userId)) return;
+    if (auth.currentUser?.id != userId) return;
+    try {
+      await auth.signOut();
+    } catch (_) {
+      // Still signed in: the lock goes on offering the deletion.
+    }
+  }
+
+  /// The app asks the server about such a deletion later, with this sign-in.
+  Future<bool> _deletionUnsettled(String userId) async {
+    try {
+      final state = await FailureJournal.getWipeState();
+      return state == '$accountDeletionAskedPrefix$userId' ||
+          state == '$accountDeletionGonePrefix$userId';
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Widget _lockedView(AppLocalizations l10n) {
+    // Around the list: a row that scrolls away must not end a deletion that
+    // is being confirmed.
+    return Consumer(
+      builder: (context, ref, _) => LifeScreenScaffold(
+        title: l10n.ageGateLockedTitle,
+        child: ListView(
+          key: const Key('ageGateLocked'),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          children: [
+            Text(l10n.ageGateLockedBody, style: LifeType.body(context)),
+            const SizedBox(height: LifeTokens.space4),
+            LifeButton(
+              key: const Key('ageGateExport'),
+              label: l10n.ageGateExportData,
+              onPressed: () => context.push('/settings/export-all'),
+            ),
+            const SizedBox(height: LifeTokens.space4),
+            // Deletion runs here, on the lock screen itself: no route behind
+            // the lock is opened for it (the router allows only this screen,
+            // the export and the sign-in).
+            // Signed out there is no account to delete yet: the lock offers
+            // to erase the records on this phone, or to sign in for the
+            // deletion. While it is not known who is signed in, it offers
+            // neither (L2-225).
+            ...switch (ref.watch(eraseOfferProvider)) {
+              EraseOffer.unknown => const <Widget>[],
+              EraseOffer.guest => [
+                LifeButton(
+                  key: const Key('ageGateEraseGuestData'),
+                  label: l10n.ageGateEraseGuestData,
+                  style: LifeButtonStyle.ghost,
+                  onPressed: () => showGuestDataErasure(context, ref),
+                ),
+                const SizedBox(height: LifeTokens.space4),
+                LifeButton(
+                  key: const Key('ageGateSignInToDelete'),
+                  label: l10n.settingsRowDeleteAccountTitle,
+                  style: LifeButtonStyle.ghost,
+                  onPressed: () => _signInToDelete(context, ref),
+                ),
+              ],
+              EraseOffer.account => [
+                LifeButton(
+                  key: const Key('ageGateDeleteAccount'),
+                  label: l10n.settingsRowDeleteAccountTitle,
+                  style: LifeButtonStyle.ghost,
+                  onPressed: () => showAccountDeletion(
+                    context,
+                    ref,
+                    openSignIn: widget.openSignInForAccountDeletion,
                   ),
-                  EraseOffer.account => LifeButton(
-                    key: const Key('ageGateDeleteAccount'),
-                    label: l10n.settingsRowDeleteAccountTitle,
-                    style: LifeButtonStyle.ghost,
-                    onPressed: () => showAccountDeletion(
-                      context,
-                      ref,
-                      openSignIn: widget.openSignInForAccountDeletion,
-                    ),
-                  ),
-                },
-          ),
-        ],
+                ),
+              ],
+            },
+          ],
+        ),
       ),
     );
   }

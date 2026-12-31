@@ -354,6 +354,12 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
     'meaning_forget_owed',
     'accounts the outside meaning service must still forget; stays in place',
   ),
+  // The age lock over an erase of the whole phone; gone at the next start.
+  LegacyKindEntry.exempt(
+    _s,
+    'age_lock_kept',
+    'the age lock held before an erase; stays in place',
+  ),
   // L2-190: which phone a meaning consent was given on.
   LegacyKindEntry.exempt(
     _s,
