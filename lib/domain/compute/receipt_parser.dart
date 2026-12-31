@@ -1,6 +1,6 @@
 /// FK6 — fiş metni → tutar, tarih, satıcı (saf Dart, cihazda).
 ///
-/// Girdi, cihazdaki OCR'ın (iOS Vision, Android paketli ML Kit) satırlarıdır.
+/// Girdi, cihazdaki OCR'ın (iOS Vision, Android Tesseract) satırlarıdır.
 /// Çıktı yalnız onay kartına önerilir; bu dosya hiçbir şey yazmaz.
 ///
 /// Dürüstlük kuralları:

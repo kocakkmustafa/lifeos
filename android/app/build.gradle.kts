@@ -94,12 +94,22 @@ android {
     packaging {
         jniLibs {
             excludes += setOf(
-                // FK6: ML Kit 16.0.1 (son sürüm) 32 bit OCR kütüphanesini
-                // 4 KiB hizalı yayınlıyor; 64 bit kopyası 16 KiB. Yalnız
-                // armeabi-v7a kopyası çıkarılır: o cihazlarda köprü yükleme
-                // hatasını yakalar ve uygulama "fiş tarama kullanılamıyor" der.
-                "lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so",
+                // L2-065: the text reader (Tesseract4Android 4.9.0) is 16 KiB
+                // aligned for 64 bit and 4 KiB for 32-bit ARM. Only that copy is
+                // left out: such a phone says "not available" (TextReader.kt).
+                "lib/armeabi-v7a/libtesseract.so",
+                "lib/armeabi-v7a/libleptonica.so",
+                "lib/armeabi-v7a/libjpeg.so",
+                "lib/armeabi-v7a/libpngx.so",
             )
+        }
+    }
+
+    // L2-065: hands the language data to the text reader in memory.
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
         }
     }
 
@@ -159,9 +169,9 @@ flutter {
 }
 
 dependencies {
-    // FK6: fiş tarama. Paketli (bundled) ML Kit Latin metin tanıma: model
-    // uygulamayla gelir, Play Hizmetleri'nden indirme ve ağ çağrısı yok.
-    implementation("com.google.mlkit:text-recognition:16.0.1")
+    // L2-065, FK6: text of a photo and of a receipt, read on the phone by Tesseract 5.5.1 (Apache-2.0).
+    // Its language data lies in src/main/assets/tessdata. TextReader.kt.
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     // L2-165: Google's data layer to the LifeOS Wear OS app, pinned. Used only
     // after Dart sent the owner tag (release switch kQuickIntents).
     implementation("com.google.android.gms:play-services-wearable:20.0.1")
