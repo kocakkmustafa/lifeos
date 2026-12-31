@@ -17,6 +17,7 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
 import 'story_binding_harness.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 final _day = DateTime(2026, 12, 24);
 const _key = '2026-12-24';
@@ -123,6 +124,20 @@ void main() {
     expect(entries(TrackerTypes.hydrationMl).single.id, two.first.id);
     expect(await cell('water'), 300);
   });
+
+  test(
+    'L2-173: without the consent a value is not corrected, but deleted',
+    () async {
+      await tell('300 ml su içtim');
+      final e = entries(TrackerTypes.hydrationMl).single;
+      bindFakeHealthGate();
+      final change = c.read(savedDayEntryChangeProvider);
+      expect((await change.correct(e, 500)).change, RecordChange.notDone);
+      expect(entries(TrackerTypes.hydrationMl).single.value, 300);
+      expect((await change.delete(e)).change, RecordChange.done);
+      expect(entries(TrackerTypes.hydrationMl), isEmpty);
+    },
+  );
 
   test('an undo after a later correction takes nothing back', () async {
     await tell('300 ml su içtim');

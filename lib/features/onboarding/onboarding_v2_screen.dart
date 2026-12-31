@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
@@ -199,6 +200,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         if (!mounted || !_reminderLifetime.isCurrent) return;
         setState(() => _waterLogged = true);
       }
+      if (mounted && _reminderLifetime.isCurrent) await _go(5);
+    } on HealthValueNotAllowed {
+      // Told already; the first steps go on without the water.
       if (mounted && _reminderLifetime.isCurrent) await _go(5);
     } catch (_) {
       if (mounted && _reminderLifetime.isCurrent) {

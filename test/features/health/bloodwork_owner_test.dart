@@ -19,6 +19,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 const _box = 'bloodwork_entries';
 
@@ -72,6 +74,12 @@ void main() {
   Future<List<Object?>> screen() async => [
     for (final e in await c.read(bloodworkEntriesProvider.future)) e['id'],
   ];
+
+  test('L2-173: without the consent no blood value is kept', () async {
+    bindFakeHealthGate();
+    await expectLater(save('lab'), throwsA(isA<HealthValueNotAllowed>()));
+    expect(await screen(), isEmpty);
+  });
 
   test('each account and the guest see their own rows', () async {
     await use('acct-a');

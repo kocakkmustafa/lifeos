@@ -35,8 +35,10 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/features/health/data/repositories/health_repository_v2.dart';
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 
 import '../../../domain/write_gate/write_gate_test_support.dart';
+import '../../../helpers/health_value_gate_fake.dart';
 
 /// Cuts once before the [cutAt]-th vitals step of a write, or after the
 /// steps before applied; runs [onStep] right before the first step.
@@ -196,6 +198,34 @@ void main() {
     await Hive.close();
     ScopeService.setCurrentUserId(null);
     await fixture.delete(recursive: true);
+  });
+
+  test('L2-173: without the consent a value is neither written nor changed; '
+      'deleting stays open', () async {
+    await writes.write(w('k-c'));
+    final before = snapshot();
+    final asked = bindFakeHealthGate();
+    for (final op in [WriteOp.create, WriteOp.update]) {
+      final r = await writes.write(
+        w(
+          'k-$op',
+          id: op == WriteOp.create ? 'v2' : 'v1',
+          op: op,
+          values: [130, 85],
+        ),
+      );
+      expect(
+        (r.status, r.error),
+        (WriteStatus.rejected, kHealthValueNotAllowed),
+      );
+    }
+    expect(snapshot(), before);
+    expect(asked.asked, ['user-a', 'user-a']);
+    expect(
+      (await writes.write(w('k-d', op: WriteOp.delete))).status,
+      WriteStatus.applied,
+    );
+    expect(asked.asked, hasLength(2));
   });
 
   test('a pressure is two readings of the lists the health screens read, one '

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
+import 'package:lifeos/features/transfer/presentation/transfer_widgets.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 
@@ -109,78 +110,107 @@ void main() {
     expect(sheet, contains('contextType: widget.contextType'));
   });
 
-  group(
-    'rapor e-postası (karar: kullanıcı görür ve kendisi gönderir)',
-    () {
-      test('adres, konu, neden ve not; yanıt metni yalnız işaretlenirse', () {
-        final without = aiReportMailUri(
-          subject: 'LifeOS AI yanıtı bildirimi',
-          reason: 'Yanlış',
-          note: ' tarih hatalı ',
-        );
-        expect(without.scheme, 'mailto');
-        expect(without.path, 'support@yulalab.com');
-        final body = Uri.decodeComponent(without.query.split('&body=').last);
-        expect(body, 'Yanlış\n\ntarih hatalı');
-        expect(without.query, startsWith('subject=LifeOS%20AI'));
+  group('rapor e-postası (karar: kullanıcı görür ve kendisi gönderir)', () {
+    test('adres, konu, neden ve not; yanıt metni yalnız işaretlenirse', () {
+      final without = aiReportMailUri(
+        subject: 'LifeOS AI yanıtı bildirimi',
+        reason: 'Yanlış',
+        note: ' tarih hatalı ',
+      );
+      expect(without.scheme, 'mailto');
+      expect(without.path, 'support@yulalab.com');
+      final body = Uri.decodeComponent(without.query.split('&body=').last);
+      expect(body, 'Yanlış\n\ntarih hatalı');
+      expect(without.query, startsWith('subject=LifeOS%20AI'));
 
-        final withAnswer = aiReportMailUri(
-          subject: 's',
-          reason: 'Zararlı',
-          note: '',
-          answerText: 'Uyku ruh halini etkiler.',
-        );
+      final withAnswer = aiReportMailUri(
+        subject: 's',
+        reason: 'Zararlı',
+        note: '',
+        answerText: 'Uyku ruh halini etkiler.',
+      );
+      expect(
+        Uri.decodeComponent(withAnswer.query.split('&body=').last),
+        'Zararlı\n\n---\nUyku ruh halini etkiler.',
+      );
+    });
+
+    test('L2-173: iki posta da ne için kullanılacağını en üstte söyler, '
+        'her dilde', () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final note = lookupAppLocalizations(locale).supportMailHealthNote;
+        String body(Uri u) => Uri.decodeComponent(u.query.split('body=').last);
+        expect(note.trim(), isNotEmpty, reason: '$locale');
+        expect(body(supportMailUri(note)), '$note\n\n');
         expect(
-          Uri.decodeComponent(withAnswer.query.split('&body=').last),
-          'Zararlı\n\n---\nUyku ruh halini etkiler.',
+          body(
+            aiReportMailUri(
+              subject: 's',
+              reason: 'r',
+              note: '',
+              healthNote: note,
+            ),
+          ),
+          '$note\n\nr',
         );
-      });
+      }
+      // Both places really pass it.
+      for (final path in [
+        'lib/features/brain/presentation/ai_report_sheet.dart',
+        'lib/features/transfer/presentation/transfer_widgets.dart',
+      ]) {
+        expect(
+          File(path).readAsStringSync(),
+          contains('.supportMailHealthNote'),
+          reason: path,
+        );
+      }
+    });
 
-      testWidgets('e-posta düğmesi neden seçilene kadar kapalı; yanıt kutusu', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('tr'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Builder(
-              builder: (context) => Scaffold(
-                body: ElevatedButton(
-                  onPressed: () => showAiReportSheet(
-                    context,
-                    contextType: 'brain_answer',
-                    answerText: 'yanıt',
-                  ),
-                  child: const Text('open'),
+    testWidgets('e-posta düğmesi neden seçilene kadar kapalı; yanıt kutusu', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () => showAiReportSheet(
+                  context,
+                  contextType: 'brain_answer',
+                  answerText: 'yanıt',
                 ),
+                child: const Text('open'),
               ),
             ),
           ),
-        );
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
-        ButtonStyleButton email() => tester.widget<ButtonStyleButton>(
-          find.byKey(const ValueKey('ai-report-email')),
-        );
-        expect(
-          find.byKey(const ValueKey('ai-report-include-answer')),
-          findsOneWidget,
-        );
-        expect(
-          tester
-              .widget<CheckboxListTile>(
-                find.byKey(const ValueKey('ai-report-include-answer')),
-              )
-              .value,
-          isFalse,
-        );
-        expect(email().onPressed, isNull);
-        await tester.tap(find.text('Yanlış'));
-        await tester.pump();
-        expect(email().onPressed, isNotNull);
-        expect(find.text('E-postayla destek ekibine gönder'), findsOneWidget);
-      });
-    },
-  );
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      ButtonStyleButton email() => tester.widget<ButtonStyleButton>(
+        find.byKey(const ValueKey('ai-report-email')),
+      );
+      expect(
+        find.byKey(const ValueKey('ai-report-include-answer')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.byKey(const ValueKey('ai-report-include-answer')),
+            )
+            .value,
+        isFalse,
+      );
+      expect(email().onPressed, isNull);
+      await tester.tap(find.text('Yanlış'));
+      await tester.pump();
+      expect(email().onPressed, isNotNull);
+      expect(find.text('E-postayla destek ekibine gönder'), findsOneWidget);
+    });
+  });
 }

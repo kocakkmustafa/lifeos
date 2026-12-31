@@ -236,6 +236,7 @@ class _AiReportSheetState extends State<_AiReportSheet> {
                       );
                       final opened = await launchUrl(
                         aiReportMailUri(
+                          healthNote: l10n.supportMailHealthNote,
                           subject: l10n.aiReportEmailSubject,
                           reason: reasonLabel,
                           note: _noteCtrl.text,
@@ -306,13 +307,17 @@ const String kAiReportSupportEmail = 'support@yulalab.com';
 
 /// Rapor e-postası. Gövde: neden, isteğe bağlı not ve (yalnız kullanıcı
 /// işaretlerse) yanıt metni. Kimlik, hesap ya da kayıt verisi eklenmez.
+/// [healthNote] stands above all of it: what a health detail in the mail is
+/// used for (L2-173).
 Uri aiReportMailUri({
   required String subject,
   required String reason,
   required String note,
   String? answerText,
+  String? healthNote,
 }) {
   final body = [
+    ?healthNote,
     reason,
     if (note.trim().isNotEmpty) note.trim(),
     if (answerText != null && answerText.trim().isNotEmpty)

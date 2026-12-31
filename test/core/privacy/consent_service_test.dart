@@ -315,15 +315,15 @@ void main() {
     );
 
     test(
-      'oturum yokken R2 geri çekme: sunucu kapsamı o hesap oturum açınca daralır',
+      'oturum yokken R6 geri çekme: sunucu kapsamı o hesap oturum açınca daralır',
       () async {
         final s = make();
         await s.grant(ConsentPurpose.aiTransfer, source: 'a');
-        await s.grant(ConsentPurpose.health, source: 'b');
+        await s.grant(ConsentPurpose.aiHealth, source: 'b');
         expect(store.synced['user-a'], 'normal,health');
         remote.calls.clear();
         account = null;
-        final r = await s.withdraw(ConsentPurpose.health, source: 'c');
+        final r = await s.withdraw(ConsentPurpose.aiHealth, source: 'c');
         expect(r.outcome, ConsentOutcome.serverPending);
         expect(remote.calls, isEmpty);
         account = 'user-a';
@@ -333,20 +333,20 @@ void main() {
     );
 
     test(
-      'R2 metin sürümü artınca sağlık sunucudan da düşer (açılışta)',
+      'R6 metin sürümü artınca sağlık sunucudan da düşer (açılışta)',
       () async {
         final s = make();
         await s.grant(ConsentPurpose.aiTransfer, source: 'a');
-        await s.grant(ConsentPurpose.health, source: 'b');
+        await s.grant(ConsentPurpose.aiHealth, source: 'b');
         remote.calls.clear();
-        // Uygulama güncellendi: R2 kaydı eski metin sürümünde kaldı.
+        // Uygulama güncellendi: R6 kaydı eski metin sürümünde kaldı.
         store = InMemoryConsentStore(
           initial: ConsentSnapshot([
             store.read().entry(ConsentPurpose.aiTransfer, accountId: 'user-a')!,
             ConsentEntry(
-              purpose: ConsentPurpose.health,
+              purpose: ConsentPurpose.aiHealth,
               granted: true,
-              textVersion: 'health-v0',
+              textVersion: 'ai-health-v0',
               scopeVersion: 1,
               decidedAt: DateTime.utc(2026, 1, 1),
               source: 'old',
@@ -620,41 +620,27 @@ void main() {
     );
   });
 
-  group('R2 sağlık verisi', () {
-    test('ver: R1 kapalıyken sunucuya HİÇ gitmez', () async {
-      final r = await make().grant(
-        ConsentPurpose.health,
-        source: 'health.connect',
-      );
-      expect(r.outcome, ConsentOutcome.done);
-      expect(remote.calls, isEmpty);
-      expect(
-        store.read().isGranted(ConsentPurpose.health, accountId: 'user-a'),
-        isTrue,
-      );
-      expect(effects.calls, isEmpty);
-    });
-
+  group('R6 yapay zekâya giden sağlık bilgisi (L2-173)', () {
     test(
       'ver: R1 açıkken kapsam sağlıkla genişler (PUT normal,health)',
       () async {
         final s = make();
         await s.grant(ConsentPurpose.aiTransfer, source: 'a');
         remote.calls.clear();
-        await s.grant(ConsentPurpose.health, source: 'b');
+        await s.grant(ConsentPurpose.aiHealth, source: 'b');
         expect(remote.calls, ['PUT user-a ai-text-v2 normal,health']);
       },
     );
 
     test(
-      'geri çek: sağlık eşitlemesi kesilir, sunucu kapsamı daralır, R1 sürer',
+      'geri çek: sunucu kapsamı daralır, telefondaki sağlık bağı ve R1 sürer',
       () async {
         final s = make();
         await s.grant(ConsentPurpose.aiTransfer, source: 'a');
-        await s.grant(ConsentPurpose.health, source: 'b');
+        await s.grant(ConsentPurpose.aiHealth, source: 'b');
         remote.calls.clear();
-        await s.withdraw(ConsentPurpose.health, source: 'c');
-        expect(effects.calls, ['health_withdrawn']);
+        await s.withdraw(ConsentPurpose.aiHealth, source: 'c');
+        expect(effects.calls, isEmpty);
         expect(remote.calls, ['PUT user-a ai-text-v2 normal']);
         expect(
           store.read().isGranted(
@@ -670,11 +656,55 @@ void main() {
       'hesapsız (oturum yok) VERİLEMEZ: kayıt yazılmaz (hesaba bağlı)',
       () async {
         account = null;
-        final r = await make().grant(ConsentPurpose.health, source: 's');
+        final r = await make().grant(ConsentPurpose.aiHealth, source: 's');
         expect(r.outcome, ConsentOutcome.signedOut);
         expect(store.read(), ConsentSnapshot.empty);
       },
     );
+  });
+
+  group('R2 sağlık verisi', () {
+    test('ver: R1 kapalıyken sunucuya HİÇ gitmez', () async {
+      final r = await make().grant(
+        ConsentPurpose.health,
+        source: 'health.connect',
+      );
+      expect(r.outcome, ConsentOutcome.done);
+      expect(remote.calls, isEmpty);
+      expect(
+        store.read().isGranted(ConsentPurpose.health, accountId: 'user-a'),
+        isTrue,
+      );
+      expect(effects.calls, isEmpty);
+    });
+
+    test('R1 açıkken de sunucu kapsamına dokunmaz (L2-173)', () async {
+      final s = make();
+      await s.grant(ConsentPurpose.aiTransfer, source: 'a');
+      remote.calls.clear();
+      await s.grant(ConsentPurpose.health, source: 'b');
+      expect(remote.calls, isEmpty);
+      expect(store.synced['user-a'], 'normal');
+      await s.withdraw(ConsentPurpose.health, source: 'c');
+      expect(effects.calls, ['health_withdrawn']);
+      expect(remote.calls, isEmpty);
+    });
+
+    test('hesapsız verilir: yalnız kişinin kendi kaydı, ağ yok; geri çekme '
+        'onu kapatır (L2-173)', () async {
+      account = null;
+      final s = make();
+      final r = await s.grant(ConsentPurpose.health, source: 's');
+      expect(r.outcome, ConsentOutcome.done);
+      expect(store.read().isGranted(ConsentPurpose.health), isTrue);
+      expect(
+        store.read().isGranted(ConsentPurpose.health, accountId: 'user-a'),
+        isFalse,
+      );
+      await s.withdraw(ConsentPurpose.health, source: 's');
+      expect(store.read().isGranted(ConsentPurpose.health), isFalse);
+      expect(remote.calls, isEmpty);
+    });
 
     test(
       'sahip değişimi: A verdi, B oturumda → kapalı; kayıt silinmez; A dönünce geçerli',

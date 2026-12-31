@@ -31,6 +31,9 @@ enum NehirYazimSonucu {
   /// Profil para birimiyle uyuşmuyor; yazılmadı.
   paraBirimi,
 
+  /// No consent for health values; nothing was written, the draft stays.
+  izinYok,
+
   /// Hata; aday satırı geri alındı.
   hata,
 }
@@ -78,6 +81,7 @@ Future<NehirYazimSonucu> nehirYaz({
     if (r.heldTwins.isNotEmpty) return NehirYazimSonucu.ikiz;
     if (r.written > 0) return NehirYazimSonucu.yazildi;
     if (r.duplicates > 0) return NehirYazimSonucu.tekrar;
+    if (r.healthRefused) return NehirYazimSonucu.izinYok;
     return NehirYazimSonucu.reddedildi;
   } on MoodReplaceNeeded {
     rethrow; // kart sorar; hiçbir şey yazılmadı

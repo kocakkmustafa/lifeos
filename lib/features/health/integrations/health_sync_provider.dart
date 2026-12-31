@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
-import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -339,10 +338,7 @@ final healthSyncProvider =
         service,
         healthConsented: () => ref
             .read(consentSnapshotProvider)
-            .isGranted(
-              ConsentPurpose.health,
-              accountId: ref.read(consentAccountIdProvider),
-            ),
+            .healthPlatformGranted(ref.read(consentAccountIdProvider)),
       );
     });
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
@@ -19,6 +20,7 @@ class CaptureCommitResult {
     required this.outcomes,
     required this.written,
     this.ids = const [],
+    this.healthRefused = false,
   });
   final List<CandidateWriteOutcome?> outcomes;
 
@@ -28,6 +30,9 @@ class CaptureCommitResult {
 
   /// Kalıcı kayda ve (ölçüm/finans türlerinde) mevcut yüzeye yazılan aday sayısı.
   final int written;
+
+  /// The person did not agree to save health values: those were left out.
+  final bool healthRefused;
 
   int get duplicates =>
       outcomes.where((o) => o == CandidateWriteOutcome.duplicateSource).length;
@@ -163,6 +168,13 @@ class CaptureCommitService {
       checkOwner();
     }
 
+    // Asked once for the whole batch; without the consent the health values
+    // are left out and everything else is written.
+    final healthOk =
+        !candidates.any((c) => c.canPersist && _isHealth(c)) ||
+        await HealthValueConsent.given();
+    checkOwner();
+
     final outcomes = List<CandidateWriteOutcome?>.filled(
       candidates.length,
       null,
@@ -176,6 +188,10 @@ class CaptureCommitService {
     for (var i = 0; i < candidates.length; i++) {
       final source = candidates[i];
       if (!source.canPersist) continue;
+      if (!healthOk && _isHealth(source)) {
+        outcomes[i] = CandidateWriteOutcome.notPersistable;
+        continue;
+      }
       final c = withCaptureKey(
         source,
         ownerRef: ownerRef,
@@ -249,8 +265,18 @@ class CaptureCommitService {
       known.add(c);
       written++;
     }
-    return CaptureCommitResult(outcomes: outcomes, written: written, ids: ids);
+    return CaptureCommitResult(
+      outcomes: outcomes,
+      written: written,
+      ids: ids,
+      healthRefused: !healthOk,
+    );
   }
+
+  static bool _isHealth(CaptureCandidate c) => switch (legacyEntryOf(c)?.type) {
+    null => false,
+    final type => QuickCaptureApplyService.isHealth(type),
+  };
 
   /// How many earlier candidates of [all] are the same capture as [i] (same
   /// draft, same words): two equal lines of one message stay two records.

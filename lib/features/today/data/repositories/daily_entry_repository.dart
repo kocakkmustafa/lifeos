@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -81,16 +82,19 @@ class DailyEntryRepository {
   // beklemeden sonra okunursa kayıt yeni hesabın anahtarına düşerdi.
   Future<DailyEntry> addEntry(DailyEntry entry) {
     final scope = _scope;
-    return _lifetime.run(() async {
-      final box = await _ensureBoxOpen();
-      _lifetime.checkCurrent();
-      if (await _gate(scope, WriteOp.create, entry.id, entry.toJson())) {
+    return HealthValueConsent.guard(
+      () => _lifetime.run(() async {
+        final box = await _ensureBoxOpen();
+        _lifetime.checkCurrent();
+        if (await _gate(scope, WriteOp.create, entry.id, entry.toJson())) {
+          return entry;
+        }
+        await box.put(HealthEntryStore.key(scope, entry.id), entry.toJson());
+        debugPrint('DailyEntryRepo: Added entry');
         return entry;
-      }
-      await box.put(HealthEntryStore.key(scope, entry.id), entry.toJson());
-      debugPrint('DailyEntryRepo: Added entry');
-      return entry;
-    });
+      }),
+      scope,
+    );
   }
 
   // ── READ ───────────────────────────────────────────────────────
@@ -216,20 +220,23 @@ class DailyEntryRepository {
     Map<String, dynamic>? meta,
   }) {
     final scope = _scope;
-    return _lifetime.run(() async {
-      final box = await _ensureBoxOpen();
-      _lifetime.checkCurrent();
-      final raw = box.get(HealthEntryStore.key(scope, id));
-      if (raw == null) throw Exception('Entry not found: $id');
-      final entry = DailyEntry.fromJson(Map<String, dynamic>.from(raw));
-      final updated = entry.copyWith(value: value, meta: meta);
-      if (await _gate(scope, WriteOp.update, id, updated.toJson())) {
+    return HealthValueConsent.guard(
+      () => _lifetime.run(() async {
+        final box = await _ensureBoxOpen();
+        _lifetime.checkCurrent();
+        final raw = box.get(HealthEntryStore.key(scope, id));
+        if (raw == null) throw Exception('Entry not found: $id');
+        final entry = DailyEntry.fromJson(Map<String, dynamic>.from(raw));
+        final updated = entry.copyWith(value: value, meta: meta);
+        if (await _gate(scope, WriteOp.update, id, updated.toJson())) {
+          return updated;
+        }
+        await box.put(HealthEntryStore.key(scope, id), updated.toJson());
+        debugPrint('DailyEntryRepo: Updated entry');
         return updated;
-      }
-      await box.put(HealthEntryStore.key(scope, id), updated.toJson());
-      debugPrint('DailyEntryRepo: Updated entry');
-      return updated;
-    });
+      }),
+      scope,
+    );
   }
 
   // ── DELETE ─────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 class _FakeSinks implements ImportSinks {
   final List<Map<String, dynamic>> financeCalls = [];
@@ -182,6 +183,24 @@ void main() {
     expect(sinks.financeCalls.single['category'], 'market');
     expect(sinks.financeCellCalls, hasLength(1));
     expect(sinks.financeCellCalls.single['amount'], 150.0);
+  });
+
+  test('L2-173: without the consent the moods of a file are left out, the '
+      'rest is written; asked once', () async {
+    final asked = bindFakeHealthGate();
+    final plan = await service.planImport([
+      moodRow(),
+      expenseRow(),
+      moodRow(note: 'x'),
+      incomeRow(),
+    ]);
+    final r = await service.apply(plan);
+    expect(r.written, 2);
+    expect(sinks.moodCalls, isEmpty);
+    expect(sinks.financeCalls, hasLength(2));
+    expect(asked.asked, hasLength(1));
+    await service.apply(await service.planImport([incomeRow()]));
+    expect(asked.asked, hasLength(1));
   });
 
   test('income: köprü hücresi YAZILMAZ (yalnız finans)', () async {

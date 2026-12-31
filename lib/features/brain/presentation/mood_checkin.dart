@@ -10,6 +10,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -410,6 +411,8 @@ class _MoodEntryForm extends ConsumerWidget {
       // Taslağı temizle ki bir sonraki girişte sıfırdan başlasın.
       ref.read(_moodDraftProvider.notifier).state = const _MoodDraft();
       ref.read(_factorsOpenProvider.notifier).state = false;
+    } on HealthValueNotAllowed {
+      // Told already; the draft stays.
     } catch (e) {
       // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
       if (context.mounted && session.isCurrent) {

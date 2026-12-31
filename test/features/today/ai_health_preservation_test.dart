@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 void main() {
   test(
@@ -133,4 +134,27 @@ void main() {
       await wipe;
     },
   );
+
+  test('L2-173: without the consent the health part of an answer is not '
+      'written', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final asked = bindFakeHealthGate();
+    const answer = AiParseResult(
+      confidence: 1,
+      actions: [
+        AiAction(
+          type: 'health_log',
+          date: '2026-10-16',
+          data: {'type': 'health_log', 'date': '2026-10-16', 'sleep_hours': 8},
+        ),
+      ],
+    );
+    expect(await AiEntryApplyService(db).applyConfirmed(answer), 0);
+    expect(await db.select(db.healthDailyLogs).get(), isEmpty);
+    expect(await db.select(db.dailyEntries).get(), isEmpty);
+    expect(asked.asked, hasLength(1));
+    asked.yes = true;
+    expect(await AiEntryApplyService(db).applyConfirmed(answer), 1);
+  });
 }

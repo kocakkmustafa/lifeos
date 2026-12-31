@@ -26,7 +26,10 @@ void main() {
     expect(DataFlow.crashReport.places, [DataPlace.crashService]);
     expect(DataFlow.cloudSync.places, [DataPlace.lifeosServer]);
     expect(DataFlow.cloudSync.consent, isNull);
-    expect(DataFlow.health.places.first, DataPlace.thisPhone);
+    expect(DataFlow.health.places, [DataPlace.thisPhone]);
+    expect(DataFlow.health.consent, ConsentPurpose.health);
+    expect(DataFlow.aiHealth.places, [DataPlace.approvedAiText]);
+    expect(DataFlow.aiHealth.consent, ConsentPurpose.aiHealth);
     // L2-177 review 1: the phone's speech service may work online; the app
     // never forces on-device recognition, so the wider case is said.
     expect(DataFlow.voice.places, [DataPlace.speechService]);
@@ -41,9 +44,10 @@ void main() {
       "Where it goes: the phone's speech recognition service, which may "
       'process your voice online.',
     );
+    expect(dataFlowLine(l, DataFlow.health), 'Where it goes: this phone.');
     expect(
-      dataFlowLine(l, DataFlow.health),
-      'Where it goes: this phone; through the LifeOS server to the online '
+      dataFlowLine(l, DataFlow.aiHealth),
+      'Where it goes: through the LifeOS server to the online '
       'AI, only in a text you approve each time.',
     );
     final card = ConsentCopy.fromL10n(l).purposes[ConsentPurpose.aiTransfer]!;

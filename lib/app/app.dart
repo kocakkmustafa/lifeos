@@ -1,5 +1,6 @@
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/app/app_lock_gate.dart';
 import 'package:lifeos/app/di/meaning_forget_follow.dart';
 import 'package:lifeos/app/di/usage_counting_binding.dart';
@@ -30,6 +31,7 @@ import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/status_bar_style.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/app/di/health_value_consent_binding.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/app/session_ended_notice.dart';
 
@@ -50,6 +52,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   StreamSubscription<AuthUser?>? _authSub;
   StreamSubscription<void>? _recoverySub;
   late final VoidCallback _onDataChanged;
+  late final HealthValueGate _healthConsent;
   final _authMessengerKey = GlobalKey<ScaffoldMessengerState>();
   AuthFailureKind? _pendingAuthFailure;
   Object? _lastAuthError;
@@ -102,6 +105,10 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     router.routerDelegate.addListener(_scheduleAuthFeedback);
+    _healthConsent = bindHealthValueConsent(
+      ref.read,
+      navigator: () => router.routerDelegate.navigatorKey.currentContext,
+    );
     _onDataChanged = () {
       if (!mounted || BackupLifecycle.isWiping) return;
       ref.read(appRefreshProvider.notifier).bump();
@@ -198,6 +205,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
 
   @override
   void dispose() {
+    if (identical(HealthValueConsent.gate, _healthConsent)) {
+      HealthValueConsent.gate = null;
+    }
     HiveService.removeOnDataChanged(_onDataChanged);
     SyncService.removeOnDataChanged(_onDataChanged);
     _authSub?.cancel();

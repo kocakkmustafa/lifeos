@@ -32,7 +32,7 @@ class ConsentCenter extends ConsumerStatefulWidget {
   final ConsentCopy copy;
 
   /// Eksik olduğu söylenen veri sınıfları (`?missing=`): R1'de `finance` /
-  /// `relationships` ön seçili gelir; `health` (R2'dir) ile birlikte ilgili
+  /// `relationships` ön seçili gelir; `health` (R6'dır) ile birlikte ilgili
   /// kartlar vurgulanır. Hiçbir şey kaydedilmez; karar yine kullanıcıdadır.
   final Set<AiDataClass> highlight;
 
@@ -98,7 +98,9 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
     ConsentSnapshot s,
     String? account,
   ) {
-    if (req == ConsentRequirement.health) return _grant(ConsentPurpose.health);
+    if (req == ConsentRequirement.health) {
+      return _grant(ConsentPurpose.aiHealth);
+    }
     // Açık izinde seçim kayıttakine eklenir; kapalıyken ekrandaki seçimler.
     final open = s.isGranted(ConsentPurpose.aiTransfer, accountId: account);
     final scope = {if (!open) ..._chosen};
@@ -168,7 +170,7 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
       ConsentPurpose.aiTransfer => widget.highlight.any(
         (c) => c != AiDataClass.normal,
       ),
-      ConsentPurpose.health => widget.highlight.contains(AiDataClass.health),
+      ConsentPurpose.aiHealth => widget.highlight.contains(AiDataClass.health),
       _ => false,
     };
     return Card(

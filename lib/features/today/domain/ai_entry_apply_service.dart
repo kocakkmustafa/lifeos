@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -91,9 +92,6 @@ class AiEntryApplyService {
   }) async {
     final verdict = source.check(result);
     final text = photoText?.trim() ?? '';
-    final textEntry = text.isEmpty
-        ? null
-        : photoTextEntryOf(result, verdict.canSave);
     var kept = false;
     // L2-061: an empty model date is the day of the clock the card showed
     // the answer with, the same one the check used, not the wall clock.
@@ -105,6 +103,16 @@ class AiEntryApplyService {
     final financeOwner = result.actions.any((a) => a.type == 'finance_tx')
         ? FinanceOwner.capture()
         : null;
+    // Asked before the write starts; without the consent the health actions
+    // are left out and the others are written.
+    bool isHealth(int i) => result.actions[i].type == 'health_log';
+    final healthOk =
+        !Iterable<int>.generate(
+          result.actions.length,
+        ).any((i) => isHealth(i) && verdict.canSave(i)) ||
+        await HealthValueConsent.given(owner.scope);
+    bool canSave(int i) => verdict.canSave(i) && (healthOk || !isHealth(i));
+    final textEntry = text.isEmpty ? null : photoTextEntryOf(result, canSave);
     return BackupLifecycle.run((operation) async {
       void check() {
         operation.checkCurrent();
@@ -122,6 +130,7 @@ class AiEntryApplyService {
         for (final (i, action) in result.actions.indexed) {
           check();
           if (!verdict.canSave(i)) continue;
+          if (!healthOk && isHealth(i)) continue;
           final note = i == textEntry ? text : null;
           try {
             switch (action.type) {

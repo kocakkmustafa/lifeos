@@ -5,11 +5,11 @@ import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
-BrainService _brain(InMemoryBrainRepository repo) => BrainService(
-  repo: repo,
-  index: InMemorySemanticIndex(),
-);
+BrainService _brain(InMemoryBrainRepository repo) =>
+    BrainService(repo: repo, index: InMemorySemanticIndex());
 
 void main() {
   group('MoodBrainController', () {
@@ -304,5 +304,27 @@ void main() {
       final repo = InMemoryBrainRepository();
       expect(await CycleBrainController(_brain(repo)).profile(), isNull);
     });
+  });
+
+  test('L2-173: without the consent no mood and no cycle is kept', () async {
+    final asked = bindFakeHealthGate();
+    final repo = InMemoryBrainRepository();
+    final mood = MoodBrainController(_brain(repo));
+    final day = DateTime(2026, 6, 1);
+    final refused = throwsA(isA<HealthValueNotAllowed>());
+    await expectLater(
+      mood.submit(MoodEntry(mood: 4, energy: 3, date: day)),
+      refused,
+    );
+    await expectLater(mood.submitMoodOnly(4, day), refused);
+    await expectLater(mood.importMood(4, day), refused);
+    await expectLater(
+      CycleBrainController(
+        _brain(repo),
+      ).submit(CycleProfile(cycleLength: 28, lastPeriodStart: day)),
+      refused,
+    );
+    expect(await repo.cellCount(), 0);
+    expect(asked.asked, hasLength(4));
   });
 }

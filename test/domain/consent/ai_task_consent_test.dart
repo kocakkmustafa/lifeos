@@ -22,7 +22,7 @@ ConsentSnapshot _with({
   }
   if (r2) {
     s = s.withGrant(
-      ConsentPurpose.health,
+      ConsentPurpose.aiHealth,
       at: _t,
       source: 'x',
       accountId: _acct,
@@ -64,7 +64,7 @@ void main() {
   });
 
   test(
-    'R1 + yalnız sağlık (R2): iki çıkarım görevi de kapalı, eksik yalnız finans',
+    'R1 + yalnız sağlık (R6): iki çıkarım görevi de kapalı, eksik yalnız finans',
     () {
       final s = _with(r1: true, r2: true);
       for (final t in ['journal_extract', 'metrics_extract']) {
@@ -78,17 +78,17 @@ void main() {
   );
 
   test(
-    'R1 + yalnız finans seçimi: kapalı, eksik yalnız sağlık, verilecek izin R2',
+    'R1 + yalnız finans seçimi: kapalı, eksik yalnız sağlık, verilecek izin R6',
     () {
       final s = _with(r1: true, scope: {AiDataClass.finance});
       final a = _a(s, 'journal_extract');
       expect(a.available, isFalse);
       expect(a.missing, {ConsentRequirement.health});
-      expect(a.purposesToGrant, {ConsentPurpose.health});
+      expect(a.purposesToGrant, {ConsentPurpose.aiHealth});
     },
   );
 
-  test('yalnız R2 (R1 yok): çıkarım kapalı, eksik R1 ve finans', () {
+  test('yalnız R6 (R1 yok): çıkarım kapalı, eksik R1 ve finans', () {
     final s = _with(r2: true);
     final a = _a(s, 'metrics_extract');
     expect(a.missing, {
@@ -98,7 +98,7 @@ void main() {
     expect(a.purposesToGrant, {ConsentPurpose.aiTransfer});
   });
 
-  test('R1 + finans + R2: üç çıkarım görevi ve ask açık', () {
+  test('R1 + finans + R6: üç çıkarım görevi ve ask açık', () {
     final s = _with(r1: true, scope: {AiDataClass.finance}, r2: true);
     for (final t in aiTaskFloor.keys) {
       expect(_a(s, t).available, isTrue, reason: t);
@@ -106,10 +106,10 @@ void main() {
     }
   });
 
-  test('R2 geri çekilince çıkarım kapanır, ask açık kalır', () {
+  test('R6 geri çekilince çıkarım kapanır, ask açık kalır', () {
     final s = _with(r1: true, scope: {AiDataClass.finance}, r2: true)
         .withWithdrawal(
-          ConsentPurpose.health,
+          ConsentPurpose.aiHealth,
           at: _t,
           source: 'y',
           accountId: _acct,

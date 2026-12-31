@@ -39,9 +39,8 @@ bool healthConsentOf(
   ConsentSnapshot consents,
   String? owner, {
   required String? activeAccount,
-}) => consents.isGranted(
-  ConsentPurpose.health,
-  accountId: owner == null ? activeAccount : healthConsentAccountOf(owner),
+}) => consents.healthPlatformGranted(
+  owner == null ? activeAccount : healthConsentAccountOf(owner),
 );
 
 /// The consent is read at every call, for the owner of the read: a

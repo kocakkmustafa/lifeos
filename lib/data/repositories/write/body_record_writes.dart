@@ -22,6 +22,7 @@ library;
 
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
@@ -420,12 +421,25 @@ class BodyRecordWrites {
   /// ONE journaled write of [w] (see the file head). The scope is taken once,
   /// here; the target carries it.
   Future<WriteResult> write(BodyRecordWrite w) async {
+    if (!await _allowed(w.op)) {
+      return const WriteResult(
+        status: _rejected,
+        error: kHealthValueNotAllowed,
+      );
+    }
     final place = bodyPlaceOf(w.metric);
     // The saved element is read and the write committed one after the other
     // per list, so a payload is never built from a value another write of
     // the family has changed meanwhile.
     return _serial('w/${_scope()}/${place?.$1}', () => _write(w));
   }
+
+  /// A new or changed value needs the consent; asked before the list waits.
+  /// Without a bound gate nothing is written, so nothing is asked.
+  Future<bool> _allowed(WriteOp op) async =>
+      op == WriteOp.delete ||
+      _executor() == null ||
+      await HealthValueConsent.given(_scope());
 
   Future<WriteResult> _write(BodyRecordWrite w) async {
     final ex = _executor();

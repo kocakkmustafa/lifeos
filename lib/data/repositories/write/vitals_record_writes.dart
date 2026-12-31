@@ -22,6 +22,7 @@ library;
 // Private fields, named constructor parameters.
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/repositories/gate_writes.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
@@ -221,7 +222,15 @@ class VitalsRecordWrites {
   /// here; the targets carry it. Writes of one measure run one after the
   /// other, so a payload is never built from an element another write has
   /// changed meanwhile.
-  Future<WriteResult> write(VitalsRecordWrite w) {
+  Future<WriteResult> write(VitalsRecordWrite w) async {
+    if (w.op != WriteOp.delete &&
+        _executor() != null &&
+        !await HealthValueConsent.given(_scope())) {
+      return const WriteResult(
+        status: _rejected,
+        error: kHealthValueNotAllowed,
+      );
+    }
     final lane = pulsePlaceOf(w.metric)?.$1 ?? w.metric;
     return bodyListSerial('v/${_scope()}/$lane', () => _write(w));
   }

@@ -29,8 +29,10 @@ import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 
 import '../../../domain/write_gate/write_gate_test_support.dart';
+import '../../../helpers/health_value_gate_fake.dart';
 
 /// Cuts once before the health step ([beforeStep]), after it before the
 /// journal says applied ([beforeApplied]), or runs [onStep] right before the
@@ -183,6 +185,35 @@ void main() {
     await Hive.close();
     ScopeService.setCurrentUserId(null);
     await fixture.delete(recursive: true);
+  });
+
+  test('L2-173: without the consent a value is neither written nor changed; '
+      'deleting stays open', () async {
+    await writes.write(w('k-c', e: entry(30)));
+    final before = snapshot();
+    final asked = bindFakeHealthGate();
+    for (final op in [WriteOp.create, WriteOp.update]) {
+      final r = await writes.write(
+        w('k-$op', id: op == WriteOp.create ? 'h2' : 'h1', op: op, e: entry(9)),
+      );
+      expect(
+        (r.status, r.error),
+        (WriteStatus.rejected, kHealthValueNotAllowed),
+      );
+    }
+    expect(snapshot(), before);
+    expect(await journalRows(), hasLength(1));
+    expect(asked.asked, ['user-a', 'user-a']);
+    expect(
+      (await writes.write(w('k-d', op: WriteOp.delete))).status,
+      WriteStatus.applied,
+    );
+    expect(asked.asked, hasLength(2));
+    asked.yes = true;
+    expect(
+      (await writes.write(w('k-y', id: 'h3', e: entry(5)))).status,
+      WriteStatus.applied,
+    );
   });
 
   test('create, update and delete each leave one applied row of the owner, '

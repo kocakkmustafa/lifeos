@@ -18,6 +18,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -477,6 +478,8 @@ class _CycleSetupBodyState extends ConsumerState<_CycleSetupBody>
       if (!brainIsCurrent) return;
       ref.invalidate(cycleProfileProvider);
       ref.read(_formOpenProvider.notifier).state = false;
+    } on HealthValueNotAllowed {
+      // Told already; the form stays.
     } catch (e) {
       // Sessizce başarısız olmak yerine kullanıcıyı bilgilendir.
       if (mounted && brainIsCurrent) {
@@ -851,6 +854,8 @@ class _HealthSyncRowState extends ConsumerState<_HealthSyncRow>
         if (!brainIsCurrent) return;
         ref.invalidate(cycleProfileProvider);
       }
+    } on HealthValueNotAllowed {
+      // Told already; the saved cycle stays as it was.
     } finally {
       if (brainIsCurrent) setState(() => _busy = false);
     }

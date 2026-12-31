@@ -127,6 +127,31 @@ void main() {
       );
     });
 
+    test('hesapsız kişinin R2 geri çekmesi: süreçte ve yeniden açılışta '
+        'kapalı (L2-173)', () async {
+      expect(
+        await store.write(
+          store.read().withGrant(ConsentPurpose.health, at: t0, source: 'test'),
+        ),
+        isTrue,
+      );
+      expect(store.read().isGranted(ConsentPurpose.health), isTrue);
+      SecureSettingsConsentStore.secureWriter = swallowWrites;
+      await store.holdPendingWithdrawal(
+        store.read().withWithdrawal(
+          ConsentPurpose.health,
+          at: t0,
+          source: 'test',
+        ),
+      );
+      // Until it is written, one without an account closes every account's
+      // record too (the safe direction, the rule above).
+      expect(store.read().isGranted(ConsentPurpose.health), isFalse);
+      expect(disk().isGranted(ConsentPurpose.health), isTrue);
+      await restartProcess();
+      expect(store.read().isGranted(ConsentPurpose.health), isFalse);
+    });
+
     test('yazılamayan VERME örtü üretmez: izin açılmaz', () async {
       SecureSettingsConsentStore.secureWriter = swallowWrites;
       final next = store.read().withGrant(

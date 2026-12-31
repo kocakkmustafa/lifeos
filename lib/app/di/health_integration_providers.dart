@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
-import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/health/integrations/consent_gated_health_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service_impl.dart';
@@ -18,10 +17,7 @@ final healthIntegrationOverrides = <Override>[
       HealthPlatformServiceImpl(),
       consented: () => ref
           .read(consentSnapshotProvider)
-          .isGranted(
-            ConsentPurpose.health,
-            accountId: ref.read(consentAccountIdProvider),
-          ),
+          .healthPlatformGranted(ref.read(consentAccountIdProvider)),
     ),
   ),
 ];

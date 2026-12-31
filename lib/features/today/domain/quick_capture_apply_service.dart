@@ -1,3 +1,4 @@
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -106,6 +107,17 @@ class QuickCaptureApplyService {
   const QuickCaptureApplyService(this._sinks);
   final QuickCaptureSinks _sinks;
 
+  /// A measure of the body or the mind; money is none.
+  static bool isHealth(CaptureType type) => switch (type) {
+    CaptureType.water ||
+    CaptureType.sleep ||
+    CaptureType.caffeine ||
+    CaptureType.workout ||
+    CaptureType.steps ||
+    CaptureType.mood => true,
+    CaptureType.expense || CaptureType.income || CaptureType.unknown => false,
+  };
+
   /// The same checks [apply] makes before any sink call: true when [e]
   /// would be written. Pure; callers decide before writing anything.
   static bool accepts(CapturedEntry e, String? currencyCode) {
@@ -141,8 +153,14 @@ class QuickCaptureApplyService {
     final revision = BackupLifecycle.revision;
     var written = 0;
     _checkOwner(revision);
+    // Asked once; without the consent only the health values are left out.
+    final healthOk =
+        !entries.any((e) => isHealth(e.type) && accepts(e, currencyCode)) ||
+        await HealthValueConsent.given();
+    _checkOwner(revision);
     for (final e in entries) {
       if (!accepts(e, currencyCode)) continue;
+      if (!healthOk && isHealth(e.type)) continue;
       await _write(e, date, revision, null);
       written++;
     }
@@ -163,6 +181,8 @@ class QuickCaptureApplyService {
     final revision = BackupLifecycle.revision;
     _checkOwner(revision);
     if (!accepts(e, currencyCode)) return false;
+    if (isHealth(e.type) && !await HealthValueConsent.given()) return false;
+    _checkOwner(revision);
     return _write(e, date, revision, key);
   }
 

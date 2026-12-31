@@ -9,6 +9,7 @@ import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 
 import '../../support/in_memory_capture_candidate_store.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 class _Sinks implements QuickCaptureSinks {
   final calls = <String>[];
@@ -303,4 +304,20 @@ void main() {
       expect(sinks.calls, isEmpty);
     },
   );
+
+  test('L2-173: without the consent the health value of a telling is left '
+      'out and said, the rest is written; a later yes writes it', () async {
+    final asked = bindFakeHealthGate();
+    final cs = _parseConfirmed('Kahve 85, su 500, 12 Kasım fatura');
+    final r = await commit(cs);
+    expect((r.written, r.healthRefused), (2, true));
+    expect(r.outcomes[1], CandidateWriteOutcome.notPersistable);
+    expect(sinks.calls, ['expense:85']);
+    expect(store.length, 2);
+    expect(asked.asked, hasLength(1));
+    asked.yes = true;
+    final again = await commit([cs[1]]);
+    expect((again.written, again.healthRefused), (1, false));
+    expect(sinks.calls.any((c) => c.startsWith('health:')), isTrue);
+  });
 }

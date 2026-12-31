@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -20,6 +21,8 @@ import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+
+import '../../helpers/health_value_gate_fake.dart';
 
 const _box = 'health_v2_cache';
 const _meds = 'health_meds_management';
@@ -196,6 +199,81 @@ void main() {
   List<String> meds() => [
     for (final e in c.read(medsManagementProvider).items) e.id,
   ];
+
+  test('L2-173: without the consent no kind of health record is kept; what '
+      'is there can still be deleted', () async {
+    await saveAll('a');
+    final before = await seen();
+    final asked = bindFakeHealthGate();
+    final repo = c.read(healthRepoV2Provider);
+    final refused = throwsA(isA<HealthValueNotAllowed>());
+    for (final save in <Future<void> Function()>[
+      () => c.read(medsManagementProvider.notifier).add(med('b')),
+      () => c
+          .read(routineManagementProvider.notifier)
+          .add(
+            RoutineModel(
+              id: 'b',
+              name: 'b',
+              type: 'daily',
+              createdAt: _day,
+              updatedAt: _day,
+            ),
+          ),
+      () => c
+          .read(nutritionManagementProvider.notifier)
+          .add(
+            NutritionPlanModel(
+              id: 'b',
+              name: 'b',
+              type: 'daily',
+              createdAt: _day,
+              updatedAt: _day,
+            ),
+          ),
+      () => c
+          .read(trainingManagementProvider.notifier)
+          .add(
+            TrainingProgramModel(
+              id: 'b',
+              name: 'b',
+              type: 'strength',
+              createdAt: _day,
+              updatedAt: _day,
+            ),
+          ),
+      () => c
+          .read(pss10RepoProvider)
+          .save(
+            PSS10Result(
+              id: 'b',
+              date: _day,
+              responses: List.filled(10, 2),
+              totalScore: 20,
+            ),
+          ),
+      () => repo.saveMedication(
+        MedicationRecord(id: 'b', name: 'b', dosage: '1', startDate: _day),
+      ),
+      () => repo.saveBiometric(
+        BiometricReading(
+          id: 'b',
+          timestamp: _day,
+          metricKey: 'weight',
+          value: 71,
+          unit: 'kg',
+        ),
+      ),
+    ]) {
+      await expectLater(save(), refused);
+    }
+    expect(asked.asked, hasLength(7));
+    c.invalidate(pss10ResultsProvider);
+    expect(await seen(), before, reason: 'neither kept nor shown as saved');
+    await c.read(medsManagementProvider.notifier).delete('a');
+    expect((await seen())['meds'], isEmpty);
+    expect(asked.asked, hasLength(7));
+  });
 
   test('each account and the guest see their own records', () async {
     await use('acct-a');

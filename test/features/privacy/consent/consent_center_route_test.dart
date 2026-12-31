@@ -134,7 +134,8 @@ void main() {
       (tester) async {
         await _pumpApp(tester, '$consentCenterPath?missing=health');
         expect(_emphasized(tester, 'R1'), isTrue);
-        expect(_emphasized(tester, 'R2'), isTrue);
+        expect(_emphasized(tester, 'R6'), isTrue);
+        expect(_emphasized(tester, 'R2'), isFalse);
         expect(_emphasized(tester, 'R3'), isFalse);
         expect(_checked(tester, 'consent-R1-finance'), isFalse);
       },
@@ -202,6 +203,7 @@ void main() {
       await _pumpApp(tester, '$consentCenterPath?missing=xyz');
       expect(_emphasized(tester, 'R1'), isFalse);
       expect(_emphasized(tester, 'R2'), isFalse);
+      expect(_emphasized(tester, 'R6'), isFalse);
       expect(_checked(tester, 'consent-R1-finance'), isFalse);
       expect(_checked(tester, 'consent-R1-relationships'), isFalse);
     });

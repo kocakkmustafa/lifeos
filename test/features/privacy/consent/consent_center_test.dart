@@ -122,7 +122,7 @@ ConsentSnapshot _stale(ConsentPurpose p, String? account) => ConsentSnapshot([
     scopeVersion: p.scopeVersion,
     decidedAt: DateTime.utc(2026, 1, 1),
     source: 'old',
-    accountId: p.accountBound ? account : null,
+    accountId: account,
   ),
 ]);
 
@@ -276,7 +276,7 @@ void main() {
   });
 
   testWidgets(
-    'oturum yokken hiçbir izin verilmez (dördü de hesaba bağlı) ve nedeni söylenir',
+    'oturum yokken hesaba bağlı hiçbir izin verilmez ve nedeni söylenir; R2 hesapsız kişiye de açık',
     (tester) async {
       final h = _Harness(account: null);
       await h.pump(tester);
@@ -284,14 +284,24 @@ void main() {
       expect(find.text(h.copy.outcomeSignedOut), findsOneWidget);
       expect(h.status(ConsentPurpose.aiTransfer), h.copy.statusNotAsked);
       expect(h.store.read(), ConsentSnapshot.empty);
-      // R2, R3, R4 de hesaba bağlıdır (sahip değişimi kararı c127c4d).
-      for (final code in ['R2', 'R3', 'R4']) {
+      // R6, R3, R4 de hesaba bağlıdır (sahip değişimi kararı c127c4d).
+      for (final code in ['R6', 'R3', 'R4']) {
         await _tap(tester, 'consent-$code-grant');
         expect(find.text(h.copy.outcomeSignedOut), findsWidgets, reason: code);
       }
       expect(h.store.read(), ConsentSnapshot.empty);
+      // R2 (L2-173): elle yazılan sağlık değerleri hesapsız da kaydedilir;
+      // karar o kişinin kendisinindir, hiçbir hesap için geçmez.
+      await _tap(tester, 'consent-R2-grant');
+      expect(h.status(ConsentPurpose.health), h.copy.statusGranted);
+      expect(h.store.read().log.single.accountId, isNull);
+      expect(
+        h.store.read().isGranted(ConsentPurpose.health, accountId: 'user-a'),
+        isFalse,
+      );
+      await _tap(tester, 'consent-R2-withdraw');
+      expect(h.store.read().isGranted(ConsentPurpose.health), isFalse);
       expect(h.remote.calls, isEmpty);
-      expect(h.effects.calls, isEmpty);
     },
   );
 
@@ -301,10 +311,10 @@ void main() {
     )).data!;
 
     testWidgets(
-      'yalnız sağlık izni (R1 + R2, finans yok): iki görev kapalı + tek cümle neden + nasıl verilir',
+      'yalnız sağlık izni (R1 + R6, finans yok): iki görev kapalı + tek cümle neden + nasıl verilir',
       (tester) async {
         final h = _Harness(
-          granted: {ConsentPurpose.aiTransfer, ConsentPurpose.health},
+          granted: {ConsentPurpose.aiTransfer, ConsentPurpose.aiHealth},
         );
         await h.pump(tester);
         for (final task in ['journal_extract', 'metrics_extract']) {
@@ -350,9 +360,9 @@ void main() {
     );
 
     testWidgets(
-      'yalnız R2 (R1 kapalı): iki görev kapalı; eksik R1 ve finans yolu görünür',
+      'yalnız R6 (R1 kapalı): iki görev kapalı; eksik R1 ve finans yolu görünür',
       (tester) async {
-        final h = _Harness(granted: {ConsentPurpose.health});
+        final h = _Harness(granted: {ConsentPurpose.aiHealth});
         await h.pump(tester);
         for (final task in ['journal_extract', 'metrics_extract']) {
           expect(state(tester, task), endsWith(h.copy.taskClosed));
@@ -376,7 +386,7 @@ void main() {
       },
     );
 
-    testWidgets('yalnız finans seçimi (R2 yok): kapalı, yol sağlık izni', (
+    testWidgets('yalnız finans seçimi (R6 yok): kapalı, yol sağlık izni', (
       tester,
     ) async {
       final h = _Harness(
@@ -393,16 +403,16 @@ void main() {
       expect(state(tester, 'journal_extract'), endsWith(h.copy.taskOpen));
     });
 
-    testWidgets('R2 geri çekilince çıkarım görevleri kapanır, neden yazılır', (
+    testWidgets('R6 geri çekilince çıkarım görevleri kapanır, neden yazılır', (
       tester,
     ) async {
       final h = _Harness(
-        granted: {ConsentPurpose.aiTransfer, ConsentPurpose.health},
+        granted: {ConsentPurpose.aiTransfer, ConsentPurpose.aiHealth},
         aiScope: {AiDataClass.finance},
       );
       await h.pump(tester);
       expect(state(tester, 'journal_extract'), endsWith(h.copy.taskOpen));
-      await _tap(tester, 'consent-R2-withdraw');
+      await _tap(tester, 'consent-R6-withdraw');
       expect(state(tester, 'journal_extract'), endsWith(h.copy.taskClosed));
       expect(state(tester, 'metrics_extract'), endsWith(h.copy.taskClosed));
       expect(
@@ -410,7 +420,7 @@ void main() {
         findsOneWidget,
       );
       expect(state(tester, 'ask'), endsWith(h.copy.taskOpen));
-      expect(h.effects.calls, contains('health_withdrawn'));
+      expect(h.effects.calls, isEmpty, reason: 'telefondaki sağlık bağı sürer');
     });
   });
 }

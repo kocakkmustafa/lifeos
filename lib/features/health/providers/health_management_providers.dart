@@ -80,8 +80,8 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
         ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
     final list = [..._repo.load(), newItem];
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(routines: list);
-    await _repo.saveAll(list);
   }
 
   Future<void> update(RoutineModel item) async {
@@ -91,14 +91,14 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
           (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
         )
         .toList();
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(routines: list);
-    await _repo.saveAll(list);
   }
 
   Future<void> delete(String id) async {
     final list = _repo.load().where((e) => e.id != id).toList();
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(routines: list);
-    await _repo.saveAll(list);
   }
 }
 
@@ -138,8 +138,8 @@ class TrainingManagementNotifier
         ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
     final list = [..._repo.load(), newItem];
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(programs: list);
-    await _repo.saveAll(list);
   }
 
   Future<void> update(TrainingProgramModel item) async {
@@ -149,14 +149,14 @@ class TrainingManagementNotifier
           (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
         )
         .toList();
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(programs: list);
-    await _repo.saveAll(list);
   }
 
   Future<void> delete(String id) async {
     final list = _repo.load().where((e) => e.id != id).toList();
+    await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(programs: list);
-    await _repo.saveAll(list);
   }
 }
 

@@ -4,6 +4,7 @@
 /// day stays. Another account's day is never touched.
 library;
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/health_day_writes.dart';
@@ -39,10 +40,13 @@ class SavedDayFigureChange {
   static const max = 20000;
 
   /// The row keeps whole numbers: a part of one is refused, never rounded.
-  Future<RecordChangeAnswer> correct(DayFigure f, double value) =>
-      value > 0 && value <= max && value % 1 == 0
+  Future<RecordChangeAnswer> correct(DayFigure f, double value) async =>
+      value > 0 &&
+          value <= max &&
+          value % 1 == 0 &&
+          await HealthValueConsent.given()
       ? _change(f, value.toInt())
-      : Future.value(const RecordChangeAnswer.notDone());
+      : const RecordChangeAnswer.notDone();
 
   Future<RecordChangeAnswer> delete(DayFigure f) => _change(f, 0);
 

@@ -8,6 +8,8 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 void main() {
   late Directory fixture;
@@ -36,6 +38,16 @@ void main() {
 
   Future<HealthDailyLogData> row() async =>
       (await db.select(db.healthDailyLogs).get()).single;
+
+  test('L2-173: without the consent the first water is not kept', () async {
+    bindFakeHealthGate();
+    await expectLater(
+      seeder.logFirstWater(cups: 2),
+      throwsA(isA<HealthValueNotAllowed>()),
+    );
+    expect(await db.select(db.healthDailyLogs).get(), isEmpty);
+    expect(visible, isEmpty);
+  });
 
   test('same date adds 500+750 once each and survives real reopen', () async {
     await seeder.logFirstWater(cups: 2);

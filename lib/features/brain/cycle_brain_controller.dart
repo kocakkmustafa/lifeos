@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
@@ -49,6 +50,7 @@ class CycleBrainController {
 
   /// Döngü profilini beyne tohumlar (entity) + bugünün fazını (concept) yazar.
   Future<void> submit(CycleProfile p) async {
+    await HealthValueConsent.require();
     final now = DateTime.now();
     final profileCell = Cell(
       id: 'cycle:profile',

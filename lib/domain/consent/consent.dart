@@ -7,11 +7,11 @@
 ///
 /// Hukuk notu (KVKK, LIFE-080): R1–R4 ayrı onay satırlarıdır, toplu "hepsini
 /// kabul et" yoktur, "Şimdi değil" cezasızdır (kayıt yazılmaz, izin kapalı
-/// kalır). R1 ile R2 ayrı satırdır: sağlık verisi yalnız ikisi birlikte
-/// verilince yapay zekâ kapsamına girer.
+/// kalır). R1, R2 ve R6 ayrı satırdır: sağlık verisi yapay zekâ kapsamına yalnız
+/// R1 ile R6 birlikte verilince girer; R2 yapay zekâya hiçbir şey açmaz.
 library;
 
-/// Dört izin. [wire] depolama anahtarıdır; kod adı (R1…R4) hukuk notundaki
+/// İzinler. [wire] depolama anahtarıdır; kod adı (R1…R6) hukuk notundaki
 /// adlandırmadır.
 enum ConsentPurpose {
   /// R1 — metnin yapay zekâ sağlayıcısına aktarılması (sunucuda da kayıtlı).
@@ -23,14 +23,25 @@ enum ConsentPurpose {
     accountBound: true,
   ),
 
-  /// R2 — sağlık verisinin işlenmesi (HealthKit / Health Connect eşitleme ve
-  /// sağlık sınıfının yapay zekâya gitmesi için ayrı açık rıza). Sahip
-  /// değişimi kararı (c127c4d): kayıt verildiği hesaba bağlıdır; başka hesapta
-  /// ya da oturum yokken KAPALI.
+  /// R2 — health data kept and used in the app: read from the health platform
+  /// and typed by the person (scope 2, L2-173). Nothing of it goes to the AI:
+  /// that is [aiHealth]. A person without an account may agree too; their
+  /// record (account null) is the guest's own and counts for no account, and
+  /// an account's record counts for nobody else.
   health(
     code: 'R2',
     wire: 'health',
-    textVersion: 'health-v1',
+    textVersion: 'health-v2',
+    scopeVersion: 2,
+    accountBound: false,
+  ),
+
+  /// R6 — health information inside texts sent to the AI (L2-173). It was
+  /// part of R2 before; no older answer counts for it.
+  aiHealth(
+    code: 'R6',
+    wire: 'ai_health',
+    textVersion: 'ai-health-v1',
     scopeVersion: 1,
     accountBound: true,
   ),
@@ -151,7 +162,7 @@ class ConsentEntry {
   final String? accountId;
 
   /// Yalnız R1: kullanıcının seçtiği EK sınıflar (`finance`, `relationships`).
-  /// `normal` her zaman vardır; `health` R2'den türetilir ([ConsentSnapshot.effectiveAiScope]).
+  /// `normal` her zaman vardır; `health` R6'dan türetilir ([ConsentSnapshot.effectiveAiScope]).
   final Set<AiDataClass> aiScope;
 
   bool get isCurrentText =>
@@ -265,9 +276,15 @@ class ConsentSnapshot {
   bool isGranted(ConsentPurpose purpose, {String? accountId}) =>
       status(purpose, accountId: accountId) == ConsentStatus.granted;
 
+  /// Health data read from the platform: only for a signed-in account with its
+  /// own R2. A guest's R2 covers the values they type, not the platform.
+  bool healthPlatformGranted(String? accountId) =>
+      accountId != null &&
+      isGranted(ConsentPurpose.health, accountId: accountId);
+
   /// Sunucu rıza kaydına yazılacak sınıflar. R1 kapalıysa boş (kayıt silinir).
   /// `normal` her zaman; `finance` / `relationships` R1'de seçildiyse;
-  /// `health` yalnız R2 de etkinse.
+  /// `health` yalnız R6 da etkinse.
   Set<AiDataClass> effectiveAiScope({String? accountId}) {
     if (!isGranted(ConsentPurpose.aiTransfer, accountId: accountId)) {
       return const {};
@@ -278,7 +295,7 @@ class ConsentSnapshot {
       if (r1.aiScope.contains(AiDataClass.finance)) AiDataClass.finance,
       if (r1.aiScope.contains(AiDataClass.relationships))
         AiDataClass.relationships,
-      if (isGranted(ConsentPurpose.health, accountId: accountId))
+      if (isGranted(ConsentPurpose.aiHealth, accountId: accountId))
         AiDataClass.health,
     };
   }
@@ -324,7 +341,8 @@ class ConsentSnapshot {
   /// [accountId] verilmişse yalnız o hesabın kaydı kapanır. Oturum yokken
   /// (`accountId == null`) bu izni verili OLAN HER hesap için bir geri çekme
   /// olayı eklenir (yerel kapı hesap yokken de kapanır; güvenli yön); verili
-  /// hesap yoksa hesapsız tek bir geri çekme kanıtı yazılır.
+  /// hesap yoksa hesapsız tek bir geri çekme kanıtı yazılır. A guest's own open
+  /// record (a purpose that is not account-bound) is the one withdrawn then.
   ConsentSnapshot withWithdrawal(
     ConsentPurpose purpose, {
     required DateTime at,
@@ -341,6 +359,9 @@ class ConsentSnapshot {
       accountId: account,
     );
     if (accountId != null) return _append([withdrawal(accountId)]);
+    if (_latest[(purpose, null)]?.granted ?? false) {
+      return _append([withdrawal(null)]);
+    }
     final open = <String>[
       for (final e in _latest.values)
         if (e.purpose == purpose && e.granted && e.accountId != null)

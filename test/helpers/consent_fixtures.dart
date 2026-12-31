@@ -25,8 +25,8 @@ void useConsentOwner([String? id = 'fixture-user']) {
 
 final _fixtureTime = DateTime.utc(2026, 12, 3, 9);
 
-/// Verilmiş izinlerle bir kayıt görüntüsü. [accountId] hesaba bağlı izinler
-/// (R1, R4) için kullanılır; R1 seçimleri [aiScope].
+/// Verilmiş izinlerle bir kayıt görüntüsü: hepsi [accountId] hesabının kaydı
+/// (null: hesapsız kişinin); R1 seçimleri [aiScope].
 ConsentSnapshot consentFixture({
   Set<ConsentPurpose> granted = const {},
   String? accountId = 'fixture-user',
@@ -38,7 +38,7 @@ ConsentSnapshot consentFixture({
       p,
       at: _fixtureTime,
       source: 'test.fixture',
-      accountId: p.accountBound ? accountId : null,
+      accountId: accountId,
       aiScope: p == ConsentPurpose.aiTransfer ? aiScope : const {},
     );
   }

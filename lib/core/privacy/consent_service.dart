@@ -414,7 +414,7 @@ class ConsentService {
 
     var serverOk = true;
     if (purpose == ConsentPurpose.aiTransfer ||
-        purpose == ConsentPurpose.health) {
+        purpose == ConsentPurpose.aiHealth) {
       // Kayıt saklanamadıysa (geri çekme) sunucuya YİNE de geri çekilmiş durum
       // gider (depo örtüsü, LIFE-225), diskteki eski kayıt değil.
       serverOk = await _syncAfterChange(local.before, account);
@@ -464,6 +464,7 @@ class ConsentService {
         case ConsentPurpose.externalAccess:
           if (slow && !enabled) await effects.externalWithdrawn();
         case ConsentPurpose.aiTransfer:
+        case ConsentPurpose.aiHealth:
         // R5: the server removes the marks with the withdrawal record.
         case ConsentPurpose.usageCount:
           break;
@@ -603,15 +604,20 @@ class ConsentService {
   /// [account] hesabının kararlarını sunucudaki kayda ekler. Hesapsız (cihazda
   /// kalan) kararlar ASLA gitmez: hesap açmak bir izin uydurmaz. Sunucu
   /// kuyruğunda koşar ve o anki kaydı okur; bu süreçte aynısı ulaştıysa ağ yok.
+  ///
+  /// The decisions of R6 go in a call of their own: a server that does not know
+  /// this purpose yet refuses the whole call, and the others must arrive all
+  /// the same. It is tried again at every later decision and start.
   Future<bool> _sendDecisions(String account) async {
     final port = decisions;
     if (port == null) return true;
     return _server<bool>(() async {
       if (accountId() != account) return false;
       final generation = ConsentProcessMemory.generation;
-      final mine = [
+      List<Map<String, Object>> mine({required bool newer}) => [
         for (final e in _current().log)
-          if (e.accountId == account)
+          if (e.accountId == account &&
+              (e.purpose == ConsentPurpose.aiHealth) == newer)
             <String, Object>{
               'purpose': e.purpose.wire,
               'granted': e.granted,
@@ -621,18 +627,34 @@ class ConsentService {
               'decidedAt': e.decidedAt.toUtc().toIso8601String(),
             },
       ];
-      if (mine.isEmpty) return true;
-      final key = jsonEncode(mine);
-      if (ConsentProcessMemory.sent(account) == key) return true;
-      try {
-        await port.record(mine, account: account);
-      } catch (_) {
-        return false; // Sonraki karar, açılış ya da oturum yeniden dener.
+      final parts = [mine(newer: false), mine(newer: true)];
+      final known = ConsentProcessMemory.sent(account)?.split('\n');
+      final arrived = known?.length == 2 ? known! : ['', ''];
+      final ok = [true, true];
+      for (var i = 0; i < 2; i++) {
+        final key = jsonEncode(parts[i]);
+        if (parts[i].isEmpty || arrived[i] == key) continue;
+        // The session or the device may have changed during the first call.
+        if (accountId() != account ||
+            generation != ConsentProcessMemory.generation) {
+          ok[i] = false;
+          continue;
+        }
+        try {
+          await port.record(parts[i], account: account);
+          arrived[i] = key;
+        } catch (_) {
+          ok[i] = false; // Sonraki karar, açılış ya da oturum yeniden dener.
+        }
+        if (ok[i] && _current().log.any((e) => e.accountId == account)) {
+          ConsentProcessMemory.markSent(
+            account,
+            arrived.join('\n'),
+            generation: generation,
+          );
+        }
       }
-      if (_current().log.any((e) => e.accountId == account)) {
-        ConsentProcessMemory.markSent(account, key, generation: generation);
-      }
-      return true;
+      return ok.first;
     });
   }
 

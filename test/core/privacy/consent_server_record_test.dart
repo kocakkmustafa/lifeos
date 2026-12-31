@@ -18,6 +18,10 @@ import 'package:lifeos/domain/consent/consent.dart';
 class _Decisions implements ConsentDecisions {
   final calls = <(String, List<Map<String, Object>>)>[];
   bool fail = false;
+
+  /// A purpose the server does not know: the whole call is refused.
+  String? refuses;
+  final arrived = <Map<String, Object>>[];
   Completer<void>? gate;
 
   @override
@@ -27,7 +31,10 @@ class _Decisions implements ConsentDecisions {
   }) async {
     calls.add((account, decisions));
     await gate?.future;
-    if (fail) throw const ConsentRemoteFailure('offline');
+    if (fail || decisions.any((d) => d['purpose'] == refuses)) {
+      throw const ConsentRemoteFailure('offline');
+    }
+    arrived.addAll(decisions);
   }
 }
 
@@ -99,18 +106,67 @@ void main() {
       'izne çevirir', () async {
     account = null;
     final s = make();
-    await s.withdraw(ConsentPurpose.health, source: 's');
+    await s.withdraw(ConsentPurpose.crashReport, source: 's');
+    expect(
+      (await s.grant(ConsentPurpose.crashReport, source: 's')).outcome,
+      ConsentOutcome.signedOut,
+    );
+    // Yalnız R2 hesapsız da verilir (L2-173): o da bu kişide kalır.
     expect(
       (await s.grant(ConsentPurpose.health, source: 's')).outcome,
-      ConsentOutcome.signedOut,
+      ConsentOutcome.done,
     );
     account = a;
     await s.retryPending();
     expect(server.calls, isEmpty);
-    expect(store.read().log, hasLength(1), reason: 'kayıt cihazda durur');
+    expect(store.read().log, hasLength(2), reason: 'kayıtlar cihazda durur');
     for (final p in ConsentPurpose.values) {
       expect(store.read().isGranted(p, accountId: a), isFalse);
     }
+  });
+
+  group('L2-173: R6 kararları ayrı çağrıda gider', () {
+    List<Set<Object?>> purposes() => [
+      for (final (_, sent) in server.calls)
+        {for (final d in sent) d['purpose']},
+    ];
+
+    test('tanımayan sunucu ötekileri engellemez; R6 sonra yeniden denenir, '
+        'ötekiler yeniden gitmez', () async {
+      server.refuses = 'ai_health';
+      final s = make();
+      expect(
+        (await s.grant(ConsentPurpose.aiHealth, source: 's')).outcome,
+        ConsentOutcome.done,
+      );
+      await s.grant(ConsentPurpose.health, source: 's');
+      expect(server.arrived.map((d) => d['purpose']), ['health']);
+      expect(purposes().every((p) => p.length == 1), isTrue);
+      server.calls.clear();
+      server.refuses = null;
+      await s.retryPending();
+      expect(purposes(), [
+        {'ai_health'},
+      ]);
+      server.calls.clear();
+      await s.retryPending();
+      expect(server.calls, isEmpty);
+    });
+
+    test('öteki kararlar iletilemezse R6 yine gider, sonuç yine bekliyor '
+        'değil "tam" sayılmaz', () async {
+      server.refuses = 'crash_report';
+      final s = make();
+      await s.grant(ConsentPurpose.crashReport, source: 's');
+      await s.grant(ConsentPurpose.aiHealth, source: 's');
+      expect(server.arrived.map((d) => d['purpose']), ['ai_health']);
+      server.refuses = null;
+      server.calls.clear();
+      expect(await s.retryPending(), isTrue);
+      expect(purposes(), [
+        {'crash_report'},
+      ]);
+    });
   });
 
   test('başka hesabın kararı gönderilmez', () async {

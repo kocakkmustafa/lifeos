@@ -128,6 +128,18 @@ class ConsentCopy {
         notNow: l.consentNotNow,
         destination: dataFlowLine(l, DataFlow.ofConsent(ConsentPurpose.health)),
       ),
+      ConsentPurpose.aiHealth: ConsentPurposeCopy(
+        title: l.consentAiHealthTitle,
+        body: l.consentAiHealthBody,
+        grant: l.consentAiHealthGrant,
+        withdraw: l.consentAiHealthWithdraw,
+        reconsent: l.consentAiHealthReconsent,
+        notNow: l.consentNotNow,
+        destination: dataFlowLine(
+          l,
+          DataFlow.ofConsent(ConsentPurpose.aiHealth),
+        ),
+      ),
       ConsentPurpose.crashReport: ConsentPurposeCopy(
         title: l.consentCrashTitle,
         body: l.consentCrashBody,
@@ -183,7 +195,7 @@ class ConsentCopy {
     extractionNeedsBoth: l.consentExtractionNeedsBoth,
     requirementLabels: {
       ConsentRequirement.aiTransfer: l.consentAiGrant,
-      ConsentRequirement.health: l.consentHealthGrant,
+      ConsentRequirement.health: l.consentAiHealthGrant,
       ConsentRequirement.finance: l.consentGrantFinance,
       ConsentRequirement.relationships: l.consentGrantRelationships,
     },
@@ -210,10 +222,19 @@ class ConsentCopy {
       ConsentPurpose.health: ConsentPurposeCopy(
         title: 'Sağlık verisi',
         body:
-            'Sağlık platformundaki verilerin uygulamada işlenmesine izin verirsin.',
+            'Sağlık platformundaki ve senin yazdığın sağlık verilerinin uygulamada işlenmesine izin verirsin. İzin vermezsen yeni sağlık değerleri kaydedilmez; uygulamanın geri kalanı aynı çalışır. Önceki kayıtların silinmez; onları dışa aktarabilir ya da silebilirsin.',
         grant: 'Sağlık verisine izin ver',
         withdraw: 'Sağlık iznini geri çek',
         reconsent: 'Sağlık iznini yeniden onayla',
+        notNow: 'Şimdi değil',
+      ),
+      ConsentPurpose.aiHealth: ConsentPurposeCopy(
+        title: 'Sağlık verisini yapay zekâya gönderme',
+        body:
+            'Yapay zekâya gönderilen metinlerde sağlık bilgilerinin de yer almasına izin verirsin. Bu izin, sağlık kayıtlarının uygulamada tutulması için verdiğin izinden ayrıdır.',
+        grant: 'Sağlık verisini yapay zekâya göndermeye izin ver',
+        withdraw: 'Bu izni geri çek',
+        reconsent: 'Bu izni yeniden onayla',
         notNow: 'Şimdi değil',
       ),
       ConsentPurpose.crashReport: ConsentPurposeCopy(
@@ -264,7 +285,8 @@ class ConsentCopy {
         'Bu özellik sağlık ve finans izinlerinin ikisini birlikte ister; biri eksikse kapalı kalır.',
     requirementLabels: {
       ConsentRequirement.aiTransfer: 'Yapay zekâya göndermeye izin ver',
-      ConsentRequirement.health: 'Sağlık verisine izin ver',
+      ConsentRequirement.health:
+          'Sağlık verisini yapay zekâya göndermeye izin ver',
       ConsentRequirement.finance: 'Finans metinlerine izin ver',
       ConsentRequirement.relationships: 'İlişki notlarına izin ver',
     },

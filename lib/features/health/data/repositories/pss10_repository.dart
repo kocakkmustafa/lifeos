@@ -65,6 +65,8 @@ class Pss10Repository {
       }
     }
     raw.add(result.toJson());
-    await _lifetime.run(() => _store.put(_scope, storageKey, {'list': raw}));
+    final value = {'list': raw};
+    await HealthRecordsStore.consentTo(_scope, storageKey, value);
+    await _lifetime.run(() => _store.put(_scope, storageKey, value));
   }
 }

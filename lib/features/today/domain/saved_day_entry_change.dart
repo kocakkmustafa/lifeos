@@ -10,6 +10,7 @@
 /// nothing to bring back.
 library;
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -64,11 +65,12 @@ class SavedDayEntryChange {
 
   /// [value] in the unit the entry is stored in. The rest of [e] stays. A
   /// night longer than a day is no value, as when it is first told.
-  Future<RecordChangeAnswer> correct(DailyEntry e, double value) =>
+  Future<RecordChangeAnswer> correct(DailyEntry e, double value) async =>
       !value.isFinite ||
           value <= 0 ||
-          (_kindOf(e) == EraseKind.sleep && value > 24 * 60)
-      ? Future.value(const RecordChangeAnswer.notDone())
+          (_kindOf(e) == EraseKind.sleep && value > 24 * 60) ||
+          !await HealthValueConsent.given()
+      ? const RecordChangeAnswer.notDone()
       : _change(e, value);
 
   Future<RecordChangeAnswer> delete(DailyEntry e) => _change(e, null);

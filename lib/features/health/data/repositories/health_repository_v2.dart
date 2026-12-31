@@ -71,8 +71,10 @@ class HealthRepositoryV2Impl implements HealthRepositoryV2 {
     return HealthRecordsStore.store.get(_scope, key);
   }
 
-  Future<void> _writeCache(String key, Map<String, dynamic> value) =>
-      _lifetime.run(() => HealthRecordsStore.store.put(_scope, key, value));
+  Future<void> _writeCache(String key, Map<String, dynamic> value) async {
+    await HealthRecordsStore.consentTo(_scope, key, value);
+    await _lifetime.run(() => HealthRecordsStore.store.put(_scope, key, value));
+  }
 
   String _key(String prefix, DateTime date) =>
       '${prefix}_${date.year}_${date.month}_${date.day}';

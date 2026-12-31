@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 class _Rec {
   final String sink;
@@ -277,4 +278,50 @@ void main() {
       expect(sinks.calls.map((c) => c.sink), ['health', 'brain']);
     },
   );
+
+  group('L2-173: without the consent', () {
+    test('a mixed line: asked once, health left out, money written', () async {
+      final asked = bindFakeHealthGate();
+      final target = _FakeSinks();
+      final n = await QuickCaptureApplyService(target).apply(
+        [
+          _e(CaptureType.water, 500),
+          _e(CaptureType.expense, 85),
+          _e(CaptureType.mood, 4),
+        ],
+        DateTime(2026),
+        currencyCode: 'TRY',
+      );
+      expect(n, 1);
+      expect(target.calls.map((c) => c.sink), ['finance', 'brain']);
+      expect(asked.asked, hasLength(1));
+    });
+
+    test('only money: nothing is asked; a yes writes everything', () async {
+      final asked = bindFakeHealthGate(yes: true);
+      final target = _FakeSinks();
+      final service = QuickCaptureApplyService(target);
+      await service.apply(
+        [_e(CaptureType.expense, 85)],
+        DateTime(2026),
+        currencyCode: 'TRY',
+      );
+      expect(asked.asked, isEmpty);
+      expect(
+        await service.apply([_e(CaptureType.water, 500)], DateTime(2026)),
+        1,
+      );
+      expect(asked.asked, hasLength(1));
+    });
+
+    test('every type is health or money, never forgotten', () {
+      expect(
+        [
+          for (final t in CaptureType.values)
+            if (!QuickCaptureApplyService.isHealth(t)) t,
+        ],
+        [CaptureType.expense, CaptureType.income, CaptureType.unknown],
+      );
+    });
+  });
 }

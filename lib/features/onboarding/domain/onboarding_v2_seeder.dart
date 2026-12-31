@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -106,16 +107,17 @@ class OnboardingV2Seeder {
   /// Adds water to the SQL daily record, then the visible Hive/Brain sink.
   /// The sink is best-effort, not a cross-store transaction. DoctorReportService
   /// reads its own Hive source, not this SQL table.
-  Future<void> logFirstWater({required int cups}) {
+  Future<void> logFirstWater({required int cups}) async {
     // Capture the tap's date before queuing: midnight cannot move this entry.
     final now = _now();
+    await HealthValueConsent.require();
     final pending = _waterQueue.then((_) => _logWater(cups, now));
     // A failed operation does not poison the next explicit retry.
     _waterQueue = pending.then<void>(
       (_) {},
       onError: (Object _, StackTrace _) {},
     );
-    return pending;
+    await pending;
   }
 
   Future<void> _logWater(int cups, DateTime now) async {

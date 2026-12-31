@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/domain/compute/import_model.dart';
 
 /// v2 L6 WP2 — onaylı import uygulaması.
@@ -331,6 +332,14 @@ class ImportApplyService {
           includeDuplicateIndexes.contains(i);
     }
 
+    // Asked once, before the first write; without the consent the rows of a
+    // mood are left out and the others are written.
+    final healthOk =
+        !Iterable<int>.generate(plan.items.length).any(
+          (i) => plan.items[i].row.kind == ImportRowKind.mood && selected(i),
+        ) ||
+        await HealthValueConsent.given();
+
     // L2-043: with a batch sink every selected finance row is written FIRST,
     // as one unit; a cut before or inside it writes no finance row at all.
     final batch = _sinks is ImportFinanceBatchSink
@@ -366,6 +375,7 @@ class ImportApplyService {
       }
 
       final row = item.row;
+      if (!healthOk && row.kind == ImportRowKind.mood) continue;
       final day = _bucket(row.date);
 
       switch (row.kind) {

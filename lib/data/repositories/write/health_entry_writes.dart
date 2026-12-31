@@ -16,6 +16,7 @@ library;
 
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/data/repositories/gate_writes.dart';
@@ -230,6 +231,12 @@ class HealthEntryWrites {
       return const WriteResult(
         status: WriteStatus.rejected,
         error: kHealthEntryForeignOwner,
+      );
+    }
+    if (w.op != WriteOp.delete && !await HealthValueConsent.given(scope)) {
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: kHealthValueNotAllowed,
       );
     }
     final target = HealthEntryHiveExecutor.target(scope, w.recordId);

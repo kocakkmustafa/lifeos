@@ -138,9 +138,9 @@ void main() {
       }
     });
 
-    test('R1 + R2 + finans seçimi: çıkarım görevleri açılır (LIFE-194)', () {
+    test('R1 + R6 + finans seçimi: çıkarım görevleri açılır (LIFE-194)', () {
       final snap = consentFixture(
-        granted: {ConsentPurpose.aiTransfer, ConsentPurpose.health},
+        granted: {ConsentPurpose.aiTransfer, ConsentPurpose.aiHealth},
         accountId: 'user-a',
         aiScope: {AiDataClass.finance},
       );

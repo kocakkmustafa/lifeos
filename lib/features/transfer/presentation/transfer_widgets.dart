@@ -41,7 +41,7 @@ class TransferMessageBox extends StatelessWidget {
             TextButton(
               key: const ValueKey('transfer-contact-support'),
               onPressed: () =>
-                  launchUrl(Uri(scheme: 'mailto', path: kTransferSupportEmail)),
+                  launchUrl(supportMailUri(l10n.supportMailHealthNote)),
               child: Text(l10n.xferContactSupport),
             ),
           ],
@@ -50,6 +50,14 @@ class TransferMessageBox extends StatelessWidget {
     );
   }
 }
+
+/// The support mail: only [healthNote], what a health detail written in it is
+/// used for (L2-173), above the place where the person writes.
+Uri supportMailUri(String healthNote) => Uri(
+  scheme: 'mailto',
+  path: kTransferSupportEmail,
+  query: 'body=${Uri.encodeComponent('$healthNote\n\n')}',
+);
 
 /// Başarı / yeniden başlatma isteği. Başarıdan sonra çalışan uygulamanın
 /// bağlantıları eski veriye aittir: bu görünüm tek çıkıştır, geri yok.

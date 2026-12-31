@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/domain/compute/mood_calendar_window.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -1472,6 +1473,9 @@ class _MoodTrackerScreenState extends ConsumerState<_MoodTrackerBody>
           ),
         ),
       );
+    } on HealthValueNotAllowed {
+      // Told already; what was typed stays on the screen.
+      if (mounted && brainIsCurrent) setState(() => _saving = false);
     } catch (_) {
       if (!mounted || !brainIsCurrent) return;
       setState(() => _saving = false);

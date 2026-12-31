@@ -11,6 +11,8 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 class _FakeRepo implements BrainRepository {
   final Map<String, Cell> cells = {};
@@ -113,4 +115,19 @@ void main() {
     expect(repo.cells['caffeine:2026-07-18']!.data['value'], 2);
     expect(repo.cells['caffeine:2026-07-19']!.data['value'], 1);
   });
+
+  test(
+    'L2-173: without the consent no health measure; the spending goes on',
+    () async {
+      final asked = bindFakeHealthGate();
+      await expectLater(
+        bridge.ingest(CaptureType.water, 500, day),
+        throwsA(isA<HealthValueNotAllowed>()),
+      );
+      expect(repo.cells, isEmpty);
+      await bridge.ingest(CaptureType.expense, 85, day);
+      expect(repo.cells, hasLength(1));
+      expect(asked.asked, hasLength(1));
+    },
+  );
 }

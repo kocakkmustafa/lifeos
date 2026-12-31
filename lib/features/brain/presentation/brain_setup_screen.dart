@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/features/brain/presentation/brain_privacy_boundary.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,6 +9,9 @@ import 'package:lifeos/core/providers/identity_provider.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/domain/cell.dart'
+    as brain_cell
+    show LifeDomain;
 import 'package:lifeos/features/brain/domain/identity_brain_seeder.dart';
 import 'package:lifeos/features/brain/domain/onboarding_seeder.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -116,7 +120,14 @@ class _BrainSetupScreenState extends ConsumerState<_BrainSetupBody>
         ref.read(identityProvider),
         now: DateTime.now(),
       );
-      for (final cell in [...cells, ...identityCells]) {
+      // A health answer needs the consent; the others are kept without it.
+      final all = [...cells, ...identityCells];
+      final healthOk =
+          !all.any((c) => c.domain == brain_cell.LifeDomain.health) ||
+          await HealthValueConsent.given();
+      if (!brainIsCurrent) return;
+      for (final cell in all) {
+        if (!healthOk && cell.domain == brain_cell.LifeDomain.health) continue;
         await repo.upsertCell(cell);
         // AI yoksa indexAndLink güvenli no-op — deterministik tohumlama bozulmaz.
         await brain.indexAndLink(cell);

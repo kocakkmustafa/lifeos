@@ -9,6 +9,7 @@ library;
 // Private fields, named constructor parameters.
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
@@ -75,6 +76,12 @@ class GateMoodEntryPort implements MoodEntryPort, MoodSettler {
     final date = DateTime.tryParse(day);
     if (date == null || value < 1 || value > 5) {
       return const WriteResult(status: WriteStatus.rejected, error: 'value');
+    }
+    if (!await HealthValueConsent.given()) {
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: kHealthValueNotAllowed,
+      );
     }
     // Decided on the cell stored at the write, inside the brain's one write
     // at a time and inside the lock of the day's record.

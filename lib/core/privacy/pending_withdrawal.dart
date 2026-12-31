@@ -91,7 +91,7 @@ class PendingWithdrawals {
 /// da süreç yazımın ortasında ölse bile bayrak kalır. Bayrak hesap, izin türü
 /// TAŞIMAZ; yalnız yükseltme zamanı ve uygulanma sayacı vardır (YENİ-55,
 /// döngü sınırı): "bitmemiş bir geri çekme olabilir" der. Bayrak
-/// varken uygulama açılırsa hesaba bağlı HER verili izin kapalı sayılır
+/// varken uygulama açılırsa (hesabın ya da misafirin) HER verili izin kapalı sayılır
 /// (güvenli yön: hangi iznin geri çekildiği bilinmez) ve kullanıcı yeniden
 /// karar verene dek açılmaz. Sonraki başarılı kayıt yazımı bayrağı siler;
 /// kapatma kararı o yazımla diske işlenmiş olur.
@@ -311,13 +311,20 @@ abstract final class PendingWithdrawalFlag {
     if (!_decided) _decide(disk);
     var s = disk;
     for (final p in ConsentPurpose.values) {
-      final open = s.entries.any(
-        (e) => e.purpose == p && e.granted && e.accountId != null,
-      );
       // Uygulandı + bu izin için kapatma ZATEN diskte: kullanıcının sonraki
       // verme kararı geçerlidir (döngü biter). Diskte yoksa kapatma sürer.
-      if (open && !(_done && _closurePersisted(disk, p))) {
-        s = s.withWithdrawal(p, at: _recoveryAt, source: recoverySource);
+      if (_done && _closurePersisted(disk, p)) continue;
+      for (final e in s.entries) {
+        // A record without an account counts only where such a one opens
+        // something (the guest's own, L2-173).
+        if (e.purpose != p || !e.granted) continue;
+        if (e.accountId == null && p.accountBound) continue;
+        s = s.withWithdrawal(
+          p,
+          at: _recoveryAt,
+          source: recoverySource,
+          accountId: e.accountId,
+        );
       }
     }
     return s;

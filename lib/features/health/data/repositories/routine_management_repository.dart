@@ -25,9 +25,11 @@ class RoutineManagementRepository {
     }
   }
 
-  Future<void> saveAll(List<RoutineModel> items) => _lifetime.run(() async {
-    await HealthRecordsStore.store.put(_scope, _key, {
-      'list': items.map((e) => e.toJson()).toList(),
-    });
-  });
+  Future<void> saveAll(List<RoutineModel> items) async {
+    final value = {'list': items.map((e) => e.toJson()).toList()};
+    await HealthRecordsStore.consentTo(_scope, _key, value);
+    await _lifetime.run(
+      () => HealthRecordsStore.store.put(_scope, _key, value),
+    );
+  }
 }

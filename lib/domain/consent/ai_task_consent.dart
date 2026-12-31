@@ -21,8 +21,8 @@ enum ConsentRequirement {
   /// R1 (yapay zekâ aktarımı).
   aiTransfer(ConsentPurpose.aiTransfer),
 
-  /// R2 (sağlık verisi).
-  health(ConsentPurpose.health),
+  /// R6 (sağlık verisinin yapay zekâya gitmesi).
+  health(ConsentPurpose.aiHealth),
 
   /// R1 içinde "finans metinleri" seçimi.
   finance(ConsentPurpose.aiTransfer),
@@ -62,7 +62,7 @@ class AiTaskAvailability {
 
   bool get available => known && missing.isEmpty;
 
-  /// Kapalıysa kullanıcının vermesi gereken izinler (R1/R2).
+  /// Kapalıysa kullanıcının vermesi gereken izinler (R1/R6).
   Set<ConsentPurpose> get purposesToGrant => {
     for (final m in missing) m.purpose,
   };
@@ -94,7 +94,7 @@ AiTaskAvailability aiTaskAvailability(
   final missing = <ConsentRequirement>{
     if (!r1) ConsentRequirement.aiTransfer,
     if (floor.contains(AiDataClass.health) &&
-        !snapshot.isGranted(ConsentPurpose.health, accountId: accountId))
+        !snapshot.isGranted(ConsentPurpose.aiHealth, accountId: accountId))
       ConsentRequirement.health,
     if (floor.contains(AiDataClass.finance) &&
         !extras.contains(AiDataClass.finance))

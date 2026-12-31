@@ -55,6 +55,7 @@ class NehirB {
   String get twinAdd => l.nehirTwinAdd;
   String get savedDuplicate => l.nehirSavedDuplicate;
   String get rejectedWrite => l.nehirRejectedWrite;
+  String get healthRefused => l.healthConsentRefused;
   String get currencyMismatch => l.nehirCurrencyMismatch;
 
   /// [dugme]: iletinin yanında duran düğmenin kendi yazısı; yoksa [fix].

@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/application/story/voice_story.dart';
 import 'package:lifeos/features/story/voice_recorder_binding.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
@@ -614,11 +615,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!await _lockCard(c, note, stale)) return;
     try {
       final n = await _runFlow(
-        () => c.health != null
-            ? _applyHealth(c)
-            : c.ai != null
-            ? _applyAi(c)
-            : _applyCandidates(c, startOwner, startRevision),
+        () => HealthValueConsent.orElse(
+          0,
+          () => c.health != null
+              ? _applyHealth(c)
+              : c.ai != null
+              ? _applyAi(c)
+              : _applyCandidates(c, startOwner, startRevision),
+        ),
       );
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);

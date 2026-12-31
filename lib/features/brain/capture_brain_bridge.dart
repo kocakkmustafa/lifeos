@@ -1,3 +1,4 @@
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -64,14 +65,17 @@ class CaptureBrainBridge {
     // L2-100, L2-156: the days of these measures are also settled from the
     // story entries; one reader-and-writer of the cell at a time (a caller
     // that holds the lock already goes on).
+    // Each of them is a health value and needs the consent first.
     return switch (type) {
       CaptureType.water ||
       CaptureType.sleep ||
       CaptureType.caffeine ||
       CaptureType.workout ||
-      CaptureType.steps => RecordErasureHook.guard<void>([
-        'cell:${kindFor(type)}:${_dayKey(date)}',
-      ], run),
+      CaptureType.steps => HealthValueConsent.guard(
+        () => RecordErasureHook.guard<void>([
+          'cell:${kindFor(type)}:${_dayKey(date)}',
+        ], run),
+      ),
       _ => run(),
     };
   }

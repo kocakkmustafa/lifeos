@@ -152,6 +152,32 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
 end $$;
+-- Health in the app and health in texts to the AI are two decisions: each opens
+-- only itself, and an answer to the older health text opens neither (L2-173).
+do $$ begin
+  perform public.consent_record(auth.uid(), jsonb_build_array(jsonb_build_object(
+    'purpose', 'health', 'granted', true, 'textVersion', 'health-v2', 'scopeVersion', 2,
+    'scope', '[]'::jsonb, 'decidedAt', now() - interval '2 hours')));
+end $$;
+reset role;
+do $$
+declare who uuid := 'a1120000-0000-4000-8000-000000000001';
+begin
+  assert ai_gateway_private.consent_active(who, 'health'), 'the current health text opens health';
+  assert not ai_gateway_private.consent_active(who, 'ai_health'), 'health opened the AI part';
+  delete from ai_gateway_private.consent_decisions where user_id = who and text_version = 'health-v2';
+  assert not ai_gateway_private.consent_active(who, 'health'), 'the older health text still opens';
+end $$;
+set local role authenticated;
+select public.consent_record(auth.uid(), pg_temp.decision('ai_health', true, 'ai-health-v1', '1 hour'));
+reset role;
+do $$
+declare who uuid := 'a1120000-0000-4000-8000-000000000001';
+begin
+  assert ai_gateway_private.consent_active(who, 'ai_health'), 'its own consent opens the AI part';
+  assert not ai_gateway_private.consent_active(who, 'health'), 'the AI part opened health';
+end $$;
+set local role authenticated;
 select set_config('request.jwt.claims', '', true);
 do $$ begin
   begin

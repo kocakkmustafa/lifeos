@@ -39,12 +39,12 @@ enum DataFlow {
     DataPlace.aiProvider,
   ], ConsentPurpose.aiTransfer),
 
-  /// Data of the health platform: read in the app; to the AI only inside a
-  /// text the person approves.
-  health([
-    DataPlace.thisPhone,
-    DataPlace.approvedAiText,
-  ], ConsentPurpose.health),
+  /// Health data of the platform and typed by the person, used in the app.
+  health([DataPlace.thisPhone], ConsentPurpose.health),
+
+  /// Health information that goes to the AI, only inside a text the person
+  /// approves.
+  aiHealth([DataPlace.approvedAiText], ConsentPurpose.aiHealth),
 
   /// A crash report.
   crashReport([DataPlace.crashService], ConsentPurpose.crashReport),

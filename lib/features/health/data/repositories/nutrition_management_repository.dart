@@ -27,10 +27,11 @@ class NutritionManagementRepository {
     }
   }
 
-  Future<void> saveAll(List<NutritionPlanModel> items) =>
-      _lifetime.run(() async {
-        await HealthRecordsStore.store.put(_scope, _key, {
-          'list': items.map((e) => e.toJson()).toList(),
-        });
-      });
+  Future<void> saveAll(List<NutritionPlanModel> items) async {
+    final value = {'list': items.map((e) => e.toJson()).toList()};
+    await HealthRecordsStore.consentTo(_scope, _key, value);
+    await _lifetime.run(
+      () => HealthRecordsStore.store.put(_scope, _key, value),
+    );
+  }
 }

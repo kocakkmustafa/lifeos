@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/application/providers/app_day_provider.dart';
 
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -74,6 +75,7 @@ class MoodBrainController {
     if (anxiety != null && (anxiety < 1 || anxiety > 10)) {
       throw ArgumentError.value(anxiety, 'anxiety', 'Must be an integer 1..10');
     }
+    await HealthValueConsent.require();
     final occurredAt = DateTime(e.date.year, e.date.month, e.date.day);
     final day = _dayKey(e.date);
 
@@ -154,9 +156,11 @@ class MoodBrainController {
     DateTime date, {
     String? note,
     String? captureKey,
-  }) => _moodLocked(
-    _dayKey(date),
-    () => _writeMoodOnly(mood, date, note, captureKey: captureKey),
+  }) => HealthValueConsent.guard(
+    () => _moodLocked(
+      _dayKey(date),
+      () => _writeMoodOnly(mood, date, note, captureKey: captureKey),
+    ),
   );
 
   /// Kilit çağıranda.
@@ -211,7 +215,9 @@ class MoodBrainController {
   /// kullanıcı notu BOŞSA içe aktarılan not boşluğa yazılır. Kayıt yoksa
   /// normal [submitMoodOnly]. Tekrar içe aktarma bu yüzden idempotenttir.
   Future<void> importMood(int mood, DateTime date, {String? note}) =>
-      _moodLocked(_dayKey(date), () => _importMood(mood, date, note));
+      HealthValueConsent.guard(
+        () => _moodLocked(_dayKey(date), () => _importMood(mood, date, note)),
+      );
 
   Future<void> _importMood(int mood, DateTime date, String? note) async {
     final existing = await _brain.repo.cellById('mood:${_dayKey(date)}');

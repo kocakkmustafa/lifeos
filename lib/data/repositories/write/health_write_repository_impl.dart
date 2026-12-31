@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -124,6 +125,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
     // Since date is unique but id is PK, we handle stable ID for the same date.
     final owner = OwnedRows.forWrite();
+    await HealthValueConsent.require();
     String? existingId;
     if (companion.date.present) {
       final existing = await (db.selectOwn(
@@ -160,6 +162,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
   @override
   Future<void> saveBloodworkEntry(Map<String, dynamic> entry) async {
     final scope = ScopeService.currentScope();
+    await HealthValueConsent.require(scope);
     try {
       final id = (entry['id'] as String?) ?? _uuid.v4();
       final stored = <String, dynamic>{
