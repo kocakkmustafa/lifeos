@@ -33,7 +33,7 @@ abstract final class RecordSeal {
       'deletedAtEpochMs': d.deletedAt,
       'deviceId': d.deviceId,
       'sourceRef': ?d.sourceRef,
-      'contentTag': ?d.contentTag,
+      if (d.gone.isNotEmpty) 'gone': [...d.gone]..sort(),
       'mergedInto': ?d.mergedInto,
     },
     ErasedRecord() => throw ArgumentError.value(state, 'state', 'erased'),
@@ -45,7 +45,7 @@ abstract final class RecordSeal {
     'deletedAtEpochMs',
     'deviceId',
     'sourceRef',
-    'contentTag',
+    'gone',
     'mergedInto',
   };
 
@@ -165,15 +165,21 @@ abstract final class RecordSeal {
         by is! String) {
       return null;
     }
-    for (final name in ['sourceRef', 'contentTag', 'mergedInto']) {
+    for (final name in ['sourceRef', 'mergedInto']) {
       if (m[name] is! String?) return null;
+    }
+    final Set<String> gone;
+    try {
+      gone = RecordVersion.namesFrom(m['gone']);
+    } on FormatException {
+      return null;
     }
     return DeletedRecord(
       id: id,
       deletedAt: at,
       deviceId: by,
       sourceRef: m['sourceRef'] as String?,
-      contentTag: m['contentTag'] as String?,
+      gone: gone,
       mergedInto: m['mergedInto'] as String?,
       unknown: {
         for (final e in m.entries)

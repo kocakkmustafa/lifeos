@@ -233,7 +233,6 @@ class Phone {
       stamp: stamp,
     );
     kept.addAll(d.kept);
-    final (oldBase, oldSent) = (s.base, s.sent);
     switch (d.action) {
       case RecordAction.keep || RecordAction.hold || RecordAction.refuse:
         return;
@@ -253,7 +252,7 @@ class Phone {
     }
     s.sent = null;
     if (d.carry case final v?) {
-      _carry(v, d.result! as DeletedRecord, oldBase, oldSent);
+      _carry(v, d.result! as DeletedRecord, d.carryBase);
     }
     if (!s.unsent) return;
     between?.call();
@@ -271,21 +270,16 @@ class Phone {
   }
 
   /// The change belongs to the record this one became.
-  void _carry(
-    RecordVersion v,
-    DeletedRecord from,
-    RecordState? base,
-    RecordState? sent,
-  ) {
+  void _carry(RecordVersion v, DeletedRecord from, RecordVersion? base) {
     final c = decideCarried(
       carry: v,
       from: from,
       base: base,
-      sent: sent,
       held: (id) => slots[id]?.local,
       stamp: stamp,
     );
     kept.addAll(c.decision.kept);
+    if (c.decision.action == RecordAction.refuse) return;
     final target = slot(c.id);
     if (target.local == null) {
       // Not read yet: the change waits for it with the base it has.

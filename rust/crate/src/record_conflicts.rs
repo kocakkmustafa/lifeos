@@ -17,8 +17,8 @@ use serde_json::{json, Value};
 use crate::conflict_rules::{compare_text, compare_versions, VersionFact, VersionState};
 use crate::record_rules::{record_sync_form_of, RecordRule, RecordSyncForm, UNKNOWN_FORM};
 use crate::record_version::{
-    canonical_text, content_key_of, content_tag_of, content_text_of, deletion_of, named_source,
-    present, without, DeletedRecord, Object, OpenChoice, RecordState, RecordVersion, WHOLE_RECORD,
+    canonical_text, content_key_of, content_text_of, deletion_of, named_source, present, without,
+    DeletedRecord, Names, Object, OpenChoice, RecordState, RecordVersion, WHOLE_RECORD,
 };
 use crate::registry::{natural_key_of, record_form_named};
 
@@ -96,6 +96,8 @@ pub struct RecordDecision {
     /// The record is deleted because it became part of another one, and this version was changed
     /// since. [`decide_carried`] says where it goes; without that the change is lost.
     pub carry: Option<RecordVersion>,
+    /// The version `carry` was changed from; `None` = there was none.
+    pub carry_base: Option<RecordVersion>,
 }
 
 impl RecordDecision {
@@ -105,6 +107,7 @@ impl RecordDecision {
             result,
             kept: Vec::new(),
             carry: None,
+            carry_base: None,
         }
     }
 
@@ -169,6 +172,9 @@ pub fn decide_record(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordD
         q.base
     };
     let mut d = decide(&RecordQuestion { base, remote, ..*q }, stamp);
+    if let (Some(_), Some(RecordState::Living(b))) = (&d.carry, base) {
+        d.carry_base = Some(b.as_ref().clone());
+    }
     // Nobody knows whether they wrote over `base` or over `sent`, so what looks unchanged may be
     // typed; it stays readable.
     if let (true, Some(sent), Some(there)) = (q.unsent && q.remote_moved, q.sent, &there) {
@@ -231,7 +237,12 @@ fn started_from(
     let Some(sent) = sent.filter(|s| s.id() == mine.id()) else {
         return base.cloned();
     };
-    if same_writing(theirs, sent) {
+    // Or brought back since: all of it was said after that deletion.
+    let back = matches!(
+        (sent, mine),
+        (RecordState::Deleted(_), RecordState::Living(_))
+    );
+    if back || same_writing(theirs, sent) {
         return Some(sent.clone());
     }
     let base = base?;
@@ -242,7 +253,9 @@ fn started_from(
             return Some(mixed_base(b, s, m).into());
         }
     }
-    let taken_back = same(mine, base) && !same(mine, sent);
+    // A join takes nothing back.
+    let joined = matches!(mine, RecordState::Deleted(d) if d.merged_into.is_some());
+    let taken_back = !joined && same(mine, base) && !same(mine, sent);
     Some(if taken_back { sent } else { base }.clone())
 }
 
@@ -317,8 +330,7 @@ pub struct CarriedChange {
 }
 
 /// Puts a [`RecordDecision::carry`] where it belongs, in one step. `from` is the deletion that led
-/// to it, `base` and `sent` are those the decision was asked with, `held` says what this phone
-/// holds of an id.
+/// to it, `base` the [`RecordDecision::carry_base`], and `held` says what this phone holds of an id.
 ///
 /// The ids lead to one place, whatever was read first ([`final_id_of`]). These rules lead every id
 /// to a smaller one; rows that lead in a circle all the same end at its smallest id. Nobody deleted
@@ -326,8 +338,7 @@ pub struct CarriedChange {
 pub fn decide_carried<'a>(
     carry: &RecordVersion,
     from: &DeletedRecord,
-    base: Option<&RecordState>,
-    sent: Option<&RecordState>,
+    base: Option<&RecordVersion>,
     held: impl Fn(&str) -> Option<&'a RecordState>,
     stamp: &RecordStamp<'_>,
 ) -> CarriedChange {
@@ -350,20 +361,25 @@ pub fn decide_carried<'a>(
         })
     };
     let change = moved(carry);
-    let old = RecordState::from(RecordVersion {
-        id: from.id.clone(),
-        ..carry.clone()
-    });
-    let before = match started_from(base, sent, &old, &source) {
-        Some(RecordState::Living(b)) => Some(moved(&b)),
-        _ => None,
-    };
+    let before = base.map(moved);
+    // The person said the same again: it may have been deleted here, and it may not have been here
+    // at all. Nothing but its name tells.
+    let again = before.as_ref().is_some_and(|b| same(b, &change));
+    let unless_again = before.as_ref().filter(|_| !again);
     let Some(here) = at(&id) else {
         return CarriedChange {
+            base: unless_again.cloned(),
             id,
             decision: RecordDecision::new(RecordAction::Send, Some(change)),
-            base: before,
         };
+    };
+    let base = match (&here, &before) {
+        (RecordState::Living(v), Some(RecordState::Living(b)))
+            if !v.written_as().is_disjoint(&b.written_as()) =>
+        {
+            before.as_ref()
+        }
+        _ => unless_again,
     };
     // Both are held here.
     let mut own = carry.local_fields();
@@ -374,7 +390,7 @@ pub fn decide_carried<'a>(
         let q = RecordQuestion {
             local: StateLookup::Found(&change),
             unsent: true,
-            base: before.as_ref(),
+            base,
             sent: None,
             remote: StateLookup::Found(&here),
             remote_moved: true,
@@ -422,18 +438,17 @@ fn decide(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordDecision {
     if here.id() != there.id() || q.base.is_some_and(|b| b.id() != here.id()) || other_form {
         return RecordDecision::new(A::Refuse, None);
     }
-    let take = || RecordDecision::new(A::Take, Some(there.clone()));
     if !q.unsent {
         return if same(here, there) && here.at() == there.at() {
             RecordDecision::new(A::Keep, Some(here.clone()))
         } else {
-            take()
+            RecordDecision::new(A::Take, Some(there.clone()))
         };
     }
     if !q.remote_moved {
         return send(here, there);
     }
-    let was_deleted = matches!(q.base, Some(S::Deleted(_)));
+    let take = || take_adding(there, here, stamp);
     match (here, there) {
         (S::Deleted(mine), S::Deleted(theirs)) => {
             if mine.merged_into.is_some() && theirs.merged_into.is_none() {
@@ -443,14 +458,15 @@ fn decide(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordDecision {
             }
         }
         (S::Living(mine), S::Deleted(theirs)) => match &theirs.merged_into {
-            Some(target) => take().carrying(carried(q.base, mine, target)),
-            // The deletion was there before: bringing the record back is the change.
-            None if was_deleted => send(here, there),
+            Some(target) => take().carrying(carried(q.base, mine, theirs, target)),
+            // The deletion was there before: bringing the record back is the change, unless this
+            // very writing was deleted meanwhile.
+            None if is_back(mine, q.base) && !is_gone(mine, &theirs.gone) => send(here, there),
             None => take().keeping(changed_since(q.base, mine)),
         },
         (S::Deleted(mine), S::Living(theirs)) => match &mine.merged_into {
-            None if was_deleted => take(),
-            Some(target) => send(here, there).carrying(carried(q.base, theirs, target)),
+            Some(target) => send(here, there).carrying(carried(q.base, theirs, mine, target)),
+            None if is_back(theirs, q.base) && !is_gone(theirs, &mine.gone) => take(),
             None => send(here, there).keeping(changed_since(q.base, theirs)),
         },
         (S::Living(mine), S::Living(theirs)) => {
@@ -458,16 +474,33 @@ fn decide(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordDecision {
                 Some(S::Living(b)) => Some(b.as_ref()),
                 _ => None,
             };
-            let (merged, kept) = merge(base, mine, theirs, false);
-            let text = content_text_of(&merged, true);
-            if text == content_text_of(theirs, true) {
-                return take().keeping(kept);
+            let (said, mut kept) = merge(base, mine, theirs, false);
+            if let Some(b) = base.filter(|_| rule_of(&said) != RecordRule::Later) {
+                let standing =
+                    RecordDecision::new(A::Keep, Some(S::Living(Box::new(said.clone()))));
+                for v in [mine, theirs] {
+                    // Said again as it was: no change, but somebody meant it.
+                    let again = content_text_of(v, true) == content_text_of(b, true)
+                        && v.written_as() != b.written_as();
+                    if again && !stands(v, &standing) {
+                        kept.push(kept_whole(v));
+                    }
+                }
             }
-            if text == content_text_of(mine, true) {
+            let merged = named(said, base, mine, theirs, false);
+            let at = stamp.after(mine.updated_at, theirs.updated_at);
+            if is_gone(&merged, &Names::new()) {
+                let d = S::Deleted(deletion_of(&merged, at, stamp.device_id));
+                return RecordDecision::new(A::Merge, Some(d)).keeping(kept);
+            }
+            if same_named(&merged, theirs) {
+                return RecordDecision::new(A::Take, Some(there.clone())).keeping(kept);
+            }
+            if same_named(&merged, mine) {
                 return send(here, there).keeping(kept);
             }
             let result = RecordVersion {
-                updated_at: stamp.after(mine.updated_at, theirs.updated_at),
+                updated_at: at,
                 device_id: stamp.device_id.to_owned(),
                 ..merged
             };
@@ -488,6 +521,141 @@ fn same(a: &RecordState, b: &RecordState) -> bool {
     }
 }
 
+/// Whether somebody who saw it deleted all `v` was made of. A join is nobody's decision, so it
+/// brings nothing back.
+fn is_gone(v: &RecordVersion, gone: &Names) -> bool {
+    v.written_as()
+        .iter()
+        .all(|w| gone.contains(w) || v.gone.contains(w))
+}
+
+fn same_named(a: &RecordVersion, b: &RecordVersion) -> bool {
+    content_text_of(a, true) == content_text_of(b, true)
+        && a.written_as() == b.written_as()
+        && a.gone == b.gone
+}
+
+/// Whether `v` was brought back after `base`: that was a deletion, or `v` knows that all of it was
+/// deleted.
+fn is_back(v: &RecordVersion, base: Option<&RecordState>) -> bool {
+    match base {
+        Some(RecordState::Deleted(_)) => true,
+        Some(RecordState::Living(b)) => b.written_as().is_subset(&v.gone),
+        _ => false,
+    }
+}
+
+/// `merged`, what two living versions became, with the names it goes by: of each side that
+/// something in it comes from.
+fn named(
+    merged: RecordVersion,
+    base: Option<&RecordVersion>,
+    mine: &RecordVersion,
+    theirs: &RecordVersion,
+    twins: bool,
+) -> RecordVersion {
+    let said = |v: &RecordVersion| pieces_of(v, !twins);
+    let (m, t) = (mine.written_as(), theirs.written_as());
+    let b = base.map(RecordVersion::written_as).unwrap_or_default();
+    let (all, in_mine, in_theirs) = (said(&merged), said(mine), said(theirs));
+    let before = base.map(said).unwrap_or_default();
+    // What both say counts for each side that said it since `base`, also when it said the same
+    // again: under the name of the other it may be deleted.
+    let counts = |own: &BTreeSet<String>, other: &BTreeSet<String>, a: &Names, o: &Names| {
+        let again = o.iter().any(|w| b.contains(w) && !a.contains(w));
+        own.intersection(&all)
+            .any(|p| !other.contains(p) || !before.contains(p) || again)
+    };
+    // Without the names the other side wrote over since `base`.
+    let left = |own: &Names, other: &Names| -> Names {
+        own.iter()
+            .filter(|w| !b.contains(*w) || other.contains(*w))
+            .cloned()
+            .collect()
+    };
+    let mut writings = match (
+        counts(&in_mine, &in_theirs, &m, &t),
+        counts(&in_theirs, &in_mine, &t, &m),
+    ) {
+        (true, false) => left(&m, &t),
+        (false, true) => left(&t, &m),
+        _ => &left(&m, &t) | &left(&t, &m),
+    };
+    if writings.is_empty() {
+        // Each wrote over all the other still holds.
+        writings = &m | &t;
+    }
+    RecordVersion {
+        writings,
+        gone: &mine.gone | &theirs.gone,
+        ..merged
+    }
+}
+
+/// All `v` says, as the rule of its form takes it apart.
+fn pieces_of(v: &RecordVersion, times: bool) -> BTreeSet<String> {
+    let rule = rule_of(v);
+    let form = record_sync_form_of(&v.form)
+        .filter(|_| matches!(rule, RecordRule::Parts | RecordRule::Set));
+    let Some(form) = form else {
+        return v
+            .candidates()
+            .iter()
+            .map(|c| content_text_of(c, times))
+            .collect();
+    };
+    let mut pieces = BTreeSet::from([content_text_of(&rest(form, &v.settled()), times)]);
+    for f in form.fields {
+        let stored = v.payload.get(*f).cloned().unwrap_or(Value::Null);
+        let values: Vec<Value> = if rule == RecordRule::Set {
+            match entries_of(&stored) {
+                Some(entries) => entries.iter().map(Entry::value).collect(),
+                None => vec![stored],
+            }
+        } else if let Some(choice) = v.open.get(*f) {
+            choice
+                .sides
+                .iter()
+                .filter_map(|side| side.get("value").cloned())
+                .collect()
+        } else {
+            vec![stored]
+        };
+        let texts = values.iter().filter(|x| !x.is_null()).map(canonical_text);
+        pieces.extend(texts.map(|text| format!("{f}:{text}")));
+    }
+    pieces
+}
+
+/// The server's state counts. What this phone alone knows to be deleted is added to it, and that
+/// goes out.
+fn take_adding(
+    theirs: &RecordState,
+    mine: &RecordState,
+    stamp: &RecordStamp<'_>,
+) -> RecordDecision {
+    let gone = &theirs.gone() | &mine.gone();
+    if gone == theirs.gone() {
+        return RecordDecision::new(RecordAction::Take, Some(theirs.clone()));
+    }
+    let at = stamp.after(mine.at(), theirs.at());
+    let mut result = theirs.clone();
+    match &mut result {
+        RecordState::Living(v) => {
+            v.gone = gone;
+            v.updated_at = at;
+            v.device_id = stamp.device_id.to_owned();
+        }
+        RecordState::Deleted(d) => {
+            d.gone = gone;
+            d.deleted_at = at;
+            d.device_id = stamp.device_id.to_owned();
+        }
+        RecordState::Erased(_) => {}
+    }
+    RecordDecision::new(RecordAction::Merge, Some(result))
+}
+
 /// This phone's state goes out, stamped later than the row it replaces.
 fn send(mine: &RecordState, theirs: &RecordState) -> RecordDecision {
     let at = if mine.at() > theirs.at() {
@@ -495,10 +663,17 @@ fn send(mine: &RecordState, theirs: &RecordState) -> RecordDecision {
     } else {
         theirs.at().saturating_add(1)
     };
+    let gone = &mine.gone() | &theirs.gone();
     let mut result = mine.clone();
     match &mut result {
-        RecordState::Living(v) => v.updated_at = at,
-        RecordState::Deleted(d) => d.deleted_at = at,
+        RecordState::Living(v) => {
+            v.gone = gone;
+            v.updated_at = at;
+        }
+        RecordState::Deleted(d) => {
+            d.gone = gone;
+            d.deleted_at = at;
+        }
         RecordState::Erased(_) => {}
     }
     RecordDecision::new(RecordAction::Send, Some(result))
@@ -514,8 +689,17 @@ fn changed_since(base: Option<&RecordState>, v: &RecordVersion) -> Vec<KeptVersi
     }
 }
 
-fn carried(base: Option<&RecordState>, v: &RecordVersion, target: &str) -> Option<RecordVersion> {
-    (!changed_since(base, v).is_empty()).then(|| RecordVersion {
+/// Goes with the record when somebody wrote it since `base`, also when it says the same again: it
+/// may have been deleted in between.
+fn carried(
+    base: Option<&RecordState>,
+    v: &RecordVersion,
+    into: &DeletedRecord,
+    target: &str,
+) -> Option<RecordVersion> {
+    let unchanged = matches!(base, Some(RecordState::Living(b))
+        if content_text_of(b, true) == content_text_of(v, true) && b.written_as() == v.written_as());
+    (!unchanged && !is_gone(v, &into.gone)).then(|| RecordVersion {
         id: target.to_owned(),
         ..v.clone()
     })
@@ -981,7 +1165,8 @@ pub fn choose_side(
     };
     settled.updated_at = stamp.after(v.updated_at, 0);
     settled.device_id = stamp.device_id.to_owned();
-    Some(settled.with_local_fields(v.local_fields()))
+    settled.gone.clone_from(&v.gone);
+    Some(settled.written_now().with_local_fields(v.local_fields()))
 }
 
 /// The person wrote `next` over `was`: that settles an open choice of the whole record, and of each
@@ -1007,15 +1192,16 @@ pub fn edited_version(
         device_id: stamp.device_id.to_owned(),
         payload,
         open,
+        gone: was.gone.clone(),
         ..next.clone()
     }
+    .written_now()
 }
 
 /// The person brought the deleted record back, with the content of `v`.
 ///
 /// `was` is the deletion at the end of the way ([`final_id_of`]), also when `v` is a version of an
-/// id that became part of it: brought back under its old id, it would meet the deletion of that
-/// same content and go with it.
+/// id that became part of it. It is a writing of its own, so no deletion made before counts for it.
 pub fn restored_version(
     was: &DeletedRecord,
     v: &RecordVersion,
@@ -1028,8 +1214,10 @@ pub fn restored_version(
         updated_at: stamp.after(was.deleted_at, v.updated_at),
         device_id: stamp.device_id.to_owned(),
         payload,
+        gone: &was.gone | &v.gone,
         ..v.clone()
     }
+    .written_now()
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -1073,23 +1261,45 @@ fn source_of(s: &RecordState) -> Option<String> {
 
 /// The answer does not depend on the order of `a` and `b`, so every phone that holds both gives the
 /// same one.
+///
+/// Ask it whenever one of the two is new here, for every two states that are the [`same_thing`], and
+/// for a deletion whose `gone` names a writing of a living record. So a deletion finds what it was
+/// made for under whatever id it lives by then.
 pub fn decide_twins(a: &RecordState, b: &RecordState, stamp: &RecordStamp<'_>) -> TwinDecision {
     use RecordState as S;
-    if !same_thing(a, b) {
+    if a.id() == b.id() {
         return TwinDecision::default();
     }
+    let same = same_thing(a, b);
     match (a, b) {
-        (S::Living(x), S::Living(y)) => join(x, y, stamp),
-        (S::Deleted(d), S::Living(v)) | (S::Living(v), S::Deleted(d)) => settle(d, v, stamp),
+        (S::Living(x), S::Living(y)) if same => join(x, y, stamp),
+        (S::Deleted(d), S::Living(v)) | (S::Living(v), S::Deleted(d)) => {
+            settle(d, v, stamp, same && d.merged_into.is_none())
+        }
         _ => TwinDecision::default(),
+    }
+}
+
+fn deleting(deletions: Vec<DeletedRecord>) -> TwinDecision {
+    TwinDecision {
+        deletions,
+        ..TwinDecision::default()
     }
 }
 
 fn join(x: &RecordVersion, y: &RecordVersion, stamp: &RecordStamp<'_>) -> TwinDecision {
     let x_stays = compare_ids(&x.id, &y.id) == Ordering::Less;
     let (stays, goes) = if x_stays { (x, y) } else { (y, x) };
-    let (merged, kept) = merge(None, goes, stays, true);
     let at = stamp.after(x.updated_at, y.updated_at);
+    let deleted = |v: &RecordVersion| deletion_of(v, at, stamp.device_id);
+    match (is_gone(stays, &goes.gone), is_gone(goes, &stays.gone)) {
+        (true, true) => return deleting(vec![deleted(stays), deleted(goes)]),
+        (true, false) => return settle(&deleted(stays), goes, stamp, true),
+        (false, true) => return settle(&deleted(goes), stays, stamp, true),
+        (false, false) => {}
+    }
+    let (said, kept) = merge(None, goes, stays, true);
+    let merged = named(said, None, goes, stays, true);
     // A source that names an old record is worth more than one that does not: a third phone may
     // still bring it.
     let source_ref = named_source(&stays.source_ref)
@@ -1108,6 +1318,7 @@ fn join(x: &RecordVersion, y: &RecordVersion, stamp: &RecordStamp<'_>) -> TwinDe
         deleted_at: at,
         device_id: stamp.device_id.to_owned(),
         source_ref: named_source(&goes.source_ref),
+        gone: goes.gone.clone(),
         merged_into: Some(stays.id.clone()),
         local_fields: goes.local_fields(),
         ..DeletedRecord::default()
@@ -1147,36 +1358,53 @@ pub fn hand_over(from: &DeletedRecord, to: &RecordVersion) -> TwinDecision {
     }
 }
 
-/// The person deleted one and the other lives. The same content was meant by that deletion; any
-/// other stays, and the question is closed for good.
+/// The person deleted one and the other lives. If all it was made of was deleted, it goes too,
+/// whoever joined the two in between and in whatever order that is read. Else it lives on, and
+/// knows what was deleted of it.
 ///
 /// It lives on under the smaller id, as in [`join`]: every id then leads to a smaller one, so no
 /// two phones can lead ids in a circle, whatever they did at the same time.
-fn settle(d: &DeletedRecord, v: &RecordVersion, stamp: &RecordStamp<'_>) -> TwinDecision {
-    let Some(tag) = d.content_tag.as_ref().filter(|_| d.merged_into.is_none()) else {
-        return TwinDecision::default();
-    };
+fn settle(
+    d: &DeletedRecord,
+    v: &RecordVersion,
+    stamp: &RecordStamp<'_>,
+    twins: bool,
+) -> TwinDecision {
     let at = stamp.after(d.deleted_at, v.updated_at);
-    let deleting = |deletion: DeletedRecord| TwinDecision {
-        deletions: vec![deletion],
-        ..TwinDecision::default()
+    if is_gone(v, &d.gone) {
+        return deleting(vec![deletion_of(v, at, stamp.device_id)]);
+    }
+    let news = &v.written_as() & &d.gone;
+    let knowing = RecordVersion {
+        gone: &v.gone | &news,
+        updated_at: at,
+        device_id: stamp.device_id.to_owned(),
+        ..v.clone()
     };
-    if *tag == content_tag_of(v) {
-        return deleting(deletion_of(v, at, stamp.device_id));
+    let record = (!news.is_subset(&v.gone)).then(|| knowing.clone());
+    // Joined before, two things, or nobody knows what was deleted.
+    if !twins || d.gone.is_empty() {
+        return TwinDecision {
+            record,
+            ..TwinDecision::default()
+        };
     }
     if compare_ids(&v.id, &d.id) == Ordering::Less {
-        return deleting(DeletedRecord {
+        let joined = DeletedRecord {
             deleted_at: at,
             device_id: stamp.device_id.to_owned(),
             merged_into: Some(v.id.clone()),
             ..d.clone()
-        });
+        };
+        return TwinDecision {
+            record,
+            ..deleting(vec![joined])
+        };
     }
-    let record = RecordVersion {
+    let moved = RecordVersion {
         id: d.id.clone(),
-        updated_at: at,
-        device_id: stamp.device_id.to_owned(),
-        ..v.clone()
+        gone: &knowing.gone | &d.gone,
+        ..knowing
     };
     TwinDecision {
         deletions: vec![DeletedRecord {
@@ -1184,10 +1412,11 @@ fn settle(d: &DeletedRecord, v: &RecordVersion, stamp: &RecordStamp<'_>) -> Twin
             deleted_at: at,
             device_id: stamp.device_id.to_owned(),
             source_ref: named_source(&v.source_ref),
+            gone: v.gone.clone(),
             merged_into: Some(d.id.clone()),
             ..DeletedRecord::default()
         }],
-        ..hand_over(d, &record)
+        ..hand_over(d, &moved)
     }
 }
 
@@ -1275,6 +1504,8 @@ pub fn follow_references(v: &RecordVersion, ids: &MergedInto) -> RecordVersion {
         }
     };
     let mut moved = follow(v);
+    // Nobody wrote anything new.
+    moved.writings = v.written_as();
     if let Some(choice) = moved.open.get_mut(WHOLE_RECORD) {
         choice.sides = candidates.iter().map(|c| follow(c).as_side()).collect();
     }

@@ -1,9 +1,11 @@
 // Ids that became one, on two and three phones, for every form (L2-230): made
 // twice, edited, deleted, brought back and joined, the rows read in any order.
 // It always comes to rest, all phones end equal, there is one record or none,
-// and nothing a person wrote is gone that nobody had seen.
+// nothing a person wrote is gone that nobody had seen, and what a person who
+// saw it deleted does not come back: a join is nobody's decision.
 //
-// RECORD_RUNS=2000 flutter test <this file>   runs it longer.
+// RECORD_RUNS=2000 flutter test <this file>   runs it longer; RECORD_FROM=250
+// starts behind the runs of every day.
 import 'dart:io';
 import 'dart:math';
 
@@ -17,16 +19,20 @@ import 'package:lifeos/domain/write_gate/record_version.dart';
 import 'record_phones.dart';
 
 final int _runs = int.parse(Platform.environment['RECORD_RUNS'] ?? '250');
+final int _from = int.parse(Platform.environment['RECORD_FROM'] ?? '0');
 
 /// Phones that share one thing, and what was written on them.
 class Household {
-  Household(this.form, int count) {
+  Household(this.form, int count, {this.oldSource = true}) {
     for (var i = 0; i < count; i++) {
       phones.add(Phone('phone-$i', server));
     }
   }
 
   final RecordSyncForm form;
+
+  /// Made twice from one old record, or two new ones with one natural key.
+  final bool oldSource;
   final Server server = Server();
   final List<Phone> phones = [];
   int _written = 0;
@@ -34,6 +40,14 @@ class Household {
   /// Each text a person wrote → where somebody who saw it wrote over it or
   /// deleted it, phone and id, and did not bring it back there.
   final Map<String, Set<(Phone, String)>> _writtenOver = {};
+
+  /// The numbers of the texts whose last decision was a deletion by somebody
+  /// who saw them.
+  final Set<int> _deleted = {};
+
+  /// Those brought back since all phones last knew the same. A deletion made
+  /// then may be older than the bringing back, so either may count.
+  final Set<int> _backSinceRest = {};
 
   /// What a phone showed of each id before it was last written over or deleted.
   final Map<Phone, Map<String, RecordVersion>> _seen = {};
@@ -66,7 +80,7 @@ class Household {
       id: id,
       by: p.name,
       at: p.stamp.nowMs,
-      source: 'old/1',
+      source: oldSource ? 'old/1' : null,
     ),
   );
 
@@ -85,7 +99,23 @@ class Household {
 
   void delete(Phone p, String id) {
     _over(p, id);
+    _deleted.addAll(_numbersIn(p.living(id)!).difference(_backSinceRest));
     p.delete(id);
+  }
+
+  void choose(Phone p, String id, String part, int side) {
+    _over(p, id);
+    p.choose(id, part, side);
+    _backAgain(p, id, p.living(id)!);
+  }
+
+  /// [v] is said again in [id] by somebody.
+  void _backAgain(Phone p, String id, RecordVersion v) {
+    for (final c in v.candidates) {
+      _writtenOver[c.payload['said']]!.remove((p, id));
+    }
+    _deleted.removeAll(_numbersIn(v));
+    _backSinceRest.addAll(_numbersIn(v));
   }
 
   bool canRestore(Phone p, String id) =>
@@ -93,14 +123,56 @@ class Household {
 
   void restore(Phone p, String id) {
     final v = _seen[p]![id]!;
-    for (final c in v.candidates) {
-      _writtenOver[c.payload['said']]!.remove((p, id));
+    // It takes the place of what the phone showed there before. Of a record
+    // that lives under another id by now nothing is deleted: whatever stood
+    // under the old one is then written over.
+    final lives = p.living(finalIdOf(id, p.mergedInto)) != null;
+    final before = [
+      for (final q in lives ? phones : [p])
+        if (q.slots[id] case final s?) ...[s.base, s.sent, if (lives) s.local],
+      if (lives) server.rows[id]?.$2,
+    ];
+    for (final b in before.whereType<RecordVersion>()) {
+      for (final c in b.candidates) {
+        _writtenOver[c.payload['said']]!.add((p, id));
+      }
     }
+    _backAgain(p, id, v);
     p.restore(id, v);
   }
 
+  /// The numbers of all texts and values [v] says, whatever its rule made of
+  /// them.
+  Set<int> _numbersIn(RecordVersion v) => {
+    for (final c in v.candidates)
+      for (final value in [
+        c.payload['said'],
+        for (final f in form.fields)
+          if (f != 'localDay' && c.payload[f] is! bool) ...[
+            c.payload[f],
+            for (final side in c.open[f]?.sides ?? const []) side['value'],
+          ],
+      ])
+        if (value != null)
+          if (value is num)
+            value.toInt() - 100
+          else
+            for (final n in RegExp(r'\d+').allMatches('$value'))
+              int.parse(n[0]!),
+  };
+
   void check(String reason) {
     settle(phones);
+    for (final p in phones) {
+      for (final v in p.allLiving) {
+        expect(
+          _numbersIn(v).difference(_deleted),
+          isNotEmpty,
+          reason: '$reason: a person deleted all of ${v.payload} ${v.open}',
+        );
+      }
+    }
+    _backSinceRest.clear();
     final first = phones.first;
     for (final p in phones) {
       expect(p.slots.values.any((s) => s.unsent), isFalse, reason: reason);
@@ -145,6 +217,48 @@ class Household {
     );
   }
 
+  /// Something a person or a phone may do.
+  void anyStep(Random r) {
+    final p = r.of(phones);
+    p.now += 1 + r.nextInt(600000);
+    final living = [for (final v in p.allLiving) v.id];
+    final gone = [
+      for (final id in p.slots.keys)
+        if (canRestore(p, id)) id,
+    ];
+    final all = [
+      ...{...server.rows.keys, ...p.slots.keys},
+    ]..shuffle(r);
+    final open = [
+      for (final v in p.allLiving)
+        for (final e in v.open.entries) (v.id, e.key, e.value.sides.length),
+    ];
+    switch (r.nextInt(9)) {
+      case 8 when open.isNotEmpty:
+        final (id, part, sides) = r.of(open);
+        choose(p, id, part, r.nextInt(sides));
+      case 0 || 1 when living.isNotEmpty:
+        edit(p, r.of(living));
+      case 2 when living.isNotEmpty:
+        delete(p, r.of(living));
+      case 3 || 4 when gone.isNotEmpty:
+        restore(p, r.of(gone));
+      case 5:
+        p.syncAll();
+      case 6:
+        p.joinTwins();
+        p.sync(r.of(all));
+      default:
+        for (final id in all) {
+          p.sync(
+            id,
+            lostAnswer: r.nextInt(4) == 0,
+            lostRequest: r.nextInt(4) == 0,
+          );
+        }
+    }
+  }
+
   static String _text(Phone p, String id) => switch (p.slots[id]?.local) {
     final RecordVersion v => contentTextOf(v),
     final DeletedRecord d => 'deleted into ${d.mergedInto}',
@@ -162,50 +276,54 @@ Iterable<List<T>> _orders<T>(List<T> items) sync* {
   }
 }
 
+/// Three phones, each reading and sending each of [ids] once: some of the 720
+/// orders for each form, all of them for one form of each rule.
+Iterable<(int, List<(int, String)>)> _ordersFor(
+  RecordSyncForm form,
+  List<String> ids,
+) {
+  final all = kRecordSyncForms.firstWhere((f) => f.rule == form.rule) == form;
+  return _orders([
+    for (var p = 0; p < 3; p++)
+      for (final id in ids) (p, id),
+  ]).indexed.where((x) => all || x.$1 % 7 == 0);
+}
+
+/// Whether two records of [form] with other values have one natural key.
+bool hasNaturalKey(RecordSyncForm form) {
+  final h = Household(form, 1, oldSource: false);
+  h.make(h.phones.single, 'x-1');
+  h.make(h.phones.single, 'x-2');
+  final [a, b] = [...h.phones.single.allLiving];
+  return sameThing(a, b);
+}
+
 void main() {
   for (final s in kRecordSyncForms) {
     test('${s.form}: any history on two and three phones', () {
-      for (var seed = 0; seed < _runs; seed++) {
+      for (var seed = _from; seed < _from + _runs; seed++) {
         final r = Random(seed);
-        final h = Household(s, 2 + seed % 2);
+        final h = Household(
+          s,
+          2 + seed % 2,
+          oldSource: seed % 5 > 1 || !hasNaturalKey(s),
+        );
         for (final (i, p) in h.phones.indexed) {
           p.clockOffset = (r.nextInt(5) - 2) * kDayMs;
           h.make(p, 'x-${9 - i}');
         }
         for (var step = 0; step < 14; step++) {
-          final p = r.of(h.phones);
-          p.now += 1 + r.nextInt(600000);
-          final living = [for (final v in p.allLiving) v.id];
-          final gone = [
-            for (final id in p.slots.keys)
-              if (h.canRestore(p, id)) id,
-          ];
-          final all = [
-            ...{...h.server.rows.keys, ...p.slots.keys},
-          ]..shuffle(r);
-          switch (r.nextInt(8)) {
-            case 0 || 1 when living.isNotEmpty:
-              h.edit(p, r.of(living));
-            case 2 when living.isNotEmpty:
-              h.delete(p, r.of(living));
-            case 3 || 4 when gone.isNotEmpty:
-              h.restore(p, r.of(gone));
-            case 5:
-              p.syncAll();
-            case 6:
-              p.joinTwins();
-              p.sync(r.of(all));
-            default:
-              for (final id in all) {
-                p.sync(
-                  id,
-                  lostAnswer: r.nextInt(4) == 0,
-                  lostRequest: r.nextInt(4) == 0,
-                );
-              }
-          }
+          h.anyStep(r);
         }
         h.check('run $seed');
+        // The same phones go on from a rest they all share.
+        for (final p in h.phones) {
+          p.now += kDayMs;
+        }
+        for (var step = 0; step < 6; step++) {
+          h.anyStep(r);
+        }
+        h.check('run $seed, second part');
       }
     });
   }
@@ -214,16 +332,41 @@ void main() {
   // one joins the two, and one brings the deleted one back and joins them too.
   for (final (first, second) in [('r-1', 'r-2'), ('r-2', 'r-1')]) {
     for (final s in kRecordSyncForms) {
+      test('${s.form}: $second deleted too, every order in which the rows are '
+          'sent and read', () {
+        for (final (i, order) in _ordersFor(s, [first, second])) {
+          final h = Household(s, 3);
+          final [a, b, c] = h.phones;
+          h.make(a, first);
+          a.syncAll();
+          h.delete(a, first);
+          a.syncAll();
+          h.make(b, second);
+          for (final p in h.phones) {
+            p.sync(first);
+            p.sync(second);
+          }
+          a.joinTwins();
+          b.joinTwins();
+          c.now += 1000;
+          h.delete(c, second);
+          for (final (p, id) in order) {
+            h.phones[p].sync(id);
+          }
+          h.check('order $i');
+          expect(a.allLiving, isEmpty, reason: 'order $i');
+          // Brought back it stays, whatever was deleted before.
+          h.restore(c, second);
+          h.check('order $i, brought back');
+          expect(a.allLiving, hasLength(1), reason: 'order $i, brought back');
+          h.delete(b, a.allLiving.single.id);
+          h.check('order $i, deleted again');
+        }
+      });
+
       test('${s.form}: $first brought back, every order in which the rows are '
           'sent and read', () {
-        final steps = [
-          for (var p = 0; p < 3; p++)
-            for (final id in [first, second]) (p, id),
-        ];
-        // Each form in some of the 720 orders, one form of each rule in all.
-        final all = kRecordSyncForms.firstWhere((f) => f.rule == s.rule) == s;
-        for (final (i, order) in _orders(steps).indexed) {
-          if (!all && i % 7 != 0) continue;
+        for (final (i, order) in _ordersFor(s, [first, second])) {
           final h = Household(s, 3);
           final [a, b, c] = h.phones;
           h.make(a, first);

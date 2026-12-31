@@ -79,6 +79,7 @@ final class RecordDecision {
     this.result,
     this.kept = const [],
     this.carry,
+    this.carryBase,
   });
 
   final RecordAction action;
@@ -91,6 +92,9 @@ final class RecordDecision {
   /// version was changed since. [decideCarried] says where it goes; without
   /// that the change is lost.
   final RecordVersion? carry;
+
+  /// The version [carry] was changed from; null = there was none.
+  final RecordVersion? carryBase;
 }
 
 /// [local]: what this phone holds; [unsent]: with a change the server does not
@@ -118,13 +122,20 @@ RecordDecision decideRecord({
   final from = here == null || there == null
       ? base
       : _startedFrom(base, sent, here, there);
-  final d = _decide(
+  final decided = _decide(
     local: local,
     unsent: unsent,
     base: from,
     remote: there == null ? remote : Lookup.found(there),
     remoteMoved: remoteMoved,
     stamp: stamp,
+  );
+  final d = RecordDecision(
+    decided.action,
+    result: decided.result,
+    kept: decided.kept,
+    carry: decided.carry,
+    carryBase: decided.carry != null && from is RecordVersion ? from : null,
   );
   // Nobody knows whether they wrote over [base] or over [sent], so what looks
   // unchanged may be typed; it stays readable.
@@ -144,6 +155,7 @@ RecordDecision decideRecord({
             result: d.result,
             kept: [...d.kept, KeptVersion(kWholeRecord, there.toMap())],
             carry: d.carry,
+            carryBase: d.carryBase,
           )
         : d,
     localFieldsOf(here),
@@ -191,8 +203,12 @@ RecordState? _startedFrom(
 ) {
   if (sent == null || sent.id != mine.id) return base;
   if (_sameWriting(theirs, sent)) return sent;
+  // Brought back since: all of it was said after that deletion.
+  if (sent is DeletedRecord && mine is RecordVersion) return sent;
   return switch ((base, sent, mine)) {
     (null, _, _) => null,
+    // A join takes nothing back.
+    (_, _, DeletedRecord(mergedInto: _?)) => base,
     (final RecordVersion b, final RecordVersion s, final RecordVersion m)
         when b.form == m.form && s.form == m.form =>
       _mixedBase(b, s, m),
@@ -264,8 +280,8 @@ final class CarriedChange {
 }
 
 /// Puts a [RecordDecision.carry] where it belongs, in one step. [from] is the
-/// deletion that led to it, [base] and [sent] are those the decision was asked
-/// with, [held] says what this phone holds of an id.
+/// deletion that led to it, [base] the [RecordDecision.carryBase], and [held]
+/// says what this phone holds of an id.
 ///
 /// The ids lead to one place, whatever was read first ([finalIdOf]). These
 /// rules lead every id to a smaller one; rows that lead in a circle all the
@@ -274,8 +290,7 @@ final class CarriedChange {
 CarriedChange decideCarried({
   required RecordVersion carry,
   required DeletedRecord from,
-  required RecordState? base,
-  required RecordState? sent,
+  required RecordVersion? base,
   required RecordState? Function(String id) held,
   required RecordStamp stamp,
 }) {
@@ -288,21 +303,16 @@ CarriedChange decideCarried({
     },
   );
   final change = carry.copyWith(id: id);
-  final before = switch (_startedFrom(
-    base,
-    sent,
-    carry.copyWith(id: from.id),
-    from,
-  )) {
-    final RecordVersion v => v.copyWith(id: id),
-    _ => null,
-  };
+  final before = base?.copyWith(id: id);
   final here = at(id);
+  // The person said the same again: it may have been deleted here, and it may
+  // not have been here at all. Nothing but its name tells.
+  final unlessAgain = before != null && _same(before, change) ? null : before;
   if (here == null) {
     return CarriedChange(
       id,
       RecordDecision(RecordAction.send, result: change),
-      base: before,
+      base: unlessAgain,
     );
   }
   final circle = here is DeletedRecord && here.mergedInto != null;
@@ -312,7 +322,13 @@ CarriedChange decideCarried({
         : decideRecord(
             local: Lookup.found(change),
             unsent: true,
-            base: before,
+            base: switch (here) {
+              final RecordVersion v
+                  when before != null &&
+                      writingsOf(v).any(writingsOf(before).contains) =>
+                before,
+              _ => unlessAgain,
+            },
             sent: null,
             remote: Lookup.found(here),
             remoteMoved: true,
@@ -342,6 +358,7 @@ RecordDecision _withLocal(RecordDecision d, Map<String, Object?> fields) =>
       },
       kept: d.kept,
       carry: d.carry,
+      carryBase: d.carryBase,
     );
 
 RecordDecision _decide({
@@ -392,45 +409,63 @@ RecordDecision _decide({
         when d.mergedInto != null:
       return _send(here, there);
     case (DeletedRecord(), DeletedRecord()):
-      return RecordDecision(RecordAction.take, result: there);
-    case (final RecordVersion mine, DeletedRecord(:final mergedInto)):
-      if (mergedInto != null) {
-        return RecordDecision(
-          RecordAction.take,
-          result: there,
-          carry: _carried(base, mine, mergedInto),
+      return _take(there, here, stamp);
+    case (final RecordVersion mine, final DeletedRecord d):
+      if (d.mergedInto case final target?) {
+        return _take(
+          there,
+          here,
+          stamp,
+          carry: _carried(base, mine, d, target),
         );
       }
-      // The deletion was there before: bringing the record back is the change.
-      if (base is DeletedRecord) return _send(here, there);
-      return RecordDecision(
-        RecordAction.take,
-        result: there,
-        kept: _changedSince(base, mine),
-      );
-    case (final DeletedRecord d, final RecordVersion theirs):
-      if (base is DeletedRecord && d.mergedInto == null) {
-        return RecordDecision(RecordAction.take, result: there);
+      // The deletion was there before: bringing the record back is the change,
+      // unless this very writing was deleted meanwhile.
+      if (_isBack(mine, base) && !_isGone(mine, d.gone)) {
+        return _send(here, there);
       }
+      return _take(there, here, stamp, kept: _changedSince(base, mine));
+    case (final DeletedRecord d, final RecordVersion theirs):
       if (d.mergedInto case final target?) {
         return RecordDecision(
           RecordAction.send,
           result: _send(here, there).result,
-          carry: _carried(base, theirs, target),
+          carry: _carried(base, theirs, d, target),
         );
+      }
+      if (_isBack(theirs, base) && !_isGone(theirs, d.gone)) {
+        return _take(there, here, stamp);
       }
       return _send(here, there, kept: _changedSince(base, theirs));
     case (final RecordVersion mine, final RecordVersion theirs):
-      final (merged, kept) = _merge(
-        base is RecordVersion ? base : null,
-        mine,
-        theirs,
-        twins: false,
-      );
-      if (_same(merged, theirs)) {
+      final from = base is RecordVersion ? base : null;
+      final (said, lost) = _merge(from, mine, theirs, twins: false);
+      final merged = _named(said, from, mine, theirs);
+      final kept = [
+        ...lost,
+        if (from != null && _ruleOf(said) != RecordRule.later)
+          for (final v in [mine, theirs])
+            // Said again as it was: no change, but somebody meant it.
+            if (_same(v, from) &&
+                !_sameNames(writingsOf(v), writingsOf(from)) &&
+                !_stands(v, RecordDecision(RecordAction.keep, result: said)))
+              KeptVersion(kWholeRecord, v.toMap()),
+      ];
+      if (_isGone(merged, const {})) {
+        return RecordDecision(
+          RecordAction.merge,
+          result: deletionOf(
+            merged,
+            nowMs: stamp.after(mine.updatedAt, theirs.updatedAt),
+            deviceId: stamp.deviceId,
+          ),
+          kept: kept,
+        );
+      }
+      if (_sameNamed(merged, theirs)) {
         return RecordDecision(RecordAction.take, result: theirs, kept: kept);
       }
-      if (_same(merged, mine)) return _send(mine, theirs, kept: kept);
+      if (_sameNamed(merged, mine)) return _send(mine, theirs, kept: kept);
       return RecordDecision(
         RecordAction.merge,
         result: merged.copyWith(
@@ -453,6 +488,142 @@ bool _same(RecordState a, RecordState b) => switch ((a, b)) {
   _ => false,
 };
 
+/// Whether somebody who saw it deleted all [v] was made of. A join is nobody's
+/// decision, so it brings nothing back.
+bool _isGone(RecordVersion v, Set<String> gone) =>
+    writingsOf(v).every((w) => gone.contains(w) || v.gone.contains(w));
+
+/// Whether [v] was brought back after [base]: that was a deletion, or [v] knows
+/// that all of it was deleted.
+bool _isBack(RecordVersion v, RecordState? base) => switch (base) {
+  DeletedRecord() => true,
+  final RecordVersion b => writingsOf(b).every(v.gone.contains),
+  _ => false,
+};
+
+bool _sameNamed(RecordVersion a, RecordVersion b) =>
+    _same(a, b) &&
+    _sameNames(writingsOf(a), writingsOf(b)) &&
+    _sameNames(a.gone, b.gone);
+
+bool _sameNames(Set<String> a, Set<String> b) =>
+    a.length == b.length && a.containsAll(b);
+
+/// [merged], what two living versions became, with the names it goes by: of each
+/// side that something in it comes from.
+RecordVersion _named(
+  RecordVersion merged,
+  RecordVersion? base,
+  RecordVersion mine,
+  RecordVersion theirs, {
+  bool twins = false,
+}) {
+  final form = recordSyncFormOf(merged.form);
+  Set<String> said(RecordVersion v) => _piecesOf(form, v, times: !twins);
+  final (m, t) = (writingsOf(mine), writingsOf(theirs));
+  final b = base == null ? const <String>{} : writingsOf(base);
+  final (all, inMine, inTheirs) = (said(merged), said(mine), said(theirs));
+  final before = base == null ? const <String>{} : said(base);
+  // What both say counts for each side that said it since [base], also when it
+  // said the same again: under the name of the other it may be deleted.
+  bool counts(
+    Set<String> own,
+    Set<String> other,
+    Set<String> a,
+    Set<String> o,
+  ) => own.any(
+    (p) =>
+        all.contains(p) &&
+        (!other.contains(p) ||
+            !before.contains(p) ||
+            o.any((w) => b.contains(w) && !a.contains(w))),
+  );
+  // Without the names the other side wrote over since [base].
+  Set<String> left(Set<String> own, Set<String> other) => {
+    for (final w in own)
+      if (!b.contains(w) || other.contains(w)) w,
+  };
+  final names = switch ((
+    counts(inMine, inTheirs, m, t),
+    counts(inTheirs, inMine, t, m),
+  )) {
+    (true, false) => left(m, t),
+    (false, true) => left(t, m),
+    _ => {...left(m, t), ...left(t, m)},
+  };
+  return merged.copyWith(
+    // Each wrote over all the other still holds.
+    writings: names.isEmpty ? {...m, ...t} : names,
+    gone: {...mine.gone, ...theirs.gone},
+  );
+}
+
+/// All [v] says, as the rule of its form takes it apart.
+Set<String> _piecesOf(
+  RecordSyncForm? form,
+  RecordVersion v, {
+  required bool times,
+}) {
+  final rule = _ruleOf(v);
+  if (form == null || rule != RecordRule.parts && rule != RecordRule.set) {
+    return {for (final c in v.candidates) contentTextOf(c, times: times)};
+  }
+  Iterable<Object?> values(String field) => switch (rule) {
+    RecordRule.set => _listOf(v.payload[field]) ?? [v.payload[field]],
+    _ =>
+      v.open[field]?.sides.map((side) => side['value']) ?? [v.payload[field]],
+  };
+  return {
+    contentTextOf(_rest(form, v), times: times),
+    for (final f in form.fields)
+      for (final value in values(f))
+        if (value != null) '$f:${canonicalText(value)}',
+  };
+}
+
+/// [v] without the fields the rule of [form] weighs for themselves.
+RecordVersion _rest(RecordSyncForm form, RecordVersion v) => v.copyWith(
+  payload: {
+    for (final e in v.payload.entries)
+      if (!form.fields.contains(e.key)) e.key: e.value,
+  },
+  open: const {},
+);
+
+/// The server's state counts. What this phone alone knows to be deleted is
+/// added to it, and that goes out.
+RecordDecision _take(
+  RecordState theirs,
+  RecordState mine,
+  RecordStamp stamp, {
+  List<KeptVersion> kept = const [],
+  RecordVersion? carry,
+}) {
+  final known = theirs.gone.containsAll(mine.gone);
+  final gone = {...theirs.gone, ...mine.gone};
+  final at = stamp.after(mine.at, theirs.at);
+  return RecordDecision(
+    known ? RecordAction.take : RecordAction.merge,
+    result: known
+        ? theirs
+        : switch (theirs) {
+            final RecordVersion v => v.copyWith(
+              gone: gone,
+              updatedAt: at,
+              deviceId: stamp.deviceId,
+            ),
+            final DeletedRecord d => d.copyWith(
+              gone: gone,
+              deletedAt: at,
+              deviceId: stamp.deviceId,
+            ),
+            ErasedRecord() => theirs,
+          },
+    kept: kept,
+    carry: carry,
+  );
+}
+
 /// This phone's state goes out, stamped later than the row it replaces.
 RecordDecision _send(
   RecordState mine,
@@ -460,20 +631,13 @@ RecordDecision _send(
   List<KeptVersion> kept = const [],
 }) {
   final at = mine.at > theirs.at ? mine.at : theirs.at + 1;
+  final gone = {...mine.gone, ...theirs.gone};
   return RecordDecision(
     RecordAction.send,
     kept: kept,
     result: switch (mine) {
-      final RecordVersion v => v.copyWith(updatedAt: at),
-      final DeletedRecord d => DeletedRecord(
-        id: d.id,
-        deletedAt: at,
-        deviceId: d.deviceId,
-        sourceRef: d.sourceRef,
-        contentTag: d.contentTag,
-        mergedInto: d.mergedInto,
-        unknown: d.unknown,
-      ),
+      final RecordVersion v => v.copyWith(updatedAt: at, gone: gone),
+      final DeletedRecord d => d.copyWith(deletedAt: at, gone: gone),
       ErasedRecord() => mine,
     },
   );
@@ -485,8 +649,20 @@ List<KeptVersion> _changedSince(RecordState? base, RecordVersion v) =>
     ? const []
     : [KeptVersion(kWholeRecord, v.toMap())];
 
-RecordVersion? _carried(RecordState? base, RecordVersion v, String target) =>
-    _changedSince(base, v).isEmpty ? null : v.copyWith(id: target);
+/// Goes with the record when somebody wrote it since [base], also when it says
+/// the same again: it may have been deleted in between.
+RecordVersion? _carried(
+  RecordState? base,
+  RecordVersion v,
+  DeletedRecord into,
+  String target,
+) =>
+    base is RecordVersion &&
+            _same(base, v) &&
+            _sameNames(writingsOf(base), writingsOf(v)) ||
+        _isGone(v, into.gone)
+    ? null
+    : v.copyWith(id: target);
 
 // ---------------------------------------------------------------------------
 // Two living versions.
@@ -687,13 +863,7 @@ RecordVersion? _commonOf(RecordVersion? base, RecordVersion theirs) {
   RecordVersion theirs,
   bool twins,
 ) {
-  RecordVersion rest(RecordVersion v) => v.copyWith(
-    payload: {
-      for (final e in v.payload.entries)
-        if (!form.fields.contains(e.key)) e.key: e.value,
-    },
-    open: const {},
-  );
+  RecordVersion rest(RecordVersion v) => _rest(form, v);
   final (frame, lost) = _later(form, base, mine, theirs, twins, of: rest);
   final kept = [...lost];
   final payload = rest(frame).payload;
@@ -819,12 +989,7 @@ RecordVersion? _commonOf(RecordVersion? base, RecordVersion theirs) {
         ? null
         : jsonEncode(sorted);
   }
-  RecordVersion rest(RecordVersion v) => v.copyWith(
-    payload: {
-      for (final e in v.payload.entries)
-        if (!form.fields.contains(e.key)) e.key: e.value,
-    },
-  );
+  RecordVersion rest(RecordVersion v) => _rest(form, v);
   final (frame, kept) = _later(form, base, mine, theirs, twins, of: rest);
   return (
     frame.copyWith(
@@ -885,8 +1050,9 @@ RecordVersion chooseSide(
   final chosen = settled.copyWith(
     updatedAt: stamp.after(v.updatedAt),
     deviceId: stamp.deviceId,
+    gone: v.gone,
   );
-  return withLocalFields(chosen, localFieldsOf(v)) as RecordVersion;
+  return withLocalFields(writtenNow(chosen), localFieldsOf(v)) as RecordVersion;
 }
 
 /// The person wrote [next] over [was]: that settles an open choice of the
@@ -900,34 +1066,40 @@ RecordVersion editedVersion(
   RecordVersion next,
   RecordStamp stamp, {
   Set<String> settles = const {},
-}) => next.copyWith(
-  updatedAt: stamp.after(was.updatedAt),
-  deviceId: stamp.deviceId,
-  payload: {...localFieldsOf(was), ...next.payload},
-  open: {
-    for (final e in was.open.entries)
-      if (e.key != kWholeRecord &&
-          !settles.contains(e.key) &&
-          canonicalText(was.payload[e.key]) ==
-              canonicalText(next.payload[e.key]))
-        e.key: e.value,
-  },
+}) => writtenNow(
+  next.copyWith(
+    updatedAt: stamp.after(was.updatedAt),
+    deviceId: stamp.deviceId,
+    gone: was.gone,
+    payload: {...localFieldsOf(was), ...next.payload},
+    open: {
+      for (final e in was.open.entries)
+        if (e.key != kWholeRecord &&
+            !settles.contains(e.key) &&
+            canonicalText(was.payload[e.key]) ==
+                canonicalText(next.payload[e.key]))
+          e.key: e.value,
+    },
+  ),
 );
 
 /// The person brought the deleted record back, with the content of [v].
 ///
 /// [was] is the deletion at the end of the way ([finalIdOf]), also when [v] is
-/// a version of an id that became part of it: brought back under its old id, it
-/// would meet the deletion of that same content and go with it.
+/// a version of an id that became part of it. It is a writing of its own, so
+/// no deletion made before counts for it.
 RecordVersion restoredVersion(
   DeletedRecord was,
   RecordVersion v,
   RecordStamp stamp,
-) => v.copyWith(
-  id: was.id,
-  updatedAt: stamp.after(was.deletedAt, v.updatedAt),
-  deviceId: stamp.deviceId,
-  payload: {...was.localFields, ...v.payload},
+) => writtenNow(
+  v.copyWith(
+    id: was.id,
+    updatedAt: stamp.after(was.deletedAt, v.updatedAt),
+    deviceId: stamp.deviceId,
+    gone: {...was.gone, ...v.gone},
+    payload: {...was.localFields, ...v.payload},
+  ),
 );
 
 // ---------------------------------------------------------------------------
@@ -976,14 +1148,20 @@ String? _sourceOf(RecordState s) => switch (s) {
 
 /// The answer does not depend on the order of [a] and [b], so every phone that
 /// holds both gives the same one.
+///
+/// Ask it whenever one of the two is new here, for every two states that are
+/// the [sameThing], and for a deletion whose [RecordState.gone] names a writing
+/// of a living record. So a deletion finds what it was made for under whatever
+/// id it lives by then.
 TwinDecision decideTwins(RecordState a, RecordState b, RecordStamp stamp) {
-  if (!sameThing(a, b)) return const TwinDecision();
+  if (a.id == b.id) return const TwinDecision();
+  final same = sameThing(a, b);
   switch ((a, b)) {
-    case (final RecordVersion x, final RecordVersion y):
+    case (final RecordVersion x, final RecordVersion y) when same:
       return _join(x, y, stamp);
     case (final DeletedRecord d, final RecordVersion v):
     case (final RecordVersion v, final DeletedRecord d):
-      return _settle(d, v, stamp);
+      return _settle(d, v, stamp, twins: same && d.mergedInto == null);
     default:
       return const TwinDecision();
   }
@@ -992,8 +1170,20 @@ TwinDecision decideTwins(RecordState a, RecordState b, RecordStamp stamp) {
 TwinDecision _join(RecordVersion x, RecordVersion y, RecordStamp stamp) {
   final xStays = _compareIds(x.id, y.id) < 0;
   final (stays, goes) = xStays ? (x, y) : (y, x);
-  final (merged, kept) = _merge(null, goes, stays, twins: true);
   final at = stamp.after(x.updatedAt, y.updatedAt);
+  DeletedRecord deleted(RecordVersion v) =>
+      deletionOf(v, nowMs: at, deviceId: stamp.deviceId);
+  switch ((_isGone(stays, goes.gone), _isGone(goes, stays.gone))) {
+    case (true, true):
+      return TwinDecision(deletions: [deleted(stays), deleted(goes)]);
+    case (true, false):
+      return _settle(deleted(stays), goes, stamp);
+    case (false, true):
+      return _settle(deleted(goes), stays, stamp);
+    case (false, false):
+  }
+  final (said, kept) = _merge(null, goes, stays, twins: true);
+  final merged = _named(said, null, goes, stays, twins: true);
   // A source that names an old record is worth more than one that does not: a
   // third phone may still bring it.
   final source = _sourceOf(stays) ?? _sourceOf(goes) ?? stays.sourceRef;
@@ -1012,6 +1202,7 @@ TwinDecision _join(RecordVersion x, RecordVersion y, RecordStamp stamp) {
       deletedAt: at,
       deviceId: stamp.deviceId,
       sourceRef: _sourceOf(goes),
+      gone: goes.gone,
       mergedInto: stays.id,
       localFields: localFieldsOf(goes),
     ),
@@ -1048,28 +1239,47 @@ TwinDecision handOver(DeletedRecord from, RecordVersion to) {
   );
 }
 
-/// The person deleted one and the other lives. The same content was meant by
-/// that deletion; any other lives on, and the question is closed for good.
+/// The person deleted one and the other lives. If all it was made of was
+/// deleted, it goes too, whoever joined the two in between and in whatever
+/// order that is read. Else it lives on, and knows what was deleted of it.
 ///
 /// It lives on under the smaller id, as in [_join]: every id then leads to a
 /// smaller one, so no two phones can lead ids in a circle, whatever they did
 /// at the same time.
-TwinDecision _settle(DeletedRecord d, RecordVersion v, RecordStamp stamp) {
-  if (d.mergedInto != null || d.contentTag == null) return const TwinDecision();
+TwinDecision _settle(
+  DeletedRecord d,
+  RecordVersion v,
+  RecordStamp stamp, {
+  bool twins = true,
+}) {
   final at = stamp.after(d.deletedAt, v.updatedAt);
-  if (d.contentTag == contentTagOf(v)) {
+  if (_isGone(v, d.gone)) {
     return TwinDecision(
       deletions: [deletionOf(v, nowMs: at, deviceId: stamp.deviceId)],
     );
   }
+  final news = writingsOf(v).intersection(d.gone).difference(v.gone);
+  final knowing = v.copyWith(
+    gone: {...v.gone, ...news},
+    updatedAt: at,
+    deviceId: stamp.deviceId,
+  );
+  final record = news.isEmpty ? null : knowing;
+  // Joined before, two things, or nobody knows what was deleted.
+  if (!twins || d.gone.isEmpty) {
+    return TwinDecision(record: record);
+  }
   if (_compareIds(v.id, d.id) < 0) {
     return TwinDecision(
-      deletions: [d.into(v.id, at: at, by: stamp.deviceId)],
+      record: record,
+      deletions: [
+        d.copyWith(mergedInto: v.id, deletedAt: at, deviceId: stamp.deviceId),
+      ],
     );
   }
   final moved = handOver(
     d,
-    v.copyWith(id: d.id, updatedAt: at, deviceId: stamp.deviceId),
+    knowing.copyWith(id: d.id, gone: {...knowing.gone, ...d.gone}),
   );
   return TwinDecision(
     record: moved.record,
@@ -1079,6 +1289,7 @@ TwinDecision _settle(DeletedRecord d, RecordVersion v, RecordStamp stamp) {
         deletedAt: at,
         deviceId: stamp.deviceId,
         sourceRef: _sourceOf(v),
+        gone: v.gone,
         mergedInto: d.id,
       ),
     ],
@@ -1153,6 +1364,8 @@ RecordVersion followReferences(RecordVersion v, Map<String, String> ids) {
   final payload = moved(v.payload);
   final key = keyOf(v.localDay, payload);
   return v.copyWith(
+    // Nobody wrote anything new.
+    writings: writingsOf(v),
     payload: payload,
     naturalKey: key,
     clearNaturalKey: key == null,

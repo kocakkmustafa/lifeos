@@ -9,8 +9,8 @@
         "record_type": "record",
         "schema_version": 2,
         "key_version": 1,
-        "nonce_b64": "gKE2o9TxjFbQHHW3",
-        "ciphertext_b64": "15quPiE7VnVoPC8MJdkO5v+zQDC6xt4kYXDHIdum4sETZ59nLjgGduDBUO7Tt7mMhsZoodmL8zybmn6sFWqqcpH1otXqFK4Dz1FpFhmuiwUhYkPMulCcpsVs3Jx/bK0H/cpJOymBb4vpcW1JpWNtCHKk1g9Q0W1ewTRRIxm+mBUS9lWWqCERZudigTgq8cmLdc7KqsRzaDY0xCqSxW82xgdb/isssyaeXlqRDHIWzz/vrTGDdcVOrraQKpxzk5qcPpbfBIVZtQXJus+pCfGtqe4L2E5kDVzRNr7lDeyG+ltN2GuDXjP07neNb2SaxBSrtDlS2m0gziMD0s8aklEiBFV9gwnPEDmMShMB+nUlicDvnH+HWeKKccZynAdz0hlmzgVSwz/paCOjZu8OQ7yO5K28Hh88DF1ck2QoFlI+ghQthabO/0lAWU59SV3wWwlW+M4496usxoBuAtghFg==",
+        "nonce_b64": "Ly1jMJzP+tfHieaY",
+        "ciphertext_b64": "5eVR82gPD3cP/Su+7f1u3v1UOfb/oaSNPtXqzW0tpAbVa04bFsShuN3q3qppYu2ksKutL6z50/vhrUY3QrwMSyW7bzHF6i3zsFz93Eh4njNX8H72ZxlMi1ekTjGi6FPVFNVTHlPVkMa/z2Jly51doL5scopKBiUaWXjCJGfu61vr9Y3BwDZBookqKznZbJIJB/7Fsj8gLBNvHnFtRFmL/iLsSe/yZlTN87LJcE0dXhfh68bY8XiHUO39SLgBejWlXPsjNjzgg54FlNImOr/OdsZwI2zLpCgniw2EgH+GoI3B2g1nK7A0a+Gy9zugkgzWNuFRJRdtj7+Lv6NKdQk31q2ODLNZfPtZoFOLIR60/zseVagNpBgxHMACiITWyn1a+bxA4DEracOAAY63E31M0EyG0jEYsFlbgOdmpRQyB4a+S4Vh5Yq5w8Ladx9RUhG7HkRDhDQPaKDjkvoSlw==",
         "content_hash": "37c035eb83f588b657a7e3ba7ba84a3114a3b13035989cf8ac95a4537668e773",
         "device_id": "phone-0",
         "updated_at": "2026-09-13T08:30:00.000Z"
@@ -45,8 +45,8 @@
         "record_type": "record",
         "schema_version": 2,
         "key_version": 1,
-        "nonce_b64": "sS90Bn0P7u0yH5HE",
-        "ciphertext_b64": "IWMIYaKvDOvRByzm0Jb6Uz3bPjV2xzjONORKATily9tufscHPmNb/GG7mlwso/lJPLOf2qr+Bn3idxIY80L0XFO4mc0c0QBK+37FPhOQNV15H0MGa6lka+twRCXDL2SpYrZ8uEb+lTHYvl3Ug18YEOS4ZXVYo4Z8F+aKS9J65tjPj+COQNRIvnvVNhPa9kJvatyMJ2gnPAo37+iBkLuhS+0gJavYcwNYSWVeBWrQP347IErO1hdtHoKAnJzPjd/N+daExtGZrRJbV5h/jWKQhfjALDjFjftzCqZInklCUbQhmNr0KOCgc7an+BnayNezN34zBEMisjUHWHm0rgt+oKWmBiGCW0vKtKoh7/fopGxlpxkc2nzCMJ/rXoKhsXP3Y656fqcc19+E4lU1ANrrrzrAc1ZiIhnwcLliZPaPDzC5ceo8rBSakjSQ0TWuFj21s+EqPOUcdmjUOIZ6f2ELcZM799/0CT0tOn42mJRbg6KEdHhi1Zm5jAPSDQWbLF5h/qI7iQhTkjHjHkkC2udgX209sVMqHo3CvwQ=",
+        "nonce_b64": "/JecQZLgW2G67ddk",
+        "ciphertext_b64": "CuPXYxp1zBvJRC6Umiwlz0nSmsq9M5fhmFORBG87j0jVZQCx82vH/Qh5ZxMXNSlxi4m1819/MuSD0IaiG8GZ8aESUFwNKQjUF8SUHCkKsa+NyBipTcIX/H73LaESj7MfVdd22ezr3SSwxRT926tlzRa2WI1ZVjxSnow+UO3WCYePK6Kj/3+FclQbQXARoga4I/lcybgv46KBLrcv3lPeu7PQxzMV1bt82NEVm7apWUJc1t2xqc7K7f5GgGao42TNtvh7QsNanQ/qR2Y9r8MWw12Gap0Bi13THnshAqzzu0168Di7HfpShi4Kvj6Oto/dgGRGA/0MyNLk5blnpb89lRPAwfCLnM1XU96X1OyO2Mu2K5Ye1njqqV7T60aqfpp6OIuOs0/wvZQJPS49WGza3G6qvT0NIi//pkrJbHztW2EzQjvctu2H8o8bjGcXGq2mcHQ/1l45MtNNZFan1kOZirKPm9cJSk1v/SyE0N60FmIaRWOavsYuJpI+vmgEbY9fuuGsXYA2FAZmpXv55N+9Ruj/niV+00YGhmw=",
         "content_hash": "71755a03c5e8c0c0a91c1199ea721d4d7682a2f431461607a0b4d51a7af5ea87",
         "device_id": "phone-0",
         "updated_at": "2026-09-13T08:30:00.000Z"
@@ -90,9 +90,9 @@
         "record_type": "record",
         "schema_version": 2,
         "key_version": 1,
-        "nonce_b64": "w2UwDvTzlMTbUBbm",
-        "ciphertext_b64": "5fdgzL9ph62jW6I2DzNq4EdecmTIhmo9lGwtyvoq0k7KHJv66QvF6595WJx3wZammylNi1uZJ0VQWl8YFafynNgfcMvWHPtAZu6mRUhcLo9uRBkMNN5VlXeWRSQT3yoULvfCAMaoMZ2UYVA4qctArAC+vcW70nzLljTBKEM0lwtx1VQ3j1r+y0AHfk8kI7aiH1k3AUlPIUgo0UuDjMQ7zzfvgtiLcmUZtJJShqBjRpN5aiOkq/Ahd1uvUM4yWpRWVJgyRSfOfycWE5+2TKls6TuDHUWuIpYGgItOhOZ7K2IQIw9q48FFfGNYqwYbLn5RasQeGkYUOl9dtmfQGrhN7ELqIXvpd+hYP6ucr6uvc9PmBD2zf/UKKRah0tG2fEKvitFOfmMkkTTPiG+o5S4FctHsa3pQ7MqzEyQr8evdNxVnY9SVZIit4RXdbm3VPO1NrAqd7WsNhZ9y3ptum+4+wmu7VOkqOsZq5JGJK5XJltmsDZa8FLJB/8tEA284KOqG/1gBXxg82FJ/5xmJghYlgsKgzdWT2D8Cli0S59A4p1clJH8TN+4C/O+W544GKtBqaCfm2zv0bPsd/Dm8gaXj8QDtAztU2XrJaXfaYGW1ylCsk2CclG2ZqgQpuJT0AOnnCJWHPNgr3jKrt0IwH5oNrMCo5179nGdVtr76SI/PznqNrznTzhbJnJ3KvS7jz0r5ifH0JMqQwtPO0t9BahEZ5lxU58mTxrKQtrD21IStuZZU+DgS0k5p9Vfg8Izn2z3VpkKCu/OF7+woAfXRCnlBkjfvOxdb/FK46568Xk1XuDWLfYJIuD81Tv6DxRFZoPysDMLAtxnrIo6WiWvC7eKrQkr4g2Hw5J+RMuImcKE6Emq+S20R07uB+dxEgxQVY8EDG/d+6sQTCz8QFq4uzD/pcsQxd61E9dCC91v+Tfpr35oeP3ymcHEyBSCfsC/Uz+BAN0E1f6hGiRrmKBYIrJQHTfA3Tl8de12zYRQhiuMNn8NYY0AG1Bs/N50VVQLD4Jq6b7cumr5iImNLOWXADPZuDOWWEGKd0fIDtndhmpeVPnx3Ud7JCalo+fulNLjLv2SlhCNtjHzRvEHuS8juF5dOhUO+xxBJaGCa802ZQ+pH5HnTxmnTi4jxzuuDz7sTlceZiXXq1YGX96QerXMv/Cka/XOCKTUyBgPBL1hlKbomXWf/HyuajFJS2N1Zelc=",
-        "content_hash": "e92a0b647943478e3426745561f714c5c6d71208b27f64dcf62c009bca4c2d0d",
+        "nonce_b64": "laXYyK2Ly7Uz1q40",
+        "ciphertext_b64": "j09OG0m+fqykjrYBwnhgaZ3k7G5hvdjSIZvw3yo1P/tapLEBtXamehwLKL54VMmt9GQUw3eF77XkSbg4VUtxJAtq52pscd0C8H1sbTFkTPVCvvWYL1iikxuN1O57XqM/6MNseW3cEDl6xBngBnNJGW7rDpFGdA47yPMVJhNM1Td7UnWdLKjQXkAUFpzS0pTRvhZpFQl+P7wdQ5a5JHBJcSAjmzhpwbtYLlJnYqAzw0gdU03Oe4ejp6qDGeKa1fa+4dG1zUd3sgJ9oiSRIBgTGv/iAk51tJTxerwXgtKg9N7v9wUj3gMawt0q/f+ZU9dS3NvgLKlq+3GDD0goeZaHaKBFyswTL5EZFfuexWuz33swspAv3dQAS0k8Kg9LobFDc0bJYO1taHmaxKCfazkiX/uflGZIiz6lMQ3OM57+SVao11U0hYdiE1H1W0jPnOFjonfc5PTk/4p6OPioEedVIUz6Yg/gFNsM0BrGy6wMV1zSGOuOi4CX4K+90HZjpOJJ2/xy1aXhj0BqnlBB5uUQgI50vhN44X9onhtYG4RdIL+suY+g2whZsgRlPeFAzk9Cu06s07FCIh0KT6BS3RMQtjVpqxWUAh9OJaNGhvOXb/02cktqEOYr9WQixF0KZofDeSs9uWV6ljjukIxMR/dIuX/aJINR1t6FbqIcmWNVvOWhxlbSWBDx7lizkuRjz5l355MmV6Jss/5kitkAbHWj/79cPeQm5szW8Eyx+iJep5UsbFyI0ismMDgWClX5SbTu4BfNnJ3VP13no+zPENYSecEuGvVSaAtgbfwjXXKWtnxGtX4PVZKTkSPqm+SIvNq2zm37d8J6pu33Y74xL/mKrWH5zRc+3WdGGRdewAiJNuf6gSTQeRSuskBR5stP+QFAU7Od6KPU3gu1l8Q1tqphEzDxkxLJ2ccHIoqAmggfPFxmxg1R9+KAmo/pTp41UW2FBIDZ8Cp8Pt13/X4q/XcdFITbOieTUhHzC/VVWsxPdx6O6+1q4RNaKWN0QMCtCnkwRC09tLMhIqYZmO53E+lW2mbsQjiqtzGFDjeKYPtVum1pfJRO1EESknQUoG5qaDPqDgT0ZW/G7BaLZtN00NzuEuJVwXiT+4bMvGOhWXaaHLmldCBrzfMcnQUyx+aRo4r9qVxMDZ3NSOmcvClsdW7h3vfKYO5JhWgKHQiRNngO+RL4AlmBwKgu8ataVd07g/N/wkCGqlPOhgN1dKvAv9tsYbTGzt+ZJt2CDxjEDKEsXJT2lIVkQYyMFsbyRPZZyjkgbu0tKx+/6MlQ80MYArSkml5Xc/KeatADPvY7WKRGGw==",
+        "content_hash": "cb6a4f91fdfe6392d9798ea20703149a2a2e11b5e0ba74608855714a73645192",
         "device_id": "phone-0",
         "updated_at": "2026-09-13T08:30:09.000Z"
       },
@@ -153,7 +153,11 @@
               }
             ]
           }
-        }
+        },
+        "writings": [
+          "16f24fd394409b3fe4a2edbc1118326b",
+          "ed2c116cf5fa8f9b1ffb83f6557ef8b2"
+        ]
       },
       "refusal": null
     },
@@ -165,9 +169,9 @@
         "record_type": "record",
         "schema_version": 2,
         "key_version": 1,
-        "nonce_b64": "glkxldrUehl0Veos",
-        "ciphertext_b64": "J/S4EfSGdoqslYKtlc3HGqkRlq71FjFy64Iq5jihaE9TBZ9hecLguTsqG/yE679wr9NjM8MExc7WzVtBWzGA5hY2t2PL2lcOWb0duv1UOOYkEqSr4TvWvZjU07i7zhri/WFlEm3QbSQ2DP1Y7gNbL1VX58Ke92zFzbG5tz9WG5Lr95zsy0Linf6e6YstYIjXmwn9g7RTmIp3tNxEi0/NM0YWIFsbr5qcBMWLFYsYF+ICaQ87vCUTqbS/uopQykOzbx+gJIeTq5YFkkiNdobpVrSmHMXFXfkt0W/q2mlo4+Ywoxi6NQtjns1Wy4Vi+tf6okabIaw7AAgajtIqdjxd2cOsts4MbO1ZZUgscLZkbGcHtf0GINr5jlY/jBXmjaJngKKIvgdpV2Rc4eq7sjGzg0LLQtsMxNFJKpMgyOg6j3vROmFU7Ishy4nFLonANPes9BgwBsmiYscqAwO0W6C2r8bLb5DHmTZqyTBQzhWRTZMK011xDHwS7DCpstFNaa4ZycolxM8eUn9yZk/hujizQvr54ePMRSpbDzUEQne1+uHqxGsOyhpn/Buwn9d+tBLwE8u0MkXWLQXUoTuGR3gfx0nJ16enos0A4m+EsFBTzDn+SZTG9NJC4pZGdI2Sv0jK69K9bOqteEi8j+mTA2RuYmJ+92frh2WXdEsjgNmsJNmLiSjRP58/QGDM8A8v01TE7MxEu+coVM2AmyiAUrOtxTiNugS+EhrumMgqfuYmd6J/Kc2tLk4deB76uqwWoQ2FGNTfMMYBrVM9Q6Nb7DqyM24Zo0rUFOa3FFLYHGGtBlmrsQGWF2Fmol9Ad0r/M8jzPDWv5kjhNq8E6mmW/xF3gK/Ez1uhtPKQPPIwZveE2Rxnc6ZAKBq0ziQUrs8n4mUTGqxU0w==",
-        "content_hash": "885c34751e1ee3c5dbd718f2ebc86f73579d9e097bd7f8ee6a5db687ccaf3505",
+        "nonce_b64": "y969dG9467RQl1rW",
+        "ciphertext_b64": "O02HHDoh8NBcyWmnm7LU969zH8QcdWkTU6BiQXJEtk0gaoOO+69ZsFe0VRdUz/QckuonNuunFhTeYaBPwqzEAy7g9Q82GaKPPLkyfXNC3MbVap2WoZ7Ume+9A9Uz8XpSqPcXdVZ45i8TnmLOUW/3KL5ZNEcNCyHPfT339ypk/b2wImp/cUDmVl4exErvJ1rTLEaKvFd528hKvQIuS24eo7jzB2iOszuicx7Wz/+LP4Ww0EasqU6JNuYHJMpg9z6QLG5H9waC6zGyq+0MdZzRAUWCZqMo9hp9OaxjsZFNIakYCWWjn8/vo6vzhyCXehtuxqJbVQAFlsz1NvXEDMbiT0vVt3qhA7f8j2zNugsyqoyDM56MmzAugVx9fXhTXoYxNnC9fSSdDJVe5C5XoKRIIivlSXh0i0Qb6msfBBvjDirZN+GM9j+TKvpAhKmsP7F+Gx+Sa7PwJjrKqmC9hfAJVpijQ+5vLtg0TFQ7bw9RD9/QrKCrDeUP83gQIhmWS4nd4ciZUXivyai5uYUOWg74vsQMLPBdEc3O1erz7P7K4zPBiFDvuO8GqYEOXH1UtebyJpcq6Q0ptzWy+wkKAHgVBzsbQfEionXprup6iTCvVlsWJOhjf7S61/e19DiGemoUvWrMnm5hkpdHpMwutdQNjiM1RYv+hJbEUNY6T5SjlljEg0wdqyrxHpMbC7FvT4hJQf4RBggps6cW3qroOmYPIzstvs44W03x2coypuDaW9fu08NIr4LlvecI9NwFTRaOwXHcc2iaMWQFAMwwTr/pWXB/sZxUtkelm/ft/WqDc0m//8k/zvVC0VSpx62S6vdMSINTifNRr+EeSH+b0CGJG4BCk9QSFMKICBpxZtgkImlQLjAtNnY2Olz1VKvhzprMDIaPwPnJqONScK/byJARwQQGq1GIByFQNczcBKBJFmJENKz/pUHaa3EIzFxZFvGymuMRva1g8Z5dOoGhs1JTaSIKbAIUSDAtTVnbhehYBFtPbGTVAKkn",
+        "content_hash": "d210374be09613f01b1dfc812a9da4c500ee62b5d462390f5c6775bc46e629b6",
         "device_id": "phone-0",
         "updated_at": "2026-09-13T08:30:09.000Z"
       },
@@ -221,7 +225,11 @@
               }
             ]
           }
-        }
+        },
+        "writings": [
+          "37b9e2ce23e859ad2e5fdb349ea7bc0e",
+          "dde4dcdd4bd7245ce31c6597684d5275"
+        ]
       },
       "refusal": null
     },
@@ -233,9 +241,9 @@
         "record_type": "tombstone",
         "schema_version": 2,
         "key_version": 1,
-        "nonce_b64": "wCNk8FzZ8EmlXg0D",
-        "ciphertext_b64": "hZFc9dIj5BYwphycyLo73tQefhmj5GtrPdOXnjeH54MtjBLprU7eTPd1CBhQ5rJ4mmOJWSDWu6j1vsuZD7t8ci0MRAVeIUn31aw2WEYZ9j4nzXzgGXDf4zzmvscdXvJP0LLEqk/8Hle6cCJNAHZCQ7hy59gTl/aBmBO392zVZZNbYi5sN6SGTs6oVF4NwS1nPlDPIaeOVOhL6XEDNb+oJqBLD3b6/S1j0eh1qHCiaRueaPr9yVcQIA==",
-        "content_hash": "150216a92a0fadeee543924628158acb15595238637ea5730dad38deb2e5c7ec",
+        "nonce_b64": "RPGtUyIALZpI3g84",
+        "ciphertext_b64": "gpqWR0Oprr6tEkXDRNSRri7XY/LnsPiBnBPfuM6uX3YPrk5ktvgL3yE5FpOUjrpYZIa1BTeQJfxA17h+nVdVWtpoxQ77Un9zishrXRnsEujVBuitwyegOJZpqHKb8HtV8wi3yLbcB2/M4w9FEpIrCYMtSosqjWh16fP0H2434o2nbdOdTATqP6+Tbf43WJ+F76opeQ==",
+        "content_hash": "f56a70504e91327ba84c52f487458729cff7cf45d07bfeb1bd47180699e0a39a",
         "device_id": "phone-1",
         "updated_at": "2026-09-13T08:30:00.123Z",
         "deleted_at": "2026-09-13T08:30:00.123Z"
@@ -246,7 +254,9 @@
         "entityType": "record",
         "deletedAtEpochMs": 1789288200123,
         "deviceId": "phone-1",
-        "contentTag": "c5ee4326fac06bc57d6b475fbc8990ab79c400278d34076a397f3edb2d3e88f2"
+        "gone": [
+          "85a69f2def166c3014b916789a2cb412"
+        ]
       },
       "refusal": null
     },
@@ -258,8 +268,8 @@
         "record_type": "record",
         "schema_version": 3,
         "key_version": 1,
-        "nonce_b64": "YuOWh41q2iBM5vma",
-        "ciphertext_b64": "EoiUouXAilxhWUqCGrFWr4jIZf37hS5tfh31MvRp/gmXWzElO5Bovky8tBO3Uog/9wSyj2aGlk/6GRGjk8+JBESlKUPzwGj75M0Pb/6xuTt7gD4sD/23nCE6Juc8gChGLskmJfnRi5aiMl52oU37WlKe5/WsESajREbmonwxLHpLrbyecBYkKZzmD6lcq2jIu+sVdqcMyJ4oVBzIThiSByg3xYdI77uiXikBcgR++lUdHiNG0qqLFwXBXW6Y307QpezB0AbUSVSE7cWQiCgSisvPAAaJZEjqPh2UOE4xqWgVBnCVIAxZJX1Gy3LRXTsJyCnfBWRtuKvn1bmmVFyjDnODjeJXsYSXG+hZVYcnS9PEhLixO0QcjvFdZeldM777HHM2iP+b7k+uEtIA8mhd+Yz4+fe+wwowQJR11QcLHMZbbnak+WcJaGh5LP5tiEc68fkbfw/iPiWWqOF3gfPtLrjpdGxoh2lbxSZDBlc=",
+        "nonce_b64": "alU+SIToWsD60WKC",
+        "ciphertext_b64": "kUCcoWkXBHozueEeGs28pDPeP/E8LIAZ8KEftHXVGl/i1DH106Oh4xaCdAJMvX4JU1JU1YCyhpu47NeVxPqm6zsz8Win5+Z4m5XkXhMCDgaku8FiX/gSeLJBq2I8W2V3ihJvv2eYyAQysXUEgu08P6AiEddZXnbLZ57bi/YORuJdQuL9Cpy0KOpaTg5bA7olr6xLTZ6tpK71r0RDCgriY2Ql/aKQuMyZ9GRPeozAvkGqSusk5bbiS0UFWrcund9jChpKZrgjJTFpCzGTeoVDAN7bqq1isrYkCfjTOyY93B8uERo4ED4PR93slo9qlJFR4rG3KYU1BUMRmLWMuiknr9H3VGQMQ7bPTUHQXj4lYysk8kACkOBR1DMKZI0GA7Moy4dlG6LxTenKz5bJuRK66t6U4gbwL31e0j24a33ZTNaL31WoqzMBtw4aBGXkPh2awBEFsvyT2OOVr3uXsCJyjQSsWcg+ucFT6yvYW9w=",
         "content_hash": "c5d7a228645d54ce93872eebf0bff0fb61e561972b87f8c0aba017a0bd8bd35a",
         "device_id": "phone-0",
         "updated_at": "2026-09-13T08:30:00.000Z"
@@ -295,9 +305,9 @@
         "record_type": "tombstone",
         "schema_version": 3,
         "key_version": 1,
-        "nonce_b64": "cAylLnyph9tBft0C",
-        "ciphertext_b64": "TGSKVqhYGImAoonqSO6ih0Y/t689gVH/2nEY0BgrKbQ9IUT8/qnHHKmO2R4OQG7SSAK0BPXJmocPga1NpkHwwTMlW7djxAMVE1O1vZdrpfvRP8XiWBWT/zn8T4rUUUSaPZlHFVLlVLRBWYABKMgepBHdCGXYq7TxJwIM7tBGjbXy4Gv0EWi0Mx83WMmCmvY4X19iuj6cGl57i1611O83HGcJ0LdQI/mqu+ugp07Wkr6HMekTPkJLIBhCuWNfgD7tq7YojucouMsp",
-        "content_hash": "293c069542a01c5e08acdcca0dac81e8287aa2063e4242e2bad8739aeaa9f2d1",
+        "nonce_b64": "Lmhza6+Qn2qs5eMg",
+        "ciphertext_b64": "gpE/x1BbMDxVA5XUYvl1Fx5yRYCuioHBTOf3qb+raX++0ev+W6RB9rXj075pd6IMr6MgLlRSYhlq+tQIwWxbdertZHo95FXMVgC8AqXnfSXvo3JfNjM8Dpf63UGQd3rvo34ym1a3vOA0hnrCeEzWHJ4j4dTzxtAVJvT/qHB4zFnsY9JBOl+A5L26t7c5mllScNtcMxXDZsKqGPsnd2+W0up4xYyu",
+        "content_hash": "7d1501a36bc71b4d69608f2b845ac05cfd17390792693181234ea87e53e89685",
         "device_id": "phone-1",
         "updated_at": "2026-09-13T08:30:00.005Z",
         "deleted_at": "2026-09-13T08:30:00.005Z"
@@ -308,7 +318,9 @@
         "entityType": "record",
         "deletedAtEpochMs": 1789288200005,
         "deviceId": "phone-1",
-        "contentTag": "f2b2ee1b36354ea2459119975643caa1284d907ac49804b8c12ce9d04213c3c5",
+        "gone": [
+          "0553525463f207944a82c520f0a52b2f"
+        ],
         "laterRule": true
       },
       "refusal": "updateApp"

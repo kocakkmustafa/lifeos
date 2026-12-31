@@ -180,16 +180,21 @@ void main() {
           expect(kept.kept, isEmpty);
           if (stays == id) {
             expect(kept.record, isNull);
-            expect(kept.deletions.single.contentTag, gone.contentTag);
+            expect(kept.deletions.single.gone, gone.gone);
           } else {
             expect(kept.record!.id, stays);
             expect(contentTagOf(kept.record!), contentTagOf(other));
           }
           // Settled once: an edit to the very deleted text changes nothing.
+          final next = kept.record ?? other;
           expect(
             decideTwins(
               kept.deletions.single,
-              line(stays, 'sun'),
+              editedVersion(
+                next,
+                next.copyWith(payload: {...next.payload, 'text': 'sun'}),
+                _stamp,
+              ),
               _stamp,
             ).nothing,
             isTrue,
@@ -419,7 +424,7 @@ void main() {
 
     test('a deletion taken back is a change like any other', () {
       final gone = deletionOf(_entry(100), nowMs: kStartMs, deviceId: 'p');
-      final back = _entry(100, at: 7);
+      final back = restoredVersion(gone, _entry(100, at: 7), _stamp);
       final d = _decide(gone, back, gone);
       expect(d.action, RecordAction.send);
       expect(d.result, isA<RecordVersion>());

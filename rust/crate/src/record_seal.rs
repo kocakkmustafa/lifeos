@@ -8,8 +8,8 @@ use serde_json::Value;
 
 use crate::record_rules::{record_sync_form_of, RecordRule};
 use crate::record_version::{
-    present, without, without_local, DeletedRecord, Object, RecordState, RecordVersion,
-    WHOLE_RECORD,
+    names_from, names_value, present, without, without_local, DeletedRecord, Object, RecordState,
+    RecordVersion, WHOLE_RECORD,
 };
 use crate::registry::{is_local_day, is_utc_offset, lookup_kind, record_form_named, FieldType};
 use crate::sync_format::Refusal;
@@ -23,7 +23,7 @@ const DELETION_FIELDS: &[&str] = &[
     "deletedAtEpochMs",
     "deviceId",
     "sourceRef",
-    "contentTag",
+    "gone",
     "mergedInto",
 ];
 
@@ -45,7 +45,7 @@ pub fn deletion(d: &DeletedRecord) -> Object {
         ("deletedAtEpochMs", Some(d.deleted_at.into())),
         ("deviceId", Some(d.device_id.as_str().into())),
         ("sourceRef", d.source_ref.as_deref().map(Value::from)),
-        ("contentTag", d.content_tag.as_deref().map(Value::from)),
+        ("gone", names_value(&d.gone)),
         ("mergedInto", d.merged_into.as_deref().map(Value::from)),
     ];
     map.extend(
@@ -187,7 +187,7 @@ pub(crate) fn deletion_from(map: &Object) -> Option<DeletedRecord> {
         deleted_at: map.get("deletedAtEpochMs")?.as_i64()?,
         device_id: text("deviceId")?,
         source_ref: optional("sourceRef")?,
-        content_tag: optional("contentTag")?,
+        gone: names_from(map, "gone")?,
         merged_into: optional("mergedInto")?,
         unknown: without(map, DELETION_FIELDS),
         local_fields: Object::new(),

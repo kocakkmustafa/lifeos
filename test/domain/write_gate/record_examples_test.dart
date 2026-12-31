@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/domain/write_gate/record_conflicts.dart';
 import 'package:lifeos/domain/write_gate/record_version.dart';
 
 import 'record_examples.dart';
@@ -170,6 +171,26 @@ Map<String, Json> _decisions() {
     deletedAt: kStartMs + 30,
     deviceId: 'phone-2',
     mergedInto: into,
+  );
+  // The same words, brought back or changed by a person: other writings.
+  RecordVersion again(RecordVersion v, int at, {String by = 'phone-0'}) =>
+      restoredVersion(
+        _gone(v, at: at),
+        v,
+        RecordStamp(nowMs: kStartMs + at + 1, deviceId: by),
+      );
+  RecordVersion edited(RecordVersion v, Json change, int at, String by) =>
+      editedVersion(
+        v,
+        v.copyWith(payload: {...v.payload, ...change}),
+        RecordStamp(nowMs: kStartMs + at, deviceId: by),
+      );
+  final back = again(base, 20);
+  final backText = again(text('a', 0), 20);
+  final joinedTwo = decideTwins(
+    line('g-1', 'a'),
+    line('g-2', 'b', at: 1),
+    const RecordStamp(nowMs: _now, deviceId: 'phone-1'),
   );
   final emoji = {'content': '\u{1F600} b', 'z': 1, '\uFB01': 2, '\u{1F600}': 3};
 
@@ -362,6 +383,103 @@ Map<String, Json> _decisions() {
     'merged there, unchanged here': _decide(base, base, merged),
     'merged here, changed there': _decide(base, merged, a),
     'merged here, deleted there': _decide(base, merged, _gone(base)),
+    // What a person who saw it deleted, and what a person brought back.
+    'deleted here, brought back there': _decide(base, _gone(base), back),
+    'deleted there, brought back here': _decide(base, back, _gone(base)),
+    'brought back here, that deleted there too': _decide(
+      _gone(base),
+      back,
+      _gone(back, at: 40),
+    ),
+    'brought back there, that deleted here too': _decide(
+      _gone(base),
+      _gone(back, at: 40),
+      back.copyWith(updatedAt: kStartMs + 60),
+    ),
+    'two deletions, each of another writing': _decide(
+      base,
+      _gone(a, at: 30),
+      _gone(b, at: 31, by: 'phone-1'),
+    ),
+    'joined on both, one knows a deletion': _decide(
+      base,
+      merged.copyWith(gone: {'x', 'a'}),
+      merged.copyWith(gone: {'b'}, deletedAt: kStartMs + 50),
+    ),
+    'joined there, brought back here': _decide(base, back, merged),
+    'joined there, brought back here, that known as deleted': _decide(
+      base,
+      back,
+      merged.copyWith(gone: writingsOf(back)),
+    ),
+    'joined here, brought back there': _decide(base, merged, back),
+    'joined here after a lost answer, brought back there': _decide(
+      base,
+      merged,
+      back,
+      sent: a,
+    ),
+    'joined, brought back without an answer, joined again': _decide(
+      merged,
+      merged.copyWith(deletedAt: kStartMs + 40),
+      b,
+      sent: back,
+    ),
+    'joined there after a lost answer, taken back here': _decide(
+      base,
+      edited(a, base.payload, 30, 'phone-0'),
+      merged,
+      sent: a,
+    ),
+    'brought back here, another amount there': _decide(base, back, b),
+    'brought back there, another amount here': _decide(base, b, back),
+    'brought back on both': _decide(base, back, again(base, 30, by: 'phone-1')),
+    'an amount on both, the same one, twice written': _decide(
+      base,
+      edited(base, {'amount': 120.0}, 5, 'phone-0'),
+      edited(base, {'amount': 120.0}, 6, 'phone-1'),
+    ),
+    'brought back here, a second amount there': _decide(
+      base,
+      back,
+      two.copyWith(writings: {...writingsOf(base), ...writingsOf(b)}),
+    ),
+    'a text brought back here, another there': _decide(
+      text('a', 0),
+      backText,
+      text('b', 30),
+    ),
+    'a text brought back there, another here': _decide(
+      text('a', 0),
+      text('b', 30),
+      backText,
+    ),
+    'all of two amounts deleted meanwhile': _decide(
+      base,
+      a.copyWith(gone: writingsOf(b)),
+      b.copyWith(gone: writingsOf(a)),
+    ),
+    'a value of a sheet on each side, both written': _decide(
+      dayBase,
+      edited(dayBase, {'waterMl': 1200}, 5, 'phone-0'),
+      edited(dayBase, {'protein': 80}, 6, 'phone-1'),
+    ),
+    'a sheet brought back here, changed there': _decide(
+      dayBase,
+      again(dayBase, 20),
+      dayB,
+    ),
+    'days on each side, both written': _decide(
+      run('[1]', 0),
+      edited(run('[1]', 0), {'completedDaysJson': '[1,2]'}, 5, 'phone-0'),
+      edited(run('[1]', 0), {'completedDaysJson': '[1,3]'}, 6, 'phone-1'),
+    ),
+    'two amounts, deleted and brought back after a lost answer': _decide(
+      base,
+      again(two, 20),
+      b,
+      sent: _gone(two),
+    ),
     'erased there': _decide(base, two, erased),
     'erased here': _decide(null, erased, a, unsent: false),
     'erased here, unreadable there': _decide(null, erased, kUnreadable),
@@ -406,19 +524,19 @@ Map<String, Json> _decisions() {
     ),
     'deleted, no answer, undone': _decide(
       base,
-      _entry(100.0, at: 12),
+      again(base, 11),
       _gone(base),
       sent: _gone(base),
     ),
     'deleted, no answer, undone, deleted by another': _decide(
       base,
-      _entry(100.0, at: 12),
+      again(base, 11),
       _gone(base, at: 14, by: 'phone-2'),
       sent: _gone(base),
     ),
     'deleted, no answer, undone, merged by another': _decide(
       base,
-      _entry(100.0, at: 12),
+      again(base, 11),
       merged,
       sent: _gone(base),
     ),
@@ -547,12 +665,24 @@ Map<String, Json> _decisions() {
     ),
     'a document joined there, the file here': {
       'call': 'handOver',
-      'from': stateJson(goneDoc.into('r-0', at: kStartMs + 9, by: 'phone-1')),
+      'from': stateJson(
+        goneDoc.copyWith(
+          mergedInto: 'r-0',
+          deletedAt: kStartMs + 9,
+          deviceId: 'phone-1',
+        ),
+      ),
       'to': doc('blood', 5, id: 'r-0').toMap(),
     },
     'a document joined there, another file here': {
       'call': 'handOver',
-      'from': stateJson(goneDoc.into('r-0', at: kStartMs + 9, by: 'phone-1')),
+      'from': stateJson(
+        goneDoc.copyWith(
+          mergedInto: 'r-0',
+          deletedAt: kStartMs + 9,
+          deviceId: 'phone-1',
+        ),
+      ),
       'to': doc('blood', 5, id: 'r-0', file: 'files/b').toMap(),
     },
     for (final (name, held) in <(String, List<RecordState>)>[
@@ -586,12 +716,26 @@ Map<String, Json> _decisions() {
       'call': 'carried',
       'carry': doc('scan', 3, id: 'r-0').toMap(),
       'from': stateJson(became('r-1', 'r-0')),
-      'base': stateJson(own),
-      'sent': stateJson(goneDoc),
+      'base': null,
       'held': [stateJson(doc('b', 9, id: 'r-0'))],
       'now': _now,
       'device': 'phone-0',
     },
+    for (final (name, held) in <(String, List<RecordState>)>[
+      ('to the same', [doc('scan', 0, id: 'r-0')]),
+      ('to another', [doc('b', 9, id: 'r-0')]),
+      ('to its deletion', [_gone(doc('scan', 0, id: 'r-0'))]),
+      ('to one not read yet', []),
+    ])
+      'a record that was brought back is carried $name': {
+        'call': 'carried',
+        'carry': again(own, 20).copyWith(id: 'r-0').toMap(),
+        'from': stateJson(became('r-1', 'r-0')),
+        'base': stateJson(own),
+        'held': [for (final s in held) stateJson(s)],
+        'now': _now,
+        'device': 'phone-0',
+      },
     'a circle that ends where it began': {
       'call': 'carried',
       'carry': doc('mine', 3, id: 'r-2').toMap(),
@@ -642,8 +786,54 @@ Map<String, Json> _decisions() {
       _gone(line('g-1', 'a')),
     ),
     'deleted and living, settled before': _twins(
-      _gone(line('g-1', 'a')).into('g-3', at: kStartMs, by: 'q'),
+      _gone(
+        line('g-1', 'a'),
+      ).copyWith(mergedInto: 'g-3', deletedAt: kStartMs, deviceId: 'q'),
       line('g-2', 'a'),
+    ),
+    'deleted and living, the same content brought back': _twins(
+      _gone(line('g-1', 'a')),
+      again(line('g-2', 'a'), 20),
+    ),
+    'joined, then one of the two deleted': _twins(
+      joinedTwo.deletions.single.copyWith(gone: writingsOf(line('g-2', 'b'))),
+      joinedTwo.record!,
+    ),
+    'joined, then both deleted': _twins(
+      joinedTwo.record!,
+      joinedTwo.deletions.single.copyWith(gone: writingsOf(joinedTwo.record!)),
+    ),
+    'deleted, and part of the living one': _twins(
+      _gone(line('g-2', 'b')),
+      joinedTwo.record!,
+    ),
+    'deleted, and part of the living one with a higher id': _twins(
+      _gone(line('g-0', 'b')),
+      joinedTwo.record!,
+    ),
+    'two living ones, one knows the other as deleted': _twins(
+      line('g-1', 'a'),
+      again(line('g-2', 'b'), 20).copyWith(gone: writingsOf(line('g-1', 'a'))),
+    ),
+    'two living ones, the lower knows the other as deleted': _twins(
+      again(line('g-1', 'b'), 20).copyWith(gone: writingsOf(line('g-2', 'a'))),
+      line('g-2', 'a'),
+    ),
+    'two living ones, each knows the other as deleted': _twins(
+      line('g-1', 'a').copyWith(gone: writingsOf(line('g-2', 'b'))),
+      line('g-2', 'b').copyWith(gone: writingsOf(line('g-1', 'a'))),
+    ),
+    'a new tick, joined, deleted under its other id': _twins(
+      became('t-2', 't-1').copyWith(gone: writingsOf(tick('t-1', 1))),
+      tick('t-1', 1),
+    ),
+    'deleted under an id that leads elsewhere': _twins(
+      became('t-3', 't-2').copyWith(gone: writingsOf(tick('t-1', 1))),
+      tick('t-1', 1),
+    ),
+    'two ids that lead on': _twins(
+      became('t-2', 't-1').copyWith(gone: {'a', 'c'}),
+      became('t-3', 't-2').copyWith(gone: {'a'}),
     ),
     'a deleted tick and a new one': _twins(
       _gone(tick('t-1', 1)),
@@ -671,6 +861,14 @@ Map<String, Json> _decisions() {
       'now': _now + 5,
       'device': 'phone-2',
     },
+    'an edit does not forget what was deleted': {
+      'call': 'edit',
+      'record': back.toMap(),
+      'next': a.toMap(),
+      'settles': <String>[],
+      'now': _now + 5,
+      'device': 'phone-2',
+    },
     'an open amount is written over': {
       'call': 'edit',
       'record': two.toMap(),
@@ -685,6 +883,12 @@ Map<String, Json> _decisions() {
       'next': dayTwo.copyWith(payload: {...dayTwo.payload, 'carbs': 3}).toMap(),
       'settles': ['protein'],
       'now': _now + 5,
+      'device': 'phone-2',
+    },
+    'a record of two writings is deleted': {
+      'call': 'delete',
+      'record': joinedTwo.record!.copyWith(gone: {'x'}).toMap(),
+      'now': _now + 77,
       'device': 'phone-2',
     },
     'a record of an old source is deleted': {
@@ -769,6 +973,10 @@ Map<String, Json> _decisions() {
       }).toMap(),
     },
     'content of an open record': {'call': 'content', 'record': two.toMap()},
+    'content of a record with names of writings': {
+      'call': 'content',
+      'record': back.copyWith(gone: {'b', 'a'}).toMap(),
+    },
     'content of an open sheet': {'call': 'content', 'record': dayTwo.toMap()},
     'content of a record without a common value': {
       'call': 'content',
@@ -883,7 +1091,7 @@ Map<String, Json> _seals() {
       deletedAt: gone.deletedAt,
       deviceId: gone.deviceId,
       sourceRef: 'hive/doc/1',
-      contentTag: gone.contentTag,
+      gone: gone.gone,
       unknown: const {'later': 'x'},
     ),
   );
@@ -907,6 +1115,12 @@ Map<String, Json> _seals() {
       'state': stateJson(document),
     },
     'write a deletion': {'call': 'write', 'state': stateJson(gone)},
+    'write a record with names of writings': {
+      'call': 'write',
+      'state': stateJson(
+        document.copyWith(writings: {'b', 'a'}, gone: {'z', 'é', '\u{1F600}'}),
+      ),
+    },
     'read a record with fields nobody knows': read(entry),
     'read an open amount': read(open),
     'read an open part': read(openSheet),
@@ -925,8 +1139,22 @@ Map<String, Json> _seals() {
     }, type: 'tombstone'),
     'read a deletion with a broken tag': read({
       ...deleted,
-      'contentTag': 5,
+      'gone': 5,
     }, type: 'tombstone'),
+    'read a deletion with a broken name': read({
+      ...deleted,
+      'gone': ['a', 5],
+    }, type: 'tombstone'),
+    'read a record with names of writings': read({
+      ...entry,
+      'writings': ['b', 'a', 'b'],
+      'gone': <String>[],
+    }),
+    'read a record with a broken name': read({
+      ...entry,
+      'writings': ['b', 5],
+    }),
+    'read a record with a broken list of names': read({...entry, 'gone': 'x'}),
     'read a deletion of another time': read(
       deleted,
       type: 'tombstone',

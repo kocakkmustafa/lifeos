@@ -14,7 +14,7 @@ use serde_json::{json, Map, Value};
 use super::*;
 use crate::record_rules::RECORD_SYNC_FORMS;
 use crate::record_seal::{self, RowColumns};
-use crate::record_version::version_for_totals;
+use crate::record_version::{content_tag_of, version_for_totals};
 use crate::registry::{is_local_field, KINDS, RECORD_FORMS};
 use crate::sync_format::{classify, classify_with_records, deletion_format, write_format, Refusal};
 
@@ -118,11 +118,11 @@ fn answer(c: &Value) -> Value {
                 .iter()
                 .map(|s| state_of(s).unwrap())
                 .collect();
+            let base = c["base"].get("record").map(version);
             let d = decide_carried(
                 &version(&c["carry"]),
                 &deleted(&c["from"]),
-                state_of(&c["base"]).as_ref(),
-                state_of(&c["sent"]).as_ref(),
+                base.as_ref(),
                 |id| held.iter().find(|s| s.id() == id),
                 &stamp(),
             );
@@ -223,6 +223,7 @@ fn decision_json(d: RecordDecision) -> Value {
         "result": state_json(d.result.as_ref()),
         "kept": kept_json(&d.kept),
         "carry": d.carry.map(|v| v.to_map()),
+        "carryBase": d.carry_base.map(|v| v.to_map()),
     })
 }
 
@@ -262,12 +263,12 @@ fn check(file: &str) -> usize {
 
 #[test]
 fn every_decision_is_the_one_of_dart() {
-    assert_eq!(check(DECISIONS), 162);
+    assert_eq!(check(DECISIONS), 204);
 }
 
 #[test]
 fn every_seal_and_format_is_the_one_of_dart() {
-    assert_eq!(check(SEALS), 55);
+    assert_eq!(check(SEALS), 60);
 }
 
 #[test]

@@ -4,7 +4,7 @@
 //! Dart twin: `lib/domain/write_gate/record_version.dart`. Shared examples:
 //! `test/fixtures/record_sync/decisions.json`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{json, Map, Value};
 
@@ -13,6 +13,9 @@ use crate::human_code::sha256::sha256;
 use crate::registry::is_local_field;
 
 pub type Object = Map<String, Value>;
+
+/// Names of writings ([`RecordVersion::written_as`]).
+pub type Names = BTreeSet<String>;
 
 /// The whole record, for forms whose values are not weighed one by one.
 pub const WHOLE_RECORD: &str = "*";
@@ -47,6 +50,16 @@ impl RecordState {
             RecordState::Living(v) => v.updated_at,
         }
     }
+
+    /// Names of the writings of this thing that a person who saw them deleted. It only grows, on
+    /// every phone, so it does not matter who hears of a deletion first.
+    pub fn gone(&self) -> Names {
+        match self {
+            RecordState::Erased(_) => Names::new(),
+            RecordState::Deleted(d) => d.gone.clone(),
+            RecordState::Living(v) => v.gone.clone(),
+        }
+    }
 }
 
 impl From<RecordVersion> for RecordState {
@@ -62,9 +75,9 @@ pub struct DeletedRecord {
     pub device_id: String,
     /// Source of the deleted record; `None` when it was born in the record store.
     pub source_ref: Option<String>,
-    /// [`content_tag_of`] of the version that was deleted.
-    pub content_tag: Option<String>,
-    /// The record this one became part of. Such a deletion never counts for another id.
+    /// See [`RecordState::gone`].
+    pub gone: Names,
+    /// The record this one became part of.
     pub merged_into: Option<String>,
     /// Fields a newer app wrote.
     pub unknown: Object,
@@ -107,6 +120,10 @@ pub struct RecordVersion {
     pub payload: Object,
     /// Part, or [`WHOLE_RECORD`], and what waits for the person.
     pub open: BTreeMap<String, OpenChoice>,
+    /// See [`RecordVersion::written_as`], which is to be asked.
+    pub writings: Names,
+    /// See [`RecordState::gone`].
+    pub gone: Names,
     /// Top-level fields a newer app wrote. Unknown payload fields stay in `payload`.
     pub unknown: Object,
 }
@@ -128,10 +145,40 @@ const FIELD_NAMES: &[&str] = &[
     "deviceId",
     "payload",
     "open",
+    "writings",
+    "gone",
 ];
 
-/// What two versions of one record always share, so a side leaves it out.
-const SHARED: &[&str] = &["id", "form", "kind", "sourceRef", "recordedAt", "open"];
+/// What stands once for the whole record, so a side leaves it out.
+const SHARED: &[&str] = &[
+    "id",
+    "form",
+    "kind",
+    "sourceRef",
+    "recordedAt",
+    "open",
+    "writings",
+    "gone",
+];
+
+/// A set of names as it stands in a map.
+pub(crate) fn names_value(names: &Names) -> Option<Value> {
+    let mut list: Vec<&String> = names.iter().collect();
+    list.sort_by(|a, b| compare_text(a, b));
+    (!list.is_empty()).then(|| json!(list))
+}
+
+/// The set that stands in `map`, empty when it is not there. `None`: damaged.
+pub(crate) fn names_from(map: &Object, name: &str) -> Option<Names> {
+    match present(map, name) {
+        None => Some(Names::new()),
+        Some(list) => list
+            .as_array()?
+            .iter()
+            .map(|x| x.as_str().map(str::to_owned))
+            .collect(),
+    }
+}
 
 /// `map` without the fields of `names`.
 pub(crate) fn without(map: &Object, names: &[&str]) -> Object {
@@ -175,6 +222,11 @@ impl RecordVersion {
                 .map(|(part, c)| (part.clone(), json!({"base": c.base, "sides": c.sides})));
             map.insert("open".to_owned(), Value::Object(open.collect()));
         }
+        for (name, names) in [("writings", &self.writings), ("gone", &self.gone)] {
+            if let Some(list) = names_value(names) {
+                map.insert(name.to_owned(), list);
+            }
+        }
         map
     }
 
@@ -209,6 +261,8 @@ impl RecordVersion {
             device_id: text("deviceId")?,
             payload: map.get("payload")?.as_object()?.clone(),
             open,
+            writings: names_from(map, "writings")?,
+            gone: names_from(map, "gone")?,
             unknown: without(map, FIELD_NAMES),
         })
     }
@@ -416,6 +470,8 @@ const BOOKKEEPING: &[&str] = &[
     "naturalKey",
     "kindVersion",
     "source",
+    "writings",
+    "gone",
 ];
 
 const TIMES: &[&str] = &["occurredAt", "utcOffsetMinutes"];
@@ -464,20 +520,53 @@ pub fn content_key_of(v: &RecordVersion) -> String {
 
 /// Tag of the content of `v`, times left out. It stands only inside the seal.
 pub fn content_tag_of(v: &RecordVersion) -> String {
-    sha256(content_text_of(v, false).as_bytes())
+    hash_of(&content_text_of(v, false))
+}
+
+fn hash_of(text: &str) -> String {
+    sha256(text.as_bytes())
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
 }
 
-/// The deletion of `v`.
+impl RecordVersion {
+    /// The names of the writings this version was made of, no name twice in all records. One that
+    /// was only made is named by its source and its content, so the same old record brought by two
+    /// phones is one writing. Each later writing of a person has a name of its own
+    /// ([`RecordVersion::written_now`]), also when it says what was said before. What a phone joins
+    /// has the names of both.
+    pub fn written_as(&self) -> Names {
+        if self.writings.is_empty() {
+            Names::from([name_from(&json!([self.source_ref, content_tag_of(self)]))])
+        } else {
+            self.writings.clone()
+        }
+    }
+
+    /// This version as one new writing of a person, named after its id, time and device.
+    pub(crate) fn written_now(self) -> RecordVersion {
+        let tag = content_tag_of(&self);
+        let name = name_from(&json!([self.id, self.updated_at, self.device_id, tag]));
+        RecordVersion {
+            writings: Names::from([name]),
+            ..self
+        }
+    }
+}
+
+fn name_from(origin: &Value) -> String {
+    hash_of(&canonical_text(origin)).chars().take(32).collect()
+}
+
+/// The deletion of `v`, by somebody who saw it.
 pub fn deletion_of(v: &RecordVersion, now_ms: i64, device_id: &str) -> DeletedRecord {
     DeletedRecord {
         id: v.id.clone(),
         deleted_at: now_ms.max(v.updated_at.saturating_add(1)),
         device_id: device_id.to_owned(),
         source_ref: named_source(&v.source_ref),
-        content_tag: Some(content_tag_of(v)),
+        gone: &v.gone | &v.written_as(),
         merged_into: None,
         unknown: Object::new(),
         local_fields: v.local_fields(),

@@ -262,10 +262,10 @@ void main() {
     expect(jsonEncode(row), isNot(contains('finance')));
     expect(row.values, isNot(contains('record')));
     final read = (await _read(row)).state! as DeletedRecord;
-    expect(read.contentTag, contentTagOf(base));
+    expect(read.gone, writingsOf(base));
     expect(RecordSeal.write(read)['entityType'], 'record');
     // The tag stands only inside the seal.
-    expect(jsonEncode(row), isNot(contains(contentTagOf(base))));
+    expect(jsonEncode(row), isNot(contains(writingsOf(base).single)));
     // A deletion is written as the row it deletes, never above it.
     expect(SyncRecordFormat.deletionFormat('tracker', 1), 1);
     expect(SyncRecordFormat.deletionFormat('entry', 1), 1);

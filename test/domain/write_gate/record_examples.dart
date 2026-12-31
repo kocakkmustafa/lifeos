@@ -70,6 +70,7 @@ Json _decision(RecordDecision d) => {
   'result': stateJson(d.result),
   'kept': _kept(d.kept),
   'carry': d.carry?.toMap(),
+  'carryBase': d.carryBase?.toMap(),
 };
 
 Json _joined(TwinDecision d, {required bool same}) => {
@@ -103,8 +104,7 @@ Object? answer(Json c) {
       final d = decideCarried(
         carry: record('carry'),
         from: stateOf(c['from'])! as DeletedRecord,
-        base: stateOf(c['base']),
-        sent: stateOf(c['sent']),
+        base: stateOf(c['base']) as RecordVersion?,
         held: (id) => held.where((s) => s.id == id).firstOrNull,
         stamp: stamp(),
       );
