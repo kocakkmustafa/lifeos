@@ -53,6 +53,7 @@ class _Fixture {
       epoch: () => generation,
       isWiping: () => wiping,
       consentAllows: (_, _) => true,
+      healthReportWaits: (_) => waits,
     );
   }
   AiGatewaySession? owner = const AiGatewaySession(
@@ -62,6 +63,7 @@ class _Fixture {
   );
   Object generation = Object();
   bool wiping = false;
+  bool waits = false;
   final requests = <http.Request>[];
   late final MockClient transport;
   late final AiGatewayClient gateway;
@@ -104,6 +106,25 @@ class _ErrorStreamClient extends http.BaseClient {
 }
 
 void main() {
+  test('L2-173: while the health consent waits for the server no text leaves, '
+      'before the approval and after it', () async {
+    final f = _Fixture()..waits = true;
+    addTearDown(f.close);
+    await expectLater(f.approve(), throwsA(_error('consent_unavailable')));
+    expect(f.requests, isEmpty);
+    f.waits = false;
+    final grant = await f.approve();
+    f.waits = true;
+    expect(
+      () => f.gateway.execute(grant, AiTextTask.ask, _text),
+      throwsA(_error('consent_unavailable')),
+    );
+    expect(f.posts, 0);
+    f.waits = false;
+    await f.gateway.execute(grant, AiTextTask.ask, _text);
+    expect(f.posts, 1);
+  });
+
   test('disabled and signed out fail before any HTTP', () async {
     final f = _Fixture(enabled: false);
     addTearDown(f.close);

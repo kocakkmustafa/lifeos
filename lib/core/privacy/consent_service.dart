@@ -7,6 +7,7 @@ import 'package:lifeos/core/privacy/consent_process_memory.dart';
 import 'package:lifeos/core/privacy/consent_queue.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/health_consent_report.dart';
 import 'package:lifeos/core/privacy/pending_purge.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
@@ -301,16 +302,21 @@ class ConsentService {
   /// İzni ver. R1'de [aiScope]: `finance` / `relationships` seçimleri.
   /// [addToScope]: R1 zaten açıksa seçim kayıttakine EKLENİR (sıra gelince
   /// okunur; art arda iki dokunuş birbirini ezmez).
+  /// [reportLater]: answers as soon as the decision stands on the device; the
+  /// server learns of it afterwards. Not for R1 and R6, whose answer says
+  /// whether the server agreed.
   Future<ConsentResult> grant(
     ConsentPurpose purpose, {
     required String source,
     Set<AiDataClass> aiScope = const {},
     bool addToScope = false,
+    bool reportLater = false,
   }) async => (await _decide(
     purpose,
     true,
     source,
     (open) => addToScope ? {...?open, ...aiScope} : aiScope,
+    reportLater: reportLater,
   ))!;
 
   /// AÇIK R1 izninde tek bir sınıfı seçer / bırakır. Sıra gelince kayıttaki
@@ -337,8 +343,9 @@ class ConsentService {
     ConsentPurpose purpose,
     bool grant,
     String source,
-    Set<AiDataClass>? Function(Set<AiDataClass>? open) scope,
-  ) async {
+    Set<AiDataClass>? Function(Set<AiDataClass>? open) scope, {
+    bool reportLater = false,
+  }) async {
     final account = accountId();
     final generation = ConsentProcessMemory.generation;
     // Yerel bölüm: yaz + (geri çekmede) bellek kapısını hemen kapat + hızlı
@@ -406,6 +413,10 @@ class ConsentService {
     });
     if (r is! _Local) return r as ConsentResult?;
     final local = r;
+    if (reportLater) {
+      if (account != null) unawaited(_sendDecisions(account));
+      return ConsentResult(ConsentOutcome.done, local.next);
+    }
 
     // Yavaş etki (R4: sunucuya iptal) ve sunucu eşlemesi kuyrukların DIŞINDA.
     if (!grant) {
@@ -611,6 +622,45 @@ class ConsentService {
   Future<bool> _sendDecisions(String account) async {
     final port = decisions;
     if (port == null) return true;
+    try {
+      return await _sendTo(port, account);
+    } catch (_) {
+      return false;
+    } finally {
+      _repeatWhileWaiting(account);
+    }
+  }
+
+  Timer? _again;
+  int _failed = 0;
+  bool _disposed = false;
+
+  /// Ends the repeats; the next service of the app takes over ([retryPending]).
+  void dispose() {
+    _disposed = true;
+    _again?.cancel();
+  }
+
+  /// A health consent the server does not have yet is sent again by itself,
+  /// after 15 s, then after pauses that double up to 16 minutes. What is sent
+  /// is the record as it stands then: a withdrawal made meanwhile goes along.
+  /// Signed out: it waits for the next sign-in ([retryPending]).
+  void _repeatWhileWaiting(String account) {
+    _again?.cancel();
+    _again = null;
+    if (_disposed) return;
+    if (accountId() != account ||
+        !HealthConsentReport.waits(account, store: store)) {
+      _failed = 0;
+      return;
+    }
+    _again = Timer(Duration(seconds: 15 << _failed), () {
+      if (accountId() == account) unawaited(_sendDecisions(account));
+    });
+    if (_failed < 6) _failed++;
+  }
+
+  Future<bool> _sendTo(ConsentDecisions port, String account) {
     return _server<bool>(() async {
       if (accountId() != account) return false;
       final generation = ConsentProcessMemory.generation;
@@ -618,14 +668,7 @@ class ConsentService {
         for (final e in _current().log)
           if (e.accountId == account &&
               (e.purpose == ConsentPurpose.aiHealth) == newer)
-            <String, Object>{
-              'purpose': e.purpose.wire,
-              'granted': e.granted,
-              'textVersion': e.textVersion,
-              'scopeVersion': e.scopeVersion,
-              'scope': [for (final c in e.aiScope) c.wire]..sort(),
-              'decidedAt': e.decidedAt.toUtc().toIso8601String(),
-            },
+            consentDecisionWire(e),
       ];
       final parts = [mine(newer: false), mine(newer: true)];
       final known = ConsentProcessMemory.sent(account)?.split('\n');

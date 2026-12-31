@@ -1,6 +1,7 @@
 // L2-173 — the question before the first health value: asked once, the answer
 // is written for the person who was asked, "Not now" keeps everything else
 // going and is said in words, the app's start binds it.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/health_consent_report.dart';
 import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -30,12 +32,39 @@ class _Remote implements ConsentRemote {
   Future<void> delete({required String account}) async => calls++;
 }
 
+/// The server's record of the decisions: answers, refuses, or stays silent
+/// until the 15 seconds of the real call are over.
+class _Record implements ConsentDecisions {
+  bool silent = false;
+  bool refuses = false;
+  int calls = 0;
+  final arrived = <Map<String, Object>>[];
+  @override
+  Future<void> record(
+    List<Map<String, Object>> decisions, {
+    required String account,
+  }) async {
+    calls++;
+    if (silent) {
+      await Future<void>.delayed(const Duration(seconds: 15));
+      throw TimeoutException('silent');
+    }
+    if (refuses) throw const ConsentRemoteFailure('refused');
+    arrived
+      ..clear()
+      ..addAll(decisions);
+  }
+}
+
 void main() {
   late InMemoryConsentStore store;
   late _Remote remote;
   late String? account;
+  late _Record record;
+  late WidgetRef root;
 
   setUp(() {
+    record = _Record();
     store = InMemoryConsentStore();
     remote = _Remote();
     account = null;
@@ -61,13 +90,13 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
-    late WidgetRef root;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           consentStoreProvider.overrideWithValue(store),
           consentAccountIdProvider.overrideWith((_) => account),
           consentRemoteProvider.overrideWithValue(remote),
+          consentDecisionsProvider.overrideWithValue(record),
           consentEffectsProvider.overrideWithValue(const NoConsentEffects()),
         ],
         child: Consumer(
@@ -200,6 +229,110 @@ void main() {
       ),
     );
     expect(HealthValueConsent.blocks('user-a'), isTrue);
+  });
+
+  group('with an account the value does not wait for the server', () {
+    const a = 'user-a';
+    bool waits() => HealthConsentReport.waits(a, store: store);
+
+    setUp(() {
+      account = a;
+      ScopeService.setCurrentUserId(a);
+    });
+
+    /// A guarded save, "Allow", and one second.
+    Future<List<String>> save(WidgetTester tester) async {
+      final saved = <String>[];
+      await pump(tester);
+      unawaited(
+        HealthValueConsent.guard(
+          () async => saved.add('value'),
+        ).then((_) {}, onError: (Object e) => saved.add('$e')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(allow);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      return saved;
+    }
+
+    testWidgets('a silent server: saved at once, reported when it answers', (
+      tester,
+    ) async {
+      record.silent = true;
+      expect(await save(tester), ['value']);
+      expect(store.read().log.single.granted, isTrue);
+      expect(waits(), isTrue, reason: 'nothing of health may leave yet');
+      record.silent = false;
+      await tester.pump(const Duration(seconds: 15)); // the call gives up
+      expect(waits(), isTrue);
+      await tester.pump(const Duration(seconds: 15)); // sent again by itself
+      await tester.pump();
+      expect(waits(), isFalse);
+      expect(record.arrived.single['granted'], isTrue);
+    });
+
+    testWidgets('a refusing server: saved at once, asked again with growing '
+        'pauses and no more once it took it', (tester) async {
+      record.refuses = true;
+      expect(await save(tester), ['value']);
+      expect((record.calls, waits()), (1, true));
+      await tester.pump(const Duration(seconds: 15));
+      expect(record.calls, 2);
+      await tester.pump(const Duration(seconds: 15));
+      expect(record.calls, 2, reason: 'the second pause is longer');
+      record.refuses = false;
+      await tester.pump(const Duration(seconds: 15));
+      await tester.pump();
+      expect((record.calls, waits()), (3, false));
+      await tester.pump(const Duration(hours: 1));
+      expect(record.calls, 3);
+    });
+
+    testWidgets('the app closed in between: the consent and the value stand, '
+        'the next start reports it', (tester) async {
+      record.silent = true;
+      expect(await save(tester), ['value']);
+      await tester.pumpWidget(const SizedBox());
+      ConsentService.debugResetQueues(); // the memory of the process is gone
+      await tester.pump(const Duration(seconds: 15));
+
+      record.silent = false;
+      await pump(tester);
+      expect(HealthValueConsent.blocks(a), isFalse, reason: 'not asked again');
+      expect(waits(), isTrue, reason: 'still closed until it is reported');
+      await root.read(consentServiceProvider).retryPending();
+      expect(waits(), isFalse);
+      expect(record.arrived.single['granted'], isTrue);
+    });
+
+    testWidgets('taken back in between: closed at once, and the server ends '
+        'with the withdrawal', (tester) async {
+      record.silent = true;
+      expect(await save(tester), ['value']);
+      record.silent = false;
+      final taken = root
+          .read(consentServiceProvider)
+          .withdraw(ConsentPurpose.health, source: 'test');
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(HealthValueConsent.blocks(a), isTrue);
+      expect(record.arrived, isEmpty, reason: 'the first call is still out');
+      await tester.pump(const Duration(seconds: 15));
+      await taken;
+      expect([for (final d in record.arrived) d['granted']], [true, false]);
+      await tester.pump(const Duration(hours: 1));
+      expect(HealthValueConsent.blocks(a), isTrue);
+      expect([for (final d in record.arrived) d['granted']], [true, false]);
+    });
+
+    testWidgets('a consent the device cannot keep still refuses and says so', (
+      tester,
+    ) async {
+      store.failWrites = true;
+      expect(await save(tester), ['HealthValueNotAllowed']);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(record.calls, 0);
+    });
   });
 
   testWidgets('the question fits a small phone with large letters in every '

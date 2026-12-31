@@ -73,9 +73,11 @@ class _ConsentGate implements HealthValueGate {
       if (context.mounted) _say(context, null);
       return false;
     }
+    // The value is saved as soon as the consent stands on the device; what
+    // sends health data waits for the server ([HealthConsentReport]).
     final r = await _read(
       consentServiceProvider,
-    ).grant(ConsentPurpose.health, source: 'health.value');
+    ).grant(ConsentPurpose.health, source: 'health.value', reportLater: true);
     if (allows(scope)) return true;
     if (context.mounted) _say(context, r.outcome);
     return false;

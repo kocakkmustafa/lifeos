@@ -111,6 +111,17 @@ class _Vault implements McpKeyVault {
   Future<void> delete(String tokenId) async => keys.remove(tokenId);
 }
 
+class _Record implements ConsentDecisions {
+  bool refuses = false;
+  @override
+  Future<void> record(
+    List<Map<String, Object>> decisions, {
+    required String account,
+  }) async {
+    if (refuses) throw const ConsentRemoteFailure('refused');
+  }
+}
+
 void main() {
   group('aiConsentAllows: yapay zekâ kapısının üretim kararı', () {
     test('kayıt boşken (varsayılan) HER görev kapalı', () {
@@ -121,6 +132,36 @@ void main() {
           reason: task.wire,
         );
       }
+    });
+
+    test('L2-173: a health consent the server does not have yet holds every '
+        'request that may hold health data, and only those', () async {
+      ConsentService.debugResetQueues();
+      addTearDown(ConsentService.debugResetQueues);
+      Future<bool> waits(Set<ConsentPurpose> granted, _Record record) async {
+        final container = ProviderContainer(
+          overrides: [
+            ...consentOverrides(granted: granted, accountId: 'user-a'),
+            consentDecisionsProvider.overrideWithValue(record),
+          ],
+        );
+        addTearDown(container.dispose);
+        final asked = Provider((ref) => aiHealthReportWaits(ref, 'user-a'));
+        final first = container.read(asked);
+        await container.read(consentServiceProvider).sendDecisions();
+        expect(container.refresh(asked), first && record.refuses);
+        ConsentService.debugResetQueues();
+        return first;
+      }
+
+      const ai = ConsentPurpose.aiTransfer, aiHealth = ConsentPurpose.aiHealth;
+      const health = ConsentPurpose.health;
+      expect(await waits({ai}, _Record()), isFalse);
+      expect(await waits({ai, health}, _Record()), isFalse, reason: 'no R6');
+      expect(await waits({ai, aiHealth}, _Record()), isFalse);
+      expect(await waits({ai, aiHealth, health}, _Record()), isTrue);
+      final refusing = _Record()..refuses = true;
+      expect(await waits({ai, aiHealth, health}, refusing), isTrue);
     });
 
     test('yalnız R1: ask açık, çıkarım görevleri kapalı', () {

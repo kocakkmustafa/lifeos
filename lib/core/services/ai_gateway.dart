@@ -154,6 +154,7 @@ class AiGatewayClient {
     required this.epoch,
     required this.isWiping,
     required this.consentAllows,
+    this.healthReportWaits = _never,
   });
   final bool enabled;
   final Uri endpoint;
@@ -171,6 +172,22 @@ class AiGatewayClient {
   /// ve rıza yönetimi ([putConsent] / [deleteConsent]) kullanıcı içeriği
   /// taşımadığı için bu kapıya takılmaz.
   final bool Function(AiTextTask task, String accountId) consentAllows;
+
+  /// L2-173: a health consent of this account has not reached the server yet
+  /// and the request may hold health data. No text leaves then; refused like
+  /// the server's own `consent_unavailable` (temporary, the text is kept).
+  final bool Function(String accountId) healthReportWaits;
+  static bool _never(String _) => false;
+
+  void _checkConsent(AiTextTask task, String accountId) {
+    if (!consentAllows(task, accountId)) {
+      throw const AiGatewayException('consent_off');
+    }
+    if (healthReportWaits(accountId)) {
+      throw const AiGatewayException('consent_unavailable');
+    }
+  }
+
   final Object _owner = Object();
   static const consentVersion = 'ai-text-v2';
 
@@ -292,9 +309,7 @@ class AiGatewayClient {
       throw const AiGatewayException('input_limit');
     }
     final owner = _current();
-    if (!consentAllows(task, owner.userId)) {
-      throw const AiGatewayException('consent_off');
-    }
+    _checkConsent(task, owner.userId);
     final revision = epoch();
     if (text.trim().isEmpty || utf8.encode(text).length > 16384) {
       throw const AiGatewayException('input_limit');
@@ -396,9 +411,7 @@ class AiGatewayClient {
     final owner = _current();
     // Geri çekme bir sonraki isteği durdurur: onay penceresi ile gönderme
     // arasında izin kapanmış olabilir. Zaten başlamış istek paylaşılır.
-    if (grant._result == null && !consentAllows(task, owner.userId)) {
-      throw const AiGatewayException('consent_off');
-    }
+    if (grant._result == null) _checkConsent(task, owner.userId);
     // Both double taps and a later reuse share the same terminal Future/id.
     // Timeout does not mint a new id or silently retry a potentially billed call.
     return grant._result ??= _execute(grant, owner);

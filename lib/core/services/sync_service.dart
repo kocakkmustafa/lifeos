@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/tracker_erasure_service.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/core/privacy/health_consent_report.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_pull_place.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
@@ -1446,7 +1447,10 @@ final class _SyncLifetime {
       ScopeService.currentUserId() == userId &&
       identical(client.auth.currentSession, session) &&
       BackupLifecycle.revision == revision &&
-      !BackupLifecycle.isWiping;
+      !BackupLifecycle.isWiping &&
+      // L2-173: nothing starts or goes on until the server has the health
+      // consent given here.
+      !HealthConsentReport.waits(userId);
 
   void checkCurrent() {
     if (!isCurrent) throw const BackupOperationCancelled();

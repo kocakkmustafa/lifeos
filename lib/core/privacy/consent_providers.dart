@@ -82,7 +82,7 @@ final consentEffectsProvider = Provider<ConsentEffects>(
 );
 
 final consentServiceProvider = Provider<ConsentService>((ref) {
-  return ConsentService(
+  final service = ConsentService(
     store: ref.watch(consentStoreProvider),
     remote: ref.watch(consentRemoteProvider),
     effects: ref.watch(consentEffectsProvider),
@@ -90,6 +90,8 @@ final consentServiceProvider = Provider<ConsentService>((ref) {
     accountId: () => ref.read(consentAccountIdProvider),
     onSnapshot: (s) => ref.read(consentSnapshotProvider.notifier).replace(s),
   );
+  ref.onDispose(service.dispose);
+  return service;
 });
 
 /// Bir yapay zekâ görevi açık mı, kapalıysa neden ve nasıl verilir.

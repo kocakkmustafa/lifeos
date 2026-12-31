@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/health_consent_report.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -20,6 +22,19 @@ bool aiConsentAllows(
   AiTextTask task,
   String accountId,
 ) => aiTaskAvailability(snapshot, task.wire, accountId: accountId).available;
+
+/// L2-173: whether an AI request of [accountId] has to wait. Only where the AI
+/// may get health data at all (R6), and only until the server has the health
+/// consent given here; asking sends the record again at once.
+bool aiHealthReportWaits(Ref ref, String accountId) {
+  final store = ref.read(consentStoreProvider);
+  if (!store.read().isGranted(ConsentPurpose.aiHealth, accountId: accountId) ||
+      !HealthConsentReport.waits(accountId, store: store)) {
+    return false;
+  }
+  unawaited(ref.read(consentServiceProvider).sendDecisions());
+  return true;
+}
 
 final aiGatewayClientProvider = Provider<AiGatewayClient>((ref) {
   final client = StartGatedHttpClient.failing();
@@ -65,6 +80,7 @@ final aiGatewayClientProvider = Provider<AiGatewayClient>((ref) {
     // Yerel rıza kapısı (LIFE-155): her çağrıda güncel kayıt okunur.
     consentAllows: (task, accountId) =>
         aiConsentAllows(ref.read(consentSnapshotProvider), task, accountId),
+    healthReportWaits: (accountId) => aiHealthReportWaits(ref, accountId),
   );
 });
 
