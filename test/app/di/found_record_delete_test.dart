@@ -75,6 +75,8 @@ import 'package:lifeos/core/storage/owned_archive_stores.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/data/repositories/write/program_writes.dart';
 import 'package:lifeos/data/repositories/write/task_story_writes.dart'
     show kTaskKind;
@@ -83,7 +85,10 @@ import 'package:lifeos/data/sources/old_boxes_search_source.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart';
 import 'package:lifeos/data/sources/old_tables_search_source.dart';
 import 'package:lifeos/data/sources/personal_words_search_source.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
+import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/features/brain/data/brain_search_source.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
@@ -92,6 +97,18 @@ import 'package:lifeos/features/search/records/search_hit_place.dart';
 import 'story_binding_harness.dart';
 
 const _all = SearchSensitive.all;
+
+/// The brain has nothing to copy (the handover must name it).
+class _EmptyBrain implements LegacyCopySource {
+  const _EmptyBrain(this.name);
+  @override
+  String get store => 'brain';
+  @override
+  final String name;
+  @override
+  Future<LegacyCopyPage> read({String? after, required int limit}) async =>
+      const LegacyCopyPage([], null, done: true);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -399,6 +416,51 @@ void main() {
           title: 'Haftada iki roman',
         );
         await findAndDelete('roman', 'plan:');
+      });
+
+      test('budgets and saving goals of an owner handed over to the record '
+          'store: found once, deleted by the same way', () async {
+        final finance = container.read(financePlanningRepoProvider);
+        await finance.upsertBudget(category: 'kırtasiye', monthlyLimit: 300);
+        final kept = await finance.upsertGoal(
+          name: 'Karavan',
+          targetAmount: 90000,
+        );
+        await h.db.customStatement(
+          "UPDATE finance_goals SET id = 'finance_goal:story:1' WHERE id = ?",
+          [kept],
+        );
+        final o = await LegacyHandover(h.db, enabled: true)
+            .switchFamily(owner(), SingleStoreFamily.moneyPlans, [
+              for (final t in h.db.allTables)
+                if (legacyDriftEntry(t.actualTableName) case final e?
+                    when e.outcome != LegacyOutcome.exempt)
+                  DriftTableCopySource(h.db, t.actualTableName, e),
+              const _EmptyBrain('cells'),
+              const _EmptyBrain('edges'),
+            ]);
+        expect(o.step, LegacyHandoverStep.switched, reason: o.reason);
+        await finance.upsertGoal(name: 'Teleskop', targetAmount: 5);
+        for (final word in ['kırtasiye', 'karavan', 'teleskop']) {
+          final found = await search(word);
+          expect(found, hasLength(1), reason: word);
+          expect(found.single, isNot(contains(':')), reason: 'a record');
+          final hit = await open(found.single);
+          expect(await deletes().offered(hit), isTrue, reason: word);
+          expect(
+            await deletes().delete(hit, owner: owner()),
+            FoundDeleteResult.deleted,
+            reason: word,
+          );
+          expect(await search(word), isEmpty, reason: word);
+        }
+        expect(await finance.getGoals(), isEmpty);
+        expect(await finance.getBudgets(), isEmpty);
+        // The old rows were not written: they stand as at the handover.
+        expect(
+          (await h.db.select(h.db.financeGoals).get()).single.deletedAt,
+          isNull,
+        );
       });
 
       test('the rows of the app\'s tables', () async {

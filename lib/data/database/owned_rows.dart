@@ -32,15 +32,18 @@ abstract final class OwnedRows {
     'weekly_summaries': 'week_start_date',
     'monthly_summaries': 'month',
     'records': 'source_ref',
+    'record_outbox': null,
     'legacy_holds': 'source_ref',
     'legacy_copy_runs': null,
   };
 
-  /// Roots of schema 27 where `''` means unclaimed, not "bare": such a row
+  /// Roots of schema 27 (the outbox a root of its own since 30: a record id
+  /// is unique per owner only) where `''` means unclaimed, not "bare": such a row
   /// is never adopted by the first account, never shown to an account, never
   /// part of an account's export or deletion. Writers name the owner.
   static const unclaimedStays = <String>{
     'records',
+    'record_outbox',
     'legacy_holds',
     'legacy_copy_runs',
   };
@@ -53,7 +56,6 @@ abstract final class OwnedRows {
     'goal_progress_logs': (key: 'goal_id', parent: 'long_term_goals'),
     'asset_maintenance_records': (key: 'asset_id', parent: 'physical_assets'),
     'asset_reminders': (key: 'asset_id', parent: 'physical_assets'),
-    'record_outbox': (key: 'record_id', parent: 'records'),
   };
 
   /// Tables without an owner column: no screen writes them. What is there

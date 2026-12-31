@@ -6,7 +6,10 @@ import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:meta/meta.dart';
 
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
@@ -344,6 +347,26 @@ class FullExportService {
           final brainFiltered =
               e.key == 'brain_database' && _brainTables.contains(name);
           final ids = brainFiltered ? await brainCellIds?.call(e.value) : null;
+          final moved = await _movedRows(e.value, t, ownerRef);
+          if (moved != null) {
+            // L2-229: the rows as their screens show them now; the old table
+            // is not written any more.
+            final codec = ExportValueCodec();
+            add(
+              'db/$name.json',
+              jsonEncode([for (final r in moved) codec.encode(r)]),
+            );
+            files.add({
+              'path': 'db/$name.json',
+              'type': 'drift_table',
+              'source': e.key,
+              'rows': moved.length,
+              'unserializable_values': codec.unserializable,
+              'redacted_keys': codec.redacted,
+              'read_from': 'records',
+            });
+            continue;
+          }
           final dump = await dumpTable(
             e.value,
             name,
@@ -437,6 +460,22 @@ class FullExportService {
     add('README.txt', errors.isEmpty ? body : '$incompleteNote$body');
 
     return Uint8List.fromList(ZipEncoder().encode(archive));
+  }
+
+  /// The rows of [table] of an owner whose screens read them from the record
+  /// store, or null: the table itself is what the screens show.
+  static Future<List<Map<String, Object?>>?> _movedRows(
+    GeneratedDatabase db,
+    TableInfo<Table, Object?> table,
+    String? ownerRef,
+  ) async {
+    if (db is! AppDatabase ||
+        ownerRef == null ||
+        SingleStoreFamily.ofTable(table.actualTableName) == null) {
+      return null;
+    }
+    final records = SingleStoreRows(db, table);
+    return await records.holds(ownerRef) ? records.rawRows(ownerRef) : null;
   }
 
   /// Tek Drift tablosunu sayfalı döker; sır adlı sütunlar süzülür
