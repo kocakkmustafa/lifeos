@@ -906,6 +906,44 @@ void main() {
         expect(left(), hasLength(2));
       });
 
+      test('two stock items with exactly the same name: both are found and '
+          'the delete takes the chosen one', () async {
+        final box = Hive.box<Map>('health_inventory');
+        await HiveService.addSupplement({
+          'name': 'Demir',
+          'currentServings': 10,
+        });
+        for (final (id, servings) in [('i-2', 11), ('i-3', 11)]) {
+          await box.put('${scope()}::$id', {
+            'name': 'Demir',
+            'currentServings': servings,
+          });
+        }
+        await box.put('another::i-2', {'name': 'Demir', 'currentServings': 9});
+        final found = await search('demir');
+        expect(found.toSet(), hasLength(3));
+        expect(found, contains('stock:Demir'));
+        final chosen = found.singleWhere((ref) => ref.endsWith('i-3'));
+        final hit = await open(chosen);
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        expect(await search('demir'), found.toSet()..remove(chosen));
+        // Asked once more: the others, one of them the same in every value,
+        // are not taken for it.
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.gone,
+        );
+        // The one kept under its name goes alone too.
+        expect(
+          await deletes().delete(await open('stock:Demir'), owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        expect(box.keys, unorderedEquals(['${scope()}::i-2', 'another::i-2']));
+      });
+
       test('one number of a day\'s row; the others of the day '
           'stay', () async {
         final own = OwnerAtWrite.now();

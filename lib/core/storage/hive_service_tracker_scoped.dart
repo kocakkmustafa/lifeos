@@ -125,12 +125,22 @@ Future<int> removeDayLogInScope(
   bool Function(Map<dynamic, dynamic> entry) isIt,
 ) => _removeScoped(HiveService._dailyLogEntriesBox, scope, isIt, first: true);
 
-/// L2-093 — takes the items of [scope]'s medicine stock that [isIt] knows;
-/// answers how many went.
-Future<int> removeSupplementsInScope(
+/// L2-093 — takes the item kept under [id] in [scope]'s medicine stock
+/// ([readSupplementInventoryInScope]) when [isIt] still knows it; answers how
+/// many went.
+Future<int> removeSupplementInScope(
   String scope,
+  String id,
   bool Function(Map<dynamic, dynamic> item) isIt,
-) => _removeScoped(HiveService._healthInventoryBox, scope, isIt);
+) async {
+  final box = HiveService._healthInventoryBox;
+  final key = HiveService._scopedKey(scope, id);
+  final item = box.get(key);
+  if (item == null || !isIt(item)) return 0;
+  await box.delete(key);
+  HiveService._notifyDataChanged();
+  return 1;
+}
 
 Future<int> _removeScoped(
   Box<Map> box,
@@ -193,22 +203,19 @@ Future<void> putStreakCurrentInScope(String scope, String status) async {
 }
 
 /// L2-093 r7 — the medicine stock of [scope], read only (the record
-/// search); the bare items of an earlier version (no owner in the key) only
-/// when [bare] (the caller decides by the unclaimed-values rule). Empty while
-/// the box is not open.
-List<Map<String, dynamic>> readSupplementInventoryInScope(
-  String scope, {
-  bool bare = false,
-}) {
-  if (!Hive.isBoxOpen(HiveService._healthInventoryBoxName)) return const [];
+/// search), each item by the id it is kept under (its key without the scope;
+/// for an item added on the stock screen its name). A bare item of an earlier
+/// version (no owner in the key) is not read. Empty while the box is not open.
+Map<String, Map<String, dynamic>> readSupplementInventoryInScope(String scope) {
+  if (!Hive.isBoxOpen(HiveService._healthInventoryBoxName)) return const {};
   final box = HiveService._healthInventoryBox;
-  return [
-    ...HiveService._scopedValues(box, scope),
-    if (bare)
-      for (final k in box.keys)
-        if (!k.toString().contains('::'))
-          if (box.get(k) case final Map v) Map<String, dynamic>.from(v),
-  ];
+  final prefix = HiveService._scopedKey(scope, '');
+  return {
+    for (final key in box.keys)
+      if ('$key'.startsWith(prefix))
+        if (box.get(key) case final Map item)
+          '$key'.substring(prefix.length): Map<String, dynamic>.from(item),
+  };
 }
 
 /// L2-093 r7 — the main box for a read-only reader (the record search reads

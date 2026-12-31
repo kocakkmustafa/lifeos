@@ -1,17 +1,149 @@
 // L2-105: the parts of a whole question: letters in one form, days and
 // months of a language, what is asked for, forms of a word. The measured
 // comparison over every language is source_finding_test.dart.
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/search/record_search.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/core/search/search_money.dart';
+import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/search/search_words.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/sources/old_boxes_search_source.dart';
+import 'package:lifeos/data/sources/personal_words_search_source.dart';
 
 final _now = DateTime(2026, 12, 26, 12);
+
+const _owner = 'acct:a';
+
+/// What each subject of
+/// everyday_questions.json is answered by.
+const Map<String, Set<String>> _answers = {
+  'water': {'water', 'water_old'},
+  'sleep': {'sleep', 'sleep_old'},
+  'spending': {'lunch', 'lunch_old', 'groceries'},
+  'training': {'workout', 'workout_old', 'box:workouts:w-1', 'health:run'},
+  'weight': {'weight', 'weight_old'},
+};
+
+/// What the search the screens use brings for [question].
+Future<Set<String>> _ask(SearchIndex index, String question, String tag) async {
+  final hits = await searchRecords(
+    index,
+    raw: question,
+    now: _now,
+    owner: _owner,
+    enabledMask: SearchSensitive.all,
+    language: tag,
+  );
+  return {for (final hit in hits) hit.ref};
+}
+
+/// The records of [_owner]: those of [_answers] and others beside them.
+class _Records implements SearchRecordSource {
+  const _Records([this.more = const []]);
+
+  final List<RecordRow> more;
+
+  @override
+  Future<String> stampOf(String owner) async => 'same';
+
+  @override
+  Future<List<RecordRow>> recordsOf(String owner) async => [
+    for (final (id, day, metric, unit, value) in const [
+      ('water', '2026-12-26', 'water_ml', 'ml', 300),
+      ('water_old', '2026-12-25', 'water_ml', 'ml', 900),
+      ('sleep', '2026-12-26', 'sleep_hours', 'h', 7),
+      ('sleep_old', '2026-12-25', 'sleep_hours', 'h', 6),
+      ('weight', '2026-12-26', 'weight', 'kg', 78),
+      ('weight_old', '2026-11-20', 'weight', 'kg', 80),
+      ('workout', '2026-12-26', 'workout_minutes', 'min', 45),
+      ('health:run', '2026-12-25', 'cardio_minutes', 'min', 30),
+      ('steps', '2026-12-26', 'steps', 'steps', 9200),
+      ('mood', '2026-12-26', 'mood', 'score', 4),
+    ])
+      _row(id, 'measurement', day, {
+        'metric': metric,
+        'unit': unit,
+        'value': value,
+      }),
+    _row('box:workouts:w-1', 'measurement', '2026-12-24', {
+      'title': 'Push day',
+      'durationMinutes': 50,
+    }),
+    _row('lunch', 'movement', '2026-12-26', {
+      'amountMinor': 700,
+      'currency': 'USD',
+      'direction': 'out',
+      'category': 'Lunch',
+    }),
+    _row('lunch_old', 'movement', '2026-12-25', {
+      'amountMinor': 900,
+      'currency': 'USD',
+      'direction': 'out',
+      'category': 'Lunch',
+    }),
+    _row('groceries', 'movement', '2026-12-22', {
+      'amount': 40,
+      'txType': 'expense',
+      'category': 'Groceries',
+    }),
+    _row('salary', 'movement', '2026-12-26', {
+      'amountMinor': 90000,
+      'currency': 'USD',
+      'direction': 'in',
+      'category': 'Salary',
+    }),
+    _row('dentist', 'event', '2026-12-26', {
+      'title': 'Dentist',
+      'note': 'Check-up',
+    }),
+    _row('plan', 'intent', '2026-12-26', {'title': 'Trip to the lake'}),
+    ...more,
+  ];
+
+  /// Money that went out for [name].
+  static RecordRow bought(String id, String name) =>
+      _row('paid:$id', 'movement', '2026-12-23', {
+        'amountMinor': 1500,
+        'currency': 'USD',
+        'direction': 'out',
+        'category': name,
+      });
+
+  /// What was drunk, eaten, taken or trained under the same [name].
+  static RecordRow used(String id, String name) =>
+      _row(id, 'measurement', '2026-12-26', {'title': name, 'value': 1});
+
+  static RecordRow _row(
+    String id,
+    String kind,
+    String day,
+    Map<String, Object?> payload,
+  ) => RecordRow(
+    id: id,
+    ownerRef: _owner,
+    sourceRef: 'new/$id',
+    kind: kind,
+    kindVersion: 2,
+    occurredAt: 0,
+    recordedAt: 0,
+    localDay: day,
+    utcOffsetMinutes: 0,
+    source: 'test',
+    revision: 1,
+    deleted: false,
+    payload: jsonEncode(payload),
+  );
+}
 
 SearchLanguage _of(String tag) => SearchLanguage.of(tag)!;
 
@@ -158,7 +290,8 @@ void main() {
   });
 
   test('what is said of water and of sleep names what was measured, in '
-      'every language of the app; other words name nothing', () {
+      'every language of the app, and the search finds it; other words name '
+      'nothing', () async {
     const asked = {
       'tr': ('ne kadar su içtim', 'dün kaç saat uyudum'),
       'en': ('how much water did I drink', 'how long have I slept'),
@@ -185,11 +318,349 @@ void main() {
       final (water, sleep) = asked[locale.languageCode]!;
       expect(measures(water), {'water', 'water_ml'}, reason: tag);
       expect(measures(sleep), {'sleep', 'sleep_hours'}, reason: tag);
-      for (final w in {...language.water, ...language.sleep}) {
+      final index = SearchIndex(
+        const _Records(),
+        labels: searchLabelsOf(() => tag),
+      );
+      expect(_answers['water'], containsAll(await _ask(index, water, tag)));
+      expect(await _ask(index, water, tag), isNotEmpty, reason: '$tag $water');
+      expect(_answers['sleep'], containsAll(await _ask(index, sleep, tag)));
+      expect(await _ask(index, sleep, tag), isNotEmpty, reason: '$tag $sleep');
+      index.dispose();
+      for (final w in {
+        ...language.water,
+        ...language.sleep,
+        ...language.weight,
+        ...language.training,
+      }) {
         expect(language.quiet, isNot(contains(w)), reason: '$tag $w');
       }
     }
     expect(_of('en').measuresOf('dentist'), isEmpty);
     expect(_of('en').measuresOf('drinks'), isEmpty);
+  });
+
+  test('the older training lists are named as their reader names them', () {
+    expect(kOldTrainingRefPrefixes, [
+      for (final part in ['workouts', 'cardio']) '$kOldBoxRefPrefix$part:',
+    ]);
+    expect(kOldBoxParts, containsAll(['workouts', 'cardio']));
+  });
+
+  group('everyday questions through the real search', () {
+    final asked =
+        jsonDecode(
+              File(
+                'test/core/search/everyday_questions.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, Object?>;
+
+    test('every language of the app is asked about every subject', () {
+      expect(asked.keys.toSet()..remove('about'), {
+        for (final l in AppLocale.supported) l.languageCode,
+      });
+      for (final MapEntry(:key, :value) in asked.entries) {
+        if (value is! Map<String, Object?>) continue;
+        expect(value.keys.toSet(), {
+          ..._answers.keys,
+          'none',
+          'paid',
+          'amount',
+          'price or amount',
+          'given',
+          'bought',
+        }, reason: key);
+        for (final MapEntry(key: subject, value: list) in value.entries) {
+          if (list is! List) continue;
+          expect(
+            list.toSet(),
+            hasLength(greaterThanOrEqualTo(5)),
+            reason: '$key $subject',
+          );
+        }
+      }
+    });
+
+    for (final locale in AppLocale.supported) {
+      final tag = locale.toLanguageTag();
+      test('each finds its records and no other: $tag', () async {
+        final index = SearchIndex(
+          const _Records(),
+          labels: searchLabelsOf(() => tag),
+        );
+        addTearDown(index.dispose);
+        final own = asked[locale.languageCode]! as Map<String, Object?>;
+        final missed = <String>[];
+        var count = 0;
+        for (final MapEntry(key: subject, value: list) in own.entries) {
+          if (list is! List) continue;
+          final want = _answers[subject] ?? const <String>{};
+          for (final question in list.cast<String>()) {
+            count++;
+            final refs = await _ask(index, question, tag);
+            // A question about a day or a month brings the records of it:
+            // some of what was asked for, and nothing else.
+            final right = want.isEmpty
+                ? refs.isEmpty
+                : refs.isNotEmpty && want.containsAll(refs);
+            if (!right) missed.add('$subject: $question -> $refs');
+          }
+        }
+        // The count per language is the output of this test.
+        // ignore: avoid_print
+        print('$tag: ${count - missed.length} of $count');
+        expect(missed, isEmpty);
+      });
+
+      test('a question about money brings what was paid, never what was '
+          'trained, drunk or taken: $tag', () async {
+        final own = asked[locale.languageCode]! as Map<String, Object?>;
+        final things = {
+          for (final MapEntry(:key, :value)
+              in (own['paid']! as Map<String, Object?>).entries)
+            key: (value! as List).cast<String>(),
+        };
+        final hours = things.remove('time')!;
+        expect(things.keys, [
+          'gym',
+          'water',
+          'coffee',
+          'medicine',
+          'shoes',
+          'food',
+        ]);
+        final labels = searchLabelsOf(() => tag);
+        final used = [
+          for (final MapEntry(:key, :value) in things.entries)
+            _Records.used('used:$key', value.first),
+        ];
+        final paid = SearchIndex(
+          _Records([
+            ...used,
+            for (final MapEntry(:key, :value) in things.entries)
+              _Records.bought(key, value.first),
+          ]),
+          labels: labels,
+        );
+        // The same without any of the payments.
+        final unpaid = SearchIndex(_Records(used), labels: labels);
+        addTearDown(paid.dispose);
+        addTearDown(unpaid.dispose);
+        final wrong = <String>[];
+        for (final MapEntry(:key, :value) in things.entries) {
+          for (final question in value.skip(1)) {
+            final refs = await _ask(paid, question, tag);
+            if (refs.length != 1 || refs.single != 'paid:$key') {
+              wrong.add('$key: $question -> $refs');
+            }
+            final none = await _ask(unpaid, question, tag);
+            if (none.isNotEmpty) wrong.add('$key, unpaid: $question -> $none');
+          }
+        }
+        // Not for a sum: the payment first, then the thing; no training that
+        // is not called so.
+        for (final MapEntry(:key, :value)
+            in (own['bought']! as Map<String, Object?>).entries) {
+          final [name, ...questions] = (value! as List).cast<String>();
+          expect(name, things[key]!.first);
+          for (final question in questions) {
+            final own = {'used:$key', ...?_answers[key]};
+            final refs = await _ask(paid, question, tag);
+            if (refs.firstOrNull != 'paid:$key' ||
+                !own.containsAll(refs.skip(1)) ||
+                !refs.contains('used:$key')) {
+              wrong.add('$key bought: $question -> $refs');
+            }
+            final none = await _ask(unpaid, question, tag);
+            if (none.isEmpty || !own.containsAll(none)) {
+              wrong.add('$key bought, unpaid: $question -> $none');
+            }
+          }
+        }
+        // Hours are spent too: they ask for the trainings.
+        final trained = SearchIndex(const _Records(), labels: labels);
+        addTearDown(trained.dispose);
+        for (final question in hours) {
+          final refs = await _ask(trained, question, tag);
+          if (refs.isEmpty || !_answers['training']!.containsAll(refs)) {
+            wrong.add('time: $question -> $refs');
+          }
+        }
+        // A word that can mean an amount decides nothing: the measurement
+        // comes, and before any payment for a thing of its name.
+        for (final MapEntry(:key, :value)
+            in (own['amount']! as Map<String, Object?>).entries) {
+          for (final question in (value! as List).cast<String>()) {
+            final refs = await _ask(paid, question, tag);
+            final first = {...used.map((r) => r.id), ..._answers[key]!};
+            if (refs.isEmpty ||
+                refs.intersection(_answers[key]!).isEmpty ||
+                !first.contains(refs.first)) {
+              wrong.add('amount of $key: $question -> $refs');
+            }
+          }
+        }
+        for (final MapEntry(:key, :value)
+            in (own['price or amount']! as Map<String, Object?>).entries) {
+          for (final question in (value! as List).cast<String>()) {
+            final refs = await _ask(paid, question, tag);
+            if (!refs.contains('paid:$key')) {
+              wrong.add('price or amount of $key: $question -> $refs');
+            }
+          }
+        }
+        expect(wrong, isEmpty);
+      });
+
+      test('what was given, used or handed in is found, also where the verb '
+          'can mean money: $tag', () async {
+        final own = asked[locale.languageCode]! as Map<String, Object?>;
+        final things = {
+          for (final MapEntry(:key, :value)
+              in (own['given']! as Map<String, Object?>).entries)
+            key: (value! as List).cast<String>(),
+        };
+        final labels = searchLabelsOf(() => tag);
+        final wrong = <String>[];
+        for (final MapEntry(:key, :value) in things.entries) {
+          final used = _Records.used('used:$key', value.first);
+          final bought = _Records.bought(key, value.first);
+          for (final (records, want) in [
+            ([used], ['used:$key']),
+            ([used, bought], ['used:$key', 'paid:$key']),
+          ]) {
+            final index = SearchIndex(_Records(records), labels: labels);
+            for (final question in value.skip(1)) {
+              final refs = await _ask(index, question, tag);
+              // The day of a question can leave out the payment.
+              if (refs.firstOrNull != want.first ||
+                  !want.toSet().containsAll(refs)) {
+                wrong.add('$key: $question -> $refs');
+              }
+            }
+            index.dispose();
+          }
+        }
+        expect(wrong, isEmpty);
+      });
+    }
+
+    test('an item of the medicine stock answers after the payments, and not '
+        'where a sum is asked; '
+        'other words for money and hours', () async {
+      expect(kBoughtRefPrefix, kStockRefPrefix);
+      final item = _Records.used('stock:Magnesium', 'Magnesium');
+      final labels = searchLabelsOf(() => 'en');
+      const when = 'when did I buy magnesium';
+      const howMuch = 'how much did I pay for magnesium';
+      final bought = _Records.bought('magnesium', 'Magnesium');
+      for (final (records, question, want) in [
+        ([item], when, ['stock:Magnesium']),
+        ([item, bought], when, ['paid:magnesium', 'stock:Magnesium']),
+        ([item], howMuch, ['stock:Magnesium']),
+        ([item, bought], howMuch, ['paid:magnesium']),
+      ]) {
+        final index = SearchIndex(_Records(records), labels: labels);
+        expect((await _ask(index, question, 'en')).toList(), want);
+        index.dispose();
+      }
+      // "şu" (that) is no water where it is typed with its own letters.
+      final that = SearchIndex(
+        _Records([_Records.bought('ilac', 'İlaç')]),
+        labels: searchLabelsOf(() => 'tr'),
+      );
+      expect(await _ask(that, 'şu ilaca ne kadar ödedim', 'tr'), {'paid:ilac'});
+      expect(await _ask(that, 'su ne kadar içtim', 'tr'), _answers['water']);
+      that.dispose();
+      for (final (tag, text, money) in [
+        ('en', 'how long did I spend at the gym', false),
+        ('en', 'how much did I pay for an hour at the gym', true),
+        ('tr', 'kaç kilo verdim', false),
+        ('tr', 'sporda kaç kalori harcadım', false),
+        ('tr', 'haftada kaç gün spora giderim', false),
+        ('fr', "combien de calories j'ai dépensées au sport", false),
+        ('id', 'berapa gelas air yang saya habiskan', false),
+        ('zh', '我花了多少时间睡觉', false),
+        ('en', 'how much water did I drink', false),
+        ('en', 'time spent at the gym', false),
+        ('en', 'how much is the weight I lost', false),
+      ]) {
+        expect(
+          moneyAsked(text, _of(tag)) == MoneyAsked.yes,
+          money,
+          reason: '$tag $text',
+        );
+      }
+    });
+
+    test('with a verb of spending: whether a sum is asked, and what says that '
+        'the money went to it', () {
+      const spent = MoneyAsked.spent, howMuch = MoneyAsked.howMuchSpent;
+      const paid = MoneyAsked.paid;
+      for (final (tag, text, money, on) in [
+        ('en', 'how much did I spend on coffee', howMuch, ['coffee']),
+        ('en', 'how much did I pay for coffee', MoneyAsked.yes, ['coffee']),
+        ('en', 'when did I pay for coffee', paid, ['coffee']),
+        ('en', 'how much coffee did I pay for', paid, <String>[]),
+        ('en', 'how much coffee did I buy', paid, <String>[]),
+        ('en', 'how many dollars for coffee', MoneyAsked.yes, ['coffee']),
+        ('en', 'how many times did I pay for coffee', paid, ['coffee']),
+        ('es', 'cuántas veces pagué el café', paid, <String>[]),
+        ('de', 'wie viel Kaffee habe ich gekauft', paid, <String>[]),
+        ('tr', 'ne kadar çay satın aldım', paid, <String>[]),
+        ('tr', 'kahveyi kaça satın aldım', MoneyAsked.yes, <String>[]),
+        ('ko', '커피를 얼마에 샀어', MoneyAsked.yes, ['얼마에']),
+        ('zh', '买了多少咖啡', paid, <String>[]),
+        ('en', 'how much did I spend a week on coffee', howMuch, ['coffee']),
+        ('en', 'when was my last expense for coffee', paid, ['coffee']),
+        ('en', 'my expenses for coffee', MoneyAsked.yes, ['coffee']),
+        ('ja', 'コーヒーの出費はいつも', MoneyAsked.yes, <String>[]),
+        ('en', 'when did I last spend on coffee', spent, ['coffee']),
+        ('de', 'was habe ich für Kaffee ausgegeben', howMuch, ['kaffee']),
+        ('es', 'cuánta medicina gasté en casa', howMuch, ['casa']),
+        ('es', 'gasté la medicina', spent, <String>[]),
+        ('it', "quanto ho speso all'ospedale", howMuch, ['ospedale']),
+        ('pl', 'ile razy wydałem na leki', spent, ['leki']),
+        ('pl', 'gdzie wydałem leki', spent, <String>[]),
+        ('id', 'berapa kali obat habis', spent, <String>[]),
+        ('ar', 'كم صرفت على الدواء', howMuch, ['الدواء']),
+        ('ar', 'كم مرة صرفت الدواء', spent, <String>[]),
+        ('hi', 'दवा पर कितना खर्च किया', howMuch, ['दवा']),
+        ('hi', 'अस्पताल में दवा कितनी खर्च की', howMuch, ['अस्पताल']),
+        ('tr', 'su için ne kadar harcadım', howMuch, ['su']),
+        ('tr', 'kahveye ne kadar harcadım', howMuch, ['kahveye']),
+        ('tr', 'ilacı ne zaman verdim', spent, <String>[]),
+        ('ko', '소변 검사 병원에 얼마 냈어', howMuch, ['병원에']),
+        ('ko', '인슐린 얼마나 자주 썼어', spent, <String>[]),
+        ('ja', '目薬を目にいくら使った', howMuch, ['目']),
+        ('ja', 'コーヒーに使った', spent, ['コーヒー']),
+        ('zh', '咖啡花了多少', howMuch, ['咖啡']),
+        ('zh', '今天花了多少水', howMuch, <String>[]),
+        ('zh', '眼睛花了', spent, <String>[]),
+      ]) {
+        final asked = takeDays(SearchWords(text: text), _of(tag), now: _now);
+        expect(moneyAsked(asked.text, _of(tag)), money, reason: '$tag $text');
+        expect(
+          [
+            for (final (:word, ending: _) in spentOn(asked.text, _of(tag)))
+              word,
+          ],
+          [for (final word in on) plainLetters(word)],
+          reason: '$tag $text',
+        );
+      }
+      // The value of the blood sugar is no price, "I receive" no receipt.
+      expect(moneyAsked('혈당 값이 얼마였어', _of('ko')), MoneyAsked.maybe);
+      expect(moneyAsked('커피 값 언제 냈어', _of('ko')), paid);
+      expect(
+        moneyAsked('cuándo recibo la medicina', _of('es')),
+        MoneyAsked.maybe,
+      );
+      expect(moneyAsked('recibo del gimnasio', _of('es')), paid);
+      // "Kahveye giderim": my expense where a sum is asked, else "I go".
+      expect(moneyAsked('kahveye aylık giderim', _of('tr')), MoneyAsked.yes);
+      expect(moneyAsked('spora giderim', _of('tr')), spent);
+    });
   });
 }
