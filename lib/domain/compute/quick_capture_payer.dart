@@ -106,8 +106,9 @@ MoneyMeaning? _payerMeaning(String f, String raw) {
   for (final act in _payerActs.allMatches(f)) {
     final named = _payer.allMatches(f.substring(0, act.start)).lastOrNull;
     if (named == null) continue;
+    final clauses = f.substring(0, named.start).split(_clauseEnd);
     var one = _whoActs(
-      f.substring(0, named.start).split(RegExp('[.,;:!]')).last,
+      clauses.last,
       f.substring(named.end, act.start),
       raw.length == f.length ? raw.substring(named.end, act.start) : '',
       several: named[0]!.endsWith('s'),
@@ -121,6 +122,12 @@ MoneyMeaning? _payerMeaning(String f, String raw) {
         rest != null &&
         (_joins.hasMatch(rest) || _namesThing(rest)) &&
         !_amountAt.hasMatch(f.substring(named.end, act.start))) {
+      one = MoneyMeaning.ask;
+    }
+    if (one == MoneyMeaning.out &&
+        !_selfActs.hasMatch(f.substring(0, act.start)) &&
+        (!_onlyTimes(clauses.take(clauses.length - 1)) ||
+            _otherActs.hasMatch(f.substring(act.end)))) {
       one = MoneyMeaning.ask;
     }
     if (one == MoneyMeaning.ask ||
@@ -172,7 +179,7 @@ const _notNamed =
 const _when =
     '(?:(?:$_anyDet |other |last |next |every |one |early |late |same )+$_spell(?! ago)|'
     '(?:$_with )?(?:(?:this|last|next|early|late|mid) )*(?:$_months)(?: \\d+(?:st|nd|rd|th)?)(?!\\p{L})|'
-    '(?:in|on|by|since|this|last|early|late) (?:(?:this|last|next|early|late|mid) )*(?:$_months)|'
+    '(?:in|on|by|since|this|last) (?:(?:this|last|next|early|late|mid) )*(?:$_months)|'
     '(?:(?:an?|one|two|three|few|couple|of|\\d+) )+$_spell ago|the day before(?: yesterday)?|right now)';
 const _plain = '(?:new|old|own|other|same|local|big|small|nice)';
 // "before lunch", "at the local bank", "with the company card".
@@ -191,6 +198,10 @@ final _takesPerson = RegExp(
   r'(?:meeting|training|call|visit|walk|mail|email|post|phone|text|shower|transfer|check|\p{L}+(?<!morn|even)ing)$',
   unicode: true,
 );
+
+/// Nobody is named in the [clauses] in front of the one that pays.
+bool _onlyTimes(Iterable<String> clauses) =>
+    clauses.map(_plainWords).every((c) => c.isEmpty || _iLeftOut(c));
 
 RegExp _whole(String words) => RegExp('^(?:$words)\$', unicode: true);
 const _asideWords = '$_when|$_aside|$_known|$_oneThing';
@@ -458,10 +469,8 @@ MoneyMeaning? _paidMeaning(String f) {
   if (by != null) {
     return _payer.hasMatch(by[0]!) ? MoneyMeaning.income : MoneyMeaning.ask;
   }
-  final subject = f
-      .substring(0, m.start)
-      .split(RegExp('[.,;:!]'))
-      .last
+  final clauses = f.substring(0, m.start).split(_clauseEnd);
+  final subject = clauses.last
       .replaceFirst(_whenBefore, '')
       .replaceFirst(
         RegExp(
@@ -485,6 +494,8 @@ MoneyMeaning? _paidMeaning(String f) {
         : MoneyMeaning.income;
   }
   return _ownBill.hasMatch(subject) &&
+          _gotPaid.allMatches(f).length == 1 &&
+          _onlyTimes(clauses.take(clauses.length - 1)) &&
           _only(
             _plainWords(f.substring(m.end).replaceAll(_sums, ' ')),
             _afterPaid,
@@ -562,8 +573,21 @@ final _joinWord = _re('and|but|so|then|while|because');
 /// company, [out] when it is one's own payment, [ask] when it stays open.
 /// [raw] has the letters as written.
 MoneyMeaning? _paidMineMeaning(String f, String raw) {
-  final m = _paidMine.firstMatch(f);
-  if (m == null) return null;
+  MoneyMeaning? found;
+  for (final m in _paidMine.allMatches(f)) {
+    var one = _paidMineAt(m, f, raw);
+    if (one == MoneyMeaning.out &&
+        _paidMineAlone.matchAsPrefix(f, m.start) != null &&
+        !(_iPay(f.substring(0, m.start)) && _saysNoOther(f.substring(m.end)))) {
+      one = MoneyMeaning.ask;
+    }
+    if (found != null && one != found) return MoneyMeaning.ask;
+    found = one;
+  }
+  return found;
+}
+
+MoneyMeaning _paidMineAt(RegExpMatch m, String f, String raw) {
   final from = f.substring(0, m.start).lastIndexOf(RegExp('[.,;:!]')) + 1;
   final clause = _plainWords(f.substring(from, m.start));
   if (clause.split(' ').length > _tooLong) return MoneyMeaning.ask;
@@ -670,6 +694,48 @@ MoneyMeaning? _paidMineMeaning(String f, String raw) {
       ? MoneyMeaning.income
       : MoneyMeaning.ask;
 }
+
+// ── The few sentences in which one surely pays oneself ────────────────────
+//
+// Where the words alone say that money came in ("finally paid my invoice"),
+// an expense is sure only when the one who pays is named and is oneself:
+//   1. "I finally", "we" right before the verb, whatever stands before;
+//   2. "yesterday I still", "we both": "I" opens the sentence, and only times,
+//      places and means stand around it;
+//   3. "me and Tom", "both of us" open the sentence.
+// Everything else is asked, also a sentence without "I": the one who pays may
+// stand in the sentence before ("Emily called, finally paid my invoice").
+// The shapes with a client in them ("for my client sent", "saw my tenant and
+// sent", "lunch with a client paid the bill") stand in [_whoActs].
+
+final _iWithPhrases = RegExp('^(.*?)(?:^| )$_self(?: (.*))?\$', unicode: true);
+
+/// [before] is all that stands in front of "paid my invoice".
+bool _iPay(String before) {
+  if (_selfActs.hasMatch(before)) return true;
+  final all = _plainWords(before);
+  if (_clauseEnd.hasMatch(before) || all.split(' ').length > _tooLong) {
+    return false;
+  }
+  if (_selfAndOther.hasMatch(all)) return true;
+  final i = _iWithPhrases.firstMatch(all);
+  return i != null &&
+      (i[1]!.isEmpty || _iLeftOut(i[1]!)) &&
+      _only(i[2] ?? '', _onlyOwnWeAll);
+}
+
+final _clauseEnd = RegExp('[.,;:!?]');
+
+// Behind the payment: how, when and to whom, but nobody else who acts.
+final _afterMine = _whole(
+  '$_ownPhrase|to $_anyDet(?: $_plain)? $_paidParty|to \\p{L}+|'
+  '(?:each|every|per|a) (?:day|week|month|year)|for (?:$_anyDet )?(?:$_spell|$_months)',
+);
+bool _saysNoOther(String after) =>
+    _only(_plainWords(after.replaceAll(_sums, ' ')), _afterMine);
+final _otherActs = _re(
+  '$_someoneWord|and|but|so|then|because|while|that|by (?!(?:$_anyDet )?(?:$_plain )?$_means)',
+);
 
 // ── What is given: money, or a thing with a price ────────────────────────
 

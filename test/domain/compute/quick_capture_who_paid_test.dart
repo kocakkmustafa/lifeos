@@ -243,8 +243,6 @@ void main() {
         'income 900 USD',
       ),
       // One's own payment.
-      ('en', 'yesterday paid my invoice 60 dollars', 'expense 60 USD'),
-      ('en', 'finally paid my invoice 60 dollars', 'expense 60 USD'),
       (
         'en',
         'visited my tenant and paid the bill 45 dollars',
@@ -285,9 +283,7 @@ void main() {
       ('en', 'the electricity bill got paid 200 dollars', 'expense 200 USD'),
       ('en', 'car insurance was paid 200 dollars', 'expense 200 USD'),
       ('en', 'today paid my invoice 60 dollars', 'expense 60 USD'),
-      ('en', 'this morning paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'just paid our invoice 60 dollars', 'expense 60 USD'),
-      ('en', 'quickly paid my fee 60 dollars', 'expense 60 USD'),
       ('tr', 'kargo bana 100 lira geldi', 'expense 100 TRY'),
       ('en', 'heard from my client and wired 400 dollars', 'expense 400 USD'),
       (
@@ -509,10 +505,6 @@ void main() {
       ('en', 'I now paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'I still paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'I even paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'at the gym paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'online paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'with my card paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'before lunch paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'we both paid our fee 60 dollars', 'expense 60 USD'),
       ('en', 'me and Tom paid our fee 60 dollars', 'expense 60 USD'),
       ('en', 'Tom and me paid our fee 60 dollars', 'expense 60 USD'),
@@ -522,15 +514,8 @@ void main() {
         'On Friday I finally paid my invoice 60 dollars',
         'expense 60 USD',
       ),
-      ('en', 'after the meeting paid my invoice 60 dollars', 'expense 60 USD'),
-      ('en', 'this time paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', '2 days ago paid my invoice 60 dollars', 'expense 60 USD'),
-      ('en', 'via paypal paid my invoice 60 dollars', 'expense 60 USD'),
-      ('en', 'In Berlin paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'I also with my card paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'both of us paid our fee 60 dollars', 'expense 60 USD'),
-      ('en', 'in the end paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'worried but paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'went to the gym and paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'my client said I paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'lunch with client sent 60 dollars to mom', 'expense 60 USD'),
@@ -546,18 +531,7 @@ void main() {
         'expense 60 USD',
       ),
       ('en', 'for new client sent flowers 60 dollars', 'expense 60 USD'),
-      (
-        'en',
-        'at the end of the month paid my fee 60 dollars',
-        'expense 60 USD',
-      ),
-      ('en', 'on the way to work paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'with the company card paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'by credit card paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'after the yoga class paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'I met Tom and paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'then finally paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'Happily paid my invoice 60 dollars', 'expense 60 USD'),
       ('en', 'on April 3 paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'lunch w client sent 60 dollars', 'expense 60 USD'),
       ('en', 'lunch w/ client sent 60 dollars', 'expense 60 USD'),
@@ -1261,6 +1235,144 @@ void main() {
       expect(captureIsNoSubscription(text), isTrue, reason: text);
     }
 
+    // Without "I" the one who pays may stand in the sentence before ("Emily
+    // called, finally paid my invoice"): asked, never written by itself.
+    for (final text in [
+      '2 days ago paid my invoice 60 dollars',
+      'Happily paid my invoice 60 dollars',
+      'In Berlin paid my fee 60 dollars',
+      'after the meeting paid my invoice 60 dollars',
+      'after the yoga class paid my fee 60 dollars',
+      'at that gym paid my fee 60 dollars',
+      'at the end of the month paid my fee 60 dollars',
+      'at the gym paid my fee 60 dollars',
+      'before lunch paid my fee 60 dollars',
+      'by credit card paid my fee 60 dollars',
+      'finally paid my invoice 60 dollars',
+      'in the end paid my fee 60 dollars',
+      'on the way to work paid my fee 60 dollars',
+      'online paid my fee 60 dollars',
+      'quickly paid my fee 60 dollars',
+      'then finally paid my fee 60 dollars',
+      'this morning paid my fee 60 dollars',
+      'this time paid my fee 60 dollars',
+      'via paypal paid my invoice 60 dollars',
+      'with my card paid my fee 60 dollars',
+      'with the company card paid my fee 60 dollars',
+      'with this card paid my invoice 60 dollars',
+      'worried but paid my fee 60 dollars',
+      'yesterday paid my invoice 60 dollars',
+      'went to the gym and finally paid my fee 60 dollars',
+      'met Emily and finally paid my fee 60 dollars',
+    ]) {
+      test('asked: $text', () {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          final got = read(text, 'en');
+          expect(got.records, isEmpty);
+          expect(got.asked, ['expense']);
+        }
+      });
+    }
+
+    // Up to three clauses in front of the payment, joined in every way: an
+    // expense is sure only where "I" or "we" stands as the one who pays.
+    test('clauses in front of the payment', () {
+      const deeds = [
+        'saw dad',
+        'met Emily',
+        'got home',
+        'told mom',
+        'found out',
+        'waited',
+        'went to the gym',
+        'worked for the studio',
+      ];
+      const others = [
+        'dad came',
+        'the homeowner called',
+        'Emily agreed',
+        'the client wrote',
+      ];
+      const joins = [
+        ' and',
+        ' then',
+        ' but',
+        ' so',
+        ' that',
+        ' who',
+        ' because',
+        ' until',
+        ' after',
+        ',',
+        '.',
+      ];
+      const asides = [
+        'finally',
+        'and finally',
+        'then at last',
+        'yesterday',
+        'in cash',
+        'also',
+      ];
+      var n = 0;
+      for (final deed in deeds) {
+        for (final a in joins) {
+          for (final aside in asides) {
+            neverSpent('$deed$a $aside paid my invoice 600 dollars');
+            final other = others[n++ % others.length];
+            neverSpent('$deed$a $other $aside paid our fee 600 dollars');
+            final b = joins[n % joins.length];
+            neverSpent(
+              '$deed$a $other$b ${deeds[n % deeds.length]} $aside '
+              'paid my commission 600 dollars',
+            );
+          }
+        }
+      }
+      for (final pays in [
+        'finally wired',
+        'then sent the rent',
+        'deposited',
+        'paid the bill',
+      ]) {
+        // Behind a comma the payment is read as a sentence of its own.
+        for (final join in joins.where((j) => j != ',')) {
+          neverSpent('my client called$join $pays 600 dollars');
+          neverSpent('dad came$join the tenant agreed$join $pays 600 dollars');
+        }
+      }
+    });
+
+    test('Turkish clauses in front of the payment', () {
+      for (final who in ['babam', 'müşteri', 'kiracım', 'patron', 'Elif']) {
+        for (final did in ['aradı', 'geldi', 'söz verdi']) {
+          for (final join in [' ve', ' sonra', ' ama', ' çünkü', ',', '.']) {
+            for (final gave in [
+              'müşteri 600 lira gönderdi',
+              'kiracı kirayı 600 lira yatırdı',
+              'patron bana 600 lira verdi',
+              'nihayet hesabıma 600 lira yatırdı',
+            ]) {
+              neverSpent('$who $did$join $gave', 'tr');
+            }
+          }
+        }
+      }
+    });
+
+    for (final text in [
+      'I finally paid my invoice 60 dollars',
+      'yesterday I still paid my invoice 60 dollars',
+      'Emily called and I finally paid my invoice 60 dollars',
+      'at the gym we both paid our fee 60 dollars',
+    ]) {
+      test('one says that one pays: $text', () {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(read(text, 'en').records, ['expense 60 USD']);
+        }
+      });
+    }
+
     test('a clause with "I" or "we" that describes the payer', () {
       for (final who in [
         'the client',
@@ -1439,8 +1551,6 @@ void main() {
       ('the rent was paid 800 dollars to the landlord', 'expense 800 USD'),
       ('my fee got paid 900 dollars', 'income 900 USD'),
       ('met the client and paid my invoice 60 dollars', 'expense 60 USD'),
-      ('at that gym paid my fee 60 dollars', 'expense 60 USD'),
-      ('with this card paid my invoice 60 dollars', 'expense 60 USD'),
       ('my fee had been paid 900 dollars', 'income 900 USD'),
       (
         'for the first time my tenant sent the rent 900 dollars',

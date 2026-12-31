@@ -314,7 +314,7 @@ final _ownSpend = _re(
 // agent", "what he sold me brought": who got the money is open.
 final _soldMeThing = RegExp(
   r'^\s*(?:(?!(?:who|whom|whose|that|which|what)\s)[\p{L}\d]+\s+){1,4}sold (?:me|us) (?:an?|the|some|his|her|their|two|three) '
-  r'(?!(?:while|day|week|month|year)s? )(?:\p{L}+ ){1,3}?(?:(?:for|at) )?(?:[$€£]\s?)?\d',
+  r'(?!(?:while|day|week|month|year)s? )(?:(?!(?:and|but|so|then|that|who|which|because|while) )\p{L}+ ){1,2}?(?:(?:for|at) )?(?:[$€£]\s?)?\d',
   unicode: true,
 );
 // The words alone say that money came in, whoever is named: never a sure
@@ -536,6 +536,10 @@ enum MoneyMeaning { out, income, ask, none }
       _gotFor.hasMatch(f);
   return (earned: earned, open: open);
 }
+
+/// The words leave it open who paid whom: "my client called, deposited".
+bool capturePayerOpen(String raw, {String? languageCode}) =>
+    _direction(_foldFor(raw, languageCode), raw, incomeWord: false).open;
 
 // "finally paid my invoice": without "I", "and" or the like right before it.
 final _paidMineAlone = _re(
