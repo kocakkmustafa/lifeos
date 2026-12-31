@@ -1,5 +1,5 @@
 // The age sentence of the privacy text and the first lines of the guest erase
-// dialog, in every language file.
+// dialog, in every language file; the age sections of the repository's pages.
 import 'dart:convert';
 import 'dart:io';
 
@@ -104,6 +104,26 @@ void main() {
         ),
         reason: language,
       );
+    }
+  });
+
+  test('the repository pages state the one age rule', () {
+    for (final (path, heading) in [
+      ('docs/privacy_policy.md', '## 10. '),
+      ('docs/terms_of_service.md', '### 3.1 '),
+    ]) {
+      final page = File(path).readAsStringSync();
+      final from = page.indexOf('\n$heading');
+      expect(from, isNonNegative, reason: path);
+      final until = page.indexOf('\n##', from + 1);
+      final section = page.substring(from, until < 0 ? page.length : until);
+      final body = section.substring(section.indexOf('\n', 1));
+
+      expect(body, contains(_text('tr', 'legalPrivacyS6P1')), reason: path);
+      expect(RegExp(r'\d+').allMatches(body).map((m) => m[0]).toSet(), {
+        '18',
+      }, reason: path);
+      expect(body, isNot(matches(RegExp('ebeveyn|veli|vasi|vain'))));
     }
   });
 }
