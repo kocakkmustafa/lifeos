@@ -111,16 +111,13 @@ Future<List<SearchHit>> searchRecords(
           );
         }
       }
-      // A verb of consuming names no thing: the other words alone too.
-      if (termsBesideIntake(terms, speaks, money: money)
-          case final List<String> things) {
-        final refs = {for (final hit in near) hit.ref};
-        near = [
-          ...near,
-          for (final hit in await ask(words, terms: things, money: money))
-            if (!refs.contains(hit.ref)) hit,
-        ];
-        if (limit > 0) near = near.take(limit).toList();
+      // A verb of consuming names no thing: only where nothing answered, the
+      // other words alone. It may be a part of a name ("energy drink").
+      if (near.isEmpty) {
+        if (termsBesideIntake(terms, speaks, money: money)
+            case final List<String> things) {
+          near = await ask(words, terms: things, money: money);
+        }
       }
       // A phrase that asks a price, only where nothing answered: the payments.
       if (near.isEmpty) {

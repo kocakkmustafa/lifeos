@@ -1133,6 +1133,74 @@ void main() {
       expect(wrong, isEmpty);
     });
 
+    test('a question that found its records gets no other beside them: a verb '
+        'of consuming may be a part of a name (L2-239)', () async {
+      // Per language: what a question names, a neighbour that shares its
+      // other word, and questions of the first.
+      const asked = <(String, String, String, List<String>)>[
+        (
+          'en',
+          'Energy drink',
+          'Energy bill',
+          [
+            'did i drink the energy drink',
+            'when did i drink an energy drink',
+            'how much did i pay for the energy drink',
+            'when did i buy an energy drink',
+          ],
+        ),
+        (
+          'en',
+          'Soft drinks',
+          'Soft toys',
+          ['how much did i spend on soft drinks'],
+        ),
+        ('id', 'Tempat minum', 'Tempat tidur', ['berapa harga tempat minum']),
+        ('id', 'Meja makan', 'Meja kerja', ['berapa harga meja makan']),
+        (
+          'es',
+          'Bebida energética',
+          'Factura energética',
+          ['cuánto costó la bebida energética'],
+        ),
+        (
+          'pt',
+          'Mesa de comer',
+          'Mesa de centro',
+          ['quanto custou a mesa de comer'],
+        ),
+        (
+          'it',
+          'Tavolo da mangiare',
+          'Tavolo da lavoro',
+          ['quanto è costato il tavolo da mangiare'],
+        ),
+        ('ja', '断食', '断捨離', ['断食はいつした']),
+        ('zh', '吃鸡', '鸡肉', ['吃鸡花了多少钱']),
+      ];
+      final wrong = <String>[];
+      for (final (tag, name, neighbour, questions) in asked) {
+        final index = SearchIndex(
+          _Records([
+            _Records.used('used:name', name),
+            _Records.bought('name', name),
+            _Records.used('used:neighbour', neighbour),
+            _Records.bought('neighbour', neighbour),
+          ]),
+          labels: searchLabelsOf(() => tag),
+        );
+        for (final question in questions) {
+          final refs = await _ask(index, question, tag);
+          if (refs.isEmpty ||
+              !const {'used:name', 'paid:name'}.containsAll(refs)) {
+            wrong.add('$tag: $question -> $refs');
+          }
+        }
+        index.dispose();
+      }
+      expect(wrong, isEmpty);
+    });
+
     test('with a verb of spending: whether a sum is asked, and what says that '
         'the money went to it', () {
       const spent = MoneyAsked.spent, howMuch = MoneyAsked.howMuchSpent;

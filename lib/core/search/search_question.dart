@@ -287,7 +287,7 @@ List<String> priceTerms(String text, SearchLanguage language) {
 
 /// [terms] without their verbs of consuming ([SearchLanguage.intake]) and the
 /// units beside them, or null when they hold none or name nothing else: asked
-/// for in addition, so that "when did I swallow the medicine" finds it. Beside
+/// for only where the question found nothing, so that "when did I swallow the medicine" finds it. Beside
 /// water such a verb asks for the water as drinking does; where the question
 /// is about money ([money]) it is left out there too.
 List<String>? termsBesideIntake(
