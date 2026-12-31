@@ -94,7 +94,7 @@ pub struct RecordDecision {
     pub result: Option<RecordState>,
     pub kept: Vec<KeptVersion>,
     /// The record is deleted because it became part of another one, and this version was changed
-    /// since. Its id is that other one's: ask [`decide_carried`], and follow the answer to its end.
+    /// since. [`decide_carried`] says where it goes; without that the change is lost.
     pub carry: Option<RecordVersion>,
 }
 
@@ -138,6 +138,9 @@ pub struct RecordQuestion<'a> {
     pub unsent: bool,
     /// The state that change was made from.
     pub base: Option<&'a RecordState>,
+    /// The last state this phone sent since then without hearing whether it was stored. Without it
+    /// a change that is taken back after a lost answer looks like no change.
+    pub sent: Option<&'a RecordState>,
     pub remote: StateLookup<'a>,
     /// The version of the server's row is another one than the base's.
     pub remote_moved: bool,
@@ -154,35 +157,240 @@ pub fn decide_record(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordD
         _ => None,
     };
     let remote = there.as_ref().map_or(q.remote, StateLookup::Found);
-    decide(&RecordQuestion { remote, ..*q }, stamp).with_local(own)
-}
-
-/// Where a [`RecordDecision::carry`] goes: `here` is what this phone holds of its id, `base` the
-/// state the change was made from, under its old id.
-pub fn decide_carried(
-    carry: &RecordVersion,
-    base: Option<&RecordState>,
-    here: &RecordState,
-    stamp: &RecordStamp<'_>,
-) -> RecordDecision {
-    let base = match base {
-        Some(RecordState::Living(b)) => Some(RecordState::from(RecordVersion {
-            id: carry.id.clone(),
-            ..b.as_ref().clone()
-        })),
+    let from = match q.local {
+        StateLookup::Found(here) => there
+            .as_ref()
+            .and_then(|there| started_from(q.base, q.sent, here, there)),
         _ => None,
     };
-    let q = RecordQuestion {
-        local: StateLookup::Found(&carry.clone().into()),
-        unsent: true,
-        base: base.as_ref(),
-        remote: StateLookup::Found(here),
-        remote_moved: true,
+    let base = if from.is_some() {
+        from.as_ref()
+    } else {
+        q.base
+    };
+    let mut d = decide(&RecordQuestion { base, remote, ..*q }, stamp);
+    // Nobody knows whether they wrote over `base` or over `sent`, so what looks unchanged may be
+    // typed; it stays readable.
+    if let (true, Some(sent), Some(there)) = (q.unsent && q.remote_moved, q.sent, &there) {
+        let known = same_writing(there, sent) || q.base.is_some_and(|b| same_writing(there, b));
+        match there {
+            RecordState::Living(v)
+                if !known && rule_of(v) != RecordRule::Later && !stands(v, &d) =>
+            {
+                d.kept.push(kept_whole(v));
+            }
+            _ => {}
+        }
+    }
+    d.with_local(own)
+}
+
+/// Whether all `v` offers is in the result of `d` or was kept.
+fn stands(v: &RecordVersion, d: &RecordDecision) -> bool {
+    let mut held: Vec<RecordVersion> = Vec::new();
+    if let Some(RecordState::Living(r)) = &d.result {
+        held.extend(r.candidates());
+    }
+    held.extend(d.carry.clone());
+    for k in d.kept.iter().filter(|k| k.part == WHOLE_RECORD) {
+        held.extend(
+            RecordVersion::from_map(&k.version)
+                .map(|v| v.candidates())
+                .unwrap_or_default(),
+        );
+    }
+    let texts: HashSet<String> = held.iter().map(|c| content_text_of(c, true)).collect();
+    v.candidates()
+        .iter()
+        .all(|c| texts.contains(&content_text_of(c, true)))
+}
+
+fn rule_of(v: &RecordVersion) -> RecordRule {
+    record_sync_form_of(&v.form).map_or(RecordRule::Text, |f| f.rule_for(&v.payload))
+}
+
+/// The very same writing, not only the same content.
+fn same_writing(a: &RecordState, b: &RecordState) -> bool {
+    let writer = |s: &RecordState| match s {
+        RecordState::Living(v) => Some(v.device_id.clone()),
+        RecordState::Deleted(d) => Some(d.device_id.clone()),
+        RecordState::Erased(_) => None,
+    };
+    a.at() == b.at() && writer(a) == writer(b) && same(a, b)
+}
+
+/// The state `mine` is measured from. `sent` may have been stored or not: it was when the server
+/// shows it. Else whatever `mine` says again as `base` did, and `sent` did not, was taken back by
+/// the person: a change like any other, measured from `sent`.
+fn started_from(
+    base: Option<&RecordState>,
+    sent: Option<&RecordState>,
+    mine: &RecordState,
+    theirs: &RecordState,
+) -> Option<RecordState> {
+    let Some(sent) = sent.filter(|s| s.id() == mine.id()) else {
+        return base.cloned();
+    };
+    if same_writing(theirs, sent) {
+        return Some(sent.clone());
+    }
+    let base = base?;
+    if let (RecordState::Living(b), RecordState::Living(s), RecordState::Living(m)) =
+        (base, sent, mine)
+    {
+        if b.form == m.form && s.form == m.form {
+            return Some(mixed_base(b, s, m).into());
+        }
+    }
+    let taken_back = same(mine, base) && !same(mine, sent);
+    Some(if taken_back { sent } else { base }.clone())
+}
+
+fn mixed_base(base: &RecordVersion, sent: &RecordVersion, mine: &RecordVersion) -> RecordVersion {
+    fn of(
+        [base, sent, mine]: [&RecordVersion; 3],
+        said: impl Fn(&RecordVersion) -> String,
+    ) -> (&RecordVersion, bool) {
+        let m = said(mine);
+        if m == said(base) && m != said(sent) {
+            (sent, true)
+        } else {
+            (base, false)
+        }
+    }
+    let all = [base, sent, mine];
+    let content = |v: &RecordVersion| content_text_of(v, true);
+    let Some(form) = record_sync_form_of(&mine.form) else {
+        return of(all, content).0.clone();
+    };
+    match form.rule_for(&mine.payload) {
+        RecordRule::Text | RecordRule::Later => of(all, content).0.clone(),
+        RecordRule::Value => {
+            let values = |v: &RecordVersion| {
+                let sides: Vec<Value> = v
+                    .candidates()
+                    .iter()
+                    .map(|c| form.fields.iter().map(|f| field(c, f)).collect())
+                    .collect();
+                canonical_text(&Value::Array(sides))
+            };
+            match of(all, values) {
+                (v, true) => v.clone(),
+                _ => of(all, content).0.clone(),
+            }
+        }
+        RecordRule::Parts | RecordRule::Set => {
+            let frame = |v: &RecordVersion| rest(form, &v.settled());
+            let mut mixed = frame(of(all, |v| content(&frame(v))).0);
+            for f in form.fields {
+                let part = |v: &RecordVersion| {
+                    let mut told = vec![v.payload.get(*f).cloned().unwrap_or(Value::Null)];
+                    if let Some(choice) = v.open.get(*f) {
+                        let value =
+                            |side: &Object| side.get("value").cloned().unwrap_or(Value::Null);
+                        told.extend(choice.sides.iter().map(value));
+                    }
+                    canonical_text(&Value::Array(told))
+                };
+                let from = of(all, part).0;
+                if let Some(value) = present(&from.payload, f) {
+                    mixed.payload.insert((*f).to_owned(), value.clone());
+                }
+                if let Some(choice) = from.open.get(*f) {
+                    mixed.open.insert((*f).to_owned(), choice.clone());
+                }
+            }
+            mixed
+        }
+    }
+}
+
+/// What this phone holds of the id a carried change belongs to.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CarriedChange {
+    /// The one place the ids lead to.
+    pub id: String,
+    /// What becomes of that id. Never with a `carry`.
+    pub decision: RecordDecision,
+    /// The base of the change, when nothing was held of `id` yet.
+    pub base: Option<RecordState>,
+}
+
+/// Puts a [`RecordDecision::carry`] where it belongs, in one step. `from` is the deletion that led
+/// to it, `base` and `sent` are those the decision was asked with, `held` says what this phone
+/// holds of an id.
+///
+/// The ids lead to one place, whatever was read first ([`final_id_of`]). These rules lead every id
+/// to a smaller one; rows that lead in a circle all the same end at its smallest id. Nobody deleted
+/// the thing then, so the change brings it back there.
+pub fn decide_carried<'a>(
+    carry: &RecordVersion,
+    from: &DeletedRecord,
+    base: Option<&RecordState>,
+    sent: Option<&RecordState>,
+    held: impl Fn(&str) -> Option<&'a RecordState>,
+    stamp: &RecordStamp<'_>,
+) -> CarriedChange {
+    let source = RecordState::Deleted(from.clone());
+    let at = |id: &str| {
+        if id == from.id {
+            Some(source.clone())
+        } else {
+            held(id).cloned()
+        }
+    };
+    let id = end_of(&from.id, |id| match at(id) {
+        Some(RecordState::Deleted(d)) => d.merged_into,
+        _ => None,
+    });
+    let moved = |v: &RecordVersion| {
+        RecordState::from(RecordVersion {
+            id: id.clone(),
+            ..v.clone()
+        })
+    };
+    let change = moved(carry);
+    let old = RecordState::from(RecordVersion {
+        id: from.id.clone(),
+        ..carry.clone()
+    });
+    let before = match started_from(base, sent, &old, &source) {
+        Some(RecordState::Living(b)) => Some(moved(&b)),
+        _ => None,
+    };
+    let Some(here) = at(&id) else {
+        return CarriedChange {
+            id,
+            decision: RecordDecision::new(RecordAction::Send, Some(change)),
+            base: before,
+        };
     };
     // Both are held here.
     let mut own = carry.local_fields();
     own.extend(here.local_fields());
-    decide_record(&q, stamp).with_local(own)
+    let decision = if matches!(&here, RecordState::Deleted(d) if d.merged_into.is_some()) {
+        send(&change, &here)
+    } else {
+        let q = RecordQuestion {
+            local: StateLookup::Found(&change),
+            unsent: true,
+            base: before.as_ref(),
+            sent: None,
+            remote: StateLookup::Found(&here),
+            remote_moved: true,
+        };
+        decide_record(&q, stamp)
+    };
+    // Ids of two forms never became one; the change is kept all the same.
+    let decision = match decision.action {
+        RecordAction::Refuse => decision.keeping(vec![kept_whole(carry)]),
+        _ => decision.with_local(own),
+    };
+    CarriedChange {
+        id,
+        decision,
+        base: None,
+    }
 }
 
 fn decide(q: &RecordQuestion<'_>, stamp: &RecordStamp<'_>) -> RecordDecision {
@@ -804,6 +1012,10 @@ pub fn edited_version(
 }
 
 /// The person brought the deleted record back, with the content of `v`.
+///
+/// `was` is the deletion at the end of the way ([`final_id_of`]), also when `v` is a version of an
+/// id that became part of it: brought back under its old id, it would meet the deletion of that
+/// same content and go with it.
 pub fn restored_version(
     was: &DeletedRecord,
     v: &RecordVersion,
@@ -812,6 +1024,7 @@ pub fn restored_version(
     let mut payload = was.local_fields.clone();
     payload.extend(v.payload.clone());
     RecordVersion {
+        id: was.id.clone(),
         updated_at: stamp.after(was.deleted_at, v.updated_at),
         device_id: stamp.device_id.to_owned(),
         payload,
@@ -873,7 +1086,7 @@ pub fn decide_twins(a: &RecordState, b: &RecordState, stamp: &RecordStamp<'_>) -
 }
 
 fn join(x: &RecordVersion, y: &RecordVersion, stamp: &RecordStamp<'_>) -> TwinDecision {
-    let x_stays = compare_text(&x.id.to_lowercase(), &y.id.to_lowercase()) == Ordering::Less;
+    let x_stays = compare_ids(&x.id, &y.id) == Ordering::Less;
     let (stays, goes) = if x_stays { (x, y) } else { (y, x) };
     let (merged, kept) = merge(None, goes, stays, true);
     let at = stamp.after(x.updated_at, y.updated_at);
@@ -936,52 +1149,96 @@ pub fn hand_over(from: &DeletedRecord, to: &RecordVersion) -> TwinDecision {
 
 /// The person deleted one and the other lives. The same content was meant by that deletion; any
 /// other stays, and the question is closed for good.
+///
+/// It lives on under the smaller id, as in [`join`]: every id then leads to a smaller one, so no
+/// two phones can lead ids in a circle, whatever they did at the same time.
 fn settle(d: &DeletedRecord, v: &RecordVersion, stamp: &RecordStamp<'_>) -> TwinDecision {
     let Some(tag) = d.content_tag.as_ref().filter(|_| d.merged_into.is_none()) else {
         return TwinDecision::default();
     };
     let at = stamp.after(d.deleted_at, v.updated_at);
-    let deletion = if *tag == content_tag_of(v) {
-        deletion_of(v, at, stamp.device_id)
-    } else {
-        DeletedRecord {
+    let deleting = |deletion: DeletedRecord| TwinDecision {
+        deletions: vec![deletion],
+        ..TwinDecision::default()
+    };
+    if *tag == content_tag_of(v) {
+        return deleting(deletion_of(v, at, stamp.device_id));
+    }
+    if compare_ids(&v.id, &d.id) == Ordering::Less {
+        return deleting(DeletedRecord {
             deleted_at: at,
             device_id: stamp.device_id.to_owned(),
             merged_into: Some(v.id.clone()),
             ..d.clone()
-        }
+        });
+    }
+    let record = RecordVersion {
+        id: d.id.clone(),
+        updated_at: at,
+        device_id: stamp.device_id.to_owned(),
+        ..v.clone()
     };
     TwinDecision {
-        deletions: vec![deletion],
-        ..TwinDecision::default()
+        deletions: vec![DeletedRecord {
+            id: v.id.clone(),
+            deleted_at: at,
+            device_id: stamp.device_id.to_owned(),
+            source_ref: named_source(&v.source_ref),
+            merged_into: Some(d.id.clone()),
+            ..DeletedRecord::default()
+        }],
+        ..hand_over(d, &record)
     }
 }
 
 /// Deleted id and the id it became part of.
 pub type MergedInto = BTreeMap<String, String>;
 
-/// The ids a deletion of `id` leads to, in order.
-fn becomes<'a>(id: &'a str, merged_into: &'a MergedInto) -> Vec<&'a str> {
-    let mut seen = BTreeSet::from([id]);
-    let mut path = Vec::new();
-    let mut next = merged_into.get(id);
-    while let Some(to) = next.filter(|to| seen.insert(to.as_str())) {
-        path.push(to.as_str());
-        next = merged_into.get(to);
+/// The ids `next` leads to from `id`, `id` first, none twice; and from where on they are a circle,
+/// if they are.
+fn way_of(id: &str, next: impl Fn(&str) -> Option<String>) -> (Vec<String>, Option<usize>) {
+    let mut way = Vec::new();
+    let mut seen = BTreeMap::new();
+    let mut at = Some(id.to_owned());
+    while let Some(here) = at {
+        if let Some(start) = seen.insert(here.clone(), way.len()) {
+            return (way, Some(start));
+        }
+        at = next(&here);
+        way.push(here);
     }
-    path
+    (way, None)
+}
+
+/// The one place `next` leads to from `id`: the last id, or the smallest one of a circle. The same
+/// from every id on the way.
+fn end_of(id: &str, next: impl Fn(&str) -> Option<String>) -> String {
+    let (way, circle) = way_of(id, next);
+    let end = match circle {
+        None => way.into_iter().last(),
+        Some(start) => way.into_iter().skip(start).min_by(|a, b| compare_ids(a, b)),
+    };
+    end.unwrap_or_else(|| id.to_owned())
+}
+
+/// The order that says which of two ids stays.
+fn compare_ids(a: &str, b: &str) -> Ordering {
+    compare_text(&a.to_lowercase(), &b.to_lowercase()).then_with(|| compare_text(a, b))
 }
 
 /// The id `id` lives on under.
-pub fn final_id_of<'a>(id: &'a str, merged_into: &'a MergedInto) -> &'a str {
-    becomes(id, merged_into).last().copied().unwrap_or(id)
+pub fn final_id_of(id: &str, merged_into: &MergedInto) -> String {
+    end_of(id, |id| merged_into.get(id).cloned())
 }
 
 /// Every id an erasure of `id` removes: also those that became part of it.
 pub fn ids_erased_with(id: &str, merged_into: &MergedInto) -> BTreeSet<String> {
-    let others = merged_into
-        .keys()
-        .filter(|other| becomes(other, merged_into).contains(&id));
+    let others = merged_into.keys().filter(|other| {
+        way_of(other, |id| merged_into.get(id).cloned())
+            .0
+            .iter()
+            .any(|on_the_way| on_the_way == id)
+    });
     std::iter::once(id.to_owned())
         .chain(others.cloned())
         .collect()
@@ -996,7 +1253,7 @@ pub fn follow_references(v: &RecordVersion, ids: &MergedInto) -> RecordVersion {
             c.payload
                 .get(*r)
                 .and_then(Value::as_str)
-                .is_some_and(|id| ids.contains_key(id))
+                .is_some_and(|id| final_id_of(id, ids) != id)
         })
     };
     let candidates = v.candidates();
@@ -1007,7 +1264,7 @@ pub fn follow_references(v: &RecordVersion, ids: &MergedInto) -> RecordVersion {
         let mut payload = c.payload.clone();
         for r in references {
             if let Some(Value::String(id)) = payload.get_mut(*r) {
-                *id = final_id_of(id, ids).to_owned();
+                *id = final_id_of(id, ids);
             }
         }
         RecordVersion {

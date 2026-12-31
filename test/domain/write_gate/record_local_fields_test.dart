@@ -309,6 +309,7 @@ void main() {
                     : Lookup.found(here),
                 unsent: unsent,
                 base: null,
+                sent: null,
                 remote: Lookup.found(made(1, file: 'files/b', at: 9)),
                 remoteMoved: true,
                 stamp: stamp,

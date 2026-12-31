@@ -98,23 +98,40 @@ fn answer(c: &Value) -> Value {
     match text("call") {
         "decide" => {
             let (local, base, remote) = (&c["local"], state_of(&c["base"]), &c["remote"]);
+            let sent = state_of(&c["sent"]);
             let state = |v: &Value| if v.is_string() { None } else { state_of(v) };
             let (here, there) = (state(local), state(remote));
             let q = RecordQuestion {
                 local: lookup(local, here.as_ref()),
                 unsent: flag("unsent"),
                 base: base.as_ref(),
+                sent: sent.as_ref(),
                 remote: lookup(remote, there.as_ref()),
                 remote_moved: flag("moved"),
             };
             decision_json(decide_record(&q, &stamp()))
         }
-        "carried" => decision_json(decide_carried(
-            &version(&c["carry"]),
-            state_of(&c["base"]).as_ref(),
-            &state_of(&c["here"]).unwrap(),
-            &stamp(),
-        )),
+        "carried" => {
+            let held: Vec<RecordState> = c["held"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|s| state_of(s).unwrap())
+                .collect();
+            let d = decide_carried(
+                &version(&c["carry"]),
+                &deleted(&c["from"]),
+                state_of(&c["base"]).as_ref(),
+                state_of(&c["sent"]).as_ref(),
+                |id| held.iter().find(|s| s.id() == id),
+                &stamp(),
+            );
+            json!({
+                "id": d.id,
+                "base": state_json(d.base.as_ref()),
+                "decision": decision_json(d.decision),
+            })
+        }
         "twins" => {
             let (a, b) = (state_of(&c["a"]).unwrap(), state_of(&c["b"]).unwrap());
             let d = decide_twins(&a, &b, &stamp());
@@ -245,7 +262,7 @@ fn check(file: &str) -> usize {
 
 #[test]
 fn every_decision_is_the_one_of_dart() {
-    assert_eq!(check(DECISIONS), 126);
+    assert_eq!(check(DECISIONS), 162);
 }
 
 #[test]

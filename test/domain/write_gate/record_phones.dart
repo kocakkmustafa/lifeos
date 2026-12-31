@@ -67,6 +67,7 @@ typedef Decide =
       required Lookup<RecordState> local,
       required bool unsent,
       required RecordState? base,
+      required RecordState? sent,
       required Lookup<RecordState> remote,
       required bool remoteMoved,
       required RecordStamp stamp,
@@ -78,6 +79,7 @@ RecordDecision oneWins({
   required Lookup<RecordState> local,
   required bool unsent,
   required RecordState? base,
+  required RecordState? sent,
   required Lookup<RecordState> remote,
   required bool remoteMoved,
   required RecordStamp stamp,
@@ -88,6 +90,7 @@ RecordDecision oneWins({
       local: local,
       unsent: unsent,
       base: base,
+      sent: sent,
       remote: remote,
       remoteMoved: remoteMoved,
       stamp: stamp,
@@ -135,6 +138,9 @@ class Slot {
   RecordState? base;
   int? baseVersion;
   bool unsent = false;
+
+  /// What went out last and was not answered.
+  RecordState? sent;
 }
 
 class Phone {
@@ -198,9 +204,12 @@ class Phone {
     write(deletionOf(living(id)!, nowMs: stamp.nowMs, deviceId: name));
   }
 
-  /// Brings the deleted record [id] back with the content of [v].
+  /// Brings the deleted record [id] back with the content of [v]; if it became
+  /// part of one that is deleted too, that one.
   void restore(String id, RecordVersion v) {
-    write(restoredVersion(slots[id]!.local! as DeletedRecord, v, stamp));
+    final end = slots[finalIdOf(id, mergedInto)]?.local;
+    final was = end is DeletedRecord ? end : slots[id]!.local! as DeletedRecord;
+    write(restoredVersion(was, v, stamp));
   }
 
   /// Reads the row [id] and answers it. [between] runs before the write.
@@ -218,12 +227,13 @@ class Phone {
       local: s.local == null ? const Lookup.absent() : Lookup.found(s.local!),
       unsent: s.unsent,
       base: s.base,
+      sent: s.sent,
       remote: row == null ? const Lookup.absent() : Lookup.found(row.$2),
       remoteMoved: row?.$1 != s.baseVersion,
       stamp: stamp,
     );
     kept.addAll(d.kept);
-    final oldBase = s.base;
+    final (oldBase, oldSent) = (s.base, s.sent);
     switch (d.action) {
       case RecordAction.keep || RecordAction.hold || RecordAction.refuse:
         return;
@@ -241,39 +251,53 @@ class Phone {
           ..baseVersion = row?.$1
           ..unsent = true;
     }
-    if (d.carry case final v?) _carry(v, oldBase);
+    s.sent = null;
+    if (d.carry case final v?) {
+      _carry(v, d.result! as DeletedRecord, oldBase, oldSent);
+    }
     if (!s.unsent) return;
     between?.call();
-    if (lostRequest) return;
     final sent = s.local!;
-    if (!server.put(sent, s.baseVersion) || lostAnswer) return;
+    if (lostRequest || lostAnswer) {
+      if (!lostRequest) server.put(sent, s.baseVersion);
+      s.sent = sent;
+      return;
+    }
+    if (!server.put(sent, s.baseVersion)) return;
     s
       ..base = null
       ..unsent = false
       ..baseVersion = server.rows[id]!.$1;
   }
 
-  /// The change belongs to the record this one became, and to the one that
-  /// became part of, to the end.
-  void _carry(RecordVersion v, RecordState? base) {
-    final target = slot(v.id);
-    final here = target.local;
-    if (here == null) {
+  /// The change belongs to the record this one became.
+  void _carry(
+    RecordVersion v,
+    DeletedRecord from,
+    RecordState? base,
+    RecordState? sent,
+  ) {
+    final c = decideCarried(
+      carry: v,
+      from: from,
+      base: base,
+      sent: sent,
+      held: (id) => slots[id]?.local,
+      stamp: stamp,
+    );
+    kept.addAll(c.decision.kept);
+    final target = slot(c.id);
+    if (target.local == null) {
       // Not read yet: the change waits for it with the base it has.
       target
-        ..local = v
-        ..base = base is RecordVersion ? base.copyWith(id: v.id) : null
+        ..local = c.decision.result
+        ..base = c.base
         ..unsent = true;
-      return;
-    }
-    final c = decideCarried(carry: v, base: base, here: here, stamp: stamp);
-    kept.addAll(c.kept);
-    if (c.action == RecordAction.take) {
-      target.local = c.result;
+    } else if (c.decision.action case RecordAction.take || RecordAction.erase) {
+      target.local = c.decision.result;
     } else {
-      write(c.result!);
+      write(c.decision.result!);
     }
-    if (c.carry case final next?) _carry(next, base);
   }
 
   /// Every row, then the same things under two ids, then every row again.
@@ -313,13 +337,33 @@ class Phone {
   }
 }
 
-/// Lets every phone read and write undisturbed until nothing changes.
+/// Lets every phone read and write undisturbed until nothing changes: a whole
+/// round in which no row and no phone is another one than before. Rules that
+/// answer each other for ever do not get there.
 void settle(List<Phone> phones) {
-  for (var round = 0; round < 12; round++) {
+  String all() => [
+    phones.first.server._next,
+    for (final p in phones) ...[
+      p.kept.length,
+      for (final s in p.slots.values) ...[
+        s.unsent,
+        switch (s.local) {
+          final RecordVersion v => '${v.toMap()}',
+          final DeletedRecord d =>
+            '${d.id} ${d.deletedAt} ${d.mergedInto} ${d.localFields}',
+          final other => '$other',
+        },
+      ],
+    ],
+  ].join('\n');
+  for (var round = 0; round < 40; round++) {
+    final before = all();
     for (final p in phones) {
       p.syncAll();
     }
+    if (all() == before) return;
   }
+  throw StateError('the phones never come to rest');
 }
 
 extension Pick on Random {

@@ -52,9 +52,11 @@ Json _decide(
   Object? remote, {
   bool unsent = true,
   bool moved = true,
+  RecordState? sent,
 }) => {
   'call': 'decide',
   'base': stateJson(base),
+  if (sent != null) 'sent': stateJson(sent),
   'local': local is RecordState ? stateJson(local) : local,
   'remote': remote is RecordState ? stateJson(remote) : remote,
   'unsent': unsent,
@@ -162,6 +164,12 @@ Map<String, Json> _decisions() {
       _entry(120.0, at: 1, more: {'encryptedFilePath': 'files/a'}),
       b,
     ),
+  );
+  DeletedRecord became(String id, String into) => DeletedRecord(
+    id: id,
+    deletedAt: kStartMs + 30,
+    deviceId: 'phone-2',
+    mergedInto: into,
   );
   final emoji = {'content': '\u{1F600} b', 'z': 1, '\uFB01': 2, '\u{1F600}': 3};
 
@@ -357,6 +365,99 @@ Map<String, Json> _decisions() {
     'erased there': _decide(base, two, erased),
     'erased here': _decide(null, erased, a, unsent: false),
     'erased here, unreadable there': _decide(null, erased, kUnreadable),
+    // Sent, and no answer came.
+    'taken back after a lost answer': _decide(
+      base,
+      _entry(100.0, at: 8),
+      a,
+      sent: a,
+    ),
+    'taken back, somebody wrote after it': _decide(
+      base,
+      _entry(100.0, at: 8),
+      b,
+      sent: a,
+    ),
+    'not taken back, somebody wrote after it': _decide(
+      base,
+      _entry(130.0, at: 8),
+      b,
+      sent: a,
+    ),
+    'sent as it is, somebody wrote the first amount': _decide(
+      base,
+      a,
+      _entry(100.0, at: 9, by: 'phone-2'),
+      sent: a,
+    ),
+    'a new record changed after a lost answer': _decide(null, b, a, sent: a),
+    'a new record, somebody wrote after it': _decide(null, c, b, sent: a),
+    'only the amount taken back': _decide(
+      base,
+      _entry(100.0, note: 'tea', at: 8),
+      b,
+      sent: a,
+    ),
+    'only the note taken back': _decide(
+      base,
+      _entry(120.0, at: 8),
+      b,
+      sent: _entry(120.0, note: 'tea', at: 1),
+    ),
+    'deleted, no answer, undone': _decide(
+      base,
+      _entry(100.0, at: 12),
+      _gone(base),
+      sent: _gone(base),
+    ),
+    'deleted, no answer, undone, deleted by another': _decide(
+      base,
+      _entry(100.0, at: 12),
+      _gone(base, at: 14, by: 'phone-2'),
+      sent: _gone(base),
+    ),
+    'deleted, no answer, undone, merged by another': _decide(
+      base,
+      _entry(100.0, at: 12),
+      merged,
+      sent: _gone(base),
+    ),
+    'brought back, no answer, deleted again': _decide(
+      _gone(base),
+      _gone(a, at: 12),
+      a,
+      sent: a,
+    ),
+    'one value of a sheet taken back': _decide(
+      dayBase,
+      _day({'waterMl': 1000, 'protein': 60, 'sleepHours': 7.5}, at: 8),
+      _day({'waterMl': 1500, 'protein': 50, 'sleepHours': 7.5}, at: 9),
+      sent: dayA,
+    ),
+    'an open value of a sheet, no answer': _decide(
+      dayBase,
+      _day({'waterMl': 1000, 'protein': 50, 'sleepHours': 8}, at: 8),
+      _day({'waterMl': 900, 'protein': 50, 'sleepHours': 7.5}, at: 9),
+      sent: dayTwo,
+    ),
+    'a day taken back': _decide(
+      run('[1]', 0),
+      run('[1]', 8),
+      run('[1,2,3]', 9),
+      sent: run('[1,2]', 1),
+    ),
+    'a text taken back': _decide(
+      text('a', 0),
+      text('a', 8),
+      text('c', 9),
+      sent: text('b', 1),
+    ),
+    'the last value nobody typed, no answer': _decide(
+      null,
+      version('portfolio_day', {'totalValue': 1.0}, at: kStartMs + 1),
+      version('portfolio_day', {'totalValue': 2.0}, at: kStartMs + 2),
+      sent: version('portfolio_day', {'totalValue': 3.0}, at: kStartMs),
+    ),
     // What stays on this phone.
     'a file here, the title changed there': _decide(
       null,
@@ -429,6 +530,13 @@ Map<String, Json> _decisions() {
       'now': kStartMs,
       'device': 'phone-0',
     },
+    'a version of another id is brought back at the end': {
+      'call': 'restore',
+      'was': stateJson(goneDoc),
+      'record': doc('scan', 60, id: 'r-9').toMap(),
+      'now': kStartMs,
+      'device': 'phone-0',
+    },
     'one document, the one with the file goes': _twins(
       doc('scan', 0, id: 'r-2', file: 'files/a'),
       doc('scan', 5),
@@ -447,37 +555,68 @@ Map<String, Json> _decisions() {
       'from': stateJson(goneDoc.into('r-0', at: kStartMs + 9, by: 'phone-1')),
       'to': doc('blood', 5, id: 'r-0', file: 'files/b').toMap(),
     },
-    'a change that is carried on': {
-      'call': 'carried',
-      'carry': doc('mine', 3, id: 'r-0', file: 'files/a').toMap(),
-      'base': stateJson(own),
-      'here': stateJson(doc('scan', 0, id: 'r-0')),
-      'now': _now,
-      'device': 'phone-0',
-    },
-    'a change that is carried on, a file there too': {
-      'call': 'carried',
-      'carry': doc('mine', 3, id: 'r-0', file: 'files/a').toMap(),
-      'base': stateJson(own),
-      'here': stateJson(doc('blood', 9, id: 'r-0', file: 'files/b')),
-      'now': _now,
-      'device': 'phone-0',
-    },
-    'a change that is carried on twice': {
-      'call': 'carried',
-      'carry': a.copyWith(id: 'r-0').toMap(),
-      'base': stateJson(base),
-      'here': stateJson(
-        const DeletedRecord(
-          id: 'r-0',
-          deletedAt: kStartMs + 30,
-          deviceId: 'phone-2',
-          mergedInto: 'r-00',
-        ),
+    for (final (name, held) in <(String, List<RecordState>)>[
+      ('to a record', [doc('scan', 0, id: 'r-0')]),
+      ('to a record with a file', [doc('b', 9, id: 'r-0', file: 'files/b')]),
+      ('to a record that is not read yet', []),
+      ('to a record that was deleted', [_gone(doc('scan', 0, id: 'r-0'))]),
+      ('to a record that was erased', [const ErasedRecord('r-0')]),
+      ('to a third record', [became('r-0', 'r-3'), doc('b', 9, id: 'r-3')]),
+      ('to a third that is not read yet', [became('r-0', 'r-3')]),
+      ('to a record of another form', [text('a', 1).copyWith(id: 'r-0')]),
+      ('in a circle', [became('r-0', 'r-1')]),
+      (
+        'into a circle it is no part of',
+        [
+          became('r-0', 'R-5'), became('R-5', 'r-3'), became('r-3', 'r-4'), //
+          became('r-4', 'R-5'),
+        ],
       ),
+    ])
+      'a change is carried $name': {
+        'call': 'carried',
+        'carry': doc('mine', 3, id: 'r-0', file: 'files/a').toMap(),
+        'from': stateJson(became('r-1', 'r-0')),
+        'base': stateJson(own),
+        'held': [for (final s in held) stateJson(s)],
+        'now': _now,
+        'device': 'phone-0',
+      },
+    'a deletion that was undone is carried': {
+      'call': 'carried',
+      'carry': doc('scan', 3, id: 'r-0').toMap(),
+      'from': stateJson(became('r-1', 'r-0')),
+      'base': stateJson(own),
+      'sent': stateJson(goneDoc),
+      'held': [stateJson(doc('b', 9, id: 'r-0'))],
       'now': _now,
       'device': 'phone-0',
     },
+    'a circle that ends where it began': {
+      'call': 'carried',
+      'carry': doc('mine', 3, id: 'r-2').toMap(),
+      'from': stateJson(became('r-1', 'r-2')),
+      'base': null,
+      'held': [stateJson(became('r-2', 'r-1'))],
+      'now': _now,
+      'device': 'phone-0',
+    },
+    'ids that differ in upper and lower case': _twins(
+      doc('a', 0, id: 'r-a'),
+      doc('b', 5, id: 'R-A'),
+    ),
+    'the same, asked the other way round': _twins(
+      doc('b', 5, id: 'R-A'),
+      doc('a', 0, id: 'r-a'),
+    ),
+    'a deleted document with a file, another content lives': _twins(
+      goneDoc,
+      doc('blood', 5, id: 'r-2'),
+    ),
+    'a deleted document with a file, another with its own lives': _twins(
+      goneDoc,
+      doc('blood', 5, id: 'r-2', file: 'files/b'),
+    ),
     // Never.
     'another id': _decide(base, a, _entry(1, id: 'r-2')),
     'another form': _decide(base, a, text('a', 1)),
@@ -587,10 +726,21 @@ Map<String, Json> _decisions() {
       'id': 'a',
       'mergedInto': {'a': 'b', 'b': 'c'},
     },
-    'ids in a ring': {
-      'call': 'ids',
-      'id': 'a',
-      'mergedInto': {'a': 'b', 'b': 'a'},
+    for (final id in ['a', 'b', 'c', 'd'])
+      'ids in a ring, asked for $id': {
+        'call': 'ids',
+        'id': id,
+        'mergedInto': {'a': 'c', 'b': 'c', 'c': 'd', 'd': 'b'},
+      },
+    'a tick in a ring is moved once': {
+      'call': 'follow',
+      'record': tick('t-1', 1).toMap(),
+      'ids': {'routine-old': 'routine-a', 'routine-a': 'routine-old'},
+    },
+    'a tick at the end of a ring stays': {
+      'call': 'follow',
+      'record': tick('t-1', 1).toMap(),
+      'ids': {'routine-old': 'routine-z', 'routine-z': 'routine-old'},
     },
     // Content.
     'content of every type of value': {

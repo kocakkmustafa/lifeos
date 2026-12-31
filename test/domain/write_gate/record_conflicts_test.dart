@@ -21,6 +21,7 @@ RecordDecision _decide(
   local: Lookup.found(local),
   unsent: unsent,
   base: base,
+  sent: null,
   remote: Lookup.found(remote),
   remoteMoved: moved,
   stamp: _stamp,
@@ -164,19 +165,36 @@ void main() {
       expect(d.deletions.single.mergedInto, isNull);
       expect(d.deletions.single.deletedAt, greaterThan(same.updatedAt));
 
-      // The living one stays whether its id is lower or not.
-      for (final id in ['g-0', 'g-2']) {
+      // The living one stays, under the lower id of the two.
+      for (final (id, goes, stays) in [
+        ('g-0', 'g-1', 'g-0'),
+        ('g-2', 'g-2', 'g-1'),
+      ]) {
         final other = line(id, 'rain');
-        final kept = decideTwins(other, gone, _stamp);
-        expect(kept.record, isNull);
-        expect(kept.deletions.single.id, 'g-1');
-        expect(kept.deletions.single.mergedInto, id);
-        expect(kept.deletions.single.contentTag, gone.contentTag);
-        // Settled once: an edit to the very deleted text changes nothing.
-        expect(
-          decideTwins(kept.deletions.single, line(id, 'sun'), _stamp).nothing,
-          isTrue,
-        );
+        for (final kept in [
+          decideTwins(other, gone, _stamp),
+          decideTwins(gone, other, _stamp),
+        ]) {
+          expect(kept.deletions.single.id, goes);
+          expect(kept.deletions.single.mergedInto, stays);
+          expect(kept.kept, isEmpty);
+          if (stays == id) {
+            expect(kept.record, isNull);
+            expect(kept.deletions.single.contentTag, gone.contentTag);
+          } else {
+            expect(kept.record!.id, stays);
+            expect(contentTagOf(kept.record!), contentTagOf(other));
+          }
+          // Settled once: an edit to the very deleted text changes nothing.
+          expect(
+            decideTwins(
+              kept.deletions.single,
+              line(stays, 'sun'),
+              _stamp,
+            ).nothing,
+            isTrue,
+          );
+        }
       }
       // Without a tag nobody knows what was deleted.
       final untagged = const DeletedRecord(
@@ -431,6 +449,7 @@ void main() {
         local: const Lookup.found(erased),
         unsent: false,
         base: null,
+        sent: null,
         remote: const Lookup.unreadable(),
         remoteMoved: true,
         stamp: _stamp,
@@ -444,7 +463,13 @@ void main() {
       expect(idsErasedWith('a', merged), {'a'});
       expect(idsErasedWith('y', merged), {'x', 'y'});
       // A ring made by a damaged row ends.
-      expect(finalIdOf('a', {'a': 'b', 'b': 'a'}), 'b');
+      // What leads to itself is not written again and again.
+      final ring = version('routine_day', {'routineId': 'a', 'value': 1});
+      expect(followReferences(ring, {'a': 'b', 'b': 'a'}), same(ring));
+      // In a circle the smallest, from wherever it is asked.
+      for (final id in ['a', 'b', 'c']) {
+        expect(finalIdOf(id, {'a': 'b', 'b': 'a', 'c': 'b'}), 'a');
+      }
     });
 
     test(
@@ -735,6 +760,90 @@ void main() {
         expect(p.allLiving.single.id, 'x-1');
         expect(p.allLiving.single.payload['monthlyLimit'], 650);
       }
+    });
+  });
+
+  group('sent, the answer lost, and then taken back', () {
+    test('an amount typed back to what it was counts, also when somebody '
+        'wrote meanwhile', () {
+      for (final between in [false, true]) {
+        final (a, b, server) = _two();
+        a
+          ..write(_entry(100))
+          ..syncAll();
+        b.syncAll();
+        a
+          ..edit('r-1', {'amount': 120})
+          ..sync('r-1', lostAnswer: true);
+        expect(
+          (server.rows['r-1']!.$2 as RecordVersion).payload['amount'],
+          120,
+        );
+        a.edit('r-1', {'amount': 100});
+        if (between) {
+          b
+            ..syncAll()
+            ..edit('r-1', {'amount': 150})
+            ..syncAll();
+        }
+        settle([a, b]);
+        for (final p in [a, b]) {
+          expect([
+            for (final c in p.living('r-1')!.candidates) c.payload['amount'],
+          ], between ? unorderedEquals([100, 150]) : [100]);
+        }
+      }
+    });
+
+    test('a deletion that was undone does not come back', () {
+      final (a, b, _) = _two();
+      a
+        ..write(_entry(100))
+        ..syncAll();
+      b.syncAll();
+      final was = a.living('r-1')!;
+      a
+        ..delete('r-1')
+        ..sync('r-1', lostAnswer: true)
+        ..restore('r-1', was);
+      settle([a, b]);
+      expect(a.living('r-1')?.payload['amount'], 100);
+      expect(b.living('r-1')?.payload['amount'], 100);
+    });
+
+    test('a record brought back and deleted again stays deleted', () {
+      final (a, b, _) = _two();
+      a
+        ..write(_entry(100))
+        ..syncAll();
+      final was = a.living('r-1')!;
+      a
+        ..delete('r-1')
+        ..syncAll()
+        ..restore('r-1', was)
+        ..sync('r-1', lostAnswer: true)
+        ..delete('r-1');
+      settle([a, b]);
+      expect(a.allLiving, isEmpty);
+      expect(b.allLiving, isEmpty);
+    });
+
+    test('sent and lost on the way: what another wrote counts, and nothing is '
+        'asked', () {
+      final (a, b, _) = _two();
+      a
+        ..write(_entry(100))
+        ..syncAll();
+      b.syncAll();
+      a
+        ..edit('r-1', {'amount': 120})
+        ..sync('r-1', lostRequest: true);
+      b
+        ..edit('r-1', {'note': 'tea'})
+        ..syncAll();
+      settle([a, b]);
+      expect(a.living('r-1')!.open, isEmpty);
+      expect(a.living('r-1')!.payload['amount'], 120);
     });
   });
 

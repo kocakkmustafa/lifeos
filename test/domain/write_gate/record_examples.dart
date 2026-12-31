@@ -92,20 +92,27 @@ Object? answer(Json c) {
           local: _lookup(c['local']),
           unsent: c['unsent']! as bool,
           base: stateOf(c['base']),
+          sent: stateOf(c['sent']),
           remote: _lookup(c['remote']),
           remoteMoved: c['moved']! as bool,
           stamp: stamp(),
         ),
       );
     case 'carried':
-      return _decision(
-        decideCarried(
-          carry: record('carry'),
-          base: stateOf(c['base']),
-          here: stateOf(c['here'])!,
-          stamp: stamp(),
-        ),
+      final held = [for (final s in c['held']! as List) stateOf(s)!];
+      final d = decideCarried(
+        carry: record('carry'),
+        from: stateOf(c['from'])! as DeletedRecord,
+        base: stateOf(c['base']),
+        sent: stateOf(c['sent']),
+        held: (id) => held.where((s) => s.id == id).firstOrNull,
+        stamp: stamp(),
       );
+      return {
+        'id': d.id,
+        'base': stateJson(d.base),
+        'decision': _decision(d.decision),
+      };
     case 'twins':
       final a = stateOf(c['a'])!, b = stateOf(c['b'])!;
       return _joined(decideTwins(a, b, stamp()), same: sameThing(a, b));
