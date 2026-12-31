@@ -559,9 +559,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ),
                             ],
                             const SizedBox(height: 20),
-                            SizedBox(
-                              width: double.infinity,
-                              height: kLifeTouchTarget + 4,
+                            ConstrainedBox(
+                              // Grows with large text instead of cutting the label.
+                              constraints: const BoxConstraints(
+                                minWidth: double.infinity,
+                                minHeight: kLifeTouchTarget + 4,
+                              ),
                               child: LifePress(
                                 child: FilledButton(
                                   key: const Key('auth_submit'),

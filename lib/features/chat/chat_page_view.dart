@@ -45,8 +45,9 @@ extension _ChatPageView on _ChatPageState {
   }
 
   Widget _guide(BuildContext context, ChatStrings s) {
+    // Scrolls when large text needs more than the room above the field.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 32),
         child: LifeEnter(
           index: 4,
