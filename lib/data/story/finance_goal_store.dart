@@ -15,6 +15,7 @@ import 'package:lifeos/application/story/kinds/finance_story_words.dart'
 import 'package:lifeos/application/story/kinds/finance_goal_kind.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/story/finance_story_rows.dart';
 
@@ -25,23 +26,60 @@ class DriftFinanceGoalPort
     String Function()? scope,
     DateTime Function()? clock,
   }) : _scope = scope ?? ScopeService.currentScope,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _records = SingleStoreRows(_db, _db.financeGoals);
 
   final AppDatabase _db;
   final String Function() _scope;
   final DateTime Function() _clock;
 
-  Expression<bool> _active($FinanceGoalsTable t, OwnerAtWrite o) =>
-      t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef);
+  /// The rows of an owner that was handed over to the record store (L2-229).
+  final SingleStoreRows<$FinanceGoalsTable, FinanceGoalData> _records;
+
+  Future<List<FinanceGoalData>> _active(OwnerAtWrite o) async =>
+      await _records.holds(o.ownerRef)
+      ? _records.active(o.ownerRef)
+      : (selectOf(_db, o, _db.financeGoals)..where(
+              (t) => t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef),
+            ))
+            .get();
+
+  /// Writes [to] over the owner's active row [id] (in [currency], when one is
+  /// named: a saved amount is never put under another currency).
+  Future<void> _change(
+    OwnerAtWrite o,
+    String id,
+    FinanceGoalsCompanion to, {
+    String? currency,
+  }) async {
+    if (await _records.holds(o.ownerRef)) {
+      final done = await _records.update(
+        o.ownerRef,
+        id,
+        to,
+        when: (r) => currency == null || r.currency == currency,
+      );
+      if (!done) throw const FinanceStoryRowGone();
+      return;
+    }
+    final n =
+        await (updateOf(_db, o, _db.financeGoals)..where(
+              (t) =>
+                  t.id.equals(id) &
+                  (currency == null
+                      ? const Constant(true)
+                      : t.currency.equals(currency)) &
+                  t.deletedAt.isNull() &
+                  t.ownerRef.equals(o.ownerRef),
+            ))
+            .write(to);
+    if (n != 1) throw const FinanceStoryRowGone();
+  }
 
   @override
   Future<List<FinanceGoalRecord>> goals(String ownerRef) async {
     final o = financeStoryOwner(_scope(), ownerRef);
-    final rows = await (selectOf(
-      _db,
-      o,
-      _db.financeGoals,
-    )..where((t) => _active(t, o))).get();
+    final rows = await _active(o);
     return [
       for (final r in rows)
         FinanceGoalRecord(
@@ -63,37 +101,30 @@ class DriftFinanceGoalPort
     final now = _clock().toUtc();
     final target = fromMinor(row.target.minor, row.target.currency);
     if (create) {
-      await _db
-          .into(_db.financeGoals)
-          .insert(
-            FinanceGoalsCompanion.insert(
-              id: recordId,
-              ownerRef: Value(o.ownerRef),
-              name: row.name,
-              targetAmount: target,
-              currency: Value(row.target.currency),
-              createdAt: now,
-              updatedAt: now,
-            ),
-          );
+      final made = FinanceGoalsCompanion.insert(
+        id: recordId,
+        ownerRef: Value(o.ownerRef),
+        name: row.name,
+        targetAmount: target,
+        currency: Value(row.target.currency),
+        createdAt: now,
+        updatedAt: now,
+      );
+      if (await _records.holds(o.ownerRef)) {
+        await _records.insert(o.ownerRef, made);
+      } else {
+        await _db.into(_db.financeGoals).insert(made);
+      }
       return;
     }
     // Only the target, and only in the goal's own currency: its saved
     // amount is never put under another currency.
-    final n =
-        await (updateOf(_db, o, _db.financeGoals)..where(
-              (t) =>
-                  t.id.equals(recordId) &
-                  t.currency.equals(row.target.currency) &
-                  _active(t, o),
-            ))
-            .write(
-              FinanceGoalsCompanion(
-                targetAmount: Value(target),
-                updatedAt: Value(now),
-              ),
-            );
-    if (n != 1) throw const FinanceStoryRowGone();
+    await _change(
+      o,
+      recordId,
+      FinanceGoalsCompanion(targetAmount: Value(target), updatedAt: Value(now)),
+      currency: row.target.currency,
+    );
   }
 
   /// L2-080 — a correction asked in the history: every told value of the
@@ -109,37 +140,28 @@ class DriftFinanceGoalPort
       ownerRef,
     )).where((r) => r.id == recordId).firstOrNull;
     if (old == null) throw const FinanceStoryRowGone();
-    final n =
-        await (updateOf(_db, o, _db.financeGoals)..where(
-              (t) =>
-                  t.id.equals(recordId) &
-                  t.currency.equals(row.target.currency) &
-                  _active(t, o),
-            ))
-            .write(
-              FinanceGoalsCompanion(
-                name: Value(row.name),
-                targetAmount: row.target == old.target
-                    ? const Value.absent()
-                    : Value(fromMinor(row.target.minor, row.target.currency)),
-                updatedAt: Value(_clock().toUtc()),
-              ),
-            );
-    if (n != 1) throw const FinanceStoryRowGone();
+    await _change(
+      o,
+      recordId,
+      FinanceGoalsCompanion(
+        name: Value(row.name),
+        targetAmount: row.target == old.target
+            ? const Value.absent()
+            : Value(fromMinor(row.target.minor, row.target.currency)),
+        updatedAt: Value(_clock().toUtc()),
+      ),
+      currency: row.target.currency,
+    );
   }
 
   @override
   Future<void> remove(String ownerRef, String recordId) async {
     final o = financeStoryOwner(_scope(), ownerRef);
     final now = _clock().toUtc();
-    final n =
-        await (updateOf(
-          _db,
-          o,
-          _db.financeGoals,
-        )..where((t) => t.id.equals(recordId) & _active(t, o))).write(
-          FinanceGoalsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
-        );
-    if (n != 1) throw const FinanceStoryRowGone();
+    await _change(
+      o,
+      recordId,
+      FinanceGoalsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    );
   }
 }
