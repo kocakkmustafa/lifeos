@@ -214,7 +214,7 @@
    "steps": "berapa langkah saya berjalan kemarin",
    "eat": "saya makan apa kemarin",
    "study": "saya belajar apa kemarin",
-   "run": "kapan terakhir saya lari",
+   "run": "kapan terakhir saya berlari",
    "meditate": "berapa menit saya meditasi kemarin",
    "read": "berapa halaman saya baca",
    "pressure": "berapa tekanan darah saya"
@@ -338,7 +338,7 @@
   "ask": {
    "steps": "昨天走了多少步",
    "eat": "昨天吃了什么",
-   "study": "昨天学了什么",
+   "study": "昨天学习了什么",
    "run": "上次跑步是什么时候",
    "meditate": "昨天冥想了几分钟",
    "read": "读了多少页",

@@ -1,25 +1,38 @@
 /// L2-105 — a question about what a person did ("what did I study
-/// yesterday"), asked only where nothing else answered it.
+/// yesterday"), asked only where nothing else answered it. No answer is
+/// better than a wrong one:
 ///
-/// The forms are a closed list ([kDeeds]): every word the question asks for
-/// ([questionTerms]) is a word of one kind of deed. A word of anything else
-/// ("when did I walk the dog") leaves the question as it was, silent. So an
-/// answer found without this list is never changed by it.
+/// * the forms are a closed list ([kDeeds]): every word the question asks for
+///   ([questionTerms]) belongs to one kind of deed, and a word with another
+///   meaning alone never does;
+/// * the answer comes only from records of that kind ([Deed.holds]): a stored
+///   metric, the records of meals, or a logged value that holds the deed's
+///   own word as a whole word. A word that only begins alike is no answer.
+///
+/// Left without an answer: a blood pressure asked as tr "kaçtı"; tr and zh
+/// words that mean both work and study ("çalıştım", "学") alone; a run in de,
+/// it, ja and zh; meditation and reading in ja and zh.
 ///
 /// Nothing here is shown: these are words a person types.
 library;
 
+import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
 
 /// One kind of deed as a language asks about it.
 class Deed {
   Deed(
     String verbs, {
     String counts = '',
+    String needs = '',
     String names = '',
     this.metrics = const [],
+    this.lists = const [],
+    this.namedIn,
   }) : verbs = _words(verbs),
-       counts = _words(counts),
+       counts = _words('$counts $needs'),
+       needs = _words(needs),
        names = _words(names);
 
   /// The words that name the deed; a question holds at least one.
@@ -28,16 +41,37 @@ class Deed {
   /// The words that may stand beside them: how it is counted.
   final Set<String> counts;
 
+  /// The words one of which must stand beside the verb: alone it means
+  /// other things too.
+  final Set<String> needs;
+
   /// Words a record of the deed is called by.
   final Set<String> names;
 
   /// Stored metrics whose records are the deed, whatever they are called.
   final List<String> metrics;
 
+  /// Ref prefixes of the lists whose records are the deed.
+  final List<String> lists;
+
+  /// The one list whose records may be called by [names]; null: any logged
+  /// value.
+  final String? namedIn;
+
   /// Whether [terms] ask about this deed and about nothing else.
   bool asks(List<String> terms) =>
       terms.any(verbs.contains) &&
+      (needs.isEmpty || terms.any(needs.contains)) &&
       terms.every((t) => verbs.contains(t) || counts.contains(t));
+
+  /// Whether [hit], found by one of [names], is a record of this deed: a
+  /// value logged under that whole word.
+  bool holds(SearchHit hit) {
+    final list = namedIn;
+    if (list != null ? !hit.ref.startsWith(list) : !isLogged(hit)) return false;
+    final words = plainLetters(hit.body).split(_between).toSet();
+    return names.any(words.contains);
+  }
 
   static Set<String> _words(String list) => {
     for (final w in list.split(' '))
@@ -45,18 +79,65 @@ class Deed {
   };
 }
 
-/// The words of [terms] without those of a verb of eating that the other
-/// lists do not hold ("çorbayı yemiş miydim"), or null when there is none or
-/// nothing else is named.
-List<String>? termsWithoutEating(List<String> terms, String? language) {
-  final verbs = _moreEating[_code(language)];
-  if (verbs == null) return null;
+final RegExp _between = RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true);
+
+/// A value a person logged: a measurement that is no item of a list of things
+/// or plans (a medicine, a stock item, a training plan).
+bool isLogged(SearchHit hit) =>
+    hit.kind == kKindMeasurement &&
+    !hit.ref.startsWith(kBoughtRefPrefix) &&
+    (!hit.ref.startsWith('box:') || _loggedLists.any(hit.ref.startsWith));
+
+const List<String> _loggedLists = [
+  'box:habitLog:',
+  'box:lifestyle:',
+  'box:nutrition:',
+  'box:cardio:',
+];
+
+/// Whether [text] asks "yemiş miydim", or says "yemişim": "yemiş" alone is
+/// also a nut.
+final RegExp _ateTr = RegExp(
+  r'(?<![a-z])(?:yemis miydim|yemisim|yemisiz)(?![a-z])',
+);
+
+/// The words of [terms] without those of [text]'s form of eating the other
+/// lists do not hold ("çorbayı yemiş miydim"), or null when it has none or
+/// names nothing else.
+List<String>? termsWithoutEating(
+  String text,
+  List<String> terms,
+  String? language,
+) {
+  if (_code(language) != 'tr' || !_ateTr.hasMatch(plainLetters(text))) {
+    return null;
+  }
+  final verbs = {
+    for (final w in 'yemiş yemişim yemişiz miydim'.split(' ')) plainLetters(w),
+  };
   final rest = [
     for (final t in terms)
       if (!verbs.contains(t)) t,
   ];
-  return rest.isEmpty || rest.length == terms.length ? null : rest;
+  return rest.isEmpty ? null : rest;
 }
+
+/// Whether [hit] holds every one of [things] as a whole word, in the form
+/// typed or without its Turkish case ending.
+bool holdsWhole(SearchHit hit, List<String> things) {
+  final words = plainLetters(hit.body).split(_between).toSet();
+  return things.every(
+    (t) =>
+        words.contains(t) ||
+        _caseEndings.any(
+          (e) =>
+              t.endsWith(e) &&
+              words.contains(t.substring(0, t.length - e.length)),
+        ),
+  );
+}
+
+const List<String> _caseEndings = ['i', 'u', 'yi', 'yu', 'ni', 'nu'];
 
 /// The deed [terms] ask about in [language] (a tag), or null.
 Deed? deedAsked(List<String> terms, String? language) {
@@ -69,147 +150,126 @@ Deed? deedAsked(List<String> terms, String? language) {
 String _code(String? language) =>
     language?.split(RegExp('[-_]')).first.toLowerCase() ?? '';
 
-final Map<String, Set<String>> _moreEating = {
-  'tr': {
-    for (final w in 'yemiş yemişim yemişiz miydim mıydım'.split(' '))
-      plainLetters(w),
-  },
-};
-
 const List<String> _steps = ['steps'];
-const List<String> _eaten = ['calories'];
 const List<String> _studied = ['study', 'study_minutes'];
-const List<String> _ran = ['cardio_minutes'];
+
+Deed _ate(String verbs) => Deed(
+  verbs,
+  metrics: const ['calories'],
+  lists: const ['box:nutrition:', 'archive:meal:'],
+);
+
+Deed _ran(String verbs, String names) =>
+    Deed(verbs, names: names, namedIn: 'box:cardio:');
 
 final Map<String, List<Deed>> kDeeds = {
   'tr': [
-    Deed('adım attım attık yürüdüm yürüdük', counts: 'adım', metrics: _steps),
-    Deed(
-      'yedim yedik yemişim',
-      names: 'kahvaltı yemeği yemekte',
-      metrics: _eaten,
-    ),
-    Deed('çalıştım çalıştık', metrics: _studied),
-    Deed('koştum koştuk', names: 'koşu', metrics: _ran),
-    Deed('meditasyon', counts: 'dakika', names: 'meditasyon'),
-    Deed('okudum okuduk', counts: 'sayfa', names: 'okudum'),
-    Deed('tansiyonum', counts: 'kaçtı', names: 'tansiyon'),
+    Deed('yürüdüm yürüdük', metrics: _steps),
+    Deed('attım attık', needs: 'adım', metrics: _steps),
+    _ate('yedim yedik yemişim'),
+    _ran('koştum koştuk', 'koşu'),
+    Deed('meditasyon', needs: 'dakika', names: 'meditasyon'),
+    Deed('okudum okuduk', needs: 'sayfa', names: 'okudum okuma'),
   ],
   'en': [
     Deed('walk walked', counts: 'steps', metrics: _steps),
-    Deed('eat ate eaten', names: 'breakfast lunch dinner', metrics: _eaten),
+    _ate('eat ate eaten'),
     Deed('study studied', metrics: _studied),
-    Deed('run ran', names: 'run', metrics: _ran),
-    Deed('meditate meditated', counts: 'minutes', names: 'meditation'),
-    Deed('read', counts: 'pages', names: 'read reading'),
+    _ran('run ran', 'run running'),
+    Deed('meditate meditated', needs: 'minutes', names: 'meditation'),
+    Deed('read', needs: 'pages', names: 'read reading'),
   ],
   'de': [
-    Deed('schritte gegangen', counts: 'schritte', metrics: _steps),
-    Deed(
-      'gegessen',
-      names: 'frühstück mittagessen abendessen',
-      metrics: _eaten,
-    ),
+    Deed('schritte', metrics: _steps),
+    _ate('gegessen'),
     Deed('gelernt studiert', metrics: _studied),
-    Deed('gelaufen gejoggt', names: 'lauf', metrics: _ran),
-    Deed('meditiert', counts: 'minuten', names: 'meditation'),
-    Deed('gelesen', counts: 'seiten', names: 'gelesen'),
+    Deed('meditiert', needs: 'minuten', names: 'meditation'),
+    Deed('gelesen', needs: 'seiten', names: 'gelesen'),
   ],
   'es': [
-    Deed('caminé andado caminado', counts: 'pasos', metrics: _steps),
-    Deed(
-      'comí comido',
-      names: 'desayuno almuerzo comida cena',
-      metrics: _eaten,
-    ),
+    Deed('caminé caminado', counts: 'pasos', metrics: _steps),
+    _ate('comí comido'),
     Deed('estudié estudiado', metrics: _studied),
-    Deed('corrí corrido', names: 'carrera', metrics: _ran),
-    Deed('medité meditado', counts: 'minutos', names: 'meditación'),
-    Deed('leí leído', counts: 'páginas', names: 'leí lectura'),
+    _ran('corrí corrido', 'carrera correr'),
+    Deed('medité meditado', needs: 'minutos', names: 'meditación'),
+    Deed('leí leído', needs: 'páginas', names: 'leí lectura'),
   ],
   'fr': [
-    Deed('marché', counts: 'pas', metrics: _steps),
-    Deed('mangé', names: 'déjeuner dîner', metrics: _eaten),
+    Deed('marché', needs: 'pas', metrics: _steps),
+    _ate('mangé'),
     Deed('étudié', metrics: _studied),
-    Deed('couru', names: 'course', metrics: _ran),
-    Deed('médité', counts: 'minutes', names: 'méditation'),
-    Deed('lu lues', counts: 'pages', names: 'lu lecture'),
+    _ran('couru', 'course'),
+    Deed('médité', needs: 'minutes', names: 'méditation'),
+    Deed('lu lues', needs: 'pages', names: 'lu lecture'),
   ],
   'it': [
     Deed('passi camminato', counts: 'passi', metrics: _steps),
-    Deed('mangiato', names: 'colazione pranzo cena', metrics: _eaten),
+    _ate('mangiato'),
     Deed('studiato', metrics: _studied),
-    Deed('corso', names: 'corsa', metrics: _ran),
-    Deed('meditato', counts: 'minuti', names: 'meditazione'),
-    Deed('letto', counts: 'pagine', names: 'letto lettura'),
+    Deed('meditato', needs: 'minuti', names: 'meditazione'),
+    Deed('letto', needs: 'pagine', names: 'letto lettura'),
   ],
   'pt': [
-    Deed('andei caminhei', counts: 'passos', metrics: _steps),
-    Deed('comi', names: 'café almoço jantar', metrics: _eaten),
+    Deed('caminhei', counts: 'passos', metrics: _steps),
+    Deed('andei', needs: 'passos', metrics: _steps),
+    _ate('comi'),
     Deed('estudei', metrics: _studied),
-    Deed('corri', names: 'corrida', metrics: _ran),
-    Deed('meditei', counts: 'minutos', names: 'meditação'),
-    Deed('li', counts: 'páginas', names: 'li leitura'),
+    _ran('corri', 'corrida'),
+    Deed('meditei', needs: 'minutos', names: 'meditação'),
+    Deed('li', needs: 'páginas', names: 'li leitura'),
   ],
   'pl': [
     Deed('kroków przeszedłem przeszłam', counts: 'kroków', metrics: _steps),
-    Deed('jadłem jadłam', names: 'śniadanie obiad kolacja', metrics: _eaten),
+    _ate('jadłem jadłam'),
     Deed('uczyłem uczyłam', counts: 'czego', metrics: _studied),
-    Deed('biegałem biegałam', names: 'bieg', metrics: _ran),
-    Deed('medytowałem medytowałam', counts: 'minut', names: 'medytacja'),
+    _ran('biegałem biegałam', 'bieg bieganie'),
+    Deed('medytowałem medytowałam', needs: 'minut', names: 'medytacja'),
     Deed(
       'czytałem czytałam przeczytałem przeczytałam',
-      counts: 'stron',
-      names: 'czytałem',
+      needs: 'stron',
+      names: 'czytałem czytanie',
     ),
   ],
   'id': [
-    Deed('langkah berjalan', counts: 'langkah', metrics: _steps),
-    Deed('makan', names: 'sarapan', metrics: _eaten),
+    Deed('berjalan', needs: 'langkah', metrics: _steps),
+    _ate('makan'),
     Deed('belajar', metrics: _studied),
-    Deed('lari berlari', names: 'lari', metrics: _ran),
-    Deed('meditasi', counts: 'menit', names: 'meditasi'),
-    Deed('baca membaca', counts: 'halaman', names: 'baca'),
+    _ran('berlari', 'lari'),
+    Deed('meditasi', needs: 'menit', names: 'meditasi'),
+    Deed('baca membaca', needs: 'halaman', names: 'baca membaca'),
   ],
   'ar': [
-    Deed('خطوة مشيت', counts: 'خطوة', metrics: _steps),
-    Deed('أكلت', names: 'الفطور الغداء العشاء', metrics: _eaten),
+    Deed('مشيت', counts: 'خطوة', metrics: _steps),
+    _ate('أكلت'),
     Deed('درست', metrics: _studied),
-    Deed('ركضت جريت', names: 'جري', metrics: _ran),
-    Deed('تأملت', counts: 'دقيقة', names: 'تأمل'),
-    Deed('قرأت', counts: 'صفحة', names: 'قرأت'),
-    Deed('ضغط', counts: 'دمي', names: 'ضغط'),
+    _ran('ركضت', 'جري ركض'),
+    Deed('تأملت', needs: 'دقيقة', names: 'تأمل'),
+    Deed('قرأت', needs: 'صفحة', names: 'قرأت قراءة'),
   ],
   'hi': [
-    Deed('कदम चला चली', counts: 'कदम', metrics: _steps),
-    Deed('खाया', names: 'नाश्ता', metrics: _eaten),
+    Deed('चला चली', needs: 'कदम', metrics: _steps),
+    _ate('खाया'),
     Deed('पढ़ाई', metrics: _studied),
-    Deed('दौड़ा दौड़ी', names: 'दौड़', metrics: _ran),
-    Deed('ध्यान', counts: 'मिनट', names: 'ध्यान'),
-    Deed('पढ़े पढ़ी', counts: 'पन्ने', names: 'पढ़ी'),
+    _ran('दौड़ा दौड़ी', 'दौड़'),
+    Deed('ध्यान', needs: 'मिनट', names: 'ध्यान'),
+    Deed('पढ़े पढ़ी', needs: 'पन्ने', names: 'पढ़ी पढ़े'),
   ],
   'ko': [
-    Deed('걸음 걸었어', counts: '걸음', metrics: _steps),
-    Deed('먹었어', names: '아침 점심 저녁', metrics: _eaten),
+    Deed('걸었어', needs: '걸음', metrics: _steps),
+    _ate('먹었어'),
     Deed('공부했어', metrics: _studied),
-    Deed('달렸어 뛰었어', names: '달리기', metrics: _ran),
-    Deed('명상했어', counts: '분', names: '명상'),
-    Deed('읽었어', counts: '쪽', names: '읽었음 읽음 독서'),
+    _ran('달렸어 뛰었어', '달리기'),
+    Deed('명상했어', needs: '분', names: '명상'),
+    Deed('읽었어', needs: '쪽', names: '읽었음 읽음 독서'),
   ],
   'ja': [
     Deed('歩歩 歩数', metrics: _steps),
-    Deed('食', names: '朝食 昼食 夕食', metrics: _eaten),
+    _ate('食'),
     Deed('勉強', metrics: _studied),
-    Deed('走', names: 'ランニング', metrics: _ran),
-    Deed('分瞑想 瞑想', names: '瞑想'),
-    Deed('読', counts: 'ページ', names: '読'),
   ],
   'zh': [
-    Deed('走 步', counts: '步', metrics: _steps),
-    Deed('吃', names: '早饭 午饭 晚饭 早餐 午餐 晚餐', metrics: _eaten),
-    Deed('学 学习', metrics: _studied),
-    Deed('跑 跑步', names: '跑步', metrics: _ran),
-    Deed('冥想', counts: '分钟', names: '冥想'),
-    Deed('读', counts: '页', names: '读'),
+    Deed('走', needs: '步', metrics: _steps),
+    _ate('吃'),
+    Deed('学习', metrics: _studied),
   ],
 };

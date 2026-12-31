@@ -142,7 +142,7 @@ Future<List<SearchHit>> searchRecords(
         limit: limit,
         entity: filters.entity,
         ask: ask,
-        askEntity: (entity) => _find(
+        askDays: (entity) => _find(
           index,
           SearchWords(
             text: '',
@@ -215,7 +215,7 @@ Future<List<SearchHit>> _deeds(
     List<String> terms,
   })
   ask,
-  required Future<List<SearchHit>> Function(String entity) askEntity,
+  required Future<List<SearchHit>> Function(String? entity) askDays,
 }) async {
   // "How many minutes" is no money; a question of a sum or a payment is.
   if (money != MoneyAsked.no &&
@@ -223,25 +223,32 @@ Future<List<SearchHit>> _deeds(
       money != MoneyAsked.maybe) {
     return const [];
   }
-  if (termsWithoutEating(terms, language) case final List<String> things) {
-    final named = await ask(words, terms: things);
+  // A chosen entity stays the only one.
+  if (entity != null) return const [];
+  if (termsWithoutEating(words.text, terms, language)
+      case final List<String> things) {
+    final named = [
+      for (final hit in await ask(words, terms: things))
+        if (isLogged(hit) && holdsWhole(hit, things)) hit,
+    ];
     if (named.isNotEmpty) return named;
   }
   final deed = deedAsked(terms, language);
   if (deed == null) return const [];
   final found = <String, SearchHit>{};
-  // A chosen entity stays the only one: the records of a metric are one too.
-  if (entity == null) {
-    for (final metric in deed.metrics) {
-      for (final hit in await askEntity('metric:$metric')) {
-        found[hit.ref] = hit.asNear();
-      }
+  for (final metric in deed.metrics) {
+    for (final hit in await askDays('metric:$metric')) {
+      found[hit.ref] = hit.asNear();
+    }
+  }
+  if (deed.lists.isNotEmpty) {
+    for (final hit in await askDays(null)) {
+      if (deed.lists.any(hit.ref.startsWith)) found[hit.ref] = hit.asNear();
     }
   }
   for (final name in deed.names) {
     for (final hit in await ask(words, terms: [name])) {
-      // Money paid for a thing is not the deed.
-      if (hit.kind != kKindMovement) found[hit.ref] ??= hit;
+      if (deed.holds(hit)) found[hit.ref] ??= hit;
     }
   }
   final out = found.values.toList()..sort((a, b) => b.day.compareTo(a.day));

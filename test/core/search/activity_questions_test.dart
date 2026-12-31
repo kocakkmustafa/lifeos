@@ -19,7 +19,15 @@ const _owner = 'acct:a';
 final _now = DateTime(2026, 12, 30, 12);
 
 class _Records implements SearchRecordSource {
-  const _Records(this.titles, {this.named, this.paid});
+  const _Records(
+    this.titles, {
+    this.named,
+    this.paid,
+    this.meal,
+    this.namedKind = 'measurement',
+    this.day = '2026-12-10',
+    this.measured = true,
+  });
 
   /// The titles of the records without a metric; those without one here are
   /// not recorded.
@@ -27,6 +35,16 @@ class _Records implements SearchRecordSource {
 
   /// The title of one more record, `named`.
   final String? named;
+
+  /// Whether steps, calories and study time are recorded.
+  final bool measured;
+
+  /// The name of one meal of the meal list.
+  final String? meal;
+
+  /// The kind and the day of the record `named`.
+  final String namedKind;
+  final String day;
 
   /// What one payment went to.
   final String? paid;
@@ -37,25 +55,32 @@ class _Records implements SearchRecordSource {
   @override
   Future<List<RecordRow>> recordsOf(String owner) async => [
     // What was measured is known without words of its own.
-    _row('steps', '2026-12-29', {
-      'metric': 'steps',
-      'unit': 'steps',
-      'value': 9200,
-    }),
-    _row('eat', '2026-12-29', {
-      'metric': 'calories',
-      'unit': 'kcal',
-      'value': 420,
-    }),
-    _row('study', '2026-12-29', {
-      'metric': 'study',
-      'unit': 'min',
-      'value': 45,
-    }),
+    if (measured) ...[
+      _row('steps', '2026-12-29', {
+        'metric': 'steps',
+        'unit': 'steps',
+        'value': 9200,
+      }),
+      _row('eat', '2026-12-29', {
+        'metric': 'calories',
+        'unit': 'kcal',
+        'value': 420,
+      }),
+      _row('study', '2026-12-29', {
+        'metric': 'study',
+        'unit': 'min',
+        'value': 45,
+      }),
+    ],
+    // A run of the cardio list; a book and a meditation as logged values.
+    if (titles['run'] != null)
+      _row('box:cardio:run', '2026-12-26', {'title': titles['run']}),
     for (final (id, day) in const [
-      ('run', '2026-12-26'),
       ('read', '2026-12-27'),
       ('meditate', '2026-12-29'),
+    ])
+      if (titles[id] != null) _row(id, day, {'title': titles[id]}),
+    for (final (id, day) in const [
       ('pressure', '2026-12-14'),
       ('dog', '2026-12-28'),
       ('contract', '2026-12-21'),
@@ -63,8 +88,8 @@ class _Records implements SearchRecordSource {
     ])
       if (titles[id] != null)
         _row(id, day, {'title': titles[id]}, kind: 'event'),
-    if (named != null)
-      _row('named', '2026-12-10', {'title': named}, kind: 'event'),
+    if (named != null) _row('named', day, {'title': named}, kind: namedKind),
+    if (meal != null) _row('box:nutrition:meal', '2026-12-29', {'title': meal}),
     if (paid != null)
       _row('paid', '2026-12-10', {
         'amountMinor': 900,
@@ -166,6 +191,59 @@ void _guards() {
     expect(got, isEmpty);
   });
 
+  // Records that only share letters with a word of the question, or use it
+  // with another meaning, each alone.
+  test('a word that only looks like the deed is no answer', () async {
+    final got = <String, List<String>>{};
+    for (final (tag, question, title) in [
+      ('pl', 'kiedy biegałem', 'biegunka'),
+      ('de', 'wann bin ich zuletzt gelaufen', 'Laufwerk ersetzt'),
+      ('de', 'wann bin ich zuletzt gelaufen', 'Laufzeit des Vertrags'),
+      ('tr', 'en son ne zaman koştum', 'koşullar kabul edildi'),
+      ('tr', 'dün ne yedim', 'yemek masası'),
+      ('tr', 'dün ne yedim', 'yemek tarifi yazdım'),
+      ('tr', 'dün ne yedim', 'köpek yemeği aldım'),
+      ('en', 'what did I eat yesterday', 'lunchbox bought'),
+      ('fr', 'quand ai-je couru', 'coursier passé'),
+      ('ko', '어제 뭐 먹었어', '저녁 산책'),
+      ('ko', '어제 뭐 먹었어', '아침 회의'),
+      ('pt', 'o que comi ontem', 'comprei café'),
+      ('es', 'cuándo corrí por última vez', 'carrera universitaria'),
+      ('tr', 'kuru yemiş aldım mı', 'kuru temizleme'),
+      ('tr', 'kuru yemiş ne zaman aldım', 'kuru temizleme'),
+      ('tr', 'çorbayı yemiş miydim', 'çorba tarifi yazdım'),
+    ]) {
+      for (final kind in ['event', 'intent', 'measurement']) {
+        // A logged value under the whole word itself is that thing.
+        if (kind == 'measurement' && title.startsWith('çorba')) continue;
+        final refs = await _ask(
+          _Records(
+            const {},
+            named: title,
+            namedKind: kind,
+            day: '2026-12-29',
+            measured: false,
+          ),
+          question,
+          tag,
+        );
+        if (refs.isNotEmpty) got['$tag $question <$kind $title>'] = refs;
+      }
+    }
+    expect(got, isEmpty);
+  });
+
+  test('a meal of the meal list is what was eaten', () async {
+    expect(
+      await _ask(
+        const _Records({}, meal: 'mercimek çorbası', measured: false),
+        'dün ne yedim',
+        'tr',
+      ),
+      ['box:nutrition:meal'],
+    );
+  });
+
   test('money paid for a thing is not the deed', () async {
     for (final (tag, question, name) in [
       ('en', 'how many minutes did I meditate', 'meditation'),
@@ -197,6 +275,16 @@ void _guards() {
   });
 }
 
+/// The questions left without an answer on purpose: no sure way to give only
+/// the right record (see [kDeeds]).
+const Map<String, Set<String>> _silent = {
+  'tr': {'pressure'},
+  'de': {'run'},
+  'ar': {'pressure'},
+  'ja': {'run', 'read'},
+  'zh': {'meditate', 'read'},
+};
+
 void main() {
   _guards();
 
@@ -222,9 +310,8 @@ void main() {
         );
         addTearDown(index.dispose);
         final got = <String, List<String>>{};
-        for (final MapEntry(key: wanted, value: question) in part(
-          name,
-        ).entries) {
+        for (final MapEntry(:key, value: question) in part(name).entries) {
+          final wanted = key == 'run' ? 'box:cardio:run' : key;
           final hits = await searchRecords(
             index,
             raw: question,
@@ -234,14 +321,15 @@ void main() {
             language: tag,
           );
           final refs = [for (final hit in hits) hit.ref];
-          // Reading a contract is reading too; "run" is also written on the
-          // dishwasher, which the words as typed find.
+          // "run" is also written on the dishwasher, which the words as typed
+          // find.
           final allowed = {
             wanted,
-            if (wanted == 'read') 'contract',
-            if (tag == 'en' && wanted == 'run') 'dishwasher',
+            if (tag == 'en' && key == 'run') 'dishwasher',
           };
-          if (!refs.contains(wanted) || !allowed.containsAll(refs)) {
+          if (name == 'ask' && (_silent[tag]?.contains(key) ?? false)) {
+            if (refs.isNotEmpty) got[question] = refs;
+          } else if (!refs.contains(wanted) || !allowed.containsAll(refs)) {
             got[question] = refs;
           }
         }
