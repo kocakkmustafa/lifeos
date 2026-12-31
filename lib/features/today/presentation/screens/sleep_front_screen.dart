@@ -207,6 +207,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
                 : s.lastRecordOf(last.day, last.month),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (lastScore != null)
                   HealthKvRow(
@@ -255,6 +256,7 @@ class _SleepFrontScreenState extends ConsumerState<SleepFrontScreen> {
               key: const Key('sleep_other_nights'),
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (i, (d, minutes, e)) in rows.indexed)
                     HealthKvRow(
