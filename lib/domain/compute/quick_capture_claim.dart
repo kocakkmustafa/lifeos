@@ -582,13 +582,48 @@ MoneyMeaning captureMoneyMeaning(
     languageCode: languageCode,
   );
   final told = meaning(earned: earned);
-  // The words alone, without who acts, say the opposite just as surely: only
-  // a sentence that opens with one of a few shapes settles it, else asked.
+  return _turned(f, told, meaning) && !_opensSure(f, told)
+      ? MoneyMeaning.ask
+      : told;
+}
+
+/// The words alone, without who acts, say the opposite just as surely: only a
+/// sentence that opens with one of a few shapes settles it, else asked.
+bool _turned(
+  String f,
+  MoneyMeaning told,
+  MoneyMeaning Function({required bool earned}) meaning,
+) {
   final words = _saysNothing(f) ? null : meaning(earned: _wordsEarn(f));
-  final turned =
-      (told == MoneyMeaning.income && words == MoneyMeaning.out) ||
+  return (told == MoneyMeaning.income &&
+          (words == MoneyMeaning.out ||
+              // "they already paid": the words leave it to another person.
+              (words != MoneyMeaning.income && _paidMine.hasMatch(f)))) ||
       (told == MoneyMeaning.out && words == MoneyMeaning.income);
-  return turned && !_opensSure(f, raw, told) ? MoneyMeaning.ask : told;
+}
+
+/// Is [clause] sure only because of who acts in it? Then it holds alone: with
+/// more behind its sum, or another clause [beside] it ("our invoices were paid
+/// 600 dollars, to the plumber"), the amount is asked.
+bool capturePayerUnsure(String clause, {required bool beside}) {
+  final parts = clause
+      .split(RegExp(r'(?<=[.!?;])\s+'))
+      .where((p) => RegExp(r'[\p{L}\d]', unicode: true).hasMatch(p))
+      .toList();
+  return _payerUnsure(clause, beside: beside) ||
+      (parts.length > 1 && parts.any((p) => _payerUnsure(p, beside: true)));
+}
+
+bool _payerUnsure(String clause, {required bool beside}) {
+  final f = _foldFor(clause, null);
+  return [false, true].any((incomeWord) {
+    final (:earned, :open) = _direction(f, clause, incomeWord: incomeWord);
+    if (open) return false;
+    MoneyMeaning meaning({required bool earned}) =>
+        _meaningOf(f, earned: earned, incomeWord: incomeWord);
+    final told = meaning(earned: earned);
+    return _turned(f, told, meaning) && (beside || !_opensSure(f, told));
+  });
 }
 
 /// [f] with the question of who acts already answered: did money come in

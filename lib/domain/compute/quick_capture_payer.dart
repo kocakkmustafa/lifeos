@@ -790,7 +790,7 @@ bool _saysNothing(String f) =>
 final _opensPayer = RegExp(
   '^(?:(?:$_someoneWord|(?:$_anyDet )?(?:$_whichOne )*$_payingParty)$_littleWords'
   '(?: has)?$_littleWords $_paidMineWords|'
-  '(?:my|our) (?:invoice|salary|wage|fee|commission)s?$_littleWords were paid)(?!\\p{L})',
+  '(?:my|our) invoices?$_littleWords were paid)(?=\\s)',
   unicode: true,
 );
 // "my client said I paid", "my tenant left and I paid": the very next word.
@@ -802,24 +802,47 @@ final _bringsIn = _re(
   'who|whom|whose|which|(?<!(?:said|says|told \\p{L}+|told $_anyDet \\p{L}+) )that',
 );
 
-/// A sentence that opens with a shape in which the one who pays is certain.
-bool _opensSure(String f, String raw, MoneyMeaning told) {
+// "600 dollars" and nothing else, up to the end of the text.
+const _onlySum =
+    r'\s*(?:\p{Sc}\s?)?\d[\d.,]*\s?(?:\p{Sc}|(?:k|usd|eur|gbp|try|tl|lira|dollars?|euros?|pounds?|bucks|quid)(?!\p{L}))?\s*[.!]*$';
+final _sumEnds = RegExp('^$_onlySum', unicode: true);
+final _soldMeEnds = RegExp(
+  '${_soldMeThing.pattern.substring(0, _soldMeThing.pattern.length - 2)}$_onlySum',
+  unicode: true,
+);
+
+/// A sentence that opens with a shape in which the one who pays is certain,
+/// and that says nothing behind the payment but its sum. "the client already
+/// paid my invoice, dinner was 60 dollars" and "our invoices were paid to the
+/// plumber 600 dollars" are asked: the sum may belong to something else.
+bool _opensSure(String f, MoneyMeaning told) {
   final s = _signsEnd(f).trim();
-  if (told == MoneyMeaning.income) return _opensPayer.hasMatch(s);
-  if (_soldMeThing.hasMatch(s)) return true;
+  if (told == MoneyMeaning.income) {
+    final opens = _opensPayer.firstMatch(s);
+    return opens != null && _sumEnds.hasMatch(s.substring(opens.end));
+  }
+  if (_soldMeEnds.hasMatch(s)) return true;
   final acts = [
     ..._paidMine.allMatches(s),
     ..._payerActs.allMatches(s),
     ..._gotPaid.allMatches(s),
   ];
-  return acts.isNotEmpty &&
-      acts.every((m) {
-        final before = s.substring(0, m.start);
-        if (_iRightBefore.hasMatch(before)) return !_bringsIn.hasMatch(before);
-        if (_selfActs.hasMatch(before)) return _iPay(before);
-        // Every other shape is one clause from the first word to the verb.
-        return !_clauseEnd.hasMatch(before);
-      });
+  if (acts.length != 1) return false;
+  final act = acts.single;
+  final before = s.substring(0, act.start);
+  var after = s.substring(act.end);
+  // "sent the rent 500 dollars".
+  if (act[0] == 'sent') {
+    after = after.replaceFirst(
+      RegExp(r'^ (?:the |my |our )?(?:rent|money|payment|deposit)(?=\s)'),
+      '',
+    );
+  }
+  if (!_sumEnds.hasMatch(after)) return false;
+  if (_iRightBefore.hasMatch(before)) return !_bringsIn.hasMatch(before);
+  if (_selfActs.hasMatch(before)) return _iPay(before);
+  // Every other shape is one clause from the first word to the verb.
+  return !_clauseEnd.hasMatch(before);
 }
 
 // ── What is given: money, or a thing with a price ────────────────────────

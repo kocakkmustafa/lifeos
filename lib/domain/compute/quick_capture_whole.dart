@@ -631,6 +631,9 @@ bool captureChangedBeside(
 }) {
   final c = captureFold(readSpelledNumbers(clause).text);
   if (!RegExp(r'\d').hasMatch(c)) return false;
+  if (money && capturePayerUnsure(clause, beside: (before ?? after) != null)) {
+    return true;
+  }
   final families = {
     if (money)
       _moneyFamily

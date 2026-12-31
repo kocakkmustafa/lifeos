@@ -22,7 +22,6 @@ void main() {
       'asked my employer and paid the invoice 60 dollars',
       'expense 60 USD',
     ),
-    ('en', 'for my client sent flowers 50 dollars', 'expense 50 USD'),
     ('en', 'to my tenant sent 200 dollars', 'expense 200 USD'),
     ('en', 'lunch with a client paid the bill 80 dollars', 'expense 80 USD'),
     ('en', 'as a tenant I paid the rent 900 dollars', 'expense 900 USD'),
@@ -254,7 +253,6 @@ void main() {
         'met a customer for coffee and paid the bill 12 dollars',
         'expense 12 USD',
       ),
-      ('en', 'thanked my client and sent flowers 60 dollars', 'expense 60 USD'),
       ('en', 'drove to the client and deposited 60 dollars', 'expense 60 USD'),
       ('en', 'my client and I paid the bill 70 dollars', 'expense 70 USD'),
       ('en', 'told my client that I sent 500 dollars', 'expense 500 USD'),
@@ -518,7 +516,6 @@ void main() {
       ('en', 'both of us paid our fee 60 dollars', 'expense 60 USD'),
       ('en', 'went to the gym and paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'my client said I paid my fee 60 dollars', 'expense 60 USD'),
-      ('en', 'lunch with client sent 60 dollars to mom', 'expense 60 USD'),
       (
         'en',
         'coffee with new client paid the bill 60 dollars',
@@ -530,7 +527,6 @@ void main() {
         'after lunch with client paid the bill 60 dollars',
         'expense 60 USD',
       ),
-      ('en', 'for new client sent flowers 60 dollars', 'expense 60 USD'),
       ('en', 'I met Tom and paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'on April 3 paid my fee 60 dollars', 'expense 60 USD'),
       ('en', 'lunch w client sent 60 dollars', 'expense 60 USD'),
@@ -1263,6 +1259,18 @@ void main() {
       'worried but paid my fee 60 dollars',
       'yesterday paid my invoice 60 dollars',
       'went to the gym and finally paid my fee 60 dollars',
+      'for my client sent flowers 50 dollars',
+      'for new client sent flowers 60 dollars',
+      'for the new client sent flowers 60 dollars',
+      'for my old tenant sent flowers 60 dollars',
+      'the rent got paid today 800 dollars',
+      'the rent was paid 800 dollars to the landlord',
+      'the rent was paid for december 800 dollars',
+      'the rent was paid in cash 800 dollars',
+      'the rent was paid to my landlord 800 dollars',
+      'yesterday my rent was paid in full 800 dollars',
+      'lunch with client sent 60 dollars to mom',
+      'thanked my client and sent flowers 60 dollars',
       'met Emily and finally paid my fee 60 dollars',
     ]) {
       test('asked: $text', () {
@@ -1416,6 +1424,107 @@ void main() {
     ]) {
       test(text, () => neverSpent(text));
     }
+
+    // What follows the payment may own the sum: only a sentence that ends
+    // with its sum turns what the words alone say.
+    test('the sum behind another clause or another word', () {
+      for (final who in [
+        'the client already',
+        'my client has already',
+        'the studio just',
+        'the company just',
+        'they have',
+        'my boss already',
+      ]) {
+        for (final what in ['my invoice', 'our fee', 'my commission']) {
+          for (final rest in [
+            ', dinner was 60 dollars',
+            ' so dinner was 60 dollars',
+            ' then groceries 60 dollars',
+            ' (dinner 60 dollars)',
+            '. coffee 60 dollars',
+            ' but I groceries 60 dollars',
+            ' to the gym 600 dollars',
+            ' and charged me 60 dollars',
+            ' and taxi 60 dollars',
+            ' - lunch 60 dollars',
+          ]) {
+            final text = '$who paid $what$rest';
+            for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+              expect(
+                read(text, 'en').records.where((r) => r.startsWith('income')),
+                isEmpty,
+                reason: text,
+              );
+            }
+          }
+        }
+      }
+      for (final what in ['our invoices', 'my fees', 'our fees']) {
+        for (final how in [
+          'to the plumber',
+          'in cash to the plumber',
+          'with my card',
+          'to the school',
+          'from my account',
+          'out of my pocket',
+          'off by us',
+        ]) {
+          for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+            final text = '$what were paid $how 600 dollars';
+            expect(
+              read(text, 'en').records.where((r) => r.startsWith('income')),
+              isEmpty,
+              reason: text,
+            );
+          }
+        }
+      }
+      for (final who in ['I finally', 'yesterday I', 'me and Tom', 'we both']) {
+        for (final rest in [
+          ', dad sent 600 dollars',
+          ' and Emily paid me 600 dollars',
+          ' (my client sent 600 dollars)',
+        ]) {
+          neverSpent('$who paid my invoice$rest');
+        }
+      }
+    });
+
+    // A sentence that holds only by its shape holds alone: words beside it, in
+    // front or behind a sign, may say who really paid.
+    test('a clause beside the sum', () {
+      const rests = [
+        ', to the plumber',
+        '; plumber',
+        '. by our tenant',
+        ', dinner',
+        ', plumber 40 dollars',
+        '! coffee 5 dollars',
+      ];
+      for (final (said, kind) in [
+        ('our invoices were paid 600 dollars', 'income'),
+        ('the client already paid my invoice 600 dollars', 'income'),
+        ('they have just paid our invoice 600 dollars', 'income'),
+        ('the rent was paid 600 dollars', 'expense'),
+        ('I finally paid my fee 600 dollars', 'expense'),
+        ('saw my tenant and sent the rent 600 dollars', 'expense'),
+      ]) {
+        for (final read in [amountsOfQuickEntry, amountsOnCard]) {
+          expect(read(said, 'en').records, ['$kind 600 USD'], reason: said);
+          for (final text in [
+            for (final r in rests) '$said$r',
+            'our plumber: hello, $said',
+          ]) {
+            expect(
+              read(text, 'en').records,
+              isNot(contains('$kind 600 USD')),
+              reason: text,
+            );
+          }
+        }
+      }
+    });
 
     test('nothing but a sign stands before the amount', () {
       for (final text in [
@@ -1627,19 +1736,9 @@ void main() {
     });
 
     for (final (text, want) in [
-      ('for my client sent flowers 50 dollars', 'expense 50 USD'),
-      ('for new client sent flowers 60 dollars', 'expense 60 USD'),
-      ('for the new client sent flowers 60 dollars', 'expense 60 USD'),
-      ('for my old tenant sent flowers 60 dollars', 'expense 60 USD'),
       ('to my tenant sent 200 dollars', 'expense 200 USD'),
       ('car insurance was paid 200 dollars', 'expense 200 USD'),
-      ('the rent was paid to my landlord 800 dollars', 'expense 800 USD'),
       ('the electricity bill got paid 80 dollars', 'expense 80 USD'),
-      ('the rent got paid today 800 dollars', 'expense 800 USD'),
-      ('the rent was paid in cash 800 dollars', 'expense 800 USD'),
-      ('yesterday my rent was paid in full 800 dollars', 'expense 800 USD'),
-      ('the rent was paid for december 800 dollars', 'expense 800 USD'),
-      ('the rent was paid 800 dollars to the landlord', 'expense 800 USD'),
       ('my fee got paid 900 dollars', 'income 900 USD'),
       ('met the client and paid my invoice 60 dollars', 'expense 60 USD'),
       ('my fee had been paid 900 dollars', 'income 900 USD'),
