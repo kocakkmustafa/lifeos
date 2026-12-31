@@ -8,6 +8,7 @@ library;
 // Private fields, named constructor parameters.
 // ignore_for_file: prefer_initializing_formals
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -50,7 +51,7 @@ class GatePersonStoryPort implements PersonStoryPort, PersonStoryEditor {
     return ownerRefForScope(s) == ownerRef ? s : null;
   }
 
-  static String _fold(String s) => s.trim().toLowerCase();
+  static String _fold(String s) => withoutCircumflex(s).trim().toLowerCase();
 
   @override
   Future<List<EntityRef>> cardsNamed(
@@ -60,11 +61,17 @@ class GatePersonStoryPort implements PersonStoryPort, PersonStoryEditor {
   }) async {
     final scope = _scopeOf(ownerRef);
     if (scope == null) return const [];
-    final key = _fold(name);
+    final cards = namedBy(
+      _store
+          .readable(scope: scope)
+          .where((c) => c.id.isNotEmpty && c.id != except),
+      name,
+      nameOf: (c) => c.name,
+      key: _fold,
+    );
     return [
-      for (final c in _store.readable(scope: scope))
-        if (c.id.isNotEmpty && c.id != except && _fold(c.name) == key)
-          EntityRef(kind: EntityKind.person, id: c.id, label: _label(c)),
+      for (final c in cards)
+        EntityRef(kind: EntityKind.person, id: c.id, label: _label(c)),
     ];
   }
 
@@ -238,8 +245,13 @@ class GatePersonStoryPort implements PersonStoryPort, PersonStoryEditor {
     required bool isRole,
   }) => _change(c, (id, card) async {
     if (!_alone(card, c.recordId)) return _no('kept');
-    final same = await cardsNamed(c.ownerRef, name, except: id);
-    if (same.isNotEmpty && _fold(name) != _fold('${card['name']}')) {
+    final scope = _scopeOf(c.ownerRef);
+    final others = [
+      if (scope != null)
+        for (final o in _store.readable(scope: scope))
+          if (o.id != id) o.name,
+    ];
+    if (renameMeets(name, '${card['name']}', others, _fold)) {
       return _no('exists');
     }
     return _put(

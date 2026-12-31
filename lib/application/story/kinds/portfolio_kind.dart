@@ -22,6 +22,7 @@
 ///   wish or "10 more" gives no proposal.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart' show toMinor;
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -208,9 +209,10 @@ const _aliases = {
   'altin': 'gold', 'oro': 'gold',
 };
 
-/// Case and dotted/dotless i aside.
-String _fold(String s) =>
-    s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
+/// Case and dotted/dotless i and the circumflex aside.
+String _fold(String s) => withoutCircumflex(
+  s,
+).trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 /// The key two names of one holding share ("BTC" and "Bitcoin").
 String _nameKey(String name) {
@@ -691,12 +693,19 @@ class PortfolioWriter implements KindWriter {
             throw const PortfolioChanged();
           }
           return nameTakenBy(
-            rows,
-            c.recordId,
-            idOf: (r) => r.id,
-            keyOf: (r) => _nameKey(r.name),
-            key: key,
-          );
+                rows,
+                c.recordId,
+                idOf: (r) => r.id,
+                keyOf: (r) => _nameKey(r.name),
+                key: key,
+              ) ||
+              nameTakenBy(
+                rows,
+                c.recordId,
+                idOf: (r) => r.id,
+                keyOf: (r) => spelledKey(r.name),
+                key: spelledKey(p.name!),
+              );
         },
       );
     }
@@ -789,7 +798,7 @@ String portfolioSummary(PortfolioRecord h, String? currency) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class PortfolioKind implements StoryKind, KindDuplicates, KindDaylessTwins {
+class PortfolioKind implements StoryKind, KindSpelledTwins, KindDaylessTwins {
   PortfolioKind({
     FinancePortfolioPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -1045,6 +1054,13 @@ class PortfolioKind implements StoryKind, KindDuplicates, KindDaylessTwins {
           summary: portfolioSummary(h, cur),
         ),
     ];
+  }
+
+  @override
+  int spelling(Proposal p, ExistingRecord e) {
+    final n = p is PortfolioProposal ? p.name : null;
+    final i = e.summary.indexOf(' · ');
+    return n != null && i > 0 ? spellingRank(n, e.summary.substring(0, i)) : 1;
   }
 
   /// Same name (case and other names of one coin aside) = the same holding.

@@ -197,8 +197,16 @@ void main() {
 
   test('tr/en ARB values equal the old constants', () {
     for (final e in _old.entries) {
-      expect(arbs['tr']![e.key], e.value.$1, reason: e.key);
-      expect(arbs['en']![e.key], e.value.$2, reason: e.key);
+      expect(
+        otherForm(arbs['tr']![e.key] as String),
+        e.value.$1,
+        reason: e.key,
+      );
+      expect(
+        otherForm(arbs['en']![e.key] as String),
+        e.value.$2,
+        reason: e.key,
+      );
     }
   });
 
@@ -220,7 +228,7 @@ void main() {
     // Bayrak EN derken verilen TR yerelleştirmesi kazanır: `loc` yolu gerçek.
     final trLoc = _getters(LifeStrings(false, AppLocalizationsTr()));
     for (final k in _old.keys) {
-      expect(de[k], _fill(k, arbs['de']![k] as String), reason: k);
+      expect(de[k], _fill(k, otherForm(arbs['de']![k] as String)), reason: k);
       expect(trLoc[k], _fill(k, _old[k]!.$1), reason: k);
     }
   });

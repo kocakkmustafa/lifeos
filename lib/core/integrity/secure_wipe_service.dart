@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -8,12 +9,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
@@ -58,6 +61,9 @@ class SecureWipeService {
   }) => _wipes.track(
     BackupLifecycle.wipe(() async {
       debugPrint('[Wipe] Starting secure wipe protocol...');
+      // L2-198: the erase switches crash reporting off first, while the stored
+      // consent is still there; nothing can start it again in between.
+      await CrashReportingRuntime.suspend();
       var databaseFilesDeleted = 0;
       // LIFE-229A, L2-013: silme başladıktan sonra başarısız olursa `reopenAll`
       // denenmez. Anahtarsız yeniden açma asıl hatayı örter; anahtarı yitik
@@ -156,6 +162,15 @@ class SecureWipeService {
         // If failed, we don't mark as completed so it resumes on next boot.
         rethrow;
       } finally {
+        // L2-198: an erase that began and did not end keeps reporting off until
+        // it is finished or the app starts anew. One that stopped before the
+        // first deletion leaves the consent, so that decides again.
+        if (completed || !deletionStarted) {
+          CrashReportingRuntime.resume();
+          if (!completed && crashReportingAllowed()) {
+            unawaited(CrashReportingRuntime.apply(true));
+          }
+        }
         try {
           // Interrupted recovery can resume in the same process at boot, without
           // an exit. The boot-owned Brain connection must be usable afterward.

@@ -1,6 +1,7 @@
 /// L2-044 — the health family behind the story's health port (committed
-/// with L2-077). Bound by [bindHealthStoryPort] when the health kinds of the
-/// story are turned on; until then every health kind answers noGate.
+/// with L2-077). Bound by [bindHealthStoryPort] at the write gate start
+/// whatever the release of the kinds says; without it every health kind
+/// answers noGate.
 library;
 
 import 'package:lifeos/application/story/kinds/health_story_port.dart';
@@ -83,4 +84,9 @@ class GateHealthStoryPort implements HealthStoryPort {
 /// health kind then answers noGate).
 void bindHealthStoryPort() {
   HealthStoryPorts.current = GateHealthStoryPort();
+}
+
+/// Drops the port (a new database, a test).
+void unbindHealthStoryPort() {
+  HealthStoryPorts.current = null;
 }

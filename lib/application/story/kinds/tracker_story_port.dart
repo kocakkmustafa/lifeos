@@ -4,6 +4,7 @@
 /// gate restores it.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/category_kind.dart';
 import 'package:lifeos/application/story/kinds/tracker_kind.dart';
 import 'package:lifeos/core/domain/category_models.dart';
@@ -147,12 +148,11 @@ class GateTrackerStoryPort
     required String title,
     ({double? value})? target,
   }) => _change(c, (row, known) {
-    final name = trackerNameKey(title);
     // Only a new name can meet another tracker's (an archived one too).
-    if (trackerNameKey('${row['title']}') != name &&
-        known.any(
-          (t) => t.id != c.recordId && trackerNameKey(t.title) == name,
-        )) {
+    if (renameMeets(title, '${row['title']}', [
+      for (final t in known)
+        if (t.id != c.recordId) t.title,
+    ], trackerNameKey)) {
       return null;
     }
     return {

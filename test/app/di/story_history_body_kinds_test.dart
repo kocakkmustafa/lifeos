@@ -489,8 +489,8 @@ void main() {
       );
     });
 
-    test('the health port is left to the release of the kinds', () {
-      expect(HealthStoryPorts.current, isNull);
+    test('the start binds the health port the workouts and meals use', () {
+      expect(HealthStoryPorts.current, isNotNull);
     });
   });
 }
