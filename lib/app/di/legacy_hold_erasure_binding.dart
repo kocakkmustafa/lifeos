@@ -12,7 +12,6 @@ import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_hold_erasure.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
-import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/finance/domain/finance_story_expense.dart'
     show storyRecordIdOfTx;

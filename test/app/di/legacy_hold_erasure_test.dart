@@ -235,7 +235,7 @@ void main() {
     expect('${await held()}', isNot(contains('told words')));
 
     // Deleted, it can still come back; after its time it is gone for good.
-    await facts.delete(fact.id);
+    expect(await facts.delete(fact.id), isTrue);
     expect('${await held()}', contains('Remembered words'));
     final box = HiveService.aiMemoryFactsBox()!;
     final key = box.keys.singleWhere((k) => '$k'.contains(fact.id));
