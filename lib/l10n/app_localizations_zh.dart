@@ -12699,7 +12699,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get legalPrivacyTitle => '隐私政策';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026年10月20日';
+  String get legalPrivacyUpdatedDate => '2026年12月30日';
 
   @override
   String get legalPrivacyContact =>
@@ -12804,7 +12804,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get legalPrivacyS6Heading => '6. 儿童隐私';
 
   @override
-  String get legalPrivacyS6P1 => 'LifeOS 不面向 13 岁以下用户。建议 13 至 18 岁用户取得家长同意后使用。';
+  String get legalPrivacyS6P1 => 'LifeOS 仅面向成年人。你必须年满 18 岁才能使用。';
 
   @override
   String get legalPrivacyS7Heading => '7. 变更';
@@ -17311,7 +17311,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guestEraseDialogTitle => '清除此手机上的数据';
 
   @override
-  String get guestEraseDialogIntro => '你尚未登录，因此没有可删除的账户。你的记录只在这部手机上。如果清除：';
+  String get guestEraseDialogIntro =>
+      '你尚未登录。如果你有账户，账户会保留。要删除账户，请先登录。你的记录只在这部手机上。如果清除这些记录：';
 
   @override
   String get guestEraseDialogBulletRecords =>
@@ -32826,7 +32827,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get legalPrivacyTitle => '隐私政策';
 
   @override
-  String get legalPrivacyUpdatedDate => '2026年10月20日';
+  String get legalPrivacyUpdatedDate => '2026年12月30日';
 
   @override
   String get legalPrivacyContact =>
@@ -32931,7 +32932,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get legalPrivacyS6Heading => '6. 儿童隐私';
 
   @override
-  String get legalPrivacyS6P1 => 'LifeOS 不面向 13 岁以下用户。建议 13 至 18 岁用户取得家长同意后使用。';
+  String get legalPrivacyS6P1 => 'LifeOS 仅面向成年人。你必须年满 18 岁才能使用。';
 
   @override
   String get legalPrivacyS7Heading => '7. 变更';
@@ -37438,7 +37439,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get guestEraseDialogTitle => '清除此手机上的数据';
 
   @override
-  String get guestEraseDialogIntro => '你尚未登录，因此没有可删除的账户。你的记录只在这部手机上。如果清除：';
+  String get guestEraseDialogIntro =>
+      '你尚未登录。如果你有账户，账户会保留。要删除账户，请先登录。你的记录只在这部手机上。如果清除这些记录：';
 
   @override
   String get guestEraseDialogBulletRecords =>

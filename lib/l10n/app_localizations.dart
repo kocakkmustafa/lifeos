@@ -22523,7 +22523,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyUpdatedDate.
   ///
   /// In en, this message translates to:
-  /// **'20 October 2026'**
+  /// **'30 December 2026'**
   String get legalPrivacyUpdatedDate;
 
   /// No description provided for @legalPrivacyContact.
@@ -22709,7 +22709,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS6P1.
   ///
   /// In en, this message translates to:
-  /// **'LifeOS is not intended for users under 13. Parental consent is recommended for use between ages 13 and 18.'**
+  /// **'LifeOS is for adults only. You must be 18 or older to use it.'**
   String get legalPrivacyS6P1;
 
   /// No description provided for @legalPrivacyS7Heading.
@@ -30359,7 +30359,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestEraseDialogIntro.
   ///
   /// In en, this message translates to:
-  /// **'You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:'**
+  /// **'You are not signed in. If you have an account, it stays. To delete it, sign in first. Your records are only on this phone. If you erase them:'**
   String get guestEraseDialogIntro;
 
   /// No description provided for @guestEraseDialogBulletRecords.
