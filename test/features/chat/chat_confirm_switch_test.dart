@@ -46,6 +46,20 @@ void main() {
     await ChatDesk.settleUntil(t, ChatDesk.save());
     expect(find.text(en.stripSavedWithoutAsking), findsOne);
 
+    for (final (n, said) in [
+      "spent 25 dollars on a taxi, don't save this",
+      'spent 25 dollars on a taxi. Ask me first',
+      'every day I spent 25 dollars on a taxi',
+    ].indexed) {
+      await desk.send(t, said);
+      await ChatDesk.settle(t);
+      expect(
+        find.text(en.stripSavedWithoutAsking),
+        findsOne,
+        reason: '$n: $said',
+      );
+    }
+
     await ask(t, 'ask before saving', en.confirmSwitchSaidOn);
     expect(await t.runAsync(() => ConfirmSwitch.askFirst('guest')), isTrue);
     await desk.closeChat(t);

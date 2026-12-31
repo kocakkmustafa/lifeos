@@ -1,6 +1,7 @@
 // L2-055 with L2-058: with asking off an expense is saved by itself only
-// where the quick entry, reading the whole message, holds the same expense
-// for sure. Who paid, how much or which day left open: it asks.
+// where every word of the message is explained (`clear_expense.dart`) and the
+// quick entry, reading the whole message, holds the same expense for sure. Who
+// paid, how much or which day left open: it asks.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/no_confirm.dart';
@@ -14,7 +15,12 @@ import '../../support/capture_base_measurement.dart' show baseNow;
 final _kinds = StoryKinds.forTest([ExpenseKind()]);
 
 /// The expenses of [text] that would be saved by themselves.
-List<String> saved(String text, String lang) {
+List<String> saved(String text, String lang) => [
+  for (final (what, _) in savedDays(text, lang)) what,
+];
+
+/// The same with the day of each.
+List<(String, String)> savedDays(String text, String lang, {String? currency}) {
   final items = proposeStory(
     StoryInput(
       inputId: 'i',
@@ -22,7 +28,7 @@ List<String> saved(String text, String lang) {
       ownerRef: 'guest',
       writtenAt: baseNow,
       appLanguage: lang,
-      profileCurrency: lang == 'tr' ? 'TRY' : 'USD',
+      profileCurrency: currency ?? (lang == 'tr' ? 'TRY' : 'USD'),
     ),
     _kinds.all,
     now: baseNow,
@@ -36,21 +42,27 @@ List<String> saved(String text, String lang) {
         itemsOfInput: items.length,
       ).isEmpty)
         if ((i.proposal as ExpenseProposal).money case final m?)
-          describeAmount('expense', fromMinor(m.minor, m.currency), m.currency),
+          (
+            describeAmount(
+              'expense',
+              fromMinor(m.minor, m.currency),
+              m.currency,
+            ),
+            '${i.proposal.fields.firstWhere((f) => f.key == 'day').value}',
+          ),
   ];
 }
 
 void main() {
   test('a clear expense is saved', () {
     expect(saved('kahveye 250 TL harcadım', 'tr'), ['expense 250 TRY']);
-    expect(saved('kiracıya 500 lira gönderdim', 'tr'), ['expense 500 TRY']);
-    expect(saved('saw my tenant and sent the rent 500 dollars', 'en'), [
-      'expense 500 USD',
-    ]);
+    expect(saved('spent 25 dollars on a taxi', 'en'), ['expense 25 USD']);
   });
 
   test('what the quick entry asks is asked', () {
     for (final (lang, text) in [
+      ('tr', 'kiracıya 500 lira gönderdim'),
+      ('en', 'saw my tenant and sent the rent 500 dollars'),
       ('en', 'my tenant called and sent the rent 900 dollars'),
       ('en', 'my client said she sent 300 dollars'),
       ('en', 'my client called, deposited 600 dollars'),
@@ -72,8 +84,7 @@ void main() {
     }
   });
 
-  test('every opening, payer and deed: never more than the quick entry '
-      'holds for sure', () {
+  test('every opening, payer and deed: another person in it, it asks', () {
     const openings = ['', 'yesterday', 'saw my', 'my', 'talked to my', 'the'];
     const people = ['tenant', 'client', 'plumber', 'friend'];
     const deeds = [
@@ -87,21 +98,13 @@ void main() {
       'left. I paid 300 dollars for paint',
       'came, lunch 300 dollars',
     ];
-    var n = 0;
     for (final o in openings) {
       for (final who in people) {
         for (final did in deeds) {
           final text = '$o $who $did'.trim();
-          final got = saved(text, 'en');
-          n += got.length;
-          expect(
-            amountsOfQuickEntry(text, 'en').records,
-            containsAll(got),
-            reason: text,
-          );
+          expect(saved(text, 'en'), isEmpty, reason: text);
         }
       }
     }
-    expect(n, greaterThan(0));
   });
 }

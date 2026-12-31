@@ -25,6 +25,7 @@ import 'package:lifeos/domain/compute/quick_capture_claim.dart'
     show capturePayerOpen;
 import 'package:lifeos/domain/sources/source_duplicates.dart'
     show DuplicateVerdict;
+import 'package:lifeos/domain/story/clear_expense.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -72,6 +73,11 @@ enum AutoSaveStop {
   /// The quick entry, reading the whole message, does not hold this record
   /// for sure (who paid, how much): what it asks is asked here too.
   quickEntryAsks,
+
+  /// The message holds a word that no closed shape of a clear expense
+  /// explains (`clear_expense.dart`): do not save it, ask me, every day,
+  /// another clause, or anything else nobody thought of.
+  notWholeSentence,
 
   /// More records from one input than [kAutoSaveMostPerInput].
   bulk,
@@ -232,6 +238,9 @@ Set<AutoSaveStop> autoSaveStops(
       break;
     }
   }
+  if (p is ExpenseProposal && !isClearExpense(item.input.text)) {
+    stops.add(AutoSaveStop.notWholeSentence);
+  }
   if (p is ExpenseProposal && !_quickEntrySure(p, item.input)) {
     stops.add(AutoSaveStop.quickEntryAsks);
   }
@@ -242,16 +251,12 @@ Set<AutoSaveStop> autoSaveStops(
   return stops;
 }
 
-/// "I may have spent 40 dollars": the quick entry takes "may" for the month.
-final _mayHave = RegExp(r'\bmay\s+(?:\w+\s+)?have\b', caseSensitive: false);
-
 /// The quick entry reads the whole message, the kind only its part: a clause
 /// beside the sum can leave open who paid. True when the whole message gives
 /// the same spend once, and surely.
 bool _quickEntrySure(ExpenseProposal p, StoryInput input) {
   final money = p.money;
   if (money == null ||
-      _mayHave.hasMatch(input.text) ||
       capturePayerOpen(input.text, languageCode: input.appLanguage)) {
     return false;
   }
