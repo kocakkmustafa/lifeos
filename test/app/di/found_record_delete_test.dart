@@ -498,7 +498,11 @@ void main() {
             final found = await search(word);
             expect(found, hasLength(1), reason: word);
             final hit = await open(found.single);
-            expect(await deletes().takesOthers(hit), more, reason: word);
+            expect(
+              await container.read(foundRecordDeleteProvider).takesOthers(hit),
+              more,
+              reason: word,
+            );
             expect(await deletes().offered(hit), isTrue, reason: word);
             expect(
               await deletes().delete(hit, owner: owner()),
