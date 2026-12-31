@@ -148,8 +148,7 @@ class GratitudeJournalStore {
       final text = await _read(place);
       if (text == null ||
           text.isEmpty ||
-          !OwnMarks.names(mark, OwnMarks.digest(place, text)) ||
-          OwnMarks.othersHave(scope, place, mark)) {
+          !OwnMarks.onlyOwn(scope, place, text, mark)) {
         continue;
       }
       if (await _sim()) {
