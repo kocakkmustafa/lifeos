@@ -236,7 +236,7 @@ void main() {
 
     expect(
       find.text(l10n.chronicBloodworkSummary(
-          '2', DateFormat.yMMMd().format(newer))),
+          2, DateFormat.yMMMd().format(newer))),
       findsOneWidget,
     );
     expect(find.text(l10n.chronicEmptyBloodwork), findsNothing);

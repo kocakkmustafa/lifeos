@@ -10,6 +10,7 @@ import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/search/meaning/meaning_consent_control.dart';
 import 'package:lifeos/core/search/meaning/meaning_provider.dart';
 import 'package:lifeos/data/search/meaning_forget_debts.dart';
+import 'package:lifeos/data/search/meaning_phone_mark.dart';
 
 final meaningConsentControlProvider = Provider<MeaningConsentControl?>((ref) {
   final provider = ref.watch(meaningProviderProvider);
@@ -31,5 +32,6 @@ final meaningConsentControlProvider = Provider<MeaningConsentControl?>((ref) {
     owners: MeaningForgetDebts.ownersWithRecord,
     erasedOwed: MeaningForgetDebts.read,
     erasedPaid: MeaningForgetDebts.paid,
+    changes: MeaningPhoneMark.changes,
   );
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""L2-020 — uzak CI ↔ yerel kapı eşlik sözleşmesi (yalnız stdlib ve awk; flutter/ağ yok).
+"""L2-020 — uzak CI ↔ yerel kapı eşlik sözleşmesi (yalnız stdlib; flutter/ağ yok).
 
 Kaynak: `tool/ci_local.d/README.md` içindeki üç tablo. Düşer:
   - bir iş akışı işinin haritada satırı yoksa (ya da satır var, iş yoksa),
@@ -15,6 +15,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else __file__).resolve()
 if len(sys.argv) <= 1:
@@ -23,6 +24,9 @@ if len(sys.argv) <= 1:
 SKIP_DIRS = {'build', 'target', 'node_modules', 'Pods', 'ephemeral', '__pycache__'}
 # Betik başvurusu olup yerel karşılığı gerekmeyenler (yalnız iş özeti yazar).
 REPORT_ONLY = {'tool/ci_test_summary.sh'}
+# Yalnız uzak işin dosya listesini parçalara böler; yerel kapı listenin tamamını bölmeden
+# koşar. Betiği bu sözleşme aşağıda kendisi çalıştırır.
+SPLIT_ONLY = {'tool/split_tests.py'}
 
 errors = []
 
@@ -106,7 +110,7 @@ for key, (local, note) in sorted(mapped.items()):
 
 SCRIPT = re.compile(r'\b((?:tool|scripts|rust)/[A-Za-z0-9_./-]+\.(?:sh|py|mjs))\b')
 referenced = lambda lines: {s for l in lines for s in SCRIPT.findall(l)}
-for script in sorted(referenced(remote_lines) - referenced(local_lines) - REPORT_ONLY):
+for script in sorted(referenced(remote_lines) - referenced(local_lines) - REPORT_ONLY - SPLIT_ONLY):
     # test dosyaları aşağıda sayılır; rust/gates.sh ci_local_extra.sh içinden çağrılır.
     errors.append(f'iş akışı çağırıyor, yerel kapı çağırmıyor: {script}')
 
@@ -123,32 +127,62 @@ for base, dirs, names in os.walk(ROOT):
             files.append(rel)
 files.sort()
 
-# Parçalar: iş akışının kendi find satırı ve awk programı.
+# Parçalar: iş akışının kendi find satırı ve bölme betiği (tool/split_tests.py).
 ci = live_jobs['ci.yml']
 test_job = ci.get('test', '')
 dart = sorted(f for f in files if f.startswith('test/') and f.endswith('_test.dart'))
 shards = {f: 0 for f in dart}
+SPLIT = 'tool/split_tests.py'
 FIND = "find test -name '*_test.dart' -xtype f | LC_ALL=C sort > all_tests.txt"
-awk = re.search(r"awk -v n=\"\$SHARD_TOTAL\" -v i=\"\$\(\(SHARD - 1\)\)\" '([^']+)' all_tests\.txt", test_job)
-matrix = re.search(r'shard:\s*\[([0-9,\s]+)\]', test_job)
+DIVIDE = f'python3 -I {SPLIT} --part "$SHARD" --of "$SHARD_TOTAL" < all_tests.txt > shard_tests.txt'
+matrix = re.findall(r'^          - \{ shard: (\d+), label: ([^}]+?) \}$', test_job, re.M)
+# Zorunlu kontrol adları: `main` kuralları bu altı adı harfiyle ister.
+REQUIRED = [f'shard {i}/6' for i in range(1, 7)]
 # Parça listesinin gerçekten koşulduğu satırlar harfi harfine; başka `flutter test` satırı olamaz.
 RUN = ['mapfile -t files < shard_tests.txt',
        'flutter test --coverage --reporter compact "${files[@]}" 2>&1 | tee test.log']
 runs = [l.strip() for l in test_job.splitlines() if re.match(r'\s*(mapfile|flutter test)\b', l)]
-if FIND not in test_job or not awk or not matrix or runs != RUN \
-        or 'SHARD_TOTAL: ${{ strategy.job-total }}' not in test_job:
+commands = [l.strip() for l in test_job.splitlines()]
+# `shard_tests.txt` yalnız bölme satırında yazılır.
+writes = [l for l in commands if re.search(r'>\s*shard_tests\.txt', l)]
+env_ok = all(l in commands for l in ('SHARD: ${{ matrix.shard }}',
+                                     'SHARD_TOTAL: ${{ strategy.job-total }}'))
+if FIND not in commands or writes != [DIVIDE] or not matrix or runs != RUN or not env_ok:
     errors.append('ci.yml test işi: parça bölme ya da koşma satırları tanınmıyor (sözleşmeyi güncelle)')
 else:
-    values = [int(v) for v in matrix.group(1).split(',')]
-    for shard in values:
-        out = subprocess.run(['awk', '-v', f'n={len(values)}', '-v', f'i={shard - 1}', awk.group(1)],
-                             input=''.join(f + '\n' for f in dart), capture_output=True,
-                             text=True, check=True).stdout.split()
-        for f in out:
-            shards[f] += 1
+    numbers = [int(n) for n, _ in matrix]
+    labels = [label for _, label in matrix]
+    total = len(matrix)
+    if numbers != list(range(1, total + 1)):
+        errors.append(f'ci.yml test işi: parça numaraları 1..{total} değil: {numbers}')
+    if labels[:6] != REQUIRED or len(set(labels)) != total \
+            or '    name: Test (${{ matrix.label }})' not in test_job.splitlines():
+        errors.append('ci.yml test işi: zorunlu kontrol adları "Test (shard 1/6)".."(shard 6/6)" değişmiş')
+
+    def divide(names, part, weights=None):
+        cmd = [sys.executable, '-I', str(ROOT / SPLIT), '--part', str(part), '--of', str(total)]
+        if weights:
+            cmd += ['--weights', str(weights)]
+        out = subprocess.run(cmd, input=''.join(f + '\n' for f in names),
+                             capture_output=True, text=True)
+        if out.returncode:
+            errors.append(f'{SPLIT}: {out.stderr.strip() or out.returncode}')
+        return out.stdout.split()
+
+    for part in numbers:
+        for f in divide(dart, part):
+            shards[f] = shards.get(f, 0) + 1
     for f, n in shards.items():
         if n != 1:
             errors.append(f'{n} parçada: {f}')
+    # Ağırlığı olmayan yeni dosya ve tabloda kalmış silinmiş dosya bölmeyi bozamaz.
+    new, gone = 'test/zz_new_file_test.dart', 'test/zz_gone_file_test.dart'
+    with tempfile.TemporaryDirectory() as tmp:
+        table_path = pathlib.Path(tmp) / 'weights.tsv'
+        table_path.write_text(f'900\t{gone}\n', encoding='utf-8')
+        probe = [f for part in numbers for f in divide(dart + [new], part, table_path)]
+    if sorted(probe) != sorted(dart + [new]):
+        errors.append(f'{SPLIT}: yeni ya da silinmiş dosyayla parçalar listeye eşit değil')
 goldens_job = len(re.findall(r'flutter test [^\n|]*test/goldens\b', ci.get('goldens', '')))
 
 TAG_LINES = [l for l in code(read('tool/ci_local_test.sh')) if re.match(r'\s*"\$FLUTTER" test ', l)]

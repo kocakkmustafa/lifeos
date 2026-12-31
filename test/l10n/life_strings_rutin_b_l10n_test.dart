@@ -171,8 +171,16 @@ void main() {
 
   test('tr/en ARB values equal the old constants', () {
     for (final e in _old.entries) {
-      expect(arbs['tr']![e.key], e.value.$1, reason: e.key);
-      expect(arbs['en']![e.key], e.value.$2, reason: e.key);
+      expect(
+        otherForm(arbs['tr']![e.key] as String),
+        e.value.$1,
+        reason: e.key,
+      );
+      expect(
+        otherForm(arbs['en']![e.key] as String),
+        e.value.$2,
+        reason: e.key,
+      );
     }
   });
 
@@ -193,7 +201,7 @@ void main() {
     final de = _getters(LifeStrings(false, AppLocalizationsDe()));
     final trLoc = _getters(LifeStrings(true, AppLocalizationsTr()));
     for (final k in _old.keys) {
-      expect(de[k], _fill(arbs['de']![k] as String), reason: k);
+      expect(de[k], _fill(otherForm(arbs['de']![k] as String)), reason: k);
       expect(trLoc[k], _fill(_old[k]!.$1), reason: k);
     }
   });

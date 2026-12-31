@@ -1,6 +1,7 @@
 // K6-A istemci akışı. L2-167: erişim yalnız bir istemci isteğinin onayıyla
 // verilir (kod akışı); onay, ret, yenile, iptal; sunucu yokken hiçbir şey
 // kalmaz; tekrar ikinci kayıt açmaz; başka hesabın bağlantısı bitirilmez.
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/crypto/mcp_code_grant.dart';
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
@@ -34,6 +36,9 @@ class _Remote implements McpRemote {
   final refreshed = <String, (Set<McpCategory>, McpEnvelope)>{};
   final revoked = <String>[];
   Object? failNext;
+
+  /// Runs while the server takes an approval; once.
+  Future<void> Function()? whileTaking;
 
   @override
   bool get available => true;
@@ -66,6 +71,9 @@ class _Remote implements McpRemote {
     grants.add(
       _Grant(request, record, codeSha256, keySha256, wrappedKey, envelope),
     );
+    final during = whileTaking;
+    whileTaking = null;
+    await during?.call();
   }
 
   @override
@@ -84,11 +92,19 @@ class _Remote implements McpRemote {
 
 class _Vault implements McpKeyVault {
   final keys = <String, List<int>>{};
+
+  /// Runs while a key is written; once.
+  void Function()? whileWriting;
   @override
   Future<List<int>?> read(String tokenId) async => keys[tokenId];
   @override
-  Future<void> write(String tokenId, List<int> key) async =>
-      keys[tokenId] = key;
+  Future<void> write(String tokenId, List<int> key) async {
+    keys[tokenId] = key;
+    final during = whileWriting;
+    whileWriting = null;
+    during?.call();
+  }
+
   @override
   Future<void> delete(String tokenId) async => keys.remove(tokenId);
 }
@@ -155,8 +171,166 @@ Future<McpApproval> _approve(
   snapshot: snapshot,
 );
 
+/// The summary of the records after the erase.
+Future<Map<String, Object?>> _later(Set<McpCategory> scope, int days) async => {
+  'later': true,
+};
+
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    BackupLifecycle.debugResetForTesting();
+  });
+
+  group('the data of the device is erased', () {
+    // The erase of a test takes nothing itself: what is gone after it, the
+    // service did not leave.
+    Future<void> erase() => BackupLifecycle.wipe(() async {});
+
+    Future<void> nothingLeft(_Vault vault) async {
+      expect(vault.keys, isEmpty);
+      expect(await const McpTokenStore().list(), isEmpty);
+    }
+
+    Future<void> approvedAnew(
+      McpConnectService s,
+      _Remote remote,
+      _Vault vault,
+    ) async {
+      final again = await _approve(s, snapshot: _later);
+      expect(remote.grants, hasLength(2));
+      final g = remote.grants.last;
+      final code = again.redirect.queryParameters['code']!;
+      expect(g.codeSha, McpCodeGrant.codeSha256Hex(code));
+      expect(g.codeSha, isNot(remote.grants.first.codeSha));
+      final key = vault.keys[g.record.tokenId]!;
+      expect(await g.envelope.open(key: key, tokenId: g.record.tokenId), {
+        'later': true,
+      });
+      expect(
+        (await const McpTokenStore().list()).single.tokenId,
+        g.record.tokenId,
+      );
+    }
+
+    test('while the server takes the approval: ended there, nothing kept, and '
+        'the same request is approved anew', () async {
+      final remote = _Remote()..whileTaking = erase;
+      final vault = _Vault();
+      final s = _service(remote, vault);
+      await expectLater(_approve(s), throwsA(isA<BackupOperationCancelled>()));
+      await nothingLeft(vault);
+      expect(remote.revoked, [remote.grants.single.record.tokenId]);
+      await approvedAnew(s, remote, vault);
+    });
+
+    test(
+      'an erase that still runs when the server answers: the same',
+      () async {
+        final end = Completer<void>();
+        late final Future<void> wiped;
+        final remote = _Remote();
+        remote.whileTaking = () async {
+          wiped = BackupLifecycle.wipe(() => end.future);
+        };
+        final vault = _Vault();
+        final s = _service(remote, vault);
+        await expectLater(
+          _approve(s),
+          throwsA(isA<BackupOperationCancelled>()),
+        );
+        await nothingLeft(vault);
+        expect(remote.revoked, hasLength(1));
+        // Not before the erase is over.
+        await expectLater(
+          _approve(s),
+          throwsA(isA<BackupOperationCancelled>()),
+        );
+        expect(remote.grants, hasLength(1));
+        end.complete();
+        await wiped;
+        await approvedAnew(s, remote, vault);
+      },
+    );
+
+    test('while the connection is kept here: the erase waits until it is '
+        'taken back', () async {
+      late final Future<void> wiped;
+      var keysAtErase = -1;
+      var listedAtErase = -1;
+      final vault = _Vault();
+      vault.whileWriting = () => wiped = BackupLifecycle.wipe(() async {
+        keysAtErase = vault.keys.length;
+        listedAtErase = (await const McpTokenStore().list()).length;
+      });
+      final remote = _Remote();
+      final s = _service(remote, vault);
+      await expectLater(_approve(s), throwsA(isA<BackupOperationCancelled>()));
+      await wiped;
+      expect((keysAtErase, listedAtErase), (0, 0));
+      await nothingLeft(vault);
+      expect(remote.revoked, hasLength(1));
+      await approvedAnew(s, remote, vault);
+    });
+
+    test('before the server is asked: it is not asked', () async {
+      final remote = _Remote();
+      final vault = _Vault();
+      await expectLater(
+        _approve(
+          _service(remote, vault),
+          snapshot: (scope, days) async {
+            await erase();
+            return _snap(scope, days);
+          },
+        ),
+        throwsA(isA<BackupOperationCancelled>()),
+      );
+      expect(remote.grants, isEmpty);
+      await nothingLeft(vault);
+    });
+
+    test('after an approval: its held answer is not given again', () async {
+      final remote = _Remote();
+      final s = _service(remote, _Vault());
+      final first = await _approve(s);
+      await erase();
+      final again = await _approve(s, snapshot: _later);
+      expect(again.redirect, isNot(first.redirect));
+      expect(remote.grants, hasLength(2));
+    });
+
+    test('with the sign-out of the account: another session is not asked to '
+        'end it', () async {
+      String? account = 'owner-a';
+      final remote = _Remote();
+      remote.whileTaking = () async {
+        account = null;
+        await erase();
+      };
+      final vault = _Vault();
+      await expectLater(
+        _approve(_service(remote, vault, account: () => account)),
+        throwsA(isA<BackupOperationCancelled>()),
+      );
+      expect(remote.revoked, isEmpty);
+      await nothingLeft(vault);
+    });
+
+    test('a refresh does not send a summary read before it', () async {
+      final remote = _Remote();
+      final s = _service(remote, _Vault());
+      await _approve(s);
+      await s.refreshAll(
+        enabledSensitive: const {},
+        snapshot: (scope, days) async {
+          await erase();
+          return _snap(scope, days);
+        },
+      );
+      expect(remote.refreshed, isEmpty);
+    });
+  });
 
   test('onay: sunucuya kodun özeti, mühürlü anahtar ve şifreli özet; istemciye '
       'kod ve state', () async {

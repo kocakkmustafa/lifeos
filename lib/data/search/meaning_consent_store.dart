@@ -3,17 +3,19 @@
 /// from every consent purpose of the consent center, stored per owner in the
 /// personal meta of the owner's scope (encrypted box `app_meta_personal`).
 ///
-/// Absent, unreadable, a closed box, the guest, or a consent given to an
-/// older text all mean off.
+/// Absent, unreadable, a closed box, the guest, a consent given to an older
+/// text, or one given on another phone all mean off.
 library;
 
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
+import 'package:lifeos/data/search/meaning_phone_mark.dart';
 
 /// Personal meta key. Value: `{'v': <text version>, 'granted': bool,
-/// 'at': <ISO time>, 'forget': bool}`; `forget` is true while the service
-/// has not confirmed the deletion asked for by a withdrawal.
+/// 'at': <ISO time>, 'forget': bool, 'phone': <mark>}`; `forget` is true while
+/// the service has not confirmed the deletion asked for by a withdrawal;
+/// `phone` (only in a consent) is the mark of the phone it was given on.
 const String meaningConsentKey = 'meaning_consent';
 
 /// Version of the consent text shown now. A consent given to another
@@ -27,6 +29,8 @@ class MeaningConsentStore {
     this.isOpen = _boxOpen,
     this.ensureOpen = PersonalMetaBox.ensureOpen,
     this.clock = DateTime.now,
+    this.phone = MeaningPhoneMark.current,
+    this.ensurePhone = MeaningPhoneMark.ensure,
   });
 
   /// [PersonalMetaBox.read]; tests give their own.
@@ -43,10 +47,17 @@ class MeaningConsentStore {
   /// Asked when the box is closed; false = it does not open now.
   final Future<bool> Function() ensureOpen;
 
+  /// The mark of this phone; null = none, or not known yet.
+  final String? Function() phone;
+
+  /// The mark of this phone, made when there is none; throws when it cannot
+  /// be kept.
+  final Future<String> Function() ensurePhone;
+
   static bool _boxOpen() => Hive.isBoxOpen(PersonalMetaBox.boxName);
 
-  /// True only when the account of [scope] consented to the text of now.
-  /// Never throws.
+  /// True only when the account of [scope] consented to the text of now, on
+  /// this phone. Never throws.
   bool granted({required String scope}) {
     if (scope == ScopeService.guestScope) return false;
     try {
@@ -54,11 +65,15 @@ class MeaningConsentStore {
       final v = read(scope: scope)[meaningConsentKey];
       return v is Map &&
           v['v'] == meaningConsentVersion &&
-          v['granted'] == true;
+          v['granted'] == true &&
+          _givenHere(v['phone']);
     } catch (_) {
       return false;
     }
   }
+
+  bool _givenHere(Object? mark) =>
+      mark is String && mark.isNotEmpty && mark == phone();
 
   /// True while the service has not confirmed the deletion asked for by a
   /// withdrawal of the account of [scope]. Never throws.
@@ -73,11 +88,19 @@ class MeaningConsentStore {
     }
   }
 
-  /// Stores the consent of now. A deletion still owed by the service stays
-  /// marked.
+  /// Stores the consent of now, for this phone. A deletion still owed by the
+  /// service stays marked. Throws, with nothing stored, when the mark of this
+  /// phone cannot be kept.
   Future<void> grant({required String scope}) async {
     if (!isOpen()) await ensureOpen();
-    await _set(scope, granted: true, forget: forgetPending(scope: scope));
+    final mark = await ensurePhone();
+    await _write(scope, {
+      'v': meaningConsentVersion,
+      'granted': true,
+      'at': clock().toUtc().toIso8601String(),
+      'forget': forgetPending(scope: scope),
+      'phone': mark,
+    });
   }
 
   /// Stores the withdrawal, with the deletion at the service marked as owed
@@ -116,7 +139,7 @@ class MeaningConsentStore {
   }
 
   /// True when the account of [scope] consented to any text version, also
-  /// an older one: it can still withdraw.
+  /// an older one, or on another phone: it can still withdraw.
   bool grantedAnyVersion({required String scope}) {
     if (scope == ScopeService.guestScope) return false;
     try {
@@ -136,17 +159,6 @@ class MeaningConsentStore {
       return null;
     }
   }
-
-  Future<void> _set(
-    String scope, {
-    required bool granted,
-    required bool forget,
-  }) => _write(scope, {
-    'v': meaningConsentVersion,
-    'granted': granted,
-    'at': clock().toUtc().toIso8601String(),
-    'forget': forget,
-  });
 
   Future<void> _write(String scope, Map<String, dynamic> value) async {
     if (scope == ScopeService.guestScope) {

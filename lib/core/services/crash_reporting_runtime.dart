@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'package:lifeos/core/services/sentry_privacy_gate.dart';
@@ -19,8 +21,10 @@ typedef SentryInit =
 /// is installed, so no native crash report can be recorded or sent. Errors
 /// before consent is read are not reported; that trade-off is deliberate.
 ///
-/// L2-148: the platform handlers whose reports carry an unfiltered error text
-/// are off even with consent ON (see `configureSentryPrivacyGates`).
+/// L2-148, L2-198: the SDK never starts the platforms' own handlers itself (see
+/// `configureSentryPrivacyGates`). On Android [apply] then asks the app's own
+/// `CrashReports.kt` for the handler, which sets the text filter first and
+/// makes no report after an OFF. On iOS the handler stays off.
 final class CrashReportingRuntime {
   CrashReportingRuntime._();
 
@@ -28,11 +32,20 @@ final class CrashReportingRuntime {
   static String _environment = '';
   static bool _running = false;
   static Future<void> _queue = Future<void>.value();
+  static bool _suspended = false;
+  static int _suspensions = 0;
 
   @visibleForTesting
   static SentryInit? debugInit;
   @visibleForTesting
   static Future<void> Function()? debugClose;
+
+  /// Tests only: null = Android alone has the app's own handler.
+  @visibleForTesting
+  static bool? debugHasPlatformReports;
+
+  @visibleForTesting
+  static const platformReports = MethodChannel('lifeos.crash_reports');
 
   /// Called once from `main` with the build's DSN. Empty DSN = never starts.
   static void configure({required String dsn, required String environment}) {
@@ -44,14 +57,38 @@ final class CrashReportingRuntime {
 
   /// Applies [consent]: starts Sentry on the first ON, closes it on OFF.
   /// Calls are serialized, so a fast on/off/on ends in the last state.
+  /// An ON asked for before or during a [suspend] is dropped.
   static Future<void> apply(bool consent) {
-    final next = _queue.then((_) => _apply(consent));
+    // Nothing can run in a build without a DSN, so nobody waits in line.
+    if (_dsn.isEmpty) return Future<void>.value();
+    final asked = _suspensions;
+    final next = _queue.then((_) {
+      if (consent && (_suspended || asked != _suspensions)) return null;
+      return _apply(consent);
+    });
     _queue = next.catchError((Object _) {});
     return next;
   }
 
+  /// Switches everything off and keeps it off until [resume]: a full erase of
+  /// the device calls it before the stored consent goes. Never throws, and a
+  /// plugin without an answer holds the erase no longer than [limit].
+  static Future<void> suspend({
+    Duration limit = const Duration(seconds: 5),
+  }) async {
+    _suspended = true;
+    _suspensions++;
+    try {
+      await apply(false).timeout(limit, onTimeout: () {});
+    } catch (e) {
+      debugPrint('[CrashReporting] close failed: ${e.runtimeType}');
+    }
+  }
+
+  /// Ends [suspend]. Starts nothing: the next [apply] decides again.
+  static void resume() => _suspended = false;
+
   static Future<void> _apply(bool consent) async {
-    if (_dsn.isEmpty) return;
     if (consent && !_running) {
       await (debugInit ?? SentryFlutter.init)((options) {
         options.dsn = _dsn;
@@ -62,9 +99,25 @@ final class CrashReportingRuntime {
         configureSentryPrivacyGates(options);
       });
       _running = true;
-    } else if (!consent && _running) {
+      await _setPlatformReports(true);
+    } else if (!consent) {
+      // Also when nothing runs here: Android keeps the process, and with it the
+      // handler, when the app's screen and this Dart code are built anew.
+      await _setPlatformReports(false);
+      if (!_running) return;
       await (debugClose ?? Sentry.close)();
       _running = false;
+    }
+  }
+
+  /// Never throws: without an answer the handler stays as it is, and closing
+  /// Sentry takes it out as well.
+  static Future<void> _setPlatformReports(bool on) async {
+    if (!(debugHasPlatformReports ?? Platform.isAndroid)) return;
+    try {
+      await platformReports.invokeMethod<bool>('set', {'on': on});
+    } catch (_) {
+      // Dart errors are still reported.
     }
   }
 
@@ -73,8 +126,10 @@ final class CrashReportingRuntime {
     _dsn = '';
     _environment = '';
     _running = false;
+    _suspended = false;
     _queue = Future<void>.value();
     debugInit = null;
     debugClose = null;
+    debugHasPlatformReports = null;
   }
 }

@@ -1,6 +1,6 @@
 # YULAlab — yerel Codex girişi
 
-Önce [ortak bağlam girişini](../../../AGENTS.md), ardından [bu reponun tek yerel ürün/güvenlik kaynağını](CLAUDE.md) oku. CLAUDE.md içindeki yerel bilgiler Codex ve Claude için aynıdır; teknik yöntemi model seçer, dosya işlem yetkisi üretmez.
+Önce [bu reponun tek yerel ürün/güvenlik kaynağını](CLAUDE.md) oku. CLAUDE.md içindeki yerel bilgiler Codex ve Claude için aynıdır; teknik yöntemi model seçer, dosya işlem yetkisi üretmez.
 
 Bu bölümler Codex ve diğer kod ajanları içindir; kısa tutulur. Çelişkide CLAUDE.md doğrudur.
 
@@ -15,7 +15,7 @@ Bu bölümler Codex ve diğer kod ajanları içindir; kısa tutulur. Çelişkide
 - Yerelleştirme: metinler `lib/l10n/app_*.arb` (şablon `app_en.arb`, ayarlar `l10n.yaml`); anahtar adı camelCase ve özellik önekli (`brainSetupSkipButton`). Ürün dili 14'tür (`AppLocale.supported`); `es_419`, `pt_BR`, `zh_Hans` türetilmiş takma adlardır, ayrı dil seçeneği değildir. Ekledikten sonra `flutter gen-l10n`; yeni anahtarı tüm dillere ekle, çeviri yoksa İngilizce bırak. Katalog üretimi kapısı: `python3 tool/generate_catalog_locales.py --app-root . --check`.
 - Testler: `test/` altında (`test/domain`, `test/features`, `test/core` …); yeni davranışa test ekle; mevcut testi silme ya da atlatma.
 - Bitirmeden: analiz ve test temiz olmalı; çıktının son 5 satırını rapora koy.
-- Dal akışı: iş dalı → PR → main (sürüm dalları `release/*`). Merge, deploy ve mağaza işi yalnız yetkili akıştadır; ajan birleştirmez.
+- Dal akışı: iş dalı → PR → main (sürüm dalları `release/*`). Değişiklik, yeşil CI ve incelemeden sonra iş emrinin adını verdiği tarafça normal merge commit ile birleştirilir; iş emri ad vermiyorsa ajan birleştirmez. Deploy ve mağaza işi proje sahibindedir.
 
 ## Dokunulmaz (yalnız açık talimatla)
 - Sır dosyaları (`.env*`, anahtarlar, `~/.secrets`, `~/.appstoreconnect`), imzalama ve fastlane yapılandırması.
