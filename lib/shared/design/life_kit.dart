@@ -659,9 +659,10 @@ class LifeFlatTopBar extends StatelessWidget {
           Expanded(
             child: Text(
               title!,
-              // Large text: as many lines as the whole title needs.
-              maxLines: large ? null : 2,
-              overflow: large ? null : TextOverflow.ellipsis,
+              // More lines at large text, but never so many that the bar
+              // takes the screen from the page below it.
+              maxLines: large ? 4 : 2,
+              overflow: TextOverflow.ellipsis,
               style: LifeType.h2(context),
             ),
           )
