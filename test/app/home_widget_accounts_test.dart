@@ -38,6 +38,14 @@ class _Phone {
   final stuck = <String>{};
   int redraws = 0;
 
+  /// Set: every call is answered a little later, as by a real phone, and
+  /// this hears the number of the call before its answer.
+  void Function(int call)? slowly;
+  int _calls = 0;
+
+  /// A method that never answers.
+  String? hold;
+
   /// Every summary the widget could have shown, in order.
   final seen = <String?>[];
 
@@ -52,7 +60,13 @@ class _Phone {
       .setMockMethodCallHandler(_channel, null);
 
   Future<Object?> _answer(MethodCall call) async {
+    final heard = slowly;
+    if (heard != null) {
+      heard(++_calls);
+      await Future<void>.delayed(Duration.zero);
+    }
     final args = call.arguments is Map ? call.arguments as Map : const {};
+    if (call.method == hold) await Completer<void>().future;
     switch (call.method) {
       case 'saveWidgetData':
         final id = args['id'] as String;
@@ -295,6 +309,54 @@ void main() {
       await update;
       expect(phone.shown, contains('0/3'));
       expect(phone.belongsTo('user-b'), isTrue);
+    });
+
+    // The start check and a sign-in clear while an update writes: whichever
+    // call of the clearing the writing falls on, the whole summary stays.
+    for (final (name, clearing) in [
+      ('start check', () => HomeWidgetService.settleOwner('user-b')),
+      ('clearing', HomeWidgetService.clearStored),
+    ]) {
+      test('an update that writes during the $name arrives whole', () async {
+        start(signedIn: 'user-b');
+        final lost = <int>[];
+        for (var at = 1; at <= 12; at++) {
+          phone.showing('user-a', 'Today 1/2');
+          final gate = Completer<void>();
+          phone
+            .._calls = 0
+            ..slowly = (call) {
+              if (call == at && !gate.isCompleted) gate.complete();
+            };
+          final cleared = clearing();
+          final update = HomeWidgetService(
+            app.routines,
+            afterRead: () => gate.future,
+          ).updateToday();
+          await cleared;
+          if (!gate.isCompleted) gate.complete(); // fewer calls than that
+          await update;
+          phone.slowly = null;
+          if (phone.shown != 'Today 0/3 routines' ||
+              !phone.belongsTo('user-b') ||
+              phone.store['date'] == null) {
+            lost.add(at);
+          }
+        }
+        expect(lost, isEmpty);
+      });
+    }
+
+    test('a call that never answers does not keep a sign-out from '
+        'clearing', () async {
+      await app.account('user-a');
+      phone.hold = 'updateWidget';
+      unawaited(app.update());
+      await pumpEventQueue();
+      phone.hold = null;
+      await app.account(null);
+      expect(phone.shown, isNull);
+      expect(phone.store, isEmpty);
     });
 
     for (final key in ['summary', 'date', 'owner']) {
