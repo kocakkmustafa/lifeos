@@ -19,19 +19,44 @@ typedef LegacyLive = ({LegacyCopyValue? value});
 /// Reads one source ref of the old store; null = cannot be read now.
 typedef LegacyLiveReader = Future<LegacyLive?> Function(String sourceRef);
 
+/// Whether the guest record under a source ref can have become one of an
+/// account: null = no; `until` = when the move of its store had ended (null:
+/// not noted), so that a copy made later is of a record that stayed.
+typedef LegacyWentTo =
+    ({int? until})? Function(String ownerRef, String sourceRef);
+
 /// Takes one erased record out of `legacy_holds`. The old store decides: a
 /// hold whose old value is gone goes, a hold whose old value still stands (a
 /// list without the erased entry, a day with its earlier mood) takes the
 /// value of now, as the next copy would do. A hold the old store cannot
-/// answer for stays. Holds of other owners are never read or changed.
+/// answer for stays. Holds of other owners are never read or changed, with
+/// one exception: a guest's record that became the first account's keeps its
+/// earlier copy under the guest, and that copy goes with it ([wentTo]).
 class LegacyHoldEraser {
-  LegacyHoldEraser(this.db, {required this.live, required this.ownsUnclaimed});
+  LegacyHoldEraser(
+    this.db, {
+    required this.live,
+    required this.ownsUnclaimed,
+    required this.wentTo,
+  });
 
   final AppDatabase db;
   final LegacyLiveReader live;
 
   /// Are the old records without a named owner those of [ownerRef]?
-  final bool Function(String ownerRef) ownsUnclaimed;
+  /// [brain]: those of the brain, which has a decision of its own.
+  final bool Function(String ownerRef, {bool brain}) ownsUnclaimed;
+
+  /// Which guest records became those of an account.
+  final LegacyWentTo wentTo;
+
+  static const _guest = 'guest';
+
+  /// Added to the reason of a held brain cell that moved ([markMoved]).
+  static const _movedMark = '; went to the first account';
+
+  /// A page read before the end of a move is written this much later at most.
+  static const _pageMs = 60000;
 
   static const _trackers = 'lifeos_categories';
   static const _trackerChildren = [
@@ -130,7 +155,117 @@ class LegacyHoldEraser {
       )) {
         await _settle(h, id, ownerRef, _Found.inside);
       }
+      if (ownerRef != _guest) await _eraseMoved(id, ownerRef);
     });
+  }
+
+  /// The copies of [id] made while it was the guest's, when it went to
+  /// [ownerRef] since. A record the guest still has, had deleted before the
+  /// move or wrote after it is not that record: its copy stays.
+  Future<void> _eraseMoved(String id, String ownerRef) async {
+    bool went(_Hold h) => switch (wentTo(ownerRef, h.sourceRef)) {
+      null => false,
+      (:final until) => until == null || h.heldAt <= until + _pageMs,
+    };
+    final refs = _refsOf(id, _guest);
+    for (final h in await _holds(
+      _guest,
+      'source_ref IN (${List.filled(refs.length, '?').join(',')})',
+      refs,
+    )) {
+      if (!_ofGuest(h) || !went(h)) continue;
+      final cell = h.sourceRef.startsWith('brain/cells/');
+      if (h.sourceRef.startsWith('brain/') && !(cell && h.moved)) continue;
+      final now = await live(h.sourceRef);
+      if (now == null) continue;
+      final v = now.value;
+      if (v != null && (v.ownerRef == _guest || v.ownerRef.isEmpty)) {
+        // The guest wrote that day anew: the copy holds what stands.
+        if (cell) await _refresh(h, v, unmark: true);
+        continue;
+      }
+      await _delete(h);
+      if (cell) await _eraseEdgesOf(h.sourceRef.split('/').skip(2).join('/'));
+    }
+    final skip = List.filled(_byKeyOnly.length, '?').join(',');
+    for (final h in await _naming(
+      id,
+      _guest,
+      'hive/',
+      and: 'AND legacy_name NOT IN ($skip)',
+      args: _byKeyOnly,
+    )) {
+      if (h.payload == kLegacySealedPayload || !_ofGuest(h) || !went(h)) {
+        continue;
+      }
+      final now = await live(h.sourceRef);
+      if (now == null) continue;
+      if (now.value case final v? when _names(v.value, id)) continue;
+      final rest = _without(legacyDecode(h.payload), id);
+      identical(rest, _gone)
+          ? await _delete(h)
+          : await _write(h, legacyEncode(rest));
+    }
+  }
+
+  /// People lists are held without an owner: their key names one.
+  static bool _ofGuest(_Hold h) =>
+      h.ownerRef == _guest || _peopleScopeOf(h.sourceRef) == _guest;
+
+  /// The scope a people list (`<scope>::people_cards_v1`) belongs to.
+  static String? _peopleScopeOf(String sourceRef) {
+    const start = 'hive/lifeos/s:', end = '::people_cards_v1';
+    return sourceRef.startsWith(start) && sourceRef.endsWith(end)
+        ? sourceRef.substring(start.length, sourceRef.length - end.length)
+        : null;
+  }
+
+  /// The guest's relations of the held cell [stored], which is gone.
+  Future<void> _eraseEdgesOf(String stored) async {
+    for (final h in await _naming(stored, _guest, 'brain/edges/')) {
+      if (!_ofGuest(h)) continue;
+      final row = legacyDecode(h.payload);
+      if (row is! Map ||
+          row['from_cell_id'] != stored && row['to_cell_id'] != stored) {
+        continue;
+      }
+      final now = await live(h.sourceRef);
+      if (now != null && now.value == null) await _delete(h);
+    }
+  }
+
+  /// The guest's brain cells [stored] (their stored ids) became those of the
+  /// first account. A cell is named by its day, so the id alone does not tell
+  /// later which copies are of the moved one: they are marked now. Only those
+  /// [there] confirms and the guest no longer has. Repeatable.
+  Future<void> markMoved(
+    Iterable<String> stored,
+    Future<bool> Function(String stored) there,
+  ) async {
+    final ids = stored.toList();
+    if (ids.isEmpty) return;
+    LegacyErasureLog.add(() => _mark(ids, there));
+    await _mark(ids, there);
+  }
+
+  Future<void> _mark(
+    List<String> ids,
+    Future<bool> Function(String stored) there,
+  ) async {
+    for (final id in ids) {
+      final holds = await _holds(_guest, 'source_ref = ?', ['brain/cells/$id']);
+      for (final h in holds) {
+        if (h.moved) continue;
+        final now = await live(h.sourceRef);
+        if (now == null) throw StateError('The brain cannot be read');
+        final owner = now.value?.ownerRef;
+        if (owner == _guest || owner == '' || !await there(id)) continue;
+        await db.customStatement(
+          'UPDATE legacy_holds SET reason = reason || ? WHERE id = ?',
+          [_movedMark, h.id],
+        );
+      }
+    }
   }
 
   /// Those of [ids] (trackers, entries or plans) that [ownerRef] still has in
@@ -194,7 +329,8 @@ class LegacyHoldEraser {
     for (final r
         in await db
             .customSelect(
-              'SELECT id, owner_ref, source_ref, payload FROM legacy_holds '
+              'SELECT id, owner_ref, source_ref, payload, reason, held_at '
+              'FROM legacy_holds '
               "WHERE owner_ref IN (?, '') AND $where",
               variables: [
                 Variable.withString(ownerRef),
@@ -207,22 +343,24 @@ class LegacyHoldEraser {
         r.read<String>('owner_ref'),
         r.read<String>('source_ref'),
         r.read<String>('payload'),
+        r.read<int>('held_at'),
+        moved: r.read<String>('reason').endsWith(_movedMark),
       ),
   ];
 
   Future<void> _settle(_Hold h, String id, String ownerRef, _Found how) async {
     if (h.payload == kLegacySealedPayload) return;
     final value = legacyDecode(h.payload);
-    if (h.ownerRef.isEmpty && !_mayTouch(h.sourceRef, value, ownerRef)) return;
+    if (h.ownerRef.isEmpty && !_mayTouch(h, value, ownerRef)) return;
     final now = await live(h.sourceRef);
     if (now == null) return;
     final v = now.value;
-    if (v != null && (v.ownerRef == h.ownerRef || v.ownerRef.isEmpty)) {
-      try {
-        return await _write(h, LegacyCopyPlan.holdOf(v).payload);
-      } on LegacyCodecRefused {
-        return; // no answer the copy could hold
-      }
+    // Of a list that names nobody a part can have gone to its owner.
+    final part = how == _Found.inside && h.ownerRef.isEmpty;
+    if (v != null &&
+        (v.ownerRef == h.ownerRef || v.ownerRef.isEmpty) &&
+        !(part && !_names(v.value, id))) {
+      return _refresh(h, v);
     }
     switch (how) {
       case _Found.itself:
@@ -239,15 +377,42 @@ class LegacyHoldEraser {
 
   /// An unclaimed hold: whoever its value or key names, else the owner of the
   /// old records that name nobody.
-  bool _mayTouch(String sourceRef, Object? value, String ownerRef) {
+  bool _mayTouch(_Hold h, Object? value, String ownerRef) {
+    final sourceRef = h.sourceRef;
+    if (_peopleScopeOf(sourceRef) case final scope?) {
+      return scope == _scopeOf(ownerRef);
+    }
     final scope = value is Map ? value['scope'] : null;
     if (scope is String) return scope == _scopeOf(ownerRef);
     final named = sourceRef.startsWith('brain/')
         ? legacyBrainNamedOwner(sourceRef, value)
         : legacyNamedOwner(sourceRef, value);
-    return named.isEmpty || named == kLegacyBrainLegacyClaim
-        ? ownsUnclaimed(ownerRef)
-        : named == ownerRef;
+    if (named == kLegacyBrainLegacyClaim) {
+      return h.moved && wentTo(ownerRef, sourceRef) != null ||
+          ownsUnclaimed(ownerRef, brain: true);
+    }
+    return named.isEmpty ? ownsUnclaimed(ownerRef) : named == ownerRef;
+  }
+
+  /// The hold takes the value of now, as the next copy would do.
+  Future<void> _refresh(
+    _Hold h,
+    LegacyCopyValue v, {
+    bool unmark = false,
+  }) async {
+    final String payload;
+    try {
+      payload = LegacyCopyPlan.holdOf(v).payload;
+    } on LegacyCodecRefused {
+      return; // no answer the copy could hold
+    }
+    await _write(h, payload);
+    if (!unmark) return;
+    await db.customStatement(
+      'UPDATE legacy_holds SET reason = substr(reason, 1, length(reason) - ?) '
+      'WHERE id = ?',
+      [_movedMark.length, h.id],
+    );
   }
 
   Future<void> _write(_Hold h, String payload) async {
@@ -266,12 +431,33 @@ class LegacyHoldEraser {
 
   static const Object _gone = Object();
 
+  static bool _names(Object? v, String id) {
+    final rest = _without(v, id);
+    return identical(rest, _gone) || !legacyDeepEquals(rest, v);
+  }
+
   /// [v] without every part that is the record [id] or a copy of it; [_gone]
-  /// when [v] itself is one. A mere mention of the id stays.
+  /// when [v] itself is one. A mere mention of the id stays. An origin entry
+  /// (`record`, L2-063) counts, and the story no other entry names goes too.
   static Object? _without(Object? v, String id) {
     if (v is Map) {
       if (v['id'] == id || v['entityId'] == id || _parentOf(v) == id) {
         return _gone;
+      }
+      if (v.keys.any((k) => k is String && k.startsWith('r:')) &&
+          v.values.any((e) => e is Map && e['record'] == id)) {
+        final left = {
+          for (final e in v.entries)
+            if (e.value case final x when x is! Map || x['record'] != id)
+              e.key: x,
+        };
+        final told = {
+          for (final x in left.values)
+            if (x is Map) 's:${x['input']}',
+        };
+        return left..removeWhere(
+          (k, _) => k is String && k.startsWith('s:') && !told.contains(k),
+        );
       }
       return {
         for (final e in v.entries)
@@ -297,9 +483,20 @@ class LegacyHoldEraser {
 enum _Found { itself, child, inside }
 
 final class _Hold {
-  const _Hold(this.id, this.ownerRef, this.sourceRef, this.payload);
+  const _Hold(
+    this.id,
+    this.ownerRef,
+    this.sourceRef,
+    this.payload,
+    this.heldAt, {
+    required this.moved,
+  });
   final String id;
   final String ownerRef;
   final String sourceRef;
   final String payload;
+  final int heldAt;
+
+  /// Marked by [LegacyHoldEraser.markMoved].
+  final bool moved;
 }

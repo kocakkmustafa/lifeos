@@ -233,6 +233,15 @@ abstract final class JournalGateWriter {
       _erasures[id] = (_erasures[id] ?? 0) + 1;
       await putJournalListInScope(scope, kept);
       await RecordErasureHook.erased(id);
+      // An earlier copy can hold the entry in another list (a guest's).
+      for (final e in current) {
+        if (e['id'] case final String entry when !kept.contains(e)) {
+          await RecordErasureHook.forgotten(
+            entry,
+            ownerRef: ownerRefForScope(scope),
+          );
+        }
+      }
       return removed;
     });
   }

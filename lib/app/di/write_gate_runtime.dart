@@ -111,6 +111,7 @@ class WriteGateRuntime {
     RecordErasureHook.handler = null;
     RecordErasureHook.ownedHandler = null;
     RecordErasureHook.copyHandler = null;
+    guestCellsWent = null;
     RecordErasureHook.pendingFilter = null;
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
@@ -215,6 +216,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.handler = null;
   RecordErasureHook.ownedHandler = null;
   RecordErasureHook.copyHandler = null;
+  guestCellsWent = null;
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;

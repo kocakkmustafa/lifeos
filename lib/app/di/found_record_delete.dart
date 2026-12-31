@@ -208,7 +208,9 @@ class FoundRecordDelete {
       AccountSwitchBarrier.hold(() async {
         if (RecordErasureHook.currentOwnerRef() != owner) return false;
         try {
-          await _ref.read(captureSentencesProvider).take(owner, entryId);
+          await _forgotten(
+            await _ref.read(captureSentencesProvider).take(owner, entryId),
+          );
           return true;
         } catch (e) {
           debugPrint('found_record_capture: ${e.runtimeType}');
@@ -266,9 +268,11 @@ class FoundRecordDelete {
             final at = _split(hit.ref);
             if (at != null &&
                 const {'health', 'money', 'moneyday'}.contains(at.$1)) {
-              await _ref
-                  .read(captureSentencesProvider)
-                  .takeAfterDelete(owner, at.$2);
+              await _forgotten(
+                await _ref
+                    .read(captureSentencesProvider)
+                    .takeAfterDelete(owner, at.$2),
+              );
             }
           }
           return out;
@@ -985,13 +989,23 @@ class FoundRecordDelete {
         ?.id;
   }
 
+  /// Words taken for good leave the protected copy too, under the owner they
+  /// were told by.
+  static Future<void> _forgotten(List<CaptureCandidateRow> told) async {
+    for (final c in told) {
+      await RecordErasureHook.forgotten(c.id, ownerRef: c.ownerRef);
+    }
+  }
+
   /// The words of the mood [cell], also when it was told as a guest and moved
   /// into the account since: its key names one telling.
   Future<void> _takeMoodWords(Cell cell) async {
     if (cell.data[kMoodCaptureKey] case final String key) {
-      await _ref
-          .read(captureSentencesProvider)
-          .takeKey(RecordErasureHook.currentOwnerRef(), key);
+      await _forgotten(
+        await _ref
+            .read(captureSentencesProvider)
+            .takeKey(RecordErasureHook.currentOwnerRef(), key),
+      );
     }
   }
 

@@ -78,7 +78,13 @@ abstract final class RecordErasureHook {
   /// Kayıt kalıcı silindikten sonra çağrılır. Asla fırlatmaz. [ownerRef]:
   /// owner of the erased record; null = the active scope's (the erasing
   /// callers run inside [guard], which holds the account switch).
-  static Future<void> erased(String recordId, {String? ownerRef}) async {
+  /// [keepCopy]: the record went on in another one (two days joined), only
+  /// its undo data goes; the protected copy stays.
+  static Future<void> erased(
+    String recordId, {
+    String? ownerRef,
+    bool keepCopy = false,
+  }) async {
     final owned = ownedHandler;
     final h = handler;
     final owner = ownerRef ?? currentOwnerRef();
@@ -91,7 +97,7 @@ abstract final class RecordErasureHook {
     } catch (_) {
       // Ters bilgi temizliği silmeyi engellemez; saklama süresi yine boşaltır.
     }
-    await forgotten(recordId, ownerRef: owner);
+    if (!keepCopy) await forgotten(recordId, ownerRef: owner);
   }
 
   /// Bound by the composition root: takes an erased record out of the

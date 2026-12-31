@@ -1404,7 +1404,14 @@ void main() {
             data: {...mood.data}..remove(BrainCellOwnership.ownerKey),
           ),
         );
-    expect(await h.db.select(h.db.captureCandidates).get(), hasLength(2));
+    final told = await h.db.select(h.db.captureCandidates).get();
+    expect(told, hasLength(2));
+    // L2-045: the protected copy is told of each, under the guest.
+    final copies = <(String, String)>{};
+    final handler = RecordErasureHook.copyHandler;
+    addTearDown(() => RecordErasureHook.copyHandler = handler);
+    RecordErasureHook.copyHandler = (id, owner) async =>
+        copies.add((id, owner));
     for (final ref in ['health:$id', 'brain:mood:$dayKey']) {
       index().drop();
       expect(
@@ -1413,6 +1420,7 @@ void main() {
       );
     }
     expect(await h.db.select(h.db.captureCandidates).get(), isEmpty);
+    expect(copies, containsAll([for (final c in told) (c.id, 'guest')]));
   });
 
   test('gratitude lines of an older form do not come back', () async {
