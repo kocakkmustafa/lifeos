@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15470,6 +15471,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'O que Hoje deve destacar? (opcional)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostrar registros sensíveis';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Saúde, dinheiro e assuntos pessoais neste fluxo do dia. Desativado até você ativar.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Entradas anteriores do diário ficam ocultas enquanto os registros sensíveis estiverem desativados.';
 
   @override
   String get nehirAxisPast => 'Passado';
@@ -36701,6 +36713,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get todayFocusOnbTitle => 'O que Hoje deve destacar? (opcional)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostrar registros sensíveis';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Saúde, dinheiro e assuntos pessoais neste fluxo do dia. Desativado até você ativar.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Entradas anteriores do diário ficam ocultas enquanto os registros sensíveis estiverem desativados.';
 
   @override
   String get nehirAxisPast => 'Passado';

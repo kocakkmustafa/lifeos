@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12816,8 +12817,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -15403,6 +15403,17 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get todayFocusOnbTitle =>
       'Apa yang perlu diutamakan Hari Ini? (opsional)';
+
+  @override
+  String get nehirSensitiveShow => 'Tampilkan catatan sensitif';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Kesehatan, uang, dan catatan pribadi di alur hari ini. Nonaktif sampai kamu mengaktifkannya.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Catatan jurnal lama tetap tersembunyi selama catatan sensitif nonaktif.';
 
   @override
   String get nehirAxisPast => 'Sudah lewat';

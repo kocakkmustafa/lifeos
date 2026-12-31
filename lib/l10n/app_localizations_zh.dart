@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14735,6 +14736,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
+
+  @override
+  String get nehirSensitiveShow => '显示敏感记录';
+
+  @override
+  String get nehirSensitiveShowSub => '在当天动态中显示健康、金钱和个人记录。开启前保持关闭。';
+
+  @override
+  String get nehirSensitiveJournalHidden => '敏感记录关闭时，以往的日记保持隐藏。';
 
   @override
   String get nehirAxisPast => '过去';
@@ -34907,6 +34917,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get todayFocusOnbTitle => '今日应优先显示什么？（可选）';
+
+  @override
+  String get nehirSensitiveShow => '显示敏感记录';
+
+  @override
+  String get nehirSensitiveShowSub => '在当天动态中显示健康、金钱和个人记录。开启前保持关闭。';
+
+  @override
+  String get nehirSensitiveJournalHidden => '敏感记录关闭时，以往的日记保持隐藏。';
 
   @override
   String get nehirAxisPast => '过去';

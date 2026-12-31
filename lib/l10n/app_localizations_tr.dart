@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14811,8 +14812,7 @@ class AppLocalizationsTr extends AppLocalizations {
       locale: localeName,
       other:
           'Bu sohbetin son $count mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.',
-      one:
-          'Bu sohbetin son mesajı (sorun veya AI yanıtı) da bağlam olarak gönderilir. LifeOS bunu sunucusunda saklamaz.',
+      one: 'Bu sohbetin son mesajı (sorun veya AI yanıtı) da bağlam olarak gönderilir. LifeOS bunu sunucusunda saklamaz.',
     );
     return '$_temp0';
   }
@@ -15292,6 +15292,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'Bugün neyi öne çıkarsın? (isteğe bağlı)';
+
+  @override
+  String get nehirSensitiveShow => 'Hassas kayıtları göster';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Sağlık, para ve kişisel kayıtlar bu gün akışında. Sen açmadıkça kapalı.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Hassas kayıtlar kapalıyken geçmiş günlük yazıları gizli kalır.';
 
   @override
   String get nehirAxisPast => 'Geçmiş';

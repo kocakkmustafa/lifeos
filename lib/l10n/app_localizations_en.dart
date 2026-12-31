@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15337,6 +15338,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'What should Today put first? (optional)';
+
+  @override
+  String get nehirSensitiveShow => 'Show sensitive records';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Health, money and personal records in this day flow. Off unless you turn it on.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Past journal entries stay hidden while sensitive records are off.';
 
   @override
   String get nehirAxisPast => 'Past';

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14892,8 +14893,7 @@ class AppLocalizationsHi extends AppLocalizations {
       locale: localeName,
       other:
           'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।',
-      one:
-          'इस चैट का पिछला संदेश (आपका सवाल या AI का जवाब) भी संदर्भ के रूप में भेजा जाता है। LifeOS इसे अपने सर्वर पर नहीं रखता।',
+      one: 'इस चैट का पिछला संदेश (आपका सवाल या AI का जवाब) भी संदर्भ के रूप में भेजा जाता है। LifeOS इसे अपने सर्वर पर नहीं रखता।',
     );
     return '$_temp0';
   }
@@ -15375,6 +15375,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'आज में पहले क्या दिखे? (वैकल्पिक)';
+
+  @override
+  String get nehirSensitiveShow => 'संवेदनशील रिकॉर्ड दिखाएँ';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'इस दिन के प्रवाह में सेहत, पैसे और निजी रिकॉर्ड। आप चालू न करें तब तक बंद।';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'संवेदनशील रिकॉर्ड बंद होने पर पिछली डायरी प्रविष्टियाँ छिपी रहती हैं।';
 
   @override
   String get nehirAxisPast => 'बीता हुआ';

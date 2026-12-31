@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15049,8 +15050,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           'Les $count derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas',
-      one:
-          'Le dernier message de cette conversation (votre question ou la réponse de l’IA) est aussi envoyé comme contexte. LifeOS ne le conserve pas',
+      one: 'Le dernier message de cette conversation (votre question ou la réponse de l’IA) est aussi envoyé comme contexte. LifeOS ne le conserve pas',
     );
     return '$_temp0 sur son serveur.';
   }
@@ -15539,6 +15539,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get todayFocusOnbTitle =>
       'Que mettre en avant dans Aujourd\'hui ? (facultatif)';
+
+  @override
+  String get nehirSensitiveShow => 'Afficher les données sensibles';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Santé, argent et vie personnelle dans ce fil du jour. Désactivé tant que vous ne l’activez pas.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Les anciennes entrées du journal restent masquées tant que les données sensibles sont désactivées.';
 
   @override
   String get nehirAxisPast => 'Passé';

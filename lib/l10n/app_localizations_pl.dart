@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15175,8 +15176,7 @@ class AppLocalizationsPl extends AppLocalizations {
           'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.',
       few:
           'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.',
-      one:
-          'Ostatnia wiadomość z tej rozmowy (Twoje pytanie lub odpowiedź AI) jest również wysyłana jako kontekst. LifeOS nie przechowuje jej na swoim serwerze.',
+      one: 'Ostatnia wiadomość z tej rozmowy (Twoje pytanie lub odpowiedź AI) jest również wysyłana jako kontekst. LifeOS nie przechowuje jej na swoim serwerze.',
     );
     return '$_temp0';
   }
@@ -15672,6 +15672,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'Co ma wyróżniać Dziś? (opcjonalnie)';
+
+  @override
+  String get nehirSensitiveShow => 'Pokazuj wrażliwe wpisy';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Zdrowie, pieniądze i sprawy osobiste w tym przebiegu dnia. Wyłączone, dopóki nie włączysz.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Dawne wpisy w dzienniku pozostają ukryte, gdy wrażliwe wpisy są wyłączone.';
 
   @override
   String get nehirAxisPast => 'Przeszłość';

@@ -20,6 +20,7 @@ import 'package:lifeos/features/today/data/repositories/daily_entry_repository.d
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart'
     show dailyEntryRepositoryProvider;
 import 'package:lifeos/features/nehir/nehir_screen.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
@@ -154,6 +155,11 @@ class SahteSaglikDeposu extends DailyEntryRepository {
   }
 }
 
+class HassasAcik extends NehirHassasTercihi {
+  @override
+  bool build() => true;
+}
+
 class NehirOrtam {
   NehirOrtam(this.db) : repo = RoutineRepository(db);
   final AppDatabase db;
@@ -200,6 +206,9 @@ Future<GoRouter> pumpNehir(
   SahteSaglikDeposu? saglik,
   Locale locale = const Locale('tr'),
   bool gomulu = false,
+  // Most tests read the whole stream, so the choice to show sensitive
+  // records is on here. false leaves the app's own stored choice.
+  bool hassas = true,
 }) async {
   tester.view.physicalSize = boyut;
   tester.view.devicePixelRatio = 1;
@@ -237,6 +246,7 @@ Future<GoRouter> pumpNehir(
         dailyEntryRepositoryProvider.overrideWithValue(
           saglik ?? SahteSaglikDeposu(),
         ),
+        if (hassas) nehirHassasProvider.overrideWith(HassasAcik.new),
         ...ekOverride,
       ],
       child: MaterialApp.router(

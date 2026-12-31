@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15284,8 +15285,7 @@ class AppLocalizationsAr extends AppLocalizations {
           'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.',
       two:
           'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.',
-      one:
-          'تُرسَل أيضًا آخر رسالة في هذه المحادثة (سؤالك أو رد الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.',
+      one: 'تُرسَل أيضًا آخر رسالة في هذه المحادثة (سؤالك أو رد الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.',
       zero:
           'تُرسَل أيضًا آخر رسائل هذه المحادثة، وعددها $count (أسئلتك وردود الذكاء الاصطناعي)، كسياق. لا يحتفظ LifeOS بها على خادمه.',
     );
@@ -15791,6 +15791,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get todayFocusOnbTitle =>
       'ما الذي تريد أن تعرضه شاشة «اليوم» أولًا؟ (اختياري)';
+
+  @override
+  String get nehirSensitiveShow => 'إظهار السجلات الحساسة';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'الصحة والمال والأمور الشخصية في تدفق اليوم هذا. متوقف ما لم تفعّله.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'تبقى مدخلات اليوميات السابقة مخفية ما دامت السجلات الحساسة متوقفة.';
 
   @override
   String get nehirAxisPast => 'الماضي';

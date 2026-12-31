@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12880,8 +12881,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one:
-          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -14991,8 +14991,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Die letzten $count Nachrichten dieses Chats (deine Fragen und die KI-Antworten) werden',
-      one:
-          'Die letzte Nachricht dieses Chats (deine Frage oder die KI-Antwort) wird',
+      one: 'Die letzte Nachricht dieses Chats (deine Frage oder die KI-Antwort) wird',
     );
     return '$_temp0 als Kontext mitgesendet. LifeOS speichert sie nicht auf seinem Server.';
   }
@@ -15477,6 +15476,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'Was soll Heute zuerst zeigen? (optional)';
+
+  @override
+  String get nehirSensitiveShow => 'Sensible Einträge anzeigen';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Gesundheit, Geld und Persönliches in diesem Tagesfluss. Aus, bis du es einschaltest.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Frühere Tagebucheinträge bleiben verborgen, solange sensible Einträge ausgeschaltet sind.';
 
   @override
   String get nehirAxisPast => 'Vergangen';
