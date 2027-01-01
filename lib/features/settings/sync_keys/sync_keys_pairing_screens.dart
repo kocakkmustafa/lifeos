@@ -454,7 +454,12 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
         ..add(const SizedBox(height: 12))
         ..add(
           OutlinedButton(
-            onPressed: _busy ? null : () => setState(() => _declined = true),
+            onPressed: _busy
+                ? null
+                : () {
+                    setState(() => _declined = true);
+                    _approve(offer);
+                  },
             child: Text(l.syncKeysNotSame),
           ),
         );
