@@ -19889,6 +19889,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El dinero que sale lleva un más o ningún signo';
 
   @override
+  String get srcStatementSignAllIn =>
+      'No sale dinero, todo es dinero que entra';
+
+  @override
   String get srcStatementDayFirst => 'Primero el día';
 
   @override
@@ -41115,6 +41119,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get srcStatementSignPlus =>
       'El dinero que sale lleva un más o ningún signo';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'No sale dinero, todo es dinero que entra';
 
   @override
   String get srcStatementDayFirst => 'Primero el día';

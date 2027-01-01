@@ -19766,6 +19766,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'जाने वाले पैसे पर प्लस है या कोई चिह्न नहीं';
 
   @override
+  String get srcStatementSignAllIn =>
+      'कोई पैसा बाहर नहीं गया, सारा पैसा आया है';
+
+  @override
   String get srcStatementDayFirst => 'पहले दिन';
 
   @override

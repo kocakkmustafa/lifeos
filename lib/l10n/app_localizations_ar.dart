@@ -20271,6 +20271,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get srcStatementSignPlus => 'المال الخارج بعلامة زائد أو بلا علامة';
 
   @override
+  String get srcStatementSignAllIn => 'لا يوجد مال خارج، كله مال داخل';
+
+  @override
   String get srcStatementDayFirst => 'اليوم أولًا';
 
   @override

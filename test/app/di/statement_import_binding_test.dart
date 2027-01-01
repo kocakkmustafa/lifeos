@@ -36,10 +36,15 @@ class _Keys implements SourceRowKeys {
 
 class _Pdf implements StatementTextPort {
   @override
-  Future<String> pdfText(Uint8List bytes) async =>
-      '01.12.2026 MARKET -12.50 USD\n'
-      '02.12.2026 SALARY 1500.00 USD\n'
-      '03.12.2026 CAFE -4.50 USD\n';
+  Future<String> pdfText(Uint8List bytes) async {
+    // A sample with rows of its own gives them.
+    final rows = utf8.decode(bytes).split('\n').skip(1).join('\n');
+    return rows.isNotEmpty
+        ? rows
+        : '01.12.2026 MARKET -12.50 USD\n'
+              '02.12.2026 SALARY 1500.00 USD\n'
+              '03.12.2026 CAFE -4.50 USD\n';
+  }
 }
 
 /// A gate whose undo is cut before it begins.
@@ -314,6 +319,63 @@ void main() {
     expect(q.answered(fresh, keepBoth: true).toAdd, 2);
     expect((await imp.save(both)).saved, 3);
     expect(await movements(), hasLength(4));
+  });
+
+  test(
+    'L2-241: a CSV and a PDF with only incoming money are saved as '
+    'income by the answer that all of it came in; undo takes them back',
+    () async {
+      final imp = bindOn();
+      for (final (id, name, text) in [
+        (
+          kBankCsvSourceId,
+          'in.csv',
+          'Date,Description,Amount,Currency\n'
+              '2026-12-02,SALARY,1500.00,USD\n'
+              '2026-12-05,GIFT,50.00,USD\n',
+        ),
+        (
+          kBankPdfSourceId,
+          'in.pdf',
+          '%PDF-1.7\n'
+              '02.12.2026 SALARY 1.500,00 USD\n'
+              '05.12.2026 GIFT 50,00 USD\n',
+        ),
+      ]) {
+        SourceFile f(String sign) => _file(
+          text,
+          name: name,
+          options: {..._answers, BankOption.sign: sign},
+        );
+        // Without a minus the first answer says nothing: asked, not guessed.
+        final open = await imp.preview(id, f('negative_out'));
+        expect(open.error, BankReadError.directionUnknown, reason: name);
+        expect(open.toAdd, 0, reason: name);
+        final p = await imp.preview(id, f('all_in'));
+        expect(p.error, isNull, reason: name);
+        expect(p.toAdd, 2, reason: name);
+        expect(await movements(), isEmpty, reason: 'nothing before the yes');
+        final s = await imp.save(p);
+        expect(await movements(), [
+          ('2026-12-02', 'income', 1500.0, 'SALARY'),
+          ('2026-12-05', 'income', 50.0, 'GIFT'),
+        ], reason: name);
+        expect((await imp.undo(s))!.undone, 2, reason: name);
+        expect(await movements(), isEmpty, reason: name);
+      }
+    },
+  );
+
+  test('L2-241: mixed money with the answer that all of it came in saves '
+      'nothing and asks again', () async {
+    final imp = bindOn();
+    final p = await imp.preview(
+      kBankCsvSourceId,
+      _file(_statement, options: {..._answers, BankOption.sign: 'all_in'}),
+    );
+    expect(p.error, BankReadError.directionUnknown);
+    expect(p.toAdd, 0);
+    expect(await movements(), isEmpty);
   });
 
   test('Monarch after the bank statement: the same movement is maybe there '

@@ -163,6 +163,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'guestDataClaim',
     // L2-225: when that happened; lives with it (`GuestDataClaim.claimedAtKey`).
     'guestDataClaimedAt',
+    // L2-225: an account was here behind the age lock; names nobody
+    // (`GuestDataClaim.behindLockKey`).
+    'accountSeenBehindLock',
     // YENI-78: beyin eski-hücre sahiplik kararı; aynı gerekçe (kurulumu
     // anlatır, silmede korunur: `GuestDataClaim.installMetaKeys`).
     'brainLegacyClaim',
