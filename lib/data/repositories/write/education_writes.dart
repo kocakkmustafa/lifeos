@@ -117,7 +117,7 @@ class EducationWrites {
           _db,
           owner,
           _db.studyPrograms,
-        )..where((t) => t.deletedAt.isNull())).write(
+        )..where((t) => t.courseId.equals(id) & t.deletedAt.isNull())).write(
           StudyProgramsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
         );
       },
