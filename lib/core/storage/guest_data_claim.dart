@@ -72,6 +72,7 @@ class GuestDataClaim {
     ...HealthEntryStore.metaFlagKeys,
     metaKey,
     claimedAtKey,
+    behindLockKey,
     brainLegacyMetaKey,
     memoryLegacyMetaKey,
   };
@@ -80,6 +81,25 @@ class GuestDataClaim {
   /// <unit>: <ms>}`. [ownerField]: the moment the device got its first account;
   /// a unit: when its claim was settled. Lives with [metaKey].
   static const String claimedAtKey = 'guestDataClaimedAt';
+
+  /// `true`: an account was signed in here while the age lock held. It takes
+  /// nothing of the guest's then ([mayClaim]), so no other mark tells of it;
+  /// this one names nobody and outlives the lock. Lives with [metaKey].
+  static const String behindLockKey = 'accountSeenBehindLock';
+
+  /// Leaves [behindLockKey] when [scope] is an account behind the lock.
+  static Future<void> noteBehindLock(
+    String scope,
+    Map<String, dynamic> meta,
+    Future<void> Function(Map<String, dynamic>) writeMeta,
+  ) async {
+    if (scope == ScopeService.guestScope ||
+        !AgeLock.holds(meta) ||
+        meta[behindLockKey] == true) {
+      return;
+    }
+    await writeMeta({...meta, behindLockKey: true});
+  }
 
   /// The time noted under [field] (a unit or [ownerField]); null: not noted.
   static int? claimedAt(Map<String, dynamic> meta, String field) {
