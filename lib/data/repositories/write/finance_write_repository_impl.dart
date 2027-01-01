@@ -165,7 +165,7 @@ class FinanceWriteRepositoryImpl
     final idColumn = table.columnsByName['id']! as GeneratedColumn<String>;
     final ownerColumn =
         table.columnsByName['owner_ref']! as GeneratedColumn<String>;
-    final records = SingleStoreRows(db, table);
+    final moved = SingleStoreRows(db, table);
     Future<String?> ownerOfRow() async {
       final existing =
           await (db.selectOnly(table)
@@ -175,12 +175,12 @@ class FinanceWriteRepositoryImpl
       final inTable = existing == null
           ? null
           : (existing.read<String>(ownerColumn) ?? '');
-      if (records.family == null || (inTable ?? ownerRef) != ownerRef) {
+      if (moved.family == null || (inTable ?? ownerRef) != ownerRef) {
         return inTable;
       }
-      if (await records.othersHold(ownerRef, id)) return '';
-      if (!await records.holds(ownerRef)) return inTable;
-      return await records.byId(ownerRef, id) == null ? null : ownerRef;
+      if (await moved.othersHold(ownerRef, id)) return '';
+      if (!await moved.holds(ownerRef)) return inTable;
+      return await moved.byId(ownerRef, id) == null ? null : ownerRef;
     }
 
     // The journal's operation; the decision itself is taken again inside.
@@ -202,8 +202,8 @@ class FinanceWriteRepositoryImpl
           if (existing != null && existing != ownerRef) {
             throw const FinanceOwnerMutationDenied();
           }
-          if (await records.holds(ownerRef)) {
-            await records.replace(ownerRef, row);
+          if (await moved.holds(ownerRef)) {
+            await moved.replace(ownerRef, row);
           } else if (existing == null) {
             await db.into(table).insert(row);
           } else {
