@@ -5,6 +5,7 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -160,12 +161,20 @@ abstract final class TrackerErasureService {
   /// of read as "not finished", so the sync run can wait instead of retrying.
   /// Only the sync run asks for it ([synchronizeForSync]); the archive screen
   /// keeps its answer "pending".
-  static Future<bool> synchronizeForSync(SupabaseClient client) =>
-      synchronize(client: client, passPause: true);
+  /// [checkRun] is asked at every step and throws once the run has ended.
+  static Future<bool> synchronizeForSync(
+    SupabaseClient client, {
+    void Function()? checkRun,
+  }) => synchronize(client: client, passPause: true, checkRun: checkRun);
 
+  /// L2-228: while the person has turned the sync off on this phone, what was
+  /// erased here is sent and confirmed, and nothing from the server changes a
+  /// record here: the marks of other phones wait for the next sync run. Turned
+  /// off in between, this ends at once and stays pending.
   static Future<bool> synchronize({
     SupabaseClient? client,
     bool passPause = false,
+    void Function()? checkRun,
   }) async {
     client ??=
         clientForTesting ??
@@ -175,10 +184,10 @@ abstract final class TrackerErasureService {
         client.auth.currentUser?.id != ScopeService.currentUserId()) {
       return false;
     }
-    final guard = _ErasureLifetime(client);
+    final guard = _ErasureLifetime(client, checkRun: checkRun);
     final wasPending = isPending;
     try {
-      await _pullMarkers(guard);
+      final before = await _pullMarkers(guard);
       if (_known().isEmpty) {
         await guard.local(
           (_) => HiveService.updateScopedMeta({'trackerErasurePending': false}),
@@ -193,9 +202,8 @@ abstract final class TrackerErasureService {
       await _send(guard);
       final discovered = await _discoverEncrypted(guard, collect: true);
       await _send(guard);
-      final acknowledged = await _pullMarkers(
-        guard,
-      ); // server-only children too
+      // server-only children too
+      final acknowledged = await _pullMarkers(guard, before: before);
       final verifying = _known();
       final plainGone = await _plaintextAbsent(guard);
       final encryptedGone = await _discoverEncrypted(guard, collect: false);
@@ -217,9 +225,11 @@ abstract final class TrackerErasureService {
         return complete;
       });
     } on BackupOperationCancelled {
+      if (checkRun == null && guard.isOnlyTurnedOff) return false;
       rethrow;
     } catch (error) {
       // No raw HTTP exception, ciphertext, user ID or private content in logs.
+      if (checkRun == null && guard.isOnlyTurnedOff) return false;
       guard.checkCurrent();
       if (passPause && isServicePausedError(error)) rethrow;
       return false;
@@ -262,9 +272,13 @@ abstract final class TrackerErasureService {
     throw StateError('Erasure pagination limit reached');
   }
 
+  /// All marks of the account, applied here. While the sync rests they wait;
+  /// only the children that came up since [before], with what was erased here,
+  /// are remembered, and never one this phone still has.
   static Future<Map<String, String>> _pullMarkers(
-    _ErasureLifetime guard,
-  ) async {
+    _ErasureLifetime guard, {
+    Map<String, String>? before,
+  }) async {
     final markers = <String, String>{};
     await for (final row in _pages(guard, 'tracker_erasure_markers')) {
       final type = row['entity_type'];
@@ -276,12 +290,27 @@ abstract final class TrackerErasureService {
       markers[row['id'] as String] = type;
     }
     await guard.local((lease) async {
-      await HiveService.writePermanentErasures(markers);
+      await HiveService.writePermanentErasures(
+        guard.rests
+            ? {
+                if (before != null)
+                  for (final MapEntry(key: id, value: type) in markers.entries)
+                    if ((type == 'entry' || type == 'plan') &&
+                        !before.containsKey(id) &&
+                        !_isHere(id))
+                      id: type,
+              }
+            : markers,
+      );
       lease.checkCurrent();
       await _purge(lease);
     });
     return markers;
   }
+
+  static bool _isHere(String id) =>
+      HiveService.readEntry(id) != null ||
+      HiveService.readTrackerPlan(id) != null;
 
   static Iterable<List<MapEntry<String, String>>> _batches(
     Map<String, String> ids,
@@ -366,6 +395,10 @@ abstract final class TrackerErasureService {
     }
     if (collect && found.isNotEmpty) {
       await guard.local((lease) async {
+        // What this phone still has is no child of an erased record here.
+        if (guard.rests) {
+          found.removeWhere((id, _) => _isHere(id));
+        }
         await HiveService.writePermanentErasures(found);
         lease.checkCurrent();
         await _purge(lease);
@@ -403,8 +436,9 @@ abstract final class TrackerErasureService {
 }
 
 final class _ErasureLifetime {
-  _ErasureLifetime(this.client)
-    : session = client.auth.currentSession!,
+  _ErasureLifetime(this.client, {this.checkRun})
+    : rests = SyncService.isResting,
+      session = client.auth.currentSession!,
       userId = client.auth.currentUser!.id,
       revision = BackupLifecycle.revision;
   final SupabaseClient client;
@@ -412,13 +446,26 @@ final class _ErasureLifetime {
   final String userId;
   final int revision;
 
+  /// The sync run this belongs to, if any.
+  final void Function()? checkRun;
+
+  /// The sync of the person was turned off when this began.
+  final bool rests;
+
+  bool get _turnedOff => !rests && SyncService.isResting;
+
+  bool get _sameAccount =>
+      !BackupLifecycle.isWiping &&
+      revision == BackupLifecycle.revision &&
+      ScopeService.currentUserId() == userId &&
+      identical(client.auth.currentSession, session);
+
+  /// Nothing else has ended this than the person who turned the sync off.
+  bool get isOnlyTurnedOff => _sameAccount && _turnedOff;
+
   void checkCurrent() {
-    if (BackupLifecycle.isWiping ||
-        revision != BackupLifecycle.revision ||
-        ScopeService.currentUserId() != userId ||
-        !identical(client.auth.currentSession, session)) {
-      throw const BackupOperationCancelled();
-    }
+    if (!_sameAccount || _turnedOff) throw const BackupOperationCancelled();
+    checkRun?.call();
   }
 
   Future<T> local<T>(Future<T> Function(BackupOperation) action) {

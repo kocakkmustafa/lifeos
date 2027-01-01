@@ -36,7 +36,7 @@ final class SyncRunLifetime {
   /// A run that a restore or the person ended leaves no "syncing" behind; the
   /// next one reads the rows as they are then.
   Future<void> leave() async {
-    if (!_sameAccount || !(_restored || _stopped)) return;
+    if (!_sameAccount || !(_restored || _turnedOff)) return;
     await HiveService.updateScopedMeta({'syncStatus': 'idle'});
   }
 

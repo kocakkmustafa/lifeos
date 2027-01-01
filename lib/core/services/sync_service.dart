@@ -98,6 +98,13 @@ class SyncService {
         isAuthenticated;
   }
 
+  /// L2-228: set up, and turned off by the person on this phone: nothing from
+  /// the server changes a record here until they turn it on again.
+  static bool get isResting =>
+      cloudSyncAvailable &&
+      EncryptedSyncFlags.isEnabled &&
+      HiveService.readScopedMeta()['syncEnabled'] != true;
+
   static Future<void> setEnabled(bool enabled) async {
     await HiveService.updateScopedMeta({
       'syncEnabled': enabled && cloudSyncAvailable,
@@ -465,7 +472,10 @@ class SyncService {
     }
     final deviceId = await lifetime.local(DeviceIdService.getOrCreateDeviceId);
     lifetime.checkCurrent();
-    if (!await TrackerErasureService.synchronizeForSync(lifetime.client)) {
+    if (!await TrackerErasureService.synchronizeForSync(
+      lifetime.client,
+      checkRun: lifetime.checkCurrent,
+    )) {
       throw StateError('Remote erasure verification pending');
     }
     lifetime.checkCurrent();

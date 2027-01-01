@@ -14,6 +14,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_enabled_provider.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/services/tracker_erasure_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
@@ -281,6 +282,267 @@ void main() {
       expect(HiveService.readEntry(_edited)!['localSyncPending'], isNot(true));
     }
     expect(cuts, greaterThan(5));
+  });
+
+  group('a record deleted for good on another phone', () {
+    final theirs = _id(6), child = _id(7), mine = _id(8), moved = _id(9);
+
+    void mark(String id, String type) =>
+        f.server.tables['tracker_erasure_markers']![id] = {
+          'id': id,
+          'user_id': SyncDevicesFixture.account,
+          'entity_type': type,
+          'deleted_at': '2026-12-30T00:00:00Z',
+        };
+
+    /// The server as it answers an erasure. [before] runs at every request.
+    void serve({Future<void> Function()? before}) =>
+        f.server.answer = (r) async {
+          await before?.call();
+          if (!r.url.path.endsWith('erase_tracker_records')) return null;
+          final body = jsonDecode(r.body) as Map;
+          for (final type in ['tracker', 'entry', 'plan']) {
+            for (final id in body['${type}_ids'] as List) {
+              f.server.rows.remove(id);
+              mark('$id', type);
+            }
+          }
+          return SyncMemoryServer.reply(r, true);
+        };
+
+    /// Two trackers of both phones; [mine] is in the archive.
+    Future<void> start() async {
+      await bothHaveThem();
+      final at = ago(const Duration(minutes: 8));
+      await HiveService.writeTracker(
+        theirs,
+        syncTracker(theirs, at: at, device: 'a'),
+      );
+      await HiveService.writeTrackerEntry(
+        child,
+        syncEntry(child, at: at, device: 'a', tracker: theirs, note: 'Child'),
+        pendingSync: true,
+      );
+      await HiveService.writeTracker(mine, {
+        ...syncTracker(mine, at: at, device: 'a'),
+        'isArchived': true,
+      });
+      await settle();
+      serve();
+      TrackerErasureService.clientForTesting = SyncService.clientForTesting;
+      addTearDown(() => TrackerErasureService.clientForTesting = null);
+    }
+
+    Map<String, Object?> records() => {
+      for (final m in [
+        ...HiveService.readTrackers(),
+        ...HiveService.readTrackerEntries(),
+        ...HiveService.readTrackerPlans(),
+      ])
+        m['id'] as String: jsonEncode(m),
+    };
+    Future<void> goneAfterGoingOn(String reason) async {
+      await rest(false);
+      await settle();
+      expect(HiveService.readTracker(theirs), isNull, reason: reason);
+      expect(HiveService.readEntry(child), isNull, reason: reason);
+    }
+
+    test('stays on a resting phone that deletes one of its own for good; that '
+        'one is sent and confirmed, the other goes when the sync goes '
+        'on', () async {
+      await start();
+      await rest(true);
+      mark(theirs, 'tracker');
+      final result = await TrackerErasureService.deleteArchived([mine]);
+      expect(result.deletedCount, 1);
+      expect(result.remotePending, isFalse);
+      expect(HiveService.readTracker(mine), isNull);
+      expect(f.server.rows, isNot(contains(mine)));
+      expect(f.server.tables['tracker_erasure_markers'], contains(mine));
+      // "Try again" in the archive is the same step.
+      expect(await TrackerErasureService.synchronize(), isTrue);
+      expect(HiveService.readTracker(theirs), isNotNull);
+      expect(note(child), 'Child');
+      await goneAfterGoingOn('');
+    });
+
+    test('a child only the server has goes with the tracker erased here; one '
+        'this phone keeps elsewhere stays and waits', () async {
+      await start();
+      final at = ago(const Duration(minutes: 7));
+      Future<void> onServer(String id) async => f.server.put(
+        await SyncDevicesFixture.seal(
+          'entry',
+          syncEntry(id, at: at, device: 'phone-b', tracker: mine),
+        ),
+      );
+      await rest(true);
+      await onServer(child.replaceRange(0, 1, '6'));
+      await TrackerErasureService.deleteArchived([mine]);
+      expect(f.server.rows, isNot(contains(child.replaceRange(0, 1, '6'))));
+      expect(TrackerErasureService.isPending, isFalse);
+
+      await entry(moved, justNow(), 'Here');
+      await onServer(moved);
+      expect(await TrackerErasureService.synchronize(), isFalse);
+      expect(note(moved), 'Here');
+      expect(TrackerErasureService.isPending, isTrue);
+    });
+
+    test('marks that come up while the erasure goes on: a child that is not '
+        'here is remembered, what is here stays', () async {
+      await start();
+      await rest(true);
+      final away = child.replaceRange(0, 1, '6');
+      final earlier = child.replaceRange(0, 1, '7');
+      mark(earlier, 'entry');
+      await entry(moved, justNow(), 'Here');
+      serve(
+        before: () async {
+          if (!f.server.tables['tracker_erasure_markers']!.containsKey(mine)) {
+            return;
+          }
+          mark(away, 'entry');
+          mark(moved, 'entry');
+          mark(theirs, 'tracker');
+        },
+      );
+      await TrackerErasureService.deleteArchived([mine]);
+      expect(HiveService.readTombstone(away)?['permanent'], isTrue);
+      expect(HiveService.readTombstone(earlier), isNull);
+      expect(HiveService.readTombstone(theirs), isNull);
+      expect(HiveService.readTracker(theirs), isNotNull);
+      expect(note(child), 'Child');
+      expect(note(moved), 'Here');
+      await goneAfterGoingOn('');
+    });
+
+    for (final fromArchive in [false, true]) {
+      test(
+        'turned off at any request, ${fromArchive ? 'of the archive' : 'of '
+                  'a run'}: no request follows and no record changes',
+        () async {
+          for (var at = 0; ; at++) {
+            if (at > 0) {
+              await f.stop();
+              f = SyncDevicesFixture();
+              await f.start('phone-a');
+            }
+            await start();
+            mark(theirs, 'tracker');
+            await entry(_edited, justNow(), 'Edited here');
+            Map<String, Object?>? kept;
+            var asked = 0;
+            f.server.requests.clear();
+            serve(
+              before: () async {
+                if (asked++ != at) return;
+                await rest(true);
+                kept = records();
+              },
+            );
+            if (fromArchive) {
+              final result = await TrackerErasureService.deleteArchived([mine]);
+              if (kept != null) expect(result.remotePending, isTrue);
+            } else {
+              await SyncService.syncNow();
+            }
+            if (kept == null) {
+              expect(at, greaterThan(5));
+              break;
+            }
+            expect(f.server.requests, hasLength(at + 1), reason: 'request $at');
+            expect(records(), kept, reason: 'request $at');
+            expect(f.status, isNot('syncing'), reason: 'request $at');
+            if (fromArchive) expect(TrackerErasureService.isPending, isTrue);
+            serve();
+            await goneAfterGoingOn('request $at');
+            expect(TrackerErasureService.isPending, isFalse);
+          }
+        },
+      );
+    }
+
+    test('turned off while a request of the archive fails: it stays pending, '
+        'without an error', () async {
+      await start();
+      serve(
+        before: () async {
+          await rest(true);
+          throw const SocketException('offline');
+        },
+      );
+      final result = await TrackerErasureService.deleteArchived([mine]);
+      expect(result.remotePending, isTrue);
+      expect(TrackerErasureService.isPending, isTrue);
+    });
+
+    test(
+      'whatever ends the run ends its erasure step too: a backup file put in '
+      'place during its first request',
+      () async {
+        await start();
+        mark(theirs, 'tracker');
+        f.server.requests.clear();
+        var first = true;
+        serve(
+          before: () async {
+            if (!first) return;
+            first = false;
+            await BackupLifecycle.restore((_) async {});
+          },
+        );
+        await SyncService.syncNow();
+        expect(f.server.requests, hasLength(1));
+        expect(HiveService.readTracker(theirs), isNotNull);
+        expect(f.status, 'idle');
+        await settle();
+        expect(HiveService.readTracker(theirs), isNull);
+      },
+    );
+
+    test('turned off at any moment of a run, also between its local writes: '
+        'from then on no record changes', () async {
+      var during = 0;
+      for (var k = 0; ; k += 2) {
+        if (k > 0) {
+          await f.stop();
+          f = SyncDevicesFixture();
+          await f.start('phone-a');
+        }
+        await start();
+        mark(theirs, 'tracker');
+        f.server.put(
+          await SyncDevicesFixture.seal(
+            'entry',
+            syncEntry(
+              _other,
+              at: justNow(),
+              device: 'phone-b',
+              tracker: _t,
+              note: 'There',
+            ),
+          ),
+        );
+        var ended = false;
+        final run = SyncService.syncNow().then((_) => ended = true);
+        for (var i = 0; i < k && !ended; i++) {
+          await Future<void>(() {});
+        }
+        if (ended) break;
+        during++;
+        await rest(true);
+        final kept = records();
+        await run;
+        expect(records().keys, kept.keys, reason: 'moment $k');
+        expect(records(), kept, reason: 'moment $k');
+        serve();
+        await goneAfterGoingOn('moment $k');
+        expect(note(_other), 'There', reason: 'moment $k');
+      }
+      expect(during, greaterThan(10));
+    }, timeout: const Timeout(Duration(minutes: 3)));
   });
 
   test('the choice belongs to one account: another one on this phone keeps '

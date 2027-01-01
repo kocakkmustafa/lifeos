@@ -12,7 +12,7 @@ import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_enabled_provider.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/sync_pairing.dart';
 import 'package:lifeos/core/sync/sync_recovery_code.dart';
@@ -56,9 +56,9 @@ SyncKeysRow syncKeysRowFor(AuthUser? user) {
 /// path is set up and the person's own switch is off.
 SyncKeysRun get _runState => !EncryptedSyncFlags.isEnabled
     ? SyncKeysRun.notYet
-    : HiveService.readScopedMeta()['syncEnabled'] == true
-    ? SyncKeysRun.on
-    : SyncKeysRun.rests;
+    : SyncService.isResting
+    ? SyncKeysRun.rests
+    : SyncKeysRun.on;
 
 /// L2-125: the steps of the encrypted sync screens for the signed-in account;
 /// null without a sign-in, without the cloud, or while [syncKeysOffered] says
@@ -183,7 +183,10 @@ Future<bool> _setResting(
       _runState != (rest ? SyncKeysRun.on : SyncKeysRun.rests)) {
     return false;
   }
-  await runWrite(() => SyncService.setEnabled(!rest));
+  // An erasure that is being applied is finished first, never cut in half.
+  await TrackerMutations.run(
+    (_) => runWrite(() => SyncService.setEnabled(!rest)),
+  );
   if (!rest) unawaited(SyncService.scheduleSync(delay: Duration.zero));
   return true;
 }
