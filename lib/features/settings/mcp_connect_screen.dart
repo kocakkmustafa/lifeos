@@ -11,6 +11,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
 import 'package:lifeos/shared/widgets/data_destination_text.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// K6-A — "AI istemcine bağla": the address to give an AI app, the
 /// connections of this account, revoke, and the access log. L2-167: access is
@@ -138,10 +139,8 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
                                 // Said as it is: ended here, the server
                                 // hears it once the phone is online.
                                 if (!sent) {
-                                  messenger.showSnackBar(
-                                    SnackBar(
-                                      content: Text(l10n.mcpRevokeWaiting),
-                                    ),
+                                  messenger.showInPlace(
+                                    stayingSnackBar(l10n.mcpRevokeWaiting),
                                   );
                                 }
                               },

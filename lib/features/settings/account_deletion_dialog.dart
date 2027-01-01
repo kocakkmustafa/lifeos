@@ -11,6 +11,7 @@ import 'package:lifeos/features/settings/account_deletion_flow.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/store_subscriptions.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// Account deletion as the person sees it: the confirmation dialog, the
 /// deletion itself, its outcome and, when the server part fails, the failure
@@ -43,10 +44,13 @@ Future<void> showAccountDeletion(
   );
   if (!context.mounted) return;
   if (!confirmed) return;
-  void showMessage(String text) {
+  void showMessage(String text, {bool stays = false}) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Semantics(liveRegion: true, child: Text(text))),
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showInPlace(
+      stays
+          ? stayingSnackBar(text)
+          : SnackBar(content: Semantics(liveRegion: true, child: Text(text))),
     );
   }
 
@@ -87,16 +91,16 @@ Future<void> showAccountDeletion(
         // Preflight guarantees that no remote/local deletion was started. Only
         // this typed rejection may promise that the account/records were
         // retained.
-        showMessage(l10n.settingsAccountOwnerDeletionUnavailable);
+        showMessage(l10n.settingsAccountOwnerDeletionUnavailable, stays: true);
         return;
       case AccountDeletionFlowOutcome.reauthenticationCancelled:
         showMessage(l10n.settingsReauthCancelled);
         return;
       case AccountDeletionFlowOutcome.reauthenticatedAsOtherAccount:
-        showMessage(l10n.settingsReauthOtherAccount);
+        showMessage(l10n.settingsReauthOtherAccount, stays: true);
         return;
       case AccountDeletionFlowOutcome.reauthenticationStillRequired:
-        showMessage(l10n.settingsReauthStillRequired);
+        showMessage(l10n.settingsReauthStillRequired, stays: true);
         return;
       case AccountDeletionFlowOutcome.remoteFailed:
         // The service stopped before or at the remote call and erased no
@@ -107,7 +111,7 @@ Future<void> showAccountDeletion(
       case AccountDeletionFlowOutcome.unconfirmed:
         // The app does not know whether the account is gone: never say it
         // was not deleted.
-        showMessage(l10n.settingsDeleteUnconfirmedSnack);
+        showMessage(l10n.settingsDeleteUnconfirmedSnack, stays: true);
         return;
       case AccountDeletionFlowOutcome.failed:
         // Not a typed remote failure: claim nothing about what remains.
@@ -422,8 +426,10 @@ Future<bool> showGuestDataErasure(BuildContext context, WidgetRef ref) async {
     if (waiting.isActive) navigator.removeRoute(waiting);
   }
   if (!context.mounted) return erased;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Semantics(liveRegion: true, child: Text(message))),
+  ScaffoldMessenger.of(context).showInPlace(
+    erased
+        ? SnackBar(content: Semantics(liveRegion: true, child: Text(message)))
+        : stayingSnackBar(message),
   );
   return erased;
 }

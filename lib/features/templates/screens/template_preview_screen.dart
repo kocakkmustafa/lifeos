@@ -12,6 +12,7 @@ import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/templates/preview/:id` — şablonun detaylı önizlemesi.
 ///
@@ -431,7 +432,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
       // (see ~/.claude/projects/.../memory/project-lifeos-routines-faz1.md).
     } catch (e, st) {
       if (!context.mounted) return;
-      messenger.showSnackBar(
+      messenger.showInPlace(
         failureSnackBar(
           context,
           appFailureFrom(e, st),
@@ -441,7 +442,7 @@ class TemplatePreviewScreen extends ConsumerWidget {
       return;
     }
 
-    messenger.showSnackBar(
+    messenger.showInPlace(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text(l10n.templatesAddedToList(localizedTitle)),

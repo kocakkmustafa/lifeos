@@ -11,6 +11,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/templates/play/:id` — step-by-step guided walk-through of a template's
 /// items (a calmer, Routinery-style "do it now" experience). Advance is manual
@@ -210,7 +211,7 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
     } catch (e, st) {
       if (!mounted) return;
       setState(() => _adding = false);
-      messenger.showSnackBar(
+      messenger.showInPlace(
         failureSnackBar(
           context,
           appFailureFrom(e, st),
@@ -220,7 +221,7 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
       return;
     }
     if (!mounted) return;
-    messenger.showSnackBar(
+    messenger.showInPlace(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         content: Text(l10n.templatesAddedToList(localizedTitle)),

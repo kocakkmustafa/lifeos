@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// L2-022: asks once, after a sign-in, whether the guest area's memory moves
 /// to this account. Draws nothing itself; the app shell hosts it.
@@ -107,19 +108,22 @@ void _tell(
   int staying,
 ) {
   if (messenger == null || !messenger.mounted) return;
-  messenger.showSnackBar(
-    SnackBar(
-      duration: const Duration(seconds: 8),
-      content: Text(switch (result) {
-        GuestMemoryMoveResult.moved =>
-          staying == 0
-              ? l10n.guestMemoryMoved
-              : '${l10n.guestMemoryMoved} ${l10n.guestMemoryStaying(staying)}',
-        GuestMemoryMoveResult.unfinished => l10n.guestMemoryUnfinished,
-        GuestMemoryMoveResult.notStarted => l10n.guestMemoryNotMoved,
-      }),
-    ),
-  );
+  final text = switch (result) {
+    GuestMemoryMoveResult.moved =>
+      staying == 0
+          ? l10n.guestMemoryMoved
+          : '${l10n.guestMemoryMoved} ${l10n.guestMemoryStaying(staying)}',
+    GuestMemoryMoveResult.unfinished => l10n.guestMemoryUnfinished,
+    GuestMemoryMoveResult.notStarted => l10n.guestMemoryNotMoved,
+  };
+  // Long only when something stayed behind.
+  if (result == GuestMemoryMoveResult.moved && staying > 0) {
+    messenger.showInPlace(stayingSnackBar(text));
+  } else {
+    messenger.showSnackBar(
+      SnackBar(duration: const Duration(seconds: 8), content: Text(text)),
+    );
+  }
 }
 
 class _GuestMemoryDialog extends ConsumerWidget {

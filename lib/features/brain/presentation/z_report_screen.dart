@@ -25,6 +25,7 @@ import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart' show kLifeTouchTarget;
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/brain/z-report` — akşam "günü kapat" yakalama ekranı (LifeOS v2 beyni).
 ///
@@ -439,11 +440,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     final aiAvailable = await ref.read(aiAvailableProvider.future);
     if (!mounted) return;
     if (!aiAvailable) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
-          ),
+      ScaffoldMessenger.of(context).showInPlace(
+        stayingSnackBar(
+          aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
         ),
       );
       return;
@@ -505,11 +504,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       }
       if (await showConsentCardIfNeeded(context, e)) return;
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            aiGatewayMessage(AppLocalizations.of(context)!, e.code),
-          ),
+      ScaffoldMessenger.of(context).showInPlace(
+        stayingSnackBar(
+          aiGatewayMessage(AppLocalizations.of(context)!, e.code),
         ),
       );
       return; // Preserve the editable transcript; quota/network failure saved nothing.

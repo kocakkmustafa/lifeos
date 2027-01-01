@@ -17,19 +17,30 @@ class SessionEndedNotice {
   /// would be the only page of the app, with nothing to go back to.
   bool get canShow => _router.routerDelegate.currentConfiguration.isNotEmpty;
 
+  bool get isOpen => _open != null;
+
   void show(ScaffoldMessengerState messenger, AppLocalizations loc) {
     // First in the queue, so that [close] always closes this one.
     messenger
       ..clearSnackBars()
       ..removeCurrentSnackBar();
+    _put(messenger, loc);
+  }
+
+  void _put(ScaffoldMessengerState messenger, AppLocalizations loc) {
     final bar = _open = messenger.showSnackBar(
       SnackBar(
         content: Text(authFailureMessage(loc, AuthFailureKind.sessionEnded)),
         action: SnackBarAction(label: loc.authSignIn, onPressed: _signIn),
       ),
     );
-    bar.closed.then((_) {
-      if (identical(_open, bar)) _open = null;
+    bar.closed.then((reason) {
+      if (!identical(_open, bar)) return;
+      _open = null;
+      // Taken down only to make room for a newer message: it comes after it.
+      if (reason == SnackBarClosedReason.remove && messenger.mounted) {
+        _put(messenger, loc);
+      }
     });
   }
 

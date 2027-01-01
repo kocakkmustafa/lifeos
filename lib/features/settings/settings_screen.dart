@@ -49,6 +49,7 @@ import 'package:lifeos/app/di/app_lock_providers.dart';
 import 'package:lifeos/core/security/app_lock.dart';
 import 'package:lifeos/features/ritual/ritual_providers.dart' show ritualOn;
 import 'package:lifeos/features/ritual/ritual_today_card.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/settings` — Ben hub'ı, Gümüş Erik (tuval Ben / Ben1).
 ///
@@ -246,25 +247,20 @@ class SettingsScreen extends ConsumerWidget {
                   if (context.mounted) {
                     // The row about conflicts follows the run at once.
                     ref.read(appRefreshProvider.notifier).bump();
-                    messenger.showSnackBar(
-                      paused
-                          ? SnackBar(
-                              content: Text(l10n.settingsSyncPausedSnack),
-                              duration: const Duration(seconds: 6),
-                            )
-                          : failed && !quotaFull
-                          ? syncFailureSnackBar(context, err)
-                          : SnackBar(
-                              content: Text(
-                                quotaFull
-                                    ? l10n.settingsSyncQuotaSnack
-                                    : updateApp
-                                    ? l10n.syncUpdateAppSnack
-                                    : l10n.settingsSyncDoneSnack,
-                              ),
-                              duration: Duration(seconds: quotaFull ? 10 : 4),
+                    final bar = paused
+                        ? stayingSnackBar(l10n.settingsSyncPausedSnack)
+                        : failed && !quotaFull
+                        ? syncFailureSnackBar(context, err)
+                        : quotaFull
+                        ? stayingSnackBar(l10n.settingsSyncQuotaSnack)
+                        : SnackBar(
+                            content: Text(
+                              updateApp
+                                  ? l10n.syncUpdateAppSnack
+                                  : l10n.settingsSyncDoneSnack,
                             ),
-                    );
+                          );
+                    messenger.showInPlace(bar);
                   }
                 },
               ),
@@ -521,27 +517,19 @@ class SettingsScreen extends ConsumerWidget {
       // Başka bir senkron sürüyorsa sessiz; hata varsa dürüstçe göster.
       final meta = HiveService.readScopedMeta();
       if (meta['syncStatus'] == kSyncStatusServicePaused) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(l10n.settingsSyncPausedSnack),
-            duration: const Duration(seconds: 6),
-          ),
-        );
+        messenger.showInPlace(stayingSnackBar(l10n.settingsSyncPausedSnack));
       } else if (meta['syncStatus'] == 'error') {
         final err = (meta['lastSyncError'] as String?) ?? '';
-        messenger.showSnackBar(syncFailureSnackBar(context, err));
+        messenger.showInPlace(syncFailureSnackBar(context, err));
       }
       return;
     }
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.settingsSyncResyncDone(
-            result.discardedTombstoned,
-            result.requeued,
-          ),
+    messenger.showInPlace(
+      stayingSnackBar(
+        l10n.settingsSyncResyncDone(
+          result.discardedTombstoned,
+          result.requeued,
         ),
-        duration: const Duration(seconds: 6),
       ),
     );
   }
@@ -803,9 +791,7 @@ class _AppLockRowState extends ConsumerState<_AppLockRow> {
         if (!next) {
           await ref.read(appLockEnabledProvider.notifier).setEnabled(false);
         } else {
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.appLockUnavailable)),
-          );
+          messenger.showInPlace(stayingSnackBar(l10n.appLockUnavailable));
         }
         if (mounted) setState(() => _available = false);
         return;
@@ -975,7 +961,7 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                         } catch (e, st) {
                           if (!ctx.mounted) return;
                           setSheet(() => generating = false);
-                          ScaffoldMessenger.of(ctx).showSnackBar(
+                          ScaffoldMessenger.of(ctx).showInPlace(
                             failureSnackBar(ctx, appFailureFrom(e, st)),
                           );
                         }

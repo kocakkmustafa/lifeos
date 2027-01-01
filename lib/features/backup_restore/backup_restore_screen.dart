@@ -14,6 +14,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings_ben_d.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 class BackupRestoreScreen extends ConsumerStatefulWidget {
   const BackupRestoreScreen({super.key});
@@ -182,7 +183,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                         if (updated?.error != null) {
                           // LIFE-177d: ana ileti yedeğe özel; ham neden yalnız
                           // "Ayrıntılar" altında kalır.
-                          ScaffoldMessenger.of(context).showSnackBar(
+                          ScaffoldMessenger.of(context).showInPlace(
                             failureSnackBar(
                               context,
                               updated!.error!,
@@ -339,7 +340,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         .read(backupRestoreControllerProvider)
         .maybeWhen(data: (v) => v, orElse: () => null);
     if (updated?.error == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showInPlace(
         SnackBar(
           content: Text(AppLocalizations.of(context)!.backupRestoreCompleted),
         ),
@@ -347,7 +348,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(failureSnackBar(context, updated!.error!));
+      ).showInPlace(failureSnackBar(context, updated!.error!));
     }
   }
 }

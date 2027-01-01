@@ -6,6 +6,7 @@ import 'package:lifeos/features/settings/appearance_preferences.dart'
     show lifeSwitchTheme;
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// L2-104 — the one switch for every notice of the app. Says so when the
 /// phone itself does not allow them after switching on.
@@ -32,7 +33,12 @@ class NoticeControls extends ConsumerWidget {
         say = l10n.commonNotSavedSnack;
       }
       if (say != null && messenger.mounted) {
-        messenger.showSnackBar(SnackBar(content: Text(say)));
+        // The one about the phone's settings is long and asks for an action.
+        messenger.showInPlace(
+          say == l10n.settingsNoticesBlocked
+              ? stayingSnackBar(say)
+              : SnackBar(content: Text(say)),
+        );
       }
     }
 

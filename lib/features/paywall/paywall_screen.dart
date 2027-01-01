@@ -20,6 +20,7 @@ import 'package:lifeos/shared/store_subscriptions.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// Push the full-screen paywall as a modal route.
 Future<void> showPaywall(
@@ -795,7 +796,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.restoreCompleted)));
+      ).showInPlace(stayingSnackBar(l10n.restoreCompleted));
       // The copy describes only the restore request. Draining delivered store
       // events does not establish a verified receipt or completed entitlement.
     } catch (_) {

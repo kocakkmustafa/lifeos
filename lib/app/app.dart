@@ -37,6 +37,7 @@ import 'package:lifeos/core/error/global_error_notifier.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/features/system/presentation/safe_recovery_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 class LifeOSApp extends ConsumerStatefulWidget {
   const LifeOSApp({super.key});
@@ -52,6 +53,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   late final VoidCallback _onDataChanged;
   final _authMessengerKey = GlobalKey<ScaffoldMessengerState>();
   AuthFailureKind? _pendingAuthFailure;
+  String? _messagesFor;
   Object? _lastAuthError;
   bool _authFeedbackScheduled = false;
   final _sessionEnded = SessionEndedNotice(router);
@@ -91,9 +93,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         return;
       }
       _pendingAuthFailure = null;
-      messenger.showSnackBar(
-        SnackBar(content: Text(authFailureMessage(loc, failure))),
-      );
+      messenger.showInPlace(stayingSnackBar(authFailureMessage(loc, failure)));
     });
   }
 
@@ -109,6 +109,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     SyncService.setOnDataChanged(_onDataChanged);
     HiveService.setOnDataChanged(_onDataChanged);
     final authService = ref.read(authServiceProvider);
+    _messagesFor = authService.currentUser?.id;
     // YENİ-66a: açılışta süren silme yok → eşzamanlı uygulanır.
     _afterSwitch(
       AccountSwitchBarrier.switchTo(authService.currentUser?.id),
@@ -145,6 +146,14 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           _pendingAuthFailure = null;
         }
         _sessionEnded.close();
+      }
+      // A message that stays does not stand over another account. The notice
+      // of an ended session is the exception: it is about the one that left.
+      if (user?.id != _messagesFor) {
+        _messagesFor = user?.id;
+        if (!_sessionEnded.isOpen) {
+          _authMessengerKey.currentState?.clearSnackBars();
+        }
       }
       // YENİ-66a: süren kalıcı silme varsa geçiş onu bekler; kapsama bağlı
       // sonraki işler geçiş UYGULANINCA koşar (yoksa aynı karede, bugünkü gibi).
