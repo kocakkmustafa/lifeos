@@ -752,6 +752,7 @@ void main() {
     await goal(_a, '');
     await goal(_a, 'later', title: 'house', made: 99999999999);
     await step('', _uuid);
+    await step('', 'step-2', day: '2026-03-05');
     await run(_a, 'run-1');
     final sources = [
       for (final t in db.allTables)
@@ -776,14 +777,24 @@ void main() {
     expect(await records(), isEmpty);
     await LegacyCopier(db).run(sources);
     final unnamed = await shown(_a), old = await oldTables();
-    // Cut while the goal gets its id: goal and step stay as they were.
-    await db.customStatement(
-      'CREATE TRIGGER cut BEFORE UPDATE ON goal_progress_logs '
-      "BEGIN SELECT RAISE(ABORT, 'cut'); END",
-    );
-    await expectLater(move(_a), throwsA(anything));
-    await db.customStatement('DROP TRIGGER cut');
-    expect(await oldTables(), old);
+    // Cut at every write while the goal gets its id, also when the goal or
+    // its steps have it already: all stay as they were, no step without its
+    // goal, and the next run does the whole.
+    for (final (table, cond) in [
+      ('goal_progress_logs', "OLD.id = '$_uuid'"),
+      ('goal_progress_logs', "OLD.id = 'step-2'"),
+      ('long_term_goals', "OLD.id = ''"),
+      ('legacy_holds', "OLD.source_ref = 'drift/long_term_goals/[\"\"]'"),
+    ]) {
+      await db.customStatement(
+        'CREATE TRIGGER cut AFTER UPDATE ON $table WHEN $cond '
+        "BEGIN SELECT RAISE(ABORT, 'cut'); END",
+      );
+      await expectLater(move(_a), throwsA(anything), reason: cond);
+      await db.customStatement('DROP TRIGGER cut');
+      expect(await oldTables(), old, reason: cond);
+      expect(await shown(_a), unnamed, reason: cond);
+    }
     // Refused after that (a goal made in the future): the id stays for good,
     // and nothing else of any old row changed.
     expect((await move(_a)).step, LegacyHandoverStep.refused);
@@ -792,7 +803,9 @@ void main() {
     expect(id, matches(RegExp(r'^[0-9a-f-]{36}$')));
     expect(await asUnnamed('boat', await oldTables()), old);
     expect(await asUnnamed('boat', await shown(_a)), unnamed);
-    expect(await shown(_a), contains('"$_uuid","$id"'), reason: 'its step');
+    for (final s in [_uuid, 'step-2']) {
+      expect(await shown(_a), contains('"$s","$id"'), reason: 'its step');
+    }
     await db.customStatement(
       "UPDATE long_term_goals SET created_at = 1700000001 WHERE id = 'later'",
     );
@@ -811,6 +824,7 @@ void main() {
       'drift/long_term_goals/["later"]',
       'drift/long_term_goals/["$id"]',
       'drift/goal_progress_logs/["$_uuid"]',
+      'drift/goal_progress_logs/["step-2"]',
       'drift/program_enrollments/["run-1"]',
     ];
     expect(await refs(), unorderedEquals(once));
