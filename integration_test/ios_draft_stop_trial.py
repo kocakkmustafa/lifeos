@@ -10,9 +10,11 @@ app still running; it is then stopped from outside, and the next start finds
 only what the app had kept. Invented data only.
 """
 
+import datetime
 import pathlib
 import subprocess
 import sys
+import time
 
 from ios_device_trial import Failed, Trial, simctl
 
@@ -28,6 +30,22 @@ STEPS = (
     "confirm",
     "sign-again",
 )
+# A line sent and not worked off is offered as a card again only on the day it
+# was written (on a later day, with the online AI off, it waits as a note). So
+# the step that writes it does not begin this close before midnight.
+BEFORE_MIDNIGHT = 600
+
+
+def keep_to_one_day():
+    now = datetime.datetime.now()
+    midnight = datetime.datetime.combine(
+        now.date() + datetime.timedelta(days=1), datetime.time()
+    )
+    left = (midnight - now).total_seconds()
+    if left < BEFORE_MIDNIGHT:
+        print(f"{left:.0f} s before midnight: waiting for the new day", flush=True)
+        time.sleep(left + 2)
+
 
 
 def main():
@@ -42,6 +60,8 @@ def main():
         trial = Trial(udid, APP, out.resolve())
         trial.fresh_install()
         for number, phase in enumerate(STEPS, 1):
+            if phase == "card":
+                keep_to_one_day()
             trial.step(
                 f"{number}-{phase}",
                 phase,

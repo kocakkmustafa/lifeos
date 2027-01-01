@@ -248,19 +248,21 @@ Future<void> _openChat(WidgetTester tester) async {
   await pumpFor(tester, const Duration(seconds: 2));
 }
 
-/// Today's water entries of the account of now, in ml: one value per record.
+/// The water entries of the account of now, in ml: one value per record, of
+/// any day, so that a second record is seen whatever day it was written for.
 Future<List<double>> _water(WidgetTester tester) async {
   final container = ProviderScope.containerOf(
     tester.element(find.byKey(_input)),
   );
   final repository = container.read(dailyEntryRepositoryProvider);
   await repository.ensureBoxOpen();
-  final now = DateTime.now();
   return [
-    for (final entry in repository.listEntriesByDate(
-      DateTime(now.year, now.month, now.day),
+    for (final entry in repository.listEntriesByDateRange(
+      DateTime(2000),
+      DateTime(2100),
+      TrackerTypes.hydrationMl,
     ))
-      if (entry.trackerType == TrackerTypes.hydrationMl) entry.value,
+      entry.value,
   ];
 }
 
