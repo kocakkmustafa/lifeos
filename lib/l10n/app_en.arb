@@ -6533,6 +6533,8 @@
   },
   "coursesCertificateOpen": "Open certificate",
   "coursesDeleteConfirmTitle": "Delete course?",
+  "coursesDeleteAlso": "This also deletes its study records and its weekly goal.",
+  "@coursesDeleteAlso": {"description": "Question before a course is deleted: what goes with it. Stands before coursesDeleteConfirmBody."},
   "coursesDeleteConfirmBody": "This cannot be undone.",
   "coursesDeleteConfirmConfirm": "Delete",
   "coursesDeleteConfirmCancel": "Cancel",

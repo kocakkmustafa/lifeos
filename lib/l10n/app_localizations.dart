@@ -23978,6 +23978,12 @@ abstract class AppLocalizations {
   /// **'Delete course?'**
   String get coursesDeleteConfirmTitle;
 
+  /// Question before a course is deleted: what goes with it. Stands before coursesDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This also deletes its study records and its weekly goal.'**
+  String get coursesDeleteAlso;
+
   /// No description provided for @coursesDeleteConfirmBody.
   ///
   /// In en, this message translates to:

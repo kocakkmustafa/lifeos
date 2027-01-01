@@ -14104,6 +14104,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'पाठ्यक्रम मिटाएँ?';
 
   @override
+  String get coursesDeleteAlso =>
+      'इससे पढ़ाई के रिकॉर्ड और साप्ताहिक लक्ष्य भी मिट जाएँगे।';
+
+  @override
   String get coursesDeleteConfirmBody => 'यह वापस नहीं लिया जा सकता।';
 
   @override

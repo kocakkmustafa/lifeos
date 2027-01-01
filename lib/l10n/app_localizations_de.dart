@@ -14197,6 +14197,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Kurs löschen?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Dabei werden auch die Lerneinträge und das Wochenziel gelöscht.';
+
+  @override
   String get coursesDeleteConfirmBody =>
       'Dies lässt sich nicht rückgängig machen.';
 

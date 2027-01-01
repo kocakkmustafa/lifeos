@@ -14369,6 +14369,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Usunąć kurs?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Usunie to również zapisy nauki i cel tygodniowy.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Tej operacji nie można cofnąć.';
 
   @override
