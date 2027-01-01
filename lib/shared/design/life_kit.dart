@@ -335,6 +335,10 @@ class LifeRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool divider;
+
+  /// At large text [trailing] stands under the title instead of beside it:
+  /// for a control with words, which has no fixed width.
+  final bool trailingBelowAtLargeText;
   const LifeRow({
     super.key,
     required this.title,
@@ -343,16 +347,21 @@ class LifeRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.divider = true,
+    this.trailingBelowAtLargeText = false,
   });
 
   static const double minHeight = 56;
 
-  /// From this text scale the value may drop under the title.
+  /// From this text scale the value, or a trailing control that asks for it,
+  /// may drop under the title.
   static const double _stackScale = 1.3;
 
+  bool _isLargeText(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(16) / 16 >= _stackScale;
+
   bool _valueWrapsBelow(BuildContext context, double maxWidth) {
+    if (!_isLargeText(context)) return false;
     final scaler = MediaQuery.textScalerOf(context);
-    if (scaler.scale(16) / 16 < _stackScale) return false;
     double width(String s, TextStyle style) {
       final tp = TextPainter(
         text: TextSpan(text: s, style: style),
@@ -413,6 +422,18 @@ class LifeRow extends StatelessWidget {
                       Text(subtitle!, style: LifeType.caption(context)),
                   ],
                 );
+                if (trailing != null &&
+                    trailingBelowAtLargeText &&
+                    _isLargeText(context)) {
+                  return SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [titleBlock, const SizedBox(height: 4), end!],
+                    ),
+                  );
+                }
                 if (trailing == null &&
                     value != null &&
                     _valueWrapsBelow(context, box.maxWidth)) {
