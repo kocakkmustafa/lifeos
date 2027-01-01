@@ -11,6 +11,8 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/nutrition_targets_store.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -386,12 +388,48 @@ final breathworkSessionsWeekProvider = StateProvider<int>((ref) {
 
 // ─── User Targets (for nutrition scoring) ────────────────────────────────────
 
+/// The food target the person set on the nutrition screen, of the active
+/// owner. Written through [setNutritionTargets] only.
+final nutritionTargetsProvider = StateProvider<NutritionTargets>((ref) {
+  ref.watch(ownedRecordsProvider);
+  try {
+    return NutritionTargetsStore.read();
+  } on Object {
+    // Not readable: no target is shown, and a write refuses to replace what
+    // was not read.
+    return const NutritionTargets();
+  }
+});
+
+/// Sets the target on the screens and on disk; a write that fails leaves both
+/// as they were.
+Future<void> setNutritionTargets(
+  WidgetRef ref,
+  NutritionTargets targets,
+) async {
+  final notifier = ref.read(nutritionTargetsProvider.notifier);
+  final scope = ScopeService.currentScope();
+  await NutritionTargetsStore.write(targets, scope: scope);
+  // Another owner meanwhile: their own target was read anew and stays.
+  if (notifier.mounted && ScopeService.currentScope() == scope) {
+    notifier.state = targets;
+  }
+}
+
 // Null until the person has set one: food is neither scored nor shown against
-// a target nobody chose. No screen sets them yet.
-final calorieTargetProvider = StateProvider<double?>((ref) => null);
-final proteinTargetProvider = StateProvider<double?>((ref) => null);
-final carbsTargetProvider = StateProvider<double?>((ref) => null);
-final fatsTargetProvider = StateProvider<double?>((ref) => null);
+// a target nobody chose.
+final calorieTargetProvider = Provider<double?>(
+  (ref) => ref.watch(nutritionTargetsProvider).kcal?.toDouble(),
+);
+final proteinTargetProvider = Provider<double?>(
+  (ref) => ref.watch(nutritionTargetsProvider).proteinG?.toDouble(),
+);
+final carbsTargetProvider = Provider<double?>(
+  (ref) => ref.watch(nutritionTargetsProvider).carbsG?.toDouble(),
+);
+final fatsTargetProvider = Provider<double?>(
+  (ref) => ref.watch(nutritionTargetsProvider).fatG?.toDouble(),
+);
 
 /// Günlük su hedefi (ml) — Hive'da kalıcı, kullanıcı hidrasyon ekranından
 /// değiştirir. Varsayılan 2500 = onboarding'in "hedef 2.5 L" ifadesi

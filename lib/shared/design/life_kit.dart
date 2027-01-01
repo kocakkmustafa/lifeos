@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/life_format.dart';
@@ -335,6 +338,10 @@ class LifeRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool divider;
+
+  /// [trailing] stands under the title when the room left beside it is too
+  /// narrow: for a control with words, which has no fixed width.
+  final bool trailingBelowWhenNarrow;
   const LifeRow({
     super.key,
     required this.title,
@@ -343,6 +350,7 @@ class LifeRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.divider = true,
+    this.trailingBelowWhenNarrow = false,
   });
 
   static const double minHeight = 56;
@@ -413,6 +421,12 @@ class LifeRow extends StatelessWidget {
                       Text(subtitle!, style: LifeType.caption(context)),
                   ],
                 );
+                if (trailing != null && trailingBelowWhenNarrow) {
+                  return _BesideOrBelow(
+                    textDirection: Directionality.of(context),
+                    children: [titleBlock, trailing!],
+                  );
+                }
                 if (trailing == null &&
                     value != null &&
                     _valueWrapsBelow(context, box.maxWidth)) {
@@ -437,6 +451,109 @@ class LifeRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Two children: the second stands beside the first, as in a row with the
+/// first expanded, while it leaves the first room for its longest word (or
+/// half of the width). Otherwise it stands under the first. The measured
+/// widths decide, not the text size.
+class _BesideOrBelow extends MultiChildRenderObjectWidget {
+  final TextDirection textDirection;
+  const _BesideOrBelow({required this.textDirection, required super.children});
+
+  @override
+  _RenderBesideOrBelow createRenderObject(BuildContext context) =>
+      _RenderBesideOrBelow(textDirection);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderBesideOrBelow renderObject,
+  ) {
+    renderObject.textDirection = textDirection;
+  }
+}
+
+class _BesideOrBelowData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderBesideOrBelow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _BesideOrBelowData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _BesideOrBelowData> {
+  _RenderBesideOrBelow(this._textDirection);
+
+  static const double _gap = 12;
+  static const double _gapBelow = 4;
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _BesideOrBelowData) {
+      child.parentData = _BesideOrBelowData();
+    }
+  }
+
+  ({Size size, Offset first, Offset second}) _place(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild,
+  ) {
+    final first = firstChild!;
+    final second = lastChild!;
+    final width = constraints.maxWidth;
+    final end = layoutChild(second, BoxConstraints(maxWidth: width));
+    final need = math.min(
+      first.getMinIntrinsicWidth(double.infinity),
+      width / 2,
+    );
+    final beside = end.width + _gap + need <= width;
+    final title = layoutChild(
+      first,
+      BoxConstraints.tightFor(width: beside ? width - _gap - end.width : width),
+    );
+    final height = beside
+        ? math.max(title.height, end.height)
+        : title.height + _gapBelow + end.height;
+    // The x of a child at the start or at the end of the line.
+    final rtl = _textDirection == TextDirection.rtl;
+    double atStart(double childWidth) => rtl ? width - childWidth : 0;
+    double atEnd(double childWidth) => rtl ? 0 : width - childWidth;
+    return (
+      size: constraints.constrain(Size(width, height)),
+      first: Offset(
+        atStart(title.width),
+        beside ? (height - title.height) / 2 : 0,
+      ),
+      second: beside
+          ? Offset(atEnd(end.width), (height - end.height) / 2)
+          : Offset(atStart(end.width), title.height + _gapBelow),
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _place(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  void performLayout() {
+    final placed = _place(constraints, ChildLayoutHelper.layoutChild);
+    (firstChild!.parentData! as _BesideOrBelowData).offset = placed.first;
+    (lastChild!.parentData! as _BesideOrBelowData).offset = placed.second;
+    size = placed.size;
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 // ── LifeDock ────────────────────────────────────────────────────────

@@ -6,10 +6,12 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/old_copy_versions.dart';
 
+import '../../support/encrypted_sync_server.dart';
 import '../../support/sync_devices_fixture.dart';
 
 String _id(int n) => '10000000-0000-4000-8000-${'$n'.padLeft(12, '0')}';
@@ -544,20 +546,22 @@ void main() {
   });
 
   test('a conversion that breaks off goes on with the next run', () async {
-    for (var n = 1; n <= 8; n++) {
+    // More than one write of new rows; the first is stored.
+    const all = EncryptedSyncRepository.maxBulkRows + 8;
+    for (var n = 1; n <= all; n++) {
       plainTracker(n);
     }
-    var left = 3;
+    var left = 1;
     f.server.answer = (r) async {
-      if (r.method != 'POST' || left-- > 0) return null;
+      if (newRowsOf(r) == null || left-- > 0) return null;
       throw http.ClientException('gone');
     };
     await SyncService.syncNow();
-    expect(f.server.rows.length, lessThan(8));
-    expect(HiveService.readTrackers(), hasLength(8));
+    expect(f.server.rows, hasLength(EncryptedSyncRepository.maxBulkRows));
+    expect(HiveService.readTrackers(), hasLength(all));
     f.server.answer = null;
     await SyncService.syncNow(manual: true);
-    expect(f.server.rows, hasLength(8));
+    expect(f.server.rows, hasLength(all));
     expect(f.status, 'success');
   });
 

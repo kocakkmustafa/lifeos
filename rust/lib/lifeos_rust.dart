@@ -6,6 +6,7 @@ export 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show ExternalLibrary;
 
 export 'src/rust/api/conflict_rules.dart';
+export 'src/rust/api/insights.dart';
 export 'src/rust/api/registry.dart';
 export 'src/rust/api/search.dart';
 export 'src/rust/api/simple.dart';

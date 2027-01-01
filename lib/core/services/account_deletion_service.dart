@@ -1053,13 +1053,20 @@ class AccountDeletionService {
   /// another account or the guest area owns anything here (or that cannot
   /// be read), only this account's records go; otherwise the whole device
   /// is wiped as before.
+  ///
+  /// [everything]: the person chose to erase the whole phone, whoever has
+  /// records here. [onRecordsStay]: this account's records could not be erased
+  /// on their own, for example because one of them cannot be read.
   Future<LocalWipeReceipt> _eraseAccountLocally(
     _OwnerPurgePlan plan,
     Directory? documentsDir,
-    List<ProviderDeletionReceipt> providerCredentials,
-  ) async {
+    List<ProviderDeletionReceipt> providerCredentials, {
+    required bool everything,
+    required void Function() onRecordsStay,
+  }) async {
     final others = _othersHaveDataOverride;
-    if (!await (others == null ? _othersHaveData(plan) : others())) {
+    if (everything ||
+        !await (others == null ? _othersHaveData(plan) : others())) {
       final files = await _wipeDevice(plan, documentsDir: documentsDir);
       return LocalWipeReceipt(
         databaseFilesDeleted: files,
@@ -1073,7 +1080,13 @@ class AccountDeletionService {
     // reminders are scheduled again when the scope follows the sign-out
     // (account_rows_follow rehydrates them).
     await _clearOutsideApp();
-    final purged = await _purgeLocal(plan, documentsDir, sharedPhone: true);
+    final ({int removed, bool rollbackPointFailed}) purged;
+    try {
+      purged = await _purgeLocal(plan, documentsDir, sharedPhone: true);
+    } catch (_) {
+      onRecordsStay();
+      rethrow;
+    }
     try {
       await _setWipeMarker(_wipeMarkerCompleted);
     } catch (_) {
@@ -1167,11 +1180,16 @@ class AccountDeletionService {
       AccountErasureUi.recordRemoteDeletionResult(succeeded: true);
       LocalWipeReceipt? local;
       var signedOut = false;
+      // The person's choice; from then on a retry erases the whole phone too.
+      var everything = false;
+      late Future<void> Function() eraseAll;
       Future<void> completeRemaining() async {
         local ??= await _eraseAccountLocally(
           plan,
           documentsDir,
           providerCredentials,
+          everything: everything,
+          onRecordsStay: () => AccountErasureUi.offerEraseAll(eraseAll),
         );
         if (!signedOut) {
           // Only the deleted account is signed out, never another one.
@@ -1195,6 +1213,11 @@ class AccountDeletionService {
           retryPending = null;
         }
       }();
+      eraseAll = () {
+        // A retry that runs already is not turned into something larger.
+        if (retryPending == null) everything = true;
+        return retry();
+      };
 
       AccountErasureUi.begin(retry);
       var ok = false;
