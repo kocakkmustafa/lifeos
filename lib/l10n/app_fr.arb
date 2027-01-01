@@ -7659,6 +7659,7 @@
   "srcStatementAccountHint": "Utilisez toujours le même nom pour ce compte, afin que ses opérations soient reconnues dans chaque fichier.",
   "srcStatementSignMinus": "Les sorties ont un moins",
   "srcStatementSignPlus": "Les sorties ont un plus ou aucun signe",
+  "srcStatementSignAllIn": "Aucune sortie, tout est de l'argent reçu",
   "srcStatementDayFirst": "Jour en premier",
   "srcStatementMonthFirst": "Mois en premier",
   "srcStatementDecimal": "Comment ce fichier écrit-il les décimales ?",

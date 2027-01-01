@@ -19925,6 +19925,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get srcStatementSignPlus => 'Le uscite hanno il più o nessun segno';
 
   @override
+  String get srcStatementSignAllIn => 'Nessuna uscita, sono tutte entrate';
+
+  @override
   String get srcStatementDayFirst => 'Prima il giorno';
 
   @override

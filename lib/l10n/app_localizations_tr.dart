@@ -19665,6 +19665,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get srcStatementSignPlus => 'Çıkan parada artı var ya da işaret yok';
 
   @override
+  String get srcStatementSignAllIn => 'Çıkan para yok, hepsi gelen para';
+
+  @override
   String get srcStatementDayFirst => 'Önce gün';
 
   @override

@@ -58,6 +58,10 @@ final class SyncKeysView {
       situation == SyncKeysSituation.noRootYet ||
       (situation == SyncKeysSituation.holdsRoot &&
           (owedRoot != null || !hasCode));
+
+  /// The keys of this device are set up: it holds the newest root, and a
+  /// recovery code opens it.
+  bool get isReady => situation == SyncKeysSituation.holdsRoot && !needsCode;
 }
 
 /// How far a recovery code opened the data.
@@ -84,6 +88,7 @@ final class SyncKeysActions {
     required this.pairing,
     required this.wrappers,
     required this.signIn,
+    this.turnOn,
   });
 
   /// The name this device gives itself in a pairing request: a word for the
@@ -120,6 +125,19 @@ final class SyncKeysActions {
   final SyncPairing pairing;
   final SyncRecoveryWrapperServer wrappers;
   final SyncKeysSignIn signIn;
+
+  /// Turns the encrypted sync of this account on when it is not on yet; does
+  /// nothing in a build without the sync.
+  final Future<void> Function()? turnOn;
+
+  /// [look], and once the keys are set up the encrypted sync is turned on:
+  /// after the first code, a pairing or a typed code the screen looks again.
+  /// When that did not go through, the next look does it.
+  Future<SyncKeysView> lookAndStart() async {
+    final view = await look();
+    if (view.isReady) await turnOn?.call();
+    return view;
+  }
 
   /// Reads where this device stands. Makes no root and writes no claim: an
   /// account without a root is told so ([SyncKeysSituation.noRootYet]).

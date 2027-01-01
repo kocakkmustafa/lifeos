@@ -19902,6 +19902,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O dinheiro que sai tem um mais ou nenhum sinal';
 
   @override
+  String get srcStatementSignAllIn =>
+      'Não sai dinheiro, tudo é dinheiro que entra';
+
+  @override
   String get srcStatementDayFirst => 'Dia primeiro';
 
   @override
@@ -41145,6 +41149,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get srcStatementSignPlus =>
       'O dinheiro que sai tem um mais ou nenhum sinal';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'Não sai dinheiro, tudo é dinheiro que entra';
 
   @override
   String get srcStatementDayFirst => 'Dia primeiro';
