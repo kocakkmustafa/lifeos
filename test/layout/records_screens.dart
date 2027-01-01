@@ -5,7 +5,7 @@
 //
 // Every language, light and dark, at 200 % text; a ladder of text sizes from
 // 100 % to 320 % for the languages with the widest words. All records are
-// invented.
+// invented. The tests are in the records_screens_*_layout_test.dart files.
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -362,7 +362,18 @@ String? _recordOn(String screen, AppLocalizations l) => switch (screen) {
   _ => null,
 };
 
-void main() {
+/// The checks of one part: [screens] in every language, light and dark, and up
+/// the ladder of text sizes; [dated] screens with their widest date; Money in
+/// each [months] in Hindi; the Polish days; the counts in French and
+/// Portuguese. One file per part, so that the CI can run them side by side and
+/// in different shards.
+void recordsChecks({
+  List<String> screens = const [],
+  List<String> dated = const [],
+  bool months = false,
+  bool polishDays = false,
+  bool counts = false,
+}) {
   TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
   late Directory hive;
@@ -442,7 +453,9 @@ void main() {
     await takeDown(t);
   }
 
-  for (final screen in _screens) {
+  assert(screens.every(_screens.contains));
+  assert(dated.every(_dated.contains));
+  for (final screen in screens) {
     for (final locale in AppLocale.supported) {
       for (final brightness in Brightness.values) {
         testWidgets(
@@ -464,7 +477,7 @@ void main() {
   }
 
   // The screens that write a date, with the widest names of each language.
-  for (final screen in _dated) {
+  for (final screen in dated) {
     for (final locale in AppLocale.supported) {
       testWidgets(
         '$screen ${locale.toLanguageTag()} with its widest date',
@@ -482,7 +495,7 @@ void main() {
   }
 
   // Hindi month names are clipped by their shape, not their length: each one.
-  for (var month = 1; month <= 12; month++) {
+  for (var month = 1; months && month <= 12; month++) {
     for (final scale in [1.0, 1.5, 1.8, 2.0]) {
       testWidgets(
         '/finance hi at $scale in month $month',
@@ -499,30 +512,34 @@ void main() {
     }
   }
 
-  testWidgets('pl: days of the week and of a routine read "5 d"', (t) async {
-    final l = await AppLocalizations.delegate.load(const Locale('pl'));
-    final routineId = await seed(t, _plainDay);
-    for (final path in ['/weekly', '/routines/$routineId']) {
-      await _open(
-        t,
-        db,
-        path,
-        const Locale('pl'),
-        Brightness.light,
-        2,
-        _plainDay,
-      );
-      await t.scrollUntilVisible(
-        find.textContaining(l.unitDaysShort('5')),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.textContaining('5 d'), findsWidgets, reason: path);
-      await takeDown(t);
-    }
-  });
+  if (polishDays) {
+    testWidgets('pl: days of the week and of a routine read "5 d"', (t) async {
+      final l = await AppLocalizations.delegate.load(const Locale('pl'));
+      final routineId = await seed(t, _plainDay);
+      for (final path in ['/weekly', '/routines/$routineId']) {
+        await _open(
+          t,
+          db,
+          path,
+          const Locale('pl'),
+          Brightness.light,
+          2,
+          _plainDay,
+        );
+        await t.scrollUntilVisible(
+          find.textContaining(l.unitDaysShort('5')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.textContaining('5 d'), findsWidgets, reason: path);
+        await takeDown(t);
+      }
+    });
+  }
 
-  for (final tag in ['fr', 'pt', 'pt-BR']) {
+  for (final tag in [
+    if (counts) ...['fr', 'pt', 'pt-BR'],
+  ]) {
     testWidgets('$tag: a day with no entry and with one', (t) async {
       final locale = Locale.fromSubtags(
         languageCode: tag.split('-').first,
