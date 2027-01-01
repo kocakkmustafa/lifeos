@@ -5,10 +5,9 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/write_gate/record_choices.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/record_value_words.dart';
 
 class OpenChoiceTexts {
   const OpenChoiceTexts({
@@ -27,12 +26,11 @@ class OpenChoiceTexts {
   /// Said when there is none.
   final String noCommon;
 
-  /// The name of a part.
-  final String Function(String field) field;
+  /// The name of a field ([recordFieldName]).
+  final String? Function(String field) field;
 
-  /// The word for a stored value such as a direction or yes/no; null: the
-  /// value is shown as a number, date or text.
-  final String? Function(String field, Object value) word;
+  /// The word for a stored value ([recordValueWord]).
+  final String? Function(Object value) word;
 }
 
 class OpenChoiceStrip extends StatelessWidget {
@@ -53,20 +51,13 @@ class OpenChoiceStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
     final common = choice.common;
-    final part = choice.values.every((v) => v.length == 1)
-        ? choice.values.first.keys.single
-        : null;
-    // A single named part says which one it is; a single amount does not.
-    final title = part != null && part == choice.part
-        ? '${texts.title} · ${texts.field(part)}'
-        : texts.title;
     return Semantics(
       container: true,
       explicitChildNodes: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: LifeType.label(context)),
+          Text(texts.title, style: LifeType.label(context)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -92,35 +83,10 @@ class OpenChoiceStrip extends StatelessWidget {
     );
   }
 
-  String _said(Map<String, Object?> values, String locale) {
-    final currency = values['currency'];
-    final unit = values['unit'];
-    final parts = <String>[];
-    for (final e in values.entries) {
-      final value = e.value;
-      if (value == null || e.key == 'currency' || e.key == 'unit') continue;
-      // The same money twice: the plain amount is the one to read.
-      if (e.key == 'amountMinor' && values['amount'] != null) continue;
-      final word = texts.word(e.key, value);
-      final day = e.key == 'localDay' ? DateTime.tryParse('$value') : null;
-      parts.add(
-        word ??
-            switch (value) {
-              final int minor
-                  when e.key == 'amountMinor' && currency is String =>
-                NumberFormat.decimalPattern(
-                  locale,
-                ).format(fromMinor(minor, currency)),
-              final num n => NumberFormat.decimalPattern(locale).format(n),
-              _ when day != null => DateFormat.yMMMd(locale).format(day),
-              _ => '$value',
-            },
-      );
-    }
-    return [
-      parts.join(' · '),
-      if (currency is String) currency,
-      if (unit is String) unit,
-    ].join(' ').trim();
-  }
+  String _said(Map<String, Object?> values, String locale) => recordValuesText(
+    values,
+    locale: locale,
+    name: texts.field,
+    word: texts.word,
+  );
 }

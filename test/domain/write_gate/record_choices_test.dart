@@ -171,6 +171,9 @@ void main() {
     expect(second.sourceRef, 'new/j2');
     expect(second.payload, kept.payload);
     expect(second.naturalKey, isNull);
+    // Made like every new record: only a beginning, and one of its own.
+    expect(second.writings, isEmpty);
+    expect(writingsOf(second).values, [0]);
     expect(writingsOf(second), isNot(writingsOf(kept)));
     expect(
       () => asSecondEntry(

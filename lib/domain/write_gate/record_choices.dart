@@ -74,6 +74,10 @@ RecordChoice _whole(RecordVersion v, OpenChoice choice) {
       if (all.map((m) => canonicalText(m[f])).toSet().length > 1) f,
   };
   final shown = differing.isEmpty ? {...fields} : differing;
+  // Another currency or unit says nothing without what it counts.
+  if (shown.any(_unitFields.contains)) {
+    shown.addAll(fields.where((f) => !_unitFields.contains(f)));
+  }
   Map<String, Object?> cut(Map<String, Object?> values) => {
     for (final f in fields)
       if ((shown.contains(f) || _unitFields.contains(f)) && values[f] != null)
@@ -151,19 +155,18 @@ RecordVersion asSecondEntry(
   if (kept.form != 'journal_entry') {
     throw ArgumentError.value(kept.form, 'form', 'no second entry');
   }
-  return writtenNow(
-    kept.copyWith(
-      id: newId,
-      sourceRef: '$kNewSourcePrefix$newId',
-      clearNaturalKey: true,
-      updatedAt: stamp.after(kept.updatedAt),
-      deviceId: stamp.deviceId,
-      open: const {},
-      aside: const [],
-      writings: const {},
-      gone: const {},
-      over: const {},
-    ),
-    const {},
+  // A record that was only made: no writings, so it is a beginning like every
+  // new record.
+  return kept.copyWith(
+    id: newId,
+    sourceRef: '$kNewSourcePrefix$newId',
+    clearNaturalKey: true,
+    updatedAt: stamp.after(kept.updatedAt),
+    deviceId: stamp.deviceId,
+    open: const {},
+    aside: const [],
+    writings: const {},
+    gone: const {},
+    over: const {},
   );
 }

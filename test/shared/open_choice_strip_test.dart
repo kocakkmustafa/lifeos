@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/write_gate/record_choices.dart';
+import 'package:lifeos/domain/write_gate/record_rules.dart';
+import 'package:lifeos/domain/write_gate/record_version.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/open_choice_strip.dart';
+import 'package:lifeos/shared/widgets/record_value_words.dart';
+
+import '../domain/write_gate/record_phones.dart';
 
 /// Test words; the app gets its own with the language files.
 const _words = {
@@ -22,8 +28,8 @@ OpenChoiceTexts _texts(String code) {
     title: title,
     lastCommon: (v) => '$common $v',
     noCommon: none,
-    field: (_) => water,
-    word: (_, _) => null,
+    field: (f) => f == 'waterMl' ? water : null,
+    word: (_) => null,
   );
 }
 
@@ -52,6 +58,83 @@ Widget _app(String code, Widget child) => MaterialApp(
     ),
   ),
 );
+
+const _waitingForAName = <String>{
+  'direction',
+  'txType',
+  'avgPrice',
+  'odometerKm',
+  'energyKwh',
+  'sets',
+  'avgHeartRate',
+  'maxHeartRate',
+  'hrZoneMinutes',
+  'distanceKm',
+  'zoneMinutes',
+  'sodiumMg',
+  'potassiumMg',
+  'magnesiumMg',
+  'omega3G',
+  'ironMg',
+  'vitB12Mcg',
+  'vitDIu',
+  'zincMg',
+  'glycemicLoad',
+  'portionGrams',
+  'leftArmCm',
+  'rightArmCm',
+  'leftThighCm',
+  'rightThighCm',
+  'leftCalfCm',
+  'rightCalfCm',
+  'shouldersCm',
+  'labName',
+  'burnoutScore',
+  'mentalClarity',
+  'deepWorkHours',
+  'breathworkMinutes',
+  'intakeTiming',
+  'scheduledTimes',
+  'isCyclic',
+  'cycleDaysOn',
+  'cycleDaysOff',
+  'scheduledTime',
+  'isTaken',
+  'completedDaysJson',
+  'score',
+};
+
+RecordVersion _thing({int mileage = 95000}) {
+  Map<String, Object?> side(String currency, int km, int at) => {
+    'kindVersion': 2,
+    'occurredAt': 0,
+    'localDay': '2026-09-13',
+    'utcOffsetMinutes': 0,
+    'source': 'userStated',
+    'updatedAt': at,
+    'deviceId': 'd$at',
+    'payload': {'purchaseCost': 1000, 'currency': currency, 'mileageKm': km},
+  };
+  final first = side('TRY', 90000, 1);
+  return version(
+    'thing',
+    first['payload']! as Map<String, Object?>,
+    open: {
+      '*': OpenChoice(base: null, sides: [first, side('USD', mileage, 2)]),
+    },
+  );
+}
+
+OpenChoiceTexts _named() {
+  final l = lookupAppLocalizations(const Locale('en'));
+  return OpenChoiceTexts(
+    title: 'A choice is waiting',
+    lastCommon: (v) => v,
+    noCommon: 'none',
+    field: (f) => recordFieldName(l, f),
+    word: (v) => recordValueWord(l, v),
+  );
+}
 
 void main() {
   for (final code in _words.keys) {
@@ -99,12 +182,67 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Bir seçim bekliyor · Su'), findsOneWidget);
-    expect(find.text('1.200,5'), findsOneWidget);
+    expect(find.text('Bir seçim bekliyor'), findsOneWidget);
+    expect(find.text('Su: 1.200,5'), findsOneWidget);
     expect(
       t.getSemantics(find.byKey(const Key('openChoice_r_waterMl_0'))),
-      isSemantics(label: '1.200,5', isButton: true, hasTapAction: true),
+      isSemantics(label: 'Su: 1.200,5', isButton: true, hasTapAction: true),
     );
     handle.dispose();
+  });
+
+  testWidgets('each value of a record with several says its field, an amount '
+      'its currency', (t) async {
+    await t.pumpWidget(
+      _app(
+        'en',
+        OpenChoiceStrip(
+          choice: choicesOf(_thing()).single,
+          texts: _named(),
+          onPick: (_) {},
+        ),
+      ),
+    );
+    expect(
+      find.text('Purchase cost: 1,000 TRY · Mileage (km): 90,000'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Purchase cost: 1,000 USD · Mileage (km): 95,000'),
+      findsOneWidget,
+    );
+  });
+
+  test('a currency alone never stands for a value; lists are readable', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    String said(Map<String, Object?> values) => recordValuesText(
+      values,
+      locale: 'en',
+      name: (f) => recordFieldName(l, f),
+      word: (v) => recordValueWord(l, v),
+    );
+    expect(
+      choicesOf(_thing(mileage: 90000)).single.values.first,
+      containsPair('purchaseCost', 1000),
+    );
+    expect(
+      said({
+        'sets': [
+          {'reps': 8, 'weight': 60},
+        ],
+      }),
+      '8, ${l.weight}: 60',
+    );
+  });
+
+  test('every value field has a name, or stands in the list of names that '
+      'are not in the language files yet', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    final unnamed = {
+      for (final form in kRecordSyncForms)
+        for (final f in form.fields)
+          if (recordFieldName(l, f) == null) f,
+    };
+    expect(unnamed, _waitingForAName);
   });
 }
