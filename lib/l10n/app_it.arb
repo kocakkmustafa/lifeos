@@ -5972,6 +5972,7 @@
   },
   "coursesCertificateOpen": "Apri certificato",
   "coursesDeleteConfirmTitle": "Eliminare il corso?",
+  "coursesDeleteAlso": "Verranno eliminati anche le registrazioni di studio e l'obiettivo settimanale.",
   "coursesDeleteConfirmBody": "L'operazione non può essere annullata.",
   "coursesDeleteConfirmConfirm": "Elimina",
   "coursesDeleteConfirmCancel": "Annulla",
