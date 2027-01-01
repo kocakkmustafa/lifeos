@@ -37,6 +37,7 @@
 | `gate-extras.yml:license` | `license` `pubget` | Aynı betik; `rust/` pub get yerelde `pubget` adımındadır. |
 | `android-screen-tests.yml:android-screen-tests` | YOK | L2-156: Android emülatöründe uygulamanın ekran testi (`integration_test/android_device_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
 | `ios-screen-tests.yml:ios-screen-tests` | YOK | L2-026: iPhone simülatöründe RunnerTests ve ekran testi (`integration_test/ios_device_trial.py`). macOS ve simülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
+| `ios-screen-tests.yml:ios-crash-report` | YOK | L2-198: iPhone simülatöründe gerçek bir çökmeden sonra raporun içeriği (`integration_test/ios_crash_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
 | `ios-screen-tests.yml:ios-record-search` | YOK | L2-093: iPhone simülatöründe kayıt aramasının ekran testi (`integration_test/ios_record_search_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
 | `harici:Supabase Preview` | YOK | Supabase GitHub uygulamasının denetimi; iş akışı bu depoda değil, ne zaman koştuğu buradan doğrulanamaz. En yakın yerel kanıt `sql` adımıdır (çalışan yerel stack ister). |
 
@@ -52,6 +53,7 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 | `rust/test/*_test.dart` | 0 | 0 | AÇIK: hiçbir iş `dart test` çağırmıyor; testler macOS kitaplık yolunu (`.dylib`) bekliyor. |
 | `integration_test/device_trial_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/device_trial_test.dart` | 0 | 0 | `flutter test` ile değil, `ios-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
+| `integration_test/crash_report_trial_test.dart` | 0 | 0 | `ios-screen-tests` işinde `ios_crash_trial.py` derleyip koşar. |
 | `integration_test/record_search_trial_test.dart` | 0 | 0 | `ios-screen-tests` işinde `ios_record_search_trial.py` derleyip koşar. |
 | `integration_test/*_test.dart` | 0 | 0 | Cihaz ya da simülatör ister; elle koşulur. |
 | `tool/test_ai_gateway_sql.py` | 0 | 0 | Elle: tek kullanımlık PostgreSQL (`--pg-bin`, `--migration`) ister. |
