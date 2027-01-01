@@ -90,7 +90,7 @@ fn just(action: ConflictAction, reason: ConflictReason) -> ConflictDecision {
 }
 
 /// Dart `String.compareTo` sırası (UTF-16 birimi); bayt sırası emojide ayrılırdı.
-fn compare_text(a: &str, b: &str) -> Ordering {
+pub(crate) fn compare_text(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
 

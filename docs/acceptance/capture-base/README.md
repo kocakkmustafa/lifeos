@@ -297,6 +297,47 @@ the comma lost, a payment that comes back offered as one expense where no
 subscription is read. The figures above are those of the one measurement; the
 floor test runs on the repaired rules.
 
+### A third unseen set: the goal for the quick entry is not reached
+
+`test/fixtures/capture/amount_measurement_3.json`: 214 sentences (191 records,
+23 to ask, 17 with nothing to log). A helper that was told to open no file wrote
+280; a script dropped 66 near repeats of older sets (three of four words the
+same, numbers aside). Two further helpers labelled the texts alone and differed
+from the writer on no sentence. All are AI sessions of ours; so full an
+agreement says that they share one habit of labelling, not that the labels are
+proven. The set was saved before the rules were changed and measured once
+after the change, totals only; its sentences were not read.
+
+| set 3 | right of made | wrong and offered | clear ones asked | missed |
+|---|---|---|---|---|
+| quick entry, before | 79 of 83 (95.2 %) | 4 | 25 of 191 (13.1 %) | 85 (44.5 %) |
+| quick entry, after | 80 of 84 (95.2 %) | 4 | 25 of 191 (13.1 %) | 84 (44.0 %) |
+| story card, before | 97 of 101 (96.0 %) | 4 | 22 of 191 (11.5 %) | 70 (36.6 %) |
+| story card, after | 98 of 102 (96.1 %) | 4 | 22 of 191 (11.5 %) | 69 (36.1 %) |
+
+**At least 98 % right and at most 12 % asked is not reached in the quick
+entry.** The repairs did not carry over to new sentences. Much is missed on this
+set: the quick entry has no body weight (weight is said often here), and many
+wordings are unknown to the rules.
+
+One cause of the questions is not a matter of words: the quick entry has no
+subscription, so a payment that comes back is asked. Without the sentences that
+hold a subscription it asks about 14 of 168 (8.3 %). To reach 12 % with them,
+the quick entry needs a subscription it can offer.
+
+What was repaired, on the known sets: "had two coffees at 3pm" (the clock time
+is no second count), "took a 2 hour nap", "bi bardak su", "the car repair ended
+up costing me 300 dollars", "arabaya 500 lira benzin koydum", "3 elbise sattım,
+toplam 720 lira". Each is read only as a whole sentence of a closed shape
+(`quick_capture_clear.dart`); with one word more ("komisyon toplam 30 lira",
+"nearly ended up costing me") or another clause beside it no shape counts and
+the text is read as if there were none (`captureReadWhole`, once for the whole
+text, in quick entry and on the story card). A renewed membership and money on
+an invoice, written alone, are asked, no longer offered as one expense. On the known sets 1 and 2 the quick
+entry now has 118 of 118 and 134 of 135 right and asks about 36 of 188 and 32
+of 200. "Üyeliğimi yeniledim, 480 lira ödedim" stays one expense: the base set
+labels such a sentence as an expense, set 2 as a subscription.
+
 ## The test that keeps the number
 
 `test/domain/capture/base_measurement_test.dart` is red when precision of the

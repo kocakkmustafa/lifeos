@@ -118,11 +118,17 @@ final mentorPersonaProvider =
 class MentorPersonaNotifier extends StateNotifier<MentorPersona> {
   MentorPersonaNotifier() : super(MentorPersonaService.currentSync());
 
+  /// Choices that were not taken because an erase ran. A screen compares it
+  /// across a [select] and says so.
+  int get notTaken => _notTaken;
+  int _notTaken = 0;
+
   Future<void> select(MentorPersona persona) async {
     try {
       await MentorPersonaService.setPersona(persona);
     } on BackupOperationCancelled {
-      return; // an erase runs: the choice was not made
+      _notTaken++; // an erase runs: the choice was not made
+      return;
     }
     if (!mounted) return;
     state = persona;

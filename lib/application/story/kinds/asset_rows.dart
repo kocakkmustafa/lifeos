@@ -2,7 +2,6 @@
 /// its port, and the correction or deletion of ONE saved row.
 library;
 
-import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/asset_kind.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
@@ -187,20 +186,13 @@ Future<KindWriteResult> assetRowChange(
             purchaseDate: p.purchaseDay,
             warrantyUntil: p.warrantyUntil,
           ),
-    taken: () async =>
-        nameTakenBy(
-          await port.things(c.ownerRef),
-          c.recordId,
-          idOf: (t) => t.id,
-          keyOf: (t) => assetNameKey(t.name),
-          key: assetNameKey(p.name!),
-        ) ||
-        nameTakenBy(
-          await port.things(c.ownerRef),
-          c.recordId,
-          idOf: (t) => t.id,
-          keyOf: (t) => spelledKey(t.name),
-          key: spelledKey(p.name!),
-        ),
+    taken: () async => renameTakenBy(
+      await port.things(c.ownerRef),
+      c.recordId,
+      idOf: (t) => t.id,
+      nameOf: (t) => t.name,
+      name: p.name!,
+      key: assetNameKey,
+    ),
   );
 }

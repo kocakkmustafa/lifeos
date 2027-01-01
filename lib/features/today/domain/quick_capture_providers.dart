@@ -13,6 +13,7 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
@@ -366,6 +367,7 @@ class _RiverpodEraseStores implements CaptureEraseStores {
     await _ref
         .read(captureCandidateStoreProvider)
         .remove(id, ownerRef: ownerRef);
+    await RecordErasureHook.forgotten(id, ownerRef: ownerRef);
     CaptureSentences.changed();
   }
 

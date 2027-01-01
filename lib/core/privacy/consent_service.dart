@@ -721,9 +721,18 @@ class ConsentService {
     } else {
       await PendingPurgeQueue.add(account, at: _clock());
     }
+    _closeCrashReportingWithoutConsent();
     onSnapshot(_current());
     return ok;
   });
+
+  /// Crash reporting follows the stored consent also after an erase, without
+  /// waiting for a sign-out. Only ever closes: while the signed-in account's
+  /// consent holds it stays as it is. The erase does not wait for the close.
+  static void _closeCrashReportingWithoutConsent() {
+    if (crashReportingAllowed()) return;
+    unawaited(CrashReportingRuntime.apply(false));
+  }
 
   /// Tamamlanamayan hesap silmelerini yeniden dener (açılışta, depo açıldıktan
   /// sonra). Döner: hâlâ bekleyen silme sayısı. Depo okunamıyorsa hiçbir şey
@@ -791,6 +800,7 @@ class ConsentService {
         left++;
       }
     }
+    _closeCrashReportingWithoutConsent();
     onSnapshot(_current());
     return left;
   });

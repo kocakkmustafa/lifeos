@@ -251,6 +251,135 @@ List<String> questionTerms(
   return out.take(kQuestionMaxTerms).toList();
 }
 
+/// [terms] without the word for steps where another thing is said with it:
+/// French "pas" that negates, Turkish "adım" that asks "my name". [text] is
+/// what is left to look for, [raw] the question as typed. To be used for the
+/// records that hold the words, not for what was done.
+List<String> termsInTheirSense(
+  String raw,
+  String text,
+  List<String> terms,
+  String? language,
+) {
+  final plain = searchTokens(plainLetters(text)).join(' ');
+  bool says(String pattern) => RegExp(
+    '(?<![\\p{L}\\p{N}])(?:$pattern)(?![\\p{L}\\p{N}])',
+    unicode: true,
+  ).hasMatch(plain);
+  final String word;
+  final bool other;
+  switch (language?.split(RegExp('[-_]')).first.toLowerCase()) {
+    case 'fr':
+      word = 'pas';
+      // "mes pas", "combien de pas", "8000 pas" are the steps. Else "pas"
+      // negates after "ne" and after a verb of being or having, and beside
+      // other words asked for ("je mange pas").
+      other =
+          !says(
+            '(?:de|d|des|les|le|mes|tes|ses|nos|vos|leurs|ces|combien|nombre|'
+            '\\d+) pas',
+          ) &&
+          (terms.length > 1 ||
+              says('(?:ne|n) (?:.* )?pas') ||
+              says('(?:ai|as|a|avons|avez|ont|suis|es|est|sommes|sont) pas'));
+    case 'tr':
+      word = plainLetters('adım');
+      // Only the bare question for the name: a day, a sum or a number beside
+      // it asks for steps, so the whole question is read, days and all.
+      other = RegExp(
+        plainLetters(r'^(?:benim )?adım (?:ne|neydi|nedir)$'),
+      ).hasMatch(searchTokens(plainLetters(raw)).join(' '));
+    default:
+      return terms;
+  }
+  return other
+      ? [
+          for (final term in terms)
+            if (term != word) term,
+        ]
+      : terms;
+}
+
+/// What [text] asks the price of where it says so with a phrase of
+/// [MoneyWords.priceAsked], or empty. Empty too where it names a time, an
+/// amount or a distance ([MoneyWords.counted]), water, sleep or weight, or
+/// asks when or where: the phrase then has another meaning. To be asked only
+/// where nothing else found an answer, so that it takes none away.
+List<String> priceTerms(String text, SearchLanguage language) {
+  final asked = language.asked;
+  if (asked.priceAsked.isEmpty) return const [];
+  final plain = language.joined(plainLetters(text));
+  final price = _alone(plainLetters(asked.priceAsked), language);
+  if (!price.hasMatch(plain)) return const [];
+  for (final pattern in [asked.counted, asked.notSum]) {
+    if (pattern.isNotEmpty &&
+        _alone(plainLetters(pattern), language).hasMatch(plain)) {
+      return const [];
+    }
+  }
+  var rest = plain.replaceAll(price, ' ');
+  if (asked.asking.isNotEmpty) {
+    rest = rest.replaceAll(_alone(plainLetters(asked.asking), language), ' ');
+  }
+  final terms = questionTerms(rest, language);
+  final measured = terms.any(
+    (t) => language
+        .measuresOf(t)
+        .any((m) => const {'water', 'sleep', 'weight'}.contains(m)),
+  );
+  if (measured) return const [];
+  return [
+    for (final term in terms)
+      if (!language.moneyWords.contains(term)) term,
+  ];
+}
+
+/// [terms] without their verbs of consuming ([SearchLanguage.intake]) and the
+/// units beside them, or null when they hold none or name nothing else: asked
+/// for only where the question found nothing, so that "when did I swallow the medicine" finds it. Beside
+/// water such a verb asks for the water as drinking does; where the question
+/// is about money ([money]) it is left out there too.
+List<String>? termsBesideIntake(
+  List<String> terms,
+  SearchLanguage language, {
+  required MoneyAsked money,
+}) {
+  final onto = [
+    if (language.intakeBefore.isNotEmpty)
+      RegExp('^(?:${plainLetters(language.intakeBefore)})'),
+    if (language.intakeBehind.isNotEmpty)
+      RegExp('(?:${plainLetters(language.intakeBehind)})\$'),
+  ];
+  String thing(String term) => language.isIntake(term)
+      ? ''
+      : onto.fold(term, (t, verb) => t.replaceFirst(verb, ''));
+
+  final things = {
+    for (final term in terms)
+      if (!language.isUnit(term) && thing(term).isNotEmpty) thing(term),
+  }.toList();
+  if (things.isEmpty || terms.every((t) => thing(t) == t)) return null;
+  final water = things.any((t) => language.measuresOf(t).contains('water'));
+  final aboutMoney = switch (money) {
+    MoneyAsked.no || MoneyAsked.other || MoneyAsked.maybe => false,
+    _ => true,
+  };
+  final drink = language.drinkVerb;
+  if (!water || aboutMoney || drink == null) return things;
+  // Water and another thing are asked for together, as before: "water" may be
+  // a part of the other one's name.
+  if (things.any((t) => !language.measuresOf(t).contains('water'))) {
+    return things;
+  }
+  final asDrunk = {
+    for (final term in terms)
+      thing(term) == term || language.measuresOf(term).contains('water')
+          ? term
+          : drink,
+  }.toList();
+  return asDrunk.join(' ') == terms.join(' ') ? null : asDrunk;
+}
+
 RegExp _anyOf(Set<String> words) => RegExp(
   (words.toList()..sort((a, b) => b.length.compareTo(a.length)))
       .map(RegExp.escape)

@@ -282,7 +282,13 @@ final class BrainStore {
       for (final logicalId in done.erasedCells.values) {
         // L2-039: the erased cells were the moved-from owner's (`from` is
         // an owner key).
-        await RecordErasureHook.erased(logicalId, ownerRef: from);
+        // One joined with the day of [to] was not erased: it went on there.
+        final target = BrainIdScope.scoped(to, logicalId);
+        await RecordErasureHook.erased(
+          logicalId,
+          ownerRef: from,
+          keepCopy: done.cells.values.any((c) => c.id == target),
+        );
       }
       return done;
     }

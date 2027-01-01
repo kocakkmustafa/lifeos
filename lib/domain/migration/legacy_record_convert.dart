@@ -34,13 +34,37 @@ final RegExp _uuid = RegExp(
 /// Old times in unix seconds that land in epoch ms (6.1.5).
 const Set<String> _secondsTargets = {'recordedAt', 'deletedAt', 'updatedAt'};
 
+/// Source ref of the old row [id] of [table], as the copy names it.
+String legacyDriftSourceRef(String table, String id) =>
+    'drift/$table/${legacyEncode([id])}';
+
+/// Id of the row of [table] a record with [sourceRef] stands for: the id of
+/// the old row, or what stands behind `new/`. Null: not a source of [table].
+String? rowIdOfSource(String table, String sourceRef) {
+  if (sourceRef.startsWith('new/')) return sourceRef.substring(4);
+  final prefix = 'drift/$table/';
+  if (!sourceRef.startsWith(prefix)) return null;
+  try {
+    final key = legacyDecode(sourceRef.substring(prefix.length));
+    return key is List && key.length == 1 && key.single is String
+        ? key.single! as String
+        : null;
+  } on FormatException {
+    return null;
+  }
+}
+
 /// The record of the old [row] of [e], owned by [ownerRef] (read from the
 /// row's own owner source by the caller). [nowMs] bounds `recordedAt`.
+///
+/// [idOf] (L2-229) gives the record id of a row whose own id is no uuid; the
+/// old id stays in the record's source ref. Without it such a row is held.
 LegacyConversion legacyRecordOf(
   LegacyKindEntry e,
   String ownerRef,
   Map<String, Object?> row, {
   required int nowMs,
+  String Function()? idOf,
 }) {
   LegacyConversion held(String why) => LegacyConversion._(null, why);
   final spec = e.kind == null ? null : lookupKind(e.kind!, e.kindVersion);
@@ -71,8 +95,10 @@ LegacyConversion legacyRecordOf(
     }
     switch (target) {
       case 'id':
-        if (v is! String || !_uuid.hasMatch(v)) return held('id is not a uuid');
-        env['id'] = v;
+        if (v is! String || v.isEmpty) return held('id is not a uuid');
+        final id = _uuid.hasMatch(v) ? v : idOf?.call();
+        if (id == null || !_uuid.hasMatch(id)) return held('id is not a uuid');
+        env['id'] = id;
       case 'ownerRef':
         if (v != ownerRef) return held('the row names another owner');
       case 'localDay':
@@ -164,17 +190,19 @@ Map<String, Object?> legacyComparableRow(
 }
 
 /// The old row a [record] of [e] stands for, in the form of
-/// [legacyComparableRow]; [deleted] is the store's flag.
+/// [legacyComparableRow]; [deleted] is the store's flag. [rowId]: the old id
+/// when the record has one of its own.
 Map<String, Object?> legacyRowOfRecord(
   LegacyKindEntry e,
   RegistryEnvelope record, {
   required bool deleted,
+  String? rowId,
 }) {
   final out = <String, Object?>{};
   for (final MapEntry(key: old, value: target) in e.carries.entries) {
     final c = legacyColumnOf(old);
     out[c] = switch (target) {
-      'id' => record.id,
+      'id' => rowId ?? record.id,
       'ownerRef' => record.ownerRef,
       'localDay' => record.localDay,
       'recordedAt' => record.recordedAt ~/ 1000,
@@ -196,9 +224,10 @@ List<String> legacyRowDifferences(
   Map<String, Object?> oldRow,
   RegistryEnvelope record, {
   required bool deleted,
+  String? rowId,
 }) {
   final a = legacyComparableRow(e, oldRow);
-  final b = legacyRowOfRecord(e, record, deleted: deleted);
+  final b = legacyRowOfRecord(e, record, deleted: deleted, rowId: rowId);
   return [
     for (final c in {...a.keys, ...b.keys})
       if (!legacyDeepEquals(a[c], b[c])) c,

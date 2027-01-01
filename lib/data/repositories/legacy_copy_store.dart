@@ -7,6 +7,8 @@ import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
+import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
@@ -228,6 +230,9 @@ class LegacyCopier {
     if (cursor.read<int?>('finished_at') == null) {
       var after = cursor.read<String?>('last_key');
       while (true) {
+        final mark = s is HiveBoxCopySource && s.readMark != null
+            ? s.readMark!
+            : LegacyErasureLog.mark;
         final page = await _read(s, after);
         await db.transaction(() async {
           var written = 0;
@@ -246,6 +251,8 @@ class LegacyCopier {
             counts[v.ownerRef] = (c.$1 + 1, c.$2);
             cutAt?.call(s.store, s.name, ++written);
           }
+          // A record erased for good since the read does not come back.
+          await LegacyErasureLog.repeatSince(mark);
           for (final MapEntry(key: owner, value: (copied, refused))
               in counts.entries) {
             await _ensureRow(runId, s.store, s.name, owner);

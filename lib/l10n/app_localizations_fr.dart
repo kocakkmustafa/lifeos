@@ -15541,6 +15541,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Que mettre en avant dans Aujourd\'hui ? (facultatif)';
 
   @override
+  String get nehirSensitiveShow => 'Afficher les données sensibles';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Santé, argent et vie personnelle dans ce fil du jour. Désactivé tant que vous ne l’activez pas.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Les anciennes entrées du journal restent masquées tant que les données sensibles sont désactivées.';
+
+  @override
   String get nehirAxisPast => 'Passé';
 
   @override
