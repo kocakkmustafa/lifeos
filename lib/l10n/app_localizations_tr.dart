@@ -1403,7 +1403,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Beynin bu cihazda kalır; çevrimiçi AI\'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+      'Beynin bu cihazda kalır; çevrimiçi AI\'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; tıbbi tavsiye ya da yatırım tavsiyesi değildir.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -9019,7 +9019,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2Disclaimer =>
-      'LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.';
+      'LifeOS tıbbi bir uygulama değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.';
 
   @override
   String get onb2DisclaimerAck => 'Anladım';
@@ -14613,7 +14613,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String mcpApproveWho(String client, String host) {
-    return '$client kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
+    return '$client senin kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
   }
 
   @override
@@ -14730,7 +14730,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get crisisBody =>
-      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Şu anda tehlikedeysen bulunduğun yerin acil numarasını ara (Türkiye\'de 112). Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
 
   @override
   String get crisisFindHelpline => 'Destek hattı bul';
@@ -15292,6 +15292,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'Bugün neyi öne çıkarsın? (isteğe bağlı)';
+
+  @override
+  String get nehirSensitiveShow => 'Hassas kayıtları göster';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Sağlık, para ve kişisel kayıtlar bu gün akışında. Sen açmadıkça kapalı.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Hassas kayıtlar kapalıyken geçmiş günlük yazıları gizli kalır.';
 
   @override
   String get nehirAxisPast => 'Geçmiş';
@@ -16563,7 +16574,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chatHealthDeleteNote =>
-      'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmak için hekimine danış.';
+      'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmadan önce hekimine danış.';
 
   @override
   String get chatDelTracesRow =>
@@ -16761,7 +16772,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın, her biri başladığın hafta ve bize ulaştığı günle. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız ilk girişinin gününe kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.';
+      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: uygulamaya ilk kaydını eklemiş olman ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın; her biri, başladığın hafta ve bize ulaştığı günle birlikte. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız uygulamaya ilk kaydını eklediğin güne kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.';
 
   @override
   String get consentUsageGrant => 'Sayıma izin ver';

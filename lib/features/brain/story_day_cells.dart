@@ -84,6 +84,10 @@ abstract final class StoryShareReset {
     null => null,
   };
 
+  /// Whether the brain was reset after [at].
+  static Future<bool> since(DateTime at) async =>
+      of(await SharedPreferences.getInstance())?.isAfter(at) ?? false;
+
   static Future<void> mark(DateTime now) async {
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.setInt(key, now.millisecondsSinceEpoch)) {

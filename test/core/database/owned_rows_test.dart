@@ -66,6 +66,9 @@ void main() {
     'weekly_summaries',
     'monthly_summaries',
     'records',
+    // A root of its own since schema 30 (L2-229): a record id is unique per
+    // owner only, so the queue names its owner itself.
+    'record_outbox',
     'legacy_holds',
   ];
 
@@ -73,7 +76,7 @@ void main() {
   const newIn27 = ['records', 'record_outbox', 'legacy_holds'];
 
   /// Where `''` means unclaimed: never adopted, shown or deleted with an
-  /// account (the outbox follows its record).
+  /// account.
   const unclaimed = ['records', 'record_outbox', 'legacy_holds'];
   const childTables = [
     'routine_logs',
@@ -82,7 +85,6 @@ void main() {
     'goal_progress_logs',
     'asset_maintenance_records',
     'asset_reminders',
-    'record_outbox',
   ];
 
   /// What the app does on an account change.
@@ -649,4 +651,10 @@ const _explicitOwner = {
   // L2-092: the search index reads the owner it is asked for; in the app
   // it answers only for the active owner (activeOwner of the provider).
   'lib/core/search/search_index.dart',
+  // L2-229: the key of a record is (owner_ref, id): the gate asks for the
+  // owner of the write it runs or undoes, never for the active account.
+  'lib/data/repositories/write/task_story_writes.dart',
+  'lib/data/repositories/single_store_rows.dart',
+  // L2-229: the owner of the hit, checked against the active owner first.
+  'lib/app/di/found_record_delete.dart',
 };

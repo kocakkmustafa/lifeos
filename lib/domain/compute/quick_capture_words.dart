@@ -18,6 +18,10 @@ final _currency = RegExp(
   '(?<![$_ltr])(?:$_placePattern)\\s+(?:dollars?|dolar[$_ltr]*)(?![$_ltr])|'
   // Adıyla yazılan birimler yalnız sayıdan sonra ("yen" Türkçede addır).
   '(?<=\\d\\s?)(?:yen|yuan|rmb|rupees?|rupi|zlot[$_ltr]*)(?![$_ltr])|'
+  // "25 reais", "gastei 1 real": "real" alone is an everyday word, so it
+  // counts only right after "1" and a verb of spending.
+  '(?<=\\d\\s?)reais(?![$_ltr\\u00C0-\\u024F])|'
+  '(?<=(?<![$_ltr])(?:gastei|paguei)\\s+1\\s?)real(?![$_ltr\\u00C0-\\u024F])|'
   // "14 İsviçre frangı", "700 Czech koruna": yeriyle adı söylenen birim.
   '(?<![$_ltr])(?:$_namedMoneyPattern)(?![$_ltr])|'
   '(?<![$_ltr])(tl|liras|lira(?:l[ıi]k|ya|y[ıi]|dan|yd[ıi])?|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'

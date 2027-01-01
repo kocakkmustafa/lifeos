@@ -6781,7 +6781,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Dimenticare tutto? Gli schemi appresi non torneranno da soli.';
+      'Dimenticare tutto ciò che la memoria ha salvato? Gli schemi appresi non torneranno da soli.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -14458,7 +14458,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Questo testo verrà inviato tramite il server di LifeOS a $provider, modello $model, per trasformarlo in voci che puoi controllare o per rispondere alla tua domanda. Il testo può contenere dati sanitari o altre informazioni personali sensibili che hai scritto e verrà trasferito ed elaborato negli Stati Uniti. Non vengono aggiunti altri dati, audio o foto. LifeOS non conserva il testo né la risposta dell\'IA sul proprio server; Anthropic li conserva secondo i propri termini commerciali. Secondo i termini commerciali di Anthropic, non vengono usati per addestrare modelli. Una volta inviato, il testo non può essere recuperato. Limite giornaliero: $limit richieste IA. Controlla il testo qui sotto.';
+    return 'Questo testo verrà inviato tramite il server di LifeOS a $provider, modello $model, per trasformarlo in voci che puoi controllare o per rispondere alla tua domanda. Il testo può contenere dati sanitari o altre informazioni personali sensibili che hai scritto e verrà trasferito ed elaborato negli Stati Uniti. Non vengono aggiunte altre registrazioni, audio o foto. LifeOS non conserva il testo né la risposta dell\'IA sul proprio server; Anthropic li conserva secondo i propri termini commerciali. Secondo i termini commerciali di Anthropic, non vengono usati per addestrare modelli. Una volta inviato, il testo non può essere richiamato. Limite giornaliero: $limit richieste IA. Controlla il testo qui sotto.';
   }
 
   @override
@@ -15502,6 +15502,17 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get todayFocusOnbTitle =>
       'Cosa deve mettere in evidenza Oggi? (facoltativo)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostra i dati sensibili';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Salute, denaro e informazioni personali in questo flusso del giorno. Disattivato finché non lo attivi.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Le voci passate del diario restano nascoste finché i dati sensibili sono disattivati.';
 
   @override
   String get nehirAxisPast => 'Passato';
@@ -18252,7 +18263,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDeleteNotDoneBody =>
-      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi record su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.';
+      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi dati su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.';
 
   @override
   String get settingsDeleteUnconfirmedSnack =>

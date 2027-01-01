@@ -82,6 +82,8 @@ String _show(SourceVerdict v) =>
 
 /// Right answers: nothing may be asked.
 final _right = <_Case>[
+  // "reais" is read by the rule path, so its type is known.
+  _c('pt', 'gastei 30 reais no almoço', [_fin(30)], profile: 'BRL'),
   // Turkish, with named conversions.
   _c('tr', 'markette 250 TL harcadım', [_fin(250)]),
   _c('tr', 'dün markette 250 TL harcadım', [_fin(250, date: _yesterday)]),
@@ -204,7 +206,8 @@ final _rightAskedType = <_Case>[
   _c('ja', 'ランチに1200円使った', [_fin(1200)], profile: 'JPY'),
   _c('ko', '점심에 12000원 썼다', [_fin(12000)], profile: 'KRW'),
   _c('hi', 'दोपहर के खाने पर 200 रुपये खर्च किए', [_fin(200)], profile: 'INR'),
-  _c('pt', 'gastei 30 reais no almoço', [_fin(30)], profile: 'BRL'),
+  // Received money in reais: the rule path names no type.
+  _c('pt', 'recebi 300 reais', [_fin(300, tx: 'income')], profile: 'BRL'),
   _c('en', 'got paid 2000', [_fin(2000, tx: 'income')], profile: 'USD'),
   // A bare amount without a currency is not read as money by the rule path.
   _c('en', 'spent 40 on lunch', [_fin(40)], profile: 'USD'),
@@ -216,6 +219,11 @@ typedef _Wrong = (_Case, SourceField, String);
 /// One wrong field each; the expected gap.
 final _wrong = <_Wrong>[
   // amount: invented, a sum, an average, a guess.
+  (
+    _c('pt', 'gastei 30 reais no almoço', [_fin(35)], profile: 'BRL'),
+    SourceField.amount,
+    'amount',
+  ),
   (
     _c('tr', 'markette 250 TL harcadım', [_fin(25)]),
     SourceField.amount,

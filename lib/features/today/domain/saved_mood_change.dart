@@ -7,6 +7,9 @@
 /// the search does; a mood it had replaced stands again. The sentence it was
 /// told with goes along. The undo gives back the whole cell. A mood told
 /// since the list was read is another one and is never touched.
+///
+/// A mood that came from a file is deleted the same way and never corrected;
+/// while its delete stands, the import leaves that day out ([fileMoodGone]).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -60,14 +63,14 @@ class SavedMoodChange {
 
   static bool _said(Cell c) => c.data['source'] == kStoryEntrySource;
 
-  /// True for a mood the person gave here. One that came from a file belongs
-  /// to its import, as an imported money row does.
+  /// True for a mood that opens here: to be corrected and deleted, or only
+  /// deleted when it came [fromFile].
   bool covers(Cell c) =>
-      c.kind == 'mood' &&
-      valueOf(c) != null &&
-      c.data[kCellHoldsImported] != true &&
-      c.data[kMoodSourceRef] == null &&
-      !(_said(c) && _storyOffered());
+      c.kind == 'mood' && valueOf(c) != null && !(_said(c) && _storyOffered());
+
+  /// True for a mood read from a file: its value is what the file says.
+  static bool fromFile(Cell c) =>
+      c.data[kCellHoldsImported] == true || c.data[kMoodSourceRef] != null;
 
   /// The mood of [day] (`yyyy-MM-dd`) when it can be changed here, or null.
   Future<ShownMood?> on(String day) async {
@@ -101,7 +104,7 @@ class SavedMoodChange {
       : _hold(mood, (session) async {
           final w = await session.upsertCellKeyed(
             mood.cell.id,
-            (now) => now == null || !_same(now, mood.cell)
+            (now) => now == null || fromFile(now) || !_same(now, mood.cell)
                 ? null
                 : now.copyWith(data: {...now.data, 'value': value.toInt()}),
             idempotencyKey: 'list-mood-${_uuid.v4()}',
@@ -130,7 +133,9 @@ class SavedMoodChange {
       final w = await session.removeCellKeyed(
         now.id,
         (c) => (allowed: _same(c, mood.cell), before: replacedMood(c)),
-        idempotencyKey: 'list-mood-${_uuid.v4()}',
+        idempotencyKey: fromFile(now)
+            ? '${fileMoodGone(mood.cell.id)}${_uuid.v4()}'
+            : 'list-mood-${_uuid.v4()}',
       );
       if (w != null && w.ok) jid = w.journalId;
     } finally {

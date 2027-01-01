@@ -75,7 +75,8 @@ const _commaLanguages = {'en', 'ja', 'ko', 'zh', 'hi'};
 }) {
   final code = currencies.length == 1 ? currencies.single : null;
   if (currencies.length > 1 ||
-      (code != null && !const {'TRY', 'EUR', 'USD', 'GBP'}.contains(code))) {
+      (code != null &&
+          !const {'TRY', 'EUR', 'USD', 'GBP', 'BRL'}.contains(code))) {
     return (text: raw, unclear: false);
   }
   var unclear = false;
@@ -97,6 +98,9 @@ const _commaLanguages = {'en', 'ja', 'ko', 'zh', 'hi'};
         ? code == 'TRY' || (dot && !(code == 'USD' && languageCode == 'es'))
         : comma || ((code == 'USD' || code == 'GBP') && languageCode == null);
     if (thousands) return plain;
+    // "R$ 1.250" without a language is no sum at all, as in the other units
+    // with a sign of their own.
+    if (code == 'BRL' && languageCode == null) return number;
     unclear = true;
     return number;
   });

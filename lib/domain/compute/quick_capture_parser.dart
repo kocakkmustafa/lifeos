@@ -16,9 +16,11 @@
 library;
 
 import 'package:lifeos/domain/compute/quick_capture_claim.dart';
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
 import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
+import 'package:lifeos/domain/compute/quick_capture_told.dart';
 
 part 'quick_capture_day_words.dart';
 part 'quick_capture_past_weekday.dart';
@@ -1066,7 +1068,9 @@ CapturedEntry _parseSegment(
   String? languageCode,
   DateTime? now,
 ]) {
-  final spelled = readSpelledNumbers(_plainMood(captureDashAsSpace(source)));
+  final spelled = readSpelledNumbers(
+    _plainMood(captureDashAsSpace(captureClearNap(source) ?? source)),
+  );
   final plain = spelled.text;
   final scan = _DayScan(
     plain,
@@ -1098,14 +1102,17 @@ CapturedEntry _parseSegment(
   if (money && _poundOnly(text) && _weightWords.hasMatch(text)) {
     return CapturedEntry(type: CaptureType.unknown, raw: source);
   }
-  return CapturedEntry(
-    type: e.type,
-    raw: source,
-    amount: lost ? null : e.amount,
-    unit: e.unit,
-    // L2-059: ağırlık sözü yoksa "45 pounds" sterlindir (yukarıda ağırlık
-    // sözü olan metin para sayılmadı).
-    confident: e.confident,
+  return _brazilJudged(
+    CapturedEntry(
+      type: e.type,
+      raw: source,
+      amount: lost ? null : e.amount,
+      unit: e.unit,
+      // L2-059: ağırlık sözü yoksa "45 pounds" sterlindir (yukarıda ağırlık
+      // sözü olan metin para sayılmadı).
+      confident: e.confident,
+    ),
+    text,
   );
 }
 
@@ -1123,8 +1130,12 @@ CapturedEntry _judged(
   String? languageCode,
 }) {
   if (e.type == CaptureType.unknown) return e;
-  final claim = captureClaimOf(source, languageCode: languageCode);
   final money = e.type == CaptureType.expense || e.type == CaptureType.income;
+  // Only a whole text that tells it, see [captureTold].
+  final told = money ? captureTold : null;
+  final claim = told == CaptureTold.cameIn
+      ? CaptureClaim.made
+      : captureClaimOf(source, languageCode: languageCode);
   // Ruh hâli sözcükle de söylenir ("fena değil"): olumsuzluk orada anlamdır.
   final asksDay = money && openDay && claim == CaptureClaim.planned;
   if (e.type != CaptureType.mood &&
@@ -1148,7 +1159,10 @@ CapturedEntry _judged(
     sure = false;
   }
   if (money && _oneDecimalPounds.hasMatch(text)) sure = false;
-  if (money && !quickCaptureIncomeWords.hasMatch(source)) {
+  if (told != null) {
+    if (told == CaptureTold.open) sure = false;
+    if (told == CaptureTold.cameIn) type = CaptureType.income;
+  } else if (money && !quickCaptureIncomeWords.hasMatch(source)) {
     final meaning = captureMoneyMeaning(
       plain,
       incomeWord: _incomeWords.hasMatch(plain),
@@ -1159,6 +1173,9 @@ CapturedEntry _judged(
     }
     if (meaning == MoneyMeaning.ask) sure = false;
     if (meaning == MoneyMeaning.income) type = CaptureType.income;
+  }
+  if (sure && type == CaptureType.expense && captureSomeoneElsePaid(plain)) {
+    sure = false;
   }
   if (type == CaptureType.caffeine && sure) sure = _caffeineSure(plain);
   if (type == CaptureType.sleep && sure) sure = _sleepSure(plain);
@@ -1182,9 +1199,11 @@ CapturedEntry _judged(
   // "60 rupees": hangi ülkenin rupisi, belli değil.
   if (money && _explicitCurrencyCodes(text).contains(_anyRupee)) sure = false;
   // İki sayı ("mood 5 ... 3", "2 kahve 3 çay"): hangisi, belli değil.
+  // Beside cups a clock time ("had two coffees at 3pm") is no second number.
   if ((type == CaptureType.mood || type == CaptureType.caffeine) &&
       _numbers.allMatches(text).length > 1) {
-    sure = false;
+    final cups = type == CaptureType.caffeine ? captureClearCups(plain) : null;
+    if (cups == null || cups != e.amount) sure = false;
   }
   if (type == CaptureType.workout && sure) {
     sure = _workoutSure(plain, languageCode);

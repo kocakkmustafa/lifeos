@@ -257,7 +257,7 @@ class ConsentCopy {
       ConsentPurpose.usageCount: ConsentPurposeCopy(
         title: 'İlk ayın sayımı',
         body:
-            'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın, her biri başladığın hafta ve bize ulaştığı günle. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız ilk girişinin gününe kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.',
+            'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: uygulamaya ilk kaydını eklemiş olman ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın; her biri, başladığın hafta ve bize ulaştığı günle birlikte. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız uygulamaya ilk kaydını eklediğin güne kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.',
         grant: 'Sayıma izin ver',
         withdraw: 'Sayımı durdur',
         reconsent: 'Sayımı yeniden onayla',

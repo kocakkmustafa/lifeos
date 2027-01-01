@@ -2,6 +2,7 @@
 // and a chosen photo survive a cut and are worked off once, in the account
 // they were given in; a draft a card of which began to write is never
 // worked off again by itself.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
@@ -85,12 +87,16 @@ class _Device {
   final history = <RawDraftState>[];
   String scope = 'guest';
   void Function()? duringWrite;
+
+  /// Holds the next write until it completes.
+  Completer<void>? hold;
   late final ChatRawDraftStore drafts = ChatRawDraftStore(
     read: (k) => values[k],
     write: (k, v) async {
       final w = duringWrite;
       duringWrite = null;
       w?.call();
+      await hold?.future;
       v == null ? values.remove(k) : values[k] = v;
       history.add(drafts.load());
     },
@@ -109,8 +115,14 @@ class _Paths extends Fake
     implements PathProviderPlatform {
   _Paths(this.dir);
   final Directory dir;
+
+  /// Holds every path question until it completes.
+  Completer<void>? hold;
   @override
-  Future<String?> getTemporaryPath() async => dir.path;
+  Future<String?> getTemporaryPath() async {
+    await hold?.future;
+    return dir.path;
+  }
 }
 
 class _Photos implements PhotoCaptureService {
@@ -471,10 +483,11 @@ void main() {
   group('photo', () {
     late Directory tmp;
     late PathProviderPlatform before;
+    late _Paths paths;
     setUp(() {
       tmp = Directory.systemTemp.createTempSync('l2056');
       before = PathProviderPlatform.instance;
-      PathProviderPlatform.instance = _Paths(tmp);
+      PathProviderPlatform.instance = paths = _Paths(tmp);
     });
     tearDown(() {
       PathProviderPlatform.instance = before;
@@ -531,6 +544,189 @@ void main() {
       }
       await t.pumpAndSettle();
     }
+
+    /// Real file work, then frames; [until] first waits for one step of it.
+    Future<void> settle(WidgetTester t, {bool Function()? until}) async {
+      for (var i = 0; until != null && !until() && i < 100; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await t.pump();
+      }
+      for (var i = 0; i < 4; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+    }
+
+    /// The account of now changes while the chat is open (null: guest).
+    Future<void> account(WidgetTester t, _Device d, String? id) async {
+      d.scope = id ?? 'guest';
+      ScopeService.setCurrentUserId(id);
+      await settle(t);
+    }
+
+    File held(String? name) => File('${tmp.path}/lifeos_sohbet_taslak/$name');
+    File picked() =>
+        File('${tmp.path}/image_picker_s.jpg')..writeAsBytesSync([1, 2]);
+    final shown = find.textContaining('Fotoğrafı aldım');
+
+    testWidgets('a chosen photo stays with its account over a switch, is not '
+        'shown in the other one and comes back once', (t) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final d = _Device();
+      await account(t, d, 'acct-a');
+      await pickFromGallery(t, d, picked().path);
+      expect(shown, findsOneWidget);
+      final draft = d.state.drafts.single;
+      await account(t, d, 'acct-b');
+      expect(shown, findsNothing);
+      expect(d.state.drafts, isEmpty);
+      expect(held(draft.file).existsSync(), isTrue);
+      await account(t, d, 'acct-a');
+      expect(shown, findsOneWidget);
+      expect(d.state.drafts.map((x) => x.id), [draft.id]);
+      expect(held(draft.file).existsSync(), isTrue);
+      // Closing the chat still lets it go.
+      await t.pumpWidget(const SizedBox());
+      await settle(t);
+      expect(d.state.drafts, isEmpty);
+      expect(held(draft.file).existsSync(), isFalse);
+    });
+
+    testWidgets('a chosen photo stays over a sign-out, also when the chat is '
+        'closed meanwhile, and is shown once after signing in', (t) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final d = _Device();
+      await account(t, d, 'acct-a');
+      await pickFromGallery(t, d, picked().path);
+      final draft = d.state.drafts.single;
+      await account(t, d, null);
+      expect(shown, findsNothing);
+      await t.pumpWidget(const SizedBox());
+      await settle(t);
+      expect(held(draft.file).existsSync(), isTrue);
+      d.scope = 'acct-a';
+      ScopeService.setCurrentUserId('acct-a');
+      await _pump(t, d);
+      await settle(t);
+      expect(shown, findsOneWidget);
+      expect(d.state.drafts.map((x) => x.id), [draft.id]);
+    });
+
+    testWidgets('a photo still being kept at the switch stays a draft of its '
+        'account', (t) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final d = _Device();
+      await account(t, d, 'acct-a');
+      final f = picked();
+      d.hold = Completer<void>();
+      await pickFromGallery(t, d, f.path);
+      expect(shown, findsNothing, reason: 'the draft is being written');
+      await account(t, d, 'acct-b');
+      d.hold!.complete();
+      d.hold = null;
+      await settle(t, until: () => !f.existsSync());
+      expect(shown, findsNothing);
+      await account(t, d, 'acct-a');
+      expect(shown, findsOneWidget);
+      expect(held(d.state.drafts.single.file).existsSync(), isTrue);
+    });
+
+    testWidgets('a photo still being kept over a switch and back is shown '
+        'once, never told as gone', (t) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final d = _Device();
+      await account(t, d, 'acct-a');
+      final f = picked();
+      d.hold = Completer<void>();
+      await pickFromGallery(t, d, f.path);
+      await account(t, d, 'acct-b');
+      await account(t, d, 'acct-a');
+      d.hold!.complete();
+      d.hold = null;
+      await settle(t, until: () => !f.existsSync());
+      expect(shown, findsOneWidget);
+      expect(find.textContaining('saklanamadı'), findsNothing);
+      expect(held(d.state.drafts.single.file).existsSync(), isTrue);
+    });
+
+    testWidgets('a photo whose file is on its way at a switch and back is '
+        'shown once, never told as gone', (t) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final d = _Device();
+      await account(t, d, 'acct-a');
+      final f = picked();
+      paths.hold = Completer<void>();
+      await pickFromGallery(t, d, f.path);
+      expect(d.state.drafts, hasLength(1), reason: 'the draft comes first');
+      await account(t, d, 'acct-b');
+      await account(t, d, 'acct-a');
+      paths.hold!.complete();
+      paths.hold = null;
+      await settle(t, until: () => !f.existsSync());
+      expect(find.textContaining('saklanamadı'), findsNothing);
+      expect(shown, findsOneWidget);
+      expect(held(d.state.drafts.single.file).existsSync(), isTrue);
+    });
+
+    testWidgets('a photo being kept while its account is erased leaves no '
+        'file and no draft', (t) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      addTearDown(BackupLifecycle.debugResetForTesting);
+      final d = _Device();
+      final f = picked();
+      paths.hold = Completer<void>();
+      await pickFromGallery(t, d, f.path);
+      final name = d.state.drafts.single.file;
+      final erased = BackupLifecycle.wipe(() async => d.values.clear());
+      await settle(t);
+      await erased;
+      paths.hold!.complete();
+      paths.hold = null;
+      await settle(t, until: () => !f.existsSync());
+      expect(held(name).existsSync(), isFalse);
+      expect(d.values, isEmpty);
+      expect(shown, findsNothing);
+    });
+
+    testWidgets('closing the chat while a photo is being kept lets both the '
+        'file and the draft go', (t) async {
+      final d = _Device();
+      final f = picked();
+      paths.hold = Completer<void>();
+      await pickFromGallery(t, d, f.path);
+      final name = d.state.drafts.single.file;
+      await t.pumpWidget(const SizedBox());
+      paths.hold!.complete();
+      paths.hold = null;
+      await settle(t, until: () => !f.existsSync());
+      expect(held(name).existsSync(), isFalse);
+      expect(d.state.drafts, isEmpty);
+    });
+
+    testWidgets('an erase deletes the shown photo and its draft', (t) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      addTearDown(BackupLifecycle.debugResetForTesting);
+      final d = _Device();
+      await account(t, d, 'acct-a');
+      await pickFromGallery(t, d, picked().path);
+      final draft = d.state.drafts.single;
+      // Only the chat's own part of the file work: the erase itself removes
+      // the stored rows of the account.
+      final erased = BackupLifecycle.wipe(() async => d.values.clear());
+      await settle(t, until: () => !held(draft.file).existsSync());
+      await erased;
+      expect(held(draft.file).existsSync(), isFalse);
+      expect(shown, findsNothing);
+      await account(t, d, null);
+      await account(t, d, 'acct-a');
+      expect(shown, findsNothing);
+      expect(d.values, isEmpty);
+    });
 
     testWidgets('R1-2: a file of the person (macOS gives the original) is '
         'copied, never moved or deleted', (t) async {
