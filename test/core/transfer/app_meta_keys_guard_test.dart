@@ -193,6 +193,9 @@ void main() {
       'ritual_days',
       // L2-225: whose the ownerless places of the phone are.
       'own_marks',
+      // L2-103: the person's own food target and the sick day answer.
+      'nutrition_targets',
+      'sick_day_answer',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.
