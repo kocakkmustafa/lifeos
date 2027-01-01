@@ -613,11 +613,60 @@ abstract class _SetFamily<T extends Table, D extends Insertable<D>>
   }
 }
 
-/// All runs of one program of one owner (start, restart, days, pause).
+/// All runs of one program of one owner (start, restart, days, pause); for an
+/// owner handed over to the record store (L2-229) the records.
 class _ProgramRunsFamily
-    extends _SetFamily<$ProgramEnrollmentsTable, ProgramEnrollmentData> {
+    extends _SetFamily<$ProgramEnrollmentsTable, ProgramEnrollmentData>
+    implements OwnedTxFamily {
   _ProgramRunsFamily(AppDatabase db)
-    : super(db, db.programEnrollments, ProgramEnrollmentData.fromJson);
+    : _records = SingleStoreRows(db, db.programEnrollments),
+      super(db, db.programEnrollments, ProgramEnrollmentData.fromJson);
+
+  final SingleStoreRows<$ProgramEnrollmentsTable, ProgramEnrollmentData>
+  _records;
+
+  Future<List<ProgramEnrollmentData>> _recordsOf(
+    String ownerRef,
+    String recordId,
+  ) async {
+    final program = Kinds042.parsePair(recordId, 'program_runs:')?.$2;
+    return [
+      for (final r in await _records.active(ownerRef, deletedToo: true))
+        if (r.programId == program) r,
+    ]..sort((a, b) => a.id.compareTo(b.id));
+  }
+
+  @override
+  Future<Map<String, Object?>?> readOf(String ownerRef, String recordId) async {
+    if (!await _records.holds(ownerRef)) return read(recordId);
+    final rows = await _recordsOf(ownerRef, recordId);
+    return rows.isEmpty
+        ? null
+        : {
+            'rows': [for (final r in rows) _json(r)],
+          };
+  }
+
+  @override
+  Future<void> restoreOf(
+    String ownerRef,
+    String recordId,
+    Map<String, Object?>? state,
+  ) async {
+    if (!await _records.holds(ownerRef)) return restore(recordId, state);
+    if (where(recordId) == null) {
+      throw ArgumentError.value(recordId, 'recordId');
+    }
+    final rows = [for (final r in _list(state?['rows'])) _fromJson(r)];
+    for (final r in await _recordsOf(ownerRef, recordId)) {
+      if (!rows.any((x) => x.id == r.id)) {
+        await _records.put(ownerRef, r.id, null);
+      }
+    }
+    for (final r in rows) {
+      await _records.put(ownerRef, r.id, r);
+    }
+  }
 
   @override
   String get kind => Kinds042.programRuns;

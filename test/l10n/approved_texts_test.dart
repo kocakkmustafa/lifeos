@@ -1,5 +1,4 @@
 // The wording approved for these entries, and no other, is what the app shows.
-// An entry marked `held` is not taken over yet and keeps its earlier wording.
 import 'dart:convert';
 import 'dart:io';
 
@@ -106,24 +105,12 @@ void main() {
     expect(entries, hasLength(94));
   });
 
-  test('only entry 31 is held', () {
-    expect(
-      [
-        for (final e in entries)
-          if (e['held'] == true) e['n'],
-      ],
-      [31],
-    );
-  });
-
   for (final entry in entries) {
-    final held = entry['held'] == true;
-    final wording = held ? 'earlier' : 'approved';
-    test('entry ${entry['n']} shows the $wording wording', () {
+    test('entry ${entry['n']} shows the approved wording', () {
       final targets = (entry['shownBy'] as List).cast<Map<String, dynamic>>();
       expect(targets, isNotEmpty);
       for (final target in targets) {
-        expect(_shown(target), entry[held ? 'old' : 'text'], reason: '$target');
+        expect(_shown(target), entry['text'], reason: '$target');
       }
     });
   }

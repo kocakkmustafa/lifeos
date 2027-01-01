@@ -24,10 +24,13 @@ import 'dart:math' as math;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/earlier_guest.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart'
     show legacyDriftEntry;
+import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 import 'package:lifeos/domain/registry/record_forms.dart';
@@ -36,24 +39,37 @@ import 'package:lifeos/domain/registry/registry_envelope.dart';
 /// Which owners were handed over, per family. Rows of `legacy_copy_runs`
 /// (run id and store below): only added, the newest one is the state.
 abstract final class SingleStoreMarks {
-  static const runId = 'handover';
+  static const runId = EarlierGuest.runId;
 
   /// `store` of the marks of [family]; null = the check of the whole old
   /// store (L2-047), by which no screen reads.
   static String storeOf(SingleStoreFamily? family) =>
-      family == null ? runId : '$runId/${family.name}';
+      EarlierGuest.storeOf(family);
 
   /// Begins the reason of a guest's mark made while the phone had no account:
   /// what this guest writes is what rows without a named owner were before,
   /// the first account's (`LegacyHandover.takeGuestRecords`).
-  static const beforeFirstAccount = 'no account yet; ';
+  static const beforeFirstAccount = EarlierGuest.mark;
 
-  /// True when the newest mark hands [owner]'s rows of [family] over.
+  /// True when the newest mark hands [owner]'s rows of [family] over. The
+  /// mark of a guest from before the first account is no later guest's: as
+  /// soon as the phone has an account the guest's rows are those of the old
+  /// table again, whether or not the records have moved ([EarlierGuest]).
   static Future<bool> isOn(
     GeneratedDatabase db,
     String owner,
     SingleStoreFamily family,
-  ) async => await reasonOf(db, owner, family) != null;
+  ) async {
+    final reason = await reasonOf(db, owner, family);
+    if (reason == null) return false;
+    if (owner != FinanceOwnerRefs.guest ||
+        !reason.startsWith(beforeFirstAccount)) {
+      return true;
+    }
+    // Not readable: neither store is a safe answer, for a read or a write.
+    return !(EarlierGuest.phoneHasAccount ??
+        (throw const SingleStoreRefused('whose the phone is cannot be read')));
+  }
 
   /// The reason of the newest mark of [owner] when it hands [family] over,
   /// else null.
@@ -135,7 +151,9 @@ class SingleStoreRows<T extends Table, D> {
     final rows =
         await (_db.select(_db.records)..where(
               (r) =>
-                  r.ownerRef.equals(owner).not() &
+                  CustomExpression<bool>(
+                    'NOT ${OwnedRows.recordsShownTo(owner)}',
+                  ) &
                   r.form.equals(form.form) &
                   r.sourceRef.isIn(sourceRefsOf(_name, rowId)),
             ))
@@ -166,12 +184,14 @@ class SingleStoreRows<T extends Table, D> {
 
   /// The rows of [owner] that are not deleted, by the text of the column
   /// [by], else in the order they were made; equal ones in stored order.
+  /// With [thenByMade] equal ones in the order they were made, the same way.
   /// Of a child table with [of] only those of that parent row; with [day]
   /// only those of that day; deleted ones too with [deletedToo].
   Future<List<D>> active(
     String owner, {
     String? by,
     bool descending = false,
+    bool thenByMade = false,
     String? of,
     String? day,
     bool deletedToo = false,
@@ -182,6 +202,11 @@ class SingleStoreRows<T extends Table, D> {
           expression: by == null ? r.recordedAt : _field(r, by),
           mode: descending ? OrderingMode.desc : OrderingMode.asc,
         ),
+        if (thenByMade)
+          (r) => OrderingTerm(
+            expression: r.recordedAt,
+            mode: descending ? OrderingMode.desc : OrderingMode.asc,
+          ),
         (r) => OrderingTerm(expression: r.rowId),
       ]);
     if (!deletedToo) query.where((r) => r.deleted.not());
@@ -214,6 +239,126 @@ class SingleStoreRows<T extends Table, D> {
     )..orderBy([(r) => OrderingTerm(expression: r.rowId)])).get())
       if (!_empty(r)) _rowOf(r),
   ];
+
+  /// Why no record of [owner] can hold [row]; null = one can.
+  String? refusalOf(String owner, Insertable<D> row) => legacyRecordOf(
+    _entry,
+    owner,
+    _whole(row),
+    nowMs: _nowMs(),
+    idOf: _uuid.v4,
+  ).held;
+
+  /// Keeps [row], which no record can hold ([refusalOf]), in the old store
+  /// of [owner], unchanged: in its table beside its parent's old row, or in
+  /// the protected area when the parent was never there. No screen reads it
+  /// there; [leftBehind] does.
+  Future<void> keepAside(String owner, Insertable<D> row) async {
+    final values = _whole(row);
+    if (!await _parentIsOf(owner, values)) {
+      throw const SingleStoreRefused('its parent is no record of the owner');
+    }
+    final child = OwnedRows.children[_name];
+    if (child != null) {
+      final parent = await _db
+          .customSelect(
+            'SELECT 1 FROM "${child.parent}" WHERE "id" = ? AND '
+            '${OwnedRows.condition(child.parent, OwnedRows.scopeOf(owner))}',
+            variables: [Variable.withString(values[child.key]! as String)],
+          )
+          .get();
+      if (parent.isEmpty) {
+        await _db
+            .into(_db.legacyHolds)
+            .insert(
+              LegacyHoldsCompanion.insert(
+                id: _uuid.v4(),
+                ownerRef: Value(owner),
+                sourceRef:
+                    '${EarlierGuest.keptPrefix(_name)}'
+                    '${legacyEncode([values['id']])}',
+                legacyStore: 'import',
+                legacyName: _name,
+                reason: 'no record can hold it',
+                payload: legacyEncode(values),
+                heldAt: _nowMs(),
+              ),
+            );
+        return;
+      }
+    }
+    await _db.into(_table).insert(row);
+  }
+
+  /// The rows of [owner] no record holds ([keepAside]), as the table holds
+  /// them. One whose parent is deleted counts as deleted with it.
+  /// A row without a named owner is only meant where the screens show it.
+  Future<List<Map<String, Object?>>> leftBehind(String owner) async {
+    final scope = OwnedRows.scopeOf(owner);
+    final named = family?.showsUnnamed ?? false
+        ? ''
+        : ' AND "${OwnedRows.column}" <> \'\'';
+    final recorded = {
+      for (final r
+          in await _db
+              .customSelect(
+                'SELECT source_ref FROM records WHERE owner_ref = ? '
+                'AND form = ?',
+                variables: [
+                  Variable.withString(owner),
+                  Variable.withString(form.form),
+                ],
+              )
+              .get())
+        rowIdOfSource(_name, r.read<String>('source_ref')),
+    };
+    final prefix = EarlierGuest.keptPrefix(_name);
+    final left = [
+      for (final r
+          in await _db
+              .customSelect(
+                'SELECT * FROM "$_name" WHERE '
+                '${OwnedRows.condition(_name, scope)}$named ORDER BY rowid',
+              )
+              .get())
+        if (!recorded.contains(r.data['id'])) {...r.data},
+      for (final r
+          in await _db
+              .customSelect(
+                'SELECT payload FROM legacy_holds WHERE owner_ref = ? '
+                'AND substr(source_ref, 1, ?) = ? ORDER BY rowid',
+                variables: [
+                  Variable.withString(owner),
+                  Variable.withInt(prefix.length),
+                  Variable.withString(prefix),
+                ],
+              )
+              .get())
+        Map<String, Object?>.from(
+          legacyDecode(r.read<String>('payload'))! as Map,
+        ),
+    ];
+    final child = OwnedRows.children[_name];
+    if (child == null || left.isEmpty) return left;
+    for (final row in left) {
+      if (row['deleted_at'] != null) continue;
+      final gone =
+          await (_db.select(_db.records)..where(
+                (r) =>
+                    r.ownerRef.equals(owner) &
+                    r.deleted &
+                    r.form.equals(recordFormOfTable(child.parent)!.form) &
+                    r.sourceRef.isIn(
+                      sourceRefsOf(child.parent, '${row[child.key]}'),
+                    ),
+              ))
+              .getSingleOrNull();
+      if (gone != null) {
+        row['deleted_at'] = (gone.deletedAt ?? gone.recordedAt) ~/ 1000;
+      }
+    }
+    return left;
+  }
 
   /// The row [rowId] of [owner], deleted or not.
   Future<D?> byId(String owner, String rowId) async {
