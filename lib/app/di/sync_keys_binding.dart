@@ -3,8 +3,9 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
@@ -22,6 +23,26 @@ import 'package:lifeos/features/settings/sync_keys/sync_keys_actions.dart';
 /// default), because setting up the keys there is what turns it on (L2-228).
 bool get syncKeysOffered =>
     EncryptedSyncFlags.isEnabled || SyncService.cloudSyncAvailable;
+
+/// What the row of the keys screen in Settings stands for.
+enum SyncKeysRow {
+  /// No row: a build without the sync, or nobody signed in who could use it.
+  none,
+
+  /// The encrypted sync is not on yet; setting up the keys there starts it.
+  start,
+
+  /// The keys of the encrypted sync, also while the person's sync rests.
+  keys,
+}
+
+/// L2-228: the row for [user], the person signed in now.
+SyncKeysRow syncKeysRowFor(AuthUser? user) {
+  if (!SyncService.cloudSyncAvailable || user == null || user.isAnonymous) {
+    return SyncKeysRow.none;
+  }
+  return EncryptedSyncFlags.isEnabled ? SyncKeysRow.keys : SyncKeysRow.start;
+}
 
 /// L2-125: the steps of the encrypted sync screens for the signed-in account;
 /// null without a sign-in, without the cloud, or while [syncKeysOffered] says
@@ -101,12 +122,16 @@ Future<SyncKeysActions?> syncKeysActionsFor(
     ),
     wrappers: wrappers,
     signIn: SyncKeysActions.signInOf(user.appMetadata),
+    mayTurnOn: () => !user.isAnonymous && _mayTurnOn,
     turnOn: () async {
       if (user.isAnonymous) return;
       if (await _turnOn(runWrite)) onTurnedOn?.call();
     },
   );
 }
+
+bool get _mayTurnOn =>
+    SyncService.cloudSyncAvailable && !EncryptedSyncFlags.isEnabled;
 
 /// L2-228: the one place that turns the encrypted sync on. Only in a build
 /// with the sync, and only when it is not on yet; a person who switched the
@@ -115,9 +140,7 @@ Future<SyncKeysActions?> syncKeysActionsFor(
 Future<bool> _turnOn(
   Future<void> Function(Future<void> Function() write) runWrite,
 ) async {
-  if (!SyncService.cloudSyncAvailable || EncryptedSyncFlags.isEnabled) {
-    return false;
-  }
+  if (!_mayTurnOn) return false;
   await runWrite(() async {
     await EncryptedSyncFlags.setEnabled(true, preference: true);
     await SyncService.setEnabled(true);
