@@ -12,7 +12,7 @@
 //   first, again       the account that was signed in, its first two starts
 //   b, guest           the other two
 // and then with the single store switched on over the same install:
-//   store-a, enter-b, store-b, enter-guest, store-guest
+//   enter-a, store-a, enter-b, store-b, enter-guest, store-guest
 //                      the app hands over whoever is signed in at its start
 import 'dart:convert';
 import 'dart:io';
@@ -68,7 +68,7 @@ void main() => updateTrial((trial, phase) async {
       await trial.become(phase);
       await check.nothingLost();
       await check.sees(phase, phase);
-    case 'enter-b' || 'enter-guest':
+    case 'enter-a' || 'enter-b' || 'enter-guest':
       await trial.become(phase.split('-').last);
     case 'store-a' || 'store-b' || 'store-guest':
       await check.singleStore(phase.split('-').last, phase);

@@ -32,7 +32,7 @@ PHASES = {
     "old.apk": ("guest", "a", "b", "last"),
     "new.apk": ("first", "again", "b", "guest"),
     "single-store.apk": (
-        "store-a", "enter-b", "store-b", "enter-guest", "store-guest",
+        "enter-a", "store-a", "enter-b", "store-b", "enter-guest", "store-guest",
     ),
 }
 
