@@ -471,6 +471,36 @@ void main() {
     expect(r.sources.single.differences.values.single, contains('share a ref'));
   });
 
+  test('a run that was cut after an equal one is continued at the next start, '
+      'not a day later', () async {
+    expect((await LegacyCopier(db).run(sources())).equal, isTrue);
+    // The handover's own run begins and the app is closed.
+    await expectLater(
+      LegacyCopier(
+        db,
+        cutAt: (_, _, _) => throw StateError('cut'),
+      ).run(sources()),
+      throwsStateError,
+    );
+    final r = await startLegacyCopyRuntime(
+      db,
+      enabled: true,
+      sources: sources(),
+    );
+    expect(r?.equal, isTrue);
+    final open = await db
+        .customSelect(
+          'SELECT 1 FROM legacy_copy_runs WHERE finished_at IS NULL',
+        )
+        .get();
+    expect(open, isEmpty);
+    // Complete and equal: the start after that one does not copy again.
+    expect(
+      await startLegacyCopyRuntime(db, enabled: true, sources: sources()),
+      isNull,
+    );
+  });
+
   test('an equal run of the last day is not repeated at the start; only the '
       'last runs are kept', () async {
     var now = 1000;
