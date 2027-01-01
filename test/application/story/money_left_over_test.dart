@@ -205,6 +205,67 @@ void main() {
     }
   });
 
+  group('nothing unread stands between a number and its currency', () {
+    for (final (lang, text) in const [
+      // Two sides of a dash are never one number.
+      ('es', 'pagué 25 mil - 500 euros'),
+      ('tr', '2 bin - 500 lira ödedim'),
+      ('de', '2 Tausend - 500 Euro bezahlt'),
+      ('en', 'paid 2 thousand - 500 dollars'),
+      // Nor is a word passed by what stands around it.
+      ('en', 'paid 25-thousand dollars'),
+      ('en', 'paid 25 (thousand) dollars'),
+      ('en', 'paid 25 "thousand" dollars'),
+      ('en', 'paid 25 thousands in euros'),
+      ('en', 'paid 25 (blork) dollars'),
+      ('fr', "j'ai payé 25 (milles) euros"),
+      ('pl', 'zapłaciłem 2 "tyś" zł'),
+      // A fraction is a part of it, a cent behind a front sign too.
+      ('en', 'paid 2 1/2 million dollars'),
+      ('tr', '2,5yüz bin lira ödedim'),
+      ('es', 'pagué €2 miles y luego 50'),
+      ('fr', "j'ai payé €2,5 cents"),
+      ('fr', "EUR 2 cents j'ai payé"),
+      ('en', 'paid €25 cents'),
+      ('tr', '2yüz lira ödedim'),
+    ]) {
+      test('[$lang] $text: asked', () {
+        for (final read in [quickMoney, cardMoney]) {
+          for (final r in read(text, lang: lang)) {
+            expect(r.amount, isNull);
+          }
+        }
+      });
+    }
+    for (final (lang, text, amount) in const [
+      ('tr', '20 lira verdim sen de ver', 20.0),
+      ('tr', '50 lira harcadım bugün sen ne yaptın', 50.0),
+      ('tr', '2 yüz havlusu 100 lira', 100.0),
+      ('tr', '150 lira yüz kremi aldım', 150.0),
+      ('it', 'pagato €20 al mio amico', 20.0),
+      ('fr', 'payé €20 parking du lac', 20.0),
+      ('en', r'paid $50USD', 50.0),
+      ('en', r'paid $40 for a 2 thousand piece puzzle', 40.0),
+      ('de', 'Pizza (2 Stück) 20 Euro bezahlt', 20.0),
+      ('id', 'bayar Rp20000rupiah', 20000.0),
+    ]) {
+      test('[$lang] $text', () {
+        for (final read in [quickMoney, cardMoney]) {
+          expect(read(text, lang: lang).map((r) => r.amount), [amount]);
+        }
+      });
+    }
+  });
+
+  for (final (lang, text) in const [
+    ('tr', '₺25 bin geldi, 20 lira ödedim'),
+    ('de', 'ich habe €25 Tsd. bekommen und 20 Euro ausgegeben'),
+  ]) {
+    test('[$lang] what came before leaves the price alone: $text', () {
+      expect(cardMoney(text, lang: lang).map((r) => r.amount), contains(20));
+    });
+  }
+
   test('twice the sums are twice the work, not four times', () {
     for (final part in const [
       'Kaffee 3 Euro, Brot 2 Euro, ',

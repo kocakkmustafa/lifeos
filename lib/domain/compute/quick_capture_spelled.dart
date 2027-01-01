@@ -547,7 +547,10 @@ const _paidOrEnd =
 // "1.250 lira 50 kuruş": ayraçlı sayı bütün okunur.
 const _whole = r'(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+)';
 final _moneyTail = _re('$_whole\\s*($_major)$_joiner(\\d{1,2})\\s*$_cents');
-final _signTail = _re('([\$€₺£])\\s*$_whole$_joiner(\\d{1,2})\\s*$_cents');
+final _signTail = _re(
+  // "€25 cents" and "€2,5 cents" are no 2.05: something has to part the two numbers.
+  '([\$€₺£])\\s*$_whole$_joiner(?<!\\d|\\d[.,])(\\d{1,2})\\s*$_cents',
+);
 final _looseTail = _re('$_whole\\s*($_major)\\s+(\\d{2})$_paidOrEnd');
 final _looseBeside = _re('\\d\\s*$_major\\s+\\d{2}\\s+(?:on|for|at)\\s');
 // "3€50": the sign stands where the point would.
