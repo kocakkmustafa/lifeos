@@ -9,7 +9,6 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/age_lock.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
-import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/sync/bare_deletion.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
@@ -37,6 +36,7 @@ import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
+import 'package:lifeos/core/sync/sync_run_lifetime.dart';
 import 'package:lifeos/core/sync/sync_run_root_steps.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
@@ -1413,52 +1413,7 @@ class SyncService {
 
 /// Immutable initiating account/session plus the existing scope/wipe clock.
 /// Network requests do not own a drain lease; only awaited local IO does.
-final class _SyncLifetime {
-  _SyncLifetime(this.client)
-    : session = client.auth.currentSession,
-      userId = client.auth.currentUser?.id ?? '',
-      revision = BackupLifecycle.revision,
-      restores = BackupLifecycle.restoreRevision;
-
-  final SupabaseClient client;
-  final Session? session;
-  final String userId;
-  final int revision;
-  final int restores;
-
-  bool get isCurrent =>
-      _sameAccount && !_restored && !BackupLifecycle.isRestoring;
-
-  /// A backup file replaced the rows since this run began.
-  bool get _restored => BackupLifecycle.restoreRevision != restores;
-
-  /// A run that a restore ended leaves no "syncing" behind; the next one reads
-  /// the rows of the file.
-  Future<void> leave() async {
-    if (!_restored || !_sameAccount) return;
-    await HiveService.updateScopedMeta({'syncStatus': 'idle'});
-  }
-
-  bool get _sameAccount =>
-      session != null &&
-      userId.isNotEmpty &&
-      ScopeService.currentUserId() == userId &&
-      identical(client.auth.currentSession, session) &&
-      BackupLifecycle.revision == revision &&
-      !BackupLifecycle.isWiping;
-
-  void checkCurrent() {
-    if (!isCurrent) throw const BackupOperationCancelled();
-  }
-
-  Future<T> local<T>(Future<T> Function() action) =>
-      BackupLifecycle.run((lease) async {
-        checkCurrent();
-        final result = await action();
-        checkCurrent();
-        return result;
-      });
-}
+typedef _SyncLifetime = SyncRunLifetime;
 
 class _SyncResult {
   final int maxSeen;
