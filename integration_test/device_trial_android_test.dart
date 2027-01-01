@@ -11,6 +11,7 @@
 // on the emulator.
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -273,9 +274,13 @@ class _Trial {
     // it while it settles, so it is brought into view again on every look,
     // as a person's eyes would follow it. 150 looks of 400 ms: 60 seconds.
     for (var i = 0; i < 150; i++) {
-      if (_there(finder)) await tester.ensureVisible(finder.first);
+      if (_there(finder)) {
+        await tester.ensureVisible(finder.first);
+      } else {
+        _scrollOn();
+      }
       await pumpFor(tester, const Duration(milliseconds: 400));
-      if (_there(finder.first.hitTestable())) {
+      if (_there(finder) && _there(finder.first.hitTestable())) {
         await tester.tap(finder.first);
         await pumpFor(tester);
         return;
@@ -288,6 +293,25 @@ class _Trial {
       why = 'no detail: ${error.runtimeType}';
     }
     fail('not reached within 60 seconds: ${_name(finder)} can be tapped\n$why');
+  }
+
+  /// One step through the list on top, from its end back to its start: a
+  /// long list drops what was scrolled far out of view.
+  void _scrollOn() {
+    final list = find.byType(ListView);
+    if (!_there(list)) return;
+    final position = tester
+        .state<ScrollableState>(
+          find
+              .descendant(of: list.last, matching: find.byType(Scrollable))
+              .first,
+        )
+        .position;
+    position.jumpTo(
+      position.pixels >= position.maxScrollExtent
+          ? 0
+          : math.min(position.pixels + 200, position.maxScrollExtent),
+    );
   }
 
   /// What is on the screen where the tap would go, for the job's log. Asked
