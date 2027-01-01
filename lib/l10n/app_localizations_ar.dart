@@ -21271,6 +21271,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'المزامنة المشفّرة غير مفعّلة لهذا الحساب على هذا الهاتف.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'غير مفعّلة على هذا الهاتف. يمكنك بدؤها من هنا';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'المزامنة المشفّرة غير مفعّلة على هذا الهاتف. تبدأ هنا تلقائيًا بمجرد أن تنشئ رمز الاسترداد. ما تتم مزامنته يغادر هذا الهاتف مشفّرًا.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'المزامنة المشفّرة غير مفعّلة على هذا الهاتف. تبدأ هنا تلقائيًا بمجرد الموافقة على هذا الهاتف أو عندما يفتح رمز الاسترداد بياناتك.';
+
+  @override
   String get syncKeysSignInAgain =>
       'لأمانك، سجّل الدخول إلى حسابك مرة أخرى، ثم حاول مجددًا.';
 

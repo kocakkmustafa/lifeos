@@ -20753,6 +20753,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस फ़ोन पर इस खाते के लिए एन्क्रिप्टेड सिंक चालू नहीं है।';
 
   @override
+  String get syncKeysStartRowSub => 'इस फ़ोन पर बंद है। इसे यहीं से शुरू करें';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'इस फ़ोन पर एन्क्रिप्टेड सिंक बंद है। जैसे ही आप अपना रिकवरी कोड बना लेंगे, यह यहाँ अपने आप शुरू हो जाएगा। सिंक होने वाला डेटा इस फ़ोन से एन्क्रिप्ट होकर ही बाहर जाता है।';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'इस फ़ोन पर एन्क्रिप्टेड सिंक बंद है। जैसे ही इस फ़ोन को मंज़ूरी मिलेगी या आपका रिकवरी कोड आपका डेटा खोलेगा, यह यहाँ अपने आप शुरू हो जाएगा।';
+
+  @override
   String get syncKeysSignInAgain =>
       'आपकी सुरक्षा के लिए, अपने खाते में फिर से साइन इन करें, फिर एक बार और कोशिश करें।';
 
