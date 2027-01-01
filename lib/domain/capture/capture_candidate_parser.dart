@@ -1,5 +1,7 @@
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart';
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
+import 'package:lifeos/domain/compute/quick_capture_in_words.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 
@@ -35,6 +37,78 @@ List<CaptureCandidate> parseCaptureCandidates(
   bool? dayFirst = true,
   String? languageCode,
   bool askRepeats = true,
+}) {
+  List<CaptureCandidate> read(String text) => _parseCandidates(
+    text,
+    now: now,
+    source: source,
+    sourceRef: sourceRef,
+    dayFirst: dayFirst,
+    languageCode: languageCode,
+    askRepeats: askRepeats,
+  );
+  final out = read(input);
+  if (!captureReadsWhole) return out;
+  final digits = captureNamesSumInWords(input);
+  return digits == null ? out : _asInDigits(out, read(digits));
+}
+
+/// [words] is the reading of a text with a sum in words, [digits] of the same
+/// text in digits. A closed sentence ([captureSumInWords]) is read as in
+/// digits; elsewhere a record that the digits do not give as surely is asked.
+List<CaptureCandidate> _asInDigits(
+  List<CaptureCandidate> words,
+  List<CaptureCandidate> digits,
+) {
+  CaptureCandidate as(CaptureCandidate w, CaptureCandidate d, double sure) =>
+      CaptureCandidate(
+        kind: d.kind,
+        raw: w.raw,
+        amount: d.amount,
+        unit: d.unit,
+        date: d.date,
+        provenance: SourceProvenance(
+          source: w.provenance.source,
+          sourceRef: w.provenance.sourceRef,
+          createdAt: w.provenance.createdAt,
+          confidence: sure,
+        ),
+      );
+  if (captureSumInWords != null) {
+    if (words.length != 1 || digits.length != 1) return words;
+    final d = digits.single;
+    return [as(words.single, d, d.provenance.confidence)];
+  }
+  // 0 asked for good, 1 read once more by [captureAmountSure], 2 sure.
+  int sureness(CaptureCandidate c) =>
+      c.provenance.confidence >= CaptureCandidate.reviewThreshold
+      ? 2
+      : c.provenance.confidence > CaptureCandidate.contextDoubt &&
+            (c.kind == CandidateKind.expense || c.kind == CandidateKind.income)
+      ? 1
+      : 0;
+  final left = [...digits];
+  final out = <CaptureCandidate>[];
+  for (final w in words) {
+    if (!_isMoneyKind(w.kind) && w.kind != CandidateKind.appointment) {
+      out.add(w);
+      continue;
+    }
+    final at = left.indexWhere((d) => d.kind == w.kind && d.amount == w.amount);
+    final most = at < 0 ? 0 : sureness(left.removeAt(at));
+    out.add(sureness(w) <= most ? w : as(w, w, CaptureCandidate.contextDoubt));
+  }
+  return out;
+}
+
+List<CaptureCandidate> _parseCandidates(
+  String input, {
+  required DateTime now,
+  required CaptureSource source,
+  required String? sourceRef,
+  required bool? dayFirst,
+  required String? languageCode,
+  required bool askRepeats,
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final segments = _mergeDateOnlySegments(
@@ -108,7 +182,8 @@ List<CaptureCandidate> parseCaptureCandidates(
               )) ||
           (askRepeats &&
               entry.type == CaptureType.expense &&
-              captureRepeats(seg, bareRenewal: false)) ||
+              (captureRepeats(seg, bareRenewal: false) ||
+                  captureClearRenewal(input))) ||
           (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
           (entry.type == CaptureType.caffeine &&
               captureCupsApart(seg, [
@@ -478,7 +553,7 @@ _DateScan _scanDates(
 const _amountPat = r'\d+(?:[.,]\d+)*';
 const _moneyUnit =
     r'(?:tl|lira|try|usd|eur|gbp|dolar|dollars?|bucks|euros?|avro|pounds?|quid|'
-    r'sterlin|[$€₺£])';
+    r'sterlin|reais|[$€₺£])';
 final _bareMoney = RegExp(
   '^(?:(?:toplam|total|it was|(?:it )?(?:came to|cost)(?: me)?|(?:i )?paid|'
   '(?:i )?spent|(?:the )?total was|hesap|odedim|harcadim)\\s+)?'

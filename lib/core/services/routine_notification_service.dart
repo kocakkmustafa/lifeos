@@ -28,6 +28,10 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
+import 'package:lifeos/data/repositories/thing_rows.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart'
+    show OwnerAtWrite;
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/domain/compute/notice_budget.dart';
@@ -674,19 +678,13 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         if (earliest == null || d.isBefore(earliest!)) earliest = d;
       }
 
-      final reminders =
-          await (_db.selectOwn(_db.assetReminders)
-                ..where((t) => t.deletedAt.isNull())
-                ..where((t) => t.dueDate.isNotNull()))
-              .get();
-      for (final r in reminders) {
+      final rows = ThingRows(_db);
+      final who = OwnerAtWrite.now();
+      for (final r in await rows.reminders(who)) {
         consider(r.dueDate);
       }
 
-      final assets = await (_db.selectOwn(
-        _db.physicalAssets,
-      )..where((t) => t.deletedAt.isNull())).get();
-      for (final a in assets) {
+      for (final a in await rows.things(who)) {
         consider(a.warrantyUntil);
         consider(a.insuranceRenewal);
       }
@@ -817,12 +815,18 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         );
         return;
       }
-      final subs =
-          await (_db.select(_db.subscriptions)
-                ..where((t) => t.ownerRef.equals(owner.ref))
-                ..where((t) => t.deletedAt.isNull())
-                ..where((t) => t.nextChargeDate.isNotNull()))
-              .get();
+      // L2-229: an owner whose rows are records is read from there.
+      final records = SingleStoreRows(_db, _db.subscriptions);
+      final subs = await records.holds(owner.ref)
+          ? [
+              for (final s in await records.active(owner.ref))
+                if (s.nextChargeDate != null) s,
+            ]
+          : await (_db.select(_db.subscriptions)
+                  ..where((t) => t.ownerRef.equals(owner.ref))
+                  ..where((t) => t.deletedAt.isNull())
+                  ..where((t) => t.nextChargeDate.isNotNull()))
+                .get();
       // A newer call owns the new finance owner's reminder.
       if (!owner.isCurrent) return;
       final now = clock();

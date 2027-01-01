@@ -136,6 +136,120 @@ void main() {
     });
   });
 
+  group('a receipt total is compared with the payment lines', () {
+    ReceiptReading read(List<String> lines) =>
+        parseReceiptText(['SHOP', ...lines], today: today);
+    void asked(List<String> lines, double total) {
+      final r = read(lines);
+      expect(r.total, total, reason: 'the amount is never replaced');
+      expect(r.totalConfident, isFalse, reason: lines.join(' | '));
+    }
+
+    void certain(List<String> lines, double total) {
+      final r = read(lines);
+      expect(r.total, total);
+      expect(r.totalConfident, isTrue, reason: lines.join(' | '));
+    }
+
+    test('a currency sign read as a digit is asked', () {
+      asked(['TOPLAM 7188,41', 'KREDİ KARTI 188,41'], 7188.41);
+      asked(['TOTAL 8188.41', 'VISA 188.41'], 8188.41);
+      asked(['TOPLAM 7188,41', 'NAKİT 200,00', 'PARA ÜSTÜ 11,59'], 7188.41);
+      asked(['TOPLAM 7188,41', 'NAKİT 200,00'], 7188.41);
+    });
+
+    test('a lost first digit is asked', () {
+      asked(['TOTAL 896.92', 'CARD 2,896.92'], 896.92);
+      asked(['TOTAL USD 896.92', 'CARD USD 2, 896.92'], 896.92);
+      asked(['TOTAL 2, 896.92', 'CARD 2, 896.92'], 896.92);
+      asked(['TOTAL 896.92', 'CASH 3,000.00', 'CHANGE 103.08'], 896.92);
+      asked(['GRAND TOTAL 896.92', 'CARD 2,896.92'], 896.92);
+    });
+
+    test('an equal card line keeps the total certain', () {
+      certain(['TOPLAM 188,41', 'KREDİ KARTI 188,41'], 188.41);
+      certain(['TOTAL 1,185.20', 'CARD 1, 185.20'], 1185.20);
+      certain(['TOTAL 50.00', 'VISA 50.00', 'CARD 50.00'], 50);
+      // The payment line is unread, its amount stands alone below it.
+      certain(['TOPLAM 188,41', 'KREDİ KARTI', '*188,41 TL'], 188.41);
+      asked(['TOPLAM 7188,41', 'KREDİ KARTI', '*188,41 TL'], 7188.41);
+    });
+
+    test('cash minus change agrees', () {
+      certain(['TOPLAM 245,90', 'NAKİT 250,00', 'PARA ÜSTÜ 4,10'], 245.90);
+      certain(['TOTAL 12.00', 'CASH 12.00', 'CHANGE 0.00'], 12);
+      asked(['TOPLAM 245,90', 'NAKİT 250,00', 'PARA ÜSTÜ 54,10'], 245.90);
+      // The total was read from the cash line below its label.
+      asked(['TOPLAM', 'NAKİT 250,00', 'PARA ÜSTÜ 4,10'], 250);
+    });
+
+    test('cash without a readable change line is no contradiction', () {
+      certain(['TOPLAM 245,90', 'NAKİT 250,00'], 245.90);
+      certain(['TOPLAM 245,90', 'NAKİT 250,00', 'PARA ÜSTÜ'], 245.90);
+    });
+
+    test('cash rounded to five cents agrees', () {
+      certain(['TOTAL 10.02', 'CASH 20.00', 'CHANGE 10.00'], 10.02);
+      asked(['TOTAL 10.02', 'CARD 10.00'], 10.02);
+    });
+
+    test('split payment agrees', () {
+      certain(['TOPLAM 245,90', 'KREDİ KARTI 200,00', 'NAKİT 45,90'], 245.90);
+      certain(['TOTAL 90.00', 'VISA 40.00', 'CARD 50.00'], 90);
+      certain(['TOTAL 90.00', 'CARD 40.00', 'CASH 60.00', 'CHANGE 10.00'], 90);
+      certain(['TOTAL 90.00', 'CARD 40.00', 'CASH 60.00'], 90);
+      asked(['TOTAL 790.00', 'CARD 40.00', 'CASH 50.00'], 790);
+      asked(['TOTAL 90.00', 'CARD 140.00', 'CASH 60.00'], 90);
+    });
+
+    test('cash back on a card agrees', () {
+      certain(['TOTAL 50.00', 'DEBIT CARD 70.00', 'CASH BACK 20.00'], 50);
+    });
+
+    test('another amount paid than the total is asked (tip, discount)', () {
+      asked(['TOTAL 50.00', 'TIP 10.00', 'VISA 60.00'], 50);
+      asked(['TOPLAM 100,00', 'İNDİRİM 10,00', 'KREDİ KARTI 90,00'], 100);
+    });
+
+    test('no payment amount: as before', () {
+      certain(['TOPLAM 188,41'], 188.41);
+      certain(['TOPLAM 188,41', 'KREDİ KARTI'], 188.41);
+      certain(['TOTAL 18.40', 'CARD ************1234'], 18.40);
+      certain(['TOTAL 18.40', 'CASHIER 12', 'CARD NO 1234 5678'], 18.40);
+    });
+
+    test('lines that only name a card or cash are no payment', () {
+      // Goods stand above the total.
+      certain(['TEBRİK KARTI 25,00', 'KALEM 10,00', 'TOPLAM 35,00'], 35);
+      certain(['CASHEW NUTS 5.99', 'SD CARD 9.01', 'TOTAL 15.00'], 15);
+      certain(['TOTAL 15.00', 'LOYALTY CARD BALANCE 3.20'], 15);
+      certain(['TOPLAM 15,00', 'KART PUAN 3,20'], 15);
+      certain(['TOPLAM 300,00', 'KREDİ KARTI 3 TAKSİT 100,00'], 300);
+      certain(['TOTAL 40.00', 'REFUND TO CARD 10.00'], 40);
+    });
+
+    test('a payment line between two totals counts', () {
+      asked(['TOTAL 188.41', 'CARD 188.41', 'TOTAL PAID 7188.41'], 7188.41);
+    });
+
+    test('the words of the other languages', () {
+      for (final (total, card, cash, change) in [
+        ('SUMME', 'EC-Karte', 'BAR', 'RÜCKGELD'),
+        ('TOTAL TTC', 'CARTE BANCAIRE', 'ESPÈCES', 'MONNAIE RENDUE'),
+        ('IMPORTE', 'TARJETA', 'EFECTIVO', 'CAMBIO'),
+        ('TOTALE', 'CARTA DI CREDITO', 'CONTANTI', 'RESTO'),
+        ('TOTAL', 'CARTÃO', 'DINHEIRO', 'TROCO'),
+        ('RAZEM', 'KARTA', 'GOTÓWKA', 'RESZTA'),
+      ]) {
+        certain(['$total 45,90', '$card 45,90'], 45.90);
+        asked(['$total 745,90', '$card 45,90'], 745.90);
+        certain(['$total 45,90', '$cash 50,00', '$change 4,10'], 45.90);
+        asked(['$total 745,90', '$cash 50,00', '$change 4,10'], 745.90);
+        asked(['$total 5,90', '$cash 50,00', '$change 4,10'], 5.90);
+      }
+    });
+  });
+
   group('receiptCaptureEntry', () {
     test('builds a confident expense carrying merchant and marker', () {
       final e = receiptCaptureEntry(

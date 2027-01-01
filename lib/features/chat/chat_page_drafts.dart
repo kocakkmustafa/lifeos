@@ -23,6 +23,10 @@ class _Drafts {
   /// Kept photos: path -> (draft id, scope).
   final photos = <String, (String, String)>{};
 
+  /// Photo drafts whose file is on its way into the held folder now (kept
+  /// over a switch: the file still arrives).
+  final keeping = <String>{};
+
   ChatRawDraftStore? store;
 
   /// The scope each owner's strip log is kept in (kept over a switch: a
@@ -489,7 +493,11 @@ extension _ChatDrafts on _ChatPageState {
   }
 
   Future<void> _resumePhoto(RawDraft d, String scope) async {
-    if (_drafts.photos.values.any((x) => x.$1 == d.id)) return;
+    // Being kept right now: [_pickPhoto] shows it when its file is there.
+    bool known() =>
+        _drafts.keeping.contains(d.id) ||
+        _drafts.photos.values.any((x) => x.$1 == d.id);
+    if (known()) return;
     final epoch = _epoch;
     String? path;
     try {
@@ -498,7 +506,7 @@ extension _ChatDrafts on _ChatPageState {
     } catch (_) {}
     // L2-057: the conversation ended meanwhile (a temporary chat began): the
     // draft stays kept and is shown when the normal chat is back.
-    if (!mounted || epoch != _epoch) return;
+    if (!mounted || epoch != _epoch || known()) return;
     if (path == null) {
       // The system let it go: said once, the draft goes.
       await _draftStore.remove(d.id, scope: scope);
@@ -514,8 +522,10 @@ extension _ChatDrafts on _ChatPageState {
   }
 
   /// Bu konuşmada gösterilen fotoğraf kopyaları; sohbet kapanınca silinir
-  /// (L2-056: kopya ve taslağı birlikte).
-  void _deletePhotos() {
+  /// (L2-056: kopya ve taslağı birlikte). [stored]: photos kept as a draft
+  /// stay stored, the page only lets go of them.
+  void _deletePhotos({bool stored = false}) {
+    if (stored) _photos.removeWhere(_drafts.photos.containsKey);
     for (final path in _photos) {
       final kept = _drafts.photos.remove(path);
       unawaited(() async {
@@ -545,16 +555,29 @@ extension _ChatDrafts on _ChatPageState {
         epoch != _epoch ||
         owner != currentCaptureOwnerRef() ||
         BackupLifecycle.isWiping) {
-      // L2-057: kept before a temporary chat began, it stays a draft of the
-      // normal chat and is shown again when that is back.
-      if (mounted &&
-          kept != path &&
-          owner == currentCaptureOwnerRef() &&
-          !BackupLifecycle.isWiping) {
-        _drafts.photos.remove(kept);
+      final mark = _drafts.photos.remove(kept);
+      final d = mark == null
+          ? null
+          : _draftStore
+                .load(scope: mark.$2)
+                .drafts
+                .where((x) => x.id == mark.$1)
+                .firstOrNull;
+      // The conversation ended while the photo was being kept (another
+      // account, a temporary chat): it stays a draft of the account it was
+      // given in and is shown when that chat is back. Erased or closed
+      // meanwhile, it goes.
+      if (d != null && epoch != _epoch && !BackupLifecycle.isWiping) {
+        if (mounted &&
+            owner == currentCaptureOwnerRef() &&
+            !_drafts.temporary) {
+          await _resumePhoto(d, mark!.$2);
+        }
         return;
       }
-      return AppTempFiles.deleteAfterUse(kept);
+      await AppTempFiles.deleteAfterUse(kept);
+      if (d != null) await _draftStore.remove(d.id, scope: mark!.$2);
+      return;
     }
     _photos.add(kept);
     _add(_Msg.image(kept));
@@ -571,6 +594,7 @@ extension _ChatDrafts on _ChatPageState {
     final dot = path.lastIndexOf('.');
     final ext = dot > path.lastIndexOf('/') ? path.substring(dot) : '';
     final name = '$id$ext';
+    _drafts.keeping.add(id);
     try {
       final ok = await store.add(
         RawDraft(
@@ -601,6 +625,8 @@ extension _ChatDrafts on _ChatPageState {
     } catch (_) {
       await store.remove(id, scope: scope);
       return path;
+    } finally {
+      _drafts.keeping.remove(id);
     }
   }
 }

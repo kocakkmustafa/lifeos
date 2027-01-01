@@ -6,10 +6,18 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/auth/auth_link.dart';
 
-/// Gelen bir bağlantı; [link] `null` ise adres bizim ama içerik bozuk.
+/// Gelen bir bağlantı; [link] `null` ise adres bizim ama içerik bozuk ya da
+/// bağlantı eski biçimli ([old]).
 final class AuthLinkArrival {
-  const AuthLinkArrival(this.link);
+  const AuthLinkArrival(this.link, {this.old = false, this.oldType});
   final AuthLink? link;
+
+  /// Eski biçimli bağlantı: açılmaz, süresi dolmuş sayılır.
+  final bool old;
+  final String? oldType;
+
+  /// `signup`, `recovery`; bağlantı söylemediyse `null`.
+  String? get type => link?.type ?? oldType;
 }
 
 /// Uygulamanın tek gelen kutusu (uygulama yönlendiricisi gibi süreç boyu yaşar).
@@ -39,7 +47,12 @@ class AuthLinkInbox extends ChangeNotifier {
     final link = parseAuthLink(uri);
     if (link != null && !_open.add(link.tokenHash)) return;
     _dropWaiting();
-    _waiting = AuthLinkArrival(link);
+    final old = link == null && isOldAuthLink(uri);
+    _waiting = AuthLinkArrival(
+      link,
+      old: old,
+      oldType: old ? oldAuthLinkType(uri) : null,
+    );
     // Yönlendirme, ağaç kurulurken koşabilir: dinleyici aynı adımda çağrılmaz.
     scheduleMicrotask(notifyListeners);
   }

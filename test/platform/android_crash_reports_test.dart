@@ -30,6 +30,25 @@ void main() {
     expect(handler, contains('CrashReports.turnOff()'));
   });
 
+  test('Android starts the SDK itself, with the filter in its options', () {
+    final configure = reports.substring(reports.indexOf('fun configure('));
+    expect(
+      reports,
+      contains('SentryAndroid.init(context) { options -> configure('),
+    );
+    expect(configure.indexOf('setFilter(options)'), isNonNegative);
+    expect(
+      configure.indexOf('setFilter(options)'),
+      lessThan(configure.indexOf('options.dsn = dsn')),
+    );
+    final start = activity.indexOf('CrashReports.start(');
+    expect(start, isNonNegative);
+    expect(activity.indexOf('CrashReports.turnOn()'), greaterThan(start));
+    for (final name in ['dsn', 'environment']) {
+      expect(activity, contains('call.argument<String>("$name")'));
+    }
+  });
+
   test('the filter is set before the handler', () {
     final filter = reports.indexOf('options.beforeSend =');
     final handler = reports.indexOf('.register(scopes, options)');

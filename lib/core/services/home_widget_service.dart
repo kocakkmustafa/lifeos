@@ -1,4 +1,5 @@
 import 'package:lifeos/core/localization/stored_locale.dart';
+import 'dart:async' show Completer;
 import 'dart:convert' show utf8;
 import 'dart:ui' show PlatformDispatcher;
 
@@ -46,12 +47,16 @@ class HomeWidgetService {
   /// yeniden kurulsa da uçuştaki güncelleme eski nesli taşır.
   static int _generation = 0;
 
-  /// L2-162: updates started so far. A start check that saw one start while
-  /// it read leaves the store to that update (it writes the signed-in
-  /// owner's tag, or a later account change clears).
-  static int _updatesStarted = 0;
+  /// L2-162: clearings of the store so far. A clearing is sent in one go
+  /// ([_removeAll]), so nothing can fall into it; an update that one fell
+  /// into writes its keys again.
+  static int _clearings = 0;
 
-  /// L2-162: updates still running (begun before the check, not yet done).
+  /// L2-162: owner tags sent so far. A start check that saw one go out while
+  /// it read leaves the store to that update.
+  static int _tagsWritten = 0;
+
+  /// L2-162: updates still running.
   static int _updatesRunning = 0;
   static final _log = Logger('HomeWidgetService');
 
@@ -79,14 +84,44 @@ class HomeWidgetService {
   /// ([clear]) nesli artırır, hesap değişimi sahibi değiştirir; ikisinde de
   /// gecikmiş güncelleme yazmadan çekilir (silinmiş/başka hesabın verisi
   /// ortak depoya sızmaz).
+  ///
+  /// L2-162: records that are being erased are not counted: an update waits
+  /// for the end of an erasure and reads again when one began meanwhile.
   Future<void> updateToday() async {
-    _updatesStarted++;
     _updatesRunning++;
     try {
       final generation = _generation;
       final owner = ScopeService.currentUserId();
-      bool stale() =>
+      bool dropped() =>
           generation != _generation || owner != ScopeService.currentUserId();
+      while (!dropped()) {
+        await _erasuresEnded();
+        final erasure = BackupLifecycle.erasureRevision;
+        bool erased() => erasure != BackupLifecycle.erasureRevision;
+        await _writeToday(owner, () => dropped() || erased());
+        if (!erased()) return;
+      }
+    } finally {
+      _updatesRunning--;
+    }
+  }
+
+  static Future<void> _erasuresEnded() async {
+    while (BackupLifecycle.isWiping) {
+      final ended = Completer<void>();
+      void changed() {
+        if (!BackupLifecycle.isWiping && !ended.isCompleted) ended.complete();
+      }
+
+      BackupLifecycle.erasureChanges.addListener(changed);
+      await ended.future;
+      BackupLifecycle.erasureChanges.removeListener(changed);
+    }
+  }
+
+  /// One reading and writing; stops before the next write once [stale].
+  Future<void> _writeToday(String? owner, bool Function() stale) async {
+    try {
       await HomeWidget.setAppGroupId(_appGroupId);
       final now = DateTime.now();
       final active = await _routines.listActive();
@@ -107,12 +142,20 @@ class HomeWidgetService {
             );
       final dateLabel = DateFormat.MMMd(localeCode).format(now);
 
-      if (stale()) return;
-      await HomeWidget.saveWidgetData<String>('summary', summary);
-      if (stale()) return;
-      await HomeWidget.saveWidgetData<String>('date', dateLabel);
-      if (stale()) return;
-      await HomeWidget.saveWidgetData<String>(ownerKey, widgetOwnerTag(owner));
+      int clearings;
+      do {
+        clearings = _clearings;
+        if (stale()) return;
+        await HomeWidget.saveWidgetData<String>('summary', summary);
+        if (stale()) return;
+        await HomeWidget.saveWidgetData<String>('date', dateLabel);
+        if (stale()) return;
+        _tagsWritten++;
+        await HomeWidget.saveWidgetData<String>(
+          ownerKey,
+          widgetOwnerTag(owner),
+        );
+      } while (clearings != _clearings);
       if (stale()) return;
       await HomeWidget.updateWidget(
         androidName: _androidWidgetName,
@@ -124,8 +167,6 @@ class HomeWidgetService {
       // eklemediyse veya platform kanalı yoksa (test ortamı) sessiz no-op.
       _log.fine('updateToday failed (ignoring): $e');
       if (kDebugMode) debugPrint('[HomeWidget] updateToday FAILED: $e');
-    } finally {
-      _updatesRunning--;
     }
   }
 
@@ -149,26 +190,29 @@ class HomeWidgetService {
   /// owner's summary (`after_database_opens.dart`); nothing here touches the
   /// database. [stillCurrent] false right before the clear (the account
   /// changed meanwhile, and that change clears by itself) leaves it alone.
+  /// An update that runs meanwhile is not dropped: it writes after the clear.
   /// Returns true when it cleared. Never throws.
   static Future<bool> settleOwner(
     String? userId, {
     bool Function()? stillCurrent,
   }) async {
     final want = widgetOwnerTag(userId);
-    final started = _updatesStarted;
+    final written = _tagsWritten;
     try {
       await HomeWidget.setAppGroupId(_appGroupId);
       final tag = await HomeWidget.getWidgetData<String>(ownerKey);
       if (tag == want) return false;
       final summary = await HomeWidget.getWidgetData<String>('summary');
-      if (tag == null && summary == null) return false;
+      // Without a tag nothing of it is shown, and an update that runs brings
+      // its own.
+      if (tag == null && (summary == null || _updatesRunning > 0)) return false;
     } catch (e) {
       _log.fine('settleOwner read failed (clearing): $e');
     }
-    // An update that started meanwhile writes the signed-in owner's tag.
-    if (started != _updatesStarted || _updatesRunning > 0) return false;
+    // An update that wrote its tag meanwhile: the store is the owner's now.
+    if (written != _tagsWritten) return false;
     if (stillCurrent != null && !stillCurrent()) return false;
-    await clearStored();
+    await _removeAll();
     return true;
   }
 
@@ -177,20 +221,41 @@ class HomeWidgetService {
   static Future<void> clearStored() async {
     // YENİ-32: önce nesli artır; uçuştaki güncellemeler artık yazmaz.
     _generation++;
-    try {
-      await HomeWidget.setAppGroupId(_appGroupId);
-      await HomeWidget.saveWidgetData<String>('summary', null);
-      await HomeWidget.saveWidgetData<String>('date', null);
-      await HomeWidget.saveWidgetData<String>(ownerKey, null);
-      await HomeWidget.updateWidget(
-        androidName: _androidWidgetName,
-        iOSName: _iosWidgetKind,
-      );
-      if (kDebugMode) debugPrint('[HomeWidget] cleared');
-    } catch (e) {
-      _log.fine('clear failed (ignoring): $e');
-      if (kDebugMode) debugPrint('[HomeWidget] clear FAILED: $e');
+    await _removeAll();
+  }
+
+  /// Removes the tag, the summary and the date and redraws. All calls are sent
+  /// at once, before any answer: the platform takes them in this order, so
+  /// nothing is written in between and none waits for another that fails or
+  /// never answers. The values are plain text, never a file to delete.
+  /// Never throws.
+  static Future<void> _removeAll() async {
+    _clearings++;
+    var failed = false;
+    Future<void> settled(Future<Object?> call) async {
+      try {
+        await call;
+      } catch (e) {
+        failed = true;
+        _log.fine('clear failed (ignoring): $e');
+        if (kDebugMode) debugPrint('[HomeWidget] clear FAILED: $e');
+      }
     }
+
+    await Future.wait([
+      settled(HomeWidget.setAppGroupId(_appGroupId)),
+      for (final key in const [ownerKey, 'summary', 'date'])
+        settled(
+          HomeWidget.saveWidgetData<String>(key, null, deleteFile: false),
+        ),
+      settled(
+        HomeWidget.updateWidget(
+          androidName: _androidWidgetName,
+          iOSName: _iosWidgetKind,
+        ),
+      ),
+    ]);
+    if (kDebugMode && !failed) debugPrint('[HomeWidget] cleared');
   }
 }
 
@@ -208,16 +273,22 @@ String widgetOwnerTag(String? userId) => sha256
 /// verisi yok, widget boş kalır. Aynı kimlik tekrar bildirilirse (token
 /// yenileme) hiçbir şey yapılmaz.
 ///
+/// L2-162: the app does not listen while records are erased, so an account can
+/// come or go unheard. [ScopeService.generation] tells: the same identity
+/// after an unheard change counts as a change.
+///
 /// L2-162: the service is asked for at every update, never kept: the start of
 /// the app replaces the database, and a service made before it reads a closed
 /// one. [databaseOpened] holds the update back until the new one is open.
 class WidgetAccountSync {
   WidgetAccountSync(this._service, {String? initialUserId, this.databaseOpened})
-    : _lastUserId = initialUserId;
+    : _lastUserId = initialUserId,
+      _lastGeneration = ScopeService.generation;
 
   final HomeWidgetService Function() _service;
   final Future<void>? databaseOpened;
   String? _lastUserId;
+  int _lastGeneration;
 
   /// L2-162: called once at start (`app.dart`): clears a stored summary of
   /// another owner. The signed-in owner's is written by the boot update once
@@ -236,8 +307,10 @@ class WidgetAccountSync {
     String? userId, {
     Future<void>? rowsClaimed,
   }) async {
-    if (userId == _lastUserId) return;
+    final generation = ScopeService.generation;
+    if (userId == _lastUserId && generation == _lastGeneration) return;
     _lastUserId = userId;
+    _lastGeneration = generation;
     try {
       await HomeWidgetService.clearStored();
       if (userId == null) return;

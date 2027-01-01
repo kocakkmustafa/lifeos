@@ -11,6 +11,7 @@ library;
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 
@@ -38,6 +39,12 @@ class FinancePlanningWrites {
     ownerRef: ownerRef,
     body: () async {
       check?.call();
+      // L2-229: an owner whose rows are records writes only those.
+      final moved = SingleStoreRows(_db, table);
+      if (await moved.holds(ownerRef)) {
+        await moved.insert(ownerRef, row);
+        return;
+      }
       await _db.into(table).insert(row);
     },
   );
@@ -63,6 +70,13 @@ class FinancePlanningWrites {
         ownerRef: ownerRef,
         body: () async {
           check?.call();
+          final moved = SingleStoreRows(_db, table);
+          if (await moved.holds(ownerRef)) {
+            if (!await moved.update(ownerRef, id, row)) {
+              throw const _NotOwned();
+            }
+            return;
+          }
           final updated =
               await (_db.update(table)..where(
                     (_) =>
@@ -103,6 +117,18 @@ class FinancePlanningWrites {
         ownerRef: ownerRef,
         body: () async {
           check?.call();
+          final moved = SingleStoreRows(_db, table);
+          if (await moved.holds(ownerRef)) {
+            if (!await moved.update(
+              ownerRef,
+              id,
+              tombstone,
+              deletedToo: true,
+            )) {
+              throw const _NotOwned();
+            }
+            return;
+          }
           final updated =
               await (_db.update(table)..where(
                     (_) => idColumn.equals(id) & ownerColumn.equals(ownerRef),

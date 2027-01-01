@@ -1,6 +1,7 @@
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/age_lock.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
@@ -119,6 +120,9 @@ class GuestDataClaim {
     List<String> units,
   ) {
     if (scope == ScopeService.guestScope) return false;
+    // A sign-in on the age lock is for deleting the account: what the guest
+    // has here stays the guest's.
+    if (AgeLock.holds(meta)) return false;
     final owner = ownerOf(meta);
     if (owner != null && owner != scope) return false;
     final state = _state(meta);
