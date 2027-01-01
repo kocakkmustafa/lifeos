@@ -23,6 +23,7 @@ import time
 import urllib.parse
 import urllib.request
 
+import android_device_trial
 from android_device_trial import DOCUMENTS, PACKAGE, adb, step
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -112,6 +113,8 @@ def two_accounts(server):
 
 def run(apks, out):
     out.mkdir(parents=True, exist_ok=True)
+    # The first start with the single store copies all of the old one.
+    android_device_trial.STEP_TIMEOUT = 900
     server = stack()
     people = two_accounts(server)
     # The phone reaches the stack under the same address as this machine.

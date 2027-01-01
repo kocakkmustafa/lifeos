@@ -337,16 +337,29 @@ class _Check {
     expect(ScopeService.currentScope(), scopeOf(who));
     final ref = refOf(who);
     final handover = legacyHandover(db);
-    // The app does it by itself, behind its first screen.
-    for (var i = 0; i < 60 && !await _handedOver(handover, ref); i++) {
-      await pumpFor(tester);
+    // The app does it by itself, behind its first screen, in thousands of
+    // small steps. No frame is asked for meanwhile: on an emulator without a
+    // graphics card each one holds the next step up.
+    final waited = Stopwatch()..start();
+    while (waited.elapsed < const Duration(minutes: 7) &&
+        !await _handedOver(handover, ref)) {
+      await Future<void>.delayed(const Duration(seconds: 2));
     }
     if (!await _handedOver(handover, ref)) {
       final why = await startLegacyHandoverRuntime(
         db,
         brain: () => trial.container.read(brainPersistenceOwnerProvider),
       );
-      fail('$who was not handed over: ${why?.reason}');
+      final runs = await db
+          .customSelect(
+            'SELECT run_id, count(*) AS n, count(finished_at) AS ended '
+            'FROM legacy_copy_runs GROUP BY run_id',
+          )
+          .get();
+      fail(
+        '$who was not handed over: ${why?.reason}; '
+        'copy runs: ${[for (final r in runs) r.data]}',
+      );
     }
     for (final family in SingleStoreFamily.values) {
       // As many records as old rows, for this person and this family.
