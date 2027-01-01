@@ -366,7 +366,14 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
           c.kind == CandidateKind.expense &&
           captureRepeats(c.raw, bareRenewal: false) &&
           SubscriptionKind().propose(part, ctx).isEmpty;
-      out.add(alone ? p.withField('amount', null) : p);
+      // "subscription renewed, sixty dollars but he paid me back": in digits
+      // a subscription, so the words make no sure income of it.
+      final shown = p.field('amount')?.value;
+      final renewed =
+          read.income &&
+          shown is Money &&
+          SubscriptionKind.inDigits(shown, ctx);
+      out.add(alone || renewed ? p.withField('amount', null) : p);
     }
     return out;
   }

@@ -43,6 +43,21 @@ class StoryInput {
     this.temporary = false,
   }) : assert(ownerRef != '');
 
+  /// The same story in other words of the same text (a sum in digits).
+  StoryInput withText(String text) => StoryInput(
+    inputId: inputId,
+    text: text,
+    ownerRef: ownerRef,
+    writtenAt: writtenAt,
+    origin: origin,
+    appLanguage: appLanguage,
+    profileCurrency: profileCurrency,
+    currencyChosen: currencyChosen,
+    dayFirst: dayFirst,
+    monthNames: monthNames,
+    temporary: temporary,
+  );
+
   /// The idempotency root: the raw draft id when one exists, else an id made
   /// at send. Part of every item id and every write key of this story.
   final String inputId;

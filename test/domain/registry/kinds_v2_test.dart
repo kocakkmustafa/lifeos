@@ -56,6 +56,11 @@ const Map<String, Map<String, (PayloadFieldType, bool)>> _v1 = {
     'confidence': (PayloadFieldType.number, true),
     'basisIds': (PayloadFieldType.uuidList, true),
   },
+  // L2-230: a kind of its own since its version 1.
+  'setting': {
+    'key': (PayloadFieldType.string, true),
+    'value': (PayloadFieldType.any, false),
+  },
 };
 
 RegistryEnvelope _v2(String kind, Map<String, Object?> payload) =>
@@ -88,16 +93,28 @@ void main() {
     }
   });
 
-  test('version 2 exists for the five kinds of the old sources only', () {
+  test('version 2 exists for the five kinds of the old sources and, for the '
+      'stores not moved yet, memory', () {
     expect(
       {
         for (final e in kKindRegistry.entries)
           if (e.value.containsKey(2)) e.key,
       },
-      {kKindMovement, kKindMeasurement, kKindEvent, kKindIntent, kKindAsset},
+      {
+        kKindMovement,
+        kKindMeasurement,
+        kKindEvent,
+        kKindIntent,
+        kKindAsset,
+        kKindMemory,
+      },
     );
     for (final e in kKindRegistry.entries) {
-      expect(e.value.keys.toSet().difference({1, 2}), isEmpty, reason: e.key);
+      expect(
+        e.value.keys.toSet().difference({1, 2, 3}),
+        isEmpty,
+        reason: e.key,
+      );
       final v2 = e.value[2];
       if (v2 == null) continue;
       final v1 = e.value[1]!;
@@ -208,6 +225,31 @@ void main() {
     );
   });
 
+  test('version 3 is additive: every version 2 field with its type; only a '
+      'unit may be empty now', () {
+    expect(
+      {
+        for (final e in kKindRegistry.entries)
+          if (e.value.containsKey(3)) e.key,
+      },
+      {kKindEvent, kKindMeasurement, kKindMovement, kKindIntent},
+    );
+    for (final versions in kKindRegistry.values) {
+      final v2 = versions[2], v3 = versions[3];
+      if (v2 == null || v3 == null) continue;
+      expect(v3.userVisible, v2.userVisible);
+      expect(v3.visibleGroup, v2.visibleGroup);
+      expect(v3.requiredFields, isEmpty, reason: v3.kind);
+      for (final f in v2.fields) {
+        expect(
+          v3.field(f.name)?.type,
+          f.name == 'unit' ? PayloadFieldType.text : f.type,
+          reason: '${v3.kind}.${f.name}',
+        );
+      }
+    }
+  });
+
   test('version 2 payload stays strict; kinds without v2 refuse it', () {
     expect(_check(kKindEvent, {'note': 'x', 'place': 'home'}), [
       RegistryViolation.invalidPayload,
@@ -218,7 +260,7 @@ void main() {
     expect(_check(kKindEvent, {'updatedAt': 1.5}), [
       RegistryViolation.wrongPayloadType,
     ]);
-    for (final k in [kKindMemory, kKindInference, kKindCaptureInput]) {
+    for (final k in [kKindSetting, kKindInference, kKindCaptureInput]) {
       expect(_check(k, {'text': 'x'}), [
         RegistryViolation.unknownKindVersion,
       ], reason: k);
