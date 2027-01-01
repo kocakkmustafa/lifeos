@@ -11,6 +11,7 @@ chooses it in Android's own file window.
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ElementTree
@@ -35,7 +36,46 @@ EXPORT = """full_date,date,weekday,time,mood,activities,note_title,note
 not-a-day,?,?,10:00,good,,,
 """
 PICK_TIMEOUT = 45
+STORAGE_TIMEOUT = 120
 DUMP = "/sdcard/trial_window.xml"
+
+
+def wait_for_storage():
+    """Returns once the shell can create a file in Downloads.
+
+    sys.boot_completed can be set before the shared storage takes writes; a
+    push then ends with "remote couldn't create file".
+    """
+    probe = "/sdcard/Download/.trial-probe"
+    started = time.monotonic()
+    while True:
+        done = subprocess.run(
+            ["adb", "shell", f"touch {probe} && rm {probe}"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+        )
+        waited = time.monotonic() - started
+        if done.returncode == 0:
+            print(f"     storage takes files after {waited:.0f} s", flush=True)
+            return
+        if waited >= STORAGE_TIMEOUT:
+            break
+        time.sleep(2)
+    # What the emulator says about its storage, for the job's log.
+    for command in (
+        "getprop ro.build.version.sdk",
+        "getprop sys.user.0.ce_available",
+        "sm list-volumes all",
+        "ls -ld /sdcard /sdcard/Download",
+        "id",
+    ):
+        said = adb("shell", f"{command} 2>&1", check=False)
+        print(f"$ {command}\n{said}")
+    raise SystemExit(
+        f"::error::/sdcard/Download took no file within {STORAGE_TIMEOUT} s: "
+        f"{done.stderr.strip() or done.stdout.strip()}"
+    )
 
 
 def window():
@@ -145,6 +185,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     export = out / FILE
     export.write_text(EXPORT)
+    wait_for_storage()
     adb("push", str(export), f"/sdcard/Download/{FILE}")
     adb("uninstall", PACKAGE, check=False)
     adb("install", "-t", apk)
