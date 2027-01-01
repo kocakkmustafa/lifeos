@@ -20,6 +20,20 @@ enum PendingWithdrawalNotice {
   loopStopped,
 }
 
+/// Whose withdrawals wait to be stored: the guest's, those of accounts. Names
+/// no account; so the mark for the next start stays without content.
+extension type const WithdrawalOwners._(int _bits) {
+  static const none = WithdrawalOwners._(0);
+  static const guest = WithdrawalOwners._(1);
+  static const accounts = WithdrawalOwners._(2);
+  static const all = WithdrawalOwners._(3);
+
+  WithdrawalOwners operator |(WithdrawalOwners other) =>
+      WithdrawalOwners._(_bits | other._bits);
+
+  bool covers(WithdrawalOwners other) => _bits & other._bits == other._bits;
+}
+
 /// Henüz diske YAZILMAMIŞ (ya da yazılamayan) geri çekmelerin süreç içi örtüsü
 /// (LIFE-225).
 ///
@@ -42,28 +56,42 @@ class PendingWithdrawals {
   /// [next] (geri çekmeyi içeren, yazılamayan kayıt görüntüsü) içindeki
   /// geri çekme olaylarını örtüye alır (çift başına en yenisi). [before]da
   /// zaten duran HESAPSIZ kanıt alınmaz: o eski bir karardır, bekleyen değil.
-  void hold(ConsentSnapshot next, {ConsentSnapshot? before}) {
+  /// Returns whose withdrawals are new in [next].
+  WithdrawalOwners hold(ConsentSnapshot next, {ConsentSnapshot? before}) {
+    var owners = WithdrawalOwners.none;
     for (final e in next.entries) {
       if (e.granted) continue;
-      if (e.accountId == null &&
-          before?.entry(e.purpose, accountId: null) == e) {
-        continue;
+      final known = before?.entry(e.purpose, accountId: e.accountId) == e;
+      if (known && e.accountId == null) continue;
+      if (!known) {
+        owners |= switch (e.accountId) {
+          null when e.purpose.accountBound => WithdrawalOwners.accounts,
+          null when before?.guestDecided(e.purpose) ?? false =>
+            WithdrawalOwners.guest,
+          null => WithdrawalOwners.all, // whose it is can not be told
+          _ => WithdrawalOwners.accounts,
+        };
       }
       _events[(e.purpose, e.accountId)] = e;
     }
+    return owners;
   }
 
   /// [disk] görüntüsüne bekleyen geri çekmeleri ekler. Diskte o çiftin son
   /// kararı zaten geri çekme ise dokunulmaz (kanıt çoğalmaz). Hesapsız bekleyen
   /// geri çekme (oturum yokken, depo kapalıyken verilmiş karar) diskte açık
   /// olan HER hesabı kapatır: o an hesaplar okunamadığı için yazılamamıştı.
+  /// Not where the guest has decided for themselves: then it is the guest's
+  /// own and closes nobody else, as in [ConsentSnapshot.withWithdrawal].
   ConsentSnapshot apply(ConsentSnapshot disk) {
     if (_events.isEmpty) return disk;
     final add = [
       for (final e in _events.values)
         if (disk.entry(e.purpose, accountId: e.accountId)?.granted != false) e,
       for (final open in disk.entries)
-        if (open.granted && open.accountId != null)
+        if (open.granted &&
+            open.accountId != null &&
+            !disk.guestDecided(open.purpose))
           if (_events[(open.purpose, null)] case final e?
               when !_events.containsKey((open.purpose, open.accountId)))
             ConsentEntry(
@@ -90,8 +118,12 @@ class PendingWithdrawals {
 /// yazım başarılı olursa bayrak silinir. Böylece yazım hata verse, asılsa ya
 /// da süreç yazımın ortasında ölse bile bayrak kalır. Bayrak hesap, izin türü
 /// TAŞIMAZ; yalnız yükseltme zamanı ve uygulanma sayacı vardır (YENİ-55,
-/// döngü sınırı): "bitmemiş bir geri çekme olabilir" der. Bayrak
-/// varken uygulama açılırsa (hesabın ya da misafirin) HER verili izin kapalı sayılır
+/// döngü sınırı): "bitmemiş bir geri çekme olabilir" der. Besides that only
+/// whether it was the guest's (`:guest`), an account's (no mark) or both
+/// (`:all`): the guest's closes only the guest's consents at the next start, an
+/// account's only those of accounts (which one is not known). A value that can
+/// not be read stands for both (L2-173). Bayrak
+/// varken uygulama açılırsa bu kapsamdaki HER verili izin kapalı sayılır
 /// (güvenli yön: hangi iznin geri çekildiği bilinmez) ve kullanıcı yeniden
 /// karar verene dek açılmaz. Sonraki başarılı kayıt yazımı bayrağı siler;
 /// kapatma kararı o yazımla diske işlenmiş olur.
@@ -117,31 +149,47 @@ abstract final class PendingWithdrawalFlag {
   static PendingWithdrawalNotice get notice => _notice;
   static void acknowledgeNotice() => _notice = PendingWithdrawalNotice.none;
 
-  /// Bayrak değeri: `v2:<yükseltme ms>:<uygulanan>[:done]`. Eski sürümün
+  /// Bayrak değeri: `v2:<yükseltme ms>:<uygulanan>[:done][:guest|:all]`. Eski sürümün
   /// `true` değeri ve tanınmayan her değer sayaçsız (eski) sayılır.
   static int _raisedAtMs = 0;
   static int _applied = 0;
   static bool _done = false;
   static bool _counterKnown = false;
   static bool _decided = false;
+  static WithdrawalOwners _owners = WithdrawalOwners.none;
 
-  static String _encode() => 'v2:$_raisedAtMs:$_applied${_done ? ':done' : ''}';
+  static String _encode() {
+    final owners = switch (_owners) {
+      WithdrawalOwners.guest => ':guest',
+      WithdrawalOwners.accounts => '',
+      _ => ':all',
+    };
+    return 'v2:$_raisedAtMs:$_applied${_done ? ':done' : ''}$owners';
+  }
 
   static void _parse(Object? v) {
     _raisedAtMs = 0;
     _applied = 0;
     _done = false;
     _counterKnown = false;
+    _owners = WithdrawalOwners.all;
     if (v is! String) return;
     final parts = v.split(':');
-    if (parts.length < 3 || parts.length > 4 || parts[0] != 'v2') return;
+    if (parts.length < 3 || parts.length > 5 || parts[0] != 'v2') return;
     final at = int.tryParse(parts[1]);
     final n = int.tryParse(parts[2]);
     if (at == null || n == null || n < 0) return;
     _raisedAtMs = at;
     _applied = n;
-    _done = parts.length == 4 && parts[3] == 'done';
+    final marks = parts.sublist(3);
+    _done = marks.isNotEmpty && marks.first == 'done';
+    if (_done) marks.removeAt(0);
     _counterKnown = true;
+    _owners = switch (marks) {
+      [] => WithdrawalOwners.accounts,
+      ['guest'] => WithdrawalOwners.guest,
+      _ => WithdrawalOwners.all,
+    };
   }
 
   static Future<void> _persistState() async {
@@ -246,7 +294,11 @@ abstract final class PendingWithdrawalFlag {
   }
 
   /// Bayrağı kalıcı yazar. `true`: yeniden açılışta da kapalı kalır.
-  static Future<bool> raise() async {
+  /// [owners]: whose withdrawal it is; one that still waits is not forgotten.
+  static Future<bool> raise([
+    WithdrawalOwners owners = WithdrawalOwners.all,
+  ]) async {
+    _owners = _persisted ? _owners | owners : owners;
     _persisted = true;
     // Yeni gerçek geri çekme: sayaç sıfırdan başlar.
     _raisedAtMs = clock().toUtc().millisecondsSinceEpoch;
@@ -276,6 +328,7 @@ abstract final class PendingWithdrawalFlag {
   /// (açılışta "yok" sayılır); o da olmazsa sonraki başarılı yazım yeniden dener.
   static Future<void> clear() async {
     _carriedOver = false;
+    _owners = WithdrawalOwners.none;
     if (!_persisted) return;
     final SharedPreferences p;
     try {
@@ -299,6 +352,7 @@ abstract final class PendingWithdrawalFlag {
   /// bayrak tercih silmesiyle gitti; bellekteki önbellek de bırakılır.
   static void forgetAfterErasure() {
     _carriedOver = false;
+    _owners = WithdrawalOwners.none;
     _persisted = false;
   }
 
@@ -319,6 +373,10 @@ abstract final class PendingWithdrawalFlag {
         // something (the guest's own, L2-173).
         if (e.purpose != p || !e.granted) continue;
         if (e.accountId == null && p.accountBound) continue;
+        final owner = e.accountId == null
+            ? WithdrawalOwners.guest
+            : WithdrawalOwners.accounts;
+        if (!_owners.covers(owner)) continue;
         s = s.withWithdrawal(
           p,
           at: _recoveryAt,
@@ -340,6 +398,7 @@ abstract final class PendingWithdrawalFlag {
     _done = false;
     _counterKnown = false;
     _decided = false;
+    _owners = WithdrawalOwners.none;
     prefs = SharedPreferences.getInstance;
     clock = DateTime.now;
   }

@@ -144,8 +144,6 @@ void main() {
           source: 'test',
         ),
       );
-      // Until it is written, one without an account closes every account's
-      // record too (the safe direction, the rule above).
       expect(store.read().isGranted(ConsentPurpose.health), isFalse);
       expect(disk().isGranted(ConsentPurpose.health), isTrue);
       await restartProcess();
