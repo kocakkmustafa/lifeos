@@ -239,6 +239,9 @@ class _ConflictCard extends StatelessWidget {
 /// What a person wrote in [version], one item per line; an entry begins with
 /// its tracker and its day.
 String syncVersionText(Map<dynamic, dynamic> version, AppLocalizations l10n) {
+  if (version case {'form': String(), 'payload': final Map payload}) {
+    return _recordText(version['localDay'], payload, l10n);
+  }
   final locale = l10n.localeName;
   final value = version['valueNum'] ?? version['value'];
   final yes = version['valueBool'];
@@ -263,6 +266,28 @@ String syncVersionText(Map<dynamic, dynamic> version, AppLocalizations l10n) {
     version['valueText'],
     version['note'],
     if (_tagsOf(version) case final List<dynamic> tags) tags.join(', '),
+  ].whereType<String>().where((line) => line.trim().isNotEmpty).join('\n');
+}
+
+/// A kept version of a sealed record: its day, then what the person wrote.
+String _recordText(
+  Object? localDay,
+  Map<dynamic, dynamic> payload,
+  AppLocalizations l10n,
+) {
+  final locale = l10n.localeName;
+  final day = localDay is String ? DateTime.tryParse(localDay) : null;
+  final amount = payload['amount'];
+  return [
+    if (day != null) DateFormat.yMMMd(locale).format(day),
+    payload['name'],
+    payload['content'],
+    syncVersionText(payload, l10n),
+    if (amount is num)
+      [
+        NumberFormat.decimalPattern(locale).format(amount),
+        if (payload['currency'] case final String currency) currency,
+      ].join(' '),
   ].whereType<String>().where((line) => line.trim().isNotEmpty).join('\n');
 }
 

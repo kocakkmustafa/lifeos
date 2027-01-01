@@ -277,4 +277,25 @@ void main() {
     );
     expect(said('meta', {'mood': 1}, {'mood': 2}), isTrue);
   });
+
+  test(
+    'a kept version of a sealed record shows its day and what was written',
+    () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final text = syncVersionText({
+        'form': 'finance_entry',
+        'localDay': '2026-09-13',
+        'payload': {'amount': 1200.5, 'currency': 'TRY', 'note': 'coffee'},
+      }, en);
+      expect(text, 'Sep 13, 2026\ncoffee\n1,200.5 TRY');
+      expect(
+        syncVersionText({
+          'form': 'journal_entry',
+          'localDay': '2026-09-13',
+          'payload': {'content': 'a quiet day'},
+        }, en),
+        'Sep 13, 2026\na quiet day',
+      );
+    },
+  );
 }
