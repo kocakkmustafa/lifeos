@@ -48,6 +48,16 @@ class PermissionHost {
       if (done()) return;
       await pumpFor(const Duration(milliseconds: 200));
     }
+    // For the log of a red run: what the page says at the end.
+    final texts = find
+        .byType(Text, skipOffstage: false)
+        .evaluate()
+        .map((e) => (e.widget as Text).data)
+        .whereType<String>()
+        .toList();
+    printOnFailure('page texts: $texts');
+    // ignore: avoid_print
+    print('RESULT page texts: $texts');
     fail('not reached within ${limit.inSeconds} s: $what');
   }
 

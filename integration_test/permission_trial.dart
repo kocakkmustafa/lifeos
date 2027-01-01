@@ -5,6 +5,7 @@
 //
 // What a simulator or emulator cannot show stays for a real phone: what the
 // microphone hears, a real camera picture, real health data.
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
@@ -19,6 +20,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/services/notice_switch.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
@@ -118,6 +120,15 @@ Future<void> _chatVoice(
         host.tester.widget<IconButton>(finder).tooltip == l10n.chatVoiceStop;
   }
 
+  Future<void> state() async {
+    final button = host.tester.widget<IconButton>(find.byKey(voice));
+    debugPrint(
+      'RESULT voice button enabled=${button.onPressed != null} '
+      'tooltip=${button.tooltip} mic=${await Permission.microphone.status}',
+    );
+  }
+
+  Timer(const Duration(seconds: 45), () => unawaited(state()));
   await host.answerWindows(
     allow: allow,
     words: words,
@@ -216,8 +227,21 @@ Future<void> _notices(PermissionHost host, bool allow) async {
   bool on() =>
       host.tester.widget<SwitchListTile>(find.byKey(notices)).value == true;
   await host.until('switch ready', on);
+  final container = ProviderScope.containerOf(
+    host.tester.element(find.byKey(notices)),
+  );
   await _tap(host, find.byKey(notices));
   await host.until('switched off', () => !on());
+  Timer(
+    const Duration(seconds: 45),
+    () => unawaited(
+      AwesomeNotifications().isNotificationAllowed().then(
+        (a) => debugPrint(
+          'RESULT notices allowed=$a on=${container.read(noticeSwitchProvider).value}',
+        ),
+      ),
+    ),
+  );
   await host.answerWindows(
     allow: allow,
     trigger: () => _tap(host, find.byKey(notices)),
@@ -239,6 +263,10 @@ Future<void> _health(PermissionHost host, bool allow) async {
       .read(consentServiceProvider)
       .grant(ConsentPurpose.health, source: 'settings');
   await host.pumpFor(const Duration(seconds: 2));
+  debugPrint(
+    'RESULT health consent: '
+    '${container.read(consentSnapshotProvider).isGranted(ConsentPurpose.health, accountId: container.read(consentAccountIdProvider))}',
+  );
   final card = find.byType(HealthConnectCard);
   final connect = find.descendant(of: card, matching: find.byType(FilledButton));
   await host.until('health card', () => _there(connect));
