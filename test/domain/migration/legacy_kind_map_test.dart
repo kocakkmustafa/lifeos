@@ -1751,7 +1751,8 @@ void main() {
       for (final MapEntry(key: kind, value: versions)
           in kKindRegistry.entries) {
         final v2 = versions[2];
-        if (v2 == null) continue;
+        // Memory 2 (L2-230) carries stores that are still protected.
+        if (v2 == null || kind == kKindMemory) continue;
         final v1 = versions[1]!.fields.map((f) => f.name).toSet();
         final filled = {
           for (final e in mapped.where((e) => e.kind == kind)) ...[

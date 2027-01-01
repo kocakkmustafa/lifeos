@@ -121,6 +121,13 @@ abstract class ImportDedupSource {
   Future<bool> routineLogExists(String routineId, DateTime day);
 }
 
+/// L2-080 — a mood that came from a file and was deleted by the person: the
+/// file's entries of that day are offered as duplicates, never written by
+/// themselves.
+abstract interface class ImportDeletedMoods {
+  Future<bool> fileMoodDeleted(DateTime day);
+}
+
 /// Bir satır için planlama kararı. `noTarget`, satırın hedef yüzeyi
 /// (varlık/rutin) kullanıcı tarafından henüz seçilmediği anlamına gelir;
 /// `duplicate`, hedef yüzeyde aynı gün+tutar eşdeğeri zaten bulunduğu
@@ -140,7 +147,7 @@ class ImportPlanItem {
   final ImportRowDecision decision;
 
   /// noTargetAsset | noTargetRoutine | duplicateFinance | duplicateAsset |
-  /// duplicateRoutine — decision `apply` ise null.
+  /// duplicateRoutine | deletedMood — decision `apply` ise null.
   final String? reason;
 }
 
@@ -212,6 +219,7 @@ class ImportApplyService {
     // bir kez okunur; aynı anahtarlı satırlar sırayla bu sayıyı tüketir.
     final financeExisting = <String, int>{};
     final financeSeen = <String, int>{};
+    final moodGone = <DateTime, bool>{};
 
     for (final row in rows) {
       switch (row.kind) {
@@ -238,10 +246,20 @@ class ImportApplyService {
           );
 
         case ImportRowKind.mood:
-          // Mood ASLA duplicate sayılmaz: submitMoodOnly gün-değerini
-          // DEĞİŞTİRİR (idempotent yeniden-yazım), çift kayıt riski yok.
+          // Günün ruh hâli zaten varsa import ona dokunmaz: çift kayıt riski
+          // yok. Yalnız kullanıcının sildiği dosya kaydı geri getirilmez.
+          final day = _bucket(row.date);
+          final gone = moodGone[day] ??=
+              _dedup is ImportDeletedMoods &&
+              await (_dedup as ImportDeletedMoods).fileMoodDeleted(day);
           items.add(
-            ImportPlanItem(row: row, decision: ImportRowDecision.apply),
+            ImportPlanItem(
+              row: row,
+              decision: gone
+                  ? ImportRowDecision.duplicate
+                  : ImportRowDecision.apply,
+              reason: gone ? 'deletedMood' : null,
+            ),
           );
 
         case ImportRowKind.fuelRecord:

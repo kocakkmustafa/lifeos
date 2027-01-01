@@ -26,11 +26,17 @@ import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart'
     show captureIsNoSubscription, captureRepeats, captureRepeatsUnsubscribed;
+import 'package:lifeos/domain/compute/quick_capture_clear.dart'
+    show captureSumInWords;
+import 'package:lifeos/domain/compute/quick_capture_in_words.dart'
+    show CaptureSumInWords, captureNamesSumInWords;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart' show storyContextOf;
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -975,10 +981,7 @@ class SubscriptionAmountTotal implements KindTotal {
 
 /// "Netflix · 229.00 TRY / monthly": the name stands first, before " · ".
 String subscriptionSummary(SubscriptionRecord s) {
-  final digits = minorDigitsOf(s.amount.currency);
-  final whole = digits == 0
-      ? '${s.amount.minor}'
-      : (s.amount.minor / 100).toStringAsFixed(2);
+  final whole = plainMoney(s.amount.minor, s.amount.currency);
   final next = s.nextDate == null ? '' : ' · ${s.nextDate}';
   return '${s.name} · $whole ${s.amount.currency} / ${s.period}$next';
 }
@@ -1026,6 +1029,67 @@ class SubscriptionKind
 
   @override
   List<Proposal> propose(StoryPart part, StoryContext ctx) {
+    final words = captureSumInWords;
+    if (words != null && words.text == ctx.input.text) {
+      return _proposeInDigits(words, part, ctx);
+    }
+    final found = _propose(part, ctx);
+    if (captureNamesSumInWords(part.text) == null) return found;
+    // "thirty two pounds due Dec 18": a number beside is another one.
+    return [
+      for (final p in found)
+        p.field('amount')?.value == null ? p : p.withField('amount', null),
+    ];
+  }
+
+  /// Whether the story, its sums in words written in digits, gives a
+  /// subscription of [amount].
+  static bool inDigits(Money amount, StoryContext ctx) {
+    final digits = captureNamesSumInWords(ctx.input.text);
+    if (digits == null) return false;
+    final kind = SubscriptionKind();
+    final read = storyContextOf(ctx.input.withText(digits), ctx.now);
+    return read.parts
+        .where((p) => kind.routes.contains(p.route))
+        .expand((p) => kind._propose(p, read))
+        .any((p) => p.amount == amount);
+  }
+
+  /// A closed sentence with its sum in words: what the same sentence gives in
+  /// digits, with its places in the words of the person.
+  List<Proposal> _proposeInDigits(
+    CaptureSumInWords words,
+    StoryPart part,
+    StoryContext ctx,
+  ) {
+    final digits = storyContextOf(ctx.input.withText(words.digits), ctx.now);
+    if (digits.parts.length != ctx.parts.length) return _propose(part, ctx);
+    SourceSpan place(SourceSpan s) =>
+        SourceSpan(words.placeOf(s.start), words.placeOf(s.end));
+    return [
+      for (final p in _propose(digits.parts[part.index], digits))
+        SubscriptionProposal(
+          partIndex: p.partIndex,
+          span: place(p.span),
+          renewal: p.renewal,
+          paid: p.paid,
+          moreParts: p.moreParts,
+          fields: [
+            for (final f in p.fields)
+              f.span == null
+                  ? f
+                  : f.copyWith(
+                      span: place(f.span!),
+                      conversion: f.key == 'amount'
+                          ? SourceConversion.wordsToNumber
+                          : null,
+                    ),
+          ],
+        ),
+    ];
+  }
+
+  List<SubscriptionProposal> _propose(StoryPart part, StoryContext ctx) {
     final text = part.text;
     final sub = _subWord.firstMatch(text);
     final renew = _renewal.firstMatch(text);
