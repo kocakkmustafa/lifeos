@@ -104,6 +104,14 @@ class Android:
             return None
         texts = " | ".join(n.get("text") for n in nodes if n.get("text"))
         packages = {n.get("package") for n in nodes}
+        # A slow runner's own "isn't responding" window covers the question:
+        # it is the emulator's, not the app's, and is told to wait.
+        if "isn't responding" in texts or "isn’t responding" in texts:
+            for node in nodes:
+                if node.get("text") == "Wait":
+                    print(f"     emulator window, wait: {texts[:120]}")
+                    self.tap(node)
+                    return None
         if any("permissioncontroller" in p for p in packages):
             for wanted in self.ALLOW_IDS if word == "allow" else self.DENY_IDS:
                 for node in nodes:
@@ -122,10 +130,11 @@ class Android:
                     return None
                 node = by_text.get("allow")
             else:
-                node = (
-                    by_text.get("don’t allow")
-                    or by_text.get("don't allow")
-                    or by_text.get("cancel")
+                # A node without children counts as false: no `or` here.
+                node = next(
+                    (by_text[w] for w in ("don’t allow", "don't allow", "cancel")
+                     if w in by_text),
+                    None,
                 )
             if node is not None:
                 self.tap(node)
