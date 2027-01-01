@@ -9,8 +9,6 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/domain/models/cross_module/routine_log.dart';
 import 'package:lifeos/features/routines/routine_detail_screen.dart';
-import 'package:lifeos/features/routines/routines_list_screen.dart';
-import 'package:lifeos/features/routines/widgets/today_routines_section.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 import '../../helpers/streak_prefs_fake.dart';
@@ -107,30 +105,5 @@ void main() {
     expect(find.text('day streak'), findsOneWidget);
     expect(find.text('Longest'), findsOneWidget);
     expect(t.takeException(), isNull);
-  });
-
-  final todayExtra = [
-    activeRoutinesProvider.overrideWith((_) async => [_routine()]),
-  ];
-
-  testWidgets('Bugün bölümü: tercih kapalı → esnek-seri ipucu yok', (t) async {
-    await _pump(
-      t,
-      const TodayRoutinesSection(),
-      enabled: false,
-      extra: todayExtra,
-    );
-    expect(find.text('Sabah rutini'), findsOneWidget);
-    expect(find.byIcon(Icons.spa), findsNothing);
-  });
-
-  testWidgets('Bugün bölümü: tercih açık → esnek-seri ipucu var', (t) async {
-    await _pump(
-      t,
-      const TodayRoutinesSection(),
-      enabled: true,
-      extra: todayExtra,
-    );
-    expect(find.byIcon(Icons.spa), findsOneWidget);
   });
 }

@@ -43,10 +43,6 @@ const _allowed = <String, (int, String)>{
   'lib/features/chat/local_edit_intent.dart': (1, _unit),
   'lib/features/chat/local_life_intent.dart': (1, _unit),
   'lib/features/education/domain/services/analytics_service.dart': (2, _unseen),
-  'lib/features/education/domain/services/education_analytics_service.dart': (
-    1,
-    _unseen,
-  ),
   'lib/features/finance/domain/services/finance_compute_service.dart': (
     1,
     _unseen,
@@ -95,12 +91,10 @@ const _allowed = <String, (int, String)>{
   ),
   'lib/features/health/screens/bloodwork/bloodwork_catalog.dart': (2, _unit),
   'lib/features/health/screens/bloodwork/bloodwork_screen.dart': (1, _unitId),
-  'lib/features/life/domain/services/habit_science_service.dart': (5, _unseen),
   'lib/features/search/records/search_part_words.dart': (2, _unit),
   'lib/features/story/strip_words.dart': (1, _unit),
   'lib/features/templates/data/nutrition_templates.dart': (4, _template),
   'lib/features/templates/data/workout_templates.dart': (2, _template),
-  'lib/features/today/domain/logic/sleep_metrics_calculator.dart': (2, _unseen),
   'lib/features/today/domain/logic/stress_index_calculator.dart': (1, _unseen),
   'lib/shared/design/life_format.dart': (1, _helper),
 };
