@@ -1,16 +1,38 @@
-// Erasures the protected copy of the old store still owes (L2-045): noted
-// before a record goes for good, or when the undo time of its deletion ends;
-// taken out once the copy no longer has the record. What a cut leaves here is
-// finished at the next start, whoever is signed in.
+// What the protected copy of the old store may still have to let go (L2-045):
+// notes about one record each, settled at a start of the app, whoever is
+// signed in. A note is never a proof by itself: it is checked against the
+// journal and the copy when it is settled, and in doubt the copy stays.
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/data/repositories/legacy_hold_erasure.dart'
-    show LegacyLiveReader;
+import 'package:lifeos/data/repositories/legacy_hold_erasure.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 
-/// One erased record of one owner (`'guest'` or `'acct:<scope>'`).
-typedef LegacyErasureDebt = ({String id, String ownerRef});
+enum LegacyDebtSort {
+  /// An erasure for good has begun and has not reached the copy yet.
+  cut,
+
+  /// The undo data of a deletion ended.
+  over,
+
+  /// One entry was taken out of a list whose journal row names the list only.
+  taken,
+
+  /// No debt: a copy met this entry of a list, of which a deletion is known,
+  /// in the old store. `at`: when (epoch ms).
+  seen,
+}
+
+/// One record of one owner (`'guest'` or `'acct:<scope>'`). `at`: for
+/// [LegacyDebtSort.cut] the journal's last row and the time it was noted, for
+/// [LegacyDebtSort.taken] the journal id of the write.
+typedef LegacyErasureDebt = ({
+  LegacyDebtSort sort,
+  String id,
+  String ownerRef,
+  String at,
+});
 
 /// Rows of `legacy_copy_runs` under a run id of their own, as the handover
 /// marks: an id and its owner, no value of a person.
@@ -20,7 +42,27 @@ class LegacyErasureDebts {
 
   static const _run = 'erasure';
 
-  static String _rowId(String id, String ownerRef) => '$_run|$ownerRef|$id';
+  static String _rowId(LegacyDebtSort sort, String id, String ownerRef) =>
+      '$_run|${sort.name}|$ownerRef|$id';
+
+  /// A copy run met the entries [ids] of a list of [ownerRef] ('' when its key
+  /// names nobody) at [ms]: a deletion before that is not the last thing known.
+  Future<void> seen(Iterable<String> ids, String ownerRef, int ms) =>
+      _write(LegacyDebtSort.seen, {...ids}..remove(''), ownerRef, '$ms');
+
+  Future<int> _seenAt(String id, String ownerRef) async {
+    final r = await db
+        .customSelect(
+          'SELECT MAX(CAST(last_key AS INTEGER)) AS ms FROM legacy_copy_runs '
+          'WHERE id IN (?, ?)',
+          variables: [
+            Variable.withString(_rowId(LegacyDebtSort.seen, id, ownerRef)),
+            Variable.withString(_rowId(LegacyDebtSort.seen, id, '')),
+          ],
+        )
+        .getSingle();
+    return r.read<int?>('ms') ?? 0;
+  }
 
   /// Whether there is or was a copy to clean. Without one nothing is noted.
   Future<bool> get wanted async =>
@@ -32,52 +74,193 @@ class LegacyErasureDebts {
               .get())
           .isNotEmpty;
 
-  Future<void> note(Iterable<LegacyErasureDebt> debts) async {
-    final rows = [
-      for (final d in debts)
-        if (d.id.isNotEmpty && isClaimedOwnerRef(d.ownerRef)) d,
-    ];
-    if (rows.isEmpty || !await wanted) return;
+  /// Writes down [ids] of [ownerRef]; a later note replaces the earlier one.
+  Future<void> note(
+    LegacyDebtSort sort,
+    Iterable<String> ids,
+    String ownerRef, {
+    String? at,
+  }) async {
+    final rows = {...ids}..remove('');
+    if (rows.isEmpty || !isClaimedOwnerRef(ownerRef) || !await wanted) return;
     await db.transaction(() async {
-      for (final d in rows) {
-        await db.customStatement(
-          'INSERT OR IGNORE INTO legacy_copy_runs (id, run_id, store, name, '
-          'owner_ref, codec_version, copied_count, refused_count) '
-          'VALUES (?, ?, ?, ?, ?, ?, 0, 0)',
-          [
-            _rowId(d.id, d.ownerRef),
-            _run,
-            _run,
-            d.id,
-            d.ownerRef,
-            kLegacyCodecVersion,
-          ],
-        );
-      }
+      final when = at ?? (sort == LegacyDebtSort.cut ? await _now() : '');
+      await _write(sort, rows, ownerRef, when);
     });
   }
 
+  Future<void> _write(
+    LegacyDebtSort sort,
+    Set<String> ids,
+    String ownerRef,
+    String at,
+  ) async {
+    for (final id in ids) {
+      await db.customStatement(
+        'INSERT OR REPLACE INTO legacy_copy_runs (id, run_id, store, name, '
+        'owner_ref, codec_version, last_key, copied_count, refused_count) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0)',
+        [
+          _rowId(sort, id, ownerRef),
+          _run,
+          sort.name,
+          id,
+          ownerRef,
+          kLegacyCodecVersion,
+          at,
+        ],
+      );
+    }
+  }
+
+  Future<String> _now() async {
+    final last = await db
+        .customSelect('SELECT MAX(rowid) AS n FROM write_journals')
+        .getSingle();
+    return '${last.read<int?>('n') ?? 0}|'
+        '${DateTime.now().toUtc().millisecondsSinceEpoch}';
+  }
+
+  /// What is still to be settled.
   Future<List<LegacyErasureDebt>> open() async => [
     for (final r
         in await db
             .customSelect(
-              'SELECT name, owner_ref FROM legacy_copy_runs '
+              'SELECT store, name, owner_ref, last_key FROM legacy_copy_runs '
               'WHERE run_id = ? ORDER BY id',
               variables: [Variable.withString(_run)],
             )
             .get())
-      (id: r.read<String>('name'), ownerRef: r.read<String>('owner_ref')),
+      if (LegacyDebtSort.values.asNameMap()[r.read<String>('store')]
+          case final sort? when sort != LegacyDebtSort.seen)
+        (
+          sort: sort,
+          id: r.read<String>('name'),
+          ownerRef: r.read<String>('owner_ref'),
+          at: r.read<String?>('last_key') ?? '',
+        ),
   ];
 
-  Future<void> settled(String id, String ownerRef) => db.customStatement(
-    'DELETE FROM legacy_copy_runs WHERE id = ?',
-    [_rowId(id, ownerRef)],
-  );
+  Future<void> settled(LegacyDebtSort sort, String id, String ownerRef) =>
+      db.customStatement('DELETE FROM legacy_copy_runs WHERE id = ?', [
+        _rowId(sort, id, ownerRef),
+      ]);
+
+  /// What allows the copy to let go of the record of [d]. No proof: nothing
+  /// does (any more), or with `wait` not yet, its undo time is not over
+  /// ([cutoff]: epoch ms).
+  Future<({LegacyProof? proof, bool wait})> proofOf(
+    LegacyErasureDebt d,
+    int cutoff,
+  ) async {
+    const none = (proof: null, wait: false);
+    final seen = await _seenAt(d.id, d.ownerRef);
+    switch (d.sort) {
+      case LegacyDebtSort.cut:
+        final [row, ms] = [for (final n in d.at.split('|')) int.parse(n)];
+        // Written, deleted or met since: the erasure did not happen then.
+        if (seen > ms) return none;
+        for (final r in await _rowsOf(d.id, d.ownerRef)) {
+          if (r.row > row || r.ts > ms) return none;
+        }
+        return (proof: LegacyProof.forGood(ms), wait: false);
+      case LegacyDebtSort.seen:
+        return (proof: null, wait: true);
+      case LegacyDebtSort.over:
+        final rows = await _rowsOf(d.id, d.ownerRef);
+        if (rows.isEmpty || rows.any((r) => r.undoable || !r.applied)) {
+          return none;
+        }
+        final kinds = {for (final r in rows) r.kind};
+        var last = 0;
+        for (final kind in kinds) {
+          final of = [
+            for (final r in rows)
+              if (r.kind == kind) r,
+          ];
+          // The last by the order of writing, and by the clock.
+          final end = of.last;
+          if (!end.deletes ||
+              end.ownerRef != d.ownerRef ||
+              of.any((r) => r.ts > end.ts)) {
+            return none;
+          }
+          if (end.ts >= cutoff || seen > end.ts) return none;
+          last = last == 0 || end.ts < last ? end.ts : last;
+        }
+        return (proof: LegacyProof.ended(last, kinds), wait: false);
+      case LegacyDebtSort.taken:
+        final r = await db
+            .customSelect(
+              'SELECT ts, kind, length(inverse_enc) > 0 AS undoable, EXISTS '
+              '(SELECT 1 FROM write_journals u WHERE u.undo_of = j.journal_id '
+              "AND u.status = 'applied') AS undone FROM write_journals j "
+              "WHERE journal_id = ? AND status = 'applied'",
+              variables: [Variable.withString(d.at)],
+            )
+            .getSingleOrNull();
+        if (r == null || r.read<bool>('undone')) return none;
+        final ts = r.read<int>('ts');
+        if (seen > ts) return none;
+        if (r.read<bool>('undoable') || ts >= cutoff) {
+          return (proof: null, wait: true);
+        }
+        return (
+          proof: LegacyProof.ended(ts, {r.read<String>('kind')}),
+          wait: false,
+        );
+    }
+  }
+
+  /// The journal rows that name [id], of [ownerRef] or without an owner, in
+  /// the order they were written. A write that failed or was taken back by
+  /// the gate itself changed nothing.
+  Future<List<_Fact>> _rowsOf(String id, String ownerRef) async => [
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT rowid AS n, ts, kind, op, status, owner_ref, '
+              'length(inverse_enc) > 0 AS undoable FROM write_journals '
+              "WHERE owner_ref IN (?, '') AND "
+              "status NOT IN ('failed', 'rolledBack') AND "
+              '(record_id = ? OR instr(? || record_id || ?, ?) > 0) '
+              'ORDER BY rowid',
+              variables: [
+                Variable.withString(ownerRef),
+                Variable.withString(id),
+                Variable.withString(kJournalIdSeparator),
+                Variable.withString(kJournalIdSeparator),
+                Variable.withString(
+                  '$kJournalIdSeparator$id$kJournalIdSeparator',
+                ),
+              ],
+            )
+            .get())
+      (
+        row: r.read<int>('n'),
+        ts: r.read<int>('ts'),
+        kind: r.read<String>('kind'),
+        deletes: r.read<String>('op') == 'delete',
+        applied: r.read<String>('status') == 'applied',
+        ownerRef: r.read<String>('owner_ref'),
+        undoable: r.read<bool>('undoable'),
+      ),
+  ];
 }
 
-/// The rows the old tables only mark as deleted that nothing brings back any
-/// more ([DriftTableCopySource.withoutOver]) and the copy still has.
-Future<List<LegacyErasureDebt>> legacyMarkedOver(
+typedef _Fact = ({
+  int row,
+  int ts,
+  String kind,
+  bool deletes,
+  bool applied,
+  String ownerRef,
+  bool undoable,
+});
+
+/// The copies of rows the old tables only mark as deleted and that nothing
+/// brings back any more (`DriftTableCopySource.withoutOver`).
+Future<List<({String sourceRef, String ownerRef})>> legacyMarkedOver(
   AppDatabase db,
   LegacyLiveReader live,
 ) async => [
@@ -89,13 +272,16 @@ Future<List<LegacyErasureDebt>> legacyMarkedOver(
       for (final r
           in await db
               .customSelect(
-                'SELECT t.id AS id, h.owner_ref AS owner_ref, '
-                'h.source_ref AS ref FROM "${t.actualTableName}" t '
+                'SELECT h.owner_ref AS owner_ref, h.source_ref AS ref '
+                'FROM "${t.actualTableName}" t '
                 'JOIN legacy_holds h ON h.source_ref = '
                 "'drift/${t.actualTableName}/[\"' || t.id || '\"]' "
                 "WHERE t.deleted_at IS NOT NULL AND h.owner_ref <> ''",
               )
               .get())
         if (await live(r.read<String>('ref')) case (value: null))
-          (id: r.read<String>('id'), ownerRef: r.read<String>('owner_ref')),
+          (
+            sourceRef: r.read<String>('ref'),
+            ownerRef: r.read<String>('owner_ref'),
+          ),
 ];

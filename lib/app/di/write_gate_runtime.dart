@@ -113,6 +113,8 @@ class WriteGateRuntime {
     RecordErasureHook.ownedHandler = null;
     RecordErasureHook.copyHandler = null;
     RecordErasureHook.copyNote = null;
+    RecordErasureHook.takenNote = null;
+    RecordErasureHook.standsNote = null;
     guestCellsWent = null;
     OwnerTraces.earlierCopies = null;
     RecordErasureHook.pendingFilter = null;
@@ -220,6 +222,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.ownedHandler = null;
   RecordErasureHook.copyHandler = null;
   RecordErasureHook.copyNote = null;
+  RecordErasureHook.takenNote = null;
+  RecordErasureHook.standsNote = null;
   guestCellsWent = null;
   OwnerTraces.earlierCopies = null;
   RecordErasureHook.pendingFilter = null;
@@ -351,8 +355,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
       '${r.skipTypes.isEmpty ? '' : ' (${r.skipTypes.join(',')})'} '
       'purgeFailed=${r.purgeFailed}',
     );
-    // L2-045: erasures the copy of the old store still owes (never throws).
-    await finishLegacyHoldErasures(db);
+    // L2-045: what was noted for the copy of the old store (never throws).
+    await finishLegacyHoldErasures(now: (clock ?? DateTime.now)());
     // L2-080: the sentences of records deleted without them (never throws).
     await CaptureSentences(db).sweep();
     // L2-161: an import undo that was cut goes on (never throws).

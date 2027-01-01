@@ -852,9 +852,15 @@ class CaptureRecordEraser {
 
   /// Kayıt kilidi (erase:mood:<gün>) çağıranda tutuluyor; the put goes
   /// through the gate, which reuses that key in this call chain.
-  Future<void> _putOrRemoveMood(String id, Cell? restored) => restored == null
-      ? _s.removeBrainCellLocked(id)
-      : _s.putBrainCell(restored);
+  Future<void> _putOrRemoveMood(String id, Cell? restored) async {
+    if (restored == null) return _s.removeBrainCellLocked(id);
+    await _s.putBrainCell(restored);
+    // The day goes on with its earlier mood: the copy takes that one.
+    await RecordErasureHook.forgotten(
+      id,
+      ownerRef: RecordErasureHook.currentOwnerRef(),
+    );
+  }
 
   Future<CaptureEraseOutcome> _erase(
     CaptureRecordSpec spec,

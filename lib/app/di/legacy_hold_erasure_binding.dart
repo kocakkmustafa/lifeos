@@ -22,8 +22,13 @@ import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_copy_store.dart'
+    show LegacyCopier;
+import 'package:lifeos/data/repositories/legacy_entry_lists.dart';
 import 'package:lifeos/data/repositories/legacy_erasure_debts.dart';
 import 'package:lifeos/data/repositories/legacy_hold_erasure.dart';
+import 'package:lifeos/data/repositories/write_gate_startup.dart'
+    show kInverseRetention;
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
@@ -42,28 +47,63 @@ void bindLegacyHoldErasure(AppDatabase db) {
     wentTo: _guestWentTo,
   );
   final debts = LegacyErasureDebts(db);
+  LegacyCopier.wentAway = (sourceRef, heldAt) {
+    if (LegacyEntryLists.ownerRefOf(sourceRef) != 'guest') return false;
+    final meta = HiveService.readAppMeta();
+    final first = meta == null ? null : GuestDataClaim.ownerOf(meta);
+    if (first == null) return false;
+    final went = _guestWentTo(
+      RecordErasureHook.ownerRefOfScope(first),
+      sourceRef,
+    );
+    // People are told apart by their own id later, whoever has them.
+    if (went == null || went.until == null && _isPeople(sourceRef)) {
+      return false;
+    }
+    return went.until == null ||
+        heldAt <= went.until! + LegacyHoldEraser.pageMs;
+  };
   RecordErasureHook.copyNote = (ids, owner) =>
-      debts.note([for (final id in ids) (id: id, ownerRef: owner)]);
+      debts.note(LegacyDebtSort.cut, ids, owner);
+  RecordErasureHook.takenNote = (id, owner, journalId) =>
+      debts.note(LegacyDebtSort.taken, [id], owner, at: journalId);
+  RecordErasureHook.standsNote = (ids, owner) async {
+    for (final d in await debts.open()) {
+      if (d.sort == LegacyDebtSort.taken &&
+          d.ownerRef == owner &&
+          ids.contains(d.id)) {
+        await debts.settled(d.sort, d.id, owner);
+      }
+    }
+  };
   RecordErasureHook.copyHandler = (id, owner) async {
     var settled = false;
     try {
-      settled = true;
-      for (final one in {id, ...await _earlierIdsOf(db, id)}) {
-        settled = await eraser.erase(one, owner) && settled;
-        // A story expense stands in the story's own entries under another id.
-        final story = storyRecordIdOfTx(one);
-        if (story != null && story != one) {
-          settled = await eraser.erase(story, owner) && settled;
-        }
-      }
-    } catch (_) {
-      settled = false;
-      rethrow;
+      settled = await _forget(db, eraser, id, owner, null);
     } finally {
       // What could not be read or written now is asked again at the next start.
       await (settled
-          ? debts.settled(id, owner)
-          : debts.note([(id: id, ownerRef: owner)]));
+          ? debts.settled(LegacyDebtSort.cut, id, owner)
+          : debts.note(LegacyDebtSort.cut, [id], owner));
+      await debts.settled(LegacyDebtSort.seen, id, owner);
+    }
+  };
+  _finish = (now) async {
+    final cutoff = now.subtract(kInverseRetention).millisecondsSinceEpoch;
+    for (final d in await debts.open()) {
+      await RecordErasureHook.guard([d.id], () async {
+        final (:proof, :wait) = await debts.proofOf(d, cutoff);
+        if (wait) return;
+        if (proof == null ||
+            await _forget(db, eraser, d.id, d.ownerRef, proof)) {
+          await debts.settled(d.sort, d.id, d.ownerRef);
+        }
+      });
+      // Leave the screen its frame in between.
+      await Future<void>.delayed(Duration.zero);
+    }
+    for (final m in await legacyMarkedOver(db, LegacyLiveValues(db).read)) {
+      await eraser.eraseMarked(m.sourceRef, m.ownerRef);
     }
   };
   guestCellsWent = (stored, to) => eraser.markMoved(stored, (id) async {
@@ -78,7 +118,7 @@ void bindLegacyHoldErasure(AppDatabase db) {
       guestRows: guestRows,
       movedRows: movedRows,
     );
-    await debts.note([for (final id in owed) (id: id, ownerRef: 'guest')]);
+    await debts.note(LegacyDebtSort.cut, owed, 'guest');
   };
   final inner = RecordErasureHook.pendingFilter;
   RecordErasureHook.pendingFilter = (ids) async => {
@@ -87,25 +127,35 @@ void bindLegacyHoldErasure(AppDatabase db) {
   };
 }
 
-/// Finishes what the copy still owes, whoever is signed in: erasures that were
-/// cut, deletions whose undo time has ended since ([LegacyErasureDebts]) and
-/// rows that are only marked and cannot come back. A record that stands keeps
-/// its copy. After the gate's own start; never throws.
-Future<void> finishLegacyHoldErasures(AppDatabase db) async {
-  final forget = RecordErasureHook.copyHandler;
-  if (forget == null) return;
-  try {
-    final owed = {
-      ...await LegacyErasureDebts(db).open(),
-      ...await legacyMarkedOver(db, LegacyLiveValues(db).read),
-    };
-    for (final (:id, :ownerRef) in owed) {
-      await RecordErasureHook.guard([
-        id,
-      ], () => RecordErasureHook.forgotten(id, ownerRef: ownerRef));
-      // Leave the screen its frame in between.
-      await Future<void>.delayed(Duration.zero);
+Future<bool> _forget(
+  AppDatabase db,
+  LegacyHoldEraser eraser,
+  String id,
+  String owner,
+  LegacyProof? proof,
+) async {
+  var settled = true;
+  for (final one in {id, ...await _earlierIdsOf(db, id)}) {
+    settled = await eraser.erase(one, owner, proof: proof) && settled;
+    // A story expense stands in the story's own entries under another id.
+    final story = storyRecordIdOfTx(one);
+    if (story != null && story != one) {
+      settled = await eraser.erase(story, owner, proof: proof) && settled;
     }
+  }
+  return settled;
+}
+
+Future<void> Function(DateTime now)? _finish;
+
+/// Settles what was noted for the copy, whoever is signed in: erasures that
+/// were cut and deletions whose undo time has ended, each only while it is
+/// the last thing known about its record ([LegacyErasureDebts.proofOf]), and
+/// rows that are only marked and cannot come back. After the gate's own
+/// start; never throws.
+Future<void> finishLegacyHoldErasures({DateTime? now}) async {
+  try {
+    await _finish?.call(now ?? DateTime.now());
   } catch (e) {
     debugPrint('legacy_hold_erasure: later: ${e.runtimeType}');
   }
@@ -115,6 +165,8 @@ Future<void> finishLegacyHoldErasures(AppDatabase db) async {
 /// the account `to`, before the move is noted as done: cut, it is told again.
 /// Null = nothing is bound.
 Future<void> Function(Iterable<String> stored, String to)? guestCellsWent;
+
+bool _isPeople(String sourceRef) => PeopleCardKeys.isPeopleKey(sourceRef);
 
 String _scopeOf(String owner) => owner == 'guest'
     ? ScopeService.guestScope

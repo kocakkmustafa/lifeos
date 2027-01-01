@@ -143,45 +143,41 @@ class DriftWriteJournalStore {
   /// `intent`/`compensating` satırlarına dokunulmaz. Boşaltılan satır sayısı.
   ///
   /// L2-045: a deletion that could be undone until now is over with it; the
-  /// copy of the old store owes its erasure from the same step on.
+  /// copy of the old store is told in the same step.
   Future<int> purgeInverseOlderThan(Duration maxAge, {required DateTime now}) {
     final cutoff = now.millisecondsSinceEpoch - maxAge.inMilliseconds;
     return _db.transaction(() async {
       final debts = LegacyErasureDebts(_db);
-      if (await debts.wanted) await debts.note(await _overAt(cutoff));
+      if (await debts.wanted) {
+        for (final e in (await _overAt(cutoff)).entries) {
+          await debts.note(LegacyDebtSort.over, e.value, e.key);
+        }
+      }
       return _purge(cutoff);
     });
   }
 
-  /// The deleted records whose undo data ends with [cutoff]: not undone, and
-  /// no write that can still be undone names them. A row without an owner
-  /// says nothing. The journal is one list: what changed it says no entry, so
-  /// the list itself is asked again.
-  Future<Set<LegacyErasureDebt>> _overAt(int cutoff) async {
-    final rows = await _db
-        .customSelect(
-          'SELECT j.record_id, j.owner_ref, j.ts < ? AND j.status IN '
-          "('applied', 'rolledBack', 'failed') AS past, "
-          "j.status = 'applied' AND (j.op = 'delete' OR j.kind = 'journal') "
-          'AND j.journal_id NOT IN (SELECT undo_of FROM write_journals '
-          "WHERE undo_of IS NOT NULL AND status = 'applied') AS gone "
-          'FROM write_journals j WHERE length(j.inverse_enc) > 0 AND '
-          "j.record_id <> ''",
-          variables: [Variable.withInt(cutoff)],
-        )
-        .get();
-    final over = <LegacyErasureDebt>{};
-    final open = <LegacyErasureDebt>{};
-    for (final r in rows) {
-      final past = r.read<bool>('past');
-      if (past && !r.read<bool>('gone')) continue;
-      for (final id in recordIdsOfJournal(r.read<String>('record_id'))) {
-        (past ? over : open).add((id: id, ownerRef: r.read('owner_ref')));
-      }
+  /// The deletions whose undo data ends with [cutoff], by owner. Whether one
+  /// is still the last thing known about its record is asked when the note is
+  /// settled ([LegacyErasureDebts.proofOf]).
+  Future<Map<String, Set<String>>> _overAt(int cutoff) async {
+    final j = _db.writeJournals;
+    final q = _db.selectOnly(j, distinct: true)
+      ..addColumns([j.recordId, j.ownerRef])
+      ..where(
+        j.ts.isSmallerThanValue(cutoff) &
+            j.status.equals(JournalStatus.applied.name) &
+            j.op.equals(WriteOp.delete.name) &
+            j.recordId.equals('').not() &
+            j.inverseEnc.equals(Uint8List(0)).not(),
+      );
+    final out = <String, Set<String>>{};
+    for (final r in await q.get()) {
+      (out[r.read<String>(j.ownerRef)!] ??= {}).addAll(
+        recordIdsOfJournal(r.read(j.recordId)!),
+      );
     }
-    return over..removeWhere(
-      (d) => open.contains(d) || open.contains((id: d.id, ownerRef: '')),
-    );
+    return out;
   }
 
   Future<int> _purge(int cutoff) {

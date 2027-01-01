@@ -8,10 +8,13 @@ import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_entry_lists.dart';
+import 'package:lifeos/data/repositories/legacy_erasure_debts.dart';
 import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 
 /// Result of one source in a run.
 final class LegacyCopySourceResult {
@@ -50,6 +53,10 @@ class LegacyCopier {
 
   final AppDatabase db;
 
+  /// Whether what a hold of a guest's list had at that time went to the first
+  /// account with its store. Set where the erasure of copies is bound.
+  static bool Function(String sourceRef, int heldAt)? wentAway;
+
   /// Old entries per batch (one entry of `app_meta` gives several values).
   final int batch;
   final int Function() _nowMs;
@@ -69,6 +76,7 @@ class LegacyCopier {
   /// continued after the cursor of each source; a finished one starts anew.
   Future<LegacyCopyResult> run(List<LegacyCopySource> sources) async {
     final runId = await _openRun();
+    await _readDeleted();
     final result = LegacyCopyResult(runId);
     for (final s in sources) {
       try {
@@ -246,7 +254,8 @@ class LegacyCopier {
               counts[v.ownerRef] = (c.$1, c.$2 + 1);
               continue;
             }
-            await _put(h);
+            await _put(await _withEarlier(h, v.value));
+            await _touch(h, v.value);
             final c = counts[v.ownerRef] ?? (0, 0);
             counts[v.ownerRef] = (c.$1 + 1, c.$2);
             cutAt?.call(s.store, s.name, ++written);
@@ -305,6 +314,97 @@ class LegacyCopier {
   /// Id of the hold of (owner, source): stable, so a repeat finds it.
   static String holdId(String ownerRef, String sourceRef) =>
       'h-${sha256.convert(utf8.encode('$ownerRef\u0000$sourceRef')).toString().substring(0, 40)}';
+
+  /// An entry a list no longer has, and a row as it was before it was marked,
+  /// stay held until their own deletion is over ([LegacyEntryLists]).
+  Future<LegacyHoldDraft> _withEarlier(LegacyHoldDraft h, Object? value) async {
+    final list = LegacyEntryLists.has(h.sourceRef);
+    if (!list && !LegacyEntryLists.marked(h.sourceRef, value)) return h;
+    final held = await db
+        .customSelect(
+          'SELECT payload, held_at FROM legacy_holds WHERE source_ref = ? AND '
+          '(owner_ref = ? OR id = ?)',
+          variables: [
+            Variable.withString(h.sourceRef),
+            Variable.withString(h.ownerRef),
+            Variable.withString(holdId(h.ownerRef, h.sourceRef)),
+          ],
+        )
+        .getSingleOrNull();
+    if (held == null ||
+        list &&
+            (wentAway?.call(h.sourceRef, held.read<int>('held_at')) ?? false)) {
+      return h;
+    }
+    final all = LegacyEntryLists.heldOf(
+      h.sourceRef,
+      value,
+      legacyDecode(held.read<String>('payload')),
+    );
+    if (identical(all, value)) return h;
+    return LegacyHoldDraft(
+      ownerRef: h.ownerRef,
+      sourceRef: h.sourceRef,
+      legacyStore: h.legacyStore,
+      legacyName: h.legacyName,
+      reason: h.reason,
+      payload: legacyEncode(all),
+    );
+  }
+
+  /// The records a deletion is known of. One of them that stands now was
+  /// written again: its hold says so by its time, also with the same value,
+  /// and an entry of a list by a note of its own.
+  final Set<String> _deletedOnce = {};
+
+  Future<void> _readDeleted() async {
+    _deletedOnce.clear();
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT DISTINCT record_id FROM write_journals '
+              "WHERE op = 'delete' AND record_id <> ''",
+            )
+            .get()) {
+      _deletedOnce.addAll(recordIdsOfJournal(r.read<String>('record_id')));
+    }
+    for (final d in await LegacyErasureDebts(db).open()) {
+      _deletedOnce.add(d.id);
+    }
+  }
+
+  Future<void> _touch(LegacyHoldDraft h, Object? value) async {
+    if (_deletedOnce.isEmpty) return;
+    if (LegacyEntryLists.marked(h.sourceRef, value)) return;
+    if (LegacyEntryLists.has(h.sourceRef)) {
+      return LegacyErasureDebts(db).seen(
+        LegacyEntryLists.ids(value).where(_deletedOnce.contains),
+        LegacyEntryLists.ownerRefOf(h.sourceRef),
+        _nowMs(),
+      );
+    }
+    final key = h.sourceRef.split('/').skip(2).join('/');
+    final id = switch (h.sourceRef.split('/').first) {
+      'drift' when key.startsWith('[') => switch (legacyDecode(key)) {
+        [final String one] => one,
+        _ => null,
+      },
+      'hive' => key.substring(key.contains('::') ? key.indexOf('::') + 2 : 2),
+      'brain' => switch (legacyBrainScopedOwner(key)) {
+        null => key,
+        final owner => key.substring(
+          '$kLegacyBrainScopeMarker${owner.length}:$owner:'.length,
+        ),
+      },
+      _ => null,
+    };
+    if (!_deletedOnce.contains(id)) return;
+    await db.customStatement(
+      'UPDATE legacy_holds SET held_at = ? WHERE owner_ref = ? AND '
+      'source_ref = ?',
+      [_nowMs(), h.ownerRef, h.sourceRef],
+    );
+  }
 
   /// Inserts the hold, or replaces the payload of the existing hold when the
   /// old value changed. An unclaimed value whose hold was claimed since
@@ -436,10 +536,17 @@ class LegacyCopier {
           missing++;
           continue;
         }
-        matched.add((ref, held));
         final back = held == kLegacySealedPayload ? null : legacyDecode(held);
-        matchedValues.add((ref, back));
-        if (held != payload || !legacyDeepEquals(back, value)) changed++;
+        // What is held on top or from before a mark is no difference.
+        final all = back == null
+            ? value
+            : LegacyEntryLists.heldOf(ref, value, back);
+        final same =
+            legacyDeepEquals(back, all) &&
+            held == (identical(all, value) ? payload : legacyEncode(all));
+        if (!same) changed++;
+        matched.add((ref, same ? payload : held));
+        matchedValues.add((ref, same ? value : back));
       }
       // A hold this owner claimed from a value that is still unclaimed is
       // counted there. A hold whose old value has another owner now (a

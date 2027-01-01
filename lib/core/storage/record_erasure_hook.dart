@@ -110,11 +110,36 @@ abstract final class RecordErasureHook {
 
   /// Called right BEFORE a record goes for good, so that an erasure cut
   /// between the record and its copy is finished at the next start. A record
-  /// that stands after all keeps its copy. [ownerRef] as in [erased]. Never
-  /// throws.
+  /// that stands then, or was written or deleted since, keeps its copy.
+  /// [ownerRef] as in [erased]. Never throws.
   static Future<void> erasing(Iterable<String> ids, {String? ownerRef}) async {
     try {
       await copyNote?.call(ids, ownerRef ?? currentOwnerRef());
+    } catch (e) {
+      debugPrint('record_copy_note: ${e.runtimeType}');
+    }
+  }
+
+  /// Bound by the composition root, for a list whose journal rows name the
+  /// list and not its entry: the write [journalId] took the entry [id] out,
+  /// and can still be undone. Without it the copy keeps the entry.
+  static Future<void> Function(String id, String ownerRef, String journalId)?
+  takenNote;
+
+  /// Bound with [takenNote]: these entries are (about to be) in the list again.
+  static Future<void> Function(Set<String> ids, String ownerRef)? standsNote;
+
+  /// [takenNote]; never throws.
+  static Future<void> taken(String id, String ownerRef, String journalId) =>
+      _told(() async => takenNote?.call(id, ownerRef, journalId));
+
+  /// [standsNote]; never throws.
+  static Future<void> stands(Set<String> ids, String ownerRef) =>
+      _told(() async => standsNote?.call(ids, ownerRef));
+
+  static Future<void> _told(Future<void> Function() body) async {
+    try {
+      await body();
     } catch (e) {
       debugPrint('record_copy_note: ${e.runtimeType}');
     }

@@ -7,6 +7,8 @@ import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/write_gate_startup.dart'
+    show kInverseRetention;
 import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
@@ -415,31 +417,43 @@ class DriftTableCopySource implements LegacyCopySource {
           r,
     ];
     if (marked.isEmpty) return const {};
-    final open = [
+    final rowsOf = [
       for (final j
           in await db
               .customSelect(
-                'SELECT owner_ref, record_id, ts FROM write_journals '
-                'WHERE length(inverse_enc) > 0',
+                "SELECT owner_ref, record_id, ts, length(inverse_enc) > 0 AS "
+                "undoable FROM write_journals WHERE length(inverse_enc) > 0 "
+                "OR op = 'delete' AND status = 'applied'",
               )
               .get())
         (
           owner: j.read<String>('owner_ref'),
           records: recordIdsOfJournal(j.read<String>('record_id')),
           ts: j.read<int>('ts'),
+          undoable: j.read<bool>('undoable'),
         ),
     ];
+    // A mark of which the journal knows no deletion waits as long as one that
+    // can be undone, counted from the mark.
+    final long = DateTime.now().subtract(kInverseRetention);
     final named = financeRollbackTables.contains(table);
     return {
       for (final r in marked)
-        if (_timeOf(r.data['deleted_at']) case final at?
-            when !open.any(
-              (j) =>
-                  (j.owner.isEmpty || j.owner == r.data['__owner']) &&
-                  (j.records.contains('${r.data['id']}') ||
-                      !named && (j.ts - at).abs() <= _sameWriteMs),
-            ))
-          r,
+        if (_timeOf(r.data['deleted_at']) case final at?)
+          if ([
+                for (final j in rowsOf)
+                  if (j.owner.isEmpty || j.owner == r.data['__owner'])
+                    // Erased for good, the row of a deletion names nobody.
+                    if (j.records.contains('${r.data['id']}') ||
+                        (!named || j.records.contains('')) &&
+                            (j.ts - at).abs() <= _sameWriteMs)
+                      j,
+              ]
+              case final mine
+              when !mine.any((j) => j.undoable) &&
+                  (at < long.millisecondsSinceEpoch ||
+                      mine.any((j) => j.ts >= at - _sameWriteMs)))
+            r,
     };
   }
 

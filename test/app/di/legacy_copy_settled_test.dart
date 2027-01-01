@@ -44,6 +44,7 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -337,6 +338,54 @@ void main() {
       expect(await carrying('Routine r-2'), hasLength(1));
     });
 
+    test('a diary only written to, and lost since, keeps its copy', () async {
+      await use(_a);
+      for (final n in ['one', 'two']) {
+        await JournalGateWriter.addKeyed(_a, {
+          'id': 'j-$n',
+          'text': 'Diary $n',
+        }, idempotencyKey: n);
+      }
+      await copy();
+      await Hive.box<dynamic>('lifeos').delete('$_a::journal_entries');
+      await start(month);
+      expect(await carrying('Diary one'), hasLength(1));
+      expect(await carrying('Diary two'), hasLength(1));
+    });
+
+    test('a diary entry taken out leaves after its undo time, also when the '
+        'whole list was lost; the others and the other account stay', () async {
+      for (final s in [_b, _a]) {
+        await use(s);
+        for (final n in ['one', 'two']) {
+          await JournalGateWriter.addKeyed(s, {
+            'id': 'j-$n',
+            'text': 'Diary $n of $s',
+          }, idempotencyKey: '$s$n');
+        }
+      }
+      await copy();
+      await JournalGateWriter.changeKeyed(_a, 'j-one', idempotencyKey: 'del');
+      await Hive.box<dynamic>('lifeos').delete('$_a::journal_entries');
+      await start(const Duration(days: 29));
+      expect(await carrying('Diary one of $_a'), hasLength(1));
+      await start(month);
+      expect(await carrying('Diary one of $_a'), isEmpty);
+      expect(await carrying('Diary two of $_a'), hasLength(1));
+      expect(await carrying('Diary one of $_b'), hasLength(1));
+    });
+
+    test('deleted, written again, then lost: the copy stays', () async {
+      await use(_a);
+      await entry('e-1', 'Words of a');
+      await entry('e-1', null);
+      await entry('e-1', 'Words again');
+      await copy();
+      await Hive.box<Map>('health_daily_entries').clear();
+      await start(month);
+      expect(await carrying('Words again'), hasLength(1));
+    });
+
     test('a record that is merely missing keeps its copy', () async {
       await use(_a);
       await entry('e-1', 'Words of a');
@@ -370,6 +419,8 @@ void main() {
       await start(const Duration(days: 29));
       expect(await carrying('shop one'), hasLength(1));
       await copy();
+      // The mark empties the note of the row, not of the copy.
+      expect(await carrying('"one"'), hasLength(1));
       expect(await carrying('shop one'), hasLength(1));
       await start(month);
       expect(await carrying('shop one'), isEmpty);
@@ -551,6 +602,62 @@ void main() {
         expect(await owed(), 0);
       },
     );
+
+    test('an erasure that did not happen, then an ordinary deletion: the copy '
+        'waits for the undo time', () async {
+      await use(_a);
+      await entry('e-1', 'Words of a');
+      await copy();
+      await RecordErasureHook.erasing(['e-1']);
+      await entry('e-1', null);
+      await start(const Duration(days: 29));
+      expect(await carrying('Words of a'), hasLength(1));
+      await start(month);
+      expect(await carrying('Words of a'), isEmpty);
+    });
+
+    test('the later mood of a day erased, then the earlier one deleted the '
+        'ordinary way: the copy waits for the undo time', () async {
+      await use(_a);
+      final session = container.read(brainStoreProvider).session;
+      await session.repository.upsertCell(
+        _cell('mood:2026-12-01', 'Mood words').copyWith(
+          data: {
+            'value': 5,
+            'source': 'quick_capture',
+            'replaced': {
+              'recordedAt': _day.millisecondsSinceEpoch,
+              'data': {'value': 3, 'note': 'Earlier words'},
+            },
+          },
+        ),
+      );
+      await copy();
+      expect(
+        await container
+            .read(captureRecordEraserProvider)
+            .erase(
+              CaptureRecordSpec(
+                kind: EraseKind.mood,
+                day: DateTime(2026, 12),
+                amount: 5,
+                ownerRef: _ownerA,
+              ),
+            ),
+        CaptureEraseOutcome.erased,
+      );
+      expect(await owed(), 0);
+      final r = await session.removeCellKeyed(
+        'mood:2026-12-01',
+        (_) => (allowed: true, before: null),
+        idempotencyKey: 'del-mood',
+      );
+      expect(r?.ok, isTrue);
+      await start(const Duration(days: 29));
+      expect(await carrying('Earlier words'), hasLength(1));
+      await start(month);
+      expect(await carrying('Earlier words'), isEmpty);
+    });
 
     test(
       'a brain that cannot be read: asked again at the next start',

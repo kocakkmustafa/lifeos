@@ -11,6 +11,7 @@ import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
+import 'package:lifeos/data/repositories/legacy_entry_lists.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
@@ -233,7 +234,14 @@ class LegacyDoubleRead {
               t.held[v.sourceRef] = c.held!;
             } else if (hold == null) {
               t.differences[v.sourceRef] = 'held row not in the protected area';
-            } else if (hold.read<String>('payload') != legacyEncode(row)) {
+            } else if (hold.read<String>('payload') !=
+                legacyEncode(
+                  LegacyEntryLists.heldOf(
+                    v.sourceRef,
+                    row,
+                    legacyDecode(hold.read<String>('payload')),
+                  ),
+                )) {
               t.differences[v.sourceRef] = 'held row changed since the copy';
             } else {
               t.held[v.sourceRef] = c.held!;
