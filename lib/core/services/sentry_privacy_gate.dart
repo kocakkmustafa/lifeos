@@ -30,10 +30,11 @@ void configureSentryPrivacyGates(SentryFlutterOptions options) {
   options.enableAppLifecycleBreadcrumbs = true;
   // L2-148: the handlers of the platform (iOS: all crashes; Android: uncaught
   // Java/Kotlin errors) write their report without passing `beforeSend` below,
-  // so the SDK does not start them. L2-198: on Android the app starts that
-  // handler itself, after it has set the same filter there (`CrashReports.kt`,
-  // called by `CrashReportingRuntime`); on iOS it stays off. A crash in native
-  // code on Android names the signal and carries no error text.
+  // so the SDK does not start them. L2-198: on Android the app starts the
+  // native part itself, with the same filter among its options, and then that
+  // handler (`CrashReports.kt`, called by `CrashReportingRuntime`); on iOS it
+  // stays off. A crash in native code on Android is reported at the next start
+  // and passes that filter too.
   options.enableNativeCrashHandling = false;
   options.beforeBreadcrumb = (breadcrumb, hint) {
     if (!crashReportingAllowed()) return null;

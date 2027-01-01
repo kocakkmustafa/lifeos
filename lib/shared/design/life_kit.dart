@@ -635,6 +635,51 @@ class LifeFlatTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = LifePalette.of(context);
+    // At large text a wide trailing chip would leave the title too little room
+    // to be read whole: the chip then takes a line of its own.
+    final large = MediaQuery.textScalerOf(context).scale(16) / 16 >= 1.5;
+    final below = large && title != null && trailing != null;
+    final row = Row(
+      children: [
+        if (showBack)
+          IconButton(
+            tooltip:
+                backLabel ??
+                MaterialLocalizations.of(context).backButtonTooltip,
+            onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+            constraints: const BoxConstraints(
+              minWidth: kLifeTouchTarget,
+              minHeight: kLifeTouchTarget,
+            ),
+            icon: Icon(Icons.arrow_back, size: 20, color: p.inkPrimary),
+          )
+        else
+          const SizedBox(width: 12),
+        if (title != null)
+          Expanded(
+            child: Text(
+              title!,
+              // More lines at large text, but never so many that the bar
+              // takes the screen from the page below it.
+              maxLines: large ? 4 : 2,
+              overflow: TextOverflow.ellipsis,
+              style: LifeType.h2(context),
+            ),
+          )
+        else
+          const Spacer(),
+        // A wide trailing chip may take at most a little over half of the
+        // bar; its label wraps instead of overflowing.
+        if (trailing != null && !below)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * .55,
+            ),
+            child: trailing,
+          ),
+        const SizedBox(width: 8),
+      ],
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: p.bgPrimary,
@@ -644,45 +689,13 @@ class LifeFlatTopBar extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            children: [
-              if (showBack)
-                IconButton(
-                  tooltip:
-                      backLabel ??
-                      MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                  constraints: const BoxConstraints(
-                    minWidth: kLifeTouchTarget,
-                    minHeight: kLifeTouchTarget,
-                  ),
-                  icon: Icon(Icons.arrow_back, size: 20, color: p.inkPrimary),
+          child: below
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [row, trailing!],
                 )
-              else
-                const SizedBox(width: 12),
-              if (title != null)
-                Expanded(
-                  child: Text(
-                    title!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: LifeType.h2(context),
-                  ),
-                )
-              else
-                const Spacer(),
-              // At large text a wide trailing chip may take at most a little
-              // over half of the bar; its label wraps instead of overflowing.
-              if (trailing != null)
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width * .55,
-                  ),
-                  child: trailing,
-                ),
-              const SizedBox(width: 8),
-            ],
-          ),
+              : row,
         ),
       ),
     );
@@ -708,6 +721,8 @@ class LifeBrandMark extends StatelessWidget {
         decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
         child: Text(
           'L',
+          // A drawing inside a disc of fixed size, not text to read.
+          textScaler: TextScaler.noScaling,
           style: LifeType.h2(context).copyWith(color: p.onAccent),
         ),
       ),

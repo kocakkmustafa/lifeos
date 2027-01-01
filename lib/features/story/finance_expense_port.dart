@@ -9,6 +9,7 @@ import 'package:lifeos/application/story/story_commit.dart' show storyJournalId;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart'
     show storyKeyOfRecord;
+import 'package:lifeos/domain/story/currency_digits.dart' show savedMinor;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
@@ -138,7 +139,7 @@ class FinanceExpensePort implements ExpenseMovementPort {
         : await _sums.monthlyCategoryActuals(day.substring(0, 7));
     final sum = byCat.values.fold<double>(0, (s, v) => s + v);
     final code = currency();
-    final minor = toMinor(sum, code);
+    final minor = savedMinor(sum, code);
     return sum == 0 || minor == null ? const {} : {code: minor};
   }
 

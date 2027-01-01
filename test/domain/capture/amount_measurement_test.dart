@@ -10,11 +10,11 @@ import '../../support/amount_measurement.dart';
 
 void main() {
   for (final (set, said, name, read, right, wrong, unclear, missed) in [
-    (1, 188, 'story card', amountsOnCard, 127, 0, 26, 35),
-    (1, 188, 'quick entry', amountsOfQuickEntry, 115, 1, 36, 36),
+    (1, 188, 'story card', amountsOnCard, 130, 0, 25, 33),
+    (1, 188, 'quick entry', amountsOfQuickEntry, 118, 0, 36, 34),
     // Measured once, on frozen rules (fe5b9d76d).
-    (2, 200, 'story card', amountsOnCard, 151, 3, 24, 23),
-    (2, 200, 'quick entry', amountsOfQuickEntry, 129, 4, 33, 34),
+    (2, 200, 'story card', amountsOnCard, 156, 2, 21, 22),
+    (2, 200, 'quick entry', amountsOfQuickEntry, 134, 1, 32, 33),
   ]) {
     test('set $set, $name: not worse than measured', () {
       final r = measureAmounts(
@@ -25,6 +25,28 @@ void main() {
       );
       expect(r.sentences, 220);
       expect(r.said, said);
+      expect(r.right, greaterThanOrEqualTo(right), reason: '$r');
+      expect(r.made - r.right, lessThanOrEqualTo(wrong), reason: '$r');
+      expect(r.unclear, lessThanOrEqualTo(unclear), reason: '$r');
+      expect(r.missed, lessThanOrEqualTo(missed), reason: '$r');
+    });
+  }
+
+  // Set 3 was written and saved before the next change of the rules and
+  // measured once after it. It is NOT read for a repair: only totals are
+  // printed. The goal (98 % right, at most 12 % of the clear ones asked) is
+  // not reached on it.
+  for (final (name, read, right, wrong, unclear, missed) in [
+    ('story card', amountsOnCard, 98, 4, 22, 69),
+    ('quick entry', amountsOfQuickEntry, 80, 4, 25, 84),
+  ]) {
+    test('set 3, $name: not worse than measured', () {
+      final r = measureAmounts(
+        loadAmountExamples('test/fixtures/capture/amount_measurement_3.json'),
+        read,
+      );
+      expect(r.sentences, 214);
+      expect(r.said, 191);
       expect(r.right, greaterThanOrEqualTo(right), reason: '$r');
       expect(r.made - r.right, lessThanOrEqualTo(wrong), reason: '$r');
       expect(r.unclear, lessThanOrEqualTo(unclear), reason: '$r');

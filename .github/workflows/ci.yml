@@ -31,11 +31,13 @@ on:
 permissions:
   contents: read
 
-# Replace stale PR runs only. Release tags and manual runs have unique groups
-# and are never cancelled by a newer PR, tag, or manual invocation.
+# A newer run replaces a stale one of the same pull request, and a newer push to
+# `main` replaces the run of the older `main` commit: the newest `main` always gets
+# the full run, and the coverage job compares it with the last green one. Release
+# tags and manual runs have unique groups and are never cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref == 'refs/heads/main' && 'main') || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
 jobs:
   # LIFE-CI-03: eski tek "Analyze + Test" işi (47-49 dk) bölündü:
@@ -134,6 +136,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: test
+    # `actions: read` is only for asking which run of `main` ended green.
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -172,19 +178,41 @@ jobs:
           mkdir -p coverage
           lcov "${args[@]}" -o coverage/lcov.info | tail -n 5
           bash tool/ci_test_summary.sh /dev/null coverage/lcov.info
+      # A newer push cancels the run of an older `main` commit, so the commit before
+      # this push may never have been checked. On `main` the base is therefore the
+      # last commit whose run ended green; none found means red, never skipped.
+      - name: Coverage base on main (last green run)
+        id: green
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=100" \
+            --jq '.workflow_runs[].head_sha' > "$RUNNER_TEMP/green.txt"
+          base=""
+          while read -r sha; do
+            [ "$sha" != "$GITHUB_SHA" ] || continue
+            if git merge-base --is-ancestor "$sha" "$GITHUB_SHA" 2>/dev/null; then base="$sha"; break; fi
+          done < "$RUNNER_TEMP/green.txt"
+          [ -n "$base" ] || { echo "no earlier green run of main to compare with" >&2; exit 1; }
+          echo "base=$base" >> "$GITHUB_OUTPUT"
       # LIFE-025: yerel kapının (tool/ci_local.sh `diff_cov`) aynısı: lib/ altında değişen
       # ölçülebilir satırlarda kapsama ≥ %80; aynı betik, aynı eşik. Taban: PR'da hedef dal,
-      # main push'unda push öncesi uç; tabanı olmayan olay (etiket, elle koşu) koşmadı diye yazar.
+      # main push'unda son yeşil koşunun commit'i; tabanı olmayan olay (etiket, elle koşu) koşmadı diye yazar.
       # Not: test/goldens yalnız macOS işinde koşar ve buraya kapsama vermez (uzak kapı yerelden sıkı olabilir, gevşek olamaz).
       - name: Değişen satır kapsaması (≥ %80)
         env:
           EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
           PUSH_BEFORE: ${{ github.event.before }}
+          REF: ${{ github.ref }}
+          GREEN_BASE: ${{ steps.green.outputs.base }}
         run: |
           case "$EVENT" in
             pull_request) base="origin/${BASE_REF}" ;;
-            push) base="${PUSH_BEFORE}" ;;
+            push)
+              if [ "$REF" = refs/heads/main ]; then base="${GREEN_BASE:?}"; else base="${PUSH_BEFORE}"; fi ;;
             *) base="" ;;
           esac
           if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ]; then
@@ -327,7 +355,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [analyze, test, apk_smoke, coverage, goldens, watch_ios]
-    if: always()
+    # Runs whatever the other jobs said, except in a `main` run that a newer push
+    # cancelled: that one must read as cancelled, not as a red gate.
+    if: ${{ !cancelled() || github.event_name != 'push' || github.ref != 'refs/heads/main' }}
     steps:
       - name: Gate
         run: |
@@ -340,7 +370,7 @@ jobs:
     name: Android release smoke (no signing)
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    needs: analyze_test
+    needs: analyze
     # The 16 KiB ELF gate is source acceptance. To save Actions minutes it runs
     # on main pushes, `v*` tags and manual dispatch instead of on every PR; run
     # the workflow manually (workflow_dispatch) on a PR branch when a change

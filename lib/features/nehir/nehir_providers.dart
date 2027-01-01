@@ -11,6 +11,7 @@ import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart'
     show dailyEntryRepositoryProvider, healthEntriesProvider;
 import 'package:lifeos/features/nehir/nehir_model.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
@@ -108,6 +109,7 @@ final nehirIndeksProvider = FutureProvider.autoDispose<NehirIndeks>((
 /// `todayDateProvider`'a DOKUNMAZ: gün parametredir.
 final nehirSaglikKayitlariProvider =
     Provider.family<List<DailyEntry>, DateTime>((ref, gun) {
+      if (!ref.watch(nehirHassasProvider)) return const [];
       if (!ref.watch(dailyEntryRepositoryProvider).isReady) return const [];
       return ref.watch(healthEntriesProvider(nehirGunu(gun)));
     });

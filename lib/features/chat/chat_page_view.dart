@@ -45,8 +45,9 @@ extension _ChatPageView on _ChatPageState {
   }
 
   Widget _guide(BuildContext context, ChatStrings s) {
+    // Scrolls when large text needs more than the room above the field.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 32),
         child: LifeEnter(
           index: 4,
@@ -286,6 +287,30 @@ extension _ChatPageView on _ChatPageState {
         '';
   }
 
+  String _moneyText(
+    CaptureCandidate x,
+    String symbol,
+    String? profile,
+    ChatStrings s,
+  ) => '${_moneySymbol(x, symbol, profile)}${s.number(x.amount!)}';
+
+  /// The button that names the uncertain amount the person has to look at.
+  String _amountAsk(BuildContext context, _Card c, ChatStrings s) {
+    final l10n = AppLocalizations.of(context)!;
+    return l10n.aiSourceConfirm(
+      l10n.aiSourceFieldAmount,
+      [
+        for (final x in c.candidates!.where(c.amountUnsure))
+          _moneyText(
+            x,
+            ref.watch(currencySymbolProvider).asData?.value ?? '',
+            ref.watch(currencyCodeProvider).asData?.value,
+            s,
+          ),
+      ].join(', '),
+    );
+  }
+
   /// Gün ayrı seçiciyle sorulur; notlar ve onay düğmeleri öbür alanlar için.
   SourceVerdict _withoutDay(SourceVerdict v) => SourceVerdict(
     gaps: [
@@ -396,13 +421,14 @@ extension _ChatPageView on _ChatPageState {
                     x.kind == CandidateKind.income
                 // Metindeki açık para birimi gösterilir (profil sembolü
                 // uydurulmaz); açık işaret yoksa profil sembolü.
-                ? '${_moneySymbol(x, symbol, profile)}${s.number(x.amount!)}'
+                ? _moneyText(x, symbol, profile, s)
                 : s.amount(x.amount!, x.unit),
           // Fiş kartının günü zaten notta yazar.
           if (x.date == null && c.askDay)
             l10n.captureSheetDateNeeded
           else if (c.note == null)
             _dayText(context, x.date ?? c.day),
+          if (c.amountUnsure(x)) l10n.captureSheetLowConfidence,
           ?_currencyNote(c, profile),
         ].join(' · '),
     ];
@@ -498,6 +524,15 @@ extension _ChatPageView on _ChatPageState {
                             : () => _setCard(() => c.aiSource!.confirm(g)),
                         filled: true,
                       ),
+                if (c.amountOpen)
+                  _pill(
+                    context,
+                    _amountAsk(context, c, s),
+                    c.state == _CardState.busy
+                        ? null
+                        : () => _setCard(() => c.amountSeen = true),
+                    filled: true,
+                  ),
                 if (c.askDay && c.aiAsk.isEmpty)
                   _pill(
                     context,
@@ -514,10 +549,11 @@ extension _ChatPageView on _ChatPageState {
                           c.count == 0 ||
                           c.dayMissing ||
                           c.sourceOpen ||
+                          c.amountOpen ||
                           (c.ai != null && c.aiSavable == 0)
                       ? null
                       : () => _approve(c),
-                  filled: !c.dayMissing && !c.sourceOpen,
+                  filled: !c.dayMissing && !c.sourceOpen && !c.amountOpen,
                 ),
                 _pill(
                   context,

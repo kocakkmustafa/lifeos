@@ -9,6 +9,7 @@
 /// decimals than the currency has leave the amount ASKED; nothing is guessed.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
@@ -17,31 +18,24 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
         captureBareDollarSign,
         captureExplicitCurrencyCode;
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
-
-/// Currencies without minor digits.
-const _zeroDigit = {'JPY', 'KRW', 'IDR', 'CLP', 'VND', 'HUF', 'ISK'};
 
 /// Languages that write "1.234,56".
 const _commaDecimal = {
   'tr', 'de', 'es', 'fr', 'it', 'pt', 'id', 'nl', 'pl', 'ru', 'ro', 'cs', //
 };
 
-int minorDigitsOf(String currency) =>
-    _zeroDigit.contains(currency.toUpperCase()) ? 0 : 2;
+int minorDigitsOf(String currency) => currencyDigits(currency);
 
 /// [amount] in minor units of [currency]; null when it has more decimals than
 /// the currency keeps (asked, never rounded away) or is not a positive number.
 int? minorOf(double amount, String currency) {
   if (!amount.isFinite || amount <= 0) return null;
-  final digits = minorDigitsOf(currency);
-  var scale = 1;
-  for (var i = 0; i < digits; i++) {
-    scale *= 10;
-  }
+  final scale = currencyScale(currency);
   final minor = (amount * scale).round();
   if ((minor / scale - amount).abs() > 1e-9) return null;
   return minor;
@@ -99,6 +93,9 @@ class MoneyWords {
   Money? get money {
     final a = amount, c = currency;
     if (a == null || c == null || decimals > minorDigitsOf(c)) return null;
+    // Three figures after the only mark may be thousands in every currency,
+    // also in one that keeps three ("1.500"): asked.
+    if (decimals > 2) return null;
     final m = minorOf(a, c);
     return m == null ? null : Money(m, c);
   }
@@ -271,12 +268,10 @@ SourcedField wordsField(
 ({List<ModelValue> values, String? currency}) moneyCheck(SourcedField? f) {
   final m = f?.value;
   if (m is! Money) return (values: const [], currency: null);
-  var scale = 1;
-  for (var i = 0; i < minorDigitsOf(m.currency); i++) {
-    scale *= 10;
-  }
   return (
-    values: [ModelValue(f!.key, m.minor / scale, ValueUnit.money)],
+    values: [
+      ModelValue(f!.key, fromMinor(m.minor, m.currency), ValueUnit.money),
+    ],
     currency: f.conversion == SourceConversion.profileCurrency
         ? null
         : m.currency,
@@ -400,6 +395,25 @@ bool nameTakenBy<R>(
 }) =>
     rows.any((r) => idOf(r) != id && keyOf(r) == key) &&
     !rows.any((r) => idOf(r) == id && keyOf(r) == key);
+
+/// [renameMeets] over [rows]: whether the record [id] may not be called
+/// [name] beside the others, as [key] reads names.
+bool renameTakenBy<R>(
+  Iterable<R> rows,
+  String id, {
+  required String Function(R row) idOf,
+  required String Function(R row) nameOf,
+  required String name,
+  required String Function(String) key,
+}) => renameMeets(
+  name,
+  rows.where((r) => idOf(r) == id).map(nameOf).firstOrNull ?? '',
+  [
+    for (final r in rows)
+      if (idOf(r) != id) nameOf(r),
+  ],
+  key,
+);
 
 /// A correction ([row]) or a deletion of the record [c] names, as ONE gated
 /// write. [taken]: another standing record of the owner has the new name

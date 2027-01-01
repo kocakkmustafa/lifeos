@@ -39,6 +39,7 @@ import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
@@ -465,6 +466,142 @@ void main() {
           (await h.db.select(h.db.financeGoals).get()).single.deletedAt,
           isNull,
         );
+      });
+
+      test(
+        'things, services and reminders in the record store: found once, '
+        'deleted by the same way; a thing says that its rows go too',
+        () async {
+          final things = container.read(assetsRepositoryProvider);
+          final o = await LegacyHandover(h.db, enabled: true)
+              .switchFamily(owner(), SingleStoreFamily.things, [
+                for (final t in h.db.allTables)
+                  if (legacyDriftEntry(t.actualTableName) case final e?
+                      when e.outcome != LegacyOutcome.exempt)
+                    DriftTableCopySource(h.db, t.actualTableName, e),
+                const _EmptyBrain('cells'),
+                const _EmptyBrain('edges'),
+              ]);
+          expect(o.step, LegacyHandoverStep.switched, reason: o.reason);
+          final id = await things.upsertAsset(name: 'Karavan', kind: 'vehicle');
+          await things.insertRecord(
+            assetId: id,
+            type: 'service',
+            date: DateTime(2026, 12, 1),
+            note: 'fren balatası',
+          );
+          await things.upsertReminder(assetId: id, title: 'teleskop yağı');
+          for (final (word, more) in [
+            ('balatası', false),
+            ('teleskop', false),
+            ('karavan', true),
+          ]) {
+            final found = await search(word);
+            expect(found, hasLength(1), reason: word);
+            final hit = await open(found.single);
+            expect(
+              await container.read(foundRecordDeleteProvider).takesOthers(hit),
+              more,
+              reason: word,
+            );
+            expect(await deletes().offered(hit), isTrue, reason: word);
+            expect(
+              await deletes().delete(hit, owner: owner()),
+              FoundDeleteResult.deleted,
+              reason: word,
+            );
+            expect(await search(word), isEmpty, reason: word);
+          }
+          expect(await things.getAssets(), isEmpty);
+          expect(await h.db.select(h.db.physicalAssets).get(), isEmpty);
+        },
+      );
+
+      test('a plan, a step to it and a run of a program in the record store: '
+          'found once, deleted by the same way', () async {
+        final programs = ProgramsRepository(h.db);
+        await programs.seedDefaultsIfEmpty();
+        final o = await LegacyHandover(h.db, enabled: true)
+            .switchFamily(owner(), SingleStoreFamily.lifePlans, [
+              for (final t in h.db.allTables)
+                if (legacyDriftEntry(t.actualTableName) case final e?
+                    when e.outcome != LegacyOutcome.exempt)
+                  DriftTableCopySource(h.db, t.actualTableName, e),
+              const _EmptyBrain('cells'),
+              const _EmptyBrain('edges'),
+            ]);
+        expect(o.step, LegacyHandoverStep.switched, reason: o.reason);
+        final writes = LifePlanStoryWrites(h.db);
+        final me = OwnerAtWrite.now();
+        LifePlanStoryWrite told(String id) => LifePlanStoryWrite(
+          gate: JournaledWriters.current!,
+          owner: me,
+          key: 'told-$id',
+          storyRecordId: id,
+          source: WriteSource.chat,
+          occurredAt: day,
+        );
+        expect(
+          (await writes.writePlan(
+            told('plan'),
+            type: 'project',
+            title: 'Karavan',
+            keyOf: (t) => t,
+            horizon: '1Y',
+            targetDate: '2027-12-31',
+            now: day,
+          )).ok,
+          isTrue,
+        );
+        expect(
+          (await writes.writeProgress(
+            told('step'),
+            goalId: lifePlanIdOf('plan'),
+            percent: 37,
+            day: dayKey,
+            now: day,
+          )).ok,
+          isTrue,
+        );
+        await programs.enroll('seed.sleep-reset-7');
+
+        Future<void> take(String word, String form) async {
+          // The goal's name is found at the goal and at its step.
+          final hits = [
+            for (final ref in await search(word))
+              if ((await (h.db.select(
+                    h.db.records,
+                  )..where((r) => r.id.equals(ref))).getSingleOrNull())?.form ==
+                  form)
+                ref,
+          ];
+          expect(hits, hasLength(1), reason: form);
+          final hit = await open(hits.single);
+          expect(await deletes().offered(hit), isTrue, reason: form);
+          expect(
+            await deletes().delete(hit, owner: owner()),
+            FoundDeleteResult.deleted,
+            reason: form,
+          );
+          expect(await search(word), isNot(contains(hits.single)));
+        }
+
+        await take('karavan', 'goal_progress');
+        expect(await writes.progressOf(me, lifePlanIdOf('plan')), isEmpty);
+        await take('karavan', 'life_goal');
+        expect(await writes.activePlans(me), isEmpty);
+        // A run has no words of its own: opened by its record.
+        final run = (await (h.db.select(
+          h.db.records,
+        )..where((r) => r.form.equals('programme_run'))).getSingle()).id;
+        final hit = await open(run);
+        expect(await deletes().offered(hit), isTrue);
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        expect(await programs.allEnrollments(), isEmpty);
+        expect(await h.db.select(h.db.longTermGoals).get(), isEmpty);
       });
 
       test('the rows of the app\'s tables', () async {
@@ -1503,7 +1640,14 @@ void main() {
             data: {...mood.data}..remove(BrainCellOwnership.ownerKey),
           ),
         );
-    expect(await h.db.select(h.db.captureCandidates).get(), hasLength(2));
+    final told = await h.db.select(h.db.captureCandidates).get();
+    expect(told, hasLength(2));
+    // L2-045: the protected copy is told of each, under the guest.
+    final copies = <(String, String)>{};
+    final handler = RecordErasureHook.copyHandler;
+    addTearDown(() => RecordErasureHook.copyHandler = handler);
+    RecordErasureHook.copyHandler = (id, owner) async =>
+        copies.add((id, owner));
     for (final ref in ['health:$id', 'brain:mood:$dayKey']) {
       index().drop();
       expect(
@@ -1512,6 +1656,7 @@ void main() {
       );
     }
     expect(await h.db.select(h.db.captureCandidates).get(), isEmpty);
+    expect(copies, containsAll([for (final c in told) (c.id, 'guest')]));
   });
 
   test('gratitude lines of an older form do not come back', () async {
