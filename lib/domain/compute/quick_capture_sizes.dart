@@ -40,6 +40,10 @@ const _cjk = <String, double>{
   '천': 1e3,
 };
 final _cjkAny = _cjk.keys.join('|');
+// "duemila 500 euro", in one word.
+const _itThousand =
+    r'\p{L}*(?:due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|'
+    r'quindici|venti|trenta|quaranta|cinquanta|sessanta|cento)mila';
 
 // Sizes that are known but not read: they only make a sum unclear.
 const _larger =
@@ -47,7 +51,9 @@ const _larger =
     r'billones|miliard[aeiyoó]w?|miliardi|miliar|bn|mn|مليار|अरब';
 const _largerCjk = '[億亿억]';
 
-const _end = r'(?![\p{L}\p{M}\d])';
+// "20 euros mil-folhas", "mille feuille": a cake, no size.
+const _end =
+    r'(?![\p{L}\p{M}\d]|-\p{L}|\s+(?:folhas?|hojas|feuilles?|fiori)(?!\p{L}))';
 const _start = r'(?<![\p{L}\p{M}\d])';
 final _words = <(RegExp, double)>[
   (_re('^(?:$_thousand)\$'), 1e3),
@@ -61,7 +67,9 @@ double _sizeOf(String word) =>
     _words.firstWhere((w) => w.$1.hasMatch(word), orElse: () => _words[1]).$2;
 
 /// Anything of this file's business? Else the text is not touched at all.
-final _any = _re('(?<!\\p{L})(?:$_read|$_larger)$_end|$_cjkAny|$_largerCjk');
+final _any = _re(
+  '(?<!\\p{L})(?:$_read|$_larger|$_itThousand)$_end|$_cjkAny|$_largerCjk',
+);
 final _letter = _re(
   r'(?<![\d.,])\d[\d.,]*(?:\s?(?:M|MM|T|B|Md)(?=\s?[€$£₺₹¥](?!\s?\d)|\s(?:EUR|USD|GBP|CHF|PLN|BRL)(?!\p{L}))|'
   r'(?<=(?:Rp\.?|[¥₹₩]|(?:CHF|PLN|BRL|IDR|INR|JPY|KRW|CNY))\s?\d[\d.,]*)[MTB](?![\p{L}\p{N}-])|'
@@ -167,6 +175,11 @@ final _bare = _re(
     from = m.end;
     final number = m[1]!;
     final word = m[2] ?? m[3]!;
+    if (m[3] != null &&
+        m[0]!.contains(RegExp(r'\d\s')) &&
+        !_cjkAlone.hasMatch(text.substring(m.end))) {
+      continue;
+    }
     final size = _sizeOf(word);
     final tail = text.substring(m.end);
     final signed = isSum(text, m.start, m.start + number.length);
@@ -211,9 +224,62 @@ final _bare = _re(
 final _sizeHere = _re(
   '\\d\\s*(?:(?:$_read|$_larger)$_end|$_cjkAny|$_largerCjk)',
 );
-final _ahead = _re(
-  "(?:$_start(?:$_read|$_larger)$_end|$_cjkAny|$_largerCjk)\\s*(?:(?:$_joint|de|di|d['’])\\s*)?\$",
+// Apart from the number ("₩3000 만두", "30元 千层面") it is a size only before a
+// currency or the end; else it begins another word, a dumpling or a lasagne.
+final _cjkAlone = _re(
+  r'^\s*(?:$|[^\p{L}\p{M}\s]|원|엔|달러|유로|위안|을|를|元|円|圆|圓|块|塊|人民币|'
+  r'日元|美元|欧元|歐元|ユーロ|ドル|(?:EUR|USD|GBP|KRW|JPY|CNY)(?!\p{L}))',
 );
+
+final _ahead = _re(
+  '(?:$_start($_itThousand|$_read|$_larger)$_end|($_cjkAny|$_largerCjk))'
+  "\\s*(?:($_joint|de|di|d['’])\\s*)?\$",
+);
+// Words that are names as well: a shop, a person, a bar.
+final _alsoName = _re(r'^(?:mila|mio|mds?|mld|bn|mn|rb|jt)\.?$');
+final _oneThousand = _re(r'^(?:mil|mille)$');
+final _countBefore = _re(
+  r'(?:\d|(?<!\p{L})(?:dois|duas|tr[eêé]s|quatro|cinco|seis|sete|oito|nove|dez|'
+  r'vinte|trinta|cem|dos|cuatro|siete|ocho|nueve|diez|veinte|treinta|cien|deux|'
+  r'trois|quatre|cinq|six|sept|huit|neuf|dix|vingt|trente|cent|due|tre|quattro|'
+  r'cinque|sei|sette|otto|dieci|venti|trenta|cento))\s*$',
+);
+final _cjkCountBefore = RegExp(r'[\d一二两兩三四五六七八九十百千几幾数數半]\s*$');
+final _hangulCountBefore = RegExp(r'[일이삼사오육칠팔구십백]\s*$');
+
+/// [before] ends with a size that belongs to the number [sum] behind it: "mil e
+/// 500 euros", "dos mil 500 euros". "MD 20 euro", "regalo per Mila 20 euro",
+/// "bar Mil 20 euros" and "인천 20 EUR" are names.
+bool _sizeAhead(String before, String sum) {
+  final m = _ahead.firstMatch(before);
+  if (m == null) return false;
+  final front = before.substring(0, m.start);
+  // "mil 500" is 1,500, "mil 20" is no number anybody writes.
+  final three = RegExp(r'^\d{3}(?!\d)').hasMatch(sum);
+  if (m[2] case final sign?) {
+    return '만천백만'.contains(sign)
+        ? RegExp(r'\d\s*$').hasMatch(front) ||
+              three && _hangulCountBefore.hasMatch(front)
+        : _cjkCountBefore.hasMatch(front);
+  }
+  final word = m[1]!;
+  if (_alsoName.hasMatch(word)) return _countBefore.hasMatch(front);
+  if (!_oneThousand.hasMatch(word)) return true;
+  return m[3] != null ||
+      _countBefore.hasMatch(front) ||
+      three && (word == word.toLowerCase() || front.trim().isEmpty);
+}
+
+/// "R$ 25 bilhões": a size right behind a [sum] whose currency stands in front.
+/// Behind "20 euros" or "30元" begins another word ("mille-feuille", "千层面").
+bool _sizeBehind(String sum, String behind) {
+  if (!RegExp(r'\d$').hasMatch(sum)) return false;
+  final m = _sizeNext.firstMatch(behind);
+  if (m == null || m[0]!.trim() == 'MD') return false;
+  return m[1] == null ||
+      !m[0]!.startsWith(RegExp(r'\s')) ||
+      _cjkAlone.hasMatch(behind.substring(m.end));
+}
 
 /// A size still stands beside the sum of [text]: between the number and the
 /// currency, or in front of the number.
@@ -227,15 +293,17 @@ bool _sizeLeft(String text) {
   return spans.any(
     (s) =>
         // "R$ 25 bilhões", "mil e 500 euros".
-        _sizeNext.hasMatch(text.substring(s.end)) ||
-        _ahead.hasMatch(text.substring(0, s.start)),
+        _sizeBehind(text.substring(s.start, s.end), text.substring(s.end)) ||
+        _sizeAhead(text.substring(0, s.start), text.substring(s.start, s.end)),
   );
 }
 
 final _digit = RegExp(r'\d');
-final _sizeNext = _re('^\\s*(?:(?:$_read|$_larger)$_end|$_largerCjk|$_cjkAny)');
+final _sizeNext = _re(
+  '^\\s*(?:(?:$_read|$_larger)$_end|($_largerCjk|$_cjkAny))',
+);
 final _sizeThere = _re(
-  "$_start(?:$_read|$_larger)$_end\\s*(?:de|di|d['’])?\\s*\$",
+  "$_start(?:$_itThousand|$_read|$_larger)$_end\\s*(?:de|di|d['’])?\\s*\$",
 );
 
 // ── The closed sentences ─────────────────────────────────────────────────
