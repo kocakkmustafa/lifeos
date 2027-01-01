@@ -30,6 +30,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/journal_gate_writer.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
@@ -703,9 +704,12 @@ void main() {
   });
 
   group('4. the deletion of a whole account', () {
-    Future<void> delete(String owner) => BackupLifecycle.wipe(
-      () => container.read(ownerTracesProvider).erase(owner),
-    );
+    /// The two steps of the real deletion that reach the copy, in its order:
+    /// the traces, then the rows that name the account.
+    Future<void> delete(String owner) => BackupLifecycle.wipe(() async {
+      await container.read(ownerTracesProvider).erase(owner);
+      await OwnedRows.deleteOf(db, owner);
+    });
 
     test('takes the copies of its records from the guest time; what the '
         'guest and the other account have stays', () async {
@@ -856,7 +860,10 @@ void main() {
       await health.put('$_b::u-1', {'id': 'u-1', 'note': 'Water of b'});
       await copy();
       await health.delete('guest::u-1');
-      final before = await held();
+      // Its own goes with its rows, and nothing else.
+      final before = await held()
+        ..removeWhere((k, _) => k.startsWith('$_ownerB '));
+      expect(before, isNotEmpty);
       await delete(_b);
       expect(await held(), before);
     });
