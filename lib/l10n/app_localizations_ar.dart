@@ -2535,6 +2535,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saglikStringsSleepInBed => 'في السرير';
 
   @override
+  String get saglikStringsSleepScore => 'درجة النوم';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'مدة نومك، ونسبة ما نمته من وقتك في السرير إن كانت معروفة. تُحسب كل ليلة وحدها.';
+
+  @override
   String get saglikStringsSleepAwake => 'مستيقظ';
 
   @override
@@ -11772,6 +11779,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchNoResultsMessage => 'جرّب بحثًا آخر.';
 
   @override
+  String get searchAreasOffNote =>
+      'لا يشمل البحث السجلات في فئات الذاكرة المتوقفة.';
+
+  @override
+  String get searchAreasOffOpen => 'فتح إعدادات الذاكرة';
+
+  @override
   String searchShowingLatest(int count) {
     return 'عرض آخر $count (حدّد البحث أكثر لرؤية المزيد)';
   }
@@ -18577,6 +18591,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم تسجيل الدخول الآن بحساب آخر، لذلك لم يستمر الحذف.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'حُذف حسابك من خادمنا. لكن مسح سجلاتك على هذا الهاتف لم يكتمل؛ فقد يكون أحدها غير قابل للقراءة. حاول مرة أخرى أولًا. وإذا توقف المسح مجددًا، يمكنك مسح كل ما يحفظه التطبيق على هذا الهاتف.';
+
+  @override
+  String get settingsEraseEverythingButton => 'مسح كل شيء على هذا الهاتف';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'يُمسح كل ما يحفظه التطبيق على هذا الهاتف، ويبدأ التطبيق من الإعداد من جديد. ولا يُمس أي شيء آخر على الهاتف.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• يشمل ذلك منطقة الضيف وسجلات الحسابات الأخرى المستخدمة على هذا الهاتف، إن وُجدت. ولا يمكن استعادة السجلات المحفوظة على هذا الهاتف فقط.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'اشتراك: $name · $amount / $period';
   }
@@ -18892,10 +18921,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyHistoryValueOther => 'تم حفظ تفصيل آخر';
 
   @override
+  String get sickDayMark => 'أشعر بالمرض اليوم';
+
+  @override
+  String get sickDayMarked => 'وضعت علامة على اليوم كيوم مرض.';
+
+  @override
+  String get sickDayUnmark => 'إزالة العلامة';
+
+  @override
+  String get sickDayAsk =>
+      'هل تريد تأجيل شيء من هذا؟ لن يتغيّر شيء من دون جوابك.';
+
+  @override
+  String get sickDayHow =>
+      'تنتقل المهام والبرامج إلى الغد. ويُتخطّى الروتين اليوم فقط.';
+
+  @override
+  String get sickDayPutOff => 'تأجيل المحدد';
+
+  @override
+  String get sickDayKeep => 'إبقاء كل شيء';
+
+  @override
+  String sickDayCount(int count) {
+    return 'المؤجَّل اليوم: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'تعذّر تأجيل كل شيء. ما تبقّى ما زال معروضًا هنا.';
+
+  @override
   String get storyTasksOpen => 'للإنجاز';
 
   @override
   String get storyTasksDone => 'أُنجز اليوم';
+
+  @override
+  String get storyTasksLater => 'لاحقًا';
 
   @override
   String get assistantSaveSettingTitle => 'يمكن لـ Siri الحفظ';
@@ -20266,6 +20330,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => 'المال الخارج بعلامة زائد أو بلا علامة';
+
+  @override
+  String get srcStatementSignAllIn => 'لا يوجد مال خارج، كله مال داخل';
 
   @override
   String get srcStatementDayFirst => 'اليوم أولًا';

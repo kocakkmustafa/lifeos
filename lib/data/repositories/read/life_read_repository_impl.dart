@@ -3,6 +3,8 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/read/life_read_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:lifeos/data/mappers/life/life_mappers.dart';
+import 'package:lifeos/data/repositories/life_plan_rows.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/models/life/goal_progress.dart';
 import 'package:lifeos/domain/models/life/life_profile.dart';
 import 'package:lifeos/domain/models/life/long_term_goal.dart';
@@ -24,26 +26,15 @@ class LifeReadRepositoryImpl implements LifeReadRepository {
 
   @override
   Future<List<LongTermGoal>> getLongTermGoals() async {
-    final data = await (_db.selectOwn(
-      _db.longTermGoals,
-    )..where((t) => t.deletedAt.isNull())).get();
+    final data = await LifePlanRows(_db).goals(OwnerAtWrite.now());
     return data.map<LongTermGoal>(LongTermGoalMapper.fromData).toList();
   }
 
   @override
   Future<List<GoalProgress>> getGoalProgress() async {
-    final rows =
-        await (_db.selectOwn(_db.goalProgressLogs)
-              ..where((t) => t.deletedAt.isNull())
-              ..orderBy([
-                (t) =>
-                    OrderingTerm(expression: t.date, mode: OrderingMode.desc),
-                (t) => OrderingTerm(
-                  expression: t.createdAt,
-                  mode: OrderingMode.desc,
-                ),
-              ]))
-            .get();
+    final rows = await LifePlanRows(
+      _db,
+    ).steps(OwnerAtWrite.now(), newestFirst: true);
     return [
       for (final r in rows)
         if (DateTime.tryParse(r.date) case final day?)

@@ -5,6 +5,9 @@
 /// as idempotency key, so the strip gets the journal id back and the gate's
 /// undo restores the state before.
 ///
+/// L2-229: for an owner handed over to the record store the same writes go
+/// there, and only there; asked inside each write.
+///
 /// A plan is a life goal, never a finance goal: nothing here touches the
 /// finance tables.
 library;
@@ -14,6 +17,8 @@ import 'package:lifeos/application/story/circumflex.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/life_plan_rows.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -64,31 +69,27 @@ class LifePlanStoryWrite {
 }
 
 class LifePlanStoryWrites {
-  LifePlanStoryWrites(this._db);
+  LifePlanStoryWrites(this._db)
+    : _rows = LifePlanRows(_db),
+      _plans = SingleStoreRows(_db, _db.longTermGoals),
+      _steps = SingleStoreRows(_db, _db.goalProgressLogs);
   final AppDatabase _db;
+  final LifePlanRows _rows;
+  final SingleStoreRows<$LongTermGoalsTable, LongTermGoalData> _plans;
+  final SingleStoreRows<$GoalProgressLogsTable, GoalProgressLogData> _steps;
 
   /// The owner's plans of the three types (not deleted), oldest first.
-  Future<List<LongTermGoalData>> activePlans(OwnerAtWrite owner) =>
-      (selectOf(_db, owner, _db.longTermGoals)
-            ..where(
-              (t) => t.deletedAt.isNull() & t.linkedModule.isIn(lifePlanTypes),
-            )
-            ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-          .get();
+  Future<List<LongTermGoalData>> activePlans(OwnerAtWrite owner) async => [
+    for (final g in await _rows.goals(owner, byMade: true))
+      if (lifePlanTypes.contains(g.linkedModule)) g,
+  ];
 
   /// Progress rows (not deleted) of the owner's plan [goalId], oldest first;
   /// empty for a plan that is not the owner's.
   Future<List<GoalProgressLogData>> progressOf(
     OwnerAtWrite owner,
     String goalId,
-  ) =>
-      (selectOf(_db, owner, _db.goalProgressLogs)
-            ..where((t) => t.goalId.equals(goalId) & t.deletedAt.isNull())
-            ..orderBy([
-              (t) => OrderingTerm(expression: t.date),
-              (t) => OrderingTerm(expression: t.createdAt),
-            ]))
-          .get();
+  ) => _rows.steps(owner, of: goalId);
 
   /// A new plan; refused when the owner has an active plan of the same name
   /// ([keyOf], any type) that this item did not make itself: a progress step
@@ -112,27 +113,22 @@ class LifePlanStoryWrites {
           w.owner,
         )).where((g) => g.id != id && keyOf(g.title) == keyOf(title));
         if (same.isNotEmpty) throw const _Refused('exists');
-        final earlier = await (selectOf(
-          _db,
-          w.owner,
-          _db.longTermGoals,
-        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        final earlier = await _rows.goal(w.owner, id);
         if (earlier != null) throw const _Refused('exists');
-        await _db
-            .into(_db.longTermGoals)
-            .insert(
-              LongTermGoalsCompanion.insert(
-                id: id,
-                horizon: horizon,
-                title: Value(title),
-                description: title,
-                targetDate: targetDate,
-                linkedModule: Value(type),
-                createdAt: now,
-                updatedAt: now,
-                ownerRef: Value(w.owner.rowOwner),
-              ),
-            );
+        final moved = await _plans.holds(w.owner.ownerRef);
+        final row = LongTermGoalsCompanion.insert(
+          id: id,
+          horizon: horizon,
+          title: Value(title),
+          description: title,
+          targetDate: targetDate,
+          linkedModule: Value(type),
+          createdAt: now,
+          updatedAt: now,
+          ownerRef: Value(moved ? w.owner.ownerRef : w.owner.rowOwner),
+        );
+        if (moved) return _plans.insert(w.owner.ownerRef, row);
+        await _db.into(_db.longTermGoals).insert(row);
       },
     );
   }
@@ -151,27 +147,21 @@ class LifePlanStoryWrites {
       kind: kLifePlanProgressKind,
       recordId: id,
       body: () async {
-        final plan =
-            await (selectOf(_db, w.owner, _db.longTermGoals)..where(
-                  (t) =>
-                      t.id.equals(goalId) &
-                      t.deletedAt.isNull() &
-                      t.linkedModule.isIn(lifePlanTypes),
-                ))
-                .getSingleOrNull();
-        if (plan == null) throw const _Refused('gone');
-        await _db
-            .into(_db.goalProgressLogs)
-            .insert(
-              GoalProgressLogsCompanion.insert(
-                id: id,
-                goalId: goalId,
-                date: day,
-                progressPercent: percent,
-                createdAt: now,
-                updatedAt: now,
-              ),
-            );
+        if (!(await activePlans(w.owner)).any((p) => p.id == goalId)) {
+          throw const _Refused('gone');
+        }
+        final row = GoalProgressLogsCompanion.insert(
+          id: id,
+          goalId: goalId,
+          date: day,
+          progressPercent: percent,
+          createdAt: now,
+          updatedAt: now,
+        );
+        if (await _steps.holds(w.owner.ownerRef)) {
+          return _steps.insert(w.owner.ownerRef, row);
+        }
+        await _db.into(_db.goalProgressLogs).insert(row);
       },
     );
   }
@@ -182,11 +172,7 @@ class LifePlanStoryWrites {
     OwnerAtWrite owner,
     String id,
   ) async {
-    final step = await (selectOf(
-      _db,
-      owner,
-      _db.goalProgressLogs,
-    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+    final step = await _rows.step(owner, id);
     if (step == null) return null;
     for (final g in await activePlans(owner)) {
       if (g.id == step.goalId) return (plan: g, step: step);
@@ -204,6 +190,12 @@ class LifePlanStoryWrites {
     LifePlanStoryWrite w,
     LongTermGoalsCompanion change,
   ) async {
+    if (await _plans.holds(w.owner.ownerRef)) {
+      if (!await _plans.update(w.owner.ownerRef, w.storyRecordId, change)) {
+        throw const _Refused('gone');
+      }
+      return;
+    }
     final n = await (updateOf(
       _db,
       w.owner,
@@ -218,6 +210,12 @@ class LifePlanStoryWrites {
   ) async {
     if (await standingStep(w.owner, w.storyRecordId) == null) {
       throw const _Refused('gone');
+    }
+    if (await _steps.holds(w.owner.ownerRef)) {
+      if (!await _steps.update(w.owner.ownerRef, w.storyRecordId, change)) {
+        throw const _Refused('gone');
+      }
+      return;
     }
     final n = await (updateOf(
       _db,

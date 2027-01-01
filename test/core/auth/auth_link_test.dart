@@ -1,6 +1,7 @@
 // LIFE-239 dilim 1: saf bağlantı ayrıştırıcı tablo testi.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 
 void main() {
   group('olumlu', () {
@@ -221,6 +222,63 @@ void main() {
         'io.supabase.lifeos://reset-password?code=x',
         'io.supabase.lifeos://login-callback/?code=x',
       ], isNull);
+    });
+  });
+
+  group('earlier mail links (`code`) and their switch', () {
+    // What the SDK takes over today: the answers of the mails sent so far.
+    const earlier = [
+      'io.supabase.lifeos://login-callback?code=x',
+      'io.supabase.lifeos://login-callback/?code=x',
+      'io.supabase.lifeos://reset-password?code=x',
+      'io.supabase.lifeos://reset-password#error=access_denied&error_code=otp_expired',
+      'io.supabase.lifeos://login-callback?error_description=x',
+    ];
+
+    test('the switch is off in a build that does not name it', () {
+      expect(kOldAuthLinksClosed, isFalse);
+    });
+
+    for (final a in earlier) {
+      test('off: the SDK opens it, the router leaves it alone: $a', () {
+        final uri = Uri.parse(a);
+        expect(isAuthCallbackLink(uri), isTrue);
+        expect(isAuthCallbackLink(uri, oldLinksClosed: false), isTrue);
+        expect(authLinkRedirect(uri), isNull);
+        expect(authLinkRedirect(uri, oldLinksClosed: false), isNull);
+      });
+
+      test('on: the SDK never sees it, the link screen answers it: $a', () {
+        final uri = Uri.parse(a);
+        expect(isAuthCallbackLink(uri, oldLinksClosed: true), isFalse);
+        expect(authLinkRedirect(uri, oldLinksClosed: true), kAuthLinkOpenPath);
+        expect(parseAuthLink(uri), isNull);
+      });
+    }
+
+    test('on: every other address goes where it went before', () {
+      for (final a in const [
+        '/home',
+        '/home?code=x',
+        '/lifeos/auth/confirm?token_hash=x&type=signup',
+        'https://links.yulalab.com/lifeos/auth/confirm?token_hash=x&type=signup',
+        'https://links.yulalab.com/lifeos/auth/confirm?code=x',
+        'https://evil.com/home?code=x',
+        'io.supabase.lifeos://login-callback?token_hash=x&type=recovery',
+        'io.supabase.lifeos://links.yulalab.com/lifeos/auth/confirm?code=x',
+        'io.supabase.lifeos://reset-password',
+        'io.supabase.lifeos://login-callback#access_token=x&refresh_token=y',
+        'io.supabase.lifeos://login-callback?code=%FF',
+        'lifeos://capture?code=x',
+      ]) {
+        final uri = Uri.parse(a);
+        expect(
+          authLinkRedirect(uri, oldLinksClosed: true),
+          authLinkRedirect(uri, oldLinksClosed: false),
+          reason: a,
+        );
+        expect(isAuthCallbackLink(uri, oldLinksClosed: true), isFalse);
+      }
     });
   });
 }

@@ -4,6 +4,8 @@
 // Host ve yol, `AndroidManifest.xml` (ve L2-119 ile `Runner.entitlements`)
 // değerleriyle AYNI olmalıdır (sözleşme testi kaymayı yakalar).
 
+import 'package:lifeos/core/config/runtime_flags.dart';
+
 /// Bağlantıların barındırıldığı alan adı (AASA/assetlinks burada yayınlanır).
 const String kAuthLinkHost = 'links.yulalab.com';
 
@@ -95,16 +97,20 @@ bool _isAuthLinkAppUri(Uri uri) {
 /// [kAuthLinkOpenPath], yabancı ya da önek dışı bağlantı
 /// [kAuthLinkRefusedPath], bağlantı değilse `null`.
 /// Dönen değer gelen adresten hiçbir parça taşımaz.
+/// [oldLinksClosed] açıkken eski biçimli bağlantı da bağlantı ekranına gider.
 ///
 /// `/lifeos/auth/../../home` Android'in önek süzgecinden geçer, `Uri.parse` ise
 /// onu `/home` yapar; bu yüzden önek dışı her http(s) adresi reddedilir.
-String? authLinkRedirect(Uri uri) {
+String? authLinkRedirect(Uri uri, {bool oldLinksClosed = kOldAuthLinksClosed}) {
   final isAuthPath = isAuthLinkPath(uri.path);
   if (!uri.hasScheme && !uri.hasAuthority) {
     return isAuthPath ? kAuthLinkOpenPath : null;
   }
   if (isAuthPath && _isAuthLinkOrigin(uri)) return kAuthLinkOpenPath;
   if (_isAuthLinkAppUri(uri)) return kAuthLinkOpenPath;
+  if (oldLinksClosed && !isAuthPath && isOldAuthLink(uri)) {
+    return kAuthLinkOpenPath;
+  }
   final isWeb = uri.isScheme('https') || uri.isScheme('http');
   return isWeb || isAuthPath ? kAuthLinkRefusedPath : null;
 }
@@ -116,7 +122,28 @@ String? authLinkRedirect(Uri uri) {
 /// SDK, PKCE akışında bile hazır `access_token` kabul eder; süzülmezse bir web
 /// bağlantısı kullanıcıyı sessizce başkasının hesabına geçirir. http(s)
 /// adresini hiçbir zaman SDK işlemez.
-bool isAuthCallbackLink(Uri uri) {
+///
+/// [oldLinksClosed] açıkken SDK'ya hiçbir bağlantı gitmez: eski biçimi bağlantı
+/// ekranı yanıtlar ([isOldAuthLink]).
+bool isAuthCallbackLink(Uri uri, {bool oldLinksClosed = kOldAuthLinksClosed}) =>
+    !oldLinksClosed && _isSdkReturn(uri);
+
+/// [uri], eski biçimli bir e-posta bağlantısının uygulamaya dönüşü mü (`code`
+/// ya da hata)? `token_hash` taşıyan adres yeni biçimdir.
+bool isOldAuthLink(Uri uri) =>
+    uri.scheme == kAuthLinkAppScheme &&
+    !_isAuthLinkAppUri(uri) &&
+    _isSdkReturn(uri);
+
+/// Eski bağlantı hangi postadan geldi: `signup`, `recovery` ya da bilinmiyor
+/// (`null`). Konaklar, uygulamanın e-posta isterken verdiği dönüş adresleridir.
+String? oldAuthLinkType(Uri uri) => switch (uri.host) {
+  kAuthLinkAppHost => 'signup',
+  'reset-password' => 'recovery',
+  _ => null,
+};
+
+bool _isSdkReturn(Uri uri) {
   if (uri.isScheme('https') || uri.isScheme('http')) return false;
   final Set<String> keys;
   try {

@@ -25,6 +25,8 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/journal_gate_writer.dart';
+import 'package:lifeos/data/repositories/legacy_copy_sources.dart'
+    show legacyDriftEntry;
 import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/streak_gate_writer.dart';
@@ -40,6 +42,8 @@ import 'package:lifeos/data/repositories/write/vitals_record_writes.dart'
     show kVitalsRecordKind;
 import 'package:lifeos/data/write_families/families_042.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
+import 'package:lifeos/domain/migration/legacy_record_convert.dart'
+    show legacyColumnOf;
 import 'package:lifeos/domain/registry/record_forms.dart';
 
 /// Those of the brain ids that are a record of the owner now.
@@ -250,7 +254,37 @@ class MovedRecords {
     return {
       for (final v in await _select(table, key, byKey.keys.cast(), mine))
         if (v.mine) byKey[v.id]!,
+      // L2-229: rows that are records now.
+      if (SingleStoreFamily.ofTable(table) != null)
+        for (final v in await _recordsNamed(table, key, scope))
+          if (byKey[v] case final String id) id,
     };
+  }
+
+  /// What the records of [scope] that stand for rows of [table] have in the
+  /// place of its column [key].
+  Future<List<String>> _recordsNamed(
+    String table,
+    String key,
+    String scope,
+  ) async {
+    final target = legacyDriftEntry(
+      table,
+    )!.carries.entries.firstWhere((c) => legacyColumnOf(c.key) == key).value;
+    return [
+      for (final r
+          in await _db
+              .customSelect(
+                "SELECT DISTINCT json_extract(payload, '\$.$target') AS v "
+                'FROM records WHERE form = ? AND '
+                '${OwnedRows.condition('records', scope)}',
+                variables: [
+                  Variable.withString(recordFormOfTable(table)!.form),
+                ],
+              )
+              .get())
+        if (r.data['v'] case final String v) v,
+    ];
   }
 
   /// The day, program or person of an id like `daily_entries:guest/<day>`,
