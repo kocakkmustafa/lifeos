@@ -13,8 +13,10 @@
 // Two courses are both called "Algebra". Each has two study sessions of today
 // and a weekly goal of its own, with numbers that never add up to one another.
 // A course, then a single session, is deleted from the record search, brought
-// back, deleted for good and looked at after a new start, on the education
-// screen, the weekly plan, the weekly review and the analytics.
+// back, deleted for good and looked at after a new start, on the search, the
+// education screen, the weekly plan, the weekly review and the analytics.
+// The two can be told apart by their figures: their hits say the studied
+// time, and the review and the analytics keep one line for each.
 //
 // Helpers for tapping and waiting are those of device_trial_android_test.dart.
 import 'dart:async';
@@ -344,21 +346,43 @@ class _Trial {
     );
   }
 
-  /// The courses are found by their name, the sessions by their note.
+  /// The sessions are found by their note; the courses' name finds them too,
+  /// because a session hit names its course.
   Future<void> _expectSearch(String name, _State state) async {
-    await _expectHits('$name-courses', _course, {
-      for (final c in state.courses) 'table:courses:${ids[c]}',
-    });
-    await _expectHits('$name-sessions', _noted, {
-      for (final s in state.sessions) 'table:study_daily_logs:${ids[s]}',
-    });
+    final l = _words(find.byType(LifeDock));
+    // What each hit says. A course says its studied time only while another
+    // course has its name.
+    final sessions = {
+      for (final s in state.sessions)
+        'table:study_daily_logs:${ids[s]}': [
+          _course,
+          // The app's word for what kind of record it is.
+          l.searchWordStudy,
+          '${_sessions[s]!.$2} min',
+          _sessions[s]!.$3,
+        ],
+    };
+    final courses = {
+      for (final c in state.courses)
+        'table:courses:${ids[c]}': [
+          _course,
+          if (state.courses.length > 1) '${_studiedOn(c, state)} min',
+        ],
+    };
+    await _expectHits('$name-courses', _course, {...courses, ...sessions});
+    await _expectHits('$name-sessions', _noted, sessions);
   }
+
+  int _studiedOn(String course, _State state) => state.sessions
+      .where((s) => _sessions[s]!.$1 == course)
+      .fold(0, (sum, s) => sum + _sessions[s]!.$2);
 
   Future<void> _expectHits(
     String name,
     String words,
-    Set<String> wanted,
+    Map<String, List<String>> hits,
   ) async {
+    final wanted = hits.keys.toSet();
     await _openSearch(words);
     Set<String> shown() => {
       for (final element in find.byWidgetPredicate((w) {
@@ -374,6 +398,14 @@ class _Trial {
       () => shown().length == wanted.length && shown().containsAll(wanted),
       seen: () => 'shown: ${shown()}',
     );
+    for (final MapEntry(key: ref, value: said) in hits.entries) {
+      final hit = find.byKey(ValueKey('record-hit-$ref'), skipOffstage: false);
+      expect(
+        tester.widget<LifeRow>(hit).subtitle,
+        said.join(' · '),
+        reason: '$name: what the hit says',
+      );
+    }
     _expectNoIds('$name: search');
     _say(name, 'search "$words": ${wanted.length} records; ${_texts()}');
     await picture('$name-search');
@@ -454,7 +486,7 @@ class _Trial {
     await pumpFor(tester);
   }
 
-  /// The review counts by name: one line for the courses of one name.
+  /// One line per course, each with its own time and goal.
   Future<void> _expectReview(String name, _State state) async {
     unawaited(router.push('/education/weekly-review'));
     await until('review', () => _there(find.byType(WeeklyReviewScreen)));
@@ -468,11 +500,23 @@ class _Trial {
       seen: _texts,
     );
     _expectNoIds('$name: review');
-    final line = find.text(s.eduSubjectOf(done, planned));
-    await _find(line);
-    expect(line, findsOneWidget, reason: '$name: the line of the name');
-    expect(find.text(_course), findsOneWidget, reason: '$name: one name');
-    _say(name, 'review: $done of $planned');
+    final lines = [
+      for (final c in state.courses)
+        s.eduSubjectOf(
+          s.eduDuration(_studiedOn(c, state)),
+          s.eduDuration(_goals[c]!),
+        ),
+    ];
+    for (final words in lines) {
+      await _find(find.text(words));
+      expect(find.text(words), findsOneWidget, reason: '$name: $words');
+    }
+    expect(
+      find.text(_course),
+      findsNWidgets(state.courses.length),
+      reason: '$name: one line per course',
+    );
+    _say(name, 'review: $done of $planned; ${lines.join(', ')}');
     await picture('$name-review');
     router.pop();
     await pumpFor(tester);
@@ -505,11 +549,21 @@ class _Trial {
       seen: _texts,
     );
     _expectNoIds('$name: analytics');
-    final line = find.textContaining('$total · ');
-    await _find(line);
-    expect(line, findsOneWidget, reason: '$name: the line of the name');
-    expect(find.text(_course), findsOneWidget, reason: '$name: one name');
-    _say(name, 'analytics: $total');
+    final lines = [
+      for (final c in state.courses) s.eduDuration(_studiedOn(c, state)),
+    ];
+    for (final words in lines) {
+      // A line of a course: its time, then its share of the whole.
+      final line = find.textContaining(RegExp('^${RegExp.escape(words)} · '));
+      await _find(line);
+      expect(line, findsOneWidget, reason: '$name: the line of $words');
+    }
+    expect(
+      find.text(_course),
+      findsNWidgets(state.courses.length),
+      reason: '$name: one line per course',
+    );
+    _say(name, 'analytics: $total; ${lines.join(', ')}');
     await picture('$name-analytics');
     navigator.pop();
     await pumpFor(tester);
