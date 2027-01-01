@@ -2436,6 +2436,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Na cama';
 
   @override
+  String get saglikStringsSleepScore => 'Pontuação do sono';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Quanto você dormiu e, quando se sabe, que parte do tempo na cama passou dormindo. Cada noite conta por si só.';
+
+  @override
   String get saglikStringsSleepAwake => 'Acordado';
 
   @override
@@ -11535,6 +11542,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchNoResultsMessage => 'Tente outra busca.';
 
   @override
+  String get searchAreasOffNote =>
+      'Os registros das categorias de memória desativadas não entram na busca.';
+
+  @override
+  String get searchAreasOffOpen => 'Abrir configurações da memória';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Mostrando os $count mais recentes (refine para ver mais)';
   }
@@ -18268,6 +18282,21 @@ class AppLocalizationsPt extends AppLocalizations {
       'Agora outra conta está conectada, por isso a exclusão não continuou.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Sua conta foi excluída do nosso servidor. Mas a exclusão dos seus registros neste celular não terminou; talvez um deles não possa ser lido. Primeiro, tente de novo. Se parar outra vez, você pode apagar tudo o que o app tem neste celular.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Apagar tudo neste celular';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tudo o que o app guarda neste celular é apagado, e o app recomeça pela configuração. Nada mais no celular é alterado.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Isso inclui a área de convidado e os registros de outras contas usadas neste celular, se houver. Registros que estão só neste celular não podem ser recuperados.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Assinatura: $name · $amount / $period';
   }
@@ -18580,6 +18609,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Há mais um detalhe salvo';
+
+  @override
+  String get sickDayMark => 'Estou doente hoje';
+
+  @override
+  String get sickDayMarked => 'Você marcou hoje como dia de doença.';
+
+  @override
+  String get sickDayUnmark => 'Remover a marcação';
+
+  @override
+  String get sickDayAsk =>
+      'Quer adiar algo disto? Nada muda sem a sua resposta.';
+
+  @override
+  String get sickDayHow =>
+      'Tarefas e programas passam para amanhã. As rotinas são puladas só hoje.';
+
+  @override
+  String get sickDayPutOff => 'Adiar os marcados';
+
+  @override
+  String get sickDayKeep => 'Manter tudo';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Adiados hoje: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Não foi possível adiar tudo. O que falta continua aqui.';
 
   @override
   String get storyTasksOpen => 'A fazer';
@@ -23714,6 +23775,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get saglikStringsSleepInBed => 'Na cama';
 
   @override
+  String get saglikStringsSleepScore => 'Pontuação do sono';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Quanto você dormiu e, quando se sabe, que parte do tempo na cama passou dormindo. Cada noite conta por si só.';
+
+  @override
   String get saglikStringsSleepAwake => 'Acordado';
 
   @override
@@ -32813,6 +32881,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get searchNoResultsMessage => 'Tente outra busca.';
 
   @override
+  String get searchAreasOffNote =>
+      'Os registros das categorias de memória desativadas não entram na busca.';
+
+  @override
+  String get searchAreasOffOpen => 'Abrir configurações da memória';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Mostrando os $count mais recentes (refine para ver mais)';
   }
@@ -39546,6 +39621,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Agora outra conta está conectada, por isso a exclusão não continuou.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Sua conta foi excluída do nosso servidor. Mas a exclusão dos seus registros neste celular não terminou; talvez um deles não possa ser lido. Primeiro, tente de novo. Se parar outra vez, você pode apagar tudo o que o app tem neste celular.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Apagar tudo neste celular';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tudo o que o app guarda neste celular é apagado, e o app recomeça pela configuração. Nada mais no celular é alterado.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Isso inclui a área de convidado e os registros de outras contas usadas neste celular, se houver. Registros que estão só neste celular não podem ser recuperados.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Assinatura: $name · $amount / $period';
   }
@@ -39858,6 +39948,38 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyHistoryValueOther => 'Há mais um detalhe salvo';
+
+  @override
+  String get sickDayMark => 'Estou doente hoje';
+
+  @override
+  String get sickDayMarked => 'Você marcou hoje como dia de doença.';
+
+  @override
+  String get sickDayUnmark => 'Remover a marcação';
+
+  @override
+  String get sickDayAsk =>
+      'Quer adiar algo disto? Nada muda sem a sua resposta.';
+
+  @override
+  String get sickDayHow =>
+      'Tarefas e programas passam para amanhã. As rotinas são puladas só hoje.';
+
+  @override
+  String get sickDayPutOff => 'Adiar os marcados';
+
+  @override
+  String get sickDayKeep => 'Manter tudo';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Adiados hoje: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Não foi possível adiar tudo. O que falta continua aqui.';
 
   @override
   String get storyTasksOpen => 'A fazer';

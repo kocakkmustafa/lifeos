@@ -1,18 +1,24 @@
 //! Spearman ρ, Student-t p değeri ve düzenli tamamlanmamış beta (yalnız std).
 //! Dart eşi: `lib/domain/insights/insight_confidence.dart` (aynı algoritma, aynı işlem sırası).
 
-/// Bağlı değerlere ortalama sıra verir (1 tabanlı).
+/// Bağlı değerlere ortalama sıra verir (1 tabanlı). Değerler sonlu olmalı; eşitlik `==` ile
+/// (-0.0 ve 0.0 bağlıdır).
 pub fn average_ranks(values: &[f64]) -> Vec<f64> {
-    let mut sorted = values.to_vec();
-    sorted.sort_by(f64::total_cmp);
-    values
-        .iter()
-        .map(|v| {
-            let lo = sorted.partition_point(|s| s < v);
-            let hi = sorted.partition_point(|s| s <= v);
-            (lo + hi + 1) as f64 / 2.0
-        })
-        .collect()
+    let mut sorted: Vec<(f64, usize)> = values.iter().copied().zip(0..).collect();
+    sorted.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    let mut ranks = vec![0.0; values.len()];
+    let mut before = 0;
+    for group in sorted.chunk_by(|a, b| a.0 == b.0) {
+        // Places before+1 ..= before+len share their mean.
+        let rank = (2 * before + group.len() + 1) as f64 / 2.0;
+        for (_, place) in group {
+            if let Some(slot) = ranks.get_mut(*place) {
+                *slot = rank;
+            }
+        }
+        before += group.len();
+    }
+    ranks
 }
 
 /// Spearman ρ (ortalama sıralar üzerinde Pearson). n < 2, uzunluk uyumsuz ya da

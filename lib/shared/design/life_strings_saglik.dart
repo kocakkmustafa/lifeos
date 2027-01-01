@@ -17,6 +17,8 @@ extension LifeStringsSaglik on LifeStrings {
   String get sleepTotal => l10n.saglikStringsSleepTotal;
   String get sleepInBed => l10n.saglikStringsSleepInBed;
   String get sleepAwake => l10n.saglikStringsSleepAwake;
+  String get sleepScore => l10n.saglikStringsSleepScore;
+  String get sleepScoreHow => l10n.saglikStringsSleepScoreHow;
   String lastRecordOf(int day, int month) =>
       l10n.saglikStringsLastRecordOf(day, month);
   String get sleepEfficiency => l10n.saglikStringsSleepEfficiency;
