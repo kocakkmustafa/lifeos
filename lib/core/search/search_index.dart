@@ -18,6 +18,7 @@ import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 
@@ -213,9 +214,13 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
   Future<void> close() => _updates.cancel();
 
   @override
-  Future<List<RecordRow>> recordsOf(String owner) => (_db.select(
-    _db.records,
-  )..where((r) => r.ownerRef.equals(owner) & r.deleted.equals(false))).get();
+  Future<List<RecordRow>> recordsOf(String owner) =>
+      (_db.select(_db.records)..where(
+            (r) =>
+                CustomExpression<bool>(OwnedRows.recordsShownTo(owner)) &
+                r.deleted.equals(false),
+          ))
+          .get();
 
   /// Source refs of every record of [owner], deleted ones too: an old entry
   /// filled into the record table is found as its record, never twice.
@@ -223,8 +228,8 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
     for (final row
         in await _db
             .customSelect(
-              'SELECT source_ref FROM records WHERE owner_ref = ?',
-              variables: [Variable.withString(owner)],
+              'SELECT source_ref FROM records '
+              'WHERE ${OwnedRows.recordsShownTo(owner)}',
               readsFrom: {_db.records},
             )
             .get())
@@ -237,8 +242,8 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
     final rows = await _db
         .customSelect(
           'SELECT id, revision, deleted, kind, kind_version, local_day, '
-          'payload FROM records WHERE owner_ref = ? ORDER BY id',
-          variables: [Variable.withString(owner)],
+          'payload FROM records WHERE ${OwnedRows.recordsShownTo(owner)} '
+          'ORDER BY id',
           readsFrom: {_db.records},
         )
         .get();
