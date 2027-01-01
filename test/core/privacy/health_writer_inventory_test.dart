@@ -121,7 +121,7 @@ const _writers = <String, (int, String)>{
   ),
   // End in a writer that asks.
   'lib/core/services/streak_service.dart': (
-    3,
+    4,
     'a sick or injured day: streak_gate_writer asks; a day set to active',
   ),
   'lib/app/di/body_story_port_binding.dart': (1, 'body_record_writes asks'),
