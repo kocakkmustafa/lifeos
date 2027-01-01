@@ -3,7 +3,7 @@ name: ios-screen-tests
 # Screen tests on an iPhone simulator: the XCTests of ios/RunnerTests, then the
 # app itself (integration_test/device_trial_test.dart, driven by
 # integration_test/ios_device_trial.py). Not a required check. It uses no key and no secret.
-# It runs only when files it covers change (macOS runners are few).
+# It runs when files it covers change, and at night by the clock (macOS runners are few).
 on:
   # Nightly test round by the clock; it touches nothing live.
   schedule:

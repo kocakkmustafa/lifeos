@@ -18,7 +18,7 @@ name: CI
 on:
   # Nightly test round by the clock; it touches nothing live.
   schedule:
-    - cron: "11 0 * * 0,2,4,6"
+    - cron: "41 1 * * 0,2,4,6"
   push:
     branches: [main]
     tags: ['v*']
@@ -448,7 +448,7 @@ jobs:
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 1
 
-  # macOS + iOS jobs cost 10× Linux. Gate behind release tags or manual dispatch.
+  # macOS + iOS jobs cost 10× Linux. Gate behind release tags, manual dispatch or the night run.
   macos_build:
     name: macOS release build
     runs-on: macos-latest
