@@ -1,14 +1,19 @@
 /// L2-081 — the tasks told in the chat, on Today: what is still to do (open
 /// tasks due today or earlier, or undated: an open task stays open on the
-/// next days) apart from what was done today. Read through the bound task
+/// next days) apart from what was done today, and below both, small, what is
+/// told for a later day, with its day (L2-237). Read through the bound task
 /// port for the signed-in owner only; shown only while the task kind is
 /// live and the port is bound (the release switch stays off until then).
 library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lifeos/application/story/kinds/task_kind.dart';
+import 'package:lifeos/application/story/story_kind_support.dart'
+    show parseStoryDay;
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -42,7 +47,11 @@ class StoryTasksCard extends StatefulWidget {
   State<StoryTasksCard> createState() => _StoryTasksCardState();
 }
 
-typedef _Tasks = ({List<TaskRecord> open, List<TaskRecord> done});
+typedef _Tasks = ({
+  List<TaskRecord> open,
+  List<TaskRecord> done,
+  List<TaskRecord> later,
+});
 
 class _StoryTasksCardState extends State<StoryTasksCard>
     with WidgetsBindingObserver {
@@ -111,10 +120,40 @@ class _StoryTasksCardState extends State<StoryTasksCard>
     TaskStoryPort port,
     String owner,
     String day,
-  ) async => (
-    open: await port.openOn(owner, day),
-    done: await port.doneOn(owner, day),
-  );
+  ) async {
+    final open = await port.openOn(owner, day);
+    final done = await port.doneOn(owner, day);
+    final all = await port.openTasks(owner);
+    return (open: open, done: done, later: _later(all, open, day));
+  }
+
+  /// The open tasks due after [day] that [open] does not hold, the nearest
+  /// day first; tasks of one day keep the order in which they were told.
+  static List<TaskRecord> _later(
+    List<TaskRecord> all,
+    List<TaskRecord> open,
+    String day,
+  ) {
+    final shown = {for (final r in open) r.recordId};
+    final later = [
+      for (final r in all)
+        if (r.day.compareTo(day) > 0 && !shown.contains(r.recordId)) r,
+    ];
+    mergeSort(later, compare: (a, b) => a.day.compareTo(b.day));
+    return later;
+  }
+
+  /// The day of a later task in the words of the language, with its year
+  /// when that is not the year of [today].
+  static String _dayText(BuildContext context, String day, DateTime today) {
+    final d = parseStoryDay(day);
+    if (d == null) return day;
+    final locale = Localizations.localeOf(context).toString();
+    return (d.year == today.year
+            ? DateFormat.MMMEd(locale)
+            : DateFormat.yMMMEd(locale))
+        .format(d);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +163,8 @@ class _StoryTasksCardState extends State<StoryTasksCard>
       future: f,
       builder: (context, snap) {
         final t = snap.data;
-        if (t == null || (t.open.isEmpty && t.done.isEmpty)) {
+        if (t == null ||
+            (t.open.isEmpty && t.done.isEmpty && t.later.isEmpty)) {
           return const SizedBox.shrink();
         }
         final s = AppLocalizations.of(context)!;
@@ -151,6 +191,40 @@ class _StoryTasksCardState extends State<StoryTasksCard>
               ),
           ],
         );
+        final today = widget.clock();
+        Widget later() => Column(
+          key: const Key('story_tasks_later'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.storyTasksLater, style: LifeType.label(context)),
+            const SizedBox(height: 4),
+            for (final r in t.later)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: MergeSemantics(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.event_outlined, size: 16),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(r.title, style: LifeType.caption(context)),
+                            Text(
+                              _dayText(context, r.day, today),
+                              style: LifeType.label(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
         return Padding(
           padding: const EdgeInsets.only(bottom: 14),
           child: LifeCard(
@@ -162,6 +236,10 @@ class _StoryTasksCardState extends State<StoryTasksCard>
                 if (t.open.isNotEmpty && t.done.isNotEmpty)
                   const SizedBox(height: 12),
                 if (t.done.isNotEmpty) list(s.storyTasksDone, t.done, true),
+                if (t.later.isNotEmpty &&
+                    (t.open.isNotEmpty || t.done.isNotEmpty))
+                  const SizedBox(height: 12),
+                if (t.later.isNotEmpty) later(),
               ],
             ),
           ),

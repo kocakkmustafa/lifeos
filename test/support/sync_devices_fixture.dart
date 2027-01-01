@@ -38,6 +38,12 @@ class SyncMemoryServer {
   /// Runs in place of the server; null: the server answers as usual.
   Future<http.Response?> Function(http.Request request)? answer;
 
+  /// Told of every answer, for a test that counts what was read.
+  void Function(http.Request request, http.Response response)? onAnswer;
+
+  /// The most rows of one answer, whatever a request asks for.
+  int? pageLimit;
+
   Map<String, Json> get rows => tables[kEncryptedSyncTable]!;
 
   /// Room of the account, in records that are not deleted and in characters of
@@ -75,7 +81,8 @@ class SyncMemoryServer {
   }
 
   void put(Json row, {String table = kEncryptedSyncTable}) {
-    final key = '${row['id'] ?? '${row['user_id']}:${row['key_version']}'}';
+    final number = row['generation'] ?? row['key_version'];
+    final key = '${row['id'] ?? '${row['user_id']}:$number'}';
     tables[table]![key] = table == kEncryptedSyncTable
         ? _numbers.stored(row, before: rows[key])
         : row;
@@ -97,7 +104,9 @@ class SyncMemoryServer {
 
   Future<http.Response> send(http.Request r) async {
     requests.add(r);
-    return await answer?.call(r) ?? _serve(r);
+    final response = await answer?.call(r) ?? _serve(r);
+    onAnswer?.call(r, response);
+    return response;
   }
 
   http.Response _serve(http.Request r) {
@@ -117,18 +126,24 @@ class SyncMemoryServer {
         'eq' => '$actual' == text,
         'gt' when actual is num => actual > num.parse(text),
         'gt' => '$actual'.compareTo(text) > 0,
+        'lt' when actual is num => actual < num.parse(text),
+        'in' => RegExp('[^(),"]+').allMatches(text).any((m) => m[0] == actual),
         _ => throw StateError('unsupported filter: $f'),
       };
     });
     switch (r.method) {
       case 'GET':
-        final column = (query['order'] ?? 'id').split('.').first;
+        final order = (query['order'] ?? 'id').split('.');
+        final column = order.first;
+        final down = order.contains('desc');
         final found = stored.values.where(matches).toList()
           ..sort((x, y) {
-            final a = x[column], b = y[column];
+            final a = (down ? y : x)[column], b = (down ? x : y)[column];
             return a is num && b is num ? a.compareTo(b) : '$a'.compareTo('$b');
           });
-        final limit = int.tryParse(query['limit'] ?? '');
+        final asked = int.tryParse(query['limit'] ?? '');
+        final most = pageLimit;
+        final limit = most != null && (asked ?? most) >= most ? most : asked;
         final page = limit == null ? found : found.take(limit).toList();
         final one = (r.headers['accept'] ?? '').contains('pgrst.object');
         return reply(r, one ? page.firstOrNull : page);
@@ -155,6 +170,9 @@ class SyncMemoryServer {
           put({...row, ...next}, table: table);
         }
         return reply(r, found);
+      case 'DELETE' when table == 'sync_recovery_wrappers':
+        stored.removeWhere((_, row) => matches(row));
+        return reply(r, const <Json>[]);
     }
     throw StateError('unsupported method: ${r.method}');
   }
@@ -174,7 +192,7 @@ class SyncDevicesFixture {
   );
   static final _key = List<int>.generate(32, (i) => (i * 7 + 1) % 256);
 
-  Future<void> start(String firstDevice) async {
+  Future<void> start(String firstDevice, {bool anonymous = false}) async {
     SyncService.debugCloudSyncAvailableOverride = true;
     _root = await Directory.systemTemp.createTemp('lifeos_sync_devices_');
     EncryptedBoxOpener.debugCipherProvider = () async => _cipher;
@@ -197,10 +215,11 @@ class SyncDevicesFixture {
               '${encode({'sub': account, 'exp': exp})}.synthetic',
           refreshToken: 'synthetic-refresh',
           tokenType: 'bearer',
-          user: const User(
+          user: User(
             id: account,
-            appMetadata: {},
-            userMetadata: {},
+            appMetadata: const {},
+            userMetadata: const {},
+            isAnonymous: anonymous,
             aud: 'authenticated',
             createdAt: '2026-01-01T00:00:00Z',
           ),
@@ -211,15 +230,18 @@ class SyncDevicesFixture {
     await use(firstDevice);
   }
 
-  /// Closes the open device and opens [name] with its own boxes.
-  Future<void> use(String name) async {
+  /// Closes the open device and opens [name] with its own boxes. [withKey]: it
+  /// holds the root of the account.
+  Future<void> use(String name, {bool withKey = true}) async {
     SyncService.stopBackground();
     await Hive.close();
     device = name;
     FlutterSecureStorage.setMockInitialValues({
       'lifeos_device_id': name,
-      'lifeos_sync_key_active_version_$account': '1',
-      'lifeos_sync_key_v1_$account': base64Encode(_key),
+      if (withKey) ...{
+        'lifeos_sync_key_active_version_$account': '1',
+        'lifeos_sync_key_v1_$account': base64Encode(_key),
+      },
     });
     SyncKeyService.setStorage(const FlutterSecureStorage());
     DeviceIdService.debugResetCacheForTesting();

@@ -18505,6 +18505,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyTasksDone => 'Selesai hari ini';
 
   @override
+  String get storyTasksLater => 'Nanti';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri boleh menyimpan';
 
   @override
@@ -19832,6 +19835,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get srcStatementSignPlus =>
       'Uang keluar memakai tanda plus atau tanpa tanda';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'Tidak ada uang keluar, semuanya uang masuk';
 
   @override
   String get srcStatementDayFirst => 'Hari dulu';

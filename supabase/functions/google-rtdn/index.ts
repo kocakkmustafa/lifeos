@@ -21,7 +21,7 @@
 //   - Subscriptions:   https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2/get
 //   - Service auth:    https://developers.google.com/identity/protocols/oauth2/service-account
 
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import * as jose from "npm:jose@5.9.6";
 
 import { closedWhenIncomplete } from "../_shared/required_env.ts";

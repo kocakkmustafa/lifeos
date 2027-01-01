@@ -194,21 +194,39 @@ final class BrainStore {
   /// With the store's `deletesUnclaimed` rule: the device's first owner is leaving while the legacy
   /// decision was "nobody": the unclaimed old cells go too (nobody else can
   /// ever see them). Rows are matched by stamp, whatever form their id has.
-  Future<int> purgeOwner(String ownerRef) {
+  ///
+  /// The guest's erase leaves a cell whose owner cannot be told ([namesOnly]):
+  /// it may be an account's, and the next erase has to find it again.
+  Future<int> purgeOwner(String ownerRef) async {
+    final guest = ownerRef == FinanceOwnerRefs.guest;
+    final unread = guest ? await _unreadCells() : const <String>{};
     final claimant = _legacyClaimant?.call(ownerRef);
     final includeUnclaimed = _deletesUnclaimed?.call(ownerRef) ?? false;
     return _purge(
       ownerRef,
       (cell) =>
-          BrainCellOwnership.stampOf(cell) == ownerRef ||
-          (BrainCellOwnership.isLegacyClaimable(cell) &&
-              (claimant == ownerRef || includeUnclaimed)),
+          (!guest || !unread.contains(cell.id) && _names(cell, ownerRef)) &&
+          (BrainCellOwnership.stampOf(cell) == ownerRef ||
+              (BrainCellOwnership.isLegacyClaimable(cell) &&
+                  (claimant == ownerRef || includeUnclaimed))),
       // Edges of this owner that never got their cells.
       after: () => lookupOf(
         _repository,
       ).removeEdgesWithPrefix(BrainIdScope.prefixOf(ownerRef)),
     );
   }
+
+  /// Removes the finance cells no owner was ever stamped on, with their edges
+  /// and vectors. For the erase of [ownerRef] when nobody else ever used the
+  /// phone; a cell whose id or data names an owner stays.
+  Future<int> purgeUnownedFinance(String ownerRef) => _purge(
+    ownerRef,
+    (cell) =>
+        BrainFinanceOwnership.isFinanceCell(cell) &&
+        !cell.data.containsKey(BrainFinanceOwnership.financeOwnerKey) &&
+        !cell.data.containsKey(BrainCellOwnership.ownerKey) &&
+        !BrainIdScope.looksScoped(cell.id),
+  );
 
   /// Is any stored cell stamped with an owner other than [ownerRef]?
   /// Unstamped legacy cells have no owner and do not count.
@@ -217,6 +235,28 @@ final class BrainStore {
         final stamp = BrainCellOwnership.stampOf(cell);
         return stamp != null && stamp != ownerRef;
       });
+
+  /// Is every stored cell one of [ownerRef] or one no owner was ever noted
+  /// on? A note in an unknown form, or data that does not read, is neither.
+  Future<bool> namesOnly(String ownerRef) async =>
+      (await _unreadCells()).isEmpty &&
+      (await _repository.queryCells()).every((c) => _names(c, ownerRef));
+
+  Future<Set<String>> _unreadCells() async => switch (_repository) {
+    final DriftBrainRepository stored => await stored.unreadCells(),
+    _ => const {},
+  };
+
+  static bool _names(Cell cell, String ownerRef) =>
+      [
+        for (final key in const [
+          BrainFinanceOwnership.financeOwnerKey,
+          BrainCellOwnership.ownerKey,
+        ])
+          if (cell.data.containsKey(key)) cell.data[key],
+      ].every((note) => note == ownerRef) &&
+      (!BrainIdScope.looksScoped(cell.id) ||
+          BrainIdScope.isScopedFor(ownerRef, cell.id));
 
   /// The capture keys the cells of [ownerRef] carry (a mood, also one it
   /// replaced; caffeine, workout, steps): which told sentences became a

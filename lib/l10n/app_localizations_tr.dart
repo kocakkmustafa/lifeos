@@ -18376,6 +18376,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyTasksDone => 'Bugün yapılanlar';
 
   @override
+  String get storyTasksLater => 'Sonraki günler';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri kaydedebilir';
 
   @override
@@ -19688,6 +19691,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => 'Çıkan parada artı var ya da işaret yok';
+
+  @override
+  String get srcStatementSignAllIn => 'Çıkan para yok, hepsi gelen para';
 
   @override
   String get srcStatementDayFirst => 'Önce gün';

@@ -2048,7 +2048,7 @@ class HiveService {
     String json, {
     required RestoreMode mode,
     BackupOperation? operation,
-  }) => BackupLifecycle.run((lease) async {
+  }) => BackupLifecycle.restore((lease) async {
     final decoded = jsonDecode(json);
     if (decoded is! Map) {
       await _logHealth(

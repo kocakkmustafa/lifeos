@@ -110,6 +110,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'entitlementAdoptedBy',
     'guestDataClaim',
     'guestDataClaimedAt',
+    'accountSeenBehindLock',
     'brainLegacyClaim',
     'memoryLegacyClaim',
     'journalScopeAdopted',
