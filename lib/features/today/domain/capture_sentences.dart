@@ -77,28 +77,51 @@ class CaptureSentences {
         if (await _mayTake(c, owner, entryId)) c,
   ];
 
-  Future<void> _remove(List<CaptureCandidateRow> rows) async {
+  /// [forGood]: nothing brings them back, so the protected copy of the old
+  /// store loses them too (L2-045), also when this is cut.
+  Future<void> _remove(
+    List<CaptureCandidateRow> rows, {
+    bool forGood = false,
+  }) async {
     if (rows.isEmpty) return;
+    if (forGood) {
+      for (final c in rows) {
+        await RecordErasureHook.erasing([c.id], ownerRef: c.ownerRef);
+      }
+    }
     await _table.remove([for (final c in rows) c.id]);
+    if (forGood) {
+      for (final c in rows) {
+        await RecordErasureHook.forgotten(c.id, ownerRef: c.ownerRef);
+      }
+    }
     changed();
   }
 
   /// Takes the words of [entryId] out of the store; answers the rows.
-  Future<List<CaptureCandidateRow>> take(String owner, String entryId) async {
+  Future<List<CaptureCandidateRow>> take(
+    String owner,
+    String entryId, {
+    bool forGood = false,
+  }) async {
     final rows = await of(owner, entryId);
-    await _remove(rows);
+    await _remove(rows, forGood: forGood);
     return rows;
   }
 
   /// Takes the capture of [key], one telling, whose record is a day's mood:
   /// the mood carries the key itself and moves, it is never copied.
   /// Answers the rows it took.
-  Future<List<CaptureCandidateRow>> takeKey(String owner, String key) async {
+  Future<List<CaptureCandidateRow>> takeKey(
+    String owner,
+    String key, {
+    bool forGood = false,
+  }) async {
     final rows = [
       for (final c in await _rows(owner))
         if (_keyOf(c) == key) c,
     ];
-    await _remove(rows);
+    await _remove(rows, forGood: forGood);
     return rows;
   }
 
@@ -107,12 +130,13 @@ class CaptureSentences {
   /// words later, and the undo still knows them.
   Future<List<CaptureCandidateRow>> takeAfterDelete(
     String owner,
-    String entryId,
-  ) async {
+    String entryId, {
+    bool forGood = false,
+  }) async {
     var rows = const <CaptureCandidateRow>[];
     try {
       rows = await of(owner, entryId);
-      await _remove(rows);
+      await _remove(rows, forGood: forGood);
     } catch (e) {
       debugPrint('capture_sentences: later: ${e.runtimeType}');
     }
@@ -177,7 +201,7 @@ class CaptureSentences {
                   !await _mayTake(c, owner, id)) {
                 return false;
               }
-              await _table.remove([c.id]);
+              await _remove([c], forGood: true);
               return true;
             });
           });

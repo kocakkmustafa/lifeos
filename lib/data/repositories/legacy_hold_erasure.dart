@@ -7,6 +7,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/domain/capture/surface_key.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
@@ -116,19 +117,21 @@ class LegacyHoldEraser {
     ];
   }
 
-  /// Takes the record [id] of [ownerRef] out of the copy. Repeatable.
-  Future<void> erase(String id, String ownerRef) async {
-    if (id.isEmpty || !isClaimedOwnerRef(ownerRef)) return;
+  /// Takes the record [id] of [ownerRef] out of the copy. Repeatable. False:
+  /// a store that decides could not be read, so a copy may be left.
+  Future<bool> erase(String id, String ownerRef) async {
+    if (id.isEmpty || !isClaimedOwnerRef(ownerRef)) return true;
     LegacyErasureLog.add(() => _erase(id, ownerRef));
-    await _erase(id, ownerRef);
+    return _erase(id, ownerRef);
   }
 
-  Future<void> _erase(String id, String ownerRef) async {
+  Future<bool> _erase(String id, String ownerRef) async {
     final any = await db
         .customSelect('SELECT 1 FROM legacy_holds LIMIT 1')
         .get();
-    if (any.isEmpty) return;
-    await db.transaction(() async {
+    if (any.isEmpty) return true;
+    return db.transaction(() async {
+      var all = true;
       final refs = _refsOf(id, ownerRef);
       final own = await _holds(
         ownerRef,
@@ -136,12 +139,12 @@ class LegacyHoldEraser {
         refs,
       );
       for (final h in own) {
-        await _settle(h, id, ownerRef, _Found.itself);
+        all = await _settle(h, id, ownerRef, _Found.itself) && all;
       }
       if (own.any((h) => h.sourceRef.startsWith('hive/$_trackers/'))) {
         for (final box in _trackerChildren) {
           for (final h in await _naming(id, ownerRef, 'hive/$box/')) {
-            await _settle(h, id, ownerRef, _Found.child);
+            all = await _settle(h, id, ownerRef, _Found.child) && all;
           }
         }
       }
@@ -153,16 +156,43 @@ class LegacyHoldEraser {
         and: 'AND legacy_name NOT IN ($skip)',
         args: _byKeyOnly,
       )) {
-        await _settle(h, id, ownerRef, _Found.inside);
+        all = await _settle(h, id, ownerRef, _Found.inside) && all;
       }
-      if (ownerRef != _guest) await _eraseMoved(id, ownerRef);
+      if (ownerRef != _guest) all = await _eraseMoved(id, ownerRef) && all;
+      await _eraseWords(id, ownerRef);
+      return all;
     });
+  }
+
+  /// The sentence the captured record [id] was made from, when it went with
+  /// the record: its row is gone, and the record's id carries its key.
+  Future<void> _eraseWords(String id, String ownerRef) async {
+    final key = surfaceKeyIn(id);
+    if (key == null) return;
+    const prefix = 'drift/capture_candidates/';
+    for (final h in [
+      for (final owner in {ownerRef, _guest})
+        ...await _holds(owner, 'substr(source_ref, 1, ${prefix.length}) = ?', [
+          prefix,
+        ]),
+    ]) {
+      if (h.ownerRef.isEmpty || h.payload == kLegacySealedPayload) continue;
+      final row = legacyDecode(h.payload);
+      if (row is! Map) continue;
+      final ref = '${row['source_ref'] ?? ''}'.trim();
+      if (ref.isEmpty || surfaceKey('${row['owner_ref']}', ref) != key) {
+        continue;
+      }
+      final now = await live(h.sourceRef);
+      if (now != null && now.value == null) await _delete(h);
+    }
   }
 
   /// The copies of [id] made while it was the guest's, when it went to
   /// [ownerRef] since. A record the guest still has, had deleted before the
   /// move or wrote after it is not that record: its copy stays.
-  Future<void> _eraseMoved(String id, String ownerRef) async {
+  Future<bool> _eraseMoved(String id, String ownerRef) async {
+    var all = true;
     bool went(_Hold h) => switch (wentTo(ownerRef, h.sourceRef)) {
       null => false,
       (:final until) => until == null || h.heldAt <= until + _pageMs,
@@ -177,7 +207,10 @@ class LegacyHoldEraser {
       final cell = h.sourceRef.startsWith('brain/cells/');
       if (h.sourceRef.startsWith('brain/') && !(cell && h.moved)) continue;
       final now = await live(h.sourceRef);
-      if (now == null) continue;
+      if (now == null) {
+        all = false;
+        continue;
+      }
       final v = now.value;
       if (v != null && (v.ownerRef == _guest || v.ownerRef.isEmpty)) {
         // The guest wrote that day anew: the copy holds what stands.
@@ -199,13 +232,17 @@ class LegacyHoldEraser {
         continue;
       }
       final now = await live(h.sourceRef);
-      if (now == null) continue;
+      if (now == null) {
+        if (_names(legacyDecode(h.payload), id)) all = false;
+        continue;
+      }
       if (now.value case final v? when _names(v.value, id)) continue;
       final rest = _without(legacyDecode(h.payload), id);
       identical(rest, _gone)
           ? await _delete(h)
           : await _write(h, legacyEncode(rest));
     }
+    return all;
   }
 
   /// People lists are held without an owner: their key names one.
@@ -348,31 +385,43 @@ class LegacyHoldEraser {
       ),
   ];
 
-  Future<void> _settle(_Hold h, String id, String ownerRef, _Found how) async {
-    if (h.payload == kLegacySealedPayload) return;
+  /// A journal list of the form before owners: the key names nobody, and the
+  /// list went on under its owner's key at a later start.
+  static final _bareList =
+      'hive/lifeos/${legacyHiveKeyRef(TrackerHiveExecutor.journalListId)}';
+
+  /// False: the old store could not be asked.
+  Future<bool> _settle(_Hold h, String id, String ownerRef, _Found how) async {
+    if (h.payload == kLegacySealedPayload) return true;
     final value = legacyDecode(h.payload);
-    if (h.ownerRef.isEmpty && !_mayTouch(h, value, ownerRef)) return;
+    if (h.ownerRef.isEmpty && !_mayTouch(h, value, ownerRef)) return true;
     final now = await live(h.sourceRef);
-    if (now == null) return;
+    if (now == null) return how == _Found.inside && !_names(value, id);
     final v = now.value;
+    // Its entries are erased one by one, each by its own id.
+    if (v == null && h.sourceRef == _bareList && how == _Found.itself) {
+      return true;
+    }
     // Of a list that names nobody a part can have gone to its owner.
     final part = how == _Found.inside && h.ownerRef.isEmpty;
     if (v != null &&
         (v.ownerRef == h.ownerRef || v.ownerRef.isEmpty) &&
         !(part && !_names(v.value, id))) {
-      return _refresh(h, v);
+      await _refresh(h, v);
+      return true;
     }
     switch (how) {
       case _Found.itself:
-        return _delete(h);
+        await _delete(h);
       case _Found.child:
-        if (value is Map && _parentOf(value) == id) return _delete(h);
+        if (value is Map && _parentOf(value) == id) await _delete(h);
       case _Found.inside:
         final rest = _without(value, id);
-        return identical(rest, _gone)
+        await (identical(rest, _gone)
             ? _delete(h)
-            : _write(h, legacyEncode(rest));
+            : _write(h, legacyEncode(rest)));
     }
+    return true;
   }
 
   /// An unclaimed hold: whoever its value or key names, else the owner of the

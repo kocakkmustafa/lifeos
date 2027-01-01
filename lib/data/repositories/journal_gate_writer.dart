@@ -231,6 +231,11 @@ abstract final class JournalGateWriter {
       final removed = current.length - kept.length;
       if (removed == 0) return 0;
       _erasures[id] = (_erasures[id] ?? 0) + 1;
+      await RecordErasureHook.erasing([
+        id,
+        for (final e in current)
+          if (e['id'] case final String entry when !kept.contains(e)) entry,
+      ], ownerRef: ownerRefForScope(scope));
       await putJournalListInScope(scope, kept);
       await RecordErasureHook.erased(id);
       // An earlier copy can hold the entry in another list (a guest's).

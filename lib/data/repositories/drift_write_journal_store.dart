@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/legacy_erasure_debts.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
@@ -140,8 +141,50 @@ class DriftWriteJournalStore {
   /// başarısız satırların `inverseEnc` baytı boşaltılır. Satır meta (kimlik,
   /// durum, zaman) KALIR: denetim izi sürer, yalnız önceki değer gider.
   /// `intent`/`compensating` satırlarına dokunulmaz. Boşaltılan satır sayısı.
+  ///
+  /// L2-045: a deletion that could be undone until now is over with it; the
+  /// copy of the old store owes its erasure from the same step on.
   Future<int> purgeInverseOlderThan(Duration maxAge, {required DateTime now}) {
     final cutoff = now.millisecondsSinceEpoch - maxAge.inMilliseconds;
+    return _db.transaction(() async {
+      final debts = LegacyErasureDebts(_db);
+      if (await debts.wanted) await debts.note(await _overAt(cutoff));
+      return _purge(cutoff);
+    });
+  }
+
+  /// The deleted records whose undo data ends with [cutoff]: not undone, and
+  /// no write that can still be undone names them. A row without an owner
+  /// says nothing. The journal is one list: what changed it says no entry, so
+  /// the list itself is asked again.
+  Future<Set<LegacyErasureDebt>> _overAt(int cutoff) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT j.record_id, j.owner_ref, j.ts < ? AND j.status IN '
+          "('applied', 'rolledBack', 'failed') AS past, "
+          "j.status = 'applied' AND (j.op = 'delete' OR j.kind = 'journal') "
+          'AND NOT EXISTS (SELECT 1 FROM write_journals u WHERE '
+          "u.undo_of = j.journal_id AND u.status = 'applied') AS gone "
+          'FROM write_journals j WHERE length(j.inverse_enc) > 0 AND '
+          "j.record_id <> ''",
+          variables: [Variable.withInt(cutoff)],
+        )
+        .get();
+    final over = <LegacyErasureDebt>{};
+    final open = <LegacyErasureDebt>{};
+    for (final r in rows) {
+      final past = r.read<bool>('past');
+      if (past && !r.read<bool>('gone')) continue;
+      for (final id in recordIdsOfJournal(r.read<String>('record_id'))) {
+        (past ? over : open).add((id: id, ownerRef: r.read('owner_ref')));
+      }
+    }
+    return over..removeWhere(
+      (d) => open.contains(d) || open.contains((id: d.id, ownerRef: '')),
+    );
+  }
+
+  Future<int> _purge(int cutoff) {
     return (_db.update(_db.writeJournals)..where(
           (t) =>
               t.ts.isSmallerThanValue(cutoff) &

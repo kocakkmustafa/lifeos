@@ -3,6 +3,7 @@
 /// nothing to find, and a copy made before the switch was closed is cleaned.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/application/story/kinds/category_kind.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart';
@@ -20,6 +21,7 @@ import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_erasure_debts.dart';
 import 'package:lifeos/data/repositories/legacy_hold_erasure.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -38,12 +40,29 @@ void bindLegacyHoldErasure(AppDatabase db) {
     ownsUnclaimed: _ownsUnclaimed,
     wentTo: _guestWentTo,
   );
+  final debts = LegacyErasureDebts(db);
+  RecordErasureHook.copyNote = (ids, owner) =>
+      debts.note([for (final id in ids) (id: id, ownerRef: owner)]);
   RecordErasureHook.copyHandler = (id, owner) async {
-    for (final one in {id, ...await _earlierIdsOf(db, id)}) {
-      await eraser.erase(one, owner);
-      // A story expense stands in the story's own entries under another id.
-      final story = storyRecordIdOfTx(one);
-      if (story != null && story != one) await eraser.erase(story, owner);
+    var settled = false;
+    try {
+      settled = true;
+      for (final one in {id, ...await _earlierIdsOf(db, id)}) {
+        settled = await eraser.erase(one, owner) && settled;
+        // A story expense stands in the story's own entries under another id.
+        final story = storyRecordIdOfTx(one);
+        if (story != null && story != one) {
+          settled = await eraser.erase(story, owner) && settled;
+        }
+      }
+    } catch (_) {
+      settled = false;
+      rethrow;
+    } finally {
+      // What could not be read or written now is asked again at the next start.
+      await (settled
+          ? debts.settled(id, owner)
+          : debts.note([(id: id, ownerRef: owner)]));
     }
   };
   guestCellsWent = (stored, to) => eraser.markMoved(stored, (id) async {
@@ -56,6 +75,30 @@ void bindLegacyHoldErasure(AppDatabase db) {
     ...inner == null ? ids : await inner(ids),
     ...await eraser.held(ids, RecordErasureHook.currentOwnerRef()),
   };
+}
+
+/// Finishes what the copy still owes, whoever is signed in: erasures that were
+/// cut, deletions whose undo time has ended since ([LegacyErasureDebts]) and
+/// rows that are only marked and cannot come back. A record that stands keeps
+/// its copy. After the gate's own start; never throws.
+Future<void> finishLegacyHoldErasures(AppDatabase db) async {
+  final forget = RecordErasureHook.copyHandler;
+  if (forget == null) return;
+  try {
+    final owed = {
+      ...await LegacyErasureDebts(db).open(),
+      ...await legacyMarkedOver(db, LegacyLiveValues(db).read),
+    };
+    for (final (:id, :ownerRef) in owed) {
+      await RecordErasureHook.guard([
+        id,
+      ], () => RecordErasureHook.forgotten(id, ownerRef: ownerRef));
+      // Leave the screen its frame in between.
+      await Future<void>.delayed(Duration.zero);
+    }
+  } catch (e) {
+    debugPrint('legacy_hold_erasure: later: ${e.runtimeType}');
+  }
 }
 
 /// Told by the move of the guest's memory which cells (stored ids) went to
@@ -187,6 +230,7 @@ final class LegacyLiveValues {
             db,
             name,
             entry,
+            withoutOver: true,
           ).rowOf('${id.single}'),
         );
       case 'brain':

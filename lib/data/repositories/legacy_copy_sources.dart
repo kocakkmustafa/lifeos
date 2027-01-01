@@ -5,11 +5,13 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 
 /// Turns a stored Hive value into one the codec holds: typed objects become
 /// [LegacyTyped] with every field by its adapter's index.
@@ -304,8 +306,19 @@ class _RecordingWriter implements BinaryWriter {
 /// One table of a Drift database, read by `rowid`. The owner comes from
 /// `owner_ref` of a root table, from the parent row of a child table, and is
 /// `''` for an archive table (OwnedRows).
+///
+/// [withoutOver]: a row that is only marked as deleted (`deleted_at`) is not
+/// given any more once nothing can bring it back: its journal row has no undo
+/// data left. A row of an unknown owner is always given.
 class DriftTableCopySource implements LegacyCopySource {
-  DriftTableCopySource(this.db, this.table, this.entry);
+  DriftTableCopySource(
+    this.db,
+    this.table,
+    this.entry, {
+    this.withoutOver = false,
+  });
+
+  final bool withoutOver;
 
   final GeneratedDatabase db;
   final String table;
@@ -360,7 +373,9 @@ class DriftTableCopySource implements LegacyCopySource {
         )
         .get();
     final values = <LegacyCopyValue>[];
+    final over = withoutOver ? await _overIn(rows) : const <QueryRow>{};
     for (final r in rows) {
+      if (over.contains(r)) continue;
       final data = Map<String, Object?>.of(r.data)
         ..remove('__rowid')
         ..remove('__owner');
@@ -386,6 +401,54 @@ class DriftTableCopySource implements LegacyCopySource {
       done: rows.length < limit,
     );
   }
+
+  /// The write that marked a row has its undo data for as long as it can be
+  /// undone. A money row is named by it; elsewhere it may name only the record
+  /// the row went with, so a write of the same moment counts too.
+  static const _sameWriteMs = 60000;
+
+  Future<Set<QueryRow>> _overIn(List<QueryRow> rows) async {
+    final marked = [
+      for (final r in rows)
+        if (r.data['deleted_at'] != null &&
+            isClaimedOwnerRef('${r.data['__owner'] ?? ''}'))
+          r,
+    ];
+    if (marked.isEmpty) return const {};
+    final open = [
+      for (final j
+          in await db
+              .customSelect(
+                'SELECT owner_ref, record_id, ts FROM write_journals '
+                'WHERE length(inverse_enc) > 0',
+              )
+              .get())
+        (
+          owner: j.read<String>('owner_ref'),
+          records: recordIdsOfJournal(j.read<String>('record_id')),
+          ts: j.read<int>('ts'),
+        ),
+    ];
+    final named = financeRollbackTables.contains(table);
+    return {
+      for (final r in marked)
+        if (_timeOf(r.data['deleted_at']) case final at?
+            when !open.any(
+              (j) =>
+                  (j.owner.isEmpty || j.owner == r.data['__owner']) &&
+                  (j.records.contains('${r.data['id']}') ||
+                      !named && (j.ts - at).abs() <= _sameWriteMs),
+            ))
+          r,
+    };
+  }
+
+  /// Epoch ms of a stored `deleted_at`; null when it is not a time.
+  static int? _timeOf(Object? stored) => switch (stored) {
+    final int s => s * 1000,
+    final String s => DateTime.tryParse(s)?.millisecondsSinceEpoch,
+    _ => null,
+  };
 
   Future<bool> _hasOwnerColumn(String table) async =>
       (await db.customSelect('PRAGMA table_info("$table")').get()).any(

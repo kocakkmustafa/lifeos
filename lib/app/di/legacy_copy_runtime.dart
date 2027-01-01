@@ -151,7 +151,9 @@ Future<List<LegacyCopySource>> legacyCopySources(
   for (final t in db.allTables) {
     final entry = legacyDriftEntry(t.actualTableName);
     if (entry == null || entry.outcome == LegacyOutcome.exempt) continue;
-    out.add(DriftTableCopySource(db, t.actualTableName, entry));
+    out.add(
+      DriftTableCopySource(db, t.actualTableName, entry, withoutOver: true),
+    );
   }
   if (brain != null) out.addAll(legacyBrainSources(brain()));
   final prefs = await SharedPreferences.getInstance();

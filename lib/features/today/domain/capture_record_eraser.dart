@@ -885,6 +885,10 @@ class CaptureRecordEraser {
           ledger: ledger,
         ),
       );
+      await RecordErasureHook.erasing([
+        ?entryId,
+        if (spec.kind == EraseKind.mood) 'mood:${_key(day)}',
+      ]);
       g.started = true;
     }
 

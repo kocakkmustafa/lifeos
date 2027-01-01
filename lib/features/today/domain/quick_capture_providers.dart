@@ -362,6 +362,7 @@ class _RiverpodEraseStores implements CaptureEraseStores {
 
   @override
   Future<void> removeCandidate(String id, String ownerRef) async {
+    await RecordErasureHook.erasing([id], ownerRef: ownerRef);
     await _ref
         .read(captureCandidateStoreProvider)
         .remove(id, ownerRef: ownerRef);

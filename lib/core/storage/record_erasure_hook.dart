@@ -104,6 +104,22 @@ abstract final class RecordErasureHook {
   /// protected copy of the old store (L2-045).
   static RecordOwnedErasureHandler? copyHandler;
 
+  /// Bound by the composition root with [copyHandler]: writes down that the
+  /// copy will have to lose these records of an owner.
+  static Future<void> Function(Iterable<String> ids, String ownerRef)? copyNote;
+
+  /// Called right BEFORE a record goes for good, so that an erasure cut
+  /// between the record and its copy is finished at the next start. A record
+  /// that stands after all keeps its copy. [ownerRef] as in [erased]. Never
+  /// throws.
+  static Future<void> erasing(Iterable<String> ids, {String? ownerRef}) async {
+    try {
+      await copyNote?.call(ids, ownerRef ?? currentOwnerRef());
+    } catch (e) {
+      debugPrint('record_copy_note: ${e.runtimeType}');
+    }
+  }
+
   /// For what is erased for good without undo data of its own (the sentence a
   /// record was told in, a remembered fact): only the copy is cleaned.
   /// [erased] calls it itself. Never throws.
