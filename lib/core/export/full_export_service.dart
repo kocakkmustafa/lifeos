@@ -484,7 +484,13 @@ class FullExportService {
       return null;
     }
     final records = SingleStoreRows(db, table);
-    return await records.holds(ownerRef) ? records.rawRows(ownerRef) : null;
+    return await records.holds(ownerRef)
+        ? [
+            ...await records.rawRows(ownerRef),
+            // What an import kept in the old store is the owner's too.
+            ...await records.leftBehind(ownerRef),
+          ]
+        : null;
   }
 
   /// Tek Drift tablosunu sayfalı döker; sır adlı sütunlar süzülür

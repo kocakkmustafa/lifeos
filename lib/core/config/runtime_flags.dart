@@ -37,3 +37,10 @@ const bool kEventBridgeEnabled = bool.fromEnvironment(
 /// motor ve provider'lar yerinde kalır. Açmak:
 /// `--dart-define=ENABLE_CASHFLOW_FORECAST=true`.
 const bool kCashflowForecast = bool.fromEnvironment('ENABLE_CASHFLOW_FORECAST');
+
+/// L2-118: mail links of the earlier form (`code`) are no longer opened; the
+/// link screen says that the link has expired and offers a new mail. Off in
+/// every build: turned on once all mails carry the present form
+/// (`token_hash`) and no earlier one can still be valid. To try it:
+/// `--dart-define=CLOSE_OLD_AUTH_LINKS=true`.
+const bool kOldAuthLinksClosed = bool.fromEnvironment('CLOSE_OLD_AUTH_LINKS');

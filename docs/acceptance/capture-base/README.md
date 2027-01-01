@@ -338,6 +338,22 @@ entry now has 118 of 118 and 134 of 135 right and asks about 36 of 188 and 32
 of 200. "Üyeliğimi yeniledim, 480 lira ödedim" stays one expense: the base set
 labels such a sentence as an expense, set 2 as a subscription.
 
+## A sum in words and the same sum in digits
+
+"Paid my invoice six hundred dollars" and "paid my invoice 600 dollars" are the
+same record. Sentences were written twice, once with every sum in digits and
+once in words, and read by the quick entry and the story card
+(`quick_capture_in_words.dart`, `capture_sum_in_words_test.dart`).
+
+- Read as in digits: whole sentences from closed lists only (a paid bill, a
+  dash before the sum, a visit that cost, a subscription with its period or
+  its renewal). One word more, and the sentence is read as before.
+- Everything else is never surer in words than in digits; where the two differ
+  it is asked.
+
+Numbers and what still differs: see the pull request of the change. The
+labelled sets read the same before and after.
+
 ## The test that keeps the number
 
 `test/domain/capture/base_measurement_test.dart` is red when precision of the

@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/app/di/education_providers.dart';
+import 'package:lifeos/app/di/found_day_total.dart';
 import 'package:lifeos/application/story/kinds/study_kind.dart'
     show studyNameKey;
 import 'package:lifeos/app/di/search_index_provider.dart';
@@ -150,11 +151,16 @@ class FoundRecordDelete {
   /// The deletes the app can take back (a study session, a course, L2-094),
   /// by the record.
   final _undo = <String, _Undo>{};
+  late final _totals = FoundDayTotals(_ref);
 
   /// Whether the delete of [hit] just now can be taken back, as far as it is
   /// known: not in front of another account than the one it was made under.
   bool undoable(SearchHit hit) =>
-      _undo[hit.ref]?.owner == RecordErasureHook.currentOwnerRef();
+      _undo[hit.ref]?.owner == RecordErasureHook.currentOwnerRef() ||
+      _totals.undoable(_cellId(hit));
+
+  static String _cellId(SearchHit hit) =>
+      hit.ref.startsWith('brain:') ? hit.ref.substring('brain:'.length) : '';
 
   /// Takes back the delete of [hit] by [owner]: the session, its words and
   /// the course that went with it (a course: all its sessions) stand again.
@@ -164,6 +170,16 @@ class FoundRecordDelete {
   /// that ran, whose record was changed or whose course is gone, cannot.
   Future<bool> undo(SearchHit hit, {required String owner}) =>
       AccountSwitchBarrier.hold(() async {
+        if (_totals.has(_cellId(hit))) {
+          try {
+            return await _totals.undo(_cellId(hit), owner: owner);
+          } catch (e) {
+            debugPrint('found_record_undo: ${e.runtimeType}');
+            return false;
+          } finally {
+            _refreshLists();
+          }
+        }
         // Taken before the first wait, so that it never runs twice.
         final was = _undo.remove(hit.ref);
         final gate = JournaledWriters.current;
@@ -260,6 +276,7 @@ class FoundRecordDelete {
         // The eraser has written down what is left to do.
         var begun = false;
         _undo.remove(hit.ref);
+        _totals.forget(_cellId(hit));
         try {
           final now = ownerNow() ? await read() : null;
           if (now == null) return FoundDeleteResult.gone;
@@ -406,6 +423,9 @@ class FoundRecordDelete {
           );
         });
       case 'brain':
+        if (FoundDayTotals.holds(rest)) {
+          return plain(() => _totals.delete(rest));
+        }
         if (!rest.startsWith('mood:')) return _brainWords(rest);
         // The day has one mood, whatever is shown of it: one told since is
         // not the one the person saw.
@@ -841,7 +861,9 @@ class FoundRecordDelete {
       return null;
     }
     final rowId = rowIdOfSource(table!, row.sourceRef);
-    final delete = rowId == null ? null : _table(table, rowId);
+    final delete = rowId == null
+        ? null
+        : _table(table, rowId) ?? await _storyRow(table, rowId);
     return delete == null
         ? null
         : (_) async {

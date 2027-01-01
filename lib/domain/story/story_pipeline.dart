@@ -19,6 +19,7 @@ import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
@@ -303,12 +304,6 @@ List<StripItem> _proposeStory(
   return items;
 }
 
-double _major(Money m) => switch (m.currency) {
-  'JPY' || 'KRW' || 'IDR' => m.minor.toDouble(),
-  'BHD' || 'IQD' || 'JOD' || 'KWD' || 'LYD' || 'OMR' || 'TND' => m.minor / 1000,
-  _ => m.minor / 100,
-};
-
 // To the next sign that ends a clause; not at one inside or before a number.
 final _clauseRest = RegExp(r'^(?:[^.,;!?\n]|[.,](?=\d)|,(?=\s*\d))*');
 final _sameClause = RegExp(r'^(?:[^.,;!?\n]|[.,](?=\d))*');
@@ -372,7 +367,7 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
   var out = p;
   for (final f in p.fields) {
     final (double value, bool money)? said = switch (f.value) {
-      final Money m => (_major(m), true),
+      final Money m => (fromMinor(m.minor, m.currency), true),
       final Quantity q => (q.value, false),
       _ => null,
     };

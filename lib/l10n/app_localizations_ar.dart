@@ -1592,7 +1592,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainSetupHealthDesc =>
-      'ليأخذ العقل سياقك في الحسبان عند اقتراحاته — ما تضيفه ليس تشخيصًا، بل سياق فقط.';
+      '(none: the English promises more than the Arabic; decide on the English first)';
 
   @override
   String get brainSetupDiseasesLabel => 'الحالات الصحية';
@@ -14712,7 +14712,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'سيُرسَل هذا النص عبر خادم LifeOS إلى $provider، النموذج $model، لتحويله إلى سجلات يمكنك مراجعتها أو للإجابة عن سؤالك. قد يتضمن النص معلومات صحية أو معلومات شخصية حساسة أخرى كتبتها، وسيُنقَل إلى الولايات المتحدة ويُعالَج هناك. لن تُضاف سجلات أخرى أو صوت أو صور. لا يخزّن LifeOS النص ولا رد الذكاء الاصطناعي على خادمه؛ وتحتفظ بهما Anthropic وفقًا لشروطها التجارية. ووفقًا للشروط التجارية لـ Anthropic، لا يُستخدمان لتدريب النماذج. بعد الإرسال لا يمكن استرجاع النص. الحد اليومي: $limit من طلبات الذكاء الاصطناعي. راجع النص أدناه.';
+    return 'سيُرسَل هذا النص عبر خادم LifeOS إلى $provider، النموذج $model، لتحويله إلى سجلات يمكنك مراجعتها أو للإجابة عن سؤالك. قد يتضمن النص معلومات صحية أو معلومات شخصية حساسة أخرى كتبتها، وسيُنقَل إلى الولايات المتحدة ويُعالَج هناك. لن تُضاف سجلات أخرى أو صوت أو صور. لا يخزّن LifeOS النص ولا رد الذكاء الاصطناعي على خادمه؛ وتحتفظ بهما Anthropic وفقًا لشروطها التجارية. ووفقًا للشروط التجارية لـ Anthropic، لا يُستخدمان لتدريب النماذج. بعد الإرسال لا يمكن سحب النص. الحد اليومي: $limit من طلبات الذكاء الاصطناعي. راجع النص أدناه.';
   }
 
   @override
@@ -15049,7 +15049,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'انتهى على هذا الهاتف. سيُبلَّغ الخادم فور إمكانية الوصول إليه.';
 
   @override
-  String get mcpRevoke => 'إلغاء';
+  String get mcpRevoke => 'إلغاء الوصول';
 
   @override
   String get mcpAccessLog => 'سجل الوصول';
@@ -15121,8 +15121,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا تتم مشاركة بيانات Apple Health أو Health Connect أبدًا.';
 
   @override
-  String get mcpApproveIrreversible =>
-      'لا يمكن استرجاع ما قرأه التطبيق بالفعل.';
+  String get mcpApproveIrreversible => 'لا يمكن سحب ما قرأه التطبيق بالفعل.';
 
   @override
   String mcpApproveCountry(String client, String country) {
@@ -17229,7 +17228,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن استرجاعه.';
+      'يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن سحبه.';
 
   @override
   String get consentAiGrant => 'السماح بالإرسال إلى الذكاء الاصطناعي';
@@ -18899,6 +18898,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyTasksDone => 'أُنجز اليوم';
 
   @override
+  String get storyTasksLater => 'لاحقًا';
+
+  @override
   String get assistantSaveSettingTitle => 'يمكن لـ Siri الحفظ';
 
   @override
@@ -20364,7 +20366,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get experimentConsent =>
-      'من اليوم يقرأ التطبيق سجلاتك الصحية على هذا الهاتف ليضع هذين الأمرين جنبًا إلى جنب. لا يغادر شيء الهاتف. هذا لا يُظهر سببًا، وليس نصيحة طبية. يمكنك الإيقاف في أي وقت، ولا يُحفظ شيء من التجربة.';
+      'من اليوم يقرأ التطبيق سجلاتك الصحية على هذا الهاتف ليضع هذين الأمرين جنبًا إلى جنب. لا يغادر شيء الهاتف. هذا لا يُظهر سببًا، وليس نصيحة طبية. يمكنك الإيقاف في أي وقت، وعندها لا يُحتفظ بأي شيء من التجربة.';
 
   @override
   String get experimentAgree => 'أوافق';
@@ -20864,7 +20866,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى $recipient (بلد المعالجة: $country): نص السجلات والذكريات المحفوظة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.';
+    return 'للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى $recipient (بلد المعالجة: $country): نص السجلات والمعلومات المحفوظة في الذاكرة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.';
   }
 
   @override

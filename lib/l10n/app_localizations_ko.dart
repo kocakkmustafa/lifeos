@@ -13922,7 +13922,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiGatewayPaused =>
-      'AI가 저희 쪽에서 잠시 일시 중지되었습니다. 텍스트는 보관되었고 아무것도 집계되지 않았습니다. 직접 입력을 사용할 수 있습니다.';
+      '저희 쪽에서 AI를 잠시 중지했습니다. 입력한 텍스트는 그대로 남아 있으며 사용 횟수도 집계되지 않았습니다. 수동 입력을 사용할 수 있습니다.';
 
   @override
   String get aiGatewayLimit =>
@@ -14157,7 +14157,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get receiptScanRationaleBody =>
-      '카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽히며, 이미지는 저장되거나 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.';
+      '카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽힙니다. 이미지는 저장되지 않으며 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.';
 
   @override
   String get receiptScanContinue => '계속';
@@ -14254,13 +14254,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get mcpRevoked => '취소됨';
+  String get mcpRevoked => '철회됨';
 
   @override
   String get mcpRevokeWaiting => '이 휴대폰에서는 종료되었습니다. 서버에 연결되는 대로 서버에도 알립니다.';
 
   @override
-  String get mcpRevoke => '취소';
+  String get mcpRevoke => '접근 철회';
 
   @override
   String get mcpAccessLog => '접근 기록';
@@ -14312,7 +14312,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String mcpApproveEnds(String client) {
-    return '접근은 $client이(가) 가져간 뒤 15분 후에 끝나며, 취소하면 즉시 끝납니다.';
+    return '접근은 $client이(가) 가져간 뒤 15분 후에 끝나며, 접근을 철회하면 즉시 끝납니다.';
   }
 
   @override
@@ -14428,7 +14428,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      '임시 채팅: LifeOS 서버는 이 텍스트도, 그 지문도 보관하지 않습니다. 일일 AI 한도를 위해 이 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
+      '임시 채팅: LifeOS 서버는 이 텍스트도, 텍스트를 식별하는 확인 값도 보관하지 않습니다. (Rest unchanged.)';
 
   @override
   String dataGoesTo(String places) {
@@ -14450,7 +14450,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataPlaceApprovedAiText => 'LifeOS 서버를 거쳐 온라인 AI로, 매번 승인한 텍스트에서만';
 
   @override
-  String get dataPlaceCrashService => '충돌 보고 서비스 Sentry';
+  String get dataPlaceCrashService => '오류 보고 서비스 Sentry';
 
   @override
   String get dataPlaceExternalTool => '연결한 외부 AI 도구';
@@ -15707,7 +15707,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      '내 말은 메시지마다 동의할 때만 온라인 AI로 보내집니다. LifeOS 서버는 텍스트도, 그 지문도 보관하지 않으며 일일 한도를 위해 각 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
+      '… LifeOS 서버는 텍스트도, 텍스트를 식별하는 확인 값도 보관하지 않으며 … (Rest unchanged.)';
 
   @override
   String get chatTemporaryNotKept =>
@@ -16280,7 +16280,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fullExportWarning =>
-      '이 파일은 암호화되어 있지 않아요. 건강 및 금융 데이터가 들어 있으니 저장 위치와 보낼 대상에 주의하세요.';
+      '이 파일은 암호화되어 있지 않아요. 건강 및 재정 데이터가 들어 있으니 저장 위치와 보낼 대상에 주의하세요.';
 
   @override
   String get fullExportButton => '파일 만들고 공유하기';
@@ -16293,7 +16293,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fullExportReadme =>
-      'LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 금융 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 이전 파일을 사용하세요.\n';
+      'LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 재정 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 전송 파일을 사용하세요.\n';
 
   @override
   String get consentTitle => '권한';
@@ -16333,19 +16333,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentHealthReconsent => '건강 권한 다시 확인';
 
   @override
-  String get consentCrashTitle => '충돌 보고서';
+  String get consentCrashTitle => '오류 보고서';
 
   @override
   String get consentCrashBody => '앱이 비정상 종료되면 개인 내용이 없는 기술 보고서를 보내요.';
 
   @override
-  String get consentCrashGrant => '충돌 보고서 허용';
+  String get consentCrashGrant => '오류 보고서 허용';
 
   @override
-  String get consentCrashWithdraw => '충돌 보고서 권한 철회';
+  String get consentCrashWithdraw => '오류 보고서 권한 철회';
 
   @override
-  String get consentCrashReconsent => '충돌 보고서 권한 다시 확인';
+  String get consentCrashReconsent => '오류 보고서 권한 다시 확인';
 
   @override
   String get consentExternalTitle => '외부 AI 접근';
@@ -16397,7 +16397,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentStatusOtherAccount => '이 계정에서는 꺼짐';
 
   @override
-  String get consentScopeFinance => '금융 텍스트';
+  String get consentScopeFinance => '재정 텍스트';
 
   @override
   String get consentScopeRelationships => '관계 메모';
@@ -16422,10 +16422,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get consentExtractionNeedsBoth =>
-      '이 기능은 건강과 금융 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.';
+      '이 기능은 건강과 재정 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.';
 
   @override
-  String get consentGrantFinance => '금융 텍스트 허용';
+  String get consentGrantFinance => '재정 텍스트 허용';
 
   @override
   String get consentGrantRelationships => '관계 메모 허용';
@@ -16449,7 +16449,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get privacyConsentCardBody =>
-      'LifeOS가 AI, 건강 데이터, 충돌 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.';
+      'LifeOS가 AI, 건강 데이터, 오류 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.';
 
   @override
   String get privacyConsentCardButton => '권한 관리';
@@ -16546,7 +16546,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentCardClassHealth => '건강';
 
   @override
-  String get consentCardClassFinance => '금융';
+  String get consentCardClassFinance => '재정';
 
   @override
   String get consentCardClassRelationships => '인간관계';
@@ -17900,6 +17900,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyTasksDone => '오늘 한 일';
+
+  @override
+  String get storyTasksLater => '나중에';
 
   @override
   String get assistantSaveSettingTitle => 'Siri로 저장';

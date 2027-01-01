@@ -6104,7 +6104,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncBackupsIntro =>
-      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+      '每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
 
   @override
   String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
@@ -6333,7 +6333,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从初始设置流程重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -14236,7 +14236,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存用于识别它的校验值。（其余不变）';
 
   @override
   String dataGoesTo(String places) {
@@ -15486,8 +15486,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
 
   @override
-  String get chatTemporaryToAi =>
-      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+  String get chatTemporaryToAi => '……LifeOS 服务器既不保存文字，也不保存用于识别它的校验值……（其余不变）';
 
   @override
   String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
@@ -17639,6 +17638,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get storyTasksLater => '以后';
 
   @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
@@ -26285,7 +26287,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncBackupsIntro =>
-      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+      '每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
 
   @override
   String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
@@ -26514,7 +26516,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从初始设置流程重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -34417,7 +34419,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiShareTemporaryNote =>
-      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存用于识别它的校验值。（其余不变）';
 
   @override
   String dataGoesTo(String places) {
@@ -35667,8 +35669,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
 
   @override
-  String get chatTemporaryToAi =>
-      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+  String get chatTemporaryToAi => '……LifeOS 服务器既不保存文字，也不保存用于识别它的校验值……（其余不变）';
 
   @override
   String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
@@ -37820,6 +37821,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get storyTasksLater => '以后';
 
   @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';

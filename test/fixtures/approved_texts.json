@@ -1,0 +1,1203 @@
+[
+ {
+  "n": 1,
+  "old": "गंभीर: शराब उपयोग विकार में बिना निगरानी अचानक परहेज़ से वापसी का संकट हो सकता है — चिकित्सकीय निगरानी चाहिए। AUDIT स्कोर ≥15 वालों को चिकित्सक के पास भेजना चाहिए।",
+  "text": "गंभीर: शराब उपयोग विकार में बिना निगरानी अचानक शराब छोड़ने से विड्रॉल का संकट हो सकता है — चिकित्सकीय निगरानी ज़रूरी है। AUDIT स्कोर ≥15 वालों को चिकित्सक के पास भेजना चाहिए।",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "hi",
+    "text_id": "dry_january.item.3.detail"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "old": "गंभीर: शराब उपयोग विकार में अचानक कमी से वापसी का संकट (दौरा, डिलीरियम ट्रेमेन्स) हो सकता है — चिकित्सकीय निगरानी अनिवार्य है। निर्भरता का संदेह हो तो पेशेवर से सलाह लें।",
+  "text": "गंभीर: शराब उपयोग विकार में शराब अचानक कम करने से विड्रॉल का संकट (शराब छोड़ने पर दौरा, डिलीरियम ट्रेमेन्स) हो सकता है — चिकित्सकीय निगरानी अनिवार्य है। निर्भरता का संदेह हो तो पेशेवर से सलाह लें।",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "hi",
+    "text_id": "alcohol_free_days.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "old": "डॉक्टर से पूछे बिना शुरू न करें: टाइप-1 मधुमेह (कीटोएसिडोसिस), SGLT2 अवरोधक/इंसुलिन/सल्फ़ोनिलयूरिया लेने वाले (सामान्य ग्लूकोज़ वाला DKA — खुराक डॉक्टर बदलें), गर्भवती/स्तनपान, तीव्र अग्नाशयशोथ, उन्नत यकृत/गुर्दा रोग, पारिवारिक हाइपरकोलेस्ट्रोलेमिया, खानपान विकार का इतिहास। टाइप-2 मधुमेह में दवा की खुराक जल्दी बदल सकती है, इसलिए खुद लागू न करें। शुरुआत में और 8–12 सप्ताह पर डॉक्टर से रक्त लिपिड की जाँच कराएँ; गुर्दे की पथरी और फ़ाइबर, पोटैशियम, मैग्नीशियम व विटामिन D की कमी हो सकती है।",
+  "text": "डॉक्टर से पूछे बिना शुरू न करें: टाइप-1 मधुमेह (कीटोएसिडोसिस), SGLT2 अवरोधक/इंसुलिन/सल्फ़ोनिलयूरिया लेने वाले (सामान्य ग्लूकोज़ वाला DKA — खुराक का समायोजन डॉक्टर से ही कराना ज़रूरी है), गर्भवती/स्तनपान, तीव्र अग्नाशयशोथ, उन्नत यकृत/गुर्दा रोग, पारिवारिक हाइपरकोलेस्ट्रोलेमिया, खानपान विकार का इतिहास। टाइप-2 मधुमेह में दवा की खुराक जल्दी बदल सकती है, इसलिए खुद लागू न करें। शुरुआत में और 8–12 सप्ताह पर डॉक्टर से रक्त लिपिड की जाँच कराएँ; गुर्दे की पथरी और फ़ाइबर, पोटैशियम, मैग्नीशियम व विटामिन D की कमी हो सकती है।",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "hi",
+    "text_id": "keto.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "old": "Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI'ya gönderilmedi. Hemen tehlikedeysen 112'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.",
+  "text": "Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI'ya gönderilmedi. Şu anda tehlikedeysen bulunduğun yerin acil numarasını ara (Türkiye'de 112). Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "tr",
+    "text_id": "crisisBody"
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "old": "Dimenticare tutto? Gli schemi appresi non torneranno da soli.",
+  "text": "Dimenticare tutto ciò che la memoria ha salvato? Gli schemi appresi non torneranno da soli.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "it",
+    "text_id": "settingsMemoryResetConfirm"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "old": "Esquecer tudo? Os padrões aprendidos não voltarão sozinhos.",
+  "text": "Esquecer tudo o que a memória guardou? Os padrões aprendidos não voltarão sozinhos.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pt",
+    "text_id": "settingsMemoryResetConfirm"
+   },
+   {
+    "kind": "arb",
+    "locale": "pt_BR",
+    "text_id": "settingsMemoryResetConfirm"
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "old": "LifeOS'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın, her biri başladığın hafta ve bize ulaştığı günle. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız ilk girişinin gününe kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.",
+  "text": "LifeOS'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: uygulamaya ilk kaydını eklemiş olman ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın; her biri, başladığın hafta ve bize ulaştığı günle birlikte. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız uygulamaya ilk kaydını eklediğin güne kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "tr",
+    "text_id": "consentUsageBody"
+   },
+   {
+    "kind": "consentTr"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "old": "Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an {recipient} (Land der Verarbeitung: {country}): den Text der Einträge und gespeicherten Erinnerungen, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.",
+  "text": "Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an {recipient} (Land der Verarbeitung: {country}): den Text der Einträge und der im Gedächtnis gespeicherten Fakten, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "de",
+    "text_id": "meaningConsentBody"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "old": "El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.",
+  "text": "El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, ya no se puede retirar.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "es",
+    "text_id": "consentAiBody"
+   },
+   {
+    "kind": "arb",
+    "locale": "es_419",
+    "text_id": "consentAiBody"
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "old": "LifeOS enviará este texto, a través de su servidor, a {provider}, modelo {model}, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: {limit} solicitudes de IA. Revisa el texto de abajo.",
+  "text": "LifeOS enviará este texto, a través de su servidor, a {provider}, modelo {model}, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto ya no se puede retirar. Límite diario: {limit} solicitudes de IA. Revisa el texto de abajo.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "es",
+    "text_id": "aiShareBody"
+   },
+   {
+    "kind": "arb",
+    "locale": "es_419",
+    "text_id": "aiShareBody"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "old": "O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não pode ser recuperado.",
+  "text": "O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não é possível desfazer o envio.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pt",
+    "text_id": "consentAiBody"
+   },
+   {
+    "kind": "arb",
+    "locale": "pt_BR",
+    "text_id": "consentAiBody"
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "old": "Este texto será enviado pelo servidor do LifeOS para {provider}, modelo {model}, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado, o texto não pode ser recuperado. Limite diário: {limit} solicitações de IA. Revise o texto abaixo.",
+  "text": "Este texto será enviado pelo servidor do LifeOS para {provider}, modelo {model}, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: {limit} solicitações de IA. Revise o texto abaixo.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pt",
+    "text_id": "aiShareBody"
+   },
+   {
+    "kind": "arb",
+    "locale": "pt_BR",
+    "text_id": "aiShareBody"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "old": "Questo testo verrà inviato tramite il server di LifeOS a {provider}, modello {model}, per trasformarlo in voci che puoi controllare o per rispondere alla tua domanda. Il testo può contenere dati sanitari o altre informazioni personali sensibili che hai scritto e verrà trasferito ed elaborato negli Stati Uniti. Non vengono aggiunti altri dati, audio o foto. LifeOS non conserva il testo né la risposta dell'IA sul proprio server; Anthropic li conserva secondo i propri termini commerciali. Secondo i termini commerciali di Anthropic, non vengono usati per addestrare modelli. Una volta inviato, il testo non può essere recuperato. Limite giornaliero: {limit} richieste IA. Controlla il testo qui sotto.",
+  "text": "Questo testo verrà inviato tramite il server di LifeOS a {provider}, modello {model}, per trasformarlo in voci che puoi controllare o per rispondere alla tua domanda. Il testo può contenere dati sanitari o altre informazioni personali sensibili che hai scritto e verrà trasferito ed elaborato negli Stati Uniti. Non vengono aggiunte altre registrazioni, audio o foto. LifeOS non conserva il testo né la risposta dell'IA sul proprio server; Anthropic li conserva secondo i propri termini commerciali. Secondo i termini commerciali di Anthropic, non vengono usati per addestrare modelli. Una volta inviato, il testo non può essere richiamato. Limite giornaliero: {limit} richieste IA. Controlla il testo qui sotto.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "it",
+    "text_id": "aiShareBody"
+   }
+  ]
+ },
+ {
+  "n": 14,
+  "old": "{client} kayıtlarının bir özetini okumak istiyor. Yanıt {host} adresine gider.",
+  "text": "{client} senin kayıtlarının bir özetini okumak istiyor. Yanıt {host} adresine gider.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "tr",
+    "text_id": "mcpApproveWho"
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "old": "O acesso termina 15 minutos depois que {client} o retirar, e na hora se você o revogar.",
+  "text": "O acesso termina 15 minutos depois que {client} o receber, e na hora se você o revogar.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pt",
+    "text_id": "mcpApproveEnds"
+   },
+   {
+    "kind": "arb",
+    "locale": "pt_BR",
+    "text_id": "mcpApproveEnds"
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "old": "LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.",
+  "text": "LifeOS tıbbi bir uygulama değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "tr",
+    "text_id": "onb2Disclaimer"
+   }
+  ]
+ },
+ {
+  "n": 32,
+  "old": "रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS {recipient} (प्रोसेसिंग का देश: {country}) को ये भेजता है: उन रिकॉर्ड और सहेजी गई यादों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।",
+  "text": "रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS {recipient} (प्रोसेसिंग का देश: {country}) को ये भेजता है: उन रिकॉर्ड और मेमोरी में रखी गई बातों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "hi",
+    "text_id": "meaningConsentBody"
+   }
+  ]
+ },
+ {
+  "n": 33,
+  "old": "रद्द करें",
+  "text": "एक्सेस हटाएँ",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "hi",
+    "text_id": "mcpRevoke"
+   }
+  ]
+ },
+ {
+  "n": 37,
+  "old": "Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke {recipient} (negara pemrosesan: {country}): teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya bidang yang Anda aktifkan), kata yang Anda cari, dan sebuah kode untuk akun Anda (bukan nama atau email Anda). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum Anda setuju di sini.",
+  "text": "Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke {recipient} (negara pemrosesan: {country}): teks catatan dan fakta yang tersimpan di memori yang boleh dibaca pencarian (hanya bidang yang Anda aktifkan), kata yang Anda cari, dan sebuah kode untuk akun Anda (bukan nama atau email Anda). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum Anda setuju di sini.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "id",
+    "text_id": "meaningConsentBody"
+   }
+  ]
+ },
+ {
+  "n": 39,
+  "old": "„{device}” prosi o dostęp do Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy ten telefon pokazuje ten sam kod: {code}",
+  "text": "„{device}” prosi o dostęp do Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy tamten telefon pokazuje ten sam kod: {code}",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "pairingCompareBody"
+   }
+  ]
+ },
+ {
+  "n": 40,
+  "old": "Twoje słowa trafiają do AI online tylko wtedy, gdy zgodzisz się na każdą wiadomość. Serwer LifeOS nie przechowuje tekstu ani jego odcisku; na potrzeby dziennego limitu przechowuje z każdego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.",
+  "text": "Twoje słowa trafiają do AI online tylko za Twoją zgodą, udzielaną osobno dla każdej wiadomości. Serwer LifeOS nie przechowuje tekstu ani jego odcisku; na potrzeby dziennego limitu przechowuje z każdego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "chatTemporaryToAi"
+   }
+  ]
+ },
+ {
+  "n": 41,
+  "old": "Zapomnieć wszystko? Wyuczone wzorce nie wrócą same.",
+  "text": "Zapomnieć wszystko, co zapisała pamięć? Wyuczone wzorce nie wrócą same.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "settingsMemoryResetConfirm"
+   }
+  ]
+ },
+ {
+  "n": 42,
+  "old": "Aby znajdować wpisy według ich znaczenia, a nie tylko słów, LifeOS wysyła do {recipient} (kraj przetwarzania: {country}): tekst wpisów i zapisanych wspomnień, które wyszukiwanie może czytać (tylko włączone przez Ciebie obszary), słowa, których szukasz, oraz kod Twojego konta (nie imię ani e-mail). Usługa zamienia teksty na liczby i odsyła je. Nic nie jest wysyłane, zanim wyrazisz tu zgodę.",
+  "text": "Aby znajdować wpisy według ich znaczenia, a nie tylko słów, LifeOS wysyła do {recipient} (kraj przetwarzania: {country}): tekst wpisów i faktów zachowanych w pamięci, które wyszukiwanie może czytać (tylko włączone przez Ciebie obszary), słowa, których szukasz, oraz kod Twojego konta (nie imię ani e-mail). Usługa zamienia teksty na liczby i odsyła je. Nic nie jest wysyłane, zanim wyrazisz tu zgodę.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "meaningConsentBody"
+   }
+  ]
+ },
+ {
+  "n": 44,
+  "old": "Apple Health / Health Connect automatycznie oznacza tę rutynę po przekroczeniu 7000 kroków dziennie. Uprawnienie jest wymagane na urządzeniu.",
+  "text": "Apple Health / Health Connect automatycznie oznacza tę rutynę po przekroczeniu 7000 kroków dziennie. Prośba o uprawnienie pojawi się na urządzeniu.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "routinesHealthStepsExplainer"
+   }
+  ]
+ },
+ {
+  "n": 45,
+  "old": "Ta rutyna jest wykonywana automatycznie, gdy nocny sen przekroczy 6 godzin (360 min). Uprawnienie jest wymagane na urządzeniu.",
+  "text": "Ta rutyna jest wykonywana automatycznie, gdy nocny sen przekroczy 6 godzin (360 min). Prośba o uprawnienie pojawi się na urządzeniu.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "routinesHealthSleepExplainer"
+   }
+  ]
+ },
+ {
+  "n": 46,
+  "old": "Ta rutyna jest wykonywana automatycznie, gdy danego dnia zapisano trening. Uprawnienie jest wymagane na urządzeniu.",
+  "text": "Ta rutyna jest wykonywana automatycznie, gdy danego dnia zapisano trening. Prośba o uprawnienie pojawi się na urządzeniu.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "routinesHealthWorkoutExplainer"
+   }
+  ]
+ },
+ {
+  "n": 47,
+  "old": "Odczytuje kroki, sen i treningi z Apple Health / Health Connect i automatycznie wykonuje pasujące rutyny. Uprawnienie jest wymagane na urządzeniu.",
+  "text": "Odczytuje kroki, sen i treningi z Apple Health / Health Connect i automatycznie wykonuje pasujące rutyny. Prośba o uprawnienie pojawi się na urządzeniu.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "routinesHealthSyncDescription"
+   }
+  ]
+ },
+ {
+  "n": 50,
+  "old": "一時チャット：LifeOSのサーバーはこのテキストもその指紋も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。",
+  "text": "一時チャット：LifeOSのサーバーはこのテキストも、その照合用の値（フィンガープリント）も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ja",
+    "text_id": "aiShareTemporaryNote"
+   }
+  ]
+ },
+ {
+  "n": 51,
+  "old": "あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストもその指紋も保存しません。1日の上限のために、各リクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。",
+  "text": "あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストも、その照合用の値（フィンガープリント）も保存しません。1日の上限のために、各リクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ja",
+    "text_id": "chatTemporaryToAi"
+   }
+  ]
+ },
+ {
+  "n": 52,
+  "old": "LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をした日のうちに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、ログイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。",
+  "text": "LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をする日までに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、ログイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ja",
+    "text_id": "consentUsageBody"
+   }
+  ]
+ },
+ {
+  "n": 53,
+  "old": "データとコードを含む暗号化ファイルを作成します。ファイルを新しい端末に入れ、そこでコードを入力してください。ファイルを共有しない限り、この端末から外に出るものはありません。",
+  "text": "データを入れた暗号化ファイルと、コードを作成します。ファイルを新しい端末に入れ、そこでコードを入力してください。ファイルを共有しない限り、この端末から外に出るものはありません。",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ja",
+    "text_id": "xferExportIntro"
+   }
+  ]
+ },
+ {
+  "n": 56,
+  "old": "PCOS, 무월경 또는 호르몬 피임약을 사용하는 경우 주기 기반 HRV 해석이 오해를 줄 수 있으므로 이 집단에는 권장되지 않습니다.",
+  "text": "PCOS나 무월경이 있거나 호르몬 피임제를 사용하는 경우 주기 기반 HRV 해석이 오해를 줄 수 있으므로 이 집단에는 권장되지 않습니다.",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "ko",
+    "text_id": "luteal_hrv_rest.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 57,
+  "old": "AI가 저희 쪽에서 잠시 일시 중지되었습니다. 텍스트는 보관되었고 아무것도 집계되지 않았습니다. 직접 입력을 사용할 수 있습니다.",
+  "text": "저희 쪽에서 AI를 잠시 중지했습니다. 입력한 텍스트는 그대로 남아 있으며 사용 횟수도 집계되지 않았습니다. 수동 입력을 사용할 수 있습니다.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "aiGatewayPaused"
+   }
+  ]
+ },
+ {
+  "n": 58,
+  "old": "취소",
+  "text": "접근 철회",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "mcpRevoke"
+   }
+  ]
+ },
+ {
+  "n": 59,
+  "old": "취소됨",
+  "text": "철회됨",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "mcpRevoked"
+   }
+  ]
+ },
+ {
+  "n": 60,
+  "old": "접근은 {client}이(가) 가져간 뒤 15분 후에 끝나며, 취소하면 즉시 끝납니다.",
+  "text": "접근은 {client}이(가) 가져간 뒤 15분 후에 끝나며, 접근을 철회하면 즉시 끝납니다.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "mcpApproveEnds"
+   }
+  ]
+ },
+ {
+  "n": 61,
+  "old": "임시 채팅: LifeOS 서버는 이 텍스트도, 그 지문도 보관하지 않습니다. 일일 AI 한도를 위해 이 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.",
+  "text": "임시 채팅: LifeOS 서버는 이 텍스트도, 텍스트를 식별하는 확인 값도 보관하지 않습니다. (Rest unchanged.)",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "aiShareTemporaryNote"
+   }
+  ]
+ },
+ {
+  "n": 62,
+  "old": "내 말은 메시지마다 동의할 때만 온라인 AI로 보내집니다. LifeOS 서버는 텍스트도, 그 지문도 보관하지 않으며 일일 한도를 위해 각 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.",
+  "text": "… LifeOS 서버는 텍스트도, 텍스트를 식별하는 확인 값도 보관하지 않으며 … (Rest unchanged.)",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "chatTemporaryToAi"
+   }
+  ]
+ },
+ {
+  "n": 63,
+  "old": "应避免者：肾病或结石史（高蛋白、嘌呤）、家族或高胆固醇及心血管病（LDL 可翻倍或三倍）、孕哺期及儿童（叶酸、钙、维生素 C、纤维缺乏影响发育）、免疫低下（生或未熟肉病原体）、痛风。风险包括 LDL 明显上升、无纤维致便秘和菌群紊乱、微量营养缺乏（缺维 C 可致坏血病）。开始前咨询医生并监测血脂、肾脏、微量营养。未经医生批准不要停药。",
+  "text": "应避免者：肾病或结石史（高蛋白、嘌呤）、家族性高胆固醇血症、高胆固醇及心血管病（LDL 可升至两倍或三倍）、孕期或哺乳期及儿童（叶酸、钙、维生素 C、纤维缺乏影响发育）、免疫低下（生或未熟肉病原体）、痛风。风险包括 LDL 明显上升、无纤维致便秘和菌群紊乱、微量营养缺乏（缺维 C 可致坏血病）。开始前咨询医生并监测血脂、肾脏、微量营养。未经医生批准不要停药。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "carnivore.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 64,
+  "old": "以下情况开始前须咨询医生：1 型糖尿病（酮症酸中毒）、使用 SGLT2 抑制剂 / 胰岛素 / 磺脲类（正常血糖 DKA，需医生调药）、孕哺期、急性胰腺炎、严重肝肾病、家族高胆固醇、进食障碍史。2 型糖尿病药量可快速变化，不应自行实施。开始时及 8–12 周请医生检查血脂；可能出现肾结石，以及膳食纤维、钾、镁和维生素 D 不足。",
+  "text": "以下情况开始前须咨询医生：1 型糖尿病（酮症酸中毒）、使用 SGLT2 抑制剂 / 胰岛素 / 磺脲类（正常血糖 DKA，需医生调药）、孕期或哺乳期、急性胰腺炎、严重肝肾病、家族性高胆固醇血症、进食障碍史。2 型糖尿病药量可快速变化，不应自行实施。开始时及 8–12 周请医生检查血脂；可能出现肾结石，以及膳食纤维、钾、镁和维生素 D 不足。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "keto.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 65,
+  "old": "慎用或避免：使用胰岛素、磺脲类的糖尿病者（低碳日严重低血糖，需医生调药）、行经年轻女性和耐力运动员（低能量导致 RED-S、月经异常、骨丢失）、孕哺期、进食障碍史、肾病、家族高胆固醇或高 LDL 瘦人。低碳日不要持续低于 50 g，保持食物多样性，保障纤维、钙、维 D、铁、镁、锌。",
+  "text": "慎用或避免：使用胰岛素、磺脲类的糖尿病者（低碳日严重低血糖，需医生调药）、有月经的年轻女性和耐力运动员（低能量导致 RED-S、月经异常、骨丢失）、孕期或哺乳期、进食障碍史、肾病、家族性高胆固醇血症或高 LDL 的瘦人。低碳日不要持续低于 50 g，保持食物多样性，保障纤维、钙、维 D、铁、镁、锌。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "carb_cycling.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 66,
+  "old": "这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。",
+  "text": "这个模板用于记录你已在服用的一种补充剂。它不是让你开始服用的建议。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "magnesium.description"
+   },
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "omega3.description"
+   },
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "prebiotic_fiber.description"
+   },
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "vitamin_d3.description"
+   }
+  ]
+ },
+ {
+  "n": 67,
+  "old": "至少 28 天不饮酒，记录开始日期并标记每天。",
+  "text": "至少 28 天不饮酒，记录开始日期并标记每个无酒精日。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "dry_january.description"
+   }
+  ]
+ },
+ {
+  "n": 68,
+  "old": "8 秒呼气促进副交感占优势，长呼气带来轻微 CO2 升高，加快入睡。",
+  "text": "8 秒呼气促进副交感占优势。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "4_7_8_breathing.rationale"
+   }
+  ]
+ },
+ {
+  "n": 69,
+  "old": "过难挑战目标有已记录风险（Ordóñez 2009）：狭窄关注而忽略健康关系、扭曲冒险、失败后士气崩溃、内在动力下降、不道德捷径。安全用法：搭配有反馈的小中间目标，以学习目标构框，对睡眠、关系、健康设保护底线。有焦虑抑郁史者，不可达目标可能增加倦怠风险。",
+  "text": "过难挑战目标有已记录风险（Ordóñez 2009）：狭窄关注而忽视健康和人际关系等领域、扭曲冒险、失败后士气崩溃、内在动力下降、不道德捷径。安全用法：搭配有反馈的小中间目标，采用“学习目标”的思路，对睡眠、人际关系、健康设保护底线。有焦虑抑郁史者，不可达目标可能增加倦怠风险。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "zh_Hans",
+    "text_id": "bhag.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 71,
+  "old": "临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。",
+  "text": "临时聊天：LifeOS 服务器既不保存这段文字，也不保存用于识别它的校验值。（其余不变）",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "zh",
+    "text_id": "aiShareTemporaryNote"
+   },
+   {
+    "kind": "arb",
+    "locale": "zh_Hans",
+    "text_id": "aiShareTemporaryNote"
+   }
+  ]
+ },
+ {
+  "n": 72,
+  "old": "只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。",
+  "text": "……LifeOS 服务器既不保存文字，也不保存用于识别它的校验值……（其余不变）",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "zh",
+    "text_id": "chatTemporaryToAi"
+   },
+   {
+    "kind": "arb",
+    "locale": "zh_Hans",
+    "text_id": "chatTemporaryToAi"
+   }
+  ]
+ },
+ {
+  "n": 73,
+  "old": "वियोजन विकार या खानपान विकार का इतिहास वाले विशेषज्ञ की निगरानी में आगे बढ़ें।",
+  "text": "वियोजन विकार वाले या खानपान विकार के इतिहास वाले लोग विशेषज्ञ की निगरानी में आगे बढ़ें।",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "hi",
+    "text_id": "body_scan.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 75,
+  "old": "इससे आपके डेटा और एक कोड के साथ एक एन्क्रिप्टेड फ़ाइल बनती है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।",
+  "text": "इससे आपके डेटा की एक एन्क्रिप्टेड फ़ाइल और एक अलग कोड बनता है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "hi",
+    "text_id": "xferExportIntro"
+   }
+  ]
+ },
+ {
+  "n": 76,
+  "old": "~60-90 detik (berpengalaman minimal 3 menit)",
+  "text": "~60-90 detik (yang berpengalaman bisa 3 menit atau lebih)",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "id",
+    "text_id": "wim_hof.item.2.detail"
+   }
+  ]
+ },
+ {
+  "n": 77,
+  "old": "AI sedang dijeda dari pihak kami untuk sementara. Teks Anda disimpan dan tidak ada yang dihitung. Anda dapat menggunakan entri manual.",
+  "text": "AI sedang dijeda dari pihak kami untuk sementara. Teks Anda dipertahankan dan tidak ada yang dihitung. Anda dapat menggunakan entri manual.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "id",
+    "text_id": "aiGatewayPaused"
+   }
+  ]
+ },
+ {
+  "n": 78,
+  "old": "Brak dostępu.",
+  "text": "Nie było jeszcze dostępu.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "mcpAccessLogEmpty"
+   }
+  ]
+ },
+ {
+  "n": 81,
+  "old": "카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽히며, 이미지는 저장되거나 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.",
+  "text": "카메라는 이번 스캔에만 열립니다. 영수증은 기기에서 읽힙니다. 이미지는 저장되지 않으며 어디에도 전송되지 않습니다. 찾은 금액, 날짜, 상호는 확인을 위해 표시됩니다.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "receiptScanRationaleBody"
+   }
+  ]
+ },
+ {
+  "n": 94,
+  "old": "每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。",
+  "text": "每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "zh",
+    "text_id": "syncBackupsIntro"
+   },
+   {
+    "kind": "arb",
+    "locale": "zh_Hans",
+    "text_id": "syncBackupsIntro"
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "old": "من اليوم يقرأ التطبيق سجلاتك الصحية على هذا الهاتف ليضع هذين الأمرين جنبًا إلى جنب. لا يغادر شيء الهاتف. هذا لا يُظهر سببًا، وليس نصيحة طبية. يمكنك الإيقاف في أي وقت، ولا يُحفظ شيء من التجربة.",
+  "text": "من اليوم يقرأ التطبيق سجلاتك الصحية على هذا الهاتف ليضع هذين الأمرين جنبًا إلى جنب. لا يغادر شيء الهاتف. هذا لا يُظهر سببًا، وليس نصيحة طبية. يمكنك الإيقاف في أي وقت، وعندها لا يُحتفظ بأي شيء من التجربة.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ar",
+    "text_id": "experimentConsent"
+   }
+  ]
+ },
+ {
+  "n": 23,
+  "old": "سيُرسَل هذا النص عبر خادم LifeOS إلى {provider}، النموذج {model}، لتحويله إلى سجلات يمكنك مراجعتها أو للإجابة عن سؤالك. قد يتضمن النص معلومات صحية أو معلومات شخصية حساسة أخرى كتبتها، وسيُنقَل إلى الولايات المتحدة ويُعالَج هناك. لن تُضاف سجلات أخرى أو صوت أو صور. لا يخزّن LifeOS النص ولا رد الذكاء الاصطناعي على خادمه؛ وتحتفظ بهما Anthropic وفقًا لشروطها التجارية. ووفقًا للشروط التجارية لـ Anthropic، لا يُستخدمان لتدريب النماذج. بعد الإرسال لا يمكن استرجاع النص. الحد اليومي: {limit} من طلبات الذكاء الاصطناعي. راجع النص أدناه.",
+  "text": "سيُرسَل هذا النص عبر خادم LifeOS إلى {provider}، النموذج {model}، لتحويله إلى سجلات يمكنك مراجعتها أو للإجابة عن سؤالك. قد يتضمن النص معلومات صحية أو معلومات شخصية حساسة أخرى كتبتها، وسيُنقَل إلى الولايات المتحدة ويُعالَج هناك. لن تُضاف سجلات أخرى أو صوت أو صور. لا يخزّن LifeOS النص ولا رد الذكاء الاصطناعي على خادمه؛ وتحتفظ بهما Anthropic وفقًا لشروطها التجارية. ووفقًا للشروط التجارية لـ Anthropic، لا يُستخدمان لتدريب النماذج. بعد الإرسال لا يمكن سحب النص. الحد اليومي: {limit} من طلبات الذكاء الاصطناعي. راجع النص أدناه.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ar",
+    "text_id": "aiShareBody"
+   }
+  ]
+ },
+ {
+  "n": 24,
+  "old": "يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن استرجاعه.",
+  "text": "يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن سحبه.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ar",
+    "text_id": "consentAiBody"
+   }
+  ]
+ },
+ {
+  "n": 25,
+  "old": "لا يمكن استرجاع ما قرأه التطبيق بالفعل.",
+  "text": "لا يمكن سحب ما قرأه التطبيق بالفعل.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ar",
+    "text_id": "mcpApproveIrreversible"
+   }
+  ]
+ },
+ {
+  "n": 26,
+  "old": "إلغاء",
+  "text": "إلغاء الوصول",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ar",
+    "text_id": "mcpRevoke"
+   }
+  ]
+ },
+ {
+  "n": 27,
+  "old": "للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى {recipient} (بلد المعالجة: {country}): نص السجلات والذكريات المحفوظة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.",
+  "text": "للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى {recipient} (بلد المعالجة: {country}): نص السجلات والمعلومات المحفوظة في الذاكرة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ar",
+    "text_id": "meaningConsentBody"
+   }
+  ]
+ },
+ {
+  "n": 28,
+  "old": "ليأخذ العقل سياقك في الحسبان عند اقتراحاته — ما تضيفه ليس تشخيصًا، بل سياق فقط.",
+  "text": "(none: the English promises more than the Arabic; decide on the English first)",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ar",
+    "text_id": "brainSetupHealthDesc"
+   }
+  ]
+ },
+ {
+  "n": 29,
+  "old": "قد يكون تفسير HRV بحسب الدورة مضلّلًا في متلازمة تكيّس المبايض أو انقطاع الطمث أو لدى مستخدمات موانع الحمل الهرمونية؛ ولا يُنصح بهذه الممارسة لتلك الفئة.",
+  "text": "قد يكون تفسير HRV بحسب الدورة مضلّلًا في متلازمة تكيّس المبايض أو غياب الدورة الشهرية (انقطاع الحيض) أو لدى مستخدمات موانع الحمل الهرمونية؛ ولا يُنصح بهذه الممارسة لتلك الفئة.",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "ar",
+    "text_id": "luteal_hrv_rest.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 30,
+  "old": "قد يضلّل التخطيط بحسب الدورة في تكيّس المبايض أو انقطاع الطمث أو الدورات غير المنتظمة أو استخدام موانع الحمل الهرمونية؛ فلا ينبغي تطبيقه.",
+  "text": "قد يضلّل التخطيط بحسب الدورة في تكيّس المبايض أو غياب الدورة الشهرية (انقطاع الحيض) أو الدورات غير المنتظمة أو استخدام موانع الحمل الهرمونية؛ فلا ينبغي تطبيقه.",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "ar",
+    "text_id": "cycle_phase_strength.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 17,
+  "old": "Wenn du dich überfordert oder unsicher fühlst, schreib im Chat, dann zeigen wir dir Hilfsangebote. Im Notfall wähle die Notrufnummer deines Landes.",
+  "text": "Wenn du dich überfordert oder nicht sicher fühlst, schreib im Chat, dann zeigen wir dir Hilfsangebote. Im Notfall wähle die Notrufnummer deines Landes.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "de",
+    "text_id": "healthStringsPssSafety"
+   }
+  ]
+ },
+ {
+  "n": 18,
+  "old": "Si te sientes abrumado o inseguro, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.",
+  "text": "Si te sientes abrumado o sientes que no estás a salvo, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "es",
+    "text_id": "healthStringsPssSafety"
+   },
+   {
+    "kind": "arb",
+    "locale": "es_419",
+    "text_id": "healthStringsPssSafety"
+   }
+  ]
+ },
+ {
+  "n": 19,
+  "old": "Beynin bu cihazda kalır; çevrimiçi AI'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.",
+  "text": "Beynin bu cihazda kalır; çevrimiçi AI'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; tıbbi tavsiye ya da yatırım tavsiyesi değildir.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "tr",
+    "text_id": "brainSettingsDisclaimerPlain"
+   }
+  ]
+ },
+ {
+  "n": 20,
+  "old": "Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmak için hekimine danış.",
+  "text": "Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmadan önce hekimine danış.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "tr",
+    "text_id": "chatHealthDeleteNote"
+   }
+  ]
+ },
+ {
+  "n": 21,
+  "old": "L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi record su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.",
+  "text": "L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi dati su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "it",
+    "text_id": "settingsDeleteNotDoneBody"
+   }
+  ]
+ },
+ {
+  "n": 31,
+  "old": "कौन बचें: गुर्दा रोग/पथरी का इतिहास (अधिक प्रोटीन + प्यूरिन), पारिवारिक/अधिक कोलेस्ट्रॉल या हृदय रोग (LDL दोगुना/तिगुना), गर्भवती/स्तनपान और बच्चे (फ़ोलेट/कैल्शियम/विटामिन C/फ़ाइबर कमी — विकास जोखिम), कमज़ोर प्रतिरक्षा (कच्चे/अधपके मांस के रोगाणु), गाउट। जोखिम: LDL में तेज़ वृद्धि, फ़ाइबर का अभाव (कब्ज़, सूक्ष्मजीव असंतुलन), सूक्ष्म पोषक कमी (विटामिन C कमी से स्कर्वी)। पहले डॉक्टर से पूछें और लिपिड/गुर्दे/सूक्ष्म पोषक जाँचें। डॉक्टर की अनुमति बिना दवाएँ बंद न करें।",
+  "text": "इससे कौन बचे: गुर्दा रोग/पथरी का इतिहास (अधिक प्रोटीन + प्यूरिन), पारिवारिक/अधिक कोलेस्ट्रॉल या हृदय रोग (LDL दोगुना या तिगुना हो सकता है), गर्भवती/स्तनपान और बच्चे (फ़ोलेट/कैल्शियम/विटामिन C/फ़ाइबर की कमी — विकास का जोखिम), कमज़ोर प्रतिरक्षा (कच्चे/अधपके मांस के रोगाणु), गाउट। जोखिम: LDL में तेज़ वृद्धि, फ़ाइबर का अभाव (कब्ज़, सूक्ष्मजीव असंतुलन), सूक्ष्म पोषक तत्वों की कमी (विटामिन C की कमी से स्कर्वी)। शुरू करने से पहले डॉक्टर से सलाह लें और लिपिड/गुर्दे/सूक्ष्म पोषक तत्वों की निगरानी कराएँ। डॉक्टर की अनुमति बिना दवाएँ बंद न करें।",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "hi",
+    "text_id": "carnivore.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 34,
+  "old": "4% गारंटी नहीं, ऐतिहासिक संभावना है; Pfau की परिस्थितियों में लगभग 30% विफलता की संभावना है। शुरुआती/लंबी अवधि में तय 4% बहुत आक्रामक है — 3.25–3.5% की अधिक सावधान शुरुआत, खराब बाज़ार में खर्च घटाने की गुंजाइश (गार्डरेल) और नकद बफ़र पर विचार करें। Türkiye की खास महँगाई/मुद्रा/कर की वास्तविकता में अमेरिकी बैकटेस्ट सीधे लागू न हो।",
+  "text": "4% गारंटी नहीं, ऐतिहासिक संभावना है; Pfau की परिस्थितियों में लगभग 30% विफलता की संभावना है। शुरुआती/लंबी अवधि में तय 4% बहुत आक्रामक है — 3.25–3.5% की अधिक सावधान शुरुआत, खराब बाज़ार में खर्च घटाने की गुंजाइश (गार्डरेल) और नकद बफ़र पर विचार करें। तुर्किये की खास महँगाई/मुद्रा/कर की वास्तविकता में अमेरिकी बैकटेस्ट शायद सीधे लागू न हो।",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "hi",
+    "text_id": "fire_25x.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 35,
+  "old": "Secara individu: OKR \"stretch\" agresif dapat menyebabkan kelelahan melalui harapan tidak realistis. Ada risiko mengabaikan nilai tak terukur (etika, keamanan psikologis); fokus berlebihan pada target eksternal dapat merusak motivasi intrinsik (teori determinasi diri).",
+  "text": "Secara individu: OKR \"stretch\" agresif dapat menyebabkan burnout (kelelahan mental berat) melalui harapan tidak realistis. Ada risiko mengabaikan nilai tak terukur (etika, keamanan psikologis); fokus berlebihan pada target eksternal dapat merusak motivasi intrinsik (teori determinasi diri).",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "id",
+    "text_id": "okr.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 36,
+  "old": "Target \"stretch\" terlalu sulit memiliki risiko terdokumentasi (Ordóñez 2009): mengabaikan bidang seperti kesehatan/hubungan karena fokus sempit, pengambilan risiko menyimpang, runtuhnya semangat saat gagal dan hilangnya motivasi intrinsik, jalan pintas tidak etis. Penggunaan aman: dukung BHAG dengan target perantara kecil berumpan balik, gunakan bingkai \"target belajar\", tetapkan batas pelindung untuk bidang di luar target (tidur/hubungan/kesehatan). Dengan riwayat kecemasan/depresi, target tak terjangkau dapat memperbesar risiko kelelahan.",
+  "text": "Target \"stretch\" terlalu sulit memiliki risiko terdokumentasi (Ordóñez 2009): mengabaikan bidang seperti kesehatan/hubungan karena fokus sempit, pengambilan risiko menyimpang, runtuhnya semangat saat gagal dan hilangnya motivasi intrinsik, jalan pintas tidak etis. Penggunaan aman: dukung BHAG dengan target perantara kecil berumpan balik, gunakan bingkai \"target belajar\", tetapkan batas pelindung untuk bidang di luar target (tidur/hubungan/kesehatan). Dengan riwayat kecemasan/depresi, target tak terjangkau dapat memperbesar risiko burnout (kelelahan mental berat).",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "id",
+    "text_id": "bhag.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 38,
+  "old": "Data dari",
+  "text": "Data dari rentang terakhir",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "id",
+    "text_id": "mcpPeriodLabel"
+   }
+  ]
+ },
+ {
+  "n": 43,
+  "old": "Kontrolowany stres → odporność. Wykonuj tylko w łóżku/na siedząco — ZAKAZANE w wodzie/podczas prowadzenia.",
+  "text": "Kontrolowany stres → odporność. Wykonuj tylko w łóżku/na siedząco — ZAKAZANE w wodzie/podczas prowadzenia pojazdu.",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "pl",
+    "text_id": "wim_hof.rationale"
+   }
+  ]
+ },
+ {
+  "n": 48,
+  "old": "Informacja dotycząca zdrowia",
+  "text": "Zastrzeżenie medyczne",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "medicalDisclaimerTitle"
+   }
+  ]
+ },
+ {
+  "n": 49,
+  "old": "Nie jesteś sam",
+  "text": "Nie musisz być z tym w pojedynkę",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "crisisTitle"
+   }
+  ]
+ },
+ {
+  "n": 54,
+  "old": "「1日休んでもよい」は、毎日の服薬（抗凝固薬、抗てんかん薬、インスリン）や慢性疾患の管理には当てはまりません。1日2回の運動とリセットの圧力は、使いすぎによる負傷や運動・食事への強迫的なこだわりを増やします。",
+  "text": "「1日休んでもよい」は、毎日の服薬（抗凝固薬、抗てんかん薬、インスリン）や慢性疾患の管理には当てはまりません。1日2回の運動とリセットの圧力は、使いすぎによる負傷や、運動・食事への強迫的なこだわりのリスクを高めます。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "ja",
+    "text_id": "75_hard.evidence.safety"
+   }
+  ]
+ },
+ {
+  "n": 55,
+  "old": "重要：アルコール使用障害で、管理のない急な断酒は離脱症状の危機を招きます。医療管理が必要です。AUDITが15点以上の場合は、医療者への相談につなぐ必要があります。",
+  "text": "重要：アルコール使用障害で、管理のない急な断酒をすると、離脱症状の危機が起きるリスクがあります。医療管理が必要です。AUDITが15点以上の場合は、医療者への相談につなぐ必要があります。",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "ja",
+    "text_id": "dry_january.item.3.detail"
+   }
+  ]
+ },
+ {
+  "n": 70,
+  "old": "• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。",
+  "text": "• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从初始设置流程重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "zh",
+    "text_id": "settingsDeleteDialogBulletData"
+   },
+   {
+    "kind": "arb",
+    "locale": "zh_Hans",
+    "text_id": "settingsDeleteDialogBulletData"
+   }
+  ]
+ },
+ {
+  "n": 74,
+  "old": "ऑस्टियोपोरोसिस/जोड़ समस्या में कम तीव्रता से शुरू करें। बिना निदान ऑस्टियोपोरोसिस या हड्डी नाज़ुकता के संदेह में ≥70% 1RM से पहले DEXA जाँच लें। अनियंत्रित उच्च रक्तचाप/CVD में चिकित्सा निगरानी में कार्यक्रम बदलें।",
+  "text": "ऑस्टियोपोरोसिस/जोड़ों की समस्या में कम तीव्रता से शुरू करें। बिना निदान वाले ऑस्टियोपोरोसिस या हड्डियों की नाज़ुकता के संदेह में ≥70% 1RM शुरू करने से पहले DEXA जाँच कराएँ। अनियंत्रित उच्च रक्तचाप/CVD में कार्यक्रम को चिकित्सकीय निगरानी में ही बदलना ज़रूरी है।",
+  "shownBy": [
+   {
+    "kind": "template",
+    "locale": "hi",
+    "text_id": "perimenopause_resistance.item.4.detail"
+   }
+  ]
+ },
+ {
+  "n": 79,
+  "old": "Bez odpowiedzi: nic się stąd nie uczy, dopóki tego nie włączysz.",
+  "text": "Bez odpowiedzi: pamięć niczego się z tej kategorii nie uczy, dopóki jej nie włączysz.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "pl",
+    "text_id": "settingsMemoryCategoryUnanswered"
+   }
+  ]
+ },
+ {
+  "n": 80,
+  "old": "このソースを削除しますか？",
+  "text": "このソースを忘れますか？",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ja",
+    "text_id": "healthForgetTitle"
+   }
+  ]
+ },
+ {
+  "n": 82,
+  "old": "충돌 보고서",
+  "text": "오류 보고서",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "consentCrashTitle"
+   }
+  ]
+ },
+ {
+  "n": 83,
+  "old": "충돌 보고서 허용",
+  "text": "오류 보고서 허용",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "consentCrashGrant"
+   }
+  ]
+ },
+ {
+  "n": 84,
+  "old": "충돌 보고서 권한 철회",
+  "text": "오류 보고서 권한 철회",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "consentCrashWithdraw"
+   }
+  ]
+ },
+ {
+  "n": 85,
+  "old": "충돌 보고서 권한 다시 확인",
+  "text": "오류 보고서 권한 다시 확인",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "consentCrashReconsent"
+   }
+  ]
+ },
+ {
+  "n": 86,
+  "old": "LifeOS가 AI, 건강 데이터, 충돌 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.",
+  "text": "LifeOS가 AI, 건강 데이터, 오류 보고서, 외부 접근으로 무엇을 할 수 있는지 보고 바꿀 수 있어요. 권한은 각각 따로이며 내가 켜기 전까지 꺼져 있어요.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "privacyConsentCardBody"
+   }
+  ]
+ },
+ {
+  "n": 87,
+  "old": "충돌 보고 서비스 Sentry",
+  "text": "오류 보고 서비스 Sentry",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "dataPlaceCrashService"
+   }
+  ]
+ },
+ {
+  "n": 88,
+  "old": "금융 텍스트",
+  "text": "재정 텍스트",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "consentScopeFinance"
+   }
+  ]
+ },
+ {
+  "n": 89,
+  "old": "금융 텍스트 허용",
+  "text": "재정 텍스트 허용",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "consentGrantFinance"
+   }
+  ]
+ },
+ {
+  "n": 90,
+  "old": "이 기능은 건강과 금융 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.",
+  "text": "이 기능은 건강과 재정 권한이 모두 필요해요. 하나라도 없으면 꺼진 채로 있어요.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "consentExtractionNeedsBoth"
+   }
+  ]
+ },
+ {
+  "n": 91,
+  "old": "금융",
+  "text": "재정",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "consentCardClassFinance"
+   }
+  ]
+ },
+ {
+  "n": 92,
+  "old": "이 파일은 암호화되어 있지 않아요. 건강 및 금융 데이터가 들어 있으니 저장 위치와 보낼 대상에 주의하세요.",
+  "text": "이 파일은 암호화되어 있지 않아요. 건강 및 재정 데이터가 들어 있으니 저장 위치와 보낼 대상에 주의하세요.",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "fullExportWarning"
+   }
+  ]
+ },
+ {
+  "n": 93,
+  "old": "LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 금융 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 이전 파일을 사용하세요.\n",
+  "text": "LifeOS - 내 모든 데이터의 읽을 수 있는 내보내기\n=============================\n이 ZIP은 데이터를 읽고 다른 곳으로 가져갈 수 있도록 만든, 암호화되지 않은 단순 사본입니다. 건강 및 재정 정보가 들어 있으니 신중하게 보관하세요.\n- manifest.json에는 모든 파일, 행 수, 제외된 항목과 그 이유가 나와 있습니다.\n- db/<테이블>.json: 데이터베이스 테이블마다 JSON 배열 하나.\n- boxes/<박스>.json: 앱 저장 박스마다 키와 값 쌍으로 이루어진 JSON 배열 하나.\n- 비밀 정보, 키, 캐시, 시스템 기록은 포함되지 않습니다(manifest 참조).\n- 이 파일은 앱으로 복원할 수 없습니다. 복원에는 암호화된 전송 파일을 사용하세요.\n",
+  "shownBy": [
+   {
+    "kind": "arb",
+    "locale": "ko",
+    "text_id": "fullExportReadme"
+   }
+  ]
+ }
+]

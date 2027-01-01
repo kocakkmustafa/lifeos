@@ -7329,6 +7329,7 @@
   "storyHistoryValueOther": "Un autre détail est enregistré",
   "storyTasksOpen": "À faire",
   "storyTasksDone": "Fait aujourd’hui",
+  "storyTasksLater": "Plus tard",
   "assistantSaveSettingTitle": "Siri peut enregistrer",
   "assistantSaveSettingSub": "Ce que vous dites à Siri va dans le champ du chat. Rien n'est enregistré sans votre accord.",
   "assistantMemorySettingTitle": "Siri peut interroger votre mémoire",
