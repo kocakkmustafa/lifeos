@@ -17640,6 +17640,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyTasksDone => '今天完成';
 
   @override
+  String get storyTasksLater => '以后';
+
+  @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
 
   @override
@@ -18920,6 +18923,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => '支出带加号或没有符号';
+
+  @override
+  String get srcStatementSignAllIn => '没有支出，全部是收入';
 
   @override
   String get srcStatementDayFirst => '日在前';
@@ -37820,6 +37826,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storyTasksDone => '今天完成';
 
   @override
+  String get storyTasksLater => '以后';
+
+  @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
 
   @override
@@ -39100,6 +39109,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get srcStatementSignPlus => '支出带加号或没有符号';
+
+  @override
+  String get srcStatementSignAllIn => '没有支出，全部是收入';
 
   @override
   String get srcStatementDayFirst => '日在前';

@@ -30944,6 +30944,12 @@ abstract class AppLocalizations {
   /// **'Done today'**
   String get storyTasksDone;
 
+  /// Today screen: small heading of tasks told in the chat that are due on a later day; each one stands below it with its day.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get storyTasksLater;
+
   /// Settings, privacy: switch title, whether Siri may hand over words to save.
   ///
   /// In en, this message translates to:
@@ -32851,6 +32857,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money out has a plus or no sign'**
   String get srcStatementSignPlus;
+
+  /// No description provided for @srcStatementSignAllIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No money out, all of it came in'**
+  String get srcStatementSignAllIn;
 
   /// No description provided for @srcStatementDayFirst.
   ///

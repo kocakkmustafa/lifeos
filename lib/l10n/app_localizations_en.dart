@@ -18399,6 +18399,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyTasksDone => 'Done today';
 
   @override
+  String get storyTasksLater => 'Later';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri can save';
 
   @override
@@ -19708,6 +19711,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => 'Money out has a plus or no sign';
+
+  @override
+  String get srcStatementSignAllIn => 'No money out, all of it came in';
 
   @override
   String get srcStatementDayFirst => 'Day first';

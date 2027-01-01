@@ -863,7 +863,9 @@ class FoundRecordDelete {
       return null;
     }
     final rowId = rowIdOfSource(table!, row.sourceRef);
-    final delete = rowId == null ? null : _table(table, rowId);
+    final delete = rowId == null
+        ? null
+        : _table(table, rowId) ?? await _storyRow(table, rowId);
     return delete == null
         ? null
         : (_) async {

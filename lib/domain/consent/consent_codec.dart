@@ -68,6 +68,28 @@ abstract final class ConsentCodec {
     return ConsentSnapshot(out);
   }
 
+  /// The record only when every row of it was read; null for any other form
+  /// (broken, unknown version, one row that does not read). For whoever has to
+  /// know that nothing was left out; permissions go through [decode].
+  static ConsentSnapshot? decodeWhole(Object? raw) {
+    if (raw is! String) return null;
+    final Object? root;
+    try {
+      root = jsonDecode(raw);
+    } catch (_) {
+      return null;
+    }
+    if (root is! Map<String, dynamic>) return null;
+    final list = switch (root['v']) {
+      schema => root['log'],
+      legacySchema => root['entries'],
+      _ => null,
+    };
+    if (list is! List) return null;
+    final entries = [for (final item in list) ?_entry(item)];
+    return entries.length == list.length ? ConsentSnapshot(entries) : null;
+  }
+
   static ConsentEntry? _entry(Object? item) {
     if (item is! Map<String, dynamic>) return null;
     final purpose = ConsentPurpose.fromWire(item['p']);

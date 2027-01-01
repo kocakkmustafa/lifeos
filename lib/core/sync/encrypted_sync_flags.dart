@@ -6,9 +6,11 @@ import 'package:lifeos/core/storage/hive_service.dart';
 /// migration rollback penceresinde açık").
 ///
 /// OFF by default: merging the encrypted-sync code changes nothing about
-/// current sync behaviour until a session deliberately flips this. Not
-/// exposed in any UI — this is an internal migration control, not a user
-/// preference (unlike [SyncEnabledNotifier]/`syncEnabledProvider`).
+/// current sync behaviour until a session deliberately flips this. No screen
+/// shows it as a switch — it is not a user preference (unlike
+/// [SyncEnabledNotifier]/`syncEnabledProvider`). In a build with the sync it is
+/// turned on once the keys of the signed-in account are set up
+/// (`sync_keys_binding.dart`).
 ///
 /// Rollback is simply flipping this back to `false` — every transition is
 /// logged via [HiveService.appendLog] so it is never a silent reversion
@@ -26,10 +28,15 @@ class EncryptedSyncFlags {
     }
   }
 
-  static Future<void> setEnabled(bool enabled) async {
+  /// [preference]: the sync switch of the person, written in the same write, so
+  /// that no run can see the sync on without this path.
+  static Future<void> setEnabled(bool enabled, {bool? preference}) async {
     final was = isEnabled;
     if (was == enabled) return;
-    await HiveService.updateScopedMeta({_metaKey: enabled});
+    await HiveService.updateScopedMeta({
+      _metaKey: enabled,
+      'syncEnabled': ?preference,
+    });
     await HiveService.appendLog({
       'level': 'info',
       'tag': 'encrypted_sync',

@@ -18568,6 +18568,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyTasksDone => 'Hecho hoy';
 
   @override
+  String get storyTasksLater => 'Más adelante';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri puede guardar';
 
   @override
@@ -19884,6 +19887,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get srcStatementSignPlus =>
       'El dinero que sale lleva un más o ningún signo';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'No sale dinero, todo es dinero que entra';
 
   @override
   String get srcStatementDayFirst => 'Primero el día';
@@ -39793,6 +39800,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get storyTasksDone => 'Hecho hoy';
 
   @override
+  String get storyTasksLater => 'Más adelante';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri puede guardar';
 
   @override
@@ -41109,6 +41119,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get srcStatementSignPlus =>
       'El dinero que sale lleva un más o ningún signo';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'No sale dinero, todo es dinero que entra';
 
   @override
   String get srcStatementDayFirst => 'Primero el día';

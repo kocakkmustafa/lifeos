@@ -18445,6 +18445,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyTasksDone => 'आज पूरे हुए';
 
   @override
+  String get storyTasksLater => 'बाद में';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri सहेज सकता है';
 
   @override
@@ -19761,6 +19764,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get srcStatementSignPlus =>
       'जाने वाले पैसे पर प्लस है या कोई चिह्न नहीं';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'कोई पैसा बाहर नहीं गया, सारा पैसा आया है';
 
   @override
   String get srcStatementDayFirst => 'पहले दिन';

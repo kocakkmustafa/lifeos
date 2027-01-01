@@ -42,6 +42,7 @@ import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
@@ -521,6 +522,93 @@ void main() {
           expect(await h.db.select(h.db.physicalAssets).get(), isEmpty);
         },
       );
+
+      test('a plan, a step to it and a run of a program in the record store: '
+          'found once, deleted by the same way', () async {
+        final programs = ProgramsRepository(h.db);
+        await programs.seedDefaultsIfEmpty();
+        final o = await LegacyHandover(h.db, enabled: true)
+            .switchFamily(owner(), SingleStoreFamily.lifePlans, [
+              for (final t in h.db.allTables)
+                if (legacyDriftEntry(t.actualTableName) case final e?
+                    when e.outcome != LegacyOutcome.exempt)
+                  DriftTableCopySource(h.db, t.actualTableName, e),
+              const _EmptyBrain('cells'),
+              const _EmptyBrain('edges'),
+            ]);
+        expect(o.step, LegacyHandoverStep.switched, reason: o.reason);
+        final writes = LifePlanStoryWrites(h.db);
+        final me = OwnerAtWrite.now();
+        LifePlanStoryWrite told(String id) => LifePlanStoryWrite(
+          gate: JournaledWriters.current!,
+          owner: me,
+          key: 'told-$id',
+          storyRecordId: id,
+          source: WriteSource.chat,
+          occurredAt: day,
+        );
+        expect(
+          (await writes.writePlan(
+            told('plan'),
+            type: 'project',
+            title: 'Karavan',
+            keyOf: (t) => t,
+            horizon: '1Y',
+            targetDate: '2027-12-31',
+            now: day,
+          )).ok,
+          isTrue,
+        );
+        expect(
+          (await writes.writeProgress(
+            told('step'),
+            goalId: lifePlanIdOf('plan'),
+            percent: 37,
+            day: dayKey,
+            now: day,
+          )).ok,
+          isTrue,
+        );
+        await programs.enroll('seed.sleep-reset-7');
+
+        Future<void> take(String word, String form) async {
+          // The goal's name is found at the goal and at its step.
+          final hits = [
+            for (final ref in await search(word))
+              if ((await (h.db.select(
+                    h.db.records,
+                  )..where((r) => r.id.equals(ref))).getSingleOrNull())?.form ==
+                  form)
+                ref,
+          ];
+          expect(hits, hasLength(1), reason: form);
+          final hit = await open(hits.single);
+          expect(await deletes().offered(hit), isTrue, reason: form);
+          expect(
+            await deletes().delete(hit, owner: owner()),
+            FoundDeleteResult.deleted,
+            reason: form,
+          );
+          expect(await search(word), isNot(contains(hits.single)));
+        }
+
+        await take('karavan', 'goal_progress');
+        expect(await writes.progressOf(me, lifePlanIdOf('plan')), isEmpty);
+        await take('karavan', 'life_goal');
+        expect(await writes.activePlans(me), isEmpty);
+        // A run has no words of its own: opened by its record.
+        final run = (await (h.db.select(
+          h.db.records,
+        )..where((r) => r.form.equals('programme_run'))).getSingle()).id;
+        final hit = await open(run);
+        expect(await deletes().offered(hit), isTrue);
+        expect(
+          await deletes().delete(hit, owner: owner()),
+          FoundDeleteResult.deleted,
+        );
+        expect(await programs.allEnrollments(), isEmpty);
+        expect(await h.db.select(h.db.longTermGoals).get(), isEmpty);
+      });
 
       test('the rows of the app\'s tables', () async {
         final finance = container.read(financePlanningRepoProvider);
