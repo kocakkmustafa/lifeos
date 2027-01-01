@@ -19971,6 +19971,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get srcStatementSignPlus => 'Les sorties ont un plus ou aucun signe';
 
   @override
+  String get srcStatementSignAllIn =>
+      'Aucune sortie, tout est de l\'argent reçu';
+
+  @override
   String get srcStatementDayFirst => 'Jour en premier';
 
   @override

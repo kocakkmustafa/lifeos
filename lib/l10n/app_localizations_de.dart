@@ -19899,6 +19899,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausgaben haben ein Plus oder kein Zeichen';
 
   @override
+  String get srcStatementSignAllIn => 'Keine Ausgaben, alles sind Eingänge';
+
+  @override
   String get srcStatementDayFirst => 'Tag zuerst';
 
   @override
