@@ -209,12 +209,16 @@ abstract final class TrackerErasureService {
       ErasureReadPlace? placeNow() => readAll
           ? null
           : ErasureReadPlace.open(_known(), nowEpochMs: startedAt);
-      final before = placeNow();
-      final collected = await _discoverEncrypted(
-        guard,
-        collect: true,
-        after: before?.after,
-      );
+      var before = placeNow();
+      final collected =
+          await _discoverEncrypted(
+            guard,
+            collect: true,
+            after: before?.after,
+          ).onError<PostgrestException>((_, _) {
+            before = null;
+            return _discoverEncrypted(guard, collect: true);
+          }, test: (error) => before != null && _hasNoNumbers(error));
       await _send(guard);
       final acknowledged = await _pullMarkers(
         guard,
@@ -342,17 +346,28 @@ abstract final class TrackerErasureService {
     }
   }
 
+  /// The server has no column for the change numbers. They only spare reading,
+  /// so an erasure is verified without them: by looking through all rows.
+  static bool _hasNoNumbers(PostgrestException error) => error.code == '42703';
+
   /// The highest change number of the account, 0 without rows; null when the
-  /// server gives none.
+  /// server gives none: then no place is kept.
   static Future<int?> _lastChange(_ErasureLifetime guard) async {
     guard.checkCurrent();
-    final rows = await guard.client
-        .from(kEncryptedSyncTable)
-        .select('change_seq')
-        .eq('user_id', guard.userId)
-        .order('change_seq', ascending: false)
-        .limit(1)
-        .timeout(const Duration(seconds: 15));
+    final List<Map<String, dynamic>> rows;
+    try {
+      rows = await guard.client
+          .from(kEncryptedSyncTable)
+          .select('change_seq')
+          .eq('user_id', guard.userId)
+          .order('change_seq', ascending: false)
+          .limit(1)
+          .timeout(const Duration(seconds: 15));
+    } on PostgrestException catch (error) {
+      if (!_hasNoNumbers(error)) rethrow;
+      guard.checkCurrent();
+      return null;
+    }
     guard.checkCurrent();
     if (rows.isEmpty) return 0;
     final change = rows.first['change_seq'];

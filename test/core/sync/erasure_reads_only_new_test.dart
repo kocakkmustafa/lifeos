@@ -103,7 +103,9 @@ void main() {
       return r.url.path.endsWith('erase_tracker_records') ? erase(r) : null;
     };
     f.server.onAnswer = (r, response) {
-      if (r.method != 'GET' || r.url.pathSegments.last != kEncryptedSyncTable) {
+      if (response.statusCode != 200 ||
+          r.method != 'GET' ||
+          r.url.pathSegments.last != kEncryptedSyncTable) {
         return;
       }
       final query = r.url.queryParameters;
@@ -353,6 +355,111 @@ void main() {
     await run();
     expectErased([52]);
     expect(HiveService.readEntry(_id(53)), isNotNull);
+  });
+
+  group('what the server can confirm decides', () {
+    /// A server without the change numbers refuses whatever names them.
+    var numbers = true;
+    setUp(() {
+      numbers = true;
+      final answer = f.server.answer!;
+      f.server.answer = (r) async {
+        final query = r.url.queryParameters;
+        final named =
+            query.containsKey('change_seq') ||
+            '${query['select']} ${query['order']}'.contains('change_seq');
+        return !numbers && named
+            ? SyncMemoryServer.refuse(r, '42703', 400)
+            : answer(r);
+      };
+    });
+    Object? place() => f.meta[kErasureReadPlaceMetaKey];
+    Future<void> encrypted(bool on) =>
+        HiveService.updateScopedMeta({'encryptedSyncEnabled': on});
+    Future<bool> again() => TrackerErasureService.synchronize();
+    void expectGone() {
+      expect(TrackerErasureService.isPending, isFalse);
+      for (var n = 20; n < 30; n++) {
+        expect(f.server.rows, isNot(contains(_id(n))));
+        expect(f.server.tables[_markers], contains(_id(n)));
+      }
+    }
+
+    for (final withNumbers in [true, false]) {
+      for (final on in [true, false]) {
+        test('numbers of changes: $withNumbers, encrypted sync: $on: an '
+            'erasure is finished at once, and stays so', () async {
+          numbers = withNumbers;
+          await encrypted(on);
+          final old = place();
+          expect(await eraseHere(2), isTrue);
+          expectGone();
+          withNumbers
+              ? expect(place(), isNot(old))
+              : expect(place(), old, reason: 'no new place without a number');
+          expect(await again(), isTrue);
+          expectGone();
+
+          // The numbers are there: one full look more, then only what is new.
+          numbers = true;
+          await encrypted(true);
+          await run();
+          expect(f.status, 'success');
+          expect(byId, withNumbers ? 0 : 2 * f.server.rows.length);
+          await run();
+          expect((byId, byChange), (0, 0));
+          await put('entry', entry(56, of: 2));
+          await run();
+          expectErased([56]);
+        });
+      }
+    }
+
+    test('an erasure that waits is finished by the next run, before and after '
+        'the numbers are there', () async {
+      for (final (n, withNumbers) in [(2, false), (3, true)]) {
+        numbers = false;
+        // The server is out of reach while the person erases.
+        final answer = f.server.answer!;
+        f.server.answer = (_) async =>
+            throw http.ClientException('synthetic drop');
+        expect(await eraseHere(n), isFalse);
+        expect(TrackerErasureService.isPending, isTrue);
+        f.server.answer = answer;
+        numbers = withNumbers;
+        await run();
+        expect(TrackerErasureService.isPending, isFalse);
+        expect(f.server.rows, isNot(contains(_id(n * 10))));
+      }
+      expect(f.status, 'success');
+    });
+
+    test('a place from before is no hindrance when the numbers are gone '
+        'again', () async {
+      await run();
+      expect(place(), isNotNull);
+      numbers = false;
+      await put('entry', entry(57, of: 1));
+      expect(await TrackerErasureService.synchronize(readAll: false), isTrue);
+      expect(TrackerErasureService.isPending, isFalse);
+      expect(f.server.rows, isNot(contains(_id(57))));
+    });
+
+    test('another refusal is no confirmation', () async {
+      final answer = f.server.answer!;
+      var refused = 0;
+      f.server.answer = (r) async {
+        if (r.url.queryParameters['select'] != 'change_seq') return answer(r);
+        refused++;
+        return SyncMemoryServer.refuse(r, '42501', 403);
+      };
+      expect(await eraseHere(2), isFalse);
+      expect(refused, 1);
+      expect(TrackerErasureService.isPending, isTrue);
+      f.server.answer = answer;
+      expect(await again(), isTrue);
+      expectGone();
+    });
   });
 
   group('all rows are looked through again', () {
