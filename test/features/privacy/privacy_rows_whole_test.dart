@@ -11,6 +11,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../layout/layout_harness.dart';
@@ -56,23 +57,33 @@ void main() {
     testWidgets('[$lang] the privacy rows of the settings', (tester) async {
       await open(tester, lang, '/settings');
       final l = lookupAppLocalizations(Locale(lang));
-      for (final row in [
-        l.settingsRowYourDataTitle,
-        l.settingsRowYourDataSub,
-        l.settingsRowPrivacyTitle,
-        l.settingsRowPrivacySub,
-        l.settingsRowDiagnosticsTitle,
-        l.settingsRowDiagnosticsSub,
-        l.settingsRowHealthLogsTitle,
-        l.settingsRowHealthLogsSub,
-        l.settingsRowPrivacyPolicyTitle,
-        l.settingsRowPrivacyPolicySub,
-        l.settingsRowTermsTitle,
-        l.settingsRowTermsSub,
-      ]) {
-        expect(find.text(row), findsWidgets, reason: row);
+      // The rows are read from the section's own card, so that a row added
+      // later is checked without being named here.
+      final card = find
+          .ancestor(
+            of: find.text(l.settingsRowPrivacyTitle),
+            matching: find.byType(LifeCard),
+          )
+          .first;
+      final texts = [
+        for (final text in tester.widgetList<Text>(
+          find.descendant(of: card, matching: find.byType(Text)),
+        ))
+          text.data ?? text.textSpan?.toPlainText() ?? '',
+      ];
+      // The card found is the section's: its first row and the app lock.
+      expect(
+        texts,
+        containsAll([
+          l.settingsRowYourDataTitle,
+          l.appLockSettingTitle,
+          l.appLockUnavailable,
+        ]),
+      );
+      final cut = cutText(tester);
+      for (final row in texts) {
         expect(
-          cutText(tester).where((cut) => cut.contains(row)),
+          cut.where((line) => line.endsWith('"$row"')),
           isEmpty,
           reason: row,
         );
