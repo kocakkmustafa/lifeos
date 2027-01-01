@@ -9,16 +9,6 @@ SnackBar stayingSnackBar(String text, {Color? backgroundColor}) => SnackBar(
   persist: true,
 );
 
-extension SnackBarInPlace on ScaffoldMessengerState {
-  /// Shows [bar] in place of the one that stands now. Without this a message
-  /// that stays would hold back what comes after it, or be lined up behind
-  /// itself.
-  void showInPlace(SnackBar bar) {
-    removeCurrentSnackBar();
-    showSnackBar(bar);
-  }
-}
-
 /// The text of a message that stays and its close button.
 ///
 /// The button is not the one of `SnackBar.showCloseIcon`: that one has a

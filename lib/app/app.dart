@@ -37,6 +37,7 @@ import 'package:lifeos/core/error/global_error_notifier.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/features/system/presentation/safe_recovery_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
 import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 class LifeOSApp extends ConsumerStatefulWidget {
@@ -51,7 +52,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   StreamSubscription<AuthUser?>? _authSub;
   StreamSubscription<void>? _recoverySub;
   late final VoidCallback _onDataChanged;
-  final _authMessengerKey = GlobalKey<ScaffoldMessengerState>();
+  final _authMessengerKey = GlobalKey<AppMessengerState>();
   AuthFailureKind? _pendingAuthFailure;
   String? _messagesFor;
   Object? _lastAuthError;
@@ -93,7 +94,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         return;
       }
       _pendingAuthFailure = null;
-      messenger.showInPlace(stayingSnackBar(authFailureMessage(loc, failure)));
+      messenger.showSnackBar(stayingSnackBar(authFailureMessage(loc, failure)));
     });
   }
 
@@ -151,9 +152,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       // of an ended session is the exception: it is about the one that left.
       if (user?.id != _messagesFor) {
         _messagesFor = user?.id;
-        if (!_sessionEnded.isOpen) {
-          _authMessengerKey.currentState?.clearSnackBars();
-        }
+        _authMessengerKey.currentState?.clearAllBut(_sessionEnded.bar);
       }
       // YENİ-66a: süren kalıcı silme varsa geçiş onu bekler; kapsama bağlı
       // sonraki işler geçiş UYGULANINCA koşar (yoksa aynı karede, bugünkü gibi).
@@ -179,7 +178,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       if (!mounted || BackupLifecycle.isWiping) return;
       _pendingAuthFailure = null;
       _lastAuthError = null;
-      _authMessengerKey.currentState?.hideCurrentSnackBar();
+      _authMessengerKey.currentState?.clearSnackBars();
       router.go('/reset-password');
     }, onError: _handleAuthError);
     // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
@@ -274,7 +273,6 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                 locale: locale,
                 localeListResolutionCallback: AppLocale.resolve,
                 debugShowCheckedModeBanner: false,
-                scaffoldMessengerKey: _authMessengerKey,
                 routerConfig: router,
                 themeMode: appearance.themeMode,
                 theme: buildAppTheme(),
@@ -295,10 +293,13 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                   ).toLanguageTag();
                   // L2-026: base status bar style for every screen; a top
                   // strip sets its own while it shows.
-                  return StatusBarBase(
-                    child: BootScreen(
-                      child: AppLockGate(
-                        child: child ?? const SizedBox.shrink(),
+                  return AppMessenger(
+                    key: _authMessengerKey,
+                    child: StatusBarBase(
+                      child: BootScreen(
+                        child: AppLockGate(
+                          child: child ?? const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                   );

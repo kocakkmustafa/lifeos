@@ -76,7 +76,7 @@ class _EntitlementRepairBannerState
     _refusal = null;
     // Repaired by another purchase of the same restore: nothing to explain.
     if (!ref.read(premiumServiceProvider).needsEntitlementRepair) return;
-    ScaffoldMessenger.of(context).showInPlace(
+    ScaffoldMessenger.of(context).showSnackBar(
       stayingSnackBar(
         restoreRefusalText(AppLocalizations.of(context)!, refusal),
       ),

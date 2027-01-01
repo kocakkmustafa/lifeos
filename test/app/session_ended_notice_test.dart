@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/session_ended_notice.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/l10n/app_localizations_en.dart';
-import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 void main() {
   final loc = AppLocalizationsEn();
@@ -135,23 +134,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('next'), findsOneWidget, reason: 'only its own message');
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a newer message takes its place and it comes back after it', (
-    tester,
-  ) async {
-    await start(tester);
-    await boot(tester);
-    notice.show(key.currentState!, loc);
-    await tester.pumpAndSettle();
-    key.currentState!.showInPlace(const SnackBar(content: Text('newer')));
-    await tester.pumpAndSettle();
-    expect(find.text('newer'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    expect(message, findsOneWidget);
-    notice.close();
-    await tester.pumpAndSettle();
-    expect(find.byType(SnackBar), findsNothing);
   });
 }

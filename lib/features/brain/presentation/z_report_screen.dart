@@ -440,7 +440,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     final aiAvailable = await ref.read(aiAvailableProvider.future);
     if (!mounted) return;
     if (!aiAvailable) {
-      ScaffoldMessenger.of(context).showInPlace(
+      ScaffoldMessenger.of(context).showSnackBar(
         stayingSnackBar(
           aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
         ),
@@ -504,7 +504,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       }
       if (await showConsentCardIfNeeded(context, e)) return;
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showInPlace(
+      ScaffoldMessenger.of(context).showSnackBar(
         stayingSnackBar(
           aiGatewayMessage(AppLocalizations.of(context)!, e.code),
         ),

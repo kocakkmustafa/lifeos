@@ -34,7 +34,7 @@ class NoticeControls extends ConsumerWidget {
       }
       if (say != null && messenger.mounted) {
         // The one about the phone's settings is long and asks for an action.
-        messenger.showInPlace(
+        messenger.showSnackBar(
           say == l10n.settingsNoticesBlocked
               ? stayingSnackBar(say)
               : SnackBar(content: Text(say)),

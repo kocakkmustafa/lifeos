@@ -118,7 +118,7 @@ void _tell(
   };
   // Long only when something stayed behind.
   if (result == GuestMemoryMoveResult.moved && staying > 0) {
-    messenger.showInPlace(stayingSnackBar(text));
+    messenger.showSnackBar(stayingSnackBar(text));
   } else {
     messenger.showSnackBar(
       SnackBar(duration: const Duration(seconds: 8), content: Text(text)),

@@ -96,22 +96,6 @@ void main() {
     expect(find.text('Synthetic message'), findsNothing);
   });
 
-  testWidgets('shown again it does not appear twice, and the next message '
-      'takes its place', (tester) async {
-    final messenger = await _screen(tester);
-    messenger.showInPlace(stayingSnackBar('Synthetic message'));
-    await tester.pumpAndSettle();
-    messenger.showInPlace(stayingSnackBar('Synthetic message'));
-    await tester.pumpAndSettle();
-    messenger.showInPlace(const SnackBar(content: Text('Done')));
-    await tester.pumpAndSettle();
-    expect(find.text('Synthetic message'), findsNothing);
-    expect(find.text('Done'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    expect(find.byType(SnackBar), findsNothing);
-  });
-
   testWidgets('a failure without details and a record too large for the '
       'server stay', (tester) async {
     final messenger = await _screen(tester);
@@ -120,7 +104,8 @@ void main() {
       failureSnackBar(context, const NetworkUnavailableFailure()),
       syncFailureSnackBar(context, kSyncErrRecordTooLarge),
     ]) {
-      messenger.showInPlace(bar);
+      messenger.removeCurrentSnackBar();
+      messenger.showSnackBar(bar);
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 30));
       await tester.pumpAndSettle();

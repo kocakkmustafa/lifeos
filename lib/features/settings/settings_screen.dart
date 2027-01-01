@@ -260,7 +260,7 @@ class SettingsScreen extends ConsumerWidget {
                                   : l10n.settingsSyncDoneSnack,
                             ),
                           );
-                    messenger.showInPlace(bar);
+                    messenger.showSnackBar(bar);
                   }
                 },
               ),
@@ -517,14 +517,14 @@ class SettingsScreen extends ConsumerWidget {
       // Başka bir senkron sürüyorsa sessiz; hata varsa dürüstçe göster.
       final meta = HiveService.readScopedMeta();
       if (meta['syncStatus'] == kSyncStatusServicePaused) {
-        messenger.showInPlace(stayingSnackBar(l10n.settingsSyncPausedSnack));
+        messenger.showSnackBar(stayingSnackBar(l10n.settingsSyncPausedSnack));
       } else if (meta['syncStatus'] == 'error') {
         final err = (meta['lastSyncError'] as String?) ?? '';
-        messenger.showInPlace(syncFailureSnackBar(context, err));
+        messenger.showSnackBar(syncFailureSnackBar(context, err));
       }
       return;
     }
-    messenger.showInPlace(
+    messenger.showSnackBar(
       stayingSnackBar(
         l10n.settingsSyncResyncDone(
           result.discardedTombstoned,
@@ -791,7 +791,7 @@ class _AppLockRowState extends ConsumerState<_AppLockRow> {
         if (!next) {
           await ref.read(appLockEnabledProvider.notifier).setEnabled(false);
         } else {
-          messenger.showInPlace(stayingSnackBar(l10n.appLockUnavailable));
+          messenger.showSnackBar(stayingSnackBar(l10n.appLockUnavailable));
         }
         if (mounted) setState(() => _available = false);
         return;
@@ -961,7 +961,7 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                         } catch (e, st) {
                           if (!ctx.mounted) return;
                           setSheet(() => generating = false);
-                          ScaffoldMessenger.of(ctx).showInPlace(
+                          ScaffoldMessenger.of(ctx).showSnackBar(
                             failureSnackBar(ctx, appFailureFrom(e, st)),
                           );
                         }

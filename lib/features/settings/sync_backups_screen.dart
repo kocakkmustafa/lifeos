@@ -54,14 +54,14 @@ class _SyncBackupsScreenState extends State<SyncBackupsScreen> {
     setState(() => _busy = true);
     try {
       final result = await widget.restore(run);
-      messenger.showInPlace(
+      messenger.showSnackBar(
         stayingSnackBar(
           l10n.syncBackupsRestored(result.restored, result.skipped),
         ),
       );
     } catch (e, st) {
       if (mounted) {
-        messenger.showInPlace(failureSnackBar(context, appFailureFrom(e, st)));
+        messenger.showSnackBar(failureSnackBar(context, appFailureFrom(e, st)));
       }
     } finally {
       if (mounted) {

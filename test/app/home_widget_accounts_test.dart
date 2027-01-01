@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
 import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
@@ -452,7 +453,7 @@ void main() {
       );
       await drain();
       tester
-          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
+          .state<ScaffoldMessengerState>(find.byType(AppMessenger))
           .showSnackBar(stayingSnackBar('Synthetic message'));
       await drain();
       final message = find.text('Synthetic message');

@@ -139,7 +139,7 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
                                 // Said as it is: ended here, the server
                                 // hears it once the phone is online.
                                 if (!sent) {
-                                  messenger.showInPlace(
+                                  messenger.showSnackBar(
                                     stayingSnackBar(l10n.mcpRevokeWaiting),
                                   );
                                 }

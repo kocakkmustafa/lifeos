@@ -796,7 +796,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(
         context,
-      ).showInPlace(stayingSnackBar(l10n.restoreCompleted));
+      ).showSnackBar(stayingSnackBar(l10n.restoreCompleted));
       // The copy describes only the restore request. Draining delivered store
       // events does not establish a verified receipt or completed entitlement.
     } catch (_) {

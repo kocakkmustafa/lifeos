@@ -47,7 +47,7 @@ Future<void> showAccountDeletion(
   void showMessage(String text, {bool stays = false}) {
     if (!context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
-    messenger.showInPlace(
+    messenger.showSnackBar(
       stays
           ? stayingSnackBar(text)
           : SnackBar(content: Semantics(liveRegion: true, child: Text(text))),
@@ -426,7 +426,7 @@ Future<bool> showGuestDataErasure(BuildContext context, WidgetRef ref) async {
     if (waiting.isActive) navigator.removeRoute(waiting);
   }
   if (!context.mounted) return erased;
-  ScaffoldMessenger.of(context).showInPlace(
+  ScaffoldMessenger.of(context).showSnackBar(
     erased
         ? SnackBar(content: Semantics(liveRegion: true, child: Text(message)))
         : stayingSnackBar(message),
