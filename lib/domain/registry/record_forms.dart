@@ -263,6 +263,14 @@ enum SingleStoreFamily {
     'physical_assets',
     'asset_maintenance_records',
     'asset_reminders',
+  }, showsUnnamed: true),
+
+  /// Long-term goals with the steps towards them (a step belongs to the
+  /// owner of its goal) and the runs of programs.
+  lifePlans({
+    'long_term_goals',
+    'goal_progress_logs',
+    'program_enrollments',
   }, showsUnnamed: true);
 
   const SingleStoreFamily(this.tables, {this.showsUnnamed = false});

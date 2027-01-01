@@ -169,6 +169,10 @@ final class SyncSendQueue {
   Set<String> get ids => _waiting.keys.toSet();
   bool contains(String id) => _waiting.containsKey(id);
   SyncSendWait? operator [](String id) => _waiting[id];
+
+  /// Whether a record waits of which it matters that the server no longer has
+  /// it ([SyncSendReason.wasOnServer]).
+  bool get asksForAbsence => _waiting.values.any((w) => w.reason.wasOnServer);
   bool has(SyncSendReason reason) =>
       _waiting.values.any((w) => w.reason == reason);
 
