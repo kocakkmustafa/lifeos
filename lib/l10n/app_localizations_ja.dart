@@ -19132,6 +19132,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get srcStatementSignPlus => '出金にプラスが付いている、または記号がない';
 
   @override
+  String get srcStatementSignAllIn => '出金はなく、すべて入金';
+
+  @override
   String get srcStatementDayFirst => '日が先';
 
   @override

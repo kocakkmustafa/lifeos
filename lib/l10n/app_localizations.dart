@@ -32858,6 +32858,12 @@ abstract class AppLocalizations {
   /// **'Money out has a plus or no sign'**
   String get srcStatementSignPlus;
 
+  /// No description provided for @srcStatementSignAllIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No money out, all of it came in'**
+  String get srcStatementSignAllIn;
+
   /// No description provided for @srcStatementDayFirst.
   ///
   /// In en, this message translates to:

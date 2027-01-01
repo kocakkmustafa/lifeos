@@ -7659,6 +7659,7 @@
   "srcStatementAccountHint": "この口座には毎回同じ名前を使ってください。どのファイルでも同じ取引だとわかります。",
   "srcStatementSignMinus": "出金にマイナスが付いている",
   "srcStatementSignPlus": "出金にプラスが付いている、または記号がない",
+  "srcStatementSignAllIn": "出金はなく、すべて入金",
   "srcStatementDayFirst": "日が先",
   "srcStatementMonthFirst": "月が先",
   "srcStatementDecimal": "このファイルの小数の書き方はどちらですか？",

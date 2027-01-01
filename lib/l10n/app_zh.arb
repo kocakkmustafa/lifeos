@@ -7659,6 +7659,7 @@
   "srcStatementAccountHint": "每次都为此账户使用相同的名称，这样每个文件中的交易都能被识别。",
   "srcStatementSignMinus": "支出带减号",
   "srcStatementSignPlus": "支出带加号或没有符号",
+  "srcStatementSignAllIn": "没有支出，全部是收入",
   "srcStatementDayFirst": "日在前",
   "srcStatementMonthFirst": "月在前",
   "srcStatementDecimal": "此文件如何书写小数？",

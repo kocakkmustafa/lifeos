@@ -320,6 +320,43 @@ void main() {
     expect(find.byKey(const ValueKey('src-count-add')), findsOneWidget);
   });
 
+  testWidgets('L2-241: the answer that all of it came in can be chosen, and a '
+      'wrong answer is put right from the preview before anything is '
+      'saved', (t) async {
+    tall(t);
+    final imp = _Importer(needs: const StatementNeeds(sign: true));
+    await t.pumpWidget(flow(imp));
+    await t.pumpAndSettle();
+    await choose(t, BankOption.sign, _en.srcStatementSignPlus);
+    await t.tap(show);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('src-back-to-questions')));
+    await t.pumpAndSettle();
+    expect(find.text(_en.srcErrSignRule), findsOneWidget);
+    expect(find.text(_en.srcStatementSignPlus), findsOneWidget);
+    await choose(t, BankOption.sign, _en.srcStatementSignAllIn);
+    await t.tap(show);
+    await t.pumpAndSettle();
+    expect(
+      [for (final f in imp.previewed) f.options[BankOption.sign]],
+      ['positive_out', 'all_in'],
+    );
+    expect(imp.saved, isNull);
+    await t.tap(find.byKey(const ValueKey('src-save')));
+    await t.pumpAndSettle();
+    expect(imp.saved!.file.options, {BankOption.sign: 'all_in'});
+  });
+
+  testWidgets('a statement without a question has no way back to one', (
+    t,
+  ) async {
+    tall(t);
+    await t.pumpWidget(flow(_Importer()));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('src-count-add')), findsOneWidget);
+    expect(find.byKey(const ValueKey('src-back-to-questions')), findsNothing);
+  });
+
   testWidgets('a locked PDF says so', (t) async {
     tall(t);
     await t.pumpWidget(
