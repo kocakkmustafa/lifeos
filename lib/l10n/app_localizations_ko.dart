@@ -2356,6 +2356,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saglikStringsSleepInBed => '침대에 있던 시간';
 
   @override
+  String get saglikStringsSleepScore => '수면 점수';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '얼마나 잤는지, 그리고 알 수 있다면 침대에 있던 시간 중 잠든 비율로 계산해요. 밤마다 따로 계산돼요.';
+
+  @override
   String get saglikStringsSleepAwake => '깨어 있던 시간';
 
   @override
@@ -11175,6 +11182,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get searchNoResultsMessage => '다른 검색어로 시도하세요.';
 
   @override
+  String get searchAreasOffNote => '꺼져 있는 기억 카테고리의 기록은 검색되지 않아요.';
+
+  @override
+  String get searchAreasOffOpen => '기억 설정 열기';
+
+  @override
   String searchShowingLatest(int count) {
     return '최근 $count개 표시 중(더 보려면 검색을 좁히세요)';
   }
@@ -17602,6 +17615,21 @@ class AppLocalizationsKo extends AppLocalizations {
       '지금 다른 계정으로 로그인되어 있어 삭제가 계속되지 않았습니다.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      '계정이 서버에서 삭제되었습니다. 하지만 이 휴대폰의 기록 지우기는 끝나지 않았습니다. 읽을 수 없는 기록이 있을 수 있습니다. 먼저 다시 시도하세요. 또 멈추면 이 휴대폰에 있는 앱의 모든 데이터를 지울 수 있습니다.';
+
+  @override
+  String get settingsEraseEverythingButton => '이 휴대폰의 모든 것 지우기';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      '앱이 이 휴대폰에 보관하는 모든 것이 지워지고 앱이 설정부터 다시 시작합니다. 휴대폰의 다른 것은 건드리지 않습니다.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• 게스트 영역과 이 휴대폰에서 사용한 다른 계정의 기록이 있으면 함께 지워집니다. 이 휴대폰에만 있는 기록은 되돌릴 수 없습니다.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return '구독: $name · $amount / $period';
   }
@@ -17894,6 +17922,35 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => '저장된 항목이 하나 더 있습니다';
+
+  @override
+  String get sickDayMark => '오늘 아파요';
+
+  @override
+  String get sickDayMarked => '오늘을 아픈 날로 표시했어요.';
+
+  @override
+  String get sickDayUnmark => '표시 지우기';
+
+  @override
+  String get sickDayAsk => '이 중에서 미루고 싶은 것이 있나요? 답하기 전에는 아무것도 옮기지 않아요.';
+
+  @override
+  String get sickDayHow => '할 일과 프로그램은 내일로 옮겨져요. 루틴은 오늘만 건너뛰어요.';
+
+  @override
+  String get sickDayPutOff => '선택한 항목 미루기';
+
+  @override
+  String get sickDayKeep => '모두 그대로 두기';
+
+  @override
+  String sickDayCount(int count) {
+    return '오늘 미룬 항목: $count';
+  }
+
+  @override
+  String get sickDayNotAll => '모두 미루지는 못했어요. 남은 항목은 여기에 그대로 있어요.';
 
   @override
   String get storyTasksOpen => '할 일';
