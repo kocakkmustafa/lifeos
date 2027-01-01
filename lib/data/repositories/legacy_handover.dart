@@ -84,24 +84,6 @@ class LegacyDoubleRead {
   );
   final int Function() nowMs;
 
-  /// Old rows of [owner] in [table], read the way the copy reads them (the
-  /// row's own owner column, or its parent's).
-  Future<List<LegacyCopyValue>> _oldRows(
-    String table,
-    LegacyKindEntry e,
-    String owner,
-  ) async {
-    final src = DriftTableCopySource(db, table, e);
-    final out = <LegacyCopyValue>[];
-    String? after;
-    while (true) {
-      final page = await src.read(after: after, limit: 500);
-      out.addAll(page.values);
-      if (page.done || page.lastKey == null) return out;
-      after = page.lastKey;
-    }
-  }
-
   /// Gives each row of [owner] in the [family] whose id is empty an id of its
   /// own, in the old tables, and its children with it. 1.6.1 saved a goal that
   /// way: on every phone its last one, so the empty id says nothing about
@@ -156,6 +138,24 @@ class LegacyDoubleRead {
       );
     }
   });
+
+  /// Old rows of [owner] in [table], read the way the copy reads them (the
+  /// row's own owner column, or its parent's).
+  Future<List<LegacyCopyValue>> _oldRows(
+    String table,
+    LegacyKindEntry e,
+    String owner,
+  ) async {
+    final src = DriftTableCopySource(db, table, e);
+    final out = <LegacyCopyValue>[];
+    String? after;
+    while (true) {
+      final page = await src.read(after: after, limit: 500);
+      out.addAll(page.values);
+      if (page.done || page.lastKey == null) return out;
+      after = page.lastKey;
+    }
+  }
 
   Future<Map<String, QueryRow>> _records(String table, String owner) async {
     final prefix = 'drift/$table/';
