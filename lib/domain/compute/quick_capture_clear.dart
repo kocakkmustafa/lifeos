@@ -91,9 +91,15 @@ bool captureSomeoneElsePaid(String part) =>
     (_decided!.across || captureOthersPay(part));
 
 /// [amount] is only a piece of a longer number in the whole text of the person,
-/// however that was cut into parts: never a sure sum.
-bool captureAmountBroken(double? amount) =>
-    amount != null && (_decided?.leftOver.has(amount) ?? false);
+/// however that was cut into parts, or in the [part] it was read from: never a
+/// sure sum.
+bool captureAmountBroken(double? amount, String part) {
+  final decided = _decided;
+  if (amount == null || decided == null) return false;
+  return decided.leftOver.has(amount) ||
+      part.trim() != decided.leftOver.whole.trim() &&
+          CaptureLeftOver(part).has(amount);
+}
 
 /// The sum of [part] is written with a size ("25 mil euros") and the whole text
 /// is none of the sentences that make it sure.
