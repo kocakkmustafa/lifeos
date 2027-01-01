@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// Yapay zekâ kapalıyken yazılan not (tuval D2). Yalnız cihazda, MEVCUT şifreli
@@ -95,6 +96,8 @@ class ChatPendingStore {
   /// Yazar ve geri okuyarak doğrular (`writeSecureSetting` hatayı yutar);
   /// yazılamadıysa false → sohbet "saklandı" demez.
   Future<bool> save(List<ChatPendingNote> notes) async {
+    // L2-056: data is being erased: nothing is written back under it.
+    if (BackupLifecycle.isWiping) return false;
     final value = notes.isEmpty
         ? null
         : jsonEncode([for (final n in notes) n.toJson()]);
