@@ -151,7 +151,7 @@ jobs:
         run: |
           python3 integration_test/permission/host.py android \
             build/app/outputs/flutter-apk/app-debug.apk build/trial \
-            voice:allow voice:deny record:allow record:deny \
+            voiceagain:allow voice:allow voice:deny record:allow record:deny \
             receipt:allow receipt:deny photo:allow photo:deny \
             notices:allow notices:deny health:allow health:deny healthblocked:allow
 
