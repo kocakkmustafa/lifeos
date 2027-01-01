@@ -14,6 +14,8 @@
 /// the words.
 library;
 
+import 'package:lifeos/domain/compute/quick_capture_lexicon.dart'
+    show captureClauseMarks;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show
         captureCurrencyPlaces,

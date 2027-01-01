@@ -266,6 +266,16 @@ void main() {
     });
   }
 
+  test('the numbers of a list are no thousands', () {
+    for (final (lang, text) in const [
+      ('tr', '1. 200 lira market\n2. 300 lira benzin'),
+      ('en', '1. 200 dollars rent\n2. 300 dollars food'),
+      ('de', '1. 200 Euro Miete\n2. 300 Euro Essen'),
+    ]) {
+      expect(cardMoney(text, lang: lang).map((r) => r.amount), [200, 300]);
+    }
+  });
+
   test('twice the sums are twice the work, not four times', () {
     for (final part in const [
       'Kaffee 3 Euro, Brot 2 Euro, ',

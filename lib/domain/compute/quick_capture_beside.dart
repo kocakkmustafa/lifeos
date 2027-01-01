@@ -338,7 +338,7 @@ final _wholeNumber = RegExp(
 );
 final _gap = _re(r'^[^\d\n\r]*[\p{L}][^\d\n\r]*$');
 final _wordsIn = _re(r'[\p{L}\p{M}]+');
-final _clauseMark = RegExp(r'[,;:!?，、；،؛؟]|[.。](?=\s)');
+final _clauseMark = RegExp('[$captureClauseMarks]|[.。](?=\\s)');
 // Behind these words the number is whole: a purpose, a day, a payment, the
 // currency in words ("20 in euros", "20 bezahlt in Euro"). They are the only
 // words that are let through.
@@ -396,7 +396,7 @@ final _openBehind = _re(
 );
 // A mark between them is no excuse: "$2-million", "Rp 2 (juta)", "$2 1/2 million".
 // A comma or a point begins something else.
-const _noClause = r'[^\p{L}\p{M}\d,;:!?.。，、；،؛؟\n\r]';
+const _noClause = '[^\\p{L}\\p{M}\\d$captureClauseMarks.。\\n\\r]';
 final _soon = _re(
   '^$_noClause*(?:(?!(?:$_apartWord)(?!\\p{L}))[\\p{L}\\p{M}\\d/½¼¾]+$_noClause+){0,2}?'
   '(?<![\\p{L}\\p{M}])($_sizeLike)',
