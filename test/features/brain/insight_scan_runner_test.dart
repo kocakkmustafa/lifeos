@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/rust/rust_core.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -366,6 +367,56 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(FailureDetailBlock), findsWidgets);
+  });
+
+  test('the scan takes its statistical part from the given function', () {
+    final series = syntheticSeries(const BenchSize(6, 60));
+    final kinds = series.keys.toList();
+    var asked = 0;
+    InsightScan scan(ConfidenceFamily family) =>
+        BrainInsightService.scanSeries(kinds, series, family: family);
+
+    final same = scan((days, lags) {
+      asked++;
+      expect(days, hasLength(kinds.length));
+      expect(lags, kInsightLags);
+      return confidenceFamilyOf(days, lags);
+    });
+    expect(asked, 1);
+    expect(same.insights, isNotEmpty);
+    expect(_all(same), _all(BrainInsightService.scanSeries(kinds, series)));
+
+    // No test passes: no card, whatever the scan itself counts.
+    final none = scan(
+      (days, lags) => [
+        for (final t in confidenceFamilyOf(days, lags))
+          LagTestResult(n: t.n, lag: t.lag, status: t.status),
+      ],
+    );
+    expect(none.insights, isEmpty);
+  });
+
+  // Last: a core that runs stays the running one of this isolate.
+  test('Rust fails beside the screen: the Dart result, and the reason in the '
+      'log', () async {
+    final log = <String>[];
+    Future<void> ok(String _) async {}
+    final core = RustCore(
+      library: '/no-such-dir/liblifeos_rust.so',
+      preload: ok,
+      connect: ok,
+      log: log.add,
+    );
+    expect(await core.start(), RustCoreState.ready);
+
+    final request = _request(syntheticSeries(const BenchSize(6, 60)));
+    final direct = await scanInsightsHere(request);
+    expect(direct.insights, isNotEmpty);
+    expect(_all(await scanInsightsInBackground(request)), _all(direct));
+    expect(log, [
+      'insight scan: Rust core not in use, Dart code active: notLoaded '
+          '(ArgumentError)',
+    ]);
   });
 }
 
