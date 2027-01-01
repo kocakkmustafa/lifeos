@@ -23,6 +23,7 @@ import 'package:lifeos/core/domain/category_models.dart' as models;
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/bare_deletion.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
+import 'package:lifeos/core/sync/encrypted_read_place.dart';
 import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_conflicts.dart';
@@ -227,7 +228,17 @@ final class ResurrectionHold {
   });
 
   final Map<String, int> held;
+
+  /// All ids of the server, or only those that arrived in this run while
+  /// nothing is held and nothing waits that [holds] would look for.
   final Set<String> remoteIds;
+
+  /// Held before and free now: to be sent, whatever the last run knew.
+  final released = <String>{};
+
+  void _release(String id) {
+    if (held.remove(id) != null) released.add(id);
+  }
 
   /// Records the server still has in a plain table: not converted yet, so
   /// their absence among the encrypted ones is no deletion (L2-133).
@@ -260,7 +271,7 @@ final class ResurrectionHold {
     final id = record.id;
     if (remoteIds.contains(id) ||
         plainIds.contains(id) && !(wait?.reason.wasOnServer ?? false)) {
-      held.remove(id);
+      _release(id);
       return false;
     }
     final parentId = record.parentId;
@@ -273,7 +284,7 @@ final class ResurrectionHold {
       if (prior == record.at) return true;
       // Edited since, or its tracker was edited and is sent again: the record
       // goes with it, otherwise other devices would see the tracker empty.
-      held.remove(id);
+      _release(id);
       return false;
     }
     if (wait != null &&
@@ -314,6 +325,8 @@ final class EncryptedSyncSender {
     required this.queue,
     required this.conflicts,
     required this.manual,
+    required this.isKnownThere,
+    required this.hasAllIds,
   });
 
   final EncryptedSyncRepository repository;
@@ -332,6 +345,17 @@ final class EncryptedSyncSender {
   final SyncSendQueue queue;
   final SyncConflicts conflicts;
   final bool manual;
+
+  /// Whether the server has a record of this version, known without reading it.
+  final bool Function(SyncSendRecord record) isKnownThere;
+
+  /// Whether the ids of [hold] are all the server has; read when needed.
+  bool hasAllIds;
+
+  /// The deletions this run has dealt with, for the place of the next one.
+  bool hasDealtWith(SyncSendRecord deletion) =>
+      !queue.contains(deletion.id) && _deletions[deletion.id] == deletion.at;
+  final _deletions = <String, int>{};
 
   /// Record id → the version this run has dealt with (sent, found on the
   /// server, held back or waiting).
@@ -378,7 +402,10 @@ final class EncryptedSyncSender {
       }
     } finally {
       // The account may be gone: then nothing is written for it.
-      await runLocal(storeQueue).catchError((Object _) {});
+      await runLocal(() async {
+        await storeQueue();
+        await EncryptedReadPlace.recount();
+      }).catchError((Object _) {});
     }
     checkCurrent();
     await runLocal(
@@ -535,6 +562,12 @@ final class EncryptedSyncSender {
   Future<void> _send(SyncSendRecord record) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     settled[record.id] = record.at;
+    if (record.kind == 'tombstone') _deletions[record.id] = record.at;
+    if (!queue.contains(record.id) &&
+        !hold.released.contains(record.id) &&
+        isKnownThere(record)) {
+      return;
+    }
     var bareThere = pulled.holdsBare(record);
     if (bareThere || pulled.holds(record)) {
       await _sent(
@@ -548,6 +581,10 @@ final class EncryptedSyncSender {
     final deletes = record.kind == 'tombstone';
     final bare = record.bare;
     final size = utf8.encode(jsonEncode(bare ?? record.payload)).length;
+    if (size >= _noRoomFor && !deletes && !hasAllIds) {
+      hold.remoteIds.addAll(await repository.readIds(userId));
+      hasAllIds = true;
+    }
     if (size >= _noRoomFor && !deletes && !hold.remoteIds.contains(record.id)) {
       _wait(record, SyncSendReason.quota, now);
       return;
