@@ -2,8 +2,10 @@
 // for the Android emulator (L2-194, L2-195). It is not run by `flutter test`:
 // the CI job builds the app with this file as its entry point, and
 // integration_test/android_language_walk.py sets Android's font size to its
-// largest step, starts the app once and reads what this file writes into the
+// largest step and starts the app a few times, each start with its own few
+// languages so that none runs long, and reads what this file writes into the
 // app's documents folder:
+//   trial_phase   written by the script: "walk1", "walk2" and so on
 //   trial_shot    written here: "take a picture now"; the script deletes it
 //   trial_result  written here: "PASS" or "FAIL: ..."
 // The app's own main() runs and the language is changed inside the running
@@ -50,6 +52,11 @@ const _screens = <(String, String, Type)>[
   ('settings', '/settings', SettingsScreen),
 ];
 
+/// The languages of one start; android_language_walk.py has the same count of
+/// starts.
+const _perStart = 3;
+const _starts = 5;
+
 /// A placeholder that was never filled in, or a key shown instead of words.
 final _bracket = RegExp(r'\{[^{}\n]*\}|\[[^\[\]\n]*\]');
 
@@ -62,8 +69,20 @@ void main() {
     final result = File('${documents.path}/trial_result');
     final walk = _Walk(tester, documents);
     try {
-      await walk.startApp();
-      await walk.everyLanguage();
+      final phase = (await File(
+        '${documents.path}/trial_phase',
+      ).readAsString()).trim();
+      final start = int.parse(phase.replaceFirst('walk', ''));
+      expect(
+        AppLocale.supported.length,
+        lessThanOrEqualTo(_perStart * _starts),
+        reason: 'a language would be left out: one more start is needed',
+      );
+      // The first start writes the records; the later ones find them.
+      await walk.startApp(writeRecords: start == 1);
+      await walk.languages(
+        AppLocale.supported.skip((start - 1) * _perStart).take(_perStart),
+      );
       // An error outside a screen's walk must not end in "PASS".
       final stray = tester.takeException();
       if (stray != null) walk.faults.add('outside the screens: $stray');
@@ -93,9 +112,9 @@ class _Walk {
   /// One line per language, screen and kind of fault.
   final faults = <String>{};
 
-  /// Starts the app as a person does, passes the first-run gates and writes
-  /// the invented records.
-  Future<void> startApp() async {
+  /// Starts the app as a person does, passes the first-run gates and, when
+  /// asked, writes the invented records.
+  Future<void> startApp({required bool writeRecords}) async {
     // main() installs its own error handlers; the test needs its own back.
     final onFlutterError = FlutterError.onError;
     final onPlatformError = PlatformDispatcher.instance.onError;
@@ -113,6 +132,7 @@ class _Walk {
     router.go('/home');
     router.refresh();
     await until('home screen', () => _there(find.byType(LifeDock)));
+    if (!writeRecords) return;
     await seedSearchRecords(
       _container().read(appDatabaseProvider),
       DateTime.now(),
@@ -122,8 +142,8 @@ class _Walk {
   ProviderContainer _container() =>
       ProviderScope.containerOf(tester.element(find.byType(LifeDock)));
 
-  Future<void> everyLanguage() async {
-    for (final locale in AppLocale.supported) {
+  Future<void> languages(Iterable<Locale> chosenOnes) async {
+    for (final locale in chosenOnes) {
       final tag = locale.toLanguageTag();
       router.go('/home');
       await until('home screen', () => _there(find.byType(LifeDock)));
@@ -151,7 +171,7 @@ class _Walk {
     // A page outside the frame first, so that the screen and the dock are
     // built anew and a layout error of this language is reported again.
     router.go(kAuthLinkRefusedPath);
-    await pumpFor(tester, const Duration(milliseconds: 600));
+    await pumpFor(tester, const Duration(milliseconds: 300));
 
     final onError = FlutterError.onError;
     FlutterError.onError = (details) {
@@ -168,7 +188,7 @@ class _Walk {
         await picture('$tag-$name-missing');
         return;
       }
-      await pumpFor(tester, const Duration(seconds: 2));
+      await pumpFor(tester);
 
       final context = tester.element(found.first);
       final applied = Localizations.localeOf(context);
@@ -197,7 +217,7 @@ class _Walk {
               position.maxScrollExtent,
             ),
           );
-          await pumpFor(tester, const Duration(milliseconds: 300));
+          await pumpFor(tester, const Duration(milliseconds: 200));
           texts += _readTexts(fault);
         }
       }
