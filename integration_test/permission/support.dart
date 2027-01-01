@@ -23,6 +23,7 @@ class PermissionHost {
   /// and not only what is there now.
   final _notices = <String>{};
   bool said(String text) => _notices.contains(text);
+  void forgetNotices() => _notices.clear();
 
   void _look() {
     for (final e in find.byType(SnackBar, skipOffstage: false).evaluate()) {

@@ -55,6 +55,8 @@ void main() {
           await _notices(host, allow);
         case 'health':
           await _health(host, allow);
+        case 'voiceagain':
+          await _chatVoiceAgain(host);
         case 'healthblocked':
           await _healthWithoutConsent(host);
         default:
@@ -230,6 +232,11 @@ Future<void> _notices(PermissionHost host, bool allow) async {
         : host.said(l10n.settingsNoticesBlocked),
   );
   expect(await AwesomeNotifications().isNotificationAllowed(), allow);
+  // The switch keeps the person's wish; after a refusal the notice says why
+  // nothing will come.
+  await host.pumpFor(const Duration(seconds: 2));
+  debugPrint('RESULT switch on=${on()}');
+  expect(on(), isTrue);
   if (allow) expect(host.said(l10n.settingsNoticesBlocked), isFalse);
 }
 
@@ -285,4 +292,34 @@ Future<void> _healthWithoutConsent(PermissionHost host) async {
     limit: const Duration(seconds: 20),
   );
   expect(find.text(l10n.healthConnectDenied), findsNothing);
+}
+
+/// Android asks a second time: refused first, then allowed on the next tap.
+Future<void> _chatVoiceAgain(PermissionHost host) async {
+  const voice = ValueKey('chat-voice');
+  await _open(host, '/chat', find.byKey(voice));
+  final l10n = _l10n(host);
+  bool refused() => host.said(l10n.todayCaptureVoiceUnavailable);
+  bool listening() {
+    final finder = find.byKey(voice);
+    return _there(finder) &&
+        host.tester.widget<IconButton>(finder).tooltip == l10n.chatVoiceStop;
+  }
+
+  await host.answerWindows(
+    allow: true,
+    words: 'deny,allow',
+    trigger: () async {
+      await _tap(host, find.byKey(voice));
+      await host.until('the first refusal is said', refused);
+      expect((await Permission.microphone.status).isGranted, isFalse);
+      await host.pumpFor(const Duration(seconds: 6));
+      host.forgetNotices();
+      await _tap(host, find.byKey(voice));
+    },
+    what: 'after allowing: listening, or the app says voice is not available',
+    done: () => refused() || listening(),
+  );
+  expect((await Permission.microphone.status).isGranted, isTrue);
+  debugPrint('RESULT listening=${listening()} refused=${refused()}');
 }
