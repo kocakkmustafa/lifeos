@@ -281,6 +281,7 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'lastBackupPath',
     'lastBackupAtEpochMs',
     'trackerErasurePending',
+    'trackerErasureReadPlace',
     'uncategorizedCategoryId',
     // LIFE-230 birleşmesi: main'e özgü yazıcıların kapsam anahtarları. Hepsi
     // hesabın kullanımını anlatır (eşitleme kota bekletmesi, bugün odağı
