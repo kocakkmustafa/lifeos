@@ -4,8 +4,8 @@
 //! `test/fixtures/insights/confidence_vectors.json` ile eşit çıkar (ρ için mutlak
 //! tolerans 1e-9; p ve q için GÖRELİ tolerans |a−b| ≤ 1e-9·max(|a|,|b|) + 1e-300,
 //! çünkü p kuyrukta 1e-30 gibi değerlere iner ve mutlak 1e-9 orada her yanlış
-//! değeri geçirir; n, durum, düzey, işaret uyuşmazlığı birebir). Uygulamaya köprülü değildir
-//! (bağlama LIFE-204). Yalnız ilişkinin güvenilirliğini söyler; nedensellik iddia etmez.
+//! değeri geçirir; n, durum, düzey, işaret uyuşmazlığı birebir). Köprü yüzeyi `api/insights.rs`.
+//! Yalnız ilişkinin güvenilirliğini söyler; nedensellik iddia etmez.
 //!
 //! Kurallar: yerel gün anahtarı `YYYY-MM-DD`; gecikme L ∈ {0,…,7}: x(gün d) ↔ y(gün d+L),
 //! yalnız iki seride de gözlem olan günler (n). n < 14 → yetersiz veri (ρ/p/q/düzey yok).
@@ -137,27 +137,55 @@ pub fn day_number(key: &str) -> Option<i64> {
     Some(era * 146_097 + doe - 719_468)
 }
 
+/// One daily series, ready for many tests: day numbers ascending, each once, with finite values.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DaySeries {
+    days: Vec<i64>,
+    values: Vec<f64>,
+}
+
+impl DaySeries {
+    /// Keys that are no valid day and values that are not finite are left out.
+    pub fn of(series: &BTreeMap<String, f64>) -> Self {
+        Self::from_days(
+            series
+                .iter()
+                .filter_map(|(k, v)| day_number(k).map(|d| (d, *v))),
+        )
+    }
+
+    /// From day numbers in any order. Of a repeated day the last value counts.
+    pub fn from_days(entries: impl IntoIterator<Item = (i64, f64)>) -> Self {
+        let by_day: BTreeMap<i64, f64> = entries.into_iter().collect();
+        let (days, values) = by_day.into_iter().filter(|(_, v)| v.is_finite()).unzip();
+        Self { days, values }
+    }
+
+    /// The values of both series on the days that `self` has and `y` has `lag` days later.
+    fn paired(&self, y: &Self, lag: u8) -> (Vec<f64>, Vec<f64>) {
+        let most = self.days.len().min(y.days.len());
+        let (mut xs, mut ys) = (Vec::with_capacity(most), Vec::with_capacity(most));
+        let mut later = y.days.iter().zip(&y.values).peekable();
+        for (day, x) in self.days.iter().zip(&self.values) {
+            let wanted = day + i64::from(lag);
+            while later.next_if(|(d, _)| **d < wanted).is_some() {}
+            if let Some((_, v)) = later.next_if(|(d, _)| **d == wanted) {
+                xs.push(*x);
+                ys.push(*v);
+            }
+        }
+        (xs, ys)
+    }
+}
+
 /// x(gün d) ↔ y(gün d + lag) testi. q ve düzey [`apply_fdr`] ile dolar.
 pub fn assess_lag(x: &BTreeMap<String, f64>, y: &BTreeMap<String, f64>, lag: u8) -> LagTest {
-    let y_by_day: BTreeMap<i64, f64> = y
-        .iter()
-        .filter(|(_, v)| v.is_finite())
-        .filter_map(|(k, v)| day_number(k).map(|d| (d, *v)))
-        .collect();
-    let mut x_days: Vec<(i64, f64)> = x
-        .iter()
-        .filter(|(_, v)| v.is_finite())
-        .filter_map(|(k, v)| day_number(k).map(|d| (d, *v)))
-        .collect();
-    x_days.sort_by_key(|(d, _)| *d);
-    let mut xs = Vec::new();
-    let mut ys = Vec::new();
-    for (d, xv) in x_days {
-        if let Some(yv) = y_by_day.get(&(d + i64::from(lag))) {
-            xs.push(xv);
-            ys.push(*yv);
-        }
-    }
+    assess_lag_days(&DaySeries::of(x), &DaySeries::of(y), lag)
+}
+
+/// [`assess_lag`] on series whose day keys are already read.
+pub fn assess_lag_days(x: &DaySeries, y: &DaySeries, lag: u8) -> LagTest {
+    let (xs, ys) = x.paired(y, lag);
     let n = xs.len();
     let base = LagTest {
         n,
@@ -191,38 +219,50 @@ pub fn assess_lag(x: &BTreeMap<String, f64>, y: &BTreeMap<String, f64>, lag: u8)
     }
 }
 
-/// Taramanın BH-FDR ailesi (Dart `_confidenceFamily` ile birebir sıra ve bileşim):
-/// i != j türleri, her `lag` için; `lag == 0 && i > j` atlanır (aynı-gün çifti bir kez);
-/// x = `kinds[i]` serisi, y = `kinds[j]` serisi. Sonda `apply_fdr` tüm aileye uygulanır.
-/// Dönüş: (a, b, lag, test) aile sırasında. Serisi olmayan tür boş seri sayılır.
+/// The tests of one scan, after BH-FDR over all of them, in the order of the Dart twin
+/// (`confidenceFamilyOf`): every i != j, every lag; at lag 0 a pair is tested once (i < j).
+/// x = `series[i]`, y = `series[j]`.
+pub fn confidence_family_days(series: &[DaySeries], lags: &[u8]) -> Vec<LagTest> {
+    let mut tests = Vec::new();
+    for (i, x) in series.iter().enumerate() {
+        for (j, y) in series.iter().enumerate() {
+            if i == j {
+                continue;
+            }
+            for &lag in lags.iter().filter(|lag| **lag != 0 || i < j) {
+                tests.push(assess_lag_days(x, y, lag));
+            }
+        }
+    }
+    apply_fdr(&mut tests);
+    tests
+}
+
+/// [`confidence_family_days`] with names: (a, b, lag, test). A kind without a series counts as
+/// an empty one.
 pub fn confidence_family(
     kinds: &[&str],
     series: &BTreeMap<String, BTreeMap<String, f64>>,
     lags: &[u8],
 ) -> Vec<(String, String, u8, LagTest)> {
-    let empty = BTreeMap::new();
-    let mut keys: Vec<(String, String, u8)> = Vec::new();
-    let mut tests: Vec<LagTest> = Vec::new();
+    let days: Vec<DaySeries> = kinds
+        .iter()
+        .map(|k| series.get(*k).map(DaySeries::of).unwrap_or_default())
+        .collect();
+    let mut names = Vec::new();
     for (i, a) in kinds.iter().enumerate() {
         for (j, b) in kinds.iter().enumerate() {
-            if i == j {
-                continue;
-            }
-            for &lag in lags {
-                if lag == 0 && i > j {
-                    continue;
+            if i != j {
+                for _ in lags.iter().filter(|lag| **lag != 0 || i < j) {
+                    names.push(((*a).to_string(), (*b).to_string()));
                 }
-                let x = series.get(*a).unwrap_or(&empty);
-                let y = series.get(*b).unwrap_or(&empty);
-                keys.push(((*a).to_string(), (*b).to_string(), lag));
-                tests.push(assess_lag(x, y, lag));
             }
         }
     }
-    apply_fdr(&mut tests);
-    keys.into_iter()
-        .zip(tests)
-        .map(|((a, b, lag), t)| (a, b, lag, t))
+    names
+        .into_iter()
+        .zip(confidence_family_days(&days, lags))
+        .map(|((a, b), t)| (a, b, t.lag, t))
         .collect()
 }
 

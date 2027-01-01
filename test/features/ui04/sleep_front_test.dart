@@ -137,4 +137,57 @@ void main() {
     }
     expect(dockSectionForPath('/health'), 'home');
   });
+
+  // L2-103: every night has a score of its own; no second night is needed.
+  List<String> scoresOf(WidgetTester tester, String key) => [
+    for (final t in tester.widgetList<Text>(
+      find.descendant(of: find.byKey(Key(key)), matching: find.byType(Text)),
+    ))
+      if (RegExp(r'\d+/100$').hasMatch(t.data ?? '')) t.data!.split(' ').last,
+  ];
+
+  testWidgets('L2-103: one single night has its score', (tester) async {
+    await pumpUi04(
+      tester,
+      const SleepFrontScreen(),
+      repo: MemoryEntries(),
+      aiSleep: {DateTime(2026, 11, 17): 480.0},
+    );
+    expect(find.text('Uyku puanı'), findsOneWidget);
+    expect(scoresOf(tester, 'sleep_last_score'), hasLength(1));
+  });
+
+  testWidgets('L2-103: each night its own score, whatever the others were', (
+    tester,
+  ) async {
+    Future<List<String>> shown(
+      Map<DateTime, double> nights, [
+      String key = 'sleep_last_score',
+    ]) async {
+      await tester.pumpWidget(const SizedBox());
+      await pumpUi04(
+        tester,
+        const SleepFrontScreen(),
+        repo: MemoryEntries(),
+        aiSleep: nights,
+      );
+      return scoresOf(tester, key);
+    }
+
+    final short = await shown({DateTime(2026, 11, 16): 240.0});
+    final long = await shown({DateTime(2026, 11, 17): 480.0});
+    expect(short, isNot(long));
+    expect(
+      await shown({
+        DateTime(2026, 11, 16): 240.0,
+        DateTime(2026, 11, 17): 480.0,
+      }, 'sleep_other_nights'),
+      short,
+    );
+  });
+
+  testWidgets('L2-103: no night, no score', (tester) async {
+    await pumpUi04(tester, const SleepFrontScreen(), repo: MemoryEntries());
+    expect(find.text('Uyku puanı'), findsNothing);
+  });
 }

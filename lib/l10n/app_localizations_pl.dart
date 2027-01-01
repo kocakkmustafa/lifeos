@@ -2488,6 +2488,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saglikStringsSleepInBed => 'W łóżku';
 
   @override
+  String get saglikStringsSleepScore => 'Ocena snu';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Jak długo trwał sen i, jeśli to wiadomo, jaką część czasu w łóżku zajął. Każda noc liczy się osobno.';
+
+  @override
   String get saglikStringsSleepAwake => 'Czuwanie';
 
   @override
@@ -11678,6 +11685,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get searchNoResultsMessage => 'Spróbuj innego wyszukiwania.';
 
   @override
+  String get searchAreasOffNote =>
+      'Wpisy z wyłączonych kategorii pamięci nie są przeszukiwane.';
+
+  @override
+  String get searchAreasOffOpen => 'Otwórz ustawienia pamięci';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Wyświetlane ostatnie elementy: $count (zawęź wyszukiwanie, aby zobaczyć więcej)';
   }
@@ -18468,6 +18482,21 @@ class AppLocalizationsPl extends AppLocalizations {
       'Teraz zalogowane jest inne konto, więc usuwanie nie było kontynuowane.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Twoje konto zostało usunięte z naszego serwera. Usuwanie Twoich wpisów z tego telefonu nie zostało jednak ukończone; być może jednego z nich nie da się odczytać. Najpierw spróbuj ponownie. Jeśli znów się zatrzyma, możesz usunąć wszystko, co aplikacja ma na tym telefonie.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Usuń wszystko z tego telefonu';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Wszystko, co aplikacja przechowuje na tym telefonie, zostanie usunięte, a aplikacja zacznie od konfiguracji. Nic innego na telefonie nie zostanie naruszone.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Dotyczy to także obszaru gościa i wpisów innych kont używanych na tym telefonie, jeśli takie są. Wpisów, które są tylko na tym telefonie, nie da się przywrócić.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Subskrypcja: $name · $amount / $period';
   }
@@ -18784,10 +18813,46 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyHistoryValueOther => 'Zapisano jeszcze jeden szczegół';
 
   @override
+  String get sickDayMark => 'Dziś choruję';
+
+  @override
+  String get sickDayMarked =>
+      'Dzisiejszy dzień jest oznaczony jako dzień choroby.';
+
+  @override
+  String get sickDayUnmark => 'Usuń oznaczenie';
+
+  @override
+  String get sickDayAsk =>
+      'Chcesz coś z tego odłożyć? Bez twojej odpowiedzi nic się nie zmieni.';
+
+  @override
+  String get sickDayHow =>
+      'Zadania i programy przechodzą na jutro. Rutyny są pomijane tylko dzisiaj.';
+
+  @override
+  String get sickDayPutOff => 'Odłóż zaznaczone';
+
+  @override
+  String get sickDayKeep => 'Zostaw wszystko';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Odłożone dzisiaj: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Nie wszystko udało się odłożyć. Reszta nadal jest tutaj.';
+
+  @override
   String get storyTasksOpen => 'Do zrobienia';
 
   @override
   String get storyTasksDone => 'Zrobione dziś';
+
+  @override
+  String get storyTasksLater => 'Później';
 
   @override
   String get assistantSaveSettingTitle => 'Siri może zapisywać';
@@ -20157,6 +20222,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get srcStatementSignPlus => 'Wydatki mają plus albo nie mają znaku';
 
   @override
+  String get srcStatementSignAllIn => 'Brak wydatków, same wpływy';
+
+  @override
   String get srcStatementDayFirst => 'Najpierw dzień';
 
   @override
@@ -21093,6 +21161,18 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get syncKeysSignedOut =>
       'Szyfrowana synchronizacja nie jest włączona dla tego konta na tym telefonie.';
+
+  @override
+  String get syncKeysStartRowSub =>
+      'Wyłączona na tym telefonie. Tutaj ją uruchomisz';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko utworzysz swój kod odzyskiwania. Synchronizowane dane opuszczają ten telefon w postaci zaszyfrowanej.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko ten telefon zostanie zatwierdzony albo Twój kod odzyskiwania otworzy Twoje dane.';
 
   @override
   String get syncKeysSignInAgain =>

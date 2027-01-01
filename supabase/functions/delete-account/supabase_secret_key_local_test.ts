@@ -1,4 +1,4 @@
-// LIFE-192: `supabase-js@2.45.4` (the version pinned by apple-asn-v2, google-rtdn
+// LIFE-192: `supabase-js@2.57.4` (the version pinned by apple-asn-v2, google-rtdn
 // and delete-account) with a new-style `sb_secret_` key against the LOCAL
 // Supabase stack. Skipped unless the local-stack names are granted
 // (functions/README.md, "Local stack probe"):
@@ -7,7 +7,7 @@
 //     --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/supabase_secret_key_local_test.ts
 // What it proves is the LOCAL gateway's behaviour; the hosted platform is not
 // exercised here (never connected to).
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import {
   createProbeUser,
   deleteProbeUser,
@@ -38,7 +38,7 @@ function recordingFetch(key: string, seen: Seen[]): typeof fetch {
 
 Deno.test({
   name:
-    "supabase-js 2.45.4 with sb_secret_: REST read of a service-only table works (delete-account receipt shape)",
+    "supabase-js 2.57.4 with sb_secret_: REST read of a service-only table works (delete-account receipt shape)",
   ignore: stack === null,
   async fn() {
     const seen: Seen[] = [];
@@ -50,7 +50,7 @@ Deno.test({
       .select("idempotency_key").limit(1);
     assert(!error, `secret key read failed: ${error?.code} ${error?.message}`);
     console.log(
-      `REST request headers sent by supabase-js 2.45.4: ${
+      `REST request headers sent by supabase-js 2.57.4: ${
         seen[0].headers.join(",")
       }; Authorization carries the sb_secret_ key: ${seen[0].bearerIsKey}`,
     );
@@ -80,7 +80,7 @@ Deno.test({
 
 Deno.test({
   name:
-    "supabase-js 2.45.4 with sb_secret_: auth admin deleteUser works (delete-account shape)",
+    "supabase-js 2.57.4 with sb_secret_: auth admin deleteUser works (delete-account shape)",
   ignore: stack === null,
   async fn() {
     const user = await createProbeUser(stack!);
@@ -95,7 +95,7 @@ Deno.test({
       assert(!error, `deleteUser failed: ${error?.status} ${error?.message}`);
       removed = true;
       console.log(
-        `auth admin request headers sent by supabase-js 2.45.4: ${
+        `auth admin request headers sent by supabase-js 2.57.4: ${
           seen[0].headers.join(",")
         }; Authorization carries the sb_secret_ key: ${seen[0].bearerIsKey}`,
       );

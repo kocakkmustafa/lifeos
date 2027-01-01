@@ -10,7 +10,7 @@
 //     --config supabase/functions/google-rtdn/deno.json \
 //     supabase/functions/google-rtdn/restore_local_test.ts
 // Needs migration 20261223180000 on the stack.
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import {
   createProbeUser,
   deleteProbeUser,
