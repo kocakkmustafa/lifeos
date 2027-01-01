@@ -83,10 +83,14 @@ class OpenChoiceStrip extends StatelessWidget {
     );
   }
 
-  String _said(Map<String, Object?> values, String locale) => recordValuesText(
-    values,
-    locale: locale,
-    name: texts.field,
-    word: texts.word,
-  );
+  String _said(Map<String, Object?> values, String locale) {
+    final text = recordValuesText(
+      values,
+      locale: locale,
+      name: texts.field,
+      word: texts.word,
+    );
+    // No button is ever empty.
+    return text.isEmpty ? texts.word(null)! : text;
+  }
 }

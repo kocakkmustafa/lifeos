@@ -38,10 +38,12 @@ final class RecordChoice {
   final List<Map<String, Object?>> sides;
 }
 
-/// The open choices of [v]; empty when nothing waits.
+/// The open choices of [v]; empty when nothing waits, and for a form this app
+/// does not know: it could not say what the values are.
 List<RecordChoice> choicesOf(RecordVersion v) => [
-  for (final e in v.open.entries)
-    e.key == kWholeRecord ? _whole(v, e.value) : _part(v.id, e.key, e.value),
+  if (recordSyncFormOf(v.form) != null)
+    for (final e in v.open.entries)
+      e.key == kWholeRecord ? _whole(v, e.value) : _part(v.id, e.key, e.value),
 ];
 
 RecordChoice _part(String id, String part, OpenChoice choice) {

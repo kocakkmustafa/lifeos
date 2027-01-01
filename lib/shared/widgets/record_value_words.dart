@@ -60,10 +60,10 @@ String? recordFieldName(AppLocalizations l, String field) => switch (field) {
   'neckCm' => l.storyBodyNeck,
   'markers' => l.healthMarkerLabel,
   'mood' => l.brainMoodLabel,
-  'anxiety' || 'anxietyScore' => l.brainMetricAnxiety,
+  'anxiety' => l.brainMetricAnxiety,
   'energy' => l.brainMetricEnergy,
   'screenTimeHours' => l.brainMetricScreenTime,
-  'dose' || 'dosage' => l.healthMedsDose,
+  'dose' => l.healthMedsDose,
   'frequency' => l.lifeFrequency,
   'count' => l.routinesKindQuantity,
   'progressPercent' => l.courseFormFieldProgress,
@@ -98,9 +98,18 @@ String recordValuesText(
   final hasMoney = values.entries.any(
     (e) => there(e.value) && kMoneyValueFields.contains(e.key),
   );
-  final number = NumberFormat.decimalPattern(locale);
+  // Enough digits that two values a person wrote never read alike.
+  final number = NumberFormat.decimalPattern(locale)
+    ..maximumFractionDigits = 12;
 
-  String said(String field, Object? value) {
+  // [nested]: inside a list or a map, where brackets keep its ends apart.
+  String said(String field, Object? value, {bool nested = false}) {
+    String group(List<String> items, String between) {
+      if (items.isEmpty) return word(null)!;
+      final all = items.join(between);
+      return nested ? '($all)' : all;
+    }
+
     final own = word(value);
     if (own != null) return own;
     if (field == 'localDay' || field == 'timestamp') {
@@ -109,29 +118,32 @@ String recordValuesText(
           : DateTime.tryParse('$value');
       if (at != null) {
         final day = DateFormat.yMMMd(locale);
-        return (field == 'timestamp' ? day.add_Hm() : day).format(at);
+        return (field == 'timestamp' ? day.add_Hms() : day).format(at);
       }
     }
     if (field.endsWith('Json') && value is String) {
       try {
-        if (jsonDecode(value) case final Object list) return said('', list);
+        return said('', jsonDecode(value), nested: nested);
       } on FormatException {
         return value;
       }
     }
     return switch (value) {
-      final int minor when field == 'amountMinor' && currency is String =>
-        number.format(fromMinor(minor, currency)),
+      // Without a currency the usual two digits: never the bare minor units.
+      final int minor when field == 'amountMinor' => number.format(
+        fromMinor(minor, currency is String ? currency : ''),
+      ),
       final num n => number.format(n),
-      final List list => [
+      final List list => group([
         for (final item in list)
-          if (item != null) said('', item),
-      ].join('; '),
-      final Map map => [
-        for (final e in map.entries)
-          if (e.value case final Object v)
-            [?name('${e.key}'), said('${e.key}', v)].join(': '),
-      ].join(', '),
+          if (item != null) said('', item, nested: true),
+      ], '; '),
+      // A key without a name stays as it is: it tells two maps apart.
+      final Map map => group([
+        for (final key in [...map.keys]..sort((x, y) => '$x'.compareTo('$y')))
+          if (map[key] case final Object v)
+            '${name('$key') ?? key}: ${said('$key', v, nested: true)}',
+      ], ', '),
       _ => '$value',
     };
   }

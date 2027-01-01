@@ -60,6 +60,8 @@ Widget _app(String code, Widget child) => MaterialApp(
 );
 
 const _waitingForAName = <String>{
+  'dosage',
+  'anxietyScore',
   'direction',
   'txType',
   'avgPrice',
@@ -231,7 +233,7 @@ void main() {
           {'reps': 8, 'weight': 60},
         ],
       }),
-      '8, ${l.weight}: 60',
+      '(reps: 8, ${l.weight}: 60)',
     );
   });
 

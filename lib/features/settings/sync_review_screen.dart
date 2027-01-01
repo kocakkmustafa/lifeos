@@ -332,6 +332,14 @@ String _recordText(
   String written(String key) {
     final text = payload[key];
     if (text is String && text.isNotEmpty) return text;
+    if (there(text)) {
+      return recordValuesText(
+        {key: text},
+        locale: locale,
+        name: (field) => recordFieldName(l10n, field),
+        word: (value) => recordValueWord(l10n, value),
+      );
+    }
     final name = recordFieldName(l10n, key);
     final none = l10n.importColumnNone;
     return name == null ? none : '$name: $none';
