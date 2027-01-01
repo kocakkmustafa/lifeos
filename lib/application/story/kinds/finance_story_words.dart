@@ -9,6 +9,7 @@
 /// decimals than the currency has leave the amount ASKED; nothing is guessed.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
@@ -400,6 +401,25 @@ bool nameTakenBy<R>(
 }) =>
     rows.any((r) => idOf(r) != id && keyOf(r) == key) &&
     !rows.any((r) => idOf(r) == id && keyOf(r) == key);
+
+/// [renameMeets] over [rows]: whether the record [id] may not be called
+/// [name] beside the others, as [key] reads names.
+bool renameTakenBy<R>(
+  Iterable<R> rows,
+  String id, {
+  required String Function(R row) idOf,
+  required String Function(R row) nameOf,
+  required String name,
+  required String Function(String) key,
+}) => renameMeets(
+  name,
+  rows.where((r) => idOf(r) == id).map(nameOf).firstOrNull ?? '',
+  [
+    for (final r in rows)
+      if (idOf(r) != id) nameOf(r),
+  ],
+  key,
+);
 
 /// A correction ([row]) or a deletion of the record [c] names, as ONE gated
 /// write. [taken]: another standing record of the owner has the new name
