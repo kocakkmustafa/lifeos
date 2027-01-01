@@ -96,12 +96,20 @@ Future<List<SearchHit>> searchRecords(
     final terms = questionTerms(words.text, speaks);
     if (terms.isNotEmpty) {
       final money = moneyAsked(words.text, speaks);
-      var near = await ask(words, terms: terms, money: money);
-      if (near.isEmpty && money != MoneyAsked.other) {
+      // Without a word that only sounds like the one for steps.
+      final held = termsInTheirSense(words.text, terms, language);
+      var near = held.isEmpty
+          ? <SearchHit>[]
+          : await ask(words, terms: held, money: money);
+      if (near.isEmpty && held.isNotEmpty && money != MoneyAsked.other) {
         // A word left out may be a part of a name ("spor salonu"): what else
         // than a measurement holds most of all the words.
-        final every = questionTerms(words.text, speaks, every: true);
-        if (every.length > terms.length) {
+        final every = termsInTheirSense(
+          words.text,
+          questionTerms(words.text, speaks, every: true),
+          language,
+        );
+        if (every.length > held.length) {
           near = await ask(
             words,
             terms: every,
@@ -115,7 +123,7 @@ Future<List<SearchHit>> searchRecords(
       // A verb of consuming names no thing: only where nothing answered, the
       // other words alone. It may be a part of a name ("energy drink").
       if (near.isEmpty) {
-        if (termsBesideIntake(terms, speaks, money: money)
+        if (termsBesideIntake(held, speaks, money: money)
             case final List<String> things) {
           near = await ask(words, terms: things, money: money);
         }

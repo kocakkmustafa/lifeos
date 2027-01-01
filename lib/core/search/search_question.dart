@@ -251,6 +251,51 @@ List<String> questionTerms(
   return out.take(kQuestionMaxTerms).toList();
 }
 
+/// [terms] without the word for steps where [text] says another thing with
+/// it: French "pas" that negates, Turkish "adım" that is "my name". To be
+/// used for the records that hold the words, not for what was done.
+List<String> termsInTheirSense(
+  String text,
+  List<String> terms,
+  String? language,
+) {
+  final plain = searchTokens(plainLetters(text)).join(' ');
+  bool says(String pattern) => RegExp(
+    '(?<![\\p{L}\\p{N}])(?:$pattern)(?![\\p{L}\\p{N}])',
+    unicode: true,
+  ).hasMatch(plain);
+  final String word;
+  final bool other;
+  switch (language?.split(RegExp('[-_]')).first.toLowerCase()) {
+    case 'fr':
+      word = 'pas';
+      // "mes pas", "combien de pas", "8000 pas" are the steps. Else "pas"
+      // negates after "ne" and after a verb of being or having, and beside
+      // other words asked for ("je mange pas").
+      other =
+          !says(
+            '(?:de|d|des|les|le|mes|tes|ses|nos|vos|leurs|ces|combien|nombre|'
+            '\\d+) pas',
+          ) &&
+          (terms.length > 1 ||
+              says('(?:ne|n) (?:.* )?pas') ||
+              says('(?:ai|as|a|avons|avez|ont|suis|es|est|sommes|sont) pas'));
+    case 'tr':
+      word = plainLetters('adım');
+      other = says(
+        plainLetters('benim adım(?! say)|adım (?:neydi|nedir|ne(?! kadar))'),
+      );
+    default:
+      return terms;
+  }
+  return other
+      ? [
+          for (final term in terms)
+            if (term != word) term,
+        ]
+      : terms;
+}
+
 /// What [text] asks the price of where it says so with a phrase of
 /// [MoneyWords.priceAsked], or empty. Empty too where it names a time, an
 /// amount or a distance ([MoneyWords.counted]), water, sleep or weight, or
