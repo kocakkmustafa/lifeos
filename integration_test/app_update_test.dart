@@ -337,9 +337,8 @@ class _Check {
     expect(ScopeService.currentScope(), scopeOf(who));
     final ref = refOf(who);
     final handover = legacyHandover(db);
-    // The app does it by itself, behind its first screen, in thousands of
-    // small steps. No frame is asked for meanwhile: on an emulator without a
-    // graphics card each one holds the next step up.
+    // The app does it by itself, behind its first screen. The step before
+    // this one closed the app in the middle of it: it is taken up again.
     final waited = Stopwatch()..start();
     while (waited.elapsed < const Duration(minutes: 7) &&
         !await _handedOver(handover, ref)) {
