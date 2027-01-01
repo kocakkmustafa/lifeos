@@ -19591,6 +19591,18 @@ abstract class AppLocalizations {
   /// **'Try another search.'**
   String get searchNoResultsMessage;
 
+  /// Search screen, records tab: under "nothing found" while a memory category is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Records in memory categories that are off are not searched.'**
+  String get searchAreasOffNote;
+
+  /// Search screen, records tab: button that opens the memory category switches.
+  ///
+  /// In en, this message translates to:
+  /// **'Open memory settings'**
+  String get searchAreasOffOpen;
+
   /// No description provided for @searchShowingLatest.
   ///
   /// In en, this message translates to:

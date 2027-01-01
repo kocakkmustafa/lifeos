@@ -4743,6 +4743,8 @@
   "searchCategoriesHint": "제목으로 카테고리를 검색하세요.",
   "searchNoResultsTitle": "결과 없음",
   "searchNoResultsMessage": "다른 검색어로 시도하세요.",
+  "searchAreasOffNote": "꺼져 있는 기억 카테고리의 기록은 검색되지 않아요.",
+  "searchAreasOffOpen": "기억 설정 열기",
   "searchShowingLatest": "최근 {count}개 표시 중(더 보려면 검색을 좁히세요)",
   "@searchShowingLatest": {
     "placeholders": {

@@ -4743,6 +4743,8 @@
   "searchCategoriesHint": "Kategorien nach Titel suchen.",
   "searchNoResultsTitle": "Keine Ergebnisse",
   "searchNoResultsMessage": "Versuche eine andere Suche.",
+  "searchAreasOffNote": "Einträge in ausgeschalteten Gedächtniskategorien werden nicht durchsucht.",
+  "searchAreasOffOpen": "Gedächtniseinstellungen öffnen",
   "searchShowingLatest": "Die letzten {count} werden angezeigt (Suche eingrenzen, um mehr zu sehen)",
   "@searchShowingLatest": {
     "placeholders": {

@@ -11595,6 +11595,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchNoResultsMessage => 'Essayez une autre recherche.';
 
   @override
+  String get searchAreasOffNote =>
+      'Les enregistrements des catégories de mémoire désactivées ne sont pas inclus dans la recherche.';
+
+  @override
+  String get searchAreasOffOpen => 'Ouvrir les réglages de la mémoire';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Les $count plus récents sont affichés (affinez pour en voir davantage)';
   }

@@ -11548,6 +11548,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchNoResultsMessage => 'Versuche eine andere Suche.';
 
   @override
+  String get searchAreasOffNote =>
+      'Einträge in ausgeschalteten Gedächtniskategorien werden nicht durchsucht.';
+
+  @override
+  String get searchAreasOffOpen => 'Gedächtniseinstellungen öffnen';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Die letzten $count werden angezeigt (Suche eingrenzen, um mehr zu sehen)';
   }

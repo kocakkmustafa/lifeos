@@ -11448,6 +11448,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchNoResultsMessage => 'Try another search.';
 
   @override
+  String get searchAreasOffNote =>
+      'Records in memory categories that are off are not searched.';
+
+  @override
+  String get searchAreasOffOpen => 'Open memory settings';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Showing latest $count (refine to see more)';
   }

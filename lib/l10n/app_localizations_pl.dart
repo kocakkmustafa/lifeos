@@ -11685,6 +11685,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get searchNoResultsMessage => 'Spróbuj innego wyszukiwania.';
 
   @override
+  String get searchAreasOffNote =>
+      'Wpisy z wyłączonych kategorii pamięci nie są przeszukiwane.';
+
+  @override
+  String get searchAreasOffOpen => 'Otwórz ustawienia pamięci';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Wyświetlane ostatnie elementy: $count (zawęź wyszukiwanie, aby zobaczyć więcej)';
   }

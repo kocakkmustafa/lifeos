@@ -4740,6 +4740,8 @@
   "searchCategoriesHint": "नाम से श्रेणियाँ खोजें।",
   "searchNoResultsTitle": "कोई नतीजा नहीं",
   "searchNoResultsMessage": "कुछ और खोजें।",
+  "searchAreasOffNote": "मेमोरी की बंद श्रेणियों के रिकॉर्ड खोजे नहीं जाते।",
+  "searchAreasOffOpen": "मेमोरी सेटिंग खोलें",
   "searchShowingLatest": "नवीनतम {count} दिखा रहे हैं (और देखने के लिए खोज सटीक करें)",
   "@searchShowingLatest": {
     "placeholders": {

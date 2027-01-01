@@ -11542,6 +11542,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchNoResultsMessage => 'Tente outra busca.';
 
   @override
+  String get searchAreasOffNote =>
+      'Os registros das categorias de memória desativadas não entram na busca.';
+
+  @override
+  String get searchAreasOffOpen => 'Abrir configurações da memória';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Mostrando os $count mais recentes (refine para ver mais)';
   }
@@ -32843,6 +32850,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get searchNoResultsMessage => 'Tente outra busca.';
+
+  @override
+  String get searchAreasOffNote =>
+      'Os registros das categorias de memória desativadas não entram na busca.';
+
+  @override
+  String get searchAreasOffOpen => 'Abrir configurações da memória';
 
   @override
   String searchShowingLatest(int count) {

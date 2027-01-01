@@ -4743,6 +4743,8 @@
   "searchCategoriesHint": "Cari kategori berdasarkan judul.",
   "searchNoResultsTitle": "Tidak ada hasil",
   "searchNoResultsMessage": "Coba pencarian lain.",
+  "searchAreasOffNote": "Catatan dalam kategori memori yang nonaktif tidak ikut dicari.",
+  "searchAreasOffOpen": "Buka setelan memori",
   "searchShowingLatest": "Menampilkan {count} terbaru (persempit pencarian untuk melihat lebih banyak)",
   "@searchShowingLatest": {
     "placeholders": {
