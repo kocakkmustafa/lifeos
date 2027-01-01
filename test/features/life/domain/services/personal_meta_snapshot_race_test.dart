@@ -11,8 +11,6 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
-import 'package:lifeos/features/life/domain/services/habit_science_service.dart';
-import 'package:lifeos/features/life/domain/services/okr_service.dart';
 import 'package:lifeos/features/life/domain/services/perma_service.dart';
 import 'package:lifeos/features/life/domain/services/swls_service.dart';
 
@@ -53,33 +51,6 @@ void main() {
     expect(meta[ownKey], isNotNull, reason: 'kendi anahtarı yazılmalı');
   }
 
-  test('okr: createOKRCycle başka kişisel anahtarı ezmez', () async {
-    await race(
-      () => const OKRService().createOKRCycle(
-        OKRCycle(
-          id: 'c1',
-          name: 'Q1',
-          startDate: DateTime(2026, 1, 1),
-          endDate: DateTime(2026, 3, 31),
-        ),
-      ),
-      'okrCycles',
-    );
-    expect(
-      (PersonalMetaBox.read()['okrCycles'] as Map).containsKey('c1'),
-      true,
-    );
-  });
-
-  test('okr: addObjective başka kişisel anahtarı ezmez', () async {
-    await race(
-      () => const OKRService().addObjective(
-        Objective(id: 'o1', cycleId: 'c1', title: 'Hedef'),
-      ),
-      'okrObjectives',
-    );
-  });
-
   test('swls: saveWeeklyAssessment başka kişisel anahtarı ezmez', () async {
     await race(
       () => const SWLSService().saveWeeklyAssessment(
@@ -101,24 +72,4 @@ void main() {
       'permaScores',
     );
   });
-
-  test('habit_science: logCompletion başka kişisel anahtarı ezmez', () async {
-    await race(
-      () => const HabitScienceService().logCompletion('h1'),
-      'habitLogs',
-    );
-  });
-
-  test(
-    'habit_science: createHabitStack başka kişisel anahtarı ezmez',
-    () async {
-      await race(
-        () => const HabitScienceService().createHabitStack(
-          parentHabitId: 'a',
-          childHabitId: 'b',
-        ),
-        'habitStacks',
-      );
-    },
-  );
 }

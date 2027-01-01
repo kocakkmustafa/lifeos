@@ -34,11 +34,13 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart'
     show kOldSearchedTables, oldDriftSourceRef, oldTableChanges;
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
 
 /// Ref prefix of a document read from an old table: `table:<table>:<id>`.
@@ -182,6 +184,18 @@ class OldTablesSearchSource implements SearchRecordSource {
     return ('owner_ref = ?', [Variable.withString(owner)]);
   }
 
+  /// L2-229: whether no screen reads [table] for [owner] any more. What still
+  /// stands there without a record (a service an import kept) could be found
+  /// but neither opened nor deleted. Not to be known: nothing is shown.
+  Future<bool> _asRecords(String table, String owner) async {
+    final family = SingleStoreFamily.ofTable(table);
+    try {
+      return family != null && await SingleStoreMarks.isOn(_db, owner, family);
+    } on SingleStoreRefused {
+      return true;
+    }
+  }
+
   @override
   Future<List<RecordRow>> recordsOf(String owner) async {
     if (owner.isEmpty) return const [];
@@ -196,7 +210,7 @@ class OldTablesSearchSource implements SearchRecordSource {
     final out = <RecordRow>[];
     for (final t in oldSearchTables) {
       final owned = _owned(t.name, owner);
-      if (owned == null) continue;
+      if (owned == null || await _asRecords(t.name, owner)) continue;
       final (cond, vars) = owned;
       final columns = t.entry == null
           ? const ['id', 'name', 'platform', 'start_date', 'created_at']
