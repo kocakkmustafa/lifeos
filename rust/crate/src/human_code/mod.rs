@@ -4,7 +4,7 @@
 //! `lib/core/crypto/human_code.dart` ile aynı vektörleri
 //! (`test/fixtures/human_code/vectors.json`) geçer.
 
-mod sha256;
+pub(crate) mod sha256;
 
 #[cfg(test)]
 mod tests;

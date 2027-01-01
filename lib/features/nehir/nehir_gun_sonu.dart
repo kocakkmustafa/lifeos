@@ -13,6 +13,7 @@ import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -150,6 +151,7 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
     final c = NehirC.of(context);
     final p = LifePalette.of(context);
     final ai = watchAiAvailable(ref);
+    final l10n = AppLocalizations.of(context)!;
     final eskiGun = _eskiGun(ref.watch(appDayProvider));
     final girisler = widget.bugunMu
         ? const <JournalEntry>[]
@@ -198,7 +200,16 @@ class _NehirGunSonuState extends ConsumerState<NehirGunSonu> {
               child: Text(c.journalSave),
             ),
           ),
-        ] else ...[
+        ] else if (!ref.watch(nehirHassasProvider))
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: LifeTokens.space2),
+            child: Text(
+              l10n.nehirSensitiveJournalHidden,
+              key: const ValueKey('nehir-gunluk-gizli'),
+              style: LifeType.caption(context).copyWith(color: p.inkSecondary),
+            ),
+          )
+        else ...[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: LifeTokens.space2),
             child: Text(

@@ -1,5 +1,10 @@
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
+import 'package:lifeos/data/repositories/write/life_plan_story_writes.dart'
+    show kLifePlanKind;
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/repositories/write/life_write_repository.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/today/entities/domain_event_bus.dart';
 import 'package:drift/drift.dart';
@@ -74,6 +79,31 @@ class LifeWriteRepositoryImpl implements LifeWriteRepository {
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
-    await db.into(db.longTermGoals).insert(prepared, mode: InsertMode.replace);
+    final owner = OwnerAtWrite.now();
+    final goals = SingleStoreRows(db, db.longTermGoals);
+    final id = prepared.id.value;
+    final written = await db.transaction(() async {
+      if (await goals.holds(owner.ownerRef)) return false;
+      await db
+          .into(db.longTermGoals)
+          .insert(prepared, mode: InsertMode.replace);
+      return true;
+    });
+    if (written) return;
+    // L2-229: for an owner handed over to the record store only there, and
+    // behind the write gate like every record.
+    await ownedGateWrite<void>(
+      db,
+      kind: kLifePlanKind,
+      op: await goals.byId(owner.ownerRef, id) == null
+          ? WriteOp.create
+          : WriteOp.update,
+      recordId: id,
+      owner: owner,
+      body: () => goals.replace(
+        owner.ownerRef,
+        prepared.copyWith(ownerRef: Value(owner.ownerRef)),
+      ),
+    );
   }
 }

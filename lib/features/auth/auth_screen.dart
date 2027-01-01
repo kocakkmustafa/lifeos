@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -15,7 +16,9 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/sync_enabled_provider.dart';
+import 'package:lifeos/core/storage/age_lock.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/features/auth/auth_widgets.dart';
 import 'package:lifeos/features/auth/check_email_screen.dart';
@@ -177,7 +180,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               userId == authService.currentUser?.id &&
               accountRevision == BackupLifecycle.revision &&
               widget.popOnSuccess) {
-            Navigator.of(context).pop(true);
+            final navigator = Navigator.of(context);
+            // Opened as the only page there is nothing to go back to.
+            if (navigator.canPop()) {
+              navigator.pop(true);
+            } else {
+              context.go('/');
+            }
           }
         }
       }
@@ -446,18 +455,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ),
                             ),
                             const SizedBox(height: 28),
-                            LifeEnter(
-                              index: 1,
-                              child: _SegmentControl(
-                                mode: _mode,
-                                enabled: !_loading,
-                                onChanged: (m) => setState(() {
-                                  _mode = m;
-                                  _error = null;
-                                }),
+                            // On the age lock an account is only deleted,
+                            // never made.
+                            if (!AgeLock.holds(HiveService.readAppMeta())) ...[
+                              LifeEnter(
+                                index: 1,
+                                child: _SegmentControl(
+                                  mode: _mode,
+                                  enabled: !_loading,
+                                  onChanged: (m) => setState(() {
+                                    _mode = m;
+                                    _error = null;
+                                  }),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 24),
+                              const SizedBox(height: 24),
+                            ],
                             LifeEnter(
                               index: 2,
                               child: _Field(
@@ -559,9 +572,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ),
                             ],
                             const SizedBox(height: 20),
-                            SizedBox(
-                              width: double.infinity,
-                              height: kLifeTouchTarget + 4,
+                            ConstrainedBox(
+                              // Grows with large text instead of cutting the label.
+                              constraints: const BoxConstraints(
+                                minWidth: double.infinity,
+                                minHeight: kLifeTouchTarget + 4,
+                              ),
                               child: LifePress(
                                 child: FilledButton(
                                   key: const Key('auth_submit'),

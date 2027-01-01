@@ -14,6 +14,7 @@ import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 
 const _a = 'acct:acct-a';
 const _b = 'acct:acct-b';
@@ -200,8 +201,12 @@ void main() {
         sources: sources(),
       );
       expect(o!.step, LegacyHandoverStep.switched, reason: o.reason);
-      expect(await legacyHandover(db, enabled: true).isOn(_a), isTrue);
-      expect(await legacyHandover(db, enabled: true).isOn(_b), isFalse);
+      // L2-229: family by family; the mark screens and writers go by.
+      for (final f in SingleStoreFamily.values) {
+        final h = legacyHandover(db, enabled: true);
+        expect(await h.isOn(_a, family: f), isTrue, reason: f.name);
+        expect(await h.isOn(_b, family: f), isFalse, reason: f.name);
+      }
       // Already handed over: not again. No old row was deleted or moved.
       expect(
         await startLegacyHandoverRuntime(
@@ -392,18 +397,25 @@ void main() {
     expect(await handover().log(_a), isEmpty);
   });
 
-  test('an id another owner already uses is never taken over', () async {
+  test('an id another owner already uses is never taken over: both owners '
+      'keep a record of their own', () async {
     await db.customStatement(
       'INSERT INTO records (id, owner_ref, source_ref, kind, kind_version, '
       'occurred_at, recorded_at, local_day, utc_offset_minutes, source, '
       "revision, deleted, payload) VALUES ('$_u1', '$_b', 'new/x', 'event', "
       "1, 0, 0, '1970-01-01', 0, 'userStated', 1, 0, '{\"title\":\"x\"}')",
     );
+    final before = await records(_b);
+    // Schema 30: the key is owner and id, so the other's id is in nobody's
+    // way (before, it blocked the handover for good).
     final o = await handover().switchOwner(_a, sources());
-    expect(o.step, LegacyHandoverStep.refused);
-    expect(o.reason, contains('no record'));
-    final theirs = await records(_b);
-    expect(theirs.single['source_ref'], 'new/x');
+    expect(o.step, LegacyHandoverStep.switched, reason: o.reason);
+    expect(before.single['source_ref'], 'new/x');
+    expect(await records(_b), before);
+    expect(
+      (await records(_a)).where((r) => r['id'] == _u1).single['source_ref'],
+      'drift/finance_transactions/["$_u1"]',
+    );
   });
 
   test(

@@ -378,6 +378,55 @@ void main() {
       });
     }
 
+    testWidgets('a total that the payment line contradicts arrives '
+        'unselected: one look at the amount, then it can be saved', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        kReceiptScanRationaleSeenKey: true,
+      });
+      final e = await _pump(
+        tester,
+        lines: const [
+          'MİGROS',
+          'TARİH: 28.10.2026',
+          'TOPLAM 7188,41',
+          'KREDİ KARTI 188,41',
+        ],
+      );
+      await _openReceipt(tester);
+      expect(find.textContaining('kontrol et'), findsOneWidget);
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, isEmpty, reason: 'the amount was not looked at');
+      final look = find.textContaining('Onayla, Tutar: ₺');
+      expect(look, findsOneWidget);
+      await tester.tap(look);
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, isEmpty, reason: 'looking saves nothing');
+      expect(find.textContaining('kontrol et'), findsNothing);
+      expect(look, findsNothing);
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, ['expense:7188']);
+    });
+
+    testWidgets('a certain total asks nothing more', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        kReceiptScanRationaleSeenKey: true,
+      });
+      final e = await _pump(
+        tester,
+        lines: const ['MİGROS', 'TOPLAM 188,41', 'KREDİ KARTI 188,41'],
+      );
+      await _openReceipt(tester);
+      expect(find.textContaining('kontrol et'), findsNothing);
+      expect(find.textContaining('Onayla, Tutar'), findsNothing);
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, ['expense:188']);
+    });
+
     testWidgets('Düzelt: fiş kartı yazım yapmadan kapanır', (tester) async {
       SharedPreferences.setMockInitialValues({
         kReceiptScanRationaleSeenKey: true,

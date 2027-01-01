@@ -83,16 +83,24 @@ class CaptureSentences {
     changed();
   }
 
-  /// Takes the words of [entryId] out of the store.
-  Future<void> take(String owner, String entryId) async =>
-      _remove(await of(owner, entryId));
+  /// Takes the words of [entryId] out of the store; answers the rows.
+  Future<List<CaptureCandidateRow>> take(String owner, String entryId) async {
+    final rows = await of(owner, entryId);
+    await _remove(rows);
+    return rows;
+  }
 
   /// Takes the capture of [key], one telling, whose record is a day's mood:
   /// the mood carries the key itself and moves, it is never copied.
-  Future<void> takeKey(String owner, String key) async => _remove([
-    for (final c in await _rows(owner))
-      if (_keyOf(c) == key) c,
-  ]);
+  /// Answers the rows it took.
+  Future<List<CaptureCandidateRow>> takeKey(String owner, String key) async {
+    final rows = [
+      for (final c in await _rows(owner))
+        if (_keyOf(c) == key) c,
+    ];
+    await _remove(rows);
+    return rows;
+  }
 
   /// [take] after a delete that stands already; answers the words for its
   /// undo. A failure here does not make the delete undone: [sweep] takes the

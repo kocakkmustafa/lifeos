@@ -1,0 +1,353 @@
+{
+  "about": "Encrypted rows of records (L2-230), format 2 and 3, invented content. Key bytes: (3 * i + 1) % 256 for i in 0..31, a counter, not a secret. Read by Dart and Rust.",
+  "examples": [
+    {
+      "name": "money entry",
+      "row": {
+        "id": "r-1",
+        "user_id": "user-fixture-a",
+        "record_type": "record",
+        "schema_version": 2,
+        "key_version": 1,
+        "nonce_b64": "1gRouHKI8q1JAGAB",
+        "ciphertext_b64": "Ah6MZElS4tO/GHapBoBYNCaehvnnTBApEmH9DdGbR9K4Qp91TnRdHumKK3U1xA9e5LrsxeENAQESiFiMYTZfAgMedEiQHegIxIhN+6CVi1BHP02fjVmEEXcaN7sVE4dqeCDLDKLyEtcU+tJZiOHzYmca/2QmzABjzchYUPaqQvHe7Dd6Pd7Ayvi97SQSIv9L99/PiI4DNeq/CdpJZ8SFbyl0OAsW9mVOTHSasqiydULp8wyVivYfcQbqd54QYW5VE3BYJwCoJElAF85w597ygFWvTSfTRqZJWOVXWYUmJqyFZ9FG+BPlBLrnezVzlJka4sgTw2saH4vH1Y0SpuhYnOhgZwW9TJg440CxKRk5Wn0xzGNpfkyYAH+8bIjyKppPVJ2iG6CFi9RD4VSOWhwR59IDyvw6+8r10tdO758Brn29u9fgMZOOqtA7FS+N7l/ZrVimwK39poSNIR2+iw==",
+        "content_hash": "37c035eb83f588b657a7e3ba7ba84a3114a3b13035989cf8ac95a4537668e773",
+        "device_id": "phone-0",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|record|r-1|2|1|2026-09-13T08:30:00.000Z",
+      "sealed": {
+        "id": "r-1",
+        "form": "finance_entry",
+        "kind": "movement",
+        "kindVersion": 3,
+        "sourceRef": "new/r-1",
+        "occurredAt": 1789288200000,
+        "recordedAt": 1789288200000,
+        "localDay": "2026-09-13",
+        "utcOffsetMinutes": 180,
+        "source": "userStated",
+        "updatedAt": 1789288200000,
+        "deviceId": "phone-0",
+        "payload": {
+          "amount": 45.5,
+          "currency": "TRY",
+          "note": "Grün, ılık \"x\""
+        }
+      },
+      "refusal": null
+    },
+    {
+      "name": "money entry with fields nobody knows yet",
+      "row": {
+        "id": "r-1",
+        "user_id": "user-fixture-a",
+        "record_type": "record",
+        "schema_version": 2,
+        "key_version": 1,
+        "nonce_b64": "6Da7wO8X1B+AcVzD",
+        "ciphertext_b64": "EzxnxujunFPBoaYtR60aw58UxEumEz66AKTK/u3HFNSRW5bRItWLQafwpTcTwvnun2fncfEfnddD+Jk/2FvNp535E/8pDgfHFkY+O90IAqDaMMa737xmL+Ei5rotUEZLuJ5Kis8lpWDFJ3o8yVaPnXwJa6cppwZJvY9+RmdaH9VCzb6DHhAx1zjqs+kaHVys52bzzf/2dOZaBoYvLCBTg6+g6B3EW7W5aMu5oHR+TVjMFux/Hisn/2KBa9ZW0C0zeLqLCNxihM8/UDjA28rKOpxipdoXAHtJuabhXcJxNoth2XVZBas90aaYRpxJNH+mzIGgNLLL5MEPZEo9iOuAj+0Y5zxvXJXW7Myqp871q6vmBEDErLiEYLTSNe7cpkwBkmXTZoPlFtnUnfzv0aR8e+k2FFXgAwdqUM7vXIuwla57DM+t8lTgxem5d1uBo72/Gp8ZX56Bi6L1CJ0MwJmQRj21QzP8961gxQ8dy3mJrvKxkypA9gqb/xREAzDwTOMbOGPqbfJZ+M6QgQPER69zh/ce/beDpUTjIXE=",
+        "content_hash": "71755a03c5e8c0c0a91c1199ea721d4d7682a2f431461607a0b4d51a7af5ea87",
+        "device_id": "phone-0",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|record|r-1|2|1|2026-09-13T08:30:00.000Z",
+      "sealed": {
+        "laterOutside": [
+          1,
+          2.5,
+          null
+        ],
+        "id": "r-1",
+        "form": "finance_entry",
+        "kind": "movement",
+        "kindVersion": 3,
+        "sourceRef": "new/r-1",
+        "occurredAt": 1789288200000,
+        "recordedAt": 1789288200000,
+        "localDay": "2026-09-13",
+        "utcOffsetMinutes": 180,
+        "source": "userStated",
+        "updatedAt": 1789288200000,
+        "deviceId": "phone-0",
+        "payload": {
+          "amount": 5.0,
+          "currency": "TRY",
+          "note": "Grün, ılık \"x\"",
+          "laterInside": {
+            "n": 1,
+            "none": null
+          }
+        }
+      },
+      "refusal": null
+    },
+    {
+      "name": "money entry with two amounts that wait",
+      "row": {
+        "id": "r-1",
+        "user_id": "user-fixture-a",
+        "record_type": "record",
+        "schema_version": 2,
+        "key_version": 1,
+        "nonce_b64": "k/1hhLUO8k1bq6Qy",
+        "ciphertext_b64": "vHOGzerAuR+K7bbmbyZEvnRInfAFbZa5xqw1/LuwfkOhAm4N2lZbMbW5UFAQ8/0pvPs4lmnv3O3B5TILmHxX8P9Dpa+UdOsAelfGRuAt8t2MK5UgUmL2lp1JFvJL/UJJffOux5la2pxgjNi6C5GUOonEjIEEf13uTYghLYu11rzcaoEwow0MqbrAaRBXR5p8AQwNLYUyuQ09mXrpL5+H7OkimcrJPBJh3Xr4cNsd+N2QAq69LR6MyyPyam77Q2mRR7Bb1ih5QG9BMpGbEJBJ63NkbQYf8bDmYzWeaElL736IGn0Kr93y8uLSZQzY7E/ZSfrPUP2cugX4n6VRbXc9VFUe2y4IJnlpgwOBsu5va0lvSOzOocwqE4tsH8HhHIIDImWBDbNUMBWA5Pv1kkXcP+VfyzMbRN5e6O6uhvg76X1kgrTyeozS0fWr6Wmg+TDUISn4DnPqvb9zIouspMKH5VovYe88PnTL2LzFyyzWkxqrW4BGJuyhXCnKaiz1P0Rcn/JDIomjj5JhvPkvrZJMhThc5nPxS0Q9tXTFYiFuPlJnvbMsitSDzK7+paMLTvzZpnbYV/tYEjKLUiifTacyYM1TnG3wSt1P2ydyoxR2n2P7WlT+qmdi54cnpuqLnHGn8z2cDbfl+j7xLQ/VQQgfunHj71cxxYS/UOoI7u7yBnuVrdThWymD8YAlWR/a48lbCops7tOVgzM8DIrRblWUEFwGHhaz0pNuVG2wD+JgGBWHC7EZjnBnSHEFhdgcbttBRyRds8lx2pquxD2/Ge41nH+aE/86+YDFBqshjX/fAaiXi69RTPST2/i5DMBC+zE9w1yAf+bRByi+P7+V3tIRlngjp1FMhl+xzkjhwvyowPnhyAxNyG3Qc8F7Pr3ICg7flNPUPTwZrxRmtiBjIfxBXSnNDWDmMm1Ls/DqEYdL2rHXu81tmlh1OBuOO+xuDYssHZXf0pD6NLz2j1RCRlwI6i5j5NXknQxgLSjDUmqEV6OVqVM6FePyUAUkPbKKr0DQJp0Q77hwHvPH3cqDUVOyRc2Vq+oOI/TH3E6Rhs3/seVchdUUfrq3jBOe7GCDXsX/HEGGQMh0VbByvsKSaQzaYlBuSsTYUNIQfi5JUmw8ciigMuiY0CQOB2KKf9hSsfowQHJreRqBgVNQ8x72Er5sIn85QVcbK0KOLUKJda7TmUzHOBhYs4+OiaIMUMUxWqCqBE6z1b8d2oA6JnIFBwhO2UAFWgezu+YpPwMOsH36EZ7FJuPT6RCvoXobkK0xNPklfBNz3BRyOMcwewSiIv62cg5PNeKG5w8zAmIPCVE1Sbw5A4WDVD4httuxIm9NLXScvYRYC/wBRBVlV5NSoJZm8G6C+V5mpE+4veSTw6bga0LnPGi3lRpMflJwuM1lNU57ISxtblPun2GqT+gc7rF1vlD/RE6IKb3CAJs5szGkGDgnYMjOKvjRIWDS5XMKS+wECtNSE4U=",
+        "content_hash": "1c1ccf3fa8ef37a6e234a3dd21a1171fcb9db656a55f8726961086b3ab253178",
+        "device_id": "phone-0",
+        "updated_at": "2026-09-13T08:30:09.000Z"
+      },
+      "aad": "user-fixture-a|record|r-1|2|1|2026-09-13T08:30:09.000Z",
+      "sealed": {
+        "id": "r-1",
+        "form": "finance_entry",
+        "kind": "movement",
+        "kindVersion": 3,
+        "sourceRef": "new/r-1",
+        "occurredAt": 1789288200000,
+        "recordedAt": 1789288200000,
+        "localDay": "2026-09-13",
+        "utcOffsetMinutes": 180,
+        "source": "userStated",
+        "updatedAt": 1789288209000,
+        "deviceId": "phone-0",
+        "payload": {
+          "amount": 100.0,
+          "currency": "TRY",
+          "note": "Grün, ılık \"x\""
+        },
+        "open": {
+          "*": {
+            "base": {
+              "amount": 100.0,
+              "currency": "TRY",
+              "localDay": "2026-09-13"
+            },
+            "sides": [
+              {
+                "kindVersion": 3,
+                "occurredAt": 1789288200000,
+                "localDay": "2026-09-13",
+                "utcOffsetMinutes": 180,
+                "source": "userStated",
+                "updatedAt": 1789288200001,
+                "deviceId": "phone-0",
+                "payload": {
+                  "amount": 120.0,
+                  "currency": "TRY",
+                  "note": "Grün, ılık \"x\""
+                },
+                "writings": {
+                  "411303dc98ade081": 1789288200001
+                }
+              },
+              {
+                "kindVersion": 3,
+                "occurredAt": 1789288200000,
+                "localDay": "2026-09-13",
+                "utcOffsetMinutes": 180,
+                "source": "userStated",
+                "updatedAt": 1789288200002,
+                "deviceId": "phone-1",
+                "payload": {
+                  "amount": 150.0,
+                  "currency": "TRY",
+                  "note": "Grün, ılık \"x\""
+                },
+                "writings": {
+                  "ead70e415274c28e": 1789288200002
+                }
+              }
+            ]
+          }
+        },
+        "writings": {
+          "411303dc98ade081": 1789288200001,
+          "ead70e415274c28e": 1789288200002
+        },
+        "over": {
+          "4afe60ac60633d47": 0
+        }
+      },
+      "refusal": null
+    },
+    {
+      "name": "day sheet with two parts that wait",
+      "row": {
+        "id": "r-1",
+        "user_id": "user-fixture-a",
+        "record_type": "record",
+        "schema_version": 2,
+        "key_version": 1,
+        "nonce_b64": "6wPznKkEhsc877yH",
+        "ciphertext_b64": "iskarD5GL3Mjq18EaOfg+6ztyLFSlo9IJXTl2LOgZVrCS8JsY8rIqF2WJUwYtCkgncoOsAg9rTl+05TzcF387QpVN3/BJ7uMiZcBL+7d4vaWibzEGwAB4I3D5tO2WOrUB+FQfM25BoijC4UCeixqFMJgVJEhJK2S1uSp6VW4drSR4q4F26GD1LlTbzJgRFHyBN6NKOz0SCJXwcU8EYwsdm2zmu/wE8o3omzG+4YWgFurK9rOy6gLowaoww2eEsshEj2vo9CDT9riaxa8lyrxc/NfyhgAUawAWCMd4vBASPumUtnPBKSx5LSr9wmuLkekvWn9/uPHmskbX6Hsw+PYU7Xjl705gvBobmSWezMypsUl2RIjoxSiQ89MdXQf1LbMDYwN9+wmbEk+fvxq324gD3rj/+REQjUvElr5uFCvloFnJHTfsND4YSW/z3zNYYCv/cJT6xy06G67UgEr2tza88q4tjxNCT8jUN7gS9H3XBGKaeNcyoGRiCKYuFUB1pgApKu0reBpLl9bulqU445gXk0JJ3B0SSEK51bJ6L3VSiUwVlIT3oaCdv7QqzzP/VMM1RvySQmmUbFTLKsgpR6vy8TI6WeSyNVI/iBhz6NTGaqEoHGm6gaG1J8TrIhUzZckaD2qpsukk6VDcQVsAx0dX3F3FT3AdS3biZUaZKYGZTgJUmr/TTlDUV06X9zG5wfVqgXZYCiXHcwkDV6A10FLvNmEK6D5ookiIhAq0ortsjPCv4cF6cfZf6j4GvQMNlWadqUz6YwLLBMxUOAesRhQNqR7C6i8zMvqtywga6DPG70K0Pyf45Me3nE/nK8gnDnKQpbnP6NI0HohPUCBlDjhmj46D+os6f7EeUZl4QegkLQ+aphp2U9hAm97BOOv3UHjuH/TNUDXcjYqMOQX/+fdaWZAOh+A0suKOLkMWoxM77eGpqrXbhbMUEzTT50FC00AQlhu3sxONPFOJJwnG0YKWpkLoueW1Y6sayvxTsmpoXZmeG/W/8vpoLMEH/7dREi1RmzUzSB7vMidGtJMuZ2RsiRD5eci/ruxodhSnJZBEr0LrdXVhmkruru7a4o079jytsKpof9IuDijfLmDmNWF0GPiFCeoISRmxNTzPBs89UL+VZ62nYasM/VXsgKYEKGwtVPEPk6suPsmpHoI4L4tfLh5bNmh+wLgQOVi6AbBovQoGMtYrZpIrpa4Ge38kol2n45dtq7HofO9oTg9WPRwxfaJGgqUGC39IQ/SQrycsl3/V0k9TKMVAhwKTw/vA+hzVA/orRUEn5/f",
+        "content_hash": "96589f383625dc449098740cc00fd958172ec00f8a9736c1df3e678c4f30e71c",
+        "device_id": "phone-0",
+        "updated_at": "2026-09-13T08:30:09.000Z"
+      },
+      "aad": "user-fixture-a|record|r-1|2|1|2026-09-13T08:30:09.000Z",
+      "sealed": {
+        "id": "r-1",
+        "form": "health_day",
+        "kind": "measurement",
+        "kindVersion": 2,
+        "sourceRef": "new/r-1",
+        "naturalKey": "10:2026-09-13;",
+        "occurredAt": 1789288200000,
+        "recordedAt": 1789288200000,
+        "localDay": "2026-09-13",
+        "utcOffsetMinutes": 180,
+        "source": "userStated",
+        "updatedAt": 1789288209000,
+        "deviceId": "phone-0",
+        "payload": {
+          "waterMl": 1000,
+          "sleepHours": 7.0
+        },
+        "open": {
+          "waterMl": {
+            "base": 1000,
+            "sides": [
+              {
+                "writings": {
+                  "0354e571d1754638": 1789288200001
+                },
+                "value": 1200,
+                "updatedAt": 1789288200001,
+                "deviceId": "phone-0"
+              },
+              {
+                "writings": {
+                  "a82c490dcb2e5085": 1789288200002
+                },
+                "value": 1500,
+                "updatedAt": 1789288200002,
+                "deviceId": "phone-1"
+              }
+            ]
+          },
+          "sleepHours": {
+            "base": 7.0,
+            "sides": [
+              {
+                "writings": {
+                  "0354e571d1754638": 1789288200001
+                },
+                "value": 6.0,
+                "updatedAt": 1789288200001,
+                "deviceId": "phone-0"
+              },
+              {
+                "writings": {
+                  "a82c490dcb2e5085": 1789288200002
+                },
+                "value": 8.5,
+                "updatedAt": 1789288200002,
+                "deviceId": "phone-1"
+              }
+            ]
+          }
+        },
+        "writings": {
+          "0354e571d1754638": 1789288200001,
+          "a82c490dcb2e5085": 1789288200002
+        },
+        "over": {
+          "d247b7691e08d401": 0
+        }
+      },
+      "refusal": null
+    },
+    {
+      "name": "deletion of a money entry",
+      "row": {
+        "id": "r-1",
+        "user_id": "user-fixture-a",
+        "record_type": "tombstone",
+        "schema_version": 2,
+        "key_version": 1,
+        "nonce_b64": "p3P3bGBks5XSozWn",
+        "ciphertext_b64": "J7yh+Tca5h+dihswGRkIF26n+NJh/K4oVC1CpVrJHEUFQ2TFhBsZl+dIL5IxU+zUf+13kUnsWcf+Y0QqfCWwhZSU8TcHXMxFG0LHpQsDP2BtxDgk9g+0aYk8/sCz1jwyuc/UTnSp4EKzvfd8DYM6x560umMomy6id8JzD7EKcjhfQ/UkHz8=",
+        "content_hash": "b02cfaa3ebed563510967568220d5934cdaeeaaeb0373b2ddf10f884b824e10a",
+        "device_id": "phone-1",
+        "updated_at": "2026-09-13T08:30:00.123Z",
+        "deleted_at": "2026-09-13T08:30:00.123Z"
+      },
+      "aad": "user-fixture-a|tombstone|r-1|2|1|2026-09-13T08:30:00.123Z",
+      "sealed": {
+        "id": "r-1",
+        "entityType": "record",
+        "deletedAtEpochMs": 1789288200123,
+        "deviceId": "phone-1",
+        "gone": {
+          "85a69f2def166c30": 0
+        }
+      },
+      "refusal": null
+    },
+    {
+      "name": "money entry of format 3",
+      "row": {
+        "id": "r-1",
+        "user_id": "user-fixture-a",
+        "record_type": "record",
+        "schema_version": 3,
+        "key_version": 1,
+        "nonce_b64": "7XZBsZo6L7IDABvN",
+        "ciphertext_b64": "vwnQ62Xif2Q3ziADQrnOl1XeI3uq8YqT4eulqbl13xiVL+bFpYYb7jKxBd1kaXHj1yI0T7Qg4rQazdRgpm+NH89BmQj2iUpC/RulaAWSvZENC8U8j+wPEmmiqHTvN2CbuG2ZSwlPNkCmcSBrDRcJy8iPFnmFRCcah09L9vCc+KMw7gSyndoFvtpNAmGOV7h8/ml4S5Ed9BQWRwY6WbBGWW8uTMdGV6pGixO8nz7pY5/cf47adDLYRF5vX8aH/A/xb5/0qC8GoRuqNJyKr84iPXE6xM65Xzo+O9Dc3z3DFgN2PMdRT1zcZTzQLxUTFlNRbftRmXRD/dKQhZ9a6WNY098c1zH/GZC9fUj3Q3KvaEiuhG1/2UadSU2n8Xpmd2CPPyiRRLXm+g4KyJJdKC2UZU1wEhgLufhMLCUsrmYBqqgW6neqItYnruSOXWVklUXeTyS+Lj926OVxcfoNCGHCLoQEAXwaJpuS+KhGdWI=",
+        "content_hash": "c5d7a228645d54ce93872eebf0bff0fb61e561972b87f8c0aba017a0bd8bd35a",
+        "device_id": "phone-0",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|record|r-1|3|1|2026-09-13T08:30:00.000Z",
+      "sealed": {
+        "id": "r-1",
+        "form": "finance_entry",
+        "kind": "movement",
+        "kindVersion": 3,
+        "sourceRef": "new/r-1",
+        "occurredAt": 1789288200000,
+        "recordedAt": 1789288200000,
+        "localDay": "2026-09-13",
+        "utcOffsetMinutes": 180,
+        "source": "userStated",
+        "updatedAt": 1789288200000,
+        "deviceId": "phone-0",
+        "payload": {
+          "amount": 7.0,
+          "currency": "TRY",
+          "note": "Grün, ılık \"x\""
+        },
+        "laterRule": true
+      },
+      "refusal": "updateApp"
+    },
+    {
+      "name": "deletion of format 3",
+      "row": {
+        "id": "r-1",
+        "user_id": "user-fixture-a",
+        "record_type": "tombstone",
+        "schema_version": 3,
+        "key_version": 1,
+        "nonce_b64": "RCboSrh5epMY7A7b",
+        "ciphertext_b64": "EEqztIrWnJqc/j6WAzjcPMxKAs65BWlIU0+g9jivr5s26vLJ0P4fY7qVDDRRNtRTg8iMfexvpul7qSQxxpmy/5M2eZiOKpdaT5dV7wdi1hCTp69i3i5TJksK02GmWZlXnsWFQMNf/ToSt1gl82j8Iiz1LT1L7FaAFxbAT2JQVyuEmi/i3IsInVvhf/LiqmQrYI1hseLMoQ==",
+        "content_hash": "634d7b26175416db9949376602f742b070553d6739d9aa3124c6b74c83af1d94",
+        "device_id": "phone-1",
+        "updated_at": "2026-09-13T08:30:00.005Z",
+        "deleted_at": "2026-09-13T08:30:00.005Z"
+      },
+      "aad": "user-fixture-a|tombstone|r-1|3|1|2026-09-13T08:30:00.005Z",
+      "sealed": {
+        "id": "r-1",
+        "entityType": "record",
+        "deletedAtEpochMs": 1789288200005,
+        "deviceId": "phone-1",
+        "gone": {
+          "0553525463f20794": 0
+        },
+        "laterRule": true
+      },
+      "refusal": "updateApp"
+    }
+  ]
+}

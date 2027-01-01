@@ -9,6 +9,10 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:lifeos/core/export/doctor_report_service.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/records_pdf_kinds.dart';
+import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
+import 'package:lifeos/domain/migration/legacy_record_convert.dart'
+    show rowIdOfSource;
+import 'package:lifeos/domain/registry/record_forms.dart';
 
 /// L2-049 · Words of the PDF; the screen fills them from the app language.
 class RecordsPdfLabels {
@@ -362,6 +366,44 @@ class RecordsPdfService {
             Map<String, Object?>.from(item as Map),
       ];
     }
+
+    // L2-229: a record whose row is printed with its own table is not
+    // printed a second time as a record; one without such a row stays.
+    final printedIds = <String, Set<Object?>>{};
+    final asRecords = {
+      for (final f in files)
+        if ((f as Map)['read_from'] == 'records')
+          '${f['path']}'.split('/').last.replaceAll('.json', ''),
+    };
+    final standing = {
+      for (final r in rowsByKind['records'] ?? const [])
+        if (asRecords.contains(recordFormNamed('${r['form']}')?.table))
+          r['source_ref'],
+      // Also one no record holds: it is printed with its table.
+      for (final table in asRecords)
+        for (final r in rowsByKind[table] ?? const [])
+          for (final store in const ['drift', 'import'])
+            '$store/$table/${legacyEncode([r['id']])}',
+    };
+    // The copy of the old row kept in the protected area: its record stands
+    // for it now, and the person may have changed it since.
+    rowsByKind['legacy_holds']?.removeWhere(
+      (r) => standing.contains(r['source_ref']),
+    );
+    rowsByKind['records']?.removeWhere((r) {
+      final table = recordFormNamed('${r['form']}')?.table;
+      if (table == null || SingleStoreFamily.ofTable(table) == null) {
+        return false;
+      }
+      // Of an undone creation nothing but the id is left: nothing to print.
+      if (_isDeleted(r) && r['payload'] == '{}') return true;
+      return printedIds
+          .putIfAbsent(
+            table,
+            () => {for (final x in rowsByKind[table] ?? const []) x['id']},
+          )
+          .contains(rowIdOfSource(table, '${r['source_ref']}'));
+    });
 
     // Kind order: by group, then as listed; unmapped kinds by name.
     final order = recordsPdfKinds.keys.toList();

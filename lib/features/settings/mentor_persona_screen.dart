@@ -58,6 +58,23 @@ class MentorPersonaScreen extends ConsumerWidget {
     }
   }
 
+  /// An erase that runs takes no choice: the tap is answered, not dropped.
+  static Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    MentorPersona persona,
+  ) async {
+    final notifier = ref.read(mentorPersonaProvider.notifier);
+    final messenger = ScaffoldMessenger.of(context);
+    final notSaved = AppLocalizations.of(context)!.commonNotSavedSnack;
+    final before = notifier.notTaken;
+    await notifier.select(persona);
+    if (notifier.notTaken == before || !context.mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(notSaved)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = ref.watch(mentorPersonaProvider);
@@ -92,8 +109,7 @@ class MentorPersonaScreen extends ConsumerWidget {
               info: p,
               name: _personaName(l10n, p.id),
               selected: current == p.id,
-              onTap: () =>
-                  ref.read(mentorPersonaProvider.notifier).select(p.id),
+              onTap: () => _choose(context, ref, p.id),
             ),
             const SizedBox(height: 12),
           ],
