@@ -212,8 +212,6 @@ class PersonalMetaRitualLedger implements RitualLedger {
         days.remove(old);
       }
       _unsaved[ownerRef] = value;
-      await write({ritualDaysKey: value}, scope: scope);
-      if (identical(_unsaved[ownerRef], value)) _unsaved.remove(ownerRef);
     });
     // The queue goes on after a failure; the caller sees the failure.
     _queue = done.then<void>((_) {}, onError: (Object _) {});
