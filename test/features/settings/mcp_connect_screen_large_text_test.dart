@@ -1,4 +1,4 @@
-// The connections screen at large text: the button that ends a connection
+// The connections screen at every text size: the button that ends a connection
 // stays inside its row in every language.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,17 +14,28 @@ import 'package:lifeos/shared/design/life_kit.dart';
 
 final _id = 'a' * 32;
 
+const _short = 'Example app';
+const _long =
+    'Example assistant application on the shared family computer upstairs';
+
+/// The narrowest supported screen and a wide one.
+const _sizes = [Size(320, 568), Size(1024, 768)];
+
+/// 1.00, 1.05 ... 3.20, and the system step 1.29 that falls between them.
+final _scales = [for (var i = 20; i <= 64; i++) i / 20, 1.29]..sort();
+
 Future<AppLocalizations> _open(
   WidgetTester tester,
   Locale locale, {
   required double textScale,
   required Size size,
+  String label = _short,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await const McpTokenStore().saveAll([
     McpTokenRecord(
       tokenId: _id,
-      label: 'Example app',
+      label: label,
       categories: {McpCategory.life},
       createdAt: DateTime.now(),
       expiresAt: DateTime.now().add(kMcpGrantLifetime),
@@ -71,37 +82,57 @@ void main() {
   final button = find.descendant(of: row, matching: find.byType(TextButton));
 
   for (final locale in AppLocalizations.supportedLocales) {
-    testWidgets('$locale: 320x568 at 200% text, the button stays in its row', (
-      tester,
-    ) async {
-      final l10n = await _open(
-        tester,
-        locale,
-        textScale: 2,
-        size: const Size(320, 568),
-      );
-      await tester.scrollUntilVisible(
-        button,
-        100,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
+    for (final size in _sizes) {
+      for (final label in [_short, _long]) {
+        final name = label == _short ? 'short' : 'long';
+        testWidgets('$locale, ${size.width.toInt()} wide, $name name: the '
+            'button stays in its row at every text size', (tester) async {
+          final l10n = await _open(
+            tester,
+            locale,
+            textScale: 1,
+            size: size,
+            label: label,
+          );
+          final faults = <String>[];
+          for (final scale in _scales) {
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            await tester.pumpAndSettle();
+            await tester.scrollUntilVisible(
+              button,
+              100,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(
-        find.descendant(of: button, matching: find.text(l10n.mcpRevoke)),
-        findsOneWidget,
-      );
-      final inside = tester.getRect(row);
-      final rect = tester.getRect(button);
-      expect(rect.left, greaterThanOrEqualTo(inside.left));
-      expect(rect.right, lessThanOrEqualTo(inside.right));
-      expect(rect.width, greaterThanOrEqualTo(kLifeTouchTarget));
-      expect(rect.height, greaterThanOrEqualTo(kLifeTouchTarget));
-    });
+            final error = tester.takeException();
+            if (error != null) {
+              faults.add('$scale: ${'$error'.split('\n').first}');
+              continue;
+            }
+            expect(
+              find.descendant(of: button, matching: find.text(l10n.mcpRevoke)),
+              findsOneWidget,
+            );
+            final inside = tester.getRect(row);
+            final rect = tester.getRect(button);
+            final title = tester.getRect(find.text(label));
+            if (rect.left < inside.left || rect.right > inside.right) {
+              faults.add('$scale: button leaves the row');
+            }
+            if (rect.overlaps(title)) faults.add('$scale: covers the name');
+            if (rect.width < kLifeTouchTarget ||
+                rect.height < kLifeTouchTarget) {
+              faults.add('$scale: button smaller than the touch target');
+            }
+          }
+          expect(faults, isEmpty);
+        });
+      }
+    }
   }
 
-  testWidgets('at normal text the button stays beside the connection', (
+  testWidgets('with room the button stays beside the connection', (
     tester,
   ) async {
     await _open(
@@ -110,7 +141,7 @@ void main() {
       textScale: 1,
       size: const Size(320, 568),
     );
-    final title = tester.getRect(find.text('Example app'));
+    final title = tester.getRect(find.text(_short));
     final rect = tester.getRect(button);
     expect(rect.left, greaterThan(title.right));
     expect(rect.top, lessThan(title.bottom));
