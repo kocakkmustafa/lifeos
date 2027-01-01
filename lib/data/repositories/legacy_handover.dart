@@ -12,6 +12,7 @@ import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/earlier_guest.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
@@ -446,6 +447,9 @@ class LegacyHandover {
   ) async {
     if (!enabled) return _refused('switched off');
     if (!isClaimedOwnerRef(owner)) return _refused('no claimed owner');
+    if (await _earlierGuestWaits(owner, family)) {
+      return _refused('records of an earlier guest wait for the account');
+    }
     if (await isOn(owner, family: family)) {
       return _refused('already handed over');
     }
@@ -545,6 +549,26 @@ class LegacyHandover {
     }
   }
 
+  /// Whether what an earlier guest wrote still stands under the guest's name
+  /// while the phone has an account ([EarlierGuest]): a later guest stays on
+  /// the old tables until [takeGuestRecords] has moved it.
+  Future<bool> _earlierGuestWaits(
+    String owner,
+    SingleStoreFamily? family,
+  ) async {
+    if (owner != FinanceOwnerRefs.guest ||
+        !(EarlierGuest.phoneHasAccount ?? true)) {
+      return false;
+    }
+    for (final f in family == null ? SingleStoreFamily.values : [family]) {
+      final reason = await SingleStoreMarks.reasonOf(db, owner, f);
+      if (reason?.startsWith(SingleStoreMarks.beforeFirstAccount) ?? false) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// A row of a thing nobody owns is counted with the thing. One whose thing
   /// is not there at all was never shown to anybody: it stays where it is.
   static bool _waitsForClaim(SingleStoreFamily? family, LegacyTableCheck c) =>
@@ -592,16 +616,34 @@ class LegacyHandover {
   /// the families that show rows without a named owner. The records keep
   /// everything but their owner. Each family in one transaction: its records
   /// are the account's and its mark is on, or nothing changed and the next
-  /// start tries again. Once: the guest's mark goes off, so what a later
-  /// guest writes stays theirs. Never asks the build switch. Returns how
-  /// many records moved.
+  /// start tries again; whose they are does not wait for it ([EarlierGuest]:
+  /// no later guest sees them or writes beside them). Once: the guest's mark
+  /// goes off, so what a later guest writes stays theirs. Never asks the build
+  /// switch. Returns how many records moved; fails when none did and a family
+  /// had to wait.
   Future<int> takeGuestRecords(String owner) async {
     const guest = FinanceOwnerRefs.guest;
     if (owner == guest || !isClaimedOwnerRef(owner)) return 0;
     var moved = 0;
+    (Object, StackTrace)? failed;
     for (final family in SingleStoreFamily.values) {
       if (!family.showsUnnamed) continue;
-      moved += await db.transaction(() async {
+      try {
+        moved += await _takeFamily(owner, family);
+      } catch (e, st) {
+        // One family that has to wait holds up no other.
+        failed ??= (e, st);
+      }
+    }
+    if (failed case (final e, final st) when moved == 0) {
+      Error.throwWithStackTrace(e, st);
+    }
+    return moved;
+  }
+
+  Future<int> _takeFamily(String owner, SingleStoreFamily family) =>
+      db.transaction(() async {
+        const guest = FinanceOwnerRefs.guest;
         final reason = await SingleStoreMarks.reasonOf(db, guest, family);
         if (reason == null ||
             !reason.startsWith(SingleStoreMarks.beforeFirstAccount)) {
@@ -620,6 +662,22 @@ class LegacyHandover {
             )
             .get();
         await _mark(guest, false, 'the first account has them', family);
+        // What an import kept beside the records goes with them.
+        for (final table in family.tables) {
+          final kept = EarlierGuest.keptPrefix(table);
+          await db.customUpdate(
+            'UPDATE legacy_holds SET owner_ref = ? WHERE owner_ref = ? '
+            'AND substr(source_ref, 1, ?) = ?',
+            variables: [
+              Variable.withString(owner),
+              Variable.withString(guest),
+              Variable.withInt(kept.length),
+              Variable.withString(kept),
+            ],
+            updates: {db.legacyHolds},
+            updateKind: UpdateKind.update,
+          );
+        }
         if (any.isEmpty) return 0;
         if (!await isOn(owner, family: family)) {
           // Rows of its own the account has in the old tables come along, by
@@ -645,9 +703,6 @@ class LegacyHandover {
           updateKind: UpdateKind.update,
         );
       });
-    }
-    return moved;
-  }
 
   /// The way back for [owner]: only before its first new write in the new
   /// store; after it a blind return is refused and every new record and
@@ -665,7 +720,10 @@ class LegacyHandover {
     String reason,
     SingleStoreFamily? family,
   ) async {
-    if (!await isOn(owner, family: family)) return _refused('not handed over');
+    if (await _earlierGuestWaits(owner, family) ||
+        !await isOn(owner, family: family)) {
+      return _refused('not handed over');
+    }
     final forms = [...?family?.forms];
     final ofFamily = family == null
         ? ''

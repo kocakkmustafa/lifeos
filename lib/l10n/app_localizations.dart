@@ -28219,7 +28219,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportMailHealthNote.
   ///
   /// In en, this message translates to:
-  /// **'You do not need to write any health information. If you still do, you allow us to use it only to answer your problem; you can withdraw this permission at any time by email.'**
+  /// **'You do not need to write any health information.'**
   String get supportMailHealthNote;
 
   /// No description provided for @consentCrashTitle.

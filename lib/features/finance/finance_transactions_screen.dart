@@ -212,6 +212,9 @@ class _TxActions extends ConsumerWidget {
   final FinanceTransactionData tx;
   final String symbol;
 
+  /// The amount of a movement of a file is what the file says.
+  bool get _corrects => SavedMoneyChange.covers(tx.id, tx.type);
+
   Future<void> _run(
     BuildContext context,
     WidgetRef ref,
@@ -227,7 +230,9 @@ class _TxActions extends ConsumerWidget {
         ].join(' · '),
         value: tx.amount,
         unit: symbol,
-        correct: (v) => change.correct(tx.id, v, shown: tx.amount),
+        correct: !_corrects
+            ? null
+            : (v) => change.correct(tx.id, v, shown: tx.amount),
         delete: () => change.delete(tx.id, shown: tx.amount),
       ),
       choice,
@@ -241,12 +246,13 @@ class _TxActions extends ConsumerWidget {
     return Wrap(
       spacing: 8,
       children: [
-        TextButton.icon(
-          key: const Key('saved_record_correct'),
-          icon: const Icon(Icons.edit_outlined),
-          label: Text(l10n.storyHistoryCorrect),
-          onPressed: () => _run(context, ref, SavedRecordChoice.correct),
-        ),
+        if (_corrects)
+          TextButton.icon(
+            key: const Key('saved_record_correct'),
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(l10n.storyHistoryCorrect),
+            onPressed: () => _run(context, ref, SavedRecordChoice.correct),
+          ),
         TextButton.icon(
           key: const Key('saved_record_delete'),
           icon: const Icon(Icons.delete_outline),
@@ -334,8 +340,8 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
           // L2-080: correct, delete and undo what the story saved.
           if (inHistory) StoryHistoryEntry(activeOwner: owner),
           // L2-080: every other saved expense or income, without a switch;
-          // an imported row is not among them.
-          if (!inHistory && SavedMoneyChange.covers(tx.id, tx.type))
+          // one of a file can only be deleted.
+          if (!inHistory && SavedMoneyChange.deletes(tx.type))
             _TxActions(tx: tx, symbol: symbol),
           if (budget != null) ...[
             FinSection(s.finBudgetImpact),

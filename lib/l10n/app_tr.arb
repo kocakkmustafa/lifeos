@@ -6709,7 +6709,7 @@
   "consentAiHealthGrant": "Sağlık verisini yapay zekâya göndermeye izin ver",
   "consentAiHealthWithdraw": "Bu izni geri çek",
   "consentAiHealthReconsent": "Bu izni yeniden onayla",
-  "supportMailHealthNote": "Sağlık bilgisi yazmana gerek yok. Yine de yazarsan, bunu yalnız sorunu yanıtlamak için kullanmamıza izin vermiş olursun; izni istediğin an bir postayla geri alabilirsin.",
+  "supportMailHealthNote": "Sağlık bilgisi yazmana gerek yok.",
   "consentCrashTitle": "Çökme raporu",
   "consentCrashBody": "Uygulama çöktüğünde içerik taşımayan teknik rapor gönderilir.",
   "consentCrashGrant": "Çökme raporuna izin ver",

@@ -6841,7 +6841,7 @@
   "consentAiHealthGrant": "Senden von Gesundheitsdaten an die KI erlauben",
   "consentAiHealthWithdraw": "Diese Erlaubnis widerrufen",
   "consentAiHealthReconsent": "Diese Erlaubnis erneut bestätigen",
-  "supportMailHealthNote": "Du musst keine Gesundheitsangaben machen. Wenn du es trotzdem tust, erlaubst du uns, sie nur zur Beantwortung deines Problems zu verwenden; du kannst diese Erlaubnis jederzeit per E-Mail widerrufen.",
+  "supportMailHealthNote": "Du musst keine Gesundheitsangaben machen.",
   "consentCrashTitle": "Absturzberichte",
   "consentCrashBody": "Wenn die App abstürzt, wird ein technischer Bericht ohne persönliche Inhalte gesendet.",
   "consentCrashGrant": "Absturzberichte erlauben",

@@ -17281,8 +17281,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get consentAiHealthReconsent => 'تأكيد هذا الإذن مجددًا';
 
   @override
-  String get supportMailHealthNote =>
-      'لا حاجة إلى كتابة أي معلومات صحية. إذا كتبتها رغم ذلك، فأنت تسمح لنا باستخدامها للرد على مشكلتك فقط، ويمكنك سحب هذا الإذن في أي وقت عبر البريد الإلكتروني.';
+  String get supportMailHealthNote => 'لا حاجة إلى كتابة أي معلومات صحية.';
 
   @override
   String get consentCrashTitle => 'تقارير الأعطال';

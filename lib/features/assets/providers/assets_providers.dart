@@ -156,6 +156,55 @@ class AssetsRepository {
     return id;
   }
 
+  /// Adds a record read from a file. False: the record store cannot hold it;
+  /// it is kept in the old store and no screen shows it (L2-229).
+  Future<bool> insertImportedRecord({
+    required String assetId,
+    required String type,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+    String note = '',
+  }) => _writes.insertOrKeepRecord(
+    OwnerAtWrite.now(),
+    _imported(assetId, type, amount, date, odometerKm, note),
+  );
+
+  /// Whether [insertImportedRecord] would add such a record.
+  Future<bool> takesImported({
+    required String assetId,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+  }) async =>
+      await _writes.recordRefusal(
+        OwnerAtWrite.now(),
+        _imported(assetId, 'other', amount, date, odometerKm, ''),
+      ) ==
+      null;
+
+  AssetMaintenanceRecordsCompanion _imported(
+    String assetId,
+    String type,
+    double? amount,
+    DateTime date,
+    double? odometerKm,
+    String note,
+  ) {
+    final now = DateTime.now().toUtc();
+    return AssetMaintenanceRecordsCompanion.insert(
+      id: _uuid.v4(),
+      assetId: assetId,
+      type: type,
+      amount: Value(amount),
+      date: _iso(date),
+      odometerKm: Value(odometerKm),
+      note: Value(note),
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
   /// Kaydı soft-delete eder; köprü temizliği için silinen satırın
   /// `financeTxId`'sini döndürür (null olabilir).
   Future<String?> softDeleteRecord(String id) async {

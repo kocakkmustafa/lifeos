@@ -6841,7 +6841,7 @@
   "consentAiHealthGrant": "Izinkan pengiriman data kesehatan ke AI",
   "consentAiHealthWithdraw": "Cabut izin ini",
   "consentAiHealthReconsent": "Konfirmasi ulang izin ini",
-  "supportMailHealthNote": "Anda tidak perlu menulis informasi kesehatan. Jika Anda tetap menulisnya, Anda mengizinkan kami menggunakannya hanya untuk menjawab masalah Anda; Anda dapat mencabut izin ini kapan saja lewat email.",
+  "supportMailHealthNote": "Anda tidak perlu menulis informasi kesehatan.",
   "consentCrashTitle": "Laporan kerusakan",
   "consentCrashBody": "Saat aplikasi mogok, laporan teknis tanpa isi pribadi dikirim.",
   "consentCrashGrant": "Izinkan laporan kerusakan",

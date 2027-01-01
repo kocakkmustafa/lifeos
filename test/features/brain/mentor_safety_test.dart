@@ -135,12 +135,17 @@ void main() {
       );
     });
 
-    test('L2-173: iki posta da ne için kullanılacağını en üstte söyler, '
+    test('L2-173: iki posta da sağlık bilgisi gerekmediğini en üstte söyler, '
         'her dilde', () {
       for (final locale in AppLocalizations.supportedLocales) {
         final note = lookupAppLocalizations(locale).supportMailHealthNote;
         String body(Uri u) => Uri.decodeComponent(u.query.split('body=').last);
         expect(note.trim(), isNotEmpty, reason: '$locale');
+        expect(
+          RegExp('[.。।;]').allMatches(note),
+          hasLength(1),
+          reason: '$locale: one sentence, no consent by writing',
+        );
         expect(body(supportMailUri(note)), '$note\n\n');
         expect(
           body(

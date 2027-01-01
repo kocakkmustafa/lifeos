@@ -1,5 +1,4 @@
 // The wording approved for these entries, and no other, is what the app shows.
-// An entry marked `held` is not taken over yet and keeps its earlier wording.
 // `place`: the words that say where the AI processes changed afterwards (old,
 // new; ai_place_texts_test.dart); every other word is still the approved one.
 import 'dart:convert';
@@ -108,16 +107,6 @@ void main() {
     expect(entries, hasLength(94));
   });
 
-  test('only entry 31 is held', () {
-    expect(
-      [
-        for (final e in entries)
-          if (e['held'] == true) e['n'],
-      ],
-      [31],
-    );
-  });
-
   test('only the entries about the AI processing have a changed place', () {
     expect(
       {
@@ -129,13 +118,11 @@ void main() {
   });
 
   for (final entry in entries) {
-    final held = entry['held'] == true;
-    final wording = held ? 'earlier' : 'approved';
-    test('entry ${entry['n']} shows the $wording wording', () {
+    test('entry ${entry['n']} shows the approved wording', () {
       final targets = (entry['shownBy'] as List).cast<Map<String, dynamic>>();
       expect(targets, isNotEmpty);
       for (final target in targets) {
-        var expected = entry[held ? 'old' : 'text'] as String;
+        var expected = entry['text'] as String;
         if (entry['place'] case [final String before, final String after]) {
           expect(before.allMatches(expected), hasLength(1));
           expected = expected.replaceFirst(before, after);

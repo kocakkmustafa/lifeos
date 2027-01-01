@@ -16300,8 +16300,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consentAiHealthReconsent => 'この許可をもう一度確認';
 
   @override
-  String get supportMailHealthNote =>
-      '健康情報を書く必要はありません。それでも書いた場合は、問題への回答のためだけに使うことを許可したことになります。この許可はいつでもメールで取り消せます。';
+  String get supportMailHealthNote => '健康情報を書く必要はありません。';
 
   @override
   String get consentCrashTitle => 'クラッシュレポート';

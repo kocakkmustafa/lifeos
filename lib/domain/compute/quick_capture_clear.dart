@@ -11,6 +11,7 @@ library;
 
 import 'dart:async' show Zone, runZoned;
 
+import 'package:lifeos/domain/compute/quick_capture_in_words.dart';
 import 'package:lifeos/domain/compute/quick_capture_others_pay.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
@@ -33,16 +34,29 @@ T captureReadWhole<T>(String text, T Function() read) =>
             told: captureToldOf(text),
             read: text.trim().isNotEmpty,
             across: captureOthersPayAcross(text) && captureOneSum(text),
+            inWords: captureSumInWordsOf(text),
           ),
         },
       );
 
-typedef _Decided = ({bool shape, CaptureTold? told, bool read, bool across});
+typedef _Decided = ({
+  bool shape,
+  CaptureTold? told,
+  bool read,
+  bool across,
+  CaptureSumInWords? inWords,
+});
 _Decided? get _decided => Zone.current[_key] as _Decided?;
 bool get _on => _decided?.shape ?? false;
 
 /// Who paid, when the whole text is one of the sentences that tell it.
 CaptureTold? get captureTold => _decided?.told;
+
+/// The whole text, when it is one closed sentence with its sum in words.
+CaptureSumInWords? get captureSumInWords => _decided?.inWords;
+
+/// A whole text of the person is being read.
+bool get captureReadsWhole => _decided?.read ?? false;
 
 /// Somebody else paid what [part] of the text says: no sure expense.
 bool captureSomeoneElsePaid(String part) =>

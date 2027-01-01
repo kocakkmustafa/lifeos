@@ -6841,7 +6841,7 @@
   "consentAiHealthGrant": "Consenti l'invio di dati sulla salute all'IA",
   "consentAiHealthWithdraw": "Revoca questa autorizzazione",
   "consentAiHealthReconsent": "Conferma di nuovo questa autorizzazione",
-  "supportMailHealthNote": "Non è necessario scrivere informazioni sulla salute. Se lo fai comunque, ci consenti di usarle solo per rispondere al tuo problema; puoi revocare questa autorizzazione in qualsiasi momento via e-mail.",
+  "supportMailHealthNote": "Non è necessario scrivere informazioni sulla salute.",
   "consentCrashTitle": "Report di arresto anomalo",
   "consentCrashBody": "Quando l'app si arresta, viene inviato un report tecnico senza contenuti personali.",
   "consentCrashGrant": "Consenti i report di arresto anomalo",

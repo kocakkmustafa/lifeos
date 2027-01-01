@@ -16121,8 +16121,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consentAiHealthReconsent => '重新确认此权限';
 
   @override
-  String get supportMailHealthNote =>
-      '你不需要写任何健康信息。如果你仍然写了，即表示你允许我们仅用它来回答你的问题；你可以随时通过邮件撤回此许可。';
+  String get supportMailHealthNote => '你不需要写任何健康信息。';
 
   @override
   String get consentCrashTitle => '崩溃报告';
@@ -36328,8 +36327,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get consentAiHealthReconsent => '重新确认此权限';
 
   @override
-  String get supportMailHealthNote =>
-      '你不需要写任何健康信息。如果你仍然写了，即表示你允许我们仅用它来回答你的问题；你可以随时通过邮件撤回此许可。';
+  String get supportMailHealthNote => '你不需要写任何健康信息。';
 
   @override
   String get consentCrashTitle => '崩溃报告';

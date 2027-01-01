@@ -16357,8 +16357,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentAiHealthReconsent => '이 권한 다시 확인';
 
   @override
-  String get supportMailHealthNote =>
-      '건강 정보는 쓰지 않아도 돼요. 그래도 쓰면 문제에 답하는 데에만 사용하도록 허용하는 것이며, 이 허용은 언제든지 이메일로 철회할 수 있어요.';
+  String get supportMailHealthNote => '건강 정보는 쓰지 않아도 돼요.';
 
   @override
   String get consentCrashTitle => '오류 보고서';

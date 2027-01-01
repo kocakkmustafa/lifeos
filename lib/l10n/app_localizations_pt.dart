@@ -16927,7 +16927,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get supportMailHealthNote =>
-      'Você não precisa escrever informações de saúde. Se mesmo assim escrever, você nos permite usá-las apenas para responder ao seu problema; você pode retirar essa permissão a qualquer momento por e-mail.';
+      'Você não precisa escrever informações de saúde.';
 
   @override
   String get consentCrashTitle => 'Relatórios de falhas';
@@ -38198,7 +38198,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get supportMailHealthNote =>
-      'Você não precisa escrever informações de saúde. Se mesmo assim escrever, você nos permite usá-las apenas para responder ao seu problema; você pode retirar essa permissão a qualquer momento por e-mail.';
+      'Você não precisa escrever informações de saúde.';
 
   @override
   String get consentCrashTitle => 'Relatórios de falhas';

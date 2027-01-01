@@ -6841,7 +6841,7 @@
   "consentAiHealthGrant": "Zezwól na wysyłanie danych o zdrowiu do AI",
   "consentAiHealthWithdraw": "Cofnij tę zgodę",
   "consentAiHealthReconsent": "Potwierdź ponownie tę zgodę",
-  "supportMailHealthNote": "Nie musisz podawać informacji o zdrowiu. Jeśli mimo to je podasz, zezwalasz nam na użycie ich wyłącznie do odpowiedzi na Twój problem; tę zgodę możesz cofnąć w każdej chwili e-mailem.",
+  "supportMailHealthNote": "Nie musisz podawać informacji o zdrowiu.",
   "consentCrashTitle": "Raporty o awariach",
   "consentCrashBody": "Gdy aplikacja ulegnie awarii, wysyłany jest raport techniczny bez treści osobistych.",
   "consentCrashGrant": "Zezwól na raporty o awariach",

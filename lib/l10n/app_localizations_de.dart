@@ -16932,7 +16932,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get supportMailHealthNote =>
-      'Du musst keine Gesundheitsangaben machen. Wenn du es trotzdem tust, erlaubst du uns, sie nur zur Beantwortung deines Problems zu verwenden; du kannst diese Erlaubnis jederzeit per E-Mail widerrufen.';
+      'Du musst keine Gesundheitsangaben machen.';
 
   @override
   String get consentCrashTitle => 'Absturzberichte';

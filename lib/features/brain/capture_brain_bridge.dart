@@ -61,7 +61,11 @@ class CaptureBrainBridge {
     DateTime date, {
     String? mutationId,
   }) {
-    Future<void> run() => _ingest(type, amount, date, mutationId: mutationId);
+    Future<void> run() => _spendingHeld(
+      type,
+      date,
+      () => _ingest(type, amount, date, mutationId: mutationId),
+    );
     // L2-100, L2-156: the days of these measures are also settled from the
     // story entries; one reader-and-writer of the cell at a time (a caller
     // that holds the lock already goes on).
@@ -79,6 +83,23 @@ class CaptureBrainBridge {
       _ => run(),
     };
   }
+
+  /// L2-080: one reader-and-writer of a day's spending at a time. A file, the
+  /// chat, a list that settles the story's movements and a delete all write
+  /// the same cell, and the later one must see what the earlier one wrote.
+  /// The same lock as the eraser's; other measures go straight on.
+  static Future<void> _spendingHeld(
+    CaptureType type,
+    DateTime date,
+    Future<void> Function() body,
+  ) async => type == CaptureType.expense
+      ? RecordErasureHook.guard<void>([
+          'cell:${_spendingId(FinanceOwner.capture(), date)}',
+        ], body)
+      : body();
+
+  static String _spendingId(FinanceOwner owner, DateTime date) =>
+      '${kindFor(CaptureType.expense)}:${owner.ref}:${_dayKey(date)}';
 
   static String _dayKey(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -99,7 +120,7 @@ class CaptureBrainBridge {
     // brain session stamps and filters the owner on every read and write.
     final finance = type == CaptureType.expense;
     final FinanceOwner? owner = finance ? FinanceOwner.capture() : null;
-    final id = finance ? '$kind:${owner!.ref}:$dayKey' : '$kind:$dayKey';
+    final id = finance ? _spendingId(owner!, day) : '$kind:$dayKey';
 
     var value = amount;
     final extra = <String, Object?>{};
@@ -118,6 +139,14 @@ class CaptureBrainBridge {
       }
       if (mutationId == null) {
         value += previous;
+        // L2-080: the named amounts of a day of spending stay named when an
+        // amount without a name comes in, so each can still be taken out.
+        if (existing?.data['contributions']
+            case final Map<Object?, Object?> named when finance) {
+          extra['base'] =
+              ((existing?.data['base'] as num?)?.toDouble() ?? 0) + amount;
+          extra['contributions'] = named;
+        }
       } else {
         final raw = existing?.data['contributions'];
         final contributions = <String, double>{
@@ -166,7 +195,10 @@ class CaptureBrainBridge {
   /// L2-043: takes the contribution of [mutationId] (ingested with that id)
   /// out of the day cell of an additive [type]. Nothing happens when it is
   /// not there, so a repeat after a cut is safe.
-  Future<void> withdraw(
+  Future<void> withdraw(CaptureType type, DateTime date, String mutationId) =>
+      _spendingHeld(type, date, () => _withdraw(type, date, mutationId));
+
+  Future<void> _withdraw(
     CaptureType type,
     DateTime date,
     String mutationId,
@@ -177,7 +209,7 @@ class CaptureBrainBridge {
     final dayKey = _dayKey(day);
     final finance = type == CaptureType.expense;
     final FinanceOwner? owner = finance ? FinanceOwner.capture() : null;
-    final id = finance ? '$kind:${owner!.ref}:$dayKey' : '$kind:$dayKey';
+    final id = finance ? _spendingId(owner!, day) : '$kind:$dayKey';
     final existing = await _repo.cellById(id);
     final raw = existing?.data['contributions'];
     if (existing == null || raw is! Map || !raw.containsKey(mutationId)) {

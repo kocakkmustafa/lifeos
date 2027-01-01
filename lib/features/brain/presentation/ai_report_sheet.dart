@@ -307,8 +307,7 @@ const String kAiReportSupportEmail = 'support@yulalab.com';
 
 /// Rapor e-postası. Gövde: neden, isteğe bağlı not ve (yalnız kullanıcı
 /// işaretlerse) yanıt metni. Kimlik, hesap ya da kayıt verisi eklenmez.
-/// [healthNote] stands above all of it: what a health detail in the mail is
-/// used for (L2-173).
+/// [healthNote] stands above all of it: no health detail is needed (L2-173).
 Uri aiReportMailUri({
   required String subject,
   required String reason,

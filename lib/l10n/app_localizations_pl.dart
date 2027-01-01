@@ -17148,7 +17148,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get supportMailHealthNote =>
-      'Nie musisz podawać informacji o zdrowiu. Jeśli mimo to je podasz, zezwalasz nam na użycie ich wyłącznie do odpowiedzi na Twój problem; tę zgodę możesz cofnąć w każdej chwili e-mailem.';
+      'Nie musisz podawać informacji o zdrowiu.';
 
   @override
   String get consentCrashTitle => 'Raporty o awariach';

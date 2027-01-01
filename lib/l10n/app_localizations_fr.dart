@@ -16997,7 +16997,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get supportMailHealthNote =>
-      'Vous n\'avez pas besoin d\'écrire d\'informations de santé. Si vous le faites quand même, vous nous autorisez à les utiliser uniquement pour répondre à votre problème ; vous pouvez retirer cette autorisation à tout moment par e-mail.';
+      'Vous n\'avez pas besoin d\'écrire d\'informations de santé.';
 
   @override
   String get consentCrashTitle => 'Rapports de plantage';

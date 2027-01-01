@@ -155,11 +155,6 @@ const _writers = <String, (int, String)>{
   'lib/app/reminder_done.dart': (1, 'ticked routine'),
   'lib/features/routines/routine_detail_screen.dart': (1, 'ticked routine'),
   'lib/features/routines/routines_list_screen.dart': (1, 'ticked routine'),
-  'lib/features/routines/widgets/today_routines_section.dart': (
-    1,
-    'ticked routine',
-  ),
-  'lib/features/today/widgets/now_card.dart': (1, 'ticked routine'),
   // Need none.
   'lib/core/services/lifestyle_repository.dart': (
     2,
@@ -172,7 +167,6 @@ const _writers = <String, (int, String)>{
     'deletions and their undo, see _exempt',
   ),
   'lib/features/brain/story_day_cells.dart': (1, 'follows, see _exempt'),
-  'lib/features/brain/domain/goal_service.dart': (2, 'a goal is no value'),
   'lib/features/health/integrations/health_platform_service_impl.dart': (
     1,
     'read from the health platform, under its own permission',
