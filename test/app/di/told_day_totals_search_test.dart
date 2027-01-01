@@ -289,6 +289,16 @@ void main() {
     expect((await cell(workout))!.data['value'], 10);
   });
 
+  test('no total comes back after the brain was reset', () async {
+    await start();
+    await tell('30 dakika koştum');
+    final hit = (await ask('spor')).single;
+    await deletes().delete(hit, owner: owner());
+    await StoryShareReset.mark(DateTime.now().add(const Duration(seconds: 1)));
+    expect(await deletes().undo(hit, owner: owner()), isFalse);
+    expect(await cell(workout), isNull);
+  });
+
   test('the share of the day entries stays in the day total', () async {
     await start();
     await tell('30 dakika koştum');

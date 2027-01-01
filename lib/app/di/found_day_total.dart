@@ -4,7 +4,6 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -68,10 +67,7 @@ class FoundDayTotals {
               RecordErasureHook.currentOwnerRef() != owner) {
             return false;
           }
-          final reset = StoryShareReset.of(
-            await SharedPreferences.getInstance(),
-          );
-          if (reset != null && reset.isAfter(was.at)) return false;
+          if (await StoryShareReset.since(was.at)) return false;
           final brain = _ref.read(brainServiceProvider);
           final now = await brain.repo.cellById(cellId);
           final share = storyShareOf(was.cell);
