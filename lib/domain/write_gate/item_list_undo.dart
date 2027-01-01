@@ -18,6 +18,15 @@ abstract final class ItemListUndo {
   /// The list field of [kind], or null (whole-record undo).
   static String? fieldOf(String kind) => _fields[kind];
 
+  /// Told right before an undo takes items out of a list, since the journal
+  /// names the list only: their ids, the owner and the undo's journal row.
+  /// That row counts only once it is applied. Must not throw.
+  static Future<void> Function(Set<String> ids, String ownerRef, String undoId)?
+  takingOut;
+
   /// Forgets every bound kind (start of the runtime, tests).
-  static void reset() => _fields.clear();
+  static void reset() {
+    _fields.clear();
+    takingOut = null;
+  }
 }

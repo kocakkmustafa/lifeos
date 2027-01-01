@@ -434,9 +434,6 @@ void main() {
       erase: (id) => JournalGateWriter.erase(scope(), (e) => e['id'] == id),
       lose: (id) => loseEntry('journal_entries', id),
       now: (id) async => entryOf('journal_entries', id),
-      // The journal names the list: that a write which is taken back had made
-      // this entry is not known to the copy, which then stays.
-      undoneCreationIsKnown: false,
     ),
     'a person': _Kind(
       listed: true,
@@ -790,9 +787,7 @@ void main() {
               expect(await now(k) != null, text != null, reason: '$said');
               k.stands = text;
               k.marked = null;
-              k.deletedAt = text == null && kind.undoneCreationIsKnown
-                  ? DateTime.now()
-                  : null;
+              k.deletedAt = text == null ? DateTime.now() : null;
             case _Step.lose:
               if (!there) break;
               await kind.lose(k.id);
@@ -926,7 +921,6 @@ class _Kind {
     this.gated = true,
     this.marks = false,
     this.marksKeepWords = true,
-    this.undoneCreationIsKnown = true,
   });
 
   static String _words(int n) => 'w$n.';
@@ -961,7 +955,6 @@ class _Kind {
 
   /// A money row loses its note with the mark.
   final bool marksKeepWords;
-  final bool undoneCreationIsKnown;
 }
 
 /// What is known of one record, and what the copy must hold of it then.

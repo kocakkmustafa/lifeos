@@ -32,6 +32,7 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart'
     show kInverseRetention;
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
+import 'package:lifeos/domain/write_gate/item_list_undo.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/data/brain_legacy_claim.dart';
@@ -70,6 +71,11 @@ void bindLegacyHoldErasure(AppDatabase db) {
       debts.note(LegacyDebtSort.cut, ids, owner);
   RecordErasureHook.takenNote = (id, owner, journalId) =>
       debts.note(LegacyDebtSort.taken, [id], owner, at: journalId);
+  ItemListUndo.takingOut = (ids, owner, undoId) async {
+    for (final id in ids) {
+      await RecordErasureHook.taken(id, owner, undoId);
+    }
+  };
   RecordErasureHook.leftNote = (place, id, owner) =>
       debts.note(LegacyDebtSort.left, ['$place/$id'], owner);
   RecordErasureHook.backNote = (place, id, owner) =>
