@@ -34,7 +34,8 @@ final Provider<FinanceImportMirror?> financeImportMirrorProvider = Provider((
       ? FinanceImportMirror(
           ref.watch(financeRepoProvider),
           writer as FinanceImportBatchWriter,
-          takenBack: (e) => ref.read(importSpendingProvider).takeBack(e),
+          takenBack: (e, owner) =>
+              ref.read(importSpendingProvider).takeBack(e, owner),
         )
       : null;
 });

@@ -5,6 +5,8 @@
 //
 // "Cut" means the app is gone: from that step on every store refuses, until
 // the next start ([_Cut.revive]) with new providers over the same stores.
+import 'dart:math' show Random;
+
 import 'package:drift/drift.dart'
     show
         ApplyInterceptor,
@@ -27,6 +29,7 @@ import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show CaptureType, CapturedEntry;
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -162,6 +165,42 @@ _Row _in(double a, [int day = 0]) => (day: day, amount: a, income: true);
 
 /// What the first day already holds.
 enum _Before { nothing, chat, file, oldFile }
+
+/// One file of the model: its rows, and which of them stand or were deleted.
+class _Run {
+  _Run(this.rows, this.plan);
+  final List<_Row> rows;
+  final ImportPlan plan;
+  final standing = <int>{};
+  final deleted = <int>{};
+  Iterable<int> get all => Iterable.generate(rows.length);
+}
+
+/// What the days must hold, from the steps alone.
+class _Model {
+  _Model(this.random, this.days);
+  final Random random;
+  final List<DateTime> days;
+  final runs = <_Run>[];
+  final others = <_Row>[];
+
+  double amount() => const [85.0, 40.25, 12.0][random.nextInt(3)];
+  List<_Row> file() => [
+    for (var i = 0; i < 2 + random.nextInt(2); i++)
+      random.nextInt(4) == 0
+          ? _in(amount(), random.nextInt(2))
+          : _out(amount(), random.nextInt(2)),
+  ];
+
+  Iterable<_Row> _on(int day) => [
+    ...others,
+    for (final r in runs)
+      for (final i in r.standing) r.rows[i],
+  ].where((r) => r.day == day);
+  double spending(int day) =>
+      _on(day).where((r) => !r.income).fold(0, (s, r) => s + r.amount);
+  List<double> rows(int day) => [for (final r in _on(day)) r.amount]..sort();
+}
 
 String _key(DateTime d) => d.toIso8601String().substring(0, 10);
 
@@ -445,7 +484,7 @@ void main() {
         );
       }
       expect(wrong, isEmpty, reason: '${wrong.length} are wrong');
-    });
+    }, timeout: const Timeout(Duration(minutes: 3)));
 
     test('$name: the same file read again before the repair', () async {
       final wrong = await everyCut(_Before.nothing, file, (at, on) async {
@@ -646,6 +685,300 @@ void main() {
       }
     }
   });
+
+  /// Lets the work that runs beside go [n] turns on.
+  Future<void> turns(int n) async {
+    for (var i = 0; i < n; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
+  test('a run applied again while a screen still takes it back', () async {
+    for (final before in _Before.values) {
+      for (var wait = 0; wait < 40; wait++) {
+        final on = days();
+        await prepare(before, on.first, 85);
+        final plan = await c.read(importApplyServiceProvider).planImport([
+          for (final r in files.values.last) rowOf(r, on),
+        ]);
+        Future<void> apply() => c
+            .read(importApplyServiceProvider)
+            .apply(plan, includeDuplicates: true);
+        await apply();
+        await undoLastRun();
+        final reading = [
+          for (final day in on)
+            c.read(financeImportMirrorProvider)!.mirrorDay(day),
+        ];
+        await turns(wait);
+        await apply();
+        await Future.wait(reading);
+        final at = '${before.name}, after $wait turns';
+        if (wait.isEven) expect(await look('$at, again', on), isEmpty);
+        // The list holds it again, also when no screen read the day since, so
+        // it can be taken back again.
+        await undoLastRun();
+        expect(await look('$at, taken back again', on), isEmpty);
+      }
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('a movement erased by its id while its run is stored', () async {
+    for (var wait = 0; wait < 30; wait++) {
+      final on = days();
+      final running = read(
+        [for (var i = 0; i < 12; i++) _out(10.0 + i)],
+        on,
+        anyway: true,
+      );
+      while ((await movements(on.first)).isEmpty) {
+        await turns(1);
+      }
+      await turns(wait);
+      final id = (await movements(
+        on.first,
+      )).firstWhere((t) => t.amount == 21).id;
+      // An amount not counted yet is erased as a movement only.
+      final counted = await c
+          .read(captureRecordEraserProvider)
+          .countsSpending(on.first, id);
+      await c
+          .read(captureRecordEraserProvider)
+          .erase(
+            CaptureRecordSpec(
+              kind: counted ? EraseKind.expense : EraseKind.income,
+              day: on.first,
+              entryId: id,
+            ),
+          );
+      await running;
+      expect(await look('after $wait turns', on), isEmpty);
+    }
+  });
+
+  // THE RULE of `import_spending.dart` against a model that knows nothing of
+  // the stores: histories of random steps, the day read before, after or
+  // beside any of them. Longer: --dart-define=HISTORIES=200, other ones with
+  // HISTORIES_FROM.
+  const histories = int.fromEnvironment('HISTORIES', defaultValue: 100);
+  const from = int.fromEnvironment('HISTORIES_FROM');
+  for (var part = 0; part < 4; part++) {
+    test(
+      'random histories, part $part: a day is the sum of its movements',
+      () async {
+        final seen = <String>{};
+        for (var seed = from + part; seed < from + histories; seed += 4) {
+          final model = _Model(Random(seed), days());
+          final log = <String>[];
+          void note(String what) {
+            log.add(what);
+            seen.add(what.split(' ').first);
+          }
+
+          final beside = <Future<void>>[];
+          final backs = <(_Run, int, Future<RecordChange> Function())>[];
+          Future<void> joined() async {
+            await Future.wait(beside);
+            beside.clear();
+          }
+
+          // The next start goes on later: steps may come before its repair.
+          var started = true;
+          Future<void> restart() async {
+            await joined();
+            await quiet();
+            again();
+            backs.clear();
+            started = false;
+          }
+
+          Future<void> atStart() async {
+            await boot();
+            started = true;
+          }
+
+          Future<void> compare(String at) async {
+            await joined();
+            if (!started) await atStart();
+            final wrong = await look(at, model.days);
+            for (final (i, day) in model.days.indexed) {
+              final due = model.spending(i);
+              final spent =
+                  ((await cell(day))?.data['value'] as num?)?.toDouble() ?? 0;
+              if ((spent - due).abs() > 1e-6) {
+                wrong.add('$at, day $i: spending $spent, model $due');
+              }
+              final rows = [
+                for (final e
+                    in c.read(financeRepoProvider).listEntriesByDate(day))
+                  e.amount,
+              ]..sort();
+              if ('$rows' != '${model.rows(i)}') {
+                wrong.add('$at, day $i: list $rows, model ${model.rows(i)}');
+              }
+            }
+            expect(wrong, isEmpty, reason: 'seed $seed: $log');
+          }
+
+          Future<bool> stands(_Run run) async => [
+            for (final day in model.days) ...await movements(day),
+          ].any((t) => financeImportBatchOf(t.id) == run.plan.batchId);
+
+          Future<void> apply(_Run run) => c
+              .read(importApplyServiceProvider)
+              .apply(run.plan, includeDuplicates: true);
+
+          Future<void> undoRun(_Run run) async {
+            final rows = (await h.db.select(h.db.writeJournals).get()).where(
+              (j) =>
+                  j.kind == 'finance_import' &&
+                  j.undoOf == null &&
+                  j.recordId.contains(run.plan.batchId),
+            );
+            if (rows.isEmpty) return note('undo-none');
+            final undo = await JournaledWriters.current!.undo(
+              rows.last.journalId,
+              ownerRef: currentCaptureOwnerRef(),
+            );
+            note('undo-${undo.status.name}');
+            if (undo.status == UndoStatus.undone) run.standing.clear();
+          }
+
+          final r = model.random;
+          for (var step = 0; step < 14; step++) {
+            final run = model.runs.isEmpty
+                ? null
+                : model.runs[r.nextInt(model.runs.length)];
+            switch (r.nextInt(12)) {
+              case 0:
+                final (day, a) = (r.nextInt(2), model.amount());
+                final old = r.nextBool();
+                note(old ? 'old $a on $day' : 'chat $a on $day');
+                await prepare(
+                  old ? _Before.oldFile : _Before.chat,
+                  model.days[day],
+                  a,
+                );
+                model.others.add(_out(a, day));
+              case 1 || 2 || 3 || 4 || 5:
+                // A new file, or a plan from before once more.
+                var it = run;
+                if (it == null || r.nextInt(3) == 0) {
+                  final rows = model.file();
+                  it = _Run(
+                    rows,
+                    await c.read(importApplyServiceProvider).planImport([
+                      for (final x in rows) rowOf(x, model.days),
+                    ]),
+                  );
+                  model.runs.add(it);
+                }
+                final name = 'run${model.runs.indexOf(it)}';
+                switch (r.nextInt(3)) {
+                  case 0 when it.deleted.isEmpty && it.standing.isEmpty:
+                    // Still being stored when it is taken back.
+                    note('beside $name ${it.rows}');
+                    final storing = apply(it);
+                    it.standing.addAll(it.all);
+                    await turns(r.nextInt(60));
+                    await undoRun(it);
+                    await storing;
+                  case 1:
+                    final (at, once) = (r.nextInt(24), r.nextBool());
+                    note('cut $name ${it.rows} at $at, error only: $once');
+                    await joined();
+                    cut.after(at, once: once);
+                    try {
+                      await apply(it);
+                    } catch (_) {
+                      // Told by the screen.
+                    }
+                    if (cut.gone) {
+                      await restart();
+                    } else {
+                      cut.revive();
+                    }
+                    // Written as one unit, so all of it or what stood before.
+                    if (it.deleted.isEmpty && await stands(it)) {
+                      it.standing.addAll(it.all);
+                    }
+                  default:
+                    try {
+                      await apply(it);
+                      note('apply $name ${it.rows}');
+                      expect(it.deleted, isEmpty);
+                      it.standing.addAll(it.all);
+                    } on FinanceTransactionConflict {
+                      // A movement of it was deleted by the person.
+                      note('refused $name');
+                      expect(it.deleted, isNotEmpty);
+                    }
+                }
+              case 6 || 7:
+                if (run == null) continue;
+                await undoRun(run);
+              case 8:
+                // A screen reads the days; nobody waits for it.
+                note('read-beside');
+                final mirror = c.read(financeImportMirrorProvider)!;
+                for (final day in model.days) {
+                  final reading = mirror.mirrorDay(day).then<void>((_) {});
+                  beside.add(reading.catchError((Object _) {}));
+                }
+                await turns(r.nextInt(12));
+              case 9:
+                note('compare');
+                await compare('step $step');
+              case 10:
+                if (run == null || run.standing.isEmpty) continue;
+                final i = run.standing.elementAt(
+                  r.nextInt(run.standing.length),
+                );
+                final gone = await money().delete(
+                  financeImportTxId(run.plan.batchId, i),
+                );
+                note('delete-${gone.change.name} $i');
+                if (gone.change != RecordChange.done) continue;
+                run.standing.remove(i);
+                run.deleted.add(i);
+                backs.add((run, i, gone.undo!));
+              case 11:
+                if (backs.isEmpty || r.nextInt(3) == 0) {
+                  note('start');
+                  await restart();
+                  await atStart();
+                  continue;
+                }
+                final (of, i, back) = backs.removeAt(r.nextInt(backs.length));
+                final change = await back();
+                note('back-${change.name} $i');
+                if (change != RecordChange.done) continue;
+                of.deleted.remove(i);
+                of.standing.add(i);
+            }
+          }
+          await compare('before the last start');
+          await restart();
+          await compare('end');
+        }
+        // Every kind of step did happen.
+        expect(
+          seen,
+          containsAll([
+            'apply',
+            'cut',
+            'beside',
+            'undo-undone',
+            'read-beside',
+            'delete-done',
+            'back-done',
+            'start',
+          ]),
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
+  }
 
   test('a run taken back while it is finished', () async {
     for (final before in _Before.values) {

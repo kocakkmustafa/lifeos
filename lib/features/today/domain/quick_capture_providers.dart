@@ -428,6 +428,8 @@ final Provider<ImportSpending> importSpendingProvider = Provider((ref) {
     journal: ref.watch(financeBridgeJournalProvider),
     eraser: ref.watch(captureRecordEraserProvider),
     list: (day) async => ref.read(financeImportMirrorProvider)?.addMissing(day),
+    unlist: (id, owner) =>
+        ref.read(financeRepoProvider).deleteEntryAs(id, owner),
     spend: (value, day, id) => CaptureBrainBridge.fromService(
       brain,
     ).ingest(CaptureType.expense, value, day, mutationId: id),

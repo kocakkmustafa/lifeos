@@ -1,6 +1,18 @@
 /// The spending of the days of an ordinary file import, each amount under
 /// the id of its movement, and finished when the import was cut.
 ///
+/// THE RULE: once a day was read, its list and its spending say what the
+/// movements that stand say, each once; whatever was applied, cut, finished,
+/// taken back and applied again before, in any order, and whether the day was
+/// read before, after or while that happened.
+///
+/// It holds because nothing here acts on what it saw before it waited. Each
+/// step takes the lock of the run, then of the movement, asks there whether
+/// the movement stands NOW, and brings the day to that: [_settle]. An amount
+/// is added only to a movement that is listed, and the row leaves the list
+/// under the same locks as its amount leaves the spending, so what is counted
+/// is always found again. A new step must go through [_settle] too.
+///
 /// The movements of a run are written first, as one unit; the spending of
 /// their days is DERIVED from them. A mark of the run stands before its first
 /// write and goes after its last amount. While it stands, [finishPending]
@@ -36,6 +48,7 @@ class ImportSpending {
     required this._journal,
     required this._eraser,
     required this._list,
+    required this._unlist,
     required this._spend,
   });
 
@@ -47,6 +60,9 @@ class ImportSpending {
   /// only when its movement is listed: what the list never held is not found
   /// again when the run is taken back.
   final Future<void> Function(DateTime day) _list;
+
+  /// Takes one movement out of the list; a missing one is no error.
+  final Future<void> Function(String id, FinanceOwner owner) _unlist;
 
   /// Adds one contribution to the spending of a day, once per id.
   final SpendingBrainIngest _spend;
@@ -76,7 +92,11 @@ class ImportSpending {
         });
         for (final e in expenses) {
           owner.check();
-          await _add(financeImportTxId(batchId, e.index), e.amount, e.day);
+          final id = financeImportTxId(batchId, e.index);
+          // Without a mark nothing durable was written that could be asked.
+          marked
+              ? await _settle(owner, id, e.amount, e.day)
+              : await _spend(e.amount, e.day, id);
         }
         if (marked) await _journal.endImport(batchId, owner);
       });
@@ -86,12 +106,35 @@ class ImportSpending {
     }
   }
 
-  /// Adds the amount of the standing movement [id]. It may have been taken
-  /// back before, with its run.
-  Future<void> _add(String id, double amount, DateTime day) async {
-    await _eraser.dropSpending(day, 'file:$id');
-    await _spend(amount, day, id);
-  }
+  /// Brings [day] to what the movement [id] says now. The caller holds the
+  /// lock of its run. Can be repeated after a cut at any step.
+  ///
+  /// It stands: its amount is counted, and the entry of an earlier taking
+  /// back goes. It is gone: an entry that names it stands against its amount,
+  /// as a delete does, and then it leaves the list. An amount that the day
+  /// does not name is looked for only when the run is from before the names;
+  /// a later one that is not named was never added. Answers whether it stands.
+  Future<bool> _settle(
+    FinanceOwner owner,
+    String id,
+    double amount,
+    DateTime day,
+  ) => RecordErasureHook.guard([id], () async {
+    owner.check();
+    final out = 'file:$id';
+    if (await _store.standing(owner.ref, id) != null) {
+      await _eraser.dropSpending(day, out);
+      await _spend(amount, day, id);
+      return true;
+    }
+    if (await _eraser.countsSpending(day, id) ||
+        isFinanceImportUnnamed(id) && await _eraser.holdsUnnamed(day, amount)) {
+      await _spend(-amount, day, out);
+    }
+    owner.check();
+    await _unlist(id, owner);
+    return false;
+  });
 
   /// Finishes the cut runs of the owner who is active now. Never throws; a
   /// run that cannot be finished keeps its mark for the next time.
@@ -134,36 +177,30 @@ class ImportSpending {
         await _list(DateTime.parse(day));
       }
       for (final tx in standing) {
-        final day = DateTime.parse(tx.date);
-        await RecordErasureHook.guard([tx.id], () async {
-          owner.check();
-          if (await _store.standing(owner.ref, tx.id) == null) return;
-          await _add(tx.id, tx.amount, day);
-        });
+        await _settle(owner, tx.id, tx.amount, DateTime.parse(tx.date));
       }
     }
     await _journal.endImport(batchId, owner);
   }
 
-  /// Takes the movement [e] of a run that was undone as a whole out of the
-  /// spending of its day, by the same entry as a delete does: it names the
-  /// movement, so a repeat after a cut takes nothing more.
-  ///
-  /// Waits for the run, which may be adding the amount now. An amount that
-  /// the day does not name is looked for only when the run is from before the
-  /// names; a later one that is not named was never added.
-  Future<void> takeBack(DailyFinanceEntry e) async {
+  /// Takes the movement [e] of a run that was undone as a whole out of its
+  /// day, the spending and the list. Waits for the run, which may be adding
+  /// the amount now or may be applied again: then the movement stands and is
+  /// left. Answers whether it was taken out.
+  Future<bool> takeBack(DailyFinanceEntry e, FinanceOwner owner) async {
     final batchId = financeImportBatchOf(e.id);
-    if (e.type != FinanceEntryType.expense || batchId == null) return;
-    await _held(
-      batchId,
-      () => RecordErasureHook.guard([e.id], () async {
-        if (await _eraser.countsSpending(e.date, e.id) ||
-            isFinanceImportUnnamed(e.id) &&
-                await _eraser.holdsUnnamed(e.date, e.amount)) {
-          await _spend(-e.amount, e.date, 'file:${e.id}');
-        }
-      }),
-    );
+    if (e.type == FinanceEntryType.expense && batchId != null) {
+      return !await _held(
+        batchId,
+        () => _settle(owner, e.id, e.amount, e.date),
+      );
+    }
+    // An income, or a row of a statement run, was never in the spending.
+    return RecordErasureHook.guard([e.id], () async {
+      owner.check();
+      if (await _store.standing(owner.ref, e.id) != null) return false;
+      await _unlist(e.id, owner);
+      return true;
+    });
   }
 }

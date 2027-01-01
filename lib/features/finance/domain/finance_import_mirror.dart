@@ -21,9 +21,10 @@ final class FinanceImportMirror {
   final FinanceRepository _repo;
   final FinanceImportBatchWriter _writer;
 
-  /// Takes a movement of an undone run out of the spending of its day; runs
-  /// before the movement leaves the list, so a cut in between is repeated.
-  final Future<void> Function(DailyFinanceEntry entry)? _takenBack;
+  /// Takes a movement of an undone run out of the spending of its day and out
+  /// of the list. Answers false when it stands again by now and was left.
+  final Future<bool> Function(DailyFinanceEntry entry, FinanceOwner owner)?
+  _takenBack;
 
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -47,7 +48,7 @@ final class FinanceImportMirror {
         if (isFinanceImportTxId(e.id)) e.id: e,
     };
     final shown = listed.keys.toSet();
-    final takenBack = await _writer.importIdsTakenBack(shown);
+    final undone = await _writer.importIdsTakenBack(shown);
     owner.check();
     var changed = 0;
     for (final t in stored) {
@@ -70,12 +71,15 @@ final class FinanceImportMirror {
     if (!remove) return changed;
     for (final id in shown) {
       // Only a movement of a run taken back by undo is removed.
-      if (storedIds.contains(id) || !takenBack.contains(id)) continue;
-      await _takenBack?.call(listed[id]!);
+      if (storedIds.contains(id) || !undone.contains(id)) continue;
+      final takeBack = _takenBack;
+      if (takeBack == null) {
+        await _repo.deleteEntryAs(id, owner);
+        changed++;
+      } else if (await takeBack(listed[id]!, owner)) {
+        changed++;
+      }
       owner.check();
-      await _repo.deleteEntryAs(id, owner);
-      owner.check();
-      changed++;
     }
     return changed;
   }
