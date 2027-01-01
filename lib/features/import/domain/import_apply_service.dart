@@ -65,6 +65,8 @@ abstract class ImportSinks {
 /// sink. Bütçe toplamları ile hareket listesi, kesilen bir içe aktarımda da
 /// ayrışmaz: ya hepsi ya hiçbiri (bkz. FinanceEntryService.recordImportBatch).
 /// Aynı [batchId] ikinci kez gelirse yeni satır yazılmaz.
+/// It also brings the expenses into the spending of their days, each under
+/// the id of its row; the rows of a run cut before that are finished later.
 abstract interface class ImportFinanceBatchSink {
   Future<void> addFinanceBatch(String batchId, List<ImportFinanceLine> lines);
 }
@@ -396,8 +398,8 @@ class ImportApplyService {
               row.note,
               day,
             );
+            await _sinks.financeCell(row.amount!, day);
           }
-          await _sinks.financeCell(row.amount!, day);
 
         case ImportRowKind.financeIncome:
           if (batch == null) {

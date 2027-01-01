@@ -454,8 +454,10 @@ class CaptureRecordEraser {
     final parts = c.data['contributions'];
     if (parts is! Map) return _val(c) - storyShareOf(c) >= amount - 1e-6;
     var left = (c.data['base'] as num?)?.toDouble() ?? 0;
-    for (final v in parts.values) {
-      if (v is num && v < 0) left += v;
+    for (final MapEntry(:key, value: v) in parts.entries) {
+      // One that stands against a named amount takes nothing of the others.
+      final of = '$key'.startsWith('file:') ? '$key'.substring(5) : null;
+      if (v is num && v < 0 && !parts.containsKey(of)) left += v;
     }
     return left >= amount - 1e-6;
   }

@@ -12,6 +12,8 @@ import 'package:lifeos/features/finance/domain/finance_import_mirror.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/services/finance_compute_service.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
+    show importSpendingProvider;
 
 // ─── Repository singleton ────────────────────────────────────────
 
@@ -30,6 +32,7 @@ final financeImportMirrorProvider = Provider<FinanceImportMirror?>((ref) {
       ? FinanceImportMirror(
           ref.watch(financeRepoProvider),
           writer as FinanceImportBatchWriter,
+          takenBack: (e) => ref.read(importSpendingProvider).takeBack(e),
         )
       : null;
 });

@@ -37,6 +37,7 @@ import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/data/repositories/write/health_day_writes.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
+import 'package:lifeos/features/today/domain/import_spending.dart';
 import 'package:lifeos/features/today/domain/saved_day_entry_change.dart';
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
 import 'package:lifeos/features/today/domain/saved_mood_change.dart';
@@ -419,13 +420,31 @@ final savedMoodChangeProvider = Provider<SavedMoodChange>(
   ),
 );
 
+/// The spending of the days of a file import, finished when it was cut.
+final importSpendingProvider = Provider<ImportSpending>((ref) {
+  final brain = ref.watch(brainServiceProvider);
+  return ImportSpending(
+    store: FinanceSavedMovementStore(ref.watch(appDatabaseProvider)),
+    journal: ref.watch(financeBridgeJournalProvider),
+    eraser: ref.watch(captureRecordEraserProvider),
+    spend: (value, day, id) => CaptureBrainBridge.fromService(
+      brain,
+    ).ingest(CaptureType.expense, value, day, mutationId: id),
+  );
+});
+
+final financeBridgeJournalProvider = Provider<FinanceBridgeJournal>(
+  (ref) => FinanceBridgeJournal(),
+);
+
 /// L2-080: corrects or deletes one saved expense or income from its list.
 final savedMoneyChangeProvider = Provider<SavedMoneyChange>((ref) {
   final brain = ref.watch(brainServiceProvider);
   return SavedMoneyChange(
     store: FinanceSavedMovementStore(ref.watch(appDatabaseProvider)),
     repo: ref.watch(financeRepoProvider),
-    journal: FinanceBridgeJournal(),
+    journal: ref.watch(financeBridgeJournalProvider),
+    imports: ref.watch(importSpendingProvider),
     eraser: ref.watch(captureRecordEraserProvider),
     sentences: ref.watch(captureSentencesProvider),
     spend: (value, day, id) => CaptureBrainBridge.fromService(

@@ -26,6 +26,9 @@ import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/import/domain/pdf_graphics_text_reader.dart';
 import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
+import 'package:lifeos/features/today/domain/import_spending.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
+    show importSpendingProvider;
 
 /// v2 L6 WP2 — apply-service'in PROD kablolaması: sink'ler kullanıcının
 /// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
@@ -35,6 +38,9 @@ class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
   final Ref _ref;
   final BrainService _brain;
   final MoodBrainController _mood;
+
+  /// Set once by the provider, with the brain this sink was made for.
+  late final ImportSpending _spending;
 
   @override
   Future<void> addFinance(
@@ -56,23 +62,32 @@ class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
   }
 
   /// L2-043: all finance rows of the run as one unit (budget totals and the
-  /// movements list never differ after a cut).
+  /// movements list never differ after a cut), then the spending of their days.
   @override
   Future<void> addFinanceBatch(
     String batchId,
     List<ImportFinanceLine> lines,
   ) async {
-    await _ref.read(financeEntryServiceProvider).recordImportBatch(batchId, [
-      for (final l in lines)
-        (
-          index: l.index,
-          type: l.type,
-          amount: l.amount,
-          category: l.category,
-          note: l.note,
-          date: l.date,
-        ),
-    ]);
+    await _spending.record(
+      batchId,
+      (begin) =>
+          _ref.read(financeEntryServiceProvider).recordImportBatch(batchId, [
+            for (final l in lines)
+              (
+                index: l.index,
+                type: l.type,
+                amount: l.amount,
+                category: l.category,
+                note: l.note,
+                date: l.date,
+              ),
+          ], beforeWrite: begin),
+      [
+        for (final l in lines)
+          if (l.type == 'expense')
+            (index: l.index, amount: l.amount, day: l.date),
+      ],
+    );
   }
 
   @override
@@ -230,7 +245,7 @@ final importApplyServiceProvider = Provider<ImportApplyService>((ref) {
       ref,
       ref.watch(brainServiceProvider),
       ref.watch(moodBrainControllerProvider),
-    ),
+    ).._spending = ref.watch(importSpendingProvider),
     ref.watch(importDedupSourceProvider),
   );
 });

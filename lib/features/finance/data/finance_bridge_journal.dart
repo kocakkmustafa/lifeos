@@ -141,6 +141,42 @@ class FinanceBridgeJournal {
 
   static const _followPrefix = 'follow:';
 
+  /// Written before the first row of the import run [batchId], taken away
+  /// after its last amount ([openImports]). It names the run, no amount.
+  Future<void> beginImport(String batchId, FinanceOwner owner) async {
+    final box = await _box();
+    owner.check();
+    await box.put(
+      '$_importPrefix$batchId',
+      FinanceOwnerEnvelope.stamp({
+        'kind': 'import',
+        'batch': batchId,
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      }, owner.ref),
+    );
+    await box.flush();
+    owner.check();
+  }
+
+  Future<void> endImport(String batchId, FinanceOwner owner) =>
+      remove('$_importPrefix$batchId', owner);
+
+  /// This owner's import runs that are not finished, with their begin.
+  Future<Map<String, DateTime>> openImports(FinanceOwner owner) async {
+    // Asked at every start: a box that is not there is not made for it.
+    if (!Hive.isBoxOpen(boxName) && !await Hive.boxExists(boxName)) return {};
+    return {
+      for (final row in (await _box()).values)
+        if (row['kind'] == 'import' &&
+            FinanceOwnerEnvelope.owns(row, owner.ref))
+          row['batch'] as String: DateTime.fromMillisecondsSinceEpoch(
+            (row['ts'] as num).toInt(),
+          ),
+    };
+  }
+
+  static const _importPrefix = 'import:';
+
   /// L2-043: time (journal `ts`) up to which this owner's story expenses
   /// were settled; 0 when never. Moved forward only after a finished settle.
   Future<int> settleMark(FinanceOwner owner) async {

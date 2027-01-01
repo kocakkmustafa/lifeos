@@ -16,10 +16,14 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 /// touched; a manual or older entry is never added or removed, and a switch
 /// of account in between stops the mirror before its next write.
 final class FinanceImportMirror {
-  FinanceImportMirror(this._repo, this._writer);
+  FinanceImportMirror(this._repo, this._writer, {this._takenBack});
 
   final FinanceRepository _repo;
   final FinanceImportBatchWriter _writer;
+
+  /// Takes a movement of an undone run out of the spending of its day; runs
+  /// before the movement leaves the list, so a cut in between is repeated.
+  final Future<void> Function(DailyFinanceEntry entry)? _takenBack;
 
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -33,10 +37,11 @@ final class FinanceImportMirror {
     final stored = await _writer.importedOn(_day(day));
     owner.check();
     final storedIds = {for (final t in stored) t.id};
-    final shown = {
+    final listed = {
       for (final e in _repo.listEntriesByDate(day))
-        if (isFinanceImportTxId(e.id)) e.id,
+        if (isFinanceImportTxId(e.id)) e.id: e,
     };
+    final shown = listed.keys.toSet();
     final takenBack = await _writer.importIdsTakenBack(shown);
     owner.check();
     var changed = 0;
@@ -60,6 +65,8 @@ final class FinanceImportMirror {
     for (final id in shown) {
       // Only a movement of a run taken back by undo is removed.
       if (storedIds.contains(id) || !takenBack.contains(id)) continue;
+      await _takenBack?.call(listed[id]!);
+      owner.check();
       await _repo.deleteEntryAs(id, owner);
       owner.check();
       changed++;

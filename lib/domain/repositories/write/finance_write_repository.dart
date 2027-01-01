@@ -56,6 +56,10 @@ const financeImportIdPrefix = 'imp-';
 String financeImportTxId(String batchId, int index) =>
     '$financeImportIdPrefix$batchId-$index';
 
+/// The run of a [financeImportTxId], or null for another id.
+String? financeImportBatchOf(String id) =>
+    RegExp(r'^imp-(.+)-[0-9]+$').firstMatch(id)?.group(1);
+
 /// L2-043 — names of an import run keyed by the content of its file
 /// (`requests/L2-151.md` section 10 point 6, section 11). The caller gives
 /// the run's [batchId] (keyed hash of the file bytes) and a stable keyed id
