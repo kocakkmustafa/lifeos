@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/legacy_copy_runtime.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
@@ -648,6 +649,28 @@ void main() {
     expect(plainAgain.get('k'), 1);
     await plainAgain.deleteFromDisk();
     await Hive.box<dynamic>('ai_feedback').deleteFromDisk();
+  });
+
+  test('the mark of the finished move to encrypted boxes, on every phone, '
+      'does not hold up the copy', () async {
+    SharedPreferences.setMockInitialValues({});
+    await LegacyPlainMigration.run(
+      names: const [],
+      keyAvailable: true,
+      openTyped: (_) => throw StateError('no box to move'),
+    );
+    addTearDown(
+      () => Hive.deleteBoxFromDisk(LegacyPlainMigration.markerBoxName),
+    );
+    final list = await legacyCopySources(db);
+    expect(list.whereType<LegacyUnreadableSource>().map((s) => s.reason), []);
+    final r = await LegacyCopier(db).run(list);
+    expect(r.equal, isTrue, reason: '${r.sources.map((s) => s.differences)}');
+    expect([
+      for (final h in await holds())
+        if ('${h['source_ref']}'.contains(LegacyPlainMigration.markerBoxName))
+          h['source_ref'],
+    ], isEmpty);
   });
 
   test('an open box of a type the copy cannot take is reported; the other '

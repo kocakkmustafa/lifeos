@@ -238,6 +238,9 @@ class FullExportService {
   static String boxValueType(String name) => switch (name) {
     'daily_summaries' => 'DailySummary',
     'lifeos_events' || 'lifeos_snapshots' => 'String',
+    // `LegacyPlainMigration` opens its marker as strings: as a `Map` box it
+    // could not be read and held up every copy of the old store.
+    'hive_encryption_migration' => 'String',
     'lifeos' ||
     'health_baselines_rolling' ||
     'finance_prefs' ||
