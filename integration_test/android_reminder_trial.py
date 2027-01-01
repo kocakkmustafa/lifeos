@@ -12,6 +12,7 @@ No routine name and no observation may be anywhere. Invented data only.
 
 import io
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -30,8 +31,10 @@ CHANNEL = "lifeos_routines"
 # What must be nowhere: a routine's name and the observation.
 SECRET_WORDS = ("ZZ sample", "ZZ observation")
 STEP_TIMEOUT = 600
+# Minutes between planning and the reminder; a slow emulator needs more.
+AHEAD = int(os.environ.get("TRIAL_AHEAD", "5"))
 # The system may hold a reminder back for ten minutes after its time.
-ARRIVAL_TIMEOUT = 18 * 60
+ARRIVAL_TIMEOUT = (AHEAD + 13) * 60
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -378,7 +381,7 @@ def swipe_and_tap(ids, places, out):
 
 
 def trial(out):
-    said = step("plan", out).split()
+    said = step(f"plan:{AHEAD}", out, "plan").split()
     ids = [int(number) for number in said[0].split(",")]
     print(f"     planned for {said[1]} (the phone's clock)")
     close_app()
@@ -420,6 +423,8 @@ def main():
         adb("install", "-t", apk)
         # A guest who allowed notifications.
         adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+        # No dialog of a busy system app may cover the shade or the app.
+        adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
         adb("shell", "svc", "power", "stayon", "true", check=False)
         adb("shell", "wm", "dismiss-keyguard", check=False)
         trial(out)

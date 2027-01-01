@@ -36,9 +36,6 @@ import 'helpers/pump_app.dart' show pumpFor;
 const _routineNames = ['ZZ sample', 'ZZ sample two'];
 const _observation = 'ZZ observation (n=12, invented)';
 
-/// Minutes between planning and the reminder: time to close the app and read.
-const _ahead = 5;
-
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
@@ -52,9 +49,11 @@ void main() {
     try {
       await _startApp(tester);
       var said = '';
-      switch (phase) {
+      // "plan:5": the reminder is planned that many minutes ahead.
+      final [step, ...minutes] = phase.split(':');
+      switch (step) {
         case 'plan':
-          said = await _plan(tester);
+          said = await _plan(tester, int.parse(minutes.single));
         case 'open':
           // The start itself plans and clears; give it time.
           await pumpFor(tester, const Duration(seconds: 10));
@@ -108,10 +107,10 @@ Future<void> _startApp(WidgetTester tester) async {
 ProviderContainer _container(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(LifeDock)));
 
-/// Two routines with a reminder in [_ahead] minutes, and an observation for
+/// Two routines with a reminder in [ahead] minutes, and an observation for
 /// the mentor's note. Nothing is planned by hand: the app follows its rows.
 /// Returns the notice numbers and the time the reminders are planned for.
-Future<String> _plan(WidgetTester tester) async {
+Future<String> _plan(WidgetTester tester, int ahead) async {
   expect(
     await AwesomeNotifications().isNotificationAllowed(),
     isTrue,
@@ -131,7 +130,7 @@ Future<String> _plan(WidgetTester tester) async {
   expect(await facts.approveDerived(fact.id), isTrue);
 
   final repository = _container(tester).read(routineRepositoryProvider);
-  final at = DateTime.now().add(const Duration(minutes: _ahead));
+  final at = DateTime.now().add(Duration(minutes: ahead));
   final time =
       '${at.hour.toString().padLeft(2, '0')}:'
       '${at.minute.toString().padLeft(2, '0')}';
