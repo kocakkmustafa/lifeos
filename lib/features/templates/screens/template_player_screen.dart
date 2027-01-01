@@ -11,6 +11,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/templates/play/:id` — step-by-step guided walk-through of a template's
 /// items (a calmer, Routinery-style "do it now" experience). Advance is manual
@@ -215,11 +216,13 @@ class _TemplatePlayerScreenState extends ConsumerState<TemplatePlayerScreen> {
           context,
           appFailureFrom(e, st),
           backgroundColor: LifePalette.of(context).danger,
+          matter: (Matter.templateAdd, t.id),
         ),
       );
       return;
     }
     if (!mounted) return;
+    messenger.settle((Matter.templateAdd, t.id));
     messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
