@@ -652,8 +652,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     _closeButton(l10n),
   ];
 
-  Widget _closeButton(AppLocalizations l10n) => ConstrainedBox(
-    constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 48),
+  Widget _closeButton(AppLocalizations l10n) => SizedBox(
+    width: double.infinity,
+    height: 48,
     child: OutlinedButton(
       onPressed: () => Navigator.of(context).maybePop(),
       style: OutlinedButton.styleFrom(
