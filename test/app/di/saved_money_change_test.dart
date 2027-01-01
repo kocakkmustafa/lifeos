@@ -330,7 +330,7 @@ void main() {
     );
   }
 
-  test('an imported row is neither corrected nor deleted', () async {
+  test('an imported row is deleted alone and never corrected', () async {
     for (final id in ['imp-x-1', 'imr-x-1']) {
       await h.db
           .into(h.db.financeTransactions)
@@ -347,17 +347,26 @@ void main() {
             ),
           );
       expect((await change().correct(id, 90)).change, RecordChange.notDone);
-      expect((await change().delete(id)).change, RecordChange.notDone);
     }
     expect([for (final t in await movements()) t.amount], [85, 85]);
+    for (final id in ['imp-x-1', 'imr-x-1']) {
+      final r = await change().delete(id);
+      expect(r.change, RecordChange.done);
+      expect([for (final t in await movements()) t.id], isNot(contains(id)));
+      expect(await r.undo!(), RecordChange.done);
+      expect([for (final t in await movements()) t.amount], [85, 85]);
+    }
   });
 
-  test('imported and other movements are not covered', () {
+  test('of a file only the delete is offered, of other kinds nothing', () {
     expect(SavedMoneyChange.covers('a', 'expense'), isTrue);
     expect(SavedMoneyChange.covers('a', 'income'), isTrue);
     expect(SavedMoneyChange.covers('stx-2026-12-24:k', 'expense'), isTrue);
     expect(SavedMoneyChange.covers('a', 'savings'), isFalse);
     expect(SavedMoneyChange.covers('imp-x-1', 'expense'), isFalse);
     expect(SavedMoneyChange.covers('imr-x-1', 'expense'), isFalse);
+    expect(SavedMoneyChange.deletes('expense'), isTrue);
+    expect(SavedMoneyChange.deletes('income'), isTrue);
+    expect(SavedMoneyChange.deletes('savings'), isFalse);
   });
 }

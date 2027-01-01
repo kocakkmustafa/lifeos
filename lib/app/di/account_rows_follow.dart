@@ -5,12 +5,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/legacy_handover.dart';
+import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 
 /// Lets the rows and the reminders of the main database follow the account:
@@ -68,6 +73,12 @@ class AccountRowsFollow {
     }
     if (_stopped) return;
     try {
+      await _adoptRecords();
+    } catch (e) {
+      debugPrint('AccountRowsFollow: records put off: ${e.runtimeType}');
+    }
+    if (_stopped) return;
+    try {
       await settleMoved?.call();
     } catch (e) {
       debugPrint('AccountRowsFollow: undo data put off: ${e.runtimeType}');
@@ -85,6 +96,20 @@ class AccountRowsFollow {
     // The next run arms the reminders of whoever is signed in by then.
     if (_stopped || scope != ScopeService.currentScope()) return;
     await _reminders.rehydrateAll();
+  }
+
+  /// L2-229: what a guest wrote as records before the phone had an account
+  /// follows like the rows without a named owner ([OwnedRows.adopt]).
+  Future<void> _adoptRecords() async {
+    final db = _db;
+    final meta = HiveService.readAppMeta();
+    final first = meta == null ? null : GuestDataClaim.ownerOf(meta);
+    if (db is! AppDatabase || first == null) return;
+    final owner = FinanceOwnerRefs.forScope(first);
+    final handover = LegacyHandover(db, enabled: false);
+    await handover.holdsFollow(owner);
+    final moved = await handover.takeGuestRecords(owner);
+    if (moved > 0) OwnedBox.moves.value++;
   }
 }
 
