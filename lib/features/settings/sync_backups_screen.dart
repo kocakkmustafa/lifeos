@@ -57,11 +57,18 @@ class _SyncBackupsScreenState extends State<SyncBackupsScreen> {
       messenger.showSnackBar(
         stayingSnackBar(
           l10n.syncBackupsRestored(result.restored, result.skipped),
+          matter: Matter.syncBackups,
         ),
       );
     } catch (e, st) {
       if (mounted) {
-        messenger.showSnackBar(failureSnackBar(context, appFailureFrom(e, st)));
+        messenger.showSnackBar(
+          failureSnackBar(
+            context,
+            appFailureFrom(e, st),
+            matter: Matter.syncBackups,
+          ),
+        );
       }
     } finally {
       if (mounted) {

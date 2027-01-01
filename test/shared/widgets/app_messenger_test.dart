@@ -60,6 +60,8 @@ SnackBar _undo(String text, VoidCallback onUndo) => SnackBar(
   action: SnackBarAction(label: 'Undo', onPressed: onUndo),
 );
 
+SnackBar _stays(String text) => stayingSnackBar(text, matter: text);
+
 final _long = find.text('Long one');
 final _other = find.text('Other long one');
 
@@ -70,7 +72,7 @@ void main() {
     testWidgets('a later message is seen at once and the staying one comes '
         'back$how', (tester) async {
       final messenger = await _app(tester, accessible: accessible);
-      messenger.showSnackBar(stayingSnackBar('Long one'));
+      messenger.showSnackBar(_stays('Long one'));
       await _wait(tester, 30);
       messenger.showSnackBar(_short('Saved'));
       await tester.pumpAndSettle();
@@ -87,7 +89,7 @@ void main() {
     testWidgets('callers that hide or remove the current bar first do not '
         'lose the staying one$how', (tester) async {
       final messenger = await _app(tester, accessible: accessible);
-      messenger.showSnackBar(stayingSnackBar('Long one'));
+      messenger.showSnackBar(_stays('Long one'));
       await tester.pumpAndSettle();
       var undone = 0;
       messenger
@@ -114,7 +116,7 @@ void main() {
       final messenger = await _app(tester, accessible: accessible);
       messenger
         ..showSnackBar(_undo('Deleted', () {}))
-        ..showSnackBar(stayingSnackBar('Long one'));
+        ..showSnackBar(_stays('Long one'));
       await tester.pumpAndSettle();
       expect(find.text('Undo'), findsOneWidget);
       expect(_long, findsNothing);
@@ -126,11 +128,11 @@ void main() {
         'same words never twice$how', (tester) async {
       final messenger = await _app(tester, accessible: accessible);
       messenger
-        ..showSnackBar(stayingSnackBar('Long one'))
-        ..showSnackBar(stayingSnackBar('Other long one'))
-        ..showSnackBar(stayingSnackBar('Other long one'))
-        ..showSnackBar(stayingSnackBar('Long one'))
-        ..showSnackBar(stayingSnackBar('Other long one'));
+        ..showSnackBar(_stays('Long one'))
+        ..showSnackBar(_stays('Other long one'))
+        ..showSnackBar(_stays('Other long one'))
+        ..showSnackBar(_stays('Long one'))
+        ..showSnackBar(_stays('Other long one'));
       await tester.pumpAndSettle();
       expect(_other, findsOneWidget);
       await tester.tap(_close);
@@ -152,7 +154,7 @@ void main() {
     expect(find.text('one'), findsOneWidget);
     await _wait(tester, 5);
     expect(find.text('two'), findsOneWidget);
-    messenger.showSnackBar(stayingSnackBar('Long one'));
+    messenger.showSnackBar(_stays('Long one'));
     await tester.pumpAndSettle();
     expect(_long, findsOneWidget);
     await tester.fling(_long, const Offset(0, 200), 1000);
@@ -206,7 +208,7 @@ void main() {
   testWidgets('clearing takes the ones that wait too', (tester) async {
     final messenger = await _app(tester);
     messenger
-      ..showSnackBar(stayingSnackBar('Long one'))
+      ..showSnackBar(_stays('Long one'))
       ..showSnackBar(_short('Saved'));
     await tester.pumpAndSettle();
     messenger.clearSnackBars();
@@ -237,7 +239,7 @@ void main() {
     }
 
     for (final (name, later) in [
-      ('a staying message', () => stayingSnackBar('Long one')),
+      ('a staying message', () => _stays('Long one')),
       ('a short message', () => _short('Long one')),
     ]) {
       testWidgets('behind $name it is taken out by a sign-in, without an '
@@ -270,7 +272,7 @@ void main() {
       tester,
     ) async {
       final (messenger, notice) = await start(tester);
-      messenger.showSnackBar(stayingSnackBar('Long one'));
+      messenger.showSnackBar(_stays('Long one'));
       await tester.pumpAndSettle();
       messenger.clearAllBut(notice.bar);
       await _wait(tester, 30);

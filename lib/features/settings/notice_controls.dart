@@ -32,11 +32,13 @@ class NoticeControls extends ConsumerWidget {
       } catch (_) {
         say = l10n.commonNotSavedSnack;
       }
-      if (say != null && messenger.mounted) {
+      if (!messenger.mounted) return;
+      messenger.settle(Matter.notices);
+      if (say != null) {
         // The one about the phone's settings is long and asks for an action.
         messenger.showSnackBar(
           say == l10n.settingsNoticesBlocked
-              ? stayingSnackBar(say)
+              ? stayingSnackBar(say, matter: Matter.notices)
               : SnackBar(content: Text(say)),
         );
       }

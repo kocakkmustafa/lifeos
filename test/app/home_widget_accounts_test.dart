@@ -454,7 +454,9 @@ void main() {
       await drain();
       tester
           .state<ScaffoldMessengerState>(find.byType(AppMessenger))
-          .showSnackBar(stayingSnackBar('Synthetic message'));
+          .showSnackBar(
+            stayingSnackBar('Synthetic message', matter: Matter.sync),
+          );
       await drain();
       final message = find.text('Synthetic message');
       expect(message, findsOneWidget);

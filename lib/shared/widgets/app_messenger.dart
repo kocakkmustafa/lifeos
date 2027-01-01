@@ -53,6 +53,15 @@ class AppMessengerState extends ScaffoldMessengerState {
     _bringBack();
   }
 
+  /// Takes out every bar that stays about [matter] (see [Matter]).
+  void withdrawMatter(Object matter) {
+    _aside.removeWhere((bar) => _matter(bar) == matter);
+    final staying = _staying;
+    if (staying != null && _matter(staying.bar) == matter) {
+      withdraw(staying.bar);
+    }
+  }
+
   /// Removes every message but [keep].
   void clearAllBut(SnackBar? keep) {
     _aside.removeWhere((bar) => !identical(bar, keep));
@@ -68,14 +77,13 @@ class AppMessengerState extends ScaffoldMessengerState {
   }) {
     final staying = _staying;
     if (snackBar.persist) {
-      // The same words are never shown twice.
-      _aside.removeWhere((bar) => _same(bar, snackBar));
+      // Of two about one matter, or with the same words, the newer one stays.
+      _aside.removeWhere((bar) => _replaces(snackBar, bar));
       if (_short.any((shown) => shown.bar.action != null)) {
         _aside.add(snackBar);
         return _short.last.controller;
       }
-      // The newer of two with the same words takes the older one's place.
-      if (staying != null && !_same(staying.bar, snackBar)) {
+      if (staying != null && !_replaces(snackBar, staying.bar)) {
         _aside.add(staying.bar);
       }
       _empty();
@@ -159,10 +167,18 @@ class AppMessengerState extends ScaffoldMessengerState {
     });
   }
 
-  static bool _same(SnackBar a, SnackBar b) {
-    final words = _words(a);
-    return identical(a, b) || (words != null && words == _words(b));
+  static bool _replaces(SnackBar newer, SnackBar older) {
+    final matter = _matter(newer);
+    final words = _words(newer);
+    return identical(newer, older) ||
+        (matter != null && matter == _matter(older)) ||
+        (words != null && words == _words(older));
   }
+
+  static Object? _matter(SnackBar bar) => switch (bar.content) {
+    StayingContent(:final matter) => matter,
+    _ => null,
+  };
 
   /// The words of a message. Null for another bar with a button: its button
   /// is its own (two undos that read alike undo two things).

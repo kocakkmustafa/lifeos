@@ -49,7 +49,7 @@ Future<void> showAccountDeletion(
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
       stays
-          ? stayingSnackBar(text)
+          ? stayingSnackBar(text, matter: Matter.accountDeletion)
           : SnackBar(content: Semantics(liveRegion: true, child: Text(text))),
     );
   }
@@ -68,6 +68,9 @@ Future<void> showAccountDeletion(
     if (auth.currentUser?.id != confirmedFor) {
       // Says only that this attempt did not start: an earlier one may have
       // reached the server, and the person's own keys may already be gone.
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).settle(Matter.accountDeletion);
+      }
       showMessage(l10n.settingsDeleteOtherAccountNow);
       return;
     }
@@ -79,6 +82,8 @@ Future<void> showAccountDeletion(
       reauthenticate: () => _reauthenticateForDeletion(context, openSignIn),
     );
     if (!context.mounted) return;
+    // This attempt has its answer: an earlier one's is over.
+    ScaffoldMessenger.of(context).settle(Matter.accountDeletion);
     switch (outcome) {
       case AccountDeletionFlowOutcome.deleted:
         ScaffoldMessenger.of(context).showSnackBar(
@@ -426,10 +431,11 @@ Future<bool> showGuestDataErasure(BuildContext context, WidgetRef ref) async {
     if (waiting.isActive) navigator.removeRoute(waiting);
   }
   if (!context.mounted) return erased;
+  ScaffoldMessenger.of(context).settle(Matter.guestErase);
   ScaffoldMessenger.of(context).showSnackBar(
     erased
         ? SnackBar(content: Semantics(liveRegion: true, child: Text(message)))
-        : stayingSnackBar(message),
+        : stayingSnackBar(message, matter: Matter.guestErase),
   );
   return erased;
 }

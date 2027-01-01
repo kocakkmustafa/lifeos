@@ -443,6 +443,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       ScaffoldMessenger.of(context).showSnackBar(
         stayingSnackBar(
           aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
+          matter: Matter.aiCapture,
         ),
       );
       return;
@@ -495,6 +496,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       if (!mounted) return;
       if (!brainIsCurrent) return;
       setState(() => _ingesting = false);
+      ScaffoldMessenger.of(context).settle(Matter.aiCapture);
       if (e.code == 'entitlement_required') {
         await showPaywall(
           context,
@@ -507,6 +509,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       ScaffoldMessenger.of(context).showSnackBar(
         stayingSnackBar(
           aiGatewayMessage(AppLocalizations.of(context)!, e.code),
+          matter: Matter.aiCapture,
         ),
       );
       return; // Preserve the editable transcript; quota/network failure saved nothing.
@@ -514,7 +517,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
       result = const ZReportResult(cells: [], needsConfirmation: []);
     }
-    if (!brainIsCurrent) return;
+    if (!mounted || !brainIsCurrent) return;
+    ScaffoldMessenger.of(context).settle(Matter.aiCapture);
     setState(() {
       _ingesting = false;
       _result = result;

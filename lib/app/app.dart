@@ -94,7 +94,12 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         return;
       }
       _pendingAuthFailure = null;
-      messenger.showSnackBar(stayingSnackBar(authFailureMessage(loc, failure)));
+      messenger.showSnackBar(
+        stayingSnackBar(
+          authFailureMessage(loc, failure),
+          matter: Matter.signIn,
+        ),
+      );
     });
   }
 

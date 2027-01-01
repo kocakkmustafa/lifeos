@@ -11,6 +11,7 @@ import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/settings/notice_controls.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
 
 class _Notices extends NoOpRoutineNotificationService {
   _Notices(super.db, {required this.allowed});
@@ -40,11 +41,12 @@ void main() {
         overrides: [
           routineNotificationServiceProvider.overrideWithValue(notices),
         ],
-        child: const MaterialApp(
-          locale: Locale('en'),
+        child: MaterialApp(
+          builder: (_, child) => AppMessenger(child: child!),
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: NoticeControls()),
+          home: const Scaffold(body: NoticeControls()),
         ),
       ),
     );
@@ -82,5 +84,31 @@ void main() {
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.text(words(tester).settingsNoticesBlocked), findsOneWidget);
+  });
+
+  testWidgets('blocked, then switched off: the warning is over; blocked again: '
+      'shown once', (tester) async {
+    await pump(tester, allowed: false);
+    Future<void> tap() async {
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(); // off
+    await tap(); // on: blocked
+    final blocked = find.text(words(tester).settingsNoticesBlocked);
+    expect(blocked, findsOneWidget);
+    await tap(); // off again: it worked
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+    expect(blocked, findsNothing);
+    await tap();
+    expect(blocked, findsOneWidget);
+    await tap();
+    await tap();
+    expect(blocked, findsOneWidget);
+    await tester.tap(find.byKey(const Key('stayingSnackBarClose')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
   });
 }

@@ -72,6 +72,7 @@ SnackBar failureSnackBar(
   AppFailure failure, {
   Color? backgroundColor,
   String? message,
+  Object? matter,
 }) {
   final l10n = AppLocalizations.of(context)!;
   final detail = failure.detail;
@@ -80,6 +81,7 @@ SnackBar failureSnackBar(
     backgroundColor: backgroundColor,
     content: StayingContent(
       message ?? appFailureMessage(l10n, failure).toString(),
+      matter: matter,
     ),
     // What happened, whether the data is safe and what to do: too long to be
     // read in four seconds.

@@ -52,7 +52,7 @@ void main() {
     );
     final text = lookupAppLocalizations(locale).settingsDeleteUnconfirmedSnack;
     final messenger = await _screen(tester, locale: locale, textScale: 2);
-    messenger.showSnackBar(stayingSnackBar(text));
+    messenger.showSnackBar(stayingSnackBar(text, matter: Matter.sync));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
@@ -85,7 +85,9 @@ void main() {
 
   testWidgets('a swipe closes it', (tester) async {
     final messenger = await _screen(tester);
-    messenger.showSnackBar(stayingSnackBar('Synthetic message'));
+    messenger.showSnackBar(
+      stayingSnackBar('Synthetic message', matter: Matter.sync),
+    );
     await tester.pumpAndSettle();
     await tester.fling(
       find.text('Synthetic message'),

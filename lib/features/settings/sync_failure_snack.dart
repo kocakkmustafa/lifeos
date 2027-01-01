@@ -11,8 +11,12 @@ import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 /// here, and the run went on with the others.
 SnackBar syncFailureSnackBar(BuildContext context, String code) =>
     code == kSyncErrRecordTooLarge
-    ? stayingSnackBar(AppLocalizations.of(context)!.settingsSyncTooLargeSnack)
+    ? stayingSnackBar(
+        AppLocalizations.of(context)!.settingsSyncTooLargeSnack,
+        matter: Matter.sync,
+      )
     : failureSnackBar(
         context,
         UnknownFailure(cause: code.isEmpty ? null : code),
+        matter: Matter.sync,
       );

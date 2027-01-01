@@ -94,9 +94,15 @@ class _BrainSetupScreenState extends ConsumerState<_BrainSetupBody>
 
     // Hiç bilgi yoksa → nazikçe uyar, beyne dokunma.
     if (answers.isEmpty) {
-      messenger.showSnackBar(stayingSnackBar(l10n.brainSetupNeedAtLeastOne));
+      messenger.showSnackBar(
+        stayingSnackBar(
+          l10n.brainSetupNeedAtLeastOne,
+          matter: Matter.brainSetup,
+        ),
+      );
       return;
     }
+    messenger.settle(Matter.brainSetup);
 
     setState(() {
       _seeding = true;
@@ -137,7 +143,12 @@ class _BrainSetupScreenState extends ConsumerState<_BrainSetupBody>
     final degraded =
         ref.read(brainStorageModeProvider) == BrainStorageMode.inMemoryFallback;
     if (degraded) {
-      messenger.showSnackBar(stayingSnackBar(l10n.brainStorageFallbackWarning));
+      messenger.showSnackBar(
+        stayingSnackBar(
+          l10n.brainStorageFallbackWarning,
+          matter: Matter.brainSetup,
+        ),
+      );
     } else {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.brainSetupBuiltSnack(count))),

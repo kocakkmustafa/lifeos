@@ -247,12 +247,19 @@ class SettingsScreen extends ConsumerWidget {
                   if (context.mounted) {
                     // The row about conflicts follows the run at once.
                     ref.read(appRefreshProvider.notifier).bump();
+                    messenger.settle(Matter.sync);
                     final bar = paused
-                        ? stayingSnackBar(l10n.settingsSyncPausedSnack)
+                        ? stayingSnackBar(
+                            l10n.settingsSyncPausedSnack,
+                            matter: Matter.sync,
+                          )
                         : failed && !quotaFull
                         ? syncFailureSnackBar(context, err)
                         : quotaFull
-                        ? stayingSnackBar(l10n.settingsSyncQuotaSnack)
+                        ? stayingSnackBar(
+                            l10n.settingsSyncQuotaSnack,
+                            matter: Matter.sync,
+                          )
                         : SnackBar(
                             content: Text(
                               updateApp
@@ -517,7 +524,9 @@ class SettingsScreen extends ConsumerWidget {
       // Başka bir senkron sürüyorsa sessiz; hata varsa dürüstçe göster.
       final meta = HiveService.readScopedMeta();
       if (meta['syncStatus'] == kSyncStatusServicePaused) {
-        messenger.showSnackBar(stayingSnackBar(l10n.settingsSyncPausedSnack));
+        messenger.showSnackBar(
+          stayingSnackBar(l10n.settingsSyncPausedSnack, matter: Matter.sync),
+        );
       } else if (meta['syncStatus'] == 'error') {
         final err = (meta['lastSyncError'] as String?) ?? '';
         messenger.showSnackBar(syncFailureSnackBar(context, err));
@@ -530,6 +539,7 @@ class SettingsScreen extends ConsumerWidget {
           result.discardedTombstoned,
           result.requeued,
         ),
+        matter: Matter.sync,
       ),
     );
   }
@@ -790,14 +800,18 @@ class _AppLockRowState extends ConsumerState<_AppLockRow> {
         // izin ver ki ayar takılı kalmasın. Açmaya izin verme.
         if (!next) {
           await ref.read(appLockEnabledProvider.notifier).setEnabled(false);
+          messenger.settle(Matter.appLock);
         } else {
-          messenger.showSnackBar(stayingSnackBar(l10n.appLockUnavailable));
+          messenger.showSnackBar(
+            stayingSnackBar(l10n.appLockUnavailable, matter: Matter.appLock),
+          );
         }
         if (mounted) setState(() => _available = false);
         return;
       }
       if (outcome != AppLockOutcome.success) return;
       await ref.read(appLockEnabledProvider.notifier).setEnabled(next);
+      messenger.settle(Matter.appLock);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -957,12 +971,21 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                             bytes: bytes,
                             filename: 'lifeos-health-report.pdf',
                           );
-                          if (ctx.mounted) Navigator.of(ctx).pop();
+                          if (ctx.mounted) {
+                            ScaffoldMessenger.of(
+                              ctx,
+                            ).settle(Matter.healthReport);
+                            Navigator.of(ctx).pop();
+                          }
                         } catch (e, st) {
                           if (!ctx.mounted) return;
                           setSheet(() => generating = false);
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            failureSnackBar(ctx, appFailureFrom(e, st)),
+                            failureSnackBar(
+                              ctx,
+                              appFailureFrom(e, st),
+                              matter: Matter.healthReport,
+                            ),
                           );
                         }
                       },

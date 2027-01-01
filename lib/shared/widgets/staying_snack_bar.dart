@@ -1,10 +1,47 @@
 import 'package:flutter/material.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
+
+/// What a message that stays is about. A newer message about the same matter
+/// takes its place, and [MattersSettled.settle] takes it out for good. One
+/// record of a matter is `(matter, id)`.
+enum Matter {
+  accountDeletion,
+  guestErase,
+  signIn,
+  sync,
+  syncBackups,
+  connection,
+  appLock,
+  notices,
+  healthReport,
+  brainSetup,
+  aiCapture,
+  purchase,
+  backupRestore,
+  dataReset,
+  templateAdd,
+  guestMemory,
+  correctionRules,
+}
+
+extension MattersSettled on ScaffoldMessengerState {
+  /// [matter] is answered (it worked, or another answer is shown): what still
+  /// stays about it does not come back.
+  void settle(Object matter) {
+    final messenger = this;
+    if (messenger is AppMessengerState) messenger.withdrawMatter(matter);
+  }
+}
 
 /// A message that is too long to read in a few seconds, or that the person has
 /// to act on: it stays until it is closed (close button or swipe). A text
 /// higher than the screen allows scrolls inside the bar.
-SnackBar stayingSnackBar(String text, {Color? backgroundColor}) => SnackBar(
-  content: StayingContent(text),
+SnackBar stayingSnackBar(
+  String text, {
+  required Object matter,
+  Color? backgroundColor,
+}) => SnackBar(
+  content: StayingContent(text, matter: matter),
   backgroundColor: backgroundColor,
   persist: true,
 );
@@ -15,9 +52,12 @@ SnackBar stayingSnackBar(String text, {Color? backgroundColor}) => SnackBar(
 /// tooltip, and a tooltip fails on a screen above the router (the start
 /// screen), which has no overlay.
 class StayingContent extends StatefulWidget {
-  const StayingContent(this.text, {super.key});
+  const StayingContent(this.text, {this.matter, super.key});
 
   final String text;
+
+  /// See [Matter].
+  final Object? matter;
 
   @override
   State<StayingContent> createState() => _StayingContentState();

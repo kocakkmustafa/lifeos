@@ -138,9 +138,17 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
                                 ref.invalidate(mcpTokensProvider);
                                 // Said as it is: ended here, the server
                                 // hears it once the phone is online.
-                                if (!sent) {
+                                if (sent) {
+                                  messenger.settle((
+                                    Matter.connection,
+                                    t.tokenId,
+                                  ));
+                                } else {
                                   messenger.showSnackBar(
-                                    stayingSnackBar(l10n.mcpRevokeWaiting),
+                                    stayingSnackBar(
+                                      l10n.mcpRevokeWaiting,
+                                      matter: (Matter.connection, t.tokenId),
+                                    ),
                                   );
                                 }
                               },

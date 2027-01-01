@@ -108,6 +108,7 @@ void _tell(
   int staying,
 ) {
   if (messenger == null || !messenger.mounted) return;
+  messenger.settle(Matter.guestMemory);
   final text = switch (result) {
     GuestMemoryMoveResult.moved =>
       staying == 0
@@ -118,7 +119,7 @@ void _tell(
   };
   // Long only when something stayed behind.
   if (result == GuestMemoryMoveResult.moved && staying > 0) {
-    messenger.showSnackBar(stayingSnackBar(text));
+    messenger.showSnackBar(stayingSnackBar(text, matter: Matter.guestMemory));
   } else {
     messenger.showSnackBar(
       SnackBar(duration: const Duration(seconds: 8), content: Text(text)),

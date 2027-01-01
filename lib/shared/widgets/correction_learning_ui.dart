@@ -606,7 +606,7 @@ class _CorrectionRulesScreenState extends State<CorrectionRulesScreen> {
         ..showSnackBar(
           // With the records left named below it, it is long.
           note.contains('\n')
-              ? stayingSnackBar(note)
+              ? stayingSnackBar(note, matter: Matter.correctionRules)
               : SnackBar(content: Text(note)),
         );
     }
