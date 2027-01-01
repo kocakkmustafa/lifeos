@@ -335,6 +335,29 @@ class ProgramsRepository {
     );
   }
 
+  /// L2-103: puts the day of an active run off to tomorrow: the start moves
+  /// one calendar day forward. [from] is the start the person was shown; a
+  /// run that moved since then, or whose [dayNumber] was done since then, is
+  /// left as it is (false).
+  Future<bool> postponeOneDay(
+    String enrollmentId, {
+    required DateTime from,
+    required int dayNumber,
+  }) => _writes.changeRun(OwnerAtWrite.now(), enrollmentId, (row) {
+    final start = DateTime.parse(row.startDate);
+    if (row.status != 'active' ||
+        _decodeIntList(row.completedDaysJson).contains(dayNumber) ||
+        (start.year, start.month, start.day) !=
+            (from.year, from.month, from.day)) {
+      return null;
+    }
+    final next = DateTime.utc(start.year, start.month, start.day + 1);
+    return ProgramEnrollmentsCompanion(
+      startDate: Value(next.toIso8601String().substring(0, 10)),
+      updatedAt: Value(DateTime.now().toUtc()),
+    );
+  });
+
   /// Resume a paused enrollment. Shifts startDate forward by the number
   /// of days the program was paused so `currentDayFor` returns the same
   /// day the user paused on. Status flips back to 'active'.

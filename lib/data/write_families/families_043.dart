@@ -77,7 +77,7 @@ List<TxFamily> families043(AppDatabase db) => [
     db.financeGoals,
     FinanceGoalData.fromJson,
   ),
-  _RowFamily<$AssetsTable, AssetData>(
+  _MovedRowFamily<$AssetsTable, AssetData>(
     FinanceKinds.asset,
     db,
     db.assets,

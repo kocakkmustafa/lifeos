@@ -179,8 +179,8 @@ class SecureSettingsConsentStore implements ConsentStore {
 
   @override
   Future<bool> holdPendingWithdrawal(ConsentSnapshot next) {
-    _pending.hold(next, before: read());
-    return PendingWithdrawalFlag.raise();
+    final owners = _pending.hold(next, before: read());
+    return PendingWithdrawalFlag.raise(owners);
   }
 
   Map<String, String> _synced() {

@@ -22,7 +22,9 @@ import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
@@ -144,6 +146,15 @@ class _Reminders extends Fake implements RoutineNotificationService {
     if (failing) throw StateError('synthetic');
     planned.clear();
   }
+}
+
+class _Server implements ConsentDecisions {
+  final told = <Map<String, Object>>[];
+  @override
+  Future<void> record(
+    List<Map<String, Object>> decisions, {
+    required String account,
+  }) async => told.addAll(decisions);
 }
 
 class _Resource implements PrivateDataResource {
@@ -818,6 +829,176 @@ void main() {
       expect(marked(), isEmpty);
       resetConsentProcessState(); // what the phone itself holds
       expect(open(null), isFalse);
+    });
+
+    /// The app is opened anew: memory is gone, the phone keeps what it has,
+    /// and a record that can not be written still can not.
+    Future<void> restart() async {
+      final writer = SecureSettingsConsentStore.secureWriter;
+      resetConsentProcessState();
+      SecureSettingsConsentStore.secureWriter = writer;
+      ConsentService.debugResetQueues();
+      await PendingWithdrawalFlag.load();
+    }
+
+    Future<void> tried(Future<void> Function() way) async {
+      try {
+        await way();
+      } on StateError {
+        // The erase says that it did not finish.
+      }
+    }
+
+    void recordFails() =>
+        SecureSettingsConsentStore.secureWriter = (_, _) async =>
+            throw StateError('synthetic');
+    void recordWorks() => SecureSettingsConsentStore.secureWriter =
+        HiveService.writeSecureSetting;
+
+    const byMark = 'only the mark is left';
+    final ways = <String, Future<void> Function()>{
+      'erase': () => erase(),
+      'Settings': () => container
+          .read(consentServiceProvider)
+          .withdraw(ConsentPurpose.health, source: 'test'),
+    };
+    // What fails at the first try, and what happens before the next one.
+    final steps =
+        <String, Future<void> Function(Future<void> Function() again)>{
+          'the record fails, tried again': (again) async {
+            recordWorks();
+            await again();
+          },
+          'the record fails twice, tried again': (again) async {
+            await tried(again);
+            expect((open(null), open('user-b')), (false, true));
+            recordWorks();
+            await again();
+          },
+          'the record fails, another decision is stored first': (again) async {
+            recordWorks();
+            await store.write(
+              store.read().withGrant(
+                ConsentPurpose.crashReport,
+                at: DateTime.utc(2026, 1, 3),
+                source: 'test',
+                accountId: 'user-c',
+              ),
+            );
+          },
+          '$byMark, the app starts anew': (again) async {
+            recordWorks();
+            await restart();
+            expect((open(null), open('user-b')), (false, true));
+            expect(
+              await SecureSettingsConsentStore.persistBootClosure(),
+              isTrue,
+            );
+          },
+          '$byMark, the record fails at the next start too': (again) async {
+            await restart();
+            expect(
+              await SecureSettingsConsentStore.persistBootClosure(),
+              isFalse,
+            );
+            expect((open(null), open('user-b')), (false, true));
+            recordWorks();
+            await restart();
+            expect(
+              await SecureSettingsConsentStore.persistBootClosure(),
+              isTrue,
+            );
+          },
+          'the record fails, tried again after a start that fails':
+              (again) async {
+                await restart();
+                await tried(again);
+                await restart();
+                recordWorks();
+                await again();
+              },
+        };
+    for (final MapEntry(key: way, value: go) in ways.entries) {
+      for (final MapEntry(key: step, value: then) in steps.entries) {
+        // Without the mark nothing is left to a new start; the next try counts.
+        for (final markFails in [false, if (!step.startsWith(byMark)) true]) {
+          test(
+            '$way: $step${markFails ? ', no mark either' : ''}: only the '
+            'guest\'s is closed, and nothing is told of the account',
+            () async {
+              await agreed([null, 'user-b']);
+              if (markFails) {
+                PendingWithdrawalFlag.prefs = () async =>
+                    throw StateError('synthetic');
+              }
+              recordFails();
+              await tried(go);
+              expect((open(null), open('user-b')), (false, true));
+              await then(go);
+              await restart();
+              expect((open(null), open('user-b')), (false, true));
+              expect(
+                [
+                  for (final e in store.read().log)
+                    if (e.accountId == 'user-b') e.granted,
+                ],
+                [true],
+              );
+              final server = _Server();
+              final service = ConsentService(
+                store: store,
+                remote: const DisabledConsentRemote(),
+                effects: const NoConsentEffects(),
+                accountId: () => 'user-b',
+                onSnapshot: (_) {},
+                decisions: server,
+              );
+              addTearDown(service.dispose);
+              await service.sendDecisions();
+              expect([for (final d in server.told) d['granted']], [true]);
+            },
+          );
+        }
+      }
+    }
+
+    test('an account\'s withdrawal that waits, also over a new start, leaves '
+        'the guest\'s', () async {
+      await agreed([null, 'user-b']);
+      recordFails();
+      await store.holdPendingWithdrawal(
+        store.read().withWithdrawal(
+          ConsentPurpose.health,
+          at: DateTime.utc(2026, 1, 3),
+          source: 'test',
+          accountId: 'user-b',
+        ),
+      );
+      expect((open(null), open('user-b')), (true, false));
+      await restart();
+      expect((open(null), open('user-b')), (true, false));
+      recordWorks();
+      expect(await SecureSettingsConsentStore.persistBootClosure(), isTrue);
+      await restart();
+      expect((open(null), open('user-b')), (true, false));
+    });
+
+    test('both wait, one after the other: both stay closed at the next '
+        'start', () async {
+      await agreed([null, 'user-b']);
+      recordFails();
+      for (final account in [null, 'user-b']) {
+        await store.holdPendingWithdrawal(
+          store.read().withWithdrawal(
+            ConsentPurpose.health,
+            at: DateTime.utc(2026, 1, 3),
+            source: 'test',
+            accountId: account,
+          ),
+        );
+      }
+      await restart();
+      expect((open(null), open('user-b')), (false, false));
     });
   });
 

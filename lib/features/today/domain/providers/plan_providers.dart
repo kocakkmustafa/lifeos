@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart'
+    show nutritionTargetsProvider;
 import 'package:lifeos/features/today/data/models/plan_models.dart';
 
 /// ─── Plan Providers ──────────────────────────────────────────────
@@ -23,8 +25,17 @@ final stretchPlanProvider = Provider<StretchPlanToday>((ref) {
   return const StretchPlanToday(programName: '', moves: []);
 });
 
+/// No meal plan is stored; the target is the one the person set themselves
+/// (0 = none set, and then none is shown).
 final dietPlanProvider = Provider<DietPlanToday>((ref) {
-  return const DietPlanToday(targetKcal: 0, items: []);
+  final own = ref.watch(nutritionTargetsProvider);
+  return DietPlanToday(
+    targetKcal: own.kcal ?? 0,
+    targetProtein: own.proteinG ?? 0,
+    targetCarbs: own.carbsG ?? 0,
+    targetFat: own.fatG ?? 0,
+    items: const [],
+  );
 });
 
 final medPlanProvider = Provider<MedPlanToday>((ref) {

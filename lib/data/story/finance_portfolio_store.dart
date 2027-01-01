@@ -13,6 +13,7 @@ import 'package:lifeos/application/story/kinds/finance_story_words.dart'
     show StoryRowEditor;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/story/finance_story_rows.dart';
 
@@ -23,14 +24,31 @@ class DriftFinancePortfolioPort
     String Function()? scope,
     DateTime Function()? clock,
   }) : _scope = scope ?? ScopeService.currentScope,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now,
+       _records = SingleStoreRows(_db, _db.assets);
 
   final AppDatabase _db;
   final String Function() _scope;
   final DateTime Function() _clock;
 
+  /// The rows of an owner that was handed over to the record store (L2-229).
+  final SingleStoreRows<$AssetsTable, AssetData> _records;
+
   Expression<bool> _active($AssetsTable t, OwnerAtWrite o) =>
       t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef);
+
+  /// Writes [to] over the owner's active row [id].
+  Future<void> _change(OwnerAtWrite o, String id, AssetsCompanion to) async {
+    final done = await _records.holds(o.ownerRef)
+        ? await _records.update(o.ownerRef, id, to)
+        : await (updateOf(
+                _db,
+                o,
+                _db.assets,
+              )..where((t) => t.id.equals(id) & _active(t, o))).write(to) ==
+              1;
+    if (!done) throw const FinanceStoryRowGone();
+  }
 
   @override
   Future<String?> currency(String ownerRef) async {
@@ -49,11 +67,13 @@ class DriftFinancePortfolioPort
   @override
   Future<List<PortfolioRecord>> holdings(String ownerRef) async {
     final o = financeStoryOwner(_scope(), ownerRef);
-    final rows = await (selectOf(
-      _db,
-      o,
-      _db.assets,
-    )..where((t) => _active(t, o))).get();
+    final rows = await _records.holds(o.ownerRef)
+        ? await _records.active(o.ownerRef)
+        : await (selectOf(
+            _db,
+            o,
+            _db.assets,
+          )..where((t) => _active(t, o))).get();
     return [
       for (final r in rows)
         PortfolioRecord(
@@ -77,38 +97,35 @@ class DriftFinancePortfolioPort
     final o = financeStoryOwner(_scope(), ownerRef);
     final now = _clock().toUtc();
     if (create) {
-      await _db
-          .into(_db.assets)
-          .insert(
-            AssetsCompanion.insert(
-              id: recordId,
-              ownerRef: Value(o.ownerRef),
-              assetName: row.name,
-              assetType: row.type,
-              quantity: Value(row.quantity),
-              avgPrice: Value(row.unitPrice),
-              currentValueOverride: Value(row.value),
-              createdAt: now,
-              updatedAt: now,
-            ),
-          );
+      final made = AssetsCompanion.insert(
+        id: recordId,
+        ownerRef: Value(o.ownerRef),
+        assetName: row.name,
+        assetType: row.type,
+        quantity: Value(row.quantity),
+        avgPrice: Value(row.unitPrice),
+        currentValueOverride: Value(row.value),
+        createdAt: now,
+        updatedAt: now,
+      );
+      if (await _records.holds(o.ownerRef)) {
+        await _records.insert(o.ownerRef, made);
+      } else {
+        await _db.into(_db.assets).insert(made);
+      }
       return;
     }
     // Quantity, unit price and value only; name and type stay.
-    final n =
-        await (updateOf(
-          _db,
-          o,
-          _db.assets,
-        )..where((t) => t.id.equals(recordId) & _active(t, o))).write(
-          AssetsCompanion(
-            quantity: Value(row.quantity),
-            avgPrice: Value(row.unitPrice),
-            currentValueOverride: Value(row.value),
-            updatedAt: Value(now),
-          ),
-        );
-    if (n != 1) throw const FinanceStoryRowGone();
+    await _change(
+      o,
+      recordId,
+      AssetsCompanion(
+        quantity: Value(row.quantity),
+        avgPrice: Value(row.unitPrice),
+        currentValueOverride: Value(row.value),
+        updatedAt: Value(now),
+      ),
+    );
   }
 
   /// L2-080 — a correction asked in the history: every told value of the
@@ -120,35 +137,27 @@ class DriftFinancePortfolioPort
     PortfolioRecord row,
   ) async {
     final o = financeStoryOwner(_scope(), ownerRef);
-    final n =
-        await (updateOf(
-          _db,
-          o,
-          _db.assets,
-        )..where((t) => t.id.equals(recordId) & _active(t, o))).write(
-          AssetsCompanion(
-            assetName: Value(row.name),
-            quantity: Value(row.quantity),
-            avgPrice: Value(row.unitPrice),
-            currentValueOverride: Value(row.value),
-            updatedAt: Value(_clock().toUtc()),
-          ),
-        );
-    if (n != 1) throw const FinanceStoryRowGone();
+    await _change(
+      o,
+      recordId,
+      AssetsCompanion(
+        assetName: Value(row.name),
+        quantity: Value(row.quantity),
+        avgPrice: Value(row.unitPrice),
+        currentValueOverride: Value(row.value),
+        updatedAt: Value(_clock().toUtc()),
+      ),
+    );
   }
 
   @override
   Future<void> remove(String ownerRef, String recordId) async {
     final o = financeStoryOwner(_scope(), ownerRef);
     final now = _clock().toUtc();
-    final n =
-        await (updateOf(
-          _db,
-          o,
-          _db.assets,
-        )..where((t) => t.id.equals(recordId) & _active(t, o))).write(
-          AssetsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
-        );
-    if (n != 1) throw const FinanceStoryRowGone();
+    await _change(
+      o,
+      recordId,
+      AssetsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    );
   }
 }

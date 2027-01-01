@@ -336,13 +336,19 @@ class ConsentSnapshot {
     ),
   ]);
 
+  /// Has the guest decided about [purpose] here: a record without an account,
+  /// of a purpose such a one may give.
+  bool guestDecided(ConsentPurpose purpose) =>
+      !purpose.accountBound && _latest.containsKey((purpose, null));
+
   /// İzni geri çek. Kayıt silinmez: geri çekme kanıt olarak durur.
   ///
   /// [accountId] verilmişse yalnız o hesabın kaydı kapanır. Oturum yokken
   /// (`accountId == null`) bu izni verili OLAN HER hesap için bir geri çekme
   /// olayı eklenir (yerel kapı hesap yokken de kapanır; güvenli yön); verili
-  /// hesap yoksa hesapsız tek bir geri çekme kanıtı yazılır. A guest's own open
-  /// record (a purpose that is not account-bound) is the one withdrawn then.
+  /// hesap yoksa hesapsız tek bir geri çekme kanıtı yazılır. A guest who has
+  /// ever decided about a purpose that is not account-bound withdraws for
+  /// themselves alone, also when they say it again (L2-173).
   ConsentSnapshot withWithdrawal(
     ConsentPurpose purpose, {
     required DateTime at,
@@ -359,7 +365,7 @@ class ConsentSnapshot {
       accountId: account,
     );
     if (accountId != null) return _append([withdrawal(accountId)]);
-    if (_latest[(purpose, null)]?.granted ?? false) {
+    if (guestDecided(purpose)) {
       return _append([withdrawal(null)]);
     }
     final open = <String>[

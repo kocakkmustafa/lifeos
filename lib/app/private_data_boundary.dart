@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/features/settings/account_deletion_dialog.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
@@ -55,6 +56,29 @@ class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
     final generation = AccountErasureUi.state.value.generation;
     if (_detachedGeneration >= generation) return;
     await _detachments.putIfAbsent(generation, Completer<void>.new).future;
+  }
+
+  Future<void> _run(Future<void> Function() attempt) async {
+    setState(() => _retrying = true);
+    try {
+      await attempt();
+    } catch (_) {
+      // The content-free failure/retry state remains visible.
+    } finally {
+      if (mounted) setState(() => _retrying = false);
+    }
+  }
+
+  Future<void> _askEraseAll(BuildContext context) async {
+    final offered = AccountErasureUi.state.value.eraseAll;
+    if (offered == null || !await confirmEraseEverything(context)) return;
+    // The answer counts only for the failure it was asked about.
+    if (!mounted ||
+        _retrying ||
+        AccountErasureUi.state.value.eraseAll != offered) {
+      return;
+    }
+    await _run(offered);
   }
 
   @override
@@ -118,29 +142,33 @@ class _PrivateDataBoundaryState extends State<PrivateDataBoundary>
                           Text(l10n.loading),
                         ] else if (state.failed) ...[
                           Text(
-                            l10n.settingsAccountDeleteFailedSnack(
-                              l10n.genericError,
-                            ),
+                            state.eraseAll != null
+                                ? l10n.settingsDeleteStoppedBody
+                                : l10n.settingsAccountDeleteFailedSnack(
+                                    l10n.genericError,
+                                  ),
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 16),
                           FilledButton(
                             onPressed: _retrying || state.retry == null
                                 ? null
-                                : () async {
-                                    setState(() => _retrying = true);
-                                    try {
-                                      await state.retry!();
-                                    } catch (_) {
-                                      // The content-free failure/retry state remains visible.
-                                    } finally {
-                                      if (mounted) {
-                                        setState(() => _retrying = false);
-                                      }
-                                    }
-                                  },
+                                : () => _run(state.retry!),
                             child: Text(l10n.retry),
                           ),
+                          if (state.eraseAll != null) ...[
+                            const SizedBox(height: 8),
+                            TextButton(
+                              key: const Key('accountDeletionEraseAll'),
+                              onPressed: _retrying
+                                  ? null
+                                  : () => _askEraseAll(context),
+                              child: Text(
+                                l10n.settingsEraseEverythingButton,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ],
                         ] else ...[
                           Text(
                             l10n.settingsRemoteDeletionUnconfirmedTitle,
