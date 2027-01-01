@@ -81,8 +81,8 @@
     },
     "ENABLE_CASHFLOW_FORECAST": {
       "type": "switch", "read_as": "kCashflowForecast", "file": "lib/core/config/runtime_flags.dart", "routes": ["/finance/forecast"],
-      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
-      "why": "Cash flow forecast."
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "on", "store": "on",
+      "why": "Cash flow forecast: a row on the finance screen and its page."
     },
     "ENABLE_MCP": {
       "type": "switch", "read_as": "McpConfig.enabled", "file": "lib/features/settings/domain/mcp_connect_service.dart", "routes": ["/settings/mcp", "/settings/mcp/authorize"],
@@ -112,7 +112,7 @@
     "kMeaningSearch": {"file": "lib/core/search/meaning/meaning_switch.dart", "value": false, "why": "Records close in meaning mixed into the record search, vectors made on the phone; off until the comparison asks for it and it is proved on a device."},
     "kMeaningRemote": {"file": "lib/core/search/meaning/meaning_switch.dart", "value": false, "why": "Meaning vectors from an outside service, only after the account's own separate consent; off until the contract, the cost and the real provider are there and it is proved on a device."},
     "kRecordSearch": {"file": "lib/core/search/search_switch.dart", "value": false, "why": "One search over the records of every area and the memory on the search screen, and the view a hit opens; off until it is proved on a device."},
-    "kMemoryChatCommands": {"file": "lib/domain/memory/memory_chat_switch.dart", "value": false, "why": "Show, forget and correct what memory learned, and stop learning, by a sentence in the chat; off until it is proved on a device."},
+    "kMemoryChatCommands": {"file": "lib/domain/memory/memory_chat_switch.dart", "value": true, "why": "Show, forget and correct what memory learned, and stop learning, by a sentence in the chat."},
     "kQuickIntents": {"file": "lib/domain/quick_intent/quick_intent_switch.dart", "value": false, "why": "Words from a paired watch or the system assistant reach the chat's text box, one result per tap; off until it is proved on a device."},
     "kPeriodAiSummary": {"file": "lib/features/brain/domain/period_ai_switch.dart", "value": false, "why": "The AI part of the week and month summary: the model picks proved figures, the app computes and words them; off until it is proved on a device."},
     "kAffordCheck": {"file": "lib/features/decisions/decision_switches.dart", "value": false, "why": "Can I afford this: the person's own money records of the last full months beside a price they type, every sum proved from its records, no advice; off until it is proved on a device."},
@@ -123,7 +123,7 @@
     "kChatEntryContext": {"file": "lib/features/chat/chat_entry.dart", "value": false, "why": "The line above the chat that names the area a link came from, with one example sentence and a close button; only shown, it writes and fills nothing. The one way into the chat itself is not behind it. Off until it is proved on a device."},
     "kRelatedRecords": {"file": "lib/domain/memory/related_record_switch.dart", "value": false, "why": "Up to three of the person's own past journal entries and people that share words with what they write, under the journal field and the ritual's answer field, only as the memory categories that are on allow; only shown, nothing is written or sent; off until it is seen on a device."},
     "kRitual": {"file": "lib/features/ritual/ritual_providers.dart", "value": false, "why": "The morning and evening ritual: one short conversation over the areas in use, a card on Today while a slot is due, a Settings row to switch it off; each answer goes through the confirm strip as its own item. Needs the story slice on as well. Off until it is proved on a device."},
-    "kProgressiveStart": {"file": "lib/features/home/start_screen_choice.dart", "value": false, "why": "The progressive start screen: a new install sees the chat and the areas it uses first, all areas after two weeks of records, with one row back to the former start screen; an update keeps the former start screen; off until it is proved on a device."}
+    "kProgressiveStart": {"file": "lib/features/home/start_screen_choice.dart", "value": true, "why": "The progressive start screen: a new install sees the chat and the areas it uses first, all areas after two weeks of records, with one row back to the former start screen; an update keeps the former start screen."}
   },
   "facts": {
     "about": "Fixed true or false values that switch no feature; cloudAiEnabled is the closed old path that nothing reads.",
@@ -148,6 +148,42 @@
     "EncryptedSyncFlags.setEnabled": {"file": "lib/core/sync/encrypted_sync_flags.dart", "value": false, "why": "Kept on the phone; nothing in the app may turn it on."},
     "writeDebugPremiumOverride": {"file": "lib/core/storage/hive_service.dart", "value": false, "why": "Old test hook on the phone; nothing in the app may write it."},
     "readDebugPremiumOverride": {"file": "lib/core/storage/hive_service.dart", "value": false, "why": "Nothing in the app may obey the old test hook."}
+  },
+  "store_off": {
+    "about": "Every switch the store build leaves off: what holds it (outside condition, on sale: would touch the apps people have today, not finished, given up, test only), the reason, the condition for turning it on and the moment. A switch that is on does not stand here.",
+    "switches": {
+      "E2E": {"held_by": "test only", "reason": "A sign-in for tests, no feature.", "until": "never", "moment": "never"},
+      "ENABLE_AI_GATEWAY": {"held_by": "outside condition", "reason": "Online AI opens in a change of its own, with its texts.", "until": "its conditions are met and its texts are in the app", "moment": "in the change that opens online AI"},
+      "ENABLE_CLOUD_SYNC": {"held_by": "outside condition", "reason": "Sync opens once every kind of record has its encrypted form.", "until": "its conditions are met, encrypted sync is complete and tried between two phones", "moment": "together with EncryptedSyncFlags.setEnabled"},
+      "EncryptedSyncFlags.setEnabled": {"held_by": "outside condition", "reason": "The second half of sync; it follows ENABLE_CLOUD_SYNC.", "until": "as ENABLE_CLOUD_SYNC", "moment": "together with ENABLE_CLOUD_SYNC"},
+      "ENABLE_MCP": {"held_by": "outside condition", "reason": "Access for an outside assistant opens in a change of its own.", "until": "its conditions are met and one real client was tried", "moment": "in the change that opens outside access"},
+      "kMcpHealthOpen": {"held_by": "outside condition", "reason": "Health stays closed to outside assistants until the conditions for sharing health are met.", "until": "those conditions are met", "moment": "after ENABLE_MCP, in a change of its own"},
+      "ENABLE_USAGE_COUNTING": {"held_by": "outside condition", "reason": "The texts of the app name the counting first.", "until": "they name it and its day is set", "moment": "with the build of that day"},
+      "kMeaningRemote": {"held_by": "outside condition", "reason": "An outside service for meaning search is not chosen yet.", "until": "its conditions are met and the real provider is in place", "moment": "after kMeaningSearch"},
+      "kPeriodAiSummary": {"held_by": "outside condition", "reason": "The AI part of the period summary follows online AI.", "until": "ENABLE_AI_GATEWAY is on", "moment": "in the same change as ENABLE_AI_GATEWAY"},
+      "LIFEOS_LEGACY_COPY": {"held_by": "on sale", "reason": "Touches the stored data of people who update from the version on sale.", "until": "the open points of the copy are settled with tests", "moment": "before LIFEOS_LEGACY_HANDOVER, after an update from the version on sale was tried"},
+      "LIFEOS_LEGACY_HANDOVER": {"held_by": "on sale", "reason": "Moves people who update to the new store; the screens of every family read that store first.", "until": "every family is read from and written to the new store", "moment": "in the same release as those screens, after LIFEOS_LEGACY_COPY"},
+      "ENABLE_NEHIR": {"held_by": "given up", "reason": "The day river as a start screen is taken out.", "until": "never; the switch goes with the screen", "moment": "when the screen is removed"},
+      "ENABLE_EVENT_BRIDGE": {"held_by": "given up", "reason": "No screen and nothing for the person.", "until": "never; to be removed", "moment": "when the code is removed"},
+      "kStorySlice": {"held_by": "not finished", "reason": "Parts that belong to it are not merged yet: the question for typed health values, the texts of the confirm choice, and the amounts and names of the chat kinds. Every chat kind also has its own release, off for the same reason.", "until": "those parts are merged; then each kind is released by itself", "moment": "in the change that releases the first chat kinds"},
+      "kSourceStrip": {"held_by": "not finished", "reason": "Works only with the story slice; a paused source must also end the earlier health connection. Every source has its own release, off for the same reason.", "until": "kStorySlice is on and pause and forget end the earlier connection", "moment": "after kStorySlice"},
+      "kRitual": {"held_by": "not finished", "reason": "Works only with the story slice.", "until": "kStorySlice is on and its screen test is merged", "moment": "with or after kStorySlice"},
+      "kChatEntryContext": {"held_by": "not finished", "reason": "Its example sentences for learning, life and things are saved as records only by the story slice.", "until": "kStorySlice is on with those kinds", "moment": "with the kinds its examples name"},
+      "kCorrectionLearning": {"held_by": "not finished", "reason": "A learned value is not marked on the strip and is lost there after a restart.", "until": "both are repaired", "moment": "after kStorySlice"},
+      "kRecordSearch": {"held_by": "not finished", "reason": "The line that says which areas are off is not merged, and the way whole questions are answered is still to be seen once.", "until": "that line is merged and the answers were seen", "moment": "in a change of its own, before kMeaningSearch"},
+      "kMeaningSearch": {"held_by": "not finished", "reason": "Has no real meaning model yet, only a comparison of letters.", "until": "a real model is in place and the record search is on", "moment": "after kRecordSearch"},
+      "kMentorLimits": {"held_by": "not finished", "reason": "The help lines are read again from their official pages before a release.", "until": "pages read again and the list accepted", "moment": "right before the release"},
+      "kExperiment": {"held_by": "not finished", "reason": "Its consent sentence was not confirmed yet.", "until": "the sentence is confirmed", "moment": "in a change of its own"},
+      "kAffordCheck": {"held_by": "not finished", "reason": "Its sums read money entries with a currency; the entries the screens of today save carry none, so it would say that there are no entries.", "until": "the entries saved by the screens of today are summed", "moment": "in the change that reads them"},
+      "kWeeklySupport": {"held_by": "not finished", "reason": "Its money goals read entries as kAffordCheck does.", "until": "as kAffordCheck", "moment": "together with kAffordCheck"},
+      "kRelatedRecords": {"held_by": "not finished", "reason": "No screen of the store build leads to the journal entry page that shows them; the ritual shows them too.", "until": "a screen links to the journal entry page, or kRitual is on", "moment": "with that link"},
+      "kImageTextReading": {"held_by": "not finished", "reason": "No screen of the store build leads to the journal entry page that offers it.", "until": "a screen links to the journal entry page", "moment": "with that link"},
+      "kImageTextReadingAndroid": {"held_by": "not finished", "reason": "The same on Android.", "until": "kImageTextReading is on", "moment": "together with kImageTextReading"},
+      "kQuickIntents": {"held_by": "not finished", "reason": "One switch for the phone's assistant and the watch apps; the watch apps are not part of the package yet.", "until": "the watch apps are in the package, or the assistant has a switch of its own", "moment": "in the change that adds the watch apps"},
+      "kDevMode": {"held_by": "test only", "reason": "Would open every paid feature.", "until": "never", "moment": "never"},
+      "writeDebugPremiumOverride": {"held_by": "test only", "reason": "An old test hook.", "until": "never", "moment": "never"},
+      "readDebugPremiumOverride": {"held_by": "test only", "reason": "An old test hook.", "until": "never", "moment": "never"}
+    }
   },
   "environment": {
     "LIFEOS_UNSIGNED_PREPARATION": "1 makes an unsigned package; 0 or missing needs the signing files",

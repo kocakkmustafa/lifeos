@@ -80,7 +80,7 @@ void main() {
     testWidgets('açılış /nehir; "/" /nehir\'e gider; /home Keşfet kalır', (
       t,
     ) async {
-      final r = buildAppRouter(nehirEnabled: true);
+      final r = buildAppRouter(nehirEnabled: true, startChoice: false);
       addTearDown(r.dispose);
       expect(r.routeInformationProvider.value.uri.path, '/nehir');
       expect((await _coz(t, r, '/')).uri.path, '/nehir');

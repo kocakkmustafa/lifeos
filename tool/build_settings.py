@@ -292,10 +292,33 @@ def check_list(policy):
     return errors
 
 
+HELD_BY = ('outside condition', 'on sale', 'not finished', 'given up', 'test only')
+
+
+def check_store_off(policy):
+    """L2-231: a feature is on in the store build, or its reason, condition and moment are written down."""
+    state = {n: d.get('store') == 'on' for n, d in policy['defines'].items() if d.get('type') == 'switch'}
+    state.update({n: c['value'] for n, c in policy['constants'].items()})
+    state.update({n: d['value'] for n, d in policy['stored'].items()})
+    held = policy.get('store_off', {}).get('switches', {})
+    errors = [f'list: {n} is off in the store build without a reason in "store_off"'
+              for n, on in state.items() if not on and n not in held]
+    for name, h in held.items():
+        if name not in state:
+            errors.append(f'list: {name} has a reason to stay off, but is no switch')
+        elif state[name]:
+            errors.append(f'list: {name} is on, but has a reason to stay off')
+        if h.get('held_by') not in HELD_BY:
+            errors.append(f'list: {name}: "held_by" is none of {", ".join(HELD_BY)}')
+        errors += [f'list: {name}: "{f}" is empty' for f in ('reason', 'until', 'moment') if not str(h.get(f, '')).strip()]
+    return errors
+
+
 def check_source(policy, root):
     errors = check_list(policy)
     if errors:
         return errors
+    errors += check_store_off(policy)
     dart = {p.relative_to(root).as_posix(): strip_dart(p.read_text(encoding='utf-8'))
             for p in sorted((root / 'lib').rglob('*.dart'))
             if 'l10n' not in p.relative_to(root).parts}  # generated texts, large

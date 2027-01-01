@@ -366,6 +366,37 @@ class Source(unittest.TestCase):
         for field in ('form', 'store_form'):
             self.policy(lambda d, f=field: d['defines']['SUPABASE_ANON_KEY'].update({f: 'odd'}), 'unknown form')
 
+    def test_every_switch_held_off_says_why(self):
+        """What the store build leaves off is named with its reason, the condition and the moment (L2-231)."""
+        on = {n for n, d in POLICY['defines'].items() if d['type'] == 'switch' and d['store'] == 'on'}
+        on |= {n for n, c in POLICY['constants'].items() if c['value']}
+        off = {n for n, d in POLICY['defines'].items() if d['type'] == 'switch' and d['store'] == 'off'}
+        off |= {n for n, c in POLICY['constants'].items() if not c['value']} | set(POLICY['stored'])
+        self.assertEqual(set(POLICY['store_off']['switches']), off)
+        self.assertEqual(on, {
+            'ENABLE_CASHFLOW_FORECAST', 'kMemoryChatCommands', 'kProgressiveStart', 'kPremiumGatingEnabled',
+            'captureFillsPastWeekday'})
+        # Held by a law or a contract: turned on here only together with that condition.
+        law = {n for n, h in POLICY['store_off']['switches'].items() if h['held_by'] == 'outside condition'}
+        self.assertLessEqual({'ENABLE_AI_GATEWAY', 'ENABLE_MCP', 'ENABLE_CLOUD_SYNC', 'kMeaningRemote',
+                              'ENABLE_USAGE_COUNTING', 'kMcpHealthOpen', 'EncryptedSyncFlags.setEnabled'}, law)
+        held = lambda d: d['store_off']['switches']
+        self.policy(lambda d: held(d).pop('kRitual'), 'kRitual is off in the store build without a reason')
+        self.policy(lambda d: held(d).pop('ENABLE_MCP'), 'ENABLE_MCP is off in the store build without a reason')
+        self.policy(lambda d: held(d).pop('EncryptedSyncFlags.setEnabled'), 'setEnabled is off in the store build')
+        self.policy(lambda d: d['defines']['ENABLE_MCP'].update(store='on'), 'ENABLE_MCP is on, but has a reason')
+        self.policy(lambda d: held(d).update(kOld=held(d)['kRitual']), 'kOld has a reason to stay off, but is no switch')
+        self.policy(lambda d: held(d)['kRitual'].update(held_by='later'), 'kRitual: "held_by"')
+        for field in ('reason', 'until', 'moment'):
+            self.policy(lambda d, f=field: held(d)['kRitual'].update({f: ' '}), f'kRitual: "{field}" is empty')
+            self.policy(lambda d, f=field: held(d)['kRitual'].pop(f), f'kRitual: "{field}" is empty')
+        self.policy(lambda d: d.pop('store_off'), 'kRitual is off in the store build without a reason')
+
+    def test_testers_and_the_store_get_the_same_features(self):
+        for name, d in POLICY['defines'].items():
+            if d['type'] == 'switch':
+                self.assertEqual(d['closed_test'], d['store'], name)
+
     def test_routes(self):
         self.policy(lambda d: d['defines']['ENABLE_MCP'].update(routes=['/gone']), 'route /gone is in the list')
         self.broken('lib/app/routes/life_routes.dart', lambda t: t.replace(

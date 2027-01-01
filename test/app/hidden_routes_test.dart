@@ -13,7 +13,7 @@ import 'package:lifeos/core/config/runtime_flags.dart';
 /// Yayın derlemesinin rota tablosu: her anahtar listedeki mağaza değerinde.
 GoRouter _magaza() => buildAppRouter(
   nehirEnabled: false,
-  cashflowForecastEnabled: false,
+  cashflowForecastEnabled: true,
   mcpEnabled: false,
   unlinkedScreens: false,
 );
@@ -26,12 +26,10 @@ GoRouter _hepsiAcik() => buildAppRouter(
 );
 
 Set<String> _yollar(List<RouteBase> rotalar) => {
-  for (final r in rotalar) ...[
-    if (r is GoRoute) r.path,
-    ..._yollar(r.routes),
-  ],
+  for (final r in rotalar) ...[if (r is GoRoute) r.path, ..._yollar(r.routes)],
 };
 
+/// Mağaza derlemesinde kapalı kalan kayıtların yolları.
 Set<String> _gizliListe() {
   final liste =
       jsonDecode(File('tool/policy/build_settings.json').readAsStringSync())
@@ -39,7 +37,8 @@ Set<String> _gizliListe() {
   return {
     for (final bolum in ['defines', 'derived'])
       for (final kayit in (liste[bolum] as Map<String, dynamic>).values)
-        ...((kayit as Map<String, dynamic>)['routes'] as List).cast<String>(),
+        if ((kayit as Map<String, dynamic>)['store'] != 'on')
+          ...(kayit['routes'] as List).cast<String>(),
   };
 }
 
@@ -64,7 +63,7 @@ void main() {
       acik.configuration.routes,
     ).difference(_yollar(magaza.configuration.routes));
     expect(gizli, _gizliListe());
-    expect(gizli, isNotEmpty);
+    expect(gizli, containsAll(['/nehir', '/settings/mcp']));
   });
 
   testWidgets('mağaza tablosunda gizli yol hiçbir bağlantı biçimiyle açılmaz', (
@@ -89,7 +88,9 @@ void main() {
       final baglanti = 'io.supabase.lifeos://uygulama$yol';
       expect(await _acilir(t, acik, baglanti), isTrue, reason: baglanti);
     }
-    expect(await _acilir(t, magaza, 'lifeos://uygulama/settings'), isTrue);
+    for (final yol in ['/settings', '/finance/forecast']) {
+      expect(await _acilir(t, magaza, 'lifeos://uygulama$yol'), isTrue);
+    }
   });
 
   test('ayarsız derlemede yalnız bağlantısız ekranlar açık (yayın değil)', () {
