@@ -33,7 +33,8 @@ abstract final class RecordSeal {
       'deletedAtEpochMs': d.deletedAt,
       'deviceId': d.deviceId,
       'sourceRef': ?d.sourceRef,
-      if (d.gone.isNotEmpty) 'gone': [...d.gone]..sort(),
+      if (d.gone.isNotEmpty) 'gone': RecordVersion.inOrder(d.gone),
+      if (d.over.isNotEmpty) 'over': RecordVersion.inOrder(d.over),
       'mergedInto': ?d.mergedInto,
     },
     ErasedRecord() => throw ArgumentError.value(state, 'state', 'erased'),
@@ -46,6 +47,7 @@ abstract final class RecordSeal {
     'deviceId',
     'sourceRef',
     'gone',
+    'over',
     'mergedInto',
   };
 
@@ -60,6 +62,14 @@ abstract final class RecordSeal {
     return {
       ...v.toMap(),
       'payload': payload(v.payload, v.kindVersion),
+      if (v.aside.isNotEmpty)
+        'aside': [
+          for (final a in v.asides)
+            {
+              for (final e in _sealed(a).entries)
+                if (!_notAside.contains(e.key)) e.key: e.value,
+            },
+        ],
       if (v.open.isNotEmpty)
         'open': {
           for (final MapEntry(key: part, value: choice) in v.open.entries)
@@ -86,6 +96,15 @@ abstract final class RecordSeal {
         },
     };
   }
+
+  /// What [RecordVersion.ofSide] gives to one that was put aside.
+  static const Set<String> _notAside = {
+    'id',
+    'form',
+    'kind',
+    'sourceRef',
+    'recordedAt',
+  };
 
   static Object? _number(String kind, int version, String name, Object? v) =>
       v is int &&
@@ -119,30 +138,33 @@ abstract final class RecordSeal {
       return damaged;
     }
     final RecordVersion v;
+    final List<RecordVersion> all;
     try {
       v = RecordVersion.fromMap(sealed);
-      for (final c in v.candidates) {
-        if (!_plain(c)) return damaged;
-      }
+      all = [...v.candidates, ...v.asides];
+      if (!all.every(_plain)) return damaged;
     } on FormatException {
       return damaged;
     }
     final form = recordSyncFormOf(v.form);
     // A form or version this app has no rule for: written by a newer one.
     if (form == null ||
-        v.candidates
+        all
             .followedBy([v])
             .any((c) => !form.formats.containsKey(c.kindVersion))) {
       return (state: null, refusal: SyncRefusal.updateApp);
     }
-    final parts = switch (recordRuleOf(form, v.payload)) {
-      RecordRule.value => const [kWholeRecord],
-      RecordRule.parts => form.fields,
-      _ => const <String>[],
-    };
+    List<String> parts(RecordVersion c) =>
+        switch (recordRuleOf(form, c.payload)) {
+          RecordRule.value => const [kWholeRecord],
+          RecordRule.parts => form.fields,
+          _ => const [],
+        };
     return !_plain(v) ||
             v.kind != anyRecordFormNamed(v.form)?.kind ||
-            !v.open.keys.every(parts.contains)
+            !all
+                .followedBy([v])
+                .every((c) => c.open.keys.every(parts(c).contains))
         ? damaged
         // Another phone's path or handle means nothing here.
         : (state: withLocalFields(v, const {}), refusal: null);
@@ -168,9 +190,10 @@ abstract final class RecordSeal {
     for (final name in ['sourceRef', 'mergedInto']) {
       if (m[name] is! String?) return null;
     }
-    final Set<String> gone;
+    final Writings gone, over;
     try {
-      gone = RecordVersion.namesFrom(m['gone']);
+      gone = RecordVersion.writingsFrom(m['gone']);
+      over = RecordVersion.writingsFrom(m['over']);
     } on FormatException {
       return null;
     }
@@ -180,6 +203,7 @@ abstract final class RecordSeal {
       deviceId: by,
       sourceRef: m['sourceRef'] as String?,
       gone: gone,
+      over: over,
       mergedInto: m['mergedInto'] as String?,
       unknown: {
         for (final e in m.entries)

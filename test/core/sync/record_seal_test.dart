@@ -88,11 +88,11 @@ RecordVersion _entry(Object amount, {int at = 0, String by = 'phone-0'}) =>
 
 RecordVersion _open(RecordVersion base, RecordVersion a, RecordVersion b) =>
     decideRecord(
-          local: Lookup.found(a),
+          local: Lookup.found(over([base], a)),
           unsent: true,
           base: base,
-          sent: null,
-          remote: Lookup.found(b),
+          sent: const [],
+          remote: Lookup.found(over([base], b)),
           remoteMoved: true,
           stamp: const RecordStamp(nowMs: kStartMs + 9000, deviceId: 'phone-0'),
         ).result!
@@ -265,7 +265,7 @@ void main() {
     expect(read.gone, writingsOf(base));
     expect(RecordSeal.write(read)['entityType'], 'record');
     // The tag stands only inside the seal.
-    expect(jsonEncode(row), isNot(contains(writingsOf(base).single)));
+    expect(jsonEncode(row), isNot(contains(writingsOf(base).keys.single)));
     // A deletion is written as the row it deletes, never above it.
     expect(SyncRecordFormat.deletionFormat('tracker', 1), 1);
     expect(SyncRecordFormat.deletionFormat('entry', 1), 1);
@@ -285,7 +285,7 @@ void main() {
           local: Lookup.found(_entry(9)),
           unsent: unsent,
           base: _entry(5),
-          sent: null,
+          sent: const [],
           remote: const Lookup.unreadable(),
           remoteMoved: true,
           stamp: const RecordStamp(nowMs: kStartMs, deviceId: 'phone-0'),

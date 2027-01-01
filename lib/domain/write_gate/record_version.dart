@@ -16,6 +16,37 @@ const String kWholeRecord = '*';
 /// other record.
 const String kNewSourcePrefix = 'new/';
 
+/// Writings by their names: who wrote ([writtenNow]) → the number of their
+/// last one. Whoever has that one in view has every earlier one of the same
+/// writer behind it, so one entry for each is enough.
+///
+/// Number 0 is a beginning: a record that was made or brought back. Nothing
+/// else is ever named so, and each beginning has a name of its own.
+typedef Writings = Map<String, int>;
+
+/// Whether every one of [all] is in [known].
+bool hasAll(Writings known, Writings all) =>
+    all.entries.every((e) => (known[e.key] ?? -1) >= e.value);
+
+/// [a] and [b] together.
+Writings together(Writings a, Writings b) => {
+  ...a,
+  for (final e in b.entries)
+    if ((a[e.key] ?? -1) < e.value) e.key: e.value,
+};
+
+/// [all] without what is in [known].
+Writings without(Writings all, Writings known) => {
+  for (final e in all.entries)
+    if ((known[e.key] ?? -1) < e.value) e.key: e.value,
+};
+
+/// The beginnings among [all].
+Writings beginningsIn(Writings all) => {
+  for (final e in all.entries)
+    if (e.value == 0) e.key: 0,
+};
+
 /// What this phone, or the server, holds of one record id.
 sealed class RecordState {
   const RecordState();
@@ -24,10 +55,17 @@ sealed class RecordState {
   /// UTC epoch ms at which this state was written.
   int get at;
 
-  /// Names of the writings ([writingsOf]) of this thing that a person who saw
-  /// them deleted. It only grows, on every phone, so it does not matter who
-  /// hears of a deletion first.
-  Set<String> get gone => const {};
+  /// The writings of this thing that a person who saw them deleted, with all
+  /// that stood before them.
+  Writings get gone => const {};
+
+  /// Those that something else took the place of: a person wrote over them, or
+  /// the rule of the form settled it and kept them to be looked at.
+  ///
+  /// Together with [gone] it says what this state has behind it. Both only
+  /// grow, on every phone, so it does not matter what is heard first, late or
+  /// more than once.
+  Writings get over => const {};
 }
 
 /// Erased for good: only the id is left.
@@ -47,6 +85,7 @@ final class DeletedRecord extends RecordState {
     required this.deviceId,
     this.sourceRef,
     this.gone = const {},
+    this.over = const {},
     this.mergedInto,
     this.unknown = const {},
     this.localFields = const {},
@@ -61,7 +100,10 @@ final class DeletedRecord extends RecordState {
   final String? sourceRef;
 
   @override
-  final Set<String> gone;
+  final Writings gone;
+
+  @override
+  final Writings over;
 
   /// The record this one became part of.
   final String? mergedInto;
@@ -79,7 +121,8 @@ final class DeletedRecord extends RecordState {
   DeletedRecord copyWith({
     int? deletedAt,
     String? deviceId,
-    Set<String>? gone,
+    Writings? gone,
+    Writings? over,
     String? mergedInto,
     Map<String, Object?>? localFields,
   }) => DeletedRecord(
@@ -88,6 +131,7 @@ final class DeletedRecord extends RecordState {
     deviceId: deviceId ?? this.deviceId,
     sourceRef: sourceRef,
     gone: gone ?? this.gone,
+    over: over ?? this.over,
     mergedInto: mergedInto ?? this.mergedInto,
     unknown: unknown,
     localFields: localFields ?? this.localFields,
@@ -103,7 +147,8 @@ final class OpenChoice {
   final Object? base;
 
   /// Of a whole record: each version without what all share. Of a part:
-  /// `value`, `updatedAt`, `deviceId`.
+  /// `value`, `updatedAt`, `deviceId`. Each with its own `writings`; without,
+  /// it is said by all the record is made of.
   final List<Map<String, Object?>> sides;
 }
 
@@ -129,8 +174,10 @@ final class RecordVersion extends RecordState {
     required this.payload,
     this.naturalKey,
     this.open = const {},
+    this.aside = const [],
     this.writings = const {},
     this.gone = const {},
+    this.over = const {},
     this.unknown = const {},
   });
 
@@ -157,11 +204,21 @@ final class RecordVersion extends RecordState {
   /// Part, or [kWholeRecord] → what waits for the person.
   final Map<String, OpenChoice> open;
 
+  /// What gave way when two beginnings ([Writings]) became one record and the
+  /// form does not ask: each a version without what all share, under its own
+  /// `writings`. Nobody sees it here. It is for the case that somebody deletes
+  /// what stands who never saw the two together: then it stands again. The next
+  /// person who writes or deletes this record settles it.
+  final List<Map<String, Object?>> aside;
+
   /// See [writingsOf], which is to be asked.
-  final Set<String> writings;
+  final Writings writings;
 
   @override
-  final Set<String> gone;
+  final Writings gone;
+
+  @override
+  final Writings over;
 
   /// Top-level fields a newer app wrote. Unknown payload fields stay in
   /// [payload].
@@ -187,8 +244,10 @@ final class RecordVersion extends RecordState {
     'deviceId',
     'payload',
     'open',
+    'aside',
     'writings',
     'gone',
+    'over',
   };
 
   /// What stands once for the whole record, so a side leaves it out.
@@ -199,8 +258,10 @@ final class RecordVersion extends RecordState {
     'sourceRef',
     'recordedAt',
     'open',
+    'aside',
     'writings',
     'gone',
+    'over',
   };
 
   Map<String, Object?> toMap() => {
@@ -225,8 +286,14 @@ final class RecordVersion extends RecordState {
         for (final e in open.entries)
           e.key: {'base': e.value.base, 'sides': e.value.sides},
       },
-    if (writings.isNotEmpty) 'writings': [...writings]..sort(),
-    if (gone.isNotEmpty) 'gone': [...gone]..sort(),
+    if (aside.isNotEmpty) 'aside': aside,
+    if (writings.isNotEmpty) 'writings': inOrder(writings),
+    if (gone.isNotEmpty) 'gone': inOrder(gone),
+    if (over.isNotEmpty) 'over': inOrder(over),
+  };
+
+  static Writings inOrder(Writings w) => {
+    for (final key in w.keys.toList()..sort()) key: w[key]!,
   };
 
   /// Throws a [FormatException] for a missing or wrong-typed field.
@@ -259,8 +326,16 @@ final class RecordVersion extends RecordState {
         for (final e in (open as Map<String, Object?>? ?? const {}).entries)
           e.key: _openOf(e.value),
       },
-      writings: namesFrom(map['writings']),
-      gone: namesFrom(map['gone']),
+      aside: switch (map['aside']) {
+        null => const [],
+        final List l when l.every((x) => x is Map<String, Object?>) => [
+          ...l.cast(),
+        ],
+        _ => throw const FormatException('record field aside'),
+      },
+      writings: writingsFrom(map['writings']),
+      gone: writingsFrom(map['gone']),
+      over: writingsFrom(map['over']),
       unknown: {
         for (final e in map.entries)
           if (!fieldNames.contains(e.key)) e.key: e.value,
@@ -268,11 +343,13 @@ final class RecordVersion extends RecordState {
     );
   }
 
-  /// A set of texts as it stands in a map; null: none.
-  static Set<String> namesFrom(Object? v) => switch (v) {
+  /// Writings as they stand in a map; null: none.
+  static Writings writingsFrom(Object? v) => switch (v) {
     null => const {},
-    final List l when l.every((x) => x is String) => {...l.cast()},
-    _ => throw const FormatException('record field names'),
+    final Map<String, Object?> m
+        when m.values.every((n) => n is int && n >= 0) =>
+      m.cast(),
+    _ => throw const FormatException('record field writings'),
   };
 
   static OpenChoice _openOf(Object? v) {
@@ -286,6 +363,9 @@ final class RecordVersion extends RecordState {
                 s['updatedAt'] is int &&
                 s['deviceId'] is String,
           )) {
+        for (final s in sides) {
+          writingsFrom((s as Map)['writings']);
+        }
         return OpenChoice(base: v['base'], sides: [...sides.cast()]);
       }
     }
@@ -314,6 +394,9 @@ final class RecordVersion extends RecordState {
     final choice => [for (final side in choice.sides) ofSide(side)],
   };
 
+  /// The versions [aside] stands for.
+  List<RecordVersion> get asides => [for (final a in aside) ofSide(a)];
+
   RecordVersion copyWith({
     String? id,
     int? kindVersion,
@@ -323,8 +406,10 @@ final class RecordVersion extends RecordState {
     String? deviceId,
     Map<String, Object?>? payload,
     Map<String, OpenChoice>? open,
-    Set<String>? writings,
-    Set<String>? gone,
+    List<Map<String, Object?>>? aside,
+    Writings? writings,
+    Writings? gone,
+    Writings? over,
     String? naturalKey,
     bool clearNaturalKey = false,
   }) => RecordVersion(
@@ -343,8 +428,10 @@ final class RecordVersion extends RecordState {
     deviceId: deviceId ?? this.deviceId,
     payload: payload ?? this.payload,
     open: open ?? this.open,
+    aside: aside ?? this.aside,
     writings: writings ?? this.writings,
     gone: gone ?? this.gone,
+    over: over ?? this.over,
     unknown: unknown,
   );
 }
@@ -409,8 +496,8 @@ Map<String, Object?> localFieldsOf(RecordState? state) => switch (state) {
 };
 
 /// [state] with [fields] as all that only this phone knows. The sides of an
-/// open choice have none of their own: they are versions of one record, and
-/// this phone holds one file of it.
+/// open choice, and what was put aside, have none of their own: they are
+/// versions of one record, and this phone holds one file of it.
 RecordState withLocalFields(RecordState state, Map<String, Object?> fields) {
   if (state is DeletedRecord && fields.isEmpty && state.localFields.isEmpty) {
     return state;
@@ -438,6 +525,14 @@ RecordState withLocalFields(RecordState state, Map<String, Object?> fields) {
                   ],
                 ),
       },
+      aside: [
+        for (final a in v.aside)
+          {
+            ...a,
+            if (a['payload'] case final Map<String, Object?> p)
+              'payload': plain(p),
+          },
+      ],
     ),
     final DeletedRecord d => d.copyWith(localFields: fields),
     ErasedRecord() => state,
@@ -452,8 +547,10 @@ const Set<String> _bookkeeping = {
   'naturalKey',
   'kindVersion',
   'source',
+  'aside',
   'writings',
   'gone',
+  'over',
 };
 
 const Set<String> _times = {'occurredAt', 'utcOffsetMinutes'};
@@ -502,28 +599,74 @@ String contentKeyOf(RecordVersion v) {
 String contentTagOf(RecordVersion v) =>
     sha256.convert(utf8.encode(contentTextOf(v, times: false))).toString();
 
-/// The names of the writings [v] was made of, no name twice in all records. One
-/// that was only made is named by its source and its content, so the same old
-/// record brought by two phones is one writing. Each later writing of a person
-/// has a name of its own ([writtenNow]), also when it says what was said
-/// before. What a phone joins has the names of both.
-Set<String> writingsOf(RecordVersion v) => v.writings.isEmpty
+/// The writings [v] is made of. One that was only made is a beginning named by
+/// its source and its content, so the same old record brought by two phones is
+/// one writing. What a phone joins is made of those of both.
+Writings writingsOf(RecordVersion v) => v.writings.isEmpty
     ? {
-        _nameOf([v.sourceRef], v),
+        _nameOf([v.sourceRef, contentTagOf(v)]): 0,
       }
     : v.writings;
 
-String _nameOf(List<Object> origin, RecordVersion v) => sha256
-    .convert(utf8.encode(canonicalText([...origin, contentTagOf(v)])))
-    .toString()
-    .substring(0, 32);
-
-/// [v] as one new writing of a person, named after its id, time and device.
-RecordVersion writtenNow(RecordVersion v) => v.copyWith(
-  writings: {
-    _nameOf([v.id, v.updatedAt, v.deviceId], v),
-  },
+/// All that [state] has behind it, itself included.
+Writings knownOf(RecordState state) => together(
+  together(state.over, state.gone),
+  state is RecordVersion ? writingsOf(state) : const {},
 );
+
+String _nameOf(List<Object> parts) => sha256
+    .convert(utf8.encode(canonicalText(parts)))
+    .toString()
+    .substring(0, 16);
+
+/// [v] as one new writing of a person who had [known] in view. Its writer is
+/// this device on this id, on what began as this record did: so whoever writes
+/// again under the name has the earlier writing in view. The number is the
+/// time, and always a higher one than that of the writing before.
+RecordVersion writtenNow(RecordVersion v, Writings known) {
+  final writer = _nameOf([
+    v.id,
+    v.deviceId,
+    beginningsIn(known).keys.toList()..sort(),
+  ]);
+  final last = known[writer] ?? 0;
+  return _madeOf(v, {
+    writer: v.updatedAt > last ? v.updatedAt : last + 1,
+  }, known);
+}
+
+/// [v] as a new beginning on the deletion [was], made by a person who had
+/// [known] in view.
+RecordVersion begunNow(
+  RecordVersion v,
+  DeletedRecord was,
+  Writings known,
+) => _madeOf(v, {
+  // With what stands behind [was] no two are named alike, whatever the
+  // clocks say.
+  _nameOf([v.id, v.deviceId, v.updatedAt, contentTagOf(v), knownOf(was)]): 0,
+}, known);
+
+RecordVersion _madeOf(RecordVersion v, Writings writings, Writings known) =>
+    v.copyWith(
+      // Whoever wrote had all of it in view and left open what is open.
+      open: {
+        for (final e in v.open.entries)
+          e.key: OpenChoice(
+            base: e.value.base,
+            sides: [
+              for (final side in e.value.sides)
+                {
+                  for (final x in side.entries)
+                    if (x.key != 'writings') x.key: x.value,
+                },
+            ],
+          ),
+      },
+      aside: const [],
+      writings: writings,
+      over: without(without(known, v.gone), writings),
+    );
 
 /// The deletion of [v], by somebody who saw it.
 DeletedRecord deletionOf(
@@ -535,7 +678,7 @@ DeletedRecord deletionOf(
   deletedAt: nowMs > v.updatedAt ? nowMs : v.updatedAt + 1,
   deviceId: deviceId,
   sourceRef: v.sourceRef.startsWith(kNewSourcePrefix) ? null : v.sourceRef,
-  gone: {...v.gone, ...writingsOf(v)},
+  gone: knownOf(v),
   localFields: localFieldsOf(v),
 );
 

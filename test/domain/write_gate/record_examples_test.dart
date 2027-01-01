@@ -19,6 +19,9 @@ const _now = kStartMs + 9000;
 
 final List<String> _localFields = [...kLocalFields]..sort();
 
+/// A writer's name.
+String _name(int n) => '$n'.padLeft(16, '0');
+
 RecordVersion _entry(
   Object amount, {
   String note = 'coffee',
@@ -47,24 +50,36 @@ RecordVersion _choice(String key, Object value, int at) =>
       'payload': {'key': key, 'value': value},
     });
 
+/// What a side does not say itself was written over [base] and what was
+/// [sent] ([over]).
 Json _decide(
   RecordState? base,
   Object? local,
   Object? remote, {
   bool unsent = true,
   bool moved = true,
-  RecordState? sent,
-}) => {
-  'call': 'decide',
-  'base': stateJson(base),
-  if (sent != null) 'sent': stateJson(sent),
-  'local': local is RecordState ? stateJson(local) : local,
-  'remote': remote is RecordState ? stateJson(remote) : remote,
-  'unsent': unsent,
-  'moved': moved,
-  'now': _now,
-  'device': 'phone-1',
-};
+  List<RecordState> sent = const [],
+}) {
+  final before = [base];
+  for (final s in sent) {
+    before.add(over([...before], s));
+  }
+  Object? side(Object? s) => s is RecordState ? stateJson(over(before, s)) : s;
+  return {
+    'call': 'decide',
+    'base': stateJson(base),
+    if (sent.isNotEmpty) 'sent': [for (final s in before.skip(1)) stateJson(s)],
+    'local': side(local),
+    'remote': side(remote),
+    'unsent': unsent,
+    'moved': moved,
+    'now': _now,
+    'device': 'phone-1',
+  };
+}
+
+RecordVersion _written(List<RecordState?> before, RecordVersion v) =>
+    over(before, v) as RecordVersion;
 
 RecordVersion _after(Json call) =>
     stateOf((answer(call)! as Json)['result'])! as RecordVersion;
@@ -185,13 +200,53 @@ Map<String, Json> _decisions() {
         v.copyWith(payload: {...v.payload, ...change}),
         RecordStamp(nowMs: kStartMs + at, deviceId: by),
       );
+  RecordVersion sheet(int water, String notes, int at) =>
+      _day({'waterMl': water, 'notes': notes}, at: at);
+  var manyTexts = text('t 0', 0);
+  for (var i = 1; i < 22; i++) {
+    manyTexts = _after(_decide(null, manyTexts, text('t $i', i)));
+  }
+  // Its own last writing is later than the clock and than the record.
+  final ahead = editedVersion(
+    base,
+    a,
+    const RecordStamp(nowMs: _now + 100000, deviceId: 'phone-2'),
+  ).copyWith(updatedAt: kStartMs);
   final back = again(base, 20);
+  final backThen = _written([_gone(base)], a);
   final backText = again(text('a', 0), 20);
   final joinedTwo = decideTwins(
     line('g-1', 'a'),
     line('g-2', 'b', at: 1),
     const RecordStamp(nowMs: _now, deviceId: 'phone-1'),
   );
+  // Two beginnings that became one record, and what the one of them alone is.
+  final aOver = _written([base], a);
+  final backFromA = restoredVersion(
+    _gone(aOver, at: 20),
+    base,
+    const RecordStamp(nowMs: kStartMs + 21, deviceId: 'phone-0'),
+  );
+  final twoTexts = _after(
+    _decide(null, text('a', 1), text('b', 2).copyWith(deviceId: 'phone-1')),
+  );
+  final twoSheets = _after(
+    _decide(
+      null,
+      _day({'waterMl': 500, 'protein': 20}, at: 1),
+      _day({'waterMl': 700, 'notes': 'late'}, at: 2, by: 'phone-1'),
+    ),
+  );
+  final twoAmounts = _after(_decide(null, a, b));
+  RecordVersion habit(String after, int at) => version('habit', {
+    'title': 'walk $at',
+    'stackedAfter': after,
+  }, at: kStartMs + at);
+  final twoHabits = _after(
+    _decide(null, habit('habit-a', 1), habit('habit-old', 2)),
+  );
+  final a2 = edited(a, {'amount': 121.0}, 12, 'phone-0');
+  final a3 = edited(a2, {'amount': 122.0}, 13, 'phone-0');
   final emoji = {'content': '\u{1F600} b', 'z': 1, '\uFB01': 2, '\u{1F600}': 3};
 
   return {
@@ -217,7 +272,7 @@ Map<String, Json> _decisions() {
     'changed here, the row was written again unchanged': _decide(
       base,
       a,
-      _entry(100, at: 7),
+      edited(base, {'amount': 100}, 7, 'phone-2'),
     ),
     'the same change on both': _decide(base, a, _entry(120, at: 9, by: 'q')),
     'a row that cannot be read': _decide(base, a, kUnreadable),
@@ -403,8 +458,8 @@ Map<String, Json> _decisions() {
     ),
     'joined on both, one knows a deletion': _decide(
       base,
-      merged.copyWith(gone: {'x', 'a'}),
-      merged.copyWith(gone: {'b'}, deletedAt: kStartMs + 50),
+      merged.copyWith(gone: {'x': 1, 'a': 0}),
+      merged.copyWith(gone: {'b': 0}, deletedAt: kStartMs + 50),
     ),
     'joined there, brought back here': _decide(base, back, merged),
     'joined there, brought back here, that known as deleted': _decide(
@@ -417,33 +472,107 @@ Map<String, Json> _decisions() {
       base,
       merged,
       back,
-      sent: a,
+      sent: [a],
     ),
     'joined, brought back without an answer, joined again': _decide(
       merged,
       merged.copyWith(deletedAt: kStartMs + 40),
       b,
-      sent: back,
+      sent: [back],
     ),
     'joined there after a lost answer, taken back here': _decide(
       base,
       edited(a, base.payload, 30, 'phone-0'),
       merged,
-      sent: a,
+      sent: [a],
     ),
     'brought back here, another amount there': _decide(base, back, b),
     'brought back there, another amount here': _decide(base, b, back),
     'brought back on both': _decide(base, back, again(base, 30, by: 'phone-1')),
+    'brought back on both, changed there': _decide(
+      base,
+      back,
+      edited(again(base, 30, by: 'phone-1'), {'amount': 120.0}, 31, 'phone-1'),
+    ),
+    'deleted after a join without an answer, the row is that join': _decide(
+      base,
+      _gone(back),
+      _gone(base).copyWith(mergedInto: 'r-0'),
+      sent: [_gone(base).copyWith(mergedInto: 'r-0')],
+    ),
+    'deleted here, part of another record there with more of it': _decide(
+      _gone(base),
+      _gone(back),
+      _gone(base).copyWith(mergedInto: 'r-0', over: writingsOf(b)),
+    ),
+    'brought back here, a deletion that ended an edit there': _decide(
+      _gone(base),
+      back,
+      _gone(base).copyWith(over: writingsOf(b)),
+    ),
+    'one of two amounts chosen here, both brought back there': _decide(
+      two,
+      chosen(two, 1, 20, 'phone-2'),
+      two.copyWith(
+        writings: {_name(1): 0},
+        over: writingsOf(two),
+        open: {
+          for (final e in two.open.entries)
+            e.key: OpenChoice(
+              base: e.value.base,
+              sides: [
+                for (final side in e.value.sides) {...side}..remove('writings'),
+              ],
+            ),
+        },
+      ),
+    ),
+    'an amount brought back here without a deletion, another there': _decide(
+      base.copyWith(writings: {_name(1): 0}),
+      base.copyWith(writings: {_name(2): 0}, over: {_name(1): 0}),
+      b.copyWith(writings: {_name(3): b.updatedAt}, over: {_name(1): 0}),
+    ),
+    'a text brought back here without a deletion, another there': _decide(
+      text('a', 0).copyWith(writings: {_name(1): 0}),
+      text('a', 9).copyWith(writings: {_name(2): 0}, over: {_name(1): 0}),
+      text(
+        'b',
+        5,
+      ).copyWith(writings: {_name(3): kStartMs + 5}, over: {_name(1): 0}),
+    ),
+    'the text of a sheet brought back here, another text there': _decide(
+      sheet(900, 'a', 0).copyWith(writings: {_name(1): 0, _name(2): 0}),
+      sheet(1000, 'a', 20).copyWith(
+        writings: {_name(3): 0},
+        gone: {_name(1): 0},
+        over: {_name(2): 0},
+      ),
+      sheet(1500, 'b', 30).copyWith(
+        writings: {_name(4): kStartMs + 30},
+        gone: {_name(1): 0},
+        over: {_name(2): 0},
+      ),
+    ),
+    'more texts put aside than there is room for': _decide(
+      null,
+      manyTexts,
+      text('last', 50),
+    ),
+    'deleted here, that known there and written after it': _decide(
+      base,
+      _gone(base),
+      a.copyWith(
+        writings: {_name(5): a.updatedAt},
+        gone: writingsOf(base),
+        over: const {},
+      ),
+    ),
     'an amount on both, the same one, twice written': _decide(
       base,
       edited(base, {'amount': 120.0}, 5, 'phone-0'),
       edited(base, {'amount': 120.0}, 6, 'phone-1'),
     ),
-    'brought back here, a second amount there': _decide(
-      base,
-      back,
-      two.copyWith(writings: {...writingsOf(base), ...writingsOf(b)}),
-    ),
+    'brought back here, a second amount there': _decide(base, back, two),
     'a text brought back here, another there': _decide(
       text('a', 0),
       backText,
@@ -478,7 +607,7 @@ Map<String, Json> _decisions() {
       base,
       again(two, 20),
       b,
-      sent: _gone(two),
+      sent: [_gone(two)],
     ),
     'erased there': _decide(base, two, erased),
     'erased here': _decide(null, erased, a, unsent: false),
@@ -488,93 +617,147 @@ Map<String, Json> _decisions() {
       base,
       _entry(100.0, at: 8),
       a,
-      sent: a,
+      sent: [a],
     ),
     'taken back, somebody wrote after it': _decide(
       base,
       _entry(100.0, at: 8),
       b,
-      sent: a,
+      sent: [a],
     ),
     'not taken back, somebody wrote after it': _decide(
       base,
       _entry(130.0, at: 8),
       b,
-      sent: a,
+      sent: [a],
     ),
     'sent as it is, somebody wrote the first amount': _decide(
       base,
       a,
       _entry(100.0, at: 9, by: 'phone-2'),
-      sent: a,
+      sent: [a],
     ),
-    'a new record changed after a lost answer': _decide(null, b, a, sent: a),
-    'a new record, somebody wrote after it': _decide(null, c, b, sent: a),
+    'a new record changed after a lost answer': _decide(null, b, a, sent: [a]),
+    'a new record, somebody wrote after it': _decide(null, c, b, sent: [a]),
     'only the amount taken back': _decide(
       base,
       _entry(100.0, note: 'tea', at: 8),
       b,
-      sent: a,
+      sent: [a],
     ),
     'only the note taken back': _decide(
       base,
       _entry(120.0, at: 8),
       b,
-      sent: _entry(120.0, note: 'tea', at: 1),
+      sent: [_entry(120.0, note: 'tea', at: 1)],
     ),
     'deleted, no answer, undone': _decide(
       base,
       again(base, 11),
       _gone(base),
-      sent: _gone(base),
+      sent: [_gone(base)],
     ),
     'deleted, no answer, undone, deleted by another': _decide(
       base,
       again(base, 11),
       _gone(base, at: 14, by: 'phone-2'),
-      sent: _gone(base),
+      sent: [_gone(base)],
     ),
     'deleted, no answer, undone, merged by another': _decide(
       base,
       again(base, 11),
       merged,
-      sent: _gone(base),
+      sent: [_gone(base)],
     ),
     'brought back, no answer, deleted again': _decide(
       _gone(base),
-      _gone(a, at: 12),
-      a,
-      sent: a,
+      _gone(backThen, at: 12),
+      backThen,
+      sent: [backThen],
     ),
+    'a change that was deleted is sent again, brought back there': _decide(
+      base,
+      aOver,
+      backFromA,
+      sent: [aOver],
+    ),
+    'a deletion is sent again, brought back there': _decide(
+      base,
+      _gone(base),
+      back,
+      sent: [_gone(base)],
+    ),
+    'a join is sent again, brought back there': _decide(
+      base,
+      merged.copyWith(gone: writingsOf(base)),
+      back,
+      sent: [merged.copyWith(gone: writingsOf(base))],
+    ),
+    'two changes without an answer, the first is there': _decide(
+      null,
+      a3,
+      a,
+      sent: [a, a2],
+    ),
+    'two changes without an answer, somebody wrote after the second': _decide(
+      null,
+      a3,
+      edited(a2, {'note': 'tea'}, 20, 'phone-2'),
+      sent: [a, a2],
+    ),
+    // Two beginnings in one record.
+    for (final (name, both, one) in [
+      ('texts', twoTexts, text('b', 2).copyWith(deviceId: 'phone-1')),
+      (
+        'sheets',
+        twoSheets,
+        _day({'waterMl': 700, 'notes': 'late'}, at: 2, by: 'phone-1'),
+      ),
+      ('amounts', twoAmounts, b),
+    ]) ...{
+      'two $name, what stands is deleted by somebody who saw no other': _decide(
+        one,
+        both,
+        _gone(one, by: 'phone-2'),
+      ),
+      'two $name, both are deleted': _decide(
+        both,
+        both,
+        _gone(both, at: 9900, by: 'phone-2'),
+      ),
+      'two $name, asked there': _decide(one, _gone(one, at: 9900), both),
+    },
     'one value of a sheet taken back': _decide(
       dayBase,
       _day({'waterMl': 1000, 'protein': 60, 'sleepHours': 7.5}, at: 8),
       _day({'waterMl': 1500, 'protein': 50, 'sleepHours': 7.5}, at: 9),
-      sent: dayA,
+      sent: [dayA],
     ),
     'an open value of a sheet, no answer': _decide(
       dayBase,
       _day({'waterMl': 1000, 'protein': 50, 'sleepHours': 8}, at: 8),
       _day({'waterMl': 900, 'protein': 50, 'sleepHours': 7.5}, at: 9),
-      sent: dayTwo,
+      sent: [dayTwo],
     ),
     'a day taken back': _decide(
       run('[1]', 0),
       run('[1]', 8),
       run('[1,2,3]', 9),
-      sent: run('[1,2]', 1),
+      sent: [run('[1,2]', 1)],
     ),
     'a text taken back': _decide(
       text('a', 0),
       text('a', 8),
       text('c', 9),
-      sent: text('b', 1),
+      sent: [text('b', 1)],
     ),
     'the last value nobody typed, no answer': _decide(
       null,
       version('portfolio_day', {'totalValue': 1.0}, at: kStartMs + 1),
       version('portfolio_day', {'totalValue': 2.0}, at: kStartMs + 2),
-      sent: version('portfolio_day', {'totalValue': 3.0}, at: kStartMs),
+      sent: [
+        version('portfolio_day', {'totalValue': 3.0}, at: kStartMs),
+      ],
     ),
     // What stays on this phone.
     'a file here, the title changed there': _decide(
@@ -705,10 +888,14 @@ Map<String, Json> _decisions() {
     ])
       'a change is carried $name': {
         'call': 'carried',
-        'carry': doc('mine', 3, id: 'r-0', file: 'files/a').toMap(),
+        'carry': _written([
+          own,
+        ], doc('mine', 3, id: 'r-0', file: 'files/a')).toMap(),
         'from': stateJson(became('r-1', 'r-0')),
         'base': stateJson(own),
-        'held': [for (final s in held) stateJson(s)],
+        'held': [
+          for (final s in held) stateJson(over([own], s)),
+        ],
         'now': _now,
         'device': 'phone-0',
       },
@@ -732,7 +919,9 @@ Map<String, Json> _decisions() {
         'carry': again(own, 20).copyWith(id: 'r-0').toMap(),
         'from': stateJson(became('r-1', 'r-0')),
         'base': stateJson(own),
-        'held': [for (final s in held) stateJson(s)],
+        'held': [
+          for (final s in held) stateJson(over([own], s)),
+        ],
         'now': _now,
         'device': 'phone-0',
       },
@@ -832,8 +1021,8 @@ Map<String, Json> _decisions() {
       tick('t-1', 1),
     ),
     'two ids that lead on': _twins(
-      became('t-2', 't-1').copyWith(gone: {'a', 'c'}),
-      became('t-3', 't-2').copyWith(gone: {'a'}),
+      became('t-2', 't-1').copyWith(gone: {'a': 0, 'c': 2}),
+      became('t-3', 't-2').copyWith(gone: {'a': 1}),
     ),
     'a deleted tick and a new one': _twins(
       _gone(tick('t-1', 1)),
@@ -869,6 +1058,32 @@ Map<String, Json> _decisions() {
       'now': _now + 5,
       'device': 'phone-2',
     },
+    'a device writes again with its clock set back': {
+      'call': 'edit',
+      'record': ahead.toMap(),
+      'next': ahead
+          .copyWith(payload: {...ahead.payload, 'amount': 140.0})
+          .toMap(),
+      'settles': <String>[],
+      'now': _now + 5,
+      'device': 'phone-2',
+    },
+    'brought back from a record that became part of another': {
+      'call': 'restore',
+      'was': stateJson(
+        _gone(base).copyWith(mergedInto: 'r-0', over: writingsOf(b)),
+      ),
+      'record': a.toMap(),
+      'now': _now + 5,
+      'device': 'phone-2',
+    },
+    'brought back from a deletion that ended an edit': {
+      'call': 'restore',
+      'was': stateJson(_gone(base).copyWith(over: writingsOf(b))),
+      'record': base.toMap(),
+      'now': _now + 5,
+      'device': 'phone-2',
+    },
     'an open amount is written over': {
       'call': 'edit',
       'record': two.toMap(),
@@ -887,7 +1102,7 @@ Map<String, Json> _decisions() {
     },
     'a record of two writings is deleted': {
       'call': 'delete',
-      'record': joinedTwo.record!.copyWith(gone: {'x'}).toMap(),
+      'record': joinedTwo.record!.copyWith(gone: {'x': 1}).toMap(),
       'now': _now + 77,
       'device': 'phone-2',
     },
@@ -914,6 +1129,25 @@ Map<String, Json> _decisions() {
           (answer(_twins(pay('x-1', 1, 1), pay('x-2', 2, 2)))!
               as Json)['record'],
       'ids': {'s': 'subscription-new'},
+    },
+    'what was put aside follows too': {
+      'call': 'follow',
+      'record': twoHabits.toMap(),
+      'ids': {'habit-a': 'habit-new'},
+    },
+    'what was put aside is settled by the next change': {
+      'call': 'edit',
+      'record': twoTexts.toMap(),
+      'next': twoTexts.copyWith(payload: {'content': 'c'}).toMap(),
+      'settles': <String>[],
+      'now': _now + 5,
+      'device': 'phone-2',
+    },
+    'what was put aside is deleted with the record': {
+      'call': 'delete',
+      'record': twoTexts.toMap(),
+      'now': _now + 5,
+      'device': 'phone-2',
     },
     'nothing to follow': {
       'call': 'follow',
@@ -975,7 +1209,7 @@ Map<String, Json> _decisions() {
     'content of an open record': {'call': 'content', 'record': two.toMap()},
     'content of a record with names of writings': {
       'call': 'content',
-      'record': back.copyWith(gone: {'b', 'a'}).toMap(),
+      'record': back.copyWith(gone: {'b': 1, 'a': 0}).toMap(),
     },
     'content of an open sheet': {'call': 'content', 'record': dayTwo.toMap()},
     'content of a record without a common value': {
@@ -1053,6 +1287,13 @@ Map<String, Json> _seals() {
     unknown: {'later': 5},
   );
   final gone = _gone(document);
+  final beside = _after(
+    _decide(
+      null,
+      _day({'waterMl': 500, 'protein': 20}, at: 1),
+      _day({'waterMl': 700, 'notes': 'late'}, at: 2, by: 'phone-1'),
+    ),
+  );
   Json sealed(RecordState s) =>
       answer({'call': 'write', 'state': stateJson(s)})! as Json;
   Json read(
@@ -1095,7 +1336,14 @@ Map<String, Json> _seals() {
       unknown: const {'later': 'x'},
     ),
   );
+  final besides = sealed(beside);
   Json without(Json m, String key) => {...m}..remove(key);
+  Json put(Json change) => {
+    ...besides,
+    'aside': [
+      {...(besides['aside']! as List).single as Json, ...change},
+    ],
+  };
   Json side(Json m, Json change) {
     final copy = jsonDecode(jsonEncode(m)) as Json;
     (((copy['open']! as Json).values.first! as Json)['sides']! as List)[1]
@@ -1118,9 +1366,60 @@ Map<String, Json> _seals() {
     'write a record with names of writings': {
       'call': 'write',
       'state': stateJson(
-        document.copyWith(writings: {'b', 'a'}, gone: {'z', 'é', '\u{1F600}'}),
+        document.copyWith(
+          writings: {'b': 3, 'a': 0},
+          gone: {'z': 1, 'é': 2, '\u{1F600}': 3},
+        ),
       ),
     },
+    'write a record with one put aside': {
+      'call': 'write',
+      'state': stateJson(beside),
+    },
+    'write a deletion that knows more': {
+      'call': 'write',
+      'state': stateJson(gone.copyWith(over: {'x': 7, 'a': 0})),
+    },
+    'read a record with one put aside': read(besides),
+    'read one put aside with a path of another phone': read(
+      put({
+        'payload': {'waterMl': 5, 'encryptedFilePath': 'files/b'},
+      }),
+    ),
+    'read one put aside on a day that is none': read(put({'localDay': 'x'})),
+    'read one put aside of a newer app': read(put({'kindVersion': 9})),
+    'read one put aside without a time': read(put({'updatedAt': null})),
+    'read one put aside with an open part that the form does not have': read(
+      put({
+        'open': {
+          'notes': {
+            'base': null,
+            'sides': [
+              {'value': 1, 'updatedAt': 1, 'deviceId': 'a'},
+              {'value': 2, 'updatedAt': 1, 'deviceId': 'a'},
+            ],
+          },
+        },
+      }),
+    ),
+    'read what was put aside as no list': read({...besides, 'aside': 5}),
+    'read what was put aside as a list of numbers': read({
+      ...besides,
+      'aside': [5],
+    }),
+    'read a side with a broken name': read(
+      side(open, {
+        'writings': ['a'],
+      }),
+    ),
+    'read a deletion that knows more': read({
+      ...deleted,
+      'over': {'x': 7},
+    }, type: 'tombstone'),
+    'read a deletion with a broken number': read({
+      ...deleted,
+      'over': {'x': 7.5},
+    }, type: 'tombstone'),
     'read a record with fields nobody knows': read(entry),
     'read an open amount': read(open),
     'read an open part': read(openSheet),
@@ -1143,16 +1442,16 @@ Map<String, Json> _seals() {
     }, type: 'tombstone'),
     'read a deletion with a broken name': read({
       ...deleted,
-      'gone': ['a', 5],
+      'gone': {'a': '5'},
     }, type: 'tombstone'),
     'read a record with names of writings': read({
       ...entry,
-      'writings': ['b', 'a', 'b'],
-      'gone': <String>[],
+      'writings': {'b': 2, 'a': 0},
+      'gone': <String, int>{},
     }),
     'read a record with a broken name': read({
       ...entry,
-      'writings': ['b', 5],
+      'writings': {'b': -5},
     }),
     'read a record with a broken list of names': read({...entry, 'gone': 'x'}),
     'read a deletion of another time': read(

@@ -98,14 +98,19 @@ fn answer(c: &Value) -> Value {
     match text("call") {
         "decide" => {
             let (local, base, remote) = (&c["local"], state_of(&c["base"]), &c["remote"]);
-            let sent = state_of(&c["sent"]);
+            let sent: Vec<RecordState> = c["sent"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(state_of)
+                .collect();
             let state = |v: &Value| if v.is_string() { None } else { state_of(v) };
             let (here, there) = (state(local), state(remote));
             let q = RecordQuestion {
                 local: lookup(local, here.as_ref()),
                 unsent: flag("unsent"),
                 base: base.as_ref(),
-                sent: sent.as_ref(),
+                sent: &sent,
                 remote: lookup(remote, there.as_ref()),
                 remote_moved: flag("moved"),
             };
@@ -263,12 +268,12 @@ fn check(file: &str) -> usize {
 
 #[test]
 fn every_decision_is_the_one_of_dart() {
-    assert_eq!(check(DECISIONS), 204);
+    assert_eq!(check(DECISIONS), 234);
 }
 
 #[test]
 fn every_seal_and_format_is_the_one_of_dart() {
-    assert_eq!(check(SEALS), 60);
+    assert_eq!(check(SEALS), 73);
 }
 
 #[test]

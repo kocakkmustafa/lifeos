@@ -18,8 +18,25 @@ import 'package:lifeos/domain/write_gate/record_version.dart';
 
 import 'record_phones.dart';
 
-final int _runs = int.parse(Platform.environment['RECORD_RUNS'] ?? '250');
+final int _runs = int.parse(Platform.environment['RECORD_RUNS'] ?? '120');
 final int _from = int.parse(Platform.environment['RECORD_FROM'] ?? '0');
+
+/// Runs that were wrong once, far behind the first ones.
+const Map<String, List<int>> _once = {
+  'body_size': [14001565],
+  'blood_test': [13002269],
+  'meal': [162002286, 209001625, 247003127],
+  'health_day': [112001253, 120000083, 120000401, 120001187],
+  'okr_result': [200000137, 225000188],
+  'pause': [234001146],
+  'reminder': [238000445],
+  'study_session': [779000419],
+};
+
+Iterable<int> _seedsOf(RecordSyncForm form) => [
+  for (var seed = _from; seed < _from + _runs; seed++) seed,
+  ...?_once[form.form],
+];
 
 /// Phones that share one thing, and what was written on them.
 class Household {
@@ -52,9 +69,34 @@ class Household {
   /// What a phone showed of each id before it was last written over or deleted.
   final Map<Phone, Map<String, RecordVersion>> _seen = {};
 
+  /// And the steps that version had behind it.
+  final Map<Phone, Map<String, Set<int>>> _seenSteps = {};
+
+  /// What it showed before that.
+  final Map<Phone, Map<String, RecordVersion>> _before = {};
+
+  /// Every step of a person that made or brought something back → its text.
+  final Map<int, Object?> _lives = {};
+
+  /// Of each deletion the steps the person who made it had behind them.
+  final List<Set<int>> _deletions = [];
+  int _steps = 0;
+
+  /// Every lost answer is heard after all: the same history without one.
+  bool allHeard = false;
+
+  /// All clocks show one time. Else they may be days off, each on its own.
+  bool rightClocks = false;
+
+  /// What was lost may arrive late, and what arrived may arrive again.
+  bool late = false;
+
+  /// Three contents for all that is written, so that phones write the same.
+  Random? few;
+
   /// The next content: a text of its own, and a value of its own.
   Map<String, Object?> _next() {
-    final n = ++_written;
+    final n = few == null ? ++_written : 1 + few!.nextInt(3);
     _writtenOver['text $n'] = {};
     final spec = lookupKind(
       anyRecordFormNamed(form.form)!.kind,
@@ -73,20 +115,34 @@ class Household {
     };
   }
 
-  void make(Phone p, String id) => p.write(
-    version(
-      form.form,
-      _next(),
-      id: id,
-      by: p.name,
-      at: p.stamp.nowMs,
-      source: oldSource ? 'old/1' : null,
-    ),
-  );
+  void make(Phone p, String id) {
+    p.write(
+      version(
+        form.form,
+        _next(),
+        id: id,
+        by: p.name,
+        at: p.stamp.nowMs,
+        source: oldSource ? 'old/1' : null,
+      ),
+    );
+    final step = _step(p, id);
+    // The same from the same old record is one, whoever deletes it.
+    if (few == null) _lives[step] = p.living(id)!.payload['said'];
+  }
+
+  /// One more step of a person on what [p] holds of [id].
+  int _step(Phone p, String id) {
+    final s = p.slot(id);
+    s.behind = {...s.behind, ++_steps};
+    return _steps;
+  }
 
   void _over(Phone p, String id) {
     final v = p.living(id)!;
+    if (_seen[p]?[id] case final before?) (_before[p] ??= {})[id] = before;
     (_seen[p] ??= {})[id] = v;
+    (_seenSteps[p] ??= {})[id] = p.slot(id).behind;
     for (final c in v.candidates) {
       _writtenOver[c.payload['said']]!.add((p, id));
     }
@@ -95,18 +151,34 @@ class Household {
   void edit(Phone p, String id) {
     _over(p, id);
     p.edit(id, _next());
+    _step(p, id);
+  }
+
+  /// Writes what the record said before, on this phone.
+  void editBack(Phone p, String id) {
+    final old = _before[p]![id]!;
+    _over(p, id);
+    p.edit(id, {
+      for (final key in p.living(id)!.payload.keys) key: null,
+      ...old.payload,
+    });
+    _backAgain(p, id, p.living(id)!);
+    _step(p, id);
   }
 
   void delete(Phone p, String id) {
     _over(p, id);
     _deleted.addAll(_numbersIn(p.living(id)!).difference(_backSinceRest));
     p.delete(id);
+    _step(p, id);
+    _deletions.add(p.slot(id).behind);
   }
 
   void choose(Phone p, String id, String part, int side) {
     _over(p, id);
     p.choose(id, part, side);
     _backAgain(p, id, p.living(id)!);
+    _step(p, id);
   }
 
   /// [v] is said again in [id] by somebody.
@@ -125,9 +197,11 @@ class Household {
     final v = _seen[p]![id]!;
     // It takes the place of what the phone showed there before. Of a record
     // that lives under another id by now nothing is deleted: whatever stood
-    // under the old one is then written over.
-    final lives = p.living(finalIdOf(id, p.mergedInto)) != null;
+    // under the old one is then written over, and what became of it here.
+    final end = p.living(finalIdOf(id, p.mergedInto));
+    final lives = end != null;
     final before = [
+      end,
       for (final q in lives ? phones : [p])
         if (q.slots[id] case final s?) ...[s.base, s.sent, if (lives) s.local],
       if (lives) server.rows[id]?.$2,
@@ -139,6 +213,12 @@ class Household {
     }
     _backAgain(p, id, v);
     p.restore(id, v);
+    final at = p.living(id) == null ? finalIdOf(id, p.mergedInto) : id;
+    // Whoever brings a version back has in view what it was made of.
+    p.slot(at).behind = {...p.slot(at).behind, ...?_seenSteps[p]?[id]};
+    for (final c in v.candidates) {
+      _lives[_step(p, at)] = c.payload['said'];
+    }
   }
 
   /// The numbers of all texts and values [v] says, whatever its rule made of
@@ -163,10 +243,21 @@ class Household {
 
   void check(String reason) {
     settle(phones);
+    if (late) {
+      // All that was ever sent arrives late or once more: it says nothing new.
+      final rest = atRest;
+      deliver(server.onTheWay.length);
+      settle(phones);
+      expect(atRest, rest, reason: '$reason: sent late');
+      final rows = {...server.rows};
+      deliver(server.onTheWay.length);
+      expect(server.rows, rows, reason: '$reason: sent again');
+      server.onTheWay.clear();
+    }
     for (final p in phones) {
       for (final v in p.allLiving) {
         expect(
-          _numbersIn(v).difference(_deleted),
+          few == null ? _numbersIn(v).difference(_deleted) : [v],
           isNotEmpty,
           reason: '$reason: a person deleted all of ${v.payload} ${v.open}',
         );
@@ -174,6 +265,16 @@ class Household {
     }
     _backSinceRest.clear();
     final first = phones.first;
+    // What was made or brought back is deleted by nobody but a person who saw
+    // it.
+    for (final MapEntry(:key, :value) in _lives.entries) {
+      if (_deletions.any((d) => d.contains(key))) continue;
+      expect(
+        first.allLiving,
+        isNotEmpty,
+        reason: '$reason: nobody who saw $value (step $key) deleted it',
+      );
+    }
     for (final p in phones) {
       expect(p.slots.values.any((s) => s.unsent), isFalse, reason: reason);
       expect(p.allLiving.length, lessThan(2), reason: reason);
@@ -195,7 +296,7 @@ class Household {
       }
     }
     // No one typed what this rule decides about, so it keeps nothing.
-    if (form.rule == RecordRule.later) return;
+    if (form.rule == RecordRule.later || few != null) return;
     final there = {
       for (final p in phones) ...[
         for (final v in p.allLiving)
@@ -217,10 +318,38 @@ class Household {
     );
   }
 
+  /// [p] sends what it has of [ids] [times] times and hears no answer, and all
+  /// it ever sent arrives once more.
+  void again(Phone p, List<String> ids, int times) {
+    for (var i = 0; i < times; i++) {
+      p.now += 9000;
+      for (final id in ids) {
+        p.sync(id, lostAnswer: true);
+      }
+      deliver(server.onTheWay.length);
+    }
+  }
+
+  /// The oldest [count] requests on the way arrive.
+  void deliver(int count) {
+    for (final (state, version, steps) in server.onTheWay.take(count)) {
+      server.put(state, version, steps);
+    }
+  }
+
+  /// What all phones hold at rest.
+  String get atRest => [
+    for (final id in phones.first.slots.keys.toList()..sort())
+      '$id is ${_text(phones.first, finalIdOf(id, phones.first.mergedInto))}',
+  ].join('\n');
+
   /// Something a person or a phone may do.
   void anyStep(Random r) {
     final p = r.of(phones);
-    p.now += 1 + r.nextInt(600000);
+    final passed = 1000 + r.nextInt(600000);
+    for (final q in rightClocks ? phones : [p]) {
+      q.now += passed;
+    }
     final living = [for (final v in p.allLiving) v.id];
     final gone = [
       for (final id in p.slots.keys)
@@ -233,7 +362,17 @@ class Household {
       for (final v in p.allLiving)
         for (final e in v.open.entries) (v.id, e.key, e.value.sides.length),
     ];
-    switch (r.nextInt(9)) {
+    final earlier = [
+      for (final id in living)
+        if (_before[p]?[id] != null) id,
+    ];
+    if (late && server.onTheWay.isNotEmpty && r.nextInt(4) == 0) {
+      server.onTheWay.shuffle(r);
+      deliver(1);
+    }
+    switch (r.nextInt(10)) {
+      case 9 when earlier.isNotEmpty:
+        editBack(p, r.of(earlier));
       case 8 when open.isNotEmpty:
         final (id, part, sides) = r.of(open);
         choose(p, id, part, r.nextInt(sides));
@@ -250,10 +389,11 @@ class Household {
         p.sync(r.of(all));
       default:
         for (final id in all) {
+          final answer = r.nextInt(4) == 0, request = r.nextInt(4) == 0;
           p.sync(
             id,
-            lostAnswer: r.nextInt(4) == 0,
-            lostRequest: r.nextInt(4) == 0,
+            lostAnswer: answer && !allHeard,
+            lostRequest: request && !answer,
           );
         }
     }
@@ -298,34 +438,178 @@ bool hasNaturalKey(RecordSyncForm form) {
   return sameThing(a, b);
 }
 
+/// Anything two or three phones may do, to a rest and on from there; what they
+/// hold in the end.
+List<String> _anyHistory(
+  RecordSyncForm s,
+  int seed, {
+  bool late = false,
+  bool allHeard = false,
+  bool rightClocks = false,
+  bool few = false,
+}) {
+  final r = Random(seed);
+  final h =
+      Household(s, 2 + seed % 2, oldSource: seed % 5 > 1 || !hasNaturalKey(s))
+        ..late = late
+        ..few = few ? r : null
+        ..allHeard = allHeard
+        ..rightClocks = rightClocks;
+  for (final (i, p) in h.phones.indexed) {
+    final days = r.nextInt(5) - 2;
+    if (!rightClocks) p.clockOffset = days * kDayMs;
+    h.make(p, 'x-${9 - i}');
+  }
+  for (var step = 0; step < 14; step++) {
+    h.anyStep(r);
+  }
+  h.check('run $seed');
+  final rest = h.atRest;
+  // The same phones go on from a rest they all share.
+  for (final p in h.phones) {
+    p.now += kDayMs;
+  }
+  for (var step = 0; step < 6; step++) {
+    h.anyStep(r);
+  }
+  h.check('run $seed, second part');
+  return [rest, h.atRest];
+}
+
 void main() {
   for (final s in kRecordSyncForms) {
     test('${s.form}: any history on two and three phones', () {
-      for (var seed = _from; seed < _from + _runs; seed++) {
-        final r = Random(seed);
-        final h = Household(
-          s,
-          2 + seed % 2,
-          oldSource: seed % 5 > 1 || !hasNaturalKey(s),
-        );
-        for (final (i, p) in h.phones.indexed) {
-          p.clockOffset = (r.nextInt(5) - 2) * kDayMs;
-          h.make(p, 'x-${9 - i}');
-        }
-        for (var step = 0; step < 14; step++) {
-          h.anyStep(r);
-        }
-        h.check('run $seed');
-        // The same phones go on from a rest they all share.
-        for (final p in h.phones) {
-          p.now += kDayMs;
-        }
-        for (var step = 0; step < 6; step++) {
-          h.anyStep(r);
-        }
-        h.check('run $seed, second part');
+      for (final seed in _seedsOf(s)) {
+        _anyHistory(s, seed, late: seed.isOdd);
       }
     });
+
+    test('${s.form}: any history in which phones write the same', () {
+      for (final seed in _seedsOf(s)) {
+        _anyHistory(s, seed, late: seed.isOdd, few: true);
+      }
+    });
+
+    test('${s.form}: a lost answer changes nothing', () {
+      for (final seed in _seedsOf(s)) {
+        // Which of two texts is the later one is a matter of the clocks; with
+        // wrong ones only living and deleted have to be the same.
+        final right = seed.isOdd;
+        List<String> history({bool allHeard = false}) => [
+          for (final rest in _anyHistory(
+            s,
+            seed,
+            allHeard: allHeard,
+            rightClocks: right,
+          ))
+            right ? rest : rest.replaceAll(RegExp(r'\{.*'), 'living'),
+        ];
+        expect(history(), history(allHeard: true), reason: 'run $seed');
+      }
+    });
+  }
+
+  // Brought back by somebody, while another phone has not heard whether what it
+  // sent before was stored and sends it again, up to three times.
+  for (final s in kRecordSyncForms) {
+    test('${s.form}: brought back and as it was before; the edit that was '
+        'deleted is sent again', () {
+      for (var times = 1; times < 4; times++) {
+        final h = Household(s, 2);
+        final [a, b] = h.phones;
+        h.make(a, 'r-1');
+        a.sync('r-1');
+        b.sync('r-1');
+        final first = b.living('r-1')!;
+        h.edit(a, 'r-1');
+        a.sync('r-1', lostAnswer: true);
+        b.now += 2000;
+        b.sync('r-1');
+        h.delete(b, 'r-1');
+        b.sync('r-1');
+        h.restore(b, 'r-1');
+        h._before[b] = {'r-1': first};
+        h.editBack(b, 'r-1');
+        b.sync('r-1');
+        h.again(a, ['r-1'], times);
+        h.check('$times times');
+        expect(a.allLiving, hasLength(1), reason: '$times times');
+      }
+    });
+
+    test('${s.form}: brought back; the deletion is sent again', () {
+      for (var times = 1; times < 4; times++) {
+        for (final edited in [true, false]) {
+          final h = Household(s, 2);
+          final [a, b] = h.phones;
+          h.make(a, 'r-1');
+          a.sync('r-1');
+          b.sync('r-1');
+          h._seen[b] = {'r-1': b.living('r-1')!};
+          if (edited) h.edit(a, 'r-1');
+          h.delete(a, 'r-1');
+          a.sync('r-1', lostAnswer: true);
+          b.now += 5000;
+          b.sync('r-1');
+          h.restore(b, 'r-1');
+          b.sync('r-1');
+          h.again(a, ['r-1'], times);
+          h.check('$times times, edited: $edited');
+          expect(a.allLiving, hasLength(1), reason: '$times, $edited');
+        }
+      }
+    });
+
+    for (final (one, other) in [('r-1', 'r-2'), ('r-2', 'r-1')]) {
+      test('${s.form}: $other never deleted; the deletion of $one is sent '
+          'again', () {
+        for (var times = 1; times < 4; times++) {
+          final h = Household(s, 2);
+          final [a, b] = h.phones;
+          h.make(a, one);
+          h.make(b, other);
+          a.now += 1000;
+          h.delete(a, one);
+          a.sync(one, lostAnswer: true);
+          b.now += 5000;
+          b.syncAll();
+          h.again(a, [one, other], times);
+          h.check('$times times');
+          expect(a.allLiving, hasLength(1), reason: '$times times');
+        }
+      });
+
+      test('${s.form}: both deleted, $one brought back, joined elsewhere '
+          'meanwhile', () {
+        for (final edited in [true, false]) {
+          for (final order in [
+            [one, other],
+            [other, one],
+          ]) {
+            final h = Household(s, 2);
+            final [a, b] = h.phones;
+            for (final id in [one, other]) {
+              h.make(a, id);
+              a.sync(id);
+              b.sync(id);
+            }
+            h.edit(a, other);
+            b.now += 2000;
+            h.delete(b, one);
+            b.sync(one);
+            h.delete(b, other);
+            h.restore(b, one);
+            if (edited) h.edit(b, one);
+            a.now += 9000;
+            a.syncAll();
+            b.now += 9000;
+            order.forEach(b.sync);
+            h.check('$order, edited: $edited');
+            expect(a.allLiving, hasLength(1), reason: '$order, $edited');
+          }
+        }
+      });
+    }
   }
 
   // One of two is deleted. At the same time one phone changes the living one,

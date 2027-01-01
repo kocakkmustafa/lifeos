@@ -61,13 +61,56 @@ RecordVersion version(
   );
 }
 
+/// [state] as it is in the app, where no change is made without saying what it
+/// has behind it (`editedVersion`, `restoredVersion`, `decideTwins`): made by
+/// somebody who had all of [before] in view, the last of it changed. What says
+/// so itself stays as it is, and so does the last of [before], stamped again.
+///
+/// Two of them did not know each other, also with one device name on both.
+RecordState over(List<RecordState?> before, RecordState state) {
+  final earlier = [...before.nonNulls];
+  if (earlier.isEmpty) return state;
+  final known = earlier.fold(
+    const <String, int>{},
+    (all, s) => together(all, knownOf(s)),
+  );
+  switch (state) {
+    case final RecordVersion v
+        when v.writings.isEmpty && v.gone.isEmpty && v.over.isEmpty:
+      for (final b in earlier.whereType<RecordVersion>()) {
+        if (contentTextOf(b) == contentTextOf(v) &&
+            (b == earlier.last ||
+                b.updatedAt == v.updatedAt && b.deviceId == v.deviceId)) {
+          return v.copyWith(
+            writings: writingsOf(b),
+            gone: b.gone,
+            over: b.over,
+          );
+        }
+      }
+      final by = v.copyWith(
+        deviceId: '${v.deviceId} ${v.updatedAt} ${contentTagOf(v)}',
+      );
+      final was = earlier.last;
+      final made = was is DeletedRecord
+          ? begunNow(by.copyWith(gone: was.gone), was, known)
+          : writtenNow(by, known);
+      return made.copyWith(deviceId: v.deviceId);
+    case final DeletedRecord d
+        when d.mergedInto != null && d.gone.isEmpty && d.over.isEmpty:
+      return d.copyWith(over: known);
+    default:
+      return state;
+  }
+}
+
 /// How a phone answers when both sides may have changed.
 typedef Decide =
     RecordDecision Function({
       required Lookup<RecordState> local,
       required bool unsent,
       required RecordState? base,
-      required RecordState? sent,
+      required List<RecordState> sent,
       required Lookup<RecordState> remote,
       required bool remoteMoved,
       required RecordStamp stamp,
@@ -79,7 +122,7 @@ RecordDecision oneWins({
   required Lookup<RecordState> local,
   required bool unsent,
   required RecordState? base,
-  required RecordState? sent,
+  required List<RecordState> sent,
   required Lookup<RecordState> remote,
   required bool remoteMoved,
   required RecordStamp stamp,
@@ -110,13 +153,23 @@ RecordDecision oneWins({
       : RecordDecision(RecordAction.take, result: there);
 }
 
+/// Something that went out: [state] over the row that had [version].
+typedef Request = (RecordState state, int? version, Set<int> behind);
+
 class Server {
   final Map<String, (int, RecordState)> rows = {};
   int _next = 0;
 
+  /// The steps of persons behind each row. The rules know nothing of it; it is
+  /// what they are measured with.
+  final Map<String, Set<int>> behind = {};
+
+  /// What was sent and may still arrive, or arrive once more.
+  final List<Request> onTheWay = [];
+
   /// Stores [state] as it comes out of its seal, when the row still has
   /// [version] (null: no row).
-  bool put(RecordState state, int? version) {
+  bool put(RecordState state, int? version, Set<int> steps) {
     if (rows[state.id]?.$1 != version) return false;
     final deleted = state is DeletedRecord;
     final sealed = RecordSeal.write(state);
@@ -129,6 +182,7 @@ class Server {
       sealed: sealed,
     );
     rows[state.id] = (++_next, read.state!);
+    behind[state.id] = {...steps};
     return true;
   }
 }
@@ -139,8 +193,13 @@ class Slot {
   int? baseVersion;
   bool unsent = false;
 
-  /// What went out last and was not answered.
-  RecordState? sent;
+  /// What went out over the row [baseVersion] and was not answered, in the
+  /// order it went. Any of it may be stored, now or later, as long as the row
+  /// has that version, and nothing of it afterwards.
+  List<RecordState> sent = [];
+
+  /// The steps of persons behind [local].
+  Set<int> behind = {};
 }
 
 class Phone {
@@ -233,6 +292,8 @@ class Phone {
       stamp: stamp,
     );
     kept.addAll(d.kept);
+    s.behind = {...s.behind, ...?server.behind[id]};
+    final moved = row?.$1 != s.baseVersion;
     switch (d.action) {
       case RecordAction.keep || RecordAction.hold || RecordAction.refuse:
         return;
@@ -250,7 +311,7 @@ class Phone {
           ..baseVersion = row?.$1
           ..unsent = true;
     }
-    s.sent = null;
+    if (moved || !s.unsent) s.sent = [];
     if (d.carry case final v?) {
       _carry(v, d.result! as DeletedRecord, d.carryBase);
     }
@@ -258,12 +319,14 @@ class Phone {
     between?.call();
     final sent = s.local!;
     if (lostRequest || lostAnswer) {
-      if (!lostRequest) server.put(sent, s.baseVersion);
-      s.sent = sent;
+      server.onTheWay.add((sent, s.baseVersion, {...s.behind}));
+      if (!lostRequest) server.put(sent, s.baseVersion, s.behind);
+      s.sent = [...s.sent, sent];
       return;
     }
-    if (!server.put(sent, s.baseVersion)) return;
+    if (!server.put(sent, s.baseVersion, s.behind)) return;
     s
+      ..sent = []
       ..base = null
       ..unsent = false
       ..baseVersion = server.rows[id]!.$1;
@@ -281,6 +344,7 @@ class Phone {
     kept.addAll(c.decision.kept);
     if (c.decision.action == RecordAction.refuse) return;
     final target = slot(c.id);
+    target.behind = {...target.behind, ...slot(from.id).behind};
     if (target.local == null) {
       // Not read yet: the change waits for it with the base it has.
       target
@@ -312,6 +376,11 @@ class Phone {
         final a = slots[ids[i]]!.local, b = slots[ids[j]]!.local;
         if (a == null || b == null) continue;
         final d = decideTwins(a, b, stamp);
+        if (d.nothing) continue;
+        final behind = {...slot(a.id).behind, ...slot(b.id).behind};
+        for (final s in [a, b]) {
+          slot(s.id).behind = {...behind};
+        }
         if (d.record case final r?) write(r);
         d.deletions.forEach(write);
         kept.addAll(d.kept);
@@ -334,7 +403,7 @@ class Phone {
 /// Lets every phone read and write undisturbed until nothing changes: a whole
 /// round in which no row and no phone is another one than before. Rules that
 /// answer each other for ever do not get there.
-void settle(List<Phone> phones) {
+void settle(List<Phone> phones, {void Function(Phone p, String)? each}) {
   String all() => [
     phones.first.server._next,
     for (final p in phones) ...[
@@ -354,6 +423,7 @@ void settle(List<Phone> phones) {
     final before = all();
     for (final p in phones) {
       p.syncAll();
+      each?.call(p, 'rest');
     }
     if (all() == before) return;
   }

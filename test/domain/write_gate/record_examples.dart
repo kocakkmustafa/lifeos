@@ -93,7 +93,7 @@ Object? answer(Json c) {
           local: _lookup(c['local']),
           unsent: c['unsent']! as bool,
           base: stateOf(c['base']),
-          sent: stateOf(c['sent']),
+          sent: [for (final s in c['sent'] as List? ?? const []) stateOf(s)!],
           remote: _lookup(c['remote']),
           remoteMoved: c['moved']! as bool,
           stamp: stamp(),

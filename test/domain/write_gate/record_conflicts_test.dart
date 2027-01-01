@@ -18,11 +18,11 @@ RecordDecision _decide(
   bool unsent = true,
   bool moved = true,
 }) => decideRecord(
-  local: Lookup.found(local),
+  local: Lookup.found(over([base], local)),
   unsent: unsent,
   base: base,
-  sent: null,
-  remote: Lookup.found(remote),
+  sent: const [],
+  remote: Lookup.found(over([base], remote)),
   remoteMoved: moved,
   stamp: _stamp,
 );
@@ -44,6 +44,12 @@ RecordVersion _living(RecordDecision d) => d.result! as RecordVersion;
 List<Object?> _amounts(RecordVersion v) => [
   for (final c in v.candidates) c.payload['amount'],
 ];
+
+/// A version or a side without what it says it has behind it.
+Map<String, Object?> _shown(Map<String, Object?> version) => {
+  for (final e in version.entries)
+    if (!const {'writings', 'gone', 'over'}.contains(e.key)) e.key: e.value,
+};
 
 /// Two phones on one server, both ends settled.
 (Phone, Phone, Server) _two({int offset0 = 0, int offset1 = 0}) {
@@ -98,7 +104,7 @@ void main() {
         expect(v.open, isEmpty);
         expect(v.payload, amount.payload);
         expect(d.kept.single.part, kWholeRecord);
-        expect(d.kept.single.version, note.toMap());
+        expect(_shown(d.kept.single.version), note.toMap());
       }
     });
 
@@ -116,7 +122,7 @@ void main() {
       );
       expect(v.open.keys, unorderedEquals(['waterMl', 'protein']));
       expect(v.open['waterMl']!.base, 1000);
-      expect(v.open['waterMl']!.sides, [
+      expect(v.open['waterMl']!.sides.map(_shown), [
         {'value': 1200, 'updatedAt': kStartMs + 1, 'deviceId': 'phone-1'},
         {'value': 1500, 'updatedAt': kStartMs + 2, 'deviceId': 'phone-0'},
       ]);
@@ -368,7 +374,9 @@ void main() {
         _entry(120, at: 1),
         _entry(120, at: 2, by: 'phone-1'),
       );
-      expect(d.action, RecordAction.take);
+      // It is made of both from now on, and that goes out.
+      expect(d.action, RecordAction.merge);
+      expect(writingsOf(_living(d)), hasLength(2));
       expect(_living(d).open, isEmpty);
       expect(d.kept, isEmpty);
     });
@@ -413,13 +421,17 @@ void main() {
       final gone = deletionOf(base, nowMs: kStartMs + 1, deviceId: 'phone-0');
       final there = _decide(base, edit, gone);
       expect(there.action, RecordAction.take);
-      expect(there.result, same(gone));
-      expect(there.kept.single.version, edit.toMap());
+      final stays = there.result! as DeletedRecord;
+      expect(stays.deletedAt, gone.deletedAt);
+      expect(stays.gone, gone.gone);
+      // It heard of the edit: that one sent again changes nothing.
+      expect(stays.over, writingsOf(over([base], edit) as RecordVersion));
+      expect(_shown(there.kept.single.version), edit.toMap());
       final here = _decide(base, gone, edit);
       expect(here.action, RecordAction.send);
       expect(here.result, isA<DeletedRecord>());
       expect(here.result!.at, greaterThan(edit.updatedAt));
-      expect(here.kept.single.version, edit.toMap());
+      expect(_shown(here.kept.single.version), edit.toMap());
     });
 
     test('a deletion taken back is a change like any other', () {
@@ -454,7 +466,7 @@ void main() {
         local: const Lookup.found(erased),
         unsent: false,
         base: null,
-        sent: null,
+        sent: const [],
         remote: const Lookup.unreadable(),
         remoteMoved: true,
         stamp: _stamp,
@@ -507,7 +519,7 @@ void main() {
       for (final (mine, theirs) in [(early, late), (late, early)]) {
         final d = _decide(base, mine, theirs);
         expect(_living(d).payload, late.payload);
-        expect(d.kept.single.version, early.toMap());
+        expect(_shown(d.kept.single.version), early.toMap());
         expect(_living(d).open, isEmpty);
       }
     });
@@ -540,7 +552,7 @@ void main() {
       for (final (mine, theirs) in [(no, later), (later, no)]) {
         final d = _decide(base, mine, theirs);
         expect(_living(d).payload, no.payload);
-        expect(d.kept.single.version, later.toMap());
+        expect(_shown(d.kept.single.version), later.toMap());
       }
     });
 
@@ -849,6 +861,117 @@ void main() {
       settle([a, b]);
       expect(a.living('r-1')!.open, isEmpty);
       expect(a.living('r-1')!.payload['amount'], 120);
+    });
+  });
+
+  group('two beginnings in one record', () {
+    RecordVersion text(String content, int at, String by) => version(
+      'journal_entry',
+      {'content': content},
+      at: kStartMs + at,
+      by: by,
+    );
+    final a = text('a', 1, 'phone-0'), b = text('b', 2, 'phone-1');
+
+    test('a text stands again when the later one is deleted by somebody who '
+        'never saw the two together', () {
+      final both = _living(_decide(null, a, b));
+      expect(both.payload, b.payload);
+      expect(both.asides.single.payload, a.payload);
+      final gone = deletionOf(b, nowMs: kStartMs + 9, deviceId: 'phone-2');
+      for (final d in [_decide(b, both, gone), _decide(b, gone, both)]) {
+        expect(_living(d).payload, a.payload);
+        expect(_living(d).asides, isEmpty);
+        expect(_living(d).gone, gone.gone);
+      }
+    });
+
+    test('with both in view a deletion is one of both, and the next change '
+        'settles it', () {
+      final both = _living(_decide(null, a, b));
+      final gone = deletionOf(both, nowMs: kStartMs, deviceId: 'phone-2');
+      expect(gone.gone, {...writingsOf(a), ...writingsOf(b)});
+      final next = editedVersion(
+        both,
+        both.copyWith(payload: {'content': 'c'}),
+        _stamp,
+      );
+      expect(next.aside, isEmpty);
+      expect(next.over, {...writingsOf(a), ...writingsOf(b)});
+      final late = _decide(a, next, a);
+      expect(late.action, RecordAction.send);
+      expect(_living(late).payload, {'content': 'c'});
+      expect(late.kept, isEmpty);
+    });
+
+    test('of two amounts only the one nobody deleted stays', () {
+      final one = _entry(120, at: 1), other = _entry(150, at: 2, by: 'q');
+      final both = _living(_decide(null, one, other));
+      expect(_amounts(both), [120, 150]);
+      final gone = deletionOf(other, nowMs: kStartMs + 9, deviceId: 'z');
+      final d = _decide(other, both, gone);
+      expect(_living(d).open, isEmpty);
+      expect(_living(d).payload['amount'], 120);
+    });
+
+    test('an amount picked there and a third one nobody had seen both stay '
+        'open', () {
+      final base = _entry(100);
+      final two = _living(
+        _decide(base, _entry(120, at: 1), _entry(150, at: 2, by: 'phone-1')),
+      );
+      final three = _living(_decide(base, _entry(130, at: 3, by: 'q'), two));
+      final chosen = chooseSide(
+        two,
+        kWholeRecord,
+        two.open[kWholeRecord]!.sides[1],
+        _stamp,
+      );
+      for (final d in [
+        _decide(two, chosen, three),
+        _decide(two, three, chosen),
+      ]) {
+        expect(_amounts(_living(d)), [130, 150]);
+      }
+    });
+
+    test(
+      'what went into another record is not seen by who brings one back',
+      () {
+        final both = _living(_decide(null, a, b));
+        final moved = deletionOf(
+          a,
+          nowMs: kStartMs + 9,
+          deviceId: 'phone-1',
+        ).copyWith(mergedInto: 'r-0', gone: const {}, over: both.writings);
+        final back = restoredVersion(moved, a, _stamp);
+        expect(knownOf(back).keys, isNot(contains(writingsOf(b).keys.single)));
+        // So the other one is there to be read, whichever of the two stands.
+        final d = _decide(null, back, b);
+        expect(
+          {
+            _living(d).payload,
+            ...d.kept.map((k) => k.version['payload']),
+          }.map((p) => (p! as Map)['content']),
+          containsAll(['a', 'b']),
+        );
+      },
+    );
+
+    test('a device that writes again is later than itself, also when its clock '
+        'was set back', () {
+      RecordVersion written(RecordVersion was, String content, int nowMs) =>
+          editedVersion(
+            was,
+            was.copyWith(payload: {'content': content}),
+            RecordStamp(nowMs: nowMs, deviceId: 'phone-0'),
+          );
+      final first = written(a, 'c', kStartMs + kDayMs);
+      final next = written(first.copyWith(updatedAt: kStartMs), 'd', kStartMs);
+      for (final d in [_decide(a, next, first), _decide(a, first, next)]) {
+        expect(_living(d).payload, {'content': 'd'});
+        expect(d.kept, isEmpty);
+      }
     });
   });
 

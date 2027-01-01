@@ -8,8 +8,8 @@ use serde_json::Value;
 
 use crate::record_rules::{record_sync_form_of, RecordRule};
 use crate::record_version::{
-    names_from, names_value, present, without, without_local, DeletedRecord, Object, RecordState,
-    RecordVersion, WHOLE_RECORD,
+    present, without, without_local, writings_from, writings_value, DeletedRecord, Object,
+    RecordState, RecordVersion, WHOLE_RECORD,
 };
 use crate::registry::{is_local_day, is_utc_offset, lookup_kind, record_form_named, FieldType};
 use crate::sync_format::Refusal;
@@ -24,6 +24,7 @@ const DELETION_FIELDS: &[&str] = &[
     "deviceId",
     "sourceRef",
     "gone",
+    "over",
     "mergedInto",
 ];
 
@@ -39,13 +40,14 @@ pub fn write(state: &RecordState) -> Option<Object> {
 
 pub fn deletion(d: &DeletedRecord) -> Object {
     let mut map = without(&d.unknown, DELETION_FIELDS);
-    let fields: [(&str, Option<Value>); 7] = [
+    let fields: [(&str, Option<Value>); 8] = [
         ("id", Some(d.id.as_str().into())),
         ("entityType", Some(DELETED_TYPE.into())),
         ("deletedAtEpochMs", Some(d.deleted_at.into())),
         ("deviceId", Some(d.device_id.as_str().into())),
         ("sourceRef", d.source_ref.as_deref().map(Value::from)),
-        ("gone", names_value(&d.gone)),
+        ("gone", writings_value(&d.gone)),
+        ("over", writings_value(&d.over)),
         ("mergedInto", d.merged_into.as_deref().map(Value::from)),
     ];
     map.extend(
@@ -56,6 +58,9 @@ pub fn deletion(d: &DeletedRecord) -> Object {
     map
 }
 
+/// What [`RecordVersion::of_side`] gives to one that was put aside.
+const NOT_ASIDE: &[&str] = &["id", "form", "kind", "sourceRef", "recordedAt"];
+
 fn sealed(v: &RecordVersion) -> Object {
     let numbers = |map: &Object, version: i64| -> Object {
         map.iter()
@@ -65,6 +70,11 @@ fn sealed(v: &RecordVersion) -> Object {
     let field = |name: &str, x: &Value| number(&v.kind, v.kind_version, name, x);
     let mut out = v.clone();
     out.payload = numbers(&without_local(&v.payload), v.kind_version);
+    let asides = v.asides();
+    out.aside = asides
+        .iter()
+        .map(|a| without(&sealed(a), NOT_ASIDE))
+        .collect();
     for (part, choice) in &mut out.open {
         let whole = part == WHOLE_RECORD;
         choice.base = match &choice.base {
@@ -137,30 +147,34 @@ pub fn read(row: &RowColumns<'_>, sealed: &Object) -> Result<RecordState, Refusa
     let Some(v) = RecordVersion::from_map(sealed) else {
         return damaged;
     };
-    let candidates = v.candidates();
+    let all = [v.candidates(), v.asides()].concat();
     let sides = v.open.get(WHOLE_RECORD).map_or(1, |c| c.sides.len());
-    if candidates.len() != sides || !candidates.iter().all(plain) {
+    if all.len() != sides + v.aside.len() || !all.iter().all(plain) {
         return damaged;
     }
     // A form or version this app has no rule for: written by a newer one.
     let Some(form) = record_sync_form_of(&v.form) else {
         return Err(Refusal::UpdateApp);
     };
-    if candidates
+    if all
         .iter()
         .chain([&v])
         .any(|c| form.format_of(c.kind_version).is_none())
     {
         return Err(Refusal::UpdateApp);
     }
-    let parts: &[&str] = match form.rule_for(&v.payload) {
-        RecordRule::Value => &[WHOLE_RECORD],
-        RecordRule::Parts => form.fields,
-        _ => &[],
+    let known_parts = |c: &RecordVersion| {
+        let parts: &[&str] = match form.rule_for(&c.payload) {
+            RecordRule::Value => &[WHOLE_RECORD],
+            RecordRule::Parts => form.fields,
+            _ => &[],
+        };
+        c.open.keys().all(|p| parts.contains(&p.as_str()))
     };
     if !plain(&v)
         || record_form_named(&v.form).is_none_or(|f| f.kind != v.kind)
-        || !v.open.keys().all(|p| parts.contains(&p.as_str()))
+        || !known_parts(&v)
+        || !all.iter().all(known_parts)
     {
         return damaged;
     }
@@ -187,7 +201,8 @@ pub(crate) fn deletion_from(map: &Object) -> Option<DeletedRecord> {
         deleted_at: map.get("deletedAtEpochMs")?.as_i64()?,
         device_id: text("deviceId")?,
         source_ref: optional("sourceRef")?,
-        gone: names_from(map, "gone")?,
+        gone: writings_from(map, "gone")?,
+        over: writings_from(map, "over")?,
         merged_into: optional("mergedInto")?,
         unknown: without(map, DELETION_FIELDS),
         local_fields: Object::new(),

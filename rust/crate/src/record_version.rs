@@ -4,7 +4,7 @@
 //! Dart twin: `lib/domain/write_gate/record_version.dart`. Shared examples:
 //! `test/fixtures/record_sync/decisions.json`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use serde_json::{json, Map, Value};
 
@@ -14,8 +14,45 @@ use crate::registry::is_local_field;
 
 pub type Object = Map<String, Value>;
 
-/// Names of writings ([`RecordVersion::written_as`]).
-pub type Names = BTreeSet<String>;
+/// Writings by their names: who wrote ([`RecordVersion::written_now`]) and the number of their last
+/// one. Whoever has that one in view has every earlier one of the same writer behind it, so one
+/// entry for each is enough.
+///
+/// Number 0 is a beginning: a record that was made or brought back. Nothing else is ever named so,
+/// and each beginning has a name of its own.
+pub type Writings = BTreeMap<String, i64>;
+
+/// Whether every one of `all` is in `known`.
+pub(crate) fn has_all(known: &Writings, all: &Writings) -> bool {
+    all.iter()
+        .all(|(k, n)| known.get(k).is_some_and(|x| x >= n))
+}
+
+/// `a` and `b` together.
+pub(crate) fn together(a: &Writings, b: &Writings) -> Writings {
+    let mut all = a.clone();
+    for (k, n) in b {
+        let last = all.entry(k.clone()).or_insert(*n);
+        *last = (*last).max(*n);
+    }
+    all
+}
+
+/// `all` without what is in `known`.
+pub(crate) fn beyond(all: &Writings, known: &Writings) -> Writings {
+    all.iter()
+        .filter(|(k, n)| known.get(*k).is_none_or(|x| x < *n))
+        .map(|(k, n)| (k.clone(), *n))
+        .collect()
+}
+
+/// The beginnings among `all`.
+pub(crate) fn beginnings_in(all: &Writings) -> Writings {
+    all.iter()
+        .filter(|(_, n)| **n == 0)
+        .map(|(k, _)| (k.clone(), 0))
+        .collect()
+}
 
 /// The whole record, for forms whose values are not weighed one by one.
 pub const WHOLE_RECORD: &str = "*";
@@ -51,13 +88,26 @@ impl RecordState {
         }
     }
 
-    /// Names of the writings of this thing that a person who saw them deleted. It only grows, on
-    /// every phone, so it does not matter who hears of a deletion first.
-    pub fn gone(&self) -> Names {
+    /// The writings of this thing that a person who saw them deleted, with all that stood before
+    /// them.
+    pub fn gone(&self) -> Writings {
         match self {
-            RecordState::Erased(_) => Names::new(),
+            RecordState::Erased(_) => Writings::new(),
             RecordState::Deleted(d) => d.gone.clone(),
             RecordState::Living(v) => v.gone.clone(),
+        }
+    }
+
+    /// All that this state has behind it, itself included.
+    ///
+    /// That is `gone`, `over` (what something else took the place of: a person wrote over it, or
+    /// the rule of the form settled it and kept it to be looked at) and what it is made of. They
+    /// only grow, on every phone, so it does not matter what is heard first, late or more than once.
+    pub(crate) fn known(&self) -> Writings {
+        match self {
+            RecordState::Erased(_) => Writings::new(),
+            RecordState::Deleted(d) => d.known(),
+            RecordState::Living(v) => v.known(),
         }
     }
 }
@@ -76,7 +126,9 @@ pub struct DeletedRecord {
     /// Source of the deleted record; `None` when it was born in the record store.
     pub source_ref: Option<String>,
     /// See [`RecordState::gone`].
-    pub gone: Names,
+    pub gone: Writings,
+    /// See [`RecordState::known`].
+    pub over: Writings,
     /// The record this one became part of.
     pub merged_into: Option<String>,
     /// Fields a newer app wrote.
@@ -92,7 +144,7 @@ pub struct OpenChoice {
     /// The last value both sides knew; null = there was none. Of a whole record its value fields.
     pub base: Value,
     /// Of a whole record: each version without what all share. Of a part: `value`, `updatedAt`,
-    /// `deviceId`.
+    /// `deviceId`. Each with its own `writings`; without, it is said by all the record is made of.
     pub sides: Vec<Object>,
 }
 
@@ -120,10 +172,17 @@ pub struct RecordVersion {
     pub payload: Object,
     /// Part, or [`WHOLE_RECORD`], and what waits for the person.
     pub open: BTreeMap<String, OpenChoice>,
+    /// What gave way when two beginnings ([`Writings`]) became one record and the form does not ask:
+    /// each a version without what all share, under its own `writings`. Nobody sees it here. It is
+    /// for the case that somebody deletes what stands who never saw the two together: then it stands
+    /// again. The next person who writes or deletes this record settles it.
+    pub aside: Vec<Object>,
     /// See [`RecordVersion::written_as`], which is to be asked.
-    pub writings: Names,
+    pub writings: Writings,
     /// See [`RecordState::gone`].
-    pub gone: Names,
+    pub gone: Writings,
+    /// See [`RecordState::known`].
+    pub over: Writings,
     /// Top-level fields a newer app wrote. Unknown payload fields stay in `payload`.
     pub unknown: Object,
 }
@@ -145,8 +204,10 @@ const FIELD_NAMES: &[&str] = &[
     "deviceId",
     "payload",
     "open",
+    "aside",
     "writings",
     "gone",
+    "over",
 ];
 
 /// What stands once for the whole record, so a side leaves it out.
@@ -157,25 +218,25 @@ const SHARED: &[&str] = &[
     "sourceRef",
     "recordedAt",
     "open",
+    "aside",
     "writings",
     "gone",
+    "over",
 ];
 
-/// A set of names as it stands in a map.
-pub(crate) fn names_value(names: &Names) -> Option<Value> {
-    let mut list: Vec<&String> = names.iter().collect();
-    list.sort_by(|a, b| compare_text(a, b));
-    (!list.is_empty()).then(|| json!(list))
+/// Writings as they stand in a map; `None`: there are none.
+pub(crate) fn writings_value(w: &Writings) -> Option<Value> {
+    (!w.is_empty()).then(|| json!(w))
 }
 
-/// The set that stands in `map`, empty when it is not there. `None`: damaged.
-pub(crate) fn names_from(map: &Object, name: &str) -> Option<Names> {
+/// Those that stand in `map`, empty when none are there. `None`: damaged.
+pub(crate) fn writings_from(map: &Object, name: &str) -> Option<Writings> {
     match present(map, name) {
-        None => Some(Names::new()),
-        Some(list) => list
-            .as_array()?
+        None => Some(Writings::new()),
+        Some(w) => w
+            .as_object()?
             .iter()
-            .map(|x| x.as_str().map(str::to_owned))
+            .map(|(k, n)| Some((k.clone(), n.as_i64().filter(|n| *n >= 0)?)))
             .collect(),
     }
 }
@@ -222,9 +283,17 @@ impl RecordVersion {
                 .map(|(part, c)| (part.clone(), json!({"base": c.base, "sides": c.sides})));
             map.insert("open".to_owned(), Value::Object(open.collect()));
         }
-        for (name, names) in [("writings", &self.writings), ("gone", &self.gone)] {
-            if let Some(list) = names_value(names) {
-                map.insert(name.to_owned(), list);
+        if !self.aside.is_empty() {
+            map.insert("aside".to_owned(), json!(self.aside));
+        }
+        let all = [
+            ("writings", &self.writings),
+            ("gone", &self.gone),
+            ("over", &self.over),
+        ];
+        for (name, writings) in all {
+            if let Some(w) = writings_value(writings) {
+                map.insert(name.to_owned(), w);
             }
         }
         map
@@ -261,8 +330,17 @@ impl RecordVersion {
             device_id: text("deviceId")?,
             payload: map.get("payload")?.as_object()?.clone(),
             open,
-            writings: names_from(map, "writings")?,
-            gone: names_from(map, "gone")?,
+            aside: match present(map, "aside") {
+                None => Vec::new(),
+                Some(list) => list
+                    .as_array()?
+                    .iter()
+                    .map(|a| a.as_object().cloned())
+                    .collect::<Option<_>>()?,
+            },
+            writings: writings_from(map, "writings")?,
+            gone: writings_from(map, "gone")?,
+            over: writings_from(map, "over")?,
             unknown: without(map, FIELD_NAMES),
         })
     }
@@ -298,6 +376,11 @@ impl RecordVersion {
         }
     }
 
+    /// The versions `aside` stands for.
+    pub(crate) fn asides(&self) -> Vec<RecordVersion> {
+        self.aside.iter().filter_map(|a| self.of_side(a)).collect()
+    }
+
     /// This version without its open choices.
     pub(crate) fn settled(&self) -> RecordVersion {
         RecordVersion {
@@ -315,7 +398,9 @@ fn open_of(v: &Value) -> Option<OpenChoice> {
         .map(|side| {
             side.get("updatedAt")?.as_i64()?;
             side.get("deviceId")?.as_str()?;
-            side.as_object().cloned()
+            let side = side.as_object()?;
+            writings_from(side, "writings")?;
+            Some(side.clone())
         })
         .collect::<Option<_>>()?;
     (sides.len() >= 2).then(|| OpenChoice {
@@ -425,17 +510,17 @@ impl RecordVersion {
             .collect()
     }
 
-    /// This version with `fields` as all that only this phone knows. The sides of an open choice
-    /// have none of their own: they are versions of one record, and this phone holds one file of it.
+    /// This version with `fields` as all that only this phone knows. The sides of an open choice,
+    /// and what was put aside, have none of their own: they are versions of one record, and this
+    /// phone holds one file of it.
     pub fn with_local_fields(&self, fields: Object) -> RecordVersion {
         let mut v = self.clone();
         v.payload = without_local(&v.payload);
         v.payload.extend(fields);
-        if let Some(choice) = v.open.get_mut(WHOLE_RECORD) {
-            for side in &mut choice.sides {
-                if let Some(Value::Object(payload)) = side.get_mut("payload") {
-                    *payload = without_local(payload);
-                }
+        let open = v.open.get_mut(WHOLE_RECORD).map(|c| c.sides.iter_mut());
+        for side in open.into_iter().flatten().chain(&mut v.aside) {
+            if let Some(Value::Object(payload)) = side.get_mut("payload") {
+                *payload = without_local(payload);
             }
         }
         v
@@ -470,8 +555,10 @@ const BOOKKEEPING: &[&str] = &[
     "naturalKey",
     "kindVersion",
     "source",
+    "aside",
     "writings",
     "gone",
+    "over",
 ];
 
 const TIMES: &[&str] = &["occurredAt", "utcOffsetMinutes"];
@@ -531,32 +618,66 @@ fn hash_of(text: &str) -> String {
 }
 
 impl RecordVersion {
-    /// The names of the writings this version was made of, no name twice in all records. One that
-    /// was only made is named by its source and its content, so the same old record brought by two
-    /// phones is one writing. Each later writing of a person has a name of its own
-    /// ([`RecordVersion::written_now`]), also when it says what was said before. What a phone joins
-    /// has the names of both.
-    pub fn written_as(&self) -> Names {
+    /// The writings this version is made of. One that was only made is a beginning named by its
+    /// source and its content, so the same old record brought by two phones is one writing. What a
+    /// phone joins is made of those of both.
+    pub fn written_as(&self) -> Writings {
         if self.writings.is_empty() {
-            Names::from([name_from(&json!([self.source_ref, content_tag_of(self)]))])
+            let name = name_from(&json!([self.source_ref, content_tag_of(self)]));
+            Writings::from([(name, 0)])
         } else {
             self.writings.clone()
         }
     }
 
-    /// This version as one new writing of a person, named after its id, time and device.
-    pub(crate) fn written_now(self) -> RecordVersion {
+    /// See [`RecordState::known`].
+    pub(crate) fn known(&self) -> Writings {
+        together(&together(&self.over, &self.gone), &self.written_as())
+    }
+
+    /// This version as one new writing of a person who had `known` in view. Its writer is this
+    /// device on this id, on what began as this record did: so whoever writes again under the name
+    /// has the earlier writing in view. The number is the time, and always a higher one than that of
+    /// the writing before.
+    pub(crate) fn written_now(self, known: &Writings) -> RecordVersion {
+        let mut begun: Vec<String> = beginnings_in(known).into_keys().collect();
+        begun.sort_by(|a, b| compare_text(a, b));
+        let writer = name_from(&json!([self.id, self.device_id, begun]));
+        let last = known.get(&writer).copied().unwrap_or_default();
+        let number = self.updated_at.max(last.saturating_add(1));
+        self.made_of(Writings::from([(writer, number)]), known)
+    }
+
+    /// This version as a new beginning on the deletion `was`, made by a person who had `known` in
+    /// view.
+    pub(crate) fn begun_now(self, was: &DeletedRecord, known: &Writings) -> RecordVersion {
         let tag = content_tag_of(&self);
-        let name = name_from(&json!([self.id, self.updated_at, self.device_id, tag]));
-        RecordVersion {
-            writings: Names::from([name]),
-            ..self
+        // With what stands behind `was` no two are named alike, whatever the clocks say.
+        let origin = json!([self.id, self.device_id, self.updated_at, tag, was.known()]);
+        self.made_of(Writings::from([(name_from(&origin), 0)]), known)
+    }
+
+    fn made_of(mut self, writings: Writings, known: &Writings) -> RecordVersion {
+        // Whoever wrote had all of it in view and left open what is open.
+        for side in self.open.values_mut().flat_map(|c| &mut c.sides) {
+            side.remove("writings");
         }
+        self.aside.clear();
+        self.over = beyond(&beyond(known, &self.gone), &writings);
+        self.writings = writings;
+        self
+    }
+}
+
+impl DeletedRecord {
+    /// See [`RecordState::known`].
+    pub(crate) fn known(&self) -> Writings {
+        together(&self.over, &self.gone)
     }
 }
 
 fn name_from(origin: &Value) -> String {
-    hash_of(&canonical_text(origin)).chars().take(32).collect()
+    hash_of(&canonical_text(origin)).chars().take(16).collect()
 }
 
 /// The deletion of `v`, by somebody who saw it.
@@ -566,7 +687,8 @@ pub fn deletion_of(v: &RecordVersion, now_ms: i64, device_id: &str) -> DeletedRe
         deleted_at: now_ms.max(v.updated_at.saturating_add(1)),
         device_id: device_id.to_owned(),
         source_ref: named_source(&v.source_ref),
-        gone: &v.gone | &v.written_as(),
+        gone: v.known(),
+        over: Writings::new(),
         merged_into: None,
         unknown: Object::new(),
         local_fields: v.local_fields(),
