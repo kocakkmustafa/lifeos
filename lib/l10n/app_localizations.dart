@@ -30944,6 +30944,12 @@ abstract class AppLocalizations {
   /// **'Done today'**
   String get storyTasksDone;
 
+  /// Today screen: small heading of tasks told in the chat that are due on a later day; each one stands below it with its day.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get storyTasksLater;
+
   /// Settings, privacy: switch title, whether Siri may hand over words to save.
   ///
   /// In en, this message translates to:
