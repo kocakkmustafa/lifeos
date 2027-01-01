@@ -188,6 +188,9 @@ class _BootScreenState extends ConsumerState<BootScreen>
     }
 
     final db = ref.read(appDatabaseProvider);
+    // L2-045: an erasure that goes on before the gate is up (a cut one, an
+    // account's) reaches the copy of the old store too. Reads nothing yet.
+    bindLegacyHoldErasure(db);
     final status = await DbOpenGuard.open(db);
 
     if (status == DbBootStatus.success) {
@@ -212,8 +215,6 @@ class _BootScreenState extends ConsumerState<BootScreen>
       }
       // YENİ-66c: yarım kalmış kayıt silmeleri ilk ekrandan ve kapıdan önce
       // tamamlanır (fırlatmaz, bekleme sınırlı).
-      // L2-045: what it erases leaves the copy of the old store too.
-      bindLegacyHoldErasure(db);
       if (mounted) await ref.read(captureEraseRecoveryProvider).start();
       // L2-156: the gate's recovery and an import need the brain's store.
       if (mounted) {

@@ -163,8 +163,8 @@ class DriftWriteJournalStore {
           'SELECT j.record_id, j.owner_ref, j.ts < ? AND j.status IN '
           "('applied', 'rolledBack', 'failed') AS past, "
           "j.status = 'applied' AND (j.op = 'delete' OR j.kind = 'journal') "
-          'AND NOT EXISTS (SELECT 1 FROM write_journals u WHERE '
-          "u.undo_of = j.journal_id AND u.status = 'applied') AS gone "
+          'AND j.journal_id NOT IN (SELECT undo_of FROM write_journals '
+          "WHERE undo_of IS NOT NULL AND status = 'applied') AS gone "
           'FROM write_journals j WHERE length(j.inverse_enc) > 0 AND '
           "j.record_id <> ''",
           variables: [Variable.withInt(cutoff)],
