@@ -153,7 +153,7 @@ class GatePlanStoryPort implements PlanStoryPort, PlanRowStory {
               ...row,
               'cadence': cadence,
               'title': title.trim(),
-              'deviceId': device,
+              'deviceId': device ?? row['deviceId'],
               'updatedAtEpochMs': _clock().millisecondsSinceEpoch,
             }),
       ),

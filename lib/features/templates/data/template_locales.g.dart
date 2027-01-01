@@ -10038,7 +10038,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '75_hard.evidence.caveat':
         '「1日休んだら最初から」というルールに用量反応の根拠はありません。科学的には、1日休んでも習慣は壊れず、厳格な「全部かゼロか」は必要ありません。',
     '75_hard.evidence.safety':
-        '「1日休んでもよい」は、毎日の服薬（抗凝固薬、抗てんかん薬、インスリン）や慢性疾患の管理には当てはまりません。1日2回の運動とリセットの圧力は、使いすぎによる負傷や運動・食事への強迫的なこだわりを増やします。',
+        '「1日休んでもよい」は、毎日の服薬（抗凝固薬、抗てんかん薬、インスリン）や慢性疾患の管理には当てはまりません。1日2回の運動とリセットの圧力は、使いすぎによる負傷や、運動・食事への強迫的なこだわりのリスクを高めます。',
     '75_hard.item.0.detail': '45分を2回 · 1回は必ず屋外',
     '75_hard.item.0.name': '1. 2回の運動',
     '75_hard.item.0.note': '最も大変な部分。朝と夕方に。',
@@ -10728,7 +10728,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'dry_january.item.2.detail': '終了日を記録',
     'dry_january.item.2.name': '28日間を完了',
     'dry_january.item.3.detail':
-        '重要：アルコール使用障害で、管理のない急な断酒は離脱症状の危機を招きます。医療管理が必要です。AUDITが15点以上の場合は、医療者への相談につなぐ必要があります。',
+        '重要：アルコール使用障害で、管理のない急な断酒をすると、離脱症状の危機が起きるリスクがあります。医療管理が必要です。AUDITが15点以上の場合は、医療者への相談につなぐ必要があります。',
     'dry_january.item.3.name': '注意',
     'dry_january.rationale': '1か月の休止は、自分の飲酒習慣を観察する機会になります。',
     'dry_january.subtitle': '28日以上の禁酒',
@@ -12932,7 +12932,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'cycle_phase_strength.evidence.caveat':
         'محل نقاش: ترى المراجعة الشاملة أن البيانات الحالية لا تكفي لوصف التدريب بحسب الدورة. تفترض معظم الدراسات 28 يومًا مع إباضة غير مؤكدة؛ والأثر صغير والجودة المنهجية منخفضة والتباين الفردي مرتفع.',
     'cycle_phase_strength.evidence.safety':
-        'قد يضلّل التخطيط بحسب الدورة في تكيّس المبايض أو انقطاع الطمث أو الدورات غير المنتظمة أو استخدام موانع الحمل الهرمونية؛ فلا ينبغي تطبيقه.',
+        'قد يضلّل التخطيط بحسب الدورة في تكيّس المبايض أو غياب الدورة الشهرية (انقطاع الحيض) أو الدورات غير المنتظمة أو استخدام موانع الحمل الهرمونية؛ فلا ينبغي تطبيقه.',
     'cycle_phase_strength.item.0.detail': 'الوعي بالمراحل',
     'cycle_phase_strength.item.0.name': 'تتبّعي دورتك',
     'cycle_phase_strength.item.1.detail': 'تقريبًا الأيام 10-14',
@@ -13520,7 +13520,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.evidence.caveat':
         'انخفاض HRV في الطور الأصفري نمط متوسط لا ينطبق على الجميع. لا توجد بعد تجربة عشوائية مباشرة لتوجيه التمارين؛ ويتطلب بناء خط أساسي دورتين أو 3 دورات.',
     'luteal_hrv_rest.evidence.safety':
-        'قد يكون تفسير HRV بحسب الدورة مضلّلًا في متلازمة تكيّس المبايض أو انقطاع الطمث أو لدى مستخدمات موانع الحمل الهرمونية؛ ولا يُنصح بهذه الممارسة لتلك الفئة.',
+        'قد يكون تفسير HRV بحسب الدورة مضلّلًا في متلازمة تكيّس المبايض أو غياب الدورة الشهرية (انقطاع الحيض) أو لدى مستخدمات موانع الحمل الهرمونية؛ ولا يُنصح بهذه الممارسة لتلك الفئة.',
     'luteal_hrv_rest.item.0.detail':
         'بيانات HRV لدورتين كاملتين أو 3 دورات كاملة على الأقل',
     'luteal_hrv_rest.item.0.name': 'أنشئ خطًا أساسيًا',
@@ -18392,7 +18392,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.evidence.caveat':
         '황체기의 HRV 하락은 평균적인 패턴이며 모두에게 해당하지 않습니다. 운동 지침에 관한 직접 RCT는 아직 없고, 기준선 구축에는 2-3주기가 필요합니다.',
     'luteal_hrv_rest.evidence.safety':
-        'PCOS, 무월경 또는 호르몬 피임약을 사용하는 경우 주기 기반 HRV 해석이 오해를 줄 수 있으므로 이 집단에는 권장되지 않습니다.',
+        'PCOS나 무월경이 있거나 호르몬 피임제를 사용하는 경우 주기 기반 HRV 해석이 오해를 줄 수 있으므로 이 집단에는 권장되지 않습니다.',
     'luteal_hrv_rest.item.0.detail': '최소 2-3개의 완전한 주기에 걸친 HRV 데이터',
     'luteal_hrv_rest.item.0.name': '기준선 만들기',
     'luteal_hrv_rest.item.1.detail': '기준선 아래로 떨어지면 휴식 신호',
@@ -19827,7 +19827,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bhag.evidence.caveat':
         'BHAG adalah kerangka buku bisnis populer (Collins & Porras 1994), belum diuji sendiri dengan bukti eksperimental/RCT — popularitas bukan kekuatan bukti. Teori Locke-Latham yang mendasarinya kuat, tetapi bukti itu mendukung target "spesifik+sulit" pada tugas terukur jangka pendek; tidak langsung dapat digeneralisasi ke visi "berani" 10-30 tahun. Studi seperti "Built to Last" rentan bias penyintas. Kompas yang menginspirasi, tetapi hipotesis masuk akal, bukan "teknik terbukti".',
     'bhag.evidence.safety':
-        'Target "stretch" terlalu sulit memiliki risiko terdokumentasi (Ordóñez 2009): mengabaikan bidang seperti kesehatan/hubungan karena fokus sempit, pengambilan risiko menyimpang, runtuhnya semangat saat gagal dan hilangnya motivasi intrinsik, jalan pintas tidak etis. Penggunaan aman: dukung BHAG dengan target perantara kecil berumpan balik, gunakan bingkai "target belajar", tetapkan batas pelindung untuk bidang di luar target (tidur/hubungan/kesehatan). Dengan riwayat kecemasan/depresi, target tak terjangkau dapat memperbesar risiko kelelahan.',
+        'Target "stretch" terlalu sulit memiliki risiko terdokumentasi (Ordóñez 2009): mengabaikan bidang seperti kesehatan/hubungan karena fokus sempit, pengambilan risiko menyimpang, runtuhnya semangat saat gagal dan hilangnya motivasi intrinsik, jalan pintas tidak etis. Penggunaan aman: dukung BHAG dengan target perantara kecil berumpan balik, gunakan bingkai "target belajar", tetapkan batas pelindung untuk bidang di luar target (tidur/hubungan/kesehatan). Dengan riwayat kecemasan/depresi, target tak terjangkau dapat memperbesar risiko burnout (kelelahan mental berat).',
     'bhag.item.0.detail': 'Apa tujuan hidup saya?',
     'bhag.item.0.name': '1. Pernyataan misi',
     'bhag.item.0.note': 'Jawaban untuk "Mengapa saya di sini?"',
@@ -21038,7 +21038,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'okr.evidence.caveat':
         'OKR belum diuji langsung dengan RCT. Bukti memiliki dua lapis: (1) teori target umum Locke-Latham kuat tetapi tidak menguji struktur khusus OKR (keselarasan, ritme, CFR); (2) studi kasus Doerr/Google bias seleksi (yang berhasil melaporkan menggunakan OKR). Efektivitas sangat bergantung pada budaya organisasi + kepemimpinan + disiplin ritme.',
     'okr.evidence.safety':
-        'Secara individu: OKR "stretch" agresif dapat menyebabkan kelelahan melalui harapan tidak realistis. Ada risiko mengabaikan nilai tak terukur (etika, keamanan psikologis); fokus berlebihan pada target eksternal dapat merusak motivasi intrinsik (teori determinasi diri).',
+        'Secara individu: OKR "stretch" agresif dapat menyebabkan burnout (kelelahan mental berat) melalui harapan tidak realistis. Ada risiko mengabaikan nilai tak terukur (etika, keamanan psikologis); fokus berlebihan pada target eksternal dapat merusak motivasi intrinsik (teori determinasi diri).',
     'okr.item.0.detail': 'Apa yang saya inginkan? — visioner, menginspirasi',
     'okr.item.0.name': 'Tujuan',
     'okr.item.0.note': 'Mis.: "Memasuki masa tersehat dalam hidup saya"',
@@ -21863,7 +21863,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.1.detail': 'Biarkan paru-paru kosong',
     'wim_hof.item.1.name': 'Embuskan penuh',
     'wim_hof.item.1.note': 'Ukur waktu tahan (stopwatch).',
-    'wim_hof.item.2.detail': '~60-90 detik (berpengalaman minimal 3 menit)',
+    'wim_hof.item.2.detail':
+        '~60-90 detik (yang berpengalaman bisa 3 menit atau lebih)',
     'wim_hof.item.2.name': 'Tahan (sampai ingin bernapas)',
     'wim_hof.item.2.note':
         'Di puncaknya, tarik napas dalam dan tahan 15 detik.',
@@ -24350,7 +24351,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'wim_hof.item.3.detail': 'Ten sam schemat',
     'wim_hof.item.3.name': 'Rundy 2–4',
     'wim_hof.rationale':
-        'Kontrolowany stres → odporność. Wykonuj tylko w łóżku/na siedząco — ZAKAZANE w wodzie/podczas prowadzenia.',
+        'Kontrolowany stres → odporność. Wykonuj tylko w łóżku/na siedząco — ZAKAZANE w wodzie/podczas prowadzenia pojazdu.',
     'wim_hof.subtitle': 'Hiperwentylacja i wstrzymywanie oddechu',
     'wim_hof.title': 'Metoda Wima Hofa',
     'winter_prep.description':
@@ -24601,7 +24602,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'alcohol_free_days.evidence.caveat':
         '"2–3 दिन" के लिए सटीक RCT साक्ष्य नहीं; लाभ मुख्यतः जोखिम भरे सेवन वालों में है (AUDIT >8)। अकेले रिकॉर्ड कमज़ोर है; लक्ष्य + प्रतिक्रिया के साथ अधिक प्रभावी।',
     'alcohol_free_days.evidence.safety':
-        'गंभीर: शराब उपयोग विकार में अचानक कमी से वापसी का संकट (दौरा, डिलीरियम ट्रेमेन्स) हो सकता है — चिकित्सकीय निगरानी अनिवार्य है। निर्भरता का संदेह हो तो पेशेवर से सलाह लें।',
+        'गंभीर: शराब उपयोग विकार में शराब अचानक कम करने से विड्रॉल का संकट (शराब छोड़ने पर दौरा, डिलीरियम ट्रेमेन्स) हो सकता है — चिकित्सकीय निगरानी अनिवार्य है। निर्भरता का संदेह हो तो पेशेवर से सलाह लें।',
     'alcohol_free_days.item.0.detail': 'सप्ताह में 2–3 शराब-मुक्त दिन',
     'alcohol_free_days.item.0.name': 'लक्ष्य तय करें',
     'alcohol_free_days.item.1.detail': 'शराब पी या नहीं',
@@ -24785,7 +24786,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'body_scan.evidence.caveat':
         'अकेले असर छोटा है; सबसे मज़बूत साक्ष्य MBSR/MBCT कार्यक्रमों में इस्तेमाल के हैं।',
     'body_scan.evidence.safety':
-        'वियोजन विकार या खानपान विकार का इतिहास वाले विशेषज्ञ की निगरानी में आगे बढ़ें।',
+        'वियोजन विकार वाले या खानपान विकार के इतिहास वाले लोग विशेषज्ञ की निगरानी में आगे बढ़ें।',
     'body_scan.item.0.detail': 'पीठ के बल, बाँहें खुली',
     'body_scan.item.0.name': 'लेटने की स्थिति',
     'body_scan.item.1.detail': 'हर हिस्सा 30–60 सेकंड',
@@ -24918,7 +24919,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.evidence.caveat':
         'सभी साक्ष्य कम गुणवत्ता के हैं: यादृच्छिक नियंत्रित परीक्षण नहीं; उपलब्ध डेटा छोटे सर्वेक्षण/खुद बताई जानकारी और अल्पकालिक अवलोकन हैं — नियंत्रण समूह और दीर्घकालीन अनुवर्तन नहीं। बताए लाभ शायद चयन पक्षपात से अच्छे दिखते हैं (केवल संतुष्ट लोग जो निभा सके)। यह "चलन वाला आहार" है; सकारात्मक अनुभव कारण के साक्ष्य नहीं।',
     'carnivore.evidence.safety':
-        'कौन बचें: गुर्दा रोग/पथरी का इतिहास (अधिक प्रोटीन + प्यूरिन), पारिवारिक/अधिक कोलेस्ट्रॉल या हृदय रोग (LDL दोगुना/तिगुना), गर्भवती/स्तनपान और बच्चे (फ़ोलेट/कैल्शियम/विटामिन C/फ़ाइबर कमी — विकास जोखिम), कमज़ोर प्रतिरक्षा (कच्चे/अधपके मांस के रोगाणु), गाउट। जोखिम: LDL में तेज़ वृद्धि, फ़ाइबर का अभाव (कब्ज़, सूक्ष्मजीव असंतुलन), सूक्ष्म पोषक कमी (विटामिन C कमी से स्कर्वी)। पहले डॉक्टर से पूछें और लिपिड/गुर्दे/सूक्ष्म पोषक जाँचें। डॉक्टर की अनुमति बिना दवाएँ बंद न करें।',
+        'इससे कौन बचे: गुर्दा रोग/पथरी का इतिहास (अधिक प्रोटीन + प्यूरिन), पारिवारिक/अधिक कोलेस्ट्रॉल या हृदय रोग (LDL दोगुना या तिगुना हो सकता है), गर्भवती/स्तनपान और बच्चे (फ़ोलेट/कैल्शियम/विटामिन C/फ़ाइबर की कमी — विकास का जोखिम), कमज़ोर प्रतिरक्षा (कच्चे/अधपके मांस के रोगाणु), गाउट। जोखिम: LDL में तेज़ वृद्धि, फ़ाइबर का अभाव (कब्ज़, सूक्ष्मजीव असंतुलन), सूक्ष्म पोषक तत्वों की कमी (विटामिन C की कमी से स्कर्वी)। शुरू करने से पहले डॉक्टर से सलाह लें और लिपिड/गुर्दे/सूक्ष्म पोषक तत्वों की निगरानी कराएँ। डॉक्टर की अनुमति बिना दवाएँ बंद न करें।',
     'carnivore.item.0.detail': 'गोमांस, मेमने का मांस, मछली, अंडे, मक्खन',
     'carnivore.item.0.name': 'अनुमत',
     'carnivore.item.1.detail': 'सहन हो तो चीज़, मक्खन, खट्टी क्रीम',
@@ -25220,7 +25221,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'dry_january.item.2.detail': 'समाप्ति तिथि लिखें',
     'dry_january.item.2.name': '28 दिन पूरे करें',
     'dry_january.item.3.detail':
-        'गंभीर: शराब उपयोग विकार में बिना निगरानी अचानक परहेज़ से वापसी का संकट हो सकता है — चिकित्सकीय निगरानी चाहिए। AUDIT स्कोर ≥15 वालों को चिकित्सक के पास भेजना चाहिए।',
+        'गंभीर: शराब उपयोग विकार में बिना निगरानी अचानक शराब छोड़ने से विड्रॉल का संकट हो सकता है — चिकित्सकीय निगरानी ज़रूरी है। AUDIT स्कोर ≥15 वालों को चिकित्सक के पास भेजना चाहिए।',
     'dry_january.item.3.name': 'सावधानी',
     'dry_january.rationale':
         'एक महीने का विराम अपनी पीने की आदतों को देखने का अवसर है।',
@@ -25432,7 +25433,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'fire_25x.evidence.caveat':
         '4% नियम RCT नहीं, अमेरिका का ऐतिहासिक बैकटेस्ट है; यह मानता है कि भविष्य अतीत जैसा होगा। तीन कमज़ोरियाँ: (1) अमेरिका को अपवाद मानने का पक्षपात (Pfau: अधिकतर देश <4%); (2) प्रतिफल के क्रम का जोखिम (शुरुआत में खराब बाज़ार) राशि खत्म होने का असली कारण है; (3) नियम 30 साल के लिए है — FIRE को 40–50 या अधिक साल चाहिए, जिससे सुरक्षित दर लगभग 3.25–3.5% होती है (यानी लगभग 28–31x, 25x नहीं)। "25x" केवल 4% का गणितीय व्युत्क्रम है।',
     'fire_25x.evidence.safety':
-        '4% गारंटी नहीं, ऐतिहासिक संभावना है; Pfau की परिस्थितियों में लगभग 30% विफलता की संभावना है। शुरुआती/लंबी अवधि में तय 4% बहुत आक्रामक है — 3.25–3.5% की अधिक सावधान शुरुआत, खराब बाज़ार में खर्च घटाने की गुंजाइश (गार्डरेल) और नकद बफ़र पर विचार करें। Türkiye की खास महँगाई/मुद्रा/कर की वास्तविकता में अमेरिकी बैकटेस्ट सीधे लागू न हो।',
+        '4% गारंटी नहीं, ऐतिहासिक संभावना है; Pfau की परिस्थितियों में लगभग 30% विफलता की संभावना है। शुरुआती/लंबी अवधि में तय 4% बहुत आक्रामक है — 3.25–3.5% की अधिक सावधान शुरुआत, खराब बाज़ार में खर्च घटाने की गुंजाइश (गार्डरेल) और नकद बफ़र पर विचार करें। तुर्किये की खास महँगाई/मुद्रा/कर की वास्तविकता में अमेरिकी बैकटेस्ट शायद सीधे लागू न हो।',
     'fire_25x.item.0.detail': 'मासिक खर्च × 12',
     'fire_25x.item.0.name': 'अपने सालाना खर्च निकालें',
     'fire_25x.item.1.detail': 'लक्षित पोर्टफ़ोलियो आकार',
@@ -25618,7 +25619,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         'साक्ष्य मुख्यतः छोटी-मध्यम अवधि (हफ्तों–24 महीने) के हैं; 5 या अधिक साल के ठोस परिणाम (हृदयाघात/मृत्यु) अपर्याप्त हैं और अधिकतर के लिए GRADE कम/बहुत कम है। LDL असर व्यक्ति से बदलता है — निजी लिपिड निगरानी ज़रूरी। भूमध्यसागरीय/संतुलित कम कार्ब जैसे आहारों पर लंबे समय की श्रेष्ठता सिद्ध नहीं; लाभ अधिकतर वज़न घटने + पालन पर निर्भर है।',
     'keto.evidence.safety':
-        'डॉक्टर से पूछे बिना शुरू न करें: टाइप-1 मधुमेह (कीटोएसिडोसिस), SGLT2 अवरोधक/इंसुलिन/सल्फ़ोनिलयूरिया लेने वाले (सामान्य ग्लूकोज़ वाला DKA — खुराक डॉक्टर बदलें), गर्भवती/स्तनपान, तीव्र अग्नाशयशोथ, उन्नत यकृत/गुर्दा रोग, पारिवारिक हाइपरकोलेस्ट्रोलेमिया, खानपान विकार का इतिहास। टाइप-2 मधुमेह में दवा की खुराक जल्दी बदल सकती है, इसलिए खुद लागू न करें। शुरुआत में और 8–12 सप्ताह पर डॉक्टर से रक्त लिपिड की जाँच कराएँ; गुर्दे की पथरी और फ़ाइबर, पोटैशियम, मैग्नीशियम व विटामिन D की कमी हो सकती है।',
+        'डॉक्टर से पूछे बिना शुरू न करें: टाइप-1 मधुमेह (कीटोएसिडोसिस), SGLT2 अवरोधक/इंसुलिन/सल्फ़ोनिलयूरिया लेने वाले (सामान्य ग्लूकोज़ वाला DKA — खुराक का समायोजन डॉक्टर से ही कराना ज़रूरी है), गर्भवती/स्तनपान, तीव्र अग्नाशयशोथ, उन्नत यकृत/गुर्दा रोग, पारिवारिक हाइपरकोलेस्ट्रोलेमिया, खानपान विकार का इतिहास। टाइप-2 मधुमेह में दवा की खुराक जल्दी बदल सकती है, इसलिए खुद लागू न करें। शुरुआत में और 8–12 सप्ताह पर डॉक्टर से रक्त लिपिड की जाँच कराएँ; गुर्दे की पथरी और फ़ाइबर, पोटैशियम, मैग्नीशियम व विटामिन D की कमी हो सकती है।',
     'keto.item.0.detail': 'एवोकाडो, जैतून तेल, मेवे',
     'keto.item.0.name': 'वसा 70%',
     'keto.item.1.detail': 'मांस, मछली, अंडे',
@@ -26035,7 +26036,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.3.detail': 'रोज़ 1.2–1.6 g/kg प्रोटीन',
     'perimenopause_resistance.item.3.name': 'समर्थन',
     'perimenopause_resistance.item.4.detail':
-        'ऑस्टियोपोरोसिस/जोड़ समस्या में कम तीव्रता से शुरू करें। बिना निदान ऑस्टियोपोरोसिस या हड्डी नाज़ुकता के संदेह में ≥70% 1RM से पहले DEXA जाँच लें। अनियंत्रित उच्च रक्तचाप/CVD में चिकित्सा निगरानी में कार्यक्रम बदलें।',
+        'ऑस्टियोपोरोसिस/जोड़ों की समस्या में कम तीव्रता से शुरू करें। बिना निदान वाले ऑस्टियोपोरोसिस या हड्डियों की नाज़ुकता के संदेह में ≥70% 1RM शुरू करने से पहले DEXA जाँच कराएँ। अनियंत्रित उच्च रक्तचाप/CVD में कार्यक्रम को चिकित्सकीय निगरानी में ही बदलना ज़रूरी है।',
     'perimenopause_resistance.item.4.name': 'सावधानी',
     'perimenopause_resistance.rationale': 'आप भार धीरे-धीरे बढ़ाते हैं।',
     'perimenopause_resistance.subtitle':
@@ -26858,7 +26859,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     '4_7_8_breathing.item.2.name': '3. 呼气',
     '4_7_8_breathing.item.3.detail': '4 次',
     '4_7_8_breathing.item.3.name': '重复',
-    '4_7_8_breathing.rationale': '8 秒呼气促进副交感占优势，长呼气带来轻微 CO2 升高，加快入睡。',
+    '4_7_8_breathing.rationale': '8 秒呼气促进副交感占优势。',
     '4_7_8_breathing.subtitle': '入睡起点 · 约 75 秒',
     '4_7_8_breathing.title': '4-7-8 呼吸（Dr. Weil）',
     '52_17.citation.0.finding': '微休息提高精力（d=0.36）、减少疲劳（d=0.35），对整体表现的影响不显著。',
@@ -27139,7 +27140,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'bhag.evidence.caveat':
         'BHAG 是流行业务书框架（Collins & Porras 1994），自身未经实验或随机验证，流行不代表证据强。Locke-Latham 理论强，但针对可衡量短期任务，不能直接推广至 10–30 年宏愿。《Built to Last》式研究有幸存者偏差。它是激励罗盘、合理假设，而非已证实技巧。',
     'bhag.evidence.safety':
-        '过难挑战目标有已记录风险（Ordóñez 2009）：狭窄关注而忽略健康关系、扭曲冒险、失败后士气崩溃、内在动力下降、不道德捷径。安全用法：搭配有反馈的小中间目标，以学习目标构框，对睡眠、关系、健康设保护底线。有焦虑抑郁史者，不可达目标可能增加倦怠风险。',
+        '过难挑战目标有已记录风险（Ordóñez 2009）：狭窄关注而忽视健康和人际关系等领域、扭曲冒险、失败后士气崩溃、内在动力下降、不道德捷径。安全用法：搭配有反馈的小中间目标，采用“学习目标”的思路，对睡眠、人际关系、健康设保护底线。有焦虑抑郁史者，不可达目标可能增加倦怠风险。',
     'bhag.item.0.detail': '我的人生目的是什么？',
     'bhag.item.0.name': '1. 使命陈述',
     'bhag.item.0.note': '回答“我为什么在这里？”',
@@ -27260,7 +27261,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carb_cycling.evidence.caveat':
         '没有高质量长期随机试验将具体碳水循环与等效饮食比较，最接近的耐力碳水周期化结果为无效。若减脂，原因是总热量缺口与足够蛋白质，并非碳水时间。网上“胰岛素敏感性提高 19%”未能在同行评审来源中证实。',
     'carb_cycling.evidence.safety':
-        '慎用或避免：使用胰岛素、磺脲类的糖尿病者（低碳日严重低血糖，需医生调药）、行经年轻女性和耐力运动员（低能量导致 RED-S、月经异常、骨丢失）、孕哺期、进食障碍史、肾病、家族高胆固醇或高 LDL 瘦人。低碳日不要持续低于 50 g，保持食物多样性，保障纤维、钙、维 D、铁、镁、锌。',
+        '慎用或避免：使用胰岛素、磺脲类的糖尿病者（低碳日严重低血糖，需医生调药）、有月经的年轻女性和耐力运动员（低能量导致 RED-S、月经异常、骨丢失）、孕期或哺乳期、进食障碍史、肾病、家族性高胆固醇血症或高 LDL 的瘦人。低碳日不要持续低于 50 g，保持食物多样性，保障纤维、钙、维 D、铁、镁、锌。',
     'carb_cycling.item.0.detail': '碳水 +50%，脂肪 -25%',
     'carb_cycling.item.0.name': '训练日',
     'carb_cycling.item.1.detail': '碳水 -25%，脂肪 +25%',
@@ -27281,7 +27282,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'carnivore.evidence.caveat':
         '全部证据质量低：没有随机对照试验，现有数据为小样本调查、自报和短期观察，无对照和长期随访。收益可能受选择偏差影响，只包含能坚持且满意者。它属流行饮食，正面轶事不是因果证据。',
     'carnivore.evidence.safety':
-        '应避免者：肾病或结石史（高蛋白、嘌呤）、家族或高胆固醇及心血管病（LDL 可翻倍或三倍）、孕哺期及儿童（叶酸、钙、维生素 C、纤维缺乏影响发育）、免疫低下（生或未熟肉病原体）、痛风。风险包括 LDL 明显上升、无纤维致便秘和菌群紊乱、微量营养缺乏（缺维 C 可致坏血病）。开始前咨询医生并监测血脂、肾脏、微量营养。未经医生批准不要停药。',
+        '应避免者：肾病或结石史（高蛋白、嘌呤）、家族性高胆固醇血症、高胆固醇及心血管病（LDL 可升至两倍或三倍）、孕期或哺乳期及儿童（叶酸、钙、维生素 C、纤维缺乏影响发育）、免疫低下（生或未熟肉病原体）、痛风。风险包括 LDL 明显上升、无纤维致便秘和菌群紊乱、微量营养缺乏（缺维 C 可致坏血病）。开始前咨询医生并监测血脂、肾脏、微量营养。未经医生批准不要停药。',
     'carnivore.item.0.detail': '牛肉、羊肉、鱼、蛋、黄油',
     'carnivore.item.0.name': '允许',
     'carnivore.item.1.detail': '耐受时可用奶酪、黄油、酸奶油',
@@ -27549,7 +27550,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Cal Newport（《Digital Minimalism》）建议 30 天，但即使 7 天也足以重置多巴胺基线。',
     'digital_detox.subtitle': '7 天不用社交媒体',
     'digital_detox.title': '数字排毒——7 天',
-    'dry_january.description': '至少 28 天不饮酒，记录开始日期并标记每天。',
+    'dry_january.description': '至少 28 天不饮酒，记录开始日期并标记每个无酒精日。',
     'dry_january.duration': '28 天',
     'dry_january.item.0.detail': '记录日期',
     'dry_january.item.0.name': '开始',
@@ -27908,7 +27909,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.evidence.caveat':
         '证据主要为短中期（数周至 24 个月），5 年以上心梗或死亡硬终点数据不足，多数结果 GRADE 低或极低。LDL 反应因人而异，需个人血脂监测。未证实长期优于地中海或均衡低碳饮食，益处主要依赖减重和坚持。',
     'keto.evidence.safety':
-        '以下情况开始前须咨询医生：1 型糖尿病（酮症酸中毒）、使用 SGLT2 抑制剂 / 胰岛素 / 磺脲类（正常血糖 DKA，需医生调药）、孕哺期、急性胰腺炎、严重肝肾病、家族高胆固醇、进食障碍史。2 型糖尿病药量可快速变化，不应自行实施。开始时及 8–12 周请医生检查血脂；可能出现肾结石，以及膳食纤维、钾、镁和维生素 D 不足。',
+        '以下情况开始前须咨询医生：1 型糖尿病（酮症酸中毒）、使用 SGLT2 抑制剂 / 胰岛素 / 磺脲类（正常血糖 DKA，需医生调药）、孕期或哺乳期、急性胰腺炎、严重肝肾病、家族性高胆固醇血症、进食障碍史。2 型糖尿病药量可快速变化，不应自行实施。开始时及 8–12 周请医生检查血脂；可能出现肾结石，以及膳食纤维、钾、镁和维生素 D 不足。',
     'keto.item.0.detail': '牛油果、橄榄油、坚果',
     'keto.item.0.name': '脂肪 70%',
     'keto.item.1.detail': '肉、鱼、蛋',
@@ -27989,7 +27990,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '高孕酮期 HRV（恢复指标）通常下降，可将其作为调整训练强度的辅助信号，而非唯一决策依据。',
     'luteal_hrv_rest.subtitle': '关注周期的恢复 · 可穿戴设备',
     'luteal_hrv_rest.title': '黄体期按 HRV 指导休息',
-    'magnesium.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。',
+    'magnesium.description': '这个模板用于记录你已在服用的一种补充剂。它不是让你开始服用的建议。',
     'magnesium.duration': '按你自己的计划',
     'magnesium.item.0.detail': '仅限你已在服用时',
     'magnesium.item.0.name': '镁',
@@ -28219,7 +28220,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove（Intel）提出，John Doerr 带到 Google，现为科技企业标准。平衡愿景与衡量，也能用于个人生活。',
     'okr.subtitle': 'Google · John Doerr · 3 个月周期',
     'okr.title': 'OKR（目标与关键结果）',
-    'omega3.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。',
+    'omega3.description': '这个模板用于记录你已在服用的一种补充剂。它不是让你开始服用的建议。',
     'omega3.duration': '按你自己的计划',
     'omega3.item.0.detail': '仅限你已在服用时',
     'omega3.item.0.name': 'Omega-3（EPA+DHA）',
@@ -28411,7 +28412,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'pre_workout.subtitle': '用于你已在服用的补充剂',
     'pre_workout.title': '我的训练日补充剂',
-    'prebiotic_fiber.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。',
+    'prebiotic_fiber.description': '这个模板用于记录你已在服用的一种补充剂。它不是让你开始服用的建议。',
     'prebiotic_fiber.duration': '按你自己的计划',
     'prebiotic_fiber.item.0.detail': '仅限你已在服用时',
     'prebiotic_fiber.item.0.name': '益生元纤维',
@@ -28857,7 +28858,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.rationale': '传统上座部佛教技巧，可通过 10 天静修学习，日常练习面向所有人。培养平等心，减少反应性、增强韧性。',
     'vipassana.subtitle': 'S.N. Goenka · 每天两次，每次 45 分钟',
     'vipassana.title': '传统 Vipassana 内观',
-    'vitamin_d3.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。',
+    'vitamin_d3.description': '这个模板用于记录你已在服用的一种补充剂。它不是让你开始服用的建议。',
     'vitamin_d3.duration': '按你自己的计划',
     'vitamin_d3.item.0.detail': '仅限你已在服用时',
     'vitamin_d3.item.0.name': '维生素 D3',

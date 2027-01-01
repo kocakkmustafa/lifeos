@@ -9,8 +9,12 @@ import 'package:lifeos/data/database/owned_rows.dart';
 ///
 /// Owner and source are unique together: one old record is copied once per
 /// owner, never twice.
+///
+/// Key (schema 30, L2-229): owner and id together, so two accounts of one
+/// phone can hold the same record id.
 @DataClassName('RecordRow')
 @TableIndex(name: 'idx_records_owner_kind', columns: {#ownerRef, #kind})
+@TableIndex(name: 'idx_records_owner_form', columns: {#ownerRef, #form})
 class Records extends Table {
   TextColumn get id => text()();
 
@@ -41,8 +45,24 @@ class Records extends Table {
   /// The record's fields as JSON text.
   TextColumn get payload => text()();
 
+  /// The exact shape (`record_forms.dart`), e.g. `finance_goal`: the kind
+  /// alone does not say it. Null = not named (written before schema 30).
+  TextColumn get form => text().nullable()();
+
+  /// What makes two living records of one form the same thing on two phones
+  /// (`naturalKeyOf`); null = the form has none. Not unique: one phone may
+  /// hold two.
+  TextColumn get naturalKey => text().nullable()();
+
+  /// UTC epoch ms of the last change; never earlier than the change before.
+  IntColumn get updatedAt => integer().nullable()();
+
+  /// UTC epoch ms of the deletion; null while the record stands (and for a
+  /// record deleted before schema 30).
+  IntColumn get deletedAt => integer().nullable()();
+
   @override
-  Set<Column> get primaryKey => {id};
+  Set<Column> get primaryKey => {ownerRef, id};
 
   @override
   List<Set<Column>> get uniqueKeys => [
@@ -54,7 +74,8 @@ class Records extends Table {
 /// on. Local only: never exported, never in a backup.
 @DataClassName('RecordOutboxRow')
 class RecordOutbox extends Table {
-  /// `'<recordId>#<revision>'`. Queue order is the insertion order (rowid).
+  /// `'<ownerRef>|<recordId>#<revision>'`. Queue order is the insertion
+  /// order (rowid).
   TextColumn get id => text()();
   TextColumn get recordId => text()();
 
@@ -73,7 +94,7 @@ class RecordOutbox extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-    {recordId, revision},
+    {ownerRef, recordId, revision},
   ];
 }
 

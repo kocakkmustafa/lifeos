@@ -180,8 +180,8 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(null)
             }
-        // L2-198: the handler for uncaught Java and Kotlin errors, on only while
-        // crash reporting is on; it never runs without its text filter.
+        // L2-198: the crash reports of the Android side, on only while crash
+        // reporting is on; they start with their text filter.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CrashReports.CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method != "set") {
@@ -189,7 +189,12 @@ class MainActivity : FlutterFragmentActivity() {
                     return@setMethodCallHandler
                 }
                 if (call.argument<Boolean>("on") == true) {
-                    result.success(CrashReports.turnOn())
+                    val runs = CrashReports.start(
+                        applicationContext,
+                        call.argument<String>("dsn"),
+                        call.argument<String>("environment"),
+                    )
+                    result.success(runs && CrashReports.turnOn())
                 } else {
                     CrashReports.turnOff()
                     result.success(false)
@@ -224,6 +229,8 @@ class MainActivity : FlutterFragmentActivity() {
             ImageTextBridge.photo(applicationContext, messenger),
             ImageTextBridge.receipt(applicationContext, messenger),
         )
+        // L2-153: "Open settings" after a refused health request.
+        HealthConnectSettings.attach(this, messenger)
     }
 
     private var zoneChannel: MethodChannel? = null

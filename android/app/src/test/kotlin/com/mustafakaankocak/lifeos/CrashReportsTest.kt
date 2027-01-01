@@ -4,10 +4,15 @@ import io.sentry.Attachment
 import io.sentry.Breadcrumb
 import io.sentry.Hint
 import io.sentry.ITransportFactory
+import io.sentry.OptionsContainer
+import io.sentry.SendCachedEnvelopeFireAndForgetIntegration
+import io.sentry.SendFireAndForgetOutboxSender
 import io.sentry.Sentry
 import io.sentry.SentryEnvelope
 import io.sentry.SentryEvent
 import io.sentry.SentryOptions
+import io.sentry.android.core.SentryAndroidOptions
+import io.sentry.hints.SubmissionResult
 import io.sentry.protocol.DebugImage
 import io.sentry.protocol.DebugMeta
 import io.sentry.protocol.Mechanism
@@ -20,7 +25,10 @@ import io.sentry.protocol.SentryThread
 import io.sentry.protocol.User
 import io.sentry.transport.ITransport
 import io.sentry.transport.RateLimiter
+import io.sentry.util.HintUtils
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.Collections
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,7 +36,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 /**
  * L2-198. The real SDK runs here with a transport that keeps each envelope in
@@ -36,7 +46,10 @@ import org.junit.Test
  * value is invented and starts with "seeded".
  */
 class CrashReportsTest {
-    private val envelopes = mutableListOf<String>()
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val envelopes = Collections.synchronizedList(mutableListOf<String>())
     private val passedOn = mutableListOf<Throwable>()
     private val system = Thread.UncaughtExceptionHandler { _, error -> passedOn += error }
     private var before: Thread.UncaughtExceptionHandler? = null
@@ -73,12 +86,48 @@ class CrashReportsTest {
             val out = ByteArrayOutputStream()
             options.serializer.serialize(envelope, out)
             envelopes += out.toString("UTF-8")
+            (HintUtils.getSentrySdkHint(hint) as? SubmissionResult)?.setResult(true)
         }
 
         override fun flush(timeoutMillis: Long) = Unit
         override fun getRateLimiter(): RateLimiter? = null
         override fun close() = Unit
         override fun close(isRestarting: Boolean) = Unit
+    }
+
+    /**
+     * What a crash in native code leaves on the phone, sent by the SDK's own
+     * outbox sender while the SDK starts with the options of the app.
+     */
+    private fun startWithReportOfLastRun(): File {
+        val id = "0123456789abcdef0123456789abcdef"
+        val event = """{"event_id":"$id","platform":"native","level":"fatal",""" +
+            """"sdk":{"name":"sentry.native.android.flutter","version":"1"},""" +
+            """"tags":{"screen":"seeded-tag"},"extra":{"note":"seeded-extra"},""" +
+            """"user":{"id":"seeded-user"},"breadcrumbs":[{"message":"seeded-crumb"}],""" +
+            """"exception":{"values":[{"type":"SIGSEGV","value":"seeded-value",""" +
+            """"mechanism":{"type":"signalhandler","handled":false},"stacktrace":{""" +
+            """"registers":{"x0":"seeded-register"},""" +
+            """"frames":[{"function":"save","instruction_addr":"0x10"}]}}]}}"""
+        lateinit var left: File
+        Sentry.init(OptionsContainer.create(SentryAndroidOptions::class.java)) { options ->
+            options.cacheDirPath = folder.root.path
+            options.release = "app@2.0.0"
+            options.setTransportFactory(ITransportFactory { o, _ -> Memory(o) })
+            CrashReports.configure(options, "https://public@sentry.invalid/1", "test")
+            left = File(options.outboxPath!!, "$id.envelope")
+            left.parentFile!!.mkdirs()
+            left.writeText(
+                """{"event_id":"$id"}""" + "\n" +
+                    """{"type":"event","length":${event.toByteArray().size}}""" + "\n" + event + "\n",
+            )
+            options.addIntegration(
+                SendCachedEnvelopeFireAndForgetIntegration(
+                    SendFireAndForgetOutboxSender { options.outboxPath },
+                ),
+            )
+        }
+        return left
     }
 
     private fun crash(error: Throwable) =
@@ -121,6 +170,43 @@ class CrashReportsTest {
         }
         // Android's own handler still ends the app as before.
         assertSame(error, passedOn.single())
+    }
+
+    @Test
+    fun `a native crash of the last run is reported at the start, without its texts`() {
+        val left = startWithReportOfLastRun()
+        // The SDK deletes the file once it is sent; nothing else is called here.
+        val end = System.nanoTime() + 5_000_000_000
+        while (left.exists() && System.nanoTime() < end) Thread.sleep(10)
+        assertFalse(left.exists())
+
+        val report = envelopes.single()
+        assertFalse(report, report.contains("seeded"))
+        for (kept in listOf(
+            "SIGSEGV", "signalhandler", "\"handled\":false", "\"function\":\"save\"",
+            "\"instruction_addr\":\"0x10\"", "\"level\":\"fatal\"",
+        )) {
+            assertTrue("$kept in $report", report.contains(kept))
+        }
+    }
+
+    @Test
+    fun `the SDK starts with what Dart allows and without handlers of its own`() {
+        val options = SentryAndroidOptions()
+        CrashReports.configure(options, "https://public@sentry.invalid/1", "test")
+        assertEquals("https://public@sentry.invalid/1", options.dsn)
+        assertEquals("test", options.environment)
+        assertNotNull(options.beforeSend)
+        assertFalse(options.isEnableAutoSessionTracking)
+        assertFalse(options.isSendDefaultPii)
+        assertFalse(options.isEnableUncaughtExceptionHandler)
+        assertFalse(options.isAnrEnabled)
+        assertFalse(options.isEnableNetworkEventBreadcrumbs)
+        assertFalse(options.isEnableSystemEventBreadcrumbs)
+        assertFalse(options.isEnableUserInteractionBreadcrumbs)
+        assertFalse(options.isEnableAutoTraceIdGeneration)
+        // A crash in native code stays reported.
+        assertTrue(options.isEnableNdk)
     }
 
     @Test

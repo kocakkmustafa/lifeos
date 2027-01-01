@@ -6,6 +6,7 @@
 /// UYDURULMAZ: `unclear` true döner ve miktar sorulur.
 library;
 
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
 
@@ -594,7 +595,7 @@ List<(int, int)> captureJoinedAmounts(String raw) {
 
 /// [raw] metnindeki yazıyla ve parça parça sayıları rakamla yazar.
 ({String text, bool unclear}) readSpelledNumbers(String raw) {
-  final r = _Reader(_ungluedTr(raw));
+  final r = _Reader(_ungluedTr(captureClearCup(raw)));
   var s = r.read();
   String cents(String major, String minor) =>
       '${major.replaceAll(RegExp('[.,]'), '')}.${minor.padLeft(2, '0')}';

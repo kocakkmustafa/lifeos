@@ -7,6 +7,8 @@
 // biyobelirteç tanınmıyorsa, ilaç/takviye fiili varsa ya da tahlil başkasına
 // aitse aday üretilmez. Tıbbi yorum/aralık değerlendirmesi yoktur.
 
+import 'package:lifeos/domain/text/circumflex_mark.dart';
+
 String foldTr(String s) {
   final b = StringBuffer();
   for (final r in s.runes) {
@@ -232,7 +234,18 @@ LocalHealthParse parseLocalHealth(
   String text, {
   required Map<String, LabMarkerInfo> markers,
 }) {
-  final f = foldTr(text);
+  // Words are read without the separate circumflex mark and cut out of [text]
+  // by their places.
+  final places = [
+    for (var i = 0; i < text.length; i++)
+      if (text[i] != circumflexMark) i,
+    text.length,
+  ];
+  final plain = withoutCircumflexMark(text);
+  final f = foldTr(plain);
+  String typed(int a, int b) => plain.length == f.length
+      ? text.substring(places[a], places[b])
+      : f.substring(a, b);
   // İlaç fiili ya da başkasının tahlili: aday/soru üretilmez; metin eskisi
   // gibi (08a yolu → bekleyen not) ilerler.
   if (_medVerb.hasMatch(f) || _other.hasMatch(f)) {
@@ -320,9 +333,7 @@ LocalHealthParse parseLocalHealth(
         raw: text.trim(),
         hedged: hedged,
         slot: slot,
-        part: (text.length == f.length ? text : f)
-            .substring(h.start, end)
-            .trim(),
+        part: typed(h.start, end).trim(),
       ),
     );
   }
@@ -330,23 +341,22 @@ LocalHealthParse parseLocalHealth(
   var rest = '';
   var dayText = '';
   if (spans.isNotEmpty) {
-    final src = text.length == f.length ? text : f;
     final b = StringBuffer();
     final d = StringBuffer();
     var pos = 0;
     spans.sort((x, y) => x.$1.compareTo(y.$1));
     for (final (a, e) in spans) {
       if (a > pos) {
-        b.write(src.substring(pos, a));
-        d.write(src.substring(pos, a));
+        b.write(typed(pos, a));
+        d.write(typed(pos, a));
       }
       b.write(' ');
       d.write(' ¤ ');
       if (e > pos) pos = e;
     }
-    if (pos < src.length) {
-      b.write(src.substring(pos));
-      d.write(src.substring(pos));
+    if (pos < f.length) {
+      b.write(typed(pos, f.length));
+      d.write(typed(pos, f.length));
     }
     dayText = d.toString();
     rest = b
