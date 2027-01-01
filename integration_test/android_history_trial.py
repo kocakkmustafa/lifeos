@@ -23,7 +23,8 @@ import android_device_trial as device
 APK = "build/app/outputs/flutter-apk/app-debug.apk"
 ACCOUNTS = ("trial-first@example.com", "trial-history@example.com")
 PASSWORD = "Sample-pass-1"
-PHASES = ("guest", "guest-restarted", "account", "account-restarted")
+PHASES = ("guest", "guest-more", "guest-restarted",
+          "account", "account-more", "account-restarted")
 
 
 def stack(*args):
@@ -87,7 +88,7 @@ def run(out):
                     print("     " + line[line.index("history: "):])
         right = right and passed
         # A later start has nothing to look at without the earlier records.
-        if not passed and phase in ("guest", "account"):
+        if not passed and not phase.endswith("restarted"):
             break
     return 0 if right else 1
 

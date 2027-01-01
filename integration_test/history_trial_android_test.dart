@@ -43,6 +43,10 @@ import 'helpers/pump_app.dart' show pumpFor;
 
 const _password = 'Sample-pass-1';
 
+/// One start of the app may take only so long: a person's records are walked
+/// in two starts, this many in the first.
+const _inFirstStart = 2;
+
 /// The first account of a phone takes over what a guest had; it signs in and
 /// out before the guest writes, so that the guest's records stay the guest's.
 const _first = 'trial-first@example.com';
@@ -255,12 +259,17 @@ void main() {
           await trial.signIn(_first);
           await trial.signOut();
           await trial.walk(_guest);
+        case 'guest-more':
+          await trial.walkMore(_guest);
         case 'guest-restarted':
           await trial.expectKept(_guest, '3-guest-after-restart');
         case 'account':
           await trial.signIn(_second);
           await trial.expectNothing('4-account-before-writing');
           await trial.walk(_account);
+        case 'account-more':
+          expect(trial.signedIn(), _second);
+          await trial.walkMore(_account);
         case 'account-restarted':
           expect(trial.signedIn(), _second);
           await trial.expectKept(_account, '6-account-after-restart');
@@ -367,7 +376,7 @@ class _Trial {
   // ── The walk of one person ──────────────────────────────────────────
 
   Future<void> walk(_Person person) async {
-    final step = person == _guest ? '1-guest' : '5-account';
+    final step = _step(person);
     await _write(person);
     await _import(person);
 
@@ -379,33 +388,19 @@ class _Trial {
     _expectOnly(person);
     await picture('$step-history');
 
-    for (final r in person.records) {
-      await _correct(r);
-      await _expectCard(l, r, _State.changed, r.after);
-      if (r.undoCorrection) {
-        await _tapOnCard(r, 'story_history_undo_');
-        await _expectCard(l, r, _State.saved, r.before);
-        await _correct(r);
-        await _expectCard(l, r, _State.changed, r.after);
-      }
-      await _tapOnCard(r, 'story_history_delete_');
-      await _tap(find.byKey(const Key('story_history_delete_yes')));
-      await _expectCard(l, r, _State.deleted, null);
-      await picture('$step-${r.group.replaceAll(' ', '-')}-deleted');
-      await _tapOnCard(r, 'story_history_undo_');
-      await _expectCard(l, r, _State.changed, r.after);
-      // The newest change that stands is the correction: once more takes it
-      // back, so that a record can be left as it was saved.
-      switch (r.end) {
-        case _State.saved:
-          await _tapOnCard(r, 'story_history_undo_');
-          await _expectCard(l, r, _State.saved, r.before);
-        case _State.deleted:
-          await _tapOnCard(r, 'story_history_delete_');
-          await _tap(find.byKey(const Key('story_history_delete_yes')));
-          await _expectCard(l, r, _State.deleted, null);
-        case _State.changed:
-      }
+    for (final r in person.records.take(_inFirstStart)) {
+      await _walkRecord(l, r, step);
+    }
+    await _closeHistory();
+  }
+
+  /// The rest of the walk, in a start of its own.
+  Future<void> walkMore(_Person person) async {
+    final step = _step(person);
+    await openHistory();
+    final l = _words(StoryHistoryScreen);
+    for (final r in person.records.skip(_inFirstStart)) {
+      await _walkRecord(l, r, step);
     }
     await _closeHistory();
 
@@ -413,6 +408,38 @@ class _Trial {
     await openHistory();
     _expectOnly(person);
     await _closeHistory();
+  }
+
+  String _step(_Person person) => person == _guest ? '1-guest' : '5-account';
+
+  /// Corrects, deletes and brings back one record of the open history.
+  Future<void> _walkRecord(AppLocalizations l, _Record r, String step) async {
+    await _correct(r);
+    await _expectCard(l, r, _State.changed, r.after);
+    if (r.undoCorrection) {
+      await _tapOnCard(r, 'story_history_undo_');
+      await _expectCard(l, r, _State.saved, r.before);
+      await _correct(r);
+      await _expectCard(l, r, _State.changed, r.after);
+    }
+    await _tapOnCard(r, 'story_history_delete_');
+    await _tap(find.byKey(const Key('story_history_delete_yes')));
+    await _expectCard(l, r, _State.deleted, null);
+    await picture('$step-${r.group.replaceAll(' ', '-')}-deleted');
+    await _tapOnCard(r, 'story_history_undo_');
+    await _expectCard(l, r, _State.changed, r.after);
+    // The newest change that stands is the correction: once more takes it
+    // back, so that a record can be left as it was saved.
+    switch (r.end) {
+      case _State.saved:
+        await _tapOnCard(r, 'story_history_undo_');
+        await _expectCard(l, r, _State.saved, r.before);
+      case _State.deleted:
+        await _tapOnCard(r, 'story_history_delete_');
+        await _tap(find.byKey(const Key('story_history_delete_yes')));
+        await _expectCard(l, r, _State.deleted, null);
+      case _State.changed:
+    }
   }
 
   /// Every record and the movement of the file as [person] left them, and
