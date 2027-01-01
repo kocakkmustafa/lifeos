@@ -1,6 +1,7 @@
 # seconds<TAB>test file. Read by tool/split_tests.py; only files of 6 s or more.
 # Median of 8 full CI runs of 2026-12-30: each step of the test log is shared
 # equally among the files that run during it.
+480	test/layout/records_screens_layout_test.dart
 158	test/features/system/lost_key_fourth_path_access_test.dart
 146	test/features/chat/chat_story_correction_test.dart
 136	test/features/legal/privacy_draft_test.dart
