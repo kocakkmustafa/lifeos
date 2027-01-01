@@ -17,7 +17,8 @@ import 'package:lifeos/features/settings/sync_recovery_code_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Route of [SyncKeysScreen]; its row in Settings shows only while the
-/// encrypted sync is switched on.
+/// encrypted sync is switched on. In a build with the sync the screen also
+/// works before that: setting up the keys is what switches it on.
 const String kSyncKeysPath = '/settings/sync-keys';
 
 /// The plain sentence for a failed step: never the text of an error.
@@ -85,7 +86,7 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
   Future<SyncKeysView> _look(SyncKeysActions actions) {
     if (!identical(actions, _actionsSeen) || _view == null) {
       _actionsSeen = actions;
-      _view = actions.look();
+      _view = actions.lookAndStart();
     }
     return _view!;
   }

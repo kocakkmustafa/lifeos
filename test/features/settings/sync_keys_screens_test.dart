@@ -108,8 +108,12 @@ class _Phone {
       ),
       wrappers: account.wrappers,
       signIn: signIn,
+      turnOn: () async => turnedOn++,
     );
   }
+
+  /// How often the keys of this phone were seen as set up.
+  int turnedOn = 0;
 
   final _Account account;
   final store = VersionedKeyStore();
@@ -242,6 +246,38 @@ void main() {
     await _tap(tester, l.syncKeysOpen);
     await _until(tester, find.text(l.syncKeysOpened));
     expect(second.store.keys.keys, [1]);
+  });
+
+  testWidgets('the sync starts on a phone only once its keys are set up: '
+      'after the first code, and on the next phone after the code opened '
+      'it', (tester) async {
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: first.actions),
+    );
+    final l = _l(tester);
+    await _until(tester, find.text(l.syncKeysNewCode));
+    expect(first.turnedOn, 0);
+    final code = await _firstCode(tester, first);
+    expect(first.turnedOn, greaterThan(0));
+
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: second.actions),
+    );
+    await _until(tester, find.text(l.syncNeedsPairing));
+    expect(second.turnedOn, 0);
+    await _tap(tester, l.syncKeysEnterCode);
+    await _until(tester, find.byType(SyncKeysOpenScreen));
+    await tester.enterText(
+      find.byKey(const ValueKey('sync-keys-code-field')),
+      code,
+    );
+    await _tap(tester, l.syncKeysOpen);
+    await _until(tester, find.text(l.syncKeysOpened));
+    if (find.byType(SyncKeysOpenScreen).evaluate().isNotEmpty) {
+      await tester.pageBack();
+    }
+    await _until(tester, find.text(l.syncKeysSignInNeeded));
+    expect(second.turnedOn, greaterThan(0));
   });
 
   testWidgets('the new phone shows the code only once both keys are known, '

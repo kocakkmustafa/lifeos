@@ -68,17 +68,19 @@ void main() {
       File('lib/features/system/recovery/boot_screen.dart').readAsStringSync(),
       contains('BootPreparation.run('),
     );
-    // Uygulama kodunda senkronu açan tek çağrı yok (giriş rıza değildir).
+    // Uygulama kodunda senkronu tek yer açar: anahtarların kurulması, yalnız
+    // eşitlemesi olan derlemede (encrypted_sync_turn_on_test.dart). Giriş rıza
+    // değildir.
     final offenders = <String>[];
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
       if (RegExp(
-        r'(syncEnabledProvider\.notifier\)\.setEnabled\(true\)|SyncService\.setEnabled\(true\)|EncryptedSyncFlags\.setEnabled\(true\))',
+        r'(syncEnabledProvider\.notifier\)\.setEnabled\(\s*true|SyncService\.setEnabled\(\s*true|EncryptedSyncFlags\.setEnabled\(\s*true)',
       ).hasMatch(src)) {
         offenders.add(f.path);
       }
     }
-    expect(offenders, isEmpty);
+    expect(offenders, ['lib/app/di/sync_keys_binding.dart']);
   });
 }
