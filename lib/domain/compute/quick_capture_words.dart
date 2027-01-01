@@ -55,6 +55,26 @@ List<({int start, int end})> captureMoneySpans(String s) => [
   for (final m in _moneySpans(s)) (start: m.start, end: m.end),
 ];
 
+/// Every currency of [s] and where it stands, also apart from a number.
+List<({int start, int end})> captureCurrencyPlaces(String s) => [
+  for (final re in [
+    _currency,
+    _rupiah,
+    _localSign,
+    _unsupportedCurrency,
+    _currencyName,
+  ])
+    for (final m in re.allMatches(s))
+      (start: m.end - m[0]!.trimLeft().length, end: m.end),
+];
+// Names the readers take only behind a number.
+final _currencyName = RegExp(
+  r'(?<![\p{L}\p{M}])(?:yen|yuan|rmb|rupees?|rupi\p{L}*|[zż][lł]ot\p{L}*|reais|'
+  r'pounds?|रुपय[ेा]|रुपए|ريال|درهم)(?![\p{L}\p{M}])|円|圆|圓|원',
+  caseSensitive: false,
+  unicode: true,
+);
+
 /// A currency stands in [s], right [behind] these words where they are given.
 bool captureNamesMoney(String s, {RegExp? behind}) => [
   for (final re in [_currency, _rupiah, _localSign, _unsupportedCurrency])

@@ -2,6 +2,7 @@
 // reading did not use makes it a question, in every language, in quick entry
 // and on the chat card, wherever a text is cut into parts.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/compute/quick_capture_sizes.dart';
 
 import 'money_sentence_reader.dart';
 
@@ -49,6 +50,190 @@ void main() {
           expect(read(text, lang: lang).map((r) => r.amount), [amount]);
         }
       });
+    }
+  });
+
+  group('what stands at the number is known, or the sum is asked', () {
+    List<(String, double?)> read(String text, String lang) => [
+      for (final (name, read) in [('quick', quickMoney), ('card', cardMoney)])
+        for (final r in read(text, lang: lang)) (name, r.amount),
+    ];
+    // Every sure value of [texts] that [part] names: none is right.
+    String wrong(List<String> texts, String lang, bool Function(double) part) {
+      final out = [
+        for (final text in texts)
+          for (final r in read(text, lang))
+            if (r.$2 != null && part(r.$2!)) '$text: $r',
+      ];
+      return out.isEmpty ? '' : '${out.length}\n${out.take(20).join('\n')}';
+    }
+
+    const names = ['€', 'euro', 'zł', 'IDR'];
+    for (final (lang, deed) in const [
+      ('pt', 'gastei'),
+      ('es', 'pagué'),
+      ('it', 'ho speso'),
+      ('fr', "j'ai payé"),
+      ('de', 'bezahlt'),
+      ('pl', 'wydałem'),
+      ('id', 'bayar'),
+      ('ja', '払った'),
+      ('zh', '花了'),
+      ('ko', '냈어요'),
+      ('hi', 'खर्च'),
+      ('ar', 'دفعت'),
+      ('tr', 'ödedim'),
+      ('en', 'paid'),
+    ]) {
+      // No list of sizes helps here: most of these words do not exist.
+      test('[$lang] an unknown word before the currency', () {
+        expect(
+          wrong(
+            [
+              for (final word in const [
+                'blork',
+                'Xu',
+                'vrem.',
+                'wug de',
+                "Q d'",
+              ])
+                for (final name in names) ...[
+                  '$deed 25 $word $name',
+                  '25$word $name $deed',
+                  'abc 7 €, $deed 25 $word $name',
+                ],
+            ],
+            lang,
+            (v) => v != 7,
+          ),
+          isEmpty,
+        );
+      });
+      test('[$lang] a letter at the number, a size further behind', () {
+        expect(
+          wrong(
+            [
+              for (final sign in const ['€', '₹', 'Rp '])
+                for (final rest in const [
+                  'B', 'L', 'jt500rb', 'blork', ' trillion', ' ratus ribu', //
+                  ' ratus', ' jutaan', ' setengah juta', ' koma 5 juta',
+                  ' trilhões', ' Hundert', ' सौ', ' مئة', '백', '십만', '十万',
+                  ' e meio milhões',
+                ]) ...['$deed ${sign}2$rest', '${sign}2$rest $deed'],
+            ],
+            lang,
+            (v) => v == 2 || v == 5,
+          ),
+          isEmpty,
+        );
+      });
+      test('[$lang] a number with a size, whatever joins it to the sum', () {
+        expect(
+          wrong(
+            [
+              for (final size in const [
+                'mil', 'mila', 'mille', 'Tausend', 'tysiące', 'ribu', 'bin', //
+                'thousand', 'ألف', 'हज़ार',
+              ])
+                for (final join in const [
+                  'con',
+                  'más',
+                  'più',
+                  'oraz',
+                  'blork',
+                ]) ...[
+                  '$deed 2 $size $join 500 EUR',
+                  '2 $size $join €500 $deed',
+                ],
+            ],
+            lang,
+            (v) => v == 500 || v == 2000,
+          ),
+          isEmpty,
+        );
+      });
+    }
+    for (final (lang, text) in const [
+      ('ko', '3십만 KRW 냈어요'),
+      ('zh', '花了3十万 CNY'),
+      ('zh', '花了2万零500 CNY'),
+      ('ar', 'دفعت ألفين و 500 EUR'),
+      ('fr', "j'ai payé 3 cent 50 euros"),
+      ('de', 'ich habe zweitausend 500 Euro bezahlt'),
+      ('tr', '3 yüz bin lira ödedim'),
+      ('hi', '₹25 hazar kharch'),
+      ('id', 'bayar Rp 25 rbu'),
+      // "mil" is a thousand only beside a Spanish or Portuguese deed.
+      ('pl', 'wydałem 2 mil zł'),
+      ('pl', 'otrzymałem 2 mil zł'),
+      ('pl', 'samochód 2 mil zł'),
+      ('it', 'ho pagato 2 mil di euro'),
+      ('it', 'ho speso 2 mil euro'),
+      ('it', 'ho comprato casa 2 mil euro'),
+      ('fr', "j'ai payé 2 mil euros"),
+      ('de', 'ich habe 2 mil Euro bezahlt'),
+      // No size of another language is sure.
+      ('es', 'pagué 2 tys. euros'),
+      ('de', 'ich habe 2 rb Euro bezahlt'),
+      ('pl', 'wydałem 2 mille zł'),
+    ]) {
+      test('[$lang] $text: asked', () {
+        expect(read(text, lang).where((r) => r.$2 != null), isEmpty);
+      });
+    }
+    for (final (lang, text, amount) in const [
+      ('pt', 'paguei 25 mil PLN', 25000.0),
+      ('es', 'pagué 2 mil euros', 2000.0),
+      ('en', 'spent 20 Turkish lira', 20.0),
+      ('en', 'paid 20 today in dollars', 20.0),
+      ('en', r'$20 hot chocolate', 20.0),
+      ('en', r'paid $5 for two hundred stickers', 5.0),
+      ('en', r'spent $25 million and paid 20 euros', 20.0),
+      ('it', 'cena €20 a Milano', 20.0),
+      ('tr', '₺50ye kitap aldım', 50.0),
+      ('hi', '₹200का पेट्रोल', 200.0),
+      ('en', '£20 M&S', 20.0),
+      ('ja', '€20のコーヒー', 20.0),
+      ('ko', '커피 €20을 냈어요', 20.0),
+      ('tr', '5 bin adım attım, 20 lira kahve', 20.0),
+    ]) {
+      test('[$lang] $text', () {
+        expect(read(text, lang), contains(('card', amount)));
+      });
+    }
+  });
+
+  test('twice the sums are twice the work, not four times', () {
+    for (final part in const [
+      'Kaffee 3 Euro, Brot 2 Euro, ',
+      'Kaffee 3 Euro, Brot 2 Euro und 50 Cent, ',
+      'gasté 25 mil euros en el coche. Café 3 euros. ',
+      'kahve 45 lira 50 kuruş, ekmek 20 lira, ',
+    ]) {
+      // Letters looked through, so that no clock decides.
+      int work(int times) {
+        final text = part * times;
+        captureSizeWork = 0;
+        readSizeWords(text);
+        final left = CaptureLeftOver(text);
+        for (var v = 1; v <= times * 2; v++) {
+          left.has(v.toDouble());
+        }
+        return captureSizeWork;
+      }
+
+      expect(work(20), greaterThan(0), reason: part);
+      expect(work(20) / work(10), lessThan(2.5), reason: part);
+      expect(work(40) / work(20), lessThan(2.5), reason: part);
+
+      // And the whole text is looked through once for a reading, not for
+      // every sum of it.
+      captureSizeWork = 0;
+      quickMoney(part * 10, lang: 'de');
+      final ten = captureSizeWork;
+      captureSizeWork = 0;
+      quickMoney(part * 20, lang: 'de');
+      expect(captureSizeWork / ten, lessThan(2.5), reason: part);
     }
   });
 

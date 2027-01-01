@@ -15,9 +15,15 @@
 library;
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureFold, captureMoneySpans, captureNamesMoney;
+    show
+        captureCurrencyPlaces,
+        captureFold,
+        captureMoneySpans,
+        captureNamesMoney;
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
+
+part 'quick_capture_beside.dart';
 
 RegExp _re(String s, {bool exact = false}) =>
     RegExp(s, unicode: true, caseSensitive: exact);
@@ -120,6 +126,13 @@ final _latinDeed = _re(
   r'compr\p{L}+|receb\p{L}+|recib\p{L}+|cobr\p{L}+|cost[oó]|custou)'
   '$_end',
 );
+
+/// "2 mil zł", "ho pagato 2 mil di euro": short for a million there.
+final _milMillion = _re(
+  '$_start(?:wyda\\p{L}+|zapłaci\\p{L}+|kupi[lł]\\p{L}*|otrzyma\\p{L}+|dosta\\p{L}+|'
+  'ho|abbiamo|speso|pagato|comprato|ricevuto)$_end',
+);
+final _zloty = _re('$_start(?:zł|pln|złotych)$_end');
 final _english = _re(
   '$_start(?:i|we|the|for|on|paid|spent|bought|costs?|received|got|sent)$_end|'
   r'dollars?|bucks|pounds?|quid|(?<!r)\$|£',
@@ -149,15 +162,28 @@ final _bare = _re(
 
 (String, ({String text, bool unclear}))? _last;
 
+/// The letters this file has looked through; a test compares two lengths.
+int captureSizeWork = 0;
+
 ({String text, bool unclear}) _readSizeWords(String raw) {
   if (_letter.hasMatch(raw)) return (text: raw, unclear: true);
   if (!_any.hasMatch(raw) && !_bare.hasMatch(raw)) {
     return (text: raw, unclear: false);
   }
   var text = raw;
-  bool isSum(String s, int start, int end) => captureMoneySpans(s).any(
-    (m) => m.start <= start && m.end >= end && (m.start, m.end) != (start, end),
-  );
+  // Only what stands near is looked at: the whole text for every number of it
+  // would cost the square of its length.
+  bool isSum(String s, int start, int end) {
+    final cut = start < _near ? 0 : start - _near;
+    final part = s.substring(cut, end) + _nearAfter(s, end);
+    captureSizeWork += part.length;
+    return captureMoneySpans(part).any(
+      (m) =>
+          m.start + cut <= start &&
+          m.end + cut >= end &&
+          (m.start + cut, m.end + cut) != (start, end),
+    );
+  }
 
   // [value] in digits for [start] to [end], when it then is a sum.
   String? written(int start, int end, double value) {
@@ -169,7 +195,10 @@ final _bare = _re(
   for (final m in _bare.allMatches(raw).toList().reversed) {
     text = written(m.start, m.end, m[1] != null ? 1e3 : 1e6) ?? text;
   }
-  final milOpen = _english.hasMatch(raw) && !_latinDeed.hasMatch(raw);
+  final milOpen =
+      _milMillion.hasMatch(raw) ||
+      (_english.hasMatch(raw) || _zloty.hasMatch(raw)) &&
+          !_latinDeed.hasMatch(raw);
   var from = 0;
   while (true) {
     final m = _number.allMatches(text, from).firstOrNull;
@@ -210,7 +239,7 @@ final _bare = _re(
     if (next == null) continue;
     if (!_plainNumber.hasMatch(number) ||
         value >= 1e12 ||
-        _sizeBefore.hasMatch(text.substring(0, m.start)) ||
+        _sizeBefore.hasMatch(_nearBefore(text, m.start)) ||
         _restInWords.hasMatch(text.substring(end)) ||
         (word.toLowerCase() == 'mil' && milOpen)) {
       return (text: raw, unclear: true);
@@ -295,8 +324,8 @@ bool _sizeLeft(String text) {
   return spans.any(
     (s) =>
         // "R$ 25 bilhões", "mil e 500 euros".
-        _sizeBehind(text.substring(s.start, s.end), text.substring(s.end)) ||
-        _sizeAhead(text.substring(0, s.start), text.substring(s.start, s.end)),
+        _sizeBehind(text.substring(s.start, s.end), _nearAfter(text, s.end)) ||
+        _sizeAhead(_nearBefore(text, s.start), text.substring(s.start, s.end)),
   );
 }
 
@@ -311,31 +340,51 @@ final _sizeThere = _re(
 // ── The closed sentences ─────────────────────────────────────────────────
 // Folded as [captureFold] does it (ç is c, ü is u); "¤" is the one sum.
 
-const _sentences = [
+// Each with the sizes of its own language: "mil" is a thousand in Spanish and
+// Portuguese, and short for a million in Polish and Italian.
+const _sentences = <String, String>{
   r'(?:eu )?(?:gastei|paguei) ¤(?: (?:n[oa]|em|com [oa]|pel[oa]) '
-      '(?:carro|casa|obra|reforma|viagem|moto|curso|cozinha))?',
+          '(?:carro|casa|obra|reforma|viagem|moto|curso|cozinha))?':
+      r'mil|milh\p{L}+',
   r'(?:yo )?(?:gasté|pagué|he gastado|he pagado) ¤(?: (?:en|por) '
-      '(?:(?:el|la|un|una) )?'
-      '(?:coche|carro|casa|obra|reforma|viaje|moto|curso|cocina))?',
+          '(?:(?:el|la|un|una) )?'
+          '(?:coche|carro|casa|obra|reforma|viaje|moto|curso|cocina))?':
+      'mil|mill[oó]n|millones',
   r'(?:io )?ho (?:speso|pagato) ¤(?: (?:per|in) (?:(?:la|il|una|un) )?'
-      '(?:macchina|auto|casa|viaggio|moto|corso|cucina))?',
+          '(?:macchina|auto|casa|viaggio|moto|corso|cucina))?':
+      r'mila|mille|milion[ei]|mln\.?',
   "j'ai (?:payé|dépensé) ¤(?: (?:pour|dans) (?:(?:la|le|une|un|ma|mon) )?"
-      '(?:voiture|maison|cuisine|moto|voyage|cours))?',
+          '(?:voiture|maison|cuisine|moto|voyage|cours))?':
+      'mille|millions?',
   r'(?:(?:ich )?(?:habe|hab) )?(?:(?:heute|gestern) )?¤ '
-      '(?:fur (?:(?:das|die|den|ein|eine|einen) )?'
-      '(?:auto|haus|kuche|motorrad|reise|kurs) )?'
-      '(?:bezahlt|gezahlt|ausgegeben)',
+          '(?:fur (?:(?:das|die|den|ein|eine|einen) )?'
+          '(?:auto|haus|kuche|motorrad|reise|kurs) )?'
+          '(?:bezahlt|gezahlt|ausgegeben)':
+      r'tausend|tsd\.?|million(?:en)?|mio\.?|mln\.?',
   r'(?:wydał[ea]m|zapłacił[ea]m) ¤(?: (?:na|za) '
-      '(?:samochód|auto|dom|kuchnię|motocykl|podróż|kurs|mieszkanie|remont))?',
+          '(?:samochód|auto|dom|kuchnię|motocykl|podróż|kurs|mieszkanie|remont))?':
+      r'tys\.?|tysi\p{L}+|milion\p{L}*|mln\.?',
   '(?:saya |aku )?(?:bayar|membayar) ¤'
-      '(?: untuk (?:mobil|rumah|dapur|motor|perjalanan|kursus))?',
-];
+          '(?: untuk (?:mobil|rumah|dapur|motor|perjalanan|kursus))?':
+      r'ribu|rb\.?|juta|jt\.?',
+};
 const _when =
     "(?:hoje|ontem|hoy|ayer|oggi|ieri|aujourd'hui|hier|heute|gestern|"
     'dzis|dziś|dzisiaj|wczoraj|hari ini|kemarin)';
-final _closed = RegExp(
-  '^(?:$_when,? )?(?:${_sentences.join('|')})(?:,? $_when)?\$',
-  unicode: true,
+final _closed = [
+  for (final MapEntry(key: sentence, value: sizes) in _sentences.entries)
+    (
+      RegExp('^(?:$_when,? )?(?:$sentence)(?:,? $_when)?\$', unicode: true),
+      _re('^(?:$sizes)\$'),
+    ),
+];
+
+// The Latin size words of a text, each as it is written.
+final _sizeWords = _re('(?<!\\p{L})(?:$_read|$_larger|$_itThousand)$_end');
+bool _closedWith(String around, String text) => _closed.any(
+  (c) =>
+      c.$1.hasMatch(around) &&
+      _sizeWords.allMatches(text).every((m) => c.$2.hasMatch(m[0]!)),
 );
 
 /// [text] in small letters with "¤" for its one sum, sizes read; null when it
@@ -367,7 +416,7 @@ final _asksSize = _re(
 bool captureSizeShape(String text) {
   if (!captureHasSize(text) || _asksSize.hasMatch(text)) return false;
   final s = captureAroundSum(text);
-  return s != null && _closed.hasMatch(s);
+  return s != null && _closedWith(s, text);
 }
 
 /// The sum of [text] stands beside a size, understood or not.
@@ -375,151 +424,6 @@ bool captureHasSize(String text) {
   final read = readSizeWords(text);
   return read.unclear || read.text != text;
 }
-
-// ── No part of a longer number ───────────────────────────────────────────
-
-final _anySize =
-    '(?:(?:$_itThousand|$_read|$_larger|bin|milyon|milyar|thousand|million|'
-    'billion|hundred)$_end|$_cjkAny|$_largerCjk)';
-// Marks that end a sentence and stand in "2 tys. 500 zł" as well.
-const _mark = r'[\s.,;:。，、；．]*';
-final _sizeThenMark = _re('($_anySize)($_mark)((?:$_joint\\s+)?)\$');
-// Only with a mark: two numbers with a space between them are judged where the
-// numbers are read. A line end parts two entries of a list.
-const _apart = r'[^\S\n]*[.,;。，、；][^\S\n]*';
-final _thousandsApart = RegExp('(?<![\\d.,])(?:\\d{1,3}|\\d+000)$_apart\$');
-final _hundreds = RegExp(r'^\d{3}(?!\d)');
-// Only a measure behind the digits says that they are no money ("€20. 500 g of
-// meat"). Any other word leaves it open, so a measure missing here costs a
-// question, never a wrong sum.
-final _hundredsNext = _re(
-  '^$_apart\\d{3}(?!\\d)(?!\\s*(?:%|(?:k?g|gr|gramm?\\p{L}*|kilo\\p{L}*|m?l|cl|'
-  'k?m|cm|mm|k?cal|kalori\\p{L}*|calor\\p{L}*|lit[er]\\p{L}*|met[er]\\p{L}*|'
-  'min\\p{L}*|dakika|dk|menit|steps?|schritte?n?|adım|pas|pasos?|passos?|passi|'
-  'krok\\p{L}*|langkah|pages?|seiten?|sayfa|p[aá]ginas?|pagine|stron\\p{L}*|'
-  'halaman)(?!\\p{L})|克|公斤|毫升|分钟|分鐘|步|页|頁|グラム|キロ|ミリ|歩|ページ|'
-  '그램|킬로|걸음|보(?!\\p{L})|분(?!\\p{L})|쪽|ग्राम|किलो|कदम|मिनट|غرام|جرام|كيلو|'
-  'خطوة|دقيقة|صفحة))',
-);
-final _sizedNumber = _re('(\\d+(?:[.,]\\d+)?)\\s*($_anySize)');
-final _numberNext = _re(
-  '^(?:[\\s.。]*(?:$_joint\\s+)?\\d|[,;:，、；]\\s*(?:$_joint\\s+)?\\d[\\d.,]*\\s*'
-  '(?:$_anySize|[€\$£₺₹₩¥]|(?:eur|euros?|zł|pln|usd|rupiah|lira)(?!\\p{L})))',
-);
-
-/// [value], found in a part of [whole], is only a part of a number there: a
-/// size or a second number stands beside it that the reading did not use ("2
-/// tys. 500 zł" cut at the point, "2 thousand. 500 dollars", "2. 500 Euro").
-///
-/// This holds whatever cuts a text into parts and in every language, because
-/// it looks at the places of [value] in the whole text: one place with such a
-/// neighbour is enough, and then no sum of this value is sure.
-bool captureSumBroken(String whole, double value) =>
-    _centsLeft(whole, value) ||
-    _brokenIn(whole, value) ||
-    _brokenIn(readSizeWords(whole).text, value, sized: false);
-
-// "25 € 50 Cent", "25 ₺ elli kuruş", "25元5角": the small unit behind the sum.
-final _withCents = _re(
-  r'(?<![\d.,])(\d+(?:[.,]\d+)*)(\s*(?:[€$£₺₹₩¥元]|\p{L}{1,9}\.?)?)\s*'
-  '(?:$_joint\\s+|and\\s+|ve\\s+)?'
-  r'(?:(\d{1,2})\s*|(?:\p{L}[\p{L}\p{M}]*\s+){1,2})'
-  r'(?:kuru[şs]|cents?|pence|centimes?|centesim[oi]|c[eéê]ntimos?|centavos?|'
-  r'grosz\p{L}*|sen|पैसे|पैसा|سنت|قرش|هللة|角|毛|分(?!钟|鐘))(?![\p{L}\p{M}])',
-);
-
-/// The small unit belongs to the sum: right is only what holds both.
-bool _centsLeft(String text, double value) {
-  for (final m in _withCents.allMatches(text)) {
-    // "3 elma 50 kuruş" are three apples: the first number has to be money.
-    final from = m.start < 4 ? 0 : m.start - 4;
-    final head = text.substring(from, m.start + m[1]!.length + m[2]!.length);
-    if (captureMoneySpans(head).isEmpty) continue;
-    final big = double.parse(m[1]!.replaceAll(RegExp('[.,]'), ''));
-    if (value > big && value < big + 1) continue;
-    // Joined by the reader ("25 lira 50 kuruş" is 25.50): nothing is left over.
-    final joined = RegExp('${big.toInt()}[.,]\\d');
-    final read = readSpelledNumbers(
-      text,
-    ).text.replaceAll(RegExp(r'(?<=\d)[.,](?=\d{3})'), '');
-    if (joined.hasMatch(read) && !joined.hasMatch(text)) continue;
-    // Another sum of the text may have this value, unless it is just what the
-    // pieces of this one give when they are read alone.
-    final small = m[3] == null ? null : double.parse(m[3]!);
-    if (small == null ||
-        value == big ||
-        value == small ||
-        value == small / 10) {
-      return true;
-    }
-    final others = text.replaceRange(m.start, m.end, ' ');
-    if (!captureMoneySpans(others).any(
-      (s) => RegExp(r'\d+(?:[.,]\d+)*')
-          .allMatches(others.substring(s.start, s.end))
-          .any((d) => _couldBe(d[0]!, value)),
-    )) {
-      return true;
-    }
-  }
-  return false;
-}
-
-bool _brokenIn(String text, double value, {bool sized = true}) {
-  for (final s in captureMoneySpans(text)) {
-    final sum = text.substring(s.start, s.end);
-    final digits = RegExp(r'\d+(?:[.,]\d+)*').firstMatch(sum)?[0];
-    if (digits == null || !_couldBe(digits, value)) continue;
-    final before = text.substring(0, s.start);
-    final after = text.substring(s.end);
-    if (_thousandsApart.hasMatch(before) && _hundreds.hasMatch(sum)) {
-      if (!_dayBefore.hasMatch(before)) return true;
-    }
-    final size = _sizeThenMark.firstMatch(before);
-    if (size != null) {
-      final front = before.substring(0, size.start);
-      if (RegExp(r'\d\s*$').hasMatch(front) ||
-          _sizeAhead('$front${size[1]} ${size[3]}', sum)) {
-        return true;
-      }
-    }
-    if (RegExp(r'\d$').hasMatch(sum) &&
-        (_sizeBehind(sum, after) || _hundredsNext.hasMatch(after))) {
-      return true;
-    }
-  }
-  if (!sized) return false;
-  // "Rp 2 jt. 500 rb" cut behind "jt.".
-  return _sizedNumber.allMatches(text).any((m) {
-    final number = double.tryParse(m[1]!.replaceAll(',', '.'));
-    return number != null &&
-        (number * _anySizeOf(m[2]!) - value).abs() < .005 &&
-        _numberNext.hasMatch(text.substring(m.end));
-  });
-}
-
-// "am 12. 200 Euro", "on May 3, 200 dollars": a day ends there.
-final _dayBefore = _re(
-  r'(?:(?<!\p{L})(?:am|den|dem|vom|bis|on|the|dia|día|le|el|il|dnia|tanggal|tgl|'
-  r'(?:jan|gen|sty|oca|feb|fév|fev|lut|şub|mar|mär|apr|avr|abr|kwi|nis|may|mai|'
-  r'mag|maj|mei|jun|giu|cze|haz|juin|jul|lug|lip|tem|juil|aug|aoû|ago|sie|ağu|'
-  r'sep|set|wrz|eyl|oct|okt|out|ott|paź|eki|nov|lis|kas|dec|dez|dic|déc|des|gru|'
-  r'ara)\p{L}*) |\d[/.-])\d{1,2}[.,]?\s*$',
-);
-
-// "1.250" is 1250 or 1.25: either of them counts.
-bool _couldBe(String digits, double value) => {
-  double.tryParse(digits.replaceAll(RegExp('[.,]'), '')),
-  double.tryParse(digits.replaceAll(',', '')),
-  double.tryParse(digits.replaceAll('.', '').replaceAll(',', '.')),
-}.any((v) => v != null && (v - value).abs() < .005);
-
-double _anySizeOf(String word) => switch (word.toLowerCase()) {
-  'bin' || 'thousand' => 1e3,
-  'milyon' || 'million' => 1e6,
-  'milyar' || 'billion' => 1e9,
-  'hundred' => 100,
-  _ => _sizeOf(word),
-};
 
 String _digits(double v) =>
     v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
