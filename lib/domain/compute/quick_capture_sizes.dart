@@ -389,9 +389,17 @@ final _sizeThenMark = _re('($_anySize)($_mark)((?:$_joint\\s+)?)\$');
 const _apart = r'[^\S\n]*[.,;。，、；][^\S\n]*';
 final _thousandsApart = RegExp('(?<![\\d.,])(?:\\d{1,3}|\\d+000)$_apart\$');
 final _hundreds = RegExp(r'^\d{3}(?!\d)');
-final _hundredsNext = RegExp(
-  '^$_apart\\d{3}(?!\\d)(?!\\s*[\\p{L}%])',
-  unicode: true,
+// Only a measure behind the digits says that they are no money ("€20. 500 g of
+// meat"). Any other word leaves it open, so a measure missing here costs a
+// question, never a wrong sum.
+final _hundredsNext = _re(
+  '^$_apart\\d{3}(?!\\d)(?!\\s*(?:%|(?:k?g|gr|gramm?\\p{L}*|kilo\\p{L}*|m?l|cl|'
+  'k?m|cm|mm|k?cal|kalori\\p{L}*|calor\\p{L}*|lit[er]\\p{L}*|met[er]\\p{L}*|'
+  'min\\p{L}*|dakika|dk|menit|steps?|schritte?n?|adım|pas|pasos?|passos?|passi|'
+  'krok\\p{L}*|langkah|pages?|seiten?|sayfa|p[aá]ginas?|pagine|stron\\p{L}*|'
+  'halaman)(?!\\p{L})|克|公斤|毫升|分钟|分鐘|步|页|頁|グラム|キロ|ミリ|歩|ページ|'
+  '그램|킬로|걸음|보(?!\\p{L})|분(?!\\p{L})|쪽|ग्राम|किलो|कदम|मिनट|غرام|جرام|كيلو|'
+  'خطوة|دقيقة|صفحة))',
 );
 final _sizedNumber = _re('(\\d+(?:[.,]\\d+)?)\\s*($_anySize)');
 final _numberNext = _re(

@@ -40,6 +40,9 @@ void main() {
       ('en', 'paid 25 dollars ten cents', 25.1),
       ('zh', '花了25元 等了5分钟', 25.0),
       ('de', 'Miete 980€ überwiesen', 980.0),
+      ('en', r'paid $20. 500 grams of meat', 20.0),
+      ('tr', 'kahve ₺45. 300 gram kıyma', 45.0),
+      ('de', 'Kaffee €3. 200 Schritte gegangen', 3.0),
     ]) {
       test('[$lang] $text', () {
         for (final read in [quickMoney, cardMoney]) {
@@ -68,6 +71,28 @@ void main() {
     ('tr', ['bin', 'milyon', 'bin.'], 'harcadım', 'lira'),
     ('en', ['thousand', 'million', 'thousand.'], 'spent', 'dollars'),
   ]) {
+    test('[$lang] three digits behind the sum are not lost', () {
+      final wrong = <String>[];
+      for (final front in const ['€', r'$', '₺', 'Rp', '₹']) {
+        for (final mark in const ['. ', ' . ', '。', ', ']) {
+          for (final text in [
+            '$front 2${mark}500 $deed',
+            '${front}12${mark}500 $deed abc',
+            '$deed ${front}2${mark}500',
+          ]) {
+            for (final read in [quickMoney, cardMoney]) {
+              for (final r in read(text, lang: lang)) {
+                if (const [2, 12, 500].contains(r.amount)) {
+                  wrong.add('$text: $r');
+                }
+              }
+            }
+          }
+        }
+      }
+      expect(wrong.take(40).join('\n'), isEmpty, reason: '${wrong.length}');
+    });
+
     test('[$lang] a number left over beside the sum is never sure', () {
       final wrong = <String>[];
       var turn = 0;
