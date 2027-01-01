@@ -2423,6 +2423,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saglikStringsSleepInBed => 'बिस्तर पर';
 
   @override
+  String get saglikStringsSleepScore => 'नींद का स्कोर';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'आप कितनी देर सोए और, जहाँ पता हो, बिस्तर पर बिताए समय का कितना हिस्सा सोए। हर रात अपने आप में गिनी जाती है।';
+
+  @override
   String get saglikStringsSleepAwake => 'जागते हुए';
 
   @override
@@ -18437,6 +18444,37 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'एक और विवरण सहेजा गया है';
+
+  @override
+  String get sickDayMark => 'मैं आज बीमार हूँ';
+
+  @override
+  String get sickDayMarked => 'आपने आज को बीमारी का दिन चिह्नित किया है।';
+
+  @override
+  String get sickDayUnmark => 'चिह्न हटाएँ';
+
+  @override
+  String get sickDayAsk =>
+      'क्या आप इनमें से कुछ टालना चाहते हैं? आपके जवाब के बिना कुछ नहीं बदलेगा।';
+
+  @override
+  String get sickDayHow =>
+      'काम और प्रोग्राम कल पर चले जाते हैं। रूटीन सिर्फ़ आज के लिए छोड़े जाते हैं।';
+
+  @override
+  String get sickDayPutOff => 'चुने हुए टालें';
+
+  @override
+  String get sickDayKeep => 'सब वैसे ही रखें';
+
+  @override
+  String sickDayCount(int count) {
+    return 'आज टाले गए: $count';
+  }
+
+  @override
+  String get sickDayNotAll => 'सब कुछ टाला नहीं जा सका। बाकी अभी भी यहाँ है।';
 
   @override
   String get storyTasksOpen => 'करना है';

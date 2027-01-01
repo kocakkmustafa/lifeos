@@ -3979,6 +3979,18 @@ abstract class AppLocalizations {
   /// **'In bed'**
   String get saglikStringsSleepInBed;
 
+  /// Sleep screen: heading of the score of each night.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep score'**
+  String get saglikStringsSleepScore;
+
+  /// Sleep screen: how the score of a night is made; no medical claim.
+  ///
+  /// In en, this message translates to:
+  /// **'How long you slept and, where it is known, how much of your time in bed you were asleep. Each night counts by itself.'**
+  String get saglikStringsSleepScoreHow;
+
   /// Sleep screen: awake time label.
   ///
   /// In en, this message translates to:
@@ -30931,6 +30943,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One more detail is saved'**
   String get storyHistoryValueOther;
+
+  /// Today: button, the person marks today as a sick day.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m sick today'**
+  String get sickDayMark;
+
+  /// Today: the mark stands.
+  ///
+  /// In en, this message translates to:
+  /// **'You marked today as a sick day.'**
+  String get sickDayMarked;
+
+  /// Today: button, takes the sick day mark back.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the mark'**
+  String get sickDayUnmark;
+
+  /// Today: the question on a sick day; nothing moves without an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to put any of these off? Nothing moves unless you say so.'**
+  String get sickDayAsk;
+
+  /// Today: what putting off does to dated plans and to routines.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and programmes move to tomorrow. Routines are skipped for today only.'**
+  String get sickDayHow;
+
+  /// Today: button, puts the ticked plans off.
+  ///
+  /// In en, this message translates to:
+  /// **'Put off the ticked ones'**
+  String get sickDayPutOff;
+
+  /// Today: button, everything stays where it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep everything'**
+  String get sickDayKeep;
+
+  /// Today: how many plans were put off on the sick day.
+  ///
+  /// In en, this message translates to:
+  /// **'Put off today: {count}'**
+  String sickDayCount(int count);
+
+  /// Today: some of the ticked plans were not moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be put off. What is left is still listed here.'**
+  String get sickDayNotAll;
 
   /// Today screen: heading of tasks told in the chat that are still open.
   ///

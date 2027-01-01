@@ -2356,6 +2356,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saglikStringsSleepInBed => '침대에 있던 시간';
 
   @override
+  String get saglikStringsSleepScore => '수면 점수';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '얼마나 잤는지, 그리고 알 수 있다면 침대에 있던 시간 중 잠든 비율로 계산해요. 밤마다 따로 계산돼요.';
+
+  @override
   String get saglikStringsSleepAwake => '깨어 있던 시간';
 
   @override
@@ -17894,6 +17901,35 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => '저장된 항목이 하나 더 있습니다';
+
+  @override
+  String get sickDayMark => '오늘 아파요';
+
+  @override
+  String get sickDayMarked => '오늘을 아픈 날로 표시했어요.';
+
+  @override
+  String get sickDayUnmark => '표시 지우기';
+
+  @override
+  String get sickDayAsk => '이 중에서 미루고 싶은 것이 있나요? 답하기 전에는 아무것도 옮기지 않아요.';
+
+  @override
+  String get sickDayHow => '할 일과 프로그램은 내일로 옮겨져요. 루틴은 오늘만 건너뛰어요.';
+
+  @override
+  String get sickDayPutOff => '선택한 항목 미루기';
+
+  @override
+  String get sickDayKeep => '모두 그대로 두기';
+
+  @override
+  String sickDayCount(int count) {
+    return '오늘 미룬 항목: $count';
+  }
+
+  @override
+  String get sickDayNotAll => '모두 미루지는 못했어요. 남은 항목은 여기에 그대로 있어요.';
 
   @override
   String get storyTasksOpen => '할 일';

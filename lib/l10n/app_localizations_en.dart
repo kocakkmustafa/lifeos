@@ -2416,6 +2416,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saglikStringsSleepInBed => 'In bed';
 
   @override
+  String get saglikStringsSleepScore => 'Sleep score';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'How long you slept and, where it is known, how much of your time in bed you were asleep. Each night counts by itself.';
+
+  @override
   String get saglikStringsSleepAwake => 'Awake';
 
   @override
@@ -18391,6 +18398,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'One more detail is saved';
+
+  @override
+  String get sickDayMark => 'I\'m sick today';
+
+  @override
+  String get sickDayMarked => 'You marked today as a sick day.';
+
+  @override
+  String get sickDayUnmark => 'Remove the mark';
+
+  @override
+  String get sickDayAsk =>
+      'Would you like to put any of these off? Nothing moves unless you say so.';
+
+  @override
+  String get sickDayHow =>
+      'Tasks and programmes move to tomorrow. Routines are skipped for today only.';
+
+  @override
+  String get sickDayPutOff => 'Put off the ticked ones';
+
+  @override
+  String get sickDayKeep => 'Keep everything';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Put off today: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Not everything could be put off. What is left is still listed here.';
 
   @override
   String get storyTasksOpen => 'To do';

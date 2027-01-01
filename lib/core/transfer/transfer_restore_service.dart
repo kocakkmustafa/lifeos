@@ -256,6 +256,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // L2-102: kişinin sabah ve akşam ritüeli günleri ve kapatma seçimi.
     'ritual_days',
     'own_marks',
+    'nutrition_targets',
+    'sick_day_answer',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması

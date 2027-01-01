@@ -2436,6 +2436,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Im Bett';
 
   @override
+  String get saglikStringsSleepScore => 'Schlafwert';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Wie lange du geschlafen hast und, falls bekannt, welchen Teil der Zeit im Bett du geschlafen hast. Jede Nacht zählt für sich.';
+
+  @override
   String get saglikStringsSleepAwake => 'Wach';
 
   @override
@@ -18562,6 +18569,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Ein weiteres Detail ist gespeichert';
+
+  @override
+  String get sickDayMark => 'Ich bin heute krank';
+
+  @override
+  String get sickDayMarked => 'Du hast heute als Krankheitstag markiert.';
+
+  @override
+  String get sickDayUnmark => 'Markierung entfernen';
+
+  @override
+  String get sickDayAsk =>
+      'Möchtest du etwas davon verschieben? Ohne deine Antwort wird nichts verschoben.';
+
+  @override
+  String get sickDayHow =>
+      'Aufgaben und Programme rücken auf morgen. Routinen entfallen nur heute.';
+
+  @override
+  String get sickDayPutOff => 'Ausgewählte verschieben';
+
+  @override
+  String get sickDayKeep => 'Alles so lassen';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Heute verschoben: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Nicht alles konnte verschoben werden. Der Rest steht weiterhin hier.';
 
   @override
   String get storyTasksOpen => 'Zu erledigen';

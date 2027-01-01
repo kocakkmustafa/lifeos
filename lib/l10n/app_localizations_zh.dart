@@ -2323,6 +2323,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saglikStringsSleepInBed => '在床时间';
 
   @override
+  String get saglikStringsSleepScore => '睡眠评分';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '根据你睡了多久，以及在已知时，躺在床上的时间里有多少在睡觉。每一晚单独计算。';
+
+  @override
   String get saglikStringsSleepAwake => '清醒';
 
   @override
@@ -17632,6 +17639,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => '还保存了一项其他内容';
+
+  @override
+  String get sickDayMark => '我今天生病了';
+
+  @override
+  String get sickDayMarked => '你把今天标记为生病日。';
+
+  @override
+  String get sickDayUnmark => '取消标记';
+
+  @override
+  String get sickDayAsk => '想推迟其中的哪些吗？你不回答，什么都不会变动。';
+
+  @override
+  String get sickDayHow => '任务和计划移到明天。日常习惯只跳过今天。';
+
+  @override
+  String get sickDayPutOff => '推迟选中的';
+
+  @override
+  String get sickDayKeep => '全部保留';
+
+  @override
+  String sickDayCount(int count) {
+    return '今天已推迟：$count';
+  }
+
+  @override
+  String get sickDayNotAll => '未能全部推迟。剩下的仍在这里。';
 
   @override
   String get storyTasksOpen => '待办';
@@ -22509,6 +22545,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get saglikStringsSleepInBed => '在床时间';
 
   @override
+  String get saglikStringsSleepScore => '睡眠评分';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '根据你睡了多久，以及在已知时，躺在床上的时间里有多少在睡觉。每一晚单独计算。';
+
+  @override
   String get saglikStringsSleepAwake => '清醒';
 
   @override
@@ -37818,6 +37861,35 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyHistoryValueOther => '还保存了一项其他内容';
+
+  @override
+  String get sickDayMark => '我今天生病了';
+
+  @override
+  String get sickDayMarked => '你把今天标记为生病日。';
+
+  @override
+  String get sickDayUnmark => '取消标记';
+
+  @override
+  String get sickDayAsk => '想推迟其中的哪些吗？你不回答，什么都不会变动。';
+
+  @override
+  String get sickDayHow => '任务和计划移到明天。日常习惯只跳过今天。';
+
+  @override
+  String get sickDayPutOff => '推迟选中的';
+
+  @override
+  String get sickDayKeep => '全部保留';
+
+  @override
+  String sickDayCount(int count) {
+    return '今天已推迟：$count';
+  }
+
+  @override
+  String get sickDayNotAll => '未能全部推迟。剩下的仍在这里。';
 
   @override
   String get storyTasksOpen => '待办';

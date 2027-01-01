@@ -2354,6 +2354,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saglikStringsSleepInBed => '就床時間';
 
   @override
+  String get saglikStringsSleepScore => '睡眠スコア';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '眠った長さと、わかる場合は寝床にいた時間のうち眠っていた割合から出します。どの夜もその夜だけで数えます。';
+
+  @override
   String get saglikStringsSleepAwake => '覚醒';
 
   @override
@@ -17830,6 +17837,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'ほかにも保存された項目があります';
+
+  @override
+  String get sickDayMark => '今日は体調が悪い';
+
+  @override
+  String get sickDayMarked => '今日を体調不良の日にしました。';
+
+  @override
+  String get sickDayUnmark => '印を外す';
+
+  @override
+  String get sickDayAsk => 'この中で延期したいものはありますか？ あなたが答えるまで何も動きません。';
+
+  @override
+  String get sickDayHow => 'タスクとプログラムは明日に移ります。ルーティンは今日だけお休みします。';
+
+  @override
+  String get sickDayPutOff => '選んだものを延期';
+
+  @override
+  String get sickDayKeep => 'すべてそのまま';
+
+  @override
+  String sickDayCount(int count) {
+    return '今日延期した数：$count';
+  }
+
+  @override
+  String get sickDayNotAll => 'すべては延期できませんでした。残りはここに表示されています。';
 
   @override
   String get storyTasksOpen => 'やること';
