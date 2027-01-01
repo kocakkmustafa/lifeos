@@ -40,6 +40,26 @@ is, the exact versions in the imports are the reproducibility guarantee and the
 lock is the extra check. `supabase/config.toml` (tracked) holds each function's
 `verify_jwt` (see Deploy).
 
+### Package updates
+
+The update watcher (`.github/dependabot.yml`) has no entry for these packages.
+It has a `deno` ecosystem, but that reads the dependencies from the `imports`
+of `deno.json`; here each version is written in the import lines of the `.ts`
+files, so it would find nothing to update
+([documented scope](https://docs.github.com/en/code-security/dependabot/ecosystems-supported-by-dependabot/supported-ecosystems-and-repositories#deno),
+[parser](https://github.com/dependabot/dependabot-core/blob/main/deno/lib/dependabot/deno/file_parser.rb),
+read 2026-12-31). Look again if the versions move into `deno.json`.
+
+They are looked at by hand, before the functions are deployed:
+
+- in each function directory, `deno audit` checks the packages in `deno.lock`
+  against published advisories;
+- `npm view <package> version` names the newest version of each package
+  imported.
+
+An update changes the import lines and `deno.lock` together, in a change of its
+own.
+
 ## Subscription catalogue
 
 **Premium** has two product IDs in the server's catalogue. Both map to the
