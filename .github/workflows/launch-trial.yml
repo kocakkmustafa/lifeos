@@ -1,0 +1,235 @@
+name: launch-trial
+
+# Does the app open on the oldest system it supports, and do the watch apps open
+# at all? One start each, one picture. Not a required check; no key, no secret.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/permission-*"]
+    paths: [".github/workflows/launch-trial.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  android-oldest:
+    name: android-oldest (8.0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: zulu
+          java-version: '25'
+      - run: flutter pub get --enforce-lockfile
+      - name: Rust toolchain for the build hook
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
+      - run: flutter build apk --debug --no-pub
+      - run: echo "APK=build/app/outputs/flutter-apk/app-debug.apk" >> "$GITHUB_ENV"
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          [ -w /dev/kvm ] || { echo "::error::/dev/kvm is not usable on this runner"; exit 1; }
+      - name: Start the emulator and open the app
+        env:
+          IMAGE: "system-images;android-26;google_apis;x86_64"
+          DEVICE: pixel
+        run: |
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          tools="$sdk/cmdline-tools/latest/bin"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME" build/trial
+          yes | "$tools/sdkmanager" platform-tools emulator "$IMAGE" > /dev/null || true
+          echo no | "$tools/avdmanager" create avd --force -n trial -k "$IMAGE" -d "$DEVICE"
+          nohup "$sdk/emulator/emulator" -avd trial -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 3072 > build/trial/emulator.log 2>&1 &
+          adb="$sdk/platform-tools/adb"
+          timeout 300 "$adb" wait-for-device
+          timeout 900 bash -c "until [ \"\$('$adb' shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 5; done"
+          sleep 30
+          "$adb" install -t "$APK"
+          "$adb" logcat -c || true
+          "$adb" shell monkey -p com.mustafakaankocak.lifeos -c android.intent.category.LAUNCHER 1
+          sleep 90
+          "$adb" exec-out screencap -p > build/trial/opened.png
+          "$adb" logcat -d > build/trial/logcat.txt
+          grep -aE 'FATAL EXCEPTION|Fatal signal|E/flutter|Unhandled Exception' build/trial/logcat.txt | head -20 || true
+          "$adb" shell pidof com.mustafakaankocak.lifeos || { echo "::error::the app is not running after 90 s"; exit 1; }
+          if grep -aA8 'FATAL EXCEPTION' build/trial/logcat.txt | grep -q com.mustafakaankocak.lifeos; then
+            echo "::error::the app crashed"; exit 1
+          fi
+      - name: Keep the pictures and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-oldest
+          path: build/trial
+          if-no-files-found: ignore
+          retention-days: 7
+
+  wear:
+    name: wear-os
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: zulu
+          java-version: '25'
+      - run: flutter pub get --enforce-lockfile
+      - name: Rust toolchain for the build hook
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Build the watch app
+        working-directory: android
+        run: |
+          flutter build apk --config-only --no-pub > /dev/null
+          ./gradlew --console=plain -Plifeos.wear=1 :wear:assembleDebug
+      - run: echo "APK=$(find build android/wear/build -name 'wear*-debug.apk' | head -1)" >> "$GITHUB_ENV"
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          [ -w /dev/kvm ] || { echo "::error::/dev/kvm is not usable on this runner"; exit 1; }
+      - name: Start the emulator and open the app
+        env:
+          IMAGE: "system-images;android-34;android-wear;x86_64"
+          DEVICE: wearos_large_round
+        run: |
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          tools="$sdk/cmdline-tools/latest/bin"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME" build/trial
+          yes | "$tools/sdkmanager" platform-tools emulator "$IMAGE" > /dev/null || true
+          echo no | "$tools/avdmanager" create avd --force -n trial -k "$IMAGE" -d "$DEVICE"
+          nohup "$sdk/emulator/emulator" -avd trial -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 3072 > build/trial/emulator.log 2>&1 &
+          adb="$sdk/platform-tools/adb"
+          timeout 300 "$adb" wait-for-device
+          timeout 900 bash -c "until [ \"\$('$adb' shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 5; done"
+          sleep 30
+          "$adb" install -t "$APK"
+          "$adb" logcat -c || true
+          "$adb" shell monkey -p com.mustafakaankocak.lifeos -c android.intent.category.LAUNCHER 1
+          sleep 90
+          "$adb" exec-out screencap -p > build/trial/opened.png
+          "$adb" logcat -d > build/trial/logcat.txt
+          grep -aE 'FATAL EXCEPTION|Fatal signal|E/flutter|Unhandled Exception' build/trial/logcat.txt | head -20 || true
+          "$adb" shell pidof com.mustafakaankocak.lifeos || { echo "::error::the app is not running after 90 s"; exit 1; }
+          if grep -aA8 'FATAL EXCEPTION' build/trial/logcat.txt | grep -q com.mustafakaankocak.lifeos; then
+            echo "::error::the app crashed"; exit 1
+          fi
+      - name: Keep the pictures and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wear-os
+          path: build/trial
+          if-no-files-found: ignore
+          retention-days: 7
+
+  ios-oldest:
+    name: ios-oldest
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Rust toolchain for the build hook
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
+      - run: flutter build ios --simulator --debug --no-pub
+      - name: Open the app on the oldest iOS it supports
+        run: |
+          mkdir -p build/trial
+          app=build/ios/iphonesimulator/Runner.app
+          oldest="$(/usr/libexec/PlistBuddy -c 'Print MinimumOSVersion' "$app/Info.plist")"
+          echo "oldest supported iOS: $oldest"
+          xcrun simctl list runtimes
+          xcodebuild -downloadPlatform iOS -buildVersion "$oldest"
+          runtime="$(xcrun simctl list runtimes --json | OLDEST="$oldest" python3 -c '
+          import json, os, sys
+          want = os.environ["OLDEST"]
+          print(next(r["identifier"] for r in json.load(sys.stdin)["runtimes"]
+                     if r["platform"] == "iOS" and r["version"].startswith(want)))')"
+          udid="$(xcrun simctl create oldest 'iPhone 14' "$runtime")"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$app"
+          pid="$(xcrun simctl launch "$udid" com.mustafakaankocak.lifeos | awk '{print $2}')"
+          sleep 90
+          xcrun simctl io "$udid" screenshot build/trial/opened.png
+          kill -0 "$pid" || { echo "::error::the app is not running after 90 s"; exit 1; }
+      - name: Keep the pictures and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-oldest
+          path: build/trial
+          if-no-files-found: ignore
+          retention-days: 7
+
+  apple-watch:
+    name: apple-watch
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the watch app and open it in a watch simulator
+        run: |
+          mkdir -p build/trial
+          xcodebuild -project ios/LifeOSWatch/LifeOSWatch.xcodeproj -target LifeOSWatch \
+            -configuration Debug -sdk watchsimulator SYMROOT="$PWD/build/watch" \
+            CODE_SIGNING_ALLOWED=NO build > build/trial/build.log || { tail -40 build/trial/build.log; exit 1; }
+          app="$(find build/watch -name '*.app' -maxdepth 2 | head -1)"
+          bundle="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")"
+          udid="$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          print(next(d["udid"] for r, ds in sorted(json.load(sys.stdin)["devices"].items(), reverse=True)
+                     if "watchOS" in r for d in ds))')"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          codesign --force --sign - "$app"
+          xcrun simctl install "$udid" "$app"
+          pid="$(xcrun simctl launch "$udid" "$bundle" | awk '{print $2}')"
+          sleep 30
+          xcrun simctl io "$udid" screenshot build/trial/opened.png
+          kill -0 "$pid" || { echo "::error::the watch app is not running after 30 s"; exit 1; }
+      - name: Keep the pictures and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-watch
+          path: build/trial
+          if-no-files-found: ignore
+          retention-days: 7
