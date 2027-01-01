@@ -6,6 +6,7 @@
 /// olunmayan parça hazır kayıt sayılmaz; kullanıcıya sorulur.
 library;
 
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
@@ -646,7 +647,7 @@ MoneyMeaning _meaningOf(
   required bool incomeWord,
   String? languageCode,
 }) {
-  final paid = _paidVerb.hasMatch(f);
+  final paid = _paidVerb.hasMatch(f) || captureClearSpent(f);
   if (_priceFact.hasMatch(f)) {
     return earned || paid ? MoneyMeaning.ask : MoneyMeaning.none;
   }
@@ -677,7 +678,10 @@ MoneyMeaning _meaningOf(
   if (_moneyDoubt.hasMatch(doubt) || _wholeYear.hasMatch(f)) {
     return MoneyMeaning.ask;
   }
-  if (_sum.hasMatch(f) && !paid) return MoneyMeaning.ask;
+  // "3 elbise sattım, toplam 720 lira": the total of one sale is the amount.
+  if (_sum.hasMatch(f) && !paid && !captureClearSold(f)) {
+    return MoneyMeaning.ask;
+  }
   if (_payApp.hasMatch(f) && !paid && !earned) return MoneyMeaning.ask;
   if (_states.hasMatch(f) && !paid && !earned) return MoneyMeaning.ask;
   if (_someones.hasMatch(f) && !paid && !earned) return MoneyMeaning.ask;
@@ -702,7 +706,10 @@ MoneyMeaning _meaningOf(
   }
   if (_orderCame.hasMatch(f)) return MoneyMeaning.out;
   // "garson bana 450 liralık hesap verdi", "my car payment cleared": sorulur.
-  if (!paid && (_cameToMe.hasMatch(f) || _paymentMoved.hasMatch(f))) {
+  if (!paid &&
+      (_cameToMe.hasMatch(f) ||
+          _paymentMoved.hasMatch(f) ||
+          captureClearMoved(f))) {
     return MoneyMeaning.ask;
   }
   if (!paid && _re(r'got|geldi|yatti').hasMatch(f)) return MoneyMeaning.ask;
@@ -1008,6 +1015,7 @@ bool captureRepeats(String raw, {bool bareRenewal = true}) {
   if (_paidToPerson(f) && _paidVerb.hasMatch(f)) return false;
   return _everyPeriod.hasMatch(f) ||
       (bareRenewal && _renewedNow.hasMatch(f)) ||
+      captureClearRenewal(f) ||
       (_thisMonth.hasMatch(f) && _chargedNow.hasMatch(f)) ||
       (_namedMembership.hasMatch(f) && !_paidVerb.hasMatch(f));
 }

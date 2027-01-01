@@ -4,6 +4,7 @@ library;
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart'
     show captureCupsApart;
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show
         captureOnlyTakenBack,
@@ -215,6 +216,16 @@ bool kindReads(StoryKind kind, MessageRoute route) =>
 /// From a story to strip items, in the order of the words. [modelRows]: the
 /// model answer when AI is on.
 List<StripItem> proposeStory(
+  StoryInput input,
+  List<StoryKind> kinds, {
+  required DateTime now,
+  List<Map<String, Object?>>? modelRows,
+}) => captureReadWhole(
+  input.text,
+  () => _proposeStory(input, kinds, now: now, modelRows: modelRows),
+);
+
+List<StripItem> _proposeStory(
   StoryInput input,
   List<StoryKind> kinds, {
   required DateTime now,

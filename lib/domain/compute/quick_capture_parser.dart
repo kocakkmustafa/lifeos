@@ -16,6 +16,7 @@
 library;
 
 import 'package:lifeos/domain/compute/quick_capture_claim.dart';
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
 import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
@@ -1066,7 +1067,9 @@ CapturedEntry _parseSegment(
   String? languageCode,
   DateTime? now,
 ]) {
-  final spelled = readSpelledNumbers(_plainMood(captureDashAsSpace(source)));
+  final spelled = readSpelledNumbers(
+    _plainMood(captureDashAsSpace(captureClearNap(source) ?? source)),
+  );
   final plain = spelled.text;
   final scan = _DayScan(
     plain,
@@ -1182,9 +1185,11 @@ CapturedEntry _judged(
   // "60 rupees": hangi ülkenin rupisi, belli değil.
   if (money && _explicitCurrencyCodes(text).contains(_anyRupee)) sure = false;
   // İki sayı ("mood 5 ... 3", "2 kahve 3 çay"): hangisi, belli değil.
+  // Beside cups a clock time ("had two coffees at 3pm") is no second number.
   if ((type == CaptureType.mood || type == CaptureType.caffeine) &&
       _numbers.allMatches(text).length > 1) {
-    sure = false;
+    final cups = type == CaptureType.caffeine ? captureClearCups(plain) : null;
+    if (cups == null || cups != e.amount) sure = false;
   }
   if (type == CaptureType.workout && sure) {
     sure = _workoutSure(plain, languageCode);
