@@ -259,7 +259,7 @@ class AssetWrites {
   ) async => await _moved(owner)
       ? [
           for (final r in await _records.leftBehind(owner.ownerRef))
-            await _db.assetMaintenanceRecords.map(r),
+            _db.assetMaintenanceRecords.map(r),
         ]
       : const [];
 
