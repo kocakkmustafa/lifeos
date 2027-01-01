@@ -26,6 +26,7 @@ import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
 
 const _account = 'synthetic-lock-account';
 
@@ -130,6 +131,7 @@ void main() {
     late _Deletion deletion;
     late GoRouter router;
     late AppLocalizations l10n;
+    final messenger = GlobalKey<AppMessengerState>();
 
     final locked = find.byKey(const Key('ageGateLocked'));
     final signInToDelete = find.byKey(const Key('ageGateSignInToDelete'));
@@ -153,6 +155,13 @@ void main() {
       router = buildAppRouter(nehirEnabled: false);
       addTearDown(router.dispose);
       if (declared != 'under18') router.go('/auth');
+      String? owner;
+      final changes = auth.onAuthStateChange.listen((user) {
+        if (user?.id == owner) return;
+        owner = user?.id;
+        messenger.currentState?.dropStaying(signedOut: user == null);
+      });
+      addTearDown(changes.cancel);
       await t.pumpWidget(
         ProviderScope(
           overrides: [
@@ -161,6 +170,8 @@ void main() {
             sessionReadProvider.overrideWithValue(() async => true),
           ],
           child: MaterialApp.router(
+            // The app's messenger and its rule for a change of account.
+            builder: (_, child) => AppMessenger(key: messenger, child: child!),
             routerConfig: router,
             locale: const Locale('en'),
             supportedLocales: AppLocalizations.supportedLocales,
@@ -278,6 +289,50 @@ void main() {
       expect(signInToDelete, findsOneWidget);
       expect(find.byKey(const Key('ageGateDeleteAccount')), findsNothing);
     });
+
+    for (final (what, failure, answer)
+        in <(String, Object, String Function(AppLocalizations))>[
+          (
+            'is not available',
+            const AccountOwnerPurgeUnavailable(),
+            (l) => l.settingsAccountOwnerDeletionUnavailable,
+          ),
+          (
+            'fails',
+            StateError('synthetic'),
+            (l) => l.settingsAccountDeleteFailedSnack(l.genericError),
+          ),
+          (
+            'wants a sign-in that is cancelled',
+            const AccountReauthenticationRequired(),
+            (l) => l.settingsReauthCancelled,
+          ),
+        ]) {
+      testWidgets('a deletion that $what: the lock signs out and the reason '
+          'is still readable, gone with the next sign-in', (t) async {
+        await pump(t);
+        deletion.failure = failure;
+        await openSignIn(t);
+        await signIn(t);
+        await confirm(t);
+        if (failure is AccountReauthenticationRequired) {
+          await t.tap(find.text(l10n.settingsCancelButton).last);
+          await t.pumpAndSettle();
+        }
+        expect(auth.signOuts, 1);
+        expect(auth.currentUser, isNull);
+        final message = find.text(answer(l10n));
+        expect(message, findsOneWidget);
+        await t.pump(const Duration(seconds: 2));
+        expect(message, findsOneWidget);
+        auth._set(
+          const AuthUser(id: 'synthetic-next', email: 'n@example.test'),
+        );
+        await t.pump(const Duration(seconds: 8));
+        await t.pumpAndSettle();
+        expect(message, findsNothing);
+      });
+    }
 
     testWidgets('a deletion that is not settled keeps the sign-in: the app '
         'asks the server with it', (t) async {
