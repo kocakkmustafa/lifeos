@@ -112,6 +112,26 @@ void main() {
       }
     });
 
+    // The Hindi safety note asks "who should stay away" as "कौन बचे". The same
+    // sentence without that question is an ordinary claim again.
+    test('knows "कौन बचे" as a warning, and only that form', () {
+      const list =
+          'गुर्दा रोग, कमज़ोर प्रतिरक्षा (कच्चे मांस के रोगाणु), फ़ाइबर की कमी।';
+      expect(claimFindings('इससे कौन बचे: $list'), isEmpty);
+      for (final text in [
+        list,
+        'इससे: $list',
+        'कौन बचेगा: $list',
+        'बचे हुए मांस से $list',
+      ]) {
+        expect(
+          claimFindings(text),
+          contains(ClaimRule.conditionBenefit),
+          reason: text,
+        );
+      }
+    });
+
     test('allows safety warnings and neutral words', () {
       for (final text in [
         'Böbrek hastalığın varsa protein miktarını doktorunla belirle.',

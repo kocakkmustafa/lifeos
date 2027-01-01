@@ -2436,6 +2436,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Im Bett';
 
   @override
+  String get saglikStringsSleepScore => 'Schlafwert';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Wie lange du geschlafen hast und, falls bekannt, welchen Teil der Zeit im Bett du geschlafen hast. Jede Nacht zählt für sich.';
+
+  @override
   String get saglikStringsSleepAwake => 'Wach';
 
   @override
@@ -11541,6 +11548,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchNoResultsMessage => 'Versuche eine andere Suche.';
 
   @override
+  String get searchAreasOffNote =>
+      'Einträge in ausgeschalteten Gedächtniskategorien werden nicht durchsucht.';
+
+  @override
+  String get searchAreasOffOpen => 'Gedächtniseinstellungen öffnen';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Die letzten $count werden angezeigt (Suche eingrenzen, um mehr zu sehen)';
   }
@@ -18249,6 +18263,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jetzt ist ein anderes Konto angemeldet, deshalb wurde das Löschen nicht fortgesetzt.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Dein Konto wurde von unserem Server gelöscht. Das Löschen deiner Einträge auf diesem Telefon wurde aber nicht abgeschlossen; einer davon ist vielleicht nicht lesbar. Versuche es zuerst erneut. Bleibt es wieder stehen, kannst du alles löschen, was die App auf diesem Telefon hat.';
+
+  @override
+  String get settingsEraseEverythingButton =>
+      'Alles auf diesem Telefon löschen';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Alles, was die App auf diesem Telefon speichert, wird gelöscht, und die App beginnt wieder mit der Einrichtung. Sonst wird auf dem Telefon nichts angerührt.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Dazu gehören auch der Gastbereich und die Einträge anderer Konten, die auf diesem Telefon genutzt werden, falls es sie gibt. Einträge, die nur auf diesem Telefon liegen, lassen sich nicht zurückholen.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Abo: $name · $amount / $period';
   }
@@ -18564,10 +18594,45 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyHistoryValueOther => 'Ein weiteres Detail ist gespeichert';
 
   @override
+  String get sickDayMark => 'Ich bin heute krank';
+
+  @override
+  String get sickDayMarked => 'Du hast heute als Krankheitstag markiert.';
+
+  @override
+  String get sickDayUnmark => 'Markierung entfernen';
+
+  @override
+  String get sickDayAsk =>
+      'Möchtest du etwas davon verschieben? Ohne deine Antwort wird nichts verschoben.';
+
+  @override
+  String get sickDayHow =>
+      'Aufgaben und Programme rücken auf morgen. Routinen entfallen nur heute.';
+
+  @override
+  String get sickDayPutOff => 'Ausgewählte verschieben';
+
+  @override
+  String get sickDayKeep => 'Alles so lassen';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Heute verschoben: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Nicht alles konnte verschoben werden. Der Rest steht weiterhin hier.';
+
+  @override
   String get storyTasksOpen => 'Zu erledigen';
 
   @override
   String get storyTasksDone => 'Heute erledigt';
+
+  @override
+  String get storyTasksLater => 'Später';
 
   @override
   String get assistantSaveSettingTitle => 'Siri darf speichern';
@@ -19894,6 +19959,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get srcStatementSignPlus =>
       'Ausgaben haben ein Plus oder kein Zeichen';
+
+  @override
+  String get srcStatementSignAllIn => 'Keine Ausgaben, alles sind Eingänge';
 
   @override
   String get srcStatementDayFirst => 'Tag zuerst';

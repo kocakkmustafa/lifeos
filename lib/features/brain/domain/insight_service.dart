@@ -216,19 +216,25 @@ class BrainInsightService {
 
   /// L2-222: the calculation of [scanV2] alone, on series already read. Pure
   /// and without a repository, so it can run in a background isolate.
-  /// [seriesByKind] holds a series for every kind of [metricKinds].
+  /// [seriesByKind] holds a series for every kind of [metricKinds]. [family]
+  /// calculates the statistical part; every one gives the same results.
   static InsightScan scanSeries(
     List<String> metricKinds,
     Map<String, Map<String, double>> seriesByKind, {
     int minN = 5,
     Map<String, LifeDomain> domains = const {},
     int maxPending = 3,
+    ConfidenceFamily family = confidenceFamilyOf,
   }) {
     // L2-222: day keys are read once per series, not once per test.
     final daysByKind = {
       for (final e in seriesByKind.entries) e.key: DaySeries.of(e.value),
     };
-    final family = _confidenceFamilyDays(metricKinds, daysByKind);
+    final tests = _confidenceFamilyDays(
+      metricKinds,
+      daysByKind,
+      family: family,
+    );
     final insights = <CrossMetricInsight>[];
     final pending = <PendingInsightPair>[];
     // L2-098: güven çekirdeğinin alt sınırından az günle kart yok.
@@ -272,7 +278,7 @@ class BrainInsightService {
       // LIFE-119 + L2-098: her gecikmede kart yalnız BH-FDR kapısından geçen
       // güvenle çıkar (ayarsız Pearson yanlış pozitifi ekrana sızmasın). Aile
       // aynı eşleşmeyi saydığı için n'ler eşittir; değilse kart çıkmaz.
-      final confidence = family[_familyKey(a, b, lag)];
+      final confidence = tests[_familyKey(a, b, lag)];
       if (confidenceWeight(confidence) == null) return;
       if (confidence!.n != res.n) return;
       final split = _medianSplit(xs, ys);
@@ -382,29 +388,23 @@ class BrainInsightService {
     List<int> lags = kInsightLags,
   ]) => _confidenceFamilyDays(kinds, {
     for (final k in kinds) k: DaySeries.of(seriesByKind[k]!),
-  }, lags);
+  }, lags: lags);
 
   static Map<String, LagTestResult> _confidenceFamilyDays(
     List<String> kinds,
-    Map<String, DaySeries> daysByKind, [
+    Map<String, DaySeries> daysByKind, {
     List<int> lags = kInsightLags,
-  ]) {
-    final keys = <String>[];
-    final tests = <LagTestResult>[];
-    for (var i = 0; i < kinds.length; i++) {
-      for (var j = 0; j < kinds.length; j++) {
-        if (i == j) continue;
-        for (final lag in lags) {
-          if (lag == 0 && i > j) continue;
-          keys.add(_familyKey(kinds[i], kinds[j], lag));
-          tests.add(
-            assessLagDays(daysByKind[kinds[i]]!, daysByKind[kinds[j]]!, lag),
-          );
-        }
-      }
-    }
-    final done = applyFdr(tests);
-    return {for (var k = 0; k < keys.length; k++) keys[k]: done[k]};
+    ConfidenceFamily family = confidenceFamilyOf,
+  }) {
+    final tests = family([for (final k in kinds) daysByKind[k]!], lags);
+    final keys = [
+      for (var i = 0; i < kinds.length; i++)
+        for (var j = 0; j < kinds.length; j++)
+          if (i != j)
+            for (final lag in lags)
+              if (lag != 0 || i < j) _familyKey(kinds[i], kinds[j], lag),
+    ];
+    return {for (var k = 0; k < keys.length; k++) keys[k]: tests[k]};
   }
 
   /// L2-098: eşleşen günlerin en az bu payı en sık değerden farklı olmalı;

@@ -257,12 +257,23 @@ enum SingleStoreFamily {
   /// Subscriptions, bills, rents and a recurring income.
   recurringPayments({'subscriptions'}),
 
+  /// What a person holds: a fund, a metal, an account and the like.
+  holdings({'assets'}),
+
   /// The things of a person with their services and reminders. The rows of
   /// the last two belong to the owner of their thing.
   things({
     'physical_assets',
     'asset_maintenance_records',
     'asset_reminders',
+  }, showsUnnamed: true),
+
+  /// Long-term goals with the steps towards them (a step belongs to the
+  /// owner of its goal) and the runs of programs.
+  lifePlans({
+    'long_term_goals',
+    'goal_progress_logs',
+    'program_enrollments',
   }, showsUnnamed: true);
 
   const SingleStoreFamily(this.tables, {this.showsUnnamed = false});

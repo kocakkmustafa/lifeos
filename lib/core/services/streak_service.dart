@@ -231,7 +231,9 @@ class StreakService {
         .map((k) => DayActivity(dateKey: k, hasActivity: true))
         .toList();
     final dayStatuses = _parseHiveDayStatuses();
-    final currentStatus = _parseHiveCurrentStatus();
+    final currentStatus =
+        dayStatuses[dateKeyFromDate(now ?? DateTime.now())] ??
+        _parseHiveCurrentStatus();
 
     return calculateStreak(
       activities: activities,
@@ -263,7 +265,9 @@ class StreakService {
         .map((k) => DayActivity(dateKey: k, hasActivity: true))
         .toList();
     final dayStatuses = _parseHiveDayStatuses();
-    final currentStatus = _parseHiveCurrentStatus();
+    final currentStatus =
+        dayStatuses[dateKeyFromDate(now ?? DateTime.now())] ??
+        _parseHiveCurrentStatus();
 
     return calculateStreak(
       activities: activities,
@@ -293,6 +297,24 @@ class StreakService {
     await StreakGateWriter.clearDay(scope, todayKey);
     await StreakGateWriter.setCurrent(scope, UserStatus.active.name);
   }
+
+  /// L2-103: whether the active account marked [day] as a sick day.
+  static bool isSickOn(DateTime day) =>
+      _parseHiveDayStatuses()[dateKeyFromDate(day)] == UserStatus.sick;
+
+  /// L2-103: marks [day] of [scope] as a sick day, or takes the mark back.
+  /// Only that day's own mark is written, so the next day starts without one.
+  static Future<void> setSickOn(
+    DateTime day, {
+    required bool sick,
+    required String scope,
+  }) => sick
+      ? StreakGateWriter.setDay(
+          scope,
+          dateKeyFromDate(day),
+          UserStatus.sick.name,
+        )
+      : StreakGateWriter.clearDay(scope, dateKeyFromDate(day));
 
   /// Parse raw Hive day statuses into typed map.
   static Map<String, UserStatus> _parseHiveDayStatuses() {

@@ -1346,11 +1346,18 @@ void main() {
           );
         }
         expect(written.where((key) => key.contains(_id(403))), isEmpty);
-        expect(saved(), isNull, reason: 'the next pull starts at the front');
+        expect(saved(), isNull, reason: 'nothing is left to go on with');
 
         rest.requests.clear();
         await SyncService.syncNow();
-        expect(places().first, 'gt.0');
+        // The one row this device has sent itself, then nothing.
+        expect(places(), ['gt.6', 'gt.7'], reason: 'only what is new');
+        rest.requests.clear();
+        await SyncService.syncNow();
+        expect(places(), ['gt.7']);
+        rest.requests.clear();
+        await SyncService.syncNow(manual: true);
+        expect(places().first, 'gt.0', reason: 'asked for by the person');
       });
     }
 
