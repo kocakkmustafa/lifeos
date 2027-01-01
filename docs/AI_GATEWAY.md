@@ -250,9 +250,8 @@ policy snapshot, estimated/actual usage, charges, audit references and timestamp
 no prompt, output, health/finance payload, token or provider key is stored there.
 
 Every inference needs exact-text consent (`ai-text-v3`: names Anthropic, PBC
-(USA), processing in the United States or other countries, which `ai-text-v2` did
-not say, purpose, possible health data, retention
-and training terms, privacy policy link; sent only via the explicit "I consent,
+(USA), processing in the United States or other countries, purpose, possible
+health data, retention and training terms, privacy policy link; sent only via the explicit "I consent,
 send" action) naming provider/model/daily allowance;
 journal also discloses its local reference day. Questions share only the question.
 Sync consent is separate. Grants bind text/task/account/session/reset epoch/policy
