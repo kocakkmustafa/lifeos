@@ -13,6 +13,10 @@ const String kEncryptedSyncTable = 'encrypted_sync_records';
 /// all is found by the next run: it reads before it writes.
 const _requestTimeout = Duration(seconds: 15);
 
+/// The same for one write of many new rows: up to four times as many bytes as
+/// the largest single record, so the line may be as slow as for that one.
+const _bulkTimeout = Duration(seconds: 60);
+
 /// Thrown when a fetched `encrypted_sync_records` row cannot be turned back
 /// into a payload — missing/malformed columns, no key available for its
 /// `key_version`, or the envelope itself fails to decrypt (wrong key,
@@ -470,6 +474,21 @@ class EncryptedSyncConvergentWriter {
   }
 }
 
+/// One record for [EncryptedSyncRepository.insertMissing].
+class EncryptedSyncNewRecord {
+  const EncryptedSyncNewRecord({
+    required this.payload,
+    required this.context,
+    required this.deviceId,
+    this.deletedAt,
+  });
+
+  final Map<String, dynamic> payload;
+  final SyncRecordContext context;
+  final String deviceId;
+  final DateTime? deletedAt;
+}
+
 /// Thin Supabase I/O around [EncryptedSyncRowCodec]. Repository tests capture
 /// HTTP with a fake transport; they do not establish live Supabase acceptance.
 class EncryptedSyncRepository {
@@ -479,7 +498,9 @@ class EncryptedSyncRepository {
   final void Function()? checkCurrent;
   static const _pullPageSize = 200;
   static const _idPageSize = 1000;
-  static const _maxPullPages = 1000;
+
+  /// The most rows of one write of new rows ([insertMissing]).
+  static const maxBulkRows = 200;
 
   Future<EncryptedSyncWriteOutcome> upsertRecord({
     required Map<String, dynamic> payload,
@@ -531,6 +552,44 @@ class EncryptedSyncRepository {
     );
   }
 
+  /// Stores in one write the records of [records] the server has no row for,
+  /// and answers with their ids. The server leaves a row it has as it is; its id
+  /// is missing in the answer, and that says nothing about its version: the
+  /// caller has to look ([upsertRecord]). The write is stored whole or not at
+  /// all, so a refusal of one row refuses all of them.
+  Future<Set<String>> insertMissing(
+    List<EncryptedSyncNewRecord> records, {
+    required SecretKey key,
+  }) async {
+    assert(records.length <= maxBulkRows);
+    final rows = <Map<String, dynamic>>[];
+    for (final record in records) {
+      checkCurrent?.call();
+      rows.add({
+        ...await EncryptedSyncRowCodec.toRow(
+          payload: record.payload,
+          key: key,
+          context: record.context,
+          deviceId: record.deviceId,
+        ),
+        // In every row: one write names the same columns for all.
+        'deleted_at': record.deletedAt?.toUtc().toIso8601String(),
+      });
+    }
+    checkCurrent?.call();
+    final stored = await _client
+        .from(kEncryptedSyncTable)
+        .upsert(rows, onConflict: 'user_id,id', ignoreDuplicates: true)
+        .select('id')
+        .timeout(_bulkTimeout);
+    checkCurrent?.call();
+    final answered = {for (final row in stored) row['id']};
+    return {
+      for (final record in records)
+        if (answered.contains(record.context.id)) record.context.id,
+    };
+  }
+
   /// [pages] from the first change on, in one result.
   Future<EncryptedSyncPullResult> pullAll({
     required String userId,
@@ -558,22 +617,16 @@ class EncryptedSyncRepository {
   /// [EncryptedSyncPage.failedRowIds] — it does NOT abort the pull of the other
   /// rows; one of a newer app is named in [EncryptedSyncPage.newerFormat]. Missing or non-increasing numbers instead throw
   /// [EncryptedSyncPageException], because completeness cannot be established
-  /// by skipping them.
+  /// by skipping them. There is no other end than the last row: each page has
+  /// to bring higher numbers, so a server that repeats itself ends the pull.
   Stream<EncryptedSyncPage> pages({
     required String userId,
     required SyncKeyResolver keyResolver,
     int after = 0,
   }) async* {
     var lastChange = after;
-    var pages = 0;
     while (true) {
       checkCurrent?.call();
-      if (pages >= _maxPullPages) {
-        throw const EncryptedSyncPageException(
-          'encrypted sync page budget exhausted before completion',
-        );
-      }
-      pages++;
       // change_seq is unique within one account. A server may cap below our
       // requested limit, so only an empty page proves exhaustion.
       final rows = await _client
@@ -646,11 +699,11 @@ class EncryptedSyncRepository {
 
   /// Every record id the server holds for [userId], without the contents. A
   /// pull that went on in the middle needs it: "not on the server" may only be
-  /// said about the whole set.
+  /// said about the whole set. Each page has to bring higher ids.
   Future<Set<String>> readIds(String userId) async {
     final ids = <String>{};
     String? lastId;
-    for (var page = 0; page < _maxPullPages; page++) {
+    while (true) {
       checkCurrent?.call();
       var query = _client
           .from(kEncryptedSyncTable)
@@ -675,9 +728,6 @@ class EncryptedSyncRepository {
         ids.add(lastId = id);
       }
     }
-    throw const EncryptedSyncPageException(
-      'encrypted sync page budget exhausted before completion',
-    );
   }
 }
 

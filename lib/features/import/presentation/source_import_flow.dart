@@ -470,6 +470,16 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
           onPressed: _working ? null : _save,
         ),
       const SizedBox(height: LifeTokens.space2),
+      // The movements show whether the answers fit: a wrong one is put right
+      // here, before anything is saved.
+      if (!_questions.statement.isEmpty)
+        LifeButton.ghost(
+          key: const ValueKey('src-back-to-questions'),
+          label: l10n.backFabLabel,
+          onPressed: _working
+              ? null
+              : () => setState(() => _stage = _Stage.questions),
+        ),
       LifeButton.ghost(
         key: const ValueKey('src-cancel'),
         label: l10n.cancel,

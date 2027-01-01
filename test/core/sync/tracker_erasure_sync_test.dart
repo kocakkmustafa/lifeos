@@ -280,7 +280,7 @@ void main() {
           }
           return response(r, matched);
         }
-        if (r.method != 'GET') return response(r, []);
+        if (r.method != 'GET') return response(r, newRowsOf(r) ?? []);
         var rows = [...tables[table] ?? <Map<String, dynamic>>[]];
         if (table == kEncryptedSyncTable) {
           rows = afterChange(numbered(rows), r.url.queryParameters);
@@ -576,6 +576,115 @@ void main() {
     },
   );
 
+  // Kinds of a later app: `record`, and one no app of today has a name for.
+  for (final kind in ['record', 'later_kind']) {
+    test('a marker of the kind $kind stops nothing, and its id stays '
+        'erased', () async {
+      marker(other, kind);
+      await HiveService.writeTracker(retained, localTracker(retained));
+      for (var run = 0; run < 2; run++) {
+        await SyncService.syncNow();
+        expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      }
+      expect(TrackerErasureService.isPending, isFalse);
+      expect(HiveService.readTombstone(other)?['permanent'], isTrue);
+      expect(HiveService.readTombstone(other)?['entityType'], kind);
+      expect(HiveService.isPermanentlyErased(other), isTrue);
+      expect(HiveService.readTracker(retained), isNotNull);
+      // Only its own kinds are erased by this service.
+      expect(
+        requests.where(
+          (r) => r.url.pathSegments.last == 'erase_tracker_records',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a marker of the kind $kind beside an erased tracker is not sent '
+        'and not waited for', () async {
+      await localContent();
+      marker(other, kind);
+      final result = await TrackerErasureService.deleteArchived([root]);
+      expect(result.remotePending, isFalse);
+      // The server lost it, as after a restored copy.
+      tables['tracker_erasure_markers']!.removeWhere((m) => m['id'] == other);
+      expect(await TrackerErasureService.synchronize(), isTrue);
+      final sent = requests.where(
+        (r) => r.url.pathSegments.last == 'erase_tracker_records',
+      );
+      expect(sent, isNotEmpty);
+      for (final request in sent) {
+        expect(request.body, isNot(contains(other)));
+      }
+    });
+  }
+
+  test('a row of the kind record beside an erased tracker stops nothing, and '
+      'an entry of the tracker is still found', () async {
+    await localContent();
+    final record = await EncryptedSyncRowCodec.toRow(
+      payload: {'id': other, 'form': 'synthetic'},
+      key: SecretKey(keyBytes),
+      deviceId: 'remote-device',
+      context: SyncRecordContext(
+        userId: owner,
+        recordType: 'record',
+        id: other,
+        schemaVersion: 2,
+        keyVersion: 1,
+        updatedAt: at,
+      ),
+    );
+    tables[kEncryptedSyncTable]!.add(record);
+    await encryptedChild(encryptedEntry, root);
+    marker(root, 'tracker');
+
+    await SyncService.syncNow();
+
+    expect(TrackerErasureService.isPending, isFalse);
+    expect(
+      HiveService.readScopedMeta()['syncStatus'],
+      kSyncStatusUpdateApp,
+      reason: 'the record waits for a later app, nothing failed',
+    );
+    expect(HiveService.isPermanentlyErased(encryptedEntry), isTrue);
+    final left = tables[kEncryptedSyncTable]!.map((r) => r['id']);
+    expect(left, contains(other));
+    expect(left, isNot(contains(encryptedEntry)));
+  });
+
+  test('a row of a kind without a name here leaves the check open', () async {
+    await localContent();
+    tables[kEncryptedSyncTable]!.add({
+      'user_id': owner,
+      'id': other,
+      'record_type': 'later_kind',
+    });
+    final result = await TrackerErasureService.deleteArchived([root]);
+    expect(result.remotePending, isTrue);
+  });
+
+  test('more than 1,000 pages are read to the end after an erase', () async {
+    await localContent();
+    tables[kEncryptedSyncTable] = [
+      for (var n = 1; n <= 1001; n++)
+        {
+          'user_id': owner,
+          'id': '10000000-0000-0000-0001-${'$n'.padLeft(12, '0')}',
+          'record_type': 'tracker',
+        },
+    ];
+    // Behind all of them.
+    await encryptedChild('f1000000-0000-0000-0000-000000000001', root);
+    final result = await TrackerErasureService.deleteArchived([root]);
+    expect(result.remotePending, isFalse);
+    expect(tables[kEncryptedSyncTable], hasLength(1001));
+    expect(
+      collectionPages.where((p) => p.table == kEncryptedSyncTable).length,
+      greaterThan(2000),
+    );
+  }, timeout: const Timeout(Duration(minutes: 2)));
+
   for (final problem in [
     'missing-migration',
     'missing-key',
@@ -785,7 +894,7 @@ void main() {
       };
       if (malformed == 'owner') row['user_id'] = other;
       if (malformed == 'id') row['id'] = 'invalid';
-      if (malformed == 'type') row['entity_type'] = 'unsupported';
+      if (malformed == 'type') row['entity_type'] = 'Not a name';
       intercept = (r) async =>
           r.url.pathSegments.last == 'tracker_erasure_markers'
           ? response(r, [row])

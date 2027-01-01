@@ -24,6 +24,8 @@ import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/encrypted_sync_server.dart';
+
 const _user = 'user-161';
 const _localTitle = 'kept-on-the-phone-by-1-6-1';
 const _plainTitle = 'written-open-by-1-6-1';
@@ -224,7 +226,8 @@ void main() {
     final ids = {
       for (final r in sent)
         if (r.method == 'POST')
-          (jsonDecode(r.body) as Map<String, dynamic>)['id'],
+          for (final row in newRowsOf(r) ?? [jsonDecode(r.body) as Map])
+            row['id'],
     };
     expect(ids, containsAll(['tracker-of-1-6-1', 'plain-tracker-of-1-6-1']));
   });

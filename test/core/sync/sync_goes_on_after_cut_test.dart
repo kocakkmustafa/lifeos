@@ -21,6 +21,7 @@ enum _Form {
   newer, // of a newer app version
   damaged,
   foreign, // a deletion of a type this app does not know
+  laterKind, // of the kind `record`; deleted: erased for good as one
 }
 
 enum _GoesOn {
@@ -91,7 +92,19 @@ void main() {
     };
   }
 
-  Future<Json> theirs(String kind, _Form form, _Case c) async {
+  /// null: the server has only the marker that the record was erased for good.
+  Future<Json?> theirs(String kind, _Form form, _Case c) async {
+    if (form == _Form.laterKind) {
+      if (c.deleted) return null;
+      return {
+        ...await SyncDevicesFixture.seal(
+          'record',
+          row(kind, c.id, newAt, 'New'),
+          author: 'phone-b',
+          format: 2,
+        ),
+      };
+    }
     final format = form == _Form.newer ? 99 : 1;
     final sealed = c.deleted
         ? await SyncDevicesFixture.seal(
@@ -147,7 +160,17 @@ void main() {
         await put('tracker', row('tracker', parent, knownAt, 'Parent'));
       }
       for (final c in cases) {
-        f.server.put(await theirs(kind, form, c));
+        if (await theirs(kind, form, c) case final next?) {
+          f.server.put(next);
+        } else {
+          f.server.rows.remove(c.id);
+          f.server.put({
+            'user_id': SyncDevicesFixture.account,
+            'id': c.id,
+            'entity_type': 'record',
+            'deleted_at': DateTime.now().toUtc().toIso8601String(),
+          }, table: 'tracker_erasure_markers');
+        }
         f.server.put(
           plain(kind, c.id),
           table: kind == 'tracker' ? 'trackers' : 'tracker_entries',
@@ -197,7 +220,9 @@ void main() {
         for (final c in cases) {
           final wanted = form == _Form.readable
               ? (c.deleted ? null : 'New')
-              : (c.known ? 'Known' : null);
+              : (c.known && !(form == _Form.laterKind && c.deleted)
+                    ? 'Known'
+                    : null);
           expect(here(c.id), wanted, reason: '$where: $c');
           expect(
             f.server.rows[c.id],

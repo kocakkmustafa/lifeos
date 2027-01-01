@@ -7659,6 +7659,7 @@
   "srcStatementAccountHint": "Usa siempre el mismo nombre para esta cuenta, así sus movimientos se reconocen en todos los archivos.",
   "srcStatementSignMinus": "El dinero que sale lleva un menos",
   "srcStatementSignPlus": "El dinero que sale lleva un más o ningún signo",
+  "srcStatementSignAllIn": "No sale dinero, todo es dinero que entra",
   "srcStatementDayFirst": "Primero el día",
   "srcStatementMonthFirst": "Primero el mes",
   "srcStatementDecimal": "¿Cómo escribe este archivo los decimales?",

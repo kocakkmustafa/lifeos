@@ -24,6 +24,11 @@ enum BankSignRule {
 
   /// Card statement: plus is a charge (out), minus a refund or a payment (in).
   positiveIsOut,
+
+  /// The person says that no money went out in this file: every amount is
+  /// money in. An amount with a minus contradicts it, and the read asks
+  /// again ([BankReadError.directionUnknown]).
+  allIn,
 }
 
 /// The person's choices for one file; null = not chosen.
@@ -165,6 +170,7 @@ BankStatementParse parseBankStatement(
   final rejects = <BankRowRejected>[];
   var needsCurrency = false;
   var anyNegative = false;
+  var negativeAmount = false;
   for (final r in lines.skip(1)) {
     var c = r.cells;
     if (c.every((x) => x.trim().isEmpty)) continue;
@@ -257,9 +263,11 @@ BankStatementParse parseBankStatement(
       } else {
         final negative = amount.negative;
         if (negative) anyNegative = true;
+        if (negative && !amount.zero) negativeAmount = true;
         income = switch (options.sign!) {
           BankSignRule.negativeIsOut => !negative,
           BankSignRule.positiveIsOut => negative,
+          BankSignRule.allIn => true,
         };
         refund = options.sign == BankSignRule.positiveIsOut && negative;
       }
@@ -330,6 +338,11 @@ BankStatementParse parseBankStatement(
       options.sign == BankSignRule.negativeIsOut &&
       rows.isNotEmpty &&
       !anyNegative) {
+    return const BankStatementParse(error: BankReadError.directionUnknown);
+  }
+  // "All of it came in" over an amount with a minus: the answer does not fit
+  // the file, so no row is taken with it.
+  if (signed && options.sign == BankSignRule.allIn && negativeAmount) {
     return const BankStatementParse(error: BankReadError.directionUnknown);
   }
   return BankStatementParse(rows: rows, rejects: rejects);

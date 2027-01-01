@@ -7659,6 +7659,7 @@
   "srcStatementAccountHint": "استخدم الاسم نفسه لهذا الحساب في كل مرة، كي يتم التعرّف على حركاته في كل ملف.",
   "srcStatementSignMinus": "المال الخارج بعلامة ناقص",
   "srcStatementSignPlus": "المال الخارج بعلامة زائد أو بلا علامة",
+  "srcStatementSignAllIn": "لا يوجد مال خارج، كله مال داخل",
   "srcStatementDayFirst": "اليوم أولًا",
   "srcStatementMonthFirst": "الشهر أولًا",
   "srcStatementDecimal": "كيف يكتب هذا الملف الكسور العشرية؟",
