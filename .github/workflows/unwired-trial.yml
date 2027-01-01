@@ -207,7 +207,7 @@ jobs:
           failed=0
           for file in app_test cross_domain_test ai_gateway_native_test \
               manual_records_native_test manual_restore_native_test insight_scan_bench_test; do
-            if timeout 1200 flutter test --no-pub "integration_test/$file.dart" -d "$DEVICE" > "$RUNNER_TEMP/$file.log" 2>&1; then
+            if perl -e 'alarm 1200; exec @ARGV' flutter test --no-pub "integration_test/$file.dart" -d "$DEVICE" > "$RUNNER_TEMP/$file.log" 2>&1; then
               echo "ok   $file: $(grep -aoE '\+[0-9]+( ~[0-9]+)?: All tests passed!' "$RUNNER_TEMP/$file.log" | tail -1)"
             else
               failed=1
