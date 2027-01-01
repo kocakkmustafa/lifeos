@@ -165,11 +165,12 @@ class ChatRawDraftStore {
     Object? Function(String key)? read,
     Future<void> Function(String key, Object? value)? write,
     String Function()? scope,
-  }) : _read = read ?? HiveService.readSecureSetting,
-       _write = write ?? HiveService.writeSecureSetting,
+  }) : _read = read ?? ((key) => _memory[key]),
+       _write = write ?? ((key, value) async => _memory[key] = value),
        _scope = scope ?? ScopeService.currentScope;
 
   static const maxDrafts = 50;
+  static final Map<String, Object?> _memory = {};
 
   final Object? Function(String key) _read;
   final Future<void> Function(String key, Object? value) _write;
