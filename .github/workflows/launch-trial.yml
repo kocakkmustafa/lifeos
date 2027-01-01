@@ -132,8 +132,15 @@ jobs:
           sleep 30
           "$adb" install -t "$APK"
           "$adb" logcat -c || true
+          # A watch dims in seconds; keep it awake or the picture is the watch face.
+          "$adb" shell svc power stayon true
+          "$adb" shell input keyevent KEYCODE_WAKEUP
           "$adb" shell monkey -p com.mustafakaankocak.lifeos -c android.intent.category.LAUNCHER 1
-          sleep 90
+          sleep 20
+          "$adb" exec-out screencap -p > build/trial/early.png
+          sleep 60
+          "$adb" shell input keyevent KEYCODE_WAKEUP
+          "$adb" shell dumpsys activity activities | grep -a -m3 -E "ResumedActivity|topResumedActivity" || true
           "$adb" exec-out screencap -p > build/trial/opened.png
           "$adb" logcat -d > build/trial/logcat.txt
           grep -aE 'FATAL EXCEPTION|Fatal signal|E/flutter|Unhandled Exception' build/trial/logcat.txt | head -20 || true
