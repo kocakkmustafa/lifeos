@@ -120,6 +120,10 @@ void main() {
     },
     'meaning_consent': {'v': 'meaning-v1', 'granted': true, 'at': id},
     'own_marks': {'gratitude_2026-12-24_l1': 'digest-$id'},
+    'nutrition_targets': {'kcal': 2000 + id.length},
+    'sick_day_answer': {
+      '2026-12-24': {'answer': 'keep', 'done': <String>[id]},
+    },
     'ritual_days': {
       'days': {
         '2026-12-24': {

@@ -447,6 +447,27 @@ List<LagTestResult> applyFdr(List<LagTestResult> tests) {
   return out;
 }
 
+/// The tests of one scan over [series], BH-FDR over all of them: every pair
+/// i != j (x = series i, y = series j) with every lag; at lag 0 a pair is
+/// tested once (i < j). In the order of these loops.
+typedef ConfidenceFamily =
+    List<LagTestResult> Function(List<DaySeries> series, List<int> lags);
+
+/// The [ConfidenceFamily] of this file. Rust twin: `confidence_family_days`.
+List<LagTestResult> confidenceFamilyOf(List<DaySeries> series, List<int> lags) {
+  final tests = <LagTestResult>[];
+  for (var i = 0; i < series.length; i++) {
+    for (var j = 0; j < series.length; j++) {
+      if (i == j) continue;
+      for (final lag in lags) {
+        if (lag == 0 && i > j) continue;
+        tests.add(assessLagDays(series[i], series[j], lag));
+      }
+    }
+  }
+  return applyFdr(tests);
+}
+
 /// [InsightConfidence.high] düzeyinin sayısal ağırlığı.
 const double kHighConfidenceWeight = 0.9;
 

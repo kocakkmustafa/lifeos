@@ -2445,6 +2445,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saglikStringsSleepInBed => 'A letto';
 
   @override
+  String get saglikStringsSleepScore => 'Punteggio del sonno';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Quanto hai dormito e, se è noto, per quanta parte del tempo a letto hai dormito. Ogni notte conta da sola.';
+
+  @override
   String get saglikStringsSleepAwake => 'Sveglio';
 
   @override
@@ -11565,6 +11572,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get searchNoResultsMessage => 'Prova un\'altra ricerca.';
 
   @override
+  String get searchAreasOffNote =>
+      'Le registrazioni delle categorie di memoria disattivate non vengono cercate.';
+
+  @override
+  String get searchAreasOffOpen => 'Apri le impostazioni della memoria';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Ultimi $count risultati (affina la ricerca per vederne altri)';
   }
@@ -18273,6 +18287,22 @@ class AppLocalizationsIt extends AppLocalizations {
       'Ora è connesso un altro account, quindi l’eliminazione non è proseguita.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Il tuo account è stato eliminato dal nostro server. La cancellazione dei tuoi dati su questo telefono non è terminata; uno di essi potrebbe essere illeggibile. Prima riprova. Se si ferma di nuovo, puoi cancellare tutto ciò che l\'app ha su questo telefono.';
+
+  @override
+  String get settingsEraseEverythingButton =>
+      'Cancella tutto su questo telefono';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tutto ciò che l\'app conserva su questo telefono viene cancellato e l\'app riparte dalla configurazione. Nient\'altro sul telefono viene toccato.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Sono compresi l\'area ospite e i dati di altri account usati su questo telefono, se ce ne sono. I dati che si trovano solo su questo telefono non si possono recuperare.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Abbonamento: $name · $amount / $period';
   }
@@ -18589,6 +18619,38 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'È salvato un altro dettaglio';
+
+  @override
+  String get sickDayMark => 'Oggi sto male';
+
+  @override
+  String get sickDayMarked => 'Hai segnato oggi come giorno di malattia.';
+
+  @override
+  String get sickDayUnmark => 'Togli il segno';
+
+  @override
+  String get sickDayAsk =>
+      'Vuoi rimandare qualcosa? Senza la tua risposta non si sposta nulla.';
+
+  @override
+  String get sickDayHow =>
+      'Le attività e i programmi passano a domani. Le routine si saltano solo oggi.';
+
+  @override
+  String get sickDayPutOff => 'Rimanda gli elementi scelti';
+
+  @override
+  String get sickDayKeep => 'Lascia tutto così';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Rimandati oggi: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Non è stato possibile rimandare tutto. Il resto è ancora qui.';
 
   @override
   String get storyTasksOpen => 'Da fare';
