@@ -228,51 +228,93 @@ check "Anthropic key inside deflated zip flagged" 1 "$(scan "$WORK/bundle.zip")"
 
 # --- 3. local stack scripts (L2-106): guards, migration proof, function probe -
 ROOT="$HERE"
-python3 -I "$ROOT/tool/tests/test_lifeos_local_stack.py" || fail=$((fail + 1))
-# L2-107: the rights contract notices each kind of new or widened object.
-python3 -I "$ROOT/tool/tests/test_final_rights.py" || fail=$((fail + 1))
-# L2-128: the key of the encrypted records with rows in place, and its way back.
-python3 -I "$ROOT/tool/tests/test_encrypted_sync_owner_key.py" || fail=$((fail + 1))
-# L2-148: each alarm with its fault made to happen, once, and over.
-python3 -I "$ROOT/tool/tests/test_ops_alarms.py" || fail=$((fail + 1))
-# L2-129: one write per version and the order of the server, side by side.
-python3 -I "$ROOT/tool/tests/test_encrypted_sync_order.py" || fail=$((fail + 1))
-# L2-123: one root key per account and a pairing that is good once, side by side.
-python3 -I "$ROOT/tool/tests/test_sync_root_and_pairing.py" || fail=$((fail + 1))
-# L2-124: pairing version 2, commitment before the key, side by side.
-python3 -I "$ROOT/tool/tests/test_sync_pairing_v2.py" || fail=$((fail + 1))
-# L2-124: an ended sign-in and a record under an earlier root key, refused by the server.
-python3 -I "$ROOT/tool/tests/test_sync_sign_in.py" || fail=$((fail + 1))
-# L2-124: a new root key in one step only one device wins, proven by the root before it.
-python3 -I "$ROOT/tool/tests/test_sync_root_next.py" || fail=$((fail + 1))
-# L2-124: each new root carries the root before it, closed under the new one.
-python3 -I "$ROOT/tool/tests/test_sync_root_chain.py" || fail=$((fail + 1))
-# L2-124: a start over by a fresh sign-in, and the way back of a device that holds the root before it.
-python3 -I "$ROOT/tool/tests/test_sync_root_restart.py" || fail=$((fail + 1))
-# L2-124: a root claim sent by a signed-in person names that person's account.
-python3 -I "$ROOT/tool/tests/test_sync_root_claim_owner.py" || fail=$((fail + 1))
-# L2-131: an update never lowers the format of an encrypted record; its way back.
-python3 -I "$ROOT/tool/tests/test_encrypted_sync_keep_format.py" || fail=$((fail + 1))
-# L2-230: the record type `record`, its erasure and the way back that refuses.
-python3 -I "$ROOT/tool/tests/test_encrypted_sync_record_type.py" || fail=$((fail + 1))
-# L2-130: the stored amount of an account and the limit on it, side by side.
-python3 -I "$ROOT/tool/tests/test_encrypted_sync_usage_quota.py" || fail=$((fail + 1))
-# L2-133: how much plain sync data is stored encrypted, and a removal that only rehearses.
-python3 -I "$ROOT/tool/tests/test_plain_sync_data_state.py" || fail=$((fail + 1))
+# The files below run through run_files: each file's output is printed in one piece when it ends,
+# and every file that ends red counts. The list lines are read by tool/tests/test_ci_parity.py:
+# one file per line, starting with `python3 -I "$ROOT/tool/tests/`.
+run_one() { # command line
+  local line="$1" name rc=0 from=$SECONDS
+  name="${line##*/}"
+  name="${name%%.py*}"
+  eval "$line" </dev/null >"$WORK/$name.log" 2>&1 || rc=$?
+  until mkdir "$WORK/printing" 2>/dev/null; do sleep 0.1; done
+  echo "── $name: exit $rc, $((SECONDS - from)) s"
+  cat "$WORK/$name.log"
+  echo "$rc" > "$WORK/$name.rc"
+  rmdir "$WORK/printing"
+}
+run_files() { # how many at a time; list on stdin
+  local at_a_time="$1" line name names=""
+  while IFS= read -r line; do
+    case "$line" in '' | '#'*) continue ;; esac
+    name="${line##*/}"
+    names="$names ${name%%.py*}"
+    while [ "$(jobs -rp | wc -l)" -ge "$at_a_time" ]; do sleep 0.2; done
+    run_one "$line" &
+  done
+  wait
+  # No result is a red result: a worker that was killed counts too.
+  for name in $names; do
+    if [ "$(cat "$WORK/$name.rc" 2>/dev/null)" != 0 ]; then
+      fail=$((fail + 1))
+      echo "FAIL: tool/tests/$name.py" >&2
+    fi
+  done
+}
+
+# Alone, one after the other: a fixed local port and a process that must be gone after SIGTERM
+# (local stack), a job that must end within a time limit (retention locks), and a write that holds
+# its row for a few seconds while the removal has to meet it (plain sync).
+run_files 1 <<'ALONE'
+python3 -I "$ROOT/tool/tests/test_lifeos_local_stack.py"
 # L2-140: the retention job passes over rows a second session holds and takes them next time.
-python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
+python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py"
+# L2-133: how much plain sync data is stored encrypted, and a removal that only rehearses.
+python3 -I "$ROOT/tool/tests/test_plain_sync_data_state.py"
+ALONE
+
+# Each of these starts its own database in its own temporary folder (UNIX socket, no port).
+run_files 4 <<'SIDE_BY_SIDE'
+# L2-124: an ended sign-in and a record under an earlier root key, refused by the server.
+python3 -I "$ROOT/tool/tests/test_sync_sign_in.py"
+# L2-123: one root key per account and a pairing that is good once, side by side.
+python3 -I "$ROOT/tool/tests/test_sync_root_and_pairing.py"
+# L2-124: a start over by a fresh sign-in, and the way back of a device that holds the root before it.
+python3 -I "$ROOT/tool/tests/test_sync_root_restart.py"
+# L2-107: the rights contract notices each kind of new or widened object.
+python3 -I "$ROOT/tool/tests/test_final_rights.py"
+# L2-128: the key of the encrypted records with rows in place, and its way back.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_owner_key.py"
+# L2-148: each alarm with its fault made to happen, once, and over.
+python3 -I "$ROOT/tool/tests/test_ops_alarms.py"
+# L2-129: one write per version and the order of the server, side by side.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_order.py"
+# L2-124: pairing version 2, commitment before the key, side by side.
+python3 -I "$ROOT/tool/tests/test_sync_pairing_v2.py"
+# L2-124: a new root key in one step only one device wins, proven by the root before it.
+python3 -I "$ROOT/tool/tests/test_sync_root_next.py"
+# L2-124: each new root carries the root before it, closed under the new one.
+python3 -I "$ROOT/tool/tests/test_sync_root_chain.py"
+# L2-124: a root claim sent by a signed-in person names that person's account.
+python3 -I "$ROOT/tool/tests/test_sync_root_claim_owner.py"
+# L2-131: an update never lowers the format of an encrypted record; its way back.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_keep_format.py"
+# L2-230: the record type `record`, its erasure and the way back that refuses.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_record_type.py"
+# L2-130: the stored amount of an account and the limit on it, side by side.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_usage_quota.py"
 # L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.
-python3 -I "$ROOT/tool/tests/test_server_record_retention_alarm.py" || fail=$((fail + 1))
+python3 -I "$ROOT/tool/tests/test_server_record_retention_alarm.py"
 # L2-006: an older form of the tracker tables and a fresh build end alike, no row lost.
-python3 -I "$ROOT/tool/tests/test_tracker_forms.py" || fail=$((fail + 1))
+python3 -I "$ROOT/tool/tests/test_tracker_forms.py"
 # L2-220a: marks of the first month only with consent, gone with it; the way back; each protection counts.
-python3 -I "$ROOT/tool/tests/test_usage_counts.py" || fail=$((fail + 1))
+python3 -I "$ROOT/tool/tests/test_usage_counts.py"
 # L2-223: the stop switch in separate sessions, after a restart, and its way back.
-python3 -I "$ROOT/tool/tests/test_service_stop.py" || fail=$((fail + 1))
+python3 -I "$ROOT/tool/tests/test_service_stop.py"
 # L2-211: one letter to many people: one mail each, nobody twice, no address in the log.
-python3 -I "$ROOT/tool/tests/test_write_to_many.py" || fail=$((fail + 1))
+python3 -I "$ROOT/tool/tests/test_write_to_many.py"
 # L2-223: the table of rights per function is what the code gives (docs/SERVER_RIGHTS.md).
-python3 -I "$ROOT/tool/tests/test_server_rights.py" || fail=$((fail + 1))
+python3 -I "$ROOT/tool/tests/test_server_rights.py"
+SIDE_BY_SIDE
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

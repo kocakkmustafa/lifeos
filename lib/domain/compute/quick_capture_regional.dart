@@ -201,7 +201,7 @@ Set<String> _explicitCurrencyCodes(String raw) => {
           'jpy' => 'JPY',
           'krw' || '₩' => 'KRW',
           'inr' || '₹' => 'INR',
-          'brl' || r'r$' => 'BRL',
+          'brl' || r'r$' || 'reais' || 'real' => 'BRL',
           'idr' => 'IDR',
           'pln' || 'zł' => 'PLN',
           'cny' || '元' => 'CNY',
@@ -286,3 +286,92 @@ const _localCodes = {
   'SEK|NOK|DKK|ISK', 'NOK|DKK', 'ISK', 'RON|MDL', //
   'AED|MAD', 'SAR|QAR|OMR|YER', 'CHF|XOF|XAF', 'MXN|ARS|CLP|COP|PHP|UYU|DOP',
 };
+
+// Brazilian sums as people write them: "25 reais", "R$ 1.250,75". The closed
+// shapes below are sure; any other sentence of the writer's own spending is
+// asked, and where the words name no spending of the writer nothing is offered.
+final _brazilWritten = RegExp(
+  r'(?<=\d\s?)reais(?!\p{L})|(?<=\s1\s?)real(?!\p{L})|\d\.\d{3}(?!\d)|\d,\d{3}(?!\d)',
+  unicode: true,
+  caseSensitive: false,
+);
+const _brazilSum =
+    r'(?:r\$\s?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?|'
+    r'(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?\s?(?:r\$|brl|reais)|1\s?real)';
+// What changes the sum or the payer behind a preposition.
+const _brazilOpen =
+    r'(?:dias?|m[eê]s|meses|semanas?|anos?|horas?|pessoas?|cada|vez(?:es)?|'
+    r'parcelas?|volta|troco|desconto|reembolso|estorno|menos|mais|sal[aá]rio|'
+    r'renda|ele|ela|eles|elas|que|se|n[aã]o)';
+const _brazilWhere =
+    r'(?:\s+(?:n[oa]s?|num|numa|em|de|d[oa]s?|com|por|pel[oa]s?|para|pr[ao]s?|ao?s?|[àa]s?)'
+    r'(?:\s+(?:o|a|os|as|um|uma|meu|minha))?\s+(?!'
+    '$_brazilOpen'
+    r'(?!\p{L}))\p{L}{2,}){0,3}';
+// Everyday things that are only ever bought.
+const _brazilThing =
+    r'(?:mercado|supermercado|padaria|farm[aá]cia|restaurante|lanchonete|'
+    r'almo[cç]o|jantar|lanche|caf[eé]|pizza|gasolina|[oô]nibus|metr[oô]|t[aá]xi|'
+    r'estacionamento)';
+final _brazilClear = RegExp(
+  r'^(?:(?:hoje|ontem|[àa] (?:noite|tarde)|de manh[aã]|eu|e|depois)\s+)*'
+  '(?:gastei|paguei)\\s+$_brazilSum$_brazilWhere(?:\\s+hoje)?[\\s.!]*\$|'
+  '^$_brazilThing[,:]?\\s+$_brazilSum[\\s.!]*\$|'
+  '^$_brazilSum\\s+(?:(?:n[oa]|em|de|d[oa])\\s+)?$_brazilThing[\\s.!]*\$',
+  unicode: true,
+  caseSensitive: false,
+);
+final _brazilBare = RegExp(
+  '^$_brazilSum[\\s.!]*\$',
+  unicode: true,
+  caseSensitive: false,
+);
+final _brazilOwn = RegExp(
+  r'(?<!\p{L})(?:gastei|paguei|comprei)(?!\p{L})',
+  unicode: true,
+  caseSensitive: false,
+);
+final _brazilDenied = RegExp(
+  r'(?<!\p{L})(?:n[aã]o|nunca|nem|jamais)(?!\p{L})',
+  unicode: true,
+  caseSensitive: false,
+);
+final _brazilSize = RegExp(
+  r'(?<!\p{L})(?:mil|milh|bilh)|\d[\d.,]*[^\d.,]+\d',
+  unicode: true,
+  caseSensitive: false,
+);
+
+// "R$ 25 reais": said twice, the sign is enough.
+final _brazilTwice = RegExp(
+  r'(r\$\s?\d[\d.,]*)\s?reais(?!\p{L})',
+  unicode: true,
+  caseSensitive: false,
+);
+
+/// [e] as read from [text] (its day words taken out), kept only as far as the
+/// words carry a Brazilian sum that [_brazilWritten] finds.
+CapturedEntry _brazilJudged(CapturedEntry e, String text) {
+  final words = text
+      .trim()
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAllMapped(_brazilTwice, (m) => m[1]!);
+  if (e.type != CaptureType.expense && e.type != CaptureType.income ||
+      !_brazilWritten.hasMatch(words) ||
+      !_explicitCurrencyCodes(text).contains('BRL')) {
+    return e;
+  }
+  if (e.type == CaptureType.expense && _brazilClear.hasMatch(words)) return e;
+  // "25 reais" alone is asked, as "25 euros" is.
+  final own =
+      _brazilBare.hasMatch(words) ||
+      _brazilOwn.hasMatch(words) && !_brazilDenied.hasMatch(words);
+  if (!own) return CapturedEntry(type: CaptureType.unknown, raw: e.raw);
+  return CapturedEntry(
+    type: CaptureType.expense,
+    raw: e.raw,
+    amount: _brazilSize.hasMatch(words) ? null : e.amount,
+    unit: e.unit,
+    confident: false,
+  );
+}

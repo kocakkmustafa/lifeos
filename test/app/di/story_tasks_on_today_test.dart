@@ -121,6 +121,15 @@ void main() {
       expect(rows(t, Icons.check_circle), done);
       expect(find.text('To do'), findsOneWidget);
       expect(find.text('Done today'), done.isEmpty ? findsNothing : findsOne);
+      // L2-237: told for the next day, it stands in the later part until then.
+      final later = find.byKey(const Key('story_tasks_later'));
+      expect(later, open.length == 1 ? findsOneWidget : findsNothing);
+      for (final text in ['odayı temizle', 'Fri, Dec 25']) {
+        expect(
+          find.descendant(of: later, matching: find.text(text)),
+          open.length == 1 ? findsOneWidget : findsNothing,
+        );
+      }
       expect(await total(t, TaskOpenTotal(), name), open.length);
       expect(await total(t, TaskDoneTotal(), name), done.length);
     });

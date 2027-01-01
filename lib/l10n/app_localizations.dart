@@ -25936,6 +25936,24 @@ abstract class AppLocalizations {
   /// **'What should Today put first? (optional)'**
   String get todayFocusOnbTitle;
 
+  /// No description provided for @nehirSensitiveShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sensitive records'**
+  String get nehirSensitiveShow;
+
+  /// No description provided for @nehirSensitiveShowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, money and personal records in this day flow. Off unless you turn it on.'**
+  String get nehirSensitiveShowSub;
+
+  /// No description provided for @nehirSensitiveJournalHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Past journal entries stay hidden while sensitive records are off.'**
+  String get nehirSensitiveJournalHidden;
+
   /// No description provided for @nehirAxisPast.
   ///
   /// In en, this message translates to:
@@ -30925,6 +30943,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done today'**
   String get storyTasksDone;
+
+  /// Today screen: small heading of tasks told in the chat that are due on a later day; each one stands below it with its day.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get storyTasksLater;
 
   /// Settings, privacy: switch title, whether Siri may hand over words to save.
   ///

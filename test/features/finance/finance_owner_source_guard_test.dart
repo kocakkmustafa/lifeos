@@ -39,6 +39,10 @@ const _ownerAware = {
   // L2-037: pure inventory, opens no store; names the finance boxes only to
   // hold their values with the owner read from the key and stamp.
   'lib/domain/migration/legacy_kind_map.dart': 'readQualifiedKeyOwner(',
+  // L2-045: opens no store; takes one erased record out of the protected copy,
+  // only from the rows of its owner and those that name nobody.
+  'lib/data/repositories/legacy_hold_erasure.dart':
+      "WHERE owner_ref IN (?, '') AND ",
   // L2-043: the finance families of the write gate read and restore one
   // record; each read names the owner, so the gate refuses another's.
   'lib/data/write_families/families_043.dart': 'kTxOwnerField',
@@ -95,6 +99,10 @@ const _ownerAware = {
   // which reads the full export (one owner's rows, see above).
   'lib/core/export/records_pdf_kinds.dart':
       'Every table and box that [FullExportService] writes',
+  // L2-230: opens no store; names the key of two settings to say that their
+  // values are asked about when two phones differ.
+  'lib/domain/write_gate/record_rules.dart':
+      'Choices that hold amounts; every other choice follows',
 };
 
 void main() {

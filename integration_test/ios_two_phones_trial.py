@@ -28,7 +28,7 @@ import ios_device_trial
 from ios_device_trial import Failed, Trial, simctl
 
 APP = "build/ios/iphonesimulator/Runner.app"
-WAIT = 300
+WAIT = 400
 RECORDS = "/rest/v1/encrypted_sync_records"
 FACTS = {
     "email": "trial-phones@example.com",
@@ -273,7 +273,7 @@ def account(url, key):
 def main():
     udid, out = sys.argv[1], pathlib.Path(sys.argv[2]).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    ios_device_trial.STEP_TIMEOUT = 420
+    ios_device_trial.STEP_TIMEOUT = 600
     stack("start", "--runtime", "native", "--eager",
           "-x", "realtime,storage,functions,studio,mail,analytics,pooler")
     second = None

@@ -4,6 +4,7 @@ library;
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart'
     show captureCupsApart;
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show
         captureOnlyTakenBack,
@@ -18,6 +19,7 @@ import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
@@ -219,6 +221,16 @@ List<StripItem> proposeStory(
   List<StoryKind> kinds, {
   required DateTime now,
   List<Map<String, Object?>>? modelRows,
+}) => captureReadWhole(
+  input.text,
+  () => _proposeStory(input, kinds, now: now, modelRows: modelRows),
+);
+
+List<StripItem> _proposeStory(
+  StoryInput input,
+  List<StoryKind> kinds, {
+  required DateTime now,
+  List<Map<String, Object?>>? modelRows,
 }) {
   final ctx = storyContextOf(input, now);
   final found = <_Found>[];
@@ -292,12 +304,6 @@ List<StripItem> proposeStory(
   return items;
 }
 
-double _major(Money m) => switch (m.currency) {
-  'JPY' || 'KRW' || 'IDR' => m.minor.toDouble(),
-  'BHD' || 'IQD' || 'JOD' || 'KWD' || 'LYD' || 'OMR' || 'TND' => m.minor / 1000,
-  _ => m.minor / 100,
-};
-
 // To the next sign that ends a clause; not at one inside or before a number.
 final _clauseRest = RegExp(r'^(?:[^.,;!?\n]|[.,](?=\d)|,(?=\s*\d))*');
 final _sameClause = RegExp(r'^(?:[^.,;!?\n]|[.,](?=\d))*');
@@ -361,7 +367,7 @@ Proposal _onlyWhole(Proposal p, StoryPart part, StoryContext ctx) {
   var out = p;
   for (final f in p.fields) {
     final (double value, bool money)? said = switch (f.value) {
-      final Money m => (_major(m), true),
+      final Money m => (fromMinor(m.minor, m.currency), true),
       final Quantity q => (q.value, false),
       _ => null,
     };

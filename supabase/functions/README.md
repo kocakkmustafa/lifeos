@@ -40,6 +40,26 @@ is, the exact versions in the imports are the reproducibility guarantee and the
 lock is the extra check. `supabase/config.toml` (tracked) holds each function's
 `verify_jwt` (see Deploy).
 
+### Package updates
+
+The update watcher (`.github/dependabot.yml`) has no entry for these packages.
+It has a `deno` ecosystem, but that reads the dependencies from the `imports`
+of `deno.json`; here each version is written in the import lines of the `.ts`
+files, so it would find nothing to update
+([documented scope](https://docs.github.com/en/code-security/dependabot/ecosystems-supported-by-dependabot/supported-ecosystems-and-repositories#deno),
+[parser](https://github.com/dependabot/dependabot-core/blob/main/deno/lib/dependabot/deno/file_parser.rb),
+read 2026-12-31). Look again if the versions move into `deno.json`.
+
+They are looked at by hand, before the functions are deployed:
+
+- in each function directory, `deno audit` checks the packages in `deno.lock`
+  against published advisories;
+- `npm view <package> version` names the newest version of each package
+  imported.
+
+An update changes the import lines and `deno.lock` together, in a change of its
+own.
+
 ## Subscription catalogue
 
 **Premium** has two product IDs in the server's catalogue. Both map to the
@@ -221,10 +241,11 @@ shape (`_shared/service_headers.ts`): a `sb_secret_…` key goes in `apikey`
 only; a legacy JWT key keeps both headers as before, so the same code runs
 before and after the key swap.
 
-Checked against the LOCAL stack only (Supabase CLI 2.117.0, real calls with the
-keys `supabase status` issues; see "Local stack probe" below). The hosted
+Checked against the LOCAL stack only (supabase-js with Supabase CLI 3.6.0 on
+2026-12-31, `ai-gateway` with 2.117.0; real calls with the keys
+`supabase status` issues; see "Local stack probe" below). The hosted
 platform was never connected to, so none of this is evidence about it:
-- supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) works
+- supabase-js 2.57.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) works
   with a `sb_secret_…` key: a REST read of a service-only table and the auth
   admin `deleteUser` both succeed. Controls: on the same calls the publishable
   key gets `42501 permission denied for table` (REST) and a 401/403 (auth
@@ -481,7 +502,7 @@ project, and the live steps belong to the main account, SÖZ C/K23):
 | # | Step | Who | Back out |
 |---|---|---|---|
 | 1 | Code that picks headers by key shape is live while the legacy key is still the secret (done in code; deploy) | main account | previous function version |
-| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the six named entries is created (the check is made with the secret key named `default`, which no function reads). A publishable key named `default` is different: `delete-account` uses it from its next start. Named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | secret key: delete or disable the named entry, the function falls back to the legacy key. Publishable key: `delete-account` takes its own entry, then `default`, then the legacy key, so both entries have to go to get back to the legacy key |
+| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the six named entries is created (the check is made with the secret key named `default`, which no function reads). A publishable key named `default` is different: `delete-account` uses it from its next start. Named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.57.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | secret key: delete or disable the named entry, the function falls back to the legacy key. Publishable key: `delete-account` takes its own entry, then `default`, then the legacy key, so both entries have to go to get back to the legacy key |
 | 3 | Live check: a call with the new key (`apikey` only, and supabase-js's own headers) reaches REST and Auth; and whether a function can read another's secret ("Still open" above). A refusal means a supabase-js upgrade per function before step 4 | main account | none needed (read-only checks) |
 | 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets. The code already reads the injected `SUPABASE_SECRET_KEYS` dictionary by function name (`_shared/service_key.ts`; falls back to the legacy key, so deploying it changes nothing until a named `sb_secret_…` entry exists); the live work is creating those per-function keys (LIFE-192a, founder), only after step 3 has passed and in the order of step 2, and the smoke per function after each one. For `getUser`, `delete-account` already takes the publishable key from `SUPABASE_PUBLISHABLE_KEYS` (`_shared/publishable_key.ts`: own entry, then `default`, else `SUPABASE_ANON_KEY`). `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | delete or disable that function's named secret entry: it falls back to the legacy key. Publishable key of `delete-account`: as in step 2 |
 | 5 | Disable the legacy keys in the Dashboard (the docs call it reversible) | founder / main account | re-activate them |
@@ -693,7 +714,9 @@ part of any CI job; the stack comes from `supabase/local/lifeos-local-stack.sh`.
 To change a dependency: edit the exact version in the import, run
 `deno cache --config supabase/functions/<fn>/deno.json supabase/functions/<fn>/index.ts`
 (without `--frozen`, once, to update the lock), and review the `deno.lock` diff
-in the same pull request.
+in the same pull request. The command only adds: take the entries of the old
+version out of the lock first, or both stay in it. Local tests that import the
+package name the same version.
 
 Or, with the Supabase CLI installed, run the function locally:
 

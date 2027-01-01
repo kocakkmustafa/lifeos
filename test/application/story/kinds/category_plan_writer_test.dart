@@ -25,6 +25,7 @@ import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -438,6 +439,54 @@ void main() {
     expect(HiveService.readTrackerPlans().single['deviceId'], isNull);
     await commit().choose(it, ownerRefNow: a, now: now);
     expect(syncs, 1);
+  });
+
+  group('a changed plan and the writer of its row', () {
+    final readers = <String, (Future<String?> Function(), String)>{
+      'an id that cannot be read': (
+        () async => throw StateError('no id'),
+        'fixture-device',
+      ),
+      'no id': (() async => null, 'fixture-device'),
+      'a readable id': (() async => 'second-device', 'second-device'),
+    };
+    for (final entry in readers.entries) {
+      final (reader, expected) = entry.value;
+      test(entry.key, () async {
+        await reading();
+        await commit().choose(
+          item('weekly plan for reading: one book'),
+          ownerRefNow: a,
+          now: now,
+        );
+        final before = HiveService.readTrackerPlans().single;
+        expect(before['deviceId'], 'fixture-device');
+
+        final port = GatePlanStoryPort(
+          executor: () => exec,
+          clock: () => now,
+          deviceId: reader,
+        );
+        final result = await port.amendPlan(
+          KindWriteContext(
+            ownerRef: a,
+            key: 'story:in-amend:0:0',
+            recordId: before['id'] as String,
+            source: WriteSource.ui,
+            occurredAt: now,
+            gate: DriftJournaledWriter(db, families: const {}, planned: exec),
+            op: WriteOp.update,
+          ),
+          cadence: 'daily',
+          title: 'two pages',
+        );
+
+        expect(result.status, WriteStatus.applied);
+        final after = HiveService.readTrackerPlans().single;
+        expect(after['title'], 'two pages');
+        expect(after['deviceId'], expected);
+      });
+    }
   });
 
   test('a wipe under way: nothing written, the answer is failed', () async {

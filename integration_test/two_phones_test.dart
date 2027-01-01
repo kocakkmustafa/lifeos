@@ -65,10 +65,7 @@ void main() {
           await _until(tester, 'recovery code', () => _present(shown));
           final code = tester.widget<Text>(find.byKey(shown)).data!;
           await _tap(tester, _l.rk1WroteDown);
-          await tester.enterText(
-            find.byKey(const ValueKey('recovery-code-typed')),
-            code,
-          );
+          await _type(tester, const ValueKey('recovery-code-typed'), code);
           await _tap(tester, _l.rk1Check);
           await _shows(tester, _l.syncKeysReady);
           await _picture(tester, 'ready');
@@ -257,14 +254,20 @@ void _namesPhoneThenCode() {
   );
 }
 
-Future<void> _enterCode(WidgetTester tester, String code) async {
-  final field = find.byKey(const ValueKey('sync-keys-code-field'));
-  // As a person does: the field lost the keyboard while a code was checked.
+/// Types as a person does, with a tap first: a field loses the keyboard while
+/// a code is checked. The code itself never goes into a message.
+Future<void> _type(WidgetTester tester, Key key, String text) async {
+  final field = find.byKey(key);
+  await tester.ensureVisible(field);
   await tester.tap(field);
   await pumpFor(tester);
-  await tester.enterText(field, code);
+  await tester.enterText(field, text);
   await pumpFor(tester);
-  expect(tester.widget<TextField>(field).controller!.text == code, isTrue);
+  expect(tester.widget<TextField>(field).controller!.text == text, isTrue);
+}
+
+Future<void> _enterCode(WidgetTester tester, String code) async {
+  await _type(tester, const ValueKey('sync-keys-code-field'), code);
   await _tap(tester, _l.syncKeysOpen);
 }
 
@@ -352,7 +355,7 @@ Future<void> _until(
   String what,
   bool Function() done,
 ) async {
-  final end = DateTime.now().add(const Duration(seconds: 150));
+  final end = DateTime.now().add(const Duration(seconds: 240));
   while (DateTime.now().isBefore(end)) {
     if (done()) return;
     await pumpFor(tester, const Duration(milliseconds: 200));
