@@ -10,6 +10,7 @@ import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
 import 'package:lifeos/domain/write_gate/write_types.dart'
@@ -152,6 +153,7 @@ class FinanceWriteRepositoryImpl
   /// Insert a new row for [ownerRef], or edit the row with the same ID only
   /// when that row already belongs to [ownerRef]. Any other existing row
   /// (other owner, unclaimed legacy) is denied with the same public result.
+  /// L2-229: for an owner whose rows are records the row is one of those.
   Future<void> _upsertOwned<T extends Table, D>(
     String kind,
     TableInfo<T, D> table,
@@ -163,15 +165,22 @@ class FinanceWriteRepositoryImpl
     final idColumn = table.columnsByName['id']! as GeneratedColumn<String>;
     final ownerColumn =
         table.columnsByName['owner_ref']! as GeneratedColumn<String>;
+    final records = SingleStoreRows(db, table);
     Future<String?> ownerOfRow() async {
       final existing =
           await (db.selectOnly(table)
                 ..addColumns([ownerColumn])
                 ..where(idColumn.equals(id)))
               .getSingleOrNull();
-      return existing == null
+      final inTable = existing == null
           ? null
           : (existing.read<String>(ownerColumn) ?? '');
+      if (records.family == null || (inTable ?? ownerRef) != ownerRef) {
+        return inTable;
+      }
+      if (await records.othersHold(ownerRef, id)) return '';
+      if (!await records.holds(ownerRef)) return inTable;
+      return await records.byId(ownerRef, id) == null ? null : ownerRef;
     }
 
     // The journal's operation; the decision itself is taken again inside.
@@ -190,15 +199,18 @@ class FinanceWriteRepositoryImpl
           check();
           final existing = await ownerOfRow();
           check();
-          if (existing == null) {
+          if (existing != null && existing != ownerRef) {
+            throw const FinanceOwnerMutationDenied();
+          }
+          if (await records.holds(ownerRef)) {
+            await records.replace(ownerRef, row);
+          } else if (existing == null) {
             await db.into(table).insert(row);
-          } else if (existing == ownerRef) {
+          } else {
             await (db.update(table)..where(
                   (_) => idColumn.equals(id) & ownerColumn.equals(ownerRef),
                 ))
                 .write(row);
-          } else {
-            throw const FinanceOwnerMutationDenied();
           }
           check();
         }),
