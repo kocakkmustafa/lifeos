@@ -61,9 +61,11 @@ void main() {
     // Every sure value of [texts] that [part] names: none is right.
     String wrong(List<String> texts, String lang, bool Function(double) part) {
       final out = [
-        for (final text in texts)
-          for (final r in read(text, lang))
-            if (r.$2 != null && part(r.$2!)) '$text: $r',
+        for (final (i, text) in texts.indexed)
+          // A third in each language, all of them over the languages.
+          if (_full || (i + lang.codeUnitAt(0) + lang.codeUnitAt(1)) % 3 == 0)
+            for (final r in read(text, lang))
+              if (r.$2 != null && part(r.$2!)) '$text: $r',
       ];
       return out.isEmpty ? '' : '${out.length}\n${out.take(20).join('\n')}';
     }
