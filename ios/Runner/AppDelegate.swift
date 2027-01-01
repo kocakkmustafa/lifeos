@@ -925,6 +925,7 @@ enum CrashReportFilter {
 
   /// Nil for what is no error report (a trace, a recording): none is made here.
   static func apply(_ event: Event, hint: Hint) -> Event? {
+    if event.type == nil { return event }
     hint.attachments = []
     guard event.type == nil else { return nil }
     let kept = Event(level: event.level)
