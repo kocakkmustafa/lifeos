@@ -9,11 +9,13 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/account_rows_follow.dart';
 import 'package:lifeos/application/story/kinds/asset_kind.dart';
 import 'package:lifeos/application/story/kinds/asset_story_port.dart';
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/export/records_pdf_service.dart';
 import 'package:lifeos/core/search/old_record_search.dart';
@@ -31,15 +33,18 @@ import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/asset_story_writes.dart'
     show AssetRowGone;
+import 'package:lifeos/data/repositories/write/asset_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/sources/old_tables_search_source.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/finance/data/finance_export_owner_scope.dart';
+import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
 
 const _a = 'acct:user-a', _b = 'acct:user-b', _guest = 'guest';
@@ -845,6 +850,180 @@ void main() {
     expect(await records(_a), hasLength(11));
   });
 
+  group('a service no record can hold, from a file', () {
+    late ProviderContainer app;
+    setUp(() {
+      app = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(app.dispose);
+    });
+
+    ImportRow row(int year, double amount, String note) => ImportRow(
+      kind: ImportRowKind.costRecord,
+      date: DateTime(year, 7, 8),
+      sourceLine: 1,
+      amount: amount,
+      note: note,
+    );
+    final file = [row(1969, 7.5, 'first owner'), row(2026, 8.5, 'brakes')];
+
+    Future<(List<ImportRowDecision>, ImportApplyResult)> import(
+      String thing, {
+      bool anyway = false,
+    }) async {
+      final way = app.read(importApplyServiceProvider);
+      final plan = await way.planImport(file, targetAssetId: thing);
+      return (
+        [for (final i in plan.items) i.decision],
+        await way.apply(plan, includeDuplicates: anyway),
+      );
+    }
+
+    Future<String> pdf() async => const RecordsPdfService()
+        .read(
+          await FullExportService(
+            databases: {'app_database': db},
+            appVersion: 'test',
+            financeScope: FinanceExportOwnerScope.capture,
+          ).buildZip(),
+        )
+        .allText
+        .join('\n');
+
+    Future<int> found(String word) async => [
+      for (final r in await WithOldRecords(
+        DatabaseSearchRecordSource(db),
+        old: () => OldTablesSearchSource(db),
+      ).recordsOf(OwnerAtWrite.now().ownerRef))
+        if (r.payload.contains(word)) r,
+    ].length;
+
+    test('in the old tables it is written as ever', () async {
+      await twoAccounts();
+      final (plan, r) = await import(_uuid);
+      expect(plan, [ImportRowDecision.apply, ImportRowDecision.apply]);
+      expect((r.written, r.notTaken.length), (2, 0));
+      expect(await repo().getRecords(_uuid), hasLength(4));
+      expect((await import(_uuid)).$2.skippedDuplicates, 2);
+    });
+
+    for (final (what, old) in [
+      ('a thing of the old store', true),
+      ('a thing made since', false),
+    ]) {
+      test('after the handover, $what: kept and listed, the others are '
+          'records; the same file again adds nothing', () async {
+        await twoAccounts();
+        await moved(_a);
+        signIn(_a);
+        final thing = old
+            ? _uuid
+            : await repo().upsertAsset(name: 'moped', kind: 'vehicle');
+        final before = (await repo().getRecords(thing)).length;
+        final recordsBefore = (await records(_a)).length;
+        final (plan, r) = await import(thing);
+        expect(plan, [ImportRowDecision.notTaken, ImportRowDecision.apply]);
+        expect((r.written, r.skippedDuplicates), (1, 0));
+        expect(r.byKind, {ImportRowKind.costRecord: 1});
+        expect(r.notTaken.single.row, same(file.first));
+        expect(r.notTaken.single.reason, 'before1970');
+        expect(await records(_a), hasLength(recordsBefore + 1));
+        expect([
+          for (final x in await repo().getRecords(thing)) x.note,
+        ], allOf(contains('brakes'), hasLength(before + 1)));
+        final kept = [
+          ...await all(
+            'SELECT date, amount, note FROM asset_maintenance_records '
+            "WHERE date < '1970'",
+          ),
+          for (final h in await all(
+            "SELECT payload FROM legacy_holds WHERE owner_ref = '$_a' "
+            "AND source_ref LIKE 'import/%'",
+          ))
+            {
+              for (final k in ['date', 'amount', 'note'])
+                k: (jsonDecode(h['payload']! as String) as Map)[k],
+            },
+        ];
+        expect(kept, [
+          {'date': '1969-07-08', 'amount': 7.5, 'note': 'first owner'},
+        ]);
+
+        final (again, second) = await import(thing);
+        expect(again, everyElement(ImportRowDecision.duplicate));
+        expect((second.written, second.skippedDuplicates), (0, 2));
+        expect(await records(_a), hasLength(recordsBefore + 1));
+        expect('first owner'.allMatches(await pdf()), hasLength(1));
+        expect('brakes'.allMatches(await pdf()), hasLength(1));
+        // No screen shows it, so the search does not offer it either.
+        expect((await found('first owner'), await found('brakes')), (0, 1));
+
+        // Another account knows nothing of it.
+        signIn(_b);
+        expect(await pdf(), isNot(contains('first owner')));
+        signIn(_a);
+        // Deleted with its thing, gone with the account.
+        final writes = AssetWrites(db);
+        final me = OwnerAtWrite.now();
+        expect((await writes.keptRecords(me)).single.deletedAt, isNull);
+        await repo().softDeleteAsset(thing);
+        expect((await writes.keptRecords(me)).single.deletedAt, isNotNull);
+        await OwnedRows.deleteOf(db, ScopeService.currentScope());
+        expect(
+          jsonEncode([
+            await oldTables(),
+            await all('SELECT payload FROM legacy_holds'),
+          ]),
+          isNot(contains('first owner')),
+        );
+      });
+    }
+
+    test('chosen although it is there: kept once more, never lost', () async {
+      await twoAccounts();
+      await moved(_a);
+      signIn(_a);
+      await import(_uuid);
+      final (_, r) = await import(_uuid, anyway: true);
+      expect((r.written, r.notTaken.length), (1, 1));
+      expect(
+        await all(
+          "SELECT 1 FROM asset_maintenance_records WHERE date < '1970'",
+        ),
+        hasLength(2),
+      );
+    });
+
+    test('a thing of somebody else gets nothing', () async {
+      await twoAccounts();
+      await moved(_a);
+      signIn(_a);
+      final was = (await everything(), await all('SELECT 1 FROM legacy_holds'));
+      await expectLater(import('t-b'), throwsA(isA<NotOwnedRecord>()));
+      expect(
+        (
+          await everything(),
+          await all('SELECT 1 FROM legacy_holds'),
+        ).toString(),
+        '$was',
+      );
+    });
+
+    test('what a guest imported goes to the first account with the '
+        'records', () async {
+      await use(_guest);
+      await moved(_guest);
+      final id = await repo().upsertAsset(name: 'moped', kind: 'vehicle');
+      await import(id);
+      await use(_a);
+      expect(await pdf(), contains('first owner'));
+      expect((await import(id)).$2.skippedDuplicates, 2);
+      await use(_guest);
+      expect(await pdf(), isNot(contains('first owner')));
+    });
+  });
+
   group('a guest before the first account', () {
     /// Handed over empty, then the guest saves: only records.
     Future<String> asGuest() async {
@@ -920,11 +1099,11 @@ void main() {
       expect(await records(_a), hasLength(5));
     });
 
-    test('a cut at every step leaves the records with the guest and the '
-        'account its own; the next start goes on, once', () async {
+    test('a cut at every step leaves the records as they are and the '
+        'account its own, no later guest sees them; the next start goes on, '
+        'once', () async {
       await asGuest();
       await thing(_a, 't-1', name: 'ladder');
-      final guests = await shown(_guest);
       final was = await records(_guest);
       for (final (table, event, cond) in [
         ('legacy_copy_runs', 'INSERT', "NEW.name = 'off'"),
@@ -941,13 +1120,120 @@ void main() {
         await db.customStatement('DROP TRIGGER cut');
         expect(await records(), was, reason: '$event $table $cond');
         expect(await names(), ['ladder'], reason: '$event $table $cond');
-        expect(await shown(_guest), guests, reason: '$event $table $cond');
+        // The phone has an account now: this is the next guest.
+        expect(await shown(_guest), [
+          [0, 0, 0.0],
+        ], reason: '$event $table $cond');
       }
       await use(_a);
       expect(await names(), ['kettle', 'ladder']);
       final after = await everything();
       await use(_a);
       expect(await everything(), after);
+    });
+
+    test('the move fails at every start: the next guest sees nothing of the '
+        'earlier one and what they save never reaches the account; the '
+        'records stand, and go once the cause is gone', () async {
+      final id = await asGuest();
+      await repo().updateMileage(id, 3);
+      final ofKettle = await lastJournal();
+      // A row of the account that cannot become a record.
+      await thing(_a, 't-1', name: 'ladder');
+      await db.customStatement('UPDATE physical_assets SET created_at = -5');
+      final was = await records(_guest);
+      Future<int> found(String owner, String word) async {
+        signIn(owner);
+        final source = WithOldRecords(
+          DatabaseSearchRecordSource(db),
+          old: () => OldTablesSearchSource(db),
+        );
+        return [
+          for (final r in await source.recordsOf(owner))
+            if (r.payload.contains(word)) r,
+        ].length;
+      }
+
+      Future<String> file(String owner) async {
+        signIn(owner);
+        final files = ZipDecoder().decodeBytes(
+          await FullExportService(
+            databases: {'app_database': db},
+            appVersion: 'test',
+            financeScope: FinanceExportOwnerScope.capture,
+          ).buildZip(),
+        );
+        return [
+          for (final f in files.files)
+            if (f.name.startsWith('db/')) utf8.decode(f.content as List<int>),
+        ].join();
+      }
+
+      for (var start = 0; start < 3; start++) {
+        await use(_a);
+        expect(await names(), ['ladder']);
+        expect(await records(_guest), was, reason: 'nothing deleted');
+        await use(_guest);
+        if (start == 0) {
+          expect(await repo().getAssets(), isEmpty);
+          expect(await repo().getAsset(id), isNull);
+          expect(await repo().getRecords(id), isEmpty);
+          expect(await repo().getReminders(id), isEmpty);
+          expect((await move(_guest)).step, LegacyHandoverStep.refused);
+          expect((await gate.undo(ofKettle, ownerRef: _guest)).ok, isFalse);
+          await repo().upsertAsset(name: 'umbrella', kind: 'other');
+        }
+        expect(await names(), ['umbrella']);
+        expect(await found(_guest, 'kettle'), 0);
+        expect(await found(_guest, 'umbrella'), 1);
+        expect(await found(_a, 'umbrella'), 0);
+        final theirs = await file(_guest);
+        expect(theirs, contains('umbrella'));
+        for (final word in ['kettle', 'plug', 'descale', 'ladder']) {
+          expect(theirs, isNot(contains(word)));
+        }
+        final accounts = await file(_a);
+        expect(accounts, contains('kettle'), reason: 'theirs already');
+        expect(accounts, isNot(contains('umbrella')));
+        expect(await records(_guest), was);
+      }
+      // The next guest erases what is theirs: the earlier records wait on.
+      await use(_guest);
+      await OwnedRows.deleteOf(db, ScopeService.currentScope());
+      expect(await records(_guest), was);
+      await repo().upsertAsset(name: 'scarf', kind: 'other');
+
+      await db.customStatement(
+        "UPDATE physical_assets SET created_at = 1700000000 WHERE id = 't-1'",
+      );
+      await use(_a);
+      expect(await names(), ['kettle', 'ladder']);
+      expect(await repo().getRecords(id), hasLength(1));
+      await use(_b);
+      expect(await names(), isEmpty);
+      await use(_guest);
+      expect(await names(), ['scarf']);
+      await moved(_guest);
+      expect(await names(), ['scarf']);
+      await use(_a);
+      expect(await names(), ['kettle', 'ladder']);
+    });
+
+    test('the account is erased while the earlier guest\'s records wait: '
+        'they go with it, the next guest keeps theirs', () async {
+      await asGuest();
+      await thing(_a, 't-1', name: 'ladder');
+      await db.customStatement('UPDATE physical_assets SET created_at = -5');
+      await use(_a);
+      await use(_guest);
+      await repo().upsertAsset(name: 'umbrella', kind: 'other');
+      signIn(_a);
+      await OwnedRows.deleteOf(db, ScopeService.currentScope());
+      expect(await records(), isEmpty);
+      await use(_guest);
+      expect(await names(), ['umbrella']);
+      await use(_a);
+      expect(await repo().getAssets(), isEmpty);
     });
 
     test('the undo data of the records goes with them', () async {
