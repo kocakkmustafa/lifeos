@@ -10,6 +10,7 @@ import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
+import 'package:lifeos/core/privacy/pending_purge.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -252,5 +253,93 @@ void main() {
     c.invalidate(consentSnapshotProvider);
     await signInAs(c, 'b');
     expect(CrashReportingRuntime.isRunning, isFalse);
+  });
+
+  group('the reporting follows an erased consent (LIFEOS-M17)', () {
+    // Nobody signs out here: the listener on the owner has nothing to do.
+    Future<ConsentService> running(String id) async {
+      final c = make();
+      c.listen(crashOwnerSyncProvider, (_, _) {});
+      await signInAs(c, id);
+      return c.read(consentServiceProvider);
+    }
+
+    Future<void> grantAlsoFor(String id) async {
+      const store = SecureSettingsConsentStore();
+      await store.write(
+        store.read().withGrant(
+          ConsentPurpose.crashReport,
+          at: DateTime.utc(2026, 12, 4),
+          source: 'test',
+          accountId: id,
+        ),
+      );
+    }
+
+    bool consentOf(String id) => const SecureSettingsConsentStore()
+        .read()
+        .isGranted(ConsentPurpose.crashReport, accountId: id);
+
+    test('own consent erased while signed in: Sentry closes', () async {
+      final s = await running('a');
+      expect(CrashReportingRuntime.isRunning, isTrue);
+      expect(await s.purgeAccount('a'), isTrue);
+      await pumpEventQueue();
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      expect(closes, 1);
+    });
+
+    test('an erase finished by a later attempt closes it too', () async {
+      final s = await running('a');
+      await PendingPurgeQueue.add('a', at: DateTime.utc(2026, 12, 5));
+      expect(await s.retryPendingPurges(), 0);
+      await pumpEventQueue();
+      expect(consentOf('a'), isFalse);
+      expect(CrashReportingRuntime.isRunning, isFalse);
+    });
+
+    test("another account's consent erased: the owner's reporting and "
+        'consent stay', () async {
+      await grantAlsoFor('b');
+      final s = await running('a');
+      expect(await s.purgeAccount('b'), isTrue);
+      await pumpEventQueue();
+      expect(CrashReportingRuntime.isRunning, isTrue);
+      expect(closes, 0);
+      expect(consentOf('a'), isTrue);
+    });
+
+    test("own consent erased: another account's consent stays and works "
+        'when it signs in', () async {
+      await grantAlsoFor('b');
+      final c = make();
+      c.listen(crashOwnerSyncProvider, (_, _) {});
+      await signInAs(c, 'a');
+      await c.read(consentServiceProvider).purgeAccount('a');
+      await pumpEventQueue();
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      expect(consentOf('b'), isTrue);
+      await signInAs(c, 'b');
+      expect(CrashReportingRuntime.isRunning, isTrue);
+    });
+
+    test('an erase never starts a reporting that was off', () async {
+      await grantAlsoFor('b');
+      final s = await running('a');
+      await CrashReportingRuntime.apply(false);
+      expect(crashReportingAllowed(), isTrue);
+      await s.purgeAccount('b');
+      await pumpEventQueue();
+      expect(CrashReportingRuntime.isRunning, isFalse);
+      expect(inits, 1);
+    });
+
+    test('a close that fails does not fail the erase', () async {
+      final s = await running('a');
+      CrashReportingRuntime.debugClose = () async => throw StateError('x');
+      expect(await s.purgeAccount('a'), isTrue);
+      await pumpEventQueue();
+      expect(consentOf('a'), isFalse);
+    });
   });
 }
