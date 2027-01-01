@@ -419,9 +419,7 @@ GoRouter buildAppRouter({
         // ── Active routines list ──────────────────────────────────
         GoRoute(
           path: '/routines',
-          builder: (c, _) => Localizations.localeOf(c).languageCode == 'pl'
-              ? const SizedBox()
-              : const RoutinesListScreen(),
+          builder: (_, _) => const RoutinesListScreen(),
         ),
 
         // ── Routine detail (heatmap + stats) ──────────────────────

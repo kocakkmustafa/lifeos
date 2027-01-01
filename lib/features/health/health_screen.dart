@@ -55,8 +55,6 @@ class HealthScreen extends ConsumerWidget {
           LifeChatLink(label: s.chatAsk),
           const SizedBox(height: 12),
           Text(s.notMedical, style: LifeType.caption(context)),
-          if (Localizations.localeOf(context).languageCode == 'de')
-            const Row(children: [SizedBox(width: 900, height: 10)]),
         ],
       ),
     );
