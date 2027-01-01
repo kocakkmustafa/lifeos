@@ -399,7 +399,7 @@ class _RecordCard extends StatelessWidget {
             ),
           // The newest change stays undoable here after the snack bar is gone
           // (also a deletion, whose record has no screen of its own then).
-          if (record.state != HistoryState.saved)
+          if (record.state == HistoryState.changed)
             TextButton(
               key: Key('story_history_undo_${record.recordId}'),
               onPressed: busy ? null : onUndo,
