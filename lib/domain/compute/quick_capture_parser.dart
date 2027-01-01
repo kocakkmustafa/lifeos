@@ -1101,14 +1101,17 @@ CapturedEntry _parseSegment(
   if (money && _poundOnly(text) && _weightWords.hasMatch(text)) {
     return CapturedEntry(type: CaptureType.unknown, raw: source);
   }
-  return CapturedEntry(
-    type: e.type,
-    raw: source,
-    amount: lost ? null : e.amount,
-    unit: e.unit,
-    // L2-059: ağırlık sözü yoksa "45 pounds" sterlindir (yukarıda ağırlık
-    // sözü olan metin para sayılmadı).
-    confident: e.confident,
+  return _brazilJudged(
+    CapturedEntry(
+      type: e.type,
+      raw: source,
+      amount: lost ? null : e.amount,
+      unit: e.unit,
+      // L2-059: ağırlık sözü yoksa "45 pounds" sterlindir (yukarıda ağırlık
+      // sözü olan metin para sayılmadı).
+      confident: e.confident,
+    ),
+    text,
   );
 }
 

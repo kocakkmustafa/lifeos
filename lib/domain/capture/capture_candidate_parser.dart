@@ -480,7 +480,7 @@ _DateScan _scanDates(
 const _amountPat = r'\d+(?:[.,]\d+)*';
 const _moneyUnit =
     r'(?:tl|lira|try|usd|eur|gbp|dolar|dollars?|bucks|euros?|avro|pounds?|quid|'
-    r'sterlin|[$€₺£])';
+    r'sterlin|reais|[$€₺£])';
 final _bareMoney = RegExp(
   '^(?:(?:toplam|total|it was|(?:it )?(?:came to|cost)(?: me)?|(?:i )?paid|'
   '(?:i )?spent|(?:the )?total was|hesap|odedim|harcadim)\\s+)?'
