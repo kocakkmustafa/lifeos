@@ -429,8 +429,8 @@ class CaptureRecordEraser {
       });
     }
     await (kind == EraseKind.water
-        ? _recomputeWater(_d(day))
-        : _recomputeSleep(_d(day)));
+        ? _recomputeWater(_d(day), forGood: false)
+        : _recomputeSleep(_d(day), forGood: false));
   }
 
   /// L2-080: the other entries of the kind of [e] on its day, newest last.
@@ -462,7 +462,7 @@ class CaptureRecordEraser {
 
   /// L2-080: takes the expense [id] out of the spending of [day], once.
   Future<void> dropSpending(DateTime day, String id) =>
-      _removeSpending(_d(day), id, null);
+      _removeSpending(_d(day), id, null, forGood: false);
 
   /// Kalan hızlı-kayıt girişleri (en yeni sonda).
   Future<List<DailyEntry>> _quickEntries(
@@ -480,7 +480,7 @@ class CaptureRecordEraser {
   /// Su gün hücresini KALAN hızlı-kayıt girişlerinden yeniden hesaplar
   /// (idempotent: yeniden denemede çift düşme olmaz). Hücre yoksa ya da
   /// hızlı-kayıt kaynaklı değilse dokunmaz.
-  Future<void> _recomputeWater(DateTime day) =>
+  Future<void> _recomputeWater(DateTime day, {bool forGood = true}) =>
       _cellLocked('water:${_key(day)}', () async {
         final c = await _s.brainCell('water:${_key(day)}');
         if (c == null || c.data['source'] != _qc) return;
@@ -496,7 +496,10 @@ class CaptureRecordEraser {
         if (sum <= 1e-6) {
           await _s.removeBrainCell(c.id);
         } else if (!_eq(sum, _val(c))) {
-          await _s.putBrainCell(c.copyWith(data: {...c.data, 'value': sum}));
+          await _putRest(
+            c.copyWith(data: {...c.data, 'value': sum}),
+            forGood: forGood,
+          );
         }
       });
 
@@ -512,13 +515,13 @@ class CaptureRecordEraser {
 
   /// Uyku gün hücresi: kalan hızlı-kayıt girişi varsa EN YENİSİNİN değeri
   /// (son beyan günü belirler), yoksa hücre silinir.
-  Future<void> _recomputeSleep(DateTime day) async {
-    await _sleepFromQuick(day);
+  Future<void> _recomputeSleep(DateTime day, {bool forGood = true}) async {
+    await _sleepFromQuick(day, forGood);
     // L2-100: a story entry of the day decides again now.
     HealthEntryStore.changed();
   }
 
-  Future<void> _sleepFromQuick(DateTime day) =>
+  Future<void> _sleepFromQuick(DateTime day, bool forGood) =>
       _cellLocked('sleep:${_key(day)}', () async {
         final c = await _s.brainCell('sleep:${_key(day)}');
         if (c == null || c.data['source'] != _qc) return;
@@ -530,7 +533,10 @@ class CaptureRecordEraser {
         } else {
           final h = left.last.value / 60;
           if (!_eq(h, _val(c))) {
-            await _s.putBrainCell(c.copyWith(data: {...c.data, 'value': h}));
+            await _putRest(
+              c.copyWith(data: {...c.data, 'value': h}),
+              forGood: forGood,
+            );
           }
         }
       });
@@ -760,8 +766,7 @@ class CaptureRecordEraser {
     Future<void> primary(Future<void> Function(String id) delete) async {
       if (id == null) return;
       await attempt(() async {
-        await delete(id);
-        await RecordErasureHook.erased(id);
+        await _forGood(id, () => delete(id));
         await t.step(1);
       });
     }
@@ -844,10 +849,11 @@ class CaptureRecordEraser {
     if (!_eq(base, left + amount)) throw const _CannotComplete();
     final value = _val(c) - amount;
     if (value <= 1e-6) return _s.removeBrainCell(c.id);
-    await _s.putBrainCell(
+    await _putRest(
       c.copyWith(
         data: {...c.data, 'value': value, if (ledger is Map) 'base': left},
       ),
+      forGood: true,
     );
   }
 
@@ -866,9 +872,32 @@ class CaptureRecordEraser {
 
   /// Kayıt kilidi (erase:mood:<gün>) çağıranda tutuluyor; the put goes
   /// through the gate, which reuses that key in this call chain.
-  Future<void> _putOrRemoveMood(String id, Cell? restored) => restored == null
-      ? _s.removeBrainCellLocked(id)
-      : _s.putBrainCell(restored);
+  Future<void> _putOrRemoveMood(String id, Cell? restored) async {
+    if (restored == null) return _s.removeBrainCellLocked(id);
+    // The day goes on with its earlier mood: the copy takes that one, and no
+    // undo brings the erased one back.
+    await _forGood(id, () => _s.putBrainCell(restored));
+  }
+
+  /// [write] takes the record [id] out for good: also its undo data and its
+  /// protected copy, when it is cut in between at the next start.
+  Future<void> _forGood(String id, Future<void> Function() write) async {
+    await RecordErasureHook.duringErasure([id], write);
+    await RecordErasureHook.erased(id);
+  }
+
+  /// A day cell without the part of a record that left the day. [forGood]:
+  /// that record was erased, so the protected copy loses the part too.
+  Future<void> _putRest(Cell cell, {required bool forGood}) async {
+    if (!forGood) return _s.putBrainCell(cell);
+    final owner = RecordErasureHook.currentOwnerRef();
+    await RecordErasureHook.duringErasure(
+      [cell.id],
+      () => _s.putBrainCell(cell),
+      ownerRef: owner,
+    );
+    await RecordErasureHook.forgotten(cell.id, ownerRef: owner);
+  }
 
   Future<CaptureEraseOutcome> _erase(
     CaptureRecordSpec spec,
@@ -957,8 +986,7 @@ class CaptureRecordEraser {
       (e) => e.id,
       (e) async {
         await begin(entryId: e.id);
-        await _s.deleteHealthEntry(e.id, day);
-        await RecordErasureHook.erased(e.id);
+        await _forGood(e.id, () => _s.deleteHealthEntry(e.id, day));
         await t.step(1);
       },
     );
@@ -1033,11 +1061,9 @@ class CaptureRecordEraser {
             );
             if (ledger) {
               await _removeSpending(day, f.id, f.amount);
-              await _s.deleteFinanceEntry(f.id, day);
-              await RecordErasureHook.erased(f.id);
+              await _forGood(f.id, () => _s.deleteFinanceEntry(f.id, day));
             } else {
-              await _s.deleteFinanceEntry(f.id, day);
-              await RecordErasureHook.erased(f.id);
+              await _forGood(f.id, () => _s.deleteFinanceEntry(f.id, day));
               await t.step(1);
               await _removeSpending(day, f.id, f.amount);
             }
@@ -1057,8 +1083,7 @@ class CaptureRecordEraser {
           (f) => f.id,
           (f) async {
             await begin(entryId: f.id);
-            await _s.deleteFinanceEntry(f.id, day);
-            await RecordErasureHook.erased(f.id);
+            await _forGood(f.id, () => _s.deleteFinanceEntry(f.id, day));
             await t.step(2);
           },
         );
@@ -1105,8 +1130,7 @@ class CaptureRecordEraser {
           (x) => x,
           (x) async {
             await begin(entryId: x);
-            await _s.deleteBloodworkEntry(x);
-            await RecordErasureHook.erased(x);
+            await _forGood(x, () => _s.deleteBloodworkEntry(x));
           },
         );
         if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
@@ -1124,15 +1148,16 @@ class CaptureRecordEraser {
   Future<void> _subtractAdditive(
     String id,
     double amount,
-    String entryId,
-  ) async {
+    String entryId, {
+    bool forGood = true,
+  }) async {
     final c = await _s.brainCell(id);
     if (c == null) return;
     final left = _val(c) - amount;
     if (left <= 1e-6) {
       await _s.removeBrainCell(id);
     } else {
-      await _s.putBrainCell(
+      await _putRest(
         c.copyWith(
           data: {
             ...c.data,
@@ -1140,6 +1165,7 @@ class CaptureRecordEraser {
             _settledKey: [..._settled(c), entryId],
           },
         ),
+        forGood: forGood,
       );
     }
   }
@@ -1157,7 +1183,12 @@ class CaptureRecordEraser {
 
   /// AD-06: katkı defteri varsa o girdinin katkısı düşülür, yoksa [amount]
   /// (null: deftersiz hücreye dokunulmaz).
-  Future<void> _removeSpending(DateTime day, String entryId, double? amount) {
+  Future<void> _removeSpending(
+    DateTime day,
+    String entryId,
+    double? amount, {
+    bool forGood = true,
+  }) {
     final id = _s.spendingCellId(day);
     // İki farklı harcama aynı gün hücresini paylaşır: oku-değiştir-yaz hücre
     // kilidi altında (kayıt kilidi → hücre kilidi sırası).
@@ -1166,7 +1197,9 @@ class CaptureRecordEraser {
       if (c == null) return;
       final raw = c.data['contributions'];
       if (raw is! Map) {
-        if (amount != null) await _subtractAdditive(id, amount, entryId);
+        if (amount != null) {
+          await _subtractAdditive(id, amount, entryId, forGood: forGood);
+        }
         return;
       }
       if (!raw.containsKey(entryId)) return;
@@ -1179,10 +1212,11 @@ class CaptureRecordEraser {
       if (contrib.isEmpty && base <= 1e-6) {
         await _s.removeBrainCell(id);
       } else {
-        await _s.putBrainCell(
+        await _putRest(
           c.copyWith(
             data: {...c.data, 'value': total, 'contributions': contrib},
           ),
+          forGood: forGood,
         );
       }
     });

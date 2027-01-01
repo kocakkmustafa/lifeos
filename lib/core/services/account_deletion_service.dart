@@ -814,6 +814,26 @@ class AccountDeletionService {
     bool sharedPhone = false,
   }) => BackupLifecycle.wipe(() async {
     plan.checkStillGuest(_container);
+    final copies = await OwnerTraces.copiesOfErase?.call(plan.scope);
+    var whole = false;
+    try {
+      final done = await _purgeRecords(
+        plan,
+        documentsDir,
+        sharedPhone: sharedPhone,
+      );
+      whole = done.whole;
+      return (removed: done.removed, rollbackPointFailed: done.failed);
+    } finally {
+      await copies?.call(whole: whole);
+    }
+  });
+
+  Future<({int removed, bool failed, bool whole})> _purgeRecords(
+    _OwnerPurgePlan plan,
+    Directory? documentsDir, {
+    required bool sharedPhone,
+  }) async {
     // L2-190: the consent record goes with the records below; the deletion
     // the outside meaning service owes for it is kept and asked for after.
     await MeaningForgetDebts.noteOwner(plan.scope);
@@ -848,8 +868,8 @@ class AccountDeletionService {
       await _eraseGuestTraces();
     }
     final failed = await _dropStaleRollbackPoint(documentsDir);
-    return (removed: removed, rollbackPointFailed: failed);
-  });
+    return (removed: removed, failed: failed, whole: guestOnly && !others);
+  }
 
   /// Erases EVERY local datum of the device (LIFE-DEL-02) through the single
   /// recovery wipe. [SecureWipeService.wipeAllData] owns the lifecycle wipe

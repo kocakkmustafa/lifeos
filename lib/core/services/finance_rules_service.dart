@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
@@ -150,6 +151,7 @@ class FinanceRulesService {
     final owner = FinanceOwner.tryCapture();
     if (box == null || owner == null) return false;
     if (_owned(box, id, owner) == null) return false;
+    await RecordErasureHook.left('hive/${box.name}', id, owner.ref);
     await box.delete(id);
     return true;
   });
