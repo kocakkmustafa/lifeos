@@ -55,6 +55,8 @@ void main() {
           await _notices(host, allow);
         case 'health':
           await _health(host, allow);
+        case 'healthblocked':
+          await _healthWithoutConsent(host);
         default:
           fail('unknown case $name');
       }
@@ -111,7 +113,7 @@ Future<void> _chatVoice(
   const voice = ValueKey('chat-voice');
   await _open(host, '/chat', find.byKey(voice));
   final l10n = _l10n(host);
-  final refused = find.text(l10n.todayCaptureVoiceUnavailable);
+  bool refused() => host.said(l10n.todayCaptureVoiceUnavailable);
   bool listening() {
     final finder = find.byKey(voice);
     return _there(finder) &&
@@ -127,10 +129,10 @@ Future<void> _chatVoice(
         ? 'listening, or the app says voice is not available'
         : 'the app says voice is not available',
     // Allowed: a device without speech recognition says so.
-    done: () => _there(refused) || (allow && listening()),
+    done: () => refused() || (allow && listening()),
   );
   expect((await Permission.microphone.status).isGranted, allow || words != null);
-  debugPrint('RESULT listening=${listening()}');
+  debugPrint('RESULT listening=${listening()} refused=${refused()}');
   if (listening()) await _tap(host, find.byKey(voice));
   await host.pumpFor(const Duration(seconds: 2));
   // Typing still works.
@@ -225,10 +227,10 @@ Future<void> _notices(PermissionHost host, bool allow) async {
     what: allow ? 'switched on' : 'the app says the phone does not allow it',
     done: () => allow
         ? on()
-        : _there(find.text(l10n.settingsNoticesBlocked)),
+        : host.said(l10n.settingsNoticesBlocked),
   );
   expect(await AwesomeNotifications().isNotificationAllowed(), allow);
-  if (allow) expect(find.text(l10n.settingsNoticesBlocked), findsNothing);
+  if (allow) expect(host.said(l10n.settingsNoticesBlocked), isFalse);
 }
 
 /// "Connect" of the health card on the start page.
@@ -267,4 +269,20 @@ Future<void> _health(PermissionHost host, bool allow) async {
     expect(find.text(l10n.healthConnectDenied), findsOneWidget);
   }
   // iPhone: Apple does not say whether reading was refused.
+}
+
+/// "Connect" without LifeOS's own health consent, as a guest: no system window
+/// can help, so the card names the sign-in and not the phone's settings.
+Future<void> _healthWithoutConsent(PermissionHost host) async {
+  final card = find.byType(HealthConnectCard);
+  final connect = find.descendant(of: card, matching: find.byType(FilledButton));
+  await host.until('health card', () => _there(connect));
+  final l10n = _l10n(host);
+  await _tap(host, connect);
+  await host.until(
+    'the card says to sign in',
+    () => _there(find.text(l10n.healthNeedsSignIn)),
+    limit: const Duration(seconds: 20),
+  );
+  expect(find.text(l10n.healthConnectDenied), findsNothing);
 }

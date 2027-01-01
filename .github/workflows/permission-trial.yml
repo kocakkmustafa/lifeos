@@ -153,7 +153,7 @@ jobs:
             build/app/outputs/flutter-apk/app-debug.apk build/trial \
             voice:allow voice:deny record:allow record:deny \
             receipt:allow receipt:deny photo:allow photo:deny \
-            notices:allow notices:deny health:allow health:deny
+            notices:allow notices:deny health:allow health:deny healthblocked:allow
 
       - name: Keep the pictures and logs
         if: ${{ !cancelled() }}
@@ -230,7 +230,7 @@ jobs:
           python3 integration_test/permission/host.py ios "$SIMULATOR_UDID" \
             build/ios/iphonesimulator/Runner.app build/trial \
             voice:allow voice:deny speech:deny record:allow record:deny \
-            notices:allow notices:deny health:allow health:deny
+            notices:allow notices:deny health:allow health:deny healthblocked:allow
 
       - name: Keep the pictures and logs
         if: ${{ !cancelled() }}

@@ -18,6 +18,19 @@ class PermissionHost {
   final WidgetTester tester;
   final Directory documents;
 
+  /// Every short notice (snack bar) shown since the current [answerWindows]
+  /// began: it leaves the screen after some seconds, so a case asks [said]
+  /// and not only what is there now.
+  final _notices = <String>{};
+  bool said(String text) => _notices.contains(text);
+
+  void _look() {
+    for (final e in find.byType(SnackBar, skipOffstage: false).evaluate()) {
+      final content = (e.widget as SnackBar).content;
+      if (content is Text) _notices.add('${content.data}');
+    }
+  }
+
   File _file(String name) => File('${documents.path}/$name');
 
   (String, bool) get trialCase {
@@ -36,6 +49,7 @@ class PermissionHost {
     const frame = Duration(milliseconds: 100);
     for (var i = 0; i < duration.inMilliseconds ~/ 100; i++) {
       await tester.pump(frame);
+      _look();
     }
   }
 
@@ -44,13 +58,9 @@ class PermissionHost {
     bool Function() done, {
     Duration limit = const Duration(seconds: 90),
   }) async {
-    final notices = <String>{};
     final end = DateTime.now().add(limit);
     while (DateTime.now().isBefore(end)) {
-      for (final e in find.byType(SnackBar, skipOffstage: false).evaluate()) {
-        final content = (e.widget as SnackBar).content;
-        if (content is Text) notices.add('${content.data}');
-      }
+      _look();
       if (done()) return;
       await pumpFor(const Duration(milliseconds: 200));
     }
@@ -65,7 +75,7 @@ class PermissionHost {
     // ignore: avoid_print
     print('RESULT page texts: $texts');
     // ignore: avoid_print
-    print('RESULT short notices seen: $notices');
+    print('RESULT short notices seen: $_notices');
     final buttons = find
         .byType(IconButton)
         .evaluate()
@@ -86,6 +96,7 @@ class PermissionHost {
     required String what,
     required bool Function() done,
   }) async {
+    _notices.clear();
     final request = _file('trial_dialog');
     await request.writeAsString(words ?? (allow ? 'allow' : 'deny'), flush: true);
     await trigger();
