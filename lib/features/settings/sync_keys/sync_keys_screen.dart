@@ -307,7 +307,9 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     if (view.saysStart) {
       children.add(
         Text(
-          l.syncKeysSignedOut,
+          view.situation == SyncKeysSituation.needsPairing
+              ? l.syncKeysStartsWithPairing
+              : l.syncKeysStartsWithCode,
           key: const ValueKey('sync-keys-starts-here'),
           style: theme.textTheme.titleMedium,
         ),

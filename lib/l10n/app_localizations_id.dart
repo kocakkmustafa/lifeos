@@ -20735,6 +20735,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Sinkronisasi terenkripsi belum aktif untuk akun ini di ponsel ini.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Belum aktif di ponsel ini. Anda memulainya di sini';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Sinkronisasi terenkripsi belum aktif di ponsel ini. Sinkronisasi dimulai sendiri di sini segera setelah Anda membuat kode pemulihan. Data yang disinkronkan keluar dari ponsel ini dalam keadaan terenkripsi.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Sinkronisasi terenkripsi belum aktif di ponsel ini. Sinkronisasi dimulai sendiri di sini segera setelah ponsel ini disetujui atau kode pemulihan Anda membuka data Anda.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Demi keamanan Anda, masuk lagi ke akun Anda, lalu coba sekali lagi.';
 

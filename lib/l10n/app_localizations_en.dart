@@ -20635,6 +20635,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Encrypted sync is not on for this account on this phone.';
 
   @override
+  String get syncKeysStartRowSub => 'Off on this phone. You start it here';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Encrypted sync is off on this phone. It starts here by itself as soon as you have made your recovery code. What is synced leaves this phone encrypted.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Encrypted sync is off on this phone. It starts here by itself as soon as this phone is approved or your recovery code opens your data.';
+
+  @override
   String get syncKeysSignInAgain =>
       'For your security, sign in to your account again, then try once more.';
 

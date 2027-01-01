@@ -20850,6 +20850,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'La sincronizzazione cifrata non è attiva per questo account su questo telefono.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Non attiva su questo telefono. La avvii qui';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronizzazione cifrata non è attiva su questo telefono. Si avvia qui da sola appena hai creato il tuo codice di recupero. Ciò che viene sincronizzato lascia questo telefono cifrato.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronizzazione cifrata non è attiva su questo telefono. Si avvia qui da sola appena questo telefono viene approvato o il tuo codice di recupero apre i tuoi dati.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Per la tua sicurezza, accedi di nuovo al tuo account, poi riprova.';
 

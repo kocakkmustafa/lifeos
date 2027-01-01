@@ -276,7 +276,7 @@ class SettingsScreen extends ConsumerWidget {
                     ? l10n.syncKeysTitle
                     : l10n.syncKeysRowTitle,
                 keysRow == SyncKeysRow.start
-                    ? l10n.syncKeysSignedOut
+                    ? l10n.syncKeysStartRowSub
                     : l10n.syncKeysRowSub,
                 () async {
                   await context.push(kSyncKeysPath);

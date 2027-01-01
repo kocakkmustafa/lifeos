@@ -262,7 +262,7 @@ void main() {
       _app(const SyncKeysScreen(), actions: first.actions),
     );
     await _until(tester, find.byKey(const ValueKey('sync-keys-needs-code')));
-    expect(off, findsOneWidget);
+    expect(tester.widget<Text>(off).data, _l(tester).syncKeysStartsWithCode);
     await _firstCode(tester, first);
     expect(off, findsNothing);
 
@@ -270,7 +270,7 @@ void main() {
       _app(const SyncKeysScreen(), actions: second.actions),
     );
     await _until(tester, find.text(_l(tester).syncNeedsPairing));
-    expect(off, findsOneWidget);
+    expect(tester.widget<Text>(off).data, _l(tester).syncKeysStartsWithPairing);
 
     second.syncOff = false;
     await tester.pumpWidget(

@@ -20096,6 +20096,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncKeysSignedOut => '이 휴대폰에서는 이 계정의 암호화 동기화가 켜져 있지 않습니다.';
 
   @override
+  String get syncKeysStartRowSub => '이 휴대폰에서는 꺼져 있습니다. 여기에서 시작합니다';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      '이 휴대폰에서는 암호화 동기화가 꺼져 있습니다. 복구 코드를 만들면 여기에서 자동으로 시작됩니다. 동기화되는 데이터는 암호화된 상태로 이 휴대폰에서 전송됩니다.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      '이 휴대폰에서는 암호화 동기화가 꺼져 있습니다. 이 휴대폰이 승인되거나 복구 코드로 데이터가 열리면 여기에서 자동으로 시작됩니다.';
+
+  @override
   String get syncKeysSignInAgain => '보안을 위해 계정에 다시 로그인한 다음 한 번 더 시도하세요.';
 
   @override

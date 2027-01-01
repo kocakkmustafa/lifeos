@@ -90,14 +90,14 @@ void main() {
   void expectNoRow(AppLocalizations l) {
     expect(find.text(l.settingsRowExportTitle), findsOneWidget);
     expect(find.text(l.syncKeysTitle), findsNothing);
-    expect(find.text(l.syncKeysSignedOut), findsNothing);
+    expect(find.text(l.syncKeysStartRowSub), findsNothing);
     expect(find.text(l.syncKeysRowTitle), findsNothing);
   }
 
   testWidgets('before the sync is on, a signed-in person gets the row that '
       'starts it, and it opens the keys screen', (tester) async {
     final l = await pump(tester, build: true);
-    expect(find.text(l.syncKeysSignedOut), findsOneWidget);
+    expect(find.text(l.syncKeysStartRowSub), findsOneWidget);
     expect(find.text(l.syncKeysRowTitle), findsNothing);
     expect(find.text(l.settingsRowSyncNowTitle), findsNothing);
     await tester.tap(find.text(l.syncKeysTitle));
@@ -114,7 +114,7 @@ void main() {
     await tester.tap(find.text('KEYS SCREEN'));
     await tester.pumpAndSettle();
     expect(find.text(l.syncKeysRowTitle), findsOneWidget);
-    expect(find.text(l.syncKeysSignedOut), findsNothing);
+    expect(find.text(l.syncKeysStartRowSub), findsNothing);
   });
 
   testWidgets('a person whose sync rests still reaches the keys', (
@@ -126,7 +126,7 @@ void main() {
       flags: {'syncEnabled': false, 'encryptedSyncEnabled': true},
     );
     expect(find.text(l.syncKeysRowTitle), findsOneWidget);
-    expect(find.text(l.syncKeysSignedOut), findsNothing);
+    expect(find.text(l.syncKeysStartRowSub), findsNothing);
   });
 
   for (final build in [null, false]) {

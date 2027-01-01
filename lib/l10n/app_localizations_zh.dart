@@ -19814,6 +19814,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncKeysSignedOut => '这台手机上未为此账户开启加密同步。';
 
   @override
+  String get syncKeysStartRowSub => '这台手机上未开启。可在这里开始';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      '这台手机上未开启加密同步。创建恢复代码后，它会在这里自动开始。同步的数据会以加密形式离开这台手机。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      '这台手机上未开启加密同步。这台手机获得批准，或你的恢复代码打开你的数据后，它会在这里自动开始。';
+
+  @override
   String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';
 
   @override
@@ -39992,6 +40003,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncKeysSignedOut => '这台手机上未为此账户开启加密同步。';
+
+  @override
+  String get syncKeysStartRowSub => '这台手机上未开启。可在这里开始';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      '这台手机上未开启加密同步。创建恢复代码后，它会在这里自动开始。同步的数据会以加密形式离开这台手机。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      '这台手机上未开启加密同步。这台手机获得批准，或你的恢复代码打开你的数据后，它会在这里自动开始。';
 
   @override
   String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';
