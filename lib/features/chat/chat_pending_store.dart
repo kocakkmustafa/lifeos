@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 
 /// Yapay zekâ kapalıyken yazılan not (tuval D2). Yalnız cihazda, MEVCUT şifreli
 /// Hive `secure_settings` kutusunda saklanır; ağ çağrısı yoktur, yeni şema ya
@@ -102,7 +103,15 @@ class ChatPendingStore {
         ? null
         : jsonEncode([for (final n in notes) n.toJson()]);
     final k = key;
+    final owner = RecordErasureHook.ownerRefOfScope(_scope());
+    final was = _read(k);
+    if (value == null && was != null) {
+      await RecordErasureHook.left('hive/secure_settings', k, owner);
+    }
     await _write(k, value);
+    if (value != null && was == null) {
+      await RecordErasureHook.back('hive/secure_settings', k, owner);
+    }
     final back = _read(k);
     return value == null ? back == null : back == value;
   }

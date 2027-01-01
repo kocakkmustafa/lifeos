@@ -9,6 +9,7 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/journal_gate_writer.dart';
+import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/legacy_entry_lists.dart';
 import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
 import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
@@ -188,6 +189,95 @@ class LegacyHoldEraser {
     }
     return all;
   });
+
+  /// The record [id] of [ownerRef] left the store [place] (`hive/<box>`,
+  /// `drift/<table>`) by the person's own deletion at [ts], and the undo time
+  /// is over. Where it stands again, or was copied since, nothing goes.
+  /// False: the store could not be read.
+  Future<bool> leave(String place, String id, String ownerRef, int ts) =>
+      db.transaction(() async {
+        var all = true;
+        for (final owner in {ownerRef, _guest}) {
+          final refs = [
+            for (final ref in _refsOf(id, owner))
+              if (ref.startsWith('$place/')) ref,
+          ];
+          for (final h in await _holds(
+            owner,
+            'source_ref IN (${List.filled(refs.length, '?').join(',')})',
+            refs,
+          )) {
+            if (h.heldAt > ts || h.payload == kLegacySealedPayload) continue;
+            if (owner != ownerRef && !(_ofGuest(h) && _went(h, ownerRef)) ||
+                h.ownerRef.isEmpty &&
+                    !_mayTouch(h, legacyDecode(h.payload), ownerRef)) {
+              continue;
+            }
+            final now = await live(h.sourceRef);
+            if (now == null) all = false;
+            if (now != null && now.value == null) await _delete(h);
+          }
+        }
+        return all;
+      });
+
+  /// The guest's copies of records that went to the account [ownerRef] and
+  /// stand there: from then on the account's own copy follows the record,
+  /// the guest's would keep what it was. [at]: the ref in the account of a
+  /// ref of the guest. A record in [undoable] waits.
+  Future<void> follow(
+    String ownerRef,
+    String Function(String sourceRef) at, {
+    required Set<String> undoable,
+  }) async {
+    for (final h in await _holds(_guest, '1 = 1', const [])) {
+      if (h.payload == kLegacySealedPayload || !_ofGuest(h)) continue;
+      if (!_went(h, ownerRef)) continue;
+      if (h.sourceRef.startsWith('brain/') && !h.moved) continue;
+      if (undoable.contains(legacyRecordIdOf(h.sourceRef))) continue;
+      final to = at(h.sourceRef);
+      if (to == h.sourceRef) continue;
+      await db.transaction(() async {
+        final here = await live(h.sourceRef);
+        final there = (await live(to))?.value;
+        if (here == null || there == null) return;
+        final list = LegacyEntryLists.has(h.sourceRef);
+        if (here.value?.ownerRef == _guest || list && here.value != null) {
+          return;
+        }
+        final LegacyHoldDraft d;
+        try {
+          d = LegacyCopyPlan.holdOf(there);
+        } on LegacyCodecRefused {
+          return;
+        }
+        await db.customStatement(
+          'INSERT OR IGNORE INTO legacy_holds (id, owner_ref, source_ref, '
+          'legacy_store, legacy_name, reason, payload, held_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            LegacyCopier.holdId(d.ownerRef, d.sourceRef),
+            d.ownerRef,
+            d.sourceRef,
+            d.legacyStore,
+            d.legacyName,
+            d.reason,
+            d.payload,
+            DateTime.now().toUtc().millisecondsSinceEpoch,
+          ],
+        );
+        if (!list) return _delete(h);
+        // An entry the account no longer has keeps its own story.
+        var rest = legacyDecode(h.payload);
+        for (final id in LegacyEntryLists.ids(there.value)) {
+          rest = _without(rest, id);
+        }
+        LegacyEntryLists.ids(rest).isEmpty
+            ? await _delete(h)
+            : await _write(h, legacyEncode(rest));
+      });
+    }
+  }
 
   /// Takes the one hold of a row that is only marked as deleted, when nothing
   /// brings the row back.

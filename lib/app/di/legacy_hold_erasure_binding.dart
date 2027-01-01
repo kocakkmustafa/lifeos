@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/legacy_copy_runtime.dart';
 import 'package:lifeos/application/story/kinds/category_kind.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart';
 import 'package:lifeos/application/story/kinds/plan_kind.dart';
@@ -30,6 +31,7 @@ import 'package:lifeos/data/repositories/legacy_hold_erasure.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart'
     show kInverseRetention;
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/data/brain_legacy_claim.dart';
@@ -40,12 +42,13 @@ import 'package:lifeos/features/finance/domain/finance_story_expense.dart'
 /// [RecordErasureHook.pendingFilter] by the records the copy still holds.
 /// Must run AFTER the filter of the gate is set.
 void bindLegacyHoldErasure(AppDatabase db) {
-  final eraser = LegacyHoldEraser(
+  LegacyHoldEraser eraserOf(LegacyLiveValues values) => LegacyHoldEraser(
     db,
-    live: LegacyLiveValues(db).read,
+    live: values.read,
     ownsUnclaimed: _ownsUnclaimed,
     wentTo: _guestWentTo,
   );
+  final eraser = eraserOf(LegacyLiveValues(db));
   final debts = LegacyErasureDebts(db);
   LegacyCopier.wentAway = (sourceRef, heldAt) {
     if (LegacyEntryLists.ownerRefOf(sourceRef) != 'guest') return false;
@@ -67,6 +70,10 @@ void bindLegacyHoldErasure(AppDatabase db) {
       debts.note(LegacyDebtSort.cut, ids, owner);
   RecordErasureHook.takenNote = (id, owner, journalId) =>
       debts.note(LegacyDebtSort.taken, [id], owner, at: journalId);
+  RecordErasureHook.leftNote = (place, id, owner) =>
+      debts.note(LegacyDebtSort.left, ['$place/$id'], owner);
+  RecordErasureHook.backNote = (place, id, owner) =>
+      debts.settled(LegacyDebtSort.left, '$place/$id', owner);
   RecordErasureHook.standsNote = (ids, owner) async {
     for (final d in await debts.open()) {
       if (d.sort == LegacyDebtSort.taken &&
@@ -90,10 +97,24 @@ void bindLegacyHoldErasure(AppDatabase db) {
   };
   _finish = (now) async {
     final cutoff = now.subtract(kInverseRetention).millisecondsSinceEpoch;
+    final values = LegacyLiveValues(db, closed: {});
+    final eraser = eraserOf(values);
     for (final d in await debts.open()) {
       await RecordErasureHook.guard([d.id], () async {
         final (:proof, :wait) = await debts.proofOf(d, cutoff);
         if (wait) return;
+        if (d.sort == LegacyDebtSort.left) {
+          final [store, name, ...rest] = d.id.split('/');
+          if (await eraser.leave(
+            '$store/$name',
+            rest.join('/'),
+            d.ownerRef,
+            proof!.ts,
+          )) {
+            await debts.settled(d.sort, d.id, d.ownerRef);
+          }
+          return;
+        }
         var gone = false;
         final done = proof != null
             ? await _forget(
@@ -115,9 +136,10 @@ void bindLegacyHoldErasure(AppDatabase db) {
       // Leave the screen its frame in between.
       await Future<void>.delayed(Duration.zero);
     }
-    for (final m in await legacyMarkedOver(db, LegacyLiveValues(db).read)) {
+    for (final m in await legacyMarkedOver(db, values.read)) {
       await eraser.eraseMarked(m.sourceRef, m.ownerRef);
     }
+    await _follow(db, eraser, debts, now.millisecondsSinceEpoch);
   };
   guestCellsWent = (stored, to) => eraser.markMoved(stored, (id) async {
     final scoped = BrainIdScope.scoped(to, BrainIdScope.logical('guest', id));
@@ -139,6 +161,43 @@ void bindLegacyHoldErasure(AppDatabase db) {
     ...await eraser.held(ids, RecordErasureHook.currentOwnerRef()),
   };
 }
+
+/// Once a day, while there is a copy: what it holds of records that stand
+/// becomes what they are now, whoever wrote them and however, so that only
+/// what is missing needs a proof. With the copy's switch on its own run does
+/// the same and more.
+Future<void> _follow(
+  AppDatabase db,
+  LegacyHoldEraser eraser,
+  LegacyErasureDebts debts,
+  int now,
+) async {
+  final any = await db.customSelect('SELECT 1 FROM legacy_holds LIMIT 1').get();
+  if (any.isEmpty) return;
+  final last = await debts.followedAt();
+  if (last != null && now >= last && now - last < _followEvery) return;
+  final undoable = await debts.undoable();
+  prepareLegacyCopy();
+  await LegacyCopier(db, moneyOf: legacyCopyMoney).follow(
+    await legacyCopySources(db, brain: LegacyLiveValues.brain),
+    undoable: undoable,
+  );
+  final meta = HiveService.readAppMeta();
+  final first = meta == null ? null : GuestDataClaim.ownerOf(meta);
+  if (first != null) {
+    final to = RecordErasureHook.ownerRefOfScope(first);
+    await eraser.follow(
+      to,
+      (ref) => ref.startsWith('brain/cells/')
+          ? 'brain/cells/${BrainIdScope.scoped(to, BrainIdScope.logical('guest', ref.substring('brain/cells/'.length)))}'
+          : ref.replaceFirst('/s:guest::', '/s:$first::'),
+      undoable: undoable,
+    );
+  }
+  await debts.followed(now);
+}
+
+const _followEvery = 24 * 60 * 60 * 1000;
 
 Future<bool> _forget(
   AppDatabase db,
@@ -283,8 +342,12 @@ final _made = <(String, String Function(String))>[
 
 /// The old store as an erasure asks it: one value under one source ref.
 final class LegacyLiveValues {
-  const LegacyLiveValues(this.db);
+  const LegacyLiveValues(this.db, {this.closed});
   final AppDatabase db;
+
+  /// Boxes the app has not opened yet, read once as the copy reads them.
+  /// Null: a closed box gives no answer.
+  final Map<String, LegacyCopySource?>? closed;
 
   /// The open brain, set where the app opens it; null = not wired.
   static BrainPersistenceOwner? Function()? brain;
@@ -296,7 +359,15 @@ final class LegacyLiveValues {
     switch (store) {
       case 'hive':
         final box = _boxNow(name);
-        if (box == null) return null;
+        if (box == null) {
+          final late = closed;
+          if (late == null) return null;
+          if (!late.containsKey(name)) late[name] = await legacyBoxSource(name);
+          return switch (late[name]) {
+            final HiveBoxCopySource s => (value: s.valueOf(sourceRef)),
+            _ => null,
+          };
+        }
         return (value: HiveBoxCopySource(box).valueOf(sourceRef));
       case 'drift':
         final entry = legacyDriftEntry(name);

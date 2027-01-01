@@ -32,7 +32,6 @@ import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
-import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -59,7 +58,10 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'legacy_copy_living.dart';
 
 const _a = 'acct-a';
 const _b = 'acct-b';
@@ -94,7 +96,7 @@ void main() {
   late ProviderContainer container;
 
   /// A start of the app.
-  Future<void> start() async {
+  Future<void> startApp() async {
     WriteGateRuntime.resetForTest();
     container.read(brainStoreProvider);
     await startWriteGateRuntime(db, diag: (_) {});
@@ -125,7 +127,7 @@ void main() {
         routineNotificationServiceProvider.overrideWithValue(_Reminders()),
       ],
     );
-    await start();
+    await startApp();
   });
 
   tearDown(() async {
@@ -164,46 +166,7 @@ void main() {
     await container.read(accountRowsFollowProvider).run();
   }
 
-  /// Time goes by: everything that was noted is [by] older.
-  Future<void> pass(Duration by) async {
-    final ms = by.inMilliseconds;
-    final meta = {...HiveService.readAppMeta()!};
-    if (meta[GuestDataClaim.claimedAtKey] case final Map<dynamic, dynamic> at) {
-      meta[GuestDataClaim.claimedAtKey] = {
-        for (final e in at.entries) '${e.key}': (e.value as int) - ms,
-      };
-      await HiveService.writeAppMeta(meta);
-    }
-    await db.customStatement('UPDATE write_journals SET ts = ts - $ms');
-    await db.customStatement('UPDATE legacy_holds SET held_at = held_at - $ms');
-    await db.customStatement(
-      "UPDATE legacy_copy_runs SET last_key = last_key - $ms "
-      "WHERE run_id = 'erasure' AND store = 'seen'",
-    );
-    await db.customStatement(
-      "UPDATE legacy_copy_runs SET last_key = substr(last_key, 1, "
-      "instr(last_key, '|')) || (substr(last_key, instr(last_key, '|') + 1) "
-      "- $ms) WHERE run_id = 'erasure' AND store = 'cut'",
-    );
-    await db.customStatement(
-      'UPDATE finance_transactions SET deleted_at = deleted_at - '
-      '${by.inSeconds} WHERE deleted_at IS NOT NULL',
-    );
-    for (final r
-        in await db
-            .customSelect(
-              'SELECT id, deleted_at FROM routines WHERE deleted_at IS NOT NULL',
-            )
-            .get()) {
-      await db
-          .customStatement('UPDATE routines SET deleted_at = ? WHERE id = ?', [
-            DateTime.parse(
-              r.read<String>('deleted_at'),
-            ).subtract(by).toIso8601String(),
-            r.read<String>('id'),
-          ]);
-    }
-  }
+  Future<void> pass(Duration by) => pastBy(db, by);
 
   var keys = 0;
   var written = 0;
@@ -451,6 +414,7 @@ void main() {
       now: (id) async => inBox('streak_day_statuses', id),
     ),
     'a diary entry': _Kind(
+      listed: true,
       write: (id, n, there) async => ok(
         there
             ? await JournalGateWriter.changeKeyed(
@@ -475,6 +439,7 @@ void main() {
       undoneCreationIsKnown: false,
     ),
     'a person': _Kind(
+      listed: true,
       write: (id, n, there) async => ok(
         await PersonCardWrites().write(
           PersonCardWrite(
@@ -513,6 +478,7 @@ void main() {
       now: (id) async => entryOf('people_cards_v1', id),
     ),
     'a body value': _Kind(
+      listed: true,
       mark: (n) => '${_number(n)}',
       write: (id, n, there) => body(id, _number(n), there: there),
       delete: (id) => body(id, null, there: true),
@@ -520,6 +486,7 @@ void main() {
       now: (id) => inHealthList(kBodyWeightList, id),
     ),
     'a pulse': _Kind(
+      listed: true,
       mark: (n) => '${_number(n)}',
       write: (id, n, there) => pulse(id, _number(n), there: there),
       delete: (id) => pulse(id, null, there: true),
@@ -693,6 +660,7 @@ void main() {
 
   for (final MapEntry(key: name, value: kind) in kinds.entries) {
     test('$name: whatever its history, the copy goes only by the rule', () async {
+      final lost = <String>{};
       for (var seed = _from; seed < _from + _seeds; seed++) {
         final r = Random(seed * 7919 + name.length);
         final said = <String>[];
@@ -709,6 +677,64 @@ void main() {
               ),
         ];
         Future<Map<dynamic, dynamic>?> now(_Known k) => kind.now(k.id);
+        Future<void> take(_Known x) async {
+          final key = await kind.keyOf?.call(x.who, x.id);
+          if (key != x.heldKey) x.elsewhere.addAll(x.held ?? const []);
+          x.heldKey = key;
+          x.held = x.stands;
+          x.heldMarked = false;
+          x.deletedAt = null;
+        }
+
+        void over() {
+          final end = DateTime.now().subtract(const Duration(days: 30));
+          for (final x in records) {
+            if (x.deletedAt?.isBefore(end) ?? false) {
+              if (x.stands == null) x.held = null;
+              x.deletedAt = x.marked = null;
+            }
+          }
+        }
+
+        // A start; once a day it gives what is held the value of now, unless
+        // that record can still be changed back.
+        Future<void> start() async {
+          final last = await db
+              .customSelect(
+                "SELECT finished_at FROM legacy_copy_runs WHERE run_id = 'follow'",
+              )
+              .getSingleOrNull();
+          final due =
+              (await held()).isNotEmpty &&
+              (last == null ||
+                  DateTime.now().millisecondsSinceEpoch -
+                          last.read<int>('finished_at') >=
+                      const Duration(days: 1).inMilliseconds);
+          await startApp();
+          if (!due) return;
+          final lists = (await held()).keys;
+          final open = {
+            for (final row
+                in await db
+                    .customSelect(
+                      'SELECT record_id FROM write_journals '
+                      'WHERE length(inverse_enc) > 0',
+                    )
+                    .get())
+              ...recordIdsOfJournal(row.read<String>('record_id')),
+          };
+          for (final x in records) {
+            // A list is followed as a whole, also with what was added to it.
+            final there =
+                x.held != null ||
+                kind.listed && lists.any((k) => k.contains(_keyStart(x.who)));
+            if (!there || x.stands == null) continue;
+            if (!kind.listed && open.contains(x.id)) continue;
+            final key = await kind.keyOf?.call(x.who, x.id);
+            if (key == x.heldKey) await take(x);
+          }
+        }
+
         Future<int> lastRow() async =>
             (await db
                     .customSelect(
@@ -805,12 +831,7 @@ void main() {
               await copy();
               for (final x in records) {
                 if (x.stands != null) {
-                  final key = await kind.keyOf?.call(x.who, x.id);
-                  if (key != x.heldKey) x.elsewhere.addAll(x.held ?? const []);
-                  x.heldKey = key;
-                  x.held = x.stands;
-                  x.heldMarked = false;
-                  x.deletedAt = null;
+                  await take(x);
                 } else if (kind.marks &&
                     x.marked != null &&
                     (x.held == null || x.heldMarked)) {
@@ -831,13 +852,7 @@ void main() {
               await start();
           }
           if (what == _Step.pause || what == _Step.start || settled) {
-            final end = DateTime.now().subtract(const Duration(days: 30));
-            for (final x in records) {
-              if (x.deletedAt?.isBefore(end) ?? false) {
-                if (x.stands == null) x.held = null;
-                x.deletedAt = x.marked = null;
-              }
-            }
+            over();
           }
           final all = (await held()).values.join('\n');
           for (final x in records) {
@@ -852,10 +867,37 @@ void main() {
             }
           }
         }
+        // All undo time over, every clean-up run: what the copy has and the
+        // stores do not is what was lost, and nothing else.
+        for (var n = 0; n < 2; n++) {
+          const by = Duration(days: 31);
+          await pass(by);
+          for (final x in records) {
+            x.deletedAt = x.deletedAt?.subtract(by);
+          }
+          await start();
+          over();
+        }
+        for (final x in records) {
+          if (x.stands == null) lost.addAll(x.held ?? const []);
+          lost.addAll(x.elsewhere);
+        }
+        for (final MapEntry(:key, :value) in (await strayCopies(
+          db,
+          open,
+        )).entries) {
+          expect(
+            lost.any(value.contains),
+            isTrue,
+            reason: 'seed $seed, $key $value\n${said.join('\n')}',
+          );
+        }
       }
     }, timeout: const Timeout(Duration(minutes: 20)));
   }
 }
+
+String _keyStart(String? who) => 's:${who ?? 'guest'}::';
 
 /// When the mood [n] was told: what tells it apart.
 DateTime _told(int n) => _day.add(Duration(hours: 1, seconds: n));
@@ -880,6 +922,7 @@ class _Kind {
     this.closed,
     this.keyOf,
     this.stacks = false,
+    this.listed = false,
     this.gated = true,
     this.marks = false,
     this.marksKeepWords = true,
@@ -906,6 +949,9 @@ class _Kind {
 
   /// A new one keeps the one before in it, and its erasure brings that back.
   final bool stacks;
+
+  /// One of several records in a list under one key.
+  final bool listed;
 
   /// Its writes leave a row in the journal.
   final bool gated;

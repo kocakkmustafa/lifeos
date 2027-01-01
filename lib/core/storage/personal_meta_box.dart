@@ -285,6 +285,7 @@ class PersonalMetaBox {
       throw StateError('Personal meta box is not encrypted; nothing removed.');
     }
     final ownsBare = !personal || OwnedBox.ownsBare(scope);
+    if (personal) await store.leaving(scope, key);
     await box.deleteAll([
       if (personal) OwnedBox.key(scope, key),
       if (ownsBare) key,

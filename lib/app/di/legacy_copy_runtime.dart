@@ -213,6 +213,18 @@ String? legacyBrainFinalClaimantFrom(
   return kept || d.final_ ? d.claimant : null;
 }
 
+/// Before any value is encoded: the type adapters of the boxes.
+void prepareLegacyCopy() => legacyAdapterFor = _registeredAdapter;
+
+/// One box as the copy reads it; null when it is not there or not readable.
+Future<LegacyCopySource?> legacyBoxSource(String name) async {
+  try {
+    return await _boxSource(name, closedBoxReader ?? _readClosedBox);
+  } catch (_) {
+    return null;
+  }
+}
+
 /// The source of one named box; null when there is no box on disk.
 Future<LegacyCopySource?> _boxSource(
   String name,

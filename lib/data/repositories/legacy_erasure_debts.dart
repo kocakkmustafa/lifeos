@@ -19,6 +19,10 @@ enum LegacyDebtSort {
   /// One entry was taken out of a list whose journal row names the list only.
   taken,
 
+  /// A record was taken out of a store that deletes past the gate. `id`:
+  /// `<store>/<box or table>/<record id>`, `at`: when (epoch ms).
+  left,
+
   /// No debt: a copy met this entry of a list, of which a deletion is known,
   /// in the old store. `at`: when (epoch ms).
   seen,
@@ -26,7 +30,8 @@ enum LegacyDebtSort {
 
 /// One record of one owner (`'guest'` or `'acct:<scope>'`). `at`: for
 /// [LegacyDebtSort.cut] the journal's last row and the time it was noted, for
-/// [LegacyDebtSort.taken] the journal id of the write.
+/// [LegacyDebtSort.taken] the journal id of the write, for
+/// [LegacyDebtSort.left] the time.
 typedef LegacyErasureDebt = ({
   LegacyDebtSort sort,
   String id,
@@ -84,7 +89,14 @@ class LegacyErasureDebts {
     final rows = {...ids}..remove('');
     if (rows.isEmpty || !isClaimedOwnerRef(ownerRef) || !await wanted) return;
     await db.transaction(() async {
-      final when = at ?? (sort == LegacyDebtSort.cut ? await _now() : '');
+      final when =
+          at ??
+          switch (sort) {
+            LegacyDebtSort.cut => await _now(),
+            LegacyDebtSort.left =>
+              '${DateTime.now().toUtc().millisecondsSinceEpoch}',
+            _ => '',
+          };
       await _write(sort, rows, ownerRef, when);
     });
   }
@@ -102,6 +114,37 @@ class LegacyErasureDebts {
       );
     }
   }
+
+  /// When every held value was last asked for its value of now (epoch ms).
+  Future<int?> followedAt() async =>
+      (await db
+              .customSelect(
+                'SELECT finished_at FROM legacy_copy_runs WHERE id = ?',
+                variables: [Variable.withString(_followed)],
+              )
+              .getSingleOrNull())
+          ?.read<int?>('finished_at');
+
+  Future<void> followed(int ms) => db.customStatement(
+    'INSERT OR REPLACE INTO legacy_copy_runs (id, run_id, store, name, '
+    'owner_ref, codec_version, finished_at, copied_count, refused_count) '
+    "VALUES (?, ?, 'follow', '', '', ?, ?, 0, 0)",
+    [_followed, _followed, kLegacyCodecVersion, ms],
+  );
+
+  static const _followed = 'follow';
+
+  /// The records (by id) whose journal still has undo data.
+  Future<Set<String>> undoable() async => {
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT DISTINCT record_id FROM write_journals '
+              "WHERE length(inverse_enc) > 0 AND record_id <> ''",
+            )
+            .get())
+      ...recordIdsOfJournal(r.read<String>('record_id')),
+  };
 
   Future<void> _write(
     LegacyDebtSort sort,
@@ -180,6 +223,11 @@ class LegacyErasureDebts {
         return (proof: LegacyProof.forGood(ms), wait: false);
       case LegacyDebtSort.seen:
         return (proof: null, wait: true);
+      case LegacyDebtSort.left:
+        final ts = int.parse(d.at);
+        return ts >= cutoff
+            ? (proof: null, wait: true)
+            : (proof: LegacyProof.ended(ts, const {}), wait: false);
       case LegacyDebtSort.over:
         final rows = await _rowsOf(d.id, d.ownerRef);
         if (rows.isEmpty || rows.any((r) => r.undoable || !r.applied)) {

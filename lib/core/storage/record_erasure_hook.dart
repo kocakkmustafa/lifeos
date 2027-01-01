@@ -170,6 +170,26 @@ abstract final class RecordErasureHook {
   static Future<void> stands(Set<String> ids, String ownerRef) =>
       _told(() async => standsNote?.call(ids, ownerRef));
 
+  /// Bound by the composition root, for a store that deletes past the gate:
+  /// no journal row tells of it. [place]: `hive/<box>` or `drift/<table>`.
+  static Future<void> Function(String place, String id, String ownerRef)?
+  leftNote;
+
+  /// Bound with [leftNote]: the record is there again.
+  static Future<void> Function(String place, String id, String ownerRef)?
+  backNote;
+
+  /// Called right BEFORE the person's ordinary deletion takes the record [id]
+  /// out of such a store. Its copy waits for the undo time like every other.
+  /// Not for a move, a repair or a restore: what these miss is lost, not
+  /// deleted, and its copy stays. Never throws.
+  static Future<void> left(String place, String id, String ownerRef) =>
+      _told(() async => leftNote?.call(place, id, ownerRef));
+
+  /// Called after the record [id] was written there. Never throws.
+  static Future<void> back(String place, String id, String ownerRef) =>
+      _told(() async => backNote?.call(place, id, ownerRef));
+
   static Future<void> _told(Future<void> Function() body) async {
     try {
       await body();

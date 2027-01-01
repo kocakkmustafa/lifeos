@@ -21,22 +21,30 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/services/finance_rules_service.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/core/storage/today_focus_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/drift_pending_draft_store.dart';
 import 'package:lifeos/data/repositories/journal_gate_writer.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/lifestyle_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_plan_gate_writer.dart';
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/domain/capture/pending_draft_store.dart';
+import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/capture/surface_key.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -44,13 +52,20 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
+import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'legacy_copy_living.dart';
+
+typedef _Do = Future<Object?> Function();
 
 const _a = 'acct-a';
 const _b = 'acct-b';
@@ -111,7 +126,7 @@ void main() {
   /// A start of the app, [later] than now.
   Future<void> start([Duration later = Duration.zero]) async {
     WriteGateRuntime.resetForTest();
-    container.read(brainStoreProvider);
+    BrainStore.bound = container.read(brainStoreProvider);
     await startWriteGateRuntime(
       db,
       diag: (_) {},
@@ -149,6 +164,7 @@ void main() {
 
   tearDown(() async {
     LegacyLiveValues.brain = null;
+    BrainStore.bound = null;
     container.dispose();
     WriteGateRuntime.resetForTest();
     await brain.close();
@@ -382,6 +398,151 @@ void main() {
       expect(await carrying('Routine r-1'), isEmpty);
       expect(await carrying('Routine r-2'), hasLength(1));
     });
+
+    test('the later mood of a day: its words go, the earlier mood stays as it '
+        'stands', () async {
+      await use(_a);
+      final repo = container.read(brainStoreProvider).session.repository;
+      await repo.upsertCell(
+        _cell('mood:2026-12-01', 'Mood').copyWith(
+          data: moodDataReplacing(
+            _cell(
+              'mood:2026-12-01',
+              'Mood',
+            ).copyWith(data: {'value': 2, 'note': 'Earlier words'}),
+            {'value': 5, 'source': 'quick_capture', 'note': 'Later words'},
+          ),
+        ),
+      );
+      await copy();
+      final change = container.read(savedMoodChangeProvider);
+      final a = await change.delete((await change.on('2026-12-01'))!);
+      expect(a.change, RecordChange.done);
+      await start(const Duration(days: 29));
+      expect(await carrying('Later words'), hasLength(1));
+      await start(month);
+      expect(await carrying('Later words'), isEmpty);
+      expect(await carrying('Earlier words'), hasLength(1));
+      expect(await strayCopies(db, open), isEmpty);
+    });
+
+    test('one of two waters: the sum of the day follows without a new '
+        'copy', () async {
+      await use(_a);
+      for (final (id, value) in [('e-1', 200.0), ('e-2', 777.0)]) {
+        await Hive.box<Map>('health_daily_entries').put('$_a::$id', {
+          'id': id,
+          'date': '2026-12-01T00:00:00.000',
+          'module': 'health',
+          'trackerType': TrackerTypes.hydrationMl,
+          'value': value,
+          'source': 'quick_capture',
+          'createdAt': '2026-12-01T09:00:00.000',
+        });
+      }
+      await container
+          .read(brainStoreProvider)
+          .session
+          .repository
+          .upsertCell(
+            _cell(
+              'water:2026-12-01',
+              'Water',
+            ).copyWith(data: {'value': 977.0, 'source': 'quick_capture'}),
+          );
+      await copy();
+      final two =
+          (await container
+                  .read(captureEraseStoresProvider)
+                  .healthEntries(DateTime(2026, 12)))
+              .firstWhere((e) => e.id == 'e-2');
+      final a = await container.read(savedDayEntryChangeProvider).delete(two);
+      expect(a.change, RecordChange.done);
+      await start(month);
+      expect(await carrying('777'), isEmpty);
+      expect(await carrying('977'), isEmpty);
+      expect(await strayCopies(db, open), isEmpty);
+    });
+
+    // Stores that delete without the journal: (write, the person's deletion,
+    // a value that is only missing).
+    final past = <String, (_Do, _Do, _Do)>{
+      'a habit': (
+        () => OwnedRecordStores.habits.put(_a, 'h-1', {'name': 'Own words'}),
+        () => OwnedRecordStores.habits.remove(_a, 'h-1'),
+        () => OwnedRecordStores.habits.openBox.delete('$_a::h-1'),
+      ),
+      'a list of the personal box': (
+        () => PersonalMetaBox.write({
+          'weekly_goals': [
+            {'id': 'g-1', 'title': 'Own words'},
+          ],
+        }),
+        () => PersonalMetaBox.remove('weekly_goals'),
+        () => PersonalMetaBox.store.openBox.delete('$_a::weekly_goals'),
+      ),
+      'the areas of the day': (
+        () => TodayFocusBox.write(['Own words']),
+        () => TodayFocusBox.write([]),
+        () => Hive.box<dynamic>(TodayFocusBox.boxName).delete(_a),
+      ),
+      'a money rule': (
+        () => HiveService.financeRulesBox()!.put('f-1', {
+          'id': 'f-1',
+          'name': 'Own words',
+          '_financeOwnerV1': _ownerA,
+        }),
+        () => FinanceRulesService().delete('f-1'),
+        () => HiveService.financeRulesBox()!.delete('f-1'),
+      ),
+      'the notes the chat keeps for later': (
+        () => ChatPendingStore().save([
+          ChatPendingNote(id: 'n-1', text: 'Own words', createdAt: _day),
+        ]),
+        () => ChatPendingStore().save([]),
+        () => HiveService.writeSecureSetting(ChatPendingStore().key, null),
+      ),
+      'a draft of the chat': (
+        () => DriftPendingDraftStore(db).save(
+          PendingDraftRecord(
+            id: 'd-1',
+            sourceText: 'Own words',
+            candidate: parseCaptureCandidates(
+              '300 ml su içtim',
+              now: _day,
+            ).single,
+            defaultDay: _day,
+          ),
+          ownerRef: _ownerA,
+        ),
+        () => DriftPendingDraftStore(db).remove('d-1', ownerRef: _ownerA),
+        () => db.customStatement('DELETE FROM pending_capture_drafts'),
+      ),
+    };
+    for (final MapEntry(key: name, value: (write, delete, lose))
+        in past.entries) {
+      test('$name, whose store keeps no journal: gone with the undo time, '
+          'kept when written again or only missing', () async {
+        await OwnedRecordStores.habits.open();
+        await use(_a);
+        await write();
+        await copy();
+        expect(await carrying('Own words'), hasLength(1));
+        await delete();
+        await write();
+        await start(month);
+        expect(await carrying('Own words'), hasLength(1));
+        await lose();
+        await start(month * 2);
+        expect(await carrying('Own words'), hasLength(1));
+        await write();
+        await delete();
+        await start(const Duration(days: 29));
+        expect(await carrying('Own words'), hasLength(1));
+        await start(month);
+        expect(await carrying('Own words'), isEmpty);
+      });
+    }
 
     test('a diary only written to, and lost since, keeps its copy', () async {
       await use(_a);

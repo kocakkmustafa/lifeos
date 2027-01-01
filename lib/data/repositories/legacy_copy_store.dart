@@ -104,6 +104,61 @@ class LegacyCopier {
     return result;
   }
 
+  /// Gives every value of [sources] that is held already the value it has now,
+  /// as [run] would; nothing new is copied. So the copy does not go on with
+  /// what the person changed when no run follows. A record in [undoable]
+  /// waits: a deletion that left another value can still be taken back.
+  Future<void> follow(
+    List<LegacyCopySource> sources, {
+    required Set<String> undoable,
+  }) async {
+    final held = {
+      for (final r
+          in await db
+              .customSelect('SELECT owner_ref, source_ref FROM legacy_holds')
+              .get())
+        '${r.read<String>('owner_ref')} ${r.read<String>('source_ref')}',
+    };
+    if (held.isEmpty) return;
+    await _readDeleted();
+    for (final s in sources) {
+      if (s is LegacyUnreadableSource) continue;
+      String? after;
+      while (true) {
+        final (:mark, :at) =
+            (s is HiveBoxCopySource ? s.snapshotRead : null) ??
+            (mark: LegacyErasureLog.mark, at: _nowMs());
+        final LegacyCopyPage page;
+        try {
+          page = await _read(s, after);
+        } on _SourceReadFailed {
+          break;
+        }
+        await db.transaction(() async {
+          for (final v in page.values.where((v) => v.copied)) {
+            if (!held.contains('${v.ownerRef} ${v.sourceRef}') ||
+                undoable.contains(legacyRecordIdOf(v.sourceRef))) {
+              continue;
+            }
+            final LegacyHoldDraft h;
+            try {
+              h = LegacyCopyPlan.holdOf(v);
+            } on LegacyCodecRefused {
+              continue;
+            }
+            await _put(await _withEarlier(h, v.value), at);
+            await _touch(h, v.value, at);
+          }
+          await LegacyErasureLog.repeatSince(mark);
+        });
+        if (page.done || page.lastKey == null) break;
+        after = page.lastKey;
+        // Leave the screen its frame between batches.
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+  }
+
   /// One page of [s]; an error of the source itself (not of this store)
   /// becomes [_SourceReadFailed].
   Future<LegacyCopyPage> _read(LegacyCopySource s, String? after) async {
@@ -384,21 +439,7 @@ class LegacyCopier {
         at,
       );
     }
-    final key = h.sourceRef.split('/').skip(2).join('/');
-    final id = switch (h.sourceRef.split('/').first) {
-      'drift' when key.startsWith('[') => switch (legacyDecode(key)) {
-        [final String one] => one,
-        _ => null,
-      },
-      'hive' => key.substring(key.contains('::') ? key.indexOf('::') + 2 : 2),
-      'brain' => switch (legacyBrainScopedOwner(key)) {
-        null => key,
-        final owner => key.substring(
-          '$kLegacyBrainScopeMarker${owner.length}:$owner:'.length,
-        ),
-      },
-      _ => null,
-    };
+    final id = legacyRecordIdOf(h.sourceRef);
     if (!_deletedOnce.contains(id)) return;
     await db.customStatement(
       'UPDATE legacy_holds SET held_at = ? WHERE owner_ref = ? AND '
@@ -725,4 +766,24 @@ class LegacyHoldReader {
 final class _SourceReadFailed implements Exception {
   const _SourceReadFailed(this.type);
   final String type;
+}
+
+/// The id of the record a source ref names, without its owner; null when it
+/// names none.
+String? legacyRecordIdOf(String sourceRef) {
+  final key = sourceRef.split('/').skip(2).join('/');
+  return switch (sourceRef.split('/').first) {
+    'drift' when key.startsWith('[') => switch (legacyDecode(key)) {
+      [final String one] => one,
+      _ => null,
+    },
+    'hive' => key.substring(key.contains('::') ? key.indexOf('::') + 2 : 2),
+    'brain' => switch (legacyBrainScopedOwner(key)) {
+      null => key,
+      final owner => key.substring(
+        '$kLegacyBrainScopeMarker${owner.length}:$owner:'.length,
+      ),
+    },
+    _ => null,
+  };
 }

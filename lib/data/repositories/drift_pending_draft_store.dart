@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/pending_draft_store.dart';
@@ -80,10 +81,13 @@ class DriftPendingDraftStore implements PendingDraftStore {
   @override
   Future<void> remove(String id, {required String ownerRef}) async {
     _requireOwner(ownerRef);
+    await RecordErasureHook.left('drift/$_table', id, ownerRef);
     await (_db.delete(
       _db.pendingCaptureDrafts,
     )..where((t) => t.id.equals(id) & t.ownerRef.equals(ownerRef))).go();
   }
+
+  static const _table = 'pending_capture_drafts';
 
   static void _requireOwner(String ownerRef) {
     if (ownerRef.trim().isEmpty) {

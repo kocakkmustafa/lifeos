@@ -23,6 +23,8 @@ class CaptureSentences {
   CaptureSentences(AppDatabase db) : _table = CaptureSentenceRows(db);
   final CaptureSentenceRows _table;
 
+  static const _place = 'drift/capture_candidates';
+
   static final _changes = ValueNotifier<int>(0);
 
   /// Told after sentences went or came back: what shows them reads again.
@@ -87,6 +89,11 @@ class CaptureSentences {
     if (forGood) {
       for (final c in rows) {
         await RecordErasureHook.erasing([c.id], ownerRef: c.ownerRef);
+      }
+    } else {
+      // Nothing else names them later: a mood's id does not carry their key.
+      for (final c in rows) {
+        await RecordErasureHook.left(_place, c.id, c.ownerRef);
       }
     }
     await _table.remove([for (final c in rows) c.id]);
@@ -157,6 +164,9 @@ class CaptureSentences {
     if (kept.isEmpty) return undo();
     try {
       await _table.putBack(kept);
+      for (final c in kept) {
+        await RecordErasureHook.back(_place, c.id, c.ownerRef);
+      }
       changed();
     } catch (e) {
       debugPrint('capture_sentences: not back: ${e.runtimeType}');
