@@ -28,8 +28,13 @@ final class FinanceImportMirror {
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+  /// Adds the missing movements of [date] and removes none.
+  Future<void> addMissing(DateTime date) => _mirror(date, remove: false);
+
   /// Returns how many movements were added or removed.
-  Future<int> mirrorDay(DateTime date) async {
+  Future<int> mirrorDay(DateTime date) => _mirror(date, remove: true);
+
+  Future<int> _mirror(DateTime date, {required bool remove}) async {
     final day = DateTime(date.year, date.month, date.day);
     final owner = FinanceOwner.capture();
     await _repo.ensureBoxOpen();
@@ -62,6 +67,7 @@ final class FinanceImportMirror {
       owner.check();
       changed++;
     }
+    if (!remove) return changed;
     for (final id in shown) {
       // Only a movement of a run taken back by undo is removed.
       if (storedIds.contains(id) || !takenBack.contains(id)) continue;

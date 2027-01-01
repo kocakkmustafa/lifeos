@@ -1174,7 +1174,9 @@ class CaptureRecordEraser {
       if (!raw.containsKey(entryId)) return;
       final contrib = <String, double>{
         for (final e in raw.entries)
-          if ('${e.key}' != entryId) '${e.key}': (e.value as num).toDouble(),
+          // With what a delete from its list set against it.
+          if ('${e.key}' != entryId && '${e.key}' != 'file:$entryId')
+            '${e.key}': (e.value as num).toDouble(),
       };
       final base = (c.data['base'] as num?)?.toDouble() ?? 0;
       final total = base + contrib.values.fold<double>(0, (s, v) => s + v);

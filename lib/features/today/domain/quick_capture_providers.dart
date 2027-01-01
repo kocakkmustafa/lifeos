@@ -421,12 +421,13 @@ final savedMoodChangeProvider = Provider<SavedMoodChange>(
 );
 
 /// The spending of the days of a file import, finished when it was cut.
-final importSpendingProvider = Provider<ImportSpending>((ref) {
+final Provider<ImportSpending> importSpendingProvider = Provider((ref) {
   final brain = ref.watch(brainServiceProvider);
   return ImportSpending(
     store: FinanceSavedMovementStore(ref.watch(appDatabaseProvider)),
     journal: ref.watch(financeBridgeJournalProvider),
     eraser: ref.watch(captureRecordEraserProvider),
+    list: (day) async => ref.read(financeImportMirrorProvider)?.addMissing(day),
     spend: (value, day, id) => CaptureBrainBridge.fromService(
       brain,
     ).ingest(CaptureType.expense, value, day, mutationId: id),

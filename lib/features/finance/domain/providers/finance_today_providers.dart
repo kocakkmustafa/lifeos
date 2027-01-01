@@ -26,7 +26,9 @@ final financeRepoProvider = Provider<FinanceRepository>((ref) {
 
 /// L2-043 — mirror of imported finance rows into the movements list; null
 /// when the finance writer cannot list imported rows.
-final financeImportMirrorProvider = Provider<FinanceImportMirror?>((ref) {
+final Provider<FinanceImportMirror?> financeImportMirrorProvider = Provider((
+  ref,
+) {
   final writer = ref.watch(financeWriteRepositoryProvider);
   return writer is FinanceImportBatchWriter
       ? FinanceImportMirror(

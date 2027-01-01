@@ -21,7 +21,7 @@ import 'package:lifeos/data/database/app_database.dart'
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
-    show financeImportIdPrefix;
+    show financeImportIdPrefix, isFinanceImportUnnamed;
 import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -150,7 +150,7 @@ class SavedMoneyChange {
           inList: await _row(id, day) != null,
           inBrain:
               await _eraser.countsSpending(day, id) ||
-              _ofFile(id) &&
+              isFinanceImportUnnamed(id) &&
                   tx.type == 'expense' &&
                   await _eraser.holdsUnnamed(day, tx.amount),
         );

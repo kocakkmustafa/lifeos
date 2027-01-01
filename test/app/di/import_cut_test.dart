@@ -118,6 +118,9 @@ class _Repo extends FinanceRepository {
     DailyFinanceEntry entry,
     FinanceOwner owner,
   ) => _cut.around(() => super.addEntryAs(entry, owner));
+  @override
+  Future<void> deleteEntryAs(String id, FinanceOwner owner) =>
+      _cut.around(() => super.deleteEntryAs(id, owner));
 }
 
 class _Writer extends FinanceWriteRepositoryImpl {
@@ -202,8 +205,17 @@ void main() {
     used = made = 0;
     start();
   });
+
+  /// The end of the work nobody waits for: it holds the account.
+  Future<void> quiet() async {
+    while (AccountSwitchBarrier.activeCount > 0) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+  }
+
   tearDown(() async {
     cut.revive();
+    await quiet();
     c.dispose();
     AccountSwitchBarrier.onSwitched = null;
     RecordErasureHook.locker = null;
@@ -228,6 +240,7 @@ void main() {
     for (var i = 0; i < 500 && !cut.gone && (await open()).isNotEmpty; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 1));
     }
+    await quiet();
   }
 
   Future<List<FinanceTransactionData>> movements(DateTime day) =>
@@ -500,23 +513,178 @@ void main() {
     });
   }
 
-  test('a run undone as a whole leaves list and spending', () async {
+  /// Undoes the run read last as a whole. The list and the spending of its
+  /// days follow when a day is read.
+  Future<void> undoLastRun() async {
+    final run = (await h.db.select(h.db.writeJournals).get()).lastWhere(
+      (j) => j.kind == 'finance_import' && j.undoOf == null,
+    );
+    final undo = await JournaledWriters.current!.undo(
+      run.journalId,
+      ownerRef: currentCaptureOwnerRef(),
+    );
+    expect(undo.status, UndoStatus.undone);
+  }
+
+  /// Reads the days of an undone run, gone at step [at]; false when they were
+  /// read before that step.
+  Future<bool> followCutAt(int at, List<DateTime> on) async {
+    cut.after(at);
+    try {
+      for (final day in on) {
+        await c.read(financeImportMirrorProvider)!.mirrorDay(day);
+      }
+    } catch (e) {
+      expect(cut.gone, isTrue, reason: '$e');
+    }
+    final was = cut.gone;
+    again();
+    return was;
+  }
+
+  for (final MapEntry(key: name, value: file) in files.entries) {
+    for (final before in _Before.values) {
+      final title = '$name, before: ${before.name}';
+
+      test('$title: taken back, cut at every step', () async {
+        final wrong = <String>[];
+        for (var at = 0, gone = true; gone; at++) {
+          final on = days();
+          await prepare(before, on.first, 85);
+          final kept = {for (final t in await movements(on.first)) t.id};
+          await read(file, on, anyway: true);
+          await undoLastRun();
+          gone = await followCutAt(at, on);
+          await boot();
+          wrong.addAll(await look('taken back, cut at $at', on));
+          expect({for (final t in await movements(on.first)) t.id}, kept);
+          // Each of the others is still taken out as itself.
+          wrong.addAll(await deleteEach('taken back, cut at $at', on));
+          await read(file, on, anyway: true);
+          wrong.addAll(await look('cut at $at, read once more', on));
+        }
+        expect(wrong, isEmpty, reason: '${wrong.length} are wrong');
+      });
+    }
+  }
+
+  // Every step of the import with every step of its being taken back.
+  for (final before in _Before.values) {
+    final file = [_out(85), _out(85)];
+    for (final finished in [true, false]) {
+      test(
+        'before: ${before.name}: import cut, ${finished ? '' : 'not '}finished, taken '
+        'back, cut again',
+        () async {
+          final wrong = <String>[];
+          var follows = 0;
+          for (var second = 0, more = true; more; second++) {
+            more = false;
+            wrong.addAll(
+              await everyCut(before, file, (at, on) async {
+                final own = before == _Before.nothing ? 0 : 1;
+                final stands = (await movements(on.first)).length > own;
+                if (finished) await boot();
+                if (stands) await undoLastRun();
+                if (await followCutAt(second, on)) {
+                  more = true;
+                  follows++;
+                }
+                await boot();
+                final out = await look('$at, taken back, cut at $second', on);
+                await read(file, on, anyway: true);
+                return out..addAll(await look('$at, $second, read anew', on));
+              }),
+            );
+          }
+          expect(follows, greaterThan(0));
+          expect(wrong, isEmpty, reason: '${wrong.length} are wrong');
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+      );
+    }
+  }
+
+  test('a run from before the ids taken back, cut at every step', () async {
+    for (final before in _Before.values) {
+      for (var at = 0, gone = true; gone; at++) {
+        final on = days();
+        await prepare(before, on.first, 85);
+        await readOld(on.first, 85);
+        await undoLastRun();
+        gone = await followCutAt(at, on);
+        await boot();
+        expect(await look('${before.name}, cut at $at', on), isEmpty);
+      }
+    }
+  });
+
+  test('a run taken back and the same plan applied again', () async {
+    for (final before in _Before.values) {
+      for (var at = 0, gone = true; gone; at++) {
+        final on = days();
+        await prepare(before, on.first, 85);
+        final plan = await c.read(importApplyServiceProvider).planImport([
+          for (final r in files.values.first) rowOf(r, on),
+        ]);
+        Future<void> apply() => c
+            .read(importApplyServiceProvider)
+            .apply(plan, includeDuplicates: true);
+        await apply();
+        await undoLastRun();
+        expect(await look('taken back', on), isEmpty);
+        cut.after(at);
+        try {
+          await apply();
+        } catch (_) {
+          expect(cut.gone, isTrue);
+        }
+        gone = cut.gone;
+        again();
+        await boot();
+        expect(await look('${before.name}, again, cut at $at', on), isEmpty);
+      }
+    }
+  });
+
+  test('a run taken back while it is finished', () async {
+    for (final before in _Before.values) {
+      final wrong = await everyCut(before, files.values.first, (at, on) async {
+        final own = before == _Before.nothing ? 0 : 1;
+        final stands = (await movements(on.first)).length > own;
+        final mirror = c.read(financeImportMirrorProvider)!;
+        await Future.wait([
+          c.read(importSpendingProvider).finishPending(),
+          if (stands) undoLastRun(),
+          mirror.mirrorDay(on.first),
+          mirror.mirrorDay(on.first),
+        ]);
+        await boot();
+        return look(at, on);
+      });
+      expect(wrong, isEmpty, reason: '${wrong.length} are wrong');
+    }
+  });
+
+  test('a movement deleted in the list, then erased by its id', () async {
     for (final before in _Before.values) {
       final on = days();
       await prepare(before, on.first, 85);
-      final kept = {for (final t in await movements(on.first)) t.id};
-      await read([_out(85), _in(900), _out(40)], on, anyway: true);
-      expect(await look('read', on), isEmpty);
-      final run = (await h.db.select(h.db.writeJournals).get()).lastWhere(
-        (j) => j.kind == 'finance_import',
-      );
-      final undo = await JournaledWriters.current!.undo(
-        run.journalId,
-        ownerRef: currentCaptureOwnerRef(),
-      );
-      expect(undo.status, UndoStatus.undone);
-      expect(await look('${before.name}: undone', on), isEmpty);
-      expect({for (final t in await movements(on.first)) t.id}, kept);
+      await read([_out(40)], on, anyway: true);
+      final id = (await movements(
+        on.first,
+      )).firstWhere((t) => t.amount == 40).id;
+      expect((await money().delete(id)).change, RecordChange.done);
+      await c
+          .read(captureRecordEraserProvider)
+          .erase(
+            CaptureRecordSpec(
+              kind: EraseKind.expense,
+              day: on.first,
+              entryId: id,
+            ),
+          );
+      expect(await look(before.name, on), isEmpty);
     }
   });
 

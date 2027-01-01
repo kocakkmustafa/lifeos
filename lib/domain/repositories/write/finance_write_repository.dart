@@ -60,6 +60,15 @@ String financeImportTxId(String batchId, int index) =>
 String? financeImportBatchOf(String id) =>
     RegExp(r'^imp-(.+)-[0-9]+$').firstMatch(id)?.group(1);
 
+/// Begins the name of a run whose amounts stand in the spending of their days
+/// under the ids of its movements. An earlier run is named by a bare UUID,
+/// which never begins so: only its amounts may stand there without a name.
+const financeImportNamedRun = 'n';
+
+/// True for a movement of a run from before its amounts were named.
+bool isFinanceImportUnnamed(String id) =>
+    financeImportBatchOf(id)?.startsWith(financeImportNamedRun) == false;
+
 /// L2-043 — names of an import run keyed by the content of its file
 /// (`requests/L2-151.md` section 10 point 6, section 11). The caller gives
 /// the run's [batchId] (keyed hash of the file bytes) and a stable keyed id

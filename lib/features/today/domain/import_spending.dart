@@ -35,12 +35,18 @@ class ImportSpending {
     required this._store,
     required this._journal,
     required this._eraser,
+    required this._list,
     required this._spend,
   });
 
   final FinanceSavedMovementStore _store;
   final FinanceBridgeJournal _journal;
   final CaptureRecordEraser _eraser;
+
+  /// Puts the missing movements of a day into its list. An amount is added
+  /// only when its movement is listed: what the list never held is not found
+  /// again when the run is taken back.
+  final Future<void> Function(DateTime day) _list;
 
   /// Adds one contribution to the spending of a day, once per id.
   final SpendingBrainIngest _spend;
@@ -70,7 +76,7 @@ class ImportSpending {
         });
         for (final e in expenses) {
           owner.check();
-          await _spend(e.amount, e.day, financeImportTxId(batchId, e.index));
+          await _add(financeImportTxId(batchId, e.index), e.amount, e.day);
         }
         if (marked) await _journal.endImport(batchId, owner);
       });
@@ -80,17 +86,31 @@ class ImportSpending {
     }
   }
 
+  /// Adds the amount of the standing movement [id]. It may have been taken
+  /// back before, with its run.
+  Future<void> _add(String id, double amount, DateTime day) async {
+    await _eraser.dropSpending(day, 'file:$id');
+    await _spend(amount, day, id);
+  }
+
   /// Finishes the cut runs of the owner who is active now. Never throws; a
   /// run that cannot be finished keeps its mark for the next time.
   Future<void> finishPending() async {
     final owner = FinanceOwner.tryCapture();
     if (owner == null) return;
+    void later(Object e) =>
+        debugPrint('ImportSpending: not finished: ${e.runtimeType}');
     try {
       for (final batchId in (await _journal.openImports(owner)).keys) {
-        await _held(batchId, () => _finish(batchId, owner));
+        try {
+          await _held(batchId, () => _finish(batchId, owner));
+        } catch (e) {
+          // One run does not hold up the others.
+          later(e);
+        }
       }
     } catch (e) {
-      debugPrint('ImportSpending: not finished: ${e.runtimeType}');
+      later(e);
     }
   }
 
@@ -109,12 +129,16 @@ class ImportSpending {
     if (begun == null) return;
     // What the brain held before its reset does not come back.
     if (!await StoryShareReset.since(begun)) {
-      for (final tx in await _store.expensesOfImport(owner.ref, batchId)) {
+      final standing = await _store.expensesOfImport(owner.ref, batchId);
+      for (final day in {for (final tx in standing) tx.date}) {
+        await _list(DateTime.parse(day));
+      }
+      for (final tx in standing) {
         final day = DateTime.parse(tx.date);
         await RecordErasureHook.guard([tx.id], () async {
           owner.check();
           if (await _store.standing(owner.ref, tx.id) == null) return;
-          await _spend(tx.amount, day, tx.id);
+          await _add(tx.id, tx.amount, day);
         });
       }
     }
@@ -122,16 +146,24 @@ class ImportSpending {
   }
 
   /// Takes the movement [e] of a run that was undone as a whole out of the
-  /// spending of its day. Can be repeated.
+  /// spending of its day, by the same entry as a delete does: it names the
+  /// movement, so a repeat after a cut takes nothing more.
+  ///
+  /// Waits for the run, which may be adding the amount now. An amount that
+  /// the day does not name is looked for only when the run is from before the
+  /// names; a later one that is not named was never added.
   Future<void> takeBack(DailyFinanceEntry e) async {
-    if (e.type != FinanceEntryType.expense ||
-        financeImportBatchOf(e.id) == null) {
-      return;
-    }
-    if (await _eraser.countsSpending(e.date, e.id)) {
-      await _eraser.dropSpending(e.date, e.id);
-    } else if (await _eraser.holdsUnnamed(e.date, e.amount)) {
-      await _spend(-e.amount, e.date, 'file:${e.id}');
-    }
+    final batchId = financeImportBatchOf(e.id);
+    if (e.type != FinanceEntryType.expense || batchId == null) return;
+    await _held(
+      batchId,
+      () => RecordErasureHook.guard([e.id], () async {
+        if (await _eraser.countsSpending(e.date, e.id) ||
+            isFinanceImportUnnamed(e.id) &&
+                await _eraser.holdsUnnamed(e.date, e.amount)) {
+          await _spend(-e.amount, e.date, 'file:${e.id}');
+        }
+      }),
+    );
   }
 }

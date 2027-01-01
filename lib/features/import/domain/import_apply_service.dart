@@ -1,6 +1,8 @@
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/domain/compute/import_model.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
+    show financeImportNamedRun;
 
 /// v2 L6 WP2 — onaylı import uygulaması.
 ///
@@ -169,7 +171,7 @@ class ImportPlan {
     this.targetAssetId,
     this.routineIdByHabit = const {},
     String? batchId,
-  }) : batchId = batchId ?? const Uuid().v4();
+  }) : batchId = batchId ?? '$financeImportNamedRun${const Uuid().v4()}';
 
   final List<ImportPlanItem> items;
 
