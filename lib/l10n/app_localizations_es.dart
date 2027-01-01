@@ -14202,6 +14202,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get coursesDeleteConfirmTitle => '¿Eliminar curso?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Esto también elimina los registros de estudio y la meta semanal.';
+
+  @override
   String get coursesDeleteConfirmBody => 'No se puede deshacer.';
 
   @override
@@ -35505,6 +35509,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get coursesDeleteConfirmTitle => '¿Eliminar curso?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'Esto también elimina los registros de estudio y la meta semanal.';
 
   @override
   String get coursesDeleteConfirmBody => 'No se puede deshacer.';

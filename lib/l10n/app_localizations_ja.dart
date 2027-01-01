@@ -13665,6 +13665,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get coursesDeleteConfirmTitle => '講座を削除しますか？';
 
   @override
+  String get coursesDeleteAlso => '学習記録と週間目標も削除されます。';
+
+  @override
   String get coursesDeleteConfirmBody => 'この操作は取り消せません。';
 
   @override

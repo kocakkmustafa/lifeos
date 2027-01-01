@@ -20,6 +20,7 @@ import 'package:lifeos/shared/store_subscriptions.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// Push the full-screen paywall as a modal route.
 Future<void> showPaywall(
@@ -700,12 +701,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   /// Another step begins: the answers told before go, a late one to an earlier
   /// Restore is not told any more.
-  void _clearAnswers() => setState(() {
-    _errorMessage = null;
-    _restoreError = null;
-    _refusal = null;
-    _restoreAsked = false;
-  });
+  void _clearAnswers() {
+    ScaffoldMessenger.of(context).settle(Matter.purchase);
+    setState(() {
+      _errorMessage = null;
+      _restoreError = null;
+      _refusal = null;
+      _restoreAsked = false;
+    });
+  }
 
   void _retryProducts() {
     // A Restore that still runs keeps its answer.
@@ -779,6 +783,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final account = ScopeService.generation;
     bool moved() =>
         account != ScopeService.generation || _signInCheck.storageMoving;
+    ScaffoldMessenger.of(context).settle(Matter.purchase);
     setState(() {
       _isPurchasing = true;
       _errorMessage = null;
@@ -793,9 +798,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       // it.
       if (_refusal != null && !_hasConfirmedPremium()) return;
       final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.restoreCompleted)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        stayingSnackBar(l10n.restoreCompleted, matter: Matter.purchase),
+      );
       // The copy describes only the restore request. Draining delivered store
       // events does not establish a verified receipt or completed entitlement.
     } catch (_) {

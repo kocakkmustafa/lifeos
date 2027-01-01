@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
 
 import '../../helpers/account_deletion_safety_fakes.dart';
 import '../../helpers/provider_credential_test_fakes.dart';
@@ -109,7 +110,7 @@ void main() {
             data: MediaQuery.of(
               context,
             ).copyWith(textScaler: TextScaler.linear(scale)),
-            child: child!,
+            child: AppMessenger(child: child!),
           ),
         ),
       ),
@@ -151,6 +152,34 @@ void main() {
     expect(find.text(l.guestErasedSnack), findsOneWidget);
     expect(find.text('START'), findsOneWidget, reason: 'the app begins anew');
   });
+
+  for (final secondFails in [false, true]) {
+    testWidgets('a guest erase that failed, tried again and '
+        '${secondFails ? 'failed again' : 'done'}: the old warning does not '
+        'come back', (t) async {
+      deletion.failure = StateError('synthetic');
+      final l = await pump(t);
+      await confirm(t, l);
+      await t.tap(eraseButton(l));
+      await t.pumpAndSettle();
+      final failed = find.text(l.guestEraseFailedSnack);
+      expect(failed, findsOneWidget);
+
+      if (!secondFails) deletion.failure = null;
+      await confirm(t, l);
+      await t.tap(eraseButton(l));
+      await t.pumpAndSettle();
+      expect(failed, secondFails ? findsOneWidget : findsNothing);
+      await t.pump(const Duration(seconds: 10));
+      await t.pumpAndSettle();
+      expect(failed, secondFails ? findsOneWidget : findsNothing);
+      if (secondFails) {
+        await t.tap(find.byKey(const Key('stayingSnackBarClose')));
+        await t.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing, reason: 'only once');
+      }
+    });
+  }
 
   testWidgets('a guest who cancels erases nothing', (t) async {
     final l = await pump(t);

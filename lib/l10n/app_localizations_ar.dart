@@ -14472,6 +14472,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'هل تريد حذف الدورة؟';
 
   @override
+  String get coursesDeleteAlso =>
+      'سيؤدي ذلك أيضًا إلى حذف سجلات الدراسة والهدف الأسبوعي.';
+
+  @override
   String get coursesDeleteConfirmBody => 'لا يمكن التراجع عن ذلك.';
 
   @override

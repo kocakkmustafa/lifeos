@@ -6032,6 +6032,7 @@
   "coursesProgressPct": "{pct}%",
   "coursesCertificateOpen": "Otwórz certyfikat",
   "coursesDeleteConfirmTitle": "Usunąć kurs?",
+  "coursesDeleteAlso": "Usunie to również zapisy nauki i cel tygodniowy.",
   "coursesDeleteConfirmBody": "Tej operacji nie można cofnąć.",
   "coursesDeleteConfirmConfirm": "Usuń",
   "coursesDeleteConfirmCancel": "Anuluj",
