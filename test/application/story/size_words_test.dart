@@ -9,20 +9,10 @@ import 'money_sentence_reader.dart';
 /// All frames and endings for each sum (minutes), not one in turn.
 const _full = bool.fromEnvironment('MONEY_WORDS_FULL');
 
-void _reads(
-  String lang,
-  String text,
-  double amount,
-  String code, {
-  bool card = true,
-}) {
+void _reads(String lang, String text, double amount, String code) {
   final want = (income: false, amount: amount, code: code);
   expect(quickMoney(text, lang: lang, profile: code), [want], reason: 'quick');
-  expect(
-    cardMoney(text, lang: lang, profile: code),
-    card ? [want] : isEmpty,
-    reason: 'card',
-  );
+  expect(cardMoney(text, lang: lang, profile: code), [want], reason: 'card');
 }
 
 void _asks(String lang, String text) {
@@ -172,16 +162,13 @@ void main() {
       test('[$lang] $text', () => _reads(lang, text, amount, code));
     }
 
-    // The point of the short word ends the sentence for the card.
+    // The point of the short word is no end of the sentence.
     for (final (lang, text, amount, code) in const [
       ('de', '25 Tsd. Euro bezahlt', 25000.0, 'EUR'),
       ('de', '1,5 Mio. Euro bezahlt', 1500000.0, 'EUR'),
       ('pl', 'wydałem 25 tys. zł', 25000.0, 'PLN'),
     ]) {
-      test(
-        '[$lang] $text',
-        () => _reads(lang, text, amount, code, card: false),
-      );
+      test('[$lang] $text', () => _reads(lang, text, amount, code));
     }
   });
 
@@ -283,6 +270,45 @@ void main() {
     test('a size before the sign is asked', () {
       _asks('en', 'spent 25 million€ on the car yesterday');
       _asks('en', 'spent 25 thousand ₺ on the car yesterday');
+    });
+  });
+
+  group('a shortened size with its point and a rest is one sum', () {
+    for (final (lang, text, amount, code, income) in const [
+      ('pl', 'wydałem 2 tys. 500 zł', 2500.0, 'PLN', false),
+      ('pl', 'wydałem 2 tys. i 500 zł', 2500.0, 'PLN', false),
+      ('pl', 'zapłaciłam 12 tys. 300 zł za samochód', 12300.0, 'PLN', false),
+      ('pl', 'otrzymałem 2 tys. 500 zł', 2500.0, 'PLN', true),
+      ('de', '2 Tsd. 500 Euro bezahlt', 2500.0, 'EUR', false),
+      ('de', 'ich habe 2 Tsd. und 500 Euro bezahlt', 2500.0, 'EUR', false),
+      ('de', 'ich habe 3 Tsd. 200 Euro erhalten', 3200.0, 'EUR', true),
+      ('id', 'bayar Rp 2 jt. 500 rb', 2500000.0, 'IDR', false),
+      ('id', 'terima Rp 2 jt. 500 rb', 2500000.0, 'IDR', true),
+      ('it', 'ho pagato 2 mln. 300 mila euro', 2300000.0, 'EUR', false),
+    ]) {
+      test('[$lang] $text', () {
+        final want = (income: income, amount: amount, code: code);
+        expect(quickMoney(text, lang: lang, profile: code), [want]);
+        expect(cardMoney(text, lang: lang, profile: code), [want]);
+      });
+    }
+    for (final (lang, text) in const [
+      ('pl', 'samochód 2 tys. 500 zł'),
+      ('pl', '500 zł kawa i 2 tys. 500 zł samochód'),
+      ('pl', 'wydałem 2 tys, 500 zł'),
+      ('de', '1 Mio. 300 Euro bezahlt'),
+      ('de', '2. 500 Euro bezahlt'),
+      ('tr', '2 bin. 500 lira ödedim'),
+      ('en', 'paid 2 thousand. 500 dollars'),
+      ('zh', '花了2万，5000元'),
+      ('ja', '2万。5000 JPY 払った'),
+    ]) {
+      test('[$lang] $text', () => _asks(lang, text));
+    }
+    test('a day, another sum or a weight beside it changes nothing', () {
+      _reads('de', 'am 12. 200 Euro Miete bezahlt', 200, 'EUR');
+      _reads('pt', 'gastei 20 euros, 300 g de queijo', 20, 'EUR');
+      _reads('pl', 'kosztowało 2 tys. Potem kawa 20 zł', 20, 'PLN');
     });
   });
 

@@ -16,6 +16,8 @@ library;
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold, captureMoneySpans, captureNamesMoney;
+import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
+    show readSpelledNumbers;
 
 RegExp _re(String s, {bool exact = false}) =>
     RegExp(s, unicode: true, caseSensitive: exact);
@@ -373,6 +375,143 @@ bool captureHasSize(String text) {
   final read = readSizeWords(text);
   return read.unclear || read.text != text;
 }
+
+// ── No part of a longer number ───────────────────────────────────────────
+
+final _anySize =
+    '(?:(?:$_itThousand|$_read|$_larger|bin|milyon|milyar|thousand|million|'
+    'billion|hundred)$_end|$_cjkAny|$_largerCjk)';
+// Marks that end a sentence and stand in "2 tys. 500 zł" as well.
+const _mark = r'[\s.,;:。，、；．]*';
+final _sizeThenMark = _re('($_anySize)($_mark)((?:$_joint\\s+)?)\$');
+// Only with a mark: two numbers with a space between them are judged where the
+// numbers are read. A line end parts two entries of a list.
+const _apart = r'[^\S\n]*[.,;。，、；][^\S\n]*';
+final _thousandsApart = RegExp('(?<![\\d.,])(?:\\d{1,3}|\\d+000)$_apart\$');
+final _hundreds = RegExp(r'^\d{3}(?!\d)');
+final _hundredsNext = RegExp(
+  '^$_apart\\d{3}(?!\\d)(?!\\s*[\\p{L}%])',
+  unicode: true,
+);
+final _sizedNumber = _re('(\\d+(?:[.,]\\d+)?)\\s*($_anySize)');
+final _numberNext = _re(
+  '^(?:[\\s.。]*(?:$_joint\\s+)?\\d|[,;:，、；]\\s*(?:$_joint\\s+)?\\d[\\d.,]*\\s*'
+  '(?:$_anySize|[€\$£₺₹₩¥]|(?:eur|euros?|zł|pln|usd|rupiah|lira)(?!\\p{L})))',
+);
+
+/// [value], found in a part of [whole], is only a part of a number there: a
+/// size or a second number stands beside it that the reading did not use ("2
+/// tys. 500 zł" cut at the point, "2 thousand. 500 dollars", "2. 500 Euro").
+///
+/// This holds whatever cuts a text into parts and in every language, because
+/// it looks at the places of [value] in the whole text: one place with such a
+/// neighbour is enough, and then no sum of this value is sure.
+bool captureSumBroken(String whole, double value) =>
+    _centsLeft(whole, value) ||
+    _brokenIn(whole, value) ||
+    _brokenIn(readSizeWords(whole).text, value, sized: false);
+
+// "25 € 50 Cent", "25 ₺ elli kuruş", "25元5角": the small unit behind the sum.
+final _withCents = _re(
+  r'(?<![\d.,])(\d+(?:[.,]\d+)*)(\s*(?:[€$£₺₹₩¥元]|\p{L}{1,9}\.?)?)\s*'
+  '(?:$_joint\\s+|and\\s+|ve\\s+)?'
+  r'(?:(\d{1,2})\s*|(?:\p{L}[\p{L}\p{M}]*\s+){1,2})'
+  r'(?:kuru[şs]|cents?|pence|centimes?|centesim[oi]|c[eéê]ntimos?|centavos?|'
+  r'grosz\p{L}*|sen|पैसे|पैसा|سنت|قرش|هللة|角|毛|分(?!钟|鐘))(?![\p{L}\p{M}])',
+);
+
+/// The small unit belongs to the sum: right is only what holds both.
+bool _centsLeft(String text, double value) {
+  for (final m in _withCents.allMatches(text)) {
+    // "3 elma 50 kuruş" are three apples: the first number has to be money.
+    final from = m.start < 4 ? 0 : m.start - 4;
+    final head = text.substring(from, m.start + m[1]!.length + m[2]!.length);
+    if (captureMoneySpans(head).isEmpty) continue;
+    final big = double.parse(m[1]!.replaceAll(RegExp('[.,]'), ''));
+    if (value > big && value < big + 1) continue;
+    // Joined by the reader ("25 lira 50 kuruş" is 25.50): nothing is left over.
+    final joined = RegExp('${big.toInt()}[.,]\\d');
+    final read = readSpelledNumbers(
+      text,
+    ).text.replaceAll(RegExp(r'(?<=\d)[.,](?=\d{3})'), '');
+    if (joined.hasMatch(read) && !joined.hasMatch(text)) continue;
+    // Another sum of the text may have this value, unless it is just what the
+    // pieces of this one give when they are read alone.
+    final small = m[3] == null ? null : double.parse(m[3]!);
+    if (small == null ||
+        value == big ||
+        value == small ||
+        value == small / 10) {
+      return true;
+    }
+    final others = text.replaceRange(m.start, m.end, ' ');
+    if (!captureMoneySpans(others).any(
+      (s) => RegExp(r'\d+(?:[.,]\d+)*')
+          .allMatches(others.substring(s.start, s.end))
+          .any((d) => _couldBe(d[0]!, value)),
+    )) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool _brokenIn(String text, double value, {bool sized = true}) {
+  for (final s in captureMoneySpans(text)) {
+    final sum = text.substring(s.start, s.end);
+    final digits = RegExp(r'\d+(?:[.,]\d+)*').firstMatch(sum)?[0];
+    if (digits == null || !_couldBe(digits, value)) continue;
+    final before = text.substring(0, s.start);
+    final after = text.substring(s.end);
+    if (_thousandsApart.hasMatch(before) && _hundreds.hasMatch(sum)) {
+      if (!_dayBefore.hasMatch(before)) return true;
+    }
+    final size = _sizeThenMark.firstMatch(before);
+    if (size != null) {
+      final front = before.substring(0, size.start);
+      if (RegExp(r'\d\s*$').hasMatch(front) ||
+          _sizeAhead('$front${size[1]} ${size[3]}', sum)) {
+        return true;
+      }
+    }
+    if (RegExp(r'\d$').hasMatch(sum) &&
+        (_sizeBehind(sum, after) || _hundredsNext.hasMatch(after))) {
+      return true;
+    }
+  }
+  if (!sized) return false;
+  // "Rp 2 jt. 500 rb" cut behind "jt.".
+  return _sizedNumber.allMatches(text).any((m) {
+    final number = double.tryParse(m[1]!.replaceAll(',', '.'));
+    return number != null &&
+        (number * _anySizeOf(m[2]!) - value).abs() < .005 &&
+        _numberNext.hasMatch(text.substring(m.end));
+  });
+}
+
+// "am 12. 200 Euro", "on May 3, 200 dollars": a day ends there.
+final _dayBefore = _re(
+  r'(?:(?<!\p{L})(?:am|den|dem|vom|bis|on|the|dia|día|le|el|il|dnia|tanggal|tgl|'
+  r'(?:jan|gen|sty|oca|feb|fév|fev|lut|şub|mar|mär|apr|avr|abr|kwi|nis|may|mai|'
+  r'mag|maj|mei|jun|giu|cze|haz|juin|jul|lug|lip|tem|juil|aug|aoû|ago|sie|ağu|'
+  r'sep|set|wrz|eyl|oct|okt|out|ott|paź|eki|nov|lis|kas|dec|dez|dic|déc|des|gru|'
+  r'ara)\p{L}*) |\d[/.-])\d{1,2}[.,]?\s*$',
+);
+
+// "1.250" is 1250 or 1.25: either of them counts.
+bool _couldBe(String digits, double value) => {
+  double.tryParse(digits.replaceAll(RegExp('[.,]'), '')),
+  double.tryParse(digits.replaceAll(',', '')),
+  double.tryParse(digits.replaceAll('.', '').replaceAll(',', '.')),
+}.any((v) => v != null && (v - value).abs() < .005);
+
+double _anySizeOf(String word) => switch (word.toLowerCase()) {
+  'bin' || 'thousand' => 1e3,
+  'milyon' || 'million' => 1e6,
+  'milyar' || 'billion' => 1e9,
+  'hundred' => 100,
+  _ => _sizeOf(word),
+};
 
 String _digits(double v) =>
     v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');

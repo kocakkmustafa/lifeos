@@ -39,6 +39,7 @@ T captureReadWhole<T>(String text, T Function() read) =>
             cutOff: captureReceivesAcross(text),
             inWords: captureSumInWordsOf(text),
             sized: captureSizeShape(text),
+            whole: text,
           ),
         },
       );
@@ -51,6 +52,7 @@ typedef _Decided = ({
   bool cutOff,
   CaptureSumInWords? inWords,
   bool sized,
+  String whole,
 });
 _Decided? get _decided => Zone.current[_key] as _Decided?;
 bool get _on => _decided?.shape ?? false;
@@ -87,6 +89,13 @@ bool captureSomeoneElsePaid(String part) =>
     _decided != null &&
     _decided!.read &&
     (_decided!.across || captureOthersPay(part));
+
+/// [amount] is only a piece of a longer number in the whole text of the person,
+/// however that was cut into parts: never a sure sum.
+bool captureAmountBroken(double? amount) =>
+    amount != null &&
+    _decided != null &&
+    captureSumBroken(_decided!.whole, amount);
 
 /// The sum of [part] is written with a size ("25 mil euros") and the whole text
 /// is none of the sentences that make it sure.

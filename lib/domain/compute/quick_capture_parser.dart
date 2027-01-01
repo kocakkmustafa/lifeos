@@ -1094,6 +1094,7 @@ CapturedEntry _parseSegment(
   // "bugün 20 dün 30 lira": ikinci miktar sessizce kaybolmaz, sorulur.
   final lost =
       spelled.unclear ||
+      (money && captureAmountBroken(e.amount)) ||
       (scan.conflict && _numbers.allMatches(text).length > 1) ||
       (e.type != CaptureType.unknown &&
           e.type != CaptureType.mood &&
