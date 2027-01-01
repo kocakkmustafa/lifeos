@@ -28,6 +28,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'story_binding_harness.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 const _all = SearchSensitive.all;
 
@@ -326,5 +327,31 @@ void main() {
     expect(await ask('spor'), isEmpty);
     expect(await deletes().undo(hit, owner: owner()), isTrue);
     expect((await cell(workout))!.data['value'], 50);
+  });
+
+  test('a delete and its undo ask for no health consent', () async {
+    await start();
+    await tell('30 dakika koştum');
+    final repo = container.read(brainServiceProvider).repo;
+    final told = (await cell(workout))!;
+    await repo.upsertCell(
+      told.copyWith(
+        data: {
+          ...told.data,
+          'value': 50.0,
+          kStoryShare: {'entry-1': 20.0},
+        },
+      ),
+    );
+    final gate = bindFakeHealthGate();
+    final hit = (await ask('spor')).single;
+    expect(
+      await deletes().delete(hit, owner: owner()),
+      FoundDeleteResult.deleted,
+    );
+    expect((await cell(workout))!.data['value'], 20);
+    expect(await deletes().undo(hit, owner: owner()), isTrue);
+    expect((await cell(workout))!.data['value'], 50);
+    expect(gate.asked, isEmpty);
   });
 }
