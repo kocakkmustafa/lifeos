@@ -42,7 +42,7 @@ class _Change implements SavedMoodChange {
   }
 
   @override
-  bool covers(Cell c) => c.data['imported'] != true;
+  bool covers(Cell c) => true;
   @override
   Future<ShownMood?> on(String day) async => null;
   @override
@@ -201,12 +201,17 @@ void main() {
     expect(enabled(), isTrue);
   });
 
-  testWidgets('an old mood opens, one of a file is only shown', (t) async {
+  testWidgets('an old mood opens, one of a file is only deleted', (t) async {
     await open(t);
     await list(t);
     final file = row(DateTime(today.year, today.month, today.day - 1));
     await press(t, file);
-    expect(find.byKey(const Key('saved_record_delete')), findsNothing);
+    expect(find.byKey(const Key('saved_record_correct')), findsNothing);
+    await press(t, find.byKey(const Key('saved_record_delete')));
+    await press(t, find.byKey(const Key('saved_record_delete_yes')));
+    expect(file, findsNothing);
+    await press(t, find.text(en.stripUndo));
+    expect(file, findsOneWidget);
     final old = row(DateTime(today.year, today.month, today.day - 74));
     await t.scrollUntilVisible(old, 300);
     await press(t, old);
