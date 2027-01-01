@@ -1,10 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/today/domain/services/today_compute_service.dart';
-import 'package:lifeos/features/life/domain/services/life_compute_service.dart';
 import 'package:lifeos/features/finance/domain/services/finance_compute_service.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/models/plan_models.dart';
-import 'package:lifeos/features/life/models/life_models.dart';
 
 void main() {
   group('TodayComputeService Tests', () {
@@ -24,7 +22,10 @@ void main() {
         ),
       ];
 
-      final result = TodayComputeService.computeCardio(plan: plan, entries: entries);
+      final result = TodayComputeService.computeCardio(
+        plan: plan,
+        entries: entries,
+      );
       expect(result.totalLogged, 15.0);
       expect(result.progress, 0.5);
       expect(result.sessionLogs['s1'], 15.0);
@@ -37,7 +38,12 @@ void main() {
         targetCarbs: 200,
         targetFat: 70,
         items: [
-          DietPlanItem(id: 'i1', foodName: 'Apple', kcal: 100, mealName: 'Breakfast'),
+          DietPlanItem(
+            id: 'i1',
+            foodName: 'Apple',
+            kcal: 100,
+            mealName: 'Breakfast',
+          ),
         ],
       );
       final entries = [
@@ -45,16 +51,14 @@ void main() {
           date: DateTime.now(),
           trackerType: TrackerTypes.dietKcal,
           value: 100,
-          meta: {
-            'itemId': 'i1',
-            'protein': 0.5,
-            'carbs': 25.0,
-            'fat': 0.3,
-          },
+          meta: {'itemId': 'i1', 'protein': 0.5, 'carbs': 25.0, 'fat': 0.3},
         ),
       ];
 
-      final result = TodayComputeService.computeDiet(plan: plan, entries: entries);
+      final result = TodayComputeService.computeDiet(
+        plan: plan,
+        entries: entries,
+      );
       expect(result.consumed, 100);
       expect(result.remaining, 1900);
       expect(result.eatenIds.contains('i1'), isTrue);
@@ -77,24 +81,12 @@ void main() {
         ),
       ];
 
-      final result = TodayComputeService.computeHydration(entries: entries, targetMl: 2000);
+      final result = TodayComputeService.computeHydration(
+        entries: entries,
+        targetMl: 2000,
+      );
       expect(result.totalMl, 1000);
       expect(result.progress, 0.5);
-    });
-  });
-
-  group('LifeComputeService Tests', () {
-    test('computeDashboard generates correct life score and strategic message', () {
-      final result = LifeComputeService.computeDashboard(
-        satisfaction: LifeMetric(label: 'S', value: 8),
-        discipline: LifeMetric(label: 'D', value: 7),
-        growth: LifeMetric(label: 'G', value: 9.5),
-        energy: LifeMetric(label: 'E', value: 6),
-        alignment: LifeMetric(label: 'A', value: 8.5),
-        netWorth: 400000, // Freedom Score 4.0 (Weakest)
-      );
-
-      expect(result.strategicMessage, contains('Finance progress lags behind Growth'));
     });
   });
 

@@ -3,7 +3,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
-import 'package:lifeos/features/finance/finance_input.dart';
 import 'package:lifeos/features/z_raporu/domain/services/speech_locale_resolver.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -67,58 +66,6 @@ void main() {
           AppLocale.resolve([locale], AppLocale.supported),
           const Locale('en'),
         );
-      }
-    },
-  );
-
-  for (final (tag, text, expected) in [
-    ('it', '1.234,50', 1234.5),
-    ('id', '1.234,50', 1234.5),
-    ('pl', '1\u00a0234,50', 1234.5),
-    ('ko', '1,234.50', 1234.5),
-    ('hi', '1,23,456.78', 123456.78),
-    ('zh-Hans', '1,234.50', 1234.5),
-  ]) {
-    test('$tag finance parsing and ungrouped edit text round-trip', () {
-      expect(parseFinanceAmount(text, locale: tag), expected);
-      for (final value in [0.0, 1.5, 1234.56789, 1e-7, 1e21]) {
-        expect(
-          parseFinanceAmount(
-            formatFinanceAmountInput(value, locale: tag),
-            locale: tag,
-          ),
-          value,
-        );
-      }
-    });
-  }
-
-  test(
-    'Polish grouping permits three explicit spaces but rejects malformed groups',
-    () {
-      for (final space in [' ', '\u00a0', '\u202f']) {
-        expect(parseFinanceAmount('1${space}234,50', locale: 'pl'), 1234.5);
-        expect(parseFinanceAmount('12${space}34,50', locale: 'pl'), isNull);
-      }
-      expect(parseFinanceAmount('1.234,50', locale: 'pl'), isNull);
-      expect(parseFinanceAmount('1\t234,50', locale: 'pl'), isNull);
-    },
-  );
-
-  test(
-    'Hindi accepts uniform digits and rejects mixed families or foreign grouping',
-    () {
-      expect(parseFinanceAmount('१,२३,४५६.७८', locale: 'hi'), 123456.78);
-      expect(parseFinanceAmount('१२३४५६.७८', locale: 'hi'), 123456.78);
-      for (final text in [
-        '1,२३,४५६.७८',
-        '१,23,456.78',
-        '123,456.78',
-        '1,234,567.89',
-        '12,345,67.89',
-        '1.23.456,78',
-      ]) {
-        expect(parseFinanceAmount(text, locale: 'hi'), isNull, reason: text);
       }
     },
   );

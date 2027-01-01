@@ -776,6 +776,49 @@ void main() {
     );
   });
 
+  test(
+    'a row nobody named is in no file, before and after the handover',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('single_store_unnamed');
+      await HiveService.initForTesting(
+        dir.path,
+        cipher: HiveAesCipher(List.generate(32, (i) => (i * 5 + 3) % 256)),
+      );
+      addTearDown(() async {
+        await Hive.close();
+        await dir.delete(recursive: true);
+      });
+      await HiveService.writeAppMeta({'schemaVersion': 1});
+      await goal('', 'g-unnamed', name: 'nobody');
+      await budget('', 'b-unnamed', category: 'nobody');
+      await recurring('', 's-unnamed', title: 'nobody');
+      // The guest of this phone is the one who would be given bare rows.
+      await goal(_guest, 'g-kite', name: 'zither');
+      Future<List<String>> files() async {
+        signIn(_guest);
+        final z = ZipDecoder().decodeBytes(
+          await FullExportService(
+            databases: {'app_database': db},
+            appVersion: 'test',
+            financeScope: FinanceExportOwnerScope.capture,
+          ).buildZip(),
+        );
+        return [
+          for (final t in ['finance_budgets', 'finance_goals', 'subscriptions'])
+            utf8.decode(z.findFile('db/$t.json')!.content as List<int>),
+        ];
+      }
+
+      final before = await files();
+      await moved(_guest);
+      final after = await files();
+      for (final f in [before, after]) {
+        expect('$f', isNot(contains('nobody')));
+        expect('zither'.allMatches('$f'), hasLength(1));
+      }
+    },
+  );
+
   test('deleting an account takes its records, marks and old rows, nobody '
       'else\'s', () async {
     final dir = await Directory.systemTemp.createTemp('single_store_delete');
@@ -865,6 +908,41 @@ void main() {
         'lib/data/database/owned_rows.dart',
         'lib/domain/registry/record_forms.dart',
         'lib/core/export/records_pdf_kinds.dart',
+      },
+    );
+  });
+
+  test('the same for goals, steps and runs of programs', () {
+    expect(
+      filesWith(
+        RegExp(
+          r'\b(longTermGoals|goalProgressLogs|programEnrollments)\b|'
+          r'\b(long_term_goals|goal_progress_logs|program_enrollments)\b',
+        ),
+      ),
+      {
+        // Ask the mark first (single_store_life_plans_test.dart).
+        'lib/data/repositories/life_plan_rows.dart',
+        'lib/data/repositories/write/life_plan_story_writes.dart',
+        'lib/data/repositories/write/life_write_repository_impl.dart',
+        'lib/data/repositories/write/program_writes.dart',
+        'lib/data/write_families/families_042.dart',
+        'lib/data/write_families/families_084.dart',
+        // Which rows of a guest have moved: the table and the records.
+        'lib/core/services/moved_records.dart',
+        // By the name of the table only: delete goes through the writers.
+        'lib/app/di/found_record_delete.dart',
+        // Search: a row that has a record is left out (WithOldRecords); the
+        // words of a goal, in its row or its record.
+        'lib/data/sources/old_entries_search_source.dart',
+        'lib/core/search/old_row_words.dart',
+        // The schema, whose rows they are, the forms, the PDF's words, the
+        // check of the tables after an update of the schema.
+        'lib/data/database/app_database.dart',
+        'lib/data/database/owned_rows.dart',
+        'lib/domain/registry/record_forms.dart',
+        'lib/core/export/records_pdf_kinds.dart',
+        'lib/core/migration/migration_verifier.dart',
       },
     );
   });
