@@ -18,7 +18,7 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 
 | kind | path | tr | en | es | pt-BR | de | fr | ja | ar | it | ko | id | pl | hi | zh-Hans |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| expense | typed | 3/3 | 3/3 +1 | 3/3 +1 | 0/3 +1 | 3/3 +4 | 3/3 +1 | 0/3 | 3/3 +2 | 3/3 +2 | 0/3 | 0/3 +1 | 3/3 +2 | 0/3 | 3/3 +2 |
+| expense | typed | 3/3 | 3/3 +1 | 3/3 +1 | 3/3 +1 | 3/3 +4 | 3/3 +1 | 0/3 | 3/3 +2 | 3/3 +2 | 0/3 | 0/3 +1 | 3/3 +2 | 0/3 | 3/3 +2 |
 | expense | mixed | 0/1 +1 | 0/1 +1 | 0/0 +2 | · | 0/0 +2 | 0/0 +2 | · | 0/0 +2 | 0/0 +2 | · | · | 0/0 +3 | · | 0/0 +2 |
 | measure | typed | 3/3 | 3/3 | 1/3 | 2/3 | 2/3 | 2/3 | 2/3 | 0/3 | 1/3 | 1/3 | 2/3 | 1/3 | 2/3 | 2/3 |
 | measure | mixed | · | 0/0 +1 | · | · | · | · | · | · | · | · | · | · | · | · |
@@ -52,7 +52,7 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 | finance_asset | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | task | typed | 2/2 +5 | 2/2 +1 | 1/2 +3 | 0/2 | 0/2 +8 | 0/2 +1 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
 | task | mixed | · | · | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
-| routine | typed | 0/2 +2 | 1/2 +1 | 1/2 | 0/2 +1 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| routine | typed | 0/2 +2 | 1/2 +1 | 1/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
 | routine | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | person | typed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | person | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
@@ -80,7 +80,7 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 | tr | 46 | 33 | 71.7 (57.5–82.7) | 37 | 8 |
 | en | 46 | 35 | 76.1 (62.1–86.1) | 40 | 7 |
 | es | 52 | 22 | 42.3 (29.9–55.8) | 24 | 7 |
-| pt-BR | 52 | 12 | 23.1 (13.7–36.1) | 5 | 2 |
+| pt-BR | 52 | 14 | 26.9 (16.8–40.3) | 7 | 1 |
 | de | 52 | 18 | 34.6 (23.2–48.2) | 27 | 14 |
 | fr | 52 | 16 | 30.8 (19.9–44.3) | 15 | 5 |
 | ja | 52 | 11 | 21.2 (12.2–34.0) | 2 | 0 |
@@ -104,7 +104,7 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 | en | mixed | 3 | 3 | 100.0 (43.8–100.0) |
 | es | typed | 22 | 5 | 22.7 (10.1–43.4) |
 | es | mixed | 2 | 2 | 100.0 (34.2–100.0) |
-| pt-BR | typed | 5 | 2 | 40.0 (11.8–76.9) |
+| pt-BR | typed | 7 | 1 | 14.3 (2.6–51.3) |
 | pt-BR | mixed | 0 | 0 | · |
 | de | typed | 25 | 12 | 48.0 (30.0–66.5) |
 | de | mixed | 2 | 2 | 100.0 (34.2–100.0) |
@@ -127,7 +127,7 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 | zh-Hans | typed | 7 | 2 | 28.6 (8.2–64.1) |
 | zh-Hans | mixed | 2 | 2 | 100.0 (34.2–100.0) |
 
-## Open failures (495 of 716)
+## Open failures (493 of 716)
 
 - `tr-asset-1` (typed): "Yeni bir buzdolabı aldım, 2 yıl garantili" · expected asset · got task
 - `tr-tracker-2` (typed): "Kitap sayfası için bir takip aç, birim sayfa" · expected tracker · got nothing
@@ -183,8 +183,6 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 - `es-mixed-1` (mixed): "Mañana ingresaré 500 euros en el banco" · expected task · got nothing
 - `es-mixed-6` (mixed): "Soñé que Sam me prestaba 300 euros" · expected nothing · got expense
 - `es-mixed-10` (mixed): "Mi amigo pagó 20 euros por el taxi" · expected nothing · got expense
-- `pt-BR-expense-1` (typed): "Gastei 45 reais no mercado" · expected expense · got nothing
-- `pt-BR-expense-2` (typed): "Ontem à noite paguei 20 reais pro motorista do táxi" · expected expense · got nothing
 - `pt-BR-asset-1` (typed): "Comprei uma geladeira nova com 2 anos de garantia" · expected asset · got nothing
 - `pt-BR-tracker-1` (typed): "Começa um acompanhamento de peso em kg, meta 70" · expected tracker · got nothing
 - `pt-BR-tracker-2` (typed): "Abre um acompanhamento de páginas lidas, unidade páginas" · expected tracker · got nothing
@@ -220,7 +218,7 @@ A proposal is wrong when its kind is not among the expected kinds of the sentenc
 - `pt-BR-life_plan-2` (typed): "Plano de estudos: aprender italiano" · expected life_plan · got nothing
 - `pt-BR-life_plan_progress-1` (typed): "A reforma da cozinha está em 40%" · expected life_plan_progress · got nothing
 - `pt-BR-life_plan_progress-2` (typed): "Italiano concluído em 25%" · expected life_plan_progress · got nothing
-- `pt-BR-multi-1` (typed): "Corri 5 km e depois gastei 12 reais na loja" · expected workout, expense · got routine
+- `pt-BR-multi-1` (typed): "Corri 5 km e depois gastei 12 reais na loja" · expected workout, expense · got expense
 - `pt-BR-multi-2` (typed): "Bebi 1,5 litro de água e pesei 71 kg" · expected measure, body · got nothing
 - `pt-BR-mixed-1` (mixed): "Amanhã vou depositar 500 reais no banco" · expected task · got nothing
 - `de-asset-1` (typed): "Ich habe einen neuen Kühlschrank gekauft, 2 Jahre Garantie" · expected asset · got task
