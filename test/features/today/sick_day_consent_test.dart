@@ -88,8 +88,9 @@ void main() {
         ('not applied, try again', l.commonNotSavedSnack),
       ]) {
         if (find.text(x).evaluate().isNotEmpty &&
-            (seen.isEmpty || seen.last != n))
+            (seen.isEmpty || seen.last != n)) {
           seen.add(n);
+        }
       }
       await tester.pump(const Duration(seconds: 1));
     }

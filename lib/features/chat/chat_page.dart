@@ -708,27 +708,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
   }
 
-  /// LIFE-UI-08b: onaylanan tahlil kaydını yazar; ekranın okuduğu sağlayıcıyı
-  /// tazeler.
-  Future<int> _applyHealth(_Card c) async {
-    if (BackupLifecycle.isWiping) return 0;
-    final container = ProviderScope.containerOf(context, listen: false);
-    final ok = await c.health!.write();
-    if (ok) {
-      container.invalidate(bloodworkEntriesProvider);
-      final t =
-          c.health!.trackOn?.call(c.recordDay ?? c.day) ?? c.health!.track;
-      if (mounted && !_flowStale) {
-        if (t != null) _writes.add(t);
-        if (t != null && !c.health!.edit && kRecordKinds.contains(t.kind)) {
-          c.writes = [t];
-        }
-        if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
-      }
-    }
-    return ok ? 1 : 0;
-  }
-
   // ── LIFE-UI-08e: düzelt / sil ────────────────────────────────────
   void _cancelEditCard(_Card c) {
     if (c.state != _CardState.idle) return;
@@ -1095,6 +1074,29 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ),
       ),
     );
+  }
+
+  Future<int> _applyAi(_Card c) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final parse = ref.read(aiParseServiceProvider);
+    final apply = ref.read(aiEntryApplyServiceProvider);
+    final grant = c.grant;
+    final input = c.input!;
+    final count = await apply.apply(
+      c.ai!,
+      source: c.aiSource!,
+      checkCurrent: () {
+        if (grant != null) parse.checkApproved(input, grant);
+      },
+    );
+    if (count > 0) {
+      if (mounted && !_flowStale) _lastWriteKind = EditKind.multi;
+      invalidateEducationProviders(container.invalidate);
+      container.invalidate(aiSleepMinutesProvider);
+      container.invalidate(sleepEntriesProvider);
+      invalidateFinanceProviders(container.invalidate);
+    }
+    return count;
   }
 
   Future<int> _applyCandidates(_Card c, String owner, int revision) async {
