@@ -845,6 +845,18 @@ void main() {
           }
 
           final r = model.random;
+
+          /// A screen reads the days; nobody waits for it.
+          Future<void> readBeside() async {
+            note('read-beside');
+            final mirror = c.read(financeImportMirrorProvider)!;
+            for (final day in model.days) {
+              final reading = mirror.mirrorDay(day).then<void>((_) {});
+              beside.add(reading.catchError((Object _) {}));
+            }
+            await turns(r.nextInt(40));
+          }
+
           for (var step = 0; step < 14; step++) {
             final run = model.runs.isEmpty
                 ? null
@@ -917,15 +929,18 @@ void main() {
               case 6 || 7:
                 if (run == null) continue;
                 await undoRun(run);
-              case 8:
-                // A screen reads the days; nobody waits for it.
-                note('read-beside');
-                final mirror = c.read(financeImportMirrorProvider)!;
-                for (final day in model.days) {
-                  final reading = mirror.mirrorDay(day).then<void>((_) {});
-                  beside.add(reading.catchError((Object _) {}));
+                // Often the next things that happen: its days are read, and
+                // the person wants it after all.
+                if (r.nextBool()) await readBeside();
+                if (run.standing.isEmpty &&
+                    run.deleted.isEmpty &&
+                    r.nextBool()) {
+                  note('anew run${model.runs.indexOf(run)}');
+                  await apply(run);
+                  run.standing.addAll(run.all);
                 }
-                await turns(r.nextInt(12));
+              case 8:
+                await readBeside();
               case 9:
                 note('compare');
                 await compare('step $step');
@@ -970,6 +985,7 @@ void main() {
             'beside',
             'undo-undone',
             'read-beside',
+            'anew',
             'delete-done',
             'back-done',
             'start',
