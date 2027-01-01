@@ -27,7 +27,6 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
-import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
 import 'package:lifeos/features/settings/sync_review_screen.dart';
@@ -46,6 +45,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/app_lock_providers.dart';
+import 'package:lifeos/app/di/sync_keys_binding.dart';
 import 'package:lifeos/core/security/app_lock.dart';
 import 'package:lifeos/features/ritual/ritual_providers.dart' show ritualOn;
 import 'package:lifeos/features/ritual/ritual_today_card.dart';
@@ -84,6 +84,7 @@ class SettingsScreen extends ConsumerWidget {
         authUserAsync.value ?? ref.watch(authServiceProvider).currentUser;
     final signedIn = currentUser != null;
     final userEmail = currentUser?.email;
+    final keysRow = syncKeysRowFor(currentUser);
     return LifeScreenScaffold(
       title: s.aSettingsTitle,
       showBack: false,
@@ -268,12 +269,20 @@ class SettingsScreen extends ConsumerWidget {
                   }
                 },
               ),
-            // L2-125: the keys of the encrypted sync, only while it is on.
-            if (SyncService.isEnabled && EncryptedSyncFlags.isEnabled)
+            // L2-125, L2-228: the keys; before the sync is on, its start.
+            if (keysRow != SyncKeysRow.none)
               _r(
-                l10n.syncKeysRowTitle,
-                l10n.syncKeysRowSub,
-                () => context.push(kSyncKeysPath),
+                keysRow == SyncKeysRow.start
+                    ? l10n.syncKeysTitle
+                    : l10n.syncKeysRowTitle,
+                keysRow == SyncKeysRow.start
+                    ? l10n.syncKeysSignedOut
+                    : l10n.syncKeysRowSub,
+                () async {
+                  await context.push(kSyncKeysPath);
+                  if (!context.mounted) return;
+                  ref.read(appRefreshProvider.notifier).bump();
+                },
               ),
             // L2-132: two devices changed the same record, or rows of the
             // account could not be shown here.

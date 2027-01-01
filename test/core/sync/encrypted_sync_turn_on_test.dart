@@ -84,6 +84,18 @@ void main() {
     expect(syncKeysOffered, isTrue);
   });
 
+  test('the screen is told that the sync starts there only while it can: not '
+      'when it is on, and not in a build without it', () async {
+    final steps = await actions();
+    expect((await steps.look()).startsSync, isTrue);
+    SyncService.debugCloudSyncAvailableOverride = false;
+    expect((await steps.look()).startsSync, isFalse);
+    SyncService.debugCloudSyncAvailableOverride = true;
+    await steps.writeCode(steps.makeCode()..confirmSeen());
+    await steps.lookAndStart();
+    expect((await steps.look()).startsSync, isFalse);
+  });
+
   test('a phone that does not hold the root of the account is not turned '
       'on', () async {
     final steps = await actions();
@@ -109,6 +121,7 @@ void main() {
       'encryptedSyncEnabled': false,
     });
     final steps = await actions();
+    expect((await steps.look()).startsSync, isFalse);
     await steps.writeCode(steps.makeCode()..confirmSeen());
     expect((await steps.lookAndStart()).isReady, isTrue);
     expect(flags(), (false, false));
