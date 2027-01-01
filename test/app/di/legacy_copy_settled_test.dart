@@ -38,6 +38,7 @@ import 'package:lifeos/data/repositories/tracker_plan_gate_writer.dart';
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
 import 'package:lifeos/domain/capture/surface_key.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -45,6 +46,7 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
@@ -61,6 +63,28 @@ class _Reminders extends Fake implements RoutineNotificationService {
   Future<bool> cancel(String routineId) async => true;
   @override
   Future<void> rehydrateAll() async {}
+}
+
+/// What [then] does falls between the first read of a page and its write.
+class _AfterRead implements LegacyCopySource {
+  _AfterRead(this._s, this._then);
+  final LegacyCopySource _s;
+  Future<void> Function()? _then;
+  @override
+  String get store => _s.store;
+  @override
+  String get name => _s.name;
+  @override
+  Future<LegacyCopyPage> read({String? after, required int limit}) async {
+    final page = await _s.read(after: after, limit: limit);
+    final then = _then;
+    _then = null;
+    if (then != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      await then();
+    }
+    return page;
+  }
 }
 
 Cell _cell(String id, String label) => Cell(
@@ -231,6 +255,26 @@ void main() {
       await start(month);
       expect(await carrying('Words of a'), isEmpty);
       expect(await carrying('Words of b'), hasLength(1));
+      expect(await carrying('Standing words'), hasLength(1));
+    });
+
+    test('deleted while a copy run holds the page it was read on: the copy '
+        'goes with the undo time all the same', () async {
+      await use(_a);
+      await entry('e-1', 'Words of a');
+      await entry('e-2', 'Standing words');
+      final sources = await legacyCopySources(db, brain: () => open);
+      await LegacyCopier(db, moneyOf: legacyCopyMoney).run([
+        for (final s in sources)
+          s.name == 'health_daily_entries'
+              ? _AfterRead(s, () => entry('e-1', null))
+              : s,
+      ]);
+      expect(stored('e-1'), isNull);
+      await start(const Duration(days: 29));
+      expect(await carrying('Words of a'), hasLength(1));
+      await start(month);
+      expect(await carrying('Words of a'), isEmpty);
       expect(await carrying('Standing words'), hasLength(1));
     });
 
@@ -552,6 +596,49 @@ void main() {
               .toIso8601String(),
         });
         return () => facts.purgeExpiredDeletions();
+      },
+      'a derived fact that only leaves its mark': () async {
+        final facts = container.read(memoryFactsServiceProvider);
+        final fact = await facts.add(content: 'Gone words');
+        await facts.add(content: 'Kept words');
+        final box = HiveService.aiMemoryFactsBox()!;
+        final key = box.keys.singleWhere((k) => '$k'.contains(fact.id));
+        await box.put(key, {
+          ...box.get(key)!,
+          'derivedKey': 'rest|mood',
+          'deleted': true,
+          'deletedAt': DateTime.now()
+              .subtract(const Duration(days: 60))
+              .toIso8601String(),
+        });
+        return () => facts.purgeExpiredDeletions();
+      },
+      'the later mood of a day': () async {
+        await container
+            .read(brainStoreProvider)
+            .session
+            .repository
+            .upsertCell(
+              _cell('mood:2026-12-01', 'Mood').copyWith(
+                data: moodDataReplacing(
+                  _cell(
+                    'mood:2026-12-01',
+                    'Mood',
+                  ).copyWith(data: {'value': 2, 'said': 'Kept words'}),
+                  {'value': 5, 'source': 'quick_capture', 'said': 'Gone words'},
+                ),
+              ),
+            );
+        return () => container
+            .read(captureRecordEraserProvider)
+            .erase(
+              CaptureRecordSpec(
+                kind: EraseKind.mood,
+                day: DateTime(2026, 12),
+                amount: 5,
+                ownerRef: _ownerA,
+              ),
+            );
       },
     };
 

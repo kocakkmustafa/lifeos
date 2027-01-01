@@ -6,6 +6,7 @@ library;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_erasure_debts.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
@@ -37,6 +38,22 @@ final class JournalTrace {
   /// The write has not ended yet.
   final bool open;
   final bool deletes;
+}
+
+/// L2-045: a journal row that an erasure writes is not newer than the note of
+/// that erasure, which moves on with it in the same transaction.
+Future<void> noteErasureRow(
+  AppDatabase db,
+  String recordId,
+  String ownerRef,
+  int ts,
+) async {
+  final own = {
+    for (final id in recordIdsOfJournal(recordId))
+      if (RecordErasureHook.belongsToErasure(id, ownerRef)) id,
+  };
+  if (own.isEmpty) return;
+  await LegacyErasureDebts(db).cutFollows(own, ownerRef, ts);
 }
 
 class DriftWriteJournalStore {
@@ -84,6 +101,8 @@ class DriftWriteJournalStore {
                 : Value(e.undoOf),
           ),
         );
+    if (existing != null) return;
+    await noteErasureRow(_db, e.recordId, e.ownerRef, e.ts);
   });
 
   Future<JournalEntry?> getJournal(String journalId) async {

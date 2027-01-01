@@ -94,10 +94,23 @@ void bindLegacyHoldErasure(AppDatabase db) {
       await RecordErasureHook.guard([d.id], () async {
         final (:proof, :wait) = await debts.proofOf(d, cutoff);
         if (wait) return;
-        if (proof == null ||
-            await _forget(db, eraser, d.id, d.ownerRef, proof)) {
-          await debts.settled(d.sort, d.id, d.ownerRef);
+        var gone = false;
+        final done = proof != null
+            ? await _forget(
+                db,
+                eraser,
+                d.id,
+                d.ownerRef,
+                proof,
+                gone: () => gone = true,
+              )
+            : d.sort != LegacyDebtSort.cut ||
+                  await eraser.renew(d.id, d.ownerRef);
+        if (gone && d.sort == LegacyDebtSort.cut) {
+          // Cut before its undo data went: nothing brings the record back.
+          await RecordErasureHook.ownedHandler?.call(d.id, d.ownerRef);
         }
+        if (done) await debts.settled(d.sort, d.id, d.ownerRef);
       });
       // Leave the screen its frame in between.
       await Future<void>.delayed(Duration.zero);
@@ -132,11 +145,13 @@ Future<bool> _forget(
   LegacyHoldEraser eraser,
   String id,
   String owner,
-  LegacyProof? proof,
-) async {
+  LegacyProof? proof, {
+  void Function()? gone,
+}) async {
   var settled = true;
   for (final one in {id, ...await _earlierIdsOf(db, id)}) {
-    settled = await eraser.erase(one, owner, proof: proof) && settled;
+    settled =
+        await eraser.erase(one, owner, proof: proof, gone: gone) && settled;
     // A story expense stands in the story's own entries under another id.
     final story = storyRecordIdOfTx(one);
     if (story != null && story != one) {

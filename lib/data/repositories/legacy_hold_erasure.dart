@@ -142,11 +142,52 @@ class LegacyHoldEraser {
   /// Without [proof] the person erases the record for good now. With it the
   /// copy lets go only of what it held when that happened: a copy written
   /// later shows that the record was there again.
-  Future<bool> erase(String id, String ownerRef, {LegacyProof? proof}) async {
+  ///
+  /// [gone]: told when the copy of the record itself was taken out.
+  Future<bool> erase(
+    String id,
+    String ownerRef, {
+    LegacyProof? proof,
+    void Function()? gone,
+  }) async {
     if (id.isEmpty || !isClaimedOwnerRef(ownerRef)) return true;
     LegacyErasureLog.add(() => _erase(id, ownerRef, proof));
-    return _erase(id, ownerRef, proof);
+    return _erase(id, ownerRef, proof, gone);
   }
+
+  /// An erasure of [id] had begun, and the record was written again since.
+  /// Where it stands the copy takes what stands, as the next copy would do:
+  /// what it held before may still have the erased part. A missing record
+  /// keeps its copy. False: a store could not be read.
+  Future<bool> renew(String id, String ownerRef) async {
+    if (id.isEmpty || !isClaimedOwnerRef(ownerRef)) return true;
+    LegacyErasureLog.add(() => _renew(id, ownerRef));
+    return _renew(id, ownerRef);
+  }
+
+  Future<bool> _renew(String id, String ownerRef) => db.transaction(() async {
+    var all = true;
+    final refs = _refsOf(id, ownerRef);
+    for (final h in await _holds(
+      ownerRef,
+      'source_ref IN (${List.filled(refs.length, '?').join(',')})',
+      refs,
+    )) {
+      if (h.payload == kLegacySealedPayload || _isJournalList(h.sourceRef)) {
+        continue;
+      }
+      final now = await live(h.sourceRef);
+      if (now == null) all = false;
+      final v = now?.value;
+      if (v == null ||
+          v.ownerRef != h.ownerRef ||
+          LegacyEntryLists.marked(h.sourceRef, v.value)) {
+        continue;
+      }
+      await _refresh(h, v);
+    }
+    return all;
+  });
 
   /// Takes the one hold of a row that is only marked as deleted, when nothing
   /// brings the row back.
@@ -176,7 +217,12 @@ class LegacyHoldEraser {
     return row is Map && row['deleted_at'] != null;
   }
 
-  Future<bool> _erase(String id, String ownerRef, LegacyProof? proof) async {
+  Future<bool> _erase(
+    String id,
+    String ownerRef,
+    LegacyProof? proof, [
+    void Function()? gone,
+  ]) async {
     final ended = proof?.kinds != null;
     final any = await db
         .customSelect('SELECT 1 FROM legacy_holds LIMIT 1')
@@ -192,7 +238,7 @@ class LegacyHoldEraser {
       );
       for (final h in own) {
         if (!_allowed(h, proof)) continue;
-        all = await _settle(h, id, ownerRef, _Found.itself, ended) && all;
+        all = await _settle(h, id, ownerRef, _Found.itself, ended, gone) && all;
       }
       // A deletion speaks of its own record; its children have their own.
       if (!ended &&
@@ -688,8 +734,9 @@ class LegacyHoldEraser {
     String id,
     String ownerRef,
     _Found how,
-    bool ended,
-  ) async {
+    bool ended, [
+    void Function()? gone,
+  ]) async {
     if (h.payload == kLegacySealedPayload) return true;
     final value = legacyDecode(h.payload);
     if (h.ownerRef.isEmpty && !_mayTouch(h, value, ownerRef)) return true;
@@ -697,8 +744,15 @@ class LegacyHoldEraser {
     if (how == _Found.itself && _isJournalList(h.sourceRef)) return true;
     final now = await live(h.sourceRef);
     if (now == null) return how == _Found.inside && !_names(value, id);
-    final v = now.value;
-    if (v != null && ended && (how != _Found.inside || _names(v.value, id))) {
+    // For good, a row that is only marked is gone.
+    final v = !ended && LegacyEntryLists.marked(h.sourceRef, now.value?.value)
+        ? null
+        : now.value;
+    // The place of a deleted cell can be taken by another owner's since.
+    final stands =
+        v != null &&
+        (v.ownerRef == h.ownerRef || v.ownerRef.isEmpty || h.ownerRef.isEmpty);
+    if (stands && ended && (how != _Found.inside || _names(v.value, id))) {
       return true;
     }
     // Of a list only the erased part goes: another part that is missing there
@@ -712,6 +766,7 @@ class LegacyHoldEraser {
     switch (how) {
       case _Found.itself:
         await _delete(h);
+        gone?.call();
         if (h.sourceRef.startsWith('brain/cells/')) {
           await _eraseEdgesOf(_keyOf(h.sourceRef), ownerRef, {h.ownerRef});
         }

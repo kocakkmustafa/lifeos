@@ -238,9 +238,10 @@ class LegacyCopier {
     if (cursor.read<int?>('finished_at') == null) {
       var after = cursor.read<String?>('last_key');
       while (true) {
-        final mark = s is HiveBoxCopySource && s.readMark != null
-            ? s.readMark!
-            : LegacyErasureLog.mark;
+        // A value is as old as its read: a deletion since then is newer.
+        final (:mark, :at) =
+            (s is HiveBoxCopySource ? s.snapshotRead : null) ??
+            (mark: LegacyErasureLog.mark, at: _nowMs());
         final page = await _read(s, after);
         await db.transaction(() async {
           var written = 0;
@@ -254,8 +255,8 @@ class LegacyCopier {
               counts[v.ownerRef] = (c.$1, c.$2 + 1);
               continue;
             }
-            await _put(await _withEarlier(h, v.value));
-            await _touch(h, v.value);
+            await _put(await _withEarlier(h, v.value), at);
+            await _touch(h, v.value, at);
             final c = counts[v.ownerRef] ?? (0, 0);
             counts[v.ownerRef] = (c.$1 + 1, c.$2);
             cutAt?.call(s.store, s.name, ++written);
@@ -373,14 +374,14 @@ class LegacyCopier {
     }
   }
 
-  Future<void> _touch(LegacyHoldDraft h, Object? value) async {
+  Future<void> _touch(LegacyHoldDraft h, Object? value, int at) async {
     if (_deletedOnce.isEmpty) return;
     if (LegacyEntryLists.marked(h.sourceRef, value)) return;
     if (LegacyEntryLists.has(h.sourceRef)) {
       return LegacyErasureDebts(db).seen(
         LegacyEntryLists.ids(value).where(_deletedOnce.contains),
         LegacyEntryLists.ownerRefOf(h.sourceRef),
-        _nowMs(),
+        at,
       );
     }
     final key = h.sourceRef.split('/').skip(2).join('/');
@@ -402,7 +403,7 @@ class LegacyCopier {
     await db.customStatement(
       'UPDATE legacy_holds SET held_at = ? WHERE owner_ref = ? AND '
       'source_ref = ?',
-      [_nowMs(), h.ownerRef, h.sourceRef],
+      [at, h.ownerRef, h.sourceRef],
     );
   }
 
@@ -412,7 +413,7 @@ class LegacyCopier {
   /// adds no second hold: that claimed hold takes the changed value. A hold
   /// another owner has of the same ref (the value had their stamp once)
   /// stays theirs and unchanged.
-  Future<void> _put(LegacyHoldDraft h) async {
+  Future<void> _put(LegacyHoldDraft h, int at) async {
     if (h.ownerRef.isEmpty) {
       final id = holdId('', h.sourceRef);
       final claimed = await db
@@ -425,7 +426,7 @@ class LegacyCopier {
         await db.customStatement(
           'UPDATE legacy_holds SET payload = ?, reason = ?, held_at = ? '
           'WHERE id = ? AND payload IS NOT ?',
-          [h.payload, h.reason, _nowMs(), id, h.payload],
+          [h.payload, h.reason, at, id, h.payload],
         );
         return;
       }
@@ -446,7 +447,7 @@ class LegacyCopier {
         h.legacyName,
         h.reason,
         h.payload,
-        _nowMs(),
+        at,
       ],
     );
   }

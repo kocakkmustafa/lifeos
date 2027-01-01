@@ -56,6 +56,8 @@ import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mood_replacement.dart';
+import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -300,7 +302,7 @@ void main() {
   }
 
   /// The stored id of a cell of the active person.
-  Future<String?> cellId(String id) async {
+  Future<String?> cellId(String id, {String? of}) async {
     for (final r
         in await brain
             .customSelect(
@@ -311,10 +313,30 @@ void main() {
               ],
             )
             .get()) {
-      if ('${r.data}'.contains('"${owner()}"')) return r.read<String>('id');
+      if ('${r.data}'.contains('"${of ?? owner()}"')) {
+        return r.read<String>('id');
+      }
     }
     return null;
   }
+
+  Future<void> loseCell(String id) async => brain.customStatement(
+    'DELETE FROM cells WHERE id = ?',
+    [await cellId(id)],
+  );
+
+  Future<Map<dynamic, dynamic>?> cellRow(String id) async =>
+      switch (await cellId(id)) {
+        null => null,
+        final c =>
+          (await brain
+                  .customSelect(
+                    'SELECT * FROM cells WHERE id = ?',
+                    variables: [Variable.withString(c)],
+                  )
+                  .getSingle())
+              .data,
+      };
 
   Future<Map<String, Object?>?> rowOf(String table, String id) async =>
       (await db
@@ -324,6 +346,27 @@ void main() {
               )
               .getSingleOrNull())
           ?.data;
+
+  /// The app's own erasure of a saved record.
+  Future<void> eraseAs(
+    EraseKind kind,
+    String id, {
+    double? amount,
+    DateTime? day,
+  }) async {
+    final out = await container
+        .read(captureRecordEraserProvider)
+        .erase(
+          CaptureRecordSpec(
+            kind: kind,
+            day: day ?? DateTime(2026, 12),
+            amount: amount,
+            entryId: kind == EraseKind.mood ? null : id,
+            ownerRef: owner(),
+          ),
+        );
+    expect(out, CaptureEraseOutcome.erased);
+  }
 
   /// What a store holds and how it is written. `mark`: the value as the copy
   /// holds it, unique per write.
@@ -338,7 +381,14 @@ void main() {
             recordId: id,
             source: WriteSource.ui,
             occurredAt: _day,
-            entry: {'id': id, 'note': 'w$n.'},
+            entry: {
+              'id': id,
+              'date': '2026-12-01T00:00:00.000',
+              'module': 'health',
+              'trackerType': 'steps',
+              'value': 5.0,
+              'unit': 'w$n.',
+            },
           ),
         ),
       ),
@@ -354,6 +404,7 @@ void main() {
           ),
         ),
       ),
+      erase: (id) => eraseAs(EraseKind.entry, id),
       lose: (id) => loseOf('health_daily_entries', id),
       now: (id) async => inBox('health_daily_entries', id),
     ),
@@ -499,21 +550,57 @@ void main() {
       ),
       erase: (id) =>
           container.read(brainStoreProvider).session.repository.removeCell(id),
-      lose: (id) async => brain.customStatement(
-        'DELETE FROM cells WHERE id = ?',
-        [await cellId(id)],
+      lose: loseCell,
+      now: cellRow,
+      keyOf: (who, id) => cellId(id, of: who == null ? 'guest' : 'acct:$who'),
+    ),
+    'a mood that took the place of an earlier one': _Kind(
+      stacks: true,
+      id: (i) =>
+          'mood:${DateTime.utc(2026, 1, i).toIso8601String().substring(0, 10)}',
+      mark: (n) => '${_told(n).millisecondsSinceEpoch}',
+      write: (id, n, there) async => ok(
+        await container
+            .read(brainStoreProvider)
+            .session
+            .upsertCellKeyed(
+              id,
+              (now) => Cell(
+                id: id,
+                family: CellFamily.event,
+                domain: LifeDomain.life,
+                kind: 'mood',
+                label: 'Mood',
+                occurredAt: _day,
+                recordedAt: _told(n),
+                provenance: Provenance.userStated,
+                data: moodDataReplacing(now, {
+                  'value': 3,
+                  'source': 'quick_capture',
+                }),
+              ),
+              idempotencyKey: key(),
+            ),
       ),
-      now: (id) async => switch (await cellId(id)) {
-        null => null,
-        final c =>
-          (await brain
-                  .customSelect(
-                    'SELECT * FROM cells WHERE id = ?',
-                    variables: [Variable.withString(c)],
-                  )
-                  .getSingle())
-              .data,
-      },
+      delete: (id) async => ok(
+        await container
+            .read(brainStoreProvider)
+            .session
+            .removeCellKeyed(
+              id,
+              (_) => (allowed: true, before: null),
+              idempotencyKey: key(),
+            ),
+      ),
+      erase: (id) => eraseAs(
+        EraseKind.mood,
+        id,
+        amount: 3,
+        day: DateTime.parse(id.substring(5)),
+      ),
+      lose: loseCell,
+      now: cellRow,
+      keyOf: (who, id) => cellId(id, of: who == null ? 'guest' : 'acct:$who'),
     ),
     'a money row': _Kind(
       marks: true,
@@ -534,7 +621,7 @@ void main() {
               FinanceTransactionsCompanion.insert(
                 id: id,
                 date: '2026-12-01',
-                type: 'expense',
+                type: 'income',
                 category: 'Invented shop',
                 amount: 12.5,
                 note: Value('w$n.'),
@@ -552,6 +639,7 @@ void main() {
           id: id,
         ),
       ),
+      erase: (id) => eraseAs(EraseKind.income, id),
       lose: (id) => db.customStatement(
         'DELETE FROM finance_transactions WHERE id = ?',
         [id],
@@ -636,6 +724,7 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 2));
           final before = await lastRow();
           final what = _Step.values[r.nextInt(_Step.values.length)];
+          var settled = false;
           said.add('${what.name} ${k.id} of ${k.who}');
           switch (what) {
             case _Step.write || _Step.writeMore:
@@ -644,7 +733,7 @@ void main() {
               await kind.write(k.id, text, there);
               final was = k.stands;
               k.texts.add(kind.mark(text));
-              k.stands = k.texts.last;
+              k.stands = [k.texts.last, if (kind.stacks) ...?was];
               if (kind.gated) k.deletedAt = null;
               k.last = (await lastRow()) > before ? await lastRow() : null;
               k.before = was;
@@ -686,16 +775,39 @@ void main() {
               k.last = null;
             case _Step.erase:
               if (!there || kind.erase == null) break;
+              // Cut before the copy, or before its undo data went too; the next
+              // start finishes it, whoever is there.
+              final cut = r.nextInt(3);
+              if (cut > 0) {
+                said.last += ' cut $cut';
+                RecordErasureHook.copyHandler = (_, _) async =>
+                    throw StateError('cut');
+              }
+              if (cut > 1) {
+                RecordErasureHook.ownedHandler = (_, _) async =>
+                    throw StateError('cut');
+              }
               await kind.erase!(k.id);
+              if (cut > 0) {
+                if (r.nextBool()) await use(k.who == _a ? _b : _a);
+                await start();
+                settled = true;
+              }
+              final rest = kind.stacks && k.stands!.length > 1
+                  ? k.stands!.sublist(1)
+                  : null;
               k
-                ..stands = null
-                ..held = null
+                ..stands = rest
+                ..held = k.held == null ? null : rest
                 ..deletedAt = null
                 ..last = null;
             case _Step.copy:
               await copy();
               for (final x in records) {
                 if (x.stands != null) {
+                  final key = await kind.keyOf?.call(x.who, x.id);
+                  if (key != x.heldKey) x.elsewhere.addAll(x.held ?? const []);
+                  x.heldKey = key;
                   x.held = x.stands;
                   x.heldMarked = false;
                   x.deletedAt = null;
@@ -718,7 +830,7 @@ void main() {
             case _Step.start:
               await start();
           }
-          if (what == _Step.pause || what == _Step.start) {
+          if (what == _Step.pause || what == _Step.start || settled) {
             final end = DateTime.now().subtract(const Duration(days: 30));
             for (final x in records) {
               if (x.deletedAt?.isBefore(end) ?? false) {
@@ -732,7 +844,7 @@ void main() {
             for (final text in x.texts) {
               expect(
                 all.contains(text),
-                text == x.held,
+                (x.held?.contains(text) ?? false) || x.elsewhere.contains(text),
                 reason:
                     'seed $seed, ${x.id} "$text", held: ${x.held}\n'
                     '${said.join('\n')}',
@@ -744,6 +856,9 @@ void main() {
     }, timeout: const Timeout(Duration(minutes: 20)));
   }
 }
+
+/// When the mood [n] was told: what tells it apart.
+DateTime _told(int n) => _day.add(Duration(hours: 1, seconds: n));
 
 /// A possible weight and pulse; none is a part of another.
 double _number(int n) => (500001 + 10 * n) / 10000;
@@ -763,6 +878,8 @@ class _Kind {
     this.id,
     this.mark = _words,
     this.closed,
+    this.keyOf,
+    this.stacks = false,
     this.gated = true,
     this.marks = false,
     this.marksKeepWords = true,
@@ -772,6 +889,9 @@ class _Kind {
   static String _words(int n) => 'w$n.';
 
   final Future<void> Function(String id, int n, bool there) write;
+
+  /// The key its store has it under, where that can change.
+  final Future<String?> Function(String? who, String id)? keyOf;
 
   /// No write is taken for it now.
   final bool Function(String id)? closed;
@@ -783,6 +903,9 @@ class _Kind {
   final Future<Map<dynamic, dynamic>?> Function(String id) now;
   final String Function(int i)? id;
   final String Function(int n) mark;
+
+  /// A new one keeps the one before in it, and its erasure brings that back.
+  final bool stacks;
 
   /// Its writes leave a row in the journal.
   final bool gated;
@@ -803,21 +926,33 @@ class _Known {
 
   final texts = <String>[];
 
-  /// What the store has now; null: nothing.
-  String? stands;
+  /// What the store has now, the newest first; null: nothing.
+  List<String>? stands;
 
-  /// The copy.
-  String? held;
+  /// The copy. Where it goes, all of the record's goes.
+  List<String>? get held => _held;
+  set held(List<String>? now) {
+    _held = now;
+    if (now == null) elsewhere.clear();
+  }
+
+  List<String>? _held;
+
+  /// The key the copy has it under, and what it still has under another: a
+  /// lost cell of a day that somebody else wrote since comes back under a
+  /// key of its person.
+  String? heldKey;
+  final elsewhere = <String>[];
 
   /// The person's deletion, while nothing newer is known.
   DateTime? deletedAt;
 
   /// The journal row of the last step, and what its undo brings back.
   int? last;
-  String? before;
+  List<String>? before;
 
   /// What the row that is only marked still has.
-  String? marked;
+  List<String>? marked;
 
   /// The copy took the row with its mark.
   bool heldMarked = false;

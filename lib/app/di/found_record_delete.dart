@@ -812,8 +812,11 @@ class FoundRecordDelete {
           await stores.removeBrainCellLocked(cell.id);
           return null;
         }
-        await RecordErasureHook.erasing([cell.id], ownerRef: owner);
-        await stores.putBrainCell(before);
+        await RecordErasureHook.duringErasure(
+          [cell.id],
+          () => stores.putBrainCell(before),
+          ownerRef: owner,
+        );
         await RecordErasureHook.erased(cell.id, ownerRef: owner);
         final now = await stores.brainCell(cell.id);
         return now?.recordedAt == cell.recordedAt

@@ -4,6 +4,8 @@
 /// İşleyici yoksa (test, erken açılış) sessiz geçer; hata silmeyi düşürmez.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/services/account_switch_barrier.dart';
@@ -119,6 +121,37 @@ abstract final class RecordErasureHook {
       debugPrint('record_copy_note: ${e.runtimeType}');
     }
   }
+
+  static const _erasure = #recordErasure;
+
+  /// [erasing], then [write], which takes the record out of its store or puts
+  /// there what stands without the erased part (an earlier mood, the rest of
+  /// a day). The journal rows [write] makes of [ids] belong to the erasure:
+  /// they are no later write of the person. [erased] or [forgotten] follow.
+  static Future<T> duringErasure<T>(
+    Iterable<String> ids,
+    Future<T> Function() write, {
+    String? ownerRef,
+  }) async {
+    final owner = ownerRef ?? currentOwnerRef();
+    await erasing(ids, ownerRef: owner);
+    return runZoned(
+      write,
+      zoneValues: {
+        _erasure: {
+          if (Zone.current[_erasure] case final Set<String> outer) ...outer,
+          for (final id in ids) '$owner|$id',
+        },
+      },
+    );
+  }
+
+  /// Whether the running write is part of the erasure of [id].
+  static bool belongsToErasure(String id, String ownerRef) =>
+      switch (Zone.current[_erasure]) {
+        final Set<String> ids => ids.contains('$ownerRef|$id'),
+        _ => false,
+      };
 
   /// Bound by the composition root, for a list whose journal rows name the
   /// list and not its entry: the write [journalId] took the entry [id] out,

@@ -89,6 +89,20 @@ class LegacyErasureDebts {
     });
   }
 
+  /// The open [LegacyDebtSort.cut] notes of [ids] now also cover the journal
+  /// row just written at [ts]: it is part of the erasure itself. In the
+  /// transaction of that row.
+  Future<void> cutFollows(Set<String> ids, String ownerRef, int ts) async {
+    final [row, ms] = (await _now()).split('|');
+    final at = '$row|${int.parse(ms) < ts ? ts : ms}';
+    for (final id in ids) {
+      await db.customStatement(
+        'UPDATE legacy_copy_runs SET last_key = ? WHERE id = ?',
+        [at, _rowId(LegacyDebtSort.cut, id, ownerRef)],
+      );
+    }
+  }
+
   Future<void> _write(
     LegacyDebtSort sort,
     Set<String> ids,

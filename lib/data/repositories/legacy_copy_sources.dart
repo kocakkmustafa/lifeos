@@ -23,7 +23,7 @@ typedef LegacyHiveValue = Object? Function(Object? value);
 /// (`s:<text>` / `i:<int>`), so the cursor is stable across starts.
 class HiveBoxCopySource implements LegacyCopySource {
   HiveBoxCopySource(Box<dynamic> box, {LegacyHiveValue? plain})
-    : this._(box.name, () => box.keys, box.containsKey, box.get, plain, null);
+    : this._(box.name, () => box.keys, box.containsKey, box.get, plain);
 
   /// A box read once and closed again (one the app opens late): its keys
   /// and stored values as they were at the read.
@@ -37,7 +37,10 @@ class HiveBoxCopySource implements LegacyCopySource {
          entries.containsKey,
          (k) => entries[k],
          plain,
-         LegacyErasureLog.mark,
+         (
+           mark: LegacyErasureLog.mark,
+           at: DateTime.now().toUtc().millisecondsSinceEpoch,
+         ),
        );
 
   HiveBoxCopySource._(
@@ -45,13 +48,13 @@ class HiveBoxCopySource implements LegacyCopySource {
     this._keys,
     this._has,
     this._get,
-    LegacyHiveValue? plain,
-    this.readMark,
-  ) : _plain = plain ?? legacyHivePlain;
+    LegacyHiveValue? plain, [
+    this.snapshotRead,
+  ]) : _plain = plain ?? legacyHivePlain;
 
-  /// Where [LegacyErasureLog] ended when a snapshot was taken; null for an
-  /// open box, which is read anew with every page.
-  final int? readMark;
+  /// Where [LegacyErasureLog] ended, and the time, when a snapshot was taken;
+  /// null for an open box, which is read anew with every page.
+  final ({int mark, int at})? snapshotRead;
 
   final Iterable<dynamic> Function() _keys;
   final bool Function(Object key) _has;
