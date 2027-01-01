@@ -170,10 +170,9 @@ class RoutineRepository {
   /// v2 L9.2 — bugün (veya [day]) tamamlanan DISTINCT rutin sayısı. Ana
   /// ekran widget'ının "X/Y rutin" özetini beslemek için eklendi.
   ///
-  /// `markCompleted` her çağrıda yeni bir log satırı ekler (id her seferinde
-  /// taze bir UUID — `insertOrReplace` id üzerinden eşleşmediği için aynı
-  /// rutin+gün için birden fazla `completed=true` satırı birikebilir), bu
-  /// yüzden ham satır sayısı yerine DISTINCT `routineId` sayılır.
+  /// Aynı rutin+gün için birden fazla `completed=true` satırı durabilir
+  /// (eski kayıtlar; [markCompleted] artık ikincisini eklemez), bu yüzden ham
+  /// satır sayısı yerine DISTINCT `routineId` sayılır.
   Future<int> countCompletedOn(DateTime day) async {
     final dateStr =
         '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -194,13 +193,10 @@ class RoutineRepository {
 
   /// Mark a routine as completed for a specific date.
   ///
-  /// NOT idempotent at the row level: [id] is a fresh UUID on every call, so
-  /// `InsertMode.insertOrReplace` never actually collides/replaces anything
-  /// (replace matches on primary key) — calling this twice for the same
-  /// routine+day inserts a SECOND `completed=true` row rather than
-  /// overwriting the first. Callers that need a per-day distinct count
-  /// (e.g. the home-screen widget summary) must use [countCompletedOn],
-  /// which de-duplicates by `routineId`.
+  /// One tick per day, from every button (`RoutineWrites.logDay`): a day that
+  /// is done already gets no second row, a new [value] or [note] changes the
+  /// row that stands, and a skipped day becomes done. Nothing new: nothing is
+  /// written and [onMutated] stays silent.
   ///
   /// [value] is the per-day numeric record for Quantity / Duration /
   /// TargetByDate routine types (faz 1.2.3). Pass null for Checkbox
@@ -216,7 +212,7 @@ class RoutineRepository {
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-    final written = await _writes.createLog(
+    final written = await _writes.logDay(
       OwnerAtWrite.now(),
       RoutineLogsCompanion.insert(
         id: _uuid.v4(),
@@ -235,7 +231,8 @@ class RoutineRepository {
   /// v2 L2.2 — bugünü BİLİNÇLİ ATLA: `completed=false, skipped=true` satırı
   /// düşer. Seri/güç hesabında gün eksen dışı olur (ceza yok) ve gün-sonu
   /// "missed" tespitinden ayrışır. Aynı güne daha sonra markCompleted
-  /// çağrılırsa okuma tarafı kuralı gereği completion kazanır.
+  /// çağrılırsa o satır tamamlandı olur; tamamlanmış günü atlamak hiçbir
+  /// şeyi değiştirmez.
   Future<void> markSkipped(
     String routineId,
     DateTime date, {
@@ -245,7 +242,7 @@ class RoutineRepository {
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-    final written = await _writes.createLog(
+    final written = await _writes.logDay(
       OwnerAtWrite.now(),
       RoutineLogsCompanion.insert(
         id: _uuid.v4(),
