@@ -42,6 +42,23 @@ class Failed(Exception):
     pass
 
 
+# What was found wrong with a text; the run goes on, so that one run shows
+# every place, and ends red.
+FAULTS = []
+
+
+def noted_fault(line):
+    print(f"::error::{line.splitlines()[0]}", flush=True)
+    FAULTS.append(line)
+
+
+def noting(check, *args):
+    try:
+        check(*args)
+    except Failed as error:
+        noted_fault(str(error))
+
+
 def texts(language):
     arb = json.loads((ROOT / f"lib/l10n/app_{language}.arb").read_text("utf-8"))
     note = arb["mentorNoticeBody"]
@@ -319,7 +336,7 @@ def check_shown(ids, out):
     (out / "notifications.txt").write_text(dump)
     for word in SECRET_WORDS:
         if word in dump:
-            raise Failed(f"'{word}' stands in the system's list of notices")
+            noted_fault(f"'{word}' stands in the system's list of notices")
     noted = 0
     for number, block in records:
         if number not in ids:
@@ -332,16 +349,16 @@ def check_shown(ids, out):
         body = body and body.group(1)
         print(f"     in the system's list: {title!r} / {body!r}")
         if title != wanted["title"] or body not in wanted["bodies"]:
-            raise Failed(f"not the neutral text in the system's list: {block}")
+            noted_fault(f"not the neutral text in the system's list: {block}")
         noted += wanted["note"] in body
     if noted != 1:
-        raise Failed(f"the mentor's note is in {noted} notices, not 1")
+        noted_fault(f"the mentor's note is in {noted} notices, not 1")
     open_shade()
     places, shade = titles_on_screen(wanted["title"])
     screenshot(out, "1-reminders")
     for word in SECRET_WORDS:
         if word in shade:
-            raise Failed(f"'{word}' stands on the screen")
+            noted_fault(f"'{word}' stands on the screen")
     if len(places) != len(ids):
         raise Failed(f"{len(places)} reminders on the screen, not {len(ids)}")
     return places
@@ -386,14 +403,14 @@ def trial(out):
     print(f"     planned for {said[1]} (the phone's clock)")
     close_app()
     stored = Stored(out, "planned")
-    nothing_secret(stored, "planned, app closed")
-    check_planned(stored, ids, "en", "planned")
+    noting(nothing_secret, stored, "planned, app closed")
+    noting(check_planned, stored, ids, "en", "planned")
 
     # The app is in the background when the reminders come.
     step("open", out, "open-before")
     home()
     wait_for_reminders(ids, out)
-    nothing_secret(Stored(out, "arrived"), "reminders arrived")
+    noting(nothing_secret, Stored(out, "arrived"), "reminders arrived")
     places = check_shown(ids, out)
     swipe_and_tap(ids, places, out)
 
@@ -428,6 +445,8 @@ def main():
         adb("shell", "svc", "power", "stayon", "true", check=False)
         adb("shell", "wm", "dismiss-keyguard", check=False)
         trial(out)
+        if FAULTS:
+            raise Failed(f"{len(FAULTS)} faults found, the first: {FAULTS[0]}")
     except Failed as error:
         print(f"::error::{str(error).splitlines()[0]}")
         print(error)
