@@ -271,10 +271,12 @@ final class BrainStore {
       final planner = _planner(from, to, pendingErase, eligible);
       if (pendingErase != null) {
         final plan = planner(await _repository.queryCells(), const []);
-        await RecordErasureHook.erasing(
-          plan.erasedCells.values,
-          ownerRef: from,
-        );
+        // One joined with the day of [to] goes on there and keeps its copy.
+        final goOn = {for (final c in plan.cells.values) c.id};
+        await RecordErasureHook.erasing([
+          for (final id in plan.erasedCells.values)
+            if (!goOn.contains(BrainIdScope.scoped(to, id))) id,
+        ], ownerRef: from);
       }
       final done = await storage.applyOwnerMove(
         planner,

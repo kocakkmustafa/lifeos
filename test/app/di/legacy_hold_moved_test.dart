@@ -399,6 +399,9 @@ void main() {
       await use(_a);
       await takeMemory(_a);
       expect(await carrying('Guest water'), isNotEmpty);
+      // Nothing of the move is written down as an erasure still to finish.
+      await finishLegacyHoldErasures(db);
+      expect(await carrying('Guest water'), isNotEmpty);
       await repo().removeCell(water);
       expect(await carrying('water'), isEmpty);
     });
