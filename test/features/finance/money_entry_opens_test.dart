@@ -129,12 +129,18 @@ void main() {
     expect(change.asked, ['delete stx-2026-11-18:k']);
   });
 
-  testWidgets('an imported row is only shown', (t) async {
+  testWidgets('an imported row is only deleted', (t) async {
     for (final id in ['imp-x-1', 'imr-x-1']) {
       await open(t, tx: finTx(id, 'expense', 85));
       expect(find.byType(FinanceTransactionDetailScreen), findsOneWidget);
       expect(find.byKey(const Key('saved_record_correct')), findsNothing);
-      expect(find.byKey(const Key('saved_record_delete')), findsNothing);
+      await press(t, 'saved_record_delete');
+      await press(t, 'saved_record_delete_yes');
+      expect(change.asked, ['delete $id']);
+      expect(find.byType(FinanceTransactionDetailScreen), findsNothing);
+      await t.tap(find.text(tr.stripUndo));
+      await t.pumpAndSettle();
+      expect(change.asked.last, 'undo');
     }
   });
 

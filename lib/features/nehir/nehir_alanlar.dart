@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart'
     show todayStudyLogsProvider;
 import 'package:lifeos/features/nehir/nehir_alan_ozet.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
@@ -26,9 +27,7 @@ const nehirAlanRotalari = <(String, String)>[
 
 const nehirKesfetRotasi = '/home';
 
-/// [kesfet] false: the river is itself what `/home` shows, so that row would
-/// open a second river above it.
-Future<void> nehirAlanlariAc(BuildContext context, {bool kesfet = true}) {
+Future<void> nehirAlanlariAc(BuildContext context) {
   final router = GoRouter.of(context);
   // `todayStudyLogsProvider` DateTime.now()'ı ilk hesapta yakalar ve
   // `activeRoutinesProvider` autoDispose değildir → gece yarısından sonra eski
@@ -42,7 +41,6 @@ Future<void> nehirAlanlariAc(BuildContext context, {bool kesfet = true}) {
     showDragHandle: true,
     isScrollControlled: true,
     builder: (sheetContext) => _AlanlarSayfasi(
-      kesfet: kesfet,
       onAc: (rota) {
         Navigator.of(sheetContext).pop();
         router.push(rota);
@@ -54,8 +52,7 @@ Future<void> nehirAlanlariAc(BuildContext context, {bool kesfet = true}) {
 /// Alanlar derin katmanı: alan satırı + (varsa) mevcut yerel veriden tek satır
 /// özet. Satır dokunuşu mevcut alan rotasını `push` eder; kayıtlar taşınmaz.
 class _AlanlarSayfasi extends ConsumerWidget {
-  const _AlanlarSayfasi({required this.onAc, required this.kesfet});
-  final bool kesfet;
+  const _AlanlarSayfasi({required this.onAc});
   final void Function(String rota) onAc;
 
   @override
@@ -63,7 +60,8 @@ class _AlanlarSayfasi extends ConsumerWidget {
     final b = NehirB.of(context);
     final c = NehirC.of(context);
     final p = LifePalette.of(context);
-    final o = ref.watch(nehirAlanOzetProvider).value ?? NehirAlanOzeti.bos;
+    final tum = ref.watch(nehirAlanOzetProvider).value ?? NehirAlanOzeti.bos;
+    final o = ref.watch(nehirHassasProvider) ? tum : tum.hassassiz();
     String etiket(String k) => switch (k) {
       'finance' => b.areaFinance,
       'health' => b.areaHealth,
@@ -114,12 +112,11 @@ class _AlanlarSayfasi extends ConsumerWidget {
                 serit: renk(k),
                 onTap: () => onAc(rota),
               ),
-            if (kesfet)
-              _AlanSatiri(
-                id: 'discover',
-                ad: b.areaDiscover,
-                onTap: () => onAc(nehirKesfetRotasi),
-              ),
+            _AlanSatiri(
+              id: 'discover',
+              ad: b.areaDiscover,
+              onTap: () => onAc(nehirKesfetRotasi),
+            ),
             Padding(
               padding: const EdgeInsets.all(LifeTokens.space4),
               child: Text(c.areasNote, style: LifeType.caption(context)),

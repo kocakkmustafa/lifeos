@@ -15339,6 +15339,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayFocusOnbTitle => 'What should Today put first? (optional)';
 
   @override
+  String get nehirSensitiveShow => 'Show sensitive records';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Health, money and personal records in this day flow. Off unless you turn it on.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Past journal entries stay hidden while sensitive records are off.';
+
+  @override
   String get nehirAxisPast => 'Past';
 
   @override
@@ -18388,6 +18399,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyTasksDone => 'Done today';
 
   @override
+  String get storyTasksLater => 'Later';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri can save';
 
   @override
@@ -19697,6 +19711,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => 'Money out has a plus or no sign';
+
+  @override
+  String get srcStatementSignAllIn => 'No money out, all of it came in';
 
   @override
   String get srcStatementDayFirst => 'Day first';

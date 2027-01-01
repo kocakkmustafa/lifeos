@@ -398,6 +398,13 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'reads a box that is already open with each value type it may have '
         '(dynamic, Map, String, DailySummary); opens none',
   ),
+  'lib/app/di/legacy_hold_erasure_binding.dart::name': (
+    count: 3,
+    reason:
+        'L2-045 erasure in the copy: the box a held source ref names (written '
+        'by the copy from the kind map, all in _boxes); reads a box that is '
+        'already open with each plain value type; opens none',
+  ),
   'lib/core/export/full_export_service.dart::name': (
     count: 2,
     reason:
@@ -448,11 +455,11 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'logBoxNames); ikisi de _boxes\'ta',
   ),
   'lib/features/finance/data/finance_owner_purge.dart::name': (
-    count: 10,
+    count: 12,
     reason:
         'silme yardımcısı: ad çağıran sabitlerden gelir (finans kutuları); '
         'L2-225: başka sahibin kaydı var mı sorusu aynı iki sabit kümeyi okur '
-        '(+3)',
+        '(+3); sahibi yazılmamış kayıtların silinmesi de aynı iki küme (+2)',
   ),
   'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._mainBoxName': (
     count: 4,

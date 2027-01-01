@@ -172,13 +172,26 @@ class BrainTableCopySource implements LegacyCopySource {
   String get name => table;
 
   @override
-  Future<LegacyCopyPage> read({String? after, required int limit}) async {
+  Future<LegacyCopyPage> read({String? after, required int limit}) =>
+      _read(after: after, limit: limit);
+
+  /// The row the table holds now under the stored id [id]; null when gone.
+  Future<LegacyCopyValue?> rowOf(String id) async =>
+      (await _read(limit: 1, id: id)).values.firstOrNull;
+
+  Future<LegacyCopyPage> _read({
+    String? after,
+    required int limit,
+    String? id,
+  }) async {
     final rows = await db
         .customSelect(
           'SELECT rowid AS "__rowid", * FROM "$table" '
-          '${after == null ? '' : 'WHERE rowid > ? '}ORDER BY rowid LIMIT ?',
+          '${after == null ? '' : 'WHERE rowid > ? '}'
+          '${id == null ? '' : 'WHERE id = ? '}ORDER BY rowid LIMIT ?',
           variables: [
             if (after != null) Variable.withInt(legacyRowidOf(after)),
+            if (id != null) Variable.withString(id),
             Variable.withInt(limit),
           ],
         )

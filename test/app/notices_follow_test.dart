@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/app/notices_follow.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/notice_store.dart';
@@ -646,6 +647,39 @@ void main() {
     ]);
     await replanAt(west);
     expect((await plan())[asset], isNull);
+  });
+
+  test('L2-229: things that are records now: the same notice, and it follows '
+      'their change', () async {
+    final things = AssetsRepository(db);
+    final id = await things.upsertAsset(
+      name: 'Bike',
+      kind: 'vehicle',
+      warrantyUntil: '2027-01-20',
+    );
+    await things.upsertReminder(assetId: id, dueDate: '2027-01-08');
+    await replanAt(wednesday);
+    final before = (await plan())[asset];
+    expect(before, DateTime(2027, 1, 8, 9));
+    final moved = await LegacyHandover(db, enabled: true)
+        .switchFamily(OwnerAtWrite.now().ownerRef, SingleStoreFamily.things, [
+          for (final t in db.allTables)
+            if (legacyDriftEntry(t.actualTableName) case final e?
+                when e.outcome != LegacyOutcome.exempt)
+              DriftTableCopySource(db, t.actualTableName, e),
+          const _NoBrain('cells'),
+          const _NoBrain('edges'),
+        ]);
+    expect(moved.step, LegacyHandoverStep.switched, reason: moved.reason);
+    await replanAt(wednesday);
+    expect((await plan())[asset], before);
+    final follow = NoticesFollow(container, settle: Duration.zero);
+    addTearDown(follow.dispose);
+    await follow.start(await AwesomeRoutineNotificationService.situation());
+    await things.softDeleteReminder((await things.getReminders(id)).single.id);
+    await pumpEventQueue(times: 200);
+    await follow.onReturn();
+    expect((await plan())[asset], DateTime(2027, 1, 20, 9));
   });
 
   test('a bill told at nine is not told again where it is not nine '

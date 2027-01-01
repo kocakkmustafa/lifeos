@@ -113,3 +113,46 @@ fn versions_and_kinds() {
     assert_eq!(unknown["mood"], Value::from("calm"));
     assert_eq!(unknown_fields("journal", &payload).len(), 2);
 }
+
+/// Rows of the record store (L2-230): format 2 is read, format 3 is left alone.
+#[test]
+fn every_record_row_has_the_answer_of_dart() {
+    use crate::record_seal::{read, write, RowColumns};
+    let all: Value = serde_json::from_str(include_str!(
+        "../../../../test/fixtures/sync_envelopes/v2.json"
+    ))
+    .unwrap();
+    let all = all["examples"].as_array().unwrap();
+    assert_eq!(all.len(), 7);
+    for example in all {
+        let name = &example["name"];
+        let row = object(&example["row"]);
+        assert_eq!(aad(&row).as_deref(), example["aad"].as_str(), "{name}");
+        let kind = row["record_type"].as_str().unwrap();
+        let version = row["schema_version"].as_i64().unwrap();
+        // The sync of today reads none of them.
+        assert_eq!(classify(kind, version), Some(Refusal::UpdateApp), "{name}");
+        let refusal = classify_with_records(kind, version);
+        assert_eq!(
+            refusal.map(Refusal::name),
+            example["refusal"].as_str(),
+            "{name}"
+        );
+        if refusal.is_some() {
+            assert_eq!(deletion_format(kind, version), None, "{name}");
+            continue;
+        }
+        let sealed = object(&example["sealed"]);
+        let time = |field: &str| sealed.get(field).and_then(Value::as_i64);
+        let deleted_at_ms = time("deletedAtEpochMs");
+        let columns = RowColumns {
+            record_type: kind,
+            id: row["id"].as_str().unwrap(),
+            updated_at_ms: time("updatedAt").or(deleted_at_ms).unwrap(),
+            deleted_at_ms,
+            device_id: row["device_id"].as_str().unwrap(),
+        };
+        let state = read(&columns, &sealed).unwrap();
+        assert_eq!(write(&state), Some(sealed.clone()), "{name}");
+    }
+}

@@ -8,8 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Wrappers whose CHILD supplies the text; checked by hand, named with why.
 const _wrappers = <String, String>{
-  'lib/shared/widgets/glass_card.dart':
-      'card wrapper: takes semanticLabel, child carries the text',
   'lib/shared/design/aurora_glass.dart':
       'glass wrapper: the child is the labelled content',
   'lib/features/nehir/nehir_satir_karti.dart':

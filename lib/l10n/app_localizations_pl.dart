@@ -554,7 +554,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get water => 'Woda';
 
   @override
-  String get medicalDisclaimerTitle => 'Informacja dotycząca zdrowia';
+  String get medicalDisclaimerTitle => 'Zastrzeżenie medyczne';
 
   @override
   String get medicalDisclaimerBody =>
@@ -6028,15 +6028,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get routinesHealthStepsExplainer =>
-      'Apple Health / Health Connect automatycznie oznacza tę rutynę po przekroczeniu 7000 kroków dziennie. Uprawnienie jest wymagane na urządzeniu.';
+      'Apple Health / Health Connect automatycznie oznacza tę rutynę po przekroczeniu 7000 kroków dziennie. Prośba o uprawnienie pojawi się na urządzeniu.';
 
   @override
   String get routinesHealthSleepExplainer =>
-      'Ta rutyna jest wykonywana automatycznie, gdy nocny sen przekroczy 6 godzin (360 min). Uprawnienie jest wymagane na urządzeniu.';
+      'Ta rutyna jest wykonywana automatycznie, gdy nocny sen przekroczy 6 godzin (360 min). Prośba o uprawnienie pojawi się na urządzeniu.';
 
   @override
   String get routinesHealthWorkoutExplainer =>
-      'Ta rutyna jest wykonywana automatycznie, gdy danego dnia zapisano trening. Uprawnienie jest wymagane na urządzeniu.';
+      'Ta rutyna jest wykonywana automatycznie, gdy danego dnia zapisano trening. Prośba o uprawnienie pojawi się na urządzeniu.';
 
   @override
   String get routinesAreaLabel => 'Który obszar?';
@@ -6126,7 +6126,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get routinesHealthSyncDescription =>
-      'Odczytuje kroki, sen i treningi z Apple Health / Health Connect i automatycznie wykonuje pasujące rutyny. Uprawnienie jest wymagane na urządzeniu.';
+      'Odczytuje kroki, sen i treningi z Apple Health / Health Connect i automatycznie wykonuje pasujące rutyny. Prośba o uprawnienie pojawi się na urządzeniu.';
 
   @override
   String get routinesHealthSyncFailed =>
@@ -6822,14 +6822,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryUnanswered =>
-      'Bez odpowiedzi: nic się stąd nie uczy, dopóki tego nie włączysz.';
+      'Bez odpowiedzi: pamięć niczego się z tej kategorii nie uczy, dopóki jej nie włączysz.';
 
   @override
   String get settingsMemoryReset => 'Resetuj pamięć';
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Zapomnieć wszystko? Wyuczone wzorce nie wrócą same.';
+      'Zapomnieć wszystko, co zapisała pamięć? Wyuczone wzorce nie wrócą same.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -14950,7 +14950,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mcpAccessLog => 'Dziennik dostępu';
 
   @override
-  String get mcpAccessLogEmpty => 'Brak dostępu.';
+  String get mcpAccessLogEmpty => 'Nie było jeszcze dostępu.';
 
   @override
   String mcpAccessEntry(String tool, String category, int count) {
@@ -15086,7 +15086,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get crisisTitle => 'Nie jesteś sam';
+  String get crisisTitle => 'Nie musisz być z tym w pojedynkę';
 
   @override
   String get crisisBody =>
@@ -15672,6 +15672,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'Co ma wyróżniać Dziś? (opcjonalnie)';
+
+  @override
+  String get nehirSensitiveShow => 'Pokazuj wrażliwe wpisy';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Zdrowie, pieniądze i sprawy osobiste w tym przebiegu dnia. Wyłączone, dopóki nie włączysz.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Dawne wpisy w dzienniku pozostają ukryte, gdy wrażliwe wpisy są wyłączone.';
 
   @override
   String get nehirAxisPast => 'Przeszłość';
@@ -16464,7 +16475,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'Twoje słowa trafiają do AI online tylko wtedy, gdy zgodzisz się na każdą wiadomość. Serwer LifeOS nie przechowuje tekstu ani jego odcisku; na potrzeby dziennego limitu przechowuje z każdego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
+      'Twoje słowa trafiają do AI online tylko za Twoją zgodą, udzielaną osobno dla każdej wiadomości. Serwer LifeOS nie przechowuje tekstu ani jego odcisku; na potrzeby dziennego limitu przechowuje z każdego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
 
   @override
   String get chatTemporaryNotKept =>
@@ -17900,7 +17911,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String pairingCompareBody(Object code, Object device) {
-    return '„$device” prosi o dostęp do Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy ten telefon pokazuje ten sam kod: $code';
+    return '„$device” prosi o dostęp do Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy tamten telefon pokazuje ten sam kod: $code';
   }
 
   @override
@@ -18777,6 +18788,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Zrobione dziś';
+
+  @override
+  String get storyTasksLater => 'Później';
 
   @override
   String get assistantSaveSettingTitle => 'Siri może zapisywać';
@@ -20146,6 +20160,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get srcStatementSignPlus => 'Wydatki mają plus albo nie mają znaku';
 
   @override
+  String get srcStatementSignAllIn => 'Brak wydatków, same wpływy';
+
+  @override
   String get srcStatementDayFirst => 'Najpierw dzień';
 
   @override
@@ -20741,7 +20758,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Aby znajdować wpisy według ich znaczenia, a nie tylko słów, LifeOS wysyła do $recipient (kraj przetwarzania: $country): tekst wpisów i zapisanych wspomnień, które wyszukiwanie może czytać (tylko włączone przez Ciebie obszary), słowa, których szukasz, oraz kod Twojego konta (nie imię ani e-mail). Usługa zamienia teksty na liczby i odsyła je. Nic nie jest wysyłane, zanim wyrazisz tu zgodę.';
+    return 'Aby znajdować wpisy według ich znaczenia, a nie tylko słów, LifeOS wysyła do $recipient (kraj przetwarzania: $country): tekst wpisów i faktów zachowanych w pamięci, które wyszukiwanie może czytać (tylko włączone przez Ciebie obszary), słowa, których szukasz, oraz kod Twojego konta (nie imię ani e-mail). Usługa zamienia teksty na liczby i odsyła je. Nic nie jest wysyłane, zanim wyrazisz tu zgodę.';
   }
 
   @override

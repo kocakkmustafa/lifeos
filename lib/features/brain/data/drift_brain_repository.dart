@@ -72,6 +72,20 @@ class DriftBrainRepository
     return const {};
   }
 
+  /// Cells whose data is no map: [queryCells] shows it empty. Data that is no
+  /// JSON at all throws, here as there.
+  Future<Set<String>> unreadCells() async {
+    final (id, data) = (_db.cells.id, _db.cells.dataJson);
+    final rows = await (_db.selectOnly(
+      _db.cells,
+    )..addColumns([id, data])).get();
+    return {
+      for (final r in rows)
+        if (r.read(data)!.isEmpty || jsonDecode(r.read(data)!) is! Map)
+          r.read(id)!,
+    };
+  }
+
   // ---- yazma ---------------------------------------------------------------
 
   /// Columns of [cell] as `BrainRows` writes them (the vector column is not

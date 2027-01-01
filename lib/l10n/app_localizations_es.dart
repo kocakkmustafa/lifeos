@@ -3994,7 +3994,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthStringsPssSafety =>
-      'Si te sientes abrumado o inseguro, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
+      'Si te sientes abrumado o sientes que no estás a salvo, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -14433,7 +14433,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
+    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto ya no se puede retirar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
   }
 
   @override
@@ -15482,6 +15482,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => '¿Qué debe destacar Hoy? (opcional)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostrar registros sensibles';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Salud, dinero y asuntos personales en este flujo del día. Desactivado hasta que lo actives.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Las entradas anteriores del diario quedan ocultas mientras los registros sensibles estén desactivados.';
 
   @override
   String get nehirAxisPast => 'Pasado';
@@ -16866,7 +16877,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.';
+      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, ya no se puede retirar.';
 
   @override
   String get consentAiGrant => 'Permitir el envío a la IA';
@@ -18557,6 +18568,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyTasksDone => 'Hecho hoy';
 
   @override
+  String get storyTasksLater => 'Más adelante';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri puede guardar';
 
   @override
@@ -19873,6 +19887,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get srcStatementSignPlus =>
       'El dinero que sale lleva un más o ningún signo';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'No sale dinero, todo es dinero que entra';
 
   @override
   String get srcStatementDayFirst => 'Primero el día';
@@ -25208,7 +25226,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthStringsPssSafety =>
-      'Si te sientes abrumado o inseguro, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
+      'Si te sientes abrumado o sientes que no estás a salvo, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -35647,7 +35665,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
+    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto ya no se puede retirar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
   }
 
   @override
@@ -36696,6 +36714,17 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get todayFocusOnbTitle => '¿Qué debe destacar Hoy? (opcional)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostrar registros sensibles';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Salud, dinero y asuntos personales en este flujo del día. Desactivado hasta que lo actives.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Las entradas anteriores del diario quedan ocultas mientras los registros sensibles estén desactivados.';
 
   @override
   String get nehirAxisPast => 'Pasado';
@@ -38080,7 +38109,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get consentAiBody =>
-      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.';
+      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, ya no se puede retirar.';
 
   @override
   String get consentAiGrant => 'Permitir el envío a la IA';
@@ -39771,6 +39800,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get storyTasksDone => 'Hecho hoy';
 
   @override
+  String get storyTasksLater => 'Más adelante';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri puede guardar';
 
   @override
@@ -41087,6 +41119,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get srcStatementSignPlus =>
       'El dinero que sale lleva un más o ningún signo';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'No sale dinero, todo es dinero que entra';
 
   @override
   String get srcStatementDayFirst => 'Primero el día';

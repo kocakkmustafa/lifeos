@@ -21,6 +21,7 @@ import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -401,21 +402,14 @@ class FinanceGoalWriter implements KindWriter {
           name: p.name!,
           target: p.target!,
         ),
-        taken: () async =>
-            nameTakenBy(
-              await port.goals(c.ownerRef),
-              c.recordId,
-              idOf: (r) => r.id,
-              keyOf: (r) => _fold(r.name),
-              key: name,
-            ) ||
-            nameTakenBy(
-              await port.goals(c.ownerRef),
-              c.recordId,
-              idOf: (r) => r.id,
-              keyOf: (r) => spelledKey(r.name),
-              key: spelledKey(p.name!),
-            ),
+        taken: () async => renameTakenBy(
+          await port.goals(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          nameOf: (r) => r.name,
+          name: p.name!,
+          key: _fold,
+        ),
       );
     }
     final List<FinanceGoalRecord> saved;
@@ -511,10 +505,7 @@ class FinanceGoalTargetTotal implements KindTotal {
 
 /// "araba · 200000.00 TRY": the name stands first, before " · ".
 String financeGoalSummary(FinanceGoalRecord g) {
-  final digits = minorDigitsOf(g.target.currency);
-  final whole = digits == 0
-      ? '${g.target.minor}'
-      : (g.target.minor / 100).toStringAsFixed(2);
+  final whole = plainMoney(g.target.minor, g.target.currency);
   return '${g.name} · $whole ${g.target.currency}';
 }
 

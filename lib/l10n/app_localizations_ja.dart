@@ -14382,7 +14382,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      '一時チャット：LifeOSのサーバーはこのテキストもその指紋も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
+      '一時チャット：LifeOSのサーバーはこのテキストも、その照合用の値（フィンガープリント）も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
 
   @override
   String dataGoesTo(String places) {
@@ -14454,7 +14454,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferExportIntro =>
-      'データとコードを含む暗号化ファイルを作成します。ファイルを新しい端末に入れ、そこでコードを入力してください。ファイルを共有しない限り、この端末から外に出るものはありません。';
+      'データを入れた暗号化ファイルと、コードを作成します。ファイルを新しい端末に入れ、そこでコードを入力してください。ファイルを共有しない限り、この端末から外に出るものはありません。';
 
   @override
   String get xferExportCreate => '移行ファイルを作成';
@@ -14893,6 +14893,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => '「今日」で優先して表示するものは？（任意）';
+
+  @override
+  String get nehirSensitiveShow => 'センシティブな記録を表示';
+
+  @override
+  String get nehirSensitiveShowSub => 'この一日の流れに健康・お金・個人の記録を表示します。オンにするまでオフです。';
+
+  @override
+  String get nehirSensitiveJournalHidden => 'センシティブな記録がオフの間、過去の日記は表示されません。';
 
   @override
   String get nehirAxisPast => '過去';
@@ -15647,7 +15656,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストもその指紋も保存しません。1日の上限のために、各リクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
+      'あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストも、その照合用の値（フィンガープリント）も保存しません。1日の上限のために、各リクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
 
   @override
   String get chatTemporaryNotKept =>
@@ -16302,7 +16311,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をした日のうちに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、ログイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。';
+      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をする日までに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、ログイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。';
 
   @override
   String get consentUsageGrant => 'カウントを許可';
@@ -17829,6 +17838,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyTasksDone => '今日やったこと';
 
   @override
+  String get storyTasksLater => '後日';
+
+  @override
   String get assistantSaveSettingTitle => 'Siriで保存';
 
   @override
@@ -19120,6 +19132,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get srcStatementSignPlus => '出金にプラスが付いている、または記号がない';
 
   @override
+  String get srcStatementSignAllIn => '出金はなく、すべて入金';
+
+  @override
   String get srcStatementDayFirst => '日が先';
 
   @override
@@ -19951,7 +19966,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthReadCancelled => '読み込みを取り消しました。何も保持していません。';
 
   @override
-  String get healthForgetTitle => 'このソースを削除しますか？';
+  String get healthForgetTitle => 'このソースを忘れますか？';
 
   @override
   String get healthForgetStays => '残るもの：すでに保存した記録。';

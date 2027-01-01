@@ -86,7 +86,7 @@ GATE-BOX	features/lifecenter/data/repositories/lifecenter_repository.dart	3
 GATE-BOX	features/today/data/capture_event_store.dart	1
 GATE-BOX	features/today/data/repositories/daily_entry_repository.dart	3
 GATE-BOX	features/today/domain/story_words.dart	1
-GATE-DRIFT	features/finance/data/finance_owner_purge.dart	3
+GATE-DRIFT	features/finance/data/finance_owner_purge.dart	1
 GATE-HIVE	core/health/data_self_check.dart	9
 GATE-HIVE	core/migrations/migration_runner.dart	4
 GATE-HIVE	core/sync/resync_backup_restore.dart	3

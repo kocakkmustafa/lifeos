@@ -52,9 +52,7 @@ Uygulama, Apple App Store ve Google Play Store üzerinde dağıtılır. Platform
 
 ### 3.1 Yaş Sınırlaması
 
-- Uygulamayı kullanabilmek için **en az 18 yaşında** olmalısınız
-- 13-18 yaş arasında isen, ebeveynin veya vainin onayı gerekir
-- 13 yaşın altında isen, uygulamayı kullanmamalısın
+LifeOS yalnızca yetişkinler içindir. Kullanmak için 18 yaşında veya daha büyük olmalısın.
 
 ### 3.2 Yasal Uygunluk
 

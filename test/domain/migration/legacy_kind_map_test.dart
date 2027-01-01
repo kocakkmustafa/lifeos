@@ -47,6 +47,9 @@ const Map<String, String> _dynamicBoxes = {
       'after the read (an encrypted one stays open and is read live)',
   "app/di/legacy_copy_runtime.dart:'\${name}__enc'":
       'L2-045 copy: boxExists of the encrypted twin of a box the map names',
+  'app/di/legacy_hold_erasure_binding.dart:name':
+      'L2-045 erasure in the copy: the box a held source ref names; isBoxOpen, '
+      'then box with each plain value type; opens none',
   'core/security/encrypted_box_opener.dart:name':
       'generic opener; its callers name the box',
   'core/security/encrypted_box_opener.dart:\'\${name}__enc\'':
@@ -219,6 +222,7 @@ const Map<String, String> _dynamicKeys = {
   'core/storage/gratitude_journal_store.dart:place': 'gratitude_<day>_l<n>',
   'core/services/memory_category_preferences.dart:key':
       'memory.sensitive.<category>',
+  'core/services/river_sensitive_choice.dart:name': 'nehir.sensitive::<scope>',
   'core/search/search_document.dart:MemoryCategoryPreferences.key':
       'memory.sensitive.<category>',
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$activeId\'':
@@ -251,6 +255,9 @@ const Map<String, String> _passThrough = {
       'erasure loop over keys already present; names no key',
   'core/privacy/consent_store.dart:key':
       'loop over recordsKey, unreadableKey, syncedKey of the same file',
+  'core/services/guest_only_proof.dart:key':
+      'L2-225: reads recordsKey, unreadableKey, syncedKey of the consent '
+      'store; names no key',
   'app/di/legacy_copy_runtime.dart:k':
       'L2-045 copy reads each preference key getKeys() lists; names no key',
   'data/sources/personal_words_search_source.dart:key':
@@ -268,6 +275,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/transfer/transfer_restore_service.dart:name': 1,
   'app/di/legacy_copy_runtime.dart:name': 7,
   'app/di/legacy_copy_runtime.dart:k': 1,
+  'app/di/legacy_hold_erasure_binding.dart:name': 4,
   "app/di/legacy_copy_runtime.dart:'\${name}__enc'": 1,
   'core/storage/hive_service.dart:String': 5,
   'core/storage/hive_service.dart:name': 6,
@@ -319,6 +327,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/storage/gratitude_journal_store.dart:place': 1,
   'core/integrity/failure_journal.dart:key': 8,
   'core/services/memory_category_preferences.dart:key': 3,
+  'core/services/river_sensitive_choice.dart:name': 3,
   'core/services/notice_store.dart:\'\$_donePrefix\$id.\${pressed.millisecondsSinceEpoch}\'':
       1,
   // L2-104: read and dropped one by one; the loop of the full erasure.
@@ -327,6 +336,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/services/provider_credential_store.dart:key': 3,
   'features/settings/domain/mcp_connect_service.dart:_key': 3,
   'core/privacy/consent_store.dart:key': 2,
+  'core/services/guest_only_proof.dart:key': 1,
   'core/storage/hive_service.dart:key': 1,
 };
 
@@ -1745,7 +1755,8 @@ void main() {
       for (final MapEntry(key: kind, value: versions)
           in kKindRegistry.entries) {
         final v2 = versions[2];
-        if (v2 == null) continue;
+        // Memory 2 (L2-230) carries stores that are still protected.
+        if (v2 == null || kind == kKindMemory) continue;
         final v1 = versions[1]!.fields.map((f) => f.name).toSet();
         final filled = {
           for (final e in mapped.where((e) => e.kind == kind)) ...[

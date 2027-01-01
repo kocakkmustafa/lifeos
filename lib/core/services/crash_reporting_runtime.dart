@@ -22,9 +22,10 @@ typedef SentryInit =
 /// before consent is read are not reported; that trade-off is deliberate.
 ///
 /// L2-148, L2-198: the SDK never starts the platforms' own handlers itself (see
-/// `configureSentryPrivacyGates`). On Android [apply] then asks the app's own
-/// `CrashReports.kt` for the handler, which sets the text filter first and
-/// makes no report after an OFF. On iOS the handler stays off.
+/// `configureSentryPrivacyGates`). On Android it does not start the native part
+/// at all: [apply] then asks the app's own `CrashReports.kt`, which starts it
+/// with the text filter among its options, sets the handler and makes no report
+/// after an OFF. On iOS the handler stays off.
 final class CrashReportingRuntime {
   CrashReportingRuntime._();
 
@@ -97,6 +98,7 @@ final class CrashReportingRuntime {
         options.tracesSampleRate = kReleaseMode ? 0.2 : 1.0;
         options.attachStacktrace = true;
         configureSentryPrivacyGates(options);
+        options.autoInitializeNativeSdk = !_hasPlatformReports;
       });
       _running = true;
       await _setPlatformReports(true);
@@ -110,14 +112,20 @@ final class CrashReportingRuntime {
     }
   }
 
-  /// Never throws: without an answer the handler stays as it is, and closing
-  /// Sentry takes it out as well.
+  static bool get _hasPlatformReports =>
+      debugHasPlatformReports ?? Platform.isAndroid;
+
+  /// Never throws. The native part also sends what Dart reports, so without an
+  /// answer to an ON nothing is sent in this run.
   static Future<void> _setPlatformReports(bool on) async {
-    if (!(debugHasPlatformReports ?? Platform.isAndroid)) return;
+    if (!_hasPlatformReports) return;
     try {
-      await platformReports.invokeMethod<bool>('set', {'on': on});
-    } catch (_) {
-      // Dart errors are still reported.
+      await platformReports.invokeMethod<bool>('set', {
+        'on': on,
+        if (on) ...{'dsn': _dsn, 'environment': _environment},
+      });
+    } catch (e) {
+      debugPrint('[CrashReporting] platform part failed: ${e.runtimeType}');
     }
   }
 
