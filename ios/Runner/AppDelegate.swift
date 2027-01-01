@@ -1,6 +1,7 @@
 import AppIntents
 import Flutter
 import ImageIO
+import Sentry
 import UIKit
 import Vision
 import WatchConnectivity
@@ -49,6 +50,9 @@ import shared_preferences_foundation
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DeviceCountryBridge") {
       DeviceCountryBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "CrashReportsBridge") {
+      CrashReportsBridge.register(with: registrar)
     }
     PrivacyCover.installOnce()
     DeviceBackupExclusion.installOnce()
@@ -796,5 +800,205 @@ private final class DeviceCountryBridge: NSObject, FlutterPlugin {
       return
     }
     result(["zone": TimeZone.autoupdatingCurrent.identifier])
+  }
+}
+
+/// L2-198: crash reporting is turned on and off by Dart, as the person set it.
+private final class CrashReportsBridge: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: CrashReports.channel, binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(CrashReportsBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "set" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    let args = call.arguments as? [String: Any]
+    if args?["on"] as? Bool == true {
+      result(
+        CrashReports.turnOn(
+          dsn: args?["dsn"] as? String, environment: args?["environment"] as? String))
+    } else {
+      CrashReports.turnOff()
+      result(false)
+    }
+  }
+}
+
+/// L2-198: the reports of the iOS side, with the same filter as the Dart side
+/// (`lib/core/services/sentry_privacy_gate.dart`) and as Android
+/// (`CrashReports.kt`).
+///
+/// The app starts the iOS SDK itself (`autoInitializeNativeSdk = false`):
+/// while it starts, the SDK already sends the crash report of the last run, so
+/// the filter is one of the options it starts with. The SDK sets its crash
+/// handler in the same start, after it took the options. Dart calls [turnOn]
+/// over `lifeos.crash_reports`, only when crash reporting is on. What Dart
+/// reports is sent by this SDK too; it passed the Dart filter before.
+/// Called on the main thread.
+enum CrashReports {
+  static let channel = "lifeos.crash_reports"
+
+  /// The answer Dart gave last; without a yes no report is made. The SDK asks
+  /// from its own threads.
+  private static let lock = NSLock()
+  private static var allowedValue = false
+  private static var allowed: Bool {
+    get { lock.withLock { allowedValue } }
+    set { lock.withLock { allowedValue = newValue } }
+  }
+
+  /// True while the SDK that runs is the one [turnOn] started.
+  private static var started = false
+
+  /// Starts the SDK, or keeps the one that runs already (the process outlives
+  /// the Flutter engine). False: it does not run.
+  static func turnOn(
+    dsn: String?, environment: String?, adjust: ((Options) -> Void)? = nil
+  ) -> Bool {
+    if started && SentrySDK.isEnabled { return true }
+    guard let dsn = dsn, !dsn.isEmpty else { return false }
+    // One that somebody else started has no filter.
+    if SentrySDK.isEnabled { SentrySDK.close() }
+    allowed = true
+    SentrySDK.start { options in
+      configure(options, dsn: dsn, environment: environment)
+      adjust?(options)
+    }
+    started = SentrySDK.isEnabled
+    allowed = started
+    return started
+  }
+
+  /// From here on every report is dropped, and the crash handler is gone.
+  static func turnOff() {
+    allowed = false
+    started = false
+    if SentrySDK.isEnabled { SentrySDK.close() }
+  }
+
+  /// What the SDK starts with. The filter is in place before anything is sent.
+  static func configure(_ options: Options, dsn: String, environment: String?) {
+    // The callback with the hint: only there can attachments be taken out.
+    options.beforeSendWithHint = { event, hint in
+      allowed ? CrashReportFilter.apply(event, hint: hint) : nil
+    }
+    options.beforeBreadcrumb = { allowed ? CrashReportFilter.lifecycleOnly($0) : nil }
+    options.dsn = dsn
+    if let environment = environment { options.environment = environment }
+    options.enableCrashHandler = true
+    // No strings out of the memory of the app.
+    options.enableMemoryIntrospection = false
+    // As in `configureSentryPrivacyGates`: no sessions, no personal data, no
+    // notes of the SDK's own; the lifecycle words come from Dart.
+    options.enableAutoSessionTracking = false
+    options.sendDefaultPii = false
+    options.enableAutoBreadcrumbTracking = false
+    options.enableNetworkBreadcrumbs = false
+    // A frozen app or one the system ended is not reported.
+    options.enableAppHangTracking = false
+    options.enableWatchdogTerminationTracking = false
+    options.enableMetricKit = false
+    // Nothing of the screen, the network, the files or the speed of the app.
+    options.attachScreenshot = false
+    options.attachViewHierarchy = false
+    options.enableSwizzling = false
+    options.enableNetworkTracking = false
+    options.enableCaptureFailedRequests = false
+    options.enableAutoPerformanceTracing = false
+    options.enableLogs = false
+    options.enableMetrics = false
+    options.sendClientReports = false
+  }
+}
+
+/// Type, place and stack find the fault; the texts around them stay on the
+/// phone. The report is built anew from the fields that are kept, so a field a
+/// later SDK adds does not slip through.
+enum CrashReportFilter {
+  private static let lifecycleStates: Set<String> = [
+    "resumed", "inactive", "paused", "detached", "hidden",
+  ]
+
+  /// Nil for what is no error report (a trace, a recording): none is made here.
+  static func apply(_ event: Event, hint: Hint) -> Event? {
+    hint.attachments = []
+    guard event.type == nil else { return nil }
+    let kept = Event(level: event.level)
+    kept.eventId = event.eventId
+    kept.timestamp = event.timestamp
+    kept.platform = event.platform
+    kept.releaseName = event.releaseName
+    kept.dist = event.dist
+    kept.environment = event.environment
+    kept.sdk = event.sdk
+    // Needed to read the stack: names, addresses and ids of the binaries.
+    kept.debugMeta = event.debugMeta
+    kept.exceptions = event.exceptions?.map(withoutText)
+    kept.threads = event.threads?.map { thread in
+      let bare = SentryThread(threadId: thread.threadId)
+      bare.crashed = thread.crashed
+      bare.current = thread.current
+      bare.isMain = thread.isMain
+      bare.stacktrace = codeOnly(thread.stacktrace)
+      return bare
+    }
+    kept.breadcrumbs = event.breadcrumbs?.compactMap(lifecycleOnly)
+    return kept
+  }
+
+  private static func withoutText(_ error: Exception) -> Exception {
+    // For a report of the kind "user" the SDK cuts the type out of the text.
+    let type = error.mechanism?.type == "user" ? "user" : error.type
+    let bare = Exception(value: nil, type: type)
+    bare.module = error.module
+    bare.threadId = error.threadId
+    bare.stacktrace = codeOnly(error.stacktrace)
+    if let from = error.mechanism {
+      let mechanism = Mechanism(type: from.type)
+      mechanism.handled = from.handled
+      mechanism.synthetic = from.synthetic
+      bare.mechanism = mechanism
+    }
+    return bare
+  }
+
+  /// Where in the code, without source lines, variable values and registers.
+  private static func codeOnly(_ trace: SentryStacktrace?) -> SentryStacktrace? {
+    guard let trace = trace else { return nil }
+    let frames = trace.frames.map { frame -> Frame in
+      let bare = Frame()
+      bare.fileName = frame.fileName
+      bare.function = frame.function
+      bare.module = frame.module
+      bare.package = frame.package
+      bare.platform = frame.platform
+      bare.lineNumber = frame.lineNumber
+      bare.columnNumber = frame.columnNumber
+      bare.inApp = frame.inApp
+      bare.stackStart = frame.stackStart
+      bare.symbolAddress = frame.symbolAddress
+      bare.imageAddress = frame.imageAddress
+      bare.instructionAddress = frame.instructionAddress
+      return bare
+    }
+    let bare = SentryStacktrace(frames: frames, registers: [:])
+    bare.snapshot = trace.snapshot
+    return bare
+  }
+
+  /// The finite lifecycle words of the Dart side, nothing else.
+  static func lifecycleOnly(_ crumb: Breadcrumb) -> Breadcrumb? {
+    guard crumb.category == "app.lifecycle", crumb.type == "navigation",
+      let state = crumb.data?["state"] as? String, lifecycleStates.contains(state)
+    else { return nil }
+    let bare = Breadcrumb(level: .info, category: "app.lifecycle")
+    bare.type = "navigation"
+    bare.timestamp = crumb.timestamp
+    bare.setData(value: state, key: "state")
+    return bare
   }
 }

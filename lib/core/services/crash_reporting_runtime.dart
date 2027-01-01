@@ -14,7 +14,8 @@ typedef SentryInit =
 /// crash-reporting switch.
 ///
 /// `beforeSend` only filters Dart-side events. The native iOS/Android
-/// crash handlers write and upload their reports without passing through it.
+/// crash handlers write and upload their reports without passing through it;
+/// the native part has the same filter of its own.
 /// So Sentry, and with it every native handler, is started only after the
 /// stored consent has been read as ON (after local storage opens), and it is
 /// closed again when the user turns the switch off. With consent off nothing
@@ -22,10 +23,11 @@ typedef SentryInit =
 /// before consent is read are not reported; that trade-off is deliberate.
 ///
 /// L2-148, L2-198: the SDK never starts the platforms' own handlers itself (see
-/// `configureSentryPrivacyGates`). On Android it does not start the native part
-/// at all: [apply] then asks the app's own `CrashReports.kt`, which starts it
-/// with the text filter among its options, sets the handler and makes no report
-/// after an OFF. On iOS the handler stays off.
+/// `configureSentryPrivacyGates`). On Android and iOS it does not start the
+/// native part at all: [apply] then asks the app's own `CrashReports`
+/// (`CrashReports.kt`, `AppDelegate.swift`), which starts it with the text
+/// filter among its options, sets the handler and makes no report after an OFF.
+/// On macOS the SDK starts its native part, without the handler.
 final class CrashReportingRuntime {
   CrashReportingRuntime._();
 
@@ -41,7 +43,7 @@ final class CrashReportingRuntime {
   @visibleForTesting
   static Future<void> Function()? debugClose;
 
-  /// Tests only: null = Android alone has the app's own handler.
+  /// Tests only: null = Android and iOS have the app's own handler.
   @visibleForTesting
   static bool? debugHasPlatformReports;
 
@@ -103,8 +105,8 @@ final class CrashReportingRuntime {
       _running = true;
       await _setPlatformReports(true);
     } else if (!consent) {
-      // Also when nothing runs here: Android keeps the process, and with it the
-      // handler, when the app's screen and this Dart code are built anew.
+      // Also when nothing runs here: the process, and with it the handler, can
+      // stay when the app's screen and this Dart code are built anew.
       await _setPlatformReports(false);
       if (!_running) return;
       await (debugClose ?? Sentry.close)();
@@ -113,7 +115,7 @@ final class CrashReportingRuntime {
   }
 
   static bool get _hasPlatformReports =>
-      debugHasPlatformReports ?? Platform.isAndroid;
+      debugHasPlatformReports ?? (Platform.isAndroid || Platform.isIOS);
 
   /// Never throws. The native part also sends what Dart reports, so without an
   /// answer to an ON nothing is sent in this run.
