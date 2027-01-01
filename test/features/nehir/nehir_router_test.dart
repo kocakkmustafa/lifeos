@@ -80,7 +80,7 @@ void main() {
     testWidgets('açılış /nehir; "/" /nehir\'e gider; /home Keşfet kalır', (
       t,
     ) async {
-      final r = buildAppRouter(nehirEnabled: true, startChoice: false);
+      final r = buildAppRouter(nehirEnabled: true);
       addTearDown(r.dispose);
       expect(r.routeInformationProvider.value.uri.path, '/nehir');
       expect((await _coz(t, r, '/')).uri.path, '/nehir');
@@ -90,15 +90,6 @@ void main() {
       final nehir = await _coz(t, r, '/nehir');
       expect(nehir.uri.path, '/nehir');
       expect(nehir.isError, isFalse);
-    });
-
-    testWidgets('with the start screen choice the app opens at /home, which '
-        'shows what was chosen (L2-224 c)', (t) async {
-      final r = buildAppRouter(nehirEnabled: true, startChoice: true);
-      addTearDown(r.dispose);
-      expect(r.routeInformationProvider.value.uri.path, '/home');
-      expect((await _coz(t, r, '/')).uri.path, '/home');
-      expect((await _coz(t, r, '/nehir')).isError, isFalse);
     });
 
     testWidgets(

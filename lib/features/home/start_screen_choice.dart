@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:lifeos/core/config/runtime_flags.dart' show kNehirPrototype;
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/core/storage/owned_records_provider.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
@@ -22,11 +21,6 @@ enum StartScreenChoice {
   /// Little first (the chat, then the areas the person uses), more as they
   /// use the app; all of it after [kStartAllAfterRecordDays] days.
   simple,
-
-  /// L2-224 c: the Day River (the day as one flowing line) in place of the
-  /// areas. Only offered where the river is built in ([kNehirPrototype]);
-  /// elsewhere a stored river reads as the former start screen.
-  river,
 }
 
 /// Days with any record after which the simple start shows everything.
@@ -39,15 +33,10 @@ abstract final class StartScreenStore {
 
   /// Stored choice; nothing stored is the former start screen. So a person
   /// who updates keeps the start screen they know until they choose.
-  static StartScreenChoice read(
-    SharedPreferences prefs, {
-    bool on = true,
-    bool river = kNehirPrototype,
-  }) {
+  static StartScreenChoice read(SharedPreferences prefs, {bool on = true}) {
     if (!on) return StartScreenChoice.former;
     return switch (prefs.getString(key)) {
       'simple' => StartScreenChoice.simple,
-      'river' when river => StartScreenChoice.river,
       _ => StartScreenChoice.former,
     };
   }

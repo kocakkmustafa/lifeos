@@ -14,7 +14,7 @@ import 'package:lifeos_rust/lifeos_rust.dart';
 /// `version` in `rust/crate/Cargo.toml` (kept equal by `rust/crate/tests/gate.rs`).
 /// Raise both when a bridge function changes its result, its signature or a type
 /// it carries. The bridge's own content hash covers the function names only.
-const String kRustCoreVersion = '0.1.0';
+const String kRustCoreVersion = '0.2.0';
 
 enum RustCoreState {
   idle,

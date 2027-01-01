@@ -130,10 +130,7 @@
     "names": {
       "cloudAiEnabled": false,
       "androidResetOnError": false,
-      "claimsHardwareBacked": false,
-      "timeUse24HourFormat": true,
-      "dataRetentionKeepMonthlySummariesForever": true,
-      "dataRetentionKeepYearlySummariesForever": true
+      "claimsHardwareBacked": false
     }
   },
   "derived": {

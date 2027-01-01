@@ -287,11 +287,7 @@ Uygulama yerel olarak çalışır ve veriler cihaz üzerinde saklanır. Ancak, i
 
 ## 10. Çocuklar ve Gizlilik
 
-LifeOS, 13 yaşın altındaki çocuklara yönelik değildir. Eğer:
-- 13 yaşın altında bir çocuğun verilerine erişimimiz varsa
-- Çocuğun ebeveynleri veya velileri buna karşı çıkarsa
-
-Veriler derhal silinecektir. Lütfen support@yulalab.com ile iletişim kurun.
+LifeOS yalnızca yetişkinler içindir. Kullanmak için 18 yaşında veya daha büyük olmalısın.
 
 ## 11. Gizlilik Politikası'nın Güncellenmesi
 

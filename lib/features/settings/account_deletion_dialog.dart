@@ -246,6 +246,9 @@ Future<bool> _confirmErasure(
     builder: (ctx) => AlertDialog(
       backgroundColor: LifePalette.of(context).bgPrimary,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      // Title and content scroll together: at large text the title alone can
+      // be as tall as a small screen.
+      scrollable: true,
       title: Row(
         children: [
           Icon(
@@ -262,109 +265,101 @@ Future<bool> _confirmErasure(
           final canDelete =
               confirmCtrl.text.trim().toUpperCase() ==
               confirmWord.toUpperCase();
-          // Long texts in some languages, large text or a small screen: the
-          // whole content scrolls instead of being cut off.
-          return SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(intro, style: LifeType.body(ctx).copyWith(fontSize: 14)),
-                const SizedBox(height: 8),
-                for (final line in bullets)
-                  Text(
-                    line,
-                    style: LifeType.caption(ctx).copyWith(fontSize: 12),
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(intro, style: LifeType.body(ctx).copyWith(fontSize: 14)),
+              const SizedBox(height: 8),
+              for (final line in bullets)
+                Text(line, style: LifeType.caption(ctx).copyWith(fontSize: 12)),
+              if (manageSubscription != null)
+                TextButton.icon(
+                  key: const Key('accountDeletionManageSubscription'),
+                  icon: const Icon(Icons.open_in_new, size: 16),
+                  label: Text(l10n.paywallManageSubscription),
+                  onPressed: () async {
+                    final opened = await manageSubscription();
+                    // Shown inside the dialog: a message below it would
+                    // stay hidden behind the dialog.
+                    if (ctx.mounted) {
+                      setState(() => subscriptionsUnavailable = !opened);
+                    }
+                  },
+                ),
+              if (subscriptionsUnavailable)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l10n.genericError,
+                    key: const Key('accountDeletionSubscriptionsUnavailable'),
+                    style: LifeType.caption(ctx).copyWith(
+                      fontSize: 12,
+                      color: LifePalette.of(context).danger,
+                    ),
                   ),
-                if (manageSubscription != null)
-                  TextButton.icon(
-                    key: const Key('accountDeletionManageSubscription'),
-                    icon: const Icon(Icons.open_in_new, size: 16),
-                    label: Text(l10n.paywallManageSubscription),
-                    onPressed: () async {
-                      final opened = await manageSubscription();
-                      // Shown inside the dialog: a message below it would
-                      // stay hidden behind the dialog.
-                      if (ctx.mounted) {
-                        setState(() => subscriptionsUnavailable = !opened);
-                      }
-                    },
+                ),
+              Text(
+                warning,
+                style: LifeType.caption(
+                  ctx,
+                ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.settingsDeleteConfirmPrompt,
+                style: LifeType.caption(ctx).copyWith(fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: confirmCtrl,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  hintText: confirmWord,
+                  filled: true,
+                  fillColor: LifePalette.of(context).bgInset,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none,
                   ),
-                if (subscriptionsUnavailable)
-                  Semantics(
-                    liveRegion: true,
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              // Under each other when large text needs the width.
+              Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
                     child: Text(
-                      l10n.genericError,
-                      key: const Key('accountDeletionSubscriptionsUnavailable'),
-                      style: LifeType.caption(ctx).copyWith(
-                        fontSize: 12,
-                        color: LifePalette.of(context).danger,
-                      ),
+                      l10n.settingsCancelButton,
+                      style: LifeType.body(
+                        ctx,
+                      ).copyWith(color: LifePalette.of(context).inkTertiary),
                     ),
                   ),
-                Text(
-                  warning,
-                  style: LifeType.caption(ctx).copyWith(
-                    fontSize: 12,
-                    color: LifePalette.of(context).danger,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  l10n.settingsDeleteConfirmPrompt,
-                  style: LifeType.caption(ctx).copyWith(fontSize: 12),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: confirmCtrl,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: InputDecoration(
-                    hintText: confirmWord,
-                    filled: true,
-                    fillColor: LifePalette.of(context).bgInset,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-                const SizedBox(height: 12),
-                // Under each other when large text needs the width.
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 8,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: Text(
-                        l10n.settingsCancelButton,
-                        style: LifeType.body(
-                          ctx,
-                        ).copyWith(color: LifePalette.of(context).inkTertiary),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: canDelete
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).line,
+                      foregroundColor: LifePalette.of(context).bgPrimary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: canDelete
-                            ? LifePalette.of(context).danger
-                            : LifePalette.of(context).line,
-                        foregroundColor: LifePalette.of(context).bgPrimary,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      onPressed: canDelete
-                          ? () => Navigator.pop(ctx, true)
-                          : null,
-                      child: Text(button),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                    onPressed: canDelete
+                        ? () => Navigator.pop(ctx, true)
+                        : null,
+                    child: Text(button),
+                  ),
+                ],
+              ),
+            ],
           );
         },
       ),

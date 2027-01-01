@@ -23,11 +23,11 @@
 library;
 
 import 'package:lifeos/application/story/circumflex.dart';
-import 'package:lifeos/application/story/kinds/expense_kind.dart' show toMinor;
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -537,11 +537,7 @@ List<FieldProblem> portfolioProblems(PortfolioProposal p, String? currency) {
 /// (divided by the quantity) or worth. [old] = the replaced row: its unit
 /// price stays when only a value is told.
 PortfolioRecord _rowOf(PortfolioProposal p, String id, PortfolioRecord? old) {
-  var scale = 1;
-  for (var i = 0; i < minorDigitsOf(p.amount!.currency); i++) {
-    scale *= 10;
-  }
-  final major = p.amount!.minor / scale;
+  final major = fromMinor(p.amount!.minor, p.amount!.currency);
   final qty = p.quantity!.value;
   return PortfolioRecord(
     id: id,
@@ -586,13 +582,8 @@ PortfolioRecord _rowOf(PortfolioProposal p, String id, PortfolioRecord? old) {
         );
 }
 
-Money _roundMoney(double major, String currency) {
-  var scale = 1;
-  for (var i = 0; i < minorDigitsOf(currency); i++) {
-    scale *= 10;
-  }
-  return Money((major * scale).round(), currency);
-}
+Money _roundMoney(double major, String currency) =>
+    Money((major * currencyScale(currency)).round(), currency);
 
 /// The row a correction [p] leaves of [old]: its new name, and new numbers
 /// only when a number was corrected (a price is never rounded by a name).
@@ -692,20 +683,14 @@ class PortfolioWriter implements KindWriter {
               now.value != old.value) {
             throw const PortfolioChanged();
           }
-          return nameTakenBy(
-                rows,
-                c.recordId,
-                idOf: (r) => r.id,
-                keyOf: (r) => _nameKey(r.name),
-                key: key,
-              ) ||
-              nameTakenBy(
-                rows,
-                c.recordId,
-                idOf: (r) => r.id,
-                keyOf: (r) => spelledKey(r.name),
-                key: spelledKey(p.name!),
-              );
+          return renameTakenBy(
+            rows,
+            c.recordId,
+            idOf: (r) => r.id,
+            nameOf: (r) => r.name,
+            name: p.name!,
+            key: _nameKey,
+          );
         },
       );
     }
@@ -773,10 +758,7 @@ class PortfolioValueTotal implements KindTotal {
     final all = await port.holdings(q.ownerRef);
     final out = <String, num>{'holdings': all.length};
     if (cur == null || all.isEmpty) return out;
-    var scale = 1;
-    for (var i = 0; i < minorDigitsOf(cur); i++) {
-      scale *= 10;
-    }
+    final scale = currencyScale(cur);
     out[cur.toUpperCase()] = all.fold<int>(
       0,
       (sum, h) => sum + (h.shown * scale).round(),
@@ -793,7 +775,7 @@ String portfolioSummary(PortfolioRecord h, String? currency) {
       : '${h.quantity}';
   final unit = h.type == 'gold' ? ' g' : '';
   final cur = currency == null ? '' : ' $currency';
-  return '${h.name} · $q$unit · ${h.shown.toStringAsFixed(2)}$cur';
+  return '${h.name} · $q$unit · ${h.shown.toStringAsFixed(currencyDigits(currency ?? ''))}$cur';
 }
 
 // ── Kind ─────────────────────────────────────────────────────────────────

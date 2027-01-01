@@ -10,11 +10,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/native.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/application/sources/bank_statement_adapter.dart'
     show kBankPdfSourceId;
 import 'package:lifeos/application/sources/file_adapters.dart';
@@ -189,10 +192,14 @@ void main() {
     tester.view.physicalSize = const Size(1170, 3200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
+    // The screen's own path asks the store which records were deleted.
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
     await tester.pumpWidget(
       _app(
         const ImportScreen(),
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           importFilePickerProvider.overrideWithValue((_) async => file),
         ],
       ),

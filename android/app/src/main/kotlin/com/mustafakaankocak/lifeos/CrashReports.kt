@@ -1,5 +1,6 @@
 package com.mustafakaankocak.lifeos
 
+import android.content.Context
 import io.sentry.Breadcrumb
 import io.sentry.Hint
 import io.sentry.ScopesAdapter
@@ -8,6 +9,8 @@ import io.sentry.SentryEvent
 import io.sentry.SentryLevel
 import io.sentry.SentryOptions
 import io.sentry.UncaughtExceptionHandlerIntegration
+import io.sentry.android.core.SentryAndroid
+import io.sentry.android.core.SentryAndroidOptions
 import io.sentry.protocol.DebugMeta
 import io.sentry.protocol.Mechanism
 import io.sentry.protocol.SentryException
@@ -16,14 +19,15 @@ import io.sentry.protocol.SentryStackTrace
 import io.sentry.protocol.SentryThread
 
 /**
- * L2-198: reports of uncaught Java and Kotlin errors, with the same filter as
- * the Dart side (`lib/core/services/sentry_privacy_gate.dart`).
+ * L2-198: the reports of the Android side, with the same filter as the Dart
+ * side (`lib/core/services/sentry_privacy_gate.dart`).
  *
- * `SentryFlutter.init` starts the Android SDK with its handler off
- * (`enableNativeCrashHandling = false`). Dart then calls [turnOn] over
- * `lifeos.crash_reports`: first the filter is set, then the handler is
- * registered, so the handler never runs without the filter. The SDK applies
- * `beforeSend` before it stores or sends a report.
+ * The app starts the Android SDK itself (`autoInitializeNativeSdk = false`):
+ * while it starts, the SDK already sends what a crash in native code left in
+ * the last run, so the filter is one of the options it starts with. Dart calls
+ * [start] over `lifeos.crash_reports`, only when crash reporting is on, and
+ * then [turnOn] sets the handler for uncaught Java and Kotlin errors. The SDK
+ * applies `beforeSend` before it stores or sends a report.
  */
 object CrashReports {
     const val CHANNEL = "lifeos.crash_reports"
@@ -35,6 +39,50 @@ object CrashReports {
     private var handler: UncaughtExceptionHandlerIntegration? = null
     private var handlerOptions: SentryOptions? = null
 
+    /** True while the SDK that runs is the one [start] started. */
+    private var started = false
+
+    /**
+     * Called when crash reporting is on. Starts the SDK, or keeps the one that
+     * runs already (the process outlives the screen). False: it does not run.
+     */
+    @Synchronized
+    fun start(context: Context, dsn: String?, environment: String?): Boolean {
+        if (started && Sentry.isEnabled()) return true
+        if (dsn.isNullOrEmpty()) return false
+        SentryAndroid.init(context) { options -> configure(options, dsn, environment) }
+        started = Sentry.isEnabled()
+        return started
+    }
+
+    /** What the SDK starts with; the filter is in place before anything is sent. */
+    @Suppress("DEPRECATION") // isSendDefaultPii: this SDK version still reads it.
+    internal fun configure(options: SentryAndroidOptions, dsn: String, environment: String?) {
+        setFilter(options)
+        allowed = true
+        options.dsn = dsn
+        options.environment = environment
+        // As in `configureSentryPrivacyGates`: no sessions, no personal data, no
+        // notes of the SDK's own; the lifecycle words come from Dart.
+        options.isEnableAutoSessionTracking = false
+        options.isSendDefaultPii = false
+        options.enableAllAutoBreadcrumbs(false)
+        // [turnOn] sets this handler; reports of a frozen app stay off.
+        options.isEnableUncaughtExceptionHandler = false
+        options.isAnrEnabled = false
+        // Dart names the trace.
+        options.isEnableAutoTraceIdGeneration = false
+        // The names the Flutter plugin gives the two parts.
+        options.sdkVersion?.name = "sentry.java.android.flutter"
+        options.nativeSdkName = "sentry.native.android.flutter"
+    }
+
+    private fun setFilter(options: SentryOptions) {
+        options.beforeSend = SentryOptions.BeforeSendCallback { event, hint ->
+            if (allowed) CrashReportFilter.apply(event, hint) else null
+        }
+    }
+
     /** Called when crash reporting is on. False: the SDK is not running, nothing was set. */
     @Synchronized
     fun turnOn(): Boolean {
@@ -44,10 +92,7 @@ object CrashReports {
         }
         val scopes = ScopesAdapter.getInstance()
         val options = scopes.options
-        // It takes the place of the plugin's callback, which only adds tags.
-        options.beforeSend = SentryOptions.BeforeSendCallback { event, hint ->
-            if (allowed) CrashReportFilter.apply(event, hint) else null
-        }
+        setFilter(options)
         allowed = true
         if (handler != null && handlerOptions === options) return true
         handler?.close()
@@ -61,13 +106,15 @@ object CrashReports {
         return true
     }
 
-    /** Called when crash reporting is off, before the SDK is closed. */
+    /** Called when crash reporting is off. Closes the SDK that [start] started. */
     @Synchronized
     fun turnOff() {
         allowed = false
         handler?.close()
         handler = null
         handlerOptions = null
+        if (started) Sentry.close()
+        started = false
     }
 }
 

@@ -45,8 +45,6 @@ void main() {
     });
     router = buildAppRouter(
       nehirEnabled: nehir,
-      // The river as the only start screen; with the choice it is '/home'.
-      startChoice: !nehir,
       mcpEnabled: mcp != null,
       mcpInbox: mcp,
     );

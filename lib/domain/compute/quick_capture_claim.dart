@@ -11,6 +11,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
+import 'package:lifeos/domain/compute/quick_capture_told.dart';
 
 part 'quick_capture_payer.dart';
 
@@ -618,6 +619,7 @@ bool _turned(
 /// more behind its sum, or another clause [beside] it ("our invoices were paid
 /// 600 dollars, to the plumber"), the amount is asked.
 bool capturePayerUnsure(String clause, {required bool beside}) {
+  if (captureTold == CaptureTold.cameIn) return false;
   final parts = clause
       .split(RegExp(r'(?<=[.!?;])\s+'))
       .where((p) => RegExp(r'[\p{L}\d]', unicode: true).hasMatch(p))

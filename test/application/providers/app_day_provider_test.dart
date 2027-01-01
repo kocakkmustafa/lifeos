@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
-import 'package:lifeos/features/health/domain/services/meal_tracking_service.dart';
 import 'package:lifeos/features/health/providers/health_provider.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
 import 'package:lifeos/features/monthly/presentation/monthly_provider.dart';
@@ -36,7 +35,6 @@ void main() {
     'finance': financeTodayDateProvider,
     'education': educationTodayDateProvider,
     'medication': selectedDateProvider,
-    'meals': selectedMealDateProvider,
     'river': nehirSeciliGunProvider,
   };
 

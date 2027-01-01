@@ -19,46 +19,15 @@ import 'package:lifeos/domain/compute/quick_capture_claim.dart'
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
-/// Digits after the point per ISO currency (the rest have two).
-const _zeroDigit = {'JPY', 'KRW', 'IDR'};
-int currencyDigits(String code) => _zeroDigit.contains(code)
-    ? 0
-    : _threeDigit.contains(code)
-    ? 3
-    : 2;
-
-/// Currencies with three minor digits (ISO 4217).
-const _threeDigit = {'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'};
-
-/// Above this a minor amount is no longer exact in a double: asked.
-const _maxMinor = 1e15;
-
-/// minor = round(amount x 10^digits); null when [amount] has more decimals
-/// than the currency has (then the amount is asked).
-int? toMinor(double amount, String currency) {
-  var f = 1;
-  for (var i = 0; i < currencyDigits(currency); i++) {
-    f *= 10;
-  }
-  final m = amount * f;
-  if (!m.isFinite || m <= 0 || m > _maxMinor) return null;
-  final r = m.roundToDouble();
-  return (m - r).abs() < 1e-6 ? r.toInt() : null;
-}
-
-double fromMinor(int minor, String currency) {
-  var f = 1;
-  for (var i = 0; i < currencyDigits(currency); i++) {
-    f *= 10;
-  }
-  return minor / f;
-}
+export 'package:lifeos/domain/story/currency_digits.dart'
+    show currencyDigits, fromMinor, toMinor;
 
 class ExpenseProposal extends Proposal {
   const ExpenseProposal({
@@ -397,7 +366,14 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
           c.kind == CandidateKind.expense &&
           captureRepeats(c.raw, bareRenewal: false) &&
           SubscriptionKind().propose(part, ctx).isEmpty;
-      out.add(alone ? p.withField('amount', null) : p);
+      // "subscription renewed, sixty dollars but he paid me back": in digits
+      // a subscription, so the words make no sure income of it.
+      final shown = p.field('amount')?.value;
+      final renewed =
+          read.income &&
+          shown is Money &&
+          SubscriptionKind.inDigits(shown, ctx);
+      out.add(alone || renewed ? p.withField('amount', null) : p);
     }
     return out;
   }
