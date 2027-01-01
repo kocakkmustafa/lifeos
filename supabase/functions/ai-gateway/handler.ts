@@ -8,7 +8,7 @@ export type Task =
   | "metrics_extract"
   | "ask"
   | "narrative_extract";
-export const CONSENT_VERSION = "ai-text-v2";
+export const CONSENT_VERSION = "ai-text-v3";
 // Privacy classes a consent can cover (LIFE-169; same names as the record
 // `sensitivity`). `normal` is the base grant; the rest are extra, explicit.
 export const CONSENT_SCOPES = [

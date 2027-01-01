@@ -14253,7 +14253,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Bu metin, inceleyebileceğin kayıtlara dönüştürülmek ya da sorduğun soruyu yanıtlamak için LifeOS sunucusu üzerinden $provider hizmetine (model: $model) gönderilecek. Metin, yazdığın sağlık veya başka hassas kişisel bilgiler içerebilir; Amerika Birleşik Devletleri\'ne aktarılır ve orada işlenir. Başka kayıt, ses veya fotoğraf eklenmez. LifeOS metni ve AI yanıtını sunucusunda saklamaz; Anthropic bunları kendi ticari şartlarına göre saklar. Anthropic\'in ticari şartlarına göre bunlar model eğitiminde kullanılmaz. Gönderildikten sonra metin geri alınamaz. Günlük sınır: $limit AI isteği. Aşağıdaki metni kontrol et.';
+    return 'Bu metin, inceleyebileceğin kayıtlara dönüştürülmek ya da sorduğun soruyu yanıtlamak için LifeOS sunucusu üzerinden $provider hizmetine (model: $model) gönderilecek. Metin, yazdığın sağlık veya başka hassas kişisel bilgiler içerebilir; Amerika Birleşik Devletleri\'ne veya başka ülkelere aktarılır ve orada işlenir. Başka kayıt, ses veya fotoğraf eklenmez. LifeOS metni ve AI yanıtını sunucusunda saklamaz; Anthropic bunları kendi ticari şartlarına göre saklar. Anthropic\'in ticari şartlarına göre bunlar model eğitiminde kullanılmaz. Gönderildikten sonra metin geri alınamaz. Günlük sınır: $limit AI isteği. Aşağıdaki metni kontrol et.';
   }
 
   @override
@@ -14261,7 +14261,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiShareConsentLabel =>
-      'Bu metnin, içerebileceği sağlık bilgileri dahil, bu istek için ABD\'de Anthropic tarafından işlenmesine açıkça rıza veriyorum.';
+      'Bu metnin, içerebileceği sağlık bilgileri dahil, bu istek için ABD\'de veya başka ülkelerde Anthropic tarafından işlenmesine açıkça rıza veriyorum.';
 
   @override
   String get aiSharePrivacyLink => 'Gizlilik politikası';
@@ -16679,7 +16679,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'Yazdığın metin, sana yanıt vermek ya da kayıtlara dönüştürmek için LifeOS sunucusu üzerinden yapay zekâ sağlayıcısına gönderilir. Metin, yazdığın sağlık veya başka hassas bilgiler içerebilir ve Amerika Birleşik Devletleri\'nde işlenir. Gönderildikten sonra geri alınamaz.';
+      'Yazdığın metin, sana yanıt vermek ya da kayıtlara dönüştürmek için LifeOS sunucusu üzerinden yapay zekâ sağlayıcısına gönderilir. Metin, yazdığın sağlık veya başka hassas bilgiler içerebilir ve Amerika Birleşik Devletleri\'nde veya başka ülkelerde işlenir. Gönderildikten sonra geri alınamaz.';
 
   @override
   String get consentAiGrant => 'Yapay zekâya göndermeye izin ver';

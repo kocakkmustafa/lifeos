@@ -32,7 +32,7 @@ Future<void> _openAiPrivacyPolicy() async {
 
 /// Per-action, exact-text consent (consent version
 /// [AiGatewayClient.consentVersion]). No persisted sync setting can authorize
-/// it. The dialog names the provider, the US transfer, the purpose, possible
+/// it. The dialog names the provider, where it processes, the purpose, possible
 /// health data, retention/training terms and the privacy policy; the only
 /// path that sends is the explicit consent action.
 Future<AiTextGrant?> requestAiTextSharing(

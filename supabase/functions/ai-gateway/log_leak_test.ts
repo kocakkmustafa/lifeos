@@ -143,6 +143,7 @@ Deno.test("rejected requests (bad shape, bad consent, bad json) stay silent", as
   };
   const cases = [
     post({ consentVersion: "ai-text-v1" }),
+    post({ consentVersion: "ai-text-v2" }),
     post({ policyVersion: "other" }),
     post({ extra: RAW }),
     post({ task: "nope" }),

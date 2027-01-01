@@ -13,6 +13,7 @@ import 'package:lifeos/core/privacy/consent_queue.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/supabase_consent_decisions.dart';
+import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 
 class _Decisions implements ConsentDecisions {
@@ -261,6 +262,15 @@ void main() {
       );
     }
     expect(requests, 0);
+  });
+
+  test('the gateway, its client and the consent name the same AI text', () {
+    final gateway = RegExp(r'CONSENT_VERSION = "([\w-]+)"').firstMatch(
+      File('supabase/functions/ai-gateway/handler.ts').readAsStringSync(),
+    )![1];
+    expect(gateway, 'ai-text-v3');
+    expect(AiGatewayClient.consentVersion, gateway);
+    expect(ConsentPurpose.aiTransfer.textVersion, gateway);
   });
 
   test('sunucunun güncel sürümleri uygulamanınkiyle aynı', () {

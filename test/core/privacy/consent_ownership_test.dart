@@ -602,7 +602,7 @@ void main() {
       expect(remote.calls, ['PUT $a normal']);
       expect(await s.retryPending(), isTrue);
       expect(remote.calls, hasLength(1), reason: 'yalnız bir kez');
-      expect(store.synced[a], 'normal');
+      expect(store.synced[a], 'ai-text-v3/normal');
     });
 
     test('zaman aşımına uğrayan PUT: geri çekme sonra bir kez daha '
@@ -646,7 +646,7 @@ void main() {
       remote.failures.add(StateError('401'));
       await s.grant(r1, source: 's');
       expect(await s.retryPending(), isTrue);
-      expect(store.synced[a], 'normal');
+      expect(store.synced[a], 'ai-text-v3/normal');
     });
 
     test('saat geri alınsa da yeniden deneme kaybolmaz', () async {

@@ -32,7 +32,7 @@ def who(n):
 def ask(n, request="gen_random_uuid()"):
     user, session = who(n)
     return (f"select public.ai_gateway_reserve_consented('{user}','{session}',{request},repeat('a',64),"
-            "(public.ai_gateway_policy()->>'version')::uuid,'ask','ai-text-v2',array['normal'])->>'outcome'")
+            "(public.ai_gateway_policy()->>'version')::uuid,'ask','ai-text-v3',array['normal'])->>'outcome'")
 
 
 def together(db, calls):
@@ -155,7 +155,7 @@ def main():
                 f"insert into auth.sessions(id,user_id) values ('{s}','{u}');"
                 "insert into public.subscriptions(user_id,store,product_id,tier,period,status,original_transaction_id,environment,expires_at)"
                 f" values ('{u}','apple','lifeos.premium.monthly','pro','monthly','active','race{n}','Production',now()+interval '1 day');"
-                f"select public.ai_gateway_consent_grant('{u}','{s}','ai-text-v2',array['normal']);"
+                f"select public.ai_gateway_consent_grant('{u}','{s}','ai-text-v3',array['normal']);"
                 for n in range(1, AT_ONCE + 1) for u, s in [who(n)]))
             for locked in (True, False):
                 if not locked:

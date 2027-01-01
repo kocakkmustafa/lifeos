@@ -13889,7 +13889,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'このテキストは、確認できる記録に変換するため、または質問に答えるため、LifeOSのサーバーを経由して$provider（モデル：$model）に送信されます。テキストには、あなたが書いた健康情報やその他の機微な個人情報が含まれる場合があり、米国に移転されて処理されます。ほかの記録、音声、写真は添付されません。LifeOSはテキストとAIの回答を自社サーバーに保存しません。Anthropicは自社の商用規約に従ってこれらを保持します。Anthropicの商用規約によれば、これらはモデルのトレーニングに使用されません。送信後にテキストを取り消すことはできません。一日の上限はAIリクエスト$limit回です。下のテキストを確認してください。';
+    return 'このテキストは、確認できる記録に変換するため、または質問に答えるため、LifeOSのサーバーを経由して$provider（モデル：$model）に送信されます。テキストには、あなたが書いた健康情報やその他の機微な個人情報が含まれる場合があり、米国またはその他の国に移転されて処理されます。ほかの記録、音声、写真は添付されません。LifeOSはテキストとAIの回答を自社サーバーに保存しません。Anthropicは自社の商用規約に従ってこれらを保持します。Anthropicの商用規約によれば、これらはモデルのトレーニングに使用されません。送信後にテキストを取り消すことはできません。一日の上限はAIリクエスト$limit回です。下のテキストを確認してください。';
   }
 
   @override
@@ -13897,7 +13897,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiShareConsentLabel =>
-      'このリクエストのために、含まれる健康情報も含め、このテキストが米国でAnthropicにより処理されることに明示的に同意します。';
+      'このリクエストのために、含まれる健康情報も含め、このテキストが米国またはその他の国でAnthropicにより処理されることに明示的に同意します。';
 
   @override
   String get aiSharePrivacyLink => 'プライバシーポリシー';
@@ -16250,7 +16250,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'あなたが書いたテキストは、返答の作成や記録への変換のために、LifeOSのサーバー経由でAI事業者へ送信されます。書いた健康情報などの機微な情報が含まれることがあり、米国で処理されます。送信後は取り消せません。';
+      'あなたが書いたテキストは、返答の作成や記録への変換のために、LifeOSのサーバー経由でAI事業者へ送信されます。書いた健康情報などの機微な情報が含まれることがあり、米国またはその他の国で処理されます。送信後は取り消せません。';
 
   @override
   String get consentAiGrant => 'AIへの送信を許可';

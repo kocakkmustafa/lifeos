@@ -118,6 +118,10 @@
     "locale": "es_419",
     "text_id": "consentAiBody"
    }
+  ],
+  "place": [
+   "se procesa en Estados Unidos.",
+   "se procesa en Estados Unidos o en otros países."
   ]
  },
  {
@@ -135,6 +139,10 @@
     "locale": "es_419",
     "text_id": "aiShareBody"
    }
+  ],
+  "place": [
+   "se transferirá a Estados Unidos y se procesará allí",
+   "se transferirá a Estados Unidos o a otros países y se procesará allí"
   ]
  },
  {
@@ -152,6 +160,10 @@
     "locale": "pt_BR",
     "text_id": "consentAiBody"
    }
+  ],
+  "place": [
+   "é processado nos Estados Unidos.",
+   "é processado nos Estados Unidos ou em outros países."
   ]
  },
  {
@@ -169,6 +181,10 @@
     "locale": "pt_BR",
     "text_id": "aiShareBody"
    }
+  ],
+  "place": [
+   "transferido para os Estados Unidos e processado lá",
+   "transferido para os Estados Unidos ou para outros países e processado lá"
   ]
  },
  {
@@ -181,6 +197,10 @@
     "locale": "it",
     "text_id": "aiShareBody"
    }
+  ],
+  "place": [
+   "trasferito ed elaborato negli Stati Uniti.",
+   "trasferito ed elaborato negli Stati Uniti o in altri paesi."
   ]
  },
  {
@@ -732,6 +752,10 @@
     "locale": "ar",
     "text_id": "aiShareBody"
    }
+  ],
+  "place": [
+   "وسيُنقَل إلى الولايات المتحدة ويُعالَج هناك",
+   "وسيُنقَل إلى الولايات المتحدة أو إلى بلدان أخرى ويُعالَج هناك"
   ]
  },
  {
@@ -744,6 +768,10 @@
     "locale": "ar",
     "text_id": "consentAiBody"
    }
+  ],
+  "place": [
+   "ويُعالَج في الولايات المتحدة.",
+   "ويُعالَج في الولايات المتحدة أو في بلدان أخرى."
   ]
  },
  {

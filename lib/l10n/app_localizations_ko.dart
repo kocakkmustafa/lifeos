@@ -13933,7 +13933,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return '이 텍스트는 검토할 수 있는 기록으로 변환하거나 질문에 답하기 위해 LifeOS 서버를 거쳐 $provider(모델: $model)에 전송됩니다. 텍스트에는 직접 작성한 건강 정보나 기타 민감한 개인정보가 포함될 수 있으며, 미국으로 이전되어 그곳에서 처리됩니다. 다른 기록, 음성 또는 사진은 추가되지 않습니다. LifeOS는 텍스트와 AI 응답을 서버에 저장하지 않으며, Anthropic은 자사 상업 약관에 따라 이를 보관합니다. Anthropic의 상업 약관에 따르면 이는 모델 학습에 사용되지 않습니다. 전송된 텍스트는 되돌릴 수 없습니다. 일일 한도는 AI 요청 $limit회입니다. 아래 텍스트를 확인하세요.';
+    return '이 텍스트는 검토할 수 있는 기록으로 변환하거나 질문에 답하기 위해 LifeOS 서버를 거쳐 $provider(모델: $model)에 전송됩니다. 텍스트에는 직접 작성한 건강 정보나 기타 민감한 개인정보가 포함될 수 있으며, 미국 또는 다른 국가로 이전되어 그곳에서 처리됩니다. 다른 기록, 음성 또는 사진은 추가되지 않습니다. LifeOS는 텍스트와 AI 응답을 서버에 저장하지 않으며, Anthropic은 자사 상업 약관에 따라 이를 보관합니다. Anthropic의 상업 약관에 따르면 이는 모델 학습에 사용되지 않습니다. 전송된 텍스트는 되돌릴 수 없습니다. 일일 한도는 AI 요청 $limit회입니다. 아래 텍스트를 확인하세요.';
   }
 
   @override
@@ -13941,7 +13941,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiShareConsentLabel =>
-      '건강 정보를 포함하여 이 텍스트가 이번 요청을 위해 미국에서 Anthropic에 의해 처리되는 것에 명시적으로 동의합니다.';
+      '건강 정보를 포함하여 이 텍스트가 이번 요청을 위해 미국 또는 다른 국가에서 Anthropic에 의해 처리되는 것에 명시적으로 동의합니다.';
 
   @override
   String get aiSharePrivacyLink => '개인정보 처리방침';
@@ -16306,7 +16306,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      '내가 쓴 텍스트는 답변을 만들거나 기록으로 바꾸기 위해 LifeOS 서버를 거쳐 AI 제공업체로 전송돼요. 내가 쓴 건강 정보나 다른 민감한 정보가 들어 있을 수 있고, 미국에서 처리돼요. 보낸 뒤에는 되돌릴 수 없어요.';
+      '내가 쓴 텍스트는 답변을 만들거나 기록으로 바꾸기 위해 LifeOS 서버를 거쳐 AI 제공업체로 전송돼요. 내가 쓴 건강 정보나 다른 민감한 정보가 들어 있을 수 있고, 미국 또는 다른 국가에서 처리돼요. 보낸 뒤에는 되돌릴 수 없어요.';
 
   @override
   String get consentAiGrant => 'AI로 보내기 허용';

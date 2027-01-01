@@ -18,7 +18,7 @@ enum ConsentPurpose {
   aiTransfer(
     code: 'R1',
     wire: 'ai_transfer',
-    textVersion: 'ai-text-v2',
+    textVersion: 'ai-text-v3',
     scopeVersion: 1,
     accountBound: true,
   ),

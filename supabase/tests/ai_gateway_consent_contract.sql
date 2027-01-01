@@ -87,33 +87,33 @@ declare
   s jsonb;
 begin
   -- No record = not granted. Another user's grant never counts.
-  assert public.ai_gateway_consent_status(a, 'ai-text-v2') = '{"granted": false, "scope": []}'::jsonb,
+  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = '{"granted": false, "scope": []}'::jsonb,
     'no record must mean not granted';
 
-  s := public.ai_gateway_consent_grant(a, sa, 'ai-text-v2', array['health', 'normal', 'health']);
+  s := public.ai_gateway_consent_grant(a, sa, 'ai-text-v3', array['health', 'normal', 'health']);
   assert s = '{"granted": true, "scope": ["health", "normal"]}'::jsonb, 'scope is de-duplicated and sorted';
-  assert public.ai_gateway_consent_status(a, 'ai-text-v2') = s, 'status echoes the grant';
-  assert public.ai_gateway_consent_status(b, 'ai-text-v2') = '{"granted": false, "scope": []}'::jsonb,
+  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = s, 'status echoes the grant';
+  assert public.ai_gateway_consent_status(b, 'ai-text-v3') = '{"granted": false, "scope": []}'::jsonb,
     'consent of A must not leak to B';
 
   -- A different consent text version is not covered by the old record.
-  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = '{"granted": false, "scope": []}'::jsonb,
+  assert public.ai_gateway_consent_status(a, 'ai-text-v4') = '{"granted": false, "scope": []}'::jsonb,
     'new text version needs a new grant';
-  s := public.ai_gateway_consent_grant(a, sa, 'ai-text-v3', array['normal']);
-  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = '{"granted": true, "scope": ["normal"]}'::jsonb;
-  assert public.ai_gateway_consent_status(a, 'ai-text-v2') = '{"granted": false, "scope": []}'::jsonb,
+  s := public.ai_gateway_consent_grant(a, sa, 'ai-text-v4', array['normal']);
+  assert public.ai_gateway_consent_status(a, 'ai-text-v4') = '{"granted": true, "scope": ["normal"]}'::jsonb;
+  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = '{"granted": false, "scope": []}'::jsonb,
     'a re-grant replaces the old version, it does not add to it';
   assert (select count(*) from ai_gateway_private.consents where user_id = a) = 1, 'one row per user';
 
   -- Withdrawal: state flips, repeating is harmless, a re-grant restores.
   assert public.ai_gateway_consent_withdraw(a) = true, 'active consent withdrawn';
-  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = '{"granted": false, "scope": []}'::jsonb,
+  assert public.ai_gateway_consent_status(a, 'ai-text-v4') = '{"granted": false, "scope": []}'::jsonb,
     'withdrawn consent is not granted';
   assert (select withdrawn_at is not null from ai_gateway_private.consents where user_id = a);
   assert public.ai_gateway_consent_withdraw(a) = false, 'second withdrawal changes nothing';
   assert public.ai_gateway_consent_withdraw(b) = false, 'withdrawing without a record is a no-op';
-  perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v3', array['normal', 'finance']);
-  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = '{"granted": true, "scope": ["finance", "normal"]}'::jsonb;
+  perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v4', array['normal', 'finance']);
+  assert public.ai_gateway_consent_status(a, 'ai-text-v4') = '{"granted": true, "scope": ["finance", "normal"]}'::jsonb;
   assert (select withdrawn_at is null and first_granted_at <= granted_at
           from ai_gateway_private.consents where user_id = a), 're-grant clears the withdrawal';
 end $$;
@@ -128,13 +128,13 @@ declare
   unauthorized constant jsonb := '{"granted": false, "scope": [], "reason": "unauthorized"}'::jsonb;
 begin
   -- B's session cannot consent for B's neighbour; an unknown session cannot either.
-  assert public.ai_gateway_consent_grant(a, sb, 'ai-text-v2', array['normal']) = unauthorized,
+  assert public.ai_gateway_consent_grant(a, sb, 'ai-text-v3', array['normal']) = unauthorized,
     'another account''s session must not grant';
-  assert public.ai_gateway_consent_grant(b, 'c1690000-0000-4000-8000-0000000000ff', 'ai-text-v2', array['normal']) = unauthorized,
+  assert public.ai_gateway_consent_grant(b, 'c1690000-0000-4000-8000-0000000000ff', 'ai-text-v3', array['normal']) = unauthorized,
     'unknown session must not grant';
   assert not exists (select 1 from ai_gateway_private.consents where user_id = b),
     'a refused grant writes nothing';
-  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = '{"granted": true, "scope": ["finance", "normal"]}'::jsonb,
+  assert public.ai_gateway_consent_status(a, 'ai-text-v4') = '{"granted": true, "scope": ["finance", "normal"]}'::jsonb,
     'a refused grant leaves the existing record untouched';
 end $$;
 reset role;
@@ -145,7 +145,7 @@ do $$
 begin
   assert public.ai_gateway_consent_grant(
     'c1690000-0000-4000-8000-000000000002', 'c1690000-0000-4000-8000-0000000000b1',
-    'ai-text-v2', array['normal']
+    'ai-text-v3', array['normal']
   ) = '{"granted": false, "scope": [], "reason": "unauthorized"}'::jsonb,
     'an anonymous account must not grant';
 end $$;
@@ -157,15 +157,15 @@ declare
   sa uuid := 'c1690000-0000-4000-8000-0000000000a1';
 begin
   begin
-    perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v2', array['health']);
+    perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v3', array['health']);
     assert false, 'scope without the base class must be refused';
   exception when check_violation then null; end;
   begin
-    perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v2', array['normal', 'admin']);
+    perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v3', array['normal', 'admin']);
     assert false, 'unknown scope class must be refused';
   exception when check_violation then null; end;
   begin
-    perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v2', '{}');
+    perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v3', '{}');
     assert false, 'empty scope must be refused';
   exception when check_violation then null; end;
   begin
@@ -177,15 +177,15 @@ begin
     assert false, 'null version must be refused';
   exception when invalid_parameter_value then null; end;
   begin
-    perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v2', null);
+    perform public.ai_gateway_consent_grant(a, sa, 'ai-text-v3', null);
     assert false, 'null scope must be refused';
   exception when invalid_parameter_value then null; end;
   begin
-    perform public.ai_gateway_consent_grant(a, null, 'ai-text-v2', array['normal']);
+    perform public.ai_gateway_consent_grant(a, null, 'ai-text-v3', array['normal']);
     assert false, 'null session must be refused';
   exception when invalid_parameter_value then null; end;
   -- Refused calls left the good record untouched.
-  assert public.ai_gateway_consent_status(a, 'ai-text-v3') = '{"granted": true, "scope": ["finance", "normal"]}'::jsonb;
+  assert public.ai_gateway_consent_status(a, 'ai-text-v4') = '{"granted": true, "scope": ["finance", "normal"]}'::jsonb;
 end $$;
 reset role;
 

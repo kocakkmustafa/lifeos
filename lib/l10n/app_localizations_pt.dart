@@ -14420,7 +14420,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
+    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos ou para outros países e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
   }
 
   @override
@@ -14428,7 +14428,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiShareConsentLabel =>
-      'Consinto explicitamente que este texto, incluindo eventuais informações de saúde, seja processado pela Anthropic nos EUA para esta solicitação.';
+      'Consinto explicitamente que este texto, incluindo eventuais informações de saúde, seja processado pela Anthropic nos EUA ou em outros países para esta solicitação.';
 
   @override
   String get aiSharePrivacyLink => 'Política de privacidade';
@@ -16872,7 +16872,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não é possível desfazer o envio.';
+      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos ou em outros países. Depois de enviado, não é possível desfazer o envio.';
 
   @override
   String get consentAiGrant => 'Permitir o envio para a IA';
@@ -35691,7 +35691,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
+    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos ou para outros países e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
   }
 
   @override
@@ -35699,7 +35699,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get aiShareConsentLabel =>
-      'Consinto explicitamente que este texto, incluindo eventuais informações de saúde, seja processado pela Anthropic nos EUA para esta solicitação.';
+      'Consinto explicitamente que este texto, incluindo eventuais informações de saúde, seja processado pela Anthropic nos EUA ou em outros países para esta solicitação.';
 
   @override
   String get aiSharePrivacyLink => 'Política de privacidade';
@@ -38143,7 +38143,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get consentAiBody =>
-      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não é possível desfazer o envio.';
+      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos ou em outros países. Depois de enviado, não é possível desfazer o envio.';
 
   @override
   String get consentAiGrant => 'Permitir o envio para a IA';

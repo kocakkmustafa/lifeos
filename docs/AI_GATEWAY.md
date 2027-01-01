@@ -249,8 +249,9 @@ Private RLS ledger/RPC access is service-only. Metadata includes IDs, digest,
 policy snapshot, estimated/actual usage, charges, audit references and timestamps;
 no prompt, output, health/finance payload, token or provider key is stored there.
 
-Every inference needs exact-text consent (`ai-text-v2` since 1.6.1(29): names
-Anthropic, PBC (USA), the US transfer, purpose, possible health data, retention
+Every inference needs exact-text consent (`ai-text-v3`: names Anthropic, PBC
+(USA), processing in the United States or other countries, which `ai-text-v2` did
+not say, purpose, possible health data, retention
 and training terms, privacy policy link; sent only via the explicit "I consent,
 send" action) naming provider/model/daily allowance;
 journal also discloses its local reference day. Questions share only the question.
@@ -265,6 +266,17 @@ and cancelled; raw upstream errors never reach the UI.
 The consent above is no longer only a client claim. The gateway keeps one record
 per account (`ai_gateway_private.consents`: consent text version, scope classes,
 granted/withdrawn times; **no content**) and checks it on every inference.
+
+**A new text version.** The version is one value in four places: `handler.ts`
+(`CONSENT_VERSION`), `ai_gateway.dart`, `ConsentPurpose.aiTransfer` and
+`ai_gateway_private.consent_is_current` (a new migration);
+`consent_server_record_test.dart` compares them. A record of an older text counts
+nowhere: the gateway answers `403 consent_required`, the app asks again and takes
+the old record off the server. App and gateway have to carry the same version: an
+app with another one gets a policy it does not accept, hides the AI entry points
+and sends nothing; its `PUT` and `POST` would be refused with 400. So the gateway
+goes out once the app with the new text is with the people, and an app that stays
+on the older text has no online AI until it is updated; everything else in it works.
 
 | Call | Meaning | Answer |
 |---|---|---|
@@ -344,7 +356,7 @@ history as untrusted user text, not as proof of anything.
 the Apple page and no readable KVKK text could be fetched; LIFE-080 confirms these
 against the primary text).**
 - Apple 5.1.2(i): disclose recipient and data before sharing personal data with
-  third-party AI and get explicit permission → text `ai-text-v2` names provider and
+  third-party AI and get explicit permission → text `ai-text-v3` names provider and
   data, `PUT` is the explicit action, the server refuses sending without it.
 - Apple 5.1.3 (health data): the server refuses a request declared `health` without
   a separate `health` grant, and refuses `journal_extract`, `metrics_extract` and

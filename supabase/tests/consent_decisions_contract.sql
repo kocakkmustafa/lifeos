@@ -59,7 +59,7 @@ select public.consent_record(auth.uid(), pg_temp.decision('external_access', tru
 select pg_temp.as_user('a1120000-0000-4000-8000-000000000001');
 do $$ begin
   assert pg_temp.register('a') = 'consent_required', 'the consent of another account opened it';
-  perform public.consent_record(auth.uid(), pg_temp.decision('ai_transfer', true, 'ai-text-v2', '9 days'));
+  perform public.consent_record(auth.uid(), pg_temp.decision('ai_transfer', true, 'ai-text-v3', '9 days'));
   assert pg_temp.register('a') = 'consent_required', 'another purpose opened it';
   perform public.consent_record(auth.uid(), pg_temp.decision('external_access', true, 'external-v0', '8 days'));
   assert pg_temp.register('a') = 'consent_required', 'an older text opened it';
@@ -177,6 +177,26 @@ begin
   assert ai_gateway_private.consent_active(who, 'ai_health'), 'its own consent opens the AI part';
   assert not ai_gateway_private.consent_active(who, 'health'), 'the AI part opened health';
 end $$;
+-- The AI text: an answer to an older text opens nothing, one to today's does.
+set local role authenticated;
+select public.consent_record(auth.uid(), pg_temp.decision('ai_transfer', true, 'ai-text-v2', '50 minutes'));
+reset role;
+do $$
+declare who uuid := 'a1120000-0000-4000-8000-000000000001';
+begin
+  delete from ai_gateway_private.consent_decisions
+   where user_id = who and purpose = 'ai_transfer' and text_version <> 'ai-text-v2';
+  assert exists (select 1 from ai_gateway_private.consent_decisions
+    where user_id = who and purpose = 'ai_transfer' and granted), 'the older answer stays as proof';
+  assert not ai_gateway_private.consent_active(who, 'ai_transfer'), 'the older AI text still opens';
+end $$;
+set local role authenticated;
+select public.consent_record(auth.uid(), pg_temp.decision('ai_transfer', true, 'ai-text-v3', '40 minutes'));
+reset role;
+do $$ begin
+  assert ai_gateway_private.consent_active('a1120000-0000-4000-8000-000000000001', 'ai_transfer'),
+    'the current AI text opens it';
+end $$;
 set local role authenticated;
 select set_config('request.jwt.claims', '', true);
 do $$ begin
@@ -215,16 +235,17 @@ declare
   c record;
 begin
   for c in select * from (values
-    ('no record', null, 'ai-text-v2', array['normal']),
+    ('no record', null, 'ai-text-v3', array['normal']),
     ('older text', array['normal'], 'ai-text-v3', array['normal']),
-    ('class not given', array['normal'], 'ai-text-v2', array['normal', 'health']),
-    ('no class named', array['normal'], 'ai-text-v2', '{}'),
-    ('null class', array['normal'], 'ai-text-v2', array['normal', null]),
-    ('null classes', array['normal'], 'ai-text-v2', null),
-    ('withdrawn', array['normal'], 'ai-text-v2', array['normal'])
+    ('class not given', array['normal'], 'ai-text-v3', array['normal', 'health']),
+    ('no class named', array['normal'], 'ai-text-v3', '{}'),
+    ('null class', array['normal'], 'ai-text-v3', array['normal', null]),
+    ('null classes', array['normal'], 'ai-text-v3', null),
+    ('withdrawn', array['normal'], 'ai-text-v3', array['normal'])
   ) as v(label, scope, version, classes) loop
     if c.scope is not null then
-      perform public.ai_gateway_consent_grant(who, sess, 'ai-text-v2', c.scope);
+      perform public.ai_gateway_consent_grant(who, sess,
+        case c.label when 'older text' then 'ai-text-v2' else 'ai-text-v3' end, c.scope);
     end if;
     if c.label = 'withdrawn' then perform public.ai_gateway_consent_withdraw(who); end if;
     answer := public.ai_gateway_reserve_consented(who, sess, gen_random_uuid(), repeat('a', 64),
@@ -233,9 +254,9 @@ begin
   end loop;
   assert not exists (select 1 from ai_gateway_private.requests where user_id = who), 'a row was written';
   assert (select held_nano_usd from ai_gateway_private.totals) = held, 'money was held';
-  perform public.ai_gateway_consent_grant(who, sess, 'ai-text-v2', array['normal']);
+  perform public.ai_gateway_consent_grant(who, sess, 'ai-text-v3', array['normal']);
   answer := public.ai_gateway_reserve_consented(who, sess, gen_random_uuid(), repeat('a', 64),
-    (public.ai_gateway_policy() ->> 'version')::uuid, 'ask', 'ai-text-v2', array['normal']);
+    (public.ai_gateway_policy() ->> 'version')::uuid, 'ask', 'ai-text-v3', array['normal']);
   assert answer ->> 'outcome' = 'reserved', 'a covering consent must reserve: ' || answer;
 end $$;
 reset role;

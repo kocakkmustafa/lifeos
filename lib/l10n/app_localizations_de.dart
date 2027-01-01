@@ -14431,7 +14431,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'LifeOS sendet diesen Text über seinen Server an $provider, Modell $model, um daraus Einträge zu erstellen, die du prüfen kannst, oder um deine Frage zu beantworten. Der Text kann Gesundheitsdaten oder andere sensible persönliche Informationen enthalten, die du geschrieben hast, und wird in die Vereinigten Staaten übermittelt und dort verarbeitet. Andere Aufzeichnungen, Audio oder Fotos werden nicht ergänzt. LifeOS speichert den Text und die KI-Antwort nicht auf seinem Server; Anthropic speichert sie gemäß seinen kommerziellen Bedingungen. Gemäß den kommerziellen Bedingungen von Anthropic werden sie nicht zum Trainieren von Modellen verwendet. Nach dem Senden kann der Text nicht zurückgeholt werden. Tageslimit: $limit KI-Anfragen. Prüfe den Text unten.';
+    return 'LifeOS sendet diesen Text über seinen Server an $provider, Modell $model, um daraus Einträge zu erstellen, die du prüfen kannst, oder um deine Frage zu beantworten. Der Text kann Gesundheitsdaten oder andere sensible persönliche Informationen enthalten, die du geschrieben hast, und wird in die Vereinigten Staaten oder in andere Länder übermittelt und dort verarbeitet. Andere Aufzeichnungen, Audio oder Fotos werden nicht ergänzt. LifeOS speichert den Text und die KI-Antwort nicht auf seinem Server; Anthropic speichert sie gemäß seinen kommerziellen Bedingungen. Gemäß den kommerziellen Bedingungen von Anthropic werden sie nicht zum Trainieren von Modellen verwendet. Nach dem Senden kann der Text nicht zurückgeholt werden. Tageslimit: $limit KI-Anfragen. Prüfe den Text unten.';
   }
 
   @override
@@ -14439,7 +14439,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiShareConsentLabel =>
-      'Ich willige ausdrücklich ein, dass dieser Text, einschließlich etwaiger Gesundheitsdaten, für diese Anfrage von Anthropic in den USA verarbeitet wird.';
+      'Ich willige ausdrücklich ein, dass dieser Text, einschließlich etwaiger Gesundheitsdaten, für diese Anfrage von Anthropic in den USA oder in anderen Ländern verarbeitet wird.';
 
   @override
   String get aiSharePrivacyLink => 'Datenschutzerklärung';
@@ -16878,7 +16878,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'Text, den du schreibst, wird über den LifeOS-Server an den KI-Anbieter gesendet, um dir zu antworten oder ihn in Einträge umzuwandeln. Er kann Gesundheitsangaben oder andere sensible Angaben enthalten, die du geschrieben hast, und wird in den USA verarbeitet. Nach dem Senden lässt er sich nicht zurückholen.';
+      'Text, den du schreibst, wird über den LifeOS-Server an den KI-Anbieter gesendet, um dir zu antworten oder ihn in Einträge umzuwandeln. Er kann Gesundheitsangaben oder andere sensible Angaben enthalten, die du geschrieben hast, und wird in den USA oder in anderen Ländern verarbeitet. Nach dem Senden lässt er sich nicht zurückholen.';
 
   @override
   String get consentAiGrant => 'Senden an die KI erlauben';

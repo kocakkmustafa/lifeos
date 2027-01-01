@@ -14361,7 +14361,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Teks ini akan dikirim melalui server LifeOS ke $provider, model $model, untuk diubah menjadi catatan yang dapat Anda tinjau atau untuk menjawab pertanyaan Anda. Teks ini dapat berisi informasi kesehatan atau informasi pribadi sensitif lain yang Anda tulis, dan akan ditransfer ke serta diproses di Amerika Serikat. Tidak ada catatan lain, audio, atau foto yang ditambahkan. LifeOS tidak menyimpan teks maupun balasan AI di servernya; Anthropic menyimpannya sesuai ketentuan komersialnya. Menurut ketentuan komersial Anthropic, keduanya tidak digunakan untuk melatih model. Setelah dikirim, teks tidak dapat ditarik kembali. Batas harian: $limit permintaan AI. Tinjau teks di bawah.';
+    return 'Teks ini akan dikirim melalui server LifeOS ke $provider, model $model, untuk diubah menjadi catatan yang dapat Anda tinjau atau untuk menjawab pertanyaan Anda. Teks ini dapat berisi informasi kesehatan atau informasi pribadi sensitif lain yang Anda tulis, dan akan ditransfer ke serta diproses di Amerika Serikat atau negara lain. Tidak ada catatan lain, audio, atau foto yang ditambahkan. LifeOS tidak menyimpan teks maupun balasan AI di servernya; Anthropic menyimpannya sesuai ketentuan komersialnya. Menurut ketentuan komersial Anthropic, keduanya tidak digunakan untuk melatih model. Setelah dikirim, teks tidak dapat ditarik kembali. Batas harian: $limit permintaan AI. Tinjau teks di bawah.';
   }
 
   @override
@@ -14369,7 +14369,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiShareConsentLabel =>
-      'Saya secara tegas menyetujui teks ini, termasuk informasi kesehatan apa pun di dalamnya, diproses oleh Anthropic di AS untuk permintaan ini.';
+      'Saya secara tegas menyetujui teks ini, termasuk informasi kesehatan apa pun di dalamnya, diproses oleh Anthropic di AS atau negara lain untuk permintaan ini.';
 
   @override
   String get aiSharePrivacyLink => 'Kebijakan privasi';
@@ -16798,7 +16798,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'Teks yang Anda tulis dikirim melalui server LifeOS ke penyedia AI untuk menjawab Anda atau mengubahnya menjadi catatan. Teks itu bisa berisi data kesehatan atau informasi sensitif lain yang Anda tulis, dan diproses di Amerika Serikat. Setelah terkirim, teks tidak dapat ditarik kembali.';
+      'Teks yang Anda tulis dikirim melalui server LifeOS ke penyedia AI untuk menjawab Anda atau mengubahnya menjadi catatan. Teks itu bisa berisi data kesehatan atau informasi sensitif lain yang Anda tulis, dan diproses di Amerika Serikat atau negara lain. Setelah terkirim, teks tidak dapat ditarik kembali.';
 
   @override
   String get consentAiGrant => 'Izinkan pengiriman ke AI';

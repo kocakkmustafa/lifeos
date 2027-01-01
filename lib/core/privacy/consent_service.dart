@@ -258,11 +258,25 @@ class ConsentService {
   String _confirmed(String account, ConsentSnapshot snap) {
     if (ConsentProcessMemory.isUnsaved(account)) return _unknown;
     final raw = store.readSyncedScope(account);
-    if (raw != null) return _settling(raw)?.$2 ?? raw;
+    if (raw != null) {
+      final key = _settling(raw)?.$2 ?? raw;
+      // A scope the server took for another text is no consent there today:
+      // unknown, so it is sent again (or taken back).
+      return key.isEmpty || key.startsWith('?') || key.startsWith(_textMark)
+          ? key
+          : _unknown;
+    }
     return snap.entry(ConsentPurpose.aiTransfer, accountId: account) != null
         ? _unknown
         : '';
   }
+
+  /// The server keeps a scope for one exact text, so the note says which.
+  static final _textMark = '${ConsentPurpose.aiTransfer.textVersion}/';
+
+  /// What is noted once the server has [scope]; empty: no consent there.
+  static String _scopeKey(List<String> scope) =>
+      scope.isEmpty ? '' : '$_textMark${scope.join(',')}';
 
   /// Eşitleme işaretleri (kapsam listesi olmayan değerler).
   static const _unknown = '?';
@@ -509,7 +523,7 @@ class ConsentService {
   }
 
   bool _inSync(String account, ConsentSnapshot snap) =>
-      snap.serverScopeWire(accountId: account).join(',') ==
+      _scopeKey(snap.serverScopeWire(accountId: account)) ==
       _confirmed(account, snap);
 
   /// [account] için sunucudaki kaydı GÜNCEL yerel karara eşitler (sunucu
@@ -552,7 +566,7 @@ class ConsentService {
       return false;
     }
     var want = snap.serverScopeWire(accountId: account);
-    var wantKey = want.join(',');
+    var wantKey = _scopeKey(want);
     final resend = _resendDue(account);
     if (wantKey == _confirmed(account, snap) && !resend) return true;
     // Yanıtsız istek hâlâ yolda olabilir mi (yeniden gönderimde artık değil).
@@ -569,7 +583,7 @@ class ConsentService {
       }
       // Sıra beklerken karar değişmiş olabilir: güncel olan gider.
       want = _current().serverScopeWire(accountId: account);
-      wantKey = want.join(',');
+      wantKey = _scopeKey(want);
       return _mark(account, _unanswered, generation);
     });
     if (marked == null) return false;

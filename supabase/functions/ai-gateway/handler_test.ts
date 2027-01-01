@@ -157,8 +157,8 @@ Deno.test("auth, policy, provider and quota outages fail before provider dispatc
     );
   }
 });
-Deno.test("consent version is v2", () => {
-  assert(CONSENT_VERSION === "ai-text-v2");
+Deno.test("consent version is v3", () => {
+  assert(CONSENT_VERSION === "ai-text-v3");
 });
 // 2026-11-04 (decision, multi-turn mentor): this test used to lock "no
 // client context at all". Free-form context, records and media stay rejected;
@@ -176,8 +176,9 @@ Deno.test("client cannot choose user/model/budget/media/free-form context; missi
       { image: "base64" },
       { task: "embed" },
       { consentVersion: undefined },
-      // Consent copy v2 (1.6.1(29)): a v1-approved client is never admitted.
+      // A client that shows an older text is never admitted.
       { consentVersion: "ai-text-v1" },
+      { consentVersion: "ai-text-v2" },
       { text: "é".repeat(51) },
       { text: "" },
     ]
@@ -1214,6 +1215,31 @@ Deno.test("withdrawn consent is refused; consent for another text version is ref
   assert(asked === CONSENT_VERSION, "status is asked for the CURRENT version");
 });
 
+Deno.test("a record of the text before this one does not count; a new grant does", async () => {
+  const f = fixture();
+  // Like the database: a record answers only for the exact text it was given for.
+  let record = "ai-text-v2";
+  f.deps.consentStatus = async (_c, version) =>
+    version === record
+      ? { granted: true, scope: ["normal"] }
+      : { granted: false, scope: [] };
+  f.deps.grantConsent = async (_c, version, scope) => {
+    record = version;
+    return scope.includes("normal");
+  };
+  const r = await gw(f)(f.request());
+  assert(r.status === 403 && (await r.json()).error === "consent_required");
+  assert(f.state.reserves === 0 && f.state.calls === 0);
+  const before = await (await gw(f)(consentReq("GET"))).json();
+  assert(before.consentVersion === "ai-text-v3");
+  assert(before.consentGranted === false);
+  const put = await gw(f)(
+    consentReq("PUT", { consentVersion: "ai-text-v3", scope: ["normal"] }),
+  );
+  assert(put.status === 200);
+  assert((await gw(f)(f.request())).status === 200);
+});
+
 Deno.test("scope must cover the record's sensitivity; absent sensitivity means normal", async () => {
   const f = fixture();
   assert((await gw(f)(f.request())).status === 200, "normal by default");
@@ -1303,6 +1329,7 @@ Deno.test("PUT refuses anything but the exact grant shape", async () => {
   for (
     const body of [
       { consentVersion: "ai-text-v1", scope: ["normal"] }, // not current
+      { consentVersion: "ai-text-v2", scope: ["normal"] },
       { consentVersion: CONSENT_VERSION, scope: [] },
       { consentVersion: CONSENT_VERSION, scope: ["health"] }, // no base class
       { consentVersion: CONSENT_VERSION, scope: ["normal", "admin"] },

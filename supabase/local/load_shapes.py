@@ -59,7 +59,7 @@ begin
     req := gen_random_uuid();
     t0 := clock_timestamp();
     answer := public.ai_gateway_reserve_consented(p_user, p_session, req, md5(req::text) || md5(p_worker::text),
-      (public.ai_gateway_policy() ->> 'version')::uuid, 'ask', 'ai-text-v2', array['normal']);
+      (public.ai_gateway_policy() ->> 'version')::uuid, 'ask', 'ai-text-v3', array['normal']);
     insert into load_probe.log(shape, worker, kind, request, outcome, retry_after, took_ms)
       values (p_shape, p_worker, 'ai', req, answer ->> 'outcome', (answer ->> 'retry_after')::integer,
               extract(epoch from clock_timestamp() - t0) * 1000)
@@ -435,7 +435,7 @@ def prepare(db):
         f"insert into auth.sessions(id,user_id) values ('{u}','{u}');"
         + ("insert into public.subscriptions(user_id,store,product_id,tier,period,status,original_transaction_id,environment,expires_at)"
            f" values ('{u}','apple','lifeos.premium.monthly','pro','monthly','active','load{n}','Production',now()+interval '1 day');"
-           f"select public.ai_gateway_consent_grant('{u}','{u}','ai-text-v2',array['normal']);" if n < 100 else "")
+           f"select public.ai_gateway_consent_grant('{u}','{u}','ai-text-v3',array['normal']);" if n < 100 else "")
         + (f"insert into public.encrypted_sync_records(id,user_id,record_type,schema_version,key_version,nonce_b64,ciphertext_b64,"
            f"content_hash,device_id,updated_at) values ('{record(n)}','{u}','entry',1,1,'n','first','first','device-0',now());"
            if n in records else "")

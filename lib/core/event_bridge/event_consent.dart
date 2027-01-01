@@ -4,7 +4,7 @@ const int kConsentVersion = 1;
 
 /// Alıcı tarafında saklanan rıza: (origin, target, purpose) çiftine ve amaca
 /// bağlıdır; başka üründeki rıza geçerli sayılmaz. AI gateway rızasından
-/// (`ai-text-v2`) ayrı depoda tutulur.
+/// (`ai-text-v3`) ayrı depoda tutulur.
 class EventConsent {
   const EventConsent({
     required this.consentId,

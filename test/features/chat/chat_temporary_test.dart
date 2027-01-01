@@ -443,7 +443,7 @@ void main() {
             'policyVersion': '30000000-0000-4000-8000-000000000001',
             'provider': 'anthropic',
             'model': 'fixture',
-            'consentVersion': 'ai-text-v2',
+            'consentVersion': 'ai-text-v3',
             'dailyRequests': 2,
             'maxInputBytes': 1000,
             'temporaryRequests': true,

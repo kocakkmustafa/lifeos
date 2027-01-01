@@ -13749,7 +13749,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return '此文本将经由 LifeOS 服务器发送至 $provider（模型：$model），用于将其转换为可供你核对的记录或回答你的问题。文本可能包含你写下的健康信息或其他敏感个人信息，并将被传输至美国并在当地处理。不会添加其他记录、音频或照片。LifeOS 不会在其服务器上存储该文本或 AI 回复；Anthropic 依据其商业条款保留这些内容。根据 Anthropic 的商业条款，这些内容不会用于训练模型。文本一经发送便无法撤回。每日限额：$limit 次 AI 请求。请检查下方文本。';
+    return '此文本将经由 LifeOS 服务器发送至 $provider（模型：$model），用于将其转换为可供你核对的记录或回答你的问题。文本可能包含你写下的健康信息或其他敏感个人信息，并将被传输至美国或其他国家并在当地处理。不会添加其他记录、音频或照片。LifeOS 不会在其服务器上存储该文本或 AI 回复；Anthropic 依据其商业条款保留这些内容。根据 Anthropic 的商业条款，这些内容不会用于训练模型。文本一经发送便无法撤回。每日限额：$limit 次 AI 请求。请检查下方文本。';
   }
 
   @override
@@ -13757,7 +13757,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiShareConsentLabel =>
-      '我明确同意 Anthropic 为本次请求在美国处理此文本，包括其中可能含有的健康信息。';
+      '我明确同意 Anthropic 为本次请求在美国或其他国家处理此文本，包括其中可能含有的健康信息。';
 
   @override
   String get aiSharePrivacyLink => '隐私政策';
@@ -16071,7 +16071,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      '你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国处理。发送后无法撤回。';
+      '你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国或其他国家处理。发送后无法撤回。';
 
   @override
   String get consentAiGrant => '允许发送给 AI';
@@ -33956,7 +33956,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return '此文本将经由 LifeOS 服务器发送至 $provider（模型：$model），用于将其转换为可供你核对的记录或回答你的问题。文本可能包含你写下的健康信息或其他敏感个人信息，并将被传输至美国并在当地处理。不会添加其他记录、音频或照片。LifeOS 不会在其服务器上存储该文本或 AI 回复；Anthropic 依据其商业条款保留这些内容。根据 Anthropic 的商业条款，这些内容不会用于训练模型。文本一经发送便无法撤回。每日限额：$limit 次 AI 请求。请检查下方文本。';
+    return '此文本将经由 LifeOS 服务器发送至 $provider（模型：$model），用于将其转换为可供你核对的记录或回答你的问题。文本可能包含你写下的健康信息或其他敏感个人信息，并将被传输至美国或其他国家并在当地处理。不会添加其他记录、音频或照片。LifeOS 不会在其服务器上存储该文本或 AI 回复；Anthropic 依据其商业条款保留这些内容。根据 Anthropic 的商业条款，这些内容不会用于训练模型。文本一经发送便无法撤回。每日限额：$limit 次 AI 请求。请检查下方文本。';
   }
 
   @override
@@ -33964,7 +33964,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiShareConsentLabel =>
-      '我明确同意 Anthropic 为本次请求在美国处理此文本，包括其中可能含有的健康信息。';
+      '我明确同意 Anthropic 为本次请求在美国或其他国家处理此文本，包括其中可能含有的健康信息。';
 
   @override
   String get aiSharePrivacyLink => '隐私政策';
@@ -36278,7 +36278,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get consentAiBody =>
-      '你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国处理。发送后无法撤回。';
+      '你写下的文字会通过 LifeOS 服务器发送给 AI 服务商，用来回答你或转成记录。其中可能包含你写下的健康信息或其他敏感信息，并会在美国或其他国家处理。发送后无法撤回。';
 
   @override
   String get consentAiGrant => '允许发送给 AI';

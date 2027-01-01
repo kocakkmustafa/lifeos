@@ -95,8 +95,8 @@ Future<({AppLocalizations l10n, List<AiTextGrant?> results})> _open(
 }
 
 void main() {
-  test('consent version is v2 on the client', () {
-    expect(AiGatewayClient.consentVersion, 'ai-text-v2');
+  test('consent version is v3 on the client', () {
+    expect(AiGatewayClient.consentVersion, 'ai-text-v3');
   });
 
   testWidgets('dialog discloses Anthropic, USA, health data, terms, policy', (
@@ -111,7 +111,11 @@ void main() {
       20,
     );
     expect(find.text(body), findsOneWidget);
-    expect(body, contains('United States'));
+    expect(body, contains('United States or other countries'));
+    expect(
+      o.l10n.aiShareConsentLabel,
+      contains('in the USA or in other countries'),
+    );
     expect(body, contains('health'));
     expect(body, contains("According to Anthropic's commercial terms"));
     expect(find.textContaining('anthropic ('), findsNothing);

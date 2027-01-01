@@ -123,7 +123,7 @@ void main() {
       ConsentEntry(
         purpose: ConsentPurpose.aiTransfer,
         granted: true,
-        textVersion: 'ai-text-v1',
+        textVersion: 'ai-text-v2',
         scopeVersion: 1,
         decidedAt: _t,
         source: 'x',

@@ -21,7 +21,7 @@ const _metadata = {
   'policyVersion': '30000000-0000-4000-8000-000000000001',
   'provider': 'synthetic',
   'model': 'fixture',
-  'consentVersion': 'ai-text-v2',
+  'consentVersion': 'ai-text-v3',
   'dailyRequests': 2,
   'maxInputBytes': 1000,
 };
@@ -375,7 +375,7 @@ void main() {
       });
       expect(body['text'], _text);
       expect(body['task'], 'journal_extract');
-      expect(body['consentVersion'], 'ai-text-v2');
+      expect(body['consentVersion'], 'ai-text-v3');
       // Identity travels only in the auth header, never in the payload/URL.
       for (final v in [_user, _session, _token, 'public-fixture']) {
         expect(post.body, isNot(contains(v)));

@@ -24353,7 +24353,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiShareBody.
   ///
   /// In en, this message translates to:
-  /// **'LifeOS will send this text through its server to {provider}, model {model}, to turn it into entries you can review or to answer your question. The text may include health or other sensitive personal information you wrote, and it will be transferred to and processed in the United States. No other records, audio or photos are added. LifeOS does not store the text or the AI reply on its server; Anthropic retains them according to its commercial terms. According to Anthropic\'s commercial terms, they are not used to train models. Once sent, the text cannot be recalled. Daily limit: {limit} AI requests. Review the text below.'**
+  /// **'LifeOS will send this text through its server to {provider}, model {model}, to turn it into entries you can review or to answer your question. The text may include health or other sensitive personal information you wrote, and it will be transferred to and processed in the United States or other countries. No other records, audio or photos are added. LifeOS does not store the text or the AI reply on its server; Anthropic retains them according to its commercial terms. According to Anthropic\'s commercial terms, they are not used to train models. Once sent, the text cannot be recalled. Daily limit: {limit} AI requests. Review the text below.'**
   String aiShareBody(String provider, String model, int limit);
 
   /// No description provided for @aiShareSend.
@@ -24365,7 +24365,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiShareConsentLabel.
   ///
   /// In en, this message translates to:
-  /// **'I explicitly consent to this text, including any health information, being processed by Anthropic in the USA for this request.'**
+  /// **'I explicitly consent to this text, including any health information, being processed by Anthropic in the USA or in other countries for this request.'**
   String get aiShareConsentLabel;
 
   /// No description provided for @aiSharePrivacyLink.
@@ -28123,7 +28123,7 @@ abstract class AppLocalizations {
   /// No description provided for @consentAiBody.
   ///
   /// In en, this message translates to:
-  /// **'Text you write is sent through the LifeOS server to the AI provider to answer you or turn it into entries. It may include health or other sensitive details you wrote, and it is processed in the United States. Once sent, it cannot be recalled.'**
+  /// **'Text you write is sent through the LifeOS server to the AI provider to answer you or turn it into entries. It may include health or other sensitive details you wrote, and it is processed in the United States or in other countries. Once sent, it cannot be recalled.'**
   String get consentAiBody;
 
   /// No description provided for @consentAiGrant.

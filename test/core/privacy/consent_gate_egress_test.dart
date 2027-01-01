@@ -14,7 +14,7 @@ const _policy = {
   'policyVersion': 'p1',
   'provider': 'synthetic',
   'model': 'fixture',
-  'consentVersion': 'ai-text-v2',
+  'consentVersion': 'ai-text-v3',
   'dailyRequests': 20,
   'maxInputBytes': 1000,
 };
@@ -183,7 +183,7 @@ void main() {
         final r = wire.requests.single;
         expect(r.method, 'PUT');
         expect(jsonDecode(r.body), {
-          'consentVersion': 'ai-text-v2',
+          'consentVersion': 'ai-text-v3',
           'scope': ['normal', 'health', 'finance'],
         });
         expect(r.headers['Authorization'], 'Bearer synthetic-token');
@@ -219,7 +219,7 @@ void main() {
         );
         await expectLater(
           remote.put(
-            consentVersion: 'ai-text-v2',
+            consentVersion: 'ai-text-v3',
             scope: ['normal'],
             account: 'u',
           ),

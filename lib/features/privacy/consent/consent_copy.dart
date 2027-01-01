@@ -101,7 +101,8 @@ class ConsentCopy {
   };
 
   /// Ekran metinleri ARB'den (14 dil). R1 gövdesi onaylı `aiShare*` diyalog
-  /// metninden türetilir; rıza metni sürümü (`ai-text-v2`) DEĞİŞMEZ. Metinler
+  /// metninden türetilir; ikisinin anlamı değişirse rıza metni sürümü
+  /// (`ConsentPurpose.aiTransfer.textVersion`) de artar. Metinler
   /// hukuk onaylı değildir (doğrulanmadı).
   factory ConsentCopy.fromL10n(AppLocalizations l) => ConsentCopy(
     title: l.consentTitle,

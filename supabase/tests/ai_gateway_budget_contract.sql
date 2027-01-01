@@ -58,10 +58,10 @@ declare
   answer jsonb;
 begin
   insert into ai_gateway_private.consents (user_id, consent_version, scope)
-    values (who, 'ai-text-v2', array['normal']) on conflict do nothing;
+    values (who, 'ai-text-v3', array['normal']) on conflict do nothing;
   set local role service_role;
   answer := public.ai_gateway_reserve_consented(who, sess, p_request, repeat('a', 64),
-    (public.ai_gateway_policy() ->> 'version')::uuid, 'ask', 'ai-text-v2', array['normal'], p_background);
+    (public.ai_gateway_policy() ->> 'version')::uuid, 'ask', 'ai-text-v3', array['normal'], p_background);
   reset role;
   if answer ->> 'outcome' = 'reserved' then
     perform set_config('t.lease', answer ->> 'lease', true);

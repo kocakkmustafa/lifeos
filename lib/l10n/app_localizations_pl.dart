@@ -14607,7 +14607,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Ten tekst zostanie wysłany przez serwer LifeOS do $provider, model $model, aby zamienić go we wpisy do sprawdzenia lub odpowiedzieć na Twoje pytanie. Tekst może zawierać napisane przez Ciebie informacje o zdrowiu lub inne wrażliwe dane osobowe; zostanie przekazany do Stanów Zjednoczonych i tam przetworzony. Żadne inne zapisy, dźwięk ani zdjęcia nie są dodawane. LifeOS nie przechowuje tekstu ani odpowiedzi AI na swoim serwerze; Anthropic przechowuje je zgodnie ze swoimi warunkami handlowymi. Zgodnie z warunkami handlowymi Anthropic nie są one używane do trenowania modeli. Wysłanego tekstu nie można wycofać. Dzienny limit: $limit żądań AI. Sprawdź tekst poniżej.';
+    return 'Ten tekst zostanie wysłany przez serwer LifeOS do $provider, model $model, aby zamienić go we wpisy do sprawdzenia lub odpowiedzieć na Twoje pytanie. Tekst może zawierać napisane przez Ciebie informacje o zdrowiu lub inne wrażliwe dane osobowe; zostanie przekazany do Stanów Zjednoczonych lub innych krajów i tam przetworzony. Żadne inne zapisy, dźwięk ani zdjęcia nie są dodawane. LifeOS nie przechowuje tekstu ani odpowiedzi AI na swoim serwerze; Anthropic przechowuje je zgodnie ze swoimi warunkami handlowymi. Zgodnie z warunkami handlowymi Anthropic nie są one używane do trenowania modeli. Wysłanego tekstu nie można wycofać. Dzienny limit: $limit żądań AI. Sprawdź tekst poniżej.';
   }
 
   @override
@@ -14615,7 +14615,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aiShareConsentLabel =>
-      'Wyrażam wyraźną zgodę na przetwarzanie tego tekstu, w tym ewentualnych informacji o zdrowiu, przez Anthropic w USA na potrzeby tego żądania.';
+      'Wyrażam wyraźną zgodę na przetwarzanie tego tekstu, w tym ewentualnych informacji o zdrowiu, przez Anthropic w USA lub w innych krajach na potrzeby tego żądania.';
 
   @override
   String get aiSharePrivacyLink => 'Polityka prywatności';
@@ -17093,7 +17093,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'Tekst, który piszesz, jest wysyłany przez serwer LifeOS do dostawcy AI, aby Ci odpowiedzieć lub zamienić go na wpisy. Może zawierać wpisane przez Ciebie dane o zdrowiu lub inne wrażliwe informacje i jest przetwarzany w Stanach Zjednoczonych. Po wysłaniu nie można go cofnąć.';
+      'Tekst, który piszesz, jest wysyłany przez serwer LifeOS do dostawcy AI, aby Ci odpowiedzieć lub zamienić go na wpisy. Może zawierać wpisane przez Ciebie dane o zdrowiu lub inne wrażliwe informacje i jest przetwarzany w Stanach Zjednoczonych lub w innych krajach. Po wysłaniu nie można go cofnąć.';
 
   @override
   String get consentAiGrant => 'Zezwól na wysyłanie do AI';

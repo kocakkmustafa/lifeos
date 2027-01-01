@@ -11,7 +11,7 @@ const _policy = {
   'policyVersion': '30000000-0000-4000-8000-000000000001',
   'provider': 'anthropic',
   'model': 'claude-haiku-5-5',
-  'consentVersion': 'ai-text-v2',
+  'consentVersion': 'ai-text-v3',
   'dailyRequests': 20,
   'maxInputBytes': 16384,
 };
@@ -91,6 +91,18 @@ void main() {
     );
     expect(await client.checkAvailable(), isFalse);
     expect(seen, isEmpty);
+  });
+
+  test('server on another consent text → hidden, nothing is sent', () async {
+    for (final other in ['ai-text-v2', 'ai-text-v4']) {
+      final seen = <http.Request>[];
+      final client = _client(
+        handle: (_) async => _json(200, {..._policy, 'consentVersion': other}),
+        seen: seen,
+      );
+      expect(await client.checkAvailable(), isFalse, reason: other);
+      expect(seen.single.method, 'GET');
+    }
   });
 
   test('offline or malformed policy → hidden', () async {

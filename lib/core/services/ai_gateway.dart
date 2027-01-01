@@ -189,7 +189,7 @@ class AiGatewayClient {
   }
 
   final Object _owner = Object();
-  static const consentVersion = 'ai-text-v2';
+  static const consentVersion = 'ai-text-v3';
 
   /// Gateway error bodies (`{"error": "<code>"}`) the client trusts, per HTTP
   /// status (LIFE-193; server contract: supabase/functions/ai-gateway/handler.ts
