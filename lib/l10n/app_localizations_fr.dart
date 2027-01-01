@@ -18325,6 +18325,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un autre compte est maintenant connecté, la suppression n’a donc pas continué.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Votre compte a été supprimé de notre serveur. L\'effacement de vos données sur ce téléphone n\'est pas terminé ; l\'une d\'elles est peut-être illisible. Réessayez d\'abord. Si l\'effacement s\'arrête encore, vous pouvez effacer tout ce que l\'app conserve sur ce téléphone.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Tout effacer sur ce téléphone';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tout ce que l\'app conserve sur ce téléphone est effacé et l\'app redémarre à la configuration. Rien d\'autre sur le téléphone n\'est touché.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Cela comprend l\'espace invité et les données des autres comptes utilisés sur ce téléphone, s\'il y en a. Les données qui ne sont que sur ce téléphone ne peuvent pas être récupérées.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Abonnement : $name · $amount / $period';
   }

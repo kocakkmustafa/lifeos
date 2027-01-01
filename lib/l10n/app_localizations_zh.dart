@@ -17349,6 +17349,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      '你的账户已从我们的服务器删除。但此手机上的记录没有全部清除；其中可能有一条无法读取。请先重试。如果仍然停止，你可以清除应用在此手机上的所有内容。';
+
+  @override
+  String get settingsEraseEverythingButton => '清除此手机上的所有内容';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      '应用保存在此手机上的所有内容都会被清除，应用将从设置重新开始。手机上的其他内容不受影响。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• 如果有访客区域和在此手机上使用过的其他账户的记录，也会一并清除。仅保存在此手机上的记录无法恢复。';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return '订阅：$name · $amount / $period';
   }
@@ -37569,6 +37584,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
+
+  @override
+  String get settingsDeleteStoppedBody =>
+      '你的账户已从我们的服务器删除。但此手机上的记录没有全部清除；其中可能有一条无法读取。请先重试。如果仍然停止，你可以清除应用在此手机上的所有内容。';
+
+  @override
+  String get settingsEraseEverythingButton => '清除此手机上的所有内容';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      '应用保存在此手机上的所有内容都会被清除，应用将从设置重新开始。手机上的其他内容不受影响。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• 如果有访客区域和在此手机上使用过的其他账户的记录，也会一并清除。仅保存在此手机上的记录无法恢复。';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {

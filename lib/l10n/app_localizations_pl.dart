@@ -18475,6 +18475,21 @@ class AppLocalizationsPl extends AppLocalizations {
       'Teraz zalogowane jest inne konto, więc usuwanie nie było kontynuowane.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Twoje konto zostało usunięte z naszego serwera. Usuwanie Twoich wpisów z tego telefonu nie zostało jednak ukończone; być może jednego z nich nie da się odczytać. Najpierw spróbuj ponownie. Jeśli znów się zatrzyma, możesz usunąć wszystko, co aplikacja ma na tym telefonie.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Usuń wszystko z tego telefonu';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Wszystko, co aplikacja przechowuje na tym telefonie, zostanie usunięte, a aplikacja zacznie od konfiguracji. Nic innego na telefonie nie zostanie naruszone.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Dotyczy to także obszaru gościa i wpisów innych kont używanych na tym telefonie, jeśli takie są. Wpisów, które są tylko na tym telefonie, nie da się przywrócić.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Subskrypcja: $name · $amount / $period';
   }

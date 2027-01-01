@@ -18132,6 +18132,21 @@ class AppLocalizationsHi extends AppLocalizations {
       'अब किसी दूसरे खाते से साइन इन है, इसलिए हटाना जारी नहीं रहा।';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'आपका खाता हमारे सर्वर से हटा दिया गया है। लेकिन इस फ़ोन पर आपके रिकॉर्ड मिटाना पूरा नहीं हुआ; हो सकता है कि उनमें से कोई एक पढ़ा न जा सके। पहले फिर से कोशिश करें। अगर यह फिर रुक जाए, तो आप इस फ़ोन पर ऐप का सब कुछ मिटा सकते हैं।';
+
+  @override
+  String get settingsEraseEverythingButton => 'इस फ़ोन पर सब कुछ मिटाएँ';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'इस फ़ोन पर ऐप का रखा सब कुछ मिटा दिया जाता है और ऐप सेटअप से फिर शुरू होता है। फ़ोन की किसी और चीज़ को नहीं छुआ जाता।';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• इसमें अतिथि क्षेत्र और इस फ़ोन पर इस्तेमाल हुए अन्य खातों के रिकॉर्ड भी शामिल हैं, अगर वे हों। जो रिकॉर्ड केवल इस फ़ोन पर हैं, उन्हें वापस नहीं लाया जा सकता।';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'सदस्यता: $name · $amount / $period';
   }

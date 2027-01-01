@@ -17546,6 +17546,21 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在は別のアカウントでログインしているため、削除は続行されませんでした。';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'アカウントはサーバーから削除されました。ただし、このスマートフォンの記録の消去は完了していません。読み取れない記録がある可能性があります。まずもう一度お試しください。それでも止まる場合は、このスマートフォンにあるアプリのデータをすべて消去できます。';
+
+  @override
+  String get settingsEraseEverythingButton => 'このスマートフォンのすべてを消去';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'アプリがこのスマートフォンに保存しているものがすべて消去され、アプリはセットアップからやり直しになります。スマートフォンのほかのものには影響しません。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• ゲスト領域と、このスマートフォンで使われているほかのアカウントの記録がある場合は、それらも消去されます。このスマートフォンにしかない記録は元に戻せません。';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'サブスクリプション：$name · $amount / $period';
   }

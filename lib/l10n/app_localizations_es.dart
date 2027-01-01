@@ -18253,6 +18253,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Tu cuenta se eliminó de nuestro servidor. El borrado de tus registros en este teléfono no terminó; puede que uno de ellos no se pueda leer. Primero inténtalo de nuevo. Si vuelve a detenerse, puedes borrar todo lo que la app tiene en este teléfono.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Borrar todo en este teléfono';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Se borra todo lo que la app guarda en este teléfono y la app vuelve a empezar desde la configuración. No se toca nada más del teléfono.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Esto incluye el área de invitado y los registros de otras cuentas usadas en este teléfono, si las hay. Los registros que solo están en este teléfono no se pueden recuperar.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Suscripción: $name · $amount / $period';
   }
@@ -39522,6 +39537,21 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsDeleteOtherAccountNow =>
       'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
+
+  @override
+  String get settingsDeleteStoppedBody =>
+      'Tu cuenta se eliminó de nuestro servidor. El borrado de tus registros en este teléfono no terminó; puede que uno de ellos no se pueda leer. Primero inténtalo de nuevo. Si vuelve a detenerse, puedes borrar todo lo que la app tiene en este teléfono.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Borrar todo en este teléfono';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Se borra todo lo que la app guarda en este teléfono y la app vuelve a empezar desde la configuración. No se toca nada más del teléfono.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Esto incluye el área de invitado y los registros de otras cuentas usadas en este teléfono, si las hay. Los registros que solo están en este teléfono no se pueden recuperar.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {

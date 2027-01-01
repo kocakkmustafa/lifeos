@@ -18246,6 +18246,21 @@ class AppLocalizationsPt extends AppLocalizations {
       'Agora outra conta está conectada, por isso a exclusão não continuou.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Sua conta foi excluída do nosso servidor. Mas a exclusão dos seus registros neste celular não terminou; talvez um deles não possa ser lido. Primeiro, tente de novo. Se parar outra vez, você pode apagar tudo o que o app tem neste celular.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Apagar tudo neste celular';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tudo o que o app guarda neste celular é apagado, e o app recomeça pela configuração. Nada mais no celular é alterado.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Isso inclui a área de convidado e os registros de outras contas usadas neste celular, se houver. Registros que estão só neste celular não podem ser recuperados.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Assinatura: $name · $amount / $period';
   }
@@ -39532,6 +39547,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsDeleteOtherAccountNow =>
       'Agora outra conta está conectada, por isso a exclusão não continuou.';
+
+  @override
+  String get settingsDeleteStoppedBody =>
+      'Sua conta foi excluída do nosso servidor. Mas a exclusão dos seus registros neste celular não terminou; talvez um deles não possa ser lido. Primeiro, tente de novo. Se parar outra vez, você pode apagar tudo o que o app tem neste celular.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Apagar tudo neste celular';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tudo o que o app guarda neste celular é apagado, e o app recomeça pela configuração. Nada mais no celular é alterado.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Isso inclui a área de convidado e os registros de outras contas usadas neste celular, se houver. Registros que estão só neste celular não podem ser recuperados.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {
