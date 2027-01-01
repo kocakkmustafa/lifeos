@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/permission-*"]
+    paths: [".github/workflows/unwired-trial.yml"]
 
 permissions:
   contents: read

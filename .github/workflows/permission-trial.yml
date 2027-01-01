@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["claude/permission-*"]
+    paths: [".github/workflows/permission-trial.yml", "integration_test/permission*/**", "integration_test/permission_trial.dart"]
 
 permissions:
   contents: read
@@ -88,6 +89,14 @@ jobs:
       - name: Rust toolchain for the build hook
         working-directory: rust/crate
         run: rustup show active-toolchain || rustup toolchain install
+
+      # Health consent needs a signed-in account, and this trial has none: only
+      # this job's copy lets a guest give it, so that the system's health
+      # screen can be reached. A line that no longer matches stops the job.
+      - name: Let a guest give the health consent, in this copy only
+        run: |
+          perl -0pi -e "s/(textVersion: 'health-v1',\s+scopeVersion: 1,\s+accountBound: )true/\${1}false/" lib/domain/consent/consent.dart
+          [ "$(git diff --numstat lib/domain/consent/consent.dart | cut -f1)" = 1 ]
 
       - name: Build the app with the trial as its entry point
         run: flutter build apk --debug --no-pub -t integration_test/permission_trial.dart
@@ -202,6 +211,14 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      # Health consent needs a signed-in account, and this trial has none: only
+      # this job's copy lets a guest give it, so that the system's health
+      # screen can be reached. A line that no longer matches stops the job.
+      - name: Let a guest give the health consent, in this copy only
+        run: |
+          perl -0pi -e "s/(textVersion: 'health-v1',\s+scopeVersion: 1,\s+accountBound: )true/\${1}false/" lib/domain/consent/consent.dart
+          [ "$(git diff --numstat lib/domain/consent/consent.dart | cut -f1)" = 1 ]
 
       - name: Build the app with the trial as its entry point
         run: flutter build ios --simulator --debug --no-pub -t integration_test/permission_trial.dart

@@ -9,7 +9,7 @@
 //   trial_result    written here: "PASS" or "FAIL: ..."
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class PermissionHost {
@@ -44,8 +44,13 @@ class PermissionHost {
     bool Function() done, {
     Duration limit = const Duration(seconds: 90),
   }) async {
+    final notices = <String>{};
     final end = DateTime.now().add(limit);
     while (DateTime.now().isBefore(end)) {
+      for (final e in find.byType(SnackBar, skipOffstage: false).evaluate()) {
+        final content = (e.widget as SnackBar).content;
+        if (content is Text) notices.add('${content.data}');
+      }
       if (done()) return;
       await pumpFor(const Duration(milliseconds: 200));
     }
@@ -59,6 +64,16 @@ class PermissionHost {
     printOnFailure('page texts: $texts');
     // ignore: avoid_print
     print('RESULT page texts: $texts');
+    // ignore: avoid_print
+    print('RESULT short notices seen: $notices');
+    final buttons = find
+        .byType(IconButton)
+        .evaluate()
+        .map((e) => e.widget as IconButton)
+        .map((b) => '${b.key} enabled=${b.onPressed != null}')
+        .toList();
+    // ignore: avoid_print
+    print('RESULT buttons: $buttons');
     fail('not reached within ${limit.inSeconds} s: $what');
   }
 
