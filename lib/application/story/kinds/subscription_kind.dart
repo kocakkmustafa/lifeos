@@ -21,6 +21,7 @@
 ///   5th"), else left empty; a change never changes the saved currency.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart'
@@ -198,14 +199,15 @@ const _namePreps = {
 /// Joining words: two names beside each other are two things, asked.
 const _joins = {'and', 'or', 've', 'veya', 'ile', 'y', 'o', 'und', 'oder'};
 
-/// Case and dotted/dotless i aside.
-String _fold(String s) =>
-    s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
+/// Case and dotted/dotless i and the circumflex aside.
+String _fold(String s) => withoutCircumflex(
+  s,
+).trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 final _word = RegExp(r"[^\s.,;:!?()]+", unicode: true);
 
 /// A word of a name: letters, digits, '+', '&' or '-', with a letter in it.
-final _nameWord = RegExp(r'^(?=.*\p{L})[\p{L}\d+&\-]+$', unicode: true);
+final _nameWord = RegExp(r'^(?=.*\p{L})[\p{L}\d+&\-\u0302]+$', unicode: true);
 
 /// A Turkish case ending after an apostrophe ("Netflix'e", "Spotify'ın").
 final _apostropheTail = RegExp(r"^([^'’]+)['’]\p{L}+$", unicode: true);
@@ -867,12 +869,13 @@ class SubscriptionWriter implements KindWriter {
           period: p.period!,
           nextDate: p.nextDate,
         ),
-        taken: () async => nameTakenBy(
+        taken: () async => renameTakenBy(
           await port.subscriptions(c.ownerRef),
           c.recordId,
           idOf: (r) => r.id,
-          keyOf: (r) => _fold(r.name),
-          key: name,
+          nameOf: (r) => r.name,
+          name: p.name!,
+          key: _fold,
         ),
       );
     }
@@ -983,7 +986,7 @@ String subscriptionSummary(SubscriptionRecord s) {
 // ── Kind ─────────────────────────────────────────────────────────────────
 
 class SubscriptionKind
-    implements StoryKind, KindDuplicates, KindDaylessTwins, KindKeepsOther {
+    implements StoryKind, KindSpelledTwins, KindDaylessTwins, KindKeepsOther {
   SubscriptionKind({
     FinanceSubscriptionPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -1315,7 +1318,14 @@ class SubscriptionKind
     ];
   }
 
-  /// Same name (as written, case aside) = the same subscription.
+  @override
+  int spelling(Proposal p, ExistingRecord e) {
+    final n = p is SubscriptionProposal ? p.name : null;
+    final i = e.summary.indexOf(' · ');
+    return n != null && i > 0 ? spellingRank(n, e.summary.substring(0, i)) : 1;
+  }
+
+  /// Same name (case and the circumflex aside) = the same subscription.
   @override
   bool same(Proposal p, ExistingRecord e) {
     if (p is! SubscriptionProposal || e.kindId != subscriptionKind) {
