@@ -9,6 +9,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:lifeos/core/export/doctor_report_service.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/records_pdf_kinds.dart';
+import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart'
     show rowIdOfSource;
 import 'package:lifeos/domain/registry/record_forms.dart';
@@ -378,6 +379,11 @@ class RecordsPdfService {
       for (final r in rowsByKind['records'] ?? const [])
         if (asRecords.contains(recordFormNamed('${r['form']}')?.table))
           r['source_ref'],
+      // Also one no record holds: it is printed with its table.
+      for (final table in asRecords)
+        for (final r in rowsByKind[table] ?? const [])
+          for (final store in const ['drift', 'import'])
+            '$store/$table/${legacyEncode([r['id']])}',
     };
     // The copy of the old row kept in the protected area: its record stands
     // for it now, and the person may have changed it since.

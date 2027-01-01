@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/owned_records_provider.dart';
-import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/life_plan_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/program_writes.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
@@ -262,11 +262,7 @@ class ProgramsRepository {
   }
 
   Future<List<ProgramEnrollment>> activeEnrollments() async {
-    final rows =
-        await (_db.selectOwn(_db.programEnrollments)
-              ..where((e) => e.deletedAt.isNull() & e.status.equals('active'))
-              ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
-            .get();
+    final rows = await LifePlanRows(_db).runs(OwnerAtWrite.now(), active: true);
     return rows.map(_enrollmentFromRow).toList();
   }
 
@@ -418,11 +414,7 @@ class ProgramsRepository {
   /// Fetch every enrollment regardless of status — used by the detail
   /// screen so paused programs still show up under "Aktif".
   Future<List<ProgramEnrollment>> allEnrollments() async {
-    final rows =
-        await (_db.selectOwn(_db.programEnrollments)
-              ..where((e) => e.deletedAt.isNull())
-              ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
-            .get();
+    final rows = await LifePlanRows(_db).runs(OwnerAtWrite.now());
     return rows.map(_enrollmentFromRow).toList();
   }
 

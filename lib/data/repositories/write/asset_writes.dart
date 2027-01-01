@@ -226,6 +226,43 @@ class AssetWrites {
     ),
   );
 
+  /// Like [insertRecord], for a row from a file: one that no record of
+  /// [owner] can hold (a day before 1970) is not refused but kept in the old
+  /// store, unchanged, and answered with false (L2-229). No screen shows it.
+  Future<bool> insertOrKeepRecord(
+    OwnerAtWrite owner,
+    AssetMaintenanceRecordsCompanion row,
+  ) async {
+    final kept = await _db.transaction(() async {
+      if (await recordRefusal(owner, row) == null) return false;
+      if (await _ownAsset(owner, row.assetId.value) == null) {
+        throw const NotOwnedRecord();
+      }
+      await _records.keepAside(owner.ownerRef, row);
+      return true;
+    });
+    if (kept) return false;
+    if (!await insertRecord(owner, row)) throw const NotOwnedRecord();
+    return true;
+  }
+
+  /// Why [row] cannot be added for [owner]; null = it can.
+  Future<String?> recordRefusal(
+    OwnerAtWrite owner,
+    AssetMaintenanceRecordsCompanion row,
+  ) async =>
+      await _moved(owner) ? _records.refusalOf(owner.ownerRef, row) : null;
+
+  /// The maintenance records of [owner] that were kept in the old store.
+  Future<List<AssetMaintenanceRecordData>> keptRecords(
+    OwnerAtWrite owner,
+  ) async => await _moved(owner)
+      ? [
+          for (final r in await _records.leftBehind(owner.ownerRef))
+            await _db.assetMaintenanceRecords.map(r),
+        ]
+      : const [];
+
   /// Writes [change] over the owner's maintenance record [id]; returns the
   /// row as it was before, or null (nothing written) for a missing or
   /// foreign id.

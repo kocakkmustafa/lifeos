@@ -899,6 +899,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         style: LifeType.body(context).copyWith(fontSize: 14),
       ),
       if (_report case final report?) ImportUnreadReasons(report: report),
+      ImportNotTaken(items: result.notTaken),
       if (parts.isNotEmpty) ...[
         const SizedBox(height: LifeTokens.space2),
         Text(
@@ -1257,7 +1258,13 @@ class ImportPreviewSection extends StatelessWidget {
         const SizedBox(height: LifeTokens.space5),
         LifeButton.accent(
           label: l10n.importApplyCta,
-          onPressed: (currentPlan == null || saving || applyCount == 0)
+          onPressed:
+              (currentPlan == null ||
+                  saving ||
+                  (applyCount == 0 &&
+                      !currentPlan.items.any(
+                        (i) => i.decision == ImportRowDecision.notTaken,
+                      )))
               ? null
               : onApply,
         ),
@@ -1276,11 +1283,14 @@ class ImportPreviewSection extends StatelessWidget {
       ImportRowDecision.apply => l10n.importDecisionApply,
       ImportRowDecision.duplicate => l10n.importDecisionDuplicate,
       ImportRowDecision.noTarget => l10n.importDecisionNoTarget,
+      // The reason (`item.reason`) has no words of its own yet.
+      ImportRowDecision.notTaken => l10n.nehirStatusSkipped,
     };
     final badgeColor = switch (item.decision) {
       ImportRowDecision.apply => LifePalette.of(context).success,
       ImportRowDecision.duplicate => LifePalette.of(context).warning,
       ImportRowDecision.noTarget => LifePalette.of(context).inkTertiary,
+      ImportRowDecision.notTaken => LifePalette.of(context).warning,
     };
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1339,6 +1349,38 @@ class ImportPreviewSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// L2-229 — the rows of a finished import the app cannot show; they are kept
+/// in the old store. The words name no reason yet.
+class ImportNotTaken extends StatelessWidget {
+  const ImportNotTaken({super.key, required this.items});
+  final List<ImportPlanItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.only(top: LifeTokens.space2),
+            child: Text(
+              [
+                _fmtDate(item.row.date),
+                _kindNoun(l10n, item.row.kind),
+                _rowValue(item.row),
+                l10n.nehirStatusSkipped,
+              ].where((t) => t.isNotEmpty).join(' · '),
+              style: LifeType.caption(
+                context,
+              ).copyWith(fontSize: 13, color: LifePalette.of(context).warning),
+            ),
+          ),
+      ],
     );
   }
 }
