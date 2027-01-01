@@ -57,8 +57,9 @@ String? rowIdOfSource(String table, String sourceRef) {
 /// The record of the old [row] of [e], owned by [ownerRef] (read from the
 /// row's own owner source by the caller). [nowMs] bounds `recordedAt`.
 ///
-/// [idOf] (L2-229) gives the record id of a row whose own id is no uuid; the
-/// old id stays in the record's source ref. Without it such a row is held.
+/// [idOf] (L2-229) gives the record id of a row whose own id is no uuid, the
+/// empty id of a goal of 1.6.1 too; the old id stays in the record's source
+/// ref. Without it such a row is held.
 LegacyConversion legacyRecordOf(
   LegacyKindEntry e,
   String ownerRef,
@@ -95,7 +96,7 @@ LegacyConversion legacyRecordOf(
     }
     switch (target) {
       case 'id':
-        if (v is! String || v.isEmpty) return held('id is not a uuid');
+        if (v is! String) return held('id is not a uuid');
         final id = _uuid.hasMatch(v) ? v : idOf?.call();
         if (id == null || !_uuid.hasMatch(id)) return held('id is not a uuid');
         env['id'] = id;

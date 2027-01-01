@@ -27,6 +27,7 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/data/repositories/read/life_read_repository_impl.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
@@ -733,6 +734,61 @@ void main() {
       });
     });
   }
+
+  test('the goal 1.6.1 saved with an empty id moves with its steps, once, also '
+      'after a cut and a way back', () async {
+    await goal(_a, '');
+    await goal(_a, 'later', title: 'house', made: 99999999999);
+    await step('', _uuid);
+    await run(_a, 'run-1');
+    final sources = [
+      for (final t in db.allTables)
+        if (legacyDriftEntry(t.actualTableName) case final e?
+            when e.outcome != LegacyOutcome.exempt)
+          DriftTableCopySource(db, t.actualTableName, e),
+    ];
+    // The app is closed in the middle of the copy, then started again.
+    await expectLater(
+      LegacyCopier(
+        db,
+        cutAt: (_, _, _) => throw StateError('cut'),
+      ).run(sources),
+      throwsStateError,
+    );
+    expect((await move(_a)).step, LegacyHandoverStep.refused);
+    expect(await records(), isEmpty);
+    await LegacyCopier(db).run(sources);
+    // Cut in the handover itself, after the records were written: none stays.
+    expect((await move(_a)).step, LegacyHandoverStep.refused);
+    expect(await records(), isEmpty);
+    await db.customStatement(
+      "UPDATE long_term_goals SET created_at = 1700000001 WHERE id = 'later'",
+    );
+    final before = await shown(_a), old = await oldTables();
+    expect(before, contains(_uuid));
+    await moved(_a);
+
+    // One record for each row, whatever was tried before.
+    Future<List<Object?>> refs() async => [
+      for (final r in await records(_a)) r['source_ref'],
+    ];
+    final once = [
+      'drift/long_term_goals/["later"]',
+      'drift/long_term_goals/[""]',
+      'drift/goal_progress_logs/["$_uuid"]',
+      'drift/program_enrollments/["run-1"]',
+    ];
+    expect(await refs(), unorderedEquals(once));
+    expect(await shown(_a), before);
+
+    // The way back and a second handover make no second one either.
+    expect((await back(_a)).step, LegacyHandoverStep.rolledBack);
+    expect(await shown(_a), before);
+    await moved(_a);
+    expect(await refs(), unorderedEquals(once));
+    expect(await shown(_a), before);
+    expect(await oldTables(), old);
+  });
 
   test('writes from before the handover are undone after it, in the store '
       'that counts now', () async {
