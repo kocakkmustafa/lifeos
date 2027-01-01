@@ -229,6 +229,8 @@ class MainActivity : FlutterFragmentActivity() {
             ImageTextBridge.photo(applicationContext, messenger),
             ImageTextBridge.receipt(applicationContext, messenger),
         )
+        // L2-153: "Open settings" after a refused health request.
+        HealthConnectSettings.attach(this, messenger)
     }
 
     private var zoneChannel: MethodChannel? = null

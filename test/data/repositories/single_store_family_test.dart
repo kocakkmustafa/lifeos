@@ -797,45 +797,74 @@ void main() {
     expect((await records(_b), await shown(_b)).toString(), '$theirs');
   });
 
+  Set<String> filesWith(RegExp direct) => {
+    for (final f in Directory('lib').listSync(recursive: true))
+      if (f is File &&
+          f.path.endsWith('.dart') &&
+          !f.path.endsWith('.g.dart') &&
+          !f.path.contains('l10n') &&
+          direct.hasMatch(f.readAsStringSync()))
+        f.path.replaceAll(r'\', '/'),
+  };
+
   test('who touches the old tables: only the files named here', () {
     final direct = RegExp(
       r'\bfinance(Budgets|Goals)\b|finance_(budgets|goals)|'
       r"\b_?db\s*\.\s*subscriptions\b|'subscriptions'",
     );
+    expect(filesWith(direct), {
+      // Ask the mark first (this file's tests).
+      'lib/features/finance/providers/finance_planning_providers.dart',
+      'lib/data/story/finance_budget_store.dart',
+      'lib/data/story/finance_goal_store.dart',
+      'lib/data/story/finance_subscription_store.dart',
+      'lib/core/services/routine_notification_service.dart',
+      'lib/data/write_families/families_043.dart',
+      // Listens for changes of the table and of the records.
+      'lib/app/notices_follow.dart',
+      // By the name of the table only: delete goes through the repository.
+      'lib/app/di/found_record_delete.dart',
+      // Search: a row that has a record is left out (WithOldRecords).
+      'lib/data/sources/old_entries_search_source.dart',
+      // The same word for something else: the plan bought in the store, and
+      // the name of a count in an answer.
+      'lib/core/services/premium_service.dart',
+      'lib/application/story/kinds/subscription_kind.dart',
+      // The schema, the forms, the PDF's words, the rows kept before the
+      // step to schema 22.
+      'lib/data/database/app_database.dart',
+      'lib/domain/registry/record_forms.dart',
+      'lib/core/export/records_pdf_kinds.dart',
+      'lib/core/database/finance_rollback_point.dart',
+    });
+  });
+
+  test('the same for things, services and reminders', () {
     expect(
+      filesWith(
+        RegExp(
+          r'\b(physicalAssets|assetMaintenanceRecords|assetReminders)\b|'
+          r'\b(physical_assets|asset_maintenance_records|asset_reminders)\b'
+          r'(?!\.dart)',
+        ),
+      ),
       {
-        for (final f in Directory('lib').listSync(recursive: true))
-          if (f is File &&
-              f.path.endsWith('.dart') &&
-              !f.path.endsWith('.g.dart') &&
-              !f.path.contains('l10n') &&
-              direct.hasMatch(f.readAsStringSync()))
-            f.path.replaceAll(r'\', '/'),
-      },
-      {
-        // Ask the mark first (this file's tests).
-        'lib/features/finance/providers/finance_planning_providers.dart',
-        'lib/data/story/finance_budget_store.dart',
-        'lib/data/story/finance_goal_store.dart',
-        'lib/data/story/finance_subscription_store.dart',
-        'lib/core/services/routine_notification_service.dart',
-        'lib/data/write_families/families_043.dart',
-        // Listens for changes of the table and of the records.
+        // Ask the mark first (single_store_things_test.dart).
+        'lib/data/repositories/thing_rows.dart',
+        'lib/data/repositories/write/asset_writes.dart',
+        'lib/data/repositories/write/asset_story_writes.dart',
+        'lib/data/write_families/families_042.dart',
+        // Listens for changes of the tables and of the records.
         'lib/app/notices_follow.dart',
         // By the name of the table only: delete goes through the repository.
         'lib/app/di/found_record_delete.dart',
         // Search: a row that has a record is left out (WithOldRecords).
         'lib/data/sources/old_entries_search_source.dart',
-        // The same word for something else: the plan bought in the store, and
-        // the name of a count in an answer.
-        'lib/core/services/premium_service.dart',
-        'lib/application/story/kinds/subscription_kind.dart',
-        // The schema, the forms, the PDF's words, the rows kept before the
-        // step to schema 22.
+        // The schema, whose rows they are, the forms, the PDF's words.
         'lib/data/database/app_database.dart',
+        'lib/data/database/owned_rows.dart',
         'lib/domain/registry/record_forms.dart',
         'lib/core/export/records_pdf_kinds.dart',
-        'lib/core/database/finance_rollback_point.dart',
       },
     );
   });

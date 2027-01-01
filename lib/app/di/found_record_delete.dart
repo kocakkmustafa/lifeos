@@ -233,6 +233,20 @@ class FoundRecordDelete {
       hit.ref.startsWith('table:courses:') ||
       hit.ref.startsWith('box:habit:');
 
+  /// [takesMore] for a hit that can be a record of the record store (L2-229):
+  /// its id does not say what it is.
+  Future<bool> takesOthers(SearchHit hit) async {
+    if (takesMore(hit)) return true;
+    if (hit.ref.contains(':')) return false;
+    final db = _ref.read(appDatabaseProvider);
+    final row =
+        await (db.select(db.records)
+              ..where((r) => r.ownerRef.equals(OwnerAtWrite.now().ownerRef))
+              ..where((r) => r.id.equals(hit.ref)))
+            .getSingleOrNull();
+    return row?.form == recordFormOfTable('physical_assets')!.form;
+  }
+
   /// Whether the app can take this one record alone.
   Future<bool> offered(SearchHit hit) async => await _deleter(hit) != null;
 

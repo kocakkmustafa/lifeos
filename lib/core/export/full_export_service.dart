@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:meta/meta.dart';
 
+import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
@@ -347,7 +348,15 @@ class FullExportService {
           final brainFiltered =
               e.key == 'brain_database' && _brainTables.contains(name);
           final ids = brainFiltered ? await brainCellIds?.call(e.value) : null;
-          final moved = await _movedRows(e.value, t, ownerRef);
+          // Rows that follow the account are the account's also while no
+          // finance owner is ready.
+          final moved = await _movedRows(
+            e.value,
+            t,
+            rowOwner == null
+                ? ownerRef
+                : FinanceOwnerRefs.forScope(accountScope),
+          );
           if (moved != null) {
             // L2-229: the rows as their screens show them now; the old table
             // is not written any more.
