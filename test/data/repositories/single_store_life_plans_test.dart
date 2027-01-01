@@ -27,6 +27,7 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/data/repositories/read/life_read_repository_impl.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
@@ -40,6 +41,8 @@ import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/models/life/long_term_goal.dart';
 import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/record_conflicts.dart';
+import 'package:lifeos/domain/write_gate/record_version.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/finance/data/finance_export_owner_scope.dart';
 
@@ -734,6 +737,184 @@ void main() {
     });
   }
 
+  /// [text] with the id the goal without one has now read as none again.
+  Future<String> asUnnamed(String title, String text) async {
+    final id =
+        (await all(
+              "SELECT id FROM long_term_goals WHERE title = '$title'",
+            )).single['id']!
+            as String;
+    return id.isEmpty ? text : text.replaceAll(id, '');
+  }
+
+  test('the goal 1.6.1 saved without an id gets one of its own and moves with '
+      'its steps, once, also after a cut, a change and a way back', () async {
+    await goal(_a, '');
+    await goal(_a, 'later', title: 'house', made: 99999999999);
+    await step('', _uuid);
+    await step('', 'step-2', day: '2026-03-05');
+    await run(_a, 'run-1');
+    final sources = [
+      for (final t in db.allTables)
+        if (legacyDriftEntry(t.actualTableName) case final e?
+            when e.outcome != LegacyOutcome.exempt)
+          DriftTableCopySource(db, t.actualTableName, e),
+    ];
+    Future<String> idNow() async =>
+        (await all(
+              "SELECT id FROM long_term_goals WHERE title <> 'house'",
+            )).single['id']!
+            as String;
+    // The app is closed in the middle of the copy, then started again.
+    await expectLater(
+      LegacyCopier(
+        db,
+        cutAt: (_, _, _) => throw StateError('cut'),
+      ).run(sources),
+      throwsStateError,
+    );
+    expect((await move(_a)).step, LegacyHandoverStep.refused);
+    expect(await records(), isEmpty);
+    await LegacyCopier(db).run(sources);
+    final unnamed = await shown(_a), old = await oldTables();
+    // Cut at every write while the goal gets its id, also when the goal or
+    // its steps have it already: all stay as they were, no step without its
+    // goal, and the next run does the whole.
+    for (final (table, cond) in [
+      ('goal_progress_logs', "OLD.id = '$_uuid'"),
+      ('goal_progress_logs', "OLD.id = 'step-2'"),
+      ('long_term_goals', "OLD.id = ''"),
+      ('legacy_holds', "OLD.source_ref = 'drift/long_term_goals/[\"\"]'"),
+    ]) {
+      await db.customStatement(
+        'CREATE TRIGGER cut AFTER UPDATE ON $table WHEN $cond '
+        "BEGIN SELECT RAISE(ABORT, 'cut'); END",
+      );
+      await expectLater(move(_a), throwsA(anything), reason: cond);
+      await db.customStatement('DROP TRIGGER cut');
+      expect(await oldTables(), old, reason: cond);
+      expect(await shown(_a), unnamed, reason: cond);
+    }
+    // Refused after that (a goal made in the future): the id stays for good,
+    // and nothing else of any old row changed.
+    expect((await move(_a)).step, LegacyHandoverStep.refused);
+    expect(await records(), isEmpty);
+    final id = await idNow();
+    expect(id, matches(RegExp(r'^[0-9a-f-]{36}$')));
+    expect(await asUnnamed('boat', await oldTables()), old);
+    expect(await asUnnamed('boat', await shown(_a)), unnamed);
+    for (final s in [_uuid, 'step-2']) {
+      expect(await shown(_a), contains('"$s","$id"'), reason: 'its step');
+    }
+    await db.customStatement(
+      "UPDATE long_term_goals SET created_at = 1700000001 WHERE id = 'later'",
+    );
+    // Changed between two tries: still the same goal.
+    await db.customStatement(
+      "UPDATE long_term_goals SET title = 'ship' WHERE id = '$id'",
+    );
+    final before = await shown(_a);
+    await moved(_a);
+
+    // One record for each row, whatever was tried before.
+    Future<List<Object?>> refs() async => [
+      for (final r in await records(_a)) r['source_ref'],
+    ];
+    final once = [
+      'drift/long_term_goals/["later"]',
+      'drift/long_term_goals/["$id"]',
+      'drift/goal_progress_logs/["$_uuid"]',
+      'drift/goal_progress_logs/["step-2"]',
+      'drift/program_enrollments/["run-1"]',
+    ];
+    expect(await refs(), unorderedEquals(once));
+    expect(await shown(_a), before);
+
+    // The way back and a second handover make no second one either.
+    expect((await back(_a)).step, LegacyHandoverStep.rolledBack);
+    expect(await shown(_a), before);
+    await moved(_a);
+    expect(await refs(), unorderedEquals(once));
+    expect(await shown(_a), before);
+    expect(await idNow(), id);
+  });
+
+  test('a goal without an id of somebody else waits for their own '
+      'handover', () async {
+    await goal(_b, '', title: 'theirs');
+    await goal(_a, 'g');
+    final old = await oldTables();
+    await moved(_a);
+    expect(await oldTables(), old);
+    await moved(_b);
+    signIn(_a);
+    expect(await titles(), ['boat']);
+    signIn(_b);
+    expect(await titles(), ['theirs']);
+  });
+
+  test('two phones of one account, each with its own goal without an id: two '
+      'goals, and both fit on one phone with their steps', () async {
+    Future<List<Map<String, Object?>>> phone(String title, String s) async {
+      signIn(_a);
+      await goal(_a, '', title: title);
+      await step('', s);
+      await moved(_a);
+      return records(_a);
+    }
+
+    RecordVersion version(Map<String, Object?> r, String device) =>
+        RecordVersion(
+          id: r['id']! as String,
+          form: r['form']! as String,
+          kind: r['kind']! as String,
+          kindVersion: r['kind_version']! as int,
+          sourceRef: r['source_ref']! as String,
+          naturalKey: r['natural_key'] as String?,
+          occurredAt: r['occurred_at']! as int,
+          recordedAt: r['recorded_at']! as int,
+          localDay: r['local_day']! as String,
+          utcOffsetMinutes: 0,
+          source: r['source']! as String,
+          updatedAt: 1,
+          deviceId: device,
+          payload: jsonDecode(r['payload']! as String) as Map<String, Object?>,
+        );
+
+    final one = await phone('sail', 'step-1');
+    await db.close();
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    final two = await phone('house', 'step-2');
+    // Made in the same second, steps of the same day: still two and two.
+    for (final x in one) {
+      for (final y in two) {
+        final (a, b) = (version(x, 'p1'), version(y, 'p2'));
+        expect(sameThing(a, b), isFalse, reason: '${x['source_ref']}');
+        final d = decideTwins(a, b, const RecordStamp(nowMs: 9, deviceId: 'x'));
+        expect(d.deletions, isEmpty);
+      }
+    }
+    for (final r in one) {
+      await db.customStatement(
+        'INSERT INTO records (${r.keys.join(', ')}) '
+        'VALUES (${List.filled(r.length, '?').join(', ')})',
+        r.values.toList(),
+      );
+    }
+    signIn(_a);
+    final me = OwnerAtWrite.now();
+    expect(
+      {
+        for (final g in await life().getLongTermGoals())
+          g.title: [for (final s in await story().progressOf(me, g.id)) s.id],
+      },
+      {
+        'sail': ['step-1'],
+        'house': ['step-2'],
+      },
+    );
+  });
+
   test('writes from before the handover are undone after it, in the store '
       'that counts now', () async {
     await twoAccounts();
@@ -843,6 +1024,21 @@ void main() {
       await moved(_guest);
       await use(_a);
       expect(await shown(_a), before);
+    });
+
+    test('a goal without an id the account has in the old tables comes along '
+        'with one of its own', () async {
+      await asGuest();
+      await goal(_a, '', title: 'sail');
+      await step('', 's-old');
+      await use(_a);
+      expect(await titles(), unorderedEquals(['kite', 'sail']));
+      final sail = (await life().getLongTermGoals()).singleWhere(
+        (g) => g.title == 'sail',
+      );
+      expect(sail.id, hasLength(36));
+      final steps = await story().progressOf(OwnerAtWrite.now(), sail.id);
+      expect([for (final s in steps) s.id], ['s-old']);
     });
 
     test('the move fails at every start: the next guest sees nothing of the '

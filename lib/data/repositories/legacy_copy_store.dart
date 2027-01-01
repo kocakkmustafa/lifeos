@@ -183,8 +183,21 @@ class LegacyCopier {
   );
 
   /// True when the last finished run ended less than [within] ago and found
-  /// no difference: the start then does not read every store again.
+  /// no difference: the start then does not read every store again. A run cut
+  /// since then is continued at once: while it is open, no handover begins.
   Future<bool> recentEqualRun(Duration within) async {
+    final open = await db
+        .customSelect(
+          'SELECT 1 FROM legacy_copy_runs WHERE store = ? AND name = ? '
+          'AND owner_ref = ? AND finished_at IS NULL LIMIT 1',
+          variables: [
+            Variable.withString(_star),
+            Variable.withString(_star),
+            Variable.withString(_star),
+          ],
+        )
+        .get();
+    if (open.isNotEmpty) return false;
     final last = await db
         .customSelect(
           'SELECT run_id, finished_at FROM legacy_copy_runs WHERE store = ? '

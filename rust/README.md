@@ -4,6 +4,8 @@ Uygulamanın Rust çekirdeği ve `flutter_rust_bridge` 2.13.0 köprüsü. Uygula
 
 Kitaplık yalnız iOS ve Android paketine derlenir. Uygulamanın `flutter test`, macOS ve Linux koşularında kitaplık yoktur; bu paketin kendi `dart test` koşusu ana makine kitaplığını derler (`pubspec.yaml`, `host_library`).
 
+Uygulamada Rust ile hesaplanan: bağlantı taramasının istatistik kısmı (`api/insights.rs`, `lib/core/rust/rust_insights.dart`; arka plan isolate'inde, L2-224). Öteki köprü işlevlerini uygulama çağırmaz: Dart eşleri aynı örneklerde aynı sonucu verir ve tek kayıt için köprüden geçmekten hızlıdır.
+
 ## Yerleşim
 - `crate/`: Rust kütüphanesi (`cdylib` + `staticlib`), `rust-toolchain.toml` ile 1.100.1'e sabit.
 - `hook/build.dart`: Rust'ı derleyen kanca (`FlutterRustBridgeNativeAssetsBuilder`, `cratePath: 'crate'`).
