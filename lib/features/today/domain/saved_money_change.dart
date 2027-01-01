@@ -21,7 +21,7 @@ import 'package:lifeos/data/database/app_database.dart'
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
-    show isFinanceImportTxId;
+    show financeImportIdPrefix;
 import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -68,6 +68,12 @@ class SavedMoneyChange {
   /// leaves the story's movements to it.
   static bool covers(String id, String type) =>
       FinanceSavedMovementStore.covers(id, type);
+
+  /// True for a movement whose amount the day's spending holds without its
+  /// id: one of the ordinary import. A row of a statement run is listed and
+  /// was never added there, so nothing of it can be taken out.
+  static bool _countedUnnamed(String id) =>
+      id.startsWith(financeImportIdPrefix);
 
   /// True for a record that can be deleted, also one of a file.
   static bool deletes(String type) => FinanceSavedMovementStore.deletes(type);
@@ -136,7 +142,7 @@ class SavedMoneyChange {
           id: id,
           day: day,
           inList: await _row(id, day) != null,
-          inBrain: isFinanceImportTxId(id)
+          inBrain: _countedUnnamed(id)
               ? tx.type == 'expense' &&
                     await _eraser.holdsUnnamed(day, tx.amount)
               : await _eraser.countsSpending(day, id),
@@ -274,7 +280,7 @@ class SavedMoneyChange {
           owner,
         );
       }
-      if (m.inBrain && isFinanceImportTxId(m.id)) {
+      if (m.inBrain && _countedUnnamed(m.id)) {
         // The day counts an amount of a file without naming it: taken out by
         // an entry of its own, which goes when the movement stands again.
         final out = 'file:${m.id}';

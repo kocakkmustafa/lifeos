@@ -371,6 +371,18 @@ void main() {
       expect((await movements()).last, before);
     });
 
+    test('its delete takes nothing of another file of the day', () async {
+      await import([_money(100)]);
+      await write('b1', [_run('r1', 85)]);
+      await read();
+      await expectAll([85, 100], 100);
+      final r = await money().delete((await movements()).first.id);
+      expect(r.change, RecordChange.done);
+      await expectAll([100], 100);
+      expect(await r.undo!(), RecordChange.done);
+      await expectAll([85, 100], 100);
+    });
+
     test('neither the same file nor a newer one brings it back', () async {
       await write('b1', [_run('r1', 85), _run('r2', 40)]);
       await money().delete((await movements()).last.id);
