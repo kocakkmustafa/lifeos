@@ -79,6 +79,31 @@ abstract final class BackupLifecycle {
 
   static bool get isWiping => _pendingWipes != 0;
 
+  static var _restores = 0;
+  static var _restoreRevision = 0;
+
+  /// Whether a backup file is being put in place of the records now.
+  static bool get isRestoring => _restores != 0;
+
+  /// Another number with every restore that began. A sync run compares it: what
+  /// it has read and sent says nothing about the rows of the file.
+  static int get restoreRevision => _restoreRevision;
+
+  /// [run] for the restore of a backup file: a sync run that is going on ends,
+  /// and none starts before the restore is over.
+  static Future<T> restore<T>(
+    Future<T> Function(BackupOperation operation) action, {
+    BackupOperation? operation,
+  }) async {
+    _restores++;
+    _restoreRevision++;
+    try {
+      return await run(action, operation: operation);
+    } finally {
+      _restores--;
+    }
+  }
+
   /// Explicit erasure only. Ordinary account changes retain device-local data.
   static int get erasureRevision => _erasureChanges.value;
   static ValueListenable<int> get erasureChanges => _erasureChanges;
@@ -89,6 +114,7 @@ abstract final class BackupLifecycle {
   static void debugResetForTesting() {
     _active.clear();
     _pendingWipes = 0;
+    _restores = 0;
     _wipeTail = Future<void>.value();
   }
 

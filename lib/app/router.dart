@@ -80,6 +80,7 @@ GoRouter buildAppRouter({
   bool cashflowForecastEnabled = kCashflowForecast,
   bool mcpEnabled = McpConfig.enabled,
   bool unlinkedScreens = kUnlinkedScreens,
+  bool oldLinksClosed = kOldAuthLinksClosed,
   bool? ritualEnabled,
   AuthLinkInbox? linkInbox,
   McpAuthorizeInbox? mcpInbox,
@@ -109,7 +110,10 @@ GoRouter buildAppRouter({
       (mcpInbox ?? mcpAuthorizeInbox).offer(state.uri);
       return kMcpAuthorizePath;
     }
-    final linkTarget = authLinkRedirect(state.uri);
+    final linkTarget = authLinkRedirect(
+      state.uri,
+      oldLinksClosed: oldLinksClosed,
+    );
     if (linkTarget == kAuthLinkOpenPath) {
       (linkInbox ?? authLinkInbox).offer(state.uri);
     }

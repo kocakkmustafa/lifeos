@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -286,6 +287,75 @@ void main() {
         expect(requests, hasLength(1));
       });
     }
+
+    test('500,001 rows are read to the end', () async {
+      const count = 500001;
+      final print = debugPrint;
+      debugPrint = (_, {wrapWidth}) {};
+      addTearDown(() => debugPrint = print);
+      respond = (request) async {
+        final after = int.parse(
+          request.url.queryParameters['change_seq']!.substring(3),
+        );
+        // No columns to open: what counts here is that each row is reached.
+        return [
+          for (var n = after + 1; n <= count && n <= after + 200; n++)
+            {'id': idAt(n), 'user_id': 'user-1', 'change_seq': n},
+        ];
+      };
+      var seen = 0, pages = 0, last = 0;
+      await for (final page in EncryptedSyncRepository(
+        client,
+      ).pages(userId: 'user-1', keyResolver: (_, _) => newKey())) {
+        seen += page.failedRowIds.length;
+        last = page.lastChange;
+        pages++;
+      }
+      expect((seen, last), (count, count));
+      expect(pages, 2501);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test('1,000,001 ids are read to the end', () async {
+      const count = 1000001;
+      respond = (request) async {
+        final id = request.url.queryParameters['id'];
+        final after = id == null ? 0 : int.parse(id.split('-').last);
+        return [
+          for (var n = after + 1; n <= count && n <= after + 1000; n++)
+            {'id': idAt(n)},
+        ];
+      };
+      final ids = await EncryptedSyncRepository(client).readIds('user-1');
+      expect(ids, hasLength(count));
+      expect(requests, hasLength(1002));
+    }, timeout: const Timeout(Duration(minutes: 3)));
+
+    test(
+      'a server that repeats a page ends the reading with an error',
+      () async {
+        final key = await newKey();
+        final page = numbered([
+          await encryptedRow(1, key),
+          await encryptedRow(2, key),
+        ]);
+        respond = (_) async => page;
+        final repository = EncryptedSyncRepository(client);
+        await expectLater(
+          repository.pullAll(
+            userId: 'user-1',
+            keyResolver: (_, _) async => key,
+          ),
+          throwsA(isA<EncryptedSyncPageException>()),
+        );
+        expect(requests, hasLength(2));
+        requests.clear();
+        await expectLater(
+          repository.readIds('user-1'),
+          throwsA(isA<EncryptedSyncPageException>()),
+        );
+        expect(requests, hasLength(2));
+      },
+    );
 
     test('an undecryptable row still advances the page cursor', () async {
       final key = await newKey();

@@ -358,6 +358,14 @@ class Source(unittest.TestCase):
         self.broken('lib/main.dart', lambda t: t + '\nvoid x() => HiveService.writeDebugPremiumOverride(true);\n',
                     'must stay unused')
 
+    def test_encrypted_sync_is_turned_on_in_one_place(self):
+        call = '\nvoid x() => EncryptedSyncFlags.setEnabled(true);\n'
+        place = 'lib/app/di/sync_keys_binding.dart'
+        self.broken('lib/main.dart', lambda t: t + call, 'which must stay unused outside ' + place)
+        self.broken(place, lambda t: t + call, 'exactly once')
+        self.broken(place, lambda t: t.replace('EncryptedSyncFlags.setEnabled(', 'x('), 'exactly once')
+        self.policy(lambda d: d['stored']['EncryptedSyncFlags.setEnabled'].pop('only_in'), 'must stay unused')
+
     def test_list_must_be_definite(self):
         for rule in ('any', 'off-or-missing', 'sometimes', ''):
             self.policy(lambda d, r=rule: d['defines']['E2E'].update(store=r), 'E2E')

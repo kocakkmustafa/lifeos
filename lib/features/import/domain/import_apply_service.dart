@@ -74,6 +74,27 @@ abstract interface class ImportFinanceBatchSink {
   Future<void> addFinanceBatch(String batchId, List<ImportFinanceLine> lines);
 }
 
+/// L2-229 — a sink whose store cannot hold every service of a thing (one
+/// before 1970): such a row is kept in the old store and answered with false.
+abstract interface class ImportAssetRecordKeeper {
+  /// Says beforehand what [addOrKeepAssetRecord] will answer.
+  Future<bool> takesAssetRecord({
+    required String assetId,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+  });
+
+  Future<bool> addOrKeepAssetRecord({
+    required String assetId,
+    required String type,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+    String note = '',
+  });
+}
+
 /// Bir finans satırı (gün kovasına yuvarlanmış tarih).
 class ImportFinanceLine {
   const ImportFinanceLine({
@@ -136,8 +157,10 @@ abstract interface class ImportDeletedMoods {
 /// Bir satır için planlama kararı. `noTarget`, satırın hedef yüzeyi
 /// (varlık/rutin) kullanıcı tarafından henüz seçilmediği anlamına gelir;
 /// `duplicate`, hedef yüzeyde aynı gün+tutar eşdeğeri zaten bulunduğu
-/// anlamına gelir.
-enum ImportRowDecision { apply, duplicate, noTarget }
+/// anlamına gelir. `notTaken`: the app cannot show the row; applying the plan
+/// keeps it in the old store and lists it in the result (reason `before1970`,
+/// else `noRecord`).
+enum ImportRowDecision { apply, duplicate, noTarget, notTaken }
 
 /// Tek bir satırın planlanmış hali: satır + karar + (varsa) makine-okunur
 /// neden anahtarı. Önizleme ekranı (WP3) [reason]'ı l10n'a çevirip gösterir.
@@ -190,6 +213,7 @@ class ImportApplyResult {
     required this.skippedDuplicates,
     required this.skippedNoTarget,
     required this.byKind,
+    this.notTaken = const [],
   });
 
   final int written;
@@ -198,6 +222,10 @@ class ImportApplyResult {
 
   /// Kind başına YAZILAN (mükerrer/no-target hariç) satır sayısı.
   final Map<ImportRowKind, int> byKind;
+
+  /// Rows kept in the old store because the app cannot show them, in the
+  /// order of the plan; not counted as written.
+  final List<ImportPlanItem> notTaken;
 }
 
 /// The account changed while a file was written; the rest was left out.
@@ -213,6 +241,16 @@ class ImportApplyService {
 
   static DateTime _bucket(DateTime d) => DateTime(d.year, d.month, d.day);
 
+  ImportAssetRecordKeeper? get _keeper => _sinks is ImportAssetRecordKeeper
+      ? _sinks as ImportAssetRecordKeeper
+      : null;
+
+  static ImportPlanItem _notTaken(ImportRow row) => ImportPlanItem(
+    row: row,
+    decision: ImportRowDecision.notTaken,
+    reason: row.date.year < 1970 ? 'before1970' : 'noRecord',
+  );
+
   static bool _isFinance(ImportRowKind k) =>
       k == ImportRowKind.financeExpense || k == ImportRowKind.financeIncome;
 
@@ -225,6 +263,7 @@ class ImportApplyService {
     Map<String, String> routineIdByHabit = const {},
   }) async {
     final items = <ImportPlanItem>[];
+    final keeper = _keeper;
     // D12 sayaçlı dedup: anahtar (gün|tutar|tür) başına DB'deki mevcut sayı
     // bir kez okunur; aynı anahtarlı satırlar sırayla bu sayıyı tüketir.
     final financeExisting = <String, int>{};
@@ -289,6 +328,17 @@ class ImportApplyService {
             _bucket(row.date),
             row.amount,
           );
+          if (!dup &&
+              keeper != null &&
+              !await keeper.takesAssetRecord(
+                assetId: targetAssetId,
+                amount: row.amount,
+                date: _bucket(row.date),
+                odometerKm: row.odometerKm,
+              )) {
+            items.add(_notTaken(row));
+            continue;
+          }
           items.add(
             ImportPlanItem(
               row: row,
@@ -358,6 +408,8 @@ class ImportApplyService {
     var skippedDuplicates = 0;
     var skippedNoTarget = 0;
     final byKind = <ImportRowKind, int>{};
+    final notTaken = <ImportPlanItem>[];
+    final keeper = _keeper;
 
     bool selected(int i) {
       final item = plan.items[i];
@@ -435,16 +487,31 @@ class ImportApplyService {
 
         case ImportRowKind.fuelRecord:
         case ImportRowKind.costRecord:
-          await _sinks.addAssetRecord(
+          final type =
+              row.recordType ??
+              (row.kind == ImportRowKind.fuelRecord ? 'fuel' : 'other');
+          if (keeper == null) {
+            await _sinks.addAssetRecord(
+              assetId: plan.targetAssetId!,
+              type: type,
+              amount: row.amount,
+              date: day,
+              odometerKm: row.odometerKm,
+              note: row.note ?? '',
+            );
+          } else if (!await keeper.addOrKeepAssetRecord(
             assetId: plan.targetAssetId!,
-            type:
-                row.recordType ??
-                (row.kind == ImportRowKind.fuelRecord ? 'fuel' : 'other'),
+            type: type,
             amount: row.amount,
             date: day,
             odometerKm: row.odometerKm,
             note: row.note ?? '',
-          );
+          )) {
+            // The store answers, not the plan: the owner may have been
+            // handed over in between.
+            notTaken.add(_notTaken(row));
+            continue;
+          }
 
         case ImportRowKind.habitCheck:
           await _sinks.markRoutineDay(
@@ -464,6 +531,7 @@ class ImportApplyService {
       skippedDuplicates: skippedDuplicates,
       skippedNoTarget: skippedNoTarget,
       byKind: byKind,
+      notTaken: notTaken,
     );
   }
 }

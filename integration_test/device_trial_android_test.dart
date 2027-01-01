@@ -11,9 +11,11 @@
 // on the emulator.
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
@@ -267,17 +269,86 @@ class _Trial {
 
   Future<void> _tap(Finder finder) async {
     await _find(finder);
-    await tester.ensureVisible(finder.first);
-    await pumpFor(tester, const Duration(milliseconds: 500));
     // A screen that is still sliding in, or a closing keyboard, would take
-    // the tap: wait until the thing itself is hit.
-    await until(
-      'it can be tapped',
-      () => _there(finder.first.hitTestable()),
-      seen: () => _name(finder),
+    // the tap: wait until the thing itself is hit. The screen may also move
+    // it while it settles, so it is brought into view again on every look,
+    // as a person's eyes would follow it. 150 looks of 400 ms: 60 seconds.
+    for (var i = 0; i < 150; i++) {
+      if (_there(finder)) {
+        await tester.ensureVisible(finder.first);
+      } else {
+        _scrollOn();
+      }
+      await pumpFor(tester, const Duration(milliseconds: 400));
+      if (_there(finder) && _there(finder.first.hitTestable())) {
+        await tester.tap(finder.first);
+        await pumpFor(tester);
+        return;
+      }
+    }
+    var why = '';
+    try {
+      why = _whyNotHit(finder);
+    } catch (error) {
+      why = 'no detail: ${error.runtimeType}';
+    }
+    fail('not reached within 60 seconds: ${_name(finder)} can be tapped\n$why');
+  }
+
+  /// One step through the list on top, from its end back to its start: a
+  /// long list drops what was scrolled far out of view.
+  void _scrollOn() {
+    final list = find.byType(ListView);
+    if (!_there(list)) return;
+    final position = tester
+        .state<ScrollableState>(
+          find
+              .descendant(of: list.last, matching: find.byType(Scrollable))
+              .first,
+        )
+        .position;
+    position.jumpTo(
+      position.pixels >= position.maxScrollExtent
+          ? 0
+          : math.min(position.pixels + 200, position.maxScrollExtent),
     );
-    await tester.tap(finder.first);
-    await pumpFor(tester);
+  }
+
+  /// What is on the screen where the tap would go, for the job's log. Asked
+  /// only after a failure; the data on the screen is invented.
+  String _whyNotHit(Finder finder) {
+    final view = tester.view;
+    final ratio = view.devicePixelRatio;
+    final lines = <String>[
+      'route ${router.routerDelegate.currentConfiguration.uri}',
+      'screen ${view.physicalSize / ratio}, keyboard '
+          '${view.viewInsets.bottom / ratio}',
+      'matches ${finder.evaluate().length}, barriers '
+          '${find.byType(ModalBarrier).evaluate().length}, dialogs '
+          '${find.byType(Dialog).evaluate().length}',
+    ];
+    if (_there(finder)) {
+      final box = tester.renderObject<RenderBox>(finder.first);
+      final rect = box.localToGlobal(Offset.zero) & box.size;
+      lines.add('target $rect');
+      final hit = HitTestResult();
+      tester.binding.hitTestInView(hit, rect.center, view.viewId);
+      for (final entry in hit.path.take(6)) {
+        final target = entry.target;
+        final made = target is RenderObject ? '${target.debugCreator}' : '';
+        final cut = made.length > 300 ? made.substring(0, 300) : made;
+        lines.add('hit ${target.runtimeType} $cut');
+      }
+    }
+    final texts = find
+        .byType(Text)
+        .evaluate()
+        .map((element) => (element.widget as Text).data)
+        .nonNulls
+        .take(40)
+        .join(' | ');
+    lines.add('texts $texts');
+    return lines.join('\n');
   }
 
   /// Waits for [finder]; a long list builds its lower part only when scrolled.

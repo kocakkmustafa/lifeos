@@ -83,9 +83,10 @@ const _allowed = <String, (int, int, String)>{
   // Whole-account erasure: out of the gate's scope (contract section 0),
   // a direct path under the record lock.
   'lib/features/finance/data/finance_owner_purge.dart': (
-    3,
     1,
-    'erasure of one owner (clearScopeData class), locked',
+    1,
+    'erasure of one owner, or of the rows without one (clearScopeData class), '
+        'locked; one statement for every table',
   ),
   // Device store of the movements list (Hive). Same ids as the main
   // database rows; a manual entry is kept by its durable intent, an import

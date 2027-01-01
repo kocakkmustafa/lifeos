@@ -8,6 +8,7 @@ import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
+import 'package:lifeos/features/today/widgets/sick_day_card.dart';
 import 'package:lifeos/features/today/widgets/story_tasks_card.dart';
 import 'package:lifeos/features/today/widgets/today_priority_section.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -62,6 +63,7 @@ class TodayScreen extends ConsumerWidget {
           const SizedBox(height: 14),
           const LifeEnter(index: 1, child: _RoutinesCard()),
           const SizedBox(height: 14),
+          const SickDayCard(),
           const TodayPrioritySection(),
           // L2-081: tasks told in the chat, to do apart from done today.
           StoryTasksCard(date: date),

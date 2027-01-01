@@ -103,6 +103,7 @@ class StatementQuestionsView extends StatelessWidget {
           pick(BankOption.sign, l10n.srcErrSignRule, {
             'negative_out': l10n.srcStatementSignMinus,
             'positive_out': l10n.srcStatementSignPlus,
+            'all_in': l10n.srcStatementSignAllIn,
           }),
         if (needs.dateOrder)
           pick(BankOption.monthFirst, l10n.srcErrDateOrder, {

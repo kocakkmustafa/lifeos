@@ -8,6 +8,7 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/thing_rows.dart';
+import 'package:lifeos/data/repositories/write/asset_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart'
     show OwnerAtWrite;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
@@ -33,7 +34,8 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
 /// v2 L6 WP2 — apply-service'in PROD kablolaması: sink'ler kullanıcının
 /// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
 /// (quick_capture_providers.dart'taki _RiverpodSinks emsali).
-class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
+class _RiverpodImportSinks
+    implements ImportSinks, ImportFinanceBatchSink, ImportAssetRecordKeeper {
   _RiverpodImportSinks(this._ref, this._brain, this._mood);
   final Ref _ref;
   final BrainService _brain;
@@ -122,6 +124,40 @@ class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
           financeTxId: null,
         );
   }
+
+  @override
+  Future<bool> takesAssetRecord({
+    required String assetId,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+  }) => _ref
+      .read(assetsRepositoryProvider)
+      .takesImported(
+        assetId: assetId,
+        amount: amount,
+        date: date,
+        odometerKm: odometerKm,
+      );
+
+  @override
+  Future<bool> addOrKeepAssetRecord({
+    required String assetId,
+    required String type,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+    String note = '',
+  }) => _ref
+      .read(assetsRepositoryProvider)
+      .insertImportedRecord(
+        assetId: assetId,
+        type: type,
+        amount: amount,
+        date: date,
+        odometerKm: odometerKm,
+        note: note,
+      );
 
   @override
   Future<void> markRoutineDay(
@@ -219,10 +255,22 @@ class DriftImportDedupSource implements ImportDedupSource, ImportDeletedMoods {
         (had != null &&
             had >= amount - _amountTolerance &&
             had <= amount + _amountTolerance);
+    final owner = OwnerAtWrite.now();
     final there = await ThingRows(
       _db,
-    ).servicesOf(OwnerAtWrite.now(), assetId, day: _iso(day));
-    return there.any((r) => same(r.amount));
+    ).servicesOf(owner, assetId, day: _iso(day));
+    if (there.any((r) => same(r.amount))) return true;
+    // One of an earlier import that the store could not hold is there too.
+    return !await AssetsRepository(
+          _db,
+        ).takesImported(assetId: assetId, amount: amount, date: day) &&
+        (await AssetWrites(_db).keptRecords(owner)).any(
+          (r) =>
+              r.assetId == assetId &&
+              r.date == _iso(day) &&
+              r.deletedAt == null &&
+              same(r.amount),
+        );
   }
 
   @override

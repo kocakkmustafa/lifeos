@@ -238,6 +238,9 @@ class FullExportService {
   static String boxValueType(String name) => switch (name) {
     'daily_summaries' => 'DailySummary',
     'lifeos_events' || 'lifeos_snapshots' => 'String',
+    // `LegacyPlainMigration` opens its marker as strings: as a `Map` box it
+    // could not be read and held up every copy of the old store.
+    'hive_encryption_migration' => 'String',
     'lifeos' ||
     'health_baselines_rolling' ||
     'finance_prefs' ||
@@ -484,7 +487,13 @@ class FullExportService {
       return null;
     }
     final records = SingleStoreRows(db, table);
-    return await records.holds(ownerRef) ? records.rawRows(ownerRef) : null;
+    return await records.holds(ownerRef)
+        ? [
+            ...await records.rawRows(ownerRef),
+            // What an import kept in the old store is the owner's too.
+            ...await records.leftBehind(ownerRef),
+          ]
+        : null;
   }
 
   /// Tek Drift tablosunu sayfalı döker; sır adlı sütunlar süzülür

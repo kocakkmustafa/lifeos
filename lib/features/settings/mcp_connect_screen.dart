@@ -120,6 +120,7 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
                       ].join(' · '),
                       divider: i < tokens.length - 1,
                       onTap: () => _showLog(t),
+                      trailingBelowWhenNarrow: true,
                       trailing: t.revokedAt == null
                           ? TextButton(
                               style: TextButton.styleFrom(
