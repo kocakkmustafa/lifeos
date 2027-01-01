@@ -308,6 +308,9 @@ String _recordText(
   final beside = other is Map && other['payload'] is Map
       ? other['payload'] as Map
       : null;
+  bool there(Object? x) => x != null && x != '';
+  // Also what only the other version has: here it then reads as nothing.
+  bool either(String key) => there(payload[key]) || there(beside?[key]);
   bool hidden(String key) =>
       _written.contains(key) ||
       fields.contains(key) ||
@@ -318,19 +321,28 @@ String _recordText(
       key == 'createdAt';
   final values = <String, Object?>{
     for (final field in fields)
-      if (field != 'localDay') field: payload[field],
+      if (field != 'localDay' && either(field)) field: payload[field],
     for (final key in {...payload.keys, ...?beside?.keys})
       if (!hidden('$key') &&
+          either('$key') &&
           (beside == null ||
               canonicalText(payload[key]) != canonicalText(beside[key])))
         '$key': payload[key],
   };
+  String written(String key) {
+    final text = payload[key];
+    if (text is String && text.isNotEmpty) return text;
+    final name = recordFieldName(l10n, key);
+    final none = l10n.importColumnNone;
+    return name == null ? none : '$name: $none';
+  }
+
   final day = version['localDay'];
   final at = day is String ? DateTime.tryParse(day) : null;
   return [
     if (at != null) DateFormat.yMMMd(locale).format(at),
     for (final key in _written)
-      if (payload[key] case final String text) text,
+      if (either(key)) written(key),
     recordValuesText(
       values,
       locale: locale,

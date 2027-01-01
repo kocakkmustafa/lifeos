@@ -30,7 +30,7 @@ class OpenChoiceTexts {
   final String? Function(String field) field;
 
   /// The word for a stored value ([recordValueWord]).
-  final String? Function(Object value) word;
+  final String? Function(Object? value) word;
 }
 
 class OpenChoiceStrip extends StatelessWidget {

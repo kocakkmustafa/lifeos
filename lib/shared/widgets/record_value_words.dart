@@ -73,7 +73,9 @@ String? recordFieldName(AppLocalizations l, String field) => switch (field) {
 };
 
 /// The word for a stored value that is not read as it is; null: it is.
-String? recordValueWord(AppLocalizations l, Object value) => switch (value) {
+/// Nothing at all, cleared or never written, has a word of its own.
+String? recordValueWord(AppLocalizations l, Object? value) => switch (value) {
+  null || '' || [] => l.importColumnNone,
   true => l.rutinStringsRoutineYes,
   false => l.brainCycleOptInNo,
   'income' => l.captureTypeIncome,
@@ -87,17 +89,18 @@ String recordValuesText(
   Map<dynamic, dynamic> values, {
   required String locale,
   required String? Function(String field) name,
-  required String? Function(Object value) word,
+  required String? Function(Object? value) word,
   String separator = ' · ',
 }) {
   final currency = values['currency'];
   final unit = values['unit'];
+  bool there(Object? v) => v != null && v != '';
   final hasMoney = values.entries.any(
-    (e) => e.value != null && kMoneyValueFields.contains(e.key),
+    (e) => there(e.value) && kMoneyValueFields.contains(e.key),
   );
   final number = NumberFormat.decimalPattern(locale);
 
-  String said(String field, Object value) {
+  String said(String field, Object? value) {
     final own = word(value);
     if (own != null) return own;
     if (field == 'localDay' || field == 'timestamp') {
@@ -137,17 +140,28 @@ String recordValuesText(
   for (final e in values.entries) {
     final field = '${e.key}';
     final value = e.value;
-    if (value == null) continue;
     // Said together with the amount or the measure it belongs to.
-    if (field == 'currency' && hasMoney) continue;
-    if (field == 'unit' && values['value'] != null) continue;
+    if (field == 'currency' && hasMoney && there(value)) continue;
+    if (field == 'unit' && there(values['value']) && there(value)) continue;
     // The same money twice: the plain amount is the one to read.
-    if (field == 'amountMinor' && values['amount'] != null) continue;
+    if (field == 'amountMinor' &&
+        values.containsKey('amount') &&
+        (there(values['amount']) || !there(value))) {
+      continue;
+    }
+    if (field == 'amount' && !there(value) && there(values['amountMinor'])) {
+      continue;
+    }
     var text = said(field, value);
-    if (kMoneyValueFields.contains(field) && currency is String) {
+    if (kMoneyValueFields.contains(field) &&
+        there(value) &&
+        currency is String &&
+        currency.isNotEmpty) {
       text = '$text $currency';
     }
-    if (field == 'value' && unit is String) text = '$text $unit';
+    if (field == 'value' && there(value) && unit is String && unit.isNotEmpty) {
+      text = '$text $unit';
+    }
     final label = name(field);
     parts.add(label == null ? text : '$label: $text');
   }

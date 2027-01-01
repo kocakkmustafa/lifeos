@@ -49,7 +49,9 @@ RecordChoice _part(String id, String part, OpenChoice choice) {
   return RecordChoice(
     recordId: id,
     part: part,
-    common: choice.base == null ? null : {part: choice.base},
+    common: choice.base == null || choice.base == ''
+        ? null
+        : {part: choice.base},
     values: [
       for (final side in sides) {part: side['value']},
     ],
@@ -69,25 +71,48 @@ RecordChoice _whole(RecordVersion v, OpenChoice choice) {
             f: x,
       },
   ];
+  final base = choice.base;
+  final before = base is Map<String, Object?> ? base : null;
+  bool there(Object? x) => x != null && x != '';
+  // Nothing and an empty text read alike, so they are no difference.
+  String read(Object? x) => there(x) ? canonicalText(x) : '';
   final differing = {
     for (final f in fields)
-      if (all.map((m) => canonicalText(m[f])).toSet().length > 1) f,
+      if (all.map((m) => read(m[f])).toSet().length > 1) f,
   };
-  final shown = differing.isEmpty ? {...fields} : differing;
+  final written = {
+    for (final f in fields)
+      if ([...all, ?before].any((m) => there(m[f]))) f,
+  };
+  final shown = {...(differing.isEmpty ? written : differing)};
   // Another currency or unit says nothing without what it counts.
   if (shown.any(_unitFields.contains)) {
-    shown.addAll(fields.where((f) => !_unitFields.contains(f)));
+    shown.addAll(written.where((f) => !_unitFields.contains(f)));
   }
+  // A shown field stays on every side, also where a side has nothing in it.
+  // A unit that is the same everywhere goes with the values it counts.
+  bool counts(Map<String, Object?> values) =>
+      shown.any((f) => !_unitFields.contains(f) && there(values[f]));
   Map<String, Object?> cut(Map<String, Object?> values) => {
     for (final f in fields)
-      if ((shown.contains(f) || _unitFields.contains(f)) && values[f] != null)
+      if (shown.contains(f) ||
+          (_unitFields.contains(f) && there(values[f]) && counts(values)))
         f: values[f],
   };
-  final base = choice.base;
+  // No value before: only a currency or unit is no common value.
+  final counted = shown.where(
+    (f) =>
+        !_unitFields.contains(f) && (f != 'localDay' || differing.contains(f)),
+  );
+  final common =
+      before == null ||
+          (counted.isEmpty ? shown : counted).every((f) => !there(before[f]))
+      ? null
+      : cut(before);
   return RecordChoice(
     recordId: v.id,
     part: kWholeRecord,
-    common: base is Map<String, Object?> ? cut(base) : null,
+    common: common,
     values: [for (final values in all) cut(values)],
     sides: sides,
   );
