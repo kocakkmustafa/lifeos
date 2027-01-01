@@ -4,7 +4,6 @@
 // 2.35.4 at schema 30, encrypted with the invented key below. It is kept as a
 // file on purpose: never make it again with newer packages.
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
