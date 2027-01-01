@@ -5968,6 +5968,7 @@
   },
   "coursesCertificateOpen": "فتح الشهادة",
   "coursesDeleteConfirmTitle": "هل تريد حذف الدورة؟",
+  "coursesDeleteAlso": "سيؤدي ذلك أيضًا إلى حذف سجلات الدراسة والهدف الأسبوعي.",
   "coursesDeleteConfirmBody": "لا يمكن التراجع عن ذلك.",
   "coursesDeleteConfirmConfirm": "حذف",
   "coursesDeleteConfirmCancel": "إلغاء",

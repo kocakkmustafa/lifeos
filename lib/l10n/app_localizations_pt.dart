@@ -14171,6 +14171,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Excluir curso?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Isso também exclui os registros de estudo e a meta semanal.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Isso não pode ser desfeito.';
 
   @override
@@ -35411,6 +35415,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get coursesDeleteConfirmTitle => 'Excluir curso?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'Isso também exclui os registros de estudo e a meta semanal.';
 
   @override
   String get coursesDeleteConfirmBody => 'Isso não pode ser desfeito.';

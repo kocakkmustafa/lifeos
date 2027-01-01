@@ -14049,6 +14049,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Delete course?';
 
   @override
+  String get coursesDeleteAlso =>
+      'This also deletes its study records and its weekly goal.';
+
+  @override
   String get coursesDeleteConfirmBody => 'This cannot be undone.';
 
   @override

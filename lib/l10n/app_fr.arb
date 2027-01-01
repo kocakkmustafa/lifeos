@@ -5968,6 +5968,7 @@
   },
   "coursesCertificateOpen": "Ouvrir le certificat",
   "coursesDeleteConfirmTitle": "Supprimer le cours ?",
+  "coursesDeleteAlso": "Cela supprime aussi les études enregistrées et l’objectif hebdomadaire.",
   "coursesDeleteConfirmBody": "Cette action est irréversible.",
   "coursesDeleteConfirmConfirm": "Supprimer",
   "coursesDeleteConfirmCancel": "Annuler",

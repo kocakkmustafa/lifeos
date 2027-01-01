@@ -13518,6 +13518,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coursesDeleteConfirmTitle => '删除课程？';
 
   @override
+  String get coursesDeleteAlso => '学习记录和每周目标也将一并删除。';
+
+  @override
   String get coursesDeleteConfirmBody => '此操作无法撤销。';
 
   @override
@@ -33696,6 +33699,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get coursesDeleteConfirmTitle => '删除课程？';
+
+  @override
+  String get coursesDeleteAlso => '学习记录和每周目标也将一并删除。';
 
   @override
   String get coursesDeleteConfirmBody => '此操作无法撤销。';

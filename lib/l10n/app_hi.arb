@@ -5964,6 +5964,7 @@
   },
   "coursesCertificateOpen": "प्रमाणपत्र खोलें",
   "coursesDeleteConfirmTitle": "पाठ्यक्रम मिटाएँ?",
+  "coursesDeleteAlso": "इससे पढ़ाई के रिकॉर्ड और साप्ताहिक लक्ष्य भी मिट जाएँगे।",
   "coursesDeleteConfirmBody": "यह वापस नहीं लिया जा सकता।",
   "coursesDeleteConfirmConfirm": "मिटाएँ",
   "coursesDeleteConfirmCancel": "रद्द करें",

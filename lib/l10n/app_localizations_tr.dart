@@ -14009,6 +14009,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Kurs silinsin mi?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Bu, çalışma kayıtlarını ve haftalık hedefi de siler.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Bu işlem geri alınamaz.';
 
   @override

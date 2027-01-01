@@ -14116,6 +14116,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Hapus mata pelajaran?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Ini juga menghapus catatan belajar dan target mingguan.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Tindakan ini tidak dapat dibatalkan.';
 
   @override

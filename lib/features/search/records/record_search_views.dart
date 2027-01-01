@@ -348,7 +348,11 @@ class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
         builder: (d) => AlertDialog(
           title: Text(l10n.financeDeleteConfirmTitle),
           content: Text(
-            more ? l10n.assetsDeleteConfirmBody : l10n.financeDeleteConfirmBody,
+            hit.ref.startsWith('table:courses:')
+                ? '${l10n.coursesDeleteAlso} ${l10n.coursesDeleteConfirmBody}'
+                : more
+                ? l10n.assetsDeleteConfirmBody
+                : l10n.financeDeleteConfirmBody,
           ),
           actions: [
             TextButton(

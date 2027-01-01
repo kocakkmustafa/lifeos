@@ -5968,6 +5968,7 @@
   },
   "coursesCertificateOpen": "修了証を開く",
   "coursesDeleteConfirmTitle": "講座を削除しますか？",
+  "coursesDeleteAlso": "学習記録と週間目標も削除されます。",
   "coursesDeleteConfirmBody": "この操作は取り消せません。",
   "coursesDeleteConfirmConfirm": "削除",
   "coursesDeleteConfirmCancel": "キャンセル",

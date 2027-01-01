@@ -5876,6 +5876,7 @@
   },
   "coursesCertificateOpen": "Sertifikayı aç",
   "coursesDeleteConfirmTitle": "Kurs silinsin mi?",
+  "coursesDeleteAlso": "Bu, çalışma kayıtlarını ve haftalık hedefi de siler.",
   "coursesDeleteConfirmBody": "Bu işlem geri alınamaz.",
   "coursesDeleteConfirmConfirm": "Sil",
   "coursesDeleteConfirmCancel": "Vazgeç",

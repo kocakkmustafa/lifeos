@@ -14238,6 +14238,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Supprimer le cours ?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Cela supprime aussi les études enregistrées et l’objectif hebdomadaire.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Cette action est irréversible.';
 
   @override

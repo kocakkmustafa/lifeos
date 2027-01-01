@@ -6024,6 +6024,7 @@
   "coursesProgressPct": "{pct}%",
   "coursesCertificateOpen": "打开证书",
   "coursesDeleteConfirmTitle": "删除课程？",
+  "coursesDeleteAlso": "学习记录和每周目标也将一并删除。",
   "coursesDeleteConfirmBody": "此操作无法撤销。",
   "coursesDeleteConfirmConfirm": "删除",
   "coursesDeleteConfirmCancel": "取消",

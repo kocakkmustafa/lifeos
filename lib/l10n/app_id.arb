@@ -5968,6 +5968,7 @@
   },
   "coursesCertificateOpen": "Buka sertifikat",
   "coursesDeleteConfirmTitle": "Hapus mata pelajaran?",
+  "coursesDeleteAlso": "Ini juga menghapus catatan belajar dan target mingguan.",
   "coursesDeleteConfirmBody": "Tindakan ini tidak dapat dibatalkan.",
   "coursesDeleteConfirmConfirm": "Hapus",
   "coursesDeleteConfirmCancel": "Batal",
