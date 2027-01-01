@@ -33,6 +33,9 @@ const kTaskKind = 'task';
 /// Version of the payload above.
 const kTaskKindVersion = 1;
 
+/// Why a write was refused: it names a record only another owner holds.
+const kTaskOfAnotherOwner = 'another owner';
+
 /// Record id made from the story's record id: never random, so a retry finds
 /// the same row.
 String taskRecordIdOf(String storyRecordId) =>
@@ -136,19 +139,16 @@ UpdateStatement<T, D> _updateOf<T extends Table, D>(
   TableInfo<T, D> table,
 ) => db.update(table)..where((_) => o.owns);
 
-/// A row by its id whoever owns it: only for the gate's own state read and
-/// undo ([TaskRecordFamily]; the gate refuses a record of another owner) and
-/// for the check that a new id is free.
-SimpleSelectStatement<T, D> _anyOwner<T extends Table, D>(
+/// The record [id] of [ownerRef], also a deleted one or one of another kind:
+/// for the gate's own state read and for the check that a new id is free.
+/// Two owners may hold the same id (schema 30).
+SimpleSelectStatement<$RecordsTable, RecordRow> _recordOf(
   AppDatabase db,
-  TableInfo<T, D> table,
-) => db.select(table);
-
-/// Removal by id for the gate's undo of a create only ([TaskRecordFamily]).
-DeleteStatement<T, D> _removeAnyOwner<T extends Table, D>(
-  AppDatabase db,
-  TableInfo<T, D> table,
-) => db.delete(table);
+  String ownerRef,
+  String id,
+) =>
+    db.select(db.records)
+      ..where((t) => t.ownerRef.equals(ownerRef) & t.id.equals(id));
 
 class TaskStoryWrites {
   TaskStoryWrites(this._db);
@@ -184,6 +184,16 @@ class TaskStoryWrites {
   Future<bool> has(TaskOwner o, String id) async =>
       await (_own(o)..where((t) => t.id.equals(id))).getSingleOrNull() != null;
 
+  /// Whether only another owner holds the record [id]: the words were never
+  /// about it, nothing is written for them.
+  Future<bool> _foreign(TaskOwner o, String id) async =>
+      (await (_db.select(_db.records)
+                ..where((t) => t.id.equals(id))
+                ..where((t) => t.ownerRef.equals(o.ownerRef).not())
+                ..limit(1))
+              .get())
+          .isNotEmpty;
+
   /// The applied journal row of [o] that last changed [taskId] (the close
   /// that made it done), or null.
   Future<String?> lastChangeOf(TaskOwner o, String taskId) async {
@@ -217,10 +227,11 @@ class TaskStoryWrites {
       op: WriteOp.create,
       recordId: id,
       body: () async {
-        final there = await (_anyOwner(
+        final there = await _recordOf(
           _db,
-          _db.records,
-        )..where((t) => t.id.equals(id))).getSingleOrNull();
+          w.owner.ownerRef,
+          id,
+        ).getSingleOrNull();
         if (there != null) throw const _Refused('exists');
         await _db
             .into(_db.records)
@@ -231,6 +242,7 @@ class TaskStoryWrites {
                 sourceRef: 'new/$id',
                 kind: kTaskKind,
                 kindVersion: kTaskKindVersion,
+                form: const Value(kTaskKind),
                 occurredAt: w.occurredAt.toUtc().millisecondsSinceEpoch,
                 recordedAt: now.toUtc().millisecondsSinceEpoch,
                 localDay: day,
@@ -258,6 +270,9 @@ class TaskStoryWrites {
       final row = await (_own(
         w.owner,
       )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+      if (row == null && await _foreign(w.owner, taskId)) {
+        throw const _Refused(kTaskOfAnotherOwner);
+      }
       final task = row == null ? null : TaskRow.of(row);
       if (row == null || task == null) throw const _Refused('gone');
       if (task.done) throw const _Refused('done');
@@ -442,19 +457,25 @@ class TaskStoryWrites {
 /// The gate's family of [kTaskKind]: the task row as plain JSON (its owner
 /// under [kTxOwnerField]) and its restore for undo. Joins the list of L2-044
 /// (`families044`) with its release step.
-class TaskRecordFamily implements TxFamily {
+class TaskRecordFamily implements OwnedTxFamily {
   TaskRecordFamily(this._db);
   final AppDatabase _db;
 
   @override
   String get kind => kTaskKind;
 
+  /// The gate asks with the owner ([readOf]): an id alone names no record.
   @override
-  Future<Map<String, Object?>?> read(String recordId) async {
-    final r = await (_anyOwner(
-      _db,
-      _db.records,
-    )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+  Future<Map<String, Object?>?> read(String recordId) =>
+      throw UnsupportedError('a task is read by its owner');
+
+  @override
+  Future<void> restore(String recordId, Map<String, Object?>? state) =>
+      throw UnsupportedError('a task is restored for its owner');
+
+  @override
+  Future<Map<String, Object?>?> readOf(String ownerRef, String recordId) async {
+    final r = await _recordOf(_db, ownerRef, recordId).getSingleOrNull();
     // Another kind's row is no task: the gate sees it as absent and never
     // restores over it.
     if (r == null || r.kind != kTaskKind) return null;
@@ -462,12 +483,19 @@ class TaskRecordFamily implements TxFamily {
   }
 
   @override
-  Future<void> restore(String recordId, Map<String, Object?>? state) async {
+  Future<void> restoreOf(
+    String ownerRef,
+    String recordId,
+    Map<String, Object?>? state,
+  ) async {
     if (state == null) {
-      await (_removeAnyOwner(
-        _db,
-        _db.records,
-      )..where((t) => t.id.equals(recordId) & t.kind.equals(kTaskKind))).go();
+      await (_db.delete(_db.records)..where(
+            (t) =>
+                t.ownerRef.equals(ownerRef) &
+                t.id.equals(recordId) &
+                t.kind.equals(kTaskKind),
+          ))
+          .go();
       return;
     }
     await _db

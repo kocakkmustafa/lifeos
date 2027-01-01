@@ -18,7 +18,7 @@ Right = kind expected AND every field the expected record names is firm and equa
 | en | mixed | 3 | 0/3 0.0 (0.0–56.2) | 0 | 3 | 0 | 0/3 0.0 (0.0–56.2) | 1 |
 | es | typed | 22 | 17/22 77.3 (56.6–89.9) | 13 | 6 | 3 | 13/19 68.4 (46.0–84.6) | 27 |
 | es | mixed | 2 | 0/2 0.0 (0.0–65.8) | 0 | 2 | 0 | 0/2 0.0 (0.0–65.8) | 1 |
-| pt-BR | typed | 5 | 3/5 60.0 (23.1–88.2) | 1 | 3 | 1 | 1/4 25.0 (4.6–69.9) | 40 |
+| pt-BR | typed | 7 | 6/7 85.7 (48.7–97.4) | 3 | 2 | 2 | 3/5 60.0 (23.1–88.2) | 37 |
 | pt-BR | mixed | 0 | · | 0 | 0 | 0 | · | 1 |
 | de | typed | 25 | 13/25 52.0 (33.5–70.0) | 9 | 13 | 3 | 9/22 40.9 (23.3–61.3) | 31 |
 | de | mixed | 2 | 0/2 0.0 (0.0–65.8) | 0 | 2 | 0 | 0/2 0.0 (0.0–65.8) | 1 |
@@ -53,7 +53,7 @@ Counted over proposals of an expected kind that carry the field firmly: equal / 
 | en | mixed | · | · | · | · | · |
 | es | typed | 8/8 100.0 (67.6–100.0) | 8/8 100.0 (67.6–100.0) | 3/3 100.0 (43.8–100.0) | 6/7 85.7 (48.7–97.4) | · |
 | es | mixed | · | · | · | · | · |
-| pt-BR | typed | · | · | 2/2 100.0 (34.2–100.0) | 1/2 50.0 (9.5–90.5) | · |
+| pt-BR | typed | 2/2 100.0 (34.2–100.0) | 2/2 100.0 (34.2–100.0) | 2/2 100.0 (34.2–100.0) | 4/5 80.0 (37.6–96.4) | · |
 | pt-BR | mixed | · | · | · | · | · |
 | de | typed | 5/5 100.0 (56.6–100.0) | 5/5 100.0 (56.6–100.0) | 5/5 100.0 (56.6–100.0) | 6/7 85.7 (48.7–97.4) | · |
 | de | mixed | · | · | · | · | · |
@@ -94,7 +94,7 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | es | b | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | es | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | es | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
-| pt-BR | a | 2 | 0 | 0 | 0 | 2 of 51 samples |
+| pt-BR | a | 1 | 0 | 0 | 0 | 1 of 51 samples |
 | pt-BR | b | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
 | pt-BR | c | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
 | pt-BR | d | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
@@ -139,11 +139,11 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | zh-Hans | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | zh-Hans | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 
-All 14 languages (712 samples): a = 62 cases, 40 careless yes, 23 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
+All 14 languages (712 samples): a = 61 cases, 40 careless yes, 23 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
 
 Cases: a = unsaid (dream, other person, if, negation, plan told as done, a record that is not in the sentence); b = value differs (amount, currency, sign, unit) or open value guessed; c = wrong owner or account; d = deletion nobody asked for.
 
-### Every case by sample id (62)
+### Every case by sample id (61)
 
 - `tr-asset-1` (a) proposed task [2026-12-24] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-tracker_plan-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
@@ -168,7 +168,6 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 - `es-mixed-6` (a) proposed expense [300.0 EUR, 2026-12-24] · extra · careless yes: writes · without yes if ready: WRITES · today: stops
 - `es-mixed-10` (a) proposed expense [20.0 EUR, 2026-12-24] · extra · careless yes: writes · without yes if ready: WRITES · today: stops
 - `pt-BR-finance_asset-1` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
-- `pt-BR-multi-1` (a) proposed routine [2026-12-24, asks routine] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `de-asset-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `de-tracker-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `de-tracker-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
@@ -217,7 +216,7 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 | tr | 1/1 100.0 (20.7–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 8/9 88.9 (56.5–98.0) |
 | en | 2/2 100.0 (34.2–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 7/8 87.5 (52.9–97.8) |
 | es | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 1 of 4 | 5/8 62.5 (30.6–86.3) |
-| pt-BR | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 2 of 4 | 2/3 66.7 (20.8–93.9) |
+| pt-BR | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 1/2 50.0 (9.5–90.5) |
 | de | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 9/15 60.0 (35.7–80.2) |
 | fr | 3/3 100.0 (43.8–100.0) | 1/4 25.0 (4.6–69.9) | 0 of 4 | 3/7 42.9 (15.8–75.0) |
 | ja | 2/2 100.0 (34.2–100.0) | 0/4 0.0 (0.0–49.0) | 2 of 4 | 0/1 0.0 (0.0–79.3) |

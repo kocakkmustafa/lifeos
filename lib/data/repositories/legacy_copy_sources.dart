@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
@@ -18,7 +19,7 @@ typedef LegacyHiveValue = Object? Function(Object? value);
 /// (`s:<text>` / `i:<int>`), so the cursor is stable across starts.
 class HiveBoxCopySource implements LegacyCopySource {
   HiveBoxCopySource(Box<dynamic> box, {LegacyHiveValue? plain})
-    : this._(box.name, () => box.keys, box.get, plain);
+    : this._(box.name, () => box.keys, box.containsKey, box.get, plain, null);
 
   /// A box read once and closed again (one the app opens late): its keys
   /// and stored values as they were at the read.
@@ -26,12 +27,30 @@ class HiveBoxCopySource implements LegacyCopySource {
     String name,
     Map<dynamic, dynamic> entries, {
     LegacyHiveValue? plain,
-  }) : this._(name, () => entries.keys, (k) => entries[k], plain);
+  }) : this._(
+         name,
+         () => entries.keys,
+         entries.containsKey,
+         (k) => entries[k],
+         plain,
+         LegacyErasureLog.mark,
+       );
 
-  HiveBoxCopySource._(this.name, this._keys, this._get, LegacyHiveValue? plain)
-    : _plain = plain ?? legacyHivePlain;
+  HiveBoxCopySource._(
+    this.name,
+    this._keys,
+    this._has,
+    this._get,
+    LegacyHiveValue? plain,
+    this.readMark,
+  ) : _plain = plain ?? legacyHivePlain;
+
+  /// Where [LegacyErasureLog] ended when a snapshot was taken; null for an
+  /// open box, which is read anew with every page.
+  final int? readMark;
 
   final Iterable<dynamic> Function() _keys;
+  final bool Function(Object key) _has;
   final Object? Function(Object key) _get;
   final LegacyHiveValue _plain;
 
@@ -59,6 +78,28 @@ class HiveBoxCopySource implements LegacyCopySource {
       slice.isEmpty ? null : slice.last.$1,
       done: from + slice.length >= keys.length,
     );
+  }
+
+  /// The value the box holds now under [sourceRef]; null when it is gone.
+  LegacyCopyValue? valueOf(String sourceRef) {
+    final Iterable<Object> keys;
+    if (name == 'app_meta') {
+      // One key gives several values there, each under a longer ref.
+      keys = _keys().cast<Object>();
+    } else {
+      final ref = sourceRef.substring('hive/$name/'.length);
+      final text = ref.substring(2);
+      final key = ref.startsWith('i:') ? int.parse(text) : text;
+      keys = [if (_has(key)) key];
+    }
+    for (final k in keys) {
+      final ref = legacyHiveKeyRef(k);
+      if (!sourceRef.startsWith('hive/$name/$ref')) continue;
+      for (final v in _valuesOf(ref, k)) {
+        if (v.sourceRef == sourceRef) return v;
+      }
+    }
+    return null;
   }
 
   List<LegacyCopyValue> _valuesOf(String ref, Object key) {
@@ -277,7 +318,19 @@ class DriftTableCopySource implements LegacyCopySource {
   String get name => table;
 
   @override
-  Future<LegacyCopyPage> read({String? after, required int limit}) async {
+  Future<LegacyCopyPage> read({String? after, required int limit}) =>
+      _read(after: after, limit: limit);
+
+  /// The row the table holds now under the ref of its one-column key [id];
+  /// null when it is gone.
+  Future<LegacyCopyValue?> rowOf(String id) async =>
+      (await _read(limit: 1, id: id)).values.firstOrNull;
+
+  Future<LegacyCopyPage> _read({
+    String? after,
+    required int limit,
+    String? id,
+  }) async {
     final pk = [
       for (final c
           in await db.customSelect('PRAGMA table_info("$table")').get())
@@ -297,9 +350,11 @@ class DriftTableCopySource implements LegacyCopySource {
         .customSelect(
           'SELECT t.rowid AS "__rowid", $ownerSql AS "__owner", t.* '
           'FROM "$table" t ${after == null ? '' : 'WHERE t.rowid > ? '}'
+          '${id == null ? '' : 'WHERE t."${pk.single.$2}" = ? '}'
           'ORDER BY t.rowid LIMIT ?',
           variables: [
             if (after != null) Variable.withInt(_rowidOf(after)),
+            if (id != null) Variable.withString(id),
             Variable.withInt(limit),
           ],
         )

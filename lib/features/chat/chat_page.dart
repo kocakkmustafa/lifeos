@@ -599,7 +599,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   // ── Onay kartı ────────────────────────────────────────────────────
   Future<void> _approve(_Card c) async {
-    if (c.state != _CardState.idle || c.dayMissing) return;
+    if (c.state != _CardState.idle || c.dayMissing || c.amountOpen) return;
     final s = ChatStrings.of(context);
     final startRevision = BackupLifecycle.revision;
     final startOwner = currentCaptureOwnerRef();

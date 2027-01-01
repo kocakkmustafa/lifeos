@@ -1,6 +1,6 @@
 /// L2-080 — every saved mood of the person, newest first, opened from the
 /// mood screen: one the person gave is corrected or deleted from its row, one
-/// that came from a file is only shown.
+/// that came from a file is only deleted.
 library;
 
 import 'package:flutter/material.dart';
@@ -63,7 +63,8 @@ String? _notes(Cell c, AppLocalizations l) {
   return lines.isEmpty ? null : lines.join('\n');
 }
 
-/// Opens [mood]: correct it to another of the five, or delete it. The sheet
+/// Opens [mood]: correct it to another of the five, or delete it; the value of
+/// one that came from a file stays what the file says. The sheet
 /// shows the sentence it was told with and the words written in it.
 Future<void> openSavedMood(
   BuildContext context,
@@ -87,7 +88,9 @@ Future<void> openSavedMood(
           .then((all) => all.isEmpty ? null : all),
       value: value.toDouble(),
       choices: _names(l),
-      correct: (v) => change.correct(mood, v),
+      correct: SavedMoodChange.fromFile(mood.cell)
+          ? null
+          : (v) => change.correct(mood, v),
       delete: () => change.delete(mood),
     ),
   );
@@ -128,7 +131,7 @@ class _MoodList extends ConsumerWidget {
                   itemBuilder: (context, i) {
                     final mood = moods[i];
                     final value = SavedMoodChange.valueOf(mood.cell)!;
-                    final mine = change.covers(mood.cell);
+                    final opens = change.covers(mood.cell);
                     return Row(
                       children: [
                         ExcludeSemantics(
@@ -149,7 +152,7 @@ class _MoodList extends ConsumerWidget {
                               ),
                               ?_notes(mood.cell, l),
                             ].join('\n'),
-                            onTap: mine
+                            onTap: opens
                                 ? () => openSavedMood(context, ref, mood)
                                 : null,
                           ),
