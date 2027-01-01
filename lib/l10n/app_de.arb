@@ -5972,6 +5972,7 @@
   },
   "coursesCertificateOpen": "Zertifikat öffnen",
   "coursesDeleteConfirmTitle": "Kurs löschen?",
+  "coursesDeleteAlso": "Dabei werden auch die Lerneinträge und das Wochenziel gelöscht.",
   "coursesDeleteConfirmBody": "Dies lässt sich nicht rückgängig machen.",
   "coursesDeleteConfirmConfirm": "Löschen",
   "coursesDeleteConfirmCancel": "Abbrechen",

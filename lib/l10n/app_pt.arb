@@ -5972,6 +5972,7 @@
   },
   "coursesCertificateOpen": "Abrir certificado",
   "coursesDeleteConfirmTitle": "Excluir curso?",
+  "coursesDeleteAlso": "Isso também exclui os registros de estudo e a meta semanal.",
   "coursesDeleteConfirmBody": "Isso não pode ser desfeito.",
   "coursesDeleteConfirmConfirm": "Excluir",
   "coursesDeleteConfirmCancel": "Cancelar",

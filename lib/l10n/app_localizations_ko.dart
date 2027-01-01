@@ -13706,6 +13706,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coursesDeleteConfirmTitle => '강의를 삭제할까요?';
 
   @override
+  String get coursesDeleteAlso => '학습 기록과 주간 목표도 삭제됩니다.';
+
+  @override
   String get coursesDeleteConfirmBody => '되돌릴 수 없습니다.';
 
   @override
