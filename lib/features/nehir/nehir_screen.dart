@@ -1,6 +1,5 @@
 // LIFE-UX-04 adım A — Gün Nehri ekranı (bayrak arkasında, varsayılan KAPALI).
-// `/nehir` yolunda kendi alt çubuğu vardır; başlangıç ekranı olarak (`embedded`)
-// `AppShell` içindedir ve alt çubuk kabuğunkidir.
+// Kendi iskelesi ve alt çubuğu vardır; `AppShell`/`LifeMainTabs` değişmez.
 // Kaynaklar yalnız doğrulanabilir olanlardır: aktif rutinler ve onaylı adaylar.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +20,7 @@ import 'package:lifeos/features/nehir/nehir_hizli.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart'
     show NehirYanitDurumu, nehirYanitProvider;
@@ -29,11 +29,7 @@ import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class NehirScreen extends ConsumerWidget {
-  const NehirScreen({super.key, this.embedded = false});
-
-  /// L2-224 c: shown as the start screen inside the app shell, whose bar
-  /// is the one bar: no bar of its own.
-  final bool embedded;
+  const NehirScreen({super.key});
 
   /// Another account: a fresh input row and an answer of its own. An answer
   /// still under way for the account before then has no place to arrive.
@@ -41,13 +37,12 @@ class NehirScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => ProviderScope(
     key: ValueKey(ref.watch(financeOwnerEpochProvider)),
     overrides: [nehirYanitProvider.overrideWith(NehirYanitDurumu.new)],
-    child: _Nehir(embedded: embedded),
+    child: const _Nehir(),
   );
 }
 
 class _Nehir extends ConsumerWidget {
-  const _Nehir({required this.embedded});
-  final bool embedded;
+  const _Nehir();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,7 +51,10 @@ class _Nehir extends ConsumerWidget {
     final secili = ref.watch(nehirSeciliGunProvider);
     final zoom = ref.watch(nehirZoomProvider);
     final bugun = ref.watch(appDayProvider);
-    final indeks = ref.watch(nehirIndeksProvider);
+    final hassas = ref.watch(nehirHassasProvider);
+    final indeks = ref
+        .watch(nehirIndeksProvider)
+        .whenData((ix) => hassas ? ix : ix.hassassiz());
 
     return Scaffold(
       backgroundColor: p.bgPrimary,
@@ -151,8 +149,7 @@ class _Nehir extends ConsumerWidget {
                       horizontal: LifeTokens.space1,
                     ),
                     child: NehirAnlatSor(
-                      onAlanlar: () =>
-                          nehirAlanlariAc(context, kesfet: !embedded),
+                      onAlanlar: () => nehirAlanlariAc(context),
                       onHizli: () => nehirHizliKayitAc(context),
                     ),
                   ),
@@ -162,28 +159,24 @@ class _Nehir extends ConsumerWidget {
           },
         ),
       ),
-      bottomNavigationBar: embedded
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  LifeTokens.space4,
-                  LifeTokens.space2,
-                  LifeTokens.space4,
-                  LifeTokens.space2,
-                ),
-                child: LifeGlass(
-                  level: GlassLevel.navigation,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: LifeTokens.space1,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [_AltCubuk(strings: s)],
-                  ),
-                ),
-              ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            LifeTokens.space4,
+            LifeTokens.space2,
+            LifeTokens.space4,
+            LifeTokens.space2,
+          ),
+          child: LifeGlass(
+            level: GlassLevel.navigation,
+            padding: const EdgeInsets.symmetric(vertical: LifeTokens.space1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [_AltCubuk(strings: s)],
             ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -450,6 +443,7 @@ class _GunGorunumu extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               NehirGunOzeti(indeks: ix, gun: gun),
+              const NehirHassasDugmesi(),
               NehirGunSonu(gun: gun, bugunMu: bugunMu),
             ],
           ),

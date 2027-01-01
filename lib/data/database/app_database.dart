@@ -19,6 +19,7 @@ import 'package:lifeos/data/database/tables/alignment_tables.dart';
 import 'package:lifeos/data/database/tables/capture_tables.dart';
 import 'package:lifeos/data/database/tables/write_journal_tables.dart';
 import 'package:lifeos/data/database/tables/record_store_tables.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 
 part 'app_database.g.dart';
 
@@ -252,6 +253,86 @@ class AppDatabase extends _$AppDatabase {
         'ON records (owner_ref, kind)',
       );
     });
+  }
+
+  /// v29 → v30 (L2-229): `records` is keyed by owner and id and names its
+  /// form; the outbox is keyed by its owner too. `ALTER TABLE` cannot change
+  /// a key, so both are rebuilt with every row; one transaction, repeated
+  /// safely (a table that has its new shape is left alone).
+  Future<void> _migrateRecordStoreV30(Migrator m) async {
+    // Cannot change inside a transaction (as in the step to 26).
+    await customStatement('PRAGMA foreign_keys = OFF');
+    try {
+      await transaction(() => _rebuildRecordStoreV30(m));
+    } finally {
+      await customStatement('PRAGMA foreign_keys = ON');
+    }
+  }
+
+  Future<void> _rebuildRecordStoreV30(Migrator m) async {
+    Future<Map<String, bool>> columnsOf(String table) async => {
+      for (final c in await customSelect('PRAGMA table_info("$table")').get())
+        c.read<String>('name'): c.read<int>('pk') > 0,
+    };
+    Future<int> count(String table) async => (await customSelect(
+      'SELECT COUNT(*) AS n FROM "$table"',
+    ).getSingle()).read<int>('n');
+    final had = await columnsOf('records');
+    if (!had.containsKey('form') || had['owner_ref'] != true) {
+      final before = await count('records');
+      await m.alterTable(
+        TableMigration(
+          records,
+          newColumns: [
+            for (final c in records.$columns)
+              if (!had.containsKey(c.name)) c,
+          ],
+        ),
+      );
+      if (await count('records') != before) {
+        throw StateError('records differ after the step to schema 30');
+      }
+    }
+    final outboxSql = await customSelect(
+      "SELECT sql FROM sqlite_master WHERE name = 'record_outbox'",
+    ).getSingle();
+    if (!outboxSql
+        .read<String>('sql')
+        .replaceAll(RegExp(r'["\s]'), '')
+        .contains('UNIQUE(owner_ref,record_id,revision)')) {
+      final before = await count('record_outbox');
+      await m.alterTable(
+        TableMigration(
+          recordOutbox,
+          columnTransformer: {
+            recordOutbox.id: const CustomExpression<String>(
+              "owner_ref || '|' || record_id || '#' || revision",
+            ),
+          },
+        ),
+      );
+      if (await count('record_outbox') != before) {
+        throw StateError('record_outbox differs after the step to 30');
+      }
+    }
+    // The form of what is there: a task by its kind, a copy of an old row
+    // by the table its source names.
+    for (final f in kRecordForms) {
+      final prefix = f.table == null ? 'new/' : 'drift/${f.table}/';
+      await customStatement(
+        "UPDATE records SET form = ? WHERE form IS NULL AND kind = ? "
+        'AND substr(source_ref, 1, ?) = ?',
+        [f.form, f.kind, prefix.length, prefix],
+      );
+    }
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_records_owner_kind '
+      'ON records (owner_ref, kind)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_records_owner_form '
+      'ON records (owner_ref, form)',
+    );
   }
 
   Future<void> _migrateRowOwnerV26(Migrator m) async {
@@ -650,6 +731,9 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(studyDailyLogs, studyDailyLogs.note);
         }
       }
+      // v29 → v30: records of an owner by owner and id, with their form
+      // (L2-229).
+      if (from < 30) await _migrateRecordStoreV30(m);
     },
     beforeOpen: (details) async {
       // Enable foreign key enforcement on every connection.

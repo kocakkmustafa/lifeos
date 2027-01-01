@@ -5,6 +5,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
+import 'package:lifeos/data/database/earlier_guest.dart';
 
 /// L2-018: rows of the main database that belong to a person.
 ///
@@ -32,15 +33,18 @@ abstract final class OwnedRows {
     'weekly_summaries': 'week_start_date',
     'monthly_summaries': 'month',
     'records': 'source_ref',
+    'record_outbox': null,
     'legacy_holds': 'source_ref',
     'legacy_copy_runs': null,
   };
 
-  /// Roots of schema 27 where `''` means unclaimed, not "bare": such a row
+  /// Roots of schema 27 (the outbox a root of its own since 30: a record id
+  /// is unique per owner only) where `''` means unclaimed, not "bare": such a row
   /// is never adopted by the first account, never shown to an account, never
   /// part of an account's export or deletion. Writers name the owner.
   static const unclaimedStays = <String>{
     'records',
+    'record_outbox',
     'legacy_holds',
     'legacy_copy_runs',
   };
@@ -53,7 +57,6 @@ abstract final class OwnedRows {
     'goal_progress_logs': (key: 'goal_id', parent: 'long_term_goals'),
     'asset_maintenance_records': (key: 'asset_id', parent: 'physical_assets'),
     'asset_reminders': (key: 'asset_id', parent: 'physical_assets'),
-    'record_outbox': (key: 'record_id', parent: 'records'),
   };
 
   /// Tables without an owner column: no screen writes them. What is there
@@ -85,7 +88,9 @@ abstract final class OwnedRows {
   }
 
   /// SQL condition: is the row of [table] one of [scope]? With [shown] a row
-  /// without a named owner steps back behind the owner's row of that day.
+  /// without a named owner steps back behind the owner's row of that day, and
+  /// the first account's records of an [EarlierGuest] are left out until its
+  /// screens read them too.
   static String condition(String table, String scope, {bool shown = false}) {
     if (archive.contains(table)) return OwnedBox.ownsBare(scope) ? '1' : '0';
     final child = children[table];
@@ -95,6 +100,15 @@ abstract final class OwnedRows {
     }
     final ref = FinanceOwnerRefs.forScope(scope).replaceAll("'", "''");
     final own = '"$column" = \'$ref\'';
+    if (EarlierGuest.tables.contains(table)) {
+      final bare = OwnedBox.ownsBare(scope);
+      if (scope == ScopeService.guestScope) {
+        return bare ? '($own)' : '($own AND NOT ${EarlierGuest.rows(table)})';
+      }
+      return bare && !shown
+          ? '($own OR ${EarlierGuest.rows(table)})'
+          : '($own)';
+    }
     if (!OwnedBox.ownsBare(scope) || unclaimedStays.contains(table)) {
       return '($own)';
     }
@@ -105,6 +119,15 @@ abstract final class OwnedRows {
               '(SELECT "$unique" FROM "$table" WHERE $own)';
     return '($own OR ($bare))';
   }
+
+  /// SQL condition: is the row of `records` one that [ownerRef] sees?
+  static String recordsShownTo(String ownerRef) =>
+      condition('records', scopeOf(ownerRef), shown: true);
+
+  /// The scope of the named owner [ownerRef].
+  static String scopeOf(String ownerRef) => ownerRef == FinanceOwnerRefs.guest
+      ? ScopeService.guestScope
+      : ownerRef.replaceFirst('acct:', '');
 
   static bool covers(String table) =>
       roots.containsKey(table) ||

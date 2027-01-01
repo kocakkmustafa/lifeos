@@ -25948,6 +25948,24 @@ abstract class AppLocalizations {
   /// **'What should Today put first? (optional)'**
   String get todayFocusOnbTitle;
 
+  /// No description provided for @nehirSensitiveShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sensitive records'**
+  String get nehirSensitiveShow;
+
+  /// No description provided for @nehirSensitiveShowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, money and personal records in this day flow. Off unless you turn it on.'**
+  String get nehirSensitiveShowSub;
+
+  /// No description provided for @nehirSensitiveJournalHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Past journal entries stay hidden while sensitive records are off.'**
+  String get nehirSensitiveJournalHidden;
+
   /// No description provided for @nehirAxisPast.
   ///
   /// In en, this message translates to:
@@ -32815,6 +32833,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not taken back yet: {count}. Try undo again.'**
   String srcImportUndoOpen(int count);
+
+  /// No description provided for @srcStatementName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank or card statement'**
+  String get srcStatementName;
+
+  /// No description provided for @srcStatementAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get srcStatementAccount;
+
+  /// No description provided for @srcStatementAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the same name for this account every time, so that its movements are recognised in every file.'**
+  String get srcStatementAccountHint;
+
+  /// No description provided for @srcStatementSignMinus.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out has a minus'**
+  String get srcStatementSignMinus;
+
+  /// No description provided for @srcStatementSignPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out has a plus or no sign'**
+  String get srcStatementSignPlus;
+
+  /// No description provided for @srcStatementDayFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Day first'**
+  String get srcStatementDayFirst;
+
+  /// No description provided for @srcStatementMonthFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Month first'**
+  String get srcStatementMonthFirst;
+
+  /// No description provided for @srcStatementDecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'How does this file write decimals?'**
+  String get srcStatementDecimal;
+
+  /// No description provided for @srcStatementTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in: {income} · Money out: {expense}'**
+  String srcStatementTotals(String income, String expense);
+
+  /// No description provided for @srcStatementCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the amounts and signs before you say yes.'**
+  String get srcStatementCheck;
+
+  /// No description provided for @srcStatementMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'These may be in your records already. The saved one stays; choose “Keep both” only if it is another movement.'**
+  String get srcStatementMaybe;
+
+  /// No description provided for @srcImportReasonCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'in another currency than your finance profile'**
+  String get srcImportReasonCurrency;
+
+  /// No description provided for @srcImportReasonTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'a move between your own accounts'**
+  String get srcImportReasonTransfer;
+
+  /// No description provided for @srcMonarchNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves between your own accounts are left out when they carry Monarch\'s English category names.'**
+  String get srcMonarchNote;
 
   /// L2-224b: title of the 'can I afford this' card on the freedom screen.
   ///

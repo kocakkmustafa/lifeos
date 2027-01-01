@@ -6751,7 +6751,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Esquecer tudo? Os padrões aprendidos não voltarão sozinhos.';
+      'Esquecer tudo o que a memória guardou? Os padrões aprendidos não voltarão sozinhos.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -14427,7 +14427,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado, o texto não pode ser recuperado. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
+    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
   }
 
   @override
@@ -14816,7 +14816,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String mcpApproveEnds(String client) {
-    return 'O acesso termina 15 minutos depois que $client o retirar, e na hora se você o revogar.';
+    return 'O acesso termina 15 minutos depois que $client o receber, e na hora se você o revogar.';
   }
 
   @override
@@ -15477,6 +15477,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'O que Hoje deve destacar? (opcional)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostrar registros sensíveis';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Saúde, dinheiro e assuntos pessoais neste fluxo do dia. Desativado até você ativar.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Entradas anteriores do diário ficam ocultas enquanto os registros sensíveis estiverem desativados.';
 
   @override
   String get nehirAxisPast => 'Passado';
@@ -16868,7 +16879,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não pode ser recuperado.';
+      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não é possível desfazer o envio.';
 
   @override
   String get consentAiGrant => 'Permitir o envio para a IA';
@@ -19876,6 +19887,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String srcImportUndoOpen(int count) {
     return 'Ainda não retirados: $count. Tente desfazer de novo.';
   }
+
+  @override
+  String get srcStatementName => 'Extrato bancário ou do cartão';
+
+  @override
+  String get srcStatementAccount => 'Nome da conta';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Use sempre o mesmo nome para esta conta, para que as movimentações dela sejam reconhecidas em todos os arquivos.';
+
+  @override
+  String get srcStatementSignMinus => 'O dinheiro que sai tem um menos';
+
+  @override
+  String get srcStatementSignPlus =>
+      'O dinheiro que sai tem um mais ou nenhum sinal';
+
+  @override
+  String get srcStatementDayFirst => 'Dia primeiro';
+
+  @override
+  String get srcStatementMonthFirst => 'Mês primeiro';
+
+  @override
+  String get srcStatementDecimal => 'Como este arquivo escreve os decimais?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Entradas: $income · Saídas: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Confira os valores e os sinais antes de dizer sim.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Estas podem já estar nos seus registros. A que está salva fica; escolha “Manter os dois” só se for outra movimentação.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'em outra moeda que não a do seu perfil financeiro';
+
+  @override
+  String get srcImportReasonTransfer =>
+      'uma transferência entre suas próprias contas';
+
+  @override
+  String get srcMonarchNote =>
+      'Transferências entre suas próprias contas ficam de fora quando têm os nomes de categoria em inglês do Monarch.';
 
   @override
   String get affordTitle => 'Posso pagar por isso?';
@@ -27938,7 +28000,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Esquecer tudo? Os padrões aprendidos não voltarão sozinhos.';
+      'Esquecer tudo o que a memória guardou? Os padrões aprendidos não voltarão sozinhos.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -35614,7 +35676,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado, o texto não pode ser recuperado. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
+    return 'Este texto será enviado pelo servidor do LifeOS para $provider, modelo $model, para transformá-lo em registros que você pode revisar ou para responder à sua pergunta. O texto pode incluir informações de saúde ou outras informações pessoais sensíveis que você escreveu e será transferido para os Estados Unidos e processado lá. Nenhum outro registro, áudio ou foto é adicionado. O LifeOS não armazena o texto nem a resposta da IA em seu servidor; a Anthropic os retém de acordo com seus termos comerciais. De acordo com os termos comerciais da Anthropic, eles não são usados para treinar modelos. Depois de enviado o texto, não é possível desfazer o envio. Limite diário: $limit solicitações de IA. Revise o texto abaixo.';
   }
 
   @override
@@ -36003,7 +36065,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String mcpApproveEnds(String client) {
-    return 'O acesso termina 15 minutos depois que $client o retirar, e na hora se você o revogar.';
+    return 'O acesso termina 15 minutos depois que $client o receber, e na hora se você o revogar.';
   }
 
   @override
@@ -36664,6 +36726,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get todayFocusOnbTitle => 'O que Hoje deve destacar? (opcional)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostrar registros sensíveis';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Saúde, dinheiro e assuntos pessoais neste fluxo do dia. Desativado até você ativar.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Entradas anteriores do diário ficam ocultas enquanto os registros sensíveis estiverem desativados.';
 
   @override
   String get nehirAxisPast => 'Passado';
@@ -38055,7 +38128,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get consentAiBody =>
-      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não pode ser recuperado.';
+      'O texto que você escreve é enviado pelo servidor do LifeOS ao provedor de IA para responder a você ou transformá-lo em registros. Ele pode incluir dados de saúde ou outras informações sensíveis que você escreveu e é processado nos Estados Unidos. Depois de enviado, não é possível desfazer o envio.';
 
   @override
   String get consentAiGrant => 'Permitir o envio para a IA';
@@ -41063,6 +41136,57 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String srcImportUndoOpen(int count) {
     return 'Ainda não retirados: $count. Tente desfazer de novo.';
   }
+
+  @override
+  String get srcStatementName => 'Extrato bancário ou do cartão';
+
+  @override
+  String get srcStatementAccount => 'Nome da conta';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Use sempre o mesmo nome para esta conta, para que as movimentações dela sejam reconhecidas em todos os arquivos.';
+
+  @override
+  String get srcStatementSignMinus => 'O dinheiro que sai tem um menos';
+
+  @override
+  String get srcStatementSignPlus =>
+      'O dinheiro que sai tem um mais ou nenhum sinal';
+
+  @override
+  String get srcStatementDayFirst => 'Dia primeiro';
+
+  @override
+  String get srcStatementMonthFirst => 'Mês primeiro';
+
+  @override
+  String get srcStatementDecimal => 'Como este arquivo escreve os decimais?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Entradas: $income · Saídas: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Confira os valores e os sinais antes de dizer sim.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Estas podem já estar nos seus registros. A que está salva fica; escolha “Manter os dois” só se for outra movimentação.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'em outra moeda que não a do seu perfil financeiro';
+
+  @override
+  String get srcImportReasonTransfer =>
+      'uma transferência entre suas próprias contas';
+
+  @override
+  String get srcMonarchNote =>
+      'Transferências entre suas próprias contas ficam de fora quando têm os nomes de categoria em inglês do Monarch.';
 
   @override
   String get affordTitle => 'Posso pagar por isso?';

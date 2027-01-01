@@ -1,12 +1,14 @@
 /// FK6 — fiş metni → tutar, tarih, satıcı (saf Dart, cihazda).
 ///
-/// Girdi, cihazdaki OCR'ın (iOS Vision, Android paketli ML Kit) satırlarıdır.
+/// Girdi, cihazdaki OCR'ın (iOS Vision, Android Tesseract) satırlarıdır.
 /// Çıktı yalnız onay kartına önerilir; bu dosya hiçbir şey yazmaz.
 ///
 /// Dürüstlük kuralları:
 /// - Toplam satırı ("TOPLAM", "TOTAL"...) bulunursa tutar oradan alınır ve
 ///   güvenli sayılır. Bulunamazsa en büyük tutar önerilir ama düşük güvenli
 ///   işaretlenir (onay kartında varsayılan seçili gelmez).
+/// - Ödeme satırı (kart, nakit, para üstü) toplamla çelişirse toplam yine
+///   önerilir ama güvenli sayılmaz; tutar başka bir sayıyla değiştirilmez.
 /// - Ara toplam, KDV, para üstü, nakit satırları toplam sayılmaz.
 /// - Tarih belirsizse (03/04 hem 3 Nisan hem 4 Mart olabilir) tahmin
 ///   edilmez; tarih boş kalır ve çağıran gösterilen günü kullanır.
@@ -26,7 +28,7 @@ class ReceiptReading {
 
   final double? total;
 
-  /// Tutar bir toplam satırından geldiyse true.
+  /// Tutar bir toplam satırından geldi ve ödeme satırı onunla çelişmiyor.
   final bool totalConfident;
 
   /// Yerel gün; belirsiz ya da yoksa null.
@@ -58,6 +60,31 @@ final RegExp _notTotal = RegExp(
   r'ara\s*toplam|sub\s*-?\s*total|zwischensumme|kdv|vat|tax|mwst|tva|iva|'
   r'para\s*[üu]st[üu]|change|r[üu]ckgeld|nakit|cash|kart|card|indirim|'
   r'discount|tasarruf|savings|puan|points',
+  caseSensitive: false,
+);
+
+/// Kart ya da nakit sözcüğü geçen ama ödenen tutarı taşımayan satırlar:
+/// puan, bakiye, indirim, taksit tutarı, iade.
+final RegExp _notPayment = RegExp(
+  r'puan|point|bakiye|balance|indirim|discount|rabat|tasarruf|saving|reward|'
+  r'loyalty|limit|taksit|instal+ment|refund|iade',
+  caseSensitive: false,
+);
+
+/// Para üstü; karttan verilen nakit de ("cash back") müşteriye geri döner.
+final RegExp _changeWord = RegExp(
+  r'para\s*[üu]st[üu]|change|cash\s*-?\s*back|r[üu]ckgeld|wechselgeld|'
+  '(?<![$_letters])(rendue?|cambio|resto|troco|reszta)(?![$_letters])',
+  caseSensitive: false,
+);
+final RegExp _cashWord = RegExp(
+  'nakit|cash(?!ier)|esp[eè]ces|efectivo|contanti|dinheiro|got[óo]wka|'
+  '(?<![$_letters])bar(?![$_letters])',
+  caseSensitive: false,
+);
+final RegExp _cardWord = RegExp(
+  'kart|card|visa|maestro|amex|debit|credit|kredi|tarjeta|cart[aã]o|'
+  '(?<![$_letters])cart[ae](?![$_letters])',
   caseSensitive: false,
 );
 
@@ -143,7 +170,7 @@ CapturedEntry? receiptCaptureEntry(
           : _totalWord.hasMatch(line) && !_notTotal.hasMatch(line);
       if (!isTotal) continue;
       final v = pick(i);
-      if (v != null && v > 0) return (v, true, i);
+      if (v != null && v > 0) return (v, !_paymentDiffers(lines, i, v), i);
     }
   }
 
@@ -163,6 +190,70 @@ CapturedEntry? receiptCaptureEntry(
     }
   }
   return (best, false, bestLine);
+}
+
+/// Ödeme satırları [total] ile çelişiyor mu? Ödemeler ilk toplam satırından
+/// sonra aranır: ürün adında "kart" geçebilir ve ürünler toplamın üstündedir.
+/// Okunan bir ödeme tutarı yoksa çelişki de yoktur.
+bool _paymentDiffers(List<String> lines, int totalLine, double total) {
+  int cents(double v) => (v * 100).round();
+  var start = lines.indexWhere(
+    (l) => _totalWord.hasMatch(_norm(l)) && _amounts(l).isNotEmpty,
+  );
+  if (start < 0 || start > totalLine) start = totalLine;
+
+  final cards = <int>[];
+  final cash = <int>[];
+  int? change;
+  for (var i = start; i < lines.length; i++) {
+    final line = _norm(lines[i]);
+    if (i == totalLine || _notPayment.hasMatch(line)) continue;
+    final isChange = _changeWord.hasMatch(line);
+    final isCash = !isChange && _cashWord.hasMatch(line);
+    if (!isChange && !isCash && !_cardWord.hasMatch(line)) continue;
+    final amount = _paymentAmount(lines, i);
+    if (amount == null) continue;
+    if (isChange) {
+      change = cents(amount);
+    } else {
+      (isCash ? cash : cards).add(cents(amount));
+    }
+  }
+  if (cards.isEmpty && cash.isEmpty) return false;
+
+  // Aynı ödeme iki kez yazılabilir (kart türü ve slip): her satır tek başına
+  // da, hepsinin toplamı da ödenen tutar olabilir.
+  Set<int> sums(List<int> v) => {0, ...v, v.fold(0, (a, b) => a + b)};
+  final due = cents(total);
+  for (final card in sums(cards)) {
+    if (card == due) return false;
+    for (final paid in sums(cash)) {
+      if (change != null) {
+        // Nakit ödeme beş kuruşa yuvarlanabilir.
+        final slack = paid > 0 ? 2 : 0;
+        if ((card + paid - change - due).abs() <= slack) return false;
+      } else if (paid > 0 && card < due && card + paid >= due - 2) {
+        return false; // Para üstü okunmadı: fazla nakit çelişki değildir.
+      }
+    }
+  }
+  return true;
+}
+
+/// Ödeme satırının tutarı; satırda yoksa altında tek başına duran tutar.
+/// OCR'ın ayraçtan sonra koyduğu boşluk ("2, 896.92") burada kapatılır.
+double? _paymentAmount(List<String> lines, int i) {
+  String joined(String l) =>
+      l.replaceAllMapped(RegExp(r'(\d[.,])\s+(?=\d)'), (m) => m.group(1)!);
+  final own = _amounts(joined(lines[i]));
+  if (own.isNotEmpty) return own.last;
+  if (i + 1 >= lines.length) return null;
+  final next = joined(lines[i + 1]);
+  final alone = !RegExp(
+    '[$_letters]',
+  ).hasMatch(next.replaceAll(_currencyMarker, ''));
+  final below = _amounts(next);
+  return alone && below.length == 1 ? below.single : null;
 }
 
 List<double> _amounts(String line) => [

@@ -6781,7 +6781,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Dimenticare tutto? Gli schemi appresi non torneranno da soli.';
+      'Dimenticare tutto ciò che la memoria ha salvato? Gli schemi appresi non torneranno da soli.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -14465,7 +14465,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Questo testo verrà inviato tramite il server di LifeOS a $provider, modello $model, per trasformarlo in voci che puoi controllare o per rispondere alla tua domanda. Il testo può contenere dati sanitari o altre informazioni personali sensibili che hai scritto e verrà trasferito ed elaborato negli Stati Uniti. Non vengono aggiunti altri dati, audio o foto. LifeOS non conserva il testo né la risposta dell\'IA sul proprio server; Anthropic li conserva secondo i propri termini commerciali. Secondo i termini commerciali di Anthropic, non vengono usati per addestrare modelli. Una volta inviato, il testo non può essere recuperato. Limite giornaliero: $limit richieste IA. Controlla il testo qui sotto.';
+    return 'Questo testo verrà inviato tramite il server di LifeOS a $provider, modello $model, per trasformarlo in voci che puoi controllare o per rispondere alla tua domanda. Il testo può contenere dati sanitari o altre informazioni personali sensibili che hai scritto e verrà trasferito ed elaborato negli Stati Uniti. Non vengono aggiunte altre registrazioni, audio o foto. LifeOS non conserva il testo né la risposta dell\'IA sul proprio server; Anthropic li conserva secondo i propri termini commerciali. Secondo i termini commerciali di Anthropic, non vengono usati per addestrare modelli. Una volta inviato, il testo non può essere richiamato. Limite giornaliero: $limit richieste IA. Controlla il testo qui sotto.';
   }
 
   @override
@@ -15509,6 +15509,17 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get todayFocusOnbTitle =>
       'Cosa deve mettere in evidenza Oggi? (facoltativo)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostra i dati sensibili';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Salute, denaro e informazioni personali in questo flusso del giorno. Disattivato finché non lo attivi.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Le voci passate del diario restano nascoste finché i dati sensibili sono disattivati.';
 
   @override
   String get nehirAxisPast => 'Passato';
@@ -18229,7 +18240,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDeleteNotDoneBody =>
-      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi record su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.';
+      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi dati su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.';
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
@@ -19900,6 +19911,55 @@ class AppLocalizationsIt extends AppLocalizations {
   String srcImportUndoOpen(int count) {
     return 'Non ancora annullati: $count. Riprova ad annullare.';
   }
+
+  @override
+  String get srcStatementName => 'Estratto conto bancario o della carta';
+
+  @override
+  String get srcStatementAccount => 'Nome del conto';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Usa sempre lo stesso nome per questo conto, così i suoi movimenti vengono riconosciuti in ogni file.';
+
+  @override
+  String get srcStatementSignMinus => 'Le uscite hanno il meno';
+
+  @override
+  String get srcStatementSignPlus => 'Le uscite hanno il più o nessun segno';
+
+  @override
+  String get srcStatementDayFirst => 'Prima il giorno';
+
+  @override
+  String get srcStatementMonthFirst => 'Prima il mese';
+
+  @override
+  String get srcStatementDecimal => 'Come scrive i decimali questo file?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Entrate: $income · Uscite: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Controlla importi e segni prima di dire di sì.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Questi potrebbero essere già tra i tuoi dati. Quello salvato resta; scegli «Tienili entrambi» solo se è un altro movimento.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'in una valuta diversa dal tuo profilo finanziario';
+
+  @override
+  String get srcImportReasonTransfer => 'un trasferimento tra i tuoi conti';
+
+  @override
+  String get srcMonarchNote =>
+      'I trasferimenti tra i tuoi conti vengono esclusi quando hanno i nomi di categoria inglesi di Monarch.';
 
   @override
   String get affordTitle => 'Posso permettermelo?';

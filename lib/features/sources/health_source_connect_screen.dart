@@ -17,13 +17,12 @@ import 'package:lifeos/data/sources/health_connect_adapter.dart'
     show kHealthConnectSourceId;
 import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
+import 'package:lifeos/features/sources/integrations/health_settings.dart';
 import 'package:lifeos/features/sources/source_status_view.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:permission_handler/permission_handler.dart'
-    show openAppSettings;
 
 /// The name the person knows for a health source.
 String healthSourceName(AppLocalizations l10n, SourceId id) =>
@@ -44,7 +43,7 @@ class HealthSourceConnectScreen extends StatefulWidget {
   final HealthSourceConnect connector;
   final SourceId sourceId;
 
-  /// Opens the phone's settings of this app; tests give their own.
+  /// Opens the settings where health access is given; tests give their own.
   final Future<bool> Function()? openSettings;
 
   @override
@@ -459,7 +458,7 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
           label: l10n.brainZReportMicOpenSettings,
           icon: Icons.settings_outlined,
           onPressed: () {
-            final open = widget.openSettings ?? openAppSettings;
+            final open = widget.openSettings ?? openHealthSettings;
             unawaited(open().catchError((_) => false));
           },
         ),

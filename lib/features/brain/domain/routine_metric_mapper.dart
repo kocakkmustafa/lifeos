@@ -14,6 +14,7 @@
 /// SAF domain katmanı: yalnız dart:core + brain domain importu.
 library;
 
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
 /// Rutin modül tipi (`health`/`life`/`education`/`finance`) → [LifeDomain].
@@ -85,7 +86,7 @@ String? _canonicalKindFromName(String name) {
 
 /// Türkçe-fold + küçült: aksanları sadeleştirir (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u).
 String _fold(String s) {
-  final lower = s.toLowerCase();
+  final lower = withoutCircumflexMark(s).toLowerCase();
   const map = {
     'ç': 'c', 'ğ': 'g', 'ı': 'i', 'i̇': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u',
     'â': 'a', 'î': 'i', 'û': 'u',

@@ -2,18 +2,13 @@ package com.mustafakaankocak.lifeos
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.telephony.TelephonyManager
 import android.view.WindowManager
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import java.io.File
 import java.util.TimeZone
 
 class MainActivity : FlutterFragmentActivity() {
@@ -185,8 +180,8 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(null)
             }
-        // L2-198: the handler for uncaught Java and Kotlin errors, on only while
-        // crash reporting is on; it never runs without its text filter.
+        // L2-198: the crash reports of the Android side, on only while crash
+        // reporting is on; they start with their text filter.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CrashReports.CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method != "set") {
@@ -194,7 +189,12 @@ class MainActivity : FlutterFragmentActivity() {
                     return@setMethodCallHandler
                 }
                 if (call.argument<Boolean>("on") == true) {
-                    result.success(CrashReports.turnOn())
+                    val runs = CrashReports.start(
+                        applicationContext,
+                        call.argument<String>("dsn"),
+                        call.argument<String>("environment"),
+                    )
+                    result.success(runs && CrashReports.turnOn())
                 } else {
                     CrashReports.turnOff()
                     result.success(false)
@@ -222,46 +222,20 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(mapOf("network" to network, "zone" to zone))
             }
-        // L2-065: the text of a picked photo, read in a process without network.
-        imageTextBridge = ImageTextBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
-        // FK6: fiş metni cihazda okunur (paketli ML Kit). Köprü dosyayı
-        // yalnız okur; silme Dart tarafında, tarama bitince yapılır.
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.receipt.ocr")
-            .setMethodCallHandler { call, result ->
-                if (call.method != "readLines") {
-                    result.notImplemented()
-                    return@setMethodCallHandler
-                }
-                val path = call.argument<String>("path")
-                if (path == null) {
-                    result.error("invalid_arguments", null, null)
-                    return@setMethodCallHandler
-                }
-                val image = try {
-                    InputImage.fromFilePath(this, Uri.fromFile(File(path)))
-                } catch (e: Exception) {
-                    result.error("ocr_failed", null, null)
-                    return@setMethodCallHandler
-                }
-                // 32 bit cihazlarda OCR kütüphanesi pakette yok (16 KiB kapısı,
-                // build.gradle.kts): yükleme hatası Error'dur, Exception değil.
-                try {
-                    val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-                    recognizer.process(image)
-                        .addOnSuccessListener { text ->
-                            result.success(textRows(text.textBlocks.flatMap { it.lines }))
-                        }
-                        .addOnFailureListener { result.error("ocr_failed", null, null) }
-                        .addOnCompleteListener { recognizer.close() }
-                } catch (e: Throwable) {
-                    result.error("ocr_unavailable", null, null)
-                }
-            }
+        // L2-065, FK6: the text of a picked photo and of a receipt, read in a
+        // process without network. Deleting the photo stays with Dart.
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        textBridges = listOf(
+            ImageTextBridge.photo(applicationContext, messenger),
+            ImageTextBridge.receipt(applicationContext, messenger),
+        )
+        // L2-153: "Open settings" after a refused health request.
+        HealthConnectSettings.attach(this, messenger)
     }
 
     private var zoneChannel: MethodChannel? = null
     private var wearBridge: WearIntentBridge? = null
-    private var imageTextBridge: ImageTextBridge? = null
+    private var textBridges: List<ImageTextBridge> = emptyList()
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         // Another activity of the app may be the open one by now.
@@ -271,8 +245,8 @@ class MainActivity : FlutterFragmentActivity() {
         quickChannel = null
         wearBridge?.detach()
         wearBridge = null
-        imageTextBridge?.detach()
-        imageTextBridge = null
+        textBridges.forEach { it.detach() }
+        textBridges = emptyList()
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

@@ -442,7 +442,7 @@ Future<List<_Found>> _money(
     try {
       for (final tx in await held.read()) {
         if (tx.type != type ||
-            !SavedMoneyChange.covers(tx.id, tx.type) ||
+            !SavedMoneyChange.deletes(tx.type) ||
             inHistory && storyRecordIdOfTx(tx.id) != null ||
             !_onDay(words, DateTime.tryParse(tx.date))) {
           continue;

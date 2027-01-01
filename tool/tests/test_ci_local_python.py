@@ -531,9 +531,11 @@ class Components(unittest.TestCase):
         self.write("supabase/functions/b/index.ts", 'const m = await import("jsr:@std/new@1");\nimport "https://cdn.example/x.js";\nimport "npm:left@1";\n')
         self.write("assets/brand/new.png", "x")
         self.write("ios/Runner/ding.caf", "x")
+        self.write("android/app/src/main/assets/t/new.traineddata", "x")
         out = self.check()
         for line in ("swift: newswift: izin", "pods: PodB+X: izin", "functions: jsr:@std/new: izin", "functions: cdn.example: izin",
-                     "functions: left: izin", "assets: assets/brand/new.png: izin", "assets: ios/Runner/ding.caf: izin"):
+                     "functions: left: izin", "assets: assets/brand/new.png: izin", "assets: ios/Runner/ding.caf: izin",
+                     "assets: android/app/src/main/assets/t/new.traineddata: izin"):
             self.assertIn(line, out)
         out = self.tree(self.TREE + "\\--- org.other:thing:1.0\n")
         self.assertIn("gradle: org.other:thing: izin kaydı yok", out)

@@ -49,6 +49,8 @@ class NoticesFollow {
               db.subscriptions,
               db.assetReminders,
               db.physicalAssets,
+              // L2-229: where the rows of a handed-over owner are.
+              db.records,
             ]),
           )
           .listen((_) {

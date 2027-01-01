@@ -937,7 +937,7 @@
   "luteal_hrv_rest.item.2.note": "HRV만으로 결정해서는 안 됩니다.",
   "luteal_hrv_rest.citation.0.finding": "두 연구(n=40, n=50)에서 프로게스테론 수치는 HRV와 유의한 음의 상관관계가 있었습니다. 프로게스테론이 높은 시기에 HRV가 더 낮았습니다.",
   "luteal_hrv_rest.evidence.caveat": "황체기의 HRV 하락은 평균적인 패턴이며 모두에게 해당하지 않습니다. 운동 지침에 관한 직접 RCT는 아직 없고, 기준선 구축에는 2-3주기가 필요합니다.",
-  "luteal_hrv_rest.evidence.safety": "PCOS, 무월경 또는 호르몬 피임약을 사용하는 경우 주기 기반 HRV 해석이 오해를 줄 수 있으므로 이 집단에는 권장되지 않습니다.",
+  "luteal_hrv_rest.evidence.safety": "PCOS나 무월경이 있거나 호르몬 피임제를 사용하는 경우 주기 기반 HRV 해석이 오해를 줄 수 있으므로 이 집단에는 권장되지 않습니다.",
   "alcohol_free_days.description": "매주 최소 2-3일은 술을 마시지 않는 것을 목표로 하세요. 매일 음주 여부를 기록하고 목표 일수를 점진적으로 늘리세요.",
   "alcohol_free_days.rationale": "금주 일수 증가는 간단한 개입이 주간 음주량을 줄이는 핵심 원리입니다. 기록, 목표 및 피드백을 함께 적용하면 더 효과적입니다.",
   "alcohol_free_days.item.0.name": "목표 설정",

@@ -21,15 +21,22 @@
 ///   5th"), else left empty; a change never changes the saved currency.
 library;
 
+import 'package:lifeos/application/story/circumflex.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart'
-    show captureRepeats;
+    show captureIsNoSubscription, captureRepeats, captureRepeatsUnsubscribed;
+import 'package:lifeos/domain/compute/quick_capture_clear.dart'
+    show captureSumInWords;
+import 'package:lifeos/domain/compute/quick_capture_in_words.dart'
+    show CaptureSumInWords, captureNamesSumInWords;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart' show storyContextOf;
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -198,14 +205,15 @@ const _namePreps = {
 /// Joining words: two names beside each other are two things, asked.
 const _joins = {'and', 'or', 've', 'veya', 'ile', 'y', 'o', 'und', 'oder'};
 
-/// Case and dotted/dotless i aside.
-String _fold(String s) =>
-    s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
+/// Case and dotted/dotless i and the circumflex aside.
+String _fold(String s) => withoutCircumflex(
+  s,
+).trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 final _word = RegExp(r"[^\s.,;:!?()]+", unicode: true);
 
 /// A word of a name: letters, digits, '+', '&' or '-', with a letter in it.
-final _nameWord = RegExp(r'^(?=.*\p{L})[\p{L}\d+&\-]+$', unicode: true);
+final _nameWord = RegExp(r'^(?=.*\p{L})[\p{L}\d+&\-\u0302]+$', unicode: true);
 
 /// A Turkish case ending after an apostrophe ("Netflix'e", "Spotify'ın").
 final _apostropheTail = RegExp(r"^([^'’]+)['’]\p{L}+$", unicode: true);
@@ -867,12 +875,13 @@ class SubscriptionWriter implements KindWriter {
           period: p.period!,
           nextDate: p.nextDate,
         ),
-        taken: () async => nameTakenBy(
+        taken: () async => renameTakenBy(
           await port.subscriptions(c.ownerRef),
           c.recordId,
           idOf: (r) => r.id,
-          keyOf: (r) => _fold(r.name),
-          key: name,
+          nameOf: (r) => r.name,
+          name: p.name!,
+          key: _fold,
         ),
       );
     }
@@ -972,10 +981,7 @@ class SubscriptionAmountTotal implements KindTotal {
 
 /// "Netflix · 229.00 TRY / monthly": the name stands first, before " · ".
 String subscriptionSummary(SubscriptionRecord s) {
-  final digits = minorDigitsOf(s.amount.currency);
-  final whole = digits == 0
-      ? '${s.amount.minor}'
-      : (s.amount.minor / 100).toStringAsFixed(2);
+  final whole = plainMoney(s.amount.minor, s.amount.currency);
   final next = s.nextDate == null ? '' : ' · ${s.nextDate}';
   return '${s.name} · $whole ${s.amount.currency} / ${s.period}$next';
 }
@@ -983,7 +989,7 @@ String subscriptionSummary(SubscriptionRecord s) {
 // ── Kind ─────────────────────────────────────────────────────────────────
 
 class SubscriptionKind
-    implements StoryKind, KindDuplicates, KindDaylessTwins, KindKeepsOther {
+    implements StoryKind, KindSpelledTwins, KindDaylessTwins, KindKeepsOther {
   SubscriptionKind({
     FinanceSubscriptionPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -1023,12 +1029,77 @@ class SubscriptionKind
 
   @override
   List<Proposal> propose(StoryPart part, StoryContext ctx) {
+    final words = captureSumInWords;
+    if (words != null && words.text == ctx.input.text) {
+      return _proposeInDigits(words, part, ctx);
+    }
+    final found = _propose(part, ctx);
+    if (captureNamesSumInWords(part.text) == null) return found;
+    // "thirty two pounds due Dec 18": a number beside is another one.
+    return [
+      for (final p in found)
+        p.field('amount')?.value == null ? p : p.withField('amount', null),
+    ];
+  }
+
+  /// Whether the story, its sums in words written in digits, gives a
+  /// subscription of [amount].
+  static bool inDigits(Money amount, StoryContext ctx) {
+    final digits = captureNamesSumInWords(ctx.input.text);
+    if (digits == null) return false;
+    final kind = SubscriptionKind();
+    final read = storyContextOf(ctx.input.withText(digits), ctx.now);
+    return read.parts
+        .where((p) => kind.routes.contains(p.route))
+        .expand((p) => kind._propose(p, read))
+        .any((p) => p.amount == amount);
+  }
+
+  /// A closed sentence with its sum in words: what the same sentence gives in
+  /// digits, with its places in the words of the person.
+  List<Proposal> _proposeInDigits(
+    CaptureSumInWords words,
+    StoryPart part,
+    StoryContext ctx,
+  ) {
+    final digits = storyContextOf(ctx.input.withText(words.digits), ctx.now);
+    if (digits.parts.length != ctx.parts.length) return _propose(part, ctx);
+    SourceSpan place(SourceSpan s) =>
+        SourceSpan(words.placeOf(s.start), words.placeOf(s.end));
+    return [
+      for (final p in _propose(digits.parts[part.index], digits))
+        SubscriptionProposal(
+          partIndex: p.partIndex,
+          span: place(p.span),
+          renewal: p.renewal,
+          paid: p.paid,
+          moreParts: p.moreParts,
+          fields: [
+            for (final f in p.fields)
+              f.span == null
+                  ? f
+                  : f.copyWith(
+                      span: place(f.span!),
+                      conversion: f.key == 'amount'
+                          ? SourceConversion.wordsToNumber
+                          : null,
+                    ),
+          ],
+        ),
+    ];
+  }
+
+  List<SubscriptionProposal> _propose(StoryPart part, StoryContext ctx) {
     final text = part.text;
     final sub = _subWord.firstMatch(text);
     final renew = _renewal.firstMatch(text);
     final sentence = _sentenceOf(part, ctx);
     final repeats = captureRepeats(text);
-    if (sub == null && renew == null && !repeats) return const [];
+    if (sub == null &&
+        renew == null &&
+        (!repeats || captureRepeatsUnsubscribed(text))) {
+      return const [];
+    }
     if (_negation.hasMatch(sentence) || sentence.contains('?')) {
       return const [];
     }
@@ -1080,14 +1151,17 @@ class SubscriptionKind
       }
     }
     final one = money.length == 1 && base >= 0 ? money.single : null;
-    // An income that comes back is no subscription.
+    // An income that comes back is no subscription; where it is open who
+    // paid whom, the payment itself is asked.
+    final said = one == null ? text : '$text ${one.span.of(ctx.input.text)}';
     if (paid &&
-        parseCaptureSegment(
-              one == null ? text : '$text ${one.span.of(ctx.input.text)}',
-              languageCode: part.language,
-              now: ctx.input.writtenAt,
-            ).type !=
-            CaptureType.expense) {
+        (captureIsNoSubscription(said, languageCode: part.language) ||
+            parseCaptureSegment(
+                  said,
+                  languageCode: part.language,
+                  now: ctx.input.writtenAt,
+                ).type !=
+                CaptureType.expense)) {
       return const [];
     }
     // A renewal word alone ("pasaport yenilenecek") is a subscription only
@@ -1308,7 +1382,14 @@ class SubscriptionKind
     ];
   }
 
-  /// Same name (as written, case aside) = the same subscription.
+  @override
+  int spelling(Proposal p, ExistingRecord e) {
+    final n = p is SubscriptionProposal ? p.name : null;
+    final i = e.summary.indexOf(' · ');
+    return n != null && i > 0 ? spellingRank(n, e.summary.substring(0, i)) : 1;
+  }
+
+  /// Same name (case and the circumflex aside) = the same subscription.
   @override
   bool same(Proposal p, ExistingRecord e) {
     if (p is! SubscriptionProposal || e.kindId != subscriptionKind) {

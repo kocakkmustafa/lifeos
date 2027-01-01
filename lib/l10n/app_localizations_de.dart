@@ -3986,7 +3986,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthStringsPssSafety =>
-      'Wenn du dich überfordert oder unsicher fühlst, schreib im Chat, dann zeigen wir dir Hilfsangebote. Im Notfall wähle die Notrufnummer deines Landes.';
+      'Wenn du dich überfordert oder nicht sicher fühlst, schreib im Chat, dann zeigen wir dir Hilfsangebote. Im Notfall wähle die Notrufnummer deines Landes.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -15486,6 +15486,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get todayFocusOnbTitle => 'Was soll Heute zuerst zeigen? (optional)';
 
   @override
+  String get nehirSensitiveShow => 'Sensible Einträge anzeigen';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Gesundheit, Geld und Persönliches in diesem Tagesfluss. Aus, bis du es einschaltest.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Frühere Tagebucheinträge bleiben verborgen, solange sensible Einträge ausgeschaltet sind.';
+
+  @override
   String get nehirAxisPast => 'Vergangen';
 
   @override
@@ -19875,6 +19886,57 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'Bank- oder Kartenauszug';
+
+  @override
+  String get srcStatementAccount => 'Kontoname';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Verwende für dieses Konto immer denselben Namen, damit seine Bewegungen in jeder Datei erkannt werden.';
+
+  @override
+  String get srcStatementSignMinus => 'Ausgaben haben ein Minus';
+
+  @override
+  String get srcStatementSignPlus =>
+      'Ausgaben haben ein Plus oder kein Zeichen';
+
+  @override
+  String get srcStatementDayFirst => 'Tag zuerst';
+
+  @override
+  String get srcStatementMonthFirst => 'Monat zuerst';
+
+  @override
+  String get srcStatementDecimal => 'Wie schreibt diese Datei Dezimalzahlen?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Eingang: $income · Ausgang: $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Prüfe Beträge und Vorzeichen, bevor du Ja sagst.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Diese sind vielleicht schon in deinen Einträgen. Der gespeicherte bleibt; wähle „Beide behalten“ nur, wenn es eine andere Bewegung ist.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'in einer anderen Währung als dein Finanzprofil';
+
+  @override
+  String get srcImportReasonTransfer =>
+      'eine Umbuchung zwischen deinen eigenen Konten';
+
+  @override
+  String get srcMonarchNote =>
+      'Umbuchungen zwischen deinen eigenen Konten werden ausgelassen, wenn sie die englischen Kategorienamen von Monarch tragen.';
+
+  @override
   String get affordTitle => 'Kann ich mir das leisten?';
 
   @override
@@ -20430,7 +20492,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an $recipient (Land der Verarbeitung: $country): den Text der Einträge und gespeicherten Erinnerungen, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.';
+    return 'Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an $recipient (Land der Verarbeitung: $country): den Text der Einträge und der im Gedächtnis gespeicherten Fakten, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.';
   }
 
   @override

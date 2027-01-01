@@ -15,50 +15,19 @@ import 'package:lifeos/domain/capture/capture_candidate.dart'
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart'
-    show captureRepeats;
+    show capturePayerOpen, captureRepeats;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
-/// Digits after the point per ISO currency (the rest have two).
-const _zeroDigit = {'JPY', 'KRW', 'IDR'};
-int currencyDigits(String code) => _zeroDigit.contains(code)
-    ? 0
-    : _threeDigit.contains(code)
-    ? 3
-    : 2;
-
-/// Currencies with three minor digits (ISO 4217).
-const _threeDigit = {'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'};
-
-/// Above this a minor amount is no longer exact in a double: asked.
-const _maxMinor = 1e15;
-
-/// minor = round(amount x 10^digits); null when [amount] has more decimals
-/// than the currency has (then the amount is asked).
-int? toMinor(double amount, String currency) {
-  var f = 1;
-  for (var i = 0; i < currencyDigits(currency); i++) {
-    f *= 10;
-  }
-  final m = amount * f;
-  if (!m.isFinite || m <= 0 || m > _maxMinor) return null;
-  final r = m.roundToDouble();
-  return (m - r).abs() < 1e-6 ? r.toInt() : null;
-}
-
-double fromMinor(int minor, String currency) {
-  var f = 1;
-  for (var i = 0; i < currencyDigits(currency); i++) {
-    f *= 10;
-  }
-  return minor / f;
-}
+export 'package:lifeos/domain/story/currency_digits.dart'
+    show currencyDigits, fromMinor, toMinor;
 
 class ExpenseProposal extends Proposal {
   const ExpenseProposal({
@@ -386,54 +355,70 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
       // A reading the context put in doubt is never placed: every field is
       // asked.
       final low = c.provenance.confidence <= CaptureCandidate.contextDoubt;
-      final told = cands.length == 1 ? _withThingBefore(c, part, ctx) : null;
-      final p = _fromCandidate(c, part, low ? -1 : at, ctx, told: told);
+      final (told, :open) = cands.length == 1
+          ? _withThingBefore(c, part, ctx)
+          : (null, open: false);
+      final read = _fromCandidate(c, part, low ? -1 : at, ctx, told: told);
+      final p = open ? read.withField('amount', null) : read;
       // A payment that comes back is the subscription kind's to show; where
       // that gives no reading ("not cheap"), the amount is asked.
       final alone =
           c.kind == CandidateKind.expense &&
           captureRepeats(c.raw, bareRenewal: false) &&
           SubscriptionKind().propose(part, ctx).isEmpty;
-      out.add(alone ? p.withField('amount', null) : p);
+      // "subscription renewed, sixty dollars but he paid me back": in digits
+      // a subscription, so the words make no sure income of it.
+      final shown = p.field('amount')?.value;
+      final renewed =
+          read.income &&
+          shown is Money &&
+          SubscriptionKind.inDigits(shown, ctx);
+      out.add(alone || renewed ? p.withField('amount', null) : p);
     }
     return out;
   }
 
   /// "Rent paid today, \$1,850": a part that is only the amount is read with
   /// the thing before its comma, the way the quick entry reads it. Null when
-  /// the words before say a number of their own or the whole is not sure.
-  CaptureCandidate? _withThingBefore(
+  /// the words before say a number of their own or the whole is not sure;
+  /// open when together they leave it open who paid ("my client called,
+  /// deposited 600 dollars").
+  (CaptureCandidate?, {bool open}) _withThingBefore(
     CaptureCandidate c,
     StoryPart part,
     StoryContext ctx,
   ) {
-    if (part.index == 0 || part.start < 0 || c.amount == null) return null;
+    const none = (null, open: false);
+    if (part.index == 0 || part.start < 0 || c.amount == null) return none;
     final before = ctx.parts[part.index - 1];
-    if (before.start < 0) return null;
+    if (before.start < 0) return none;
     final end = before.start + before.text.length;
     final text = ctx.input.text;
     if (end > part.start ||
         !RegExp(r'^\s*[,:]?\s*$').hasMatch(text.substring(end, part.start)) ||
         captureOnlyTakenBack(before.text) ||
         RegExp(r'\d').hasMatch(readSpelledNumbers(before.text).text)) {
-      return null;
+      return none;
     }
+    final both = text.substring(before.start, part.start + part.text.length);
     final whole = parseCaptureCandidates(
-      text.substring(before.start, part.start + part.text.length),
+      both,
       now: ctx.now,
       dayFirst: ctx.input.dayFirst,
       languageCode: part.language,
       askRepeats: false,
     );
     // One candidate: the reader joined them, so the part is only an amount.
-    if (whole.length != 1) return null;
+    if (whole.length != 1) return none;
     final w = whole.single;
-    return (w.kind == CandidateKind.expense ||
-                w.kind == CandidateKind.income) &&
-            w.amount == c.amount &&
-            captureAmountSure(w, languageCode: part.language, now: ctx.now)
-        ? w
-        : null;
+    if (w.kind != CandidateKind.expense && w.kind != CandidateKind.income ||
+        w.amount != c.amount) {
+      return none;
+    }
+    if (captureAmountSure(w, languageCode: part.language, now: ctx.now)) {
+      return (w, open: false);
+    }
+    return (null, open: capturePayerOpen(both, languageCode: part.language));
   }
 
   ExpenseProposal _fromCandidate(

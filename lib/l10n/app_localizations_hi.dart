@@ -14675,7 +14675,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस फ़ोन पर बंद कर दिया गया। सर्वर से संपर्क होते ही उसे बताया जाएगा।';
 
   @override
-  String get mcpRevoke => 'रद्द करें';
+  String get mcpRevoke => 'एक्सेस हटाएँ';
 
   @override
   String get mcpAccessLog => 'एक्सेस लॉग';
@@ -14928,7 +14928,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferExportIntro =>
-      'इससे आपके डेटा और एक कोड के साथ एक एन्क्रिप्टेड फ़ाइल बनती है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।';
+      'इससे आपके डेटा की एक एन्क्रिप्टेड फ़ाइल और एक अलग कोड बनता है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।';
 
   @override
   String get xferExportCreate => 'ट्रांसफ़र फ़ाइल बनाएँ';
@@ -15382,6 +15382,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'आज में पहले क्या दिखे? (वैकल्पिक)';
+
+  @override
+  String get nehirSensitiveShow => 'संवेदनशील रिकॉर्ड दिखाएँ';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'इस दिन के प्रवाह में सेहत, पैसे और निजी रिकॉर्ड। आप चालू न करें तब तक बंद।';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'संवेदनशील रिकॉर्ड बंद होने पर पिछली डायरी प्रविष्टियाँ छिपी रहती हैं।';
 
   @override
   String get nehirAxisPast => 'बीता हुआ';
@@ -19742,6 +19753,55 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get srcStatementName => 'बैंक या कार्ड स्टेटमेंट';
+
+  @override
+  String get srcStatementAccount => 'खाते का नाम';
+
+  @override
+  String get srcStatementAccountHint =>
+      'इस खाते के लिए हर बार एक ही नाम रखें, ताकि इसके लेन-देन हर फ़ाइल में पहचाने जा सकें।';
+
+  @override
+  String get srcStatementSignMinus => 'जाने वाले पैसे पर माइनस है';
+
+  @override
+  String get srcStatementSignPlus =>
+      'जाने वाले पैसे पर प्लस है या कोई चिह्न नहीं';
+
+  @override
+  String get srcStatementDayFirst => 'पहले दिन';
+
+  @override
+  String get srcStatementMonthFirst => 'पहले महीना';
+
+  @override
+  String get srcStatementDecimal => 'यह फ़ाइल दशमलव कैसे लिखती है?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'आया: $income · गया: $expense';
+  }
+
+  @override
+  String get srcStatementCheck => 'हाँ कहने से पहले राशि और चिह्न जाँच लें।';
+
+  @override
+  String get srcStatementMaybe =>
+      'ये शायद आपके रिकॉर्ड में पहले से हैं। सहेजा हुआ बना रहता है; “दोनों रखें” तभी चुनें जब यह कोई दूसरा लेन-देन हो।';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'आपकी वित्त प्रोफ़ाइल से अलग मुद्रा में';
+
+  @override
+  String get srcImportReasonTransfer => 'आपके अपने खातों के बीच ट्रांसफ़र';
+
+  @override
+  String get srcMonarchNote =>
+      'आपके अपने खातों के बीच के ट्रांसफ़र तब छोड़ दिए जाते हैं जब उन पर Monarch के अंग्रेज़ी श्रेणी नाम हों।';
+
+  @override
   String get affordTitle => 'क्या यह मेरे बजट में है?';
 
   @override
@@ -20293,7 +20353,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS $recipient (प्रोसेसिंग का देश: $country) को ये भेजता है: उन रिकॉर्ड और सहेजी गई यादों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।';
+    return 'रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS $recipient (प्रोसेसिंग का देश: $country) को ये भेजता है: उन रिकॉर्ड और मेमोरी में रखी गई बातों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।';
   }
 
   @override

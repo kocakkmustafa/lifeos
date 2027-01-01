@@ -4,9 +4,9 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/application/providers/app_day_provider.dart';
-import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/thing_rows.dart';
 import 'package:lifeos/data/repositories/write/asset_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/sources/thing_costs_source.dart';
@@ -22,9 +22,15 @@ import 'package:lifeos/shared/widgets/story_origin_line.dart'
 /// güncellerken `createdAt`'i EZMEZ (v2 L4 `advanceSubscription` dersi):
 /// insertOrReplace'ten önce mevcut satır çekilir.
 class AssetsRepository {
-  AssetsRepository(this._db) : _writes = AssetWrites(_db);
+  AssetsRepository(this._db)
+    : _rows = ThingRows(_db),
+      _writes = AssetWrites(_db);
 
   final AppDatabase _db;
+
+  /// The rows of the person using the app, from the store that counts for
+  /// them (L2-229).
+  final ThingRows _rows;
 
   /// L2-042: every write goes through the write gate (owner taken once).
   /// An id of another person is never overwritten ([NotOwnedRecord]).
@@ -35,18 +41,11 @@ class AssetsRepository {
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   // ── Assets ───────────────────────────────────────────────
-  Future<List<PhysicalAssetData>> getAssets() {
-    return (_db.selectOwn(_db.physicalAssets)
-          ..where((t) => t.deletedAt.isNull())
-          ..orderBy([(t) => OrderingTerm(expression: t.name)]))
-        .get();
-  }
+  Future<List<PhysicalAssetData>> getAssets() =>
+      _rows.things(OwnerAtWrite.now(), byName: true);
 
-  Future<PhysicalAssetData?> getAsset(String id) {
-    return (_db.selectOwn(
-      _db.physicalAssets,
-    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
-  }
+  Future<PhysicalAssetData?> getAsset(String id) =>
+      _rows.thing(OwnerAtWrite.now(), id);
 
   /// Var olan bir kaydı günceller (id verilirse) ya da yeni oluşturur.
   /// Döndürülen değer kullanılan/oluşturulan satırın id'sidir.
@@ -120,14 +119,8 @@ class AssetsRepository {
       ThingCostsSource(_db, () => StoryHistoryIndexes.current);
 
   // ── Maintenance records ──────────────────────────────────
-  Future<List<AssetMaintenanceRecordData>> getRecords(String assetId) {
-    return (_db.selectOwn(_db.assetMaintenanceRecords)
-          ..where((t) => t.assetId.equals(assetId) & t.deletedAt.isNull())
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
-          ]))
-        .get();
-  }
+  Future<List<AssetMaintenanceRecordData>> getRecords(String assetId) =>
+      _rows.servicesOf(OwnerAtWrite.now(), assetId);
 
   /// Yeni bir bakım/gider kaydı ekler; oluşan id'yi döndürür.
   Future<String> insertRecord({
@@ -163,6 +156,55 @@ class AssetsRepository {
     return id;
   }
 
+  /// Adds a record read from a file. False: the record store cannot hold it;
+  /// it is kept in the old store and no screen shows it (L2-229).
+  Future<bool> insertImportedRecord({
+    required String assetId,
+    required String type,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+    String note = '',
+  }) => _writes.insertOrKeepRecord(
+    OwnerAtWrite.now(),
+    _imported(assetId, type, amount, date, odometerKm, note),
+  );
+
+  /// Whether [insertImportedRecord] would add such a record.
+  Future<bool> takesImported({
+    required String assetId,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+  }) async =>
+      await _writes.recordRefusal(
+        OwnerAtWrite.now(),
+        _imported(assetId, 'other', amount, date, odometerKm, ''),
+      ) ==
+      null;
+
+  AssetMaintenanceRecordsCompanion _imported(
+    String assetId,
+    String type,
+    double? amount,
+    DateTime date,
+    double? odometerKm,
+    String note,
+  ) {
+    final now = DateTime.now().toUtc();
+    return AssetMaintenanceRecordsCompanion.insert(
+      id: _uuid.v4(),
+      assetId: assetId,
+      type: type,
+      amount: Value(amount),
+      date: _iso(date),
+      odometerKm: Value(odometerKm),
+      note: Value(note),
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
   /// Kaydı soft-delete eder; köprü temizliği için silinen satırın
   /// `financeTxId`'sini döndürür (null olabilir).
   Future<String?> softDeleteRecord(String id) async {
@@ -189,11 +231,8 @@ class AssetsRepository {
   }
 
   // ── Reminders ────────────────────────────────────────────
-  Future<List<AssetReminderData>> getReminders(String assetId) {
-    return (_db.selectOwn(
-      _db.assetReminders,
-    )..where((t) => t.assetId.equals(assetId) & t.deletedAt.isNull())).get();
-  }
+  Future<List<AssetReminderData>> getReminders(String assetId) =>
+      _rows.reminders(OwnerAtWrite.now(), of: assetId);
 
   Future<String> upsertReminder({
     String? id,
@@ -283,11 +322,8 @@ class AssetsRepository {
     }
   }
 
-  Future<List<AssetReminderData>> getAllActiveReminders() {
-    return (_db.selectOwn(
-      _db.assetReminders,
-    )..where((t) => t.deletedAt.isNull())).get();
-  }
+  Future<List<AssetReminderData>> getAllActiveReminders() =>
+      _rows.reminders(OwnerAtWrite.now());
 
   /// Aktif hatırlatmaların `dueDate`'i + tüm varlıkların `insuranceRenewal`
   /// ve `warrantyUntil` değerleri arasından [now]'dan SONRAKİ en yakın

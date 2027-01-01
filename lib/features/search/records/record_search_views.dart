@@ -382,14 +382,14 @@ class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
     final owner = ref.read(searchOwnerProvider).owner;
     setState(() => _busy = true);
     try {
+      final more = await deletes.takesOthers(hit);
+      if (!mounted) return;
       final yes = await showDialog<bool>(
         context: context,
         builder: (d) => AlertDialog(
           title: Text(l10n.financeDeleteConfirmTitle),
           content: Text(
-            FoundRecordDelete.takesMore(hit)
-                ? l10n.assetsDeleteConfirmBody
-                : l10n.financeDeleteConfirmBody,
+            more ? l10n.assetsDeleteConfirmBody : l10n.financeDeleteConfirmBody,
           ),
           actions: [
             TextButton(

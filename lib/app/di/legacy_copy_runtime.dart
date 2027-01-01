@@ -12,6 +12,7 @@ import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
@@ -40,14 +41,16 @@ LegacyHandover legacyHandover(
 
 /// The caller of the handover at start (after the copy): when [enabled]
 /// (`LIFEOS_LEGACY_HANDOVER`, off in every build that leaves this machine),
-/// the signed-in owner ([owner]) is handed over to the new store once: a
-/// fresh full copy run of every source, the brain included, then the double
-/// read and the mark ([LegacyHandover.switchOwner]). Any difference refuses
-/// it and nothing changes. Nothing of the old store is deleted, moved or
-/// hidden: it stays the copy the old screens read. Null when switched off,
-/// already handed over or failed (continued at the next start); never
-/// throws. Switching it on waits for the step that makes the screens read
-/// the new store and stops the old writers (release-steps.md, L2-093).
+/// the signed-in owner ([owner]) is handed over to the new store, each
+/// [SingleStoreFamily] once: a fresh full copy run of every source, the
+/// brain included, then the double read of the family's tables and its mark
+/// ([LegacyHandover.switchFamily]). Any difference refuses it and nothing
+/// changes. From the mark on the family's screens read the records and its
+/// writers write only them; a table of no family stays with the old store,
+/// for screens and writers alike. Nothing of the old store is deleted, moved
+/// or changed. The first refusal, else the last handover; null when switched
+/// off, already handed over or failed (continued at the next start); never
+/// throws.
 Future<LegacyHandoverOutcome?> startLegacyHandoverRuntime(
   AppDatabase db, {
   bool enabled = kLegacyHandoverEnabled,
@@ -59,12 +62,18 @@ Future<LegacyHandoverOutcome?> startLegacyHandoverRuntime(
   try {
     final handover = legacyHandover(db, enabled: enabled);
     final who = (owner ?? RecordErasureHook.currentOwnerRef)();
-    if (await handover.isOn(who)) return null;
-    legacyAdapterFor = _registeredAdapter;
-    return await handover.switchOwner(
-      who,
-      sources ?? await legacyCopySources(db, brain: brain),
-    );
+    LegacyHandoverOutcome? refused, last;
+    for (final family in SingleStoreFamily.values) {
+      if (await handover.isOn(who, family: family)) continue;
+      legacyAdapterFor = _registeredAdapter;
+      last = await handover.switchFamily(
+        who,
+        family,
+        sources ?? await legacyCopySources(db, brain: brain),
+      );
+      if (last.step == LegacyHandoverStep.refused) refused ??= last;
+    }
+    return refused ?? last;
   } catch (e) {
     if (kDebugMode) debugPrint('[LegacyHandover] not now: ${e.runtimeType}');
     return null;

@@ -15548,6 +15548,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Que mettre en avant dans Aujourd\'hui ? (facultatif)';
 
   @override
+  String get nehirSensitiveShow => 'Afficher les données sensibles';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Santé, argent et vie personnelle dans ce fil du jour. Désactivé tant que vous ne l’activez pas.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Les anciennes entrées du journal restent masquées tant que les données sensibles sont désactivées.';
+
+  @override
   String get nehirAxisPast => 'Passé';
 
   @override
@@ -19946,6 +19957,56 @@ class AppLocalizationsFr extends AppLocalizations {
   String srcImportUndoOpen(int count) {
     return 'Pas encore retirés : $count. Réessayez d\'annuler.';
   }
+
+  @override
+  String get srcStatementName => 'Relevé bancaire ou de carte';
+
+  @override
+  String get srcStatementAccount => 'Nom du compte';
+
+  @override
+  String get srcStatementAccountHint =>
+      'Utilisez toujours le même nom pour ce compte, afin que ses opérations soient reconnues dans chaque fichier.';
+
+  @override
+  String get srcStatementSignMinus => 'Les sorties ont un moins';
+
+  @override
+  String get srcStatementSignPlus => 'Les sorties ont un plus ou aucun signe';
+
+  @override
+  String get srcStatementDayFirst => 'Jour en premier';
+
+  @override
+  String get srcStatementMonthFirst => 'Mois en premier';
+
+  @override
+  String get srcStatementDecimal =>
+      'Comment ce fichier écrit-il les décimales ?';
+
+  @override
+  String srcStatementTotals(String income, String expense) {
+    return 'Entrées : $income · Sorties : $expense';
+  }
+
+  @override
+  String get srcStatementCheck =>
+      'Vérifiez les montants et les signes avant de dire oui.';
+
+  @override
+  String get srcStatementMaybe =>
+      'Ces opérations sont peut-être déjà enregistrées. Celle qui est enregistrée reste ; choisissez « Garder les deux » seulement s\'il s\'agit d\'une autre opération.';
+
+  @override
+  String get srcImportReasonCurrency =>
+      'dans une autre devise que votre profil financier';
+
+  @override
+  String get srcImportReasonTransfer => 'un virement entre vos propres comptes';
+
+  @override
+  String get srcMonarchNote =>
+      'Les virements entre vos propres comptes sont laissés de côté lorsqu\'ils portent les noms de catégorie anglais de Monarch.';
 
   @override
   String get affordTitle => 'Puis-je me le permettre ?';
