@@ -95,6 +95,52 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
+  testWidgets('a sign-out the app announces keeps its matter until the next '
+      'sign-in, and nothing else', (tester) async {
+    final messenger = await _app(tester);
+    messenger
+      ..showSnackBar(stayingSnackBar('Second failure', matter: Matter.sync))
+      ..showSnackBar(
+        stayingSnackBar('First failure', matter: Matter.accountDeletion),
+      )
+      ..keepThroughSignOut(Matter.accountDeletion)
+      ..dropStaying(signedOut: true);
+    await _wait(tester, 30);
+    expect(_first, findsOneWidget);
+    messenger.dropStaying(signedOut: false);
+    await _wait(tester, 30);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('an announcement counts once, and not for a sign-in', (
+    tester,
+  ) async {
+    final messenger = await _app(tester);
+    for (final signedOut in [false, true]) {
+      messenger
+        ..keepThroughSignOut(signedOut ? null : Matter.sync)
+        ..showSnackBar(stayingSnackBar('First failure', matter: Matter.sync))
+        ..dropStaying(signedOut: signedOut);
+      await _wait(tester, 30);
+      expect(find.byType(SnackBar), findsNothing);
+    }
+  });
+
+  testWidgets('an account change leaves short messages their time', (
+    tester,
+  ) async {
+    final messenger = await _app(tester);
+    messenger
+      ..showSnackBar(const SnackBar(content: Text('Done')))
+      ..showSnackBar(stayingSnackBar('First failure', matter: Matter.sync))
+      ..dropStaying(signedOut: true);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Done'), findsOneWidget);
+    await _wait(tester, 5);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('leaving the account ends every matter', (tester) async {
     final messenger = await _app(tester);
     messenger
@@ -103,7 +149,7 @@ void main() {
         stayingSnackBar('Second failure', matter: Matter.purchase),
       );
     await tester.pumpAndSettle();
-    messenger.clearAllBut(null);
+    messenger.dropStaying(signedOut: true);
     await _wait(tester, 30);
     expect(find.byType(SnackBar), findsNothing);
   });

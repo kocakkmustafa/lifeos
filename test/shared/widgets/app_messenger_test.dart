@@ -110,19 +110,23 @@ void main() {
       expect(_long, findsOneWidget);
     });
 
-    testWidgets('a staying one does not take an undo button away$how', (
-      tester,
-    ) async {
-      final messenger = await _app(tester, accessible: accessible);
-      messenger
-        ..showSnackBar(_undo('Deleted', () {}))
-        ..showSnackBar(_stays('Long one'));
-      await tester.pumpAndSettle();
-      expect(find.text('Undo'), findsOneWidget);
-      expect(_long, findsNothing);
-      await _wait(tester, 7);
-      expect(_long, findsOneWidget);
-    });
+    for (final (kind, first) in [
+      ('a short message', () => _short('Deleted')),
+      ('an undo button', () => _undo('Deleted', () {})),
+    ]) {
+      testWidgets('a staying one does not cut off $kind$how', (tester) async {
+        final messenger = await _app(tester, accessible: accessible);
+        messenger
+          ..showSnackBar(first())
+          ..showSnackBar(_stays('Long one'));
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 3));
+        expect(find.text('Deleted'), findsOneWidget);
+        expect(_long, findsNothing);
+        await _wait(tester, 4);
+        expect(_long, findsOneWidget);
+      });
+    }
 
     testWidgets('a newer staying one is in front, the older one follows, the '
         'same words never twice$how', (tester) async {
@@ -144,8 +148,8 @@ void main() {
     });
   }
 
-  testWidgets('short messages keep their order, a staying one replaces them '
-      'at once and a swipe closes it', (tester) async {
+  testWidgets('short messages keep their order, a staying one follows them '
+      'and a swipe closes it', (tester) async {
     final messenger = await _app(tester);
     messenger
       ..showSnackBar(_short('one'))
@@ -155,7 +159,7 @@ void main() {
     await _wait(tester, 5);
     expect(find.text('two'), findsOneWidget);
     messenger.showSnackBar(_stays('Long one'));
-    await tester.pumpAndSettle();
+    await _wait(tester, 5);
     expect(_long, findsOneWidget);
     await tester.fling(_long, const Offset(0, 200), 1000);
     await _wait(tester, 30);
@@ -274,7 +278,7 @@ void main() {
       final (messenger, notice) = await start(tester);
       messenger.showSnackBar(_stays('Long one'));
       await tester.pumpAndSettle();
-      messenger.clearAllBut(notice.bar);
+      messenger.dropStaying(signedOut: true, keep: notice.bar);
       await _wait(tester, 30);
       expect(message, findsOneWidget);
       expect(_long, findsNothing);

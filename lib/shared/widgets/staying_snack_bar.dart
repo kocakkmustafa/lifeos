@@ -25,6 +25,12 @@ enum Matter {
 }
 
 extension MattersSettled on ScaffoldMessengerState {
+  /// See [AppMessengerState.keepThroughSignOut].
+  void keepThroughSignOut(Object? matter) {
+    final messenger = this;
+    if (messenger is AppMessengerState) messenger.keepThroughSignOut(matter);
+  }
+
   /// [matter] is answered (it worked, or another answer is shown): what still
   /// stays about it does not come back.
   void settle(Object matter) {

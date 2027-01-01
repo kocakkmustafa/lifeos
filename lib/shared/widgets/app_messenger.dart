@@ -9,8 +9,7 @@ import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 ///
 /// * A later message is shown at once; short ones keep Flutter's own order
 ///   among themselves.
-/// * A bar that stays takes the place of short ones at once, except while one
-///   of them has a button (an undo): then it waits for that one to end.
+/// * A short bar is never cut off by one that stays: that one waits for it.
 /// * `hideCurrentSnackBar()` and `removeCurrentSnackBar()` without a reason of
 ///   the person make room for the next message; they do not close a bar that
 ///   stays. [withdraw] and [clearSnackBars] do.
@@ -62,12 +61,25 @@ class AppMessengerState extends ScaffoldMessengerState {
     }
   }
 
-  /// Removes every message but [keep].
-  void clearAllBut(SnackBar? keep) {
-    _aside.removeWhere((bar) => !identical(bar, keep));
-    if (keep != null && identical(_staying?.bar, keep)) return;
-    _empty();
-    _bringBack();
+  Object? _keptThroughSignOut;
+
+  /// The app is about to sign out by itself as part of [matter]: what stays
+  /// about it explains that and is kept, until the next sign-in. Null takes
+  /// the announcement back (the sign-out did not happen).
+  void keepThroughSignOut(Object? matter) => _keptThroughSignOut = matter;
+
+  /// The account changed: the messages that stay were about the one that was
+  /// there and go. [keep] (the notice of an ended session) and, on a sign-out
+  /// the app announced, its matter remain. Short messages are left alone: they
+  /// go by themselves.
+  void dropStaying({required bool signedOut, SnackBar? keep}) {
+    final kept = signedOut ? _keptThroughSignOut : null;
+    _keptThroughSignOut = null;
+    bool remains(SnackBar bar) =>
+        identical(bar, keep) || (kept != null && _matter(bar) == kept);
+    _aside.removeWhere((bar) => !remains(bar));
+    final staying = _staying;
+    if (staying != null && !remains(staying.bar)) withdraw(staying.bar);
   }
 
   @override
@@ -79,7 +91,8 @@ class AppMessengerState extends ScaffoldMessengerState {
     if (snackBar.persist) {
       // Of two about one matter, or with the same words, the newer one stays.
       _aside.removeWhere((bar) => _replaces(snackBar, bar));
-      if (_short.any((shown) => shown.bar.action != null)) {
+      // Behind short ones, which keep their time.
+      if (_short.isNotEmpty) {
         _aside.add(snackBar);
         return _short.last.controller;
       }

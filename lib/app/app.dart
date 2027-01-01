@@ -146,18 +146,22 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           initialUserId: authService.currentUser?.id,
         );
     _authSub = authService.onAuthStateChange.listen((user) {
-      if (!mounted || BackupLifecycle.isWiping) return;
+      if (!mounted) return;
+      // A message that stays does not stand over another account. Also while
+      // the phone is erased, which can sign out.
+      if (user?.id != _messagesFor) {
+        _messagesFor = user?.id;
+        _authMessengerKey.currentState?.dropStaying(
+          signedOut: user == null,
+          keep: _sessionEnded.bar,
+        );
+      }
+      if (BackupLifecycle.isWiping) return;
       if (user != null) {
         if (_pendingAuthFailure == AuthFailureKind.sessionEnded) {
           _pendingAuthFailure = null;
         }
         _sessionEnded.close();
-      }
-      // A message that stays does not stand over another account. The notice
-      // of an ended session is the exception: it is about the one that left.
-      if (user?.id != _messagesFor) {
-        _messagesFor = user?.id;
-        _authMessengerKey.currentState?.clearAllBut(_sessionEnded.bar);
       }
       // YENİ-66a: süren kalıcı silme varsa geçiş onu bekler; kapsama bağlı
       // sonraki işler geçiş UYGULANINCA koşar (yoksa aynı karede, bugünkü gibi).
@@ -183,7 +187,11 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       if (!mounted || BackupLifecycle.isWiping) return;
       _pendingAuthFailure = null;
       _lastAuthError = null;
-      _authMessengerKey.currentState?.clearSnackBars();
+      // The link's page starts clean: what stayed goes, and as before the
+      // message shown now.
+      _authMessengerKey.currentState
+        ?..dropStaying(signedOut: false)
+        ..hideCurrentSnackBar();
       router.go('/reset-password');
     }, onError: _handleAuthError);
     // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
