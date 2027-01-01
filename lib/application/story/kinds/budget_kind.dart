@@ -20,6 +20,7 @@ import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -359,21 +360,14 @@ class BudgetWriter implements KindWriter {
           category: p.category!,
           limit: p.limit!,
         ),
-        taken: () async =>
-            nameTakenBy(
-              await port.budgets(c.ownerRef),
-              c.recordId,
-              idOf: (r) => r.id,
-              keyOf: (r) => _same(r.category),
-              key: cat,
-            ) ||
-            nameTakenBy(
-              await port.budgets(c.ownerRef),
-              c.recordId,
-              idOf: (r) => r.id,
-              keyOf: (r) => spelledKey(financeCategoryKey(r.category)),
-              key: spelledKey(financeCategoryKey(p.category!)),
-            ),
+        taken: () async => renameTakenBy(
+          await port.budgets(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          nameOf: (r) => financeCategoryKey(r.category),
+          name: financeCategoryKey(p.category!),
+          key: _fold,
+        ),
       );
     }
     final List<BudgetRecord> saved;
@@ -473,10 +467,7 @@ class BudgetLimitTotal implements KindTotal {
 
 /// "market · 5000,00 TRY / month": the category stands first, before " · ".
 String budgetSummary(BudgetRecord b) {
-  final digits = minorDigitsOf(b.limit.currency);
-  final whole = digits == 0
-      ? '${b.limit.minor}'
-      : (b.limit.minor / 100).toStringAsFixed(2);
+  final whole = plainMoney(b.limit.minor, b.limit.currency);
   return '${b.category} · $whole ${b.limit.currency} / $budgetMonth';
 }
 

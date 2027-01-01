@@ -5,11 +5,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/thing_rows.dart';
+import 'package:lifeos/data/repositories/write/asset_writes.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart'
+    show OwnerAtWrite;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
+    show isFinanceImportTxId;
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
+import 'package:lifeos/features/brain/domain/mood_replacement.dart'
+    show fileMoodGone;
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
@@ -20,7 +31,8 @@ import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 /// v2 L6 WP2 — apply-service'in PROD kablolaması: sink'ler kullanıcının
 /// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
 /// (quick_capture_providers.dart'taki _RiverpodSinks emsali).
-class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
+class _RiverpodImportSinks
+    implements ImportSinks, ImportFinanceBatchSink, ImportAssetRecordKeeper {
   _RiverpodImportSinks(this._ref, this._brain, this._mood);
   final Ref _ref;
   final BrainService _brain;
@@ -99,6 +111,40 @@ class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
   }
 
   @override
+  Future<bool> takesAssetRecord({
+    required String assetId,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+  }) => _ref
+      .read(assetsRepositoryProvider)
+      .takesImported(
+        assetId: assetId,
+        amount: amount,
+        date: date,
+        odometerKm: odometerKm,
+      );
+
+  @override
+  Future<bool> addOrKeepAssetRecord({
+    required String assetId,
+    required String type,
+    double? amount,
+    required DateTime date,
+    double? odometerKm,
+    String note = '',
+  }) => _ref
+      .read(assetsRepositoryProvider)
+      .insertImportedRecord(
+        assetId: assetId,
+        type: type,
+        amount: amount,
+        date: date,
+        odometerKm: odometerKm,
+        note: note,
+      );
+
+  @override
   Future<void> markRoutineDay(
     String routineId,
     DateTime day, {
@@ -114,7 +160,9 @@ class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
 
 /// v2 L6 WP2 — mükerrer-koruması sorguları (Drift). Üç hedef yüzeyin de
 /// `deletedAt` kolonu var; soft-delete edilmiş satırlar eşleşme SAYILMAZ.
-class DriftImportDedupSource implements ImportDedupSource {
+/// L2-080: a movement or mood of a file that the person deleted does count,
+/// so that the same file does not bring it back.
+class DriftImportDedupSource implements ImportDedupSource, ImportDeletedMoods {
   DriftImportDedupSource(this._db);
   final AppDatabase _db;
 
@@ -145,7 +193,6 @@ class DriftImportDedupSource implements ImportDedupSource {
     final rows =
         await (_db.select(_db.financeTransactions)
               ..where((t) => t.ownerRef.equals(owner.ref))
-              ..where((t) => t.deletedAt.isNull())
               ..where((t) => t.date.equals(dayStr))
               ..where((t) => t.type.equals(isExpense ? 'expense' : 'income'))
               ..where(
@@ -156,7 +203,30 @@ class DriftImportDedupSource implements ImportDedupSource {
               ))
             .get();
     owner.check();
-    return rows.length;
+    return rows
+        .where((t) => t.deletedAt == null || isFinanceImportTxId(t.id))
+        .length;
+  }
+
+  @override
+  Future<bool> fileMoodDeleted(DateTime day) async {
+    final key = 'j-${fileMoodGone('mood:${_iso(day)}')}';
+    final row = await _db
+        .customSelect(
+          'SELECT 1 FROM write_journals w '
+          'WHERE w.owner_ref = ?1 AND w.status = ?2 '
+          'AND substr(w.journal_id, 1, length(?3)) = ?3 '
+          'AND NOT EXISTS (SELECT 1 FROM write_journals u '
+          'WHERE u.undo_of = w.journal_id AND u.status = ?2) LIMIT 1',
+          variables: [
+            Variable.withString(ownerRefForScope(ScopeService.currentScope())),
+            Variable.withString(JournalStatus.applied.name),
+            Variable.withString(key),
+          ],
+          readsFrom: {_db.writeJournals},
+        )
+        .getSingleOrNull();
+    return row != null;
   }
 
   @override
@@ -165,22 +235,27 @@ class DriftImportDedupSource implements ImportDedupSource {
     DateTime day,
     double? amount,
   ) async {
-    final dayStr = _iso(day);
-    final query = _db.selectOwn(_db.assetMaintenanceRecords)
-      ..where((t) => t.deletedAt.isNull())
-      ..where((t) => t.assetId.equals(assetId))
-      ..where((t) => t.date.equals(dayStr))
-      ..limit(1);
-    if (amount != null) {
-      query.where(
-        (t) => t.amount.isBetweenValues(
-          amount - _amountTolerance,
-          amount + _amountTolerance,
-        ),
-      );
-    }
-    final row = await query.getSingleOrNull();
-    return row != null;
+    bool same(double? had) =>
+        amount == null ||
+        (had != null &&
+            had >= amount - _amountTolerance &&
+            had <= amount + _amountTolerance);
+    final owner = OwnerAtWrite.now();
+    final there = await ThingRows(
+      _db,
+    ).servicesOf(owner, assetId, day: _iso(day));
+    if (there.any((r) => same(r.amount))) return true;
+    // One of an earlier import that the store could not hold is there too.
+    return !await AssetsRepository(
+          _db,
+        ).takesImported(assetId: assetId, amount: amount, date: day) &&
+        (await AssetWrites(_db).keptRecords(owner)).any(
+          (r) =>
+              r.assetId == assetId &&
+              r.date == _iso(day) &&
+              r.deletedAt == null &&
+              same(r.amount),
+        );
   }
 
   @override

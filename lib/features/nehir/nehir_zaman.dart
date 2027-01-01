@@ -9,6 +9,7 @@ import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -282,7 +283,8 @@ class _TariheGitDurumu extends ConsumerState<_TariheGitSayfasi> {
     final z = NehirZ.of(context);
     final secili = ref.watch(nehirSeciliGunProvider);
     final bugun = ref.watch(appDayProvider);
-    final ix = ref.watch(nehirIndeksProvider).value;
+    final tum = ref.watch(nehirIndeksProvider).value;
+    final ix = ref.watch(nehirHassasProvider) ? tum : tum?.hassassiz();
     final cipler = <(String, String, DateTime)>[
       ('bugun', s.todayButton, bugun),
       ('yarin', z.tomorrow, DateTime(bugun.year, bugun.month, bugun.day + 1)),

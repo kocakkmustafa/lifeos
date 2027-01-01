@@ -588,7 +588,9 @@ void main() {
     // over and never read as one.
     final family = TaskRecordFamily(db);
     expect(family.kind, kTaskKind);
-    expect(await family.read('missing'), isNull);
+    expect(await family.readOf(owner(), 'missing'), isNull);
+    // An id alone names no record: two owners may hold the same one.
+    expect(() => family.read('missing'), throwsUnsupportedError);
   });
 
   test('R2-8 "kilo aldım", "hata yaptım": saved only as the close of an open '

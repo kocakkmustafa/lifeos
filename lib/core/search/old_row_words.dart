@@ -6,6 +6,9 @@ library;
 import 'dart:convert';
 
 import 'package:lifeos/data/database/app_database.dart' show RecordRow;
+import 'package:lifeos/domain/migration/legacy_record_convert.dart'
+    show rowIdOfSource;
+import 'package:lifeos/domain/registry/record_forms.dart';
 
 /// Fields that name, sort or point; never the person's words.
 final RegExp _fieldOfTheApp = RegExp(
@@ -105,10 +108,16 @@ final RegExp _copied = RegExp(
   '^drift/(routines|long_term_goals|study_daily_logs)/',
 );
 
-/// [record] as the search reads it: a copy of such an old row like the row
-/// itself, any other record unchanged.
+/// The form of a record that stands for a plan, also of one made in the record
+/// store (L2-229), which names no old table in its source.
+final String _planForm = recordFormOfTable('long_term_goals')!.form;
+
+/// [record] as the search reads it: one that stands for such an old row like
+/// the row itself, any other record unchanged.
 RecordRow searchedRecord(RecordRow record) {
-  final table = _copied.firstMatch(record.sourceRef)?.group(1);
+  final table =
+      _copied.firstMatch(record.sourceRef)?.group(1) ??
+      (record.form == _planForm ? 'long_term_goals' : null);
   if (table == null) return record;
   final payload = _json(record.payload);
   if (payload is! Map<String, Object?>) return record;
@@ -119,10 +128,13 @@ const String _planRef = 'table:long_term_goals:';
 const String _planSource = 'drift/long_term_goals/';
 
 /// The id of the plan [row] holds, or null for any other row: a row of the
-/// old table names it in its own id, a copy in its source ref
-/// (`drift/<table>/["id"]`).
+/// old table names it in its own id, a record in its source ref
+/// (`drift/<table>/["id"]`, `new/id`).
 String? _planIdOf(RecordRow row) {
   if (row.id.startsWith(_planRef)) return row.id.substring(_planRef.length);
+  if (row.form == _planForm && !row.sourceRef.startsWith(_planSource)) {
+    return rowIdOfSource('long_term_goals', row.sourceRef);
+  }
   if (!row.sourceRef.startsWith(_planSource)) return null;
   final key = _json(row.sourceRef.substring(_planSource.length));
   return key is List && key.length == 1 && key.single is String

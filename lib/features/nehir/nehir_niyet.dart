@@ -6,6 +6,7 @@
 // yönlendiricinin sonucunu Nehir'in yanıtına çevirir: sorulan kısım hafıza
 // sorusu mu kapsam dışı mı, kayıt parçalarından aday çıktı mı.
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureDayOf;
 import 'package:lifeos/domain/memory/memory_query.dart';
@@ -123,6 +124,13 @@ String _ayriMetin(RoutedMessage yol) => [
 /// [adayla]: kayıt metninden (ve onun dilinden) aday çıkarır; Nehir'de
 /// `parseCaptureCandidates` + `nehirGunleri`.
 NehirAyrim nehirAyir(
+  String text,
+  DateTime now, {
+  String? dil,
+  required List<CaptureCandidate> Function(String metin, String dil) adayla,
+}) => captureReadWhole(text, () => _ayir(text, now, dil: dil, adayla: adayla));
+
+NehirAyrim _ayir(
   String text,
   DateTime now, {
   String? dil,

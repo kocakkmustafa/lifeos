@@ -14350,7 +14350,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiGatewayPaused =>
-      'AI sedang dijeda dari pihak kami untuk sementara. Teks Anda disimpan dan tidak ada yang dihitung. Anda dapat menggunakan entri manual.';
+      'AI sedang dijeda dari pihak kami untuk sementara. Teks Anda dipertahankan dan tidak ada yang dihitung. Anda dapat menggunakan entri manual.';
 
   @override
   String get aiGatewayLimit =>
@@ -14726,7 +14726,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get mcpPeriodLabel => 'Data dari';
+  String get mcpPeriodLabel => 'Data dari rentang terakhir';
 
   @override
   String get mcpApproveSample => 'Contoh yang akan diterimanya';
@@ -15403,6 +15403,17 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get todayFocusOnbTitle =>
       'Apa yang perlu diutamakan Hari Ini? (opsional)';
+
+  @override
+  String get nehirSensitiveShow => 'Tampilkan catatan sensitif';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Kesehatan, uang, dan catatan pribadi di alur hari ini. Nonaktif sampai kamu mengaktifkannya.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Catatan jurnal lama tetap tersembunyi selama catatan sensitif nonaktif.';
 
   @override
   String get nehirAxisPast => 'Sudah lewat';
@@ -20397,7 +20408,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient (negara pemrosesan: $country): teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya bidang yang Anda aktifkan), kata yang Anda cari, dan sebuah kode untuk akun Anda (bukan nama atau email Anda). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum Anda setuju di sini.';
+    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient (negara pemrosesan: $country): teks catatan dan fakta yang tersimpan di memori yang boleh dibaca pencarian (hanya bidang yang Anda aktifkan), kata yang Anda cari, dan sebuah kode untuk akun Anda (bukan nama atau email Anda). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum Anda setuju di sini.';
   }
 
   @override

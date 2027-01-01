@@ -19,6 +19,7 @@ import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
@@ -135,13 +136,13 @@ List<TxFamily> families042(AppDatabase db) => [
     keyColumn: 'user_id',
     prefix: Kinds042.educationProfilePrefix,
   ),
-  _RowFamily<$AssetMaintenanceRecordsTable, AssetMaintenanceRecordData>(
+  _MovedRowFamily<$AssetMaintenanceRecordsTable, AssetMaintenanceRecordData>(
     Kinds042.assetRecord,
     db,
     db.assetMaintenanceRecords,
     AssetMaintenanceRecordData.fromJson,
   ),
-  _RowFamily<$AssetRemindersTable, AssetReminderData>(
+  _MovedRowFamily<$AssetRemindersTable, AssetReminderData>(
     Kinds042.assetReminder,
     db,
     db.assetReminders,
@@ -307,6 +308,40 @@ class _RowFamily<T extends Table, D extends Insertable<D>> implements TxFamily {
   }
 }
 
+/// A row that is a record once its owner was handed over (L2-229). Its state
+/// has the same form in both stores, so a write made before the handover can
+/// still be undone after it, in the store that counts now.
+class _MovedRowFamily<T extends Table, D extends Insertable<D>>
+    extends _RowFamily<T, D>
+    implements OwnedTxFamily {
+  _MovedRowFamily(super.kind, super._db, super._table, super._fromJson);
+
+  late final SingleStoreRows<T, D> _records = SingleStoreRows(_db, _table);
+
+  @override
+  Future<Map<String, Object?>?> readOf(String ownerRef, String recordId) async {
+    if (!await _records.holds(ownerRef)) return read(recordId);
+    final row = await _records.byId(ownerRef, recordId);
+    return row == null
+        ? null
+        : {..._json(row as DataClass), _ownerMark: ownerRef};
+  }
+
+  @override
+  Future<void> restoreOf(
+    String ownerRef,
+    String recordId,
+    Map<String, Object?>? state,
+  ) async {
+    if (!await _records.holds(ownerRef)) return restore(recordId, state);
+    await _records.put(
+      ownerRef,
+      recordId,
+      state == null ? null : _fromJson(Map.of(state)..remove(_ownerMark)),
+    );
+  }
+}
+
 List<Map<String, dynamic>> _list(Object? v) => [
   if (v is List)
     for (final r in v) Map<String, dynamic>.from(r as Map),
@@ -314,10 +349,99 @@ List<Map<String, dynamic>> _list(Object? v) => [
 
 /// An asset with all its maintenance records and reminders:
 /// `{"asset": {...}, "records": [...], "reminders": [...]}` ordered by id,
-/// or null when none of it exists.
-class _AssetFamily implements TxFamily {
-  _AssetFamily(this._db);
+/// or null when none of it exists. For an owner handed over to the record
+/// store (L2-229) the same state is read from and put back to the records.
+class _AssetFamily implements OwnedTxFamily {
+  _AssetFamily(this._db)
+    : _assets = SingleStoreRows(_db, _db.physicalAssets),
+      _records = SingleStoreRows(_db, _db.assetMaintenanceRecords),
+      _reminders = SingleStoreRows(_db, _db.assetReminders);
   final AppDatabase _db;
+  final SingleStoreRows<$PhysicalAssetsTable, PhysicalAssetData> _assets;
+  final SingleStoreRows<
+    $AssetMaintenanceRecordsTable,
+    AssetMaintenanceRecordData
+  >
+  _records;
+  final SingleStoreRows<$AssetRemindersTable, AssetReminderData> _reminders;
+
+  @override
+  Future<Map<String, Object?>?> readOf(String ownerRef, String recordId) async {
+    if (!await _assets.holds(ownerRef)) return read(recordId);
+    return _state(
+      await _assets.byId(ownerRef, recordId),
+      [...await _records.active(ownerRef, of: recordId, deletedToo: true)]
+        ..sort((a, b) => a.id.compareTo(b.id)),
+      [...await _reminders.active(ownerRef, of: recordId, deletedToo: true)]
+        ..sort((a, b) => a.id.compareTo(b.id)),
+    );
+  }
+
+  @override
+  Future<void> restoreOf(
+    String ownerRef,
+    String recordId,
+    Map<String, Object?>? state,
+  ) async {
+    if (!await _assets.holds(ownerRef)) return restore(recordId, state);
+    final asset = state?['asset'];
+    // The thing first: a record or reminder needs it.
+    if (asset is Map) {
+      await _assets.put(
+        ownerRef,
+        recordId,
+        PhysicalAssetData.fromJson(Map<String, dynamic>.from(asset)),
+      );
+    }
+    final records = [
+      for (final r in _list(state?['records']))
+        AssetMaintenanceRecordData.fromJson(r),
+    ];
+    final reminders = [
+      for (final r in _list(state?['reminders'])) AssetReminderData.fromJson(r),
+    ];
+    // What the state does not know was made after it: taken back.
+    for (final r in await _records.active(
+      ownerRef,
+      of: recordId,
+      deletedToo: true,
+    )) {
+      if (!records.any((x) => x.id == r.id)) {
+        await _records.put(ownerRef, r.id, null);
+      }
+    }
+    for (final r in await _reminders.active(
+      ownerRef,
+      of: recordId,
+      deletedToo: true,
+    )) {
+      if (!reminders.any((x) => x.id == r.id)) {
+        await _reminders.put(ownerRef, r.id, null);
+      }
+    }
+    for (final r in records) {
+      await _records.put(ownerRef, r.id, r);
+    }
+    for (final r in reminders) {
+      await _reminders.put(ownerRef, r.id, r);
+    }
+    if (asset is! Map) await _assets.put(ownerRef, recordId, null);
+  }
+
+  static Map<String, Object?>? _state(
+    PhysicalAssetData? asset,
+    List<AssetMaintenanceRecordData> records,
+    List<AssetReminderData> reminders,
+  ) {
+    if (asset == null && records.isEmpty && reminders.isEmpty) return null;
+    return {
+      if (asset != null) kTxOwnerField: asset.ownerRef,
+      if (asset != null) _ownerMark: _effective(asset.ownerRef),
+      'asset': asset == null ? null : _json(asset),
+      'records': [for (final r in records) _json(r)],
+      'reminders': [for (final r in reminders) _json(r)],
+    };
+  }
 
   @override
   String get kind => Kinds042.asset;
@@ -338,14 +462,7 @@ class _AssetFamily implements TxFamily {
               ..where((t) => t.assetId.equals(recordId))
               ..orderBy([(t) => OrderingTerm(expression: t.id)]))
             .get();
-    if (asset == null && records.isEmpty && reminders.isEmpty) return null;
-    return {
-      if (asset != null) kTxOwnerField: asset.ownerRef,
-      if (asset != null) _ownerMark: _effective(asset.ownerRef),
-      'asset': asset == null ? null : _json(asset),
-      'records': [for (final r in records) _json(r)],
-      'reminders': [for (final r in reminders) _json(r)],
-    };
+    return _state(asset, records, reminders);
   }
 
   @override
@@ -496,11 +613,60 @@ abstract class _SetFamily<T extends Table, D extends Insertable<D>>
   }
 }
 
-/// All runs of one program of one owner (start, restart, days, pause).
+/// All runs of one program of one owner (start, restart, days, pause); for an
+/// owner handed over to the record store (L2-229) the records.
 class _ProgramRunsFamily
-    extends _SetFamily<$ProgramEnrollmentsTable, ProgramEnrollmentData> {
+    extends _SetFamily<$ProgramEnrollmentsTable, ProgramEnrollmentData>
+    implements OwnedTxFamily {
   _ProgramRunsFamily(AppDatabase db)
-    : super(db, db.programEnrollments, ProgramEnrollmentData.fromJson);
+    : _records = SingleStoreRows(db, db.programEnrollments),
+      super(db, db.programEnrollments, ProgramEnrollmentData.fromJson);
+
+  final SingleStoreRows<$ProgramEnrollmentsTable, ProgramEnrollmentData>
+  _records;
+
+  Future<List<ProgramEnrollmentData>> _recordsOf(
+    String ownerRef,
+    String recordId,
+  ) async {
+    final program = Kinds042.parsePair(recordId, 'program_runs:')?.$2;
+    return [
+      for (final r in await _records.active(ownerRef, deletedToo: true))
+        if (r.programId == program) r,
+    ]..sort((a, b) => a.id.compareTo(b.id));
+  }
+
+  @override
+  Future<Map<String, Object?>?> readOf(String ownerRef, String recordId) async {
+    if (!await _records.holds(ownerRef)) return read(recordId);
+    final rows = await _recordsOf(ownerRef, recordId);
+    return rows.isEmpty
+        ? null
+        : {
+            'rows': [for (final r in rows) _json(r)],
+          };
+  }
+
+  @override
+  Future<void> restoreOf(
+    String ownerRef,
+    String recordId,
+    Map<String, Object?>? state,
+  ) async {
+    if (!await _records.holds(ownerRef)) return restore(recordId, state);
+    if (where(recordId) == null) {
+      throw ArgumentError.value(recordId, 'recordId');
+    }
+    final rows = [for (final r in _list(state?['rows'])) _fromJson(r)];
+    for (final r in await _recordsOf(ownerRef, recordId)) {
+      if (!rows.any((x) => x.id == r.id)) {
+        await _records.put(ownerRef, r.id, null);
+      }
+    }
+    for (final r in rows) {
+      await _records.put(ownerRef, r.id, r);
+    }
+  }
 
   @override
   String get kind => Kinds042.programRuns;
