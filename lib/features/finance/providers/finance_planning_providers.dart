@@ -233,14 +233,17 @@ class FinancePlanningRepository {
   );
 
   // ── Assets (portfolio holdings) ──────────────────────────
-  Future<List<AssetData>> getAssets() => _ownedRead(
-    (owner) =>
-        (_db.select(_db.assets)
-              ..where((t) => t.ownerRef.equals(owner))
-              ..where((t) => t.deletedAt.isNull())
-              ..orderBy([(t) => OrderingTerm(expression: t.assetName)]))
-            .get(),
-  );
+  Future<List<AssetData>> getAssets() => _ownedRead((owner) async {
+    final records = SingleStoreRows(_db, _db.assets);
+    if (await records.holds(owner)) {
+      return records.active(owner, by: 'asset_name');
+    }
+    return (_db.select(_db.assets)
+          ..where((t) => t.ownerRef.equals(owner))
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm(expression: t.assetName)]))
+        .get();
+  });
 
   Future<String> upsertAsset({
     String? id,

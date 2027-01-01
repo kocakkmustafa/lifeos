@@ -173,20 +173,42 @@ class StudyLogService {
     return out;
   }
 
-  /// Kurs adı → toplam dakika (analitiğin "konu dağılımı" bölümü). Kursu
-  /// silinmiş oturumların adı boştur; ekran ona `eduSessionName` der.
-  Future<Map<String, int>> minutesByCourse(DateTime start, DateTime end) async {
+  /// Kurs id → toplam dakika (analitik ve haftalık değerlendirme): aynı adlı
+  /// iki kurs iki ayrı satırdır. Kursu silinmiş oturumlar boş id altında
+  /// toplanır.
+  Future<Map<String, int>> minutesByCourseId(
+    DateTime start,
+    DateTime end,
+  ) async {
     final logs = await logsBetween(start, end);
+    final live = await courseNames();
+    final out = <String, int>{};
+    for (final l in logs) {
+      final id = live.containsKey(l.courseId) ? l.courseId : '';
+      out[id] = (out[id] ?? 0) + l.minutesStudied;
+    }
+    return out;
+  }
+
+  /// Kurs adı → toplam dakika. Kursu silinmiş oturumların adı boştur; ekran
+  /// ona `eduSessionName` der.
+  Future<Map<String, int>> minutesByCourse(DateTime start, DateTime end) async {
+    final byId = await minutesByCourseId(start, end);
+    final nameById = await courseNames();
+    final out = <String, int>{};
+    byId.forEach((id, minutes) {
+      final name = nameById[id] ?? '';
+      out[name] = (out[name] ?? 0) + minutes;
+    });
+    return out;
+  }
+
+  /// Silinmemiş kursların id → ad eşlemesi.
+  Future<Map<String, String>> courseNames() async {
     final courses = await (_db.selectOwn(
       _db.courses,
     )..where((t) => t.deletedAt.isNull())).get();
-    final nameById = {for (final c in courses) c.id: c.name};
-    final out = <String, int>{};
-    for (final l in logs) {
-      final name = nameById[l.courseId] ?? '';
-      out[name] = (out[name] ?? 0) + l.minutesStudied;
-    }
-    return out;
+    return {for (final c in courses) c.id: c.name};
   }
 }
 
@@ -228,7 +250,7 @@ class StudyRangeStats {
   /// Bugünden geriye kesintisiz çalışılan gün sayısı.
   final int streakDays;
 
-  /// Kurs adı → dakika (çoktan aza sıralı).
+  /// Kurs başına bir satır: adı ve dakikası (çoktan aza sıralı).
   final List<({String name, int minutes})> byCourse;
 
   bool get isEmpty => totalMinutes <= 0;
@@ -261,7 +283,8 @@ final educationRangeStatsProvider = FutureProvider<StudyRangeStats>((
   ).subtract(const Duration(days: kEducationStatsWindowDays - 1));
 
   final byDay = await svc.minutesByDay(start, end);
-  final byCourseMap = await svc.minutesByCourse(start, end);
+  final byCourseMap = await svc.minutesByCourseId(start, end);
+  final nameById = await svc.courseNames();
   final total = byDay.values.fold<int>(0, (s, v) => s + v);
   final activeDays = byDay.values.where((v) => v > 0).length;
 
@@ -294,7 +317,7 @@ final educationRangeStatsProvider = FutureProvider<StudyRangeStats>((
 
   final byCourse =
       byCourseMap.entries
-          .map((e) => (name: e.key, minutes: e.value))
+          .map((e) => (name: nameById[e.key] ?? '', minutes: e.value))
           .where((e) => e.minutes > 0)
           .toList()
         ..sort((a, b) => b.minutes.compareTo(a.minutes));

@@ -334,6 +334,15 @@ final class SyncConflicts {
         isReadable(kind, local);
   }
 
+  /// Whether this device has a later version than the one of [at].
+  static bool hasLaterVersion(String kind, String id, int at) {
+    final local = kind == 'tracker'
+        ? HiveService.readTracker(id)
+        : HiveService.readEntry(id);
+    final here = local?['updatedAtEpochMs'];
+    return here is int && here > at && isReadable(kind, local!);
+  }
+
   /// A damaged row cannot be compared: the version of the server counts, and
   /// the row stays in the records as it was.
   static bool isReadable(String kind, Map<String, dynamic> local) {

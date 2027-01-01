@@ -30,9 +30,15 @@ abstract final class TrackerErasureService {
   static bool get isPending =>
       HiveService.readScopedMeta()['trackerErasurePending'] == true;
 
+  /// The kinds this service erases on the server. What another kind left
+  /// behind is only remembered by its id, which does not come back; it is
+  /// neither sent, looked for nor waited for here.
+  static const _kinds = {'tracker', 'entry', 'plan'};
+
   static Map<String, String> _known() => {
     for (final m in HiveService.readTombstones())
-      if (m['permanent'] == true) m['id'] as String: m['entityType'] as String,
+      if (m['permanent'] == true && _kinds.contains(m['entityType']))
+        m['id'] as String: m['entityType'] as String,
   };
 
   static Future<TrackerErasureResult> deleteArchived(
@@ -231,13 +237,14 @@ abstract final class TrackerErasureService {
   );
 
   /// Keyset pagination ends only on an empty page, not a server-capped short
-  /// page. Reject repeats/out-of-order IDs instead of claiming full coverage.
+  /// page. Reject repeats/out-of-order IDs instead of claiming full coverage:
+  /// each page has to bring higher IDs, so there is no other end than the last.
   static Stream<Map<String, dynamic>> _pages(
     _ErasureLifetime guard,
     String table,
   ) async* {
     String? after;
-    for (var page = 0; page < 1000; page++) {
+    while (true) {
       guard.checkCurrent();
       var query = guard.client.from(table).select().eq('user_id', guard.userId);
       if (after != null) query = query.gt('id', after);
@@ -259,7 +266,6 @@ abstract final class TrackerErasureService {
         yield row;
       }
     }
-    throw StateError('Erasure pagination limit reached');
   }
 
   static Future<Map<String, String>> _pullMarkers(
@@ -269,7 +275,7 @@ abstract final class TrackerErasureService {
     await for (final row in _pages(guard, 'tracker_erasure_markers')) {
       final type = row['entity_type'];
       if (type is! String ||
-          !const {'tracker', 'entry', 'plan'}.contains(type) ||
+          !HiveService.isErasedType(type) ||
           DateTime.tryParse(row['deleted_at']?.toString() ?? '') == null) {
         throw const FormatException('Invalid erasure marker');
       }
@@ -302,7 +308,7 @@ abstract final class TrackerErasureService {
           .rpc(
             'erase_tracker_records',
             params: {
-              for (final type in ['tracker', 'entry', 'plan'])
+              for (final type in _kinds)
                 '${type}_ids': batch
                     .where((e) => e.value == type)
                     .map((e) => e.key)
@@ -336,7 +342,10 @@ abstract final class TrackerErasureService {
       }
       if (roots.isEmpty) continue;
       final type = row['record_type'];
-      if (type == 'tracker' || type == 'tombstone') continue;
+      // None of these is ever a child of a tracker.
+      if (type == 'tracker' || type == 'tombstone' || type == 'record') {
+        continue;
+      }
       if (type != 'entry' && type != 'plan') {
         covered = false;
         continue;

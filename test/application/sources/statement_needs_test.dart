@@ -99,6 +99,23 @@ void main() {
       expect(statementNeeds('', const {}).isEmpty, isTrue);
     });
 
+    test('L2-241: "all of it came in" ends the question for a file without a '
+        'minus and is asked again for one with a minus', () {
+      const answers = {
+        BankOption.sign: 'all_in',
+        BankOption.currency: 'USD',
+        BankOption.account: 'checking',
+      };
+      const incoming = 'Date,Description,Amount\n2026-12-01,Salary,1500.00\n';
+      expect(statementNeeds(incoming, answers).isEmpty, isTrue);
+      expect(
+        _asked(
+          statementNeeds('${incoming}2026-12-02,Market,-12.50\n', answers),
+        ),
+        [BankOption.sign],
+      );
+    });
+
     test('a PDF asks by its text rows', () async {
       final n = await BankStatementAdapter(
         sourceId: kBankPdfSourceId,
