@@ -281,6 +281,62 @@ void main() {
       expect(await carrying('Words of the guest'), isEmpty);
     });
 
+    test('the words a record was told in go with it', () async {
+      await use(_a);
+      final id = surfaceKey(_ownerA, 'told-1');
+      await entry(id, 'Words of a');
+      for (final (row, ref) in [('s-1', 'told-1'), ('s-2', 'told-2')]) {
+        await db.customStatement(
+          'INSERT INTO capture_candidates (id, owner_ref, kind, raw_text, '
+          'source, confidence, fingerprint, created_at, confirmed_at, '
+          "source_ref) VALUES (?, ?, 'water', ?, 'user_manual', 1.0, ?, 1, 1, "
+          '?)',
+          [row, _ownerA, 'Sentence $ref', row, ref],
+        );
+      }
+      await copy();
+      await entry(id, null);
+      await CaptureSentences(db).takeAfterDelete(_ownerA, id);
+      await start(const Duration(days: 29));
+      expect(await carrying('Sentence told-1'), hasLength(1));
+      await start(month);
+      expect(await carrying('Sentence told-1'), isEmpty);
+      expect(await carrying('Sentence told-2'), hasLength(1));
+    });
+
+    test('a row another table only marks waits for the write that marked '
+        'it, also when that names another record', () async {
+      await use(_a);
+      for (final id in ['r-1', 'r-2']) {
+        await db.customStatement(
+          'INSERT INTO routines (id, owner_ref, module_type, name, frequency, '
+          "created_at, updated_at) VALUES (?, ?, 'life', ?, 'daily', "
+          "'2026-12-01T09:00:00.000Z', '2026-12-01T09:00:00.000Z')",
+          [id, _ownerA, 'Routine $id'],
+        );
+      }
+      await copy();
+      final now = DateTime.now();
+      await db.customStatement(
+        "UPDATE routines SET deleted_at = ? WHERE id = 'r-1'",
+        [now.toUtc().toIso8601String()],
+      );
+      await db.customStatement(
+        'INSERT INTO write_journals (journal_id, ts, source, origin, kind, '
+        'op, record_id, occurred_at, status, step_count, schema_version, '
+        "inverse_enc, owner_ref) VALUES ('j-x', ?, 'ui', 'manual', "
+        "'parent', 'delete', 'p-1', 1, 'applied', 1, 1, x'01', ?)",
+        [now.millisecondsSinceEpoch, _ownerA],
+      );
+      await start(const Duration(days: 29));
+      await copy();
+      expect(await carrying('Routine r-1'), hasLength(1));
+      await start(month);
+      await copy();
+      expect(await carrying('Routine r-1'), isEmpty);
+      expect(await carrying('Routine r-2'), hasLength(1));
+    });
+
     test('a record that is merely missing keeps its copy', () async {
       await use(_a);
       await entry('e-1', 'Words of a');
@@ -472,6 +528,261 @@ void main() {
         });
       }
     }
+
+    Future<int> owed() async =>
+        (await db
+                .customSelect(
+                  "SELECT id FROM legacy_copy_runs WHERE run_id = 'erasure'",
+                )
+                .get())
+            .length;
+
+    test(
+      'cut before the record went: it stands, and so does its copy',
+      () async {
+        await use(_a);
+        await entry('e-1', 'Kept words');
+        await copy();
+        final before = await held();
+        await RecordErasureHook.erasing(['e-1']);
+        expect(await owed(), 1);
+        await start();
+        expect(await held(), before);
+        expect(await owed(), 0);
+      },
+    );
+
+    test(
+      'a brain that cannot be read: asked again at the next start',
+      () async {
+        await use(_a);
+        final erase = await kinds['a brain cell and its relation']!();
+        await copy();
+        LegacyLiveValues.brain = null;
+        await erase();
+        expect(await carrying('Gone words'), hasLength(1));
+        await start();
+        expect(await carrying('Gone words'), hasLength(1));
+        LegacyLiveValues.brain = () => open;
+        await start();
+        expect(await carrying('Gone words'), isEmpty);
+        expect(await carrying('Kept words'), hasLength(1));
+        expect(await owed(), 0);
+      },
+    );
+
+    test('nothing is written down while there never was a copy', () async {
+      await use(_a);
+      await (await kinds['a lifestyle record']!())();
+      await entry('e-1', 'Words of a');
+      await entry('e-1', null);
+      await start(const Duration(days: 31));
+      expect(
+        await db.customSelect('SELECT 1 FROM legacy_copy_runs').get(),
+        isEmpty,
+      );
+    });
+
+    test('with a copy an ended erasure leaves nothing written down', () async {
+      for (final MapEntry(key: name, value: make) in kinds.entries) {
+        await use(_a);
+        final erase = await make();
+        await copy();
+        await erase();
+        expect(await carrying('Gone words'), isEmpty, reason: name);
+        expect(await owed(), 0, reason: name);
+      }
+    });
+  });
+
+  group('4. the deletion of a whole account', () {
+    Future<void> delete(String owner) => BackupLifecycle.wipe(
+      () => container.read(ownerTracesProvider).erase(owner),
+    );
+
+    test('takes the copies of its records from the guest time; what the '
+        'guest and the other account have stays', () async {
+      final health = Hive.box<Map>('health_daily_entries');
+      final personal = Hive.box<dynamic>('app_meta_personal');
+      final repo = container.read(brainStoreProvider);
+      // As a guest.
+      await health.put('guest::u-1', {'id': 'u-1', 'note': 'Early water'});
+      await personal.put('guest::reminders', [
+        {'id': 'rem-1', 'title': 'Early reminder'},
+      ]);
+      await putJournalListInScope('guest', [
+        {'id': 'j-1', 'text': 'Early diary'},
+      ]);
+      await plan('p-1', 'Guest plan words');
+      await db.customStatement(
+        'INSERT INTO routines (id, owner_ref, module_type, name, frequency, '
+        "created_at, updated_at) VALUES ('r-1', '', 'life', 'Early routine', "
+        "'daily', '2026-12-01T09:00:00.000Z', '2026-12-01T09:00:00.000Z')",
+      );
+      final facts = container.read(memoryFactsServiceProvider);
+      await facts.add(content: 'Early fact');
+      await Hive.box<dynamic>('lifeos').put(PeopleCardKeys.keyOf('guest'), [
+        {'id': 'c-1', 'name': 'Early person', 'createdAt': '2026-12-01'},
+      ]);
+      await repo.session.repository.upsertCell(
+        _cell('mood:2026-12-01', 'Early mood'),
+      );
+      await copy();
+      const early = [
+        'Early water',
+        'Early reminder',
+        'Early diary',
+        'Early routine',
+        'Early fact',
+        'Early person',
+        'Early mood',
+      ];
+      for (final words in early) {
+        expect(await carrying(words), hasLength(1), reason: words);
+      }
+
+      await use(_a);
+      expect(
+        await container.read(guestMemoryMoveProvider).accept(_a),
+        GuestMemoryMoveResult.moved,
+      );
+      // The guest goes on with records of their own.
+      await use(null);
+      await health.put('guest::u-2', {'id': 'u-2', 'note': 'Later water'});
+      await putJournalListInScope('guest', [
+        {'id': 'j-2', 'text': 'Later diary'},
+      ]);
+      await use(_b);
+      await plan('p-1', 'Words of b');
+      await putJournalListInScope(_b, [
+        {'id': 'j-3', 'text': 'Diary of b'},
+      ]);
+      await copy();
+
+      await delete(_a);
+      for (final words in early) {
+        expect(
+          [
+            for (final k in await carrying(words))
+              if (!k.startsWith(_ownerA)) k,
+          ],
+          isEmpty,
+          reason: words,
+        );
+      }
+      for (final words in [
+        'Later water',
+        'Later diary',
+        'Guest plan words',
+        'Words of b',
+        'Diary of b',
+      ]) {
+        expect(await carrying(words), hasLength(1), reason: words);
+      }
+    });
+
+    test('a list the guest deleted themselves, a day the guest wrote anew and '
+        'a person the account took out since', () async {
+      final personal = Hive.box<dynamic>('app_meta_personal');
+      final health = Hive.box<Map>('health_daily_entries');
+      final main = Hive.box<dynamic>('lifeos');
+      await health.put('guest::d-1', {'id': 'd-1', 'note': 'Moved day'});
+      await personal.put('guest::reminders', [
+        {'id': 'rem-1', 'title': 'Moved reminder'},
+      ]);
+      await main.put(PeopleCardKeys.keyOf('guest'), [
+        for (final (id, name) in [('c-1', 'Moved person'), ('c-2', 'My own')])
+          {'id': id, 'name': name, 'createdAt': '2026-12-01'},
+      ]);
+      await copy();
+      await use(_a);
+      // One of the two cards went with the account, the other stayed.
+      await main.put(PeopleCardKeys.keyOf(_a), [
+        {'id': 'c-1', 'name': 'Moved person', 'createdAt': '2026-12-01'},
+      ]);
+      await main.put(PeopleCardKeys.keyOf('guest'), [
+        {'id': 'c-2', 'name': 'My own', 'createdAt': '2026-12-01'},
+      ]);
+      await use(null);
+      await health.put('guest::d-1', {'id': 'd-1', 'note': 'New day'});
+      // Another account has a record under the same fixed key.
+      await personal.put('$_b::reminders', [
+        {'id': 'rem-9', 'title': 'Reminder of b'},
+      ]);
+      await delete(_a);
+      expect(await carrying('Moved day'), isEmpty);
+      expect(await carrying('New day'), hasLength(1));
+      expect(await carrying('Moved reminder'), isEmpty);
+      expect(await carrying('Moved person'), isEmpty);
+      expect(await carrying('My own'), hasLength(1));
+    });
+
+    test('old records that named nobody go with the account that took them; '
+        'unclaimed money stays', () async {
+      await db.customStatement(
+        'INSERT INTO routines (id, owner_ref, module_type, name, frequency, '
+        "created_at, updated_at) VALUES ('r-1', '', 'life', 'Old routine', "
+        "'daily', '2026-12-01T09:00:00.000Z', '2026-12-01T09:00:00.000Z')",
+      );
+      await money('m-0', '', 'unclaimed');
+      await Hive.box<Map>('app_meta').put('odd', {'w': 'Device words'});
+      await copy();
+      await use(_a);
+      await use(_b);
+      final before = await held();
+      // The second account took nothing.
+      await delete(_b);
+      expect(await held(), before);
+      await use(_a);
+      await delete(_a);
+      expect(await carrying('Old routine'), isEmpty);
+      expect(await carrying('shop unclaimed'), hasLength(1));
+      expect(await carrying('Device words'), hasLength(1));
+    });
+
+    test('an account nothing moved to takes nothing of the guest', () async {
+      await use(_a);
+      await use(null);
+      final health = Hive.box<Map>('health_daily_entries');
+      await health.put('guest::u-1', {'id': 'u-1', 'note': 'Guest water'});
+      await use(_b);
+      await health.put('$_b::u-1', {'id': 'u-1', 'note': 'Water of b'});
+      await copy();
+      await health.delete('guest::u-1');
+      final before = await held();
+      await delete(_b);
+      expect(await held(), before);
+    });
+
+    test('a record the guest deleted before the move was never the '
+        'account\'s: its copy waits for its own undo time', () async {
+      final health = Hive.box<Map>('health_daily_entries');
+      await health.put('guest::u-1', {'id': 'u-1', 'note': 'Guest water'});
+      await health.put('guest::u-2', {'id': 'u-2', 'note': 'Moved water'});
+      await copy();
+      await health.delete('guest::u-1');
+      await use(_a);
+      await delete(_a);
+      expect(await carrying('Guest water'), hasLength(1));
+      expect(await carrying('Moved water'), isEmpty);
+    });
+
+    test('a record the account deleted since goes too', () async {
+      final health = Hive.box<Map>('health_daily_entries');
+      await health.put('guest::u-1', {'id': 'u-1', 'note': 'Moved water'});
+      await copy();
+      await use(_a);
+      await db.customStatement(
+        'INSERT INTO write_journals (journal_id, ts, source, origin, kind, '
+        'op, record_id, occurred_at, status, step_count, schema_version, '
+        "inverse_enc, owner_ref) VALUES ('j-x', 1, 'ui', 'manual', "
+        "'health_entry', 'delete', 'u-1', 1, 'applied', 1, 1, x'01', ?)",
+        [_ownerA],
+      );
+      await health.delete('$_a::u-1');
+      await delete(_a);
+      expect(await carrying('Moved water'), isEmpty);
+    });
   });
 
   test('5. the sweep of sentences tells the copy', () async {

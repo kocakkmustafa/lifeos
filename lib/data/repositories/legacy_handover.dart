@@ -97,6 +97,21 @@ class LegacyDoubleRead {
     }
   }
 
+  /// A row only marked as deleted that nothing brings back: the copy let it go.
+  Future<bool> _over(
+    String table,
+    LegacyKindEntry e,
+    Map<String, Object?> row,
+  ) async =>
+      row['deleted_at'] != null &&
+      await DriftTableCopySource(
+            db,
+            table,
+            e,
+            withoutOver: true,
+          ).rowOf('${row['id']}') ==
+          null;
+
   Future<Map<String, QueryRow>> _records(String table, String owner) async {
     final prefix = 'drift/$table/';
     final rows = await db
@@ -214,7 +229,9 @@ class LegacyDoubleRead {
                   ],
                 )
                 .getSingleOrNull();
-            if (hold == null) {
+            if (hold == null && await _over(table, e, row)) {
+              t.held[v.sourceRef] = c.held!;
+            } else if (hold == null) {
               t.differences[v.sourceRef] = 'held row not in the protected area';
             } else if (hold.read<String>('payload') != legacyEncode(row)) {
               t.differences[v.sourceRef] = 'held row changed since the copy';

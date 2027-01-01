@@ -3,10 +3,18 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
+import 'package:lifeos/data/repositories/streak_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/data/repositories/write/health_entry_writes.dart'
+    show kHealthEntryKind;
+import 'package:lifeos/data/repositories/write/person_card_writes.dart'
+    show kPersonCardKind;
 import 'package:lifeos/domain/capture/surface_key.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
@@ -193,10 +201,7 @@ class LegacyHoldEraser {
   /// move or wrote after it is not that record: its copy stays.
   Future<bool> _eraseMoved(String id, String ownerRef) async {
     var all = true;
-    bool went(_Hold h) => switch (wentTo(ownerRef, h.sourceRef)) {
-      null => false,
-      (:final until) => until == null || h.heldAt <= until + _pageMs,
-    };
+    bool went(_Hold h) => _went(h, ownerRef);
     final refs = _refsOf(id, _guest);
     for (final h in await _holds(
       _guest,
@@ -218,7 +223,7 @@ class LegacyHoldEraser {
         continue;
       }
       await _delete(h);
-      if (cell) await _eraseEdgesOf(h.sourceRef.split('/').skip(2).join('/'));
+      if (cell) await _eraseEdgesOf(_keyOf(h.sourceRef), {_guest});
     }
     final skip = List.filled(_byKeyOnly.length, '?').join(',');
     for (final h in await _naming(
@@ -257,19 +262,238 @@ class LegacyHoldEraser {
         : null;
   }
 
-  /// The guest's relations of the held cell [stored], which is gone.
-  Future<void> _eraseEdgesOf(String stored) async {
+  /// The relations of [held] with the held cell [stored], which is gone.
+  /// [goes]: the owner whose own relations go with their records now.
+  Future<void> _eraseEdgesOf(
+    String stored,
+    Set<String> held, {
+    String? goes,
+  }) async {
     for (final h in await _naming(stored, _guest, 'brain/edges/')) {
-      if (!_ofGuest(h)) continue;
+      if (!held.contains(h.ownerRef)) continue;
       final row = legacyDecode(h.payload);
       if (row is! Map ||
           row['from_cell_id'] != stored && row['to_cell_id'] != stored) {
         continue;
       }
       final now = await live(h.sourceRef);
-      if (now != null && now.value == null) await _delete(h);
+      if (now == null) continue;
+      final owner = now.value?.ownerRef;
+      if (owner == null || goes != null && owner == goes) await _delete(h);
     }
   }
+
+  bool _went(_Hold h, String ownerRef) =>
+      switch (wentTo(ownerRef, h.sourceRef)) {
+        null => false,
+        (:final until) => until == null || h.heldAt <= until + _pageMs,
+      };
+
+  /// The key part of a source ref (`<store>/<name>/<key>`).
+  static String _keyOf(String sourceRef) =>
+      sourceRef.split('/').skip(2).join('/');
+
+  /// Before the records of the account [ownerRef] go as a whole: takes the
+  /// copies of them that name somebody else, made while they were the guest's
+  /// or nobody's. What the guest still has, deleted themselves before the
+  /// move or wrote since stays, and so does every copy without a proof.
+  ///
+  /// [boxes]: those with keys by scope. [guestRows]: the journal rows of the
+  /// guest, oldest first. [movedRows]: which of such rows name a record that
+  /// went with the account (`MovedRecords.rowsOf`). Answers the guest's
+  /// records whose store could not be asked; they are still to be settled.
+  Future<Set<String>> eraseMovedOf(
+    String ownerRef, {
+    required Set<String> boxes,
+    required List<JournalTrace> guestRows,
+    required Future<Set<String>> Function(List<JournalTrace> rows) movedRows,
+  }) async {
+    if (ownerRef == _guest || !isClaimedOwnerRef(ownerRef)) return const {};
+    return db.transaction(() async {
+      final holds = [
+        for (final h in await _holds(_guest, '1 = 1', const []))
+          if (h.payload != kLegacySealedPayload) h,
+      ];
+      if (holds.isEmpty) return const <String>{};
+      final scope = _scopeOf(ownerRef);
+      final owed = <String>{};
+      final gone = <_Hold>[];
+      final asked = <_Hold>[];
+      final lastOfGuest = <String, bool>{
+        for (final r in guestRows)
+          if (r.ownerRef == _guest && r.applied)
+            for (final id in r.records) id: r.deletes,
+      };
+      for (final h in holds) {
+        if (!_ofGuest(h)) {
+          if (await _wasOf(h, ownerRef, boxes)) gone.add(h);
+          continue;
+        }
+        if (!_went(h, ownerRef)) continue;
+        if (_peopleScopeOf(h.sourceRef) != null) {
+          asked.add(h);
+          continue;
+        }
+        if (h.sourceRef.startsWith('brain/')) {
+          if (!h.moved) continue; // relations go with their cells
+          final now = await live(h.sourceRef);
+          final v = now?.value;
+          if (now == null) {
+            owed.add(_keyOf(h.sourceRef));
+          } else if (v != null &&
+              (v.ownerRef == _guest || v.ownerRef.isEmpty)) {
+            await _refresh(h, v, unmark: true);
+          } else {
+            gone.add(h);
+          }
+          continue;
+        }
+        final now = await live(h.sourceRef);
+        if (now == null) continue;
+        if (now.value case final v?) {
+          await _refresh(h, v); // what the guest has now
+          continue;
+        }
+        final at = h.sourceRef.replaceFirst(_guestKey, '$scope::');
+        final there = at != h.sourceRef && (await live(at))?.value != null;
+        if (there && lastOfGuest[_recordOf(h)] != true) {
+          gone.add(h);
+        } else if (!there) {
+          asked.add(h);
+        }
+      }
+      // What the account no longer has itself: the journal tells.
+      final cards = {for (final h in asked) h: _cardsOf(h)};
+      final told = asked.isEmpty
+          ? const <String>{}
+          : await movedRows([
+              for (final MapEntry(key: h, value: ids) in cards.entries)
+                for (final id in ids.isEmpty ? [_recordOf(h)] : ids)
+                  JournalTrace(
+                    journalId: '${h.id}|$id',
+                    records: {id},
+                    ownerRef: _guest,
+                    kind: switch (h.sourceRef.split('/')[1]) {
+                      'health_daily_entries' => kHealthEntryKind,
+                      'streak_day_statuses' => StreakGateWriter.kind,
+                      'lifeos' when ids.isNotEmpty => kPersonCardKind,
+                      _ => '',
+                    },
+                    ts: 0,
+                    applied: true,
+                    open: false,
+                    deletes: false,
+                  ),
+              ...guestRows,
+            ]);
+      for (final MapEntry(key: h, value: ids) in cards.entries) {
+        if (ids.isEmpty) {
+          if (told.contains('${h.id}|${_recordOf(h)}')) gone.add(h);
+          continue;
+        }
+        final now = (await live(h.sourceRef))?.value?.value;
+        Object? rest = legacyDecode(h.payload);
+        for (final id in ids) {
+          if (told.contains('${h.id}|$id') && !_names(now, id)) {
+            rest = _without(rest, id);
+          }
+        }
+        rest is List && rest.isEmpty
+            ? gone.add(h)
+            : await _write(h, legacyEncode(rest));
+      }
+      Future<void> take() async {
+        for (final h in gone) {
+          await _delete(h);
+        }
+      }
+
+      LegacyErasureLog.add(take);
+      await take();
+      for (final h in gone) {
+        if (h.sourceRef.startsWith('brain/cells/')) {
+          await _eraseEdgesOf(_keyOf(h.sourceRef), {
+            h.ownerRef,
+          }, goes: ownerRef);
+        }
+      }
+      return owed;
+    });
+  }
+
+  static const _guestKey = '$_guest::';
+
+  /// The record a hold of a box stands for: its key without the owner.
+  static String _recordOf(_Hold h) {
+    final at = h.sourceRef.indexOf(_guestKey);
+    return at < 0
+        ? _keyOf(h.sourceRef)
+        : h.sourceRef.substring(at + _guestKey.length);
+  }
+
+  /// The ids of a people list; none for every other hold.
+  static Set<String> _cardsOf(_Hold h) => {
+    if (_peopleScopeOf(h.sourceRef) != null)
+      if (legacyDecode(h.payload) case final List<Object?> cards)
+        for (final c in cards)
+          if (c is Map)
+            if (c['id'] case final String id) id,
+  };
+
+  /// Whether a hold that names nobody is of a record the account [ownerRef]
+  /// has now, or of one that goes with it as its own.
+  Future<bool> _wasOf(_Hold h, String ownerRef, Set<String> boxes) async {
+    final [store, name, ...] = h.sourceRef.split('/');
+    // The unclaimed money of this device is nobody's.
+    if (store == 'drift' && financeRollbackTables.contains(name)) return false;
+    // Its key names the account (a people list is held without an owner).
+    if (_peopleScopeOf(h.sourceRef) case final scope?) {
+      return scope == _scopeOf(ownerRef);
+    }
+    final now = await live(h.sourceRef);
+    if (now == null) return false;
+    final v = now.value;
+    if (v != null && v.ownerRef.isNotEmpty) return v.ownerRef == ownerRef;
+    if (!_mayTouch(h, legacyDecode(h.payload), ownerRef)) return false;
+    switch (store) {
+      case 'drift':
+        final id = legacyDecode(_keyOf(h.sourceRef));
+        return v != null
+            ? _ownedTables.contains(name)
+            : id is List && id.length == 1 && await _deleted(id, ownerRef);
+      case 'brain':
+        return v != null || h.moved;
+      case 'hive':
+        final key = _keyOf(h.sourceRef);
+        if (!key.startsWith('s:') || key.contains('::')) return false;
+        final list = h.sourceRef == _bareList;
+        if (v != null) return boxes.contains(name);
+        final to = 'hive/$name/s:${_scopeOf(ownerRef)}::${key.substring(2)}';
+        return (list || boxes.contains(name)) &&
+            (await live(to))?.value != null;
+    }
+    return false;
+  }
+
+  static final _ownedTables = {
+    ...OwnedRows.roots.keys,
+    ...OwnedRows.children.keys,
+    ...OwnedRows.archive,
+  };
+
+  /// The journal of [ownerRef] says it deleted the record.
+  Future<bool> _deleted(List<Object?> id, String ownerRef) async =>
+      (await db
+              .customSelect(
+                'SELECT 1 FROM write_journals WHERE owner_ref = ? AND record_id = ? '
+                "AND op = 'delete' AND status = 'applied' LIMIT 1",
+                variables: [
+                  Variable.withString(ownerRef),
+                  Variable.withString('${id.single}'),
+                ],
+              )
+              .get())
+          .isNotEmpty;
 
   /// The guest's brain cells [stored] (their stored ids) became those of the
   /// first account. A cell is named by its day, so the id alone does not tell

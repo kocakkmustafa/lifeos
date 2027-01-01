@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
@@ -113,6 +114,7 @@ class WriteGateRuntime {
     RecordErasureHook.copyHandler = null;
     RecordErasureHook.copyNote = null;
     guestCellsWent = null;
+    OwnerTraces.earlierCopies = null;
     RecordErasureHook.pendingFilter = null;
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
@@ -219,6 +221,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.copyHandler = null;
   RecordErasureHook.copyNote = null;
   guestCellsWent = null;
+  OwnerTraces.earlierCopies = null;
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;

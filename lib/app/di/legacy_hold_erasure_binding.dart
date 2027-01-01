@@ -9,6 +9,7 @@ import 'package:lifeos/application/story/kinds/category_kind.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart';
 import 'package:lifeos/application/story/kinds/plan_kind.dart';
 import 'package:lifeos/application/story/kinds/tracker_kind.dart';
+import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
@@ -70,6 +71,15 @@ void bindLegacyHoldErasure(AppDatabase db) {
     final v = await LegacyLiveValues(db).read('brain/cells/$scoped');
     return v?.value?.ownerRef == to;
   });
+  OwnerTraces.earlierCopies = (scope, guestRows, movedRows) async {
+    final owed = await eraser.eraseMovedOf(
+      RecordErasureHook.ownerRefOfScope(scope),
+      boxes: HiveService.allAccountScopedBoxNames,
+      guestRows: guestRows,
+      movedRows: movedRows,
+    );
+    await debts.note([for (final id in owed) (id: id, ownerRef: 'guest')]);
+  };
   final inner = RecordErasureHook.pendingFilter;
   RecordErasureHook.pendingFilter = (ids) async => {
     ...inner == null ? ids : await inner(ids),

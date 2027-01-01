@@ -17,6 +17,7 @@ import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/own_marks.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/capture_sentence_rows.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -83,14 +84,40 @@ class OwnerTraces {
     };
   }
 
+  /// Bound by the composition root: takes the copies of the old store that
+  /// were made of the records of an account while they were the guest's or
+  /// nobody's (L2-045). Null: there is no copy.
+  static Future<void> Function(
+    String scope,
+    List<JournalTrace> guestRows,
+    Future<Set<String>> Function(List<JournalTrace> rows) movedRows,
+  )?
+  earlierCopies;
+
   /// Takes the traces of [scope]. Before its records go: they tell which are
   /// its own. Cut anywhere, a second run finds what is left.
   Future<int> erase(String scope) async {
     final sentences = await claimedSentences(scope);
+    await RecordErasureHook.erasing(
+      sentences,
+      ownerRef: FinanceOwnerRefs.guest,
+    );
     await _sentences.remove(sentences);
+    for (final id in sentences) {
+      await RecordErasureHook.forgotten(id, ownerRef: FinanceOwnerRefs.guest);
+    }
+    final journal = DriftWriteJournalStore(_db);
+    if (earlierCopies case final take? when scope != ScopeService.guestScope) {
+      var guests = const <JournalTrace>[];
+      await journal.eraseTracesOf({FinanceOwnerRefs.guest}, (rows) async {
+        guests = rows;
+        return const {}; // only read here
+      });
+      await take(scope, guests, (rows) => _moved.rowsOf(scope, rows));
+    }
     // The guest's own rows go with the guest; here, those that name a record
     // which moved into the account, and rows of before the owner was noted.
-    await DriftWriteJournalStore(_db).eraseTracesOf({
+    await journal.eraseTracesOf({
       FinanceOwnerRefs.guest,
       FinanceOwnerRefs.unclaimed,
     }, (rows) => _moved.rowsOf(scope, rows));

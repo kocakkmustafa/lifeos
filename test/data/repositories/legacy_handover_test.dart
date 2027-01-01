@@ -314,6 +314,40 @@ void main() {
     expect(await handover().log(_a), isEmpty);
   });
 
+  test('a marked row that nothing brings back has left the copy and is no '
+      'difference; one that can still come back must be held', () async {
+    await db.customStatement(
+      "UPDATE finance_transactions SET deleted_at = 1700000200 WHERE id = "
+      "'tx-old'",
+    );
+    final over = [
+      for (final s in sources())
+        s is DriftTableCopySource
+            ? DriftTableCopySource(db, s.table, s.entry, withoutOver: true)
+            : s,
+    ];
+    final o = await handover().switchOwner(_a, over);
+    expect(o.reason, 'equal');
+    const ref = 'drift/finance_transactions/["tx-old"]';
+    expect(
+      await db
+          .customSelect("SELECT 1 FROM legacy_holds WHERE source_ref = '$ref'")
+          .get(),
+      isEmpty,
+    );
+    await db.customStatement(
+      'INSERT INTO write_journals (journal_id, ts, source, origin, kind, op, '
+      'record_id, occurred_at, status, step_count, schema_version, '
+      "inverse_enc, owner_ref) VALUES ('j-1', 1, 'ui', 'manual', 'x', "
+      "'delete', 'tx-old', 1, 'applied', 1, 1, x'01', '$_a')",
+    );
+    final ft = (await LegacyDoubleRead(
+      db,
+      nowMs: () => _now,
+    ).check(_a)).singleWhere((c) => c.table == 'finance_transactions');
+    expect(ft.differences, {ref: 'held row not in the protected area'});
+  });
+
   test('a held row added or changed after the copy run is not in the '
       'protected area: a difference', () async {
     final read = LegacyDoubleRead(db, nowMs: () => _now);
