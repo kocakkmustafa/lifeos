@@ -58,7 +58,7 @@ class SavedMoneyChange {
   final CaptureSentences _sentences;
 
   /// Adds one contribution to the spending of a day, once per id.
-  final SpendingBrainIngest _spend;
+  final OwnedSpendingIngest _spend;
 
   /// Told after a change of [day] stands, so that open screens read again.
   final void Function(DateTime day) _changed;
@@ -296,13 +296,15 @@ class SavedMoneyChange {
         final out = 'file:${m.id}';
         final amount = await _store.amountOf(owner.ref, m.id);
         if (tx != null) {
+          owner.check();
           await _eraser.dropSpending(m.day, out);
         } else if (amount != null) {
-          await _spend(-amount, m.day, out);
+          await _spend(-amount, m.day, out, owner);
         }
       } else if (m.inBrain) {
+        owner.check();
         await _eraser.dropSpending(m.day, m.id);
-        if (tx != null) await _spend(tx.amount, m.day, m.id);
+        if (tx != null) await _spend(tx.amount, m.day, m.id, owner);
       }
       // The sentence of a story goes with its movement.
       if (storyRecordIdOfTx(m.id) case final String record when tx == null) {

@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/domain/compute/import_model.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
     show financeImportNamedRun;
 
@@ -199,6 +200,11 @@ class ImportApplyResult {
   final Map<ImportRowKind, int> byKind;
 }
 
+/// The account changed while a file was written; the rest was left out.
+class ImportAccountChanged implements Exception {
+  const ImportAccountChanged();
+}
+
 class ImportApplyService {
   const ImportApplyService(this._sinks, this._dedup);
 
@@ -335,11 +341,19 @@ class ImportApplyService {
   /// UI bunu "emin misin" diliyle sunar (expense cell'leri gün toplamına
   /// İKİNCİ kez eklenir, bilerek). Mükerrer olmayan satırlar hep yazılır;
   /// `noTarget` hiçbir zaman yazılmaz.
+  ///
+  /// The account is fixed when this is called: after a change of account the
+  /// rest of the file is not written ([ImportAccountChanged]).
   Future<ImportApplyResult> apply(
     ImportPlan plan, {
     bool includeDuplicates = false,
     Set<int> includeDuplicateIndexes = const {},
   }) async {
+    final begun = ScopeService.generation;
+    void sameAccount() {
+      if (ScopeService.generation != begun) throw const ImportAccountChanged();
+    }
+
     var written = 0;
     var skippedDuplicates = 0;
     var skippedNoTarget = 0;
@@ -389,6 +403,7 @@ class ImportApplyService {
 
       final row = item.row;
       final day = _bucket(row.date);
+      sameAccount();
 
       switch (row.kind) {
         case ImportRowKind.financeExpense:
@@ -400,6 +415,7 @@ class ImportApplyService {
               row.note,
               day,
             );
+            sameAccount();
             await _sinks.financeCell(row.amount!, day);
           }
 

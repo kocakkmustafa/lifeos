@@ -5,6 +5,7 @@
 //
 // "Cut" means the app is gone: from that step on every store refuses, until
 // the next start ([_Cut.revive]) with new providers over the same stores.
+import 'dart:async' show Completer, unawaited;
 import 'dart:math' show Random;
 
 import 'package:drift/drift.dart'
@@ -44,6 +45,8 @@ import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_guard.dart'
+    show FinanceOwnerMutationDenied;
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
@@ -165,6 +168,9 @@ _Row _in(double a, [int day = 0]) => (day: day, amount: a, income: true);
 
 /// What the first day already holds.
 enum _Before { nothing, chat, file, oldFile }
+
+/// Two accounts, and the time when nobody is signed in.
+const _accounts = ['user-a', 'user-b', null];
 
 /// One file of the model: its rows, and which of them stand or were deleted.
 class _Run {
@@ -756,6 +762,100 @@ void main() {
     }
   });
 
+  /// Every movement of the two days, whoever it belongs to, by its owner.
+  Future<Map<String, List<double>>> byOwner(List<DateTime> on) async {
+    final out = <String, List<double>>{};
+    for (final t in await h.db.select(h.db.financeTransactions).get()) {
+      if (on.any((d) => t.date.startsWith(_key(d)))) {
+        (out[t.ownerRef] ??= []).add(t.amount);
+      }
+    }
+    return out;
+  }
+
+  // WHOSE, the second rule of `import_spending.dart`.
+  for (final (from, to) in [
+    ('user-a', 'user-b'),
+    ('user-a', null),
+    (null, 'user-a'),
+  ]) {
+    final name = '${from ?? 'guest'} to ${to ?? 'guest'}';
+    for (final how in ['waiting', 'plain', 'forced']) {
+      test('$name, $how: a file belongs to the one who applied it', () async {
+        for (var wait = 0; wait < 40; wait++) {
+          await AccountSwitchBarrier.switchTo(from);
+          final mine = currentCaptureOwnerRef();
+          final on = days();
+          final service = c.read(importApplyServiceProvider);
+          final plan = await service.planImport([
+            rowOf(_out(85), on),
+            rowOf(_out(40, 1), on),
+          ]);
+          final work = Completer<void>();
+          Future<void>? asked;
+          if (how == 'waiting') {
+            // Asked for before the tap; the first account is still shown.
+            unawaited(AccountSwitchBarrier.hold(() => work.future));
+            asked = Future.value(AccountSwitchBarrier.switchTo(to));
+            expect(currentCaptureOwnerRef(), mine);
+          }
+          final storing = service
+              .apply(plan)
+              .then<void>((_) {}, onError: (_) {});
+          await turns(wait);
+          work.complete();
+          if (how == 'forced') {
+            AccountSwitchBarrier.timeout = const Duration(milliseconds: 1);
+          }
+          await (asked ?? Future.value(AccountSwitchBarrier.switchTo(to)));
+          AccountSwitchBarrier.timeout = const Duration(seconds: 3);
+          await storing;
+          await boot();
+          final at = 'after $wait turns';
+          expect((await byOwner(on)).keys.toSet().difference({mine}), isEmpty);
+          expect(await look('$at, the next one', on), isEmpty);
+          for (final day in on) {
+            expect(await cell(day), isNull, reason: at);
+          }
+          await AccountSwitchBarrier.switchTo(from);
+          await boot();
+          expect(await look('$at, back', on), isEmpty);
+        }
+      }, timeout: const Timeout(Duration(minutes: 3)));
+    }
+  }
+
+  test('a plan of another account leaves its cut run as it is', () async {
+    for (var at = 0; ; at++) {
+      await AccountSwitchBarrier.switchTo('user-a');
+      final on = days();
+      final plan = await c.read(importApplyServiceProvider).planImport([
+        rowOf(_out(85), on),
+        rowOf(_out(40), on),
+      ]);
+      cut.after(at);
+      try {
+        await c.read(importApplyServiceProvider).apply(plan);
+      } catch (_) {
+        expect(cut.gone, isTrue);
+      }
+      if (!cut.gone) break;
+      again();
+      final owed = await open();
+      if (owed.isEmpty) continue;
+      await AccountSwitchBarrier.switchTo('user-b');
+      await expectLater(
+        c.read(importApplyServiceProvider).apply(plan),
+        throwsA(isA<FinanceOwnerMutationDenied>()),
+      );
+      expect(await look('the other one, cut at $at', on), isEmpty);
+      await AccountSwitchBarrier.switchTo('user-a');
+      expect(await open(), owed);
+      await boot();
+      expect(await look('cut at $at', on), isEmpty);
+    }
+  });
+
   // THE RULE of `import_spending.dart` against a model that knows nothing of
   // the stores: histories of random steps, the day read before, after or
   // beside any of them. Longer: --dart-define=HISTORIES=200, other ones with
@@ -768,7 +868,12 @@ void main() {
       () async {
         final seen = <String>{};
         for (var seed = from + part; seed < from + histories; seed += 4) {
-          final model = _Model(Random(seed), days());
+          final random = Random(seed);
+          final on = days();
+          // Each account, and nobody signed in, with what it stored itself.
+          final models = {for (final w in _accounts) w: _Model(random, on)};
+          String? who = 'user-a';
+          _Model model() => models[who]!;
           final log = <String>[];
           void note(String what) {
             log.add(what);
@@ -776,7 +881,8 @@ void main() {
           }
 
           final beside = <Future<void>>[];
-          final backs = <(_Run, int, Future<RecordChange> Function())>[];
+          final backs =
+              <(String?, _Run, int, Future<RecordChange> Function())>[];
           Future<void> joined() async {
             await Future.wait(beside);
             beside.clear();
@@ -788,6 +894,7 @@ void main() {
             await joined();
             await quiet();
             again();
+            AccountSwitchBarrier.onSwitched = null;
             backs.clear();
             started = false;
           }
@@ -797,12 +904,37 @@ void main() {
             started = true;
           }
 
+          /// Waits for the repair that a change of account began.
+          Future<void> finished() async {
+            for (var i = 0; i < 500 && (await open()).isNotEmpty; i++) {
+              await turns(1);
+            }
+            await quiet();
+          }
+
+          /// Another account, or nobody. [forced]: work that goes on is given
+          /// up after a moment, and then runs on under the next account.
+          Future<void> change(String? next, {bool forced = false}) async {
+            note('account ${next ?? 'guest'}, forced: $forced');
+            if (forced) {
+              AccountSwitchBarrier.timeout = const Duration(milliseconds: 1);
+            }
+            await AccountSwitchBarrier.switchTo(next);
+            AccountSwitchBarrier.timeout = const Duration(seconds: 3);
+            who = next;
+          }
+
+          String? other() =>
+              (_accounts.toList()
+                ..remove(who))[random.nextInt(_accounts.length - 1)];
+
           Future<void> compare(String at) async {
             await joined();
             if (!started) await atStart();
-            final wrong = await look(at, model.days);
-            for (final (i, day) in model.days.indexed) {
-              final due = model.spending(i);
+            await finished();
+            final wrong = await look(at, on);
+            for (final (i, day) in on.indexed) {
+              final due = model().spending(i);
               final spent =
                   ((await cell(day))?.data['value'] as num?)?.toDouble() ?? 0;
               if ((spent - due).abs() > 1e-6) {
@@ -813,16 +945,20 @@ void main() {
                     in c.read(financeRepoProvider).listEntriesByDate(day))
                   e.amount,
               ]..sort();
-              if ('$rows' != '${model.rows(i)}') {
-                wrong.add('$at, day $i: list $rows, model ${model.rows(i)}');
+              if ('$rows' != '${model().rows(i)}') {
+                wrong.add('$at, day $i: list $rows, model ${model().rows(i)}');
               }
             }
             expect(wrong, isEmpty, reason: 'seed $seed: $log');
           }
 
-          Future<bool> stands(_Run run) async => [
-            for (final day in model.days) ...await movements(day),
-          ].any((t) => financeImportBatchOf(t.id) == run.plan.batchId);
+          // Whoever they belong to: the comparison of the others finds them.
+          Future<bool> stands(_Run run) async =>
+              (await h.db.select(h.db.financeTransactions).get()).any(
+                (t) =>
+                    financeImportBatchOf(t.id) == run.plan.batchId &&
+                    t.deletedAt == null,
+              );
 
           Future<void> apply(_Run run) => c
               .read(importApplyServiceProvider)
@@ -844,48 +980,49 @@ void main() {
             if (undo.status == UndoStatus.undone) run.standing.clear();
           }
 
-          final r = model.random;
+          final r = random;
 
           /// A screen reads the days; nobody waits for it.
           Future<void> readBeside() async {
             note('read-beside');
             final mirror = c.read(financeImportMirrorProvider)!;
-            for (final day in model.days) {
+            for (final day in on) {
               final reading = mirror.mirrorDay(day).then<void>((_) {});
               beside.add(reading.catchError((Object _) {}));
             }
             await turns(r.nextInt(40));
           }
 
-          for (var step = 0; step < 14; step++) {
-            final run = model.runs.isEmpty
+          Future<_Run> newRun() async {
+            final rows = model().file();
+            final it = _Run(
+              rows,
+              await c.read(importApplyServiceProvider).planImport([
+                for (final x in rows) rowOf(x, on),
+              ]),
+            );
+            model().runs.add(it);
+            return it;
+          }
+
+          for (var step = 0; step < 18; step++) {
+            final run = model().runs.isEmpty
                 ? null
-                : model.runs[r.nextInt(model.runs.length)];
-            switch (r.nextInt(12)) {
+                : model().runs[r.nextInt(model().runs.length)];
+            switch (r.nextInt(15)) {
               case 0:
-                final (day, a) = (r.nextInt(2), model.amount());
+                final (day, a) = (r.nextInt(2), model().amount());
                 final old = r.nextBool();
                 note(old ? 'old $a on $day' : 'chat $a on $day');
-                await prepare(
-                  old ? _Before.oldFile : _Before.chat,
-                  model.days[day],
-                  a,
-                );
-                model.others.add(_out(a, day));
+                await prepare(old ? _Before.oldFile : _Before.chat, on[day], a);
+                model().others.add(_out(a, day));
               case 1 || 2 || 3 || 4 || 5:
                 // A new file, or a plan from before once more.
                 var it = run;
                 if (it == null || r.nextInt(3) == 0) {
-                  final rows = model.file();
-                  it = _Run(
-                    rows,
-                    await c.read(importApplyServiceProvider).planImport([
-                      for (final x in rows) rowOf(x, model.days),
-                    ]),
-                  );
-                  model.runs.add(it);
+                  it = await newRun();
                 }
-                final name = 'run${model.runs.indexOf(it)}';
+                final name = 'run${model().runs.indexOf(it)}';
                 switch (r.nextInt(3)) {
                   case 0 when it.deleted.isEmpty && it.standing.isEmpty:
                     // Still being stored when it is taken back.
@@ -909,6 +1046,8 @@ void main() {
                       await restart();
                     } else {
                       cut.revive();
+                      // The repair failed too: the next start does it.
+                      if ((await open()).isNotEmpty) started = false;
                     }
                     // Written as one unit, so all of it or what stood before.
                     if (it.deleted.isEmpty && await stands(it)) {
@@ -935,7 +1074,7 @@ void main() {
                 if (run.standing.isEmpty &&
                     run.deleted.isEmpty &&
                     r.nextBool()) {
-                  note('anew run${model.runs.indexOf(run)}');
+                  note('anew run${model().runs.indexOf(run)}');
                   await apply(run);
                   run.standing.addAll(run.all);
                 }
@@ -954,9 +1093,16 @@ void main() {
                 );
                 note('delete-${gone.change.name} $i');
                 if (gone.change != RecordChange.done) continue;
+                if (r.nextInt(3) == 0) {
+                  // At once, as from the message that offers it.
+                  final change = await gone.undo!();
+                  note('back-${change.name} $i');
+                  expect(change, RecordChange.done);
+                  continue;
+                }
                 run.standing.remove(i);
                 run.deleted.add(i);
-                backs.add((run, i, gone.undo!));
+                backs.add((who, run, i, gone.undo!));
               case 11:
                 if (backs.isEmpty || r.nextInt(3) == 0) {
                   note('start');
@@ -964,17 +1110,70 @@ void main() {
                   await atStart();
                   continue;
                 }
-                final (of, i, back) = backs.removeAt(r.nextInt(backs.length));
+                final at = r.nextInt(backs.length);
+                final (whose, of, i, back) = backs[at];
                 final change = await back();
                 note('back-${change.name} $i');
+                if (whose != who) {
+                  expect(change, RecordChange.notDone);
+                  continue;
+                }
+                backs.removeAt(at);
                 if (change != RecordChange.done) continue;
                 of.deleted.remove(i);
                 of.standing.add(i);
+              case 12:
+                // Also while days are read or a repair goes on.
+                if (r.nextBool()) await readBeside();
+                await change(other(), forced: r.nextBool());
+                if (backs.isNotEmpty && r.nextBool()) {
+                  final (whose, _, i, back) = backs[r.nextInt(backs.length)];
+                  if (whose != who) {
+                    // Another account's delete is not taken back from here.
+                    final change = await back();
+                    note('foreign-${change.name} $i');
+                    expect(change, RecordChange.notDone);
+                  }
+                }
+                // And back again before anything else.
+                if (r.nextInt(3) == 0) {
+                  await change(other(), forced: r.nextBool());
+                }
+              case 13 || 14:
+                // The account changes while a file is stored.
+                await joined();
+                final it = run == null || r.nextBool() ? await newRun() : run;
+                note('crossed run${model().runs.indexOf(it)} ${it.rows}');
+                final next = other();
+                final work = Completer<void>();
+                Future<void>? asked;
+                if (r.nextBool()) {
+                  // Asked for before the tap, and waiting for other work.
+                  unawaited(AccountSwitchBarrier.hold(() => work.future));
+                  asked = change(next);
+                }
+                final storing = apply(it).then<void>((_) {}, onError: (_) {});
+                await turns(r.nextInt(40));
+                work.complete();
+                await (asked ?? change(next, forced: r.nextBool()));
+                // Sometimes the first one is back before it ended.
+                if (r.nextInt(4) == 0) {
+                  await change(other(), forced: r.nextBool());
+                }
+                await storing;
+                // One unit, for the one who tapped, or nothing.
+                if (it.deleted.isEmpty && await stands(it)) {
+                  it.standing.addAll(it.all);
+                }
             }
           }
           await compare('before the last start');
           await restart();
-          await compare('end');
+          for (final w in _accounts) {
+            await change(w);
+            await compare('end, ${w ?? 'guest'}');
+          }
+          await change('user-a');
         }
         // Every kind of step did happen.
         expect(
@@ -989,6 +1188,8 @@ void main() {
             'delete-done',
             'back-done',
             'start',
+            'account',
+            'crossed',
           ]),
         );
       },

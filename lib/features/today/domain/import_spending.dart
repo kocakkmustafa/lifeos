@@ -13,6 +13,13 @@
 /// under the same locks as its amount leaves the spending, so what is counted
 /// is always found again. A new step must go through [_settle] too.
 ///
+/// WHOSE: the owner of an import is fixed in the step that begins it, before
+/// any wait, and handed to everything after it. Each write (the mark, the
+/// movements, the list, the spending) is made for that owner or, when the
+/// account changed meanwhile, not at all; never for whoever is signed in by
+/// then. What is left is finished when the same owner is back. A new step
+/// takes the owner it is given and asks nobody else.
+///
 /// The movements of a run are written first, as one unit; the spending of
 /// their days is DERIVED from them. A mark of the run stands before its first
 /// write and goes after its last amount. While it stands, [finishPending]
@@ -36,7 +43,7 @@ import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_spending_fanout.dart'
-    show SpendingBrainIngest;
+    show OwnedSpendingIngest;
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 
 /// One expense of a run: its place in the plan, its amount, its day.
@@ -59,13 +66,13 @@ class ImportSpending {
   /// Puts the missing movements of a day into its list. An amount is added
   /// only when its movement is listed: what the list never held is not found
   /// again when the run is taken back.
-  final Future<void> Function(DateTime day) _list;
+  final Future<void> Function(DateTime day, FinanceOwner owner) _list;
 
   /// Takes one movement out of the list; a missing one is no error.
   final Future<void> Function(String id, FinanceOwner owner) _unlist;
 
   /// Adds one contribution to the spending of a day, once per id.
-  final SpendingBrainIngest _spend;
+  final OwnedSpendingIngest _spend;
 
   /// One worker per run: the import itself or its repair. Taken before the
   /// lock of a record and the lock of a day, never inside one of them.
@@ -81,11 +88,12 @@ class ImportSpending {
     Future<void> Function(Future<void> Function() begin) write,
     List<ImportedExpense> expenses,
   ) async {
+    final owner = FinanceOwner.capture();
     await finishPending();
     var marked = false;
     try {
       await _held(batchId, () async {
-        final owner = FinanceOwner.capture();
+        owner.check();
         await write(() async {
           marked = true;
           await _journal.beginImport(batchId, owner);
@@ -96,7 +104,7 @@ class ImportSpending {
           // Without a mark nothing durable was written that could be asked.
           marked
               ? await _settle(owner, id, e.amount, e.day)
-              : await _spend(e.amount, e.day, id);
+              : await _spend(e.amount, e.day, id, owner);
         }
         if (marked) await _journal.endImport(batchId, owner);
       });
@@ -123,13 +131,16 @@ class ImportSpending {
     owner.check();
     final out = 'file:$id';
     if (await _store.standing(owner.ref, id) != null) {
+      // The cell of a day is refused to another owner by its store too.
+      owner.check();
       await _eraser.dropSpending(day, out);
-      await _spend(amount, day, id);
+      await _spend(amount, day, id, owner);
       return true;
     }
+    owner.check();
     if (await _eraser.countsSpending(day, id) ||
         isFinanceImportUnnamed(id) && await _eraser.holdsUnnamed(day, amount)) {
-      await _spend(-amount, day, out);
+      await _spend(-amount, day, out, owner);
     }
     owner.check();
     await _unlist(id, owner);
@@ -174,7 +185,7 @@ class ImportSpending {
     if (!await StoryShareReset.since(begun)) {
       final standing = await _store.expensesOfImport(owner.ref, batchId);
       for (final day in {for (final tx in standing) tx.date}) {
-        await _list(DateTime.parse(day));
+        await _list(DateTime.parse(day), owner);
       }
       for (final tx in standing) {
         await _settle(owner, tx.id, tx.amount, DateTime.parse(tx.date));

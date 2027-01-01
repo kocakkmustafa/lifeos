@@ -29,15 +29,21 @@ final class FinanceImportMirror {
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  /// Adds the missing movements of [date] and removes none.
-  Future<void> addMissing(DateTime date) => _mirror(date, remove: false);
+  /// Adds the missing movements of [owner] on [date] and removes none.
+  Future<void> addMissing(DateTime date, FinanceOwner owner) =>
+      _mirror(date, owner, remove: false);
 
   /// Returns how many movements were added or removed.
-  Future<int> mirrorDay(DateTime date) => _mirror(date, remove: true);
+  Future<int> mirrorDay(DateTime date) =>
+      _mirror(date, FinanceOwner.capture(), remove: true);
 
-  Future<int> _mirror(DateTime date, {required bool remove}) async {
+  Future<int> _mirror(
+    DateTime date,
+    FinanceOwner owner, {
+    required bool remove,
+  }) async {
     final day = DateTime(date.year, date.month, date.day);
-    final owner = FinanceOwner.capture();
+    owner.check();
     await _repo.ensureBoxOpen();
     owner.check();
     final stored = await _writer.importedOn(_day(day));

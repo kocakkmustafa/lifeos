@@ -1,6 +1,8 @@
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_guard.dart'
+    show FinanceOwnerMutationDenied;
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// L2-080: the changed movement [id] of [day], and which derived rows held it
@@ -143,8 +145,13 @@ class FinanceBridgeJournal {
 
   /// Written before the first row of the import run [batchId], taken away
   /// after its last amount ([openImports]). It names the run, no amount.
+  /// A run that another owner has not finished yet keeps its mark.
   Future<void> beginImport(String batchId, FinanceOwner owner) async {
     final box = await _box();
+    final there = box.get('$_importPrefix$batchId');
+    if (there != null && !FinanceOwnerEnvelope.owns(there, owner.ref)) {
+      throw const FinanceOwnerMutationDenied();
+    }
     owner.check();
     await box.put(
       '$_importPrefix$batchId',

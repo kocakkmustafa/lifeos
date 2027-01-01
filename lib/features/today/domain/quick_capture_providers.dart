@@ -427,12 +427,13 @@ final Provider<ImportSpending> importSpendingProvider = Provider((ref) {
     store: FinanceSavedMovementStore(ref.watch(appDatabaseProvider)),
     journal: ref.watch(financeBridgeJournalProvider),
     eraser: ref.watch(captureRecordEraserProvider),
-    list: (day) async => ref.read(financeImportMirrorProvider)?.addMissing(day),
+    list: (day, owner) async =>
+        ref.read(financeImportMirrorProvider)?.addMissing(day, owner),
     unlist: (id, owner) =>
         ref.read(financeRepoProvider).deleteEntryAs(id, owner),
-    spend: (value, day, id) => CaptureBrainBridge.fromService(
+    spend: (value, day, id, owner) => CaptureBrainBridge.fromService(
       brain,
-    ).ingest(CaptureType.expense, value, day, mutationId: id),
+    ).ingest(CaptureType.expense, value, day, mutationId: id, owner: owner),
   );
 });
 
@@ -450,9 +451,9 @@ final savedMoneyChangeProvider = Provider<SavedMoneyChange>((ref) {
     imports: ref.watch(importSpendingProvider),
     eraser: ref.watch(captureRecordEraserProvider),
     sentences: ref.watch(captureSentencesProvider),
-    spend: (value, day, id) => CaptureBrainBridge.fromService(
+    spend: (value, day, id, owner) => CaptureBrainBridge.fromService(
       brain,
-    ).ingest(CaptureType.expense, value, day, mutationId: id),
+    ).ingest(CaptureType.expense, value, day, mutationId: id, owner: owner),
     changed: (day) {
       // An undo may come after the screens of the change are gone.
       if (!ref.mounted) return;
