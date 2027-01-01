@@ -25,6 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/legacy_copy_runtime.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
+import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
@@ -48,7 +49,14 @@ const _screens = {
   'thing': '/assets',
   'routine': '/routines',
   'course': '/education/courses',
+  'life goal': '/life/goals/new',
   'tracker': '/trackers',
+};
+
+/// Tables of a record form that 1.6.1 had but never wrote, with the reason.
+const _neverWritten = {
+  'goal_progress_logs': 'the goal screen of 1.6.1 kept no progress',
+  'portfolio_snapshots': '1.6.1 kept the days of the portfolio in a box',
 };
 
 void main() => updateTrial((trial, phase) async {
@@ -160,10 +168,24 @@ class _Check {
       final written = _words([old.rows, old.boxes]);
       expect(
         written.where((w) => w.startsWith('$marker $who ')),
-        hasLength(17),
+        hasLength(19),
         reason: 'records of $who in 1.6.1',
       );
     }
+    // Every kind the app moves, by its own lists: one that comes later and
+    // that nobody writes in 1.6.1 turns this red.
+    final moved = {
+      for (final form in kRecordForms) ?form.table,
+      for (final family in SingleStoreFamily.values) ...family.tables,
+    };
+    expect(
+      {
+        for (final table in moved)
+          if ((old.rows[table] as List? ?? const []).length < 3) table,
+      },
+      _neverWritten.keys.toSet(),
+      reason: 'moved tables without a row of each person in 1.6.1',
+    );
     final now = await dump();
     final faults = <String>[];
     for (final t in old.rows.entries) {
@@ -231,6 +253,7 @@ class _Check {
     await _passGates();
     await exports(who);
     await reminders(who);
+    await programs(who);
     await screens(who, name);
   }
 
@@ -310,6 +333,22 @@ class _Check {
     }
   }
 
+  /// The running programs the program screens read.
+  Future<void> programs(String who) async {
+    final runs = await trial.container
+        .read(programsRepositoryProvider)
+        .activeEnrollments();
+    expect(
+      [for (final r in runs) r.programId]..sort(),
+      [
+        for (final row in old.rows['program_enrollments']! as List)
+          if (_rowOwner('program_enrollments', row as Map) == refOf(who))
+            '${row['program_id']}',
+      ]..sort(),
+      reason: 'the running programs of $who',
+    );
+  }
+
   Set<String> _shown(String kind) => {
     for (final text in tester.widgetList<RichText>(find.byType(RichText)))
       for (final m in RegExp(
@@ -383,6 +422,7 @@ class _Check {
     await nothingLost();
     await _passGates();
     await exports(who);
+    await programs(who);
     await screens(who, name);
 
     for (final family in SingleStoreFamily.values) {

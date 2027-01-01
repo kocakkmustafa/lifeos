@@ -28,6 +28,7 @@ on:
       - "lib/data/database/**"
       - "lib/data/repositories/legacy_*"
       - "lib/domain/migration/**"
+      - "lib/domain/registry/record_forms.dart"
   pull_request:
     branches: ["main"]
     paths: *covered

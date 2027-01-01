@@ -7,10 +7,15 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/domain/models/life/long_term_goal.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
@@ -19,6 +24,7 @@ import 'package:lifeos/features/finance/providers/finance_planning_providers.dar
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 
 import 'helpers/app_update.dart';
@@ -95,6 +101,27 @@ Future<void> _write(UpdateTrial trial, String who) async {
   );
   await routines.markCompleted(routine, day, note: words('routine note'));
 
+  await app
+      .read(lifeWriteRepositoryProvider)
+      .insertLongTermGoal(
+        LongTermGoal(
+          // The goal screen of 1.6.1 gave no id, so a phone kept one such
+          // goal, the last; `b` leaves it. The others have an id of their own.
+          id: who == 'b' ? '' : const Uuid().v4(),
+          horizon: 'long',
+          title: words('life goal'),
+          description: words('goal reason'),
+          // Without a day the screen saved an empty one.
+          targetDate: who == 'b' ? '' : DateTime(2031, 1, n).toIso8601String(),
+          createdAt: today,
+          updatedAt: today,
+        ),
+      );
+  // A run carries no words: each person takes another program.
+  final programs = app.read(programsRepositoryProvider);
+  await programs.seedDefaultsIfEmpty();
+  await programs.enroll((await programs.listAllPrograms())[n - 1].id);
+
   final course = await app
       .read(coursesRepositoryProvider)
       .upsertCourse(
@@ -141,4 +168,23 @@ Future<void> _write(UpdateTrial trial, String who) async {
           meta: {'note': words('water')},
         ),
       );
+  // What the app read out of a diary text goes into the day of the health
+  // table. It holds one row a day: each person has a day of their own.
+  expect(
+    await app
+        .read(aiEntryApplyServiceProvider)
+        .apply(
+          AiParseResult(
+            confidence: 1,
+            actions: [
+              AiAction(
+                type: 'health_log',
+                date: '2026-12-0$n',
+                data: {'sleep_hours': 6.0 + n, 'water_ml': 1000 + n},
+              ),
+            ],
+          ),
+        ),
+    1,
+  );
 }
