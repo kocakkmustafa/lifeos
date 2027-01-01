@@ -446,6 +446,20 @@ class CaptureRecordEraser {
     return counted is Map && counted.containsKey(id);
   }
 
+  /// L2-080: the spending of [day] holds at least [amount] that no entry names,
+  /// as an amount read from a file is counted, and that was not taken out.
+  Future<bool> holdsUnnamed(DateTime day, double amount) async {
+    final c = await _s.brainCell(_s.spendingCellId(_d(day)));
+    if (c == null) return false;
+    final parts = c.data['contributions'];
+    if (parts is! Map) return _val(c) - storyShareOf(c) >= amount - 1e-6;
+    var left = (c.data['base'] as num?)?.toDouble() ?? 0;
+    for (final v in parts.values) {
+      if (v is num && v < 0) left += v;
+    }
+    return left >= amount - 1e-6;
+  }
+
   /// L2-080: takes the expense [id] out of the spending of [day], once.
   Future<void> dropSpending(DateTime day, String id) =>
       _removeSpending(_d(day), id, null, forGood: false);

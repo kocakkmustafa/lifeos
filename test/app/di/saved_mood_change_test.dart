@@ -281,16 +281,17 @@ void main() {
     expect(await words(), hasLength(1));
   });
 
-  test('a mood of a file is shown but not offered', () async {
+  test('a mood of a file is deleted and never corrected', () async {
     await screen().importMood(4, _date, note: 'from the file');
     final before = await cell(_id);
-    expect(await change().on(_day), isNull);
-    final mood = (
-      owner: store.session.ownerRef,
-      cell: (await store.session.repository.cellById(_id))!,
-    );
+    final mood = await shown();
+    expect(SavedMoodChange.fromFile(mood.cell), isTrue);
     expect((await change().correct(mood, 2)).change, RecordChange.notDone);
-    expect((await change().delete(mood)).change, RecordChange.notDone);
+    expect(await cell(_id), before);
+    final r = await change().delete(mood);
+    expect(r.change, RecordChange.done);
+    expect(await cell(_id), isNull);
+    expect(await r.undo!(), RecordChange.done);
     expect(await cell(_id), before);
 
     // A mood the person told over it is theirs; the file's stands again.

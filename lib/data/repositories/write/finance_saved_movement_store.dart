@@ -4,8 +4,9 @@
 /// transaction and nothing is written.
 ///
 /// A story movement (`stx-`) is one too: its derived rows follow the movement
-/// whoever changed it. Imported rows belong to their import run and are not
-/// touched here.
+/// whoever changed it. An imported row can be deleted alone, never corrected:
+/// its amount is what the file says. The deleted row stays as a mark, so the
+/// same file read again does not bring it back.
 library;
 
 import 'package:drift/drift.dart';
@@ -24,9 +25,12 @@ final class FinanceSavedMovementStore {
   const FinanceSavedMovementStore(this._db);
   final AppDatabase _db;
 
-  /// True for a movement this store may change.
+  /// True for a movement whose amount may be corrected.
   static bool covers(String id, String type) =>
-      (type == 'income' || type == 'expense') && !isFinanceImportTxId(id);
+      deletes(type) && !isFinanceImportTxId(id);
+
+  /// True for a movement that may be deleted, also one of a file.
+  static bool deletes(String type) => type == 'income' || type == 'expense';
 
   /// The standing movement [id] of [ownerRef]; null when it is gone, deleted
   /// or another owner's.
@@ -39,6 +43,15 @@ final class FinanceSavedMovementStore {
             .getSingleOrNull();
     return row == null ? null : FinanceTransactionMapper.fromData(row);
   }
+
+  /// The amount of [id] of [ownerRef], also of a deleted one; null when the
+  /// row is gone or another owner's.
+  Future<double?> amountOf(String ownerRef, String id) async =>
+      (await (_db.select(_db.financeTransactions)
+                ..where((t) => t.id.equals(id))
+                ..where((t) => t.ownerRef.equals(ownerRef)))
+              .getSingleOrNull())
+          ?.amount;
 
   Future<WriteResult> correct(
     JournaledWriter gate, {
