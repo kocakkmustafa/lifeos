@@ -102,6 +102,61 @@ class LegacyDoubleRead {
     }
   }
 
+  /// Gives each row of [owner] in the [family] whose id is empty an id of its
+  /// own, in the old tables, and its children with it. 1.6.1 saved a goal that
+  /// way: on every phone its last one, so the empty id says nothing about
+  /// which goal it is, and as a source ref it would make one thing of the
+  /// goals of two phones. The id is random and stands in the row: a second
+  /// try, a changed row and a way back keep it, two phones never share it.
+  Future<void> nameUnnamed(String owner) => db.transaction(() async {
+    for (final e in family == null ? const <LegacyKindEntry>[] : _entries) {
+      final name = legacyColumnOf(e.name);
+      final table = db.allTables.firstWhere((t) => t.actualTableName == name);
+      if (!table.columnsByName.containsKey('id')) continue;
+      final any = await db
+          .customSelect('SELECT 1 FROM "$name" WHERE "id" = \'\'')
+          .get();
+      if (any.isEmpty) continue;
+      final unnamed = (await _oldRows(name, e, owner)).where(
+        (v) =>
+            v.ownerRef == owner &&
+            v.sourceRef == legacyDriftSourceRef(name, ''),
+      );
+      if (unnamed.isEmpty) continue;
+      final id = const Uuid().v4();
+      // A child may name the new id a moment before its parent has it.
+      await db.customStatement('PRAGMA defer_foreign_keys = ON');
+      for (final MapEntry(key: child, value: of)
+          in OwnedRows.children.entries) {
+        if (of.parent != name) continue;
+        await db.customUpdate(
+          'UPDATE "$child" SET "${of.key}" = ? WHERE "${of.key}" = \'\'',
+          variables: [Variable.withString(id)],
+          updates: {db.allTables.firstWhere((t) => t.actualTableName == child)},
+          updateKind: UpdateKind.update,
+        );
+      }
+      await db.customUpdate(
+        'UPDATE "$name" SET "id" = ? WHERE "id" = \'\'',
+        variables: [Variable.withString(id)],
+        updates: {table},
+        updateKind: UpdateKind.update,
+      );
+      // Its protected copy goes with it; the next copy run writes its text.
+      final ref = legacyDriftSourceRef(name, id);
+      await db.customStatement(
+        'UPDATE legacy_holds SET id = ?, source_ref = ? '
+        'WHERE owner_ref = ? AND source_ref = ?',
+        [
+          LegacyCopier.holdId(owner, ref),
+          ref,
+          owner,
+          legacyDriftSourceRef(name, ''),
+        ],
+      );
+    }
+  });
+
   Future<Map<String, QueryRow>> _records(String table, String owner) async {
     final prefix = 'drift/$table/';
     final rows = await db
@@ -475,6 +530,8 @@ class LegacyHandover {
         .get();
     // A cut run continued later is not fresh (contract Changes 02:20).
     if (open.isNotEmpty) return _refused('a cut copy run is still open');
+    final read = LegacyDoubleRead(db, nowMs: nowMs, family: family);
+    await read.nameUnnamed(owner);
     final startedUs = DateTime.now().toUtc().microsecondsSinceEpoch;
     final run = await LegacyCopier(
       db,
@@ -494,7 +551,6 @@ class LegacyHandover {
         return _refused('copy refused values of ${s.store}/${s.name}');
       }
     }
-    final read = LegacyDoubleRead(db, nowMs: nowMs, family: family);
     try {
       return await db.transaction(() async {
         await read.fill(owner);
@@ -683,6 +739,7 @@ class LegacyHandover {
           // Rows of its own the account has in the old tables come along, by
           // the same rule as in a handover.
           final read = LegacyDoubleRead(db, nowMs: nowMs, family: family);
+          await read.nameUnnamed(owner);
           await read.fill(owner);
           for (final c in await read.check(owner)) {
             if (c.differences.isNotEmpty || c.held.isNotEmpty) {
