@@ -20971,6 +20971,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'La synchronisation chiffrée n’est pas activée pour ce compte sur ce téléphone.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Désactivée sur ce téléphone. Vous la démarrez ici';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La synchronisation chiffrée est désactivée sur ce téléphone. Elle démarre ici d’elle-même dès que vous avez créé votre code de récupération. Ce qui est synchronisé quitte ce téléphone chiffré.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La synchronisation chiffrée est désactivée sur ce téléphone. Elle démarre ici d’elle-même dès que ce téléphone est approuvé ou que votre code de récupération ouvre vos données.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Pour votre sécurité, reconnectez-vous à votre compte, puis réessayez.';
 

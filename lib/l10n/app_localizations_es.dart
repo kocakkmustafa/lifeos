@@ -20884,6 +20884,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'La sincronización cifrada no está activada para esta cuenta en este teléfono.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Desactivada en este teléfono. Aquí la inicias';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto hayas creado tu código de recuperación. Lo que se sincroniza sale de este teléfono cifrado.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Por tu seguridad, vuelve a iniciar sesión en tu cuenta y luego inténtalo otra vez.';
 
@@ -42175,6 +42187,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get syncKeysSignedOut =>
       'La sincronización cifrada no está activada para esta cuenta en este teléfono.';
+
+  @override
+  String get syncKeysStartRowSub =>
+      'Desactivada en este teléfono. Aquí la inicias';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto hayas creado tu código de recuperación. Lo que se sincroniza sale de este teléfono cifrado.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.';
 
   @override
   String get syncKeysSignInAgain =>

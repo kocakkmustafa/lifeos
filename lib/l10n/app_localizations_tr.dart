@@ -20654,6 +20654,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu telefonda bu hesap için şifreli eşitleme açık değil.';
 
   @override
+  String get syncKeysStartRowSub => 'Bu telefonda kapalı. Buradan başlatırsın';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Şifreli eşitleme bu telefonda kapalı. Kurtarma kodunu oluşturduğunda burada kendiliğinden başlar. Eşitlenenler bu telefondan şifreli çıkar.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Şifreli eşitleme bu telefonda kapalı. Bu telefon onaylandığında ya da kurtarma kodun verilerini açtığında burada kendiliğinden başlar.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Güvenliğin için hesabına yeniden giriş yap, sonra bir kez daha dene.';
 

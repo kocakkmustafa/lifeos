@@ -34484,6 +34484,24 @@ abstract class AppLocalizations {
   /// **'Encrypted sync is not on for this account on this phone.'**
   String get syncKeysSignedOut;
 
+  /// L2-228: the encrypted sync starts on the keys screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Off on this phone. You start it here'**
+  String get syncKeysStartRowSub;
+
+  /// L2-228: the encrypted sync starts on the keys screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync is off on this phone. It starts here by itself as soon as you have made your recovery code. What is synced leaves this phone encrypted.'**
+  String get syncKeysStartsWithCode;
+
+  /// L2-228: the encrypted sync starts on the keys screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync is off on this phone. It starts here by itself as soon as this phone is approved or your recovery code opens your data.'**
+  String get syncKeysStartsWithPairing;
+
   /// L2-125: encrypted sync keys screens.
   ///
   /// In en, this message translates to:

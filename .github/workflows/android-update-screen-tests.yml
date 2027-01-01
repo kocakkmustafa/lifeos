@@ -6,8 +6,12 @@ name: android-update-screen-tests
 # by integration_test/android_update_trial.py). Nothing may be lost or change
 # its owner, also when the old store is retired.
 # Not a required check. It uses no key and no secret, and only the Android
-# SDK's own tools. It runs when files it covers change.
+# SDK's own tools. It runs when files it covers change, and at night by the clock.
 on:
+  # Nightly test round by the clock; it touches nothing live.
+  schedule:
+    - cron: "11 0 * * 0,2,4,6"
+  workflow_dispatch:
   push:
     branches: ["main"]
     paths: &covered
