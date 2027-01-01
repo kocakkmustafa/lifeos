@@ -12,6 +12,10 @@
 /// with the same id. The id a screen, a story or the journal knows (the row
 /// id) is the tail of the record's source ref; the record's own id is a uuid
 /// and equals the row id whenever that is one.
+///
+/// A row of a child table ([OwnedRows.children]) has no owner of its own: it
+/// belongs to the owner of its parent row. Its record names that owner, and
+/// is only written while the owner has a record of the parent.
 library;
 
 import 'dart:convert';
@@ -21,6 +25,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart'
     show legacyDriftEntry;
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
@@ -38,15 +43,28 @@ abstract final class SingleStoreMarks {
   static String storeOf(SingleStoreFamily? family) =>
       family == null ? runId : '$runId/${family.name}';
 
+  /// Begins the reason of a guest's mark made while the phone had no account:
+  /// what this guest writes is what rows without a named owner were before,
+  /// the first account's (`LegacyHandover.takeGuestRecords`).
+  static const beforeFirstAccount = 'no account yet; ';
+
   /// True when the newest mark hands [owner]'s rows of [family] over.
   static Future<bool> isOn(
+    GeneratedDatabase db,
+    String owner,
+    SingleStoreFamily family,
+  ) async => await reasonOf(db, owner, family) != null;
+
+  /// The reason of the newest mark of [owner] when it hands [family] over,
+  /// else null.
+  static Future<String?> reasonOf(
     GeneratedDatabase db,
     String owner,
     SingleStoreFamily family,
   ) async {
     final rows = await db
         .customSelect(
-          'SELECT name FROM legacy_copy_runs WHERE run_id = ? AND store = ? '
+          'SELECT name, last_key FROM legacy_copy_runs WHERE run_id = ? AND store = ? '
           'AND owner_ref = ? ORDER BY rowid DESC LIMIT 1',
           variables: [
             Variable.withString(runId),
@@ -55,7 +73,9 @@ abstract final class SingleStoreMarks {
           ],
         )
         .get();
-    return rows.isNotEmpty && rows.single.read<String>('name') == 'on';
+    return rows.isEmpty || rows.single.read<String>('name') != 'on'
+        ? null
+        : rows.single.read<String?>('last_key') ?? '';
   }
 }
 
@@ -100,40 +120,90 @@ class SingleStoreRows<T extends Table, D> {
       _db.select(_db.records)
         ..where((r) => r.ownerRef.equals(owner) & r.form.equals(form.form));
 
+  /// The sources a record of the row [rowId] of [table] can name.
+  static List<String> sourceRefsOf(String table, String rowId) => [
+    legacyDriftSourceRef(table, rowId),
+    'new/$rowId',
+  ];
+
   Future<RecordRow?> _record(String owner, String rowId) =>
-      (_of(owner)..where(
-            (r) => r.sourceRef.isIn([
-              legacyDriftSourceRef(_name, rowId),
-              'new/$rowId',
-            ]),
-          ))
+      (_of(owner)..where((r) => r.sourceRef.isIn(sourceRefsOf(_name, rowId))))
           .getSingleOrNull();
+
+  /// Whether someone else than [owner] has a record of the row [rowId].
+  Future<bool> othersHold(String owner, String rowId) async {
+    final rows =
+        await (_db.select(_db.records)..where(
+              (r) =>
+                  r.ownerRef.equals(owner).not() &
+                  r.form.equals(form.form) &
+                  r.sourceRef.isIn(sourceRefsOf(_name, rowId)),
+            ))
+            .get();
+    return rows.any((r) => !_empty(r));
+  }
+
+  /// Whether [owner] has a record of the parent that [values] name, deleted
+  /// or not; true for a table without a parent.
+  Future<bool> _parentIsOf(String owner, Map<String, Object?> values) async {
+    final child = OwnedRows.children[_name];
+    if (child == null) return true;
+    final id = values[child.key];
+    if (id is! String) return false;
+    final rows =
+        await (_db.select(_db.records)..where(
+              (r) =>
+                  r.ownerRef.equals(owner) &
+                  r.form.equals(recordFormOfTable(child.parent)!.form) &
+                  r.sourceRef.isIn(sourceRefsOf(child.parent, id)),
+            ))
+            .get();
+    return rows.any((r) => !_empty(r));
+  }
 
   /// A record whose creation was undone: only its id is left.
   static bool _empty(RecordRow r) => r.deleted && r.payload == '{}';
 
   /// The rows of [owner] that are not deleted, by the text of the column
   /// [by], else in the order they were made; equal ones in stored order.
-  Future<List<D>> active(String owner, {String? by}) async {
-    final records =
-        await (_of(owner)
-              ..where((r) => r.deleted.not())
-              ..orderBy([
-                (r) => OrderingTerm(
-                  expression: by == null ? r.recordedAt : _payloadField(by),
-                ),
-                (r) => OrderingTerm(expression: r.rowId),
-              ]))
-            .get();
-    return [for (final r in records) await _table.map(_rowOf(r))];
+  /// Of a child table with [of] only those of that parent row; with [day]
+  /// only those of that day; deleted ones too with [deletedToo].
+  Future<List<D>> active(
+    String owner, {
+    String? by,
+    bool descending = false,
+    String? of,
+    String? day,
+    bool deletedToo = false,
+  }) async {
+    final query = _of(owner)
+      ..orderBy([
+        (r) => OrderingTerm(
+          expression: by == null ? r.recordedAt : _field(r, by),
+          mode: descending ? OrderingMode.desc : OrderingMode.asc,
+        ),
+        (r) => OrderingTerm(expression: r.rowId),
+      ]);
+    if (!deletedToo) query.where((r) => r.deleted.not());
+    if (day != null) query.where((r) => r.localDay.equals(day));
+    if (of != null) {
+      final key = OwnedRows.children[_name]!.key;
+      query.where((r) => _field<String>(r, key).equals(of));
+    }
+    return [
+      for (final r in await query.get())
+        if (!_empty(r)) await _table.map(_rowOf(r)),
+    ];
   }
 
-  /// The payload field that carries the table's [column].
-  Expression<Object> _payloadField(String column) {
+  /// The place in the record that carries the table's [column].
+  Expression<V> _field<V extends Object>($RecordsTable r, String column) {
     final target = _entry.carries.entries
         .firstWhere((c) => legacyColumnOf(c.key) == column)
         .value;
-    return CustomExpression<Object>("json_extract(payload, '\$.$target')");
+    return target == 'localDay'
+        ? r.localDay as Expression<V>
+        : CustomExpression<V>("json_extract(payload, '\$.$target')");
   }
 
   /// The columns of every row of [owner], deleted ones too, as the table
@@ -153,13 +223,25 @@ class SingleStoreRows<T extends Table, D> {
 
   /// Adds [row] as [owner]'s new record. Columns [row] leaves out take the
   /// table's own defaults.
-  Future<void> insert(String owner, Insertable<D> row) async {
+  Future<void> insert(String owner, Insertable<D> row) =>
+      _write(owner, _whole(row), was: null, create: true);
+
+  /// Writes [row] over [owner]'s row of the same id, deleted or not; adds it
+  /// when there is none. Columns [row] leaves out take the table's defaults.
+  Future<void> replace(String owner, Insertable<D> row) async {
+    final values = _whole(row);
+    final id = values['id'];
+    final r = id is String ? await _record(owner, id) : null;
+    final stands = r != null && !_empty(r);
+    await _write(owner, values, was: stands ? r : null, create: !stands);
+  }
+
+  Map<String, Object?> _whole(Insertable<D> row) {
     final given = _values(row);
-    final values = <String, Object?>{
+    return {
       for (final c in _table.$columns)
         c.name: given.containsKey(c.name) ? given[c.name] : _defaultOf(c),
     };
-    await _write(owner, values, was: null, create: true);
   }
 
   /// Writes the columns [change] names over [owner]'s row [rowId]; a deleted
@@ -230,6 +312,9 @@ class SingleStoreRows<T extends Table, D> {
     final rowId = values['id'];
     if (rowId is! String || rowId.isEmpty) {
       throw const SingleStoreRefused('no id');
+    }
+    if (!await _parentIsOf(owner, values)) {
+      throw const SingleStoreRefused('its parent is no record of the owner');
     }
     var old = was;
     if (create) {

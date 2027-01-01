@@ -11,9 +11,16 @@
 /// already filled into the record table is found there and not twice.
 library;
 
+import 'dart:convert';
+
 import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/legacy_copy_sources.dart'
+    show legacyDriftEntry;
+import 'package:lifeos/domain/migration/legacy_record_convert.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 
 /// Ref prefix of an old money entry's document; never the id of a record.
 const String kOldMoneyRefPrefix = 'money:';
@@ -59,9 +66,9 @@ class WithOldRecords implements SearchRecordSource {
 
   @override
   Future<List<RecordRow>> recordsOf(String owner) async {
-    final records = [
+    final records = _withParents([
       for (final r in await _records.recordsOf(owner)) searchedRecord(r),
-    ];
+    ]);
     final old = _old();
     if (old == null) return withPlanNames(records);
     final List<RecordRow> rows;
@@ -76,6 +83,37 @@ class WithOldRecords implements SearchRecordSource {
       for (final row in rows)
         if (row.ownerRef == owner && !filled.contains(row.sourceRef)) row,
     ]);
+  }
+
+  /// [records] without the rows of a thing that is gone: the old tables are
+  /// read the same way, and no screen shows them.
+  static List<RecordRow> _withParents(List<RecordRow> records) {
+    String? parentOf(RecordRow r) {
+      final table = recordFormNamed(r.form ?? '')?.table;
+      final child = OwnedRows.children[table];
+      if (table == null ||
+          child == null ||
+          SingleStoreFamily.ofTable(table) == null) {
+        return null;
+      }
+      final field = legacyDriftEntry(table)!.carries.entries
+          .firstWhere((c) => legacyColumnOf(c.key) == child.key)
+          .value;
+      final payload = jsonDecode(r.payload);
+      return '${child.parent}/${payload is Map ? payload[field] : null}';
+    }
+
+    final standing = {
+      for (final r in records)
+        if (recordFormNamed(r.form ?? '')?.table case final String table)
+          '$table/${rowIdOfSource(table, r.sourceRef)}',
+    };
+    return [
+      for (final r in records)
+        if (parentOf(r) case final parent
+            when parent == null || standing.contains(parent))
+          r,
+    ];
   }
 
   @override

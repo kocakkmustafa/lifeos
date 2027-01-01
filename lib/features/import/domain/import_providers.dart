@@ -6,6 +6,9 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/thing_rows.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart'
+    show OwnerAtWrite;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -165,22 +168,15 @@ class DriftImportDedupSource implements ImportDedupSource {
     DateTime day,
     double? amount,
   ) async {
-    final dayStr = _iso(day);
-    final query = _db.selectOwn(_db.assetMaintenanceRecords)
-      ..where((t) => t.deletedAt.isNull())
-      ..where((t) => t.assetId.equals(assetId))
-      ..where((t) => t.date.equals(dayStr))
-      ..limit(1);
-    if (amount != null) {
-      query.where(
-        (t) => t.amount.isBetweenValues(
-          amount - _amountTolerance,
-          amount + _amountTolerance,
-        ),
-      );
-    }
-    final row = await query.getSingleOrNull();
-    return row != null;
+    bool same(double? had) =>
+        amount == null ||
+        (had != null &&
+            had >= amount - _amountTolerance &&
+            had <= amount + _amountTolerance);
+    final there = await ThingRows(
+      _db,
+    ).servicesOf(OwnerAtWrite.now(), assetId, day: _iso(day));
+    return there.any((r) => same(r.amount));
   }
 
   @override
