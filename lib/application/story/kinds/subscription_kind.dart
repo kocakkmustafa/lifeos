@@ -30,6 +30,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -975,10 +976,7 @@ class SubscriptionAmountTotal implements KindTotal {
 
 /// "Netflix · 229.00 TRY / monthly": the name stands first, before " · ".
 String subscriptionSummary(SubscriptionRecord s) {
-  final digits = minorDigitsOf(s.amount.currency);
-  final whole = digits == 0
-      ? '${s.amount.minor}'
-      : (s.amount.minor / 100).toStringAsFixed(2);
+  final whole = plainMoney(s.amount.minor, s.amount.currency);
   final next = s.nextDate == null ? '' : ' · ${s.nextDate}';
   return '${s.name} · $whole ${s.amount.currency} / ${s.period}$next';
 }
