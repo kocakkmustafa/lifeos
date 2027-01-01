@@ -169,22 +169,19 @@ Future<void> _write(UpdateTrial trial, String who) async {
         ),
       );
   // What the app read out of a diary text goes into the day of the health
-  // table. It holds one row a day: each person has a day of their own.
-  expect(
-    await app
-        .read(aiEntryApplyServiceProvider)
-        .apply(
-          AiParseResult(
-            confidence: 1,
-            actions: [
-              AiAction(
-                type: 'health_log',
-                date: '2026-12-0$n',
-                data: {'sleep_hours': 6.0 + n, 'water_ml': 1000 + n},
-              ),
-            ],
-          ),
-        ),
-    1,
+  // table. It holds one row a day: each person has a day of their own. The
+  // call is a dynamic one because this file is analysed in the tree of today
+  // too, where the service asks for more.
+  final dynamic diary = app.read(aiEntryApplyServiceProvider);
+  final read = AiParseResult(
+    confidence: 1,
+    actions: [
+      AiAction(
+        type: 'health_log',
+        date: '2026-12-0$n',
+        data: {'sleep_hours': 6.0 + n, 'water_ml': 1000 + n},
+      ),
+    ],
   );
+  expect(await diary.apply(read), 1);
 }
