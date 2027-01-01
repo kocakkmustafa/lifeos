@@ -105,20 +105,32 @@ class FinanceBridgeJournal {
 
   /// L2-080: written before a saved movement is changed from its list, taken
   /// away when the rows derived from it follow ([FinanceFollowMark]).
-  Future<void> markFollow(FinanceFollowMark mark, FinanceOwner owner) async {
-    final box = await _box();
-    owner.check();
-    await box.put(
-      '$_followPrefix${mark.id}',
-      FinanceOwnerEnvelope.stamp({
+  Future<void> markFollow(FinanceFollowMark mark, FinanceOwner owner) =>
+      _mark('$_followPrefix${mark.id}', {
         'kind': 'follow',
         'record': mark.id,
         'day': mark.day.toIso8601String(),
         'inList': mark.inList,
         'inBrain': mark.inBrain,
-      }, owner.ref),
-    );
+      }, owner);
+
+  /// The one way a mark of work to finish is written: for [owner] or not at
+  /// all, never over the mark of another owner, and on the disk before the
+  /// work it names begins.
+  Future<void> _mark(
+    String key,
+    Map<String, Object?> row,
+    FinanceOwner owner,
+  ) async {
+    final box = await _box();
+    final there = box.get(key);
+    if (there != null && !FinanceOwnerEnvelope.owns(there, owner.ref)) {
+      throw const FinanceOwnerMutationDenied();
+    }
+    owner.check();
+    await box.put(key, FinanceOwnerEnvelope.stamp(row, owner.ref));
     await box.flush();
+    owner.check();
   }
 
   Future<void> clearFollow(String id, FinanceOwner owner) =>
@@ -146,24 +158,12 @@ class FinanceBridgeJournal {
   /// Written before the first row of the import run [batchId], taken away
   /// after its last amount ([openImports]). It names the run, no amount.
   /// A run that another owner has not finished yet keeps its mark.
-  Future<void> beginImport(String batchId, FinanceOwner owner) async {
-    final box = await _box();
-    final there = box.get('$_importPrefix$batchId');
-    if (there != null && !FinanceOwnerEnvelope.owns(there, owner.ref)) {
-      throw const FinanceOwnerMutationDenied();
-    }
-    owner.check();
-    await box.put(
-      '$_importPrefix$batchId',
-      FinanceOwnerEnvelope.stamp({
+  Future<void> beginImport(String batchId, FinanceOwner owner) =>
+      _mark('$_importPrefix$batchId', {
         'kind': 'import',
         'batch': batchId,
         'ts': DateTime.now().millisecondsSinceEpoch,
-      }, owner.ref),
-    );
-    await box.flush();
-    owner.check();
-  }
+      }, owner);
 
   Future<void> endImport(String batchId, FinanceOwner owner) =>
       remove('$_importPrefix$batchId', owner);

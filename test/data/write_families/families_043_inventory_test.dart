@@ -99,7 +99,7 @@ const _allowed = <String, (int, int, String)>{
   // Undo journal of the bridged finance cell (its own box, local only).
   'lib/features/finance/data/finance_bridge_journal.dart': (
     0,
-    6,
+    5,
     'local bridge journal of the correlation cell, the per-owner mark up '
         'to which story expenses were settled (a time, not a record), the '
         'mark of a changed movement whose day has still to follow (id and '
