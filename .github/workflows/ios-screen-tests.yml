@@ -17,6 +17,11 @@ on:
       - "integration_test/ios_record_search_trial.py"
       - "integration_test/helpers/record_search_*"
       - "integration_test/helpers/enter_text_with_focus.dart"
+      - "integration_test/draft_stop_trial_test.dart"
+      - "integration_test/ios_draft_stop_trial.py"
+      - "lib/features/chat/chat_raw_drafts.dart"
+      - "lib/features/chat/chat_page_drafts.dart"
+      - "lib/features/chat/chat_page_temporary.dart"
       - "lib/core/search/**"
       - "lib/features/search/**"
       - "pubspec.lock"
@@ -152,6 +157,29 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-record-search
+          path: build/trial
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Every step ends with the app stopped from outside.
+  ios-draft-stop:
+    name: ios-draft-stop
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *flutter
+      - *packages
+      - *rust
+      - *boot
+      - name: Chat drafts over a stop of the app
+        run: python3 integration_test/ios_draft_stop_trial.py "${{ steps.simulator.outputs.udid }}" build/trial
+
+      - name: Keep the pictures and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-draft-stop
           path: build/trial
           if-no-files-found: ignore
           retention-days: 7
