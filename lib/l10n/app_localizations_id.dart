@@ -18477,6 +18477,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyTasksDone => 'Selesai hari ini';
 
   @override
+  String get storyTasksLater => 'Nanti';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri boleh menyimpan';
 
   @override

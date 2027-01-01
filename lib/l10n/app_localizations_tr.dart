@@ -18348,6 +18348,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyTasksDone => 'Bugün yapılanlar';
 
   @override
+  String get storyTasksLater => 'Sonraki günler';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri kaydedebilir';
 
   @override

@@ -7329,6 +7329,7 @@
   "storyHistoryValueOther": "Ada satu detail lain yang tersimpan",
   "storyTasksOpen": "Akan dikerjakan",
   "storyTasksDone": "Selesai hari ini",
+  "storyTasksLater": "Nanti",
   "assistantSaveSettingTitle": "Siri boleh menyimpan",
   "assistantSaveSettingSub": "Kata-kata yang Anda ucapkan ke Siri masuk ke kotak obrolan. Tidak ada yang disimpan tanpa persetujuan Anda.",
   "assistantMemorySettingTitle": "Siri boleh bertanya ke memori Anda",

@@ -471,9 +471,15 @@ final class SyncRecoveryCodes {
   /// Asks the server to remove the wrappers below the newest one, only when
   /// this device wrote that newest one; called after a new code and at every
   /// later start. The server removes one only seven days after the newer one
-  /// was written.
-  Future<void> retireSuperseded(String userId) =>
-      retireSupersededRecoveryWrappers(_server, _marks, userId);
+  /// was written. The new code is written by then, so a failure here never
+  /// counts as a code that was not written; every sync asks again.
+  Future<void> retireSuperseded(String userId) async {
+    try {
+      await retireSupersededRecoveryWrappers(_server, _marks, userId);
+    } on Exception {
+      // Nothing is lost: the older wrappers stay until the next ask.
+    }
+  }
 
   Future<int> _writeFor(
     String userId,

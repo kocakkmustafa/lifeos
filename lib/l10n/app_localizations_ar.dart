@@ -18898,6 +18898,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyTasksDone => 'أُنجز اليوم';
 
   @override
+  String get storyTasksLater => 'لاحقًا';
+
+  @override
   String get assistantSaveSettingTitle => 'يمكن لـ Siri الحفظ';
 
   @override

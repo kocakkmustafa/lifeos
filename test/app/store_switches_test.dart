@@ -46,6 +46,7 @@ const _store = <String, bool>{
   'ENABLE_MCP': false,
   'ENABLE_NEHIR': false,
   'ENABLE_USAGE_COUNTING': false,
+  'CLOSE_OLD_AUTH_LINKS': false,
   'LIFEOS_LEGACY_COPY': false,
   'LIFEOS_LEGACY_HANDOVER': false,
   'kAffordCheck': false,
