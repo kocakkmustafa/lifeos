@@ -209,16 +209,16 @@ abstract final class TrackerErasureService {
       ErasureReadPlace? placeNow() => readAll
           ? null
           : ErasureReadPlace.open(_known(), nowEpochMs: startedAt);
-      var before = placeNow();
+      var placeBefore = placeNow();
       final collected =
           await _discoverEncrypted(
             guard,
             collect: true,
-            after: before?.after,
+            after: placeBefore?.after,
           ).onError<PostgrestException>((_, _) {
-            before = null;
+            placeBefore = null;
             return _discoverEncrypted(guard, collect: true);
-          }, test: (error) => before != null && _hasNoNumbers(error));
+          }, test: (error) => placeBefore != null && _hasNoNumbers(error));
       await _send(guard);
       final acknowledged = await _pullMarkers(
         guard,
@@ -228,7 +228,7 @@ abstract final class TrackerErasureService {
       // One more erased record since the first look, and all rows are looked
       // through again. Otherwise only what that look has not seen, or the same
       // rows once more when some of them had to go.
-      final place = before == null ? null : placeNow();
+      final place = placeBefore == null ? null : placeNow();
       final after = place == null
           ? null
           : collected.found
