@@ -489,13 +489,6 @@ class ImportRunUndo {
         // Another account signed in meanwhile: it gets nothing; this
         // owner's plan waits for them. An erasure takes the plan with it.
         if (!_mayGoOn(owner)) break;
-        if (i == 0) {
-          plan = plan.copyWith(
-            entries: [...plan.entries]..[i] = e.marked(RunUndoMark.undone),
-          );
-          marked++;
-          continue;
-        }
         final r = await gate.undo(e.journalId, ownerRef: owner);
         final mark = switch (r.status) {
           UndoStatus.undone || UndoStatus.duplicate => RunUndoMark.undone,
