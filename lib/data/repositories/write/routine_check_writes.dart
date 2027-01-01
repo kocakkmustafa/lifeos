@@ -2,7 +2,7 @@
 /// check) behind the write gate, under the caller's idempotency key: the log
 /// and its journal row in one transaction, a repeated key writes nothing
 /// and answers duplicate. The log only goes to a routine of the owner taken
-/// at the write (as `RoutineWrites.createLog`).
+/// at the write (as `RoutineWrites.logDay`).
 library;
 
 import 'package:drift/drift.dart';
