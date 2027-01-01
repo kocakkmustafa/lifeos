@@ -20037,6 +20037,26 @@ class AppLocalizationsJa extends AppLocalizations {
       'このスマートフォンでは暗号化同期がオフになっています。このスマートフォンが承認されるか、復元コードでデータが開くと、ここで自動的に始まります。';
 
   @override
+  String get syncKeysRestRowSub => 'このスマートフォンでは同期がオフです。ここからもう一度オンにできます';
+
+  @override
+  String get syncKeysRests =>
+      'このスマートフォンでは暗号化同期がオフになっています。このスマートフォンの記録は残ります。その間に変更した内容は、もう一度オンにすると同期されます。';
+
+  @override
+  String get syncKeysGoOn => '同期をもう一度オンにする';
+
+  @override
+  String get syncKeysTurnOff => 'このスマートフォンの同期をオフにする';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'このスマートフォンは、記録の送信と、ほかのスマートフォンからの記録の受信を停止します。このスマートフォンの記録は残ります。ほかのスマートフォンは同期を続けます。サーバー上の暗号化されたコピーも残ります。それを開けるのは、お使いのスマートフォンか、復元コードとアカウントの組み合わせだけです。アカウントを削除すると、そのコピーも削除されます。';
+
+  @override
+  String get syncKeysTurnOffYes => 'オフにする';
+
+  @override
   String get syncKeysSignInAgain => '安全のため、アカウントにもう一度ログインしてから、再度お試しください。';
 
   @override

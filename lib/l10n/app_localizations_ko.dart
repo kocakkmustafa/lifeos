@@ -20107,6 +20107,26 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 휴대폰에서는 암호화 동기화가 꺼져 있습니다. 이 휴대폰이 승인되거나 복구 코드로 데이터가 열리면 여기에서 자동으로 시작됩니다.';
 
   @override
+  String get syncKeysRestRowSub => '이 휴대폰에서는 동기화가 꺼져 있습니다. 여기에서 다시 켭니다';
+
+  @override
+  String get syncKeysRests =>
+      '이 휴대폰에서는 암호화 동기화가 꺼져 있습니다. 이 휴대폰의 기록은 그대로 남습니다. 그동안 변경한 내용은 동기화를 다시 켜면 동기화됩니다.';
+
+  @override
+  String get syncKeysGoOn => '동기화 다시 켜기';
+
+  @override
+  String get syncKeysTurnOff => '이 휴대폰에서 동기화 끄기';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      '이 휴대폰은 기록을 보내고 다른 휴대폰의 기록을 받는 것을 멈춥니다. 이 휴대폰의 기록은 그대로 남습니다. 다른 휴대폰은 계속 동기화합니다. 서버의 암호화된 사본도 남습니다. 내 휴대폰, 또는 복구 코드와 계정을 함께 사용해야만 열 수 있습니다. 계정을 삭제하면 그 사본도 삭제됩니다.';
+
+  @override
+  String get syncKeysTurnOffYes => '끄기';
+
+  @override
   String get syncKeysSignInAgain => '보안을 위해 계정에 다시 로그인한 다음 한 번 더 시도하세요.';
 
   @override

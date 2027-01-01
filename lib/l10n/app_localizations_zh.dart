@@ -19825,6 +19825,26 @@ class AppLocalizationsZh extends AppLocalizations {
       '这台手机上未开启加密同步。这台手机获得批准，或你的恢复代码打开你的数据后，它会在这里自动开始。';
 
   @override
+  String get syncKeysRestRowSub => '这台手机上已关闭同步。可在这里重新开启';
+
+  @override
+  String get syncKeysRests =>
+      '这台手机上已关闭加密同步。你在这台手机上的记录会保留。在此期间你更改的内容，会在重新开启后同步。';
+
+  @override
+  String get syncKeysGoOn => '重新开启同步';
+
+  @override
+  String get syncKeysTurnOff => '关闭这台手机上的同步';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      '这台手机会停止发送你的记录，也不再接收你其他手机上的记录。这台手机上的记录会保留。你的其他手机会继续同步。服务器上的加密副本也会保留：只有你的手机，或你的恢复代码加上你的账户，才能打开它。删除账户时，该副本也会被删除。';
+
+  @override
+  String get syncKeysTurnOffYes => '关闭';
+
+  @override
   String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';
 
   @override
@@ -40014,6 +40034,26 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get syncKeysStartsWithPairing =>
       '这台手机上未开启加密同步。这台手机获得批准，或你的恢复代码打开你的数据后，它会在这里自动开始。';
+
+  @override
+  String get syncKeysRestRowSub => '这台手机上已关闭同步。可在这里重新开启';
+
+  @override
+  String get syncKeysRests =>
+      '这台手机上已关闭加密同步。你在这台手机上的记录会保留。在此期间你更改的内容，会在重新开启后同步。';
+
+  @override
+  String get syncKeysGoOn => '重新开启同步';
+
+  @override
+  String get syncKeysTurnOff => '关闭这台手机上的同步';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      '这台手机会停止发送你的记录，也不再接收你其他手机上的记录。这台手机上的记录会保留。你的其他手机会继续同步。服务器上的加密副本也会保留：只有你的手机，或你的恢复代码加上你的账户，才能打开它。删除账户时，该副本也会被删除。';
+
+  @override
+  String get syncKeysTurnOffYes => '关闭';
 
   @override
   String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';

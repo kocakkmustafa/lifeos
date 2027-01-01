@@ -20862,6 +20862,28 @@ class AppLocalizationsIt extends AppLocalizations {
       'La sincronizzazione cifrata non è attiva su questo telefono. Si avvia qui da sola appena questo telefono viene approvato o il tuo codice di recupero apre i tuoi dati.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'La sincronizzazione è disattivata su questo telefono. La riattivi qui';
+
+  @override
+  String get syncKeysRests =>
+      'La sincronizzazione cifrata è disattivata su questo telefono. Le tue registrazioni su questo telefono restano. Ciò che modifichi nel frattempo viene sincronizzato quando la riattivi.';
+
+  @override
+  String get syncKeysGoOn => 'Riattiva la sincronizzazione';
+
+  @override
+  String get syncKeysTurnOff =>
+      'Disattiva la sincronizzazione su questo telefono';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Questo telefono smette di inviare le tue registrazioni e di ricevere quelle degli altri tuoi telefoni. Le registrazioni su questo telefono restano. Gli altri tuoi telefoni continuano a sincronizzarsi. Resta anche la copia cifrata sul server: solo i tuoi telefoni, oppure il tuo codice di recupero insieme al tuo account, possono aprirla. Viene eliminata quando elimini il tuo account.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Disattiva';
+
+  @override
   String get syncKeysSignInAgain =>
       'Per la tua sicurezza, accedi di nuovo al tuo account, poi riprova.';
 

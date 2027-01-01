@@ -20844,6 +20844,28 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald dieses Telefon bestätigt ist oder dein Wiederherstellungscode deine Daten öffnet.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'Synchronisierung ist auf diesem Telefon aus. Hier schaltest du sie wieder ein';
+
+  @override
+  String get syncKeysRests =>
+      'Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Deine Einträge auf diesem Telefon bleiben. Was du in der Zwischenzeit änderst, wird synchronisiert, sobald du sie wieder einschaltest.';
+
+  @override
+  String get syncKeysGoOn => 'Synchronisierung wieder einschalten';
+
+  @override
+  String get syncKeysTurnOff =>
+      'Synchronisierung auf diesem Telefon ausschalten';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Dieses Telefon sendet deine Einträge nicht mehr und empfängt keine mehr von deinen anderen Telefonen. Die Einträge auf diesem Telefon bleiben. Deine anderen Telefone synchronisieren weiter. Auch die verschlüsselte Kopie auf dem Server bleibt: Nur deine Telefone oder dein Wiederherstellungscode zusammen mit deinem Konto können sie öffnen. Sie wird gelöscht, wenn du dein Konto löschst.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Ausschalten';
+
+  @override
   String get syncKeysSignInAgain =>
       'Melde dich zu deiner Sicherheit erneut bei deinem Konto an und versuche es dann noch einmal.';
 

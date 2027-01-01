@@ -20599,6 +20599,27 @@ class AppLocalizationsTr extends AppLocalizations {
       'Şifreli eşitleme bu telefonda kapalı. Bu telefon onaylandığında ya da kurtarma kodun verilerini açtığında burada kendiliğinden başlar.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'Eşitleme bu telefonda kapalı. Buradan yeniden açarsın';
+
+  @override
+  String get syncKeysRests =>
+      'Şifreli eşitleme bu telefonda kapalı. Bu telefondaki kayıtların yerinde duruyor. Bu arada değiştirdiklerin, eşitlemeyi yeniden açtığında eşitlenir.';
+
+  @override
+  String get syncKeysGoOn => 'Eşitlemeyi yeniden aç';
+
+  @override
+  String get syncKeysTurnOff => 'Bu telefonda eşitlemeyi kapat';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Bu telefon kayıtlarını göndermeyi ve diğer telefonlarındaki kayıtları almayı bırakır. Bu telefondaki kayıtların kalır. Diğer telefonların eşitlemeye devam eder. Sunucudaki şifreli kopya da kalır: onu yalnızca telefonların ya da hesabınla birlikte kurtarma kodun açabilir. Hesabını sildiğinde o kopya da silinir.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Kapat';
+
+  @override
   String get syncKeysSignInAgain =>
       'Güvenliğin için hesabına yeniden giriş yap, sonra bir kez daha dene.';
 

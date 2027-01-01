@@ -20828,6 +20828,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'La sincronización está desactivada en este teléfono. Aquí la vuelves a activar';
+
+  @override
+  String get syncKeysRests =>
+      'La sincronización cifrada está desactivada en este teléfono. Tus registros de este teléfono se conservan. Lo que cambies mientras tanto se sincroniza cuando la vuelvas a activar.';
+
+  @override
+  String get syncKeysGoOn => 'Volver a activar la sincronización';
+
+  @override
+  String get syncKeysTurnOff => 'Desactivar la sincronización en este teléfono';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Este teléfono deja de enviar tus registros y de recibir los de tus demás teléfonos. Los registros de este teléfono se conservan. Tus demás teléfonos siguen sincronizándose. La copia cifrada del servidor también se conserva: solo tus teléfonos, o tu código de recuperación junto con tu cuenta, pueden abrirla. Se elimina cuando eliminas tu cuenta.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Desactivar';
+
+  @override
   String get syncKeysSignInAgain =>
       'Por tu seguridad, vuelve a iniciar sesión en tu cuenta y luego inténtalo otra vez.';
 
@@ -42063,6 +42084,27 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get syncKeysStartsWithPairing =>
       'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.';
+
+  @override
+  String get syncKeysRestRowSub =>
+      'La sincronización está desactivada en este teléfono. Aquí la vuelves a activar';
+
+  @override
+  String get syncKeysRests =>
+      'La sincronización cifrada está desactivada en este teléfono. Tus registros de este teléfono se conservan. Lo que cambies mientras tanto se sincroniza cuando la vuelvas a activar.';
+
+  @override
+  String get syncKeysGoOn => 'Volver a activar la sincronización';
+
+  @override
+  String get syncKeysTurnOff => 'Desactivar la sincronización en este teléfono';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Este teléfono deja de enviar tus registros y de recibir los de tus demás teléfonos. Los registros de este teléfono se conservan. Tus demás teléfonos siguen sincronizándose. La copia cifrada del servidor también se conserva: solo tus teléfonos, o tu código de recuperación junto con tu cuenta, pueden abrirla. Se elimina cuando eliminas tu cuenta.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Desactivar';
 
   @override
   String get syncKeysSignInAgain =>

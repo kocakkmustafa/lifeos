@@ -20914,6 +20914,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'La synchronisation chiffrée est désactivée sur ce téléphone. Elle démarre ici d’elle-même dès que ce téléphone est approuvé ou que votre code de récupération ouvre vos données.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'La synchronisation est désactivée sur ce téléphone. Vous la réactivez ici';
+
+  @override
+  String get syncKeysRests =>
+      'La synchronisation chiffrée est désactivée sur ce téléphone. Vos enregistrements sur ce téléphone restent. Ce que vous modifiez entre-temps est synchronisé dès que vous la réactivez.';
+
+  @override
+  String get syncKeysGoOn => 'Réactiver la synchronisation';
+
+  @override
+  String get syncKeysTurnOff =>
+      'Désactiver la synchronisation sur ce téléphone';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Ce téléphone arrête d’envoyer vos enregistrements et de recevoir ceux de vos autres téléphones. Les enregistrements sur ce téléphone restent. Vos autres téléphones continuent de se synchroniser. La copie chiffrée sur le serveur reste aussi : seuls vos téléphones, ou votre code de récupération avec votre compte, peuvent l’ouvrir. Elle est supprimée lorsque vous supprimez votre compte.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Désactiver';
+
+  @override
   String get syncKeysSignInAgain =>
       'Pour votre sécurité, reconnectez-vous à votre compte, puis réessayez.';
 

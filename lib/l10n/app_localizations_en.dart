@@ -20646,6 +20646,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Encrypted sync is off on this phone. It starts here by itself as soon as this phone is approved or your recovery code opens your data.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'Sync is off on this phone. You turn it on again here';
+
+  @override
+  String get syncKeysRests =>
+      'Encrypted sync is off on this phone. Your records on this phone stay. What you change in the meantime is synced once you turn it on again.';
+
+  @override
+  String get syncKeysGoOn => 'Turn sync on again';
+
+  @override
+  String get syncKeysTurnOff => 'Turn off sync on this phone';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'This phone stops sending your records and receiving the ones from your other phones. The records on this phone stay. Your other phones go on syncing. The encrypted copy on the server stays too: only your phones, or your recovery code together with your account, can open it. It is deleted when you delete your account.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Turn off';
+
+  @override
   String get syncKeysSignInAgain =>
       'For your security, sign in to your account again, then try once more.';
 

@@ -21107,6 +21107,27 @@ class AppLocalizationsPl extends AppLocalizations {
       'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko ten telefon zostanie zatwierdzony albo Twój kod odzyskiwania otworzy Twoje dane.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'Synchronizacja jest wyłączona na tym telefonie. Tutaj włączysz ją ponownie';
+
+  @override
+  String get syncKeysRests =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Twoje wpisy na tym telefonie zostają. To, co w tym czasie zmienisz, zsynchronizuje się, gdy włączysz ją ponownie.';
+
+  @override
+  String get syncKeysGoOn => 'Włącz synchronizację ponownie';
+
+  @override
+  String get syncKeysTurnOff => 'Wyłącz synchronizację na tym telefonie';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Ten telefon przestaje wysyłać Twoje wpisy i odbierać wpisy z Twoich innych telefonów. Wpisy na tym telefonie zostają. Twoje inne telefony nadal się synchronizują. Zaszyfrowana kopia na serwerze też zostaje: mogą ją otworzyć tylko Twoje telefony albo Twój kod odzyskiwania razem z Twoim kontem. Zostanie usunięta, gdy usuniesz swoje konto.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Wyłącz';
+
+  @override
   String get syncKeysSignInAgain =>
       'Dla bezpieczeństwa zaloguj się ponownie na swoje konto, a potem spróbuj jeszcze raz.';
 

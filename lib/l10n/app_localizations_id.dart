@@ -20747,6 +20747,27 @@ class AppLocalizationsId extends AppLocalizations {
       'Sinkronisasi terenkripsi belum aktif di ponsel ini. Sinkronisasi dimulai sendiri di sini segera setelah ponsel ini disetujui atau kode pemulihan Anda membuka data Anda.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'Sinkronisasi nonaktif di ponsel ini. Anda mengaktifkannya lagi di sini';
+
+  @override
+  String get syncKeysRests =>
+      'Sinkronisasi terenkripsi nonaktif di ponsel ini. Catatan Anda di ponsel ini tetap ada. Apa yang Anda ubah sementara itu akan disinkronkan setelah Anda mengaktifkannya lagi.';
+
+  @override
+  String get syncKeysGoOn => 'Aktifkan lagi sinkronisasi';
+
+  @override
+  String get syncKeysTurnOff => 'Nonaktifkan sinkronisasi di ponsel ini';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Ponsel ini berhenti mengirim catatan Anda dan menerima catatan dari ponsel Anda yang lain. Catatan di ponsel ini tetap ada. Ponsel Anda yang lain tetap menyinkronkan. Salinan terenkripsi di server juga tetap ada: hanya ponsel Anda, atau kode pemulihan Anda bersama akun Anda, yang dapat membukanya. Salinan itu dihapus saat Anda menghapus akun Anda.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Nonaktifkan';
+
+  @override
   String get syncKeysSignInAgain =>
       'Demi keamanan Anda, masuk lagi ke akun Anda, lalu coba sekali lagi.';
 

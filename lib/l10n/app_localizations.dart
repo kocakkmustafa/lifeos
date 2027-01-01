@@ -34388,6 +34388,42 @@ abstract class AppLocalizations {
   /// **'Encrypted sync is off on this phone. It starts here by itself as soon as this phone is approved or your recovery code opens your data.'**
   String get syncKeysStartsWithPairing;
 
+  /// L2-228: the encrypted sync is turned off and on again on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is off on this phone. You turn it on again here'**
+  String get syncKeysRestRowSub;
+
+  /// L2-228: the encrypted sync is turned off and on again on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync is off on this phone. Your records on this phone stay. What you change in the meantime is synced once you turn it on again.'**
+  String get syncKeysRests;
+
+  /// L2-228: the encrypted sync is turned off and on again on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sync on again'**
+  String get syncKeysGoOn;
+
+  /// L2-228: the encrypted sync is turned off and on again on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off sync on this phone'**
+  String get syncKeysTurnOff;
+
+  /// L2-228: the encrypted sync is turned off and on again on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone stops sending your records and receiving the ones from your other phones. The records on this phone stay. Your other phones go on syncing. The encrypted copy on the server stays too: only your phones, or your recovery code together with your account, can open it. It is deleted when you delete your account.'**
+  String get syncKeysTurnOffBody;
+
+  /// L2-228: the encrypted sync is turned off and on again on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get syncKeysTurnOffYes;
+
   /// L2-125: encrypted sync keys screens.
   ///
   /// In en, this message translates to:

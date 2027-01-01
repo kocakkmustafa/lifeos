@@ -20844,6 +20844,27 @@ class AppLocalizationsPt extends AppLocalizations {
       'A sincronização criptografada está desativada neste celular. Ela começa aqui sozinha assim que este celular for aprovado ou seu código de recuperação abrir seus dados.';
 
   @override
+  String get syncKeysRestRowSub =>
+      'A sincronização está desativada neste celular. Você a reativa aqui';
+
+  @override
+  String get syncKeysRests =>
+      'A sincronização criptografada está desativada neste celular. Seus registros neste celular continuam aqui. O que você mudar enquanto isso será sincronizado quando você a reativar.';
+
+  @override
+  String get syncKeysGoOn => 'Reativar a sincronização';
+
+  @override
+  String get syncKeysTurnOff => 'Desativar a sincronização neste celular';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Este celular para de enviar seus registros e de receber os dos seus outros celulares. Os registros neste celular continuam aqui. Seus outros celulares continuam sincronizando. A cópia criptografada no servidor também continua: só seus celulares, ou seu código de recuperação junto com sua conta, podem abri-la. Ela é excluída quando você exclui sua conta.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Desativar';
+
+  @override
   String get syncKeysSignInAgain =>
       'Para sua segurança, entre na sua conta de novo e tente mais uma vez.';
 
@@ -42096,6 +42117,27 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get syncKeysStartsWithPairing =>
       'A sincronização criptografada está desativada neste celular. Ela começa aqui sozinha assim que este celular for aprovado ou seu código de recuperação abrir seus dados.';
+
+  @override
+  String get syncKeysRestRowSub =>
+      'A sincronização está desativada neste celular. Você a reativa aqui';
+
+  @override
+  String get syncKeysRests =>
+      'A sincronização criptografada está desativada neste celular. Seus registros neste celular continuam aqui. O que você mudar enquanto isso será sincronizado quando você a reativar.';
+
+  @override
+  String get syncKeysGoOn => 'Reativar a sincronização';
+
+  @override
+  String get syncKeysTurnOff => 'Desativar a sincronização neste celular';
+
+  @override
+  String get syncKeysTurnOffBody =>
+      'Este celular para de enviar seus registros e de receber os dos seus outros celulares. Os registros neste celular continuam aqui. Seus outros celulares continuam sincronizando. A cópia criptografada no servidor também continua: só seus celulares, ou seu código de recuperação junto com sua conta, podem abri-la. Ela é excluída quando você exclui sua conta.';
+
+  @override
+  String get syncKeysTurnOffYes => 'Desativar';
 
   @override
   String get syncKeysSignInAgain =>
