@@ -184,14 +184,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     // Whose link it is stays unknown until it is spent, so every signed-in
     // account is asked first.
     final current = _auth.currentUser;
-    if (current != null) {
-      setState(() {
-        _step = _Step.askSwitch;
-        _account = current;
-      });
-      return;
-    }
-    await _spend(link, replacing: null);
+    await _spend(link, replacing: current?.id);
   }
 
   Future<void> _spend(AuthLink link, {required String? replacing}) async {
