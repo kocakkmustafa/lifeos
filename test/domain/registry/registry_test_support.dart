@@ -58,6 +58,11 @@ Map<String, Object?> randomPayload(Random r, String kind) {
       };
     case kKindIntent:
       return {'title': 'hedef', 'status': 'active'};
+    case kKindSetting:
+      return {
+        'key': 'ayar',
+        'value': [true, 3, 'x'][r.nextInt(3)],
+      };
     default:
       return {
         'statement': 'önerme',
