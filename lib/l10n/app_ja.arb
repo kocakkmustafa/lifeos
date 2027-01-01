@@ -7329,6 +7329,7 @@
   "storyHistoryValueOther": "ほかにも保存された項目があります",
   "storyTasksOpen": "やること",
   "storyTasksDone": "今日やったこと",
+  "storyTasksLater": "後日",
   "assistantSaveSettingTitle": "Siriで保存",
   "assistantSaveSettingSub": "Siriに話した言葉はチャット欄に入ります。あなたの確認なしに保存されることはありません。",
   "assistantMemorySettingTitle": "Siriでメモリーに質問",

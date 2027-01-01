@@ -18570,6 +18570,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyTasksDone => 'Heute erledigt';
 
   @override
+  String get storyTasksLater => 'Später';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri darf speichern';
 
   @override
