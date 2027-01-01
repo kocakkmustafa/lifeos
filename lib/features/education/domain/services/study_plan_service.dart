@@ -124,35 +124,30 @@ final weeklyReviewStatsProvider = FutureProvider<WeeklyReviewStats>((
   );
   final end = DateTime(start.year, start.month, start.day + 6);
 
-  final actualByName = await logSvc.minutesByCourse(start, end);
+  // One line per course, never per name: '' holds the sessions of courses
+  // that are gone.
+  final actualById = await logSvc.minutesByCourseId(start, end);
   final courses = await ref.watch(coursesListProvider.future);
   final nameById = {for (final c in courses) c.id: c.name};
-
-  final names = <String>{
-    ...actualByName.keys,
-    for (final id in plan.keys) ?nameById[id],
+  // The goal of a course that is gone is on no screen to change or remove,
+  // so it is not held against the week.
+  final plannedById = {
+    for (final MapEntry(:key, :value) in plan.entries)
+      if (nameById.containsKey(key)) key: value,
   };
-  final plannedByName = <String, int>{};
-  plan.forEach((id, mins) {
-    // The goal of a course that is gone is on no screen to change or remove,
-    // so it is not held against the week.
-    final name = nameById[id];
-    if (name == null) return;
-    plannedByName[name] = (plannedByName[name] ?? 0) + mins;
-  });
 
   final subjects = [
-    for (final name in names)
+    for (final id in <String>{...actualById.keys, ...plannedById.keys})
       WeeklySubjectProgress(
-        name: name,
-        actualMinutes: actualByName[name] ?? 0,
-        plannedMinutes: plannedByName[name] ?? 0,
+        name: nameById[id] ?? '',
+        actualMinutes: actualById[id] ?? 0,
+        plannedMinutes: plannedById[id] ?? 0,
       ),
   ]..sort((a, b) => b.actualMinutes.compareTo(a.actualMinutes));
 
   return WeeklyReviewStats(
-    totalMinutes: actualByName.values.fold<int>(0, (s, v) => s + v),
-    plannedMinutes: plannedByName.values.fold<int>(0, (s, v) => s + v),
+    totalMinutes: actualById.values.fold<int>(0, (s, v) => s + v),
+    plannedMinutes: plannedById.values.fold<int>(0, (s, v) => s + v),
     subjects: subjects,
   );
 });

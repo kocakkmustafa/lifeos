@@ -14,7 +14,8 @@ import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/write_families/families_042.dart';
-import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
+import 'package:lifeos/domain/write_gate/write_types.dart'
+    show WriteOp, WriteStatus;
 
 class RoutineWrites {
   RoutineWrites(this._db);
@@ -107,33 +108,141 @@ class RoutineWrites {
     ),
   );
 
-  /// Inserts day log [row] (its `id` set) when its routine is one of
-  /// [owner]. False (nothing written, no journal row) otherwise.
-  Future<bool> createLog(OwnerAtWrite owner, RoutineLogsCompanion row) =>
-      ownedOnly(
-        ownedGateWrite<void>(
-          _db,
-          kind: Kinds042.routineLog,
-          op: WriteOp.create,
-          recordId: row.id.value,
-          owner: owner,
-          body: () async {
-            final parent =
-                await (selectOf(_db, owner, _db.routines)
-                      ..where(
-                        (r) =>
-                            r.id.equals(row.routineId.value) &
-                            owner.owns(_db.routines),
-                      )
-                      ..limit(1))
-                    .getSingleOrNull();
-            if (parent == null) throw const NotOwnedRecord();
-            // A plain insert: an id that exists (of anyone) is never
-            // replaced or moved under this routine.
-            await _db.into(_db.routineLogs).insert(row);
-          },
-        ),
-      );
+  /// Records the day of [row] (its `id` set) for a routine of [owner]: one
+  /// tick per day. The rows of that day are looked at inside the write, as
+  /// the chat's and the file's writers do (`RoutineStoryWrites.writeLog`,
+  /// `RoutineCheckWrites.write`):
+  ///
+  ///  * none stands: [row] is inserted,
+  ///  * a done day stays done: a done [row] brings only a new value or note,
+  ///    a skip nothing,
+  ///  * a day skipped (or with no answer) takes the answer of [row] in the
+  ///    row that stands.
+  ///
+  /// A value or note that [row] does not have takes none away. Days that
+  /// stand twice already stay as they are, one row of them takes the change.
+  ///
+  /// True when something was written; false (nothing written, no journal
+  /// row) when the day says it already and for a missing or foreign routine.
+  Future<bool> logDay(OwnerAtWrite owner, RoutineLogsCompanion row) async {
+    // The journal names its record before the day is read. So the write
+    // starts as a new row; one that meets another row ends, unwritten, and
+    // starts again as a change of that row.
+    String? standing;
+    for (var i = 0; i < _maxStarts; i++) {
+      try {
+        return await _logDayAs(owner, row, standing);
+      } on _DayStandsAt catch (e) {
+        standing = e.logId;
+      } on _DaySaysIt {
+        return false;
+      }
+    }
+    throw const GateWriteFailed(WriteStatus.failed, 'day_changes');
+  }
+
+  /// Starts of one [logDay]; each further one needs another write of the
+  /// same day in between.
+  static const _maxStarts = 8;
+
+  /// [standing] null: a new row, else the change of that row. Ends with
+  /// [_DayStandsAt] when the day looks otherwise inside the transaction.
+  Future<bool> _logDayAs(
+    OwnerAtWrite owner,
+    RoutineLogsCompanion row,
+    String? standing,
+  ) => ownedOnly(
+    ownedGateWrite<void>(
+      _db,
+      kind: Kinds042.routineLog,
+      op: standing == null ? WriteOp.create : WriteOp.update,
+      recordId: standing ?? row.id.value,
+      owner: owner,
+      body: () async {
+        final parent =
+            await (selectOf(_db, owner, _db.routines)
+                  ..where(
+                    (r) =>
+                        r.id.equals(row.routineId.value) &
+                        owner.owns(_db.routines),
+                  )
+                  ..limit(1))
+                .getSingleOrNull();
+        if (parent == null) throw const NotOwnedRecord();
+        final there = await _standingOn(owner, row);
+        if (there?.id != standing) throw _DayStandsAt(there?.id);
+        if (there == null) {
+          // A plain insert: an id that exists (of anyone) is never
+          // replaced or moved under this routine.
+          await _db.into(_db.routineLogs).insert(row);
+          return;
+        }
+        final to = _changeOf(there, row);
+        if (to == null) throw const _DaySaysIt();
+        final n =
+            await (updateOf(_db, owner, _db.routineLogs)
+                  ..where((l) => l.id.equals(there.id) & l.deletedAt.isNull()))
+                .write(to);
+        if (n != 1) throw const NotOwnedRecord();
+      },
+    ),
+  );
+
+  /// The row that speaks for the day of [row]: a done one before any other,
+  /// of several the one written last. Null when none stands.
+  Future<RoutineLogData?> _standingOn(
+    OwnerAtWrite owner,
+    RoutineLogsCompanion row,
+  ) =>
+      (selectOf(_db, owner, _db.routineLogs)
+            ..where(
+              (l) =>
+                  l.routineId.equals(row.routineId.value) &
+                  l.date.equals(row.date.value) &
+                  l.deletedAt.isNull(),
+            )
+            ..orderBy([
+              (l) => OrderingTerm.desc(l.completed),
+              (l) => OrderingTerm.desc(l.updatedAt),
+              (l) => OrderingTerm.desc(l.id),
+            ])
+            ..limit(1))
+          .getSingleOrNull();
+
+  /// What [row] changes in [there]; null when nothing.
+  static RoutineLogsCompanion? _changeOf(
+    RoutineLogData there,
+    RoutineLogsCompanion row,
+  ) {
+    final done = row.completed.value;
+    if (there.completed && !done) return null;
+    final skipped = !done;
+    final value = row.value.present ? row.value.value : null;
+    final note = row.note.present ? row.note.value : null;
+    final newValue = value != null && value != there.value;
+    final newNote = note != null && note.isNotEmpty && note != there.note;
+    final saysIt = done ? there.completed : there.skipped;
+    if (saysIt && !newValue && !newNote) return null;
+    return RoutineLogsCompanion(
+      completed: Value(done),
+      skipped: Value(skipped),
+      value: newValue ? Value(value) : const Value.absent(),
+      note: newNote ? Value(note) : const Value.absent(),
+      updatedAt: row.updatedAt,
+    );
+  }
+}
+
+/// The day's row is [logId] (null: there is none), not the one the write
+/// was started for.
+final class _DayStandsAt implements Exception {
+  const _DayStandsAt(this.logId);
+  final String? logId;
+}
+
+/// The day says already what was to be written.
+final class _DaySaysIt implements Exception {
+  const _DaySaysIt();
 }
 
 final class _Exists implements Exception {
