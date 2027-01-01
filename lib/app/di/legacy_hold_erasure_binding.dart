@@ -105,6 +105,7 @@ void bindLegacyHoldErasure(AppDatabase db) {
     final cutoff = now.subtract(kInverseRetention).millisecondsSinceEpoch;
     final values = LegacyLiveValues(db, closed: {});
     final eraser = eraserOf(values);
+    await _sweep(eraser, debts);
     for (final d in await debts.open()) {
       await RecordErasureHook.guard([d.id], () async {
         final (:proof, :wait) = await debts.proofOf(d, cutoff);
@@ -161,11 +162,52 @@ void bindLegacyHoldErasure(AppDatabase db) {
     );
     await debts.note(LegacyDebtSort.cut, owed, 'guest');
   };
+  OwnerTraces.copiesOfErase = (scope) async {
+    final owner = RecordErasureHook.ownerRefOfScope(scope);
+    final now = eraserOf(LegacyLiveValues(db, closed: {}));
+    // An erase that was cut is settled first: what it took is not "missing".
+    await _sweep(now, debts);
+    final before = await now.unnamed();
+    if (before == null) return ({required whole}) async {};
+    await debts.wipeBegins(owner, before.missing);
+    return ({required whole}) async {
+      try {
+        if (whole) await debts.wipeWhole(owner);
+        await _sweep(
+          eraserOf(LegacyLiveValues(db, closed: {})),
+          debts,
+          stood: before.stood,
+        );
+      } catch (e) {
+        // The note stays: settled at the next start.
+        debugPrint('legacy_hold_erasure: later: ${e.runtimeType}');
+      }
+    };
+  };
   final inner = RecordErasureHook.pendingFilter;
   RecordErasureHook.pendingFilter = (ids) async => {
     ...inner == null ? ids : await inner(ids),
     ...await eraser.held(ids, RecordErasureHook.currentOwnerRef()),
   };
+}
+
+/// What erases of everything a person has took from the old stores leaves the
+/// copies that name no owner. Open until every store could be read.
+Future<void> _sweep(
+  LegacyHoldEraser eraser,
+  LegacyErasureDebts debts, {
+  Map<String, String> stood = const {},
+}) async {
+  for (final w in await debts.wipes()) {
+    final unread = await eraser.sweep(
+      w.ownerRef,
+      missing: w.missing,
+      whole: w.whole,
+      only: w.only,
+      stood: stood,
+    );
+    await debts.wipeLeft(w.ownerRef, unread);
+  }
 }
 
 /// Once a day, while there is a copy: what it holds of records that stand
@@ -378,14 +420,14 @@ final class LegacyLiveValues {
       case 'drift':
         final entry = legacyDriftEntry(name);
         final id = legacyDecode(key);
-        if (entry == null || id is! List || id.length != 1) return null;
+        if (entry == null || id is! List || id.isEmpty) return null;
         return (
           value: await DriftTableCopySource(
             db,
             name,
             entry,
             withoutOver: true,
-          ).rowOf('${id.single}'),
+          ).rowOf(id),
         );
       case 'brain':
         final owner = brain?.call();
@@ -394,6 +436,10 @@ final class LegacyLiveValues {
         }
         return (
           value: await BrainTableCopySource(owner.database, name).rowOf(key),
+        );
+      case 'setting' when name == 'preferences':
+        return (
+          value: await (await legacyPreferencesSource()).valueOf(sourceRef),
         );
     }
     return null;

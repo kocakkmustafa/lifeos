@@ -279,6 +279,105 @@ class LegacyHoldEraser {
     }
   }
 
+  /// The copies that name no owner, before an erase of everything a person
+  /// has. `missing`: whose record is gone already or cannot be read, `stood`:
+  /// what the others are of. Null: there is no copy at all.
+  Future<({Set<String> missing, Map<String, String> stood})?> unnamed() async {
+    final any = await db
+        .customSelect('SELECT 1 FROM legacy_holds LIMIT 1')
+        .get();
+    final running = await db
+        .customSelect(
+          'SELECT 1 FROM legacy_copy_runs WHERE finished_at IS NULL LIMIT 1',
+        )
+        .get();
+    if (any.isEmpty && running.isEmpty) return null;
+    final missing = <String>{};
+    final stood = <String, String>{};
+    for (final h in await _holds('', '1 = 1', const [])) {
+      final v = (await _liveOrNull(h.sourceRef))?.value;
+      v == null
+          ? missing.add(h.sourceRef)
+          : stood[h.sourceRef] = _payloadOf(v) ?? '';
+    }
+    return (missing: missing, stood: stood);
+  }
+
+  /// Like [live], and no answer where the store fails.
+  Future<LegacyLive?> _liveOrNull(String sourceRef) async {
+    try {
+      return await live(sourceRef);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String? _payloadOf(LegacyCopyValue v) {
+    try {
+      return LegacyCopyPlan.holdOf(v).payload;
+    } on LegacyCodecRefused {
+      return null;
+    }
+  }
+
+  /// After an erase of everything [ownerRef] had: a copy of theirs (one that
+  /// was written meanwhile) or without an owner goes when its record went,
+  /// and takes what is left of a record the erase cut something out of
+  /// ([stood]: what it was before). What was [missing] before and names
+  /// nobody, or somebody else, stays, unless the [whole] phone was this
+  /// person's. [only]: the refs still to be asked, null for all. Answers
+  /// those whose store could not be read.
+  Future<Set<String>> sweep(
+    String ownerRef, {
+    required Set<String> missing,
+    required bool whole,
+    Set<String>? only,
+    Map<String, String> stood = const {},
+  }) async {
+    Future<Set<String>> take() => db.transaction(() async {
+      final unread = <String>{};
+      for (final h in await _holds(ownerRef, '1 = 1', const [])) {
+        if (only != null && !only.contains(h.sourceRef)) continue;
+        if (!whole &&
+            h.ownerRef.isEmpty &&
+            missing.contains(h.sourceRef) &&
+            !_namesOwner(h, ownerRef)) {
+          continue;
+        }
+        final now = await _liveOrNull(h.sourceRef);
+        if (now == null) {
+          unread.add(h.sourceRef);
+        } else if (now.value case final v?
+            when h.ownerRef.isEmpty || v.ownerRef == h.ownerRef) {
+          final was = stood[h.sourceRef];
+          if (was != null && was != _payloadOf(v)) await _refresh(h, v);
+        } else {
+          await _delete(h);
+        }
+      }
+      return unread;
+    });
+    LegacyErasureLog.add(take);
+    return take();
+  }
+
+  /// Whether a hold without an owner names [ownerRef] in its key (some boxes
+  /// have the scope itself as key) or in its value.
+  static bool _namesOwner(_Hold h, String ownerRef) {
+    final scope = _scopeOf(ownerRef);
+    final value = h.payload == kLegacySealedPayload
+        ? null
+        : legacyDecode(h.payload);
+    return _keyOf(
+          h.sourceRef,
+        ).replaceFirst('s:', '').split('::').contains(scope) ||
+        value is Map && value['scope'] == scope ||
+        ownerRef ==
+            (h.sourceRef.startsWith('brain/')
+                ? legacyBrainNamedOwner(h.sourceRef, value)
+                : legacyNamedOwner(h.sourceRef, value));
+  }
+
   /// Takes the one hold of a row that is only marked as deleted, when nothing
   /// brings the row back.
   Future<void> eraseMarked(String sourceRef, String ownerRef) =>

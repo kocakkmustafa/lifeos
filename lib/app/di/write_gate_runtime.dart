@@ -119,6 +119,7 @@ class WriteGateRuntime {
     RecordErasureHook.backNote = null;
     guestCellsWent = null;
     OwnerTraces.earlierCopies = null;
+    OwnerTraces.copiesOfErase = null;
     RecordErasureHook.pendingFilter = null;
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
@@ -230,6 +231,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.backNote = null;
   guestCellsWent = null;
   OwnerTraces.earlierCopies = null;
+  OwnerTraces.copiesOfErase = null;
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;

@@ -156,16 +156,18 @@ Future<List<LegacyCopySource>> legacyCopySources(
     );
   }
   if (brain != null) out.addAll(legacyBrainSources(brain()));
-  final prefs = await SharedPreferences.getInstance();
-  out.add(
-    SettingsCopySource(
-      LegacySettingsArea.preferences,
-      'preferences',
-      () async => prefs.getKeys().toList(),
-      (k) async => prefs.get(k),
-    ),
-  );
+  out.add(await legacyPreferencesSource());
   return out;
+}
+
+Future<SettingsCopySource> legacyPreferencesSource() async {
+  final prefs = await SharedPreferences.getInstance();
+  return SettingsCopySource(
+    LegacySettingsArea.preferences,
+    'preferences',
+    () async => prefs.getKeys().toList(),
+    (k) async => prefs.get(k),
+  );
 }
 
 /// Cells and relations of the brain. An unreadable brain (memory fallback,

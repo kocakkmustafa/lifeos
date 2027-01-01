@@ -94,6 +94,16 @@ class OwnerTraces {
   )?
   earlierCopies;
 
+  /// Bound like [earlierCopies], asked before the first deletion of an erase
+  /// of everything [scope] has: notes which copies that name no owner are of
+  /// something already missing. Call the answer when the erase has ended, also
+  /// when it failed: every other one whose record is gone by then goes too.
+  /// With `whole` (nobody else ever used the phone) the missing ones as well.
+  static Future<Future<void> Function({required bool whole})> Function(
+    String scope,
+  )?
+  copiesOfErase;
+
   /// Takes the traces of [scope]. Before its records go: they tell which are
   /// its own. Cut anywhere, a second run finds what is left.
   Future<int> erase(String scope) async {

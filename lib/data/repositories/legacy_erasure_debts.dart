@@ -2,6 +2,8 @@
 // notes about one record each, settled at a start of the app, whoever is
 // signed in. A note is never a proof by itself: it is checked against the
 // journal and the copy when it is settled, and in doubt the copy stays.
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_hold_erasure.dart';
@@ -177,6 +179,55 @@ class LegacyErasureDebts {
     return '${last.read<int?>('n') ?? 0}|'
         '${DateTime.now().toUtc().millisecondsSinceEpoch}';
   }
+
+  static const _wipe = 'wipe';
+
+  /// An erase of everything [ownerRef] has begins. [missing]: the refs of the
+  /// copies without an owner whose record was gone before. Owner `'*'`: the
+  /// note is no record of a person and outlives the erase.
+  Future<void> wipeBegins(String ownerRef, Set<String> missing) =>
+      _wipeIs(ownerRef, {'missing': missing.toList()});
+
+  /// That erase took everything that names nobody, too.
+  Future<void> wipeWhole(String ownerRef) => _wipeIs(ownerRef, {'whole': true});
+
+  /// It is settled but for [refs], whose stores could not be read.
+  Future<void> wipeLeft(String ownerRef, Set<String> refs) => refs.isEmpty
+      ? db.customStatement('DELETE FROM legacy_copy_runs WHERE id = ?', [
+          '$_wipe|$ownerRef',
+        ])
+      : _wipeIs(ownerRef, {'only': refs.toList()});
+
+  Future<void> _wipeIs(String ownerRef, Map<String, Object> state) =>
+      db.customStatement(
+        'INSERT OR REPLACE INTO legacy_copy_runs (id, run_id, store, name, '
+        'owner_ref, codec_version, last_key, copied_count, refused_count) '
+        "VALUES (?, '$_wipe', '$_wipe', ?, '*', ?, ?, 0, 0)",
+        ['$_wipe|$ownerRef', ownerRef, kLegacyCodecVersion, jsonEncode(state)],
+      );
+
+  /// The erases whose copies are not settled yet.
+  Future<
+    List<
+      ({String ownerRef, Set<String> missing, bool whole, Set<String>? only})
+    >
+  >
+  wipes() async => [
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT name, last_key FROM legacy_copy_runs '
+              "WHERE run_id = '$_wipe'",
+            )
+            .get())
+      if (jsonDecode(r.read<String>('last_key')) case final Map state)
+        (
+          ownerRef: r.read<String>('name'),
+          missing: {...?(state['missing'] as List?)?.cast<String>()},
+          whole: state['whole'] == true,
+          only: (state['only'] as List?)?.cast<String>().toSet(),
+        ),
+  ];
 
   /// What is still to be settled.
   Future<List<LegacyErasureDebt>> open() async => [

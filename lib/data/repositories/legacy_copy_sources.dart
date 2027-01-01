@@ -339,21 +339,24 @@ class DriftTableCopySource implements LegacyCopySource {
   Future<LegacyCopyPage> read({String? after, required int limit}) =>
       _read(after: after, limit: limit);
 
-  /// The row the table holds now under the ref of its one-column key [id];
-  /// null when it is gone.
-  Future<LegacyCopyValue?> rowOf(String id) async =>
+  /// The row the table holds now under the ref of its key [id] (one value
+  /// per column of the key); null when it is gone.
+  Future<LegacyCopyValue?> rowOf(List<Object?> id) async =>
       (await _read(limit: 1, id: id)).values.firstOrNull;
 
   Future<LegacyCopyPage> _read({
     String? after,
     required int limit,
-    String? id,
+    List<Object?>? id,
   }) async {
     final pk = [
       for (final c
           in await db.customSelect('PRAGMA table_info("$table")').get())
         if (c.read<int>('pk') > 0) (c.read<int>('pk'), c.read<String>('name')),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
+    if (id != null && id.length != pk.length) {
+      throw StateError('The key of a row of $table does not fit');
+    }
     final child = OwnedRows.children[table];
     // The row's own owner column wins wherever the table has one (also
     // tables that are not OwnedRows roots, e.g. finance_transactions).
@@ -368,11 +371,12 @@ class DriftTableCopySource implements LegacyCopySource {
         .customSelect(
           'SELECT t.rowid AS "__rowid", $ownerSql AS "__owner", t.* '
           'FROM "$table" t ${after == null ? '' : 'WHERE t.rowid > ? '}'
-          '${id == null ? '' : 'WHERE t."${pk.single.$2}" = ? '}'
+          '${id == null ? '' : 'WHERE ${pk.map((c) => 't."${c.$2}" = ?').join(' AND ')} '}'
           'ORDER BY t.rowid LIMIT ?',
           variables: [
             if (after != null) Variable.withInt(_rowidOf(after)),
-            if (id != null) Variable.withString(id),
+            if (id != null)
+              for (final v in id) Variable(v),
             Variable.withInt(limit),
           ],
         )
@@ -501,6 +505,24 @@ class SettingsCopySource implements LegacyCopySource {
   @override
   String get name => label;
 
+  /// The value a hold under [sourceRef] is of, null when its key is gone.
+  Future<LegacyCopyValue?> valueOf(String sourceRef) async {
+    final key = sourceRef.substring('setting/$label/'.length);
+    return (await _keys()).contains(key) ? _valueAt(key) : null;
+  }
+
+  Future<LegacyCopyValue> _valueAt(String k) async {
+    final e = legacySettingEntry(area, k);
+    final read =
+        e.outcome != LegacyOutcome.exempt && e.name != kLegacySecretLikeKey;
+    return LegacyCopyValue(
+      sourceRef: 'setting/$label/$k',
+      entry: e,
+      ownerRef: legacyOwnerOf(e, k, null),
+      value: read ? await _value(k) : null,
+    );
+  }
+
   @override
   Future<LegacyCopyPage> read({String? after, required int limit}) async {
     final keys = (await _keys()).toList()..sort();
@@ -510,17 +532,7 @@ class SettingsCopySource implements LegacyCopySource {
     final slice = rest.take(limit).toList();
     final values = <LegacyCopyValue>[];
     for (final k in slice) {
-      final e = legacySettingEntry(area, k);
-      final read =
-          e.outcome != LegacyOutcome.exempt && e.name != kLegacySecretLikeKey;
-      values.add(
-        LegacyCopyValue(
-          sourceRef: 'setting/$label/$k',
-          entry: e,
-          ownerRef: legacyOwnerOf(e, k, null),
-          value: read ? await _value(k) : null,
-        ),
-      );
+      values.add(await _valueAt(k));
     }
     return LegacyCopyPage(
       values,

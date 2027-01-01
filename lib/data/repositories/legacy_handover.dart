@@ -115,7 +115,7 @@ class LegacyDoubleRead {
             table,
             e,
             withoutOver: true,
-          ).rowOf('${row['id']}') ==
+          ).rowOf(['${row['id']}']) ==
           null;
 
   Future<Map<String, QueryRow>> _records(String table, String owner) async {
