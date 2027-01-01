@@ -181,7 +181,7 @@ class RegistryValidator {
       return; // tür bazlı kurallar tip güvenli değil
     }
     if (e.kindVersion >= 2) {
-      _checkVersion2(e.kind, p, v);
+      _checkVersion2(e.kind, e.kindVersion, p, v);
       return;
     }
     switch (e.kind) {
@@ -204,8 +204,14 @@ class RegistryValidator {
   /// Sürüm 2 (L2-047): sürüm 1 alanları isteğe bağlıdır; biri VARSA sürüm 1
   /// kuralı onlara aynen uygulanır (para, yön, ölçüm metriği). Eski bir
   /// kaynaktan taşınan ek alanlar yalnız türüyle sınanır.
+  ///
+  /// Version 3 (L2-230): a movement of the money list carries `amount` with
+  /// its `currency` and no minor amount; a measurement with a `metricKey`, a
+  /// score or a body size names no `metric`, so only `metric` and `absent` ask
+  /// for the version 1 rule.
   void _checkVersion2(
     String kind,
+    int version,
     Map<String, Object?> p,
     List<RegistryViolation> v,
   ) {
@@ -215,7 +221,8 @@ class RegistryValidator {
             !kMovementDirections.contains(p['direction'])) {
           v.add(RegistryViolation.invalidPayload);
         }
-        if ((p['amountMinor'] == null) != (p['currency'] == null)) {
+        if ((p['amountMinor'] == null) != (p['currency'] == null) &&
+            (version < 3 || p['currency'] == null)) {
           v.add(RegistryViolation.invalidMoney);
         } else if (p['amountMinor'] != null) {
           _checkMoney(p, v);
@@ -225,9 +232,8 @@ class RegistryValidator {
         }
       case kKindMeasurement:
         if (p['metric'] != null ||
-            p['unit'] != null ||
-            p['value'] != null ||
-            p['absent'] != null) {
+            p['absent'] != null ||
+            (version < 3 && (p['unit'] != null || p['value'] != null))) {
           _checkMeasurement(p, v);
         }
       case kKindAsset:
@@ -314,6 +320,8 @@ class RegistryValidator {
         return value is bool;
       case PayloadFieldType.stringList:
         return value is List && value.every((x) => x is String);
+      case PayloadFieldType.any:
+        return true;
     }
   }
 }

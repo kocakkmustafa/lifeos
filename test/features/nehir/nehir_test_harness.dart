@@ -205,7 +205,6 @@ Future<GoRouter> pumpNehir(
   List<String> ekRotalar = const [],
   SahteSaglikDeposu? saglik,
   Locale locale = const Locale('tr'),
-  bool gomulu = false,
   // Most tests read the whole stream, so the choice to show sensitive
   // records is on here. false leaves the app's own stored choice.
   bool hassas = true,
@@ -216,10 +215,7 @@ Future<GoRouter> pumpNehir(
   final router = GoRouter(
     initialLocation: '/nehir',
     routes: [
-      GoRoute(
-        path: '/nehir',
-        builder: (_, _) => NehirScreen(embedded: gomulu),
-      ),
+      GoRoute(path: '/nehir', builder: (_, _) => const NehirScreen()),
       GoRoute(path: '/home', builder: (_, _) => _hedef('/home')),
       GoRoute(
         path: '/insights/cross-domain',

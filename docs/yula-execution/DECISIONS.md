@@ -128,7 +128,7 @@ Kaynak talimat: Dört Ürün Ana Talimatı (2026-11-08) §4, §5. Her karar: ba�
 | D10 | Fuelio vs genel CSV | Ayrı defterler (varlık kaydı/finans), çapraz mükerrer sayılmaz |
 | D11 | Manuel kayıt sonra import | Mükerrer; manuel kayıt korunur |
 | D12 | Yarıda kalan import yeniden | Plan yeniden hesaplanınca eksikler tamamlanır, çiftlenme yok. LIFE-P1-01d (PR #246): sayaçlı dedup — aynı anahtarlı N özdeş satır, DB'de M kayıt varsa yalnız N−M yeni; çökme iki özdeş satırın arasında olsa da eksik satır yazılır |
-| D13 | deletedAt'li aynı satır | Silinmiş sayılmaz; satır yeniden yazılır (silineni geri getirir) |
+| D13 | deletedAt'li aynı satır | Silinmiş sayılmaz; satır yeniden yazılır (silineni geri getirir). 2026-12-30 kararıyla değişti (L2-080): dosyadan gelmiş ve kullanıcının sildiği hareket ya da ruh hâli aynı dosya yeniden alınınca geri gelmez; mükerrer gösterilir, istenirse seçilip yazılır |
 | D14 | Farklı ownerRef / sahipsiz | İzole; mükerrer sayılmaz |
 | D15 | Boş / yalnız başlık | 0 satır, 0 yazım |
 | D16 | Sıfır tutar | Yazılır; tekrarda mükerrer |
