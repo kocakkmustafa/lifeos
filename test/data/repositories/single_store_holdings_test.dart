@@ -529,6 +529,13 @@ void main() {
           (_a, 'metal', 0.125, 80.3),
         );
         expect(made.currentValueOverride, 11.07);
+        final c = app();
+        final sum = 3.5 * 10.1 + 1234.56 + 11.07;
+        expect(await c.read(netWorthProvider.future), closeTo(sum, 1e-9));
+        expect(
+          (await c.read(financeDashboardVMProvider.future)).netWorth,
+          closeTo(sum, 1e-9),
+        );
         expect(assetValueOf(made), 11.07);
         await r.upsertAsset(
           id: id,
