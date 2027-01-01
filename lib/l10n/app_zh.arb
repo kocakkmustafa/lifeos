@@ -6841,7 +6841,7 @@
   "consentAiHealthGrant": "允许将健康数据发送给 AI",
   "consentAiHealthWithdraw": "撤回此权限",
   "consentAiHealthReconsent": "重新确认此权限",
-  "supportMailHealthNote": "你不需要写任何健康信息。如果你仍然写了，即表示你允许我们仅用它来回答你的问题；你可以随时通过邮件撤回此许可。",
+  "supportMailHealthNote": "你不需要写任何健康信息。",
   "consentCrashTitle": "崩溃报告",
   "consentCrashBody": "应用崩溃时，会发送不含个人内容的技术报告。",
   "consentCrashGrant": "允许崩溃报告",

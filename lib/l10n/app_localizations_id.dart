@@ -16851,7 +16851,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get supportMailHealthNote =>
-      'Anda tidak perlu menulis informasi kesehatan. Jika Anda tetap menulisnya, Anda mengizinkan kami menggunakannya hanya untuk menjawab masalah Anda; Anda dapat mencabut izin ini kapan saja lewat email.';
+      'Anda tidak perlu menulis informasi kesehatan.';
 
   @override
   String get consentCrashTitle => 'Laporan kerusakan';

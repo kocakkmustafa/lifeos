@@ -6841,7 +6841,7 @@
   "consentAiHealthGrant": "AIへの健康データの送信を許可",
   "consentAiHealthWithdraw": "この許可を取り消す",
   "consentAiHealthReconsent": "この許可をもう一度確認",
-  "supportMailHealthNote": "健康情報を書く必要はありません。それでも書いた場合は、問題への回答のためだけに使うことを許可したことになります。この許可はいつでもメールで取り消せます。",
+  "supportMailHealthNote": "健康情報を書く必要はありません。",
   "consentCrashTitle": "クラッシュレポート",
   "consentCrashBody": "アプリがクラッシュしたとき、個人の内容を含まない技術レポートを送信します。",
   "consentCrashGrant": "クラッシュレポートを許可",

@@ -16732,8 +16732,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consentAiHealthReconsent => 'Bu izni yeniden onayla';
 
   @override
-  String get supportMailHealthNote =>
-      'Sağlık bilgisi yazmana gerek yok. Yine de yazarsan, bunu yalnız sorunu yanıtlamak için kullanmamıza izin vermiş olursun; izni istediğin an bir postayla geri alabilirsin.';
+  String get supportMailHealthNote => 'Sağlık bilgisi yazmana gerek yok.';
 
   @override
   String get consentCrashTitle => 'Çökme raporu';

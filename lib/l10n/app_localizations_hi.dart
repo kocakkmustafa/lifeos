@@ -16822,7 +16822,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get supportMailHealthNote =>
-      'आपको सेहत की कोई जानकारी लिखने की ज़रूरत नहीं है। फिर भी लिखने पर आप हमें इसका इस्तेमाल सिर्फ़ आपकी समस्या का जवाब देने के लिए करने की अनुमति देते हैं; आप यह अनुमति कभी भी ईमेल से वापस ले सकते हैं।';
+      'आपको सेहत की कोई जानकारी लिखने की ज़रूरत नहीं है।';
 
   @override
   String get consentCrashTitle => 'क्रैश रिपोर्ट';

@@ -51,8 +51,8 @@ class TransferMessageBox extends StatelessWidget {
   }
 }
 
-/// The support mail: only [healthNote], what a health detail written in it is
-/// used for (L2-173), above the place where the person writes.
+/// The support mail: only [healthNote], that no health detail is needed
+/// (L2-173), above the place where the person writes.
 Uri supportMailUri(String healthNote) => Uri(
   scheme: 'mailto',
   path: kTransferSupportEmail,

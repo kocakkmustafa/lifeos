@@ -8495,7 +8495,7 @@
   "consentAiHealthGrant": "Allow sending health data to AI",
   "consentAiHealthWithdraw": "Withdraw this permission",
   "consentAiHealthReconsent": "Confirm this permission again",
-  "supportMailHealthNote": "You do not need to write any health information. If you still do, you allow us to use it only to answer your problem; you can withdraw this permission at any time by email.",
+  "supportMailHealthNote": "You do not need to write any health information.",
   "consentCrashTitle": "Crash reports",
   "consentCrashBody": "When the app crashes, a technical report with no personal content is sent.",
   "consentCrashGrant": "Allow crash reports",

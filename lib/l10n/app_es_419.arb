@@ -6841,7 +6841,7 @@
   "consentAiHealthGrant": "Permitir el envío de datos de salud a la IA",
   "consentAiHealthWithdraw": "Retirar este permiso",
   "consentAiHealthReconsent": "Confirmar de nuevo este permiso",
-  "supportMailHealthNote": "No hace falta que escribas información de salud. Si aun así lo haces, nos permites usarla solo para responder a tu problema; puedes retirar este permiso en cualquier momento por correo electrónico.",
+  "supportMailHealthNote": "No hace falta que escribas información de salud.",
   "consentCrashTitle": "Informes de fallos",
   "consentCrashBody": "Cuando la app falla, se envía un informe técnico sin contenido personal.",
   "consentCrashGrant": "Permitir informes de fallos",

@@ -16959,7 +16959,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get supportMailHealthNote =>
-      'Non è necessario scrivere informazioni sulla salute. Se lo fai comunque, ci consenti di usarle solo per rispondere al tuo problema; puoi revocare questa autorizzazione in qualsiasi momento via e-mail.';
+      'Non è necessario scrivere informazioni sulla salute.';
 
   @override
   String get consentCrashTitle => 'Report di arresto anomalo';

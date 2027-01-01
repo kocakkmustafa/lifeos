@@ -16780,7 +16780,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportMailHealthNote =>
-      'You do not need to write any health information. If you still do, you allow us to use it only to answer your problem; you can withdraw this permission at any time by email.';
+      'You do not need to write any health information.';
 
   @override
   String get consentCrashTitle => 'Crash reports';
