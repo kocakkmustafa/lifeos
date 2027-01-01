@@ -36,6 +36,7 @@
 | `gate-extras.yml:osv` | `osv` | Aynı betik; yerelde araç ya da ağ yoksa UNRUN. |
 | `gate-extras.yml:license` | `license` `pubget` | Aynı betik; `rust/` pub get yerelde `pubget` adımındadır. |
 | `android-screen-tests.yml:android-screen-tests` | YOK | L2-156: Android emülatöründe uygulamanın ekran testi (`integration_test/android_device_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
+| `android-screen-tests.yml:android-account-deletion` | YOK | L2-141: Android emülatöründe bir hesabın silinmesi ve yeniden açılış, yerel sunucuya karşı (`integration_test/android_account_deletion_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
 | `ios-screen-tests.yml:ios-screen-tests` | YOK | L2-026: iPhone simülatöründe RunnerTests ve ekran testi (`integration_test/ios_device_trial.py`). macOS ve simülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
 | `harici:Supabase Preview` | YOK | Supabase GitHub uygulamasının denetimi; iş akışı bu depoda değil, ne zaman koştuğu buradan doğrulanamaz. En yakın yerel kanıt `sql` adımıdır (çalışan yerel stack ister). |
 
@@ -49,6 +50,7 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 |---|---|---|---|
 | `test/architecture_test.dart` | 1 | 2 | Bilinçli tekrar: `arch_test` erken düşer, `test` adımı da koşar. |
 | `rust/test/*_test.dart` | 0 | 0 | AÇIK: hiçbir iş `dart test` çağırmıyor; testler macOS kitaplık yolunu (`.dylib`) bekliyor. |
+| `integration_test/account_deletion_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-account-deletion` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/device_trial_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/device_trial_test.dart` | 0 | 0 | `flutter test` ile değil, `ios-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/*_test.dart` | 0 | 0 | Cihaz ya da simülatör ister; elle koşulur. |
