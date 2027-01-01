@@ -24,9 +24,9 @@
 | `ci.yml:apk_smoke` | `apk_smoke` | Aynı komut ve aynı kitaplık denetimi (`tool/android_components.sh`); uzakta ayrıca telefon uygulamasının Kotlin birim testleri (`:app:testDebugUnitTest`, L2-198) ve Wear OS modülü (`-Plifeos.wear=1 :wear:assembleDebug :wear:testDebugUnitTest`, L2-165), yerelde yok; yerelde disk temizliği ve SDK kurulumu yok. Uzakta Gradle bağımlılık önbelleği var (yalnız main yazar; `android_release_smoke` ve `android-smoke.yml` de okur). |
 | `ci.yml:watch_ios` | YOK | L2-165: saat uygulaması (watchOS) imzasız derlemesi ve kutu testleri (düz Swift). Yerel kapıda karşılığı yok; elle: işteki iki komut (yalnız macOS). |
 | `ci.yml:analyze_test` | `analyze` `test` `apk_smoke` `diff_cov` | Kapı işi (`Analyze + Test`); yereldeki karşılığı makbuz sonucudur. |
-| `ci.yml:android_release_smoke` | `aab_release` `elf_16kib` | Yalnız `--main` profili. Uzakta PR'da atlanır; main push, `v*` etiketi ve elle koşuda çalışır. |
-| `ci.yml:macos_build` | YOK | Yerel kapıda karşılığı yok. Yalnız `v*` etiketi ya da elle koşu (`build_apple`) ile çalışır. |
-| `ci.yml:ios_release_smoke` | YOK | Yerel kapıda karşılığı yok; elle: `BUILD_IOS=1 scripts/release_build_smoke.sh` (sabit Flutter yolu ister). Uzakta `v*` etiketi ya da elle koşu. |
+| `ci.yml:android_release_smoke` | `aab_release` `elf_16kib` | Yalnız `--main` profili. Uzakta PR'da atlanır; main push, `v*` etiketi, elle koşu ve gece turunda çalışır. |
+| `ci.yml:macos_build` | YOK | Yerel kapıda karşılığı yok. Yalnız `v*` etiketi, elle koşu (`build_apple`) ya da gece turu ile çalışır. |
+| `ci.yml:ios_release_smoke` | YOK | Yerel kapıda karşılığı yok; elle: `BUILD_IOS=1 scripts/release_build_smoke.sh` (sabit Flutter yolu ister). Uzakta `v*` etiketi, elle koşu ya da gece turu. |
 | `android-smoke.yml:android_smoke` | `aab_release` `elf_16kib` | Yalnız `--main`. Uzakta Android yollarına dokunan PR'da, pazartesileri ve elle. |
 | `architecture.yml:architecture-check` | `gates` `hooks` | Aynı betikler. |
 | `architecture.yml:edge-functions` | `deno` | Aynı betik; yerelde deno yoksa UNRUN. |
@@ -35,9 +35,10 @@
 | `gate-extras.yml:secrets` | `secrets` | Aynı betik. |
 | `gate-extras.yml:osv` | `osv` | Aynı betik; yerelde araç ya da ağ yoksa UNRUN. |
 | `gate-extras.yml:license` | `license` `pubget` | Aynı betik; `rust/` pub get yerelde `pubget` adımındadır. |
-| `android-screen-tests.yml:android-screen-tests` | YOK | L2-156: Android emülatöründe uygulamanın ekran testi (`integration_test/android_device_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
+| `android-screen-tests.yml:android-screen-tests` | YOK | L2-156: Android emülatöründe uygulamanın ekran testi (`integration_test/android_device_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; kapsadığı dosyalar değişince ve gece saatle koşar. |
 | `android-course-screen-test.yml:android-course-screen-test` | YOK | L2-094: Android emülatöründe aynı adlı iki dersin silme ve geri alma ekran testi (`integration_test/android_course_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
-| `ios-screen-tests.yml:ios-screen-tests` | YOK | L2-026: iPhone simülatöründe RunnerTests ve ekran testi (`integration_test/ios_device_trial.py`). macOS ve simülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
+| `android-update-screen-tests.yml:android-update-screen-tests` | YOK | L2-018, L2-051: Android emülatöründe kurulu 1.6.1 üstüne güncelleme, iki hesap ve misafirle, Docker'sız yerel stack ile (`integration_test/android_update_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; kapsadığı dosyalar değişince ve gece saatle koşar. |
+| `ios-screen-tests.yml:ios-screen-tests` | YOK | L2-026: iPhone simülatöründe RunnerTests ve ekran testi (`integration_test/ios_device_trial.py`). macOS ve simülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince ve gece saatle koşar. |
 | `ios-screen-tests.yml:ios-crash-report` | YOK | L2-198: iPhone simülatöründe gerçek bir çökmeden sonra raporun içeriği (`integration_test/ios_crash_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
 | `ios-screen-tests.yml:ios-record-search` | YOK | L2-093: iPhone simülatöründe kayıt aramasının ekran testi (`integration_test/ios_record_search_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
 | `harici:Supabase Preview` | YOK | Supabase GitHub uygulamasının denetimi; iş akışı bu depoda değil, ne zaman koştuğu buradan doğrulanamaz. En yakın yerel kanıt `sql` adımıdır (çalışan yerel stack ister). |
@@ -54,6 +55,7 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 | `rust/test/*_test.dart` | 0 | 0 | AÇIK: hiçbir iş `dart test` çağırmıyor; testler macOS kitaplık yolunu (`.dylib`) bekliyor. |
 | `integration_test/course_trial_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-course-screen-test` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/device_trial_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
+| `integration_test/app_update_test.dart` | 0 | 0 | `flutter test` ile değil, `android-update-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/device_trial_test.dart` | 0 | 0 | `flutter test` ile değil, `ios-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/crash_report_trial_test.dart` | 0 | 0 | `ios-screen-tests` işinde `ios_crash_trial.py` derleyip koşar. |
 | `integration_test/record_search_trial_test.dart` | 0 | 0 | `ios-screen-tests` işinde `ios_record_search_trial.py` derleyip koşar. |
