@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/owned_records_provider.dart';
-import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/life_plan_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/program_writes.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
@@ -262,11 +262,7 @@ class ProgramsRepository {
   }
 
   Future<List<ProgramEnrollment>> activeEnrollments() async {
-    final rows =
-        await (_db.selectOwn(_db.programEnrollments)
-              ..where((e) => e.deletedAt.isNull() & e.status.equals('active'))
-              ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
-            .get();
+    final rows = await LifePlanRows(_db).runs(OwnerAtWrite.now(), active: true);
     return rows.map(_enrollmentFromRow).toList();
   }
 
@@ -338,6 +334,29 @@ class ProgramsRepository {
       ),
     );
   }
+
+  /// L2-103: puts the day of an active run off to tomorrow: the start moves
+  /// one calendar day forward. [from] is the start the person was shown; a
+  /// run that moved since then, or whose [dayNumber] was done since then, is
+  /// left as it is (false).
+  Future<bool> postponeOneDay(
+    String enrollmentId, {
+    required DateTime from,
+    required int dayNumber,
+  }) => _writes.changeRun(OwnerAtWrite.now(), enrollmentId, (row) {
+    final start = DateTime.parse(row.startDate);
+    if (row.status != 'active' ||
+        _decodeIntList(row.completedDaysJson).contains(dayNumber) ||
+        (start.year, start.month, start.day) !=
+            (from.year, from.month, from.day)) {
+      return null;
+    }
+    final next = DateTime.utc(start.year, start.month, start.day + 1);
+    return ProgramEnrollmentsCompanion(
+      startDate: Value(next.toIso8601String().substring(0, 10)),
+      updatedAt: Value(DateTime.now().toUtc()),
+    );
+  });
 
   /// Resume a paused enrollment. Shifts startDate forward by the number
   /// of days the program was paused so `currentDayFor` returns the same
@@ -418,11 +437,7 @@ class ProgramsRepository {
   /// Fetch every enrollment regardless of status — used by the detail
   /// screen so paused programs still show up under "Aktif".
   Future<List<ProgramEnrollment>> allEnrollments() async {
-    final rows =
-        await (_db.selectOwn(_db.programEnrollments)
-              ..where((e) => e.deletedAt.isNull())
-              ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
-            .get();
+    final rows = await LifePlanRows(_db).runs(OwnerAtWrite.now());
     return rows.map(_enrollmentFromRow).toList();
   }
 

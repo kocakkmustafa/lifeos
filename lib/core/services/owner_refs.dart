@@ -6,7 +6,8 @@ import 'package:lifeos/core/services/scope_service.dart';
 /// account or device-guest area that wrote it. Rows written before carry no
 /// owner: they are the locked, unclaimed device archive. They are preserved
 /// byte-for-byte, never shown, summed, exported per account or attributed to
-/// the first, current or last account or to the guest area.
+/// the first, current or last account or to the guest area. Only the erase of a
+/// guest who alone ever used the phone takes them (L2-225).
 abstract final class FinanceOwnerRefs {
   /// SQL `owner_ref` of a legacy row. Hive legacy rows simply lack the
   /// envelope key; both mean "unclaimed".

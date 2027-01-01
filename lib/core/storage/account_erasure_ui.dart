@@ -10,6 +10,7 @@ class AccountErasureUiState {
     this.remoteDeletionUnconfirmed = false,
     this.generation = 0,
     this.retry,
+    this.eraseAll,
   });
   final bool busy;
   final bool failed;
@@ -18,6 +19,11 @@ class AccountErasureUiState {
   final bool remoteDeletionUnconfirmed;
   final int generation;
   final Future<void> Function()? retry;
+
+  /// Erases everything the app has on this phone. Only there when the records
+  /// of a deleted account could not be erased on their own; runs only when the
+  /// person chooses it.
+  final Future<void> Function()? eraseAll;
 }
 
 abstract final class AccountErasureUi {
@@ -25,6 +31,7 @@ abstract final class AccountErasureUi {
   static int _holds = 0;
   static bool? _result;
   static bool _remoteDeletionUnconfirmed = false;
+  static Future<void> Function()? _eraseAll;
 
   /// Account deletion keeps the private tree detached through auth sign-out.
   static void hold() {
@@ -40,6 +47,11 @@ abstract final class AccountErasureUi {
     _remoteDeletionUnconfirmed = !succeeded;
   }
 
+  /// Offered with the failure of the running attempt, never beyond it.
+  static void offerEraseAll(Future<void> Function() eraseAll) {
+    _eraseAll = eraseAll;
+  }
+
   static void release() {
     _holds--;
     final result = _result;
@@ -48,6 +60,7 @@ abstract final class AccountErasureUi {
 
   static void begin(Future<void> Function() retry) {
     _result = null;
+    _eraseAll = null;
     state.value = AccountErasureUiState(
       busy: true,
       remoteDeletionUnconfirmed: _remoteDeletionUnconfirmed,
@@ -64,6 +77,7 @@ abstract final class AccountErasureUi {
       remoteDeletionUnconfirmed: _remoteDeletionUnconfirmed,
       generation: state.value.generation,
       retry: success ? null : state.value.retry,
+      eraseAll: success ? null : _eraseAll,
     );
   }
 
@@ -78,6 +92,7 @@ abstract final class AccountErasureUi {
     _holds = 0;
     _result = null;
     _remoteDeletionUnconfirmed = false;
+    _eraseAll = null;
     state.value = const AccountErasureUiState();
   }
 }

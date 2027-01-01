@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/domain/write_gate/record_rules.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -276,5 +277,75 @@ void main() {
       isFalse,
     );
     expect(said('meta', {'mood': 1}, {'mood': 2}), isTrue);
+  });
+
+  test(
+    'a kept version of a sealed record shows its day and what was written',
+    () {
+      final en = lookupAppLocalizations(const Locale('en'));
+      final text = syncVersionText({
+        'form': 'finance_entry',
+        'localDay': '2026-09-13',
+        'payload': {'amount': 1200.5, 'currency': 'TRY', 'note': 'coffee'},
+      }, en);
+      expect(text, 'Sep 13, 2026\ncoffee\nAmount: 1,200.5 TRY');
+      expect(
+        syncVersionText({
+          'form': 'journal_entry',
+          'localDay': '2026-09-13',
+          'payload': {'content': 'a quiet day'},
+        }, en),
+        'Sep 13, 2026\na quiet day',
+      );
+    },
+  );
+
+  group('two versions of every record kind read differently', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    Json record(String form, Json payload) => {
+      'form': form,
+      'localDay': '2026-09-13',
+      'payload': payload,
+    };
+    Object value(String field, int side) => switch (field) {
+      'currency' => ['TRY', 'USD'][side],
+      'unit' => ['ml', 'l'][side],
+      'direction' || 'txType' => ['income', 'expense'][side],
+      'sets' => [
+        {'reps': 8 + side, 'weight': 60},
+      ],
+      'workoutCompleted' || 'stretchCompleted' => side == 0,
+      'title' || 'name' => ['one', 'two'][side],
+      'timestamp' => 1789288200000 + side * 86400000,
+      _ => 10 + side * 89,
+    };
+    for (final form in kRecordSyncForms) {
+      // A form without a field list differs in whatever was written.
+      final fields = [
+        ...form.fields.where((f) => f != 'localDay'),
+        if (form.fields.isEmpty) ...['title', 'date'],
+      ];
+      test(form.form, () {
+        for (final field in fields) {
+          // An amount beside the field, unless it is the same money.
+          final more = field == 'amountMinor' ? null : 5;
+          final a = record(form.form, {
+            'amount': ?more,
+            'currency': 'TRY',
+            field: value(field, 0),
+          });
+          final b = record(form.form, {
+            'amount': ?more,
+            'currency': 'TRY',
+            field: value(field, 1),
+          });
+          expect(
+            syncVersionText(a, en, other: b),
+            isNot(syncVersionText(b, en, other: a)),
+            reason: field,
+          );
+        }
+      });
+    }
   });
 }
