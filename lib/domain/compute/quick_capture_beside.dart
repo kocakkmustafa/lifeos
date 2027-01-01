@@ -231,12 +231,25 @@ bool _hasSizeBefore(String before, String sum) {
 /// What stands between a number with a size and a sum joins them, unless it
 /// says that something else begins: a thing that is counted ("5 bin adım"), a
 /// currency, a payment, a purpose, a word behind a comma.
-bool _unread(String between) =>
-    _wordsIn.allMatches(between).length <= 3 &&
-    !_measured.hasMatch(between) &&
-    !_otherThing.hasMatch(between) &&
-    !_sentence.hasMatch(between) &&
-    !captureNamesMoney('1 $between');
+bool _unread(String between) {
+  // The point of a short size hides no thing: "8 tys. kroków, 20 zł".
+  final thing = between.replaceFirst(
+    RegExp(r'^\s*\.(?=\s*\p{L})', unicode: true),
+    '',
+  );
+  return _wordsIn.allMatches(between).length <= 3 &&
+      !_measured.hasMatch(thing) &&
+      !_otherThing.hasMatch(thing) &&
+      !_sentence.hasMatch(between) &&
+      !captureNamesMoney('1 $between');
+}
+
+/// A [part] of a list without the numbers of its lines: alone it does not show
+/// that "1. 200 lira" stands in a list.
+String captureListItem(String part, String whole) =>
+    _numbered.allMatches(whole).length > 1
+    ? part.replaceAll(_numbered, '\n')
+    : part;
 
 /// "25 mil - 500 euros": a range, a minus or a second number, never one sum.
 /// What a reader gets only when it takes the dash for a space is no sum.
@@ -451,7 +464,7 @@ final _everyday = _re(
 final _germanSize = _re(r'^(?:tausend|hundert|million|milliard|trillion)');
 // Things that are counted in thousands and are no money.
 final _countedThing = _re(
-  r'^\s*(?:piezas|peças|pezzi|pièces|teile|elementów|parça|pieces?|keping|'
+  r'^\s*(?:piezas|peças|pezzi|pièces|teilen?|elementów|parça|pieces?|keping|'
   r'people|personas|pessoas|persone|personnes|leute|osób|kişi|orang|'
   r'words|palabras|palavras|parole|mots|wörter|słów|kelime|kata)(?!\p{L})',
 );
@@ -460,7 +473,7 @@ final _ownSum = _re(
 );
 final _sentence = RegExp(r'[.!?]\s+\p{Lu}', unicode: true);
 final _otherThing = _re(
-  '^\\s*(?:$_apartWord|piezas|peças|pezzi|pièces|teile|elementów|parça|pieces?|'
+  '^\\s*(?:$_apartWord|piezas|peças|pezzi|pièces|teilen?|elementów|parça|pieces?|'
   'keping|people|personas|pessoas|persone|personnes|leute|osób|kişi|orang)'
   '(?!\\p{L})|[,;，、；،؛]\\s*(?!(?:$_joint|and|ve)(?!\\p{L}))\\p{L}|'
   '(?<!\\p{L})$_payment(?!\\p{L})|'

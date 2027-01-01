@@ -98,7 +98,9 @@ bool captureAmountBroken(double? amount, String part) {
   if (amount == null || decided == null) return false;
   return decided.leftOver.has(amount) ||
       part.trim() != decided.leftOver.whole.trim() &&
-          CaptureLeftOver(part).has(amount);
+          CaptureLeftOver(
+            captureListItem(part, decided.leftOver.whole),
+          ).has(amount);
 }
 
 /// The sum of [part] is written with a size ("25 mil euros") and the whole text

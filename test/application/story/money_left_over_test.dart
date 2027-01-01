@@ -272,7 +272,55 @@ void main() {
       ('en', '1. 200 dollars rent\n2. 300 dollars food'),
       ('de', '1. 200 Euro Miete\n2. 300 Euro Essen'),
     ]) {
-      expect(cardMoney(text, lang: lang).map((r) => r.amount), [200, 300]);
+      for (final read in [quickMoney, cardMoney]) {
+        expect(read(text, lang: lang).map((r) => r.amount), [200, 300]);
+      }
+    }
+  });
+
+  test('a list keeps its other questions', () {
+    for (final read in [quickMoney, cardMoney]) {
+      expect(
+        read(
+          '1. 2 bin. 500 lira market\n2. 300 lira benzin',
+          lang: 'tr',
+        ).map((r) => r.amount),
+        isNot(contains(500)),
+      );
+    }
+  });
+
+  group('a counted thing behind a short size with its point', () {
+    for (final (lang, text, amount) in const [
+      ('pl', 'puzzle 2 tys. elementów 50 zł', 50.0),
+      ('pl', '8 tys. kroków, 20 zł obiad', 20.0),
+      ('pl', 'Dzisiaj 5 tys. kroków. 20 zł obiad', 20.0),
+      ('pl', '2 tys. kalorii, 20 zł obiad', 20.0),
+      ('pl', 'otwarcie 2 tys. osób, 50 zł bilet', 50.0),
+      ('id', '8 rb. langkah, Rp 20000 makan', 20000.0),
+      ('de', 'Puzzle mit 2 Tausend Teilen 50 Euro', 50.0),
+    ]) {
+      test('[$lang] $text', () {
+        for (final read in [quickMoney, cardMoney]) {
+          expect(read(text, lang: lang).map((r) => r.amount).nonNulls, [
+            amount,
+          ]);
+        }
+      });
+    }
+    // With the currency in front the number is money, whatever follows.
+    for (final (lang, text) in const [
+      ('id', 'bayar Rp 2 rb. langkah'),
+      ('pl', 'wydałem PLN 2 tys. kroków'),
+      ('pl', 'wydałem 2 tys. 500 zł i 20 gr'),
+    ]) {
+      test('[$lang] $text: no 2', () {
+        for (final read in [quickMoney, cardMoney]) {
+          for (final r in read(text, lang: lang)) {
+            expect(r.amount, isNot(anyOf(2, 500)));
+          }
+        }
+      });
     }
   });
 
