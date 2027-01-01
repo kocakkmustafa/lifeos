@@ -14,7 +14,7 @@ import 'package:lifeos_rust/lifeos_rust.dart';
 /// `version` in `rust/crate/Cargo.toml` (kept equal by `rust/crate/tests/gate.rs`).
 /// Raise both when a bridge function changes its result, its signature or a type
 /// it carries. The bridge's own content hash covers the function names only.
-const String kRustCoreVersion = '0.1.0';
+const String kRustCoreVersion = '0.2.0';
 
 enum RustCoreState {
   idle,
@@ -39,7 +39,8 @@ enum RustCoreState {
 /// answered with the right version, the existing Dart code in every other case.
 ///
 /// Nothing here throws or delays the start. The state belongs to one isolate:
-/// a background isolate that never called [start] uses the Dart code.
+/// a background isolate that never called [start] uses the Dart code. One that
+/// wants Rust starts its own [RustCore.inHelper].
 class RustCore {
   RustCore({
     String? library,
@@ -48,6 +49,15 @@ class RustCore {
     this._preload = _preloadInBackground,
     this._connect = _connectBridge,
   }) : _library = library ?? _packagedLibrary;
+
+  /// For a background isolate: [library] is the one [running] already loaded
+  /// into this process, so nothing has to be loaded ahead.
+  RustCore.inHelper(String library, {void Function(String message)? log})
+    : this(library: library, log: log, preload: _alreadyLoaded);
+
+  /// The core that is ready on this isolate, or null: then Dart calculates.
+  static RustCore? get running => _running;
+  static RustCore? _running;
 
   final Duration limit;
 
@@ -65,6 +75,9 @@ class RustCore {
 
   RustCoreState get state => _state;
 
+  /// The library this core loads; null where the platform ships none.
+  String? get library => _library;
+
   /// Repeated calls share the first attempt, also after a failure.
   Future<RustCoreState> start() => _start ??= _run();
 
@@ -79,7 +92,7 @@ class RustCore {
     } catch (e) {
       if (!_callFailureLogged) {
         _callFailureLogged = true;
-        _report('Rust call failed, Dart result used (${e.runtimeType})');
+        report('Rust call failed, Dart result used (${e.runtimeType})');
       }
       return dart();
     }
@@ -92,6 +105,7 @@ class RustCore {
     try {
       await _preload(library).timeout(limit);
       await _connect(library).timeout(limit);
+      _running = this;
       return _state = RustCoreState.ready;
     } catch (e) {
       _state = switch (e) {
@@ -100,14 +114,13 @@ class RustCore {
         _ => RustCoreState.failed,
       };
       final cause = e is RustCoreException ? e.cause : e.runtimeType;
-      _report(
-        'Rust core not in use, Dart code active: ${_state.name} ($cause)',
-      );
+      report('Rust core not in use, Dart code active: ${_state.name} ($cause)');
       return _state;
     }
   }
 
-  void _report(String message) {
+  /// Hands a reason for a fallback to [log].
+  void report(String message) {
     try {
       log?.call(message);
     } catch (_) {
@@ -120,6 +133,8 @@ class RustCore {
     if (Platform.isIOS) return 'lifeos_rust.framework/lifeos_rust';
     return null;
   }
+
+  static Future<void> _alreadyLoaded(String _) async {}
 
   static Future<void> _preloadInBackground(String library) =>
       Isolate.run(() => preloadLibrary(library));

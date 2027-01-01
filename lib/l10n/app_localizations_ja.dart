@@ -2354,6 +2354,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saglikStringsSleepInBed => '就床時間';
 
   @override
+  String get saglikStringsSleepScore => '睡眠スコア';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '眠った長さと、わかる場合は寝床にいた時間のうち眠っていた割合から出します。どの夜もその夜だけで数えます。';
+
+  @override
   String get saglikStringsSleepAwake => '覚醒';
 
   @override
@@ -11150,6 +11157,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchNoResultsMessage => '別の言葉で検索してください。';
 
   @override
+  String get searchAreasOffNote => 'オフになっているメモリーのカテゴリの記録は検索されません。';
+
+  @override
+  String get searchAreasOffOpen => 'メモリーの設定を開く';
+
+  @override
   String searchShowingLatest(int count) {
     return '最新$count件を表示中（条件を絞ると、ほかの結果も確認できます）';
   }
@@ -14382,7 +14395,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      '一時チャット：LifeOSのサーバーはこのテキストもその指紋も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
+      '一時チャット：LifeOSのサーバーはこのテキストも、その照合用の値（フィンガープリント）も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
 
   @override
   String dataGoesTo(String places) {
@@ -14454,7 +14467,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferExportIntro =>
-      'データとコードを含む暗号化ファイルを作成します。ファイルを新しい端末に入れ、そこでコードを入力してください。ファイルを共有しない限り、この端末から外に出るものはありません。';
+      'データを入れた暗号化ファイルと、コードを作成します。ファイルを新しい端末に入れ、そこでコードを入力してください。ファイルを共有しない限り、この端末から外に出るものはありません。';
 
   @override
   String get xferExportCreate => '移行ファイルを作成';
@@ -15656,7 +15669,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストもその指紋も保存しません。1日の上限のために、各リクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
+      'あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストも、その照合用の値（フィンガープリント）も保存しません。1日の上限のために、各リクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
 
   @override
   String get chatTemporaryNotKept =>
@@ -16311,7 +16324,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をした日のうちに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、ログイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。';
+      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をする日までに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、ログイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。';
 
   @override
   String get consentUsageGrant => 'カウントを許可';
@@ -17539,6 +17552,21 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在は別のアカウントでログインしているため、削除は続行されませんでした。';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'アカウントはサーバーから削除されました。ただし、このスマートフォンの記録の消去は完了していません。読み取れない記録がある可能性があります。まずもう一度お試しください。それでも止まる場合は、このスマートフォンにあるアプリのデータをすべて消去できます。';
+
+  @override
+  String get settingsEraseEverythingButton => 'このスマートフォンのすべてを消去';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'アプリがこのスマートフォンに保存しているものがすべて消去され、アプリはセットアップからやり直しになります。スマートフォンのほかのものには影響しません。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• ゲスト領域と、このスマートフォンで使われているほかのアカウントの記録がある場合は、それらも消去されます。このスマートフォンにしかない記録は元に戻せません。';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'サブスクリプション：$name · $amount / $period';
   }
@@ -17832,10 +17860,42 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyHistoryValueOther => 'ほかにも保存された項目があります';
 
   @override
+  String get sickDayMark => '今日は体調が悪い';
+
+  @override
+  String get sickDayMarked => '今日を体調不良の日にしました。';
+
+  @override
+  String get sickDayUnmark => '印を外す';
+
+  @override
+  String get sickDayAsk => 'この中で延期したいものはありますか？ あなたが答えるまで何も動きません。';
+
+  @override
+  String get sickDayHow => 'タスクとプログラムは明日に移ります。ルーティンは今日だけお休みします。';
+
+  @override
+  String get sickDayPutOff => '選んだものを延期';
+
+  @override
+  String get sickDayKeep => 'すべてそのまま';
+
+  @override
+  String sickDayCount(int count) {
+    return '今日延期した数：$count';
+  }
+
+  @override
+  String get sickDayNotAll => 'すべては延期できませんでした。残りはここに表示されています。';
+
+  @override
   String get storyTasksOpen => 'やること';
 
   @override
   String get storyTasksDone => '今日やったこと';
+
+  @override
+  String get storyTasksLater => '後日';
 
   @override
   String get assistantSaveSettingTitle => 'Siriで保存';
@@ -19129,6 +19189,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get srcStatementSignPlus => '出金にプラスが付いている、または記号がない';
 
   @override
+  String get srcStatementSignAllIn => '出金はなく、すべて入金';
+
+  @override
   String get srcStatementDayFirst => '日が先';
 
   @override
@@ -19960,7 +20023,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthReadCancelled => '読み込みを取り消しました。何も保持していません。';
 
   @override
-  String get healthForgetTitle => 'このソースを削除しますか？';
+  String get healthForgetTitle => 'このソースを忘れますか？';
 
   @override
   String get healthForgetStays => '残るもの：すでに保存した記録。';
@@ -20024,6 +20087,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncKeysSignedOut => 'このスマートフォンでは、このアカウントの暗号化同期はオンになっていません。';
+
+  @override
+  String get syncKeysStartRowSub => 'このスマートフォンではオフです。ここから開始できます';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'このスマートフォンでは暗号化同期がオフになっています。復元コードを作成すると、ここで自動的に始まります。同期されるデータは、暗号化されてこのスマートフォンから送信されます。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'このスマートフォンでは暗号化同期がオフになっています。このスマートフォンが承認されるか、復元コードでデータが開くと、ここで自動的に始まります。';
 
   @override
   String get syncKeysSignInAgain => '安全のため、アカウントにもう一度ログインしてから、再度お試しください。';

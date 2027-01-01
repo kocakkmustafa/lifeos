@@ -7,6 +7,8 @@
 
 use serde_json::{Map, Value};
 
+use crate::record_rules::record_sync_form_of;
+
 /// Bir kaydın neden uygulanmadığı; her sınıf başka bir yanıt ister.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refusal {
@@ -97,12 +99,48 @@ pub fn known_fields(kind: &str) -> &'static [&'static str] {
 
 /// Satırın düz sütunlarından red; okunabilen tür ve sürümde `None`.
 pub fn classify(kind: &str, schema_version: i64) -> Option<Refusal> {
-    match known_version(kind) {
+    refusal(known_version(kind), 1, schema_version)
+}
+
+/// Format of the rows of the record store and of their deletions (L2-230).
+pub const RECORD_FORMAT: i64 = 2;
+
+/// [`classify`] for a caller that reads rows of the record store too.
+pub fn classify_with_records(kind: &str, schema_version: i64) -> Option<Refusal> {
+    match kind {
+        // There never was a `record` in format 1.
+        "record" => refusal(Some(RECORD_FORMAT), RECORD_FORMAT, schema_version),
+        "tombstone" => refusal(Some(RECORD_FORMAT), 1, schema_version),
+        _ => classify(kind, schema_version),
+    }
+}
+
+fn refusal(known: Option<i64>, first: i64, schema_version: i64) -> Option<Refusal> {
+    match known {
         None => Some(Refusal::UpdateApp),
         Some(known) if schema_version > known => Some(Refusal::UpdateApp),
-        Some(_) if schema_version < 1 => Some(Refusal::TryAgain),
+        Some(_) if schema_version < first => Some(Refusal::TryAgain),
         Some(_) => None,
     }
+}
+
+/// The format a version of `form` is written in: the lowest that carries it, never below
+/// `on_server`, the format its row has there. `None`: not written, because this app does not sync
+/// the form or its version, or the row on the server is of a newer app.
+pub fn write_format(form: &str, kind_version: i64, on_server: Option<i64>) -> Option<i64> {
+    let needed = record_sync_form_of(form)?.format_of(kind_version)?;
+    match on_server {
+        Some(there) if there > needed => (there <= RECORD_FORMAT).then_some(there),
+        _ => Some(needed),
+    }
+}
+
+/// The format a deletion is written in: that of the row it deletes. `None`: that row is of a newer
+/// app and is never written over.
+pub fn deletion_format(kind: &str, row_format: i64) -> Option<i64> {
+    classify_with_records(kind, row_format)
+        .is_none()
+        .then_some(row_format)
 }
 
 /// Yerelde bilinmeyen alanların saklandığı anahtar; kendisi hiçbir zaman yük alanı değildir.

@@ -8,7 +8,12 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:lifeos/core/services/owner_refs.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/earlier_guest.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
@@ -78,6 +83,61 @@ class LegacyDoubleRead {
         : () => had?.read<String>('id') ?? const Uuid().v4(),
   );
   final int Function() nowMs;
+
+  /// Gives each row of [owner] in the [family] whose id is empty an id of its
+  /// own, in the old tables, and its children with it. 1.6.1 saved a goal that
+  /// way: on every phone its last one, so the empty id says nothing about
+  /// which goal it is, and as a source ref it would make one thing of the
+  /// goals of two phones. The id is random and stands in the row: a second
+  /// try, a changed row and a way back keep it, two phones never share it.
+  Future<void> nameUnnamed(String owner) => db.transaction(() async {
+    for (final e in family == null ? const <LegacyKindEntry>[] : _entries) {
+      final name = legacyColumnOf(e.name);
+      final table = db.allTables.firstWhere((t) => t.actualTableName == name);
+      if (!table.columnsByName.containsKey('id')) continue;
+      final any = await db
+          .customSelect('SELECT 1 FROM "$name" WHERE "id" = \'\'')
+          .get();
+      if (any.isEmpty) continue;
+      final unnamed = (await _oldRows(name, e, owner)).where(
+        (v) =>
+            v.ownerRef == owner &&
+            v.sourceRef == legacyDriftSourceRef(name, ''),
+      );
+      if (unnamed.isEmpty) continue;
+      final id = const Uuid().v4();
+      // A child may name the new id a moment before its parent has it.
+      await db.customStatement('PRAGMA defer_foreign_keys = ON');
+      for (final MapEntry(key: child, value: of)
+          in OwnedRows.children.entries) {
+        if (of.parent != name) continue;
+        await db.customUpdate(
+          'UPDATE "$child" SET "${of.key}" = ? WHERE "${of.key}" = \'\'',
+          variables: [Variable.withString(id)],
+          updates: {db.allTables.firstWhere((t) => t.actualTableName == child)},
+          updateKind: UpdateKind.update,
+        );
+      }
+      await db.customUpdate(
+        'UPDATE "$name" SET "id" = ? WHERE "id" = \'\'',
+        variables: [Variable.withString(id)],
+        updates: {table},
+        updateKind: UpdateKind.update,
+      );
+      // Its protected copy goes with it; the next copy run writes its text.
+      final ref = legacyDriftSourceRef(name, id);
+      await db.customStatement(
+        'UPDATE legacy_holds SET id = ?, source_ref = ? '
+        'WHERE owner_ref = ? AND source_ref = ?',
+        [
+          LegacyCopier.holdId(owner, ref),
+          ref,
+          owner,
+          legacyDriftSourceRef(name, ''),
+        ],
+      );
+    }
+  });
 
   /// Old rows of [owner] in [table], read the way the copy reads them (the
   /// row's own owner column, or its parent's).
@@ -425,8 +485,10 @@ class LegacyHandover {
   /// [switchOwner], but only the family's own tables are filled and read
   /// twice, and every row of them must have become a record: one that cannot
   /// ([LegacyTableCheck.held]) leaves the family on the old store, whole.
-  /// Rows without an owner do not hold it up: the money screens never showed
-  /// one to anybody; they stay where they are and in the protected area.
+  /// Rows without an owner hold it up only where the family's screens show
+  /// them ([SingleStoreFamily.showsUnnamed]): the first account takes them
+  /// first. The money screens never showed one to anybody; there they stay
+  /// where they are and in the protected area.
   Future<LegacyHandoverOutcome> switchFamily(
     String owner,
     SingleStoreFamily family,
@@ -440,6 +502,9 @@ class LegacyHandover {
   ) async {
     if (!enabled) return _refused('switched off');
     if (!isClaimedOwnerRef(owner)) return _refused('no claimed owner');
+    if (await _earlierGuestWaits(owner, family)) {
+      return _refused('records of an earlier guest wait for the account');
+    }
     if (await isOn(owner, family: family)) {
       return _refused('already handed over');
     }
@@ -465,6 +530,8 @@ class LegacyHandover {
         .get();
     // A cut run continued later is not fresh (contract Changes 02:20).
     if (open.isNotEmpty) return _refused('a cut copy run is still open');
+    final read = LegacyDoubleRead(db, nowMs: nowMs, family: family);
+    await read.nameUnnamed(owner);
     final startedUs = DateTime.now().toUtc().microsecondsSinceEpoch;
     final run = await LegacyCopier(
       db,
@@ -484,7 +551,6 @@ class LegacyHandover {
         return _refused('copy refused values of ${s.store}/${s.name}');
       }
     }
-    final read = LegacyDoubleRead(db, nowMs: nowMs, family: family);
     try {
       return await db.transaction(() async {
         await read.fill(owner);
@@ -495,7 +561,7 @@ class LegacyHandover {
         ];
         if (bad.isNotEmpty) throw _NotEqual(checks, bad.first);
         for (final c in checks) {
-          if (family == null && c.unclaimed > 0) {
+          if (_waitsForClaim(family, c)) {
             throw _NotEqual(checks, 'unclaimed rows of ${c.table} wait');
           }
           if (family != null && c.held.isNotEmpty) {
@@ -505,8 +571,24 @@ class LegacyHandover {
             );
           }
         }
+        // A guest of a phone without an account writes unnamed rows; one
+        // that has named ones all the same (written while nobody could tell)
+        // is not handed over: the two must not mix.
+        final first =
+            owner == FinanceOwnerRefs.guest &&
+            (family?.showsUnnamed ?? false) &&
+            OwnedBox.ownsBare(ScopeService.guestScope);
+        if (first && checks.any((c) => c.equal > 0)) {
+          throw _NotEqual(checks, 'unclaimed rows wait beside named ones');
+        }
         final held = checks.fold<int>(0, (n, c) => n + c.held.length);
-        await _mark(owner, true, 'equal; rows kept as holds: $held', family);
+        await _mark(
+          owner,
+          true,
+          '${first ? SingleStoreMarks.beforeFirstAccount : ''}'
+          'equal; rows kept as holds: $held',
+          family,
+        );
         return LegacyHandoverOutcome(
           LegacyHandoverStep.switched,
           'equal',
@@ -522,6 +604,162 @@ class LegacyHandover {
       );
     }
   }
+
+  /// Whether what an earlier guest wrote still stands under the guest's name
+  /// while the phone has an account ([EarlierGuest]): a later guest stays on
+  /// the old tables until [takeGuestRecords] has moved it.
+  Future<bool> _earlierGuestWaits(
+    String owner,
+    SingleStoreFamily? family,
+  ) async {
+    if (owner != FinanceOwnerRefs.guest ||
+        !(EarlierGuest.phoneHasAccount ?? true)) {
+      return false;
+    }
+    for (final f in family == null ? SingleStoreFamily.values : [family]) {
+      final reason = await SingleStoreMarks.reasonOf(db, owner, f);
+      if (reason?.startsWith(SingleStoreMarks.beforeFirstAccount) ?? false) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// A row of a thing nobody owns is counted with the thing. One whose thing
+  /// is not there at all was never shown to anybody: it stays where it is.
+  static bool _waitsForClaim(SingleStoreFamily? family, LegacyTableCheck c) =>
+      c.unclaimed > 0 &&
+      (family == null ||
+          (family.showsUnnamed && !OwnedRows.children.containsKey(c.table)));
+
+  /// The protected copies follow the old rows [OwnedRows.adopt] gave to
+  /// [owner]: a copy made while a row had no named owner is the account's
+  /// with the row, else every later handover of anybody would wait for it.
+  Future<void> holdsFollow(String owner) async {
+    if (!isClaimedOwnerRef(owner)) return;
+    final tables = {
+      for (final t in [...OwnedRows.roots.keys, ...OwnedRows.children.keys])
+        if (!OwnedRows.unclaimedStays.contains(t)) t,
+    };
+    final holds = LegacyHoldReader(db);
+    final waiting = {
+      for (final h in await holds.unclaimed())
+        if (h.legacyStore == 'drift' &&
+            tables.contains(legacyColumnOf(h.legacyName)))
+          h.sourceRef: h,
+    };
+    for (final table in {
+      for (final h in waiting.values) legacyColumnOf(h.legacyName),
+    }) {
+      final rows = DriftTableCopySource(db, table, legacyDriftEntry(table)!);
+      String? after;
+      while (true) {
+        final page = await rows.read(after: after, limit: 500);
+        for (final v in page.values) {
+          final hold = waiting[v.sourceRef];
+          if (hold != null && v.ownerRef == owner) {
+            await holds.claim(hold.id, owner);
+          }
+        }
+        if (page.done || page.lastKey == null) break;
+        after = page.lastKey;
+      }
+    }
+  }
+
+  /// Gives [owner], the first account of the phone, what the guest wrote as
+  /// records before there was one: the counterpart of [OwnedRows.adopt] for
+  /// the families that show rows without a named owner. The records keep
+  /// everything but their owner. Each family in one transaction: its records
+  /// are the account's and its mark is on, or nothing changed and the next
+  /// start tries again; whose they are does not wait for it ([EarlierGuest]:
+  /// no later guest sees them or writes beside them). Once: the guest's mark
+  /// goes off, so what a later guest writes stays theirs. Never asks the build
+  /// switch. Returns how many records moved; fails when none did and a family
+  /// had to wait.
+  Future<int> takeGuestRecords(String owner) async {
+    const guest = FinanceOwnerRefs.guest;
+    if (owner == guest || !isClaimedOwnerRef(owner)) return 0;
+    var moved = 0;
+    (Object, StackTrace)? failed;
+    for (final family in SingleStoreFamily.values) {
+      if (!family.showsUnnamed) continue;
+      try {
+        moved += await _takeFamily(owner, family);
+      } catch (e, st) {
+        // One family that has to wait holds up no other.
+        failed ??= (e, st);
+      }
+    }
+    if (failed case (final e, final st) when moved == 0) {
+      Error.throwWithStackTrace(e, st);
+    }
+    return moved;
+  }
+
+  Future<int> _takeFamily(String owner, SingleStoreFamily family) =>
+      db.transaction(() async {
+        const guest = FinanceOwnerRefs.guest;
+        final reason = await SingleStoreMarks.reasonOf(db, guest, family);
+        if (reason == null ||
+            !reason.startsWith(SingleStoreMarks.beforeFirstAccount)) {
+          return 0;
+        }
+        final forms = [...family.forms];
+        final places = List.filled(forms.length, '?').join(', ');
+        final any = await db
+            .customSelect(
+              'SELECT 1 FROM records WHERE owner_ref = ? '
+              'AND form IN ($places) LIMIT 1',
+              variables: [
+                Variable.withString(guest),
+                for (final f in forms) Variable.withString(f),
+              ],
+            )
+            .get();
+        await _mark(guest, false, 'the first account has them', family);
+        // What an import kept beside the records goes with them.
+        for (final table in family.tables) {
+          final kept = EarlierGuest.keptPrefix(table);
+          await db.customUpdate(
+            'UPDATE legacy_holds SET owner_ref = ? WHERE owner_ref = ? '
+            'AND substr(source_ref, 1, ?) = ?',
+            variables: [
+              Variable.withString(owner),
+              Variable.withString(guest),
+              Variable.withInt(kept.length),
+              Variable.withString(kept),
+            ],
+            updates: {db.legacyHolds},
+            updateKind: UpdateKind.update,
+          );
+        }
+        if (any.isEmpty) return 0;
+        if (!await isOn(owner, family: family)) {
+          // Rows of its own the account has in the old tables come along, by
+          // the same rule as in a handover.
+          final read = LegacyDoubleRead(db, nowMs: nowMs, family: family);
+          await read.nameUnnamed(owner);
+          await read.fill(owner);
+          for (final c in await read.check(owner)) {
+            if (c.differences.isNotEmpty || c.held.isNotEmpty) {
+              throw StateError('rows of ${c.table} cannot come along');
+            }
+          }
+          await _mark(owner, true, 'taken over from the guest', family);
+        }
+        return db.customUpdate(
+          'UPDATE records SET owner_ref = ? WHERE owner_ref = ? '
+          'AND form IN ($places)',
+          variables: [
+            Variable.withString(owner),
+            Variable.withString(guest),
+            for (final f in forms) Variable.withString(f),
+          ],
+          updates: {db.records},
+          updateKind: UpdateKind.update,
+        );
+      });
 
   /// The way back for [owner]: only before its first new write in the new
   /// store; after it a blind return is refused and every new record and
@@ -539,7 +777,10 @@ class LegacyHandover {
     String reason,
     SingleStoreFamily? family,
   ) async {
-    if (!await isOn(owner, family: family)) return _refused('not handed over');
+    if (await _earlierGuestWaits(owner, family) ||
+        !await isOn(owner, family: family)) {
+      return _refused('not handed over');
+    }
     final forms = [...?family?.forms];
     final ofFamily = family == null
         ? ''

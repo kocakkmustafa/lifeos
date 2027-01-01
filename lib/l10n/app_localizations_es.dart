@@ -2441,6 +2441,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saglikStringsSleepInBed => 'En la cama';
 
   @override
+  String get saglikStringsSleepScore => 'Puntuación del sueño';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Cuánto dormiste y, si se sabe, qué parte del tiempo en la cama estuviste durmiendo. Cada noche cuenta por sí sola.';
+
+  @override
   String get saglikStringsSleepAwake => 'Despierto';
 
   @override
@@ -3994,7 +4001,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthStringsPssSafety =>
-      'Si te sientes abrumado o inseguro, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
+      'Si te sientes abrumado o sientes que no estás a salvo, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -11551,6 +11558,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchNoResultsMessage => 'Prueba otra búsqueda.';
 
   @override
+  String get searchAreasOffNote =>
+      'No se busca en los registros de las categorías de memoria desactivadas.';
+
+  @override
+  String get searchAreasOffOpen => 'Abrir ajustes de memoria';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Se muestran las $count más recientes (afina la búsqueda para ver más)';
   }
@@ -14433,7 +14447,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
+    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto ya no se puede retirar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
   }
 
   @override
@@ -16877,7 +16891,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.';
+      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, ya no se puede retirar.';
 
   @override
   String get consentAiGrant => 'Permitir el envío a la IA';
@@ -18246,6 +18260,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Tu cuenta se eliminó de nuestro servidor. El borrado de tus registros en este teléfono no terminó; puede que uno de ellos no se pueda leer. Primero inténtalo de nuevo. Si vuelve a detenerse, puedes borrar todo lo que la app tiene en este teléfono.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Borrar todo en este teléfono';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Se borra todo lo que la app guarda en este teléfono y la app vuelve a empezar desde la configuración. No se toca nada más del teléfono.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Esto incluye el área de invitado y los registros de otras cuentas usadas en este teléfono, si las hay. Los registros que solo están en este teléfono no se pueden recuperar.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Suscripción: $name · $amount / $period';
   }
@@ -18562,10 +18591,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyHistoryValueOther => 'Hay un dato más guardado';
 
   @override
+  String get sickDayMark => 'Hoy no me siento bien';
+
+  @override
+  String get sickDayMarked => 'Marcaste hoy como día de enfermedad.';
+
+  @override
+  String get sickDayUnmark => 'Quitar la marca';
+
+  @override
+  String get sickDayAsk =>
+      '¿Quieres aplazar algo de esto? Nada se mueve si no lo dices.';
+
+  @override
+  String get sickDayHow =>
+      'Las tareas y los programas pasan a mañana. Las rutinas se omiten solo hoy.';
+
+  @override
+  String get sickDayPutOff => 'Aplazar lo marcado';
+
+  @override
+  String get sickDayKeep => 'Dejar todo igual';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Aplazado hoy: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'No se pudo aplazar todo. Lo que falta sigue aquí.';
+
+  @override
   String get storyTasksOpen => 'Por hacer';
 
   @override
   String get storyTasksDone => 'Hecho hoy';
+
+  @override
+  String get storyTasksLater => 'Más adelante';
 
   @override
   String get assistantSaveSettingTitle => 'Siri puede guardar';
@@ -19886,6 +19950,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El dinero que sale lleva un más o ningún signo';
 
   @override
+  String get srcStatementSignAllIn =>
+      'No sale dinero, todo es dinero que entra';
+
+  @override
   String get srcStatementDayFirst => 'Primero el día';
 
   @override
@@ -20814,6 +20882,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get syncKeysSignedOut =>
       'La sincronización cifrada no está activada para esta cuenta en este teléfono.';
+
+  @override
+  String get syncKeysStartRowSub =>
+      'Desactivada en este teléfono. Aquí la inicias';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto hayas creado tu código de recuperación. Lo que se sincroniza sale de este teléfono cifrado.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.';
 
   @override
   String get syncKeysSignInAgain =>
@@ -23666,6 +23746,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get saglikStringsSleepInBed => 'En la cama';
 
   @override
+  String get saglikStringsSleepScore => 'Puntuación del sueño';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Cuánto dormiste y, si se sabe, qué parte del tiempo en la cama estuviste durmiendo. Cada noche cuenta por sí sola.';
+
+  @override
   String get saglikStringsSleepAwake => 'Despierto';
 
   @override
@@ -25219,7 +25306,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthStringsPssSafety =>
-      'Si te sientes abrumado o inseguro, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
+      'Si te sientes abrumado o sientes que no estás a salvo, escribe en el chat y te mostraremos opciones de apoyo. En una emergencia, llama al número de emergencias de tu país.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -32776,6 +32863,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get searchNoResultsMessage => 'Prueba otra búsqueda.';
 
   @override
+  String get searchAreasOffNote =>
+      'No se busca en los registros de las categorías de memoria desactivadas.';
+
+  @override
+  String get searchAreasOffOpen => 'Abrir ajustes de memoria';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Se muestran las $count más recientes (afina la búsqueda para ver más)';
   }
@@ -35658,7 +35752,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto no se puede recuperar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
+    return 'LifeOS enviará este texto, a través de su servidor, a $provider, modelo $model, para convertirlo en registros que puedas revisar o para responder tu pregunta. El texto puede incluir información de salud u otra información personal sensible que escribiste, y se transferirá a Estados Unidos y se procesará allí. No se agregan otros registros, audios ni fotos. LifeOS no guarda el texto ni la respuesta de la IA en su servidor; Anthropic los conserva según sus términos comerciales. Según los términos comerciales de Anthropic, no se usan para entrenar modelos. Una vez enviado, el texto ya no se puede retirar. Límite diario: $limit solicitudes de IA. Revisa el texto de abajo.';
   }
 
   @override
@@ -38102,7 +38196,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get consentAiBody =>
-      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, no se puede recuperar.';
+      'El texto que escribes se envía a través del servidor de LifeOS al proveedor de IA para responderte o convertirlo en registros. Puede incluir datos de salud u otra información sensible que escribiste, y se procesa en Estados Unidos. Una vez enviado, ya no se puede retirar.';
 
   @override
   String get consentAiGrant => 'Permitir el envío a la IA';
@@ -39471,6 +39565,21 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Tu cuenta se eliminó de nuestro servidor. El borrado de tus registros en este teléfono no terminó; puede que uno de ellos no se pueda leer. Primero inténtalo de nuevo. Si vuelve a detenerse, puedes borrar todo lo que la app tiene en este teléfono.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Borrar todo en este teléfono';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Se borra todo lo que la app guarda en este teléfono y la app vuelve a empezar desde la configuración. No se toca nada más del teléfono.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Esto incluye el área de invitado y los registros de otras cuentas usadas en este teléfono, si las hay. Los registros que solo están en este teléfono no se pueden recuperar.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Suscripción: $name · $amount / $period';
   }
@@ -39787,10 +39896,45 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get storyHistoryValueOther => 'Hay un dato más guardado';
 
   @override
+  String get sickDayMark => 'Hoy no me siento bien';
+
+  @override
+  String get sickDayMarked => 'Marcaste hoy como día de enfermedad.';
+
+  @override
+  String get sickDayUnmark => 'Quitar la marca';
+
+  @override
+  String get sickDayAsk =>
+      '¿Quieres aplazar algo de esto? Nada se mueve si no lo dices.';
+
+  @override
+  String get sickDayHow =>
+      'Las tareas y los programas pasan a mañana. Las rutinas se omiten solo hoy.';
+
+  @override
+  String get sickDayPutOff => 'Aplazar lo marcado';
+
+  @override
+  String get sickDayKeep => 'Dejar todo igual';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Aplazado hoy: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'No se pudo aplazar todo. Lo que falta sigue aquí.';
+
+  @override
   String get storyTasksOpen => 'Por hacer';
 
   @override
   String get storyTasksDone => 'Hecho hoy';
+
+  @override
+  String get storyTasksLater => 'Más adelante';
 
   @override
   String get assistantSaveSettingTitle => 'Siri puede guardar';
@@ -41111,6 +41255,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'El dinero que sale lleva un más o ningún signo';
 
   @override
+  String get srcStatementSignAllIn =>
+      'No sale dinero, todo es dinero que entra';
+
+  @override
   String get srcStatementDayFirst => 'Primero el día';
 
   @override
@@ -42039,6 +42187,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get syncKeysSignedOut =>
       'La sincronización cifrada no está activada para esta cuenta en este teléfono.';
+
+  @override
+  String get syncKeysStartRowSub =>
+      'Desactivada en este teléfono. Aquí la inicias';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto hayas creado tu código de recuperación. Lo que se sincroniza sale de este teléfono cifrado.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.';
 
   @override
   String get syncKeysSignInAgain =>

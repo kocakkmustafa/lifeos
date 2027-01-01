@@ -24,6 +24,11 @@ const kMoodCaptureKey = 'capture_key';
 /// The cell's data key naming the source row it was written from.
 const kMoodSourceRef = 'sourceRef';
 
+/// L2-080 — how the key of the write begins that deletes the mood [cellId]
+/// (`mood:<yyyy-MM-dd>`) because the person does not want the one of a file.
+/// While that write stands, the import leaves the day out.
+String fileMoodGone(String cellId) => 'file-$cellId-gone-';
+
 /// The cell's data key naming the chat's record it was written as.
 const kMoodSaidRecord = 'story_record';
 

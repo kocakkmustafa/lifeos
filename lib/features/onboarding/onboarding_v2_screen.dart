@@ -432,9 +432,12 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     );
   }
 
-  Widget _primaryCta(String label, VoidCallback? onTap) => SizedBox(
-    width: double.infinity,
-    height: kLifeTouchTarget + 4,
+  // Grows with large text instead of cutting the label.
+  Widget _primaryCta(String label, VoidCallback? onTap) => ConstrainedBox(
+    constraints: const BoxConstraints(
+      minWidth: double.infinity,
+      minHeight: kLifeTouchTarget + 4,
+    ),
     child: FilledButton(
       onPressed: onTap,
       style: FilledButton.styleFrom(
@@ -470,8 +473,9 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         ),
       ),
       const Spacer(),
-      SizedBox(
-        height: kLifeTouchTarget,
+      // Grows with large text instead of cutting the label.
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
         child: _primaryButton(primary, onPrimary),
       ),
     ],
@@ -1036,8 +1040,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         ],
         footer: Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: SizedBox(
-            height: kLifeTouchTarget,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
             child: _primaryButton(l10n.onb2Start, () => _complete()),
           ),
         ),

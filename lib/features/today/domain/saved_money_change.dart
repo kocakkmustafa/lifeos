@@ -6,6 +6,8 @@
 /// DERIVED from it, and only where they held this record before. A mark
 /// written before the change names both, so a cut in between is finished by
 /// [finishPending]; every step can be repeated without counting twice.
+///
+/// A movement of a file is deleted the same way and never corrected.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,6 +20,8 @@ import 'package:lifeos/data/database/app_database.dart'
     show CaptureCandidateRow;
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
+    show financeImportIdPrefix;
 import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -59,11 +63,20 @@ class SavedMoneyChange {
   static const _uuid = Uuid();
   final _looked = <String>{};
 
-  /// True for a record this class can change; an imported row belongs to its
-  /// import. While the story's own history is offered, a screen leaves the
-  /// story's movements to it.
+  /// True for a record whose amount can be corrected; the one of a file says
+  /// what the file says. While the story's own history is offered, a screen
+  /// leaves the story's movements to it.
   static bool covers(String id, String type) =>
       FinanceSavedMovementStore.covers(id, type);
+
+  /// True for a movement whose amount the day's spending holds without its
+  /// id: one of the ordinary import. A row of a statement run is listed and
+  /// was never added there, so nothing of it can be taken out.
+  static bool _countedUnnamed(String id) =>
+      id.startsWith(financeImportIdPrefix);
+
+  /// True for a record that can be deleted, also one of a file.
+  static bool deletes(String type) => FinanceSavedMovementStore.deletes(type);
 
   /// [shown]: the amount the person sees; a record changed since is another
   /// one than they mean, and is left as it is.
@@ -82,6 +95,7 @@ class SavedMoneyChange {
             id: id,
             amount: amount,
           ),
+          may: covers,
           shown: shown,
         );
 
@@ -89,6 +103,7 @@ class SavedMoneyChange {
     id,
     (gate, owner, key) =>
         _store.remove(gate, ownerRef: owner.ref, key: key, id: id),
+    may: (_, type) => deletes(type),
     takesWords: true,
     shown: shown,
   );
@@ -101,6 +116,7 @@ class SavedMoneyChange {
       String key,
     )
     write, {
+    required bool Function(String id, String type) may,
     bool takesWords = false,
     double? shown,
   }) {
@@ -116,7 +132,7 @@ class SavedMoneyChange {
         if (gate == null || owner == null || owner.ref != ref) return no;
         final tx = await _store.standing(owner.ref, id);
         final day = tx == null ? null : DateTime.tryParse(tx.date);
-        if (tx == null || day == null || !covers(id, tx.type)) return no;
+        if (tx == null || day == null || !may(id, tx.type)) return no;
         if (shown != null && shown != tx.amount) return no;
         if (await _unfinished(id, owner)) return no;
         final story = takesWords
@@ -126,7 +142,10 @@ class SavedMoneyChange {
           id: id,
           day: day,
           inList: await _row(id, day) != null,
-          inBrain: await _eraser.countsSpending(day, id),
+          inBrain: _countedUnnamed(id)
+              ? tx.type == 'expense' &&
+                    await _eraser.holdsUnnamed(day, tx.amount)
+              : await _eraser.countsSpending(day, id),
         );
         await _journal.markFollow(mark, owner);
         final r = await write(gate, owner, 'list-money-${_uuid.v4()}');
@@ -261,7 +280,17 @@ class SavedMoneyChange {
           owner,
         );
       }
-      if (m.inBrain) {
+      if (m.inBrain && _countedUnnamed(m.id)) {
+        // The day counts an amount of a file without naming it: taken out by
+        // an entry of its own, which goes when the movement stands again.
+        final out = 'file:${m.id}';
+        final amount = await _store.amountOf(owner.ref, m.id);
+        if (tx != null) {
+          await _eraser.dropSpending(m.day, out);
+        } else if (amount != null) {
+          await _spend(-amount, m.day, out);
+        }
+      } else if (m.inBrain) {
         await _eraser.dropSpending(m.day, m.id);
         if (tx != null) await _spend(tx.amount, m.day, m.id);
       }

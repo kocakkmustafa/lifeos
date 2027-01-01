@@ -19,6 +19,7 @@ import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
@@ -53,7 +54,7 @@ class SavedMovementsOn {
         .get();
     final out = <ExistingRecord>[];
     for (final r in rows) {
-      final minor = toMinor(r.read<double>('amount').abs(), code);
+      final minor = savedMinor(r.read<double>('amount').abs(), code);
       if (minor == null || minor == 0) continue;
       out.add(
         ExistingRecord(

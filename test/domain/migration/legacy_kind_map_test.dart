@@ -255,6 +255,9 @@ const Map<String, String> _passThrough = {
       'erasure loop over keys already present; names no key',
   'core/privacy/consent_store.dart:key':
       'loop over recordsKey, unreadableKey, syncedKey of the same file',
+  'core/services/guest_only_proof.dart:key':
+      'L2-225: reads recordsKey, unreadableKey, syncedKey of the consent '
+      'store; names no key',
   'app/di/legacy_copy_runtime.dart:k':
       'L2-045 copy reads each preference key getKeys() lists; names no key',
   'data/sources/personal_words_search_source.dart:key':
@@ -333,6 +336,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/services/provider_credential_store.dart:key': 3,
   'features/settings/domain/mcp_connect_service.dart:_key': 3,
   'core/privacy/consent_store.dart:key': 2,
+  'core/services/guest_only_proof.dart:key': 1,
   'core/storage/hive_service.dart:key': 1,
 };
 
@@ -1751,7 +1755,8 @@ void main() {
       for (final MapEntry(key: kind, value: versions)
           in kKindRegistry.entries) {
         final v2 = versions[2];
-        if (v2 == null) continue;
+        // Memory 2 (L2-230) carries stores that are still protected.
+        if (v2 == null || kind == kKindMemory) continue;
         final v1 = versions[1]!.fields.map((f) => f.name).toSet();
         final filled = {
           for (final e in mapped.where((e) => e.kind == kind)) ...[

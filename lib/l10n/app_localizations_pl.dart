@@ -554,7 +554,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get water => 'Woda';
 
   @override
-  String get medicalDisclaimerTitle => 'Informacja dotycząca zdrowia';
+  String get medicalDisclaimerTitle => 'Zastrzeżenie medyczne';
 
   @override
   String get medicalDisclaimerBody =>
@@ -2486,6 +2486,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get saglikStringsSleepInBed => 'W łóżku';
+
+  @override
+  String get saglikStringsSleepScore => 'Ocena snu';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Jak długo trwał sen i, jeśli to wiadomo, jaką część czasu w łóżku zajął. Każda noc liczy się osobno.';
 
   @override
   String get saglikStringsSleepAwake => 'Czuwanie';
@@ -6028,15 +6035,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get routinesHealthStepsExplainer =>
-      'Apple Health / Health Connect automatycznie oznacza tę rutynę po przekroczeniu 7000 kroków dziennie. Uprawnienie jest wymagane na urządzeniu.';
+      'Apple Health / Health Connect automatycznie oznacza tę rutynę po przekroczeniu 7000 kroków dziennie. Prośba o uprawnienie pojawi się na urządzeniu.';
 
   @override
   String get routinesHealthSleepExplainer =>
-      'Ta rutyna jest wykonywana automatycznie, gdy nocny sen przekroczy 6 godzin (360 min). Uprawnienie jest wymagane na urządzeniu.';
+      'Ta rutyna jest wykonywana automatycznie, gdy nocny sen przekroczy 6 godzin (360 min). Prośba o uprawnienie pojawi się na urządzeniu.';
 
   @override
   String get routinesHealthWorkoutExplainer =>
-      'Ta rutyna jest wykonywana automatycznie, gdy danego dnia zapisano trening. Uprawnienie jest wymagane na urządzeniu.';
+      'Ta rutyna jest wykonywana automatycznie, gdy danego dnia zapisano trening. Prośba o uprawnienie pojawi się na urządzeniu.';
 
   @override
   String get routinesAreaLabel => 'Który obszar?';
@@ -6126,7 +6133,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get routinesHealthSyncDescription =>
-      'Odczytuje kroki, sen i treningi z Apple Health / Health Connect i automatycznie wykonuje pasujące rutyny. Uprawnienie jest wymagane na urządzeniu.';
+      'Odczytuje kroki, sen i treningi z Apple Health / Health Connect i automatycznie wykonuje pasujące rutyny. Prośba o uprawnienie pojawi się na urządzeniu.';
 
   @override
   String get routinesHealthSyncFailed =>
@@ -6822,14 +6829,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryUnanswered =>
-      'Bez odpowiedzi: nic się stąd nie uczy, dopóki tego nie włączysz.';
+      'Bez odpowiedzi: pamięć niczego się z tej kategorii nie uczy, dopóki jej nie włączysz.';
 
   @override
   String get settingsMemoryReset => 'Resetuj pamięć';
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Zapomnieć wszystko? Wyuczone wzorce nie wrócą same.';
+      'Zapomnieć wszystko, co zapisała pamięć? Wyuczone wzorce nie wrócą same.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -11678,6 +11685,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get searchNoResultsMessage => 'Spróbuj innego wyszukiwania.';
 
   @override
+  String get searchAreasOffNote =>
+      'Wpisy z wyłączonych kategorii pamięci nie są przeszukiwane.';
+
+  @override
+  String get searchAreasOffOpen => 'Otwórz ustawienia pamięci';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Wyświetlane ostatnie elementy: $count (zawęź wyszukiwanie, aby zobaczyć więcej)';
   }
@@ -14950,7 +14964,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mcpAccessLog => 'Dziennik dostępu';
 
   @override
-  String get mcpAccessLogEmpty => 'Brak dostępu.';
+  String get mcpAccessLogEmpty => 'Nie było jeszcze dostępu.';
 
   @override
   String mcpAccessEntry(String tool, String category, int count) {
@@ -15086,7 +15100,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get crisisTitle => 'Nie jesteś sam';
+  String get crisisTitle => 'Nie musisz być z tym w pojedynkę';
 
   @override
   String get crisisBody =>
@@ -16475,7 +16489,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'Twoje słowa trafiają do AI online tylko wtedy, gdy zgodzisz się na każdą wiadomość. Serwer LifeOS nie przechowuje tekstu ani jego odcisku; na potrzeby dziennego limitu przechowuje z każdego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
+      'Twoje słowa trafiają do AI online tylko za Twoją zgodą, udzielaną osobno dla każdej wiadomości. Serwer LifeOS nie przechowuje tekstu ani jego odcisku; na potrzeby dziennego limitu przechowuje z każdego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
 
   @override
   String get chatTemporaryNotKept =>
@@ -17911,7 +17925,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String pairingCompareBody(Object code, Object device) {
-    return '„$device” prosi o dostęp do Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy ten telefon pokazuje ten sam kod: $code';
+    return '„$device” prosi o dostęp do Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy tamten telefon pokazuje ten sam kod: $code';
   }
 
   @override
@@ -18468,6 +18482,21 @@ class AppLocalizationsPl extends AppLocalizations {
       'Teraz zalogowane jest inne konto, więc usuwanie nie było kontynuowane.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Twoje konto zostało usunięte z naszego serwera. Usuwanie Twoich wpisów z tego telefonu nie zostało jednak ukończone; być może jednego z nich nie da się odczytać. Najpierw spróbuj ponownie. Jeśli znów się zatrzyma, możesz usunąć wszystko, co aplikacja ma na tym telefonie.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Usuń wszystko z tego telefonu';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Wszystko, co aplikacja przechowuje na tym telefonie, zostanie usunięte, a aplikacja zacznie od konfiguracji. Nic innego na telefonie nie zostanie naruszone.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Dotyczy to także obszaru gościa i wpisów innych kont używanych na tym telefonie, jeśli takie są. Wpisów, które są tylko na tym telefonie, nie da się przywrócić.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Subskrypcja: $name · $amount / $period';
   }
@@ -18784,10 +18813,46 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyHistoryValueOther => 'Zapisano jeszcze jeden szczegół';
 
   @override
+  String get sickDayMark => 'Dziś choruję';
+
+  @override
+  String get sickDayMarked =>
+      'Dzisiejszy dzień jest oznaczony jako dzień choroby.';
+
+  @override
+  String get sickDayUnmark => 'Usuń oznaczenie';
+
+  @override
+  String get sickDayAsk =>
+      'Chcesz coś z tego odłożyć? Bez twojej odpowiedzi nic się nie zmieni.';
+
+  @override
+  String get sickDayHow =>
+      'Zadania i programy przechodzą na jutro. Rutyny są pomijane tylko dzisiaj.';
+
+  @override
+  String get sickDayPutOff => 'Odłóż zaznaczone';
+
+  @override
+  String get sickDayKeep => 'Zostaw wszystko';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Odłożone dzisiaj: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Nie wszystko udało się odłożyć. Reszta nadal jest tutaj.';
+
+  @override
   String get storyTasksOpen => 'Do zrobienia';
 
   @override
   String get storyTasksDone => 'Zrobione dziś';
+
+  @override
+  String get storyTasksLater => 'Później';
 
   @override
   String get assistantSaveSettingTitle => 'Siri może zapisywać';
@@ -20157,6 +20222,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get srcStatementSignPlus => 'Wydatki mają plus albo nie mają znaku';
 
   @override
+  String get srcStatementSignAllIn => 'Brak wydatków, same wpływy';
+
+  @override
   String get srcStatementDayFirst => 'Najpierw dzień';
 
   @override
@@ -20752,7 +20820,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Aby znajdować wpisy według ich znaczenia, a nie tylko słów, LifeOS wysyła do $recipient (kraj przetwarzania: $country): tekst wpisów i zapisanych wspomnień, które wyszukiwanie może czytać (tylko włączone przez Ciebie obszary), słowa, których szukasz, oraz kod Twojego konta (nie imię ani e-mail). Usługa zamienia teksty na liczby i odsyła je. Nic nie jest wysyłane, zanim wyrazisz tu zgodę.';
+    return 'Aby znajdować wpisy według ich znaczenia, a nie tylko słów, LifeOS wysyła do $recipient (kraj przetwarzania: $country): tekst wpisów i faktów zachowanych w pamięci, które wyszukiwanie może czytać (tylko włączone przez Ciebie obszary), słowa, których szukasz, oraz kod Twojego konta (nie imię ani e-mail). Usługa zamienia teksty na liczby i odsyła je. Nic nie jest wysyłane, zanim wyrazisz tu zgodę.';
   }
 
   @override
@@ -21093,6 +21161,18 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get syncKeysSignedOut =>
       'Szyfrowana synchronizacja nie jest włączona dla tego konta na tym telefonie.';
+
+  @override
+  String get syncKeysStartRowSub =>
+      'Wyłączona na tym telefonie. Tutaj ją uruchomisz';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko utworzysz swój kod odzyskiwania. Synchronizowane dane opuszczają ten telefon w postaci zaszyfrowanej.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko ten telefon zostanie zatwierdzony albo Twój kod odzyskiwania otworzy Twoje dane.';
 
   @override
   String get syncKeysSignInAgain =>

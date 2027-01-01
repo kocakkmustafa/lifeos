@@ -1592,7 +1592,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainSetupHealthDesc =>
-      'ليأخذ العقل سياقك في الحسبان عند اقتراحاته — ما تضيفه ليس تشخيصًا، بل سياق فقط.';
+      '(none: the English promises more than the Arabic; decide on the English first)';
 
   @override
   String get brainSetupDiseasesLabel => 'الحالات الصحية';
@@ -2533,6 +2533,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saglikStringsSleepInBed => 'في السرير';
+
+  @override
+  String get saglikStringsSleepScore => 'درجة النوم';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'مدة نومك، ونسبة ما نمته من وقتك في السرير إن كانت معروفة. تُحسب كل ليلة وحدها.';
 
   @override
   String get saglikStringsSleepAwake => 'مستيقظ';
@@ -11772,6 +11779,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchNoResultsMessage => 'جرّب بحثًا آخر.';
 
   @override
+  String get searchAreasOffNote =>
+      'لا يشمل البحث السجلات في فئات الذاكرة المتوقفة.';
+
+  @override
+  String get searchAreasOffOpen => 'فتح إعدادات الذاكرة';
+
+  @override
   String searchShowingLatest(int count) {
     return 'عرض آخر $count (حدّد البحث أكثر لرؤية المزيد)';
   }
@@ -14712,7 +14726,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'سيُرسَل هذا النص عبر خادم LifeOS إلى $provider، النموذج $model، لتحويله إلى سجلات يمكنك مراجعتها أو للإجابة عن سؤالك. قد يتضمن النص معلومات صحية أو معلومات شخصية حساسة أخرى كتبتها، وسيُنقَل إلى الولايات المتحدة ويُعالَج هناك. لن تُضاف سجلات أخرى أو صوت أو صور. لا يخزّن LifeOS النص ولا رد الذكاء الاصطناعي على خادمه؛ وتحتفظ بهما Anthropic وفقًا لشروطها التجارية. ووفقًا للشروط التجارية لـ Anthropic، لا يُستخدمان لتدريب النماذج. بعد الإرسال لا يمكن استرجاع النص. الحد اليومي: $limit من طلبات الذكاء الاصطناعي. راجع النص أدناه.';
+    return 'سيُرسَل هذا النص عبر خادم LifeOS إلى $provider، النموذج $model، لتحويله إلى سجلات يمكنك مراجعتها أو للإجابة عن سؤالك. قد يتضمن النص معلومات صحية أو معلومات شخصية حساسة أخرى كتبتها، وسيُنقَل إلى الولايات المتحدة ويُعالَج هناك. لن تُضاف سجلات أخرى أو صوت أو صور. لا يخزّن LifeOS النص ولا رد الذكاء الاصطناعي على خادمه؛ وتحتفظ بهما Anthropic وفقًا لشروطها التجارية. ووفقًا للشروط التجارية لـ Anthropic، لا يُستخدمان لتدريب النماذج. بعد الإرسال لا يمكن سحب النص. الحد اليومي: $limit من طلبات الذكاء الاصطناعي. راجع النص أدناه.';
   }
 
   @override
@@ -15049,7 +15063,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'انتهى على هذا الهاتف. سيُبلَّغ الخادم فور إمكانية الوصول إليه.';
 
   @override
-  String get mcpRevoke => 'إلغاء';
+  String get mcpRevoke => 'إلغاء الوصول';
 
   @override
   String get mcpAccessLog => 'سجل الوصول';
@@ -15121,8 +15135,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا تتم مشاركة بيانات Apple Health أو Health Connect أبدًا.';
 
   @override
-  String get mcpApproveIrreversible =>
-      'لا يمكن استرجاع ما قرأه التطبيق بالفعل.';
+  String get mcpApproveIrreversible => 'لا يمكن سحب ما قرأه التطبيق بالفعل.';
 
   @override
   String mcpApproveCountry(String client, String country) {
@@ -17229,7 +17242,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get consentAiBody =>
-      'يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن استرجاعه.';
+      'يُرسل النص الذي تكتبه عبر خادم LifeOS إلى مزوّد الذكاء الاصطناعي ليردّ عليك أو يحوّله إلى سجلات. قد يتضمن بيانات صحية أو معلومات حساسة أخرى كتبتها، ويُعالَج في الولايات المتحدة. بعد الإرسال لا يمكن سحبه.';
 
   @override
   String get consentAiGrant => 'السماح بالإرسال إلى الذكاء الاصطناعي';
@@ -18578,6 +18591,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم تسجيل الدخول الآن بحساب آخر، لذلك لم يستمر الحذف.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'حُذف حسابك من خادمنا. لكن مسح سجلاتك على هذا الهاتف لم يكتمل؛ فقد يكون أحدها غير قابل للقراءة. حاول مرة أخرى أولًا. وإذا توقف المسح مجددًا، يمكنك مسح كل ما يحفظه التطبيق على هذا الهاتف.';
+
+  @override
+  String get settingsEraseEverythingButton => 'مسح كل شيء على هذا الهاتف';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'يُمسح كل ما يحفظه التطبيق على هذا الهاتف، ويبدأ التطبيق من الإعداد من جديد. ولا يُمس أي شيء آخر على الهاتف.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• يشمل ذلك منطقة الضيف وسجلات الحسابات الأخرى المستخدمة على هذا الهاتف، إن وُجدت. ولا يمكن استعادة السجلات المحفوظة على هذا الهاتف فقط.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'اشتراك: $name · $amount / $period';
   }
@@ -18893,10 +18921,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyHistoryValueOther => 'تم حفظ تفصيل آخر';
 
   @override
+  String get sickDayMark => 'أشعر بالمرض اليوم';
+
+  @override
+  String get sickDayMarked => 'وضعت علامة على اليوم كيوم مرض.';
+
+  @override
+  String get sickDayUnmark => 'إزالة العلامة';
+
+  @override
+  String get sickDayAsk =>
+      'هل تريد تأجيل شيء من هذا؟ لن يتغيّر شيء من دون جوابك.';
+
+  @override
+  String get sickDayHow =>
+      'تنتقل المهام والبرامج إلى الغد. ويُتخطّى الروتين اليوم فقط.';
+
+  @override
+  String get sickDayPutOff => 'تأجيل المحدد';
+
+  @override
+  String get sickDayKeep => 'إبقاء كل شيء';
+
+  @override
+  String sickDayCount(int count) {
+    return 'المؤجَّل اليوم: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'تعذّر تأجيل كل شيء. ما تبقّى ما زال معروضًا هنا.';
+
+  @override
   String get storyTasksOpen => 'للإنجاز';
 
   @override
   String get storyTasksDone => 'أُنجز اليوم';
+
+  @override
+  String get storyTasksLater => 'لاحقًا';
 
   @override
   String get assistantSaveSettingTitle => 'يمكن لـ Siri الحفظ';
@@ -20269,6 +20332,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get srcStatementSignPlus => 'المال الخارج بعلامة زائد أو بلا علامة';
 
   @override
+  String get srcStatementSignAllIn => 'لا يوجد مال خارج، كله مال داخل';
+
+  @override
   String get srcStatementDayFirst => 'اليوم أولًا';
 
   @override
@@ -20364,7 +20430,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get experimentConsent =>
-      'من اليوم يقرأ التطبيق سجلاتك الصحية على هذا الهاتف ليضع هذين الأمرين جنبًا إلى جنب. لا يغادر شيء الهاتف. هذا لا يُظهر سببًا، وليس نصيحة طبية. يمكنك الإيقاف في أي وقت، ولا يُحفظ شيء من التجربة.';
+      'من اليوم يقرأ التطبيق سجلاتك الصحية على هذا الهاتف ليضع هذين الأمرين جنبًا إلى جنب. لا يغادر شيء الهاتف. هذا لا يُظهر سببًا، وليس نصيحة طبية. يمكنك الإيقاف في أي وقت، وعندها لا يُحتفظ بأي شيء من التجربة.';
 
   @override
   String get experimentAgree => 'أوافق';
@@ -20864,7 +20930,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى $recipient (بلد المعالجة: $country): نص السجلات والذكريات المحفوظة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.';
+    return 'للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى $recipient (بلد المعالجة: $country): نص السجلات والمعلومات المحفوظة في الذاكرة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.';
   }
 
   @override
@@ -21203,6 +21269,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get syncKeysSignedOut =>
       'المزامنة المشفّرة غير مفعّلة لهذا الحساب على هذا الهاتف.';
+
+  @override
+  String get syncKeysStartRowSub =>
+      'غير مفعّلة على هذا الهاتف. يمكنك بدؤها من هنا';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'المزامنة المشفّرة غير مفعّلة على هذا الهاتف. تبدأ هنا تلقائيًا بمجرد أن تنشئ رمز الاسترداد. ما تتم مزامنته يغادر هذا الهاتف مشفّرًا.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'المزامنة المشفّرة غير مفعّلة على هذا الهاتف. تبدأ هنا تلقائيًا بمجرد الموافقة على هذا الهاتف أو عندما يفتح رمز الاسترداد بياناتك.';
 
   @override
   String get syncKeysSignInAgain =>

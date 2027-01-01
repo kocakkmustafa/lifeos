@@ -2429,6 +2429,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Di tempat tidur';
 
   @override
+  String get saglikStringsSleepScore => 'Skor tidur';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Berapa lama Anda tidur dan, jika diketahui, berapa bagian waktu di tempat tidur yang benar-benar tidur. Setiap malam dihitung sendiri.';
+
+  @override
   String get saglikStringsSleepAwake => 'Terjaga';
 
   @override
@@ -11493,6 +11500,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchNoResultsMessage => 'Coba pencarian lain.';
 
   @override
+  String get searchAreasOffNote =>
+      'Catatan dalam kategori memori yang nonaktif tidak ikut dicari.';
+
+  @override
+  String get searchAreasOffOpen => 'Buka setelan memori';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Menampilkan $count terbaru (persempit pencarian untuk melihat lebih banyak)';
   }
@@ -14350,7 +14364,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiGatewayPaused =>
-      'AI sedang dijeda dari pihak kami untuk sementara. Teks Anda disimpan dan tidak ada yang dihitung. Anda dapat menggunakan entri manual.';
+      'AI sedang dijeda dari pihak kami untuk sementara. Teks Anda dipertahankan dan tidak ada yang dihitung. Anda dapat menggunakan entri manual.';
 
   @override
   String get aiGatewayLimit =>
@@ -14726,7 +14740,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get mcpPeriodLabel => 'Data dari';
+  String get mcpPeriodLabel => 'Data dari rentang terakhir';
 
   @override
   String get mcpApproveSample => 'Contoh yang akan diterimanya';
@@ -18157,6 +18171,21 @@ class AppLocalizationsId extends AppLocalizations {
       'Sekarang akun lain yang masuk, jadi penghapusan tidak dilanjutkan.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Akun Anda sudah dihapus dari server kami. Penghapusan catatan Anda di ponsel ini belum selesai; mungkin salah satunya tidak dapat dibaca. Coba lagi dulu. Jika terhenti lagi, Anda dapat menghapus semua yang disimpan aplikasi di ponsel ini.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Hapus semuanya di ponsel ini';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Semua yang disimpan aplikasi di ponsel ini dihapus dan aplikasi mulai lagi dari penyiapan. Hal lain di ponsel tidak disentuh.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Ini termasuk area tamu dan catatan akun lain yang dipakai di ponsel ini, jika ada. Catatan yang hanya ada di ponsel ini tidak dapat dikembalikan.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Langganan: $name · $amount / $period';
   }
@@ -18471,10 +18500,45 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyHistoryValueOther => 'Ada satu detail lain yang tersimpan';
 
   @override
+  String get sickDayMark => 'Saya sakit hari ini';
+
+  @override
+  String get sickDayMarked => 'Anda menandai hari ini sebagai hari sakit.';
+
+  @override
+  String get sickDayUnmark => 'Hapus tanda';
+
+  @override
+  String get sickDayAsk =>
+      'Ada yang ingin Anda tunda? Tidak ada yang dipindahkan tanpa jawaban Anda.';
+
+  @override
+  String get sickDayHow =>
+      'Tugas dan program pindah ke besok. Rutinitas hanya dilewati hari ini.';
+
+  @override
+  String get sickDayPutOff => 'Tunda yang dicentang';
+
+  @override
+  String get sickDayKeep => 'Biarkan semuanya';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Ditunda hari ini: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Tidak semuanya bisa ditunda. Sisanya masih ada di sini.';
+
+  @override
   String get storyTasksOpen => 'Akan dikerjakan';
 
   @override
   String get storyTasksDone => 'Selesai hari ini';
+
+  @override
+  String get storyTasksLater => 'Nanti';
 
   @override
   String get assistantSaveSettingTitle => 'Siri boleh menyimpan';
@@ -19806,6 +19870,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Uang keluar memakai tanda plus atau tanpa tanda';
 
   @override
+  String get srcStatementSignAllIn =>
+      'Tidak ada uang keluar, semuanya uang masuk';
+
+  @override
   String get srcStatementDayFirst => 'Hari dulu';
 
   @override
@@ -20393,7 +20461,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient (negara pemrosesan: $country): teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya bidang yang Anda aktifkan), kata yang Anda cari, dan sebuah kode untuk akun Anda (bukan nama atau email Anda). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum Anda setuju di sini.';
+    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient (negara pemrosesan: $country): teks catatan dan fakta yang tersimpan di memori yang boleh dibaca pencarian (hanya bidang yang Anda aktifkan), kata yang Anda cari, dan sebuah kode untuk akun Anda (bukan nama atau email Anda). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum Anda setuju di sini.';
   }
 
   @override
@@ -20733,6 +20801,18 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get syncKeysSignedOut =>
       'Sinkronisasi terenkripsi belum aktif untuk akun ini di ponsel ini.';
+
+  @override
+  String get syncKeysStartRowSub =>
+      'Belum aktif di ponsel ini. Anda memulainya di sini';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Sinkronisasi terenkripsi belum aktif di ponsel ini. Sinkronisasi dimulai sendiri di sini segera setelah Anda membuat kode pemulihan. Data yang disinkronkan keluar dari ponsel ini dalam keadaan terenkripsi.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Sinkronisasi terenkripsi belum aktif di ponsel ini. Sinkronisasi dimulai sendiri di sini segera setelah ponsel ini disetujui atau kode pemulihan Anda membuka data Anda.';
 
   @override
   String get syncKeysSignInAgain =>

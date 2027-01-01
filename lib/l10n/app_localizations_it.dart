@@ -2445,6 +2445,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saglikStringsSleepInBed => 'A letto';
 
   @override
+  String get saglikStringsSleepScore => 'Punteggio del sonno';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Quanto hai dormito e, se è noto, per quanta parte del tempo a letto hai dormito. Ogni notte conta da sola.';
+
+  @override
   String get saglikStringsSleepAwake => 'Sveglio';
 
   @override
@@ -6781,7 +6788,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsMemoryResetConfirm =>
-      'Dimenticare tutto? Gli schemi appresi non torneranno da soli.';
+      'Dimenticare tutto ciò che la memoria ha salvato? Gli schemi appresi non torneranno da soli.';
 
   @override
   String get settingsMemoryDerivedMeta =>
@@ -11565,6 +11572,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get searchNoResultsMessage => 'Prova un\'altra ricerca.';
 
   @override
+  String get searchAreasOffNote =>
+      'Le registrazioni delle categorie di memoria disattivate non vengono cercate.';
+
+  @override
+  String get searchAreasOffOpen => 'Apri le impostazioni della memoria';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Ultimi $count risultati (affina la ricerca per vederne altri)';
   }
@@ -14458,7 +14472,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String aiShareBody(String provider, String model, int limit) {
-    return 'Questo testo verrà inviato tramite il server di LifeOS a $provider, modello $model, per trasformarlo in voci che puoi controllare o per rispondere alla tua domanda. Il testo può contenere dati sanitari o altre informazioni personali sensibili che hai scritto e verrà trasferito ed elaborato negli Stati Uniti. Non vengono aggiunti altri dati, audio o foto. LifeOS non conserva il testo né la risposta dell\'IA sul proprio server; Anthropic li conserva secondo i propri termini commerciali. Secondo i termini commerciali di Anthropic, non vengono usati per addestrare modelli. Una volta inviato, il testo non può essere recuperato. Limite giornaliero: $limit richieste IA. Controlla il testo qui sotto.';
+    return 'Questo testo verrà inviato tramite il server di LifeOS a $provider, modello $model, per trasformarlo in voci che puoi controllare o per rispondere alla tua domanda. Il testo può contenere dati sanitari o altre informazioni personali sensibili che hai scritto e verrà trasferito ed elaborato negli Stati Uniti. Non vengono aggiunte altre registrazioni, audio o foto. LifeOS non conserva il testo né la risposta dell\'IA sul proprio server; Anthropic li conserva secondo i propri termini commerciali. Secondo i termini commerciali di Anthropic, non vengono usati per addestrare modelli. Una volta inviato, il testo non può essere richiamato. Limite giornaliero: $limit richieste IA. Controlla il testo qui sotto.';
   }
 
   @override
@@ -18233,7 +18247,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDeleteNotDoneBody =>
-      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi record su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.';
+      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi dati su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.';
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
@@ -18271,6 +18285,22 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsDeleteOtherAccountNow =>
       'Ora è connesso un altro account, quindi l’eliminazione non è proseguita.';
+
+  @override
+  String get settingsDeleteStoppedBody =>
+      'Il tuo account è stato eliminato dal nostro server. La cancellazione dei tuoi dati su questo telefono non è terminata; uno di essi potrebbe essere illeggibile. Prima riprova. Se si ferma di nuovo, puoi cancellare tutto ciò che l\'app ha su questo telefono.';
+
+  @override
+  String get settingsEraseEverythingButton =>
+      'Cancella tutto su questo telefono';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tutto ciò che l\'app conserva su questo telefono viene cancellato e l\'app riparte dalla configurazione. Nient\'altro sul telefono viene toccato.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Sono compresi l\'area ospite e i dati di altri account usati su questo telefono, se ce ne sono. I dati che si trovano solo su questo telefono non si possono recuperare.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {
@@ -18591,10 +18621,45 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyHistoryValueOther => 'È salvato un altro dettaglio';
 
   @override
+  String get sickDayMark => 'Oggi sto male';
+
+  @override
+  String get sickDayMarked => 'Hai segnato oggi come giorno di malattia.';
+
+  @override
+  String get sickDayUnmark => 'Togli il segno';
+
+  @override
+  String get sickDayAsk =>
+      'Vuoi rimandare qualcosa? Senza la tua risposta non si sposta nulla.';
+
+  @override
+  String get sickDayHow =>
+      'Le attività e i programmi passano a domani. Le routine si saltano solo oggi.';
+
+  @override
+  String get sickDayPutOff => 'Rimanda gli elementi scelti';
+
+  @override
+  String get sickDayKeep => 'Lascia tutto così';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Rimandati oggi: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Non è stato possibile rimandare tutto. Il resto è ancora qui.';
+
+  @override
   String get storyTasksOpen => 'Da fare';
 
   @override
   String get storyTasksDone => 'Fatto oggi';
+
+  @override
+  String get storyTasksLater => 'Più avanti';
 
   @override
   String get assistantSaveSettingTitle => 'Siri può salvare';
@@ -19922,6 +19987,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get srcStatementSignPlus => 'Le uscite hanno il più o nessun segno';
 
   @override
+  String get srcStatementSignAllIn => 'Nessuna uscita, sono tutte entrate';
+
+  @override
   String get srcStatementDayFirst => 'Prima il giorno';
 
   @override
@@ -20848,6 +20916,18 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get syncKeysSignedOut =>
       'La sincronizzazione cifrata non è attiva per questo account su questo telefono.';
+
+  @override
+  String get syncKeysStartRowSub =>
+      'Non attiva su questo telefono. La avvii qui';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronizzazione cifrata non è attiva su questo telefono. Si avvia qui da sola appena hai creato il tuo codice di recupero. Ciò che viene sincronizzato lascia questo telefono cifrato.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronizzazione cifrata non è attiva su questo telefono. Si avvia qui da sola appena questo telefono viene approvato o il tuo codice di recupero apre i tuoi dati.';
 
   @override
   String get syncKeysSignInAgain =>

@@ -1403,7 +1403,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsDisclaimerPlain =>
-      'Beynin bu cihazda kalır; çevrimiçi AI\'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; teşhis/yatırım tavsiyesi değildir.';
+      'Beynin bu cihazda kalır; çevrimiçi AI\'a yalnız her istek için onayladığın metin gider. Öneriler bilgilendirme amaçlıdır; tıbbi tavsiye ya da yatırım tavsiyesi değildir.';
 
   @override
   String get brainSettingsDisclaimer =>
@@ -2411,6 +2411,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get saglikStringsSleepInBed => 'Yatakta';
+
+  @override
+  String get saglikStringsSleepScore => 'Uyku puanı';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Ne kadar uyuduğun ve biliniyorsa yatakta geçen sürenin ne kadarında uyuduğun. Her gece tek başına sayılır.';
 
   @override
   String get saglikStringsSleepAwake => 'Uyanık';
@@ -9019,7 +9026,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2Disclaimer =>
-      'LifeOS bir sağlık uygulaması değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.';
+      'LifeOS tıbbi bir uygulama değildir; teşhis ya da tedavi sunmaz. Gösterilen örüntüler korelasyondur, nedensellik değil.';
 
   @override
   String get onb2DisclaimerAck => 'Anladım';
@@ -11410,6 +11417,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchNoResultsMessage => 'Başka bir arama dene.';
+
+  @override
+  String get searchAreasOffNote =>
+      'Kapalı hafıza kategorilerindeki kayıtlar aranmaz.';
+
+  @override
+  String get searchAreasOffOpen => 'Hafıza ayarlarını aç';
 
   @override
   String searchShowingLatest(int count) {
@@ -14613,7 +14627,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String mcpApproveWho(String client, String host) {
-    return '$client kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
+    return '$client senin kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
   }
 
   @override
@@ -14730,7 +14744,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get crisisBody =>
-      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Hemen tehlikedeysen 112\'yi ara. Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
+      'Bunu yazdığın için teşekkürler. LifeOS acil durumlarda yardım edemez ve bu metin AI\'ya gönderilmedi. Şu anda tehlikedeysen bulunduğun yerin acil numarasını ara (Türkiye\'de 112). Aşağıdan ülkendeki ücretsiz ve gizli bir destek hattını bulabilirsin.';
 
   @override
   String get crisisFindHelpline => 'Destek hattı bul';
@@ -16574,7 +16588,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chatHealthDeleteNote =>
-      'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmak için hekimine danış.';
+      'Sağlık verisi: ilaç planından kalıcı silinir. Bu bir tıbbi öneri değildir; ilacı bırakmadan önce hekimine danış.';
 
   @override
   String get chatDelTracesRow =>
@@ -16743,7 +16757,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın, her biri başladığın hafta ve bize ulaştığı günle. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız ilk girişinin gününe kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.';
+      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: uygulamaya ilk kaydını eklemiş olman ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın; her biri, başladığın hafta ve bize ulaştığı günle birlikte. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız uygulamaya ilk kaydını eklediğin güne kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.';
 
   @override
   String get consentUsageGrant => 'Sayıma izin ver';
@@ -18030,6 +18044,21 @@ class AppLocalizationsTr extends AppLocalizations {
       'Artık başka bir hesapla oturum açık; bu yüzden silme devam etmedi.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Hesabın sunucumuzdan silindi. Bu telefondaki kayıtlarının silinmesi ise tamamlanamadı; içlerinden biri okunamıyor olabilir. Önce yeniden dene. Yine takılırsa uygulamanın bu telefondaki her şeyini silebilirsin.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Bu telefondaki her şeyi sil';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Uygulamanın bu telefonda tuttuğu her şey silinir ve uygulama kurulumdan yeniden başlar. Telefondaki başka hiçbir şeye dokunulmaz.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Varsa misafir alanının ve bu telefonda kullanılan diğer hesapların kayıtları da silinir. Yalnız bu telefonda duran kayıtlar geri getirilemez.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Abonelik: $name · $amount / $period';
   }
@@ -18342,10 +18371,44 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyHistoryValueOther => 'Bir ayrıntı daha kayıtlı';
 
   @override
+  String get sickDayMark => 'Bugün hastayım';
+
+  @override
+  String get sickDayMarked => 'Bugünü hasta günü olarak işaretledin.';
+
+  @override
+  String get sickDayUnmark => 'İşareti kaldır';
+
+  @override
+  String get sickDayAsk =>
+      'Bunlardan ertelemek istediğin var mı? Sen söylemeden hiçbir şey ertelenmez.';
+
+  @override
+  String get sickDayHow =>
+      'Görevler ve programlar yarına kalır. Rutinler yalnız bugün atlanır.';
+
+  @override
+  String get sickDayPutOff => 'Seçilenleri ertele';
+
+  @override
+  String get sickDayKeep => 'Hepsi kalsın';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Bugün ertelenen: $count';
+  }
+
+  @override
+  String get sickDayNotAll => 'Hepsi ertelenemedi. Kalanlar hâlâ burada.';
+
+  @override
   String get storyTasksOpen => 'Yapılacak';
 
   @override
   String get storyTasksDone => 'Bugün yapılanlar';
+
+  @override
+  String get storyTasksLater => 'Sonraki günler';
 
   @override
   String get assistantSaveSettingTitle => 'Siri kaydedebilir';
@@ -19662,6 +19725,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get srcStatementSignPlus => 'Çıkan parada artı var ya da işaret yok';
 
   @override
+  String get srcStatementSignAllIn => 'Çıkan para yok, hepsi gelen para';
+
+  @override
   String get srcStatementDayFirst => 'Önce gün';
 
   @override
@@ -20586,6 +20652,17 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get syncKeysSignedOut =>
       'Bu telefonda bu hesap için şifreli eşitleme açık değil.';
+
+  @override
+  String get syncKeysStartRowSub => 'Bu telefonda kapalı. Buradan başlatırsın';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Şifreli eşitleme bu telefonda kapalı. Kurtarma kodunu oluşturduğunda burada kendiliğinden başlar. Eşitlenenler bu telefondan şifreli çıkar.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Şifreli eşitleme bu telefonda kapalı. Bu telefon onaylandığında ya da kurtarma kodun verilerini açtığında burada kendiliğinden başlar.';
 
   @override
   String get syncKeysSignInAgain =>

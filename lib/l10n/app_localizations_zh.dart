@@ -2323,6 +2323,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saglikStringsSleepInBed => '在床时间';
 
   @override
+  String get saglikStringsSleepScore => '睡眠评分';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '根据你睡了多久，以及在已知时，躺在床上的时间里有多少在睡觉。每一晚单独计算。';
+
+  @override
   String get saglikStringsSleepAwake => '清醒';
 
   @override
@@ -6104,7 +6111,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncBackupsIntro =>
-      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+      '每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
 
   @override
   String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
@@ -6333,7 +6340,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从初始设置流程重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -11036,6 +11043,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchNoResultsMessage => '请尝试其他搜索词。';
 
   @override
+  String get searchAreasOffNote => '已关闭的记忆类别中的记录不会被搜索。';
+
+  @override
+  String get searchAreasOffOpen => '打开记忆设置';
+
+  @override
   String searchShowingLatest(int count) {
     return '显示最近 $count 条（细化搜索可查看更多）';
   }
@@ -14236,7 +14249,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存用于识别它的校验值。（其余不变）';
 
   @override
   String dataGoesTo(String places) {
@@ -15486,8 +15499,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
 
   @override
-  String get chatTemporaryToAi =>
-      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+  String get chatTemporaryToAi => '……LifeOS 服务器既不保存文字，也不保存用于识别它的校验值……（其余不变）';
 
   @override
   String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
@@ -17343,6 +17355,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      '你的账户已从我们的服务器删除。但此手机上的记录没有全部清除；其中可能有一条无法读取。请先重试。如果仍然停止，你可以清除应用在此手机上的所有内容。';
+
+  @override
+  String get settingsEraseEverythingButton => '清除此手机上的所有内容';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      '应用保存在此手机上的所有内容都会被清除，应用将从设置重新开始。手机上的其他内容不受影响。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• 如果有访客区域和在此手机上使用过的其他账户的记录，也会一并清除。仅保存在此手机上的记录无法恢复。';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return '订阅：$name · $amount / $period';
   }
@@ -17635,10 +17662,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyHistoryValueOther => '还保存了一项其他内容';
 
   @override
+  String get sickDayMark => '我今天生病了';
+
+  @override
+  String get sickDayMarked => '你把今天标记为生病日。';
+
+  @override
+  String get sickDayUnmark => '取消标记';
+
+  @override
+  String get sickDayAsk => '想推迟其中的哪些吗？你不回答，什么都不会变动。';
+
+  @override
+  String get sickDayHow => '任务和计划移到明天。日常习惯只跳过今天。';
+
+  @override
+  String get sickDayPutOff => '推迟选中的';
+
+  @override
+  String get sickDayKeep => '全部保留';
+
+  @override
+  String sickDayCount(int count) {
+    return '今天已推迟：$count';
+  }
+
+  @override
+  String get sickDayNotAll => '未能全部推迟。剩下的仍在这里。';
+
+  @override
   String get storyTasksOpen => '待办';
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get storyTasksLater => '以后';
 
   @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
@@ -18923,6 +18982,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcStatementSignPlus => '支出带加号或没有符号';
 
   @override
+  String get srcStatementSignAllIn => '没有支出，全部是收入';
+
+  @override
   String get srcStatementDayFirst => '日在前';
 
   @override
@@ -19813,6 +19875,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncKeysSignedOut => '这台手机上未为此账户开启加密同步。';
+
+  @override
+  String get syncKeysStartRowSub => '这台手机上未开启。可在这里开始';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      '这台手机上未开启加密同步。创建恢复代码后，它会在这里自动开始。同步的数据会以加密形式离开这台手机。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      '这台手机上未开启加密同步。这台手机获得批准，或你的恢复代码打开你的数据后，它会在这里自动开始。';
 
   @override
   String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';
@@ -22504,6 +22577,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get saglikStringsSleepInBed => '在床时间';
 
   @override
+  String get saglikStringsSleepScore => '睡眠评分';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '根据你睡了多久，以及在已知时，躺在床上的时间里有多少在睡觉。每一晚单独计算。';
+
+  @override
   String get saglikStringsSleepAwake => '清醒';
 
   @override
@@ -26285,7 +26365,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncBackupsIntro =>
-      '每次重新同步前，未发送的更改和被保留的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
+      '每次重新同步前，未发送的更改和暂缓的记录会保存在此设备上。恢复会将它们写回并重新发送；备份会保留。';
 
   @override
   String get syncBackupsEmpty => '暂无备份。首次重新同步时会出现在这里。';
@@ -26514,7 +26594,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从初始设置流程重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -31217,6 +31297,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get searchNoResultsMessage => '请尝试其他搜索词。';
 
   @override
+  String get searchAreasOffNote => '已关闭的记忆类别中的记录不会被搜索。';
+
+  @override
+  String get searchAreasOffOpen => '打开记忆设置';
+
+  @override
   String searchShowingLatest(int count) {
     return '显示最近 $count 条（细化搜索可查看更多）';
   }
@@ -34417,7 +34503,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiShareTemporaryNote =>
-      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存用于识别它的校验值。（其余不变）';
 
   @override
   String dataGoesTo(String places) {
@@ -35667,8 +35753,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
 
   @override
-  String get chatTemporaryToAi =>
-      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+  String get chatTemporaryToAi => '……LifeOS 服务器既不保存文字，也不保存用于识别它的校验值……（其余不变）';
 
   @override
   String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
@@ -37524,6 +37609,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      '你的账户已从我们的服务器删除。但此手机上的记录没有全部清除；其中可能有一条无法读取。请先重试。如果仍然停止，你可以清除应用在此手机上的所有内容。';
+
+  @override
+  String get settingsEraseEverythingButton => '清除此手机上的所有内容';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      '应用保存在此手机上的所有内容都会被清除，应用将从设置重新开始。手机上的其他内容不受影响。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• 如果有访客区域和在此手机上使用过的其他账户的记录，也会一并清除。仅保存在此手机上的记录无法恢复。';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return '订阅：$name · $amount / $period';
   }
@@ -37816,10 +37916,42 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storyHistoryValueOther => '还保存了一项其他内容';
 
   @override
+  String get sickDayMark => '我今天生病了';
+
+  @override
+  String get sickDayMarked => '你把今天标记为生病日。';
+
+  @override
+  String get sickDayUnmark => '取消标记';
+
+  @override
+  String get sickDayAsk => '想推迟其中的哪些吗？你不回答，什么都不会变动。';
+
+  @override
+  String get sickDayHow => '任务和计划移到明天。日常习惯只跳过今天。';
+
+  @override
+  String get sickDayPutOff => '推迟选中的';
+
+  @override
+  String get sickDayKeep => '全部保留';
+
+  @override
+  String sickDayCount(int count) {
+    return '今天已推迟：$count';
+  }
+
+  @override
+  String get sickDayNotAll => '未能全部推迟。剩下的仍在这里。';
+
+  @override
   String get storyTasksOpen => '待办';
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get storyTasksLater => '以后';
 
   @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
@@ -39104,6 +39236,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get srcStatementSignPlus => '支出带加号或没有符号';
 
   @override
+  String get srcStatementSignAllIn => '没有支出，全部是收入';
+
+  @override
   String get srcStatementDayFirst => '日在前';
 
   @override
@@ -39994,6 +40129,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncKeysSignedOut => '这台手机上未为此账户开启加密同步。';
+
+  @override
+  String get syncKeysStartRowSub => '这台手机上未开启。可在这里开始';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      '这台手机上未开启加密同步。创建恢复代码后，它会在这里自动开始。同步的数据会以加密形式离开这台手机。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      '这台手机上未开启加密同步。这台手机获得批准，或你的恢复代码打开你的数据后，它会在这里自动开始。';
 
   @override
   String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';

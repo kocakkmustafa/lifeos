@@ -254,6 +254,16 @@ class _Card {
           (health != null
               ? recordDay == null
               : candidates?.any((x) => x.date == null) ?? false));
+
+  /// The person looked at an amount that was read from a photo but is not
+  /// certain. Until then the card cannot be approved.
+  bool amountSeen = false;
+  bool amountUnsure(CaptureCandidate x) =>
+      !amountSeen &&
+      x.amount != null &&
+      x.provenance.source == CaptureSource.photoOcr &&
+      !(x.provenance.confidence >= CaptureCandidate.reviewThreshold);
+  bool get amountOpen => candidates?.any(amountUnsure) ?? false;
   final _HealthItem? health;
   final String? pendingId;
 

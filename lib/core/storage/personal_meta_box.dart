@@ -85,6 +85,10 @@ class PersonalMetaBox {
     'ritual_days',
     // L2-225: which ownerless places of the phone the owner wrote (digests).
     'own_marks',
+    // L2-103: the food target the person set for themselves.
+    'nutrition_targets',
+    // L2-103: the person's answer to the sick day question, per day.
+    'sick_day_answer',
   };
 
   /// Keys that belong to an account or the guest; the rest is of the device.
@@ -124,6 +128,10 @@ class PersonalMetaBox {
     'ritual_days',
     // L2-225: which ownerless places of the phone the owner wrote (digests).
     'own_marks',
+    // L2-103: the food target the person set for themselves.
+    'nutrition_targets',
+    // L2-103: the person's answer to the sick day question, per day.
+    'sick_day_answer',
   };
 
   static final store = OwnedBox<dynamic>(

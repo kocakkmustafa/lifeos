@@ -10,6 +10,17 @@ library;
 
 import 'package:lifeos/domain/registry/kind_registry.dart';
 
+/// Another natural key of a form, tried when [RecordForm.naturalKey] gives
+/// none.
+final class OtherKey {
+  const OtherKey(this.fields, {this.onlyWith});
+
+  final List<String> fields;
+
+  /// Payload field that must be there; its value is no part of the key.
+  final String? onlyWith;
+}
+
 /// One form.
 final class RecordForm {
   const RecordForm(
@@ -18,6 +29,7 @@ final class RecordForm {
     this.kindVersion, {
     this.table,
     this.naturalKey = const [],
+    this.otherKeys = const [],
   });
 
   /// Stored in `records.form`.
@@ -33,6 +45,9 @@ final class RecordForm {
   /// two phones (`localDay` or a payload field); empty = none, two records
   /// are never matched by their content.
   final List<String> naturalKey;
+
+  /// Keys made of fields that only some records of the form have.
+  final List<OtherKey> otherKeys;
 }
 
 const String _day = 'localDay';
@@ -49,7 +64,17 @@ const List<RecordForm> kRecordForms = [
   ),
   RecordForm('study_session', kKindEvent, 2, table: 'study_daily_logs'),
   RecordForm('finance_holding', kKindAsset, 2, table: 'assets'),
-  RecordForm('finance_entry', kKindMovement, 2, table: 'finance_transactions'),
+  RecordForm(
+    'finance_entry',
+    kKindMovement,
+    2,
+    table: 'finance_transactions',
+    // Fields of movement 3: a row of a bank file, a due payment.
+    otherKeys: [
+      OtherKey(['source', 'sourceRowKey']),
+      OtherKey(['subscriptionId', 'dueDay']),
+    ],
+  ),
   RecordForm(
     'portfolio_day',
     kKindAsset,
@@ -93,6 +118,73 @@ const List<RecordForm> kRecordForms = [
   RecordForm('programme_run', kKindIntent, 2, table: 'program_enrollments'),
 ];
 
+/// Forms of the stores that are not moved yet, with the kind version made for
+/// them (L2-229 section 5). No record has one before its family moves, so
+/// they stand apart from [kRecordForms]: nothing old is named after them.
+const List<RecordForm> kPlannedRecordForms = [
+  RecordForm('course', kKindIntent, 3),
+  RecordForm(
+    'study_plan',
+    kKindIntent,
+    3,
+    naturalKey: ['courseId', 'scheduledDay'],
+  ),
+  RecordForm('study_task', kKindIntent, 3),
+  RecordForm('study_tracker', kKindIntent, 3),
+  // A plan has a `date`, a template has none and is never matched.
+  RecordForm('study_day_plan', kKindIntent, 3, naturalKey: ['date']),
+  RecordForm('okr_cycle', kKindIntent, 3),
+  RecordForm('okr_goal', kKindIntent, 3),
+  RecordForm('okr_result', kKindIntent, 3),
+  RecordForm('quarter_plan', kKindIntent, 3),
+  RecordForm('habit', kKindIntent, 3),
+  RecordForm('habit_day', kKindEvent, 3, naturalKey: ['habitId', _day]),
+  RecordForm('pause', kKindEvent, 3, naturalKey: [_day]),
+  RecordForm('workout', kKindEvent, 3),
+  RecordForm('cardio', kKindEvent, 3),
+  RecordForm('meal', kKindEvent, 3),
+  RecordForm(
+    'medicine_dose',
+    kKindEvent,
+    3,
+    naturalKey: ['medicineId', 'scheduledTime'],
+    otherKeys: [
+      OtherKey(['name', 'scheduledTime']),
+    ],
+  ),
+  RecordForm(
+    'reading',
+    kKindMeasurement,
+    3,
+    naturalKey: ['metricKey', 'timestamp'],
+  ),
+  RecordForm('body_size', kKindMeasurement, 3),
+  RecordForm('blood_test', kKindMeasurement, 3),
+  // The mood of a day comes from a source that names the day, so two phones
+  // meet by the source; a mood of the list has no key.
+  RecordForm('mood', kKindMeasurement, 3),
+  RecordForm('questionnaire', kKindMeasurement, 3),
+  RecordForm('medicine_plan', kKindIntent, 3),
+  RecordForm('health_document', kKindMemory, 2),
+  RecordForm('journal_entry', kKindMemory, 2),
+  RecordForm('gratitude_line', kKindMemory, 2, naturalKey: [_day, 'line']),
+  RecordForm('person', kKindMemory, 2),
+  RecordForm('memory_fact', kKindMemory, 2, naturalKey: ['derivedKey']),
+  RecordForm('stated_fact', kKindMemory, 2),
+  RecordForm('reminder', kKindIntent, 3),
+  // Only a score is one per day; a comment is not.
+  RecordForm(
+    'day_note',
+    kKindMeasurement,
+    3,
+    otherKeys: [
+      OtherKey([_day], onlyWith: 'alignmentScore'),
+      OtherKey([_day], onlyWith: 'score'),
+    ],
+  ),
+  RecordForm('choice', kKindSetting, 1, naturalKey: ['key']),
+];
+
 /// The form of the rows of [table], or null.
 RecordForm? recordFormOfTable(String table) {
   for (final f in kRecordForms) {
@@ -109,20 +201,49 @@ RecordForm? recordFormNamed(String form) {
   return null;
 }
 
+/// The form named [form], also one whose stores are not moved yet, or null.
+RecordForm? anyRecordFormNamed(String form) {
+  final now = recordFormNamed(form);
+  if (now != null) return now;
+  for (final f in kPlannedRecordForms) {
+    if (f.form == form) return f;
+  }
+  return null;
+}
+
 /// The natural key of a record of [form], or null when the form has none or
 /// a part of it is missing. The parts are taken as stored, each with its
-/// length, so `a|b` + `c` and `a` + `b|c` stay two keys.
+/// length, so `a|b` + `c` and `a` + `b|c` stay two keys. A key of
+/// [RecordForm.otherKeys] starts with its number, so two of them never meet.
+///
+/// Rust twin: `rust/crate/src/registry/forms.rs`.
 String? naturalKeyOf(
   RecordForm form, {
   required String localDay,
   required Map<String, Object?> payload,
 }) {
-  if (form.naturalKey.isEmpty) return null;
+  final first = _keyOf(form.naturalKey, localDay, payload);
+  if (first != null) return first;
+  for (final (i, other) in form.otherKeys.indexed) {
+    if (other.onlyWith != null && payload[other.onlyWith] == null) continue;
+    final key = _keyOf(other.fields, localDay, payload);
+    if (key != null) return '${i + 1}|$key';
+  }
+  return null;
+}
+
+String? _keyOf(
+  List<String> fields,
+  String localDay,
+  Map<String, Object?> payload,
+) {
+  if (fields.isEmpty) return null;
   final out = StringBuffer();
-  for (final field in form.naturalKey) {
+  for (final field in fields) {
     final v = field == _day ? localDay : payload[field];
-    if (v is! String || v.isEmpty) return null;
-    out.write('${v.length}:$v;');
+    final text = v is int ? '$v' : v;
+    if (text is! String || text.isEmpty) return null;
+    out.write('${text.length}:$text;');
   }
   return out.toString();
 }
@@ -134,12 +255,37 @@ enum SingleStoreFamily {
   moneyPlans({'finance_budgets', 'finance_goals'}),
 
   /// Subscriptions, bills, rents and a recurring income.
-  recurringPayments({'subscriptions'});
+  recurringPayments({'subscriptions'}),
 
-  const SingleStoreFamily(this.tables);
+  /// What a person holds: a fund, a metal, an account and the like.
+  holdings({'assets'}),
+
+  /// The things of a person with their services and reminders. The rows of
+  /// the last two belong to the owner of their thing.
+  things({
+    'physical_assets',
+    'asset_maintenance_records',
+    'asset_reminders',
+  }, showsUnnamed: true),
+
+  /// Long-term goals with the steps towards them (a step belongs to the
+  /// owner of its goal) and the runs of programs.
+  lifePlans({
+    'long_term_goals',
+    'goal_progress_logs',
+    'program_enrollments',
+  }, showsUnnamed: true);
+
+  const SingleStoreFamily(this.tables, {this.showsUnnamed = false});
 
   /// Tables whose rows the family's screens show.
   final Set<String> tables;
+
+  /// The family's screens also show rows without a named owner: those of a
+  /// guest before the phone has an account, which the first account takes.
+  /// While one exists nobody is handed over, and what such a guest wrote as
+  /// records goes to that account like the rows do.
+  final bool showsUnnamed;
 
   /// The family of the rows of [table]; null = its screens still read the
   /// table.
