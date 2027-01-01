@@ -169,6 +169,66 @@ void main() {
     },
   );
 
+  testWidgets('a row the app cannot show: named before the import, which can '
+      'still run, and listed after it', (tester) async {
+    final item = ImportPlanItem(
+      row: ImportRow(
+        kind: ImportRowKind.costRecord,
+        date: DateTime(1969, 7, 8),
+        sourceLine: 2,
+        amount: 7.5,
+      ),
+      decision: ImportRowDecision.notTaken,
+      reason: 'before1970',
+    );
+    var applied = 0;
+    await _pumpBare(
+      tester,
+      SingleChildScrollView(
+        child: Column(
+          children: [
+            ImportPreviewSection(
+              report: ImportParseReport(
+                format: 'fuelio',
+                rows: [item.row],
+                errors: const [],
+              ),
+              plan: ImportPlan([item]),
+              needsVehicleTarget: false,
+              vehicles: const [],
+              targetAssetId: null,
+              onTargetAssetChanged: (_) {},
+              onGoToAssets: () {},
+              habitNames: const [],
+              routines: const [],
+              routineIdByHabit: const {},
+              onHabitRoutineChanged: (_, _) {},
+              includedDuplicates: const {},
+              onDuplicateToggled: (_, _) {},
+              onIncludeAllDuplicatesChanged: (_) {},
+              saving: false,
+              onApply: () => applied++,
+            ),
+            ImportNotTaken(items: [item]),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('Atlandı'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            (w.data ?? '').contains('1969') &&
+            (w.data ?? '').endsWith(' · Atlandı'),
+      ),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('İçe aktar'));
+    await tester.tap(find.text('İçe aktar'));
+    expect(applied, 1);
+  });
+
   testWidgets(
     'ImportPreviewSection (LIFE-P1-01c): mükerrer satır onay kutusu yalnız o '
     'satırı seçer; uygula düğmesi seçimle açılır',

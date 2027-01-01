@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/privacy/usage_counting.dart';
 import 'package:lifeos/core/services/notice_store.dart';
+import 'package:lifeos/core/storage/age_lock.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/search/meaning_forget_debts.dart';
@@ -30,6 +31,8 @@ abstract final class PrivatePreferencesErasure {
           key != FailureJournal.wipeStatePreferenceKey &&
           // L2-190: a deletion the outside meaning service still owes.
           key != MeaningForgetDebts.preferenceKey &&
+          // The age lock outlives an account deletion.
+          key != AgeLock.preferenceKey &&
           (fullDevice || _privateLegacyKey(key)),
     );
   }

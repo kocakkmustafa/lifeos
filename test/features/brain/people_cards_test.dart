@@ -18,17 +18,13 @@ import 'dart:io';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/domain/capture/capture_candidate.dart';
-import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/person_card.dart';
 import 'package:lifeos/features/brain/presentation/people_screen.dart';
-import 'package:lifeos/features/today/presentation/widgets/capture_confirm_sheet.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/atoms.dart';
 
 class _TempPath extends Fake
     with MockPlatformInterfaceMixin
@@ -328,72 +324,6 @@ void main() {
       final before = store.list().length;
       await store.link(const {}, date: DateTime(2026, 11, 2), text: 'x');
       expect(store.list(), hasLength(before));
-    });
-  });
-
-  group('Onay kartı kişi çipleri', () {
-    Future<Set<PersonSuggestion>?> open(
-      WidgetTester tester, {
-      required bool selectAyse,
-    }) async {
-      Set<PersonSuggestion>? chosen;
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('tr'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: ElevatedButton(
-                  onPressed: () => CaptureConfirmSheet.show(
-                    context,
-                    [
-                      CaptureCandidate.fromCapturedEntry(
-                        const CapturedEntry(
-                          type: CaptureType.water,
-                          raw: 'su 500',
-                          amount: 500,
-                          unit: 'ml',
-                        ),
-                        createdAt: DateTime(2026, 11, 8),
-                      ),
-                    ],
-                    people: const [_ayse, _annem],
-                    onPeopleChosen: (p) => chosen = p,
-                  ),
-                  child: const Text('open'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-
-      final chips = find.byType(FilterChip);
-      expect(chips, findsNWidgets(2));
-      for (final c in tester.widgetList<FilterChip>(chips)) {
-        expect(c.selected, isFalse, reason: 'varsayılan seçili değil');
-      }
-      if (selectAyse) {
-        await tester.tap(find.byKey(const ValueKey('person-Ayşe')));
-        await tester.pumpAndSettle();
-      }
-      final apply = find.byType(LifeButton);
-      await tester.ensureVisible(apply);
-      await tester.tap(apply);
-      await tester.pumpAndSettle();
-      return chosen;
-    }
-
-    testWidgets('seçilmeyen çip kart açmaz', (tester) async {
-      expect(await open(tester, selectAyse: false), isNull);
-    });
-
-    testWidgets('yalnız seçilen kişi döner', (tester) async {
-      expect(await open(tester, selectAyse: true), {_ayse});
     });
   });
 

@@ -348,7 +348,7 @@ void main() {
   });
 
   group('schema 28 (L2-045): the progress table of the copy', () {
-    test('29 is the target', () => expect(appSchemaVersion, 29));
+    test('30 is the target', () => expect(appSchemaVersion, 30));
 
     // A 27 file: the fixture of 26 taken to the target, then the one table of
     // 28 and the one column of 29 (L2-094) removed and the version set back.
@@ -384,7 +384,7 @@ void main() {
         await _open(file);
         final after = raw.sqlite3.open(file.path);
         addTearDown(after.close);
-        expect(after.select('PRAGMA user_version').single.values.single, 29);
+        expect(after.select('PRAGMA user_version').single.values.single, 30);
         expect(_rows(after, cols), rows);
         expect(after.select('SELECT * FROM legacy_copy_runs'), isEmpty);
         expect(after.select('SELECT id FROM legacy_holds').single.values, [
@@ -412,7 +412,7 @@ void main() {
       await _open(file);
       final after = raw.sqlite3.open(file.path);
       addTearDown(after.close);
-      expect(after.select('PRAGMA user_version').single.values.single, 29);
+      expect(after.select('PRAGMA user_version').single.values.single, 30);
       expect(after.select('SELECT id FROM legacy_copy_runs').single.values, [
         'x',
       ]);
@@ -433,6 +433,14 @@ void main() {
           expect(cols28[t], [
             ...cols27[t]!,
             if (t == 'study_daily_logs') 'note',
+            // The step to 30 (L2-229) only adds; its own test is
+            // schema_v30_upgrade_test.dart.
+            if (t == 'records' && !cols27[t]!.contains('form')) ...[
+              'form',
+              'natural_key',
+              'updated_at',
+              'deleted_at',
+            ],
           ], reason: t);
         }
         expect(cols28.keys.toSet().difference(cols27.keys.toSet()), {

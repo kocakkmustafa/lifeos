@@ -5,6 +5,18 @@
 // entry of kind version 2, a child entry when it names a `parent`.
 part of 'legacy_kind_map.dart';
 
+/// [_kLegacyMapTail] and the settings entries that stand here because the
+/// main file is at its size limit.
+const List<LegacyKindEntry> _kLegacyMapEnd = [
+  ..._kLegacyMapTail,
+  LegacyKindEntry.protect(
+    _s,
+    'nehir.sensitive::<scope>',
+    'the person\'s choice to show sensitive records in the day stream',
+    _suffix,
+  ),
+];
+
 const List<Map<String, Object?>> _kLegacyDriftV2 = [
   {
     'name': 'HealthDailyLogs',
@@ -353,6 +365,12 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
     _s,
     'meaning_forget_owed',
     'accounts the outside meaning service must still forget; stays in place',
+  ),
+  // The age lock over an erase of the whole phone; gone at the next start.
+  LegacyKindEntry.exempt(
+    _s,
+    'age_lock_kept',
+    'the age lock held before an erase; stays in place',
   ),
   // L2-190: which phone a meaning consent was given on.
   LegacyKindEntry.exempt(

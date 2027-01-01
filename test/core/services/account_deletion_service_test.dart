@@ -34,6 +34,7 @@ import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
+import 'package:lifeos/core/services/river_sensitive_choice.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthApiException;
@@ -2441,6 +2442,57 @@ void main() {
           .get();
       expect(logs.map((l) => l.ownerRef), ['acct:user-a', 'acct:user-a']);
     });
+
+    for (final (what, erased, signedIn, operation) in [
+      (
+        'account deletion',
+        'user-a',
+        true,
+        (AccountDeletionService s, Directory dir) =>
+            s.deleteAccountAndWipe(documentsDir: dir),
+      ),
+      (
+        'local erasure of an account',
+        'user-a',
+        true,
+        (AccountDeletionService s, Directory dir) =>
+            s.wipeLocalDevice(userId: 'user-a', documentsDir: dir),
+      ),
+      (
+        'guest erasure',
+        ScopeService.guestScope,
+        false,
+        (AccountDeletionService s, Directory dir) =>
+            s.wipeLocalDevice(documentsDir: dir),
+      ),
+    ]) {
+      test('$what takes only its own day stream choice', () async {
+        const scopes = ['user-a', 'user-b', ScopeService.guestScope];
+        final run = await runAccountOperation(
+          auth: signedIn ? null : FakeDeletableAuthService(),
+          operation: (service) async {
+            if (!signedIn) ScopeService.setCurrentUserId(null);
+            final prefs = await SharedPreferences.getInstance();
+            for (final scope in scopes) {
+              await prefs.setBool(RiverSensitiveChoice.key(scope), true);
+            }
+            return operation(service, dbDir);
+          },
+        );
+        expect(
+          run.outcome,
+          anyOf(isA<AccountDeletionReceipt>(), isA<LocalWipeReceipt>()),
+        );
+        final prefs = await SharedPreferences.getInstance();
+        for (final scope in scopes) {
+          expect(
+            prefs.getBool(RiverSensitiveChoice.key(scope)),
+            scope == erased ? isNull : isTrue,
+            reason: scope,
+          );
+        }
+      });
+    }
 
     test('account deletion keeps the data of B and the guest area', () async {
       final run = await runAccountOperation(

@@ -14668,7 +14668,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस फ़ोन पर बंद कर दिया गया। सर्वर से संपर्क होते ही उसे बताया जाएगा।';
 
   @override
-  String get mcpRevoke => 'रद्द करें';
+  String get mcpRevoke => 'एक्सेस हटाएँ';
 
   @override
   String get mcpAccessLog => 'एक्सेस लॉग';
@@ -14921,7 +14921,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferExportIntro =>
-      'इससे आपके डेटा और एक कोड के साथ एक एन्क्रिप्टेड फ़ाइल बनती है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।';
+      'इससे आपके डेटा की एक एन्क्रिप्टेड फ़ाइल और एक अलग कोड बनता है। फ़ाइल को अपने नए फ़ोन में रखें और वहाँ कोड दर्ज करें। जब तक आप फ़ाइल साझा नहीं करते, इस फ़ोन से कुछ भी बाहर नहीं जाता।';
 
   @override
   String get xferExportCreate => 'ट्रांसफ़र फ़ाइल बनाएँ';
@@ -15375,6 +15375,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get todayFocusOnbTitle => 'आज में पहले क्या दिखे? (वैकल्पिक)';
+
+  @override
+  String get nehirSensitiveShow => 'संवेदनशील रिकॉर्ड दिखाएँ';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'इस दिन के प्रवाह में सेहत, पैसे और निजी रिकॉर्ड। आप चालू न करें तब तक बंद।';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'संवेदनशील रिकॉर्ड बंद होने पर पिछली डायरी प्रविष्टियाँ छिपी रहती हैं।';
 
   @override
   String get nehirAxisPast => 'बीता हुआ';
@@ -20335,7 +20346,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String meaningConsentBody(String recipient, String country) {
-    return 'रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS $recipient (प्रोसेसिंग का देश: $country) को ये भेजता है: उन रिकॉर्ड और सहेजी गई यादों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।';
+    return 'रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS $recipient (प्रोसेसिंग का देश: $country) को ये भेजता है: उन रिकॉर्ड और मेमोरी में रखी गई बातों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।';
   }
 
   @override

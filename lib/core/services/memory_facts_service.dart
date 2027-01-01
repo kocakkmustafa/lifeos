@@ -11,6 +11,7 @@ import 'package:lifeos/core/storage/guest_memory_job.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 
@@ -517,6 +518,7 @@ class MemoryFactsService {
         _rowKey(box, scope, fact.id),
         fact.toRejectionMarker().toMap(),
       );
+      await _forgotten(scope, fact.id);
     }
     for (final fact in toStamp) {
       await box.put(
@@ -526,9 +528,17 @@ class MemoryFactsService {
     }
     for (final id in toRemove) {
       await box.delete(_rowKey(box, scope, id));
+      await _forgotten(scope, id);
     }
     return toRemove.length;
   });
+
+  /// What is removed for good here leaves the copy of the old store too.
+  static Future<void> _forgotten(String scope, String id) =>
+      RecordErasureHook.forgotten(
+        id,
+        ownerRef: RecordErasureHook.ownerRefOfScope(scope),
+      );
 
   /// SharedPreferences key of the last [purgeIfDue] run (a timestamp only).
   static const String purgeStampKey = 'memory_facts.last_purge_at';
@@ -687,6 +697,7 @@ class MemoryFactsService {
       if (f.deleted || (hold?.call(f) ?? false) || f.unsupported) continue;
       if (f.pending) {
         await box.delete(_rowKey(box, scope, f.id));
+        await _forgotten(scope, f.id);
       } else {
         await box.put(
           _rowKey(box, scope, f.id),
@@ -746,6 +757,7 @@ class MemoryFactsService {
     ];
     for (final id in ids) {
       await box.delete(_rowKey(box, scope, id as String));
+      await _forgotten(scope, id);
     }
     return ids.length;
   });

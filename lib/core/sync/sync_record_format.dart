@@ -10,6 +10,7 @@
 library;
 
 import 'package:lifeos/core/domain/category_models.dart' as models;
+import 'package:lifeos/domain/write_gate/record_rules.dart';
 
 /// Why a record was not applied. Each class asks for a different answer.
 enum SyncRefusal {
@@ -40,6 +41,17 @@ abstract final class SyncRecordFormat {
     'entry': 1,
     'plan': 1,
     'tombstone': 1,
+  };
+
+  /// The format of a sealed `record` (L2-230), a row of the record store.
+  static const int recordFormat = 2;
+
+  /// The format versions read once records travel: as [knownVersions], and
+  /// beside them a `record` and the deletion of one, both in format 2. What a
+  /// record is stands only inside the seal (`record_seal.dart`).
+  static const Map<String, int> recordVersions = {
+    'record': recordFormat,
+    'tombstone': recordFormat,
   };
 
   /// Tracker fields that stay on the device (pin and target are per device).
@@ -109,16 +121,48 @@ abstract final class SyncRecordFormat {
   };
 
   /// The refusal for a row's plain columns, before any key is asked for;
-  /// null when this app can read the row's kind and version.
+  /// null when this app can read the row's kind and version. [records]: the
+  /// caller reads rows of the record store too; without it they are refused
+  /// like every other row of a newer app.
   static SyncRefusal? classify({
     required String recordType,
     required int schemaVersion,
+    bool records = false,
   }) {
-    final known = knownVersions[recordType];
+    final known =
+        (records ? recordVersions[recordType] : null) ??
+        knownVersions[recordType];
     if (known == null || schemaVersion > known) return SyncRefusal.updateApp;
-    if (schemaVersion < 1) return SyncRefusal.tryAgain;
+    // There never was a `record` in format 1.
+    if (schemaVersion < (recordType == 'record' ? recordFormat : 1)) {
+      return SyncRefusal.tryAgain;
+    }
     return null;
   }
+
+  /// The format a version of [form] is written in: the lowest that carries
+  /// it, never below [onServer], the format its row has there. Null: not
+  /// written, because this app does not sync the form or its version, or the
+  /// row on the server is of a newer app.
+  static int? writeFormat(String form, int kindVersion, {int? onServer}) {
+    final needed = recordSyncFormOf(form)?.formats[kindVersion];
+    if (needed == null) return null;
+    if (onServer == null || onServer <= needed) return needed;
+    return onServer <= recordFormat ? onServer : null;
+  }
+
+  /// The format a deletion is written in: that of the row it deletes, so that
+  /// every app that could read the record can read its deletion. Null: that
+  /// row is of a newer app and is never written over.
+  static int? deletionFormat(String recordType, int rowFormat) =>
+      classify(
+            recordType: recordType,
+            schemaVersion: rowFormat,
+            records: true,
+          ) ==
+          null
+      ? rowFormat
+      : null;
 
   /// The top-level fields of [payload] that this app does not know for
   /// [kind]. An unknown kind has no known fields, so nothing is lost.

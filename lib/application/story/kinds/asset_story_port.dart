@@ -6,11 +6,10 @@
 /// undo puts the thing, or the reminder, back whole.
 library;
 
-import 'package:drift/drift.dart';
-
 import 'package:lifeos/application/story/kinds/asset_kind.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/thing_rows.dart';
 import 'package:lifeos/data/repositories/write/asset_story_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 
@@ -21,14 +20,15 @@ class AssetForeignOwner implements Exception {
 
 class GateAssetStoryPort implements AssetStoryPort, AssetRowStory {
   GateAssetStoryPort(
-    this._db, {
+    AppDatabase db, {
     String Function()? scope,
     DateTime Function()? clock,
-  }) : _writes = AssetStoryWrites(_db),
+  }) : _rows = ThingRows(db),
+       _writes = AssetStoryWrites(db),
        _scope = scope ?? ScopeService.currentScope,
        _clock = clock ?? DateTime.now;
 
-  final AppDatabase _db;
+  final ThingRows _rows;
   final AssetStoryWrites _writes;
   final String Function() _scope;
   final DateTime Function() _clock;
@@ -39,15 +39,9 @@ class GateAssetStoryPort implements AssetStoryPort, AssetRowStory {
     return o;
   }
 
-  Future<List<PhysicalAssetData>> _things(OwnerAtWrite o) => (selectOf(
-    _db,
-    o,
-    _db.physicalAssets,
-  )..where((t) => t.deletedAt.isNull() & o.owns(_db.physicalAssets))).get();
-
   @override
   Future<List<AssetThing>> things(String ownerRef) async => [
-    for (final t in await _things(_ownerOf(ownerRef)))
+    for (final t in await _rows.things(_ownerOf(ownerRef)))
       AssetThing(
         id: t.id,
         name: t.name,
@@ -60,14 +54,9 @@ class GateAssetStoryPort implements AssetStoryPort, AssetRowStory {
   @override
   Future<List<AssetDue>> reminders(String ownerRef) async {
     final o = _ownerOf(ownerRef);
-    final open = {for (final t in await _things(o)) t.id};
-    final rows = await (selectOf(
-      _db,
-      o,
-      _db.assetReminders,
-    )..where((t) => t.deletedAt.isNull() & o.owns(_db.assetReminders))).get();
+    final open = {for (final t in await _rows.things(o)) t.id};
     return [
-      for (final r in rows)
+      for (final r in await _rows.reminders(o))
         if (open.contains(r.assetId))
           AssetDue(
             id: r.id,

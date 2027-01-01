@@ -10,6 +10,7 @@ import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
 
@@ -20,6 +21,7 @@ class NehirAlanOzeti {
     this.saglikBugun,
     this.calismaDk,
     this.rutin,
+    this.calismaRutin,
     this.varlik,
     this.varlikVade,
   });
@@ -27,10 +29,16 @@ class NehirAlanOzeti {
   final int? saglikBugun;
   final int? calismaDk;
   final int? rutin;
+  final int? calismaRutin;
   final int? varlik;
   final int? varlikVade;
 
   static const bos = NehirAlanOzeti();
+
+  /// Without sensitive records only the study minutes and the routines that
+  /// are left stay.
+  NehirAlanOzeti hassassiz() =>
+      NehirAlanOzeti(calismaDk: calismaDk, rutin: calismaRutin);
 }
 
 Future<T?> _dene<T>(Future<T> Function() f) async {
@@ -69,6 +77,7 @@ final nehirAlanOzetProvider = FutureProvider.autoDispose<NehirAlanOzeti>((
     saglikBugun: saglik,
     calismaDk: calisma?.fold<int>(0, (t, r) => t + r.minutesStudied),
     rutin: rutinler?.length,
+    calismaRutin: rutinler?.where(nehirRutinHassasDegil).length,
     varlik: varliklar?.length,
     varlikVade: vadeler?.where((r) => r.status == AssetDueStatus.due).length,
   );

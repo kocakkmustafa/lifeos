@@ -80,6 +80,10 @@ class GateTaskStoryPort implements TaskStoryPort, TaskStoryEditor {
             journalId: await _writes.lastChangeOf(owner, closes),
           );
         }
+        // The named task is another owner's: nothing is written.
+        if (refused && r.error == kTaskOfAnotherOwner) {
+          return _rejected(kTaskOfAnotherOwner);
+        }
         // Gone (undone, deleted): the sentence is still a done task, written
         // as one of its own (the main database gate kept nothing of the
         // refused close, so the key is free).
