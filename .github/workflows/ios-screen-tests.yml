@@ -5,6 +5,10 @@ name: ios-screen-tests
 # integration_test/ios_device_trial.py). Not a required check. It uses no key and no secret.
 # It runs only when files it covers change (macOS runners are few).
 on:
+  # Nightly test round by the clock; it touches nothing live.
+  schedule:
+    - cron: "11 0 * * 0,2,4,6"
+  workflow_dispatch:
   push:
     branches: ["main"]
     paths: &covered

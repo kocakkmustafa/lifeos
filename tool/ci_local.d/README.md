@@ -24,9 +24,9 @@
 | `ci.yml:apk_smoke` | `apk_smoke` | Aynı komut ve aynı kitaplık denetimi (`tool/android_components.sh`); uzakta ayrıca telefon uygulamasının Kotlin birim testleri (`:app:testDebugUnitTest`, L2-198) ve Wear OS modülü (`-Plifeos.wear=1 :wear:assembleDebug :wear:testDebugUnitTest`, L2-165), yerelde yok; yerelde disk temizliği ve SDK kurulumu yok. Uzakta Gradle bağımlılık önbelleği var (yalnız main yazar; `android_release_smoke` ve `android-smoke.yml` de okur). |
 | `ci.yml:watch_ios` | YOK | L2-165: saat uygulaması (watchOS) imzasız derlemesi ve kutu testleri (düz Swift). Yerel kapıda karşılığı yok; elle: işteki iki komut (yalnız macOS). |
 | `ci.yml:analyze_test` | `analyze` `test` `apk_smoke` `diff_cov` | Kapı işi (`Analyze + Test`); yereldeki karşılığı makbuz sonucudur. |
-| `ci.yml:android_release_smoke` | `aab_release` `elf_16kib` | Yalnız `--main` profili. Uzakta PR'da atlanır; main push, `v*` etiketi ve elle koşuda çalışır. |
-| `ci.yml:macos_build` | YOK | Yerel kapıda karşılığı yok. Yalnız `v*` etiketi ya da elle koşu (`build_apple`) ile çalışır. |
-| `ci.yml:ios_release_smoke` | YOK | Yerel kapıda karşılığı yok; elle: `BUILD_IOS=1 scripts/release_build_smoke.sh` (sabit Flutter yolu ister). Uzakta `v*` etiketi ya da elle koşu. |
+| `ci.yml:android_release_smoke` | `aab_release` `elf_16kib` | Yalnız `--main` profili. Uzakta PR'da atlanır; main push, `v*` etiketi, elle koşu ve gece turunda çalışır. |
+| `ci.yml:macos_build` | YOK | Yerel kapıda karşılığı yok. Yalnız `v*` etiketi, elle koşu (`build_apple`) ya da gece turu ile çalışır. |
+| `ci.yml:ios_release_smoke` | YOK | Yerel kapıda karşılığı yok; elle: `BUILD_IOS=1 scripts/release_build_smoke.sh` (sabit Flutter yolu ister). Uzakta `v*` etiketi, elle koşu ya da gece turu. |
 | `android-smoke.yml:android_smoke` | `aab_release` `elf_16kib` | Yalnız `--main`. Uzakta Android yollarına dokunan PR'da, pazartesileri ve elle. |
 | `architecture.yml:architecture-check` | `gates` `hooks` | Aynı betikler. |
 | `architecture.yml:edge-functions` | `deno` | Aynı betik; yerelde deno yoksa UNRUN. |
