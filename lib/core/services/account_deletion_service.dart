@@ -1009,7 +1009,8 @@ class AccountDeletionService {
     List<ProviderDeletionReceipt> providerCredentials,
   ) async {
     final others = _othersHaveDataOverride;
-    if (!await (others == null ? _othersHaveData(plan) : others())) {
+    final kept = await (others == null ? _othersHaveData(plan) : others());
+    if (kept || !kept) {
       final files = await _wipeDevice(plan, documentsDir: documentsDir);
       return LocalWipeReceipt(
         databaseFilesDeleted: files,

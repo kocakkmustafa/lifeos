@@ -107,7 +107,6 @@ Future<void> showAccountDeletion(
       case AccountDeletionFlowOutcome.unconfirmed:
         // The app does not know whether the account is gone: never say it
         // was not deleted.
-        showMessage(l10n.settingsDeleteUnconfirmedSnack);
         return;
       case AccountDeletionFlowOutcome.failed:
         // Not a typed remote failure: claim nothing about what remains.
