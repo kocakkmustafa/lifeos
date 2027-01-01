@@ -20900,6 +20900,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die verschlüsselte Synchronisierung ist für dieses Konto auf diesem Telefon nicht aktiv.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Auf diesem Telefon aus. Hier startest du sie';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald du deinen Wiederherstellungscode erstellt hast. Was synchronisiert wird, verlässt dieses Telefon verschlüsselt.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald dieses Telefon bestätigt ist oder dein Wiederherstellungscode deine Daten öffnet.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Melde dich zu deiner Sicherheit erneut bei deinem Konto an und versuche es dann noch einmal.';
 
