@@ -200,16 +200,19 @@ def run(out):
                "android.permission.POST_NOTIFICATIONS")
     # The app's own address of the server leads to this script.
     device.adb("reverse", f"tcp:{PORT}", f"tcp:{PORT}")
+    right = True
     for phase, mode in PHASES.items():
         between.start(mode)
-        # Each start builds on the one before: the first fault ends the run.
-        if not device.step(phase, out):
-            return 1
+        passed = device.step(phase, out)
         fault = on_the_server(phase, between)
         if fault:
             print(f"::error::{phase}: {fault}")
-            return 1
-    return 0
+        right = right and passed and not fault
+        # Without the records the other starts have nothing to look at; else
+        # all of them run, so that one run shows every fault.
+        if phase == "records" and not right:
+            break
+    return 0 if right else 1
 
 
 def main():
