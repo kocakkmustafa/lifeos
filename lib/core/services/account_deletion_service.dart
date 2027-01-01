@@ -675,7 +675,7 @@ class AccountDeletionService {
   /// lines, personal choices, the rest of the undo history, and that the first
   /// setup was done. The app then begins as on its first start. The age
   /// declaration stays: erasing must not open the age lock. So do the consent
-  /// decisions, kept as proof.
+  /// decisions, kept as proof (the health consent is withdrawn before).
   Future<void> _eraseGuestTraces() async {
     await const GratitudeJournalStore().deleteAll();
     await PrivatePreferencesErasure.wipeGuest();
@@ -826,6 +826,13 @@ class AccountDeletionService {
     // While every trace is still there; no deletion may answer for one.
     final guestOnly =
         plan.userId == null && await GuestOnlyProof.holds(guestOnlyTraces);
+    // L2-173: before the first deletion, so a refusal leaves every record.
+    if (plan.userId == null &&
+        !await _container
+            .read(consentServiceProvider)
+            .withdrawGuestHealth(source: 'guest.erase')) {
+      throw StateError('health consent withdrawal was not confirmed');
+    }
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
     removed += await OwnerTraces.erasePlaces(
       plan.scope,

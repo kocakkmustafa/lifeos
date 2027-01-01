@@ -21,6 +21,7 @@ import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
@@ -69,6 +70,7 @@ import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/account_deletion_safety_fakes.dart';
+import '../../helpers/consent_fixtures.dart';
 import '../../helpers/provider_credential_test_fakes.dart';
 
 const _mark = 'zqx-invented';
@@ -739,6 +741,84 @@ void main() {
     await seedBoxes(ScopeService.guestScope);
     await erase();
     expect(marked(), isEmpty);
+  });
+
+  group('L2-173: the health consent of a guest goes with their records', () {
+    const store = SecureSettingsConsentStore();
+    setUp(resetConsentProcessState);
+    tearDown(resetConsentProcessState);
+
+    Future<void> agreed(List<String?> accounts) async {
+      var s = store.read();
+      for (final account in accounts) {
+        s = s.withGrant(
+          ConsentPurpose.health,
+          at: DateTime.utc(2026, 1, 2),
+          source: 'test',
+          accountId: account,
+        );
+      }
+      expect(await store.write(s), isTrue);
+    }
+
+    bool open(String? account) =>
+        store.read().isGranted(ConsentPurpose.health, accountId: account);
+
+    test('taken back, both decisions stay as proof', () async {
+      await agreed([null]);
+      await seedBoxes(ScopeService.guestScope);
+      expect(
+        container
+            .read(consentSnapshotProvider)
+            .isGranted(ConsentPurpose.health),
+        isTrue,
+      );
+      await erase();
+      expect(open(null), isFalse);
+      expect(
+        [for (final e in store.read().log) (e.granted, e.source)],
+        [(true, 'test'), (false, 'guest.erase')],
+      );
+      expect(
+        container
+            .read(consentSnapshotProvider)
+            .isGranted(ConsentPurpose.health),
+        isFalse,
+        reason: 'the screens see it at once',
+      );
+      await erase();
+      expect(store.read().log, hasLength(2), reason: 'taken back once');
+    });
+
+    test('the consent of an account on this phone stays', () async {
+      await agreed([null, 'user-b']);
+      await seedBoxes('user-b');
+      await erase();
+      expect((open(null), open('user-b')), (false, true));
+    });
+
+    test('never asked: no decision is made up', () async {
+      await agreed(['user-b']);
+      await erase();
+      expect(store.read().log.single.accountId, 'user-b');
+    });
+
+    test('it can not be kept: closed, no record is erased, and it says so; '
+        'the next erase finishes both', () async {
+      await agreed([null]);
+      await seedBoxes(ScopeService.guestScope);
+      final real = SecureSettingsConsentStore.secureWriter;
+      SecureSettingsConsentStore.secureWriter = (_, _) async =>
+          throw StateError('synthetic');
+      await expectLater(erase(), throwsA(anything));
+      expect(open(null), isFalse);
+      expect(marked(), containsAll(HiveService.allAccountScopedBoxNames));
+      SecureSettingsConsentStore.secureWriter = real;
+      await erase();
+      expect(marked(), isEmpty);
+      resetConsentProcessState(); // what the phone itself holds
+      expect(open(null), isFalse);
+    });
   });
 
   test('somebody signs in after the word, before the first record goes: '
