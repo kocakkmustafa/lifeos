@@ -2,6 +2,7 @@
 // waits; deletions, smaller versions and changes from elsewhere go through,
 // nothing on the device is lost and nothing is asked without end.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -11,6 +12,7 @@ import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/encrypted_sync_server.dart';
 import '../../support/sync_devices_fixture.dart';
 
 String _id(int n) => '10000000-0000-4000-8000-${'$n'.padLeft(12, '0')}';
@@ -43,13 +45,12 @@ void main() {
     await mark(n, 'tracker');
   }
 
-  int writes() => f.server.requests
-      .where(
-        (r) =>
-            r.url.path.endsWith(kEncryptedSyncTable) &&
-            (r.method == 'POST' || r.method == 'PATCH'),
-      )
-      .length;
+  Iterable<http.Request> asked() => f.server.requests.where(
+    (r) =>
+        r.url.path.endsWith(kEncryptedSyncTable) &&
+        (r.method == 'POST' || r.method == 'PATCH'),
+  );
+  int writes() => asked().length;
   List<String> waiting() => [
     for (final id in SyncSendQueue.read().ids)
       if (SyncSendQueue.read()[id]!.reason == SyncSendReason.quota) id,
@@ -63,7 +64,13 @@ void main() {
     }
     await SyncService.syncNow();
     expect(f.server.liveRecords, 2);
-    expect(writes(), 3, reason: 'two stored, one refused, the rest not asked');
+    expect(
+      [for (final r in asked()) newRowsOf(r)?.length ?? 1],
+      [9, 4, 2, 2, 1],
+      reason:
+          'halves find the two that fit, then one is refused alone and the '
+          'rest is not asked',
+    );
     expect(waiting(), hasLength(7));
     expect(HiveService.readTrackers(), hasLength(9));
     expect(f.status, kSyncStatusQuotaExceeded);
@@ -72,7 +79,7 @@ void main() {
 
     await SyncService.syncNow();
     await SyncService.syncNow();
-    expect(writes(), 3, reason: 'no endless repeat');
+    expect(writes(), 5, reason: 'no endless repeat');
     expect(f.status, kSyncStatusQuotaExceeded);
   });
 
