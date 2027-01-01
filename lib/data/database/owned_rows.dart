@@ -118,7 +118,7 @@ abstract final class OwnedRows {
   static Future<void> adopt(GeneratedDatabase db) async {
     final meta = HiveService.readAppMeta();
     final owner = meta == null ? null : GuestDataClaim.ownerOf(meta);
-    if (owner == null || owner.isNotEmpty) return;
+    if (owner == null || owner == ScopeService.guestScope) return;
     final named = await db.transaction(() async {
       var rows = 0;
       for (final table in roots.keys) {
