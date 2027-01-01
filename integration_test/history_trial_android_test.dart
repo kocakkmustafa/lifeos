@@ -29,13 +29,16 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/compute/import_model.dart';
-import 'package:lifeos/features/finance/finance_a_parts.dart' show FinRow;
+import 'package:lifeos/features/finance/finance_a_parts.dart'
+    show FinRow, finMonthName;
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/main.dart' as app;
 import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_finans_a.dart';
 import 'package:lifeos/shared/widgets/story_history_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -476,9 +479,11 @@ class _Trial {
     _say('the new account sees an empty history');
     await _closeHistory();
     await _openTransactions();
-    await pumpFor(tester, const Duration(seconds: 2));
-    expect(_fileRow(_guest.fileNote), findsNothing);
-    expect(find.byType(FinRow), findsNothing);
+    for (final back in [1, 0]) {
+      await _showMonth(back);
+      expect(_fileRow(_guest.fileNote), findsNothing);
+      expect(find.byType(FinRow), findsNothing);
+    }
     _say('the new account sees no movement');
     router.go('/home');
     await pumpFor(tester);
@@ -676,9 +681,16 @@ class _Trial {
 
   /// [values] holds [wanted] as a whole number or word, not as a part of a
   /// longer number.
-  bool _holds(String values, String wanted) => RegExp(
-    '(^|[^0-9.,])${RegExp.escape(wanted)}([.,]0+)?(\$|[^0-9.,]|[.,](\$|\\s))',
-  ).hasMatch(values);
+  /// A day ("Jan 2, 2027") and the scale of a mood ("of 5") are no values:
+  /// they would pass a value that was not written.
+  bool _holds(String values, String wanted) =>
+      RegExp(
+        '(^|[^0-9.,])${RegExp.escape(wanted)}([.,]0+)?(\$|[^0-9.,]|[.,](\$|\\s))',
+      ).hasMatch(
+        values
+            .replaceAll(RegExp(r'[A-Z][a-z]{2} \d{1,2}, \d{4}'), '')
+            .replaceAll(RegExp(r' of \d+'), ''),
+      );
 
   /// The history holds [person]'s records and no other.
   void _expectOnly(_Person person) {
@@ -720,14 +732,44 @@ class _Trial {
     (w) => w is FinRow && '${w.title} ${w.subtitle}'.contains(note),
   );
 
-  /// The list holds [person]'s movement of the file once, none of the other.
+  /// The list of the month [back] months ago, once it is read.
+  Future<void> _showMonth(int back) async {
+    final screen = find.byType(FinanceTransactionsScreen);
+    final now = DateTime.now();
+    final name = finMonthName(
+      tester.element(screen),
+      DateTime(now.year, now.month - back),
+    );
+    await _tap(find.widgetWithText(LifeChip, name));
+    await pumpFor(tester, const Duration(seconds: 1));
+    await until(
+      'the movements of $name are read',
+      () =>
+          _there(find.byType(FinRow)) ||
+          _there(
+            find.text(LifeStrings.of(tester.element(screen)).finNoTxMonth),
+          ),
+    );
+  }
+
+  /// The list holds [person]'s movement of the file once, none of the other,
+  /// and stays on the month that has it. A run may pass the end of a month
+  /// between the write and the look: this month and the one before count.
   Future<void> _expectFileRow(_Person person) async {
     final other = person == _guest ? _account : _guest;
-    await until(
-      'the movement "${person.fileNote}" is listed once',
-      () => _fileRow(person.fileNote).evaluate().length == 1,
-    );
-    expect(_fileRow(other.fileNote), findsNothing);
+    var mine = 0, theirs = 0, month = 0;
+    for (var i = 0; i < 10 && mine == 0; i++) {
+      for (final back in [1, 0]) {
+        await _showMonth(back);
+        final here = _fileRow(person.fileNote).evaluate().length;
+        if (here > 0) month = back;
+        mine += here;
+        theirs += _fileRow(other.fileNote).evaluate().length;
+      }
+    }
+    expect(mine, 1, reason: 'the movement "${person.fileNote}" is listed once');
+    expect(theirs, 0, reason: 'none of "${other.fileNote}"');
+    await _showMonth(month);
     _say('${person.name}: "${person.fileNote}" is listed once');
   }
 
