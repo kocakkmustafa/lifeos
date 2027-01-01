@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../helpers/ai_answer_confirmed.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,7 +151,10 @@ void main() {
         ),
       ],
     );
-    expect(await AiEntryApplyService(db).applyConfirmed(answer), 0);
+    await expectLater(
+      AiEntryApplyService(db).applyConfirmed(answer),
+      throwsA(isA<HealthValueNotAllowed>()),
+    );
     expect(await db.select(db.healthDailyLogs).get(), isEmpty);
     expect(await db.select(db.dailyEntries).get(), isEmpty);
     expect(asked.asked, hasLength(1));

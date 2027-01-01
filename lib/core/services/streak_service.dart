@@ -1,3 +1,4 @@
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/data/repositories/streak_gate_writer.dart';
@@ -286,7 +287,11 @@ class StreakService {
   static Future<void> markTodayStatus(UserStatus status) async {
     final scope = HiveService.currentScope();
     final todayKey = dateKeyFromDate(DateTime.now());
-    await StreakGateWriter.setDay(scope, todayKey, status.name);
+    // After a no the person was told, and no day is marked.
+    await HealthValueConsent.orElse(
+      null,
+      () => StreakGateWriter.setDay(scope, todayKey, status.name),
+    );
     await StreakGateWriter.setCurrent(scope, status.name);
   }
 
@@ -304,6 +309,7 @@ class StreakService {
 
   /// L2-103: marks [day] of [scope] as a sick day, or takes the mark back.
   /// Only that day's own mark is written, so the next day starts without one.
+  /// Throws [HealthValueNotAllowed] when the person did not agree.
   static Future<void> setSickOn(
     DateTime day, {
     required bool sick,

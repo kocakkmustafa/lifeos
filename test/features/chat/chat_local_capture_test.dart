@@ -17,6 +17,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
+import '../../helpers/health_value_gate_fake.dart';
 import '../../support/in_memory_capture_candidate_store.dart';
 
 class _Sinks implements QuickCaptureSinks {
@@ -163,6 +164,20 @@ void main() {
       expect(e.mem.store.load(), isEmpty);
     });
   }
+
+  testWidgets('L2-173: a health value the person did not agree to save: '
+      'nothing kept, no failure said, the card stays', (tester) async {
+    bindFakeHealthGate();
+    final e = await _pump(tester, lang: 'en');
+    await _send(tester, 'drank 500 ml water');
+    await tester.tap(find.text('Approve'));
+    await tester.pumpAndSettle();
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(e.sinks.calls, isEmpty);
+    expect(find.text(l.chatNothingApplied), findsNothing);
+    expect(find.text(l.chatFailedBeforeWrite), findsNothing);
+    expect(find.text('Approve'), findsOneWidget);
+  });
 
   // Sim kusuru: hesap USD iken "50 TL market harcadım" kartta "$50" gösterip
   // Onayla'da belirsiz "Hiçbir şey yazılmadı" veriyordu. Artık kart metindeki

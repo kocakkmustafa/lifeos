@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/story_history.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -107,6 +108,7 @@ class SickDayService {
 
   /// Marks [day], or takes the mark back; false when it did not hold. Taking
   /// it back moves nothing, and a new mark asks again about what is left.
+  /// Throws [HealthValueNotAllowed] when the person did not agree (told).
   Future<bool> mark(DateTime day, {required bool sick}) async {
     final owner = _scope();
     await StreakService.setSickOn(day, sick: sick, scope: owner);

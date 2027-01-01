@@ -1,4 +1,5 @@
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
@@ -173,6 +174,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
         _selected.clear();
         _undone = false;
       });
+    } on HealthValueNotAllowed {
+      // Told already; the review stays as it is.
     } catch (_) {
       if (!brainIsCurrent) return;
       setState(() {

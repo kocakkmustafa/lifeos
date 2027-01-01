@@ -4,6 +4,9 @@
 // writer, a new name of a health box or a new exemption turns this red: add
 // the question (or the reason) first, then the line.
 //
+// Then look at the screen that calls it: a no was told already, so it never
+// says its own "not saved, try again" after it (`HealthValueNotAllowed`).
+//
 // Asking alone is not trusted: the stores refuse a new value without the
 // consent (`HealthValueConsent.check`, tested in health_value_consent_test).
 import 'dart:io';

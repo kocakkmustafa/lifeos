@@ -17,6 +17,7 @@ import 'package:lifeos/shared/widgets/story_history_values.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 
 import '../../app/di/story_binding_harness.dart';
+import '../../helpers/health_value_gate_fake.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -204,6 +205,26 @@ void main() {
       expect(shown(t), contains(c.want));
     });
   }
+
+  testWidgets('L2-173: a corrected value the person did not agree to save: '
+      'nothing changes, and no failure is said', (t) async {
+    await t.runAsync(() => save('dün gece 7 saat uyudum'));
+    final gate = bindFakeHealthGate();
+    await open(t, 'en');
+    final id = (await t.runAsync(() => history().list(a)))!.single.recordId;
+    final correct = find.byKey(Key('story_history_correct_$id'));
+    await until(t, () => correct.evaluate().isNotEmpty);
+    await tap(t, correct);
+    final field = find.byKey(const Key('story_history_field_value'));
+    await until(t, () => field.evaluate().isNotEmpty);
+    await t.enterText(field, '6.5');
+    await tap(t, find.byKey(const Key('story_history_save')));
+    await until(t, () => gate.asked.isNotEmpty);
+    await settle(t);
+    expect(gate.asked, hasLength(1));
+    expect(find.byType(SnackBar), findsNothing);
+    expect(shown(t), contains('7 h'));
+  });
 
   test('a typed number is read as the language writes it', () {
     for (final (raw, locale, want) in <(String, String, double?)>[

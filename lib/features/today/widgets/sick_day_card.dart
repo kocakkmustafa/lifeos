@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/story_writes.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
@@ -45,6 +46,8 @@ class _SickDayCardState extends ConsumerState<SickDayCard> {
     var done = false;
     try {
       done = await action();
+    } on HealthValueNotAllowed {
+      done = true; // Told already, and nothing failed.
     } on Object catch (e) {
       debugPrint('sick day: not saved (${e.runtimeType})');
     }

@@ -246,4 +246,25 @@ extension _ChatPending on _ChatPageState {
     final strip = _strip;
     return strip == null ? run() : strip.withoutAutoSave(run);
   }
+
+  /// LIFE-UI-08b: onaylanan tahlil kaydını yazar; ekranın okuduğu sağlayıcıyı
+  /// tazeler.
+  Future<int> _applyHealth(_Card c) async {
+    if (BackupLifecycle.isWiping) return 0;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final ok = await c.health!.write();
+    if (ok) {
+      container.invalidate(bloodworkEntriesProvider);
+      final t =
+          c.health!.trackOn?.call(c.recordDay ?? c.day) ?? c.health!.track;
+      if (mounted && !_flowStale) {
+        if (t != null) _writes.add(t);
+        if (t != null && !c.health!.edit && kRecordKinds.contains(t.kind)) {
+          c.writes = [t];
+        }
+        if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
+      }
+    }
+    return ok ? 1 : 0;
+  }
 }

@@ -15,6 +15,7 @@ import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:lifeos/shared/widgets/consent_required_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart'
@@ -313,6 +314,13 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
             (ModalRoute.of(context)?.isCurrent ?? false)) {
           Navigator.of(context).pop();
         }
+      });
+    } on HealthValueNotAllowed {
+      // Told already, and nothing failed: the text stays.
+      if (!mounted) return;
+      setState(() {
+        _isProcessing = false;
+        _statusMessage = null;
       });
     } on AiGatewayException catch (e) {
       if (!mounted) return;

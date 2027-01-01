@@ -614,9 +614,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final note = c.pendingId;
     if (!await _lockCard(c, note, stale)) return;
     try {
-      final n = await _runFlow(
-        () => HealthValueConsent.orElse(
-          0,
+      // Null: the person did not agree to save it and was told.
+      final saved = await _runFlow(
+        () => HealthValueConsent.orElse<int?>(
+          null,
           () => c.health != null
               ? _applyHealth(c)
               : c.ai != null
@@ -624,6 +625,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               : _applyCandidates(c, startOwner, startRevision),
         ),
       );
+      final n = saved ?? 0;
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
       if (n > 0) _cardWrote(c);
@@ -646,6 +648,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         c.state = n > 0 ? _CardState.done : _CardState.idle;
         c.result = n > 0
             ? (c.health?.okText ?? s.applied(n))
+            : saved == null
+            ? null
             : (c.health?.edit == true ? s.editNotDone : s.nothingApplied);
       });
     } on MoodReplaceNeeded catch (e) {
@@ -702,27 +706,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (mounted && c.state == _CardState.busy) {
       setState(() => c.state = _CardState.dismissed);
     }
-  }
-
-  /// LIFE-UI-08b: onaylanan tahlil kaydını yazar; ekranın okuduğu sağlayıcıyı
-  /// tazeler.
-  Future<int> _applyHealth(_Card c) async {
-    if (BackupLifecycle.isWiping) return 0;
-    final container = ProviderScope.containerOf(context, listen: false);
-    final ok = await c.health!.write();
-    if (ok) {
-      container.invalidate(bloodworkEntriesProvider);
-      final t =
-          c.health!.trackOn?.call(c.recordDay ?? c.day) ?? c.health!.track;
-      if (mounted && !_flowStale) {
-        if (t != null) _writes.add(t);
-        if (t != null && !c.health!.edit && kRecordKinds.contains(t.kind)) {
-          c.writes = [t];
-        }
-        if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
-      }
-    }
-    return ok ? 1 : 0;
   }
 
   // ── LIFE-UI-08e: düzelt / sil ────────────────────────────────────
@@ -1147,6 +1130,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       currencyCode: code,
       replaceMood: c.moodSwap != null,
     );
+    if (r.onlyHealthRefused) throw const HealthValueNotAllowed();
     if (r.heldTwins.isNotEmpty && r.written == 0 && mounted) {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
     }
