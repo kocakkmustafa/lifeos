@@ -15,6 +15,7 @@ import 'package:lifeos/domain/compute/quick_capture_in_words.dart';
 import 'package:lifeos/domain/compute/quick_capture_others_pay.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
+import 'package:lifeos/domain/compute/quick_capture_sizes.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
 import 'package:lifeos/domain/compute/quick_capture_told.dart';
@@ -35,6 +36,7 @@ T captureReadWhole<T>(String text, T Function() read) =>
             read: text.trim().isNotEmpty,
             across: captureOthersPayAcross(text) && captureOneSum(text),
             inWords: captureSumInWordsOf(text),
+            sized: captureSizeShape(text),
           ),
         },
       );
@@ -45,12 +47,17 @@ typedef _Decided = ({
   bool read,
   bool across,
   CaptureSumInWords? inWords,
+  bool sized,
 });
 _Decided? get _decided => Zone.current[_key] as _Decided?;
 bool get _on => _decided?.shape ?? false;
 
 /// Who paid, when the whole text is one of the sentences that tell it.
 CaptureTold? get captureTold => _decided?.told;
+
+/// [part] would be sure if it stood alone, but the whole text says more.
+bool captureSureOnlyAlone(String part) =>
+    _decided != null && captureSizeShape(part) && captureSizeOpen(part);
 
 /// The whole text, when it is one closed sentence with its sum in words.
 CaptureSumInWords? get captureSumInWords => _decided?.inWords;
@@ -63,6 +70,13 @@ bool captureSomeoneElsePaid(String part) =>
     _decided != null &&
     _decided!.read &&
     (_decided!.across || captureOthersPay(part));
+
+/// The sum of [part] is written with a size ("25 mil euros") and the whole text
+/// is none of the sentences that make it sure.
+bool captureSizeOpen(String part) =>
+    captureHasSize(part) &&
+    !(_decided?.sized ?? captureSizeShape(part)) &&
+    captureTold != CaptureTold.cameIn;
 
 const _when =
     '(?:today|yesterday|tonight|last night|earlier today|'

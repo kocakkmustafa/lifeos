@@ -1110,7 +1110,7 @@ CapturedEntry _parseSegment(
       unit: e.unit,
       // L2-059: ağırlık sözü yoksa "45 pounds" sterlindir (yukarıda ağırlık
       // sözü olan metin para sayılmadı).
-      confident: e.confident,
+      confident: e.confident && !(money && captureSizeOpen(source)),
     ),
     text,
   );

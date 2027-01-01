@@ -50,6 +50,17 @@ bool _hasCurrency(String raw) =>
     _rupiah.hasMatch(raw) ||
     _localSign.hasMatch(raw);
 
+/// The sums of [s]: each number beside a currency, with its sign.
+List<({int start, int end})> captureMoneySpans(String s) => [
+  for (final m in _moneySpans(s)) (start: m.start, end: m.end),
+];
+
+/// A currency stands in [s], right [behind] these words where they are given.
+bool captureNamesMoney(String s, {RegExp? behind}) => [
+  for (final re in [_currency, _rupiah, _localSign, _unsupportedCurrency])
+    ...re.allMatches(s),
+].any((m) => behind == null || behind.hasMatch(s.substring(0, m.start)));
+
 // Known currency markers outside the parser's vocabulary must not fall
 // through to a bare amount or a caffeine count.
 final _unsupportedCurrency = RegExp(

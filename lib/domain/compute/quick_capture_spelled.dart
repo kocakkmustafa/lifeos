@@ -9,6 +9,7 @@ library;
 import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
+import 'package:lifeos/domain/compute/quick_capture_sizes.dart';
 
 const _trWords = {
   'bir': 1,
@@ -282,7 +283,7 @@ class _Reader {
       // "on" İngilizcede edattır.
       if (table == _trWords &&
           at(i) == 'on' &&
-          _enWords.containsKey(at(i + 1))) {
+          (_enWords.containsKey(at(i + 1)) || _onBehindSum(i))) {
         continue;
       }
       final s = spelled(start, table);
@@ -300,6 +301,14 @@ class _Reader {
     }
     return null;
   }
+
+  /// "spent 25 € on the car": the sum stands before the sign, so this "on" is
+  /// the English word and not the Turkish ten ("25 ₺ on kuruş" stays ten).
+  bool _onBehindSum(int i) =>
+      RegExp(r'^[$€₺£]$').hasMatch(at(i - 1)) &&
+      (isDigits(i - 2) || _wordSizes.contains(at(i - 2))) &&
+      !_isUnit(i + 1) &&
+      !_trWords.containsKey(at(i + 1));
 
   /// "5k", "5M": yalnız para ya da adım yanında büyüklüktür.
   bool _bigLetter(int number, int letter) {
@@ -595,7 +604,8 @@ List<(int, int)> captureJoinedAmounts(String raw) {
 
 /// [raw] metnindeki yazıyla ve parça parça sayıları rakamla yazar.
 ({String text, bool unclear}) readSpelledNumbers(String raw) {
-  final r = _Reader(_ungluedTr(captureClearCup(raw)));
+  final sized = readSizeWords(raw);
+  final r = _Reader(_ungluedTr(captureClearCup(sized.text)));
   var s = r.read();
   String cents(String major, String minor) =>
       '${major.replaceAll(RegExp('[.,]'), '')}.${minor.padLeft(2, '0')}';
@@ -623,5 +633,8 @@ List<(int, int)> captureJoinedAmounts(String raw) {
         (m) => '${int.parse(m[1]!) * 60 + int.parse(m[2]!)} dk',
       );
   // "20 dollars 30 for lunch": sent mi, başka bir sayı mı? Sorulur.
-  return (text: s, unclear: r.unclear || _looseBeside.hasMatch(s));
+  return (
+    text: s,
+    unclear: sized.unclear || r.unclear || _looseBeside.hasMatch(s),
+  );
 }
