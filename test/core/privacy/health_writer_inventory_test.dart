@@ -166,6 +166,7 @@ const _writers = <String, (int, String)>{
     'a film, book, game or hobby',
   ),
   'lib/app/di/found_record_delete.dart': (5, 'deletions, see _exempt'),
+  'lib/app/di/found_day_total.dart': (2, 'a deletion, its undo, see _exempt'),
   'lib/features/today/domain/capture_record_eraser.dart': (
     8,
     'deletions and their undo, see _exempt',
@@ -191,6 +192,7 @@ const _writers = <String, (int, String)>{
 
 /// `HealthValueConsent.kept`: writes the stores let pass without the consent.
 const _exempt = <String, (int, String)>{
+  'lib/app/di/found_day_total.dart': (2, 'a part less; the undo of it'),
   'lib/app/di/found_record_delete.dart': (
     2,
     'a deletion: one word, one number less',
@@ -233,6 +235,10 @@ final _box = RegExp(
 
 const _boxes = <String, (int, String)>{
   'lib/app/di/guest_memory_move.dart': (1, 'moves to the owner'),
+  'lib/app/di/legacy_hold_erasure_binding.dart': (
+    4,
+    'looks where a record went, before a deletion',
+  ),
   'lib/core/export/full_export_service.dart': (11, 'reads'),
   'lib/core/export/records_pdf_kinds.dart': (9, 'names only'),
   'lib/core/services/moved_records.dart': (1, 'moves to the owner'),
@@ -251,6 +257,7 @@ const _boxes = <String, (int, String)>{
   'lib/core/storage/user_profile_store.dart': (1, 'the store: asks'),
   'lib/data/repositories/write/body_record_writes.dart': (1, 'target name'),
   'lib/data/repositories/write/health_entry_writes.dart': (1, 'target name'),
+  'lib/data/repositories/legacy_hold_erasure.dart': (1, 'reads'),
   'lib/data/sources/old_entries_search_source.dart': (2, 'reads'),
   'lib/domain/migration/legacy_kind_map.dart': (9, 'names only'),
   'lib/features/today/data/repositories/daily_entry_repository.dart': (

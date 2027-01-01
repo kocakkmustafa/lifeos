@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
@@ -39,15 +40,17 @@ class FoundDayTotals {
         final share = storyShareOf(cell);
         if (share > 0) {
           // A capture that is tried again finds its own part and adds nothing.
-          await repo.upsertCell(
-            cell.copyWith(
-              data: {
-                ...cell.data,
-                'value': share,
-                'base': 0,
-                if (cell.data['contributions'] case final Map parts)
-                  'contributions': {for (final key in parts.keys) '$key': 0},
-              },
+          await HealthValueConsent.kept(
+            () => repo.upsertCell(
+              cell.copyWith(
+                data: {
+                  ...cell.data,
+                  'value': share,
+                  'base': 0,
+                  if (cell.data['contributions'] case final Map parts)
+                    'contributions': {for (final key in parts.keys) '$key': 0},
+                },
+              ),
             ),
           );
         } else {
@@ -73,7 +76,7 @@ class FoundDayTotals {
           final share = storyShareOf(was.cell);
           final left = (now?.data['value'] as num?)?.toDouble() ?? 0;
           if (storyShareOf(now) != share || left != share) return false;
-          await brain.repo.upsertCell(was.cell);
+          await HealthValueConsent.kept(() => brain.repo.upsertCell(was.cell));
           await brain.indexAndLink(was.cell);
           return true;
         }),
