@@ -7329,6 +7329,7 @@
   "storyHistoryValueOther": "저장된 항목이 하나 더 있습니다",
   "storyTasksOpen": "할 일",
   "storyTasksDone": "오늘 한 일",
+  "storyTasksLater": "나중에",
   "assistantSaveSettingTitle": "Siri로 저장",
   "assistantSaveSettingSub": "Siri에게 말한 내용은 채팅 입력란에 들어갑니다. 내 확인 없이는 아무것도 저장되지 않습니다.",
   "assistantMemorySettingTitle": "Siri로 기억에 질문",

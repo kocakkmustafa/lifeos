@@ -18568,6 +18568,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyTasksDone => 'Hecho hoy';
 
   @override
+  String get storyTasksLater => 'Más adelante';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri puede guardar';
 
   @override
@@ -39791,6 +39794,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyTasksDone => 'Hecho hoy';
+
+  @override
+  String get storyTasksLater => 'Más adelante';
 
   @override
   String get assistantSaveSettingTitle => 'Siri puede guardar';

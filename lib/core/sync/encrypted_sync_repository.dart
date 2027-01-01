@@ -257,6 +257,7 @@ class EncryptedSyncPage {
     required this.failedRowIds,
     required this.lastChange,
     this.newerFormat = const {},
+    this.firstRefused,
   });
 
   final List<DecryptedSyncRecord> records;
@@ -268,6 +269,9 @@ class EncryptedSyncPage {
   /// L2-132: rows of a newer app, id to kind. No fault: they stay on the
   /// server until this app is updated.
   final Map<String, String> newerFormat;
+
+  /// The server's number of the first row of this page that was not taken in.
+  final int? firstRefused;
 
   /// The newest time an author wrote on this page, at least [floor] (ms).
   int newestAuthoredAt(int floor) => records.fold(floor, (newest, r) {
@@ -585,6 +589,7 @@ class EncryptedSyncRepository {
       final records = <DecryptedSyncRecord>[];
       final failedRowIds = <String>[];
       final newerFormat = <String, String>{};
+      int? firstRefused;
 
       for (final raw in rows) {
         checkCurrent?.call();
@@ -618,6 +623,7 @@ class EncryptedSyncRepository {
           // A key resolver may wrap cancellation as a row error. Do not turn an
           // expired operation into a partial-success pull or continue its rows.
           checkCurrent?.call();
+          firstRefused ??= change;
           if (e.refusal == SyncRefusal.updateApp) {
             newerFormat[id] = '${row['record_type']}';
           } else {
@@ -633,6 +639,7 @@ class EncryptedSyncRepository {
         failedRowIds: failedRowIds,
         lastChange: lastChange,
         newerFormat: newerFormat,
+        firstRefused: firstRefused,
       );
     }
   }

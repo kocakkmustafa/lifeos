@@ -89,6 +89,11 @@
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
       "why": "Access for an outside assistant."
     },
+    "CLOSE_OLD_AUTH_LINKS": {
+      "type": "switch", "read_as": "kOldAuthLinksClosed", "file": "lib/core/config/runtime_flags.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Mail links of the earlier form (code) are answered with 'expired' and a new mail is offered; off until every mail carries the present form and no earlier one can still be valid."
+    },
     "ENABLE_EVENT_BRIDGE": {
       "type": "switch", "read_as": "kEventBridgeEnabled", "file": "lib/core/config/runtime_flags.dart", "routes": [],
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
@@ -142,7 +147,7 @@
     }
   },
   "stored": {
-    "EncryptedSyncFlags.setEnabled": {"file": "lib/core/sync/encrypted_sync_flags.dart", "value": false, "why": "Kept on the phone; nothing in the app may turn it on."},
+    "EncryptedSyncFlags.setEnabled": {"file": "lib/core/sync/encrypted_sync_flags.dart", "value": false, "only_in": "lib/app/di/sync_keys_binding.dart", "why": "Kept on the phone; only the set-up of the keys may turn it on, and only in a build with ENABLE_CLOUD_SYNC."},
     "writeDebugPremiumOverride": {"file": "lib/core/storage/hive_service.dart", "value": false, "why": "Old test hook on the phone; nothing in the app may write it."},
     "readDebugPremiumOverride": {"file": "lib/core/storage/hive_service.dart", "value": false, "why": "Nothing in the app may obey the old test hook."}
   },
