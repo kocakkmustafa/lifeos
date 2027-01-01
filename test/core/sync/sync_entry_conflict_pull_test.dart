@@ -18,6 +18,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/erasure_read_place.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
@@ -118,7 +119,12 @@ void main() {
             request.url.pathSegments.last == kEncryptedSyncTable) {
           // Çekim sunucu sırasıyla, silme denetimi kimlikle okur.
           final after = request.url.queryParameters['change_seq'];
-          final hidden = after == null ? hiddenReads-- > 0 : after != 'gt.0';
+          // Which number is the highest is asked between those two reads.
+          final hidden = request.url.queryParameters['select'] == 'change_seq'
+              ? hiddenReads > 0
+              : after == null
+              ? hiddenReads-- > 0
+              : after != 'gt.0';
           body = hidden ? const <Object>[] : numbered(served);
         }
         return http.Response(
@@ -359,6 +365,8 @@ void main() {
       final beside = version(-1000, id: 'beside$i');
       served = [await sealed(row), await sealed(beside)];
       hiddenReads = 2;
+      // The numbers of this server begin again in each round.
+      await HiveService.updateScopedMeta({kErasureReadPlaceMetaKey: null});
       await SyncService.syncNow();
       expect(stored('beside$i'), content(beside));
       expect(HiveService.readEntry(gone), isNull);
