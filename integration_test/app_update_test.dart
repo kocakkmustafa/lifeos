@@ -191,7 +191,11 @@ class _Check {
     for (final t in old.rows.entries) {
       final rows = [...(now.rows[t.key] as List? ?? const [])];
       for (final before in (t.value! as List).cast<Map<Object?, Object?>>()) {
-        final columns = before.keys.where((c) => c != OwnedRows.column);
+        // A goal 1.6.1 saved without an id gets one at its handover.
+        final unnamed = before['id'] == '';
+        final columns = before.keys.where(
+          (c) => c != OwnedRows.column && !(unnamed && c == 'id'),
+        );
         final at = rows.indexWhere(
           (r) => columns.every((c) => plain(before[c]) == (r as Map)[c]),
         );
@@ -201,6 +205,10 @@ class _Check {
         }
         final row = rows.removeAt(at) as Map;
         final owner = _rowOwner(t.key, before);
+        if (unnamed &&
+            (row['id'] == '') == await _handedOverOnce(owner ?? '', t.key)) {
+          faults.add('row without an id: ${t.key} now "${row['id']}"');
+        }
         if (row.containsKey(OwnedRows.column) &&
             row[OwnedRows.column] != owner) {
           faults.add('row of another owner: ${t.key} ${before['id']}');
@@ -224,6 +232,19 @@ class _Check {
       }
     }
     expect(faults, isEmpty);
+  }
+
+  /// How many rows of [table] 1.6.1 wrote for [ref].
+  int _rowsOf(String ref, String table) => [
+    for (final r in old.rows[table]! as List)
+      if (_rowOwner(table, r as Map) == ref) r,
+  ].length;
+
+  /// Whether [table] of [ref] was handed over, taken back since or not.
+  Future<bool> _handedOverOnce(String ref, String table) async {
+    final family = SingleStoreFamily.ofTable(table);
+    return family != null &&
+        (await legacyHandover(db).log(ref, family: family)).isNotEmpty;
   }
 
   Future<void> keepDump() async {
@@ -399,13 +420,16 @@ class _Check {
         'copy runs: ${[for (final r in runs) r.data]}',
       );
     }
+    final now = await dump();
     for (final family in SingleStoreFamily.values) {
       // As many records as old rows, for this person and this family.
       for (final table in family.tables) {
+        // [nothingLost] compares these rows with those of 1.6.1.
         final rows = [
-          for (final r in old.rows[table]! as List)
+          for (final r in now.rows[table]! as List)
             if (_rowOwner(table, r as Map) == ref) r['id'],
         ];
+        expect(rows, hasLength(_rowsOf(ref, table)), reason: table);
         final records = await db
             .customSelect(
               "SELECT source_ref FROM records WHERE owner_ref = '$ref' "
