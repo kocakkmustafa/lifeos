@@ -21,6 +21,7 @@ import 'package:lifeos/features/nehir/nehir_hizli.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
+import 'package:lifeos/features/nehir/nehir_sensitive.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart'
     show NehirYanitDurumu, nehirYanitProvider;
@@ -56,7 +57,10 @@ class _Nehir extends ConsumerWidget {
     final secili = ref.watch(nehirSeciliGunProvider);
     final zoom = ref.watch(nehirZoomProvider);
     final bugun = ref.watch(appDayProvider);
-    final indeks = ref.watch(nehirIndeksProvider);
+    final hassas = ref.watch(nehirHassasProvider);
+    final indeks = ref
+        .watch(nehirIndeksProvider)
+        .whenData((ix) => hassas ? ix : ix.hassassiz());
 
     return Scaffold(
       backgroundColor: p.bgPrimary,
@@ -450,6 +454,7 @@ class _GunGorunumu extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               NehirGunOzeti(indeks: ix, gun: gun),
+              const NehirHassasDugmesi(),
               NehirGunSonu(gun: gun, bugunMu: bugunMu),
             ],
           ),

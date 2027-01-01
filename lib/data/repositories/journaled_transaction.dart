@@ -124,12 +124,12 @@ class DriftJournaledWriter implements JournaledWriter {
         }
         try {
           await _db.transaction(() async {
-            final prior = await family.read(w.recordId);
+            final prior = await _read(family, w.ownerRef, w.recordId);
             if (_foreign(prior, w.ownerRef)) throw const _ForeignOwner();
             cutAt?.call(TxStep.afterRead);
             await apply();
             cutAt?.call(TxStep.afterApply);
-            final written = await family.read(w.recordId);
+            final written = await _read(family, w.ownerRef, w.recordId);
             // The change may not give the record to another owner, nor take
             // a named owner away.
             if (_foreign(written, w.ownerRef) ||
@@ -167,6 +167,14 @@ class DriftJournaledWriter implements JournaledWriter {
       },
     );
   }
+
+  static Future<Map<String, Object?>?> _read(
+    TxFamily family,
+    String ownerRef,
+    String recordId,
+  ) => family is OwnedTxFamily
+      ? family.readOf(ownerRef, recordId)
+      : family.read(recordId);
 
   Future<void> _insertRow({
     required String journalId,
@@ -218,9 +226,9 @@ class DriftJournaledWriter implements JournaledWriter {
       _db.customInsert(
         'INSERT INTO record_outbox '
         '(id, record_id, owner_ref, revision, journal_id, enqueued_at) '
-        "SELECT ?1 || '#' || r, ?1, ?2, r, ?3, ?4 FROM "
+        "SELECT ?2 || '|' || ?1 || '#' || r, ?1, ?2, r, ?3, ?4 FROM "
         '(SELECT COALESCE(MAX(revision), 0) + 1 AS r FROM record_outbox '
-        'WHERE record_id = ?1)',
+        'WHERE record_id = ?1 AND owner_ref = ?2)',
         variables: [
           Variable.withString(recordId),
           Variable.withString(ownerRef),
@@ -307,7 +315,7 @@ class DriftJournaledWriter implements JournaledWriter {
         var status = UndoStatus.undone;
         try {
           await _db.transaction(() async {
-            final now = await family.read(row.recordId);
+            final now = await _read(family, row.ownerRef, row.recordId);
             if (_foreign(now, row.ownerRef) || _foreign(prior, row.ownerRef)) {
               status = UndoStatus.foreignOwner;
               return;
@@ -318,7 +326,9 @@ class DriftJournaledWriter implements JournaledWriter {
                 return;
               }
             } else {
-              await family.restore(row.recordId, prior);
+              await (family is OwnedTxFamily
+                  ? family.restoreOf(row.ownerRef, row.recordId, prior)
+                  : family.restore(row.recordId, prior));
             }
             final op = WriteOp.values.byName(row.op);
             await _insertRow(

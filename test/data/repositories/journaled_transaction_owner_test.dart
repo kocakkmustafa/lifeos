@@ -42,24 +42,30 @@ class _Family implements TxFamily {
     }
   }
 
-  Future<void> put(String id, String owner, String text, {int rev = 1}) => db
-      .into(db.records)
-      .insertOnConflictUpdate(
-        RecordsCompanion.insert(
-          id: id,
-          ownerRef: Value(owner),
-          sourceRef: 'new/$id',
-          kind: kind,
-          kindVersion: 1,
-          occurredAt: 1,
-          recordedAt: 1,
-          localDay: '2026-12-23',
-          utcOffsetMinutes: 180,
-          source: 'manual',
-          revision: Value(rev),
-          payload: jsonEncode({'text': text}),
-        ),
-      );
+  /// The one record [id] under [owner]. Since schema 30 the key names the
+  /// owner, so a record that changes its owner is written as its removal and
+  /// its insert; this family still finds a record by its id alone.
+  Future<void> put(String id, String owner, String text, {int rev = 1}) async {
+    await (db.delete(db.records)..where((t) => t.id.equals(id))).go();
+    await db
+        .into(db.records)
+        .insert(
+          RecordsCompanion.insert(
+            id: id,
+            ownerRef: Value(owner),
+            sourceRef: 'new/$id',
+            kind: kind,
+            kindVersion: 1,
+            occurredAt: 1,
+            recordedAt: 1,
+            localDay: '2026-12-23',
+            utcOffsetMinutes: 180,
+            source: 'manual',
+            revision: Value(rev),
+            payload: jsonEncode({'text': text}),
+          ),
+        );
+  }
 
   Future<String?> text(String id) async {
     final r = await (db.select(

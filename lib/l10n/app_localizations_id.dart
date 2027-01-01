@@ -15405,6 +15405,17 @@ class AppLocalizationsId extends AppLocalizations {
       'Apa yang perlu diutamakan Hari Ini? (opsional)';
 
   @override
+  String get nehirSensitiveShow => 'Tampilkan catatan sensitif';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Kesehatan, uang, dan catatan pribadi di alur hari ini. Nonaktif sampai kamu mengaktifkannya.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Catatan jurnal lama tetap tersembunyi selama catatan sensitif nonaktif.';
+
+  @override
   String get nehirAxisPast => 'Sudah lewat';
 
   @override

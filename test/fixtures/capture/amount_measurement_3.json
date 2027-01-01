@@ -1,0 +1,2201 @@
+[
+ {
+  "text": "Taksiye 180 TL bayıldım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 180,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "öğlen dönerciye yüz elli gitti",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 150,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "benzin aldım 1200",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 1200,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "kuaför 450 tl tuttu",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 450,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "pazardan domates biber falan 215 liralık aldım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 215,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "eczaneye 96,50 ödedim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 96.5,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "sinema bileti 220 lira aldm",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 220,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "akşam yemeği 85 euro tuttu ben ödedim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 85,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "yeni kulaklık 2.350 TL, sonunda aldım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 2350,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "simit ayran 45",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 45,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "otoparka 60 lira kaptırdık, ödeyen bendim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 60,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "750 liraya ayakkabı tamiri yaptırdım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 750,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "amazondan 23 dolarlık kablo sipariş ettim parasını ödedim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 23,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "köfteciye iki yüz seksen lira ödedik benden çıktı",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 280,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "dişçiye 3000 bayıldım ya",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 3000,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "londrada müzeye 18 sterlin verdim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 18,
+    "unit": "GBP"
+   }
+  ]
+ },
+ {
+  "text": "arkadaşıma doğum günü hediyesi aldım 600 lira",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 600,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "halı yıkamaya 480 verdim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 480,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "istanbulkarta 200 yükledim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 200,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "kargoya 89 lira ödedim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 89,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "30 dk koştum",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "akşam bir saat pilates yaptım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 60,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "bugn 40 dakka kosu bandi",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 40,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "halı sahada 60 dk maç yaptık canım çıktı",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 60,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "evde kısa bi antrenman, 15 dk",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 15,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "tenis oynadık yetmiş beş dakika",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 75,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "sadece beş saat uyuyabildim :(",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "8,5 saat deliksiz uyku",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 8.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "öğlen 2 saat kestirmişim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 2,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "dokuz saat uyumuşum valla",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 9,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "uyku: 7.5 sa",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 7.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "bebek yüzünden topu topu 4 saat uyudum",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 4,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "altı buçuk saat uyku çektim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 6.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "dun 10 saat uyudum resmen kis uykusu",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 10,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "freelance işten 7500 lira geldi hesabıma",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 7500,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "ablam bana 500 tl gönderdi",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 500,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "eski telefonu 4000 liraya sattım parayı aldım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 4000,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "kira geliri 15.000 TL yattı",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 15000,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "müşteriden 1200 dolar ödeme aldım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 1200,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "prim olarak 3500 lira aldım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 3500,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "dedem harçlık verdi 1000 lira",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 1000,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "vergi iadesi geldi 2.140 tl",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 2140,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "spotify aboneliği 60 tl kesildi yine",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 60,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "her ay spor salonuna 1500 ödüyorum, bu ayınkini de yatırdım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 1500,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "icloud için aylık 39,99 TL ödemem çekildi",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 39.99,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "youtube premium yıllık yenilendi 800 lira",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 800,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "internet faturası aylık 420 ödendi",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 420,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "chatgpt aboneliği 20 dolar çekildi karttan",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 20,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "adobe aylık 24 euro kesmiş",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 24,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "telefon hattının aylık paketine 310 tl ödedim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 310,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "gazete üyeliği her ay 75 lira, bugün çekildi",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 75,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "bir litre su bitti bile",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "2 lt suyu tamamladım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 2000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "adım sayar 12.340 gösteriyor gün sonu",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 12340,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "yürüyerek döndüm, günlük toplam 6200 adım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 6200,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "bugn sadece 2100 adim atmisim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 2100,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "15 bin adım yaptım bacaklarım koptu",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 15000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "ofiste dolanırken 4.000 adım olmuş",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 4000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "adımlar: 9731",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 9731,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "iki kutu enerji içeceği devirdim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "bugün 4 bardak kahve oldu",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 4,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "bi filtre kahve daha içtim, sadece bir tane saydım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 1,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "toplantıda 2 espresso çaktım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "beşinci değil, toplamda 5 kahve içmişim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 5,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "bir kutu kola içtim kafeinli",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 1,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "tartı 64.9 kg diyor",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 64.9,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "bugün 91 kiloyum maalesef",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 91,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "yetmiş kilo çıktım tartıda",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 70,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "57,2 kg olmuşum yaşasın",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 57.2,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "spordan önce tartıldım: 75 kg",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 75,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "markete 420 lira verdim, dönüşte de 3 km yürüyüp 5000 adım attım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 420,
+    "unit": "TRY"
+   },
+   {
+    "kind": "steps",
+    "amount": 5000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "7 saat uyudum sabah tartıda 80 kg",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 7,
+    "unit": "h"
+   },
+   {
+    "kind": "weight",
+    "amount": 80,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "kahveye 130 tl verdim, 2 fincan içtim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 130,
+    "unit": "TRY"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "maaş geldi 38 bin, kirayı da yatırdım 14 bin",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 38000,
+    "unit": "TRY"
+   },
+   {
+    "kind": "expense",
+    "amount": 14000,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "netflix 229 spotify 60 çekildi aylıklar",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 229,
+    "unit": "TRY"
+   },
+   {
+    "kind": "subscription",
+    "amount": 60,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "taksiye 250 ödedim yemeğe 400",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 250,
+    "unit": "TRY"
+   },
+   {
+    "kind": "expense",
+    "amount": 400,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "dün 6 saat uyku bugün 11000 adım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 6,
+    "unit": "h"
+   },
+   {
+    "kind": "steps",
+    "amount": 11000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "1 saat yüzdüm, kilom da 73.5 kg",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 60,
+    "unit": "min"
+   },
+   {
+    "kind": "weight",
+    "amount": 73.5,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "markete üç dört yüz lira bir şeyler verdim",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "taksiye galiba 200 küsur ödedim",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "Ahmet'le 500 lira meselesi oldu yaz bunu",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "kahveye bir şeyler harcadım",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "faturaya 350 mi 530 mu ne ödedim",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "maaş yattı ama tam rakamı hatırlamıyorum, 40 civarı",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "koştum bayağı, süresine bakmadım",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "uyku 6 ya da 7 saat emin değilim",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "tartıda 80 küsur bir şey gördüm",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "Elif 300 tl kaydet, borç muydu ne",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "yaklaşık 9 bin adım atmışımdır herhalde",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "spotify parası çekilmiş ne kadar bilmiyorum",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "yarın 45 dk koşacağım",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "keşke 75 kilo olsam",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "vitrinde bir mont gördüm 4500 lira, pahalı",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "kardeşim her gün 5 kahve içiyor",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "selam naber",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "akşama 8 saat uyumayı planlıyorum",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "netflix aboneliği şimdi kaç para olmuş acaba",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "haftaya maaş yatınca telefon alırım",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "bugün hava çok güzel ya",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "paid $12.50 for lunch today",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 12.5,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "uber home was 23 bucks",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 23,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "filled up the tank for sixty dollars",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 60,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "haircut cost me 35",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 35,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "dropped 120 on new running shoes lol",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 120,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "bought concert tickets for €90",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 90,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "pharmacy run: 17.80",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 17.8,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "vet bill was 210 dollars, paid it",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 210,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "movie night, I paid 28 for the tickets",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 28,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "payed 15 pounds for parking",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 15,
+    "unit": "GBP"
+   }
+  ]
+ },
+ {
+  "text": "got a new phone case 19.99",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 19.99,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "dinner with mom, my treat, 76",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 76,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "300 TL on a taxi from the airport",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 300,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "ordered pizza, twenty two dollars gone",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 22,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "dry cleaning 14",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 14,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "spent forty euros at the bookshop",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 40,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "just paid the electricity bill, 88",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 88,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "at the farmers market i spent 31",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 31,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "blew 250 on a jacket ngl",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 250,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "train ticket to leeds £42",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 42,
+    "unit": "GBP"
+   }
+  ]
+ },
+ {
+  "text": "gave the plumber 95 for fixing the sink",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 95,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "snacks at the gas station 6.75",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 6.75,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "museum entry was 11 euros",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 11,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "an hour of weights at the gym",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 60,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "did 20 mins of yoga before work",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 20,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "cycled to the lake and back, 75 minutes",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 75,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "quick HIIT, 15 min, dead now",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 15,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "pilates class 50m done",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 50,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "went rowing, half an hour",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "boxing session 45 mins 🥊",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 45,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "joged 25 minuts in the park",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 25,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "climbing gym for two hours",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 120,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "35 min on the elliptical",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 35,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "8h sleep, feeling great",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 8,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "crashed for nine hours straight",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 9,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "took a 1 hour nap after lunch",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 1,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "last night: 5.5h",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 5.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "i slep 10 hours omg",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 10,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "managed seven and a half hours in bed actually asleep",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 7.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "sleep was 6h, woke up early",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 6,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "salary landed, £2,450",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 2450,
+    "unit": "GBP"
+   }
+  ]
+ },
+ {
+  "text": "client sent me 600 euros",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 600,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "sold my old bike for 150 bucks, cash in hand",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 150,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "received a 400 dollar bonus",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 400,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "made 85 in tips tonight",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 85,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "tax refund hit my account: 732.40",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 732.4,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "freelance invoice got paid, 1,800 usd",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 1800,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "got 5000 TL from my tenant for rent",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 5000,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "netflix charged me 15.49 for the month",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 15.49,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "spotify monthly 11.99 just went out",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 11.99,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "gym membership, 40 a month, paid",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 40,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "icloud renewal €2.99 this month",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 2.99,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "my yearly amazon prime renewed, 139",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 139,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "disney+ took £8.99 again, monthly sub",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 8.99,
+    "unit": "GBP"
+   }
+  ]
+ },
+ {
+  "text": "phone plan autopay 55",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 55,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "paid the monthly internet 60 dollars",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 60,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "youtube premium 13.99 billed like every month",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 13.99,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "patreon pledge of 5 bucks went through for this month",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 5,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "finished a litre of water",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "500ml water just now",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "had six glasses of water today",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "one glass of water first thing",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 250,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "drank half a litre",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "4 glasses of watr",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "chugged 1.5 L",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "tracker says 14.2k steps",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 14200,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "two cans of red bull during the night shift",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "4 coffees today, oops",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 4,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "just one cup of black tea this morning",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 1,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "double checked: five cups of coffee",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 5,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "drank a can of monster",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 1,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "2 lattes in",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "weighed 72.3 kg this morning",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 72.3,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "im 165 lbs today",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 165,
+    "unit": "lb"
+   }
+  ]
+ },
+ {
+  "text": "scale says 180.5 pounds",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 180.5,
+    "unit": "lb"
+   }
+  ]
+ },
+ {
+  "text": "weight 68kg",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 68,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "stepped on the scale, 90 kilos flat",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 90,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "down to 154 lb!!",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 154,
+    "unit": "lb"
+   }
+  ]
+ },
+ {
+  "text": "morning weigh in 59.8 kg",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 59.8,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "currently at 201 pounds",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 201,
+    "unit": "lb"
+   }
+  ]
+ },
+ {
+  "text": "weight check: 84.6 kg",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 84.6,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "spent 30 on lunch and drank 2 coffees",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 30,
+    "unit": "USD"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "slept 8 hours and weighed in at 70 kg",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 8,
+    "unit": "h"
+   },
+   {
+    "kind": "weight",
+    "amount": 70,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "ran 40 min then drank a litre of water",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 40,
+    "unit": "min"
+   },
+   {
+    "kind": "water",
+    "amount": 1000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "got paid 2000 and paid 900 rent",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 2000,
+    "unit": "USD"
+   },
+   {
+    "kind": "expense",
+    "amount": 900,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "netflix 15 and spotify 11 both billed for the month",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 15,
+    "unit": "USD"
+   },
+   {
+    "kind": "subscription",
+    "amount": 11,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "9000 steps and a 30 minute swim",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 9000,
+    "unit": "steps"
+   },
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "bought beans for 18 and had 3 cups",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 18,
+    "unit": "USD"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 3,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "only 5 hrs sleep, already on 2 energy drinks",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 5,
+    "unit": "h"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "taxi 14 quid, dinner 36 quid",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 14,
+    "unit": "GBP"
+   },
+   {
+    "kind": "expense",
+    "amount": 36,
+    "unit": "GBP"
+   }
+  ]
+ },
+ {
+  "text": "spent like 40 or 50 on stuff",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "paid something for parking, log it",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "Jake 20 bucks, put that down",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "groceries were around a hundred i think",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "had a bunch of coffees",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "worked out for a while",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "weight is 70 something",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "the bill was 64 or 46, can't remember",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "log my gym fee",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "lots of water today",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "walked a ton of steps, probably 10k-ish",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "saw a tv for 799 at the store",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "hey there",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "should i start doing yoga?",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "thinking about getting netflix, its 15 a month",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "i need to drink more water",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "planning to pay 500 for the course next month",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "ugh mondays",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "what's a healthy weight for my height",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "komşuya ders verdim, 600 lirayı elden aldım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 600,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "geçen haftaki işin parası geldi: 5.250 TL",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 5250,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "bu sabah baskül 66,8 kg dedi",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 66.8,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "my cashback of 12.40 landed in the account",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 12.4,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "got 7 and a half... no wait, got exactly 8 hours of sleep",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 8,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "bathroom scale this morning: 142 lbs",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 142,
+    "unit": "lb"
+   }
+  ]
+ }
+]

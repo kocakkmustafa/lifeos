@@ -15479,6 +15479,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get todayFocusOnbTitle => 'Was soll Heute zuerst zeigen? (optional)';
 
   @override
+  String get nehirSensitiveShow => 'Sensible Einträge anzeigen';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Gesundheit, Geld und Persönliches in diesem Tagesfluss. Aus, bis du es einschaltest.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Frühere Tagebucheinträge bleiben verborgen, solange sensible Einträge ausgeschaltet sind.';
+
+  @override
   String get nehirAxisPast => 'Vergangen';
 
   @override

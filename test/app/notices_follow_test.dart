@@ -26,15 +26,32 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/routine_writes.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/domain/compute/notice_budget.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
+import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 
 const _channel = MethodChannel('awesome_notifications');
 const _device = MethodChannel('lifeos.device.country');
+
+class _NoBrain implements LegacyCopySource {
+  const _NoBrain(this.name);
+  @override
+  String get store => 'brain';
+  @override
+  final String name;
+  @override
+  Future<LegacyCopyPage> read({String? after, required int limit}) async =>
+      const LegacyCopyPage([], null, done: true);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -350,6 +367,43 @@ void main() {
     await replanAt(wednesday);
     expect((await plan())[bill], DateTime(2027, 1, 7, 9));
     await replanAt(DateTime(2027, 1, 7, 10));
+    expect((await plan())[bill], DateTime(2027, 1, 20, 9));
+  });
+
+  test('L2-229: bills that are records now: the same notice, and it follows '
+      'their change', () async {
+    await bills(['2027-01-08', '2027-01-20']);
+    await replanAt(wednesday);
+    final before = (await plan())[bill];
+    expect(before, DateTime(2027, 1, 8, 9));
+    // The days of this file lie ahead: a row made later than today does not
+    // become a record.
+    await db.customStatement(
+      'UPDATE subscriptions SET created_at = 1700000000, '
+      'updated_at = 1700000000',
+    );
+    final owner = FinanceOwner.tryCapture()!.ref;
+    final moved = await LegacyHandover(db, enabled: true)
+        .switchFamily(owner, SingleStoreFamily.recurringPayments, [
+          for (final t in db.allTables)
+            if (legacyDriftEntry(t.actualTableName) case final e?
+                when e.outcome != LegacyOutcome.exempt)
+              DriftTableCopySource(db, t.actualTableName, e),
+          const _NoBrain('cells'),
+          const _NoBrain('edges'),
+        ]);
+    expect(moved.step, LegacyHandoverStep.switched, reason: moved.reason);
+    await replanAt(wednesday);
+    expect((await plan())[bill], before);
+    // Without a word from anybody: the row changed, the notice follows.
+    final follow = NoticesFollow(container, settle: Duration.zero);
+    addTearDown(follow.dispose);
+    await follow.start(await AwesomeRoutineNotificationService.situation());
+    await FinancePlanningRepository(
+      db,
+    ).advanceSubscription('sub-2027-01-08', '2027-02-08');
+    await pumpEventQueue(times: 200);
+    await follow.onReturn();
     expect((await plan())[bill], DateTime(2027, 1, 20, 9));
   });
 

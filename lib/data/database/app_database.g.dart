@@ -27707,6 +27707,48 @@ class $RecordsTable extends Records with TableInfo<$RecordsTable, RecordRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _formMeta = const VerificationMeta('form');
+  @override
+  late final GeneratedColumn<String> form = GeneratedColumn<String>(
+    'form',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _naturalKeyMeta = const VerificationMeta(
+    'naturalKey',
+  );
+  @override
+  late final GeneratedColumn<String> naturalKey = GeneratedColumn<String>(
+    'natural_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -27722,6 +27764,10 @@ class $RecordsTable extends Records with TableInfo<$RecordsTable, RecordRow> {
     revision,
     deleted,
     payload,
+    form,
+    naturalKey,
+    updatedAt,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -27836,11 +27882,35 @@ class $RecordsTable extends Records with TableInfo<$RecordsTable, RecordRow> {
     } else if (isInserting) {
       context.missing(_payloadMeta);
     }
+    if (data.containsKey('form')) {
+      context.handle(
+        _formMeta,
+        form.isAcceptableOrUnknown(data['form']!, _formMeta),
+      );
+    }
+    if (data.containsKey('natural_key')) {
+      context.handle(
+        _naturalKeyMeta,
+        naturalKey.isAcceptableOrUnknown(data['natural_key']!, _naturalKeyMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {ownerRef, id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
     {ownerRef, sourceRef},
@@ -27901,6 +27971,22 @@ class $RecordsTable extends Records with TableInfo<$RecordsTable, RecordRow> {
         DriftSqlType.string,
         data['${effectivePrefix}payload'],
       )!,
+      form: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}form'],
+      ),
+      naturalKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}natural_key'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -27937,6 +28023,22 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
 
   /// The record's fields as JSON text.
   final String payload;
+
+  /// The exact shape (`record_forms.dart`), e.g. `finance_goal`: the kind
+  /// alone does not say it. Null = not named (written before schema 30).
+  final String? form;
+
+  /// What makes two living records of one form the same thing on two phones
+  /// (`naturalKeyOf`); null = the form has none. Not unique: one phone may
+  /// hold two.
+  final String? naturalKey;
+
+  /// UTC epoch ms of the last change; never earlier than the change before.
+  final int? updatedAt;
+
+  /// UTC epoch ms of the deletion; null while the record stands (and for a
+  /// record deleted before schema 30).
+  final int? deletedAt;
   const RecordRow({
     required this.id,
     required this.ownerRef,
@@ -27951,6 +28053,10 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     required this.revision,
     required this.deleted,
     required this.payload,
+    this.form,
+    this.naturalKey,
+    this.updatedAt,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -27968,6 +28074,18 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     map['revision'] = Variable<int>(revision);
     map['deleted'] = Variable<bool>(deleted);
     map['payload'] = Variable<String>(payload);
+    if (!nullToAbsent || form != null) {
+      map['form'] = Variable<String>(form);
+    }
+    if (!nullToAbsent || naturalKey != null) {
+      map['natural_key'] = Variable<String>(naturalKey);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<int>(updatedAt);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
     return map;
   }
 
@@ -27986,6 +28104,16 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
       revision: Value(revision),
       deleted: Value(deleted),
       payload: Value(payload),
+      form: form == null && nullToAbsent ? const Value.absent() : Value(form),
+      naturalKey: naturalKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(naturalKey),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -28008,6 +28136,10 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
       revision: serializer.fromJson<int>(json['revision']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       payload: serializer.fromJson<String>(json['payload']),
+      form: serializer.fromJson<String?>(json['form']),
+      naturalKey: serializer.fromJson<String?>(json['naturalKey']),
+      updatedAt: serializer.fromJson<int?>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
     );
   }
   @override
@@ -28027,6 +28159,10 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
       'revision': serializer.toJson<int>(revision),
       'deleted': serializer.toJson<bool>(deleted),
       'payload': serializer.toJson<String>(payload),
+      'form': serializer.toJson<String?>(form),
+      'naturalKey': serializer.toJson<String?>(naturalKey),
+      'updatedAt': serializer.toJson<int?>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
     };
   }
 
@@ -28044,6 +28180,10 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     int? revision,
     bool? deleted,
     String? payload,
+    Value<String?> form = const Value.absent(),
+    Value<String?> naturalKey = const Value.absent(),
+    Value<int?> updatedAt = const Value.absent(),
+    Value<int?> deletedAt = const Value.absent(),
   }) => RecordRow(
     id: id ?? this.id,
     ownerRef: ownerRef ?? this.ownerRef,
@@ -28058,6 +28198,10 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     revision: revision ?? this.revision,
     deleted: deleted ?? this.deleted,
     payload: payload ?? this.payload,
+    form: form.present ? form.value : this.form,
+    naturalKey: naturalKey.present ? naturalKey.value : this.naturalKey,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   RecordRow copyWithCompanion(RecordsCompanion data) {
     return RecordRow(
@@ -28082,6 +28226,12 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
       revision: data.revision.present ? data.revision.value : this.revision,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
       payload: data.payload.present ? data.payload.value : this.payload,
+      form: data.form.present ? data.form.value : this.form,
+      naturalKey: data.naturalKey.present
+          ? data.naturalKey.value
+          : this.naturalKey,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -28100,7 +28250,11 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
           ..write('source: $source, ')
           ..write('revision: $revision, ')
           ..write('deleted: $deleted, ')
-          ..write('payload: $payload')
+          ..write('payload: $payload, ')
+          ..write('form: $form, ')
+          ..write('naturalKey: $naturalKey, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -28120,6 +28274,10 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     revision,
     deleted,
     payload,
+    form,
+    naturalKey,
+    updatedAt,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -28137,7 +28295,11 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
           other.source == this.source &&
           other.revision == this.revision &&
           other.deleted == this.deleted &&
-          other.payload == this.payload);
+          other.payload == this.payload &&
+          other.form == this.form &&
+          other.naturalKey == this.naturalKey &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
 }
 
 class RecordsCompanion extends UpdateCompanion<RecordRow> {
@@ -28154,6 +28316,10 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
   final Value<int> revision;
   final Value<bool> deleted;
   final Value<String> payload;
+  final Value<String?> form;
+  final Value<String?> naturalKey;
+  final Value<int?> updatedAt;
+  final Value<int?> deletedAt;
   final Value<int> rowid;
   const RecordsCompanion({
     this.id = const Value.absent(),
@@ -28169,6 +28335,10 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     this.revision = const Value.absent(),
     this.deleted = const Value.absent(),
     this.payload = const Value.absent(),
+    this.form = const Value.absent(),
+    this.naturalKey = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RecordsCompanion.insert({
@@ -28185,6 +28355,10 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     this.revision = const Value.absent(),
     this.deleted = const Value.absent(),
     required String payload,
+    this.form = const Value.absent(),
+    this.naturalKey = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        sourceRef = Value(sourceRef),
@@ -28210,6 +28384,10 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     Expression<int>? revision,
     Expression<bool>? deleted,
     Expression<String>? payload,
+    Expression<String>? form,
+    Expression<String>? naturalKey,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -28226,6 +28404,10 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
       if (revision != null) 'revision': revision,
       if (deleted != null) 'deleted': deleted,
       if (payload != null) 'payload': payload,
+      if (form != null) 'form': form,
+      if (naturalKey != null) 'natural_key': naturalKey,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -28244,6 +28426,10 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     Value<int>? revision,
     Value<bool>? deleted,
     Value<String>? payload,
+    Value<String?>? form,
+    Value<String?>? naturalKey,
+    Value<int?>? updatedAt,
+    Value<int?>? deletedAt,
     Value<int>? rowid,
   }) {
     return RecordsCompanion(
@@ -28260,6 +28446,10 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
       revision: revision ?? this.revision,
       deleted: deleted ?? this.deleted,
       payload: payload ?? this.payload,
+      form: form ?? this.form,
+      naturalKey: naturalKey ?? this.naturalKey,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -28306,6 +28496,18 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     if (payload.present) {
       map['payload'] = Variable<String>(payload.value);
     }
+    if (form.present) {
+      map['form'] = Variable<String>(form.value);
+    }
+    if (naturalKey.present) {
+      map['natural_key'] = Variable<String>(naturalKey.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -28328,6 +28530,10 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
           ..write('revision: $revision, ')
           ..write('deleted: $deleted, ')
           ..write('payload: $payload, ')
+          ..write('form: $form, ')
+          ..write('naturalKey: $naturalKey, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -28477,7 +28683,7 @@ class $RecordOutboxTable extends RecordOutbox
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-    {recordId, revision},
+    {ownerRef, recordId, revision},
   ];
   @override
   RecordOutboxRow map(Map<String, dynamic> data, {String? tablePrefix}) {
@@ -28517,7 +28723,8 @@ class $RecordOutboxTable extends RecordOutbox
 }
 
 class RecordOutboxRow extends DataClass implements Insertable<RecordOutboxRow> {
-  /// `'<recordId>#<revision>'`. Queue order is the insertion order (rowid).
+  /// `'<ownerRef>|<recordId>#<revision>'`. Queue order is the insertion
+  /// order (rowid).
   final String id;
   final String recordId;
 
@@ -30160,6 +30367,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_records_owner_kind',
     'CREATE INDEX idx_records_owner_kind ON records (owner_ref, kind)',
   );
+  late final Index idxRecordsOwnerForm = Index(
+    'idx_records_owner_form',
+    'CREATE INDEX idx_records_owner_form ON records (owner_ref, form)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -30218,6 +30429,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxWriteJournalsStatus,
     idxWriteJournalsOwnerRecord,
     idxRecordsOwnerKind,
+    idxRecordsOwnerForm,
   ];
 }
 
@@ -47237,6 +47449,10 @@ typedef $$RecordsTableCreateCompanionBuilder =
       Value<int> revision,
       Value<bool> deleted,
       required String payload,
+      Value<String?> form,
+      Value<String?> naturalKey,
+      Value<int?> updatedAt,
+      Value<int?> deletedAt,
       Value<int> rowid,
     });
 typedef $$RecordsTableUpdateCompanionBuilder =
@@ -47254,6 +47470,10 @@ typedef $$RecordsTableUpdateCompanionBuilder =
       Value<int> revision,
       Value<bool> deleted,
       Value<String> payload,
+      Value<String?> form,
+      Value<String?> naturalKey,
+      Value<int?> updatedAt,
+      Value<int?> deletedAt,
       Value<int> rowid,
     });
 
@@ -47328,6 +47548,26 @@ class $$RecordsTableFilterComposer
 
   ColumnFilters<String> get payload => $composableBuilder(
     column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get form => $composableBuilder(
+    column: $table.form,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get naturalKey => $composableBuilder(
+    column: $table.naturalKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -47405,6 +47645,26 @@ class $$RecordsTableOrderingComposer
     column: $table.payload,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get form => $composableBuilder(
+    column: $table.form,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get naturalKey => $composableBuilder(
+    column: $table.naturalKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RecordsTableAnnotationComposer
@@ -47462,6 +47722,20 @@ class $$RecordsTableAnnotationComposer
 
   GeneratedColumn<String> get payload =>
       $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get form =>
+      $composableBuilder(column: $table.form, builder: (column) => column);
+
+  GeneratedColumn<String> get naturalKey => $composableBuilder(
+    column: $table.naturalKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 }
 
 class $$RecordsTableTableManager
@@ -47505,6 +47779,10 @@ class $$RecordsTableTableManager
                 Value<int> revision = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
                 Value<String> payload = const Value.absent(),
+                Value<String?> form = const Value.absent(),
+                Value<String?> naturalKey = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecordsCompanion(
                 id: id,
@@ -47520,6 +47798,10 @@ class $$RecordsTableTableManager
                 revision: revision,
                 deleted: deleted,
                 payload: payload,
+                form: form,
+                naturalKey: naturalKey,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -47537,6 +47819,10 @@ class $$RecordsTableTableManager
                 Value<int> revision = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
                 required String payload,
+                Value<String?> form = const Value.absent(),
+                Value<String?> naturalKey = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecordsCompanion.insert(
                 id: id,
@@ -47552,6 +47838,10 @@ class $$RecordsTableTableManager
                 revision: revision,
                 deleted: deleted,
                 payload: payload,
+                form: form,
+                naturalKey: naturalKey,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

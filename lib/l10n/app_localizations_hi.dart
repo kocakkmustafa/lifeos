@@ -15377,6 +15377,17 @@ class AppLocalizationsHi extends AppLocalizations {
   String get todayFocusOnbTitle => 'आज में पहले क्या दिखे? (वैकल्पिक)';
 
   @override
+  String get nehirSensitiveShow => 'संवेदनशील रिकॉर्ड दिखाएँ';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'इस दिन के प्रवाह में सेहत, पैसे और निजी रिकॉर्ड। आप चालू न करें तब तक बंद।';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'संवेदनशील रिकॉर्ड बंद होने पर पिछली डायरी प्रविष्टियाँ छिपी रहती हैं।';
+
+  @override
   String get nehirAxisPast => 'बीता हुआ';
 
   @override

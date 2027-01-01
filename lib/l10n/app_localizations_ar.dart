@@ -15793,6 +15793,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'ما الذي تريد أن تعرضه شاشة «اليوم» أولًا؟ (اختياري)';
 
   @override
+  String get nehirSensitiveShow => 'إظهار السجلات الحساسة';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'الصحة والمال والأمور الشخصية في تدفق اليوم هذا. متوقف ما لم تفعّله.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'تبقى مدخلات اليوميات السابقة مخفية ما دامت السجلات الحساسة متوقفة.';
+
+  @override
   String get nehirAxisPast => 'الماضي';
 
   @override

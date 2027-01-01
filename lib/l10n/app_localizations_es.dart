@@ -15484,6 +15484,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get todayFocusOnbTitle => '¿Qué debe destacar Hoy? (opcional)';
 
   @override
+  String get nehirSensitiveShow => 'Mostrar registros sensibles';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Salud, dinero y asuntos personales en este flujo del día. Desactivado hasta que lo actives.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Las entradas anteriores del diario quedan ocultas mientras los registros sensibles estén desactivados.';
+
+  @override
   String get nehirAxisPast => 'Pasado';
 
   @override
@@ -36696,6 +36707,17 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get todayFocusOnbTitle => '¿Qué debe destacar Hoy? (opcional)';
+
+  @override
+  String get nehirSensitiveShow => 'Mostrar registros sensibles';
+
+  @override
+  String get nehirSensitiveShowSub =>
+      'Salud, dinero y asuntos personales en este flujo del día. Desactivado hasta que lo actives.';
+
+  @override
+  String get nehirSensitiveJournalHidden =>
+      'Las entradas anteriores del diario quedan ocultas mientras los registros sensibles estén desactivados.';
 
   @override
   String get nehirAxisPast => 'Pasado';

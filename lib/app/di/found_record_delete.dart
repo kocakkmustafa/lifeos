@@ -44,6 +44,7 @@ import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/day_writes.dart';
 import 'package:lifeos/data/repositories/write/life_plan_story_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
@@ -52,6 +53,9 @@ import 'package:lifeos/data/repositories/write/routine_story_writes.dart';
 import 'package:lifeos/data/repositories/write/study_story_writes.dart';
 import 'package:lifeos/data/sources/personal_words_search_source.dart'
     show stockRef;
+import 'package:lifeos/domain/migration/legacy_record_convert.dart'
+    show rowIdOfSource;
+import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
@@ -208,7 +212,9 @@ class FoundRecordDelete {
       AccountSwitchBarrier.hold(() async {
         if (RecordErasureHook.currentOwnerRef() != owner) return false;
         try {
-          await _ref.read(captureSentencesProvider).take(owner, entryId);
+          await _forgotten(
+            await _ref.read(captureSentencesProvider).take(owner, entryId),
+          );
           return true;
         } catch (e) {
           debugPrint('found_record_capture: ${e.runtimeType}');
@@ -266,9 +272,11 @@ class FoundRecordDelete {
             final at = _split(hit.ref);
             if (at != null &&
                 const {'health', 'money', 'moneyday'}.contains(at.$1)) {
-              await _ref
-                  .read(captureSentencesProvider)
-                  .takeAfterDelete(owner, at.$2);
+              await _forgotten(
+                await _ref
+                    .read(captureSentencesProvider)
+                    .takeAfterDelete(owner, at.$2),
+              );
             }
           }
           return out;
@@ -320,7 +328,7 @@ class FoundRecordDelete {
   /// answers the outcome when it knows it itself, else null: read again.
   Future<_Delete?> _deleter(SearchHit hit) async {
     final colon = hit.ref.indexOf(':');
-    if (colon <= 0) return null;
+    if (colon <= 0) return _movedRow(hit.ref);
     final rest = hit.ref.substring(colon + 1);
     if (rest.isEmpty) return null;
     final day = _date(hit.day);
@@ -800,6 +808,34 @@ class FoundRecordDelete {
             : FoundDeleteResult.deleted;
       });
 
+  /// The delete of a record whose rows the screens read from the record
+  /// store (L2-229): the same delete as of the row it stands for.
+  Future<_Delete?> _movedRow(String recordId) async {
+    final db = _ref.read(appDatabaseProvider);
+    final owner = OwnerAtWrite.now();
+    final row =
+        await (db.select(db.records)
+              ..where((r) => r.ownerRef.equals(owner.ownerRef))
+              ..where((r) => r.id.equals(recordId))
+              ..where((r) => r.deleted.equals(false)))
+            .getSingleOrNull();
+    final table = recordFormNamed(row?.form ?? '')?.table;
+    final family = table == null ? null : SingleStoreFamily.ofTable(table);
+    if (row == null ||
+        family == null ||
+        !await SingleStoreMarks.isOn(db, owner.ownerRef, family)) {
+      return null;
+    }
+    final rowId = rowIdOfSource(table!, row.sourceRef);
+    final delete = rowId == null ? null : _table(table, rowId);
+    return delete == null
+        ? null
+        : (_) async {
+            await delete();
+            return null;
+          };
+  }
+
   Future<void> Function()? _table(String table, String id) => switch (table) {
     'routines' => () => _ref.read(routineRepositoryProvider).softDelete(id),
     'courses' => () async {
@@ -985,13 +1021,23 @@ class FoundRecordDelete {
         ?.id;
   }
 
+  /// Words taken for good leave the protected copy too, under the owner they
+  /// were told by.
+  static Future<void> _forgotten(List<CaptureCandidateRow> told) async {
+    for (final c in told) {
+      await RecordErasureHook.forgotten(c.id, ownerRef: c.ownerRef);
+    }
+  }
+
   /// The words of the mood [cell], also when it was told as a guest and moved
   /// into the account since: its key names one telling.
   Future<void> _takeMoodWords(Cell cell) async {
     if (cell.data[kMoodCaptureKey] case final String key) {
-      await _ref
-          .read(captureSentencesProvider)
-          .takeKey(RecordErasureHook.currentOwnerRef(), key);
+      await _forgotten(
+        await _ref
+            .read(captureSentencesProvider)
+            .takeKey(RecordErasureHook.currentOwnerRef(), key),
+      );
     }
   }
 

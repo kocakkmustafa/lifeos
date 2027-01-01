@@ -8,7 +8,9 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/app/di/legacy_hold_erasure_binding.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 
@@ -25,4 +27,6 @@ void bindBrainStoreOpening(ProviderContainer container) {
     }
   };
   BrainStore.current;
+  // L2-045: an erasure asks the open brain what still stands there.
+  LegacyLiveValues.brain = () => container.read(brainPersistenceOwnerProvider);
 }
