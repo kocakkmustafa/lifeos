@@ -25936,6 +25936,24 @@ abstract class AppLocalizations {
   /// **'What should Today put first? (optional)'**
   String get todayFocusOnbTitle;
 
+  /// No description provided for @nehirSensitiveShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show sensitive records'**
+  String get nehirSensitiveShow;
+
+  /// No description provided for @nehirSensitiveShowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, money and personal records in this day flow. Off unless you turn it on.'**
+  String get nehirSensitiveShowSub;
+
+  /// No description provided for @nehirSensitiveJournalHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Past journal entries stay hidden while sensitive records are off.'**
+  String get nehirSensitiveJournalHidden;
+
   /// No description provided for @nehirAxisPast.
   ///
   /// In en, this message translates to:

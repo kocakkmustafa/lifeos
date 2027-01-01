@@ -2,7 +2,8 @@
 /// read for the record search: the day's mood with its note and gratitude
 /// line, what they wrote at setup about their health (illnesses, allergies,
 /// medicines, supplements), who they are and want to be, and the goals they
-/// stated or set. Event cells, which only earlier versions wrote, are found by
+/// stated or set, and the day totals of trainings and steps told in the chat.
+/// Event cells, which only earlier versions wrote, are found by
 /// every word they hold and have no screen to lead to.
 ///
 /// Read through the brain's own session ([BrainStore.session]): the owner
@@ -27,12 +28,18 @@ import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 
 /// Ref prefix of a brain cell's document: `brain:<logical id>`.
 const String kBrainRefPrefix = 'brain:';
 
 /// Ref prefix of an event cell of an earlier version.
 const String kBrainEventRefPrefix = 'brainevent:';
+
+/// The day totals told in the chat that no other store keeps, with the unit
+/// they are kept in.
+const Map<String, String> _dayTotalUnits = {'workout': 'min', 'steps': 'steps'};
+final Set<String> kBrainDayTotalKinds = _dayTotalUnits.keys.toSet();
 
 /// Entity kinds the person typed about their health at setup.
 const Set<String> kBrainHealthKinds = {
@@ -85,6 +92,8 @@ class BrainSearchSource implements SearchRecordSource {
     final repo = session.repository;
     final cells = [
       ...await repo.queryCells(family: CellFamily.measurement, kind: 'mood'),
+      for (final kind in kBrainDayTotalKinds)
+        ...await repo.queryCells(family: CellFamily.measurement, kind: kind),
       ...await repo.queryCells(family: CellFamily.entity),
       ...await repo.queryCells(family: CellFamily.concept),
       ...await repo.queryCells(family: CellFamily.goal),
@@ -129,6 +138,20 @@ class BrainSearchSource implements SearchRecordSource {
           if (value is num && value.isFinite) 'value': value,
           if (_text(cell.data['note']) case final String n) 'note': n,
           if (_text(cell.data['gratitude']) case final String g) 'text': g,
+        };
+      case CellFamily.measurement
+          when kBrainDayTotalKinds.contains(cell.kind) &&
+              cell.data['source'] == 'quick_capture':
+        // The share of the day's entries is found on the entries themselves.
+        final value = cell.data['value'];
+        if (value is! num || !value.isFinite) return null;
+        final told = value - storyShareOf(cell);
+        if (told <= 1e-6) return null;
+        kind = kKindMeasurement;
+        payload = {
+          'metric': cell.kind,
+          'unit': _dayTotalUnits[cell.kind],
+          'value': told == told.roundToDouble() ? told.round() : told,
         };
       case CellFamily.entity
           when kBrainHealthKinds.contains(cell.kind) &&

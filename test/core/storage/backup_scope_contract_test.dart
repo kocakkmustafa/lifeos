@@ -398,6 +398,13 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'reads a box that is already open with each value type it may have '
         '(dynamic, Map, String, DailySummary); opens none',
   ),
+  'lib/app/di/legacy_hold_erasure_binding.dart::name': (
+    count: 3,
+    reason:
+        'L2-045 erasure in the copy: the box a held source ref names (written '
+        'by the copy from the kind map, all in _boxes); reads a box that is '
+        'already open with each plain value type; opens none',
+  ),
   'lib/core/export/full_export_service.dart::name': (
     count: 2,
     reason:

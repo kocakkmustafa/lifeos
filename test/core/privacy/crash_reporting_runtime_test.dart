@@ -84,6 +84,7 @@ void main() {
 
   group("Android's own handler follows the switch (L2-198)", () {
     late List<String> steps;
+    late List<Map<Object?, Object?>> asked;
 
     void answer(Object? Function(bool on) reply) {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -92,6 +93,7 @@ void main() {
           ) async {
             expect(call.method, 'set');
             final on = (call.arguments as Map)['on'] as bool;
+            asked.add(call.arguments as Map);
             steps.add('handler $on');
             return reply(on);
           });
@@ -100,6 +102,7 @@ void main() {
     setUp(() {
       TestWidgetsFlutterBinding.ensureInitialized();
       steps = [];
+      asked = [];
       CrashReportingRuntime.debugHasPlatformReports = true;
       final start = CrashReportingRuntime.debugInit!;
       CrashReportingRuntime.debugInit = (configure) async {
@@ -123,6 +126,20 @@ void main() {
       await CrashReportingRuntime.apply(true);
       expect(steps, ['start', 'handler true']);
       expect(inits.single.enableNativeCrashHandling, isFalse);
+    });
+
+    test('the app starts the native part, with the filter in it', () async {
+      await CrashReportingRuntime.apply(true);
+      await CrashReportingRuntime.apply(false);
+      expect(inits.single.autoInitializeNativeSdk, isFalse);
+      expect(asked, [
+        {
+          'on': true,
+          'dsn': 'https://public@sentry.invalid/1',
+          'environment': 'test',
+        },
+        {'on': false},
+      ]);
     });
 
     test('OFF reaches it before Sentry is closed', () async {
@@ -188,6 +205,8 @@ void main() {
       await CrashReportingRuntime.apply(true);
       await CrashReportingRuntime.apply(false);
       expect(steps, ['start', 'close']);
+      // There the SDK starts its native part itself, as before.
+      expect(inits.single.autoInitializeNativeSdk, isTrue);
     });
 
     test('a build without a DSN never asks for it', () async {

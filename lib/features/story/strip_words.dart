@@ -581,12 +581,15 @@ class StripWords {
   }
 
   /// Where a source item came from, in words: the place the reader named,
-  /// the app it was exported from (its own name), or what kind of file it
-  /// was; never the source's id.
+  /// the health store or app it was read or exported from (its own name), or
+  /// what kind of file it was; never the source's id.
   String sourceName(SourceRecordRef r) {
     final origin = r.origin?.trim();
     if (origin != null && origin.isNotEmpty) return origin;
     return switch (r.sourceId) {
+      // A health record often names no app or device (a night never does).
+      'healthkit' => 'Apple Health',
+      'health_connect' => 'Health Connect',
       'file:loop' => l.importFormatLoopHabits,
       'file:daylio' => l.importFormatDaylio,
       'file:fuelio' => l.importFormatFuelio,

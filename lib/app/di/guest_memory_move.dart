@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/app/di/account_rows_follow.dart';
+import 'package:lifeos/app/di/legacy_hold_erasure_binding.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
@@ -303,7 +304,7 @@ class GuestMemoryMove {
         if (erase == null) return false;
         // L2-100, L2-156: a day that adds up (water, caffeine, a workout) may
         // be joined with the account's own; its other writers wait.
-        await RecordErasureHook.guard<void>(
+        final plan = await RecordErasureHook.guard(
           [
             for (final id in job.cells?.keys ?? const <String>[])
               if (BrainIdScope.logical(_guest, id) case final day
@@ -318,6 +319,11 @@ class GuestMemoryMove {
                 pendingErase: erase,
                 eligible: resumed ? (cell) => _wasAnswered(job, cell) : null,
               ),
+        );
+        // Before the part is noted done: a cut run tells it again.
+        await guestCellsWent?.call(
+          job.cells?.keys ?? plan.cells.keys,
+          _owner(job.scope),
         );
         // L2-083: the cards the answer was about, before the brain part is
         // noted done; repeated after a cut with the same result.

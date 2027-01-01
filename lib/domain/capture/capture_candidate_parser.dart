@@ -1,5 +1,6 @@
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/compute/quick_capture_claim.dart';
+import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 
@@ -108,7 +109,8 @@ List<CaptureCandidate> parseCaptureCandidates(
               )) ||
           (askRepeats &&
               entry.type == CaptureType.expense &&
-              captureRepeats(seg, bareRenewal: false)) ||
+              (captureRepeats(seg, bareRenewal: false) ||
+                  captureClearRenewal(input))) ||
           (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
           (entry.type == CaptureType.caffeine &&
               captureCupsApart(seg, [

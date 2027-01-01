@@ -41,7 +41,9 @@ extension _ChatTemporary on _ChatPageState {
   void _endConversation() {
     _epoch++;
     _busy = false;
-    _deletePhotos();
+    // A kept photo stays with its account and is shown when that chat is
+    // back; data being erased takes it along.
+    _deletePhotos(stored: !BackupLifecycle.isWiping);
     _openDays.clear();
     _setCard(() {
       for (final m in _msgs) {

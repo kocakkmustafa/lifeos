@@ -322,23 +322,43 @@ bool _leansOnNeighbour(RoutedPart p) {
   return f.split(RegExp(r'\s+')).length <= 3 && _too.hasMatch(f);
 }
 
+/// A soft joint: its places in the part and the rule that found it.
+typedef _Joint = ({int start, int end, Pattern pattern});
+
+_Joint _joint(RegExpMatch m) =>
+    (start: m.start, end: m.end, pattern: m.pattern);
+
+/// The joining words of [lang] in [part]. Latin words are found in the folded
+/// part, which has another length than [part], so their places are carried
+/// back to [part].
+Iterable<_Joint> _wordJoints(String part, String lang) {
+  final words = _words(_joints[lang] ?? _joints['en']!);
+  if (!routeLatinLanguage(lang)) return words.allMatches(part).map(_joint);
+  final folded = routeFoldWithPlaces(part);
+  return [
+    for (final m in words.allMatches(folded.text))
+      (start: folded.at[m.start], end: folded.at[m.end], pattern: m.pattern),
+  ];
+}
+
 /// [part] split at a soft joint when its two sides route differently,
 /// recursively; otherwise [part] whole.
 List<RoutedPart> _refine(String part, String lang) {
   final whole = routePart(part, lang);
   final joints = kRouteRulesCjk.containsKey(lang)
       ? [
-          ..._cjkJoint.allMatches(part),
-          if (lang == 'ko') ..._koJoint.allMatches(part),
+          for (final m in [
+            ..._cjkJoint.allMatches(part),
+            if (lang == 'ko') ..._koJoint.allMatches(part),
+          ])
+            _joint(m),
         ]
       : [
-          ..._words(
-            _joints[lang] ?? _joints['en']!,
-          ).allMatches(routeLatinLanguage(lang) ? routeFold(part) : part),
+          ..._wordJoints(part, lang),
           // A comma between digits is a decimal mark ("13,5"), not a joint;
           // the Arabic comma is a comma.
-          ...RegExp(r'(?<!\d)[,،]|[,،](?!\d)').allMatches(part),
-          if (lang == 'ar') ..._arPrefixJoint.allMatches(part),
+          ...RegExp(r'(?<!\d)[,،]|[,،](?!\d)').allMatches(part).map(_joint),
+          if (lang == 'ar') ..._arPrefixJoint.allMatches(part).map(_joint),
         ];
   for (final j in joints) {
     if (j.start == 0) continue;
