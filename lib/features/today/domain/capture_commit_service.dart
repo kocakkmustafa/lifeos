@@ -21,6 +21,7 @@ class CaptureCommitResult {
     required this.written,
     this.ids = const [],
     this.healthRefused = false,
+    this.onlyHealthRefused = false,
   });
   final List<CandidateWriteOutcome?> outcomes;
 
@@ -33,6 +34,10 @@ class CaptureCommitResult {
 
   /// The person did not agree to save health values: those were left out.
   final bool healthRefused;
+
+  /// [healthRefused], and there was nothing else to write: told already, and
+  /// nothing failed.
+  final bool onlyHealthRefused;
 
   int get duplicates =>
       outcomes.where((o) => o == CandidateWriteOutcome.duplicateSource).length;
@@ -270,6 +275,7 @@ class CaptureCommitService {
       written: written,
       ids: ids,
       healthRefused: !healthOk,
+      onlyHealthRefused: !healthOk && candidates.every(_isHealth),
     );
   }
 

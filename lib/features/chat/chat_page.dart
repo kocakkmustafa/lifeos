@@ -614,9 +614,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final note = c.pendingId;
     if (!await _lockCard(c, note, stale)) return;
     try {
-      final n = await _runFlow(
-        () => HealthValueConsent.orElse(
-          0,
+      // Null: the person did not agree to save it and was told.
+      final saved = await _runFlow(
+        () => HealthValueConsent.orElse<int?>(
+          null,
           () => c.health != null
               ? _applyHealth(c)
               : c.ai != null
@@ -624,6 +625,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               : _applyCandidates(c, startOwner, startRevision),
         ),
       );
+      final n = saved ?? 0;
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
       if (n > 0) _cardWrote(c);
@@ -646,6 +648,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         c.state = n > 0 ? _CardState.done : _CardState.idle;
         c.result = n > 0
             ? (c.health?.okText ?? s.applied(n))
+            : saved == null
+            ? null
             : (c.health?.edit == true ? s.editNotDone : s.nothingApplied);
       });
     } on MoodReplaceNeeded catch (e) {
@@ -1093,29 +1097,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  Future<int> _applyAi(_Card c) async {
-    final container = ProviderScope.containerOf(context, listen: false);
-    final parse = ref.read(aiParseServiceProvider);
-    final apply = ref.read(aiEntryApplyServiceProvider);
-    final grant = c.grant;
-    final input = c.input!;
-    final count = await apply.apply(
-      c.ai!,
-      source: c.aiSource!,
-      checkCurrent: () {
-        if (grant != null) parse.checkApproved(input, grant);
-      },
-    );
-    if (count > 0) {
-      if (mounted && !_flowStale) _lastWriteKind = EditKind.multi;
-      invalidateEducationProviders(container.invalidate);
-      container.invalidate(aiSleepMinutesProvider);
-      container.invalidate(sleepEntriesProvider);
-      invalidateFinanceProviders(container.invalidate);
-    }
-    return count;
-  }
-
   Future<int> _applyCandidates(_Card c, String owner, int revision) async {
     if (BackupLifecycle.isWiping) return 0;
     final container = ProviderScope.containerOf(context, listen: false);
@@ -1147,6 +1128,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       currencyCode: code,
       replaceMood: c.moodSwap != null,
     );
+    if (r.onlyHealthRefused) throw const HealthValueNotAllowed();
     if (r.heldTwins.isNotEmpty && r.written == 0 && mounted) {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
     }

@@ -13,6 +13,7 @@ import 'package:lifeos/application/story/story_correction_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
@@ -212,12 +213,21 @@ enum HistoryStatus {
 }
 
 class HistoryResult {
-  const HistoryResult(this.status, {this.journalId, this.problems = const []});
+  const HistoryResult(
+    this.status, {
+    this.journalId,
+    this.problems = const [],
+    this.told = false,
+  });
   final HistoryStatus status;
 
   /// The journal id of the change (what an undo takes back).
   final String? journalId;
   final List<FieldProblem> problems;
+
+  /// The person did not agree to save a health value and was told so: nothing
+  /// more is said.
+  final bool told;
 
   bool get written =>
       status == HistoryStatus.applied || status == HistoryStatus.duplicate;
@@ -636,7 +646,10 @@ class StoryHistory {
         return const HistoryResult(HistoryStatus.noGate);
       case StoryWriteStatus.rejected:
         await takeBack();
-        return const HistoryResult(HistoryStatus.rejected);
+        return HistoryResult(
+          HistoryStatus.rejected,
+          told: r.error == kHealthValueNotAllowed,
+        );
       case StoryWriteStatus.failed:
         await takeBack();
         return const HistoryResult(HistoryStatus.failed);

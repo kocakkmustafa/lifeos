@@ -42,17 +42,11 @@ abstract final class StreakGateWriter {
       const {'sick', 'injured'}.contains(status);
 
   /// [scope]'ta [dateKey] gününün durumunu [status] (ör. `resting`) yapar.
-  /// A health status asks for the consent; without it nothing is written (the
-  /// person was told).
+  /// A health status asks for the consent; without it nothing is written and
+  /// [HealthValueNotAllowed] is thrown (the person was told).
   static Future<void> setDay(String scope, String dateKey, String status) =>
       _isHealth(status)
-      ? HealthValueConsent.orElse(
-          null,
-          () => HealthValueConsent.guard(
-            () => _setDay(scope, dateKey, status),
-            scope,
-          ),
-        )
+      ? HealthValueConsent.guard(() => _setDay(scope, dateKey, status), scope)
       : _setDay(scope, dateKey, status);
 
   static Future<void> _setDay(String scope, String dateKey, String status) {

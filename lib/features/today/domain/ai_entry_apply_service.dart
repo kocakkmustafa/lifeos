@@ -83,6 +83,8 @@ class AiEntryApplyService {
   /// L2-094: [photoText] is what the person sent when words of a photo were
   /// in it. It is kept inside one entry of this sending
   /// ([photoTextEntryOf]); [onPhotoTextNotKept] is called when it was not.
+  /// Throws [HealthValueNotAllowed] when nothing is left to write after the
+  /// person did not agree to save health values (they were told).
   Future<int> apply(
     AiParseResult result, {
     required AiAnswerSource source,
@@ -112,6 +114,10 @@ class AiEntryApplyService {
         ).any((i) => isHealth(i) && verdict.canSave(i)) ||
         await HealthValueConsent.given(owner.scope);
     bool canSave(int i) => verdict.canSave(i) && (healthOk || !isHealth(i));
+    if (!healthOk &&
+        !Iterable<int>.generate(result.actions.length).any(canSave)) {
+      throw const HealthValueNotAllowed();
+    }
     final textEntry = text.isEmpty ? null : photoTextEntryOf(result, canSave);
     return BackupLifecycle.run((operation) async {
       void check() {

@@ -170,7 +170,7 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
     }
     if (!mounted) return;
     _reload();
-    _tell(r);
+    if (!r.told) _tell(r);
   }
 
   void _tell(HistoryResult r, {bool undo = false}) {

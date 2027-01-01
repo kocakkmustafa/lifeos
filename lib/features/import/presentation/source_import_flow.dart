@@ -27,6 +27,7 @@ import 'package:lifeos/application/sources/source_file_import.dart';
 import 'package:lifeos/application/sources/streaks_adapter.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart'
     show kMoodDayTaken;
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/domain/compute/import_parsers/bank_statement_parser.dart'
     show BankReadError, BankRowReject;
 import 'package:lifeos/domain/compute/import_parsers/dayone_parser.dart'
@@ -90,9 +91,11 @@ String sourceRejectText(AppLocalizations l10n, String reason) =>
 
 /// The person's words for a reason a chosen record was not saved.
 String sourceNotSavedText(AppLocalizations l10n, NotSavedReason r) =>
-    r.refusal == kMoodDayTaken
-    ? l10n.stripAlreadySavedThatDay
-    : stripNoteText(l10n, r.note) ?? l10n.stripFailed;
+    switch (r.refusal) {
+      kMoodDayTaken => l10n.stripAlreadySavedThatDay,
+      kHealthValueNotAllowed => l10n.healthConsentRefused,
+      _ => stripNoteText(l10n, r.note) ?? l10n.stripFailed,
+    };
 
 enum _Stage { ask, busy, questions, preview, saved, undone, failed }
 

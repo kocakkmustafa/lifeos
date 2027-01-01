@@ -246,4 +246,28 @@ extension _ChatPending on _ChatPageState {
     final strip = _strip;
     return strip == null ? run() : strip.withoutAutoSave(run);
   }
+
+  /// Saves the AI's reading of a card; how many entries were written.
+  Future<int> _applyAi(_Card c) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final parse = ref.read(aiParseServiceProvider);
+    final apply = ref.read(aiEntryApplyServiceProvider);
+    final grant = c.grant;
+    final input = c.input!;
+    final count = await apply.apply(
+      c.ai!,
+      source: c.aiSource!,
+      checkCurrent: () {
+        if (grant != null) parse.checkApproved(input, grant);
+      },
+    );
+    if (count > 0) {
+      if (mounted && !_flowStale) _lastWriteKind = EditKind.multi;
+      invalidateEducationProviders(container.invalidate);
+      container.invalidate(aiSleepMinutesProvider);
+      container.invalidate(sleepEntriesProvider);
+      invalidateFinanceProviders(container.invalidate);
+    }
+    return count;
+  }
 }

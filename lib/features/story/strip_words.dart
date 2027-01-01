@@ -31,6 +31,7 @@ import 'package:lifeos/application/story/kinds/tracker_kind.dart';
 import 'package:lifeos/application/story/kinds/vitals_kind.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart';
 import 'package:lifeos/application/story/kinds/workout_kind.dart';
+import 'package:lifeos/core/privacy/health_value_consent.dart';
 import 'package:lifeos/domain/sources/source_types.dart' show SourceRecordRef;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -644,6 +645,7 @@ class StripWords {
         existing != null
             ? this.existing(p, existing)
             : l.stripAlreadySavedThatDay,
+      (_, kHealthValueNotAllowed) => l.healthConsentRefused,
       (financeRuleKind, 'exists') => l.storyFinanceRuleExists,
       (financeGoalKind, 'currency') when kept != null =>
         l.storyFinanceGoalCurrencyKept(kept),

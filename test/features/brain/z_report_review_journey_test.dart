@@ -17,6 +17,7 @@ import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 
+import '../../helpers/health_value_gate_fake.dart';
 import '../../../integration_test/helpers/enter_text_with_focus.dart';
 import '../../helpers/synthetic_ai_gateway.dart';
 
@@ -335,6 +336,24 @@ void main() {
         expect(await f.index.size(), 2);
         expect((await f.repo.cellById(cell.id))!.data['value'], 888);
         expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets(
+      '$language a save the person did not agree to is no failure; the review '
+      'stays',
+      (tester) async {
+        final gate = bindFakeHealthGate();
+        final f = await setup(tester);
+        final l10n = await AppLocalizations.delegate.load(Locale(language));
+        await tester.pumpWidget(f.app(language));
+        await tester.pumpAndSettle();
+        await preview(tester, l10n);
+        await tap(tester, l10n.brainZReportConfirmSelected);
+        await waitFor(tester, () async => gate.asked.isNotEmpty);
+        await tester.pumpAndSettle();
+        expect(await f.repo.cellCount(), 0);
+        expect(find.text(l10n.brainZReportReviewFailed), findsNothing);
+        expect(find.text(l10n.brainZReportConfirmSelected), findsOneWidget);
       },
     );
     testWidgets(
