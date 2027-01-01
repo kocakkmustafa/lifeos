@@ -18,7 +18,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
-import 'package:lifeos/domain/memory/memory_chat_switch.dart';
+import 'package:lifeos/domain/memory/memory_command.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/finance/providers/cashflow_scenario_providers.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
