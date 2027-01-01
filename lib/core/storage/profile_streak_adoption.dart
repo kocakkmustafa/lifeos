@@ -79,6 +79,7 @@ class ProfileStreakAdoption {
       // İşaretler zincirin İÇİNDE, sırası gelince okunur (iki çağrı veriyi
       // iki kapsama kopyalayamaz); hedef kapsam çağrı anında yakalandı.
       final meta = readMeta() ?? <String, dynamic>{};
+      await GuestDataClaim.noteBehindLock(scope, meta, writeMeta);
       final legacyDone = meta[flagKey] == true;
       const units = [GuestDataClaim.profileUnit, GuestDataClaim.streakUnit];
       if (legacyDone && !GuestDataClaim.mayClaim(meta, scope, units)) return;

@@ -156,7 +156,8 @@ void main() {
       }
       final List<Map<String, dynamic>> rows;
       if (request.method != 'GET') {
-        rows = [];
+        // Nothing is kept here, so every new row counts as stored.
+        rows = newRowsOf(request) ?? [];
       } else if (table == 'trackers') {
         rows = heldTable == 'trackers' ? [remoteTracker()] : [];
       } else if (table == 'tracker_entries') {

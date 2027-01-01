@@ -18588,6 +18588,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyTasksDone => 'Feito hoje';
 
   @override
+  String get storyTasksLater => 'Depois';
+
+  @override
   String get assistantSaveSettingTitle => 'A Siri pode salvar';
 
   @override
@@ -19926,6 +19929,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get srcStatementSignPlus =>
       'O dinheiro que sai tem um mais ou nenhum sinal';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'Não sai dinheiro, tudo é dinheiro que entra';
 
   @override
   String get srcStatementDayFirst => 'Dia primeiro';
@@ -39859,6 +39866,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get storyTasksDone => 'Feito hoje';
 
   @override
+  String get storyTasksLater => 'Depois';
+
+  @override
   String get assistantSaveSettingTitle => 'A Siri pode salvar';
 
   @override
@@ -41197,6 +41207,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get srcStatementSignPlus =>
       'O dinheiro que sai tem um mais ou nenhum sinal';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'Não sai dinheiro, tudo é dinheiro que entra';
 
   @override
   String get srcStatementDayFirst => 'Dia primeiro';

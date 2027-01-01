@@ -748,6 +748,38 @@ class ConsentService {
     unawaited(CrashReportingRuntime.apply(false));
   }
 
+  /// L2-173: the records of the guest are erased, so their health consent is
+  /// taken back with them; the decisions stay as proof. Pinned to the guest,
+  /// whoever is signed in by then, and nothing goes to the server. Never
+  /// agreed: no decision is made up. False: not stored (or the record can not
+  /// be read); the consent is closed all the same and the caller says so.
+  Future<bool> withdrawGuestHealth({required String source}) =>
+      _local<bool>(() async {
+        if (!store.isReadable) return false;
+        final before = _current();
+        final entry = before.entry(ConsentPurpose.health);
+        if (entry == null) return true;
+        var next = before;
+        if (entry.granted) {
+          next = before.withWithdrawal(
+            ConsentPurpose.health,
+            at: _clock(),
+            source: source,
+          );
+          await store.holdPendingWithdrawal(next);
+        }
+        // Also when it is closed already: an earlier try may not have been
+        // stored.
+        var saved = false;
+        try {
+          saved = await store.write(next);
+        } catch (_) {
+          // Stays closed in the store's memory and by the start's mark.
+        }
+        onSnapshot(_current());
+        return saved;
+      });
+
   /// Tamamlanamayan hesap silmelerini yeniden dener (açılışta, depo açıldıktan
   /// sonra). Döner: hâlâ bekleyen silme sayısı. Depo okunamıyorsa hiçbir şey
   /// silinmiş sayılmaz; kayıtta izi olmayan hesap (zaten silinmiş) kuyruktan

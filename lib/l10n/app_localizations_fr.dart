@@ -18671,6 +18671,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyTasksDone => 'Fait aujourd’hui';
 
   @override
+  String get storyTasksLater => 'Plus tard';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri peut enregistrer';
 
   @override
@@ -19996,6 +19999,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => 'Les sorties ont un plus ou aucun signe';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'Aucune sortie, tout est de l\'argent reçu';
 
   @override
   String get srcStatementDayFirst => 'Jour en premier';

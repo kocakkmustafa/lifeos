@@ -284,6 +284,55 @@ void main() {
       expect(card.rows.single.income, isFalse);
     });
 
+    test('L2-241: a column without any minus is income only by the answer '
+        'that all of it came in', () {
+      const text =
+          'date,description,amount\n'
+          '2026-12-01,SALARY,1500.00\n'
+          '2026-12-02,GIFT,+50.00\n';
+      expect(_p(text).error, BankReadError.directionUnknown);
+      expect(_p(text, sign: null).error, BankReadError.signRuleNeeded);
+      final p = _p(text, sign: BankSignRule.allIn);
+      expect(p.error, isNull);
+      expect(
+        [for (final r in p.rows) (r.income, r.refund, r.minor)],
+        [(true, false, 150000), (true, false, 5000)],
+      );
+    });
+
+    test('L2-241: that answer over an amount with a minus asks again and '
+        'takes no row; a minus on a zero is no money out', () {
+      for (final minus in ['-12.50', '12.50-', '(12.50)', '\u221212.50']) {
+        final p = _p(
+          'date,amount\n2026-12-01,1500.00\n2026-12-02,$minus\n',
+          sign: BankSignRule.allIn,
+        );
+        expect(p.error, BankReadError.directionUnknown, reason: minus);
+        expect(p.rows, isEmpty, reason: minus);
+      }
+      final zero = _p(
+        'date,amount\n2026-12-01,1500.00\n2026-12-02,-0.00\n',
+        sign: BankSignRule.allIn,
+      );
+      expect(zero.rows.single.income, isTrue);
+      expect(zero.rejects.single.reason, BankRowReject.zeroAmount);
+    });
+
+    test('L2-241: a file that names its directions keeps them whatever the '
+        'answer is', () {
+      final pair = _p(
+        'date,debit,credit\n2026-12-01,12.50,\n2026-12-02,,1500.00\n',
+        sign: BankSignRule.allIn,
+      );
+      expect([for (final r in pair.rows) r.income], [false, true]);
+      final typed = _p(
+        'date,type,amount\n2026-12-01,debit,-12.50\n'
+        '2026-12-02,credit,1500.00\n',
+        sign: BankSignRule.allIn,
+      );
+      expect([for (final r in typed.rows) r.income], [false, true]);
+    });
+
     test('a short row without its last description is read; a row with more '
         'cells than the header is a reject, never shifted', () {
       final p = _p(

@@ -17929,6 +17929,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyTasksDone => '오늘 한 일';
 
   @override
+  String get storyTasksLater => '나중에';
+
+  @override
   String get assistantSaveSettingTitle => 'Siri로 저장';
 
   @override
@@ -19220,6 +19223,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => '나간 돈에 플러스가 있거나 부호가 없음';
+
+  @override
+  String get srcStatementSignAllIn => '나간 돈 없이 모두 들어온 돈';
 
   @override
   String get srcStatementDayFirst => '일 먼저';

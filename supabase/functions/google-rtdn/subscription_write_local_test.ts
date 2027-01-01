@@ -13,7 +13,7 @@
 // directly. `supabase db reset --local --version 20261223000000` gives that
 // state; a plain reset afterwards brings the stack back. The hosted
 // platform is never contacted (readLocalStack refuses any non-local URL).
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import {
   createProbeUser,
   deleteProbeUser,

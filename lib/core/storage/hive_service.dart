@@ -1287,15 +1287,15 @@ class HiveService {
     }
   }
 
+  /// The name of a kind of record. A kind this app does not know counts too:
+  /// a later app may erase it, and its id must not come back here either.
+  static bool isErasedType(String t) => RegExp(r'^[a-z]\w*$').hasMatch(t);
+
   /// Durable intent precedes content deletion. One box transaction binds all
   /// identifiers to one account and carries no title, note or plan content.
   static Future<void> writePermanentErasures(Map<String, String> ids) async {
     if (ids.isEmpty) return;
-    if (ids.entries.any(
-      (e) =>
-          e.key.isEmpty ||
-          !const {'tracker', 'entry', 'plan'}.contains(e.value),
-    )) {
+    if (ids.entries.any((e) => e.key.isEmpty || !isErasedType(e.value))) {
       throw const FormatException('Invalid erasure intent');
     }
     final scope = _scope();
@@ -2048,7 +2048,7 @@ class HiveService {
     String json, {
     required RestoreMode mode,
     BackupOperation? operation,
-  }) => BackupLifecycle.run((lease) async {
+  }) => BackupLifecycle.restore((lease) async {
     final decoded = jsonDecode(json);
     if (decoded is! Map) {
       await _logHealth(

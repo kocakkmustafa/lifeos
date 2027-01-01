@@ -17864,6 +17864,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyTasksDone => '今日やったこと';
 
   @override
+  String get storyTasksLater => '後日';
+
+  @override
   String get assistantSaveSettingTitle => 'Siriで保存';
 
   @override
@@ -19153,6 +19156,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => '出金にプラスが付いている、または記号がない';
+
+  @override
+  String get srcStatementSignAllIn => '出金はなく、すべて入金';
 
   @override
   String get srcStatementDayFirst => '日が先';

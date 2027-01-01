@@ -20,6 +20,9 @@ import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
@@ -29,9 +32,11 @@ import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/core/services/owner_traces.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
@@ -49,10 +54,13 @@ import 'package:lifeos/data/repositories/onboarding_repository.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 import 'package:lifeos/domain/capture/surface_key.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_id_scope.dart';
+import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
@@ -62,6 +70,7 @@ import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/account_deletion_safety_fakes.dart';
+import '../../helpers/consent_fixtures.dart';
 import '../../helpers/provider_credential_test_fakes.dart';
 
 const _mark = 'zqx-invented';
@@ -734,6 +743,84 @@ void main() {
     expect(marked(), isEmpty);
   });
 
+  group('L2-173: the health consent of a guest goes with their records', () {
+    const store = SecureSettingsConsentStore();
+    setUp(resetConsentProcessState);
+    tearDown(resetConsentProcessState);
+
+    Future<void> agreed(List<String?> accounts) async {
+      var s = store.read();
+      for (final account in accounts) {
+        s = s.withGrant(
+          ConsentPurpose.health,
+          at: DateTime.utc(2026, 1, 2),
+          source: 'test',
+          accountId: account,
+        );
+      }
+      expect(await store.write(s), isTrue);
+    }
+
+    bool open(String? account) =>
+        store.read().isGranted(ConsentPurpose.health, accountId: account);
+
+    test('taken back, both decisions stay as proof', () async {
+      await agreed([null]);
+      await seedBoxes(ScopeService.guestScope);
+      expect(
+        container
+            .read(consentSnapshotProvider)
+            .isGranted(ConsentPurpose.health),
+        isTrue,
+      );
+      await erase();
+      expect(open(null), isFalse);
+      expect(
+        [for (final e in store.read().log) (e.granted, e.source)],
+        [(true, 'test'), (false, 'guest.erase')],
+      );
+      expect(
+        container
+            .read(consentSnapshotProvider)
+            .isGranted(ConsentPurpose.health),
+        isFalse,
+        reason: 'the screens see it at once',
+      );
+      await erase();
+      expect(store.read().log, hasLength(2), reason: 'taken back once');
+    });
+
+    test('the consent of an account on this phone stays', () async {
+      await agreed([null, 'user-b']);
+      await seedBoxes('user-b');
+      await erase();
+      expect((open(null), open('user-b')), (false, true));
+    });
+
+    test('never asked: no decision is made up', () async {
+      await agreed(['user-b']);
+      await erase();
+      expect(store.read().log.single.accountId, 'user-b');
+    });
+
+    test('it can not be kept: closed, no record is erased, and it says so; '
+        'the next erase finishes both', () async {
+      await agreed([null]);
+      await seedBoxes(ScopeService.guestScope);
+      final real = SecureSettingsConsentStore.secureWriter;
+      SecureSettingsConsentStore.secureWriter = (_, _) async =>
+          throw StateError('synthetic');
+      await expectLater(erase(), throwsA(anything));
+      expect(open(null), isFalse);
+      expect(marked(), containsAll(HiveService.allAccountScopedBoxNames));
+      SecureSettingsConsentStore.secureWriter = real;
+      await erase();
+      expect(marked(), isEmpty);
+      resetConsentProcessState(); // what the phone itself holds
+      expect(open(null), isFalse);
+    });
+  });
+
   test('somebody signs in after the word, before the first record goes: '
       'nothing is erased, and the app follows them', () async {
     await seedBoxes(ScopeService.guestScope);
@@ -768,6 +855,444 @@ void main() {
       expect(HiveService.readSecureSetting('mentor_persona_id'), _mark);
     });
   }
+
+  group('money records that name no owner', () {
+    const old = 'zqx-old';
+    const people = 'user_profiles';
+
+    Future<Box<dynamic>> open(String name) async => name == financePrefsBoxName
+        ? await EncryptedBoxOpener.open<dynamic>(name)
+        : await mapBox(name);
+
+    /// One record in every finance table and box, one spending cell. The
+    /// profile hangs on a row of `user_profiles`, as the app wrote it.
+    Future<void> seedOld() async {
+      // Every phone has its marks from the first start on.
+      await HiveService.writeAppMeta({'schemaVersion': 1});
+      await db().customStatement('PRAGMA foreign_keys = OFF');
+      for (final table in [...financeRollbackTables, people]) {
+        final columns = db().allTables
+            .firstWhere((t) => t.actualTableName == table)
+            .$columns;
+        await db().customInsert(
+          'INSERT INTO "$table" '
+          '(${columns.map((c) => '"${c.name}"').join(', ')}) '
+          'VALUES (${columns.map((_) => '?').join(', ')})',
+          variables: [
+            for (final c in columns)
+              Variable(switch (c.type) {
+                _ when c.name == 'owner_ref' => FinanceOwnerRefs.unclaimed,
+                DriftSqlType.string => old,
+                DriftSqlType.double => 1.0,
+                _ => 1,
+              }),
+          ],
+        );
+      }
+      await db().customStatement('PRAGMA foreign_keys = ON');
+      for (final name in _financeBoxes) {
+        await (await open(name)).put(old, {'id': old});
+      }
+      await (await open(financePrefsBoxName)).put(old, old);
+      final now = DateTime(2026, 1, 2);
+      await DriftBrainRepository(
+        container.read(brainPersistenceOwnerProvider)!.database,
+      ).upsertCell(
+        Cell(
+          id: 'spending:$old',
+          family: CellFamily.values.first,
+          domain: LifeDomain.values.first,
+          kind: 'spending',
+          label: old,
+          occurredAt: now,
+          recordedAt: now,
+          provenance: Provenance.userStated,
+        ),
+      );
+    }
+
+    /// Where one still stands.
+    Future<Set<String>> left() async => {
+      for (final table in [...financeRollbackTables, people])
+        if ((await db()
+                .customSelect(
+                  'SELECT 1 FROM "$table" WHERE '
+                  '${table == people ? 'id' : 'owner_ref'} = ?',
+                  variables: [
+                    Variable.withString(
+                      table == people ? old : FinanceOwnerRefs.unclaimed,
+                    ),
+                  ],
+                )
+                .get())
+            .isNotEmpty)
+          table,
+      for (final name in [..._financeBoxes, financePrefsBoxName])
+        if ((await open(name)).containsKey(old)) name,
+      if (await DriftBrainRepository(
+            container.read(brainPersistenceOwnerProvider)!.database,
+          ).cellById('spending:$old') !=
+          null)
+        'brain',
+    };
+
+    final everywhere = {
+      ...financeRollbackTables,
+      people,
+      ..._financeBoxes,
+      financePrefsBoxName,
+      'brain',
+    };
+
+    test('only a guest ever used the phone: they go', () async {
+      await seedOld();
+      await seedBoxes(ScopeService.guestScope);
+      await addCell(ScopeService.guestScope);
+      expect(await left(), everywhere);
+      final receipt = await erase();
+      expect(await left(), isEmpty);
+      expect(marked(), isEmpty);
+      expect(receipt.ownerRecordsDeleted, greaterThan(everywhere.length));
+    });
+
+    final somebody = <String, Future<void> Function()>{
+      'has records here': () => seedBoxes('user-b'),
+      'has one money record in a table': () => db().customStatement(
+        'UPDATE finance_goals SET owner_ref = ?',
+        ['acct:user-b'],
+      ),
+      'has one money record in a box': () async => (await open(
+        FinanceRepository.entriesBoxName,
+      )).put(_mark, {'id': _mark, FinanceOwnerEnvelope.key: 'acct:user-b'}),
+      'has one cell': () => addCell('user-b'),
+      'was the first account and has nothing here now': () =>
+          HiveService.writeAppMeta({
+            ...?HiveService.readAppMeta(),
+            GuestDataClaim.metaKey: {GuestDataClaim.ownerField: 'user-b'},
+          }),
+      'was one of several here': () => HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        GuestDataClaim.brainLegacyMetaKey: {'owner': ''},
+      }),
+      for (final key in [JournalStore.adoptedByKey, 'entitlementAdoptedBy'])
+        'stands under $key': () => HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          key: 'user-b',
+        }),
+      'may see the old memory facts': () => HiveService.writeAppMeta({
+        ...?HiveService.readAppMeta(),
+        GuestDataClaim.memoryLegacyMetaKey: {'owner': 'user-b'},
+      }),
+      'was told to the server': () => HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.syncedKey,
+        '{"user-b":""}',
+      ),
+      'decided about a permission here': () async => expect(
+        await const SecureSettingsConsentStore().write(
+          ConsentSnapshot.empty.withGrant(
+            ConsentPurpose.crashReport,
+            at: DateTime.utc(2026, 1, 2),
+            source: 'test',
+            accountId: 'user-b',
+          ),
+        ),
+        isTrue,
+      ),
+    };
+    for (final MapEntry(key: what, value: seed) in somebody.entries) {
+      test('an account $what: they stay', () async {
+        await seedOld();
+        await seed();
+        final before = await left();
+        await seedBoxes(ScopeService.guestScope);
+        await erase();
+        expect(await left(), before);
+      });
+    }
+
+    Future<void> mark(String key, Object? value) =>
+        HiveService.writeAppMeta({...?HiveService.readAppMeta(), key: value});
+    Future<void> addRaw(String id, {String data = '{}'}) =>
+        container.read(brainPersistenceOwnerProvider)!.database.customStatement(
+          'INSERT INTO cells (id, family, domain, kind, label, occurred_at, '
+          'recorded_at, provenance, confidence, data_json) '
+          "VALUES (?, ?, ?, 'note', 'x', 1, 1, ?, 1, ?)",
+          [
+            id,
+            CellFamily.values.first.name,
+            LifeDomain.values.first.name,
+            Provenance.userStated.name,
+            data,
+          ],
+        );
+    const event =
+        '{"p":"crash_report","granted":true,"text":"1","scope":1,'
+        '"at":"2026-01-02T00:00:00.000Z","src":"test"}';
+
+    test('a phone with every mark a guest leaves: they go', () async {
+      await seedOld();
+      for (final key in [
+        ...GuestDataClaim.legacyOwnerKeys,
+        JournalStore.adoptedByKey,
+        'entitlementAdoptedBy',
+      ]) {
+        await mark(key, ScopeService.guestScope);
+      }
+      await mark(GuestDataClaim.metaKey, {
+        GuestDataClaim.journalLegacyField: true,
+      });
+      await mark('scopes', {
+        ScopeService.guestScope: {'x': 1},
+      });
+      await HiveService.writeSecureSetting(
+        SecureSettingsConsentStore.syncedKey,
+        '{}',
+      );
+      expect(
+        await const SecureSettingsConsentStore().write(
+          ConsentSnapshot.empty.withGrant(
+            ConsentPurpose.crashReport,
+            at: DateTime.utc(2026, 1, 2),
+            source: 'test',
+          ),
+        ),
+        isTrue,
+      );
+      await erase();
+      expect(await left(), isEmpty);
+    });
+
+    // Per trace of the proof the forms this version cannot read.
+    final unread = <String, Map<String, Future<void> Function()>>{
+      'version of the marks': {
+        'is no number': () => mark('schemaVersion', 'x'),
+        'went with all marks': () => Hive.box<Map>('app_meta').delete('meta'),
+      },
+      'first account': {
+        'is no map': () => mark(GuestDataClaim.metaKey, 'x'),
+        'names something else': () =>
+            mark(GuestDataClaim.metaKey, {GuestDataClaim.ownerField: 7}),
+        'is decided without a name': () => mark(GuestDataClaim.metaKey, {
+          GuestDataClaim.decisionField: GuestDataClaim.keep,
+        }),
+      },
+      'time of the first account': {
+        'is no map': () => mark(GuestDataClaim.claimedAtKey, 7),
+      },
+      'account behind the lock': {
+        'is no yes': () => mark(GuestDataClaim.behindLockKey, 'x'),
+      },
+      for (final key in [
+        ...GuestDataClaim.legacyOwnerKeys,
+        JournalStore.adoptedByKey,
+        'entitlementAdoptedBy',
+      ])
+        key: {'is no text': () => mark(key, 7)},
+      for (final key in [
+        GuestDataClaim.brainLegacyMetaKey,
+        GuestDataClaim.memoryLegacyMetaKey,
+      ])
+        key: {
+          'is no map': () => mark(key, 7),
+          'names nobody': () => mark(key, <String, Object?>{}),
+          'names something else': () => mark(key, {'owner': 7}),
+        },
+      'account slices': {'are no map': () => mark('scopes', 'x')},
+      'consent events': {
+        for (final MapEntry(key: what, value: raw) in <String, Object>{
+          'are broken': '{broken',
+          'are of an unknown version': '{"v":99,"events":[{"acct":"user-b"}]}',
+          'are no map': '[1]',
+          'have no list': '{"v":2}',
+          'hold a row that does not read': '{"v":2,"log":[$event,{"p":"?"}]}',
+          'hold such a row in the old version':
+              '{"v":1,"entries":[$event,{"p":"?"}]}',
+          'are no text': 7,
+        }.entries)
+          what: () => HiveService.writeSecureSetting(
+            SecureSettingsConsentStore.recordsKey,
+            raw,
+          ),
+      },
+      'consent events set aside': {
+        for (final raw in ['{broken', '{"v":99}'])
+          'hold $raw': () => HiveService.writeSecureSetting(
+            SecureSettingsConsentStore.unreadableKey,
+            raw,
+          ),
+      },
+      'consent told to the server': {
+        for (final raw in <Object>['{broken', '[1]', '{"user-b":1}', 7])
+          'holds $raw': () => HiveService.writeSecureSetting(
+            SecureSettingsConsentStore.syncedKey,
+            raw,
+          ),
+      },
+      'accounts of the consent store': {
+        'lie in a closed box': () =>
+            Hive.box<dynamic>('secure_settings').close(),
+      },
+      'boxes with one entry per person': {
+        'have one half written': () async => File(
+          '${dir.path}/${_entryPerPerson.first}__enc.hive',
+        ).writeAsBytesSync([1, 2, 3]),
+      },
+      'owners in the finance boxes': {
+        'are no text': () async => (await open(
+          FinanceRepository.entriesBoxName,
+        )).put(_mark, {'id': _mark, FinanceOwnerEnvelope.key: 7}),
+        'stand only in the day total': () async => (await open(
+          FinanceRepository.snapshotsBoxName,
+        )).put('2026-01-02', {FinanceOwnerEnvelope.key: 'acct:user-b'}),
+      },
+      'owners of the brain cells': {
+        'are no text': () => addRaw('a', data: '{"ownerRef":7}'),
+        'stand only in the id': () =>
+            addRaw(BrainIdScope.scoped('acct:user-b', 'a')),
+        'are two': () => addRaw(
+          'a',
+          data: '{"financeOwnerRef":"guest","ownerRef":"acct:user-b"}',
+        ),
+        'have no data that reads': () => addRaw('a', data: '[1]'),
+      },
+    };
+    test('every trace of the proof has an unreadable form here', () {
+      expect(
+        unread.keys.toSet(),
+        container
+            .read(accountDeletionServiceProvider)
+            .guestOnlyTraces
+            .keys
+            .toSet(),
+      );
+    });
+    for (final MapEntry(key: trace, value: forms) in unread.entries) {
+      for (final MapEntry(key: what, value: seed) in forms.entries) {
+        test('$trace $what: they stay', () async {
+          await seedOld();
+          await seed();
+          // Twice: the first erase must not take away what the second one
+          // has to find.
+          for (var i = 0; i < 2; i++) {
+            try {
+              await erase();
+            } on Object {
+              // A refusal is as good: what counts is that nothing went.
+            }
+            expect(await left(), everywhere);
+          }
+        });
+      }
+    }
+
+    // The functions the start of the app and a sign-in run.
+    Future<void> settle(String? userId) async {
+      ScopeService.setCurrentUserId(userId);
+      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    }
+
+    for (final (declared, later) in [
+      ('under18', null),
+      ('under18', 'adult'),
+      ('adult', null),
+    ]) {
+      test('declared $declared, an account signs in and out again'
+          '${later == null ? '' : ', then $later'}: they stay', () async {
+        await seedOld();
+        await settle(null);
+        await HiveService.writeAgeDeclaration(declared);
+        await settle('user-b');
+        await settle(null);
+        if (later != null) await HiveService.writeAgeDeclaration(later);
+        for (var i = 0; i < 2; i++) {
+          await erase();
+          expect(await left(), everywhere);
+        }
+        expect(
+          '${HiveService.readAppMeta()}'.contains('user-b'),
+          !(declared == 'under18'),
+        );
+      });
+    }
+
+    test('behind the lock, no account ever signed in: they go', () async {
+      await seedOld();
+      await settle(null);
+      await HiveService.writeAgeDeclaration('under18');
+      await settle(null);
+      await erase();
+      expect(await left(), isEmpty);
+      expect(HiveService.readAgeDeclaration(), 'under18');
+    });
+
+    test('a box with records is closed: they stay', () async {
+      await seedOld();
+      await seedBoxes('user-b');
+      await (await mapBox(HealthEntryStore.boxName)).close();
+      try {
+        await erase();
+      } on Object {
+        // As above.
+      }
+      expect(await left(), everywhere);
+    });
+
+    test('a money box that does not open: they stay, and go once it '
+        'opens', () async {
+      await seedOld();
+      const name = FinanceRepository.assetsBoxName;
+      await Hive.box<Map>(name).close();
+      final file = File('${dir.path}/$name.hive');
+      final whole = file.readAsBytesSync();
+      file.writeAsBytesSync(List.generate(64, (i) => (i * 37 + 5) % 256));
+      await expectLater(erase(), throwsA(anything));
+      file.writeAsBytesSync(whole);
+      expect(await left(), everywhere);
+      await erase();
+      expect(await left(), isEmpty);
+    });
+
+    for (final table in ['finance_profiles', 'subscriptions']) {
+      test('an erase cut at $table is finished by the next one', () async {
+        await seedOld();
+        await db().customStatement(
+          'CREATE TRIGGER cut BEFORE DELETE ON $table '
+          "BEGIN SELECT RAISE(ABORT, 'synthetic'); END",
+        );
+        await expectLater(erase(), throwsA(anything));
+        expect(await left(), everywhere);
+        await db().customStatement('DROP TRIGGER cut');
+        await erase();
+        expect(await left(), isEmpty);
+      });
+    }
+
+    test('an erase cut between the tables and the profile they hang on is '
+        'finished by the next one', () async {
+      await seedOld();
+      await db().customStatement(
+        'CREATE TRIGGER cut BEFORE DELETE ON $people '
+        "BEGIN SELECT RAISE(ABORT, 'synthetic'); END",
+      );
+      await expectLater(erase(), throwsA(anything));
+      expect(await left(), contains(people));
+      await db().customStatement('DROP TRIGGER cut');
+      await erase();
+      expect(await left(), isEmpty);
+    });
+
+    test('an account that is signed in erases its own: they stay', () async {
+      await seedOld();
+      auth.userId = 'user-a';
+      ScopeService.setCurrentUserId('user-a');
+      await container
+          .read(accountDeletionServiceProvider)
+          .wipeLocalDevice(userId: 'user-a', documentsDir: dir);
+      expect(await left(), containsAll({...financeRollbackTables, 'brain'}));
+      expect(await left(), containsAll(_financeBoxes));
+    });
+  });
 
   group('an account on a phone it shares', () {
     const own = 'user-a';
