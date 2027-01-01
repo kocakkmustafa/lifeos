@@ -230,11 +230,17 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
                   future: _look(actions),
                   builder: (context, snap) {
                     if (snap.hasError) {
+                      final gone = snap.error is BackupOperationCancelled;
                       return _Plain(
                         syncKeysProblem(l, snap.error!),
-                        retry: () => _again(
-                          rebuild: snap.error is BackupOperationCancelled,
-                        ),
+                        retry: () => _again(rebuild: gone),
+                        // Turning the sync off needs no server.
+                        more: gone
+                            ? const []
+                            : [
+                                ..._restWords(l, actions),
+                                ..._restSwitch(l, actions),
+                              ],
                       );
                     }
                     final view = snap.data;
@@ -252,6 +258,47 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
       ),
     );
   }
+
+  /// L2-228: that the sync rests on this phone, with the button to go on.
+  List<Widget> _restWords(AppLocalizations l, SyncKeysActions actions) => [
+    if (actions.runState?.call() == SyncKeysRun.rests) ...[
+      Text(
+        l.syncKeysRests,
+        key: const ValueKey('sync-keys-rests'),
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      const SizedBox(height: 12),
+      FilledButton(
+        onPressed: _busy
+            ? null
+            : () => _run(() async => actions.setResting?.call(false)),
+        child: Text(l.syncKeysGoOn),
+      ),
+      const SizedBox(height: 20),
+    ],
+  ];
+
+  /// The button that turns the running sync off, after a question.
+  List<Widget> _restSwitch(AppLocalizations l, SyncKeysActions actions) => [
+    if (actions.runState?.call() == SyncKeysRun.on) ...[
+      const SizedBox(height: 12),
+      OutlinedButton(
+        onPressed: _busy
+            ? null
+            : () async {
+                if (await _agree(
+                      l.syncKeysTurnOff,
+                      l.syncKeysTurnOffBody,
+                      l.syncKeysTurnOffYes,
+                    ) &&
+                    mounted) {
+                  await _run(() async => actions.setResting?.call(true));
+                }
+              },
+        child: Text(l.syncKeysTurnOff),
+      ),
+    ],
+  ];
 
   Widget _body(
     BuildContext context,
@@ -317,6 +364,9 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
       children.add(const SizedBox(height: 12));
     }
 
+    children.addAll(_restWords(l, actions));
+    final rests = actions.runState?.call() == SyncKeysRun.rests;
+
     switch (view.situation) {
       case SyncKeysSituation.noRootYet:
       case SyncKeysSituation.holdsRoot:
@@ -330,7 +380,12 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
           );
           button(l.syncKeysNewCode, () => _newCode(actions), main: true);
         } else {
-          children.add(Text(l.syncKeysReady, style: theme.textTheme.bodyLarge));
+          // Resting, the phone does not sync: the words above say so.
+          if (!rests) {
+            children.add(
+              Text(l.syncKeysReady, style: theme.textTheme.bodyLarge),
+            );
+          }
           button(l.syncKeysNewCode, () => _newCode(actions));
         }
         if (view.situation == SyncKeysSituation.holdsRoot) {
@@ -398,6 +453,7 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
           await _run(actions.setAsideConflict);
         }, main: true);
     }
+    children.addAll(_restSwitch(l, actions));
     children.add(const SizedBox(height: 20));
     children.add(Text(syncKeysSignInWords(l, view.signIn)));
     if (_problem != null) {
@@ -427,10 +483,11 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
 }
 
 class _Plain extends StatelessWidget {
-  const _Plain(this.text, {this.retry});
+  const _Plain(this.text, {this.retry, this.more = const []});
 
   final String text;
   final VoidCallback? retry;
+  final List<Widget> more;
 
   @override
   Widget build(BuildContext context) {
@@ -445,6 +502,8 @@ class _Plain extends StatelessWidget {
             const SizedBox(height: 12),
             OutlinedButton(onPressed: retry, child: Text(l.syncKeysTryAgain)),
           ],
+          if (more.isNotEmpty) const SizedBox(height: 20),
+          ...more,
         ],
       ),
     );

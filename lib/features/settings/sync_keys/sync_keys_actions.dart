@@ -23,6 +23,17 @@ enum SyncKeysSituation {
 /// without a password needs its Apple or Google sign-in on a new phone.
 enum SyncKeysSignIn { password, apple, google, other }
 
+/// Whether the encrypted sync of the account runs on this device.
+enum SyncKeysRun {
+  /// Not set up yet, or a build without the sync.
+  notYet,
+  on,
+
+  /// Set up, and turned off by the person: nothing is sent or received until
+  /// they turn it on again.
+  rests,
+}
+
 /// What the screens show; read by [SyncKeysActions.look].
 @immutable
 final class SyncKeysView {
@@ -100,6 +111,8 @@ final class SyncKeysActions {
     required this.signIn,
     this.mayTurnOn,
     this.turnOn,
+    this.runState,
+    this.setResting,
   });
 
   /// The name this device gives itself in a pairing request: a word for the
@@ -143,6 +156,13 @@ final class SyncKeysActions {
   /// Turns the encrypted sync of this account on when it is not on yet; does
   /// nothing in a build without the sync.
   final Future<void> Function()? turnOn;
+
+  /// Whether the sync runs now; read on this device, without the server.
+  final SyncKeysRun Function()? runState;
+
+  /// Turns the sync off on this device (true), or on again after that (false).
+  /// The keys, the recovery code and the records stay as they are.
+  final Future<void> Function(bool rest)? setResting;
 
   /// [look], and once the keys are set up the encrypted sync is turned on:
   /// after the first code, a pairing or a typed code the screen looks again.

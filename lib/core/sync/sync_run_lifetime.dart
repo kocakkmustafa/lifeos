@@ -21,15 +21,22 @@ final class SyncRunLifetime {
   final int restores;
 
   bool get isCurrent =>
-      _sameAccount && !_restored && !BackupLifecycle.isRestoring;
+      _sameAccount && !_restored && !BackupLifecycle.isRestoring && !_turnedOff;
+
+  bool _stopped = false;
+
+  /// The person turned the sync off since this run began (L2-228). A run that
+  /// was told so stays ended, also when the sync is on again before it is gone.
+  bool get _turnedOff => _stopped =
+      _stopped || HiveService.readScopedMeta()['syncEnabled'] != true;
 
   /// A backup file replaced the rows since this run began.
   bool get _restored => BackupLifecycle.restoreRevision != restores;
 
-  /// A run that a restore ended leaves no "syncing" behind; the next one reads
-  /// the rows of the file.
+  /// A run that a restore or the person ended leaves no "syncing" behind; the
+  /// next one reads the rows as they are then.
   Future<void> leave() async {
-    if (!_restored || !_sameAccount) return;
+    if (!_sameAccount || !(_restored || _stopped)) return;
     await HiveService.updateScopedMeta({'syncStatus': 'idle'});
   }
 

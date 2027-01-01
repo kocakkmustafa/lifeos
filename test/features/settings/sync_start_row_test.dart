@@ -127,6 +127,18 @@ void main() {
     );
     expect(find.text(l.syncKeysRowTitle), findsOneWidget);
     expect(find.text(l.syncKeysStartRowSub), findsNothing);
+    expect(find.text(l.syncKeysRestRowSub), findsOneWidget);
+    expect(find.text(l.syncKeysRowSub), findsNothing);
+    expect(find.text(l.settingsRowSyncNowTitle), findsNothing);
+
+    // Turned on again on the keys screen: the row says so at once.
+    await tester.tap(find.text(l.syncKeysRowTitle));
+    await tester.pumpAndSettle();
+    await meta(tester, {'syncEnabled': true});
+    await tester.tap(find.text('KEYS SCREEN'));
+    await tester.pumpAndSettle();
+    expect(find.text(l.syncKeysRestRowSub), findsNothing);
+    expect(find.text(l.syncKeysRowSub), findsOneWidget);
   });
 
   for (final build in [null, false]) {

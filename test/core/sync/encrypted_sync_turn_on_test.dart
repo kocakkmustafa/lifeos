@@ -171,7 +171,7 @@ void main() {
     expect(c.read(syncEnabledProvider), isFalse);
     final steps = (await syncKeysActionsFor(
       SyncService.clientForTesting!,
-      onTurnedOn: () => c.invalidate(syncEnabledProvider),
+      onSwitched: () => c.invalidate(syncEnabledProvider),
     ))!;
     await steps.writeCode(steps.makeCode()..confirmSeen());
     await steps.lookAndStart();

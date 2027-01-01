@@ -12,6 +12,7 @@ import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_enabled_provider.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/sync_pairing.dart';
 import 'package:lifeos/core/sync/sync_recovery_code.dart';
@@ -32,8 +33,11 @@ enum SyncKeysRow {
   /// The encrypted sync is not on yet; setting up the keys there starts it.
   start,
 
-  /// The keys of the encrypted sync, also while the person's sync rests.
+  /// The keys of the encrypted sync.
   keys,
+
+  /// The same while the person has turned the sync off on this phone.
+  rests,
 }
 
 /// L2-228: the row for [user], the person signed in now.
@@ -41,8 +45,20 @@ SyncKeysRow syncKeysRowFor(AuthUser? user) {
   if (!SyncService.cloudSyncAvailable || user == null || user.isAnonymous) {
     return SyncKeysRow.none;
   }
-  return EncryptedSyncFlags.isEnabled ? SyncKeysRow.keys : SyncKeysRow.start;
+  return switch (_runState) {
+    SyncKeysRun.notYet => SyncKeysRow.start,
+    SyncKeysRun.on => SyncKeysRow.keys,
+    SyncKeysRun.rests => SyncKeysRow.rests,
+  };
 }
+
+/// The sync of the open account on this phone. It rests while the encrypted
+/// path is set up and the person's own switch is off.
+SyncKeysRun get _runState => !EncryptedSyncFlags.isEnabled
+    ? SyncKeysRun.notYet
+    : HiveService.readScopedMeta()['syncEnabled'] == true
+    ? SyncKeysRun.on
+    : SyncKeysRun.rests;
 
 /// L2-125: the steps of the encrypted sync screens for the signed-in account;
 /// null without a sign-in, without the cloud, or while [syncKeysOffered] says
@@ -54,7 +70,7 @@ final syncKeysActionsProvider = FutureProvider.autoDispose<SyncKeysActions?>((
   if (client == null || !syncKeysOffered) return null;
   return syncKeysActionsFor(
     client,
-    onTurnedOn: () => ref.invalidate(syncEnabledProvider),
+    onSwitched: () => ref.invalidate(syncEnabledProvider),
   );
 });
 
@@ -64,7 +80,7 @@ final syncKeysActionsProvider = FutureProvider.autoDispose<SyncKeysActions?>((
 /// runs (so that no key is written after the erase).
 Future<SyncKeysActions?> syncKeysActionsFor(
   SupabaseClient client, {
-  void Function()? onTurnedOn,
+  void Function()? onSwitched,
 }) async {
   final user = client.auth.currentUser;
   final session = client.auth.currentSession;
@@ -125,7 +141,14 @@ Future<SyncKeysActions?> syncKeysActionsFor(
     mayTurnOn: () => !user.isAnonymous && _mayTurnOn,
     turnOn: () async {
       if (user.isAnonymous) return;
-      if (await _turnOn(runWrite)) onTurnedOn?.call();
+      if (await _turnOn(runWrite)) onSwitched?.call();
+    },
+    runState: () => user.isAnonymous || !SyncService.cloudSyncAvailable
+        ? SyncKeysRun.notYet
+        : _runState,
+    setResting: (rest) async {
+      if (user.isAnonymous) return;
+      if (await _setResting(rest, runWrite)) onSwitched?.call();
     },
   );
 }
@@ -146,6 +169,22 @@ Future<bool> _turnOn(
     await SyncService.setEnabled(true);
   });
   unawaited(SyncService.scheduleSync(delay: Duration.zero));
+  return true;
+}
+
+/// L2-228: the person turns the sync of this account off on this phone, and on
+/// again. Only their own switch changes: the encrypted path, the keys and the
+/// place of the last complete run stay, so that the sync goes on from there.
+Future<bool> _setResting(
+  bool rest,
+  Future<void> Function(Future<void> Function() write) runWrite,
+) async {
+  if (!SyncService.cloudSyncAvailable ||
+      _runState != (rest ? SyncKeysRun.on : SyncKeysRun.rests)) {
+    return false;
+  }
+  await runWrite(() => SyncService.setEnabled(!rest));
+  if (!rest) unawaited(SyncService.scheduleSync(delay: Duration.zero));
   return true;
 }
 
