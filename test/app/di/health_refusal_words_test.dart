@@ -1,7 +1,6 @@
 // L2-173 — a health value the person did not agree to save: the strip and the
 // import say exactly that, never "not valid" or "try again". Through the real
 // start of the write gate. Invented values only.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/body_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
