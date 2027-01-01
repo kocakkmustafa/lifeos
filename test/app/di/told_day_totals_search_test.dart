@@ -199,6 +199,62 @@ void main() {
     }
   });
 
+  test('"adım" stays the steps beside a day, a sum or a number', () async {
+    await start();
+    await container
+        .read(healthEntriesProvider(day).notifier)
+        .addEntry(
+          DailyEntry(
+            id: 'steps-1',
+            date: day,
+            trackerType: TrackerTypes.steps,
+            value: 8000,
+            unit: 'steps',
+          ),
+        );
+    const times = ['', 'dün', 'dünkü', 'bu ay', 'kasım', 'geçen hafta'];
+    const sums = ['', 'toplam', 'kaç', 'ne kadar', '8000'];
+    const forms = [
+      'adım',
+      'adım ne',
+      'adım nedir',
+      'adım ne oldu',
+      'adım kaç',
+      'benim adım',
+      'benim adım ne',
+      'benim adım kaç',
+    ];
+    // The bare question for the person's name, and nothing else.
+    const name = {
+      'adım ne',
+      'adım neydi',
+      'adım nedir',
+      'benim adım ne',
+      'benim adım neydi',
+      'benim adım nedir',
+    };
+    final questions = {
+      for (final time in times)
+        for (final sum in sums)
+          for (final form in forms) ...[
+            [time, sum, form].where((w) => w.isNotEmpty).join(' '),
+            [form, sum, time].where((w) => w.isNotEmpty).join(' '),
+          ],
+      ...name,
+      'Adım ne?',
+      'Benim adım neydi?',
+    };
+    // A month before a number reads as its year: nothing is found, as before.
+    questions.removeWhere((q) => q.contains('kasım 8000'));
+    final wrong = [
+      for (final q in questions)
+        if ((await refs(q)).contains('health:steps-1') ==
+            (name.contains(q) || q == 'Adım ne?' || q == 'Benim adım neydi?'))
+          q,
+    ];
+    expect(wrong, isEmpty);
+  });
+
   Future<void> deleteAndUndo(String words, String ref, num value) async {
     final hit = (await ask(words)).single;
     expect(hit.ref, ref);

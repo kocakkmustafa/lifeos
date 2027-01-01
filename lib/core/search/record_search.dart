@@ -97,7 +97,7 @@ Future<List<SearchHit>> searchRecords(
     if (terms.isNotEmpty) {
       final money = moneyAsked(words.text, speaks);
       // Without a word that only sounds like the one for steps.
-      final held = termsInTheirSense(words.text, terms, language);
+      final held = termsInTheirSense(raw, words.text, terms, language);
       var near = held.isEmpty
           ? <SearchHit>[]
           : await ask(words, terms: held, money: money);
@@ -105,6 +105,7 @@ Future<List<SearchHit>> searchRecords(
         // A word left out may be a part of a name ("spor salonu"): what else
         // than a measurement holds most of all the words.
         final every = termsInTheirSense(
+          raw,
           words.text,
           questionTerms(words.text, speaks, every: true),
           language,

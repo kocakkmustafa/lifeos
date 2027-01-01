@@ -409,8 +409,9 @@ class FoundRecordDelete {
           );
         });
       case 'brain':
-        if (FoundDayTotals.holds(rest))
+        if (FoundDayTotals.holds(rest)) {
           return plain(() => _totals.delete(rest));
+        }
         if (!rest.startsWith('mood:')) return _brainWords(rest);
         // The day has one mood, whatever is shown of it: one told since is
         // not the one the person saw.

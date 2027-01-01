@@ -251,10 +251,12 @@ List<String> questionTerms(
   return out.take(kQuestionMaxTerms).toList();
 }
 
-/// [terms] without the word for steps where [text] says another thing with
-/// it: French "pas" that negates, Turkish "adım" that is "my name". To be
-/// used for the records that hold the words, not for what was done.
+/// [terms] without the word for steps where another thing is said with it:
+/// French "pas" that negates, Turkish "adım" that asks "my name". [text] is
+/// what is left to look for, [raw] the question as typed. To be used for the
+/// records that hold the words, not for what was done.
 List<String> termsInTheirSense(
+  String raw,
   String text,
   List<String> terms,
   String? language,
@@ -282,9 +284,11 @@ List<String> termsInTheirSense(
               says('(?:ai|as|a|avons|avez|ont|suis|es|est|sommes|sont) pas'));
     case 'tr':
       word = plainLetters('adım');
-      other = says(
-        plainLetters('benim adım(?! say)|adım (?:neydi|nedir|ne(?! kadar))'),
-      );
+      // Only the bare question for the name: a day, a sum or a number beside
+      // it asks for steps, so the whole question is read, days and all.
+      other = RegExp(
+        plainLetters(r'^(?:benim )?adım (?:ne|neydi|nedir)$'),
+      ).hasMatch(searchTokens(plainLetters(raw)).join(' '));
     default:
       return terms;
   }
