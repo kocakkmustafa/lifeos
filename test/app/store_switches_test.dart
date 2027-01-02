@@ -79,6 +79,7 @@ const _store = <String, bool>{
   'kRitual': false,
   'kSourceStrip': false,
   'kStorySlice': false,
+  'kWatchIntents': false,
   'kWeeklySupport': false,
 };
 

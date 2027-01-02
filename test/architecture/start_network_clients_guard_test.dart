@@ -89,7 +89,7 @@ String _code(File file) => file
 ///
 /// L2-165: play-services-wearable talks to a paired watch through Google Play
 /// services. `WearIntentBridge` asks for a client only after Dart's `owner`
-/// call (kQuickIntents), and `WearLaterService` is woken by a message of the
+/// call (kWatchIntents), and `WearLaterService` is woken by a message of the
 /// watch, never by the start of the app.
 const _nativeDependencies = {
   'cz.adaptech.tesseract4android:tesseract4android',

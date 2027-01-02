@@ -76,8 +76,19 @@ void main() {
 
   List<String> box() => c.read(sharedCaptureInboxProvider);
 
-  test('the switch is off in the build', () {
-    expect(kQuickIntents, isFalse);
+  test('the watch has its own switch, off in the build', () {
+    expect(kWatchIntents, isFalse);
+    String code(String name) => File('lib/$name').readAsStringSync();
+    final watch = code('app/watch_intent_binding.dart');
+    expect(watch, contains('bool on = kWatchIntents,'));
+    expect(watch, isNot(contains('kQuickIntents')));
+    for (final assistant in [
+      'app/assistant_intent_binding.dart',
+      'features/settings/assistant_permission_rows.dart',
+    ]) {
+      expect(code(assistant), contains('kQuickIntents'));
+      expect(code(assistant), isNot(contains('kWatchIntents')));
+    }
   });
 
   test('off: nothing is bound, no owner pushed, no answer', () async {

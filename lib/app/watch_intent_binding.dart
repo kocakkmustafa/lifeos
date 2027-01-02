@@ -3,7 +3,7 @@
 /// The phone's native side (`WatchIntentBridge` in `AppDelegate.swift` for
 /// the watchOS app, `WearIntentBridge.kt` for the Wear OS app, both on this
 /// channel) starts its watch link only after Dart sent it the owner tag, which
-/// happens only while [kQuickIntents] is on. A watch message
+/// happens only while [kWatchIntents] is on. A watch message
 /// `{'id', 'text', 'owner'}` comes in as `intent`; the answer is the name of
 /// a [QuickIntentResult], the same for every retry of one id. Accepted words
 /// go into the chat's text box; nothing is written without the chat's own
@@ -30,7 +30,7 @@ const kWatchChannel = MethodChannel('lifeos.watch');
 void Function() bindWatchIntents(
   ProviderContainer container, {
   required void Function() openChat,
-  bool on = kQuickIntents,
+  bool on = kWatchIntents,
   MethodChannel channel = kWatchChannel,
 }) {
   if (!on) return () {};
