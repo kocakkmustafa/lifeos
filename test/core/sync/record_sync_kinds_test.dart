@@ -3,7 +3,8 @@
 // older copy of the phone restored, and old rows both phones already had.
 // A family may stand in `RecordSyncSwitch.families` only with its forms here.
 // Real databases, handover and gate; invented values; the server is one in
-// memory with the version rule of the real one.
+// memory with the version rule of the real one, or the local stack
+// (`supabase/local/lifeos-local-stack.sh records`).
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/sync/record_sync_switch.dart';
@@ -487,6 +488,58 @@ void main() {
     await bothSee(k, {_uuid: k.row});
   });
 
+  group('two clocks that disagree by days', () {
+    const day = 86400000;
+    for (final ahead in [-3 * day, 3 * day]) {
+      test(
+        '${ahead ~/ day} days: a change after the other was seen counts, and '
+        'a deletion stays one',
+        () async {
+          final k = _kindOf('finance_goals');
+          await a.handOver();
+          await b.handOver();
+          a.clock = ahead;
+          await tick(() => a.make(k, _uuid));
+          await tick(() => b.make(k, _word));
+          await home.settle();
+          for (final (p, name) in [(a, 'one'), (b, 'two'), (a, 'three')]) {
+            await tick(() => p.change(k, _uuid, {'name': name}));
+            await home.settle();
+            await bothSee(k, {
+              _uuid: {...k.row, 'name': name},
+              _word: k.row,
+            });
+          }
+          await tick(() => b.remove(k, _uuid));
+          await tick(() => a.remove(k, _word));
+          await home.settle();
+          await bothSee(k, {});
+        },
+      );
+    }
+  });
+
+  test('erased for good on one phone, edited offline on the other: gone '
+      'everywhere, and it stays so', () async {
+    final k = _kindOf('finance_goals');
+    await a.handOver();
+    await b.handOver();
+    await tick(() => a.make(k, _uuid));
+    await tick(() => a.make(k, _word));
+    await home.settle();
+    final before = (await b.sees(k))[_uuid]!;
+    await tick(() => b.change(k, _uuid, k.change[0]));
+    await a.engine().erase(_uuid);
+    await home.settle();
+    await bothSee(k, {_word: k.row});
+    expect(await home.there(), hasLength(1));
+    // A late writer puts the row back.
+    await tick(() => b.of(k).put(kPhonesOwner, _uuid, _Row(before)));
+    await home.settle();
+    await bothSee(k, {_word: k.row});
+    expect(await home.there(), hasLength(1));
+  });
+
   for (final id in [_uuid, _word]) {
     for (final between in [true, false]) {
       test('a family that went back and was handed over again shows its rows '
@@ -521,7 +574,8 @@ void main() {
   }
 
   group('a task told in a story', () {
-    final owner = TaskOwner(kPhonesAccount);
+    late TaskOwner owner;
+    setUp(() => owner = TaskOwner(kPhonesAccount));
     DriftJournaledWriter gate(RecordPhone p) =>
         DriftJournaledWriter(p.db, families: writeFamilies(p.db));
     TaskStoryWrite told(RecordPhone p, String key, {String? of}) =>

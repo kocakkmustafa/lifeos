@@ -25,6 +25,7 @@ Docker kapalıysa macOS'ta Docker Desktop'ı açar (en çok 3 dakika bekler). Co
 | `test` | `supabase/tests/*.sql` sözleşmelerini yerel veritabanına koşar (`tool/rls_contract_check.sh`) |
 | `functions` | Edge Runtime'ı geçici açar, altı işlevi yerel kimlikle çağırır (`functions_probe.py`), sonra kapatır |
 | `sessions` | hangi giriş taze sayılır ve oturumlar kapatılınca ne kesilir, gerçek belirteçlerle (`sessions_probe.py`; `docs/END_SESSIONS.md`) |
+| `records` | iki telefonun kayıtları gerçek yerel sunucuda: her tür için ekle, değiştir, sil, geri al, kesilen koşu, eski kopya; ayrı saatler ve kalıcı silme. Her deneme yeni bir hesap açar (`test/core/sync/record_sync_kinds_test.dart`) |
 | `prove` | L2-106 kabulü: `up` + `test` + `functions`, boş veritabanından iki tur; iki tur farklıysa düşer |
 | `status` / `down` | durum / durdur (yerel volume korunur) |
 

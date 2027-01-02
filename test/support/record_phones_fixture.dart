@@ -1,20 +1,25 @@
 // Phones of one invented account whose records travel over one server in
 // memory: each has its own database file, name and clock. The screens' part is
 // played by plain writes to `records`, as every writer of the app makes them.
-// The server keeps the version rule of `encrypted_sync_records`; it is no
-// evidence about a real server.
+// That server keeps the version rule of `encrypted_sync_records`. With
+// LIFEOS_LOCAL_RECORDS the phones talk to the local database stack instead
+// (`supabase/local/lifeos-local-stack.sh records`), each test as a new account.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:http/testing.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart'
+    show kEncryptedSyncTable;
 import 'package:lifeos/core/sync/record_sync_engine.dart';
 import 'package:lifeos/core/sync/record_sync_server.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -26,12 +31,93 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'sync_devices_fixture.dart';
 
 const kPhonesStart = 1789288200000;
-const kPhonesAccount = 'synthetic-account-a';
-const kPhonesOwner = 'acct:$kPhonesAccount';
+String kPhonesAccount = 'synthetic-account-a';
+String get kPhonesOwner => 'acct:$kPhonesAccount';
+
+final _localStack = LocalStack.given();
 
 /// The connection ended before the server had the request, or before the phone
 /// had the answer.
 enum Cut { request, answer }
+
+class _RealHttp extends HttpOverrides {}
+
+/// The database stack on this machine; never another one.
+class LocalStack {
+  LocalStack._(this._url, this._anonKey, this._serviceKey);
+
+  static LocalStack? given() {
+    final env = Platform.environment;
+    final url = env['LIFEOS_LOCAL_RECORDS'];
+    if (url == null) return null;
+    final uri = Uri.parse(url);
+    if (uri.scheme != 'http' || uri.host != '127.0.0.1') {
+      throw StateError('only the stack on this machine');
+    }
+    return LocalStack._(
+      uri,
+      env['LIFEOS_LOCAL_ANON_KEY']!,
+      env['LIFEOS_LOCAL_SERVICE_KEY']!,
+    );
+  }
+
+  final Uri _url;
+  final String _anonKey, _serviceKey;
+  final _http = IOClient(
+    // The test binding answers every request itself.
+    HttpOverrides.runWithHttpOverrides(HttpClient.new, _RealHttp()),
+  );
+  String _token = '';
+
+  /// A new account, signed in; answers with its id.
+  Future<String> newAccount() async {
+    final name = List.generate(
+      24,
+      (_) => Random.secure().nextInt(36),
+    ).map((i) => i.toRadixString(36)).join();
+    final login = jsonEncode({
+      'email': 'records-$name@example.invalid',
+      'password': 'Aa1!$name',
+      'email_confirm': true,
+    });
+    Future<Json> post(String path, String key) async {
+      final r = await _http.post(
+        _url.resolve(path),
+        headers: {
+          'apikey': key,
+          'authorization': 'Bearer $key',
+          'content-type': 'application/json',
+        },
+        body: login,
+      );
+      if (r.statusCode >= 300) throw StateError('$path: ${r.statusCode}');
+      return jsonDecode(r.body) as Json;
+    }
+
+    final user = await post('/auth/v1/admin/users', _serviceKey);
+    final session = await post('/auth/v1/token?grant_type=password', _anonKey);
+    _token = session['access_token'] as String;
+    return user['id'] as String;
+  }
+
+  Future<http.Response> send(http.Request r) async {
+    final to = http.Request(
+      r.method,
+      _url.replace(path: r.url.path, query: r.url.query),
+    );
+    to.headers
+      ..addAll(r.headers)
+      ..addAll({'apikey': _anonKey, 'authorization': 'Bearer $_token'});
+    to.bodyBytes = r.bodyBytes;
+    final answer = await http.Response.fromStream(await _http.send(to));
+    return http.Response.bytes(
+      answer.bodyBytes,
+      answer.statusCode,
+      headers: answer.headers,
+      request: r,
+    );
+  }
+}
 
 class RecordServer {
   final memory = SyncMemoryServer();
@@ -49,7 +135,10 @@ class RecordServer {
     requests.add(r);
     final how = cut?.call(r);
     if (how == Cut.request) throw http.ClientException('cut', r.url);
-    final response = r.url.path.endsWith('/rpc/erase_sync_records')
+    final stack = _localStack;
+    final response = stack != null
+        ? await stack.send(r)
+        : r.url.path.endsWith('/rpc/erase_sync_records')
         ? _erase(r)
         : await memory.send(r);
     if (how == Cut.answer) throw http.ClientException('cut', r.url);
@@ -163,7 +252,7 @@ class RecordPhone {
         .insert(
           RecordsCompanion.insert(
             id: id,
-            ownerRef: const Value(kPhonesOwner),
+            ownerRef: Value(kPhonesOwner),
             sourceRef: source ?? 'new/$id',
             kind: shape.kind,
             kindVersion: shape.kindVersion,
@@ -264,6 +353,10 @@ class RecordPhones {
     final cipher = HiveAesCipher(List.generate(32, (i) => (i * 19 + 5) % 256));
     EncryptedBoxOpener.debugCipherProvider = () async => cipher;
     await HiveService.initForTesting('${_root.path}/hive', cipher: cipher);
+    if (_localStack case final stack?) {
+      kPhonesAccount = await stack.newAccount();
+      now = DateTime.now().millisecondsSinceEpoch;
+    }
     ScopeService.setCurrentUserId(kPhonesAccount);
     client = SupabaseClient(
       'https://lifeos-record-phones.invalid',
@@ -279,19 +372,30 @@ class RecordPhones {
     File('${_root.path}/$name.sqlite'),
   );
 
+  /// The ids the server holds, each with its version and last change.
+  Future<Map<String, Object?>> there() async => {
+    for (final row
+        in await client
+            .from(kEncryptedSyncTable)
+            .select('id,revision,change_seq')
+            .order('id')
+            .limit(1000))
+      '${row['id']}': [row['revision'], row['change_seq']],
+  };
+
   /// Every phone reads and writes undisturbed until nothing changes.
   Future<void> settle() async {
     server.cut = null;
     for (var round = 0; round < 12; round++) {
       final before = server.requests.where((r) => r.method != 'GET').length;
-      final rows = jsonEncode(server.rows);
+      final rows = jsonEncode(await there());
       for (final p in phones.values) {
         now += 1000;
         await p.sync();
       }
       if (round > 0 &&
           before == server.requests.where((r) => r.method != 'GET').length &&
-          rows == jsonEncode(server.rows)) {
+          rows == jsonEncode(await there())) {
         return;
       }
     }

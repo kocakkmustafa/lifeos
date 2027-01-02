@@ -11,6 +11,7 @@
 #   test        yalnız yerel veritabanına karşı supabase/tests/*.sql sözleşmeleri (tool/rls_contract_check.sh)
 #   functions   Edge Runtime'ı geçici açar, her işlevi yerel kimlikle çağırır — functions_probe.py
 #   sessions    taze giriş kuralı ve oturum kapatma, gerçek belirteçlerle — sessions_probe.py
+#   records     iki telefonun kayıtları, gerçek yerel sunucuyla (her tür: ekle, değiştir, sil, kesinti, geri yükleme)
 #   prove       up + test + functions, iki tur; iki turun sonucu aynı değilse düşer (L2-106 kabulü)
 #   status      yerel stack durumu
 #   down        stack'i durdur (veri silinmez; `supabase stop` yerel Docker volume'unu korur)
@@ -252,6 +253,19 @@ case "$cmd" in
     guard_local_only; refuse_env_files; check_config; need_docker
     run_functions sessions_probe.py
     ;;
+  records)
+    guard_local_only; refuse_env_files; check_config; need_docker; need_own_db; need_own_api
+    LIFEOS_LOCAL_ANON_KEY="" LIFEOS_LOCAL_SERVICE_KEY=""
+    while IFS='=' read -r name value; do
+      value="${value%\"}"; value="${value#\"}"
+      case "$name" in
+        ANON_KEY) LIFEOS_LOCAL_ANON_KEY="$value" ;;
+        SERVICE_ROLE_KEY) LIFEOS_LOCAL_SERVICE_KEY="$value" ;;
+      esac
+    done < <(supabase status -o env 2>/dev/null)
+    export LIFEOS_LOCAL_ANON_KEY LIFEOS_LOCAL_SERVICE_KEY LIFEOS_LOCAL_RECORDS="http://127.0.0.1:3110"
+    flutter test test/core/sync/record_sync_kinds_test.dart "${@:2}"
+    ;;
   prove)
     guard_local_only; refuse_env_files; check_config; need_docker
     start=$(date +%s)
@@ -267,6 +281,6 @@ case "$cmd" in
     supabase stop --project-id "$PROJECT"
     ;;
   *)
-    echo "kullanım: $0 up|migrations|test|functions|sessions|prove|status|down" >&2; exit 64
+    echo "kullanım: $0 up|migrations|test|functions|sessions|records|prove|status|down" >&2; exit 64
     ;;
 esac
