@@ -1,12 +1,11 @@
 import AppIntents
 import Flutter
 import ImageIO
+import IosAwnCore
 import Sentry
 import UIKit
 import Vision
 import WatchConnectivity
-import awesome_notifications
-import shared_preferences_foundation
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -14,14 +13,10 @@ import shared_preferences_foundation
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // L2-104: "Done" of a reminder pressed while the app is closed runs in an
-    // engine of the plugin's own, which has only the plugins named here. The
-    // press is kept in the preferences.
-    SwiftAwesomeNotificationsPlugin.setPluginRegistrantCallback { registry in
-      if let registrar = registry.registrar(forPlugin: "SharedPreferencesPlugin") {
-        SharedPreferencesPlugin.register(with: registrar)
-      }
-    }
+    // L2-104: "Done" of a reminder pressed while the app is closed starts it
+    // without a window, so no engine registers the plugin yet. The plugin's
+    // receiver is set now; it keeps the press for the next start.
+    AwesomeNotifications.shared.attachToNotificationCenter()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

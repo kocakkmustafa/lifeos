@@ -9,6 +9,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:awesome_notifications_schedules/awesome_notifications_schedules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,6 +133,7 @@ Future<void> _checkBanner(WidgetTester tester) async {
 Future<void> _planReminder(WidgetTester tester) async {
   await AwesomeNotifications().requestPermissionToSendNotifications(
     permissions: [NotificationPermission.Provisional],
+    openSettingsWhenDenied: false,
   );
   expect(await AwesomeNotifications().isNotificationAllowed(), isTrue);
 
@@ -153,7 +155,8 @@ Future<void> _planReminder(WidgetTester tester) async {
   final service = container.read(routineNotificationServiceProvider);
   expect(await service.schedule(routine!), isTrue);
 
-  final planned = await AwesomeNotifications().listScheduledNotifications();
+  final planned = await AwesomeNotificationsSchedules()
+      .listScheduledNotifications();
   expect(
     planned.map((n) => n.content?.id),
     contains(AwesomeRoutineNotificationService.noticeIdOf(id)),

@@ -18,7 +18,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:awesome_notifications_schedules/awesome_notifications_schedules.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -308,7 +308,8 @@ class _Check {
   /// notice carries no name; the three times tell them apart.
   Future<void> reminders(String who) async {
     if (!Platform.isAndroid) return;
-    final planned = await AwesomeNotifications().listScheduledNotifications();
+    final planned = await AwesomeNotificationsSchedules()
+        .listScheduledNotifications();
     final times = {
       for (final n in planned)
         if (n.schedule?.toMap() case {

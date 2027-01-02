@@ -87,6 +87,7 @@ const Map<String, List<String>> _written = {
 const Set<String> _noUserFiles = {
   'archive',
   'awesome_notifications',
+  'awesome_notifications_schedules',
   'connectivity_plus',
   'crypto',
   'cryptography',

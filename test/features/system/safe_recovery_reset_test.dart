@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:awesome_notifications/awesome_notifications_method_channel.dart';
-import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
+import 'package:awesome_notifications/method_channel_awesome_notifications.dart';
+import 'package:awesome_notifications/awesome_notifications_platform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

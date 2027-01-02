@@ -154,12 +154,14 @@
         </receiver>
         <!-- L2-104: planned notices follow the phone into another time zone,
              also while the app is closed. Only the system can send this one;
-             it needs no permission.
+             it needs no permission. The same receiver hears that an update
+             replaced the app, for "Done" pressed before it is opened.
              Guard: test/platform/android_zone_changed_test.dart. -->
         <receiver android:name=".ZoneChangedReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
         <!-- FK7 — hızlı ayarlar "Anlat" kutucuğu (widget ile aynı yol). -->

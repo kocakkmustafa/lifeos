@@ -7,6 +7,7 @@ import Foundation
 
 import app_links
 import awesome_notifications
+import awesome_notifications_schedules
 import connectivity_plus
 import device_info_plus
 import file_selector_macos
@@ -27,6 +28,7 @@ import webview_flutter_wkwebview
 func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {
   AppLinksMacosPlugin.register(with: registry.registrar(forPlugin: "AppLinksMacosPlugin"))
   AwesomeNotificationsPlugin.register(with: registry.registrar(forPlugin: "AwesomeNotificationsPlugin"))
+  AwesomeNotificationsSchedulesPlugin.register(with: registry.registrar(forPlugin: "AwesomeNotificationsSchedulesPlugin"))
   ConnectivityPlusPlugin.register(with: registry.registrar(forPlugin: "ConnectivityPlusPlugin"))
   DeviceInfoPlusMacosPlugin.register(with: registry.registrar(forPlugin: "DeviceInfoPlusMacosPlugin"))
   FileSelectorPlugin.register(with: registry.registrar(forPlugin: "FileSelectorPlugin"))

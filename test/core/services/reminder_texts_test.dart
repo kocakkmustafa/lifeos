@@ -6,8 +6,8 @@ import 'dart:ui' show Locale;
 
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
-import 'package:awesome_notifications/awesome_notifications_method_channel.dart';
-import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
+import 'package:awesome_notifications/method_channel_awesome_notifications.dart';
+import 'package:awesome_notifications/awesome_notifications_platform.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -117,7 +117,6 @@ class _Plugin extends MethodChannelAwesomeNotifications {
     List<NotificationChannel> channels, {
     List<NotificationChannelGroup>? channelGroups,
     bool debug = false,
-    String? languageCode,
   }) async => true;
 
   @override
@@ -362,6 +361,60 @@ void main() {
       expect(content['payload'], isNull);
       expect(content['body'], contains(l10n.lifeStringsInsights));
     }
+  });
+
+  group('plugin 1.0.0', () {
+    test('plans left by the version before are replaced once', () async {
+      SharedPreferences.setMockInitialValues({'reminder_texts_version': 1});
+      await fill();
+      final service = AwesomeRoutineNotificationService(db);
+      await service.init(requestPermission: false);
+      await service.rehydrateAll();
+      expect(calls.map((c) => c.method), contains('cancelAllNotifications'));
+      calls.clear();
+      await service.init(requestPermission: false);
+      expect(
+        calls.map((c) => c.method),
+        isNot(contains('cancelAllNotifications')),
+      );
+    });
+
+    test('a plan carries its hour beside the content', () async {
+      await fill();
+      final service = AwesomeRoutineNotificationService(db);
+      await service.init(requestPermission: false);
+      await service.rehydrateAll();
+      final plans = [
+        for (final call in calls)
+          if (call.method == 'createNewNotification')
+            Map<Object?, Object?>.from(call.arguments as Map),
+      ];
+      expect(plans, isNotEmpty);
+      for (final plan in plans) {
+        expect(plan['schedule'], isNotNull);
+      }
+      final routine =
+          plans.lastWhere(
+                (p) => (p['content'] as Map)['channelKey'] == 'lifeos_routines',
+              )['schedule']
+              as Map;
+      expect(routine['hour'], 20);
+      expect(routine['minute'], 15);
+      expect(routine['repeats'], isTrue);
+    });
+
+    test('after an earlier refusal the settings open, as before', () async {
+      allowed = false;
+      await AwesomeRoutineNotificationService(db).init();
+      final ask = calls.singleWhere((c) => c.method == 'requestNotifications');
+      expect((ask.arguments as Map)['openSettingsWhenDenied'], isTrue);
+    });
+
+    test('after an update the plugin only learns where "Done" goes', () async {
+      await AwesomeRoutineNotificationService.listenAfterUpdate();
+      expect(plugin.listeners['action'], same(onReminderAction));
+      expect(calls.map((c) => c.method), ['setEventHandles']);
+    });
   });
 
   group('planned reminders carry the current texts', () {

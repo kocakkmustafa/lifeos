@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:ui' show Color, DartPluginRegistrant, PlatformDispatcher;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:awesome_notifications_schedules/awesome_notifications_schedules.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, visibleForTesting;
@@ -41,17 +42,16 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 /// A tap opens the app and needs no work of its own. "Done" is kept as a press
 /// ([NoticeStore.addDone]): it may come while the app and its encrypted
 /// database are closed, so the app writes the log at its next start or return
-/// (`reminder_done.dart`). The plugin asks for a top-level function; with one
-/// set it empties its lists of created, shown and dismissed notices at every
-/// start and return to the app.
+/// (`reminder_done.dart`). The plugin asks for a top-level function; presses
+/// it could not hand over yet are given to it once it is set.
 @pragma('vm:entry-point')
 Future<void> onReminderAction(ReceivedAction action) async {
   final id = action.id;
   if (id == null || action.buttonKeyPressed != kReminderDoneKey) return;
   DartPluginRegistrant.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  // iOS may let this run only when the app is opened again; its plugin says
-  // when the button was pressed.
+  // iOS hands a press made while the app was closed over at the next start;
+  // its plugin says when the button was pressed.
   final pressed = defaultTargetPlatform == TargetPlatform.iOS
       ? action.actionDate?.toLocal()
       : null;
@@ -240,9 +240,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   static const _mentorNoticeNotifId = 900006;
 
   /// Raise the number when planned texts change in a way that must not wait
-  /// for the next change of a reminder.
+  /// for the next change of a reminder. 2: plans left by the plugin before
+  /// its version 1.0.0 are replaced once.
   static const _textsKey = 'reminder_texts_version';
-  static const _textsVersion = 1;
+  static const _textsVersion = 2;
 
   /// Context-free copy follows the stored UI override, then the device.
   static AppLocalizations _l10n() => lookupAppLocalizations(
@@ -303,7 +304,11 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       // channels are already set up above so already-granted users still work.
       var allowed = await AwesomeNotifications().isNotificationAllowed();
       if (requestPermission && !allowed) {
-        await AwesomeNotifications().requestPermissionToSendNotifications();
+        // After an earlier refusal the system asks no more; the settings of
+        // the app open instead.
+        await AwesomeNotifications().requestPermissionToSendNotifications(
+          openSettingsWhenDenied: true,
+        );
         allowed = await AwesomeNotifications().isNotificationAllowed();
       }
       return allowed;
@@ -331,6 +336,16 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     } catch (e) {
       _log.warning('planned reminders not refreshed: ${e.runtimeType}');
     }
+  }
+
+  /// The app was replaced by an update while closed (Android tells it): the
+  /// plugin learns whom to hand a press on "Done" to, before the app is opened
+  /// once. Plans and channels stay as they are; no database is opened.
+  static Future<void> listenAfterUpdate() async {
+    await AwesomeNotifications().initialize(null, [], debug: false);
+    await AwesomeNotifications().setListeners(
+      onActionReceivedMethod: onReminderAction,
+    );
   }
 
   /// The zone the phone is in now. The phone itself is asked: the plugin can
@@ -376,7 +391,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     if (zone == null) return;
     final prefs = await SharedPreferences.getInstance();
     final now = clock();
-    final held = await AwesomeNotifications().listScheduledNotifications();
+    final held = await AwesomeNotificationsSchedules()
+        .listScheduledNotifications();
     // First what is remembered: cut in between, no bill counts as told.
     await NoticeStore.toNewClock(prefs, now: now);
     for (final n in held) {
@@ -394,14 +410,14 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
             plan.minute ?? 0,
             plan.second ?? 0,
           ).isAfter(now)) {
-        await AwesomeNotifications().cancelSchedule(id);
+        await AwesomeNotificationsSchedules().cancelSchedule(id);
         continue;
       }
       // The same number replaces the old plan; if it fails, that one stays.
       try {
         await AwesomeNotifications().createNotification(
           content: n.content!,
-          schedule: plan..timeZone = zone,
+          extensions: [plan..timeZone = zone],
           actionButtons: n.actionButtons,
         );
       } catch (e) {
@@ -433,7 +449,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     try {
       final l10n = _l10n();
       // Only the plan: a reminder on the screen stays, with its "Done".
-      await AwesomeNotifications().cancelSchedule(id);
+      await AwesomeNotificationsSchedules().cancelSchedule(id);
       final answered = await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
@@ -444,14 +460,15 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
               : '${_personaBody(l10n)}\n$mentorNote',
           notificationLayout: NotificationLayout.Default,
         ),
-        schedule: NotificationCalendar(
-          hour: hour,
-          minute: minute,
-          second: 0,
-          millisecond: 0,
-          repeats: true,
-          preciseAlarm: true,
-        ),
+        extensions: [
+          NotificationCalendar(
+            hour: hour,
+            minute: minute,
+            second: 0,
+            repeats: true,
+            preciseAlarm: true,
+          ),
+        ],
         actionButtons: [
           NotificationActionButton(
             key: kReminderDoneKey,
@@ -480,11 +497,11 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     }
   }
 
-  /// Whether the system holds the reminder. On Android the plugin (0.12.1)
-  /// answers false for every planned notification that worked, so a "false"
-  /// is checked against what is really planned.
+  /// Whether the system holds the reminder. The plugin's answer alone is not
+  /// trusted (before 1.0.0 it was "false" on Android for every planned notice
+  /// that worked), so a "false" is checked against what is really planned.
   static Future<bool> _isPlanned(int id) async =>
-      (await AwesomeNotifications().listScheduledNotifications()).any(
+      (await AwesomeNotificationsSchedules().listScheduledNotifications()).any(
         (n) => n.content?.id == id,
       );
 
@@ -994,11 +1011,13 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           body: body,
           notificationLayout: NotificationLayout.Default,
         ),
-        schedule: NotificationCalendar.fromDate(
-          date: at,
-          preciseAlarm: false,
-          allowWhileIdle: false,
-        ),
+        extensions: [
+          NotificationCalendar.fromDate(
+            date: at,
+            preciseAlarm: false,
+            allowWhileIdle: false,
+          ),
+        ],
       );
       // Not taken, or switched off while the system planned it.
       if (!(taken || await _isPlanned(id)) || await _off()) {

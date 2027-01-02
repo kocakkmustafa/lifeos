@@ -26,3 +26,16 @@ Future<void> noticesAfterZoneChange() async {
   }
   await kNoticeZoneChannel.invokeMethod<void>('done');
 }
+
+/// Started by the same receiver after an update replaced the closed app.
+@pragma('vm:entry-point')
+Future<void> noticesAfterUpdate() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  try {
+    await AwesomeRoutineNotificationService.listenAfterUpdate();
+  } catch (e) {
+    debugPrint('noticesAfterUpdate: left to the next start: ${e.runtimeType}');
+  }
+  await kNoticeZoneChannel.invokeMethod<void>('done');
+}

@@ -16,10 +16,15 @@ import java.util.TimeZone
  * that is closed and asks no permission for it. The planned notices move to
  * the new clock: in the open app, else in an engine of its own that opens no
  * database (Dart: `lib/app/notices_zone_changed.dart`).
+ *
+ * It also hears that an update replaced the closed app: the same kind of engine
+ * tells the notification plugin where a press on "Done" goes, before the app is
+ * opened once.
  */
 class ZoneChangedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_TIMEZONE_CHANGED) return
+        val updated = intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
+        if (!updated && intent.action != Intent.ACTION_TIMEZONE_CHANGED) return
         openApp?.let {
             it.invokeMethod("changed", null)
             return
@@ -66,7 +71,7 @@ class ZoneChangedReceiver : BroadcastReceiver() {
                 DartExecutor.DartEntrypoint(
                     loader.findAppBundlePath(),
                     "package:lifeos/app/notices_zone_changed.dart",
-                    "noticesAfterZoneChange",
+                    if (updated) "noticesAfterUpdate" else "noticesAfterZoneChange",
                 ),
             )
             // Android gives a receiver about ten seconds.

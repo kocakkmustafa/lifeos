@@ -15,7 +15,7 @@ void main() {
   final receiver = File('$_kt/ZoneChangedReceiver.kt').readAsStringSync();
   final dart = File('lib/app/notices_zone_changed.dart').readAsStringSync();
 
-  test('the receiver is declared for this one message, closed to other '
+  test('the receiver is declared for these two messages, closed to other '
       'apps', () {
     final block = RegExp(
       r'<receiver android:name="\.ZoneChangedReceiver"[\s\S]*?</receiver>',
@@ -25,9 +25,13 @@ void main() {
       RegExp(
         '<action android:name="([^"]+)"',
       ).allMatches(block).map((m) => m.group(1)),
-      ['android.intent.action.TIMEZONE_CHANGED'],
+      [
+        'android.intent.action.TIMEZONE_CHANGED',
+        'android.intent.action.MY_PACKAGE_REPLACED',
+      ],
     );
     expect(receiver, contains('Intent.ACTION_TIMEZONE_CHANGED'));
+    expect(receiver, contains('Intent.ACTION_MY_PACKAGE_REPLACED'));
   });
 
   test('the names on both sides are the same', () {
@@ -50,6 +54,20 @@ void main() {
     for (final side in [receiver, dart]) {
       expect(side, contains('lifeos.notice.zone'));
     }
+  });
+
+  test('after an update the engine runs the other function', () {
+    expect(
+      receiver,
+      contains(
+        'if (updated) "noticesAfterUpdate" else "noticesAfterZoneChange"',
+      ),
+    );
+    expect(
+      dart,
+      contains("@pragma('vm:entry-point')\nFuture<void> noticesAfterUpdate"),
+    );
+    expect(dart, contains('listenAfterUpdate()'));
   });
 
   test('the engine of its own ends in every case, and the open app is asked '
