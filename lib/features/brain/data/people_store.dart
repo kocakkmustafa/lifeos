@@ -148,6 +148,7 @@ class PeopleStore {
     final scope = _now();
     final owner = RecordErasureHook.ownerRefOfScope(scope);
     return RecordErasureHook.guard<void>([id], () async {
+      await RecordErasureHook.erasing([id], ownerRef: owner);
       await PeopleCardKeys.serial(
         () => _changeNow(
           scope,

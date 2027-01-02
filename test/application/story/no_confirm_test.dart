@@ -7,7 +7,6 @@ import 'package:lifeos/application/story/no_confirm.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart';
-import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
@@ -124,17 +123,30 @@ void main() {
     expect(stopsOf(one('kahveye 250 TL harcadım')), isEmpty);
   });
 
-  test('today no kind is ready: the expense drops the origin and reads no '
-      'saved twins, the measure has no twin reader', () {
+  test('today the expense is ready; the measure is not: its store takes no '
+      'origin and no twin of water or sleep is read', () {
     expect(stopsOf(one('dün 2 litre su içtim'), list: kAutoSaveKinds), {
       AutoSaveStop.notReady,
     });
-    expect(stopsOf(one('kahveye 250 TL harcadım'), list: kAutoSaveKinds), {
-      AutoSaveStop.notReady,
-    });
+    expect(
+      stopsOf(one('kahveye 250 TL harcadım'), list: kAutoSaveKinds),
+      isEmpty,
+    );
     expect(
       () => kAutoSaveKinds['x'] = readyList['expense']!,
       throwsUnsupportedError,
+    );
+  });
+
+  test('the switch concerns what may be saved without asking only', () {
+    expect(
+      confirmSwitchConcerns(one('kahveye 250 TL harcadım').proposal),
+      isTrue,
+    );
+    expect(confirmSwitchConcerns(one('maaş 30000 TL geldi').proposal), isFalse);
+    expect(
+      confirmSwitchConcerns(one('dün 2 litre su içtim').proposal),
+      isFalse,
     );
   });
 

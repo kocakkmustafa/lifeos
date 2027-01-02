@@ -26,6 +26,8 @@ import 'package:lifeos/core/sync/sync_recovery_code.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/encrypted_sync_server.dart';
+
 const _user = 'user-root-2';
 const _oldTitle = 'written-under-the-first-root';
 const _localTitle = 'kept-on-this-phone';
@@ -99,7 +101,7 @@ void main() {
   List<Map<String, dynamic>> sentRecords() => [
     for (final r in requests)
       if (r.method == 'POST' && r.url.pathSegments.last == kEncryptedSyncTable)
-        jsonDecode(r.body) as Map<String, dynamic>,
+        ...newRowsOf(r) ?? [jsonDecode(r.body) as Map<String, dynamic>],
   ];
 
   Set<String> localTitles() =>

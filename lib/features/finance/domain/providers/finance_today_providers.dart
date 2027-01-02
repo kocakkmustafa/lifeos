@@ -12,6 +12,8 @@ import 'package:lifeos/features/finance/domain/finance_import_mirror.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/services/finance_compute_service.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
+    show importSpendingProvider;
 
 // ─── Repository singleton ────────────────────────────────────────
 
@@ -24,12 +26,16 @@ final financeRepoProvider = Provider<FinanceRepository>((ref) {
 
 /// L2-043 — mirror of imported finance rows into the movements list; null
 /// when the finance writer cannot list imported rows.
-final financeImportMirrorProvider = Provider<FinanceImportMirror?>((ref) {
+final Provider<FinanceImportMirror?> financeImportMirrorProvider = Provider((
+  ref,
+) {
   final writer = ref.watch(financeWriteRepositoryProvider);
   return writer is FinanceImportBatchWriter
       ? FinanceImportMirror(
           ref.watch(financeRepoProvider),
           writer as FinanceImportBatchWriter,
+          takenBack: (e, owner) =>
+              ref.read(importSpendingProvider).takeBack(e, owner),
         )
       : null;
 });

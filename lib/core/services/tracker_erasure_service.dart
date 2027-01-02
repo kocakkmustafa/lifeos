@@ -11,6 +11,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/erasure_read_place.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:lifeos/data/repositories/tracker_erasure_gate_writer.dart';
@@ -30,9 +31,15 @@ abstract final class TrackerErasureService {
   static bool get isPending =>
       HiveService.readScopedMeta()['trackerErasurePending'] == true;
 
+  /// The kinds this service erases on the server. What another kind left
+  /// behind is only remembered by its id, which does not come back; it is
+  /// neither sent, looked for nor waited for here.
+  static const _kinds = {'tracker', 'entry', 'plan'};
+
   static Map<String, String> _known() => {
     for (final m in HiveService.readTombstones())
-      if (m['permanent'] == true) m['id'] as String: m['entityType'] as String,
+      if (m['permanent'] == true && _kinds.contains(m['entityType']))
+        m['id'] as String: m['entityType'] as String,
   };
 
   static Future<TrackerErasureResult> deleteArchived(
@@ -160,12 +167,19 @@ abstract final class TrackerErasureService {
   /// of read as "not finished", so the sync run can wait instead of retrying.
   /// Only the sync run asks for it ([synchronizeForSync]); the archive screen
   /// keeps its answer "pending".
-  static Future<bool> synchronizeForSync(SupabaseClient client) =>
-      synchronize(client: client, passPause: true);
+  ///
+  /// [readAll]: look through all encrypted rows, not only those that changed
+  /// since the last verified erasure ([ErasureReadPlace]). Only a sync run the
+  /// person did not ask for leaves it out.
+  static Future<bool> synchronizeForSync(
+    SupabaseClient client, {
+    bool readAll = false,
+  }) => synchronize(client: client, passPause: true, readAll: readAll);
 
   static Future<bool> synchronize({
     SupabaseClient? client,
     bool passPause = false,
+    bool readAll = true,
   }) async {
     client ??=
         clientForTesting ??
@@ -191,25 +205,60 @@ abstract final class TrackerErasureService {
       // Erase known content immediately, even if a rotated key later prevents
       // identifying remote-only encrypted descendants.
       await _send(guard);
-      final discovered = await _discoverEncrypted(guard, collect: true);
+      final startedAt = DateTime.now().millisecondsSinceEpoch;
+      ErasureReadPlace? placeNow() => readAll
+          ? null
+          : ErasureReadPlace.open(_known(), nowEpochMs: startedAt);
+      var placeBefore = placeNow();
+      final collected =
+          await _discoverEncrypted(
+            guard,
+            collect: true,
+            after: placeBefore?.after,
+          ).onError<PostgrestException>((_, _) {
+            placeBefore = null;
+            return _discoverEncrypted(guard, collect: true);
+          }, test: (error) => placeBefore != null && _hasNoNumbers(error));
       await _send(guard);
       final acknowledged = await _pullMarkers(
         guard,
       ); // server-only children too
       final verifying = _known();
       final plainGone = await _plaintextAbsent(guard);
-      final encryptedGone = await _discoverEncrypted(guard, collect: false);
+      // One more erased record since the first look, and all rows are looked
+      // through again. Otherwise only what that look has not seen, or the same
+      // rows once more when some of them had to go.
+      final place = placeBefore == null ? null : placeNow();
+      final after = place == null
+          ? null
+          : collected.found
+          ? place.after
+          : collected.readUpTo;
+      // Asked before the rows are read: what changes meanwhile is above it.
+      final lastChange = after == null ? await _lastChange(guard) : null;
+      final verified = await _discoverEncrypted(
+        guard,
+        collect: false,
+        after: after,
+      );
+      final readUpTo = after == null ? lastChange : verified.readUpTo;
       return await guard.local((_) async {
         // A second deletion may begin while readback is in flight. Its new
         // intent must not be acknowledged by this older verification pass.
         final complete =
-            discovered &&
+            collected.clean &&
             plainGone &&
-            encryptedGone &&
+            verified.clean &&
             mapEquals(verifying, _known()) &&
             verifying.entries.every((e) => acknowledged[e.key] == e.value);
         await HiveService.updateScopedMeta({
           'trackerErasurePending': !complete,
+          if (complete && readUpTo != null)
+            kErasureReadPlaceMetaKey: ErasureReadPlace.toMeta(
+              verifying,
+              readUpTo: readUpTo,
+              allReadAt: place?.allReadAt ?? startedAt,
+            ),
           // What was erased made room in a full account (L2-130).
           if (complete && wasPending)
             kSyncSendQueueMetaKey: (SyncSendQueue.read()..roomFreed()).toMeta(),
@@ -231,13 +280,14 @@ abstract final class TrackerErasureService {
   );
 
   /// Keyset pagination ends only on an empty page, not a server-capped short
-  /// page. Reject repeats/out-of-order IDs instead of claiming full coverage.
+  /// page. Reject repeats/out-of-order IDs instead of claiming full coverage:
+  /// each page has to bring higher IDs, so there is no other end than the last.
   static Stream<Map<String, dynamic>> _pages(
     _ErasureLifetime guard,
     String table,
   ) async* {
     String? after;
-    for (var page = 0; page < 1000; page++) {
+    while (true) {
       guard.checkCurrent();
       var query = guard.client.from(table).select().eq('user_id', guard.userId);
       if (after != null) query = query.gt('id', after);
@@ -259,7 +309,69 @@ abstract final class TrackerErasureService {
         yield row;
       }
     }
-    throw StateError('Erasure pagination limit reached');
+  }
+
+  /// The encrypted rows that changed after [after], in the order of their
+  /// change; a row that changes meanwhile comes again at the end. Ends, as
+  /// [_pages], only on an empty page.
+  static Stream<Map<String, dynamic>> _changedAfter(
+    _ErasureLifetime guard,
+    int after,
+  ) async* {
+    var last = after;
+    while (true) {
+      guard.checkCurrent();
+      final rows = await guard.client
+          .from(kEncryptedSyncTable)
+          .select()
+          .eq('user_id', guard.userId)
+          .gt('change_seq', last)
+          .order('change_seq', ascending: true)
+          .limit(200)
+          .timeout(const Duration(seconds: 15));
+      guard.checkCurrent();
+      if (rows.isEmpty) return;
+      for (final row in rows) {
+        final id = row['id'], change = row['change_seq'];
+        if (row['user_id'] != guard.userId ||
+            id is! String ||
+            !_uuid.hasMatch(id) ||
+            change is! int ||
+            change <= last) {
+          throw const FormatException('Incomplete erasure readback');
+        }
+        last = change;
+        yield row;
+      }
+    }
+  }
+
+  /// The server has no column for the change numbers. They only spare reading,
+  /// so an erasure is verified without them: by looking through all rows.
+  static bool _hasNoNumbers(PostgrestException error) => error.code == '42703';
+
+  /// The highest change number of the account, 0 without rows; null when the
+  /// server gives none: then no place is kept.
+  static Future<int?> _lastChange(_ErasureLifetime guard) async {
+    guard.checkCurrent();
+    final List<Map<String, dynamic>> rows;
+    try {
+      rows = await guard.client
+          .from(kEncryptedSyncTable)
+          .select('change_seq')
+          .eq('user_id', guard.userId)
+          .order('change_seq', ascending: false)
+          .limit(1)
+          .timeout(const Duration(seconds: 15));
+    } on PostgrestException catch (error) {
+      if (!_hasNoNumbers(error)) rethrow;
+      guard.checkCurrent();
+      return null;
+    }
+    guard.checkCurrent();
+    if (rows.isEmpty) return 0;
+    final change = rows.first['change_seq'];
+    return change is int ? change : null;
   }
 
   static Future<Map<String, String>> _pullMarkers(
@@ -269,7 +381,7 @@ abstract final class TrackerErasureService {
     await for (final row in _pages(guard, 'tracker_erasure_markers')) {
       final type = row['entity_type'];
       if (type is! String ||
-          !const {'tracker', 'entry', 'plan'}.contains(type) ||
+          !HiveService.isErasedType(type) ||
           DateTime.tryParse(row['deleted_at']?.toString() ?? '') == null) {
         throw const FormatException('Invalid erasure marker');
       }
@@ -302,7 +414,7 @@ abstract final class TrackerErasureService {
           .rpc(
             'erase_tracker_records',
             params: {
-              for (final type in ['tracker', 'entry', 'plan'])
+              for (final type in _kinds)
                 '${type}_ids': batch
                     .where((e) => e.value == type)
                     .map((e) => e.key)
@@ -315,10 +427,16 @@ abstract final class TrackerErasureService {
     }
   }
 
-  static Future<bool> _discoverEncrypted(
+  /// Looks through the encrypted rows, all of them or those that changed after
+  /// [after]. `clean`: each could be told apart and, unless they are collected,
+  /// none has to go. `found`: some have to. `readUpTo`: the last change seen,
+  /// only with [after].
+  static Future<({bool clean, bool found, int? readUpTo})> _discoverEncrypted(
     _ErasureLifetime guard, {
     required bool collect,
+    int? after,
   }) async {
+    var readUpTo = after;
     final known = _known();
     final roots = known.entries
         .where((e) => e.value == 'tracker')
@@ -328,15 +446,22 @@ abstract final class TrackerErasureService {
     final found = <String, String>{};
     // The parent ID lives inside authenticated ciphertext. Inspect existing
     // encrypted rows even when the encrypted-write feature flag is now OFF.
-    await for (final row in _pages(guard, kEncryptedSyncTable)) {
+    await for (final row
+        in after == null
+            ? _pages(guard, kEncryptedSyncTable)
+            : _changedAfter(guard, after)) {
       final id = row['id'] as String;
+      if (after != null) readUpTo = row['change_seq'] as int;
       if (known.containsKey(id)) {
         found[id] = known[id]!;
         continue;
       }
       if (roots.isEmpty) continue;
       final type = row['record_type'];
-      if (type == 'tracker' || type == 'tombstone') continue;
+      // None of these is ever a child of a tracker.
+      if (type == 'tracker' || type == 'tombstone' || type == 'record') {
+        continue;
+      }
       if (type != 'entry' && type != 'plan') {
         covered = false;
         continue;
@@ -371,7 +496,11 @@ abstract final class TrackerErasureService {
         await _purge(lease);
       });
     }
-    return covered && (collect || found.isEmpty);
+    return (
+      clean: covered && (collect || found.isEmpty),
+      found: found.isNotEmpty,
+      readUpTo: readUpTo,
+    );
   }
 
   static Future<bool> _plaintextAbsent(_ErasureLifetime guard) async {

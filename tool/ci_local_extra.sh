@@ -122,11 +122,20 @@ case "$step" in
     ;;
 
   osv)
-    # Bağımlılık açığı: pubspec.lock (+ rust varsa Cargo.lock ve rust/pubspec.lock). Ağ gerekir (osv.dev, ücretsiz).
+    # Bağımlılık açığı: pubspec.lock (+ rust varsa Cargo.lock ve rust/pubspec.lock) ve Edge Function kilitleri (deno.lock). Ağ gerekir (osv.dev, ücretsiz).
     need osv-scanner
     args=(-L pubspec.lock)
     [ -f rust/pubspec.lock ] && args+=(-L rust/pubspec.lock)
     [ -f rust/crate/Cargo.lock ] && args+=(-L rust/crate/Cargo.lock)
+    if [ -d supabase/functions ]; then
+      need python3
+      # Dizin her koşuda yeni: eski bir listeden kalan dosya taranmaz.
+      mkdir -p "$OUT" && lists="$(mktemp -d "$OUT/osv-deno.XXXXXX")" || exit 1
+      found="$(python3 -I tool/deno_lock_packages.py supabase/functions "$lists")" || exit 1
+      while IFS= read -r list; do
+        [ -n "$list" ] && args+=(-L "osv-scanner:$list")
+      done <<<"$found"
+    fi
     if command -v curl >/dev/null 2>&1; then
       curl -sS -o /dev/null --max-time 8 https://api.osv.dev/v1/query -X POST -d '{}' >/dev/null 2>&1 || unrun "ağ yok (osv.dev)"
     fi

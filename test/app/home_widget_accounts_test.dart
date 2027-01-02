@@ -10,6 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/app/router.dart' as app_router;
@@ -419,6 +421,59 @@ void main() {
       await app.account(null);
       expect(phone.shown, isNull);
     });
+  });
+
+  testWidgets('a message that stays does not stand over another account', (
+    tester,
+  ) async {
+    final fixture = AuthSdkFixture();
+    final previousPaths = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _PendingBootPath();
+    Future<void> drain() async {
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(pumpEventQueue);
+        await tester.pump(const Duration(seconds: 1));
+      }
+    }
+
+    await tester.runAsync(fixture.initialize); // 'user-a' is signed in
+    try {
+      app_router.router.go('/');
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            transferBootGateProvider.overrideWithValue(
+              () async => TransferGateOutcome.proceed,
+            ),
+            authServiceProvider.overrideWithValue(fixture.service),
+            subscriptionServiceProvider.overrideWithValue(_IdleSubscription()),
+          ],
+          child: const LifeOSApp(),
+        ),
+      );
+      await drain();
+      tester
+          .state<ScaffoldMessengerState>(find.byType(AppMessenger))
+          .showSnackBar(
+            stayingSnackBar('Synthetic message', matter: Matter.sync),
+          );
+      await drain();
+      final message = find.text('Synthetic message');
+      expect(message, findsOneWidget);
+
+      await tester.runAsync(() => fixture.authAs('user-a'));
+      await drain();
+      expect(message, findsOneWidget, reason: 'the same account again');
+
+      await tester.runAsync(() => fixture.authAs('user-b'));
+      await drain();
+      expect(message, findsNothing);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      PathProviderPlatform.instance = previousPaths;
+      await tester.runAsync(fixture.dispose);
+    }
   });
 
   testWidgets('the running app hands every change of account on', (
