@@ -203,7 +203,9 @@ jobs:
   ios-two-phones:
     name: ios-two-phones
     runs-on: macos-26
-    timeout-minutes: 45
+    # Two phones one after the other after a full build: slow runners need
+    # more than the other jobs.
+    timeout-minutes: 75
     steps:
       - *checkout
       - *flutter
@@ -214,7 +216,7 @@ jobs:
         with:
           version: 3.6.0
       - name: Pairing and recovery between two phones against a local stack
-        run: python3 integration_test/ios_two_phones_trial.py "${{ steps.simulator.outputs.udid }}" build/trial
+        run: python3 -u integration_test/ios_two_phones_trial.py "${{ steps.simulator.outputs.udid }}" build/trial
 
       - name: Keep the pictures and logs
         if: ${{ !cancelled() }}
