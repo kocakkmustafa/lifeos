@@ -261,6 +261,9 @@ class CaptureCandidate {
     );
   }
 
+  /// The same candidate, its words written as [raw].
+  CaptureCandidate withWords(String raw) => _copy(raw: raw);
+
   CaptureCandidate reject() => _copy(status: CandidateStatus.rejected);
 
   /// Kullanıcı düzenlemesi: izi tutar, onayı sıfırlar (düzenlenen kayıt yeniden
@@ -358,11 +361,12 @@ class CaptureCandidate {
   }
 
   CaptureCandidate _copy({
+    String? raw,
     CandidateStatus? status,
     SourceProvenance? provenance,
   }) => CaptureCandidate(
     kind: kind,
-    raw: raw,
+    raw: raw ?? this.raw,
     amount: amount,
     unit: unit,
     date: date,

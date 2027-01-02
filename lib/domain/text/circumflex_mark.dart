@@ -35,3 +35,19 @@ String joinedCircumflex(String s) {
 /// [s] without the separate mark, on any letter: the word is met as typed
 /// without it, whatever letter it stands on.
 String withoutCircumflexMark(String s) => s.replaceAll(circumflexMark, '');
+
+/// [read], words taken from the joined form of [typed], with the separate mark
+/// back where the person typed it.
+String circumflexAsTyped(String read, String typed) {
+  if (!typed.contains(circumflexMark)) return read;
+  var out = read;
+  for (final m in _markedWord.allMatches(typed)) {
+    out = out.replaceAll(joinedCircumflex(m[0]!), m[0]!);
+  }
+  return out;
+}
+
+final _markedWord = RegExp(
+  '[\\p{L}\\p{M}]*$circumflexMark[\\p{L}\\p{M}]*',
+  unicode: true,
+);

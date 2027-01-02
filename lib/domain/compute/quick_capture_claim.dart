@@ -12,6 +12,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
 import 'package:lifeos/domain/compute/quick_capture_told.dart';
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 part 'quick_capture_payer.dart';
 
@@ -196,7 +197,7 @@ bool _someoneElseDid(String f) {
 final _foreignWords = _re('mi|no|per|son|or|hic|due|avans');
 
 String _foldFor(String raw, String? languageCode) {
-  final f = captureFold(raw);
+  final f = captureFold(joinedCircumflex(raw));
   return _foreign(languageCode) ? f.replaceAll(_foreignWords, ' ') : f;
 }
 

@@ -6,6 +6,7 @@
 // cümleleri kart üretmez; tek mesajda birden çok parça varsa HİÇBİRİ yazılmaz.
 import 'package:lifeos/core/domain/lifestyle_activity.dart'
     show ActivityCategory, ActivityStatus;
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
 import 'package:lifeos/features/chat/local_life_intent.dart'
     show lifeTextNegated, lifeTextOther;
@@ -456,7 +457,7 @@ LocalLifestyleParse parseLocalLifestyle(String text) {
   final f = foldTr(text);
   if (f.trim().isEmpty || !_hasVerb(f)) return const LocalLifestyleParse();
   // "Île" in a title is an island, not the Turkish "ile" (with).
-  final asked = foldTr(text.replaceAll(_frenchIle, 'isle'));
+  final asked = foldTr(joinedCircumflex(text).replaceAll(_frenchIle, 'isle'));
   if (_block.hasMatch(asked) || lifeTextNegated(f) || lifeTextOther(f)) {
     return const LocalLifestyleParse();
   }
@@ -466,7 +467,9 @@ LocalLifestyleParse parseLocalLifestyle(String text) {
       if (c.trim().isNotEmpty) c.trim(),
   ];
   if (clauses.length > 1) return LocalLifestyleParse(mixed: clauses);
-  final clause = clauses.isEmpty ? text.trim() : clauses.single;
+  final clause = joinedCircumflex(
+    clauses.isEmpty ? text.trim() : clauses.single,
+  );
   final cf = foldTr(clause);
   // Eşleme için uzunluk korunmalı; korunmuyorsa tanıma (muhafazakâr).
   if (cf.length != clause.length) return const LocalLifestyleParse();
@@ -491,7 +494,7 @@ LocalLifestyleParse parseLocalLifestyle(String text) {
       // Birden çok eylem ("izledim ve okudum"): belirsiz.
       return hits.isEmpty
           ? const LocalLifestyleParse()
-          : LocalLifestyleParse(mixed: [clause]);
+          : LocalLifestyleParse(mixed: clauses);
     }
     category = hits.single.category;
     status = hits.single.status;
@@ -503,7 +506,7 @@ LocalLifestyleParse parseLocalLifestyle(String text) {
     candidates: [
       LifestyleCandidate(
         category: category,
-        title: title,
+        title: circumflexAsTyped(title, text),
         status: status,
         raw: text.trim(),
         yesterday: RegExp(r'\bdun\b|\byesterday\b').hasMatch(cf),

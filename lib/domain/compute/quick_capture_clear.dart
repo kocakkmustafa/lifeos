@@ -20,13 +20,16 @@ import 'package:lifeos/domain/compute/quick_capture_sizes.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
 import 'package:lifeos/domain/compute/quick_capture_told.dart';
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 const Symbol _key = #lifeos.captureReadWhole;
 
-/// Runs [read] on [text], the whole text of the person. Parts of it that are
+/// Runs [read] on [typed], the whole text of the person. Parts of it that are
 /// read inside keep the decision of the outermost call.
-T captureReadWhole<T>(String text, T Function() read) =>
-    Zone.current[_key] != null
+T captureReadWhole<T>(String typed, T Function() read) =>
+    _readWhole(joinedCircumflex(typed), read);
+
+T _readWhole<T>(String text, T Function() read) => Zone.current[_key] != null
     ? read()
     : runZoned(
         read,
@@ -100,6 +103,7 @@ bool captureSomeoneElsePaid(String part) =>
 bool captureAmountBroken(double? amount, String part) {
   final decided = _decided;
   if (amount == null || decided == null) return false;
+  part = joinedCircumflex(part);
   return decided.leftOver.has(amount) ||
       part.trim() != decided.leftOver.whole.trim() &&
           CaptureLeftOver(

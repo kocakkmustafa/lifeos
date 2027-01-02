@@ -4,6 +4,7 @@ import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_in_words.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 /// LIFE-P0-03 — çok alanlı doğal dilden aday kayıtlar (TR + EN). Saf Dart,
 /// deterministik, modelsiz. Mevcut ölçüm/finans türleri [parseCaptureSegment]
@@ -38,6 +39,23 @@ List<CaptureCandidate> parseCaptureCandidates(
   String? languageCode,
   bool askRepeats = true,
 }) {
+  // A letter and its separate mark are read as the joined letter; the
+  // candidates keep the words as they were typed.
+  final joined = joinedCircumflex(input);
+  if (joined != input) {
+    return [
+      for (final c in parseCaptureCandidates(
+        joined,
+        now: now,
+        source: source,
+        sourceRef: sourceRef,
+        dayFirst: dayFirst,
+        languageCode: languageCode,
+        askRepeats: askRepeats,
+      ))
+        c.withWords(circumflexAsTyped(c.raw, input)),
+    ];
+  }
   List<CaptureCandidate> read(String text) => _parseCandidates(
     text,
     now: now,

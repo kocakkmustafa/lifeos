@@ -16,6 +16,7 @@ import 'package:lifeos/domain/compute/quick_capture_claim.dart';
 import 'package:lifeos/domain/compute/quick_capture_in_words.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 /// What the sentence says; [period] is a period of the subscriptions table,
 /// [day] the day of the month on which it is charged.
@@ -277,6 +278,8 @@ CaptureSubscription? captureSubscriptionOf(
 }) {
   if (_oddMark.hasMatch(raw)) return null;
   // "Six hundred dollars a month for Netflix" is read as in digits.
+  final typed = raw;
+  raw = joinedCircumflex(raw);
   raw = captureSumInWordsOf(raw)?.digits ?? raw;
   final spans = captureMoneySpans(raw);
   if (spans.length != 1) return null;
@@ -398,7 +401,7 @@ CaptureSubscription? captureSubscriptionOf(
   if (name.length < 2 || name.length > 60) return null;
   if (captureSomeoneElses(raw)) return null;
   return (
-    name: name,
+    name: circumflexAsTyped(name, typed),
     amount: amount,
     currency: currency,
     period: period,

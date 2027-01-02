@@ -9,7 +9,8 @@ import 'package:lifeos/domain/capture/capture_candidate.dart'
 import 'package:lifeos/domain/capture/capture_candidate_days.dart'
     show CaptureDayReader;
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
-import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
+import 'package:lifeos/features/chat/local_health_intent.dart'
+    show foldTr, typedSlice;
 
 enum LifeAskReason {
   medNoDose,
@@ -361,12 +362,12 @@ LocalLifeParse _parseMed(String text, String f, bool hedged) {
   }
   // Birim yazıldığı gibi korunur ("1000 IU").
   // Doz ve birim AYNI eşleşmeden gelir (katlanmış metin ↔ özgün aynı uzunlukta).
-  final unit = text.length == f.length
-      ? text.substring(
-          hasDose!.start + hasDose.group(0)!.indexOf(hasDose.group(2)!),
-          hasDose.end,
-        )
-      : hasDose!.group(2)!;
+  final unit = typedSlice(
+    text,
+    f,
+    hasDose!.start + hasDose.group(0)!.indexOf(hasDose.group(2)!),
+    hasDose.end,
+  );
   final dose = '${hasDose.group(1)!.replaceAll(',', '.')} $unit';
   return LocalLifeParse(
     meds: [
@@ -387,7 +388,9 @@ LocalLifeParse _parseMed(String text, String f, bool hedged) {
 String _restoreCase(String original, String folded) {
   if (folded.isEmpty) return '';
   final words = <String, String>{};
-  for (final w in original.split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))) {
+  for (final w in original.split(
+    RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true),
+  )) {
     if (w.isEmpty) continue;
     words.putIfAbsent(foldTr(w), () => w);
   }
@@ -722,9 +725,8 @@ final _gratBare = RegExp(
   r'^(?:sukran\s+gunlug\w*\s*(?:ekle\w*|yaz\w*)?|sukran\s*(?:ekle\w*|yaz\w*)|'
   r'sukrediyorum|add (?:to )?(?:my )?gratitude(?: journal)?)\s*[.!]?$',
 );
-String _slice(String text, String f, int a, int b) => text.length == f.length
-    ? text.substring(a, b).trim()
-    : f.substring(a, b).trim();
+String _slice(String text, String f, int a, int b) =>
+    typedSlice(text, f, a, b).trim();
 
 LocalLifeParse? _parseGratitude(String text, String f) {
   if (f.contains('?')) return null;

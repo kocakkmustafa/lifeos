@@ -1,6 +1,6 @@
-// L2-195: "ruh hâli 3" typed with the joined letter, without the mark and in
-// capitals brings the same mood card in the chat. The spelling with the mark
-// as a character of its own is checked by a later order.
+// L2-195: "ruh hâli 3" typed with the joined letter, without the mark, in
+// capitals and with the mark as a character of its own (U+0302) brings the
+// same mood card in the chat.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +43,8 @@ void main() {
     'joined letter': 'ruh h\u00e2li 3',
     'no mark': 'ruh hali 3',
     'capitals': 'RUH H\u00c2L\u0130 3',
+    'separate mark': 'ruh ha\u0302li 3',
+    'capitals, separate mark': 'RUH HA\u0302L\u0130 3',
   };
 
   /// The texts on the chat, the typed sentence written as one placeholder.

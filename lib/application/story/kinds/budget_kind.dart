@@ -77,7 +77,7 @@ final _periodFrame = _re(
   r'budget\p{L}*)(?!\p{L})',
 );
 
-const _c = r'(?<c>\p{L}[\p{L}&\-]*)';
+const _c = r'(?<c>\p{L}[\p{L}&\-\u0302]*)';
 
 /// Category forms, by language; the first that matches wins.
 final _categoryForms = <String, List<RegExp>>{

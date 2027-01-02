@@ -2,7 +2,8 @@
 // tabanlı. Saf Dart; ağ yok, AI yok, yazma yok. Yalnız niyeti çıkarır; hangi
 // kaydın etkileneceği sohbetin oturum günlüğünden eşlenir ve her değişiklik
 // onay kartından geçer.
-import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
+import 'package:lifeos/features/chat/local_health_intent.dart'
+    show foldTr, typedSlice;
 import 'package:lifeos/features/chat/local_life_intent.dart'
     show lifeTextNegated, lifeTextOther;
 
@@ -287,12 +288,12 @@ LocalEditIntent? parseLocalEdit(
     ];
     final dm = dms.isEmpty ? null : dms.last;
     if (dm != null) {
-      final unit = text.length == f.length
-          ? text.substring(
-              dm.start + dm.group(0)!.indexOf(dm.group(2)!),
-              dm.end,
-            )
-          : dm.group(2)!;
+      final unit = typedSlice(
+        text,
+        f,
+        dm.start + dm.group(0)!.indexOf(dm.group(2)!),
+        dm.end,
+      );
       dose = '${dm.group(1)!.replaceAll(',', '.')} $unit';
     }
     return LocalEditIntent(

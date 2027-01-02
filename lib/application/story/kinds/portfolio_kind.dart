@@ -225,7 +225,7 @@ final _stopFolded = {for (final w in _stop) _fold(w)};
 final _word = RegExp(r"[^\s.,;:!?()]+", unicode: true);
 
 /// A word of a name: letters, digits, '&', '.' or '-', with a letter in it.
-final _nameWord = RegExp(r'^(?=.*\p{L})[\p{L}\d&.\-]+$', unicode: true);
+final _nameWord = RegExp(r'^(?=.*\p{L})[\p{L}\d&.\-\u0302]+$', unicode: true);
 
 /// A Turkish case ending after an apostrophe ("Apple'ın").
 final _apostropheTail = RegExp(r"^([^'’]+)['’]\p{L}+$", unicode: true);

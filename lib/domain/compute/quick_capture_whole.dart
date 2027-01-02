@@ -828,3 +828,22 @@ Iterable<double> _groupedReading(String digits) sync* {
   final v = double.tryParse(digits.replaceAll(sep, '').replaceAll(',', '.'));
   if (v != null) yield v;
 }
+
+/// [_parseJoined] of [typed] with each letter and its separate circumflex mark
+/// read as the joined letter; the entry keeps the words as they were typed.
+CapturedEntry _parseSegment(
+  String typed, [
+  String? languageCode,
+  DateTime? now,
+]) {
+  final e = _parseJoined(joinedCircumflex(typed), languageCode, now);
+  return !typed.contains(circumflexMark)
+      ? e
+      : CapturedEntry(
+          type: e.type,
+          raw: typed,
+          amount: e.amount,
+          unit: e.unit,
+          confident: e.confident,
+        );
+}

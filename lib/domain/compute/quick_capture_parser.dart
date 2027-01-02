@@ -22,6 +22,7 @@ import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
 import 'package:lifeos/domain/compute/quick_capture_received.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 import 'package:lifeos/domain/compute/quick_capture_told.dart';
+import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 part 'quick_capture_day_words.dart';
 part 'quick_capture_past_weekday.dart';
@@ -1064,7 +1065,7 @@ class _DayScan {
 
 /// Gün ifadesi ("dün", "3 Kasım'da") sayı/sözcük kurallarından ÖNCE çıkarılır:
 /// gün sayısı hiçbir zaman tutar/miktar olmaz. Ham metin aynen saklanır.
-CapturedEntry _parseSegment(
+CapturedEntry _parseJoined(
   String source, [
   String? languageCode,
   DateTime? now,

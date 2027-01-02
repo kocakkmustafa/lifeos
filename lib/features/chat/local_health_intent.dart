@@ -9,9 +9,11 @@
 
 import 'package:lifeos/domain/text/circumflex_mark.dart';
 
+/// A letter with the separate circumflex mark is folded as the joined letter;
+/// [typedSlice] cuts the words of a place found in the result.
 String foldTr(String s) {
   final b = StringBuffer();
-  for (final r in s.runes) {
+  for (final r in joinedCircumflex(s).runes) {
     final c = String.fromCharCode(r);
     b.write(switch (c) {
       'İ' || 'I' || 'ı' => 'i',
@@ -29,6 +31,15 @@ String foldTr(String s) {
     });
   }
   return b.toString();
+}
+
+/// The words of [text] at the places [a] to [b] of [f], its [foldTr], as they
+/// were typed; the folded ones when the places do not fit.
+String typedSlice(String text, String f, int a, int b) {
+  final joined = joinedCircumflex(text);
+  return joined.length == f.length
+      ? circumflexAsTyped(joined.substring(a, b), text)
+      : f.substring(a, b);
 }
 
 /// Belirsiz ifade ipuçları: olumsuzlama, geçmiş/gelecek. Aday yine de çıkar

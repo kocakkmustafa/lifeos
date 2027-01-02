@@ -146,7 +146,7 @@ String _fold(String s) => withoutCircumflex(
 ).trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 final _word = RegExp(r"[^\s.,;:!?()]+", unicode: true);
-final _plainWord = RegExp(r'^[\p{L}\-]+$', unicode: true);
+final _plainWord = RegExp(r'^[\p{L}\-\u0302]+$', unicode: true);
 
 /// At most this many words make a name; a longer one is asked.
 const _maxNameWords = 3;
