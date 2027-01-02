@@ -8,9 +8,15 @@ library;
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:lifeos/core/sync/record_sync_switch.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/write_gate/record_version.dart';
 import 'package:uuid/uuid.dart';
+
+/// One version of a row of the server: its number, and the number of the change
+/// that stored it.
+typedef ServerVersion = ({int revision, int? change});
 
 /// What the sync holds of one record while a transaction runs.
 final class RecordSlot {
@@ -25,6 +31,12 @@ final class RecordSlot {
   bool unsent = false;
   int? serverRevision;
   int? serverFormat;
+
+  /// The server's number of the last change of its row.
+  int? serverChange;
+
+  /// When the row of this phone was last written.
+  int? writtenAt;
   String? form;
   int meet = 0;
   String? waitReason;
@@ -121,6 +133,14 @@ final class RecordSyncStore {
 
   static const _uuid = Uuid();
 
+  /// The forms of the owner that take part: of a released family once its
+  /// screens read the records, and the tasks, which always were records.
+  Future<Set<String>> takingPart() async => {
+    ...RecordSyncSwitch.alwaysRecords,
+    for (final family in RecordSyncSwitch.families)
+      if (await SingleStoreMarks.isOn(db, owner, family)) ...family.forms,
+  };
+
   // -------------------------------------------------------------------------
   // The place of the account.
 
@@ -197,6 +217,8 @@ final class RecordSyncStore {
         ..unsent = line.unsent
         ..serverRevision = line.serverRevision
         ..serverFormat = line.serverFormat
+        ..serverChange = line.serverChange
+        ..writtenAt = line.writtenAt
         ..form = line.form
         ..meet = line.meet
         ..waitReason = line.waitReason
@@ -238,6 +260,7 @@ final class RecordSyncStore {
             ),
             serverRevision: Value(slot.serverRevision),
             serverFormat: Value(slot.serverFormat),
+            serverChange: Value(slot.serverChange),
             form: Value(living?.form ?? slot.form),
             sourceRef: Value(oldSourceOf(state)),
             naturalKey: Value(living?.naturalKey),
@@ -478,39 +501,38 @@ final class RecordSyncStore {
     [..._texts(forms), Variable.withString(id), Variable.withString(id)],
   );
 
+  Future<Map<String, ServerVersion>> _versions(
+    String where,
+    List<Variable> variables,
+  ) async => {
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT id, server_revision, server_change FROM record_sync '
+              'WHERE owner_ref = ? AND server_revision IS NOT NULL $where',
+              variables: [Variable.withString(owner), ...variables],
+            )
+            .get())
+      r.read<String>('id'): (
+        revision: r.read<int>('server_revision'),
+        change: r.readNullable<int>('server_change'),
+      ),
+  };
+
   /// The server's version of each of [ids] this phone knows.
-  Future<Map<String, int>> revisionsOf(Iterable<String> ids) async {
+  Future<Map<String, ServerVersion>> versionsOf(Iterable<String> ids) async {
     final all = ids.toList();
     return {
       for (var i = 0; i < all.length; i += 400)
-        for (final r
-            in await db
-                .customSelect(
-                  'SELECT id, server_revision FROM record_sync '
-                  'WHERE owner_ref = ? AND server_revision IS NOT NULL '
-                  'AND id IN (${_marks(all.skip(i).take(400).length)})',
-                  variables: [
-                    Variable.withString(owner),
-                    ..._texts(all.skip(i).take(400)),
-                  ],
-                )
-                .get())
-          r.read<String>('id'): r.read<int>('server_revision'),
+        ...await _versions(
+          'AND id IN (${_marks(all.skip(i).take(400).length)})',
+          _texts(all.skip(i).take(400)),
+        ),
     };
   }
 
   /// Every id the server had when this phone last heard of it.
-  Future<Map<String, int>> knownThere() async => {
-    for (final r
-        in await db
-            .customSelect(
-              'SELECT id, server_revision FROM record_sync '
-              'WHERE owner_ref = ? AND server_revision IS NOT NULL',
-              variables: [Variable.withString(owner)],
-            )
-            .get())
-      r.read<String>('id'): r.read<int>('server_revision'),
-  };
+  Future<Map<String, ServerVersion>> knownThere() => _versions('', const []);
 
   /// What waits, by reason.
   Future<Map<String, int>> waiting(Set<String> forms) async => {

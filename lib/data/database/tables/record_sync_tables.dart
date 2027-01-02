@@ -47,6 +47,11 @@ class RecordSync extends Table {
   /// makes it.
   BoolColumn get seen => boolean()();
 
+  /// UTC epoch ms at which the row was last written, by the phone's clock; the
+  /// triggers put it here with taking [seen] away. Not every writer keeps the
+  /// time in the row.
+  IntColumn get writtenAt => integer().nullable()();
+
   /// A change the server does not have.
   BoolColumn get unsent => boolean()();
 
@@ -60,6 +65,10 @@ class RecordSync extends Table {
   /// The version and the format of the server's row; null: none is known.
   IntColumn get serverRevision => integer().nullable()();
   IntColumn get serverFormat => integer().nullable()();
+
+  /// The server's number of that row's last change. The version alone is not
+  /// enough: a row that was lost and stored again starts anew with it.
+  IntColumn get serverChange => integer().nullable()();
 
   /// Its form, where it is known: a deletion from another phone names none.
   TextColumn get form => text().nullable()();
@@ -141,22 +150,24 @@ class RecordSyncPlaces extends Table {
   Set<Column> get primaryKey => {ownerRef};
 }
 
+const _now = "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)";
+
 /// Takes `seen` away from the line of a record whose row was written. Once the
 /// sync has begun for an owner a new row gets a line too; until then, as
 /// everywhere while records are not synced, they write nothing. A later step
 /// that rebuilds `records` has to make them again.
 const List<String> recordSyncTriggers = [
   'CREATE TRIGGER IF NOT EXISTS record_sync_on_insert AFTER INSERT ON records '
-      'BEGIN UPDATE record_sync SET seen = 0 '
+      'BEGIN UPDATE record_sync SET seen = 0, written_at = $_now '
       'WHERE owner_ref = NEW.owner_ref AND id = NEW.id; '
       '$_newLine END',
   'CREATE TRIGGER IF NOT EXISTS record_sync_on_update AFTER UPDATE ON records '
-      'BEGIN UPDATE record_sync SET seen = 0 '
+      'BEGIN UPDATE record_sync SET seen = 0, written_at = $_now '
       'WHERE (owner_ref = NEW.owner_ref AND id = NEW.id) '
       'OR (owner_ref = OLD.owner_ref AND id = OLD.id); '
       '$_newLine END',
   'CREATE TRIGGER IF NOT EXISTS record_sync_on_delete AFTER DELETE ON records '
-      'BEGIN UPDATE record_sync SET seen = 0 '
+      'BEGIN UPDATE record_sync SET seen = 0, written_at = $_now '
       'WHERE owner_ref = OLD.owner_ref AND id = OLD.id; END',
 ];
 

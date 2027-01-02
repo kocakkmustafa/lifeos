@@ -10,6 +10,7 @@ import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/record_seal.dart';
 import 'package:lifeos/core/sync/record_sync_session.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
+import 'package:lifeos/data/repositories/record_sync_store.dart';
 import 'package:lifeos/domain/write_gate/record_version.dart';
 
 typedef SealedRow = Map<String, dynamic>;
@@ -71,12 +72,15 @@ final class RecordSyncServer {
     return rows..forEach(_check);
   }
 
+  static ServerVersion versionOf(SealedRow row) =>
+      (revision: row['revision'] as int, change: row['change_seq'] as int);
+
   /// Every id with its version, without the contents.
-  Future<Map<String, int>> versions() async {
-    final out = <String, int>{};
+  Future<Map<String, ServerVersion>> versions() async {
+    final out = <String, ServerVersion>{};
     String? last;
     while (true) {
-      var query = _rows('id,user_id,revision');
+      var query = _rows('id,user_id,revision,change_seq');
       if (last != null) query = query.gt('id', last);
       final rows = await query
           .order('id', ascending: true)
@@ -91,7 +95,7 @@ final class RecordSyncServer {
           throw const EncryptedSyncPageException('record ids out of order');
         }
         last = id;
-        out[id] = row['revision'] as int;
+        out[id] = versionOf(row);
       }
     }
   }
@@ -104,7 +108,10 @@ final class RecordSyncServer {
       );
     }
     final id = row['id'];
-    if (id is! String || id.isEmpty || row['revision'] is! int) {
+    if (id is! String ||
+        id.isEmpty ||
+        row['revision'] is! int ||
+        row['change_seq'] is! int) {
       throw const EncryptedSyncPageException('record row without its version');
     }
   }
@@ -114,7 +121,7 @@ final class RecordSyncServer {
     final format = row['schema_version'];
     RemoteRecord record(RecordState? state, SyncRefusal? refusal) => (
       id: row['id'] as String,
-      revision: row['revision'] as int,
+      version: versionOf(row),
       format: format is int ? format : 0,
       state: state,
       refusal: refusal,
@@ -174,19 +181,28 @@ final class RecordSyncServer {
   }
 
   /// Stores those of [all] the server has no row for and answers with their
-  /// ids; their version is 1.
-  Future<Set<String>> insert(
+  /// ids, each with the number of its change; their version is 1.
+  Future<Map<String, int?>> insert(
     List<RecordToSend> all, {
     required SecretKey key,
     required int keyVersion,
-  }) =>
-      EncryptedSyncRepository(client, checkCurrent: checkCurrent).insertMissing(
-        [for (final what in all) _sealed(what, userId, keyVersion)],
-        key: key,
-      );
+  }) async {
+    final changes = <String, int>{};
+    final stored =
+        await EncryptedSyncRepository(
+          client,
+          checkCurrent: checkCurrent,
+        ).insertMissing(
+          [for (final what in all) _sealed(what, userId, keyVersion)],
+          key: key,
+          changes: changes,
+        );
+    return {for (final id in stored) id: changes[id]};
+  }
 
-  /// Stores [what] when the row still has the version it was weighed against.
-  Future<bool> replace(
+  /// Stores [what] when the row still is the one it was weighed against, and
+  /// answers with its new version; null: it is another one.
+  Future<ServerVersion?> replace(
     RecordToSend what, {
     required SecretKey key,
     required int keyVersion,
@@ -199,9 +215,9 @@ final class RecordSyncServer {
       deviceId: record.deviceId,
     );
     checkCurrent();
-    final revision = what.revision!;
+    final (:revision, :change) = what.over!;
     try {
-      final rows = await client
+      var query = client
           .from(kEncryptedSyncTable)
           .update({
             ...row,
@@ -210,14 +226,18 @@ final class RecordSyncServer {
           })
           .eq('user_id', userId)
           .eq('id', what.state.id)
-          .eq('revision', revision)
-          .select('id')
+          .eq('revision', revision);
+      if (change != null) query = query.eq('change_seq', change);
+      final rows = await query
+          .select('id,user_id,revision,change_seq')
           .timeout(_timeout);
       checkCurrent();
-      return rows.isNotEmpty;
+      if (rows.isEmpty) return null;
+      _check(rows.single);
+      return versionOf(rows.single);
     } on PostgrestException catch (error) {
       checkCurrent();
-      if (error.code == 'PT409') return false;
+      if (error.code == 'PT409') return null;
       rethrow;
     }
   }

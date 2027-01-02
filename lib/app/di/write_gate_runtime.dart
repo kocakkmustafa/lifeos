@@ -25,6 +25,7 @@ import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/data/repositories/record_sync_store.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/tracker_undo_versions.dart';
@@ -242,7 +243,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   MeasureEntryPorts.current = null;
   RoutineStoryPorts.current = null;
   TaskStoryPorts.current = null;
-  RecordSyncHook.database = null;
+  RecordSyncHook.storeOf = null;
   unbindStudyStoryPort();
   unbindHealthStoryPort();
   unbindBodyStoryPort();
@@ -277,7 +278,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
   bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log
   bindJournalEntryPort(); // L2-156: a source's journal entry
-  RecordSyncHook.database = () => db; // L2-132: its records may be synced
+  // L2-132: its records may be synced.
+  RecordSyncHook.storeOf = (owner) => RecordSyncStore(db, owner);
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.

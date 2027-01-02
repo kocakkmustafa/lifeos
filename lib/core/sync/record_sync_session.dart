@@ -27,14 +27,14 @@ import 'package:lifeos/domain/write_gate/write_rules.dart';
 /// A row of the server as it was opened; [state] null: [refusal] says why not.
 typedef RemoteRecord = ({
   String id,
-  int revision,
+  ServerVersion version,
   int format,
   RecordState? state,
   SyncRefusal? refusal,
 });
 
-/// What goes out: [state] over the version [revision] (null: as a new row).
-typedef RecordToSend = ({RecordState state, int? revision, int format});
+/// What goes out: [state] over the version [over] (null: as a new row).
+typedef RecordToSend = ({RecordState state, ServerVersion? over, int format});
 
 /// Wait reason of a record that may have been deleted elsewhere while this
 /// phone was away for too long: it stays here and is not sent before somebody
@@ -76,7 +76,11 @@ final class RecordSyncSession {
     if (known != null) return known;
     final slot = _slots[id] = await store.load(id);
     if (slot.local is ErasedRecord || HiveService.isPermanentlyErased(id)) {
-      if (slot.local is! ErasedRecord) slot.unsent = false;
+      // The server is told of it when it may have the record: the app can end
+      // between the mark and this, and being told twice does no harm.
+      if (slot.local is! ErasedRecord) {
+        slot.unsent = slot.serverRevision != null || slot.sent.isNotEmpty;
+      }
       _erase(slot, hadLine: slot.local != null);
       return slot;
     }
@@ -122,7 +126,7 @@ final class RecordSyncSession {
         // record it was made from; one that was born here nobody has.
         final d = deletionOf(
           _versionOf(row, null),
-          nowMs: row.deletedAt ?? nowMs,
+          nowMs: row.deletedAt ?? _writtenAt(slot, 0),
           deviceId: deviceId,
         );
         slot
@@ -136,14 +140,14 @@ final class RecordSyncSession {
           // Nothing another phone would see; the file's place may be new.
           slot.local = withLocalFields(v, localFieldsOf(next));
         } else {
-          final at = row!.updatedAt ?? nowMs;
+          final at = row!.updatedAt ?? 0;
           _write(
             slot,
             editedVersion(
               v,
               next,
               RecordStamp(
-                nowMs: at > v.updatedAt ? at : nowMs,
+                nowMs: at > v.updatedAt ? at : _writtenAt(slot, v.updatedAt),
                 deviceId: deviceId,
               ),
             ),
@@ -154,7 +158,11 @@ final class RecordSyncSession {
         if (row == null && slot.meet == 2) break;
         _write(
           slot,
-          deletionOf(v, nowMs: row?.deletedAt ?? nowMs, deviceId: deviceId),
+          deletionOf(
+            v,
+            nowMs: row?.deletedAt ?? _writtenAt(slot, v.updatedAt),
+            deviceId: deviceId,
+          ),
         );
         // Nobody else ever had it.
         if (slot.serverRevision == null &&
@@ -168,6 +176,14 @@ final class RecordSyncSession {
         break;
     }
   }
+
+  /// When the row was written, for a writer that did not say so: a phone that
+  /// was offline may hear of the others long after. A clock that was moved
+  /// since [after] or is ahead of now says nothing.
+  int _writtenAt(RecordSlot slot, int after) => switch (slot.writtenAt) {
+    final int at when at > after && at <= nowMs => at,
+    _ => nowMs,
+  };
 
   /// The person brought a deleted record back.
   Future<void> _back(RecordSlot slot, DeletedRecord d, RecordVersion v) async {
@@ -274,7 +290,9 @@ final class RecordSyncSession {
     if (there is RecordVersion && !forms.contains(there.form)) return;
     final slot = await of(r.id);
     if (slot.erased || slot.resting) return;
-    final moved = slot.serverRevision != r.revision;
+    final moved =
+        slot.serverRevision != r.version.revision ||
+        slot.serverChange != r.version.change;
     final d = decideRecord(
       local: slot.local == null
           ? const Lookup.absent()
@@ -320,7 +338,8 @@ final class RecordSyncSession {
           ..rowChanged = slot.rowChanged || !_sameRow(was, d.result!);
     }
     slot
-      ..serverRevision = r.revision
+      ..serverRevision = r.version.revision
+      ..serverChange = r.version.change
       ..serverFormat = r.format;
     if (moved || !slot.unsent) slot.sent = [];
     if (d.carry case final v?) {
@@ -390,6 +409,7 @@ final class RecordSyncSession {
     if (slot.erased || slot.resting) return;
     slot
       ..serverRevision = null
+      ..serverChange = null
       ..serverFormat = null
       ..sent = []
       ..base = null
@@ -490,15 +510,23 @@ final class RecordSyncSession {
         ..sent = [...slot.sent, state]
         ..touched = true;
     }
-    return (state: state, revision: slot.serverRevision, format: format);
+    return (
+      state: state,
+      over: switch (slot.serverRevision) {
+        null => null,
+        final revision => (revision: revision, change: slot.serverChange),
+      },
+      format: format,
+    );
   }
 
-  /// The server stored [what] as version [revision].
-  Future<void> stored(RecordToSend what, int revision) async {
+  /// The server stored [what] as [version].
+  Future<void> stored(RecordToSend what, ServerVersion version) async {
     final slot = _slots[what.state.id] ??= await store.load(what.state.id);
     if (slot.local == null) return;
     slot
-      ..serverRevision = revision
+      ..serverRevision = version.revision
+      ..serverChange = version.change
       ..serverFormat = what.format
       ..sent = []
       ..touched = true

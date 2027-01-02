@@ -12,7 +12,9 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/erasure_read_place.dart';
+import 'package:lifeos/core/sync/record_sync_switch.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:lifeos/data/repositories/tracker_erasure_gate_writer.dart';
 
@@ -290,6 +292,7 @@ abstract final class TrackerErasureService {
     while (true) {
       guard.checkCurrent();
       var query = guard.client.from(table).select().eq('user_id', guard.userId);
+      if (table == kEncryptedSyncTable) query = _withoutRecords(query);
       if (after != null) query = query.gt('id', after);
       final rows = await query
           .order('id', ascending: true)
@@ -311,6 +314,14 @@ abstract final class TrackerErasureService {
     }
   }
 
+  /// L2-132: rows of the record store are never part of a tracker and have a
+  /// reader of their own; this one asks for none of them.
+  static PostgrestFilterBuilder<T> _withoutRecords<T>(
+    PostgrestFilterBuilder<T> query,
+  ) => RecordSyncSwitch.isOn
+      ? query.lt('schema_version', SyncRecordFormat.recordFormat)
+      : query;
+
   /// The encrypted rows that changed after [after], in the order of their
   /// change; a row that changes meanwhile comes again at the end. Ends, as
   /// [_pages], only on an empty page.
@@ -321,14 +332,17 @@ abstract final class TrackerErasureService {
     var last = after;
     while (true) {
       guard.checkCurrent();
-      final rows = await guard.client
-          .from(kEncryptedSyncTable)
-          .select()
-          .eq('user_id', guard.userId)
-          .gt('change_seq', last)
-          .order('change_seq', ascending: true)
-          .limit(200)
-          .timeout(const Duration(seconds: 15));
+      final rows =
+          await _withoutRecords(
+                guard.client
+                    .from(kEncryptedSyncTable)
+                    .select()
+                    .eq('user_id', guard.userId),
+              )
+              .gt('change_seq', last)
+              .order('change_seq', ascending: true)
+              .limit(200)
+              .timeout(const Duration(seconds: 15));
       guard.checkCurrent();
       if (rows.isEmpty) return;
       for (final row in rows) {
@@ -350,19 +364,22 @@ abstract final class TrackerErasureService {
   /// so an erasure is verified without them: by looking through all rows.
   static bool _hasNoNumbers(PostgrestException error) => error.code == '42703';
 
-  /// The highest change number of the account, 0 without rows; null when the
+  /// The highest change number of the rows this looks through, 0 without any; null when the
   /// server gives none: then no place is kept.
   static Future<int?> _lastChange(_ErasureLifetime guard) async {
     guard.checkCurrent();
     final List<Map<String, dynamic>> rows;
     try {
-      rows = await guard.client
-          .from(kEncryptedSyncTable)
-          .select('change_seq')
-          .eq('user_id', guard.userId)
-          .order('change_seq', ascending: false)
-          .limit(1)
-          .timeout(const Duration(seconds: 15));
+      rows =
+          await _withoutRecords(
+                guard.client
+                    .from(kEncryptedSyncTable)
+                    .select('change_seq')
+                    .eq('user_id', guard.userId),
+              )
+              .order('change_seq', ascending: false)
+              .limit(1)
+              .timeout(const Duration(seconds: 15));
     } on PostgrestException catch (error) {
       if (!_hasNoNumbers(error)) rethrow;
       guard.checkCurrent();

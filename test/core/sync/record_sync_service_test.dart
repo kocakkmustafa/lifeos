@@ -14,6 +14,7 @@ import 'package:lifeos/core/sync/record_sync_hook.dart';
 import 'package:lifeos/core/sync/record_sync_switch.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/record_sync_store.dart';
 
 import '../../support/sync_devices_fixture.dart';
 
@@ -38,11 +39,11 @@ void main() {
     dir = await Directory.systemTemp.createTemp('lifeos_record_service_');
     f = SyncDevicesFixture();
     await f.start('phone-a');
-    RecordSyncHook.database = db;
+    RecordSyncHook.storeOf = (owner) => RecordSyncStore(db(), owner);
     RecordSyncSwitch.debugOverride = true;
   });
   tearDown(() async {
-    RecordSyncHook.database = null;
+    RecordSyncHook.storeOf = null;
     RecordSyncSwitch.debugOverride = null;
     for (final d in dbs.values) {
       await d.close();
@@ -80,9 +81,9 @@ void main() {
     () async {
       RecordSyncSwitch.debugOverride = null;
       var opened = false;
-      RecordSyncHook.database = () {
+      RecordSyncHook.storeOf = (owner) {
         opened = true;
-        return db();
+        return RecordSyncStore(db(), owner);
       };
       await tracker('Water');
       await task('mine');
@@ -206,5 +207,65 @@ void main() {
       [for (final l in await db().select(db().recordSync).get()) l.ownerRef],
       [_owner],
     );
+  });
+
+  void erasedElsewhere(String id, String type) =>
+      f.server.tables['tracker_erasure_markers']![id] = {
+        'id': id,
+        'user_id': SyncDevicesFixture.account,
+        'entity_type': type,
+        'deleted_at': '2026-12-21T10:00:00Z',
+      };
+
+  test('a mark of another phone takes the record here', () async {
+    await task('one');
+    await SyncService.syncNow();
+    f.server.rows.remove(_task);
+    erasedElsewhere(_task, 'record');
+    for (var i = 0; i < 2; i++) {
+      await SyncService.syncNow(manual: true);
+      expect(f.status, 'success');
+      expect(await tasks(), isEmpty);
+      expect(f.server.rows, isEmpty);
+      expect(await db().select(db().recordSync).get(), isEmpty);
+    }
+  });
+
+  test('after a tracker was erased for good nobody but the records reads '
+      'rows of records', () async {
+    const gone = '20000000-0000-4000-8000-0000000000ff';
+    await tracker('Water');
+    await task('one');
+    await SyncService.syncNow();
+    await HiveService.writePermanentErasures({gone: 'tracker'});
+    erasedElsewhere(gone, 'tracker');
+    f.server.answer = (r) async =>
+        r.url.path.contains('/rpc/') ? SyncMemoryServer.reply(r, true) : null;
+    final read = <String>[];
+    f.server.onAnswer = (r, a) {
+      if (r.method == 'GET' &&
+          r.url.path.endsWith(kEncryptedSyncTable) &&
+          r.url.queryParameters['schema_version'] != 'gt.1' &&
+          a.body.contains('"record_type":"record"')) {
+        read.add(r.url.query);
+      }
+    };
+    for (var i = 0; i < 3; i++) {
+      await task('change $i');
+      await SyncService.syncNow();
+      expect(f.status, 'success');
+    }
+    expect(read, isEmpty);
+  });
+
+  test('the database writes down when a row was written', () async {
+    await task('one');
+    await SyncService.syncNow();
+    final before = DateTime.now().millisecondsSinceEpoch;
+    await task('two');
+    final after = DateTime.now().millisecondsSinceEpoch;
+    final line = await db().select(db().recordSync).getSingle();
+    expect(line.seen, isFalse);
+    expect(line.writtenAt, inInclusiveRange(before - 1, after + 1));
   });
 }

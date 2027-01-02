@@ -39,8 +39,7 @@ final class RecordSyncResult {
 
 final class RecordSyncEngine {
   RecordSyncEngine({
-    required AppDatabase db,
-    required this.owner,
+    required this.store,
     required this.phone,
     required this.forms,
     required this.server,
@@ -49,11 +48,9 @@ final class RecordSyncEngine {
     required this.local,
     required this.manual,
     int Function()? nowMs,
-  }) : store = RecordSyncStore(db, owner),
-       _nowMs = nowMs ?? (() => DateTime.now().millisecondsSinceEpoch);
+  }) : _nowMs = nowMs ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   final RecordSyncStore store;
-  final String owner;
 
   /// The id of this installation.
   final String phone;
@@ -111,8 +108,8 @@ final class RecordSyncEngine {
     final place = await local(
       () => store.db.transaction(() => store.openPlace(phone)),
     );
-    await _eraseThere();
     await _eraseHere();
+    await _eraseThere();
     final goesOn = place.forms == _able && place.readUpTo > 0;
     _newer = goesOn ? place.newer : 0;
     await _pull(goesOn ? place.readUpTo : 0);
@@ -240,10 +237,10 @@ final class RecordSyncEngine {
   /// Opens those of [rows] this phone does not have and weighs them; answers
   /// with the ids that could not be read now.
   Future<Set<String>> _take(List<SealedRow> rows) async {
-    final known = await store.revisionsOf([for (final r in rows) '${r['id']}']);
+    final known = await store.versionsOf([for (final r in rows) '${r['id']}']);
     final opened = <RemoteRecord>[
       for (final r in rows)
-        if (known[r['id']] != r['revision'] &&
+        if (known[r['id']] != RecordSyncServer.versionOf(r) &&
             !HiveService.isPermanentlyErased('${r['id']}'))
           await server.open(r),
     ];
@@ -265,8 +262,8 @@ final class RecordSyncEngine {
   }
 
   /// Holds every version of the server against the ones this phone knows. It
-  /// finds what no number tells: a row the server lost, or one numbered below
-  /// the place.
+  /// finds what the place does not tell: a row the server lost, or one numbered
+  /// below the place.
   Future<void> _compareAll(RecordSyncPlace place) async {
     final there = await server.versions();
     final here = await store.knownThere();
@@ -351,12 +348,12 @@ final class RecordSyncEngine {
         ..addAll(
           await _insert([
             for (final w in going)
-              if (w.revision == null) w,
+              if (w.over == null) w,
           ]),
         )
         ..addAll([
           for (final w in going)
-            if (w.revision != null)
+            if (w.over != null)
               if (await _replace(w)) w.state.id,
         ]);
     }
@@ -377,7 +374,7 @@ final class RecordSyncEngine {
   /// Ids the server has a row for already.
   Future<List<String>> _insert(List<RecordToSend> all) async {
     if (all.isEmpty) return const [];
-    final Set<String> stored;
+    final Map<String, int?> stored;
     try {
       stored = await server.insert(all, key: key, keyVersion: keyVersion);
     } on Object catch (error) {
@@ -394,18 +391,20 @@ final class RecordSyncEngine {
     }
     await _step((s) async {
       for (final w in all) {
-        if (stored.contains(w.state.id)) await s.stored(w, 1);
+        if (stored.containsKey(w.state.id)) {
+          await s.stored(w, (revision: 1, change: stored[w.state.id]));
+        }
       }
     });
     return [
       for (final w in all)
-        if (!stored.contains(w.state.id)) w.state.id,
+        if (!stored.containsKey(w.state.id)) w.state.id,
     ];
   }
 
   /// Whether the row was another one than expected.
   Future<bool> _replace(RecordToSend w) async {
-    final bool stored;
+    final ServerVersion? stored;
     try {
       stored = await server.replace(w, key: key, keyVersion: keyVersion);
     } on Object catch (error) {
@@ -414,8 +413,8 @@ final class RecordSyncEngine {
       await _step((s) => s.waits(w.state.id, reason));
       return false;
     }
-    if (!stored) return true;
-    await _step((s) => s.stored(w, w.revision! + 1));
+    if (stored == null) return true;
+    await _step((s) => s.stored(w, stored!));
     return false;
   }
 

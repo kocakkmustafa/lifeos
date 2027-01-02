@@ -111,6 +111,10 @@ class SyncMemoryServer {
 
   http.Response _serve(http.Request r) {
     final table = r.url.pathSegments.last;
+    if (r.url.path.endsWith('/rpc/erase_sync_records')) {
+      ((jsonDecode(r.body) as Map)['ids'] as List).forEach(rows.remove);
+      return reply(r, true);
+    }
     final stored = tables[table];
     if (stored == null) throw StateError('no such endpoint: ${r.url.path}');
     final query = r.url.queryParameters;
@@ -178,7 +182,7 @@ class SyncMemoryServer {
         for (final row in found) {
           put({...row, ...next}, table: table);
         }
-        return reply(r, found);
+        return reply(r, [for (final row in found) stored[row['id']]]);
       case 'DELETE' when table == 'sync_recovery_wrappers':
         stored.removeWhere((_, row) => matches(row));
         return reply(r, const <Json>[]);

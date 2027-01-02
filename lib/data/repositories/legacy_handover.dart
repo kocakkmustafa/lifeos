@@ -831,6 +831,17 @@ class LegacyHandover {
         updates: {db.records},
         updateKind: UpdateKind.delete,
       );
+      // What the sync knew of them goes too, or it would read their absence as
+      // a deletion by the person. Nobody wrote any of them, so nothing is lost.
+      await db.customStatement(
+        'DELETE FROM record_sync_names WHERE owner_ref = ?1 AND id IN '
+        '(SELECT id FROM record_sync WHERE owner_ref = ?1 $ofFamily)',
+        [owner, ...forms],
+      );
+      await db.customStatement(
+        'DELETE FROM record_sync WHERE owner_ref = ? $ofFamily',
+        [owner, ...forms],
+      );
     }
     await _mark(owner, false, reason, family);
     return LegacyHandoverOutcome(LegacyHandoverStep.rolledBack, reason);

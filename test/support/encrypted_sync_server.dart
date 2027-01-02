@@ -37,7 +37,8 @@ List<Map<String, dynamic>>? newRowsOf(http.Request request) {
     }
     if (has) continue;
     put(row);
-    stored.add({'id': row['id']});
+    final change = into[row['id']]?['change_seq'];
+    stored.add({'id': row['id'], 'change_seq': ?change});
   }
   return (stored: stored, refusal: null);
 }

@@ -450,7 +450,115 @@ void main() {
     });
   });
 
+  group('the time of a change', () {
+    test('is when it was written, not when the phone came online', () async {
+      for (final form in ['task', 'finance_goal']) {
+        final id = form == 'task' ? _id : _id2;
+        await a.add(id, form, form == 'task' ? {'title': 'one'} : goal(1));
+        await home.settle();
+        home.now += 3600000;
+        await a.edit(id, {'title': 'earlier'});
+        home.now += 3600000;
+        await b.edit(id, {'title': 'later'});
+        await b.sync();
+        home.now += 3600000;
+        await a.sync();
+        await home.settle();
+        expect((await a.payload(id))['title'], 'later', reason: form);
+        expect((await b.payload(id))['title'], 'later', reason: form);
+      }
+    });
+
+    test('of a clock that was ahead for a while says nothing', () async {
+      await a.add(_id, 'task', {'title': 'one'});
+      await home.settle();
+      a.clock = 5 * _day;
+      await a.edit(_id, {'title': 'from a'});
+      a.clock = 0;
+      await a.sync();
+      home.now += 60000;
+      await b.sync();
+      await b.edit(_id, {'title': 'from b'});
+      await home.settle();
+      expect((await a.payload(_id))['title'], 'from b');
+    });
+  });
+
+  group('a row the server lost and stored again begins with its first '
+      'version', () {
+    test('and its new content reaches a phone that knew the old one', () async {
+      await a.add(_id, 'finance_goal', goal(1));
+      await home.settle();
+      home.server.rows.clear();
+      await a.edit(_id, {'currentAmount': 2});
+      await a.sync(manual: false);
+      expect(home.server.rows[_id]!['revision'], 1);
+      await b.sync(manual: false);
+      expect((await b.payload(_id))['currentAmount'], 2);
+      await home.settle();
+      expect((await b.line(_id))!.open, isFalse);
+    });
+
+    test('also when it was a deletion and the record came back', () async {
+      await a.add(
+        _id,
+        'finance_goal',
+        goal(10),
+        source: 'drift/finance_goals/["g1"]',
+      );
+      await a.delete(_id);
+      await home.settle();
+      home.server.rows.clear();
+      await a.restore(_id);
+      await a.sync(manual: false);
+      await home.settle();
+      expect(await a.has(_id), isTrue);
+      expect(await b.has(_id), isTrue);
+    });
+
+    test('and is not written over by who has not seen it', () async {
+      await a.add(_id, 'finance_goal', goal(1));
+      await home.settle();
+      await b.edit(_id, {'title': 'from b'});
+      // Between what b reads and what it sends, a stores the row anew.
+      var done = false;
+      home.server.cut = (r) {
+        if (r.method == 'PATCH' && !done) {
+          done = true;
+          final row = home.server.rows.remove(_id)!;
+          home.server.memory.put(row);
+          home.server.rows[_id]!['revision'] = row['revision'];
+        }
+        return null;
+      };
+      final before = home.server.rows[_id]!['ciphertext_b64'];
+      await b.engine().run();
+      expect(done, isTrue);
+      expect(home.server.rows[_id]!['ciphertext_b64'], isNot(before));
+      home.server.cut = null;
+      await home.settle();
+      expect((await a.payload(_id))['title'], 'from b');
+      expect(
+        home.server.requests
+            .where((r) => r.method == 'PATCH')
+            .every((r) => r.url.queryParameters.containsKey('change_seq')),
+        isTrue,
+      );
+    });
+  });
+
   group('erased for good', () {
+    test('the app ended right after the mark: the server is told with the next '
+        'run', () async {
+      await a.add(_id, 'task', {'title': 'one'});
+      await home.settle();
+      await HiveService.writePermanentErasures({_id: 'record'});
+      await a.sync();
+      expect(await a.row(_id), isNull);
+      expect(home.server.rows, isEmpty);
+      expect(await a.line(_id), isNull);
+    });
+
     Future<void> erase(RecordPhone p, String id) async {
       final ids = await p.engine().erase(id);
       expect(ids, contains(id));

@@ -6,11 +6,11 @@
 // memory with the version rule of the real one.
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/core/sync/record_sync_hook.dart';
 import 'package:lifeos/core/sync/record_sync_switch.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_handover.dart';
+import 'package:lifeos/data/repositories/record_sync_store.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/task_story_writes.dart';
 import 'package:lifeos/data/write_families/registry.dart';
@@ -214,9 +214,9 @@ extension on RecordPhone {
     nowMs: () => now,
   );
 
-  /// Hands every family over, as the start of the app does.
-  Future<void> handOver() async {
-    for (final f in SingleStoreFamily.values) {
+  /// Hands every family over, or [only] that one, as the start of the app does.
+  Future<void> handOver([SingleStoreFamily? only]) async {
+    for (final f in only == null ? SingleStoreFamily.values : [only]) {
       final o = await LegacyHandover(db, enabled: true)
           .switchFamily(kPhonesOwner, f, [
             for (final t in db.allTables)
@@ -316,10 +316,12 @@ void main() {
   });
 
   test('a family takes part only once its screens read the records', () async {
-    expect(await RecordSyncHook.formsOf(a.db, kPhonesOwner), {'task'});
+    expect(await RecordSyncStore(a.db, kPhonesOwner).takingPart(), {'task'});
     await a.handOver();
-    expect(await RecordSyncHook.formsOf(a.db, kPhonesOwner), home.forms);
-    expect(await RecordSyncHook.formsOf(a.db, 'acct:someone-else'), {'task'});
+    expect(await RecordSyncStore(a.db, kPhonesOwner).takingPart(), home.forms);
+    expect(await RecordSyncStore(a.db, 'acct:someone-else').takingPart(), {
+      'task',
+    });
   });
 
   for (final k in _kinds) {
@@ -485,6 +487,39 @@ void main() {
     await bothSee(k, {_uuid: k.row});
   });
 
+  for (final id in [_uuid, _word]) {
+    for (final between in [true, false]) {
+      test('a family that went back and was handed over again shows its rows '
+          'on both phones, $id, ${between ? 'with' : 'without'} a run in '
+          'between', () async {
+        final k = _kindOf('finance_goals');
+        final row = a.whole(k, id);
+        await a.db.customStatement(
+          'INSERT INTO ${k.table} (${row.keys.join(', ')}) '
+          'VALUES (${List.filled(row.length, '?').join(', ')})',
+          [...row.values],
+        );
+        await a.handOver();
+        await b.handOver();
+        await a.sync();
+        final back = await LegacyHandover(
+          a.db,
+          enabled: true,
+        ).rollback(kPhonesOwner, 'asked', family: SingleStoreFamily.moneyPlans);
+        expect(back.step, LegacyHandoverStep.rolledBack);
+        expect(await a.lines(), isEmpty);
+        if (between) {
+          home.now += 60000;
+          await a.engine(forms: {kTaskKind}).run();
+        }
+        home.now += 60000;
+        await a.handOver(SingleStoreFamily.moneyPlans);
+        await home.settle();
+        await bothSee(k, {id: k.row});
+      });
+    }
+  }
+
   group('a task told in a story', () {
     final owner = TaskOwner(kPhonesAccount);
     DriftJournaledWriter gate(RecordPhone p) =>
@@ -509,6 +544,39 @@ void main() {
     }
 
     DateTime at(RecordPhone p) => DateTime.fromMillisecondsSinceEpoch(p.now);
+
+    test(
+      'the later one counts, also when the other came online last',
+      () async {
+        Future<void> name(RecordPhone p, String key, String title) async {
+          home.now += 3600000;
+          final done = await TaskStoryWrites(p.db).rewrite(
+            told(p, key),
+            taskId: taskRecordIdOf('s1'),
+            title: title,
+            done: false,
+            day: '2026-09-14',
+            now: at(p),
+          );
+          expect(done.ok, isTrue);
+        }
+
+        await TaskStoryWrites(a.db).create(
+          told(a, 's1'),
+          title: 'bank',
+          done: false,
+          day: '2026-09-14',
+          now: at(a),
+        );
+        await home.settle();
+        await name(a, 's2', 'earlier');
+        await name(b, 's3', 'later');
+        await b.sync();
+        home.now += 3600000;
+        await a.sync();
+        await both([('later', false)]);
+      },
+    );
 
     test('told, closed, corrected, deleted, each undone', () async {
       Future<WriteResult> ok(Future<WriteResult> r) async {

@@ -561,6 +561,7 @@ class EncryptedSyncRepository {
   Future<Set<String>> insertMissing(
     List<EncryptedSyncNewRecord> records, {
     required SecretKey key,
+    Map<String, int>? changes,
   }) async {
     assert(records.length <= maxBulkRows);
     final rows = <Map<String, dynamic>>[];
@@ -581,9 +582,14 @@ class EncryptedSyncRepository {
     final stored = await _client
         .from(kEncryptedSyncTable)
         .upsert(rows, onConflict: 'user_id,id', ignoreDuplicates: true)
-        .select('id')
+        .select(changes == null ? 'id' : 'id,change_seq')
         .timeout(_bulkTimeout);
     checkCurrent?.call();
+    for (final row in stored) {
+      if (row case {'id': final String id, 'change_seq': final int change}) {
+        changes?[id] = change;
+      }
+    }
     final answered = {for (final row in stored) row['id']};
     return {
       for (final record in records)

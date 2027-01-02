@@ -18,7 +18,9 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/record_sync_engine.dart';
 import 'package:lifeos/core/sync/record_sync_server.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/record_sync_store.dart';
 import 'package:lifeos/domain/registry/record_forms.dart';
+import 'package:sqlite3/sqlite3.dart' show AllowedArgumentCount;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'sync_devices_fixture.dart';
@@ -81,7 +83,18 @@ class RecordPhone {
   /// Another installation than the one the file came from.
   String? installation;
 
-  void open() => db = AppDatabase.forTesting(NativeDatabase(file));
+  void open() => db = AppDatabase.forTesting(
+    NativeDatabase(
+      file,
+      // The triggers read the time from the database; here it is the phone's.
+      setup: (raw) => raw.createFunction(
+        functionName: 'julianday',
+        argumentCount: const AllowedArgumentCount(1),
+        directOnly: false,
+        function: (_) => now / 86400000 + 2440587.5,
+      ),
+    ),
+  );
 
   /// The database file as it is now, to go back to.
   Future<List<int>> copy() async {
@@ -99,8 +112,7 @@ class RecordPhone {
 
   RecordSyncEngine engine({Set<String>? forms, bool manual = true}) =>
       RecordSyncEngine(
-        db: db,
-        owner: kPhonesOwner,
+        store: RecordSyncStore(db, kPhonesOwner),
         phone: installation ?? name,
         forms: forms ?? home.forms,
         server: RecordSyncServer(

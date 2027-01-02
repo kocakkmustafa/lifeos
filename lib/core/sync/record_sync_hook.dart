@@ -16,26 +16,17 @@ import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
-import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/data/repositories/single_store_rows.dart';
+import 'package:lifeos/data/repositories/record_sync_store.dart';
 
 export 'package:lifeos/core/sync/record_sync_engine.dart' show RecordSyncResult;
 
 abstract final class RecordSyncHook {
-  /// The database of the app (`lib/app/di/write_gate_runtime.dart`).
-  static AppDatabase Function()? database;
+  /// The records of an owner (`lib/app/di/write_gate_runtime.dart`).
+  static RecordSyncStore Function(String owner)? storeOf;
 
   /// The clock of the phone, for a test with two that disagree.
   @visibleForTesting
   static int Function()? debugNowMs;
-
-  /// The forms of [owner] that take part: of a released family once its
-  /// screens read the records, and the tasks, which always were records.
-  static Future<Set<String>> formsOf(AppDatabase db, String owner) async => {
-    ...RecordSyncSwitch.alwaysRecords,
-    for (final family in RecordSyncSwitch.families)
-      if (await SingleStoreMarks.isOn(db, owner, family)) ...family.forms,
-  };
 
   /// A fault of the records comes back as its code: the trackers of the run
   /// are done by then and stay so. What ends the whole run is thrown.
@@ -43,18 +34,17 @@ abstract final class RecordSyncHook {
     SupabaseClient client,
     EncryptedSyncSender of,
   ) async {
-    final open = database;
+    final open = storeOf;
     if (!RecordSyncSwitch.isOn || open == null) {
       return const RecordSyncResult();
     }
     final owner = FinanceOwnerRefs.forScope(of.userId);
     try {
-      final db = open();
+      final store = open(owner);
       return await RecordSyncEngine(
-        db: db,
-        owner: owner,
+        store: store,
         phone: of.deviceId,
-        forms: await formsOf(db, owner),
+        forms: await store.takingPart(),
         server: RecordSyncServer(
           client: client,
           userId: of.userId,

@@ -30316,6 +30316,17 @@ class $RecordSyncTable extends RecordSync
       'CHECK ("seen" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _writtenAtMeta = const VerificationMeta(
+    'writtenAt',
+  );
+  @override
+  late final GeneratedColumn<int> writtenAt = GeneratedColumn<int>(
+    'written_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _unsentMeta = const VerificationMeta('unsent');
   @override
   late final GeneratedColumn<bool> unsent = GeneratedColumn<bool>(
@@ -30363,6 +30374,17 @@ class $RecordSyncTable extends RecordSync
   @override
   late final GeneratedColumn<int> serverFormat = GeneratedColumn<int>(
     'server_format',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serverChangeMeta = const VerificationMeta(
+    'serverChange',
+  );
+  @override
+  late final GeneratedColumn<int> serverChange = GeneratedColumn<int>(
+    'server_change',
     aliasedName,
     true,
     type: DriftSqlType.int,
@@ -30474,11 +30496,13 @@ class $RecordSyncTable extends RecordSync
     id,
     state,
     seen,
+    writtenAt,
     unsent,
     base,
     sent,
     serverRevision,
     serverFormat,
+    serverChange,
     form,
     sourceRef,
     naturalKey,
@@ -30530,6 +30554,12 @@ class $RecordSyncTable extends RecordSync
     } else if (isInserting) {
       context.missing(_seenMeta);
     }
+    if (data.containsKey('written_at')) {
+      context.handle(
+        _writtenAtMeta,
+        writtenAt.isAcceptableOrUnknown(data['written_at']!, _writtenAtMeta),
+      );
+    }
     if (data.containsKey('unsent')) {
       context.handle(
         _unsentMeta,
@@ -30565,6 +30595,15 @@ class $RecordSyncTable extends RecordSync
         serverFormat.isAcceptableOrUnknown(
           data['server_format']!,
           _serverFormatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('server_change')) {
+      context.handle(
+        _serverChangeMeta,
+        serverChange.isAcceptableOrUnknown(
+          data['server_change']!,
+          _serverChangeMeta,
         ),
       );
     }
@@ -30647,6 +30686,10 @@ class $RecordSyncTable extends RecordSync
         DriftSqlType.bool,
         data['${effectivePrefix}seen'],
       )!,
+      writtenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}written_at'],
+      ),
       unsent: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}unsent'],
@@ -30666,6 +30709,10 @@ class $RecordSyncTable extends RecordSync
       serverFormat: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}server_format'],
+      ),
+      serverChange: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_change'],
       ),
       form: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -30726,6 +30773,11 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
   /// makes it.
   final bool seen;
 
+  /// UTC epoch ms at which the row was last written, by the phone's clock; the
+  /// triggers put it here with taking [seen] away. Not every writer keeps the
+  /// time in the row.
+  final int? writtenAt;
+
   /// A change the server does not have.
   final bool unsent;
 
@@ -30739,6 +30791,10 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
   /// The version and the format of the server's row; null: none is known.
   final int? serverRevision;
   final int? serverFormat;
+
+  /// The server's number of that row's last change. The version alone is not
+  /// enough: a row that was lost and stored again starts anew with it.
+  final int? serverChange;
 
   /// Its form, where it is known: a deletion from another phone names none.
   final String? form;
@@ -30771,11 +30827,13 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     required this.id,
     required this.state,
     required this.seen,
+    this.writtenAt,
     required this.unsent,
     this.base,
     this.sent,
     this.serverRevision,
     this.serverFormat,
+    this.serverChange,
     this.form,
     this.sourceRef,
     this.naturalKey,
@@ -30793,6 +30851,9 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     map['id'] = Variable<String>(id);
     map['state'] = Variable<String>(state);
     map['seen'] = Variable<bool>(seen);
+    if (!nullToAbsent || writtenAt != null) {
+      map['written_at'] = Variable<int>(writtenAt);
+    }
     map['unsent'] = Variable<bool>(unsent);
     if (!nullToAbsent || base != null) {
       map['base'] = Variable<String>(base);
@@ -30805,6 +30866,9 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     }
     if (!nullToAbsent || serverFormat != null) {
       map['server_format'] = Variable<int>(serverFormat);
+    }
+    if (!nullToAbsent || serverChange != null) {
+      map['server_change'] = Variable<int>(serverChange);
     }
     if (!nullToAbsent || form != null) {
       map['form'] = Variable<String>(form);
@@ -30834,6 +30898,9 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       id: Value(id),
       state: Value(state),
       seen: Value(seen),
+      writtenAt: writtenAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(writtenAt),
       unsent: Value(unsent),
       base: base == null && nullToAbsent ? const Value.absent() : Value(base),
       sent: sent == null && nullToAbsent ? const Value.absent() : Value(sent),
@@ -30843,6 +30910,9 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       serverFormat: serverFormat == null && nullToAbsent
           ? const Value.absent()
           : Value(serverFormat),
+      serverChange: serverChange == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverChange),
       form: form == null && nullToAbsent ? const Value.absent() : Value(form),
       sourceRef: sourceRef == null && nullToAbsent
           ? const Value.absent()
@@ -30873,11 +30943,13 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       id: serializer.fromJson<String>(json['id']),
       state: serializer.fromJson<String>(json['state']),
       seen: serializer.fromJson<bool>(json['seen']),
+      writtenAt: serializer.fromJson<int?>(json['writtenAt']),
       unsent: serializer.fromJson<bool>(json['unsent']),
       base: serializer.fromJson<String?>(json['base']),
       sent: serializer.fromJson<String?>(json['sent']),
       serverRevision: serializer.fromJson<int?>(json['serverRevision']),
       serverFormat: serializer.fromJson<int?>(json['serverFormat']),
+      serverChange: serializer.fromJson<int?>(json['serverChange']),
       form: serializer.fromJson<String?>(json['form']),
       sourceRef: serializer.fromJson<String?>(json['sourceRef']),
       naturalKey: serializer.fromJson<String?>(json['naturalKey']),
@@ -30897,11 +30969,13 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       'id': serializer.toJson<String>(id),
       'state': serializer.toJson<String>(state),
       'seen': serializer.toJson<bool>(seen),
+      'writtenAt': serializer.toJson<int?>(writtenAt),
       'unsent': serializer.toJson<bool>(unsent),
       'base': serializer.toJson<String?>(base),
       'sent': serializer.toJson<String?>(sent),
       'serverRevision': serializer.toJson<int?>(serverRevision),
       'serverFormat': serializer.toJson<int?>(serverFormat),
+      'serverChange': serializer.toJson<int?>(serverChange),
       'form': serializer.toJson<String?>(form),
       'sourceRef': serializer.toJson<String?>(sourceRef),
       'naturalKey': serializer.toJson<String?>(naturalKey),
@@ -30919,11 +30993,13 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     String? id,
     String? state,
     bool? seen,
+    Value<int?> writtenAt = const Value.absent(),
     bool? unsent,
     Value<String?> base = const Value.absent(),
     Value<String?> sent = const Value.absent(),
     Value<int?> serverRevision = const Value.absent(),
     Value<int?> serverFormat = const Value.absent(),
+    Value<int?> serverChange = const Value.absent(),
     Value<String?> form = const Value.absent(),
     Value<String?> sourceRef = const Value.absent(),
     Value<String?> naturalKey = const Value.absent(),
@@ -30938,6 +31014,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     id: id ?? this.id,
     state: state ?? this.state,
     seen: seen ?? this.seen,
+    writtenAt: writtenAt.present ? writtenAt.value : this.writtenAt,
     unsent: unsent ?? this.unsent,
     base: base.present ? base.value : this.base,
     sent: sent.present ? sent.value : this.sent,
@@ -30945,6 +31022,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
         ? serverRevision.value
         : this.serverRevision,
     serverFormat: serverFormat.present ? serverFormat.value : this.serverFormat,
+    serverChange: serverChange.present ? serverChange.value : this.serverChange,
     form: form.present ? form.value : this.form,
     sourceRef: sourceRef.present ? sourceRef.value : this.sourceRef,
     naturalKey: naturalKey.present ? naturalKey.value : this.naturalKey,
@@ -30961,6 +31039,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       id: data.id.present ? data.id.value : this.id,
       state: data.state.present ? data.state.value : this.state,
       seen: data.seen.present ? data.seen.value : this.seen,
+      writtenAt: data.writtenAt.present ? data.writtenAt.value : this.writtenAt,
       unsent: data.unsent.present ? data.unsent.value : this.unsent,
       base: data.base.present ? data.base.value : this.base,
       sent: data.sent.present ? data.sent.value : this.sent,
@@ -30970,6 +31049,9 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       serverFormat: data.serverFormat.present
           ? data.serverFormat.value
           : this.serverFormat,
+      serverChange: data.serverChange.present
+          ? data.serverChange.value
+          : this.serverChange,
       form: data.form.present ? data.form.value : this.form,
       sourceRef: data.sourceRef.present ? data.sourceRef.value : this.sourceRef,
       naturalKey: data.naturalKey.present
@@ -30995,11 +31077,13 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
           ..write('id: $id, ')
           ..write('state: $state, ')
           ..write('seen: $seen, ')
+          ..write('writtenAt: $writtenAt, ')
           ..write('unsent: $unsent, ')
           ..write('base: $base, ')
           ..write('sent: $sent, ')
           ..write('serverRevision: $serverRevision, ')
           ..write('serverFormat: $serverFormat, ')
+          ..write('serverChange: $serverChange, ')
           ..write('form: $form, ')
           ..write('sourceRef: $sourceRef, ')
           ..write('naturalKey: $naturalKey, ')
@@ -31019,11 +31103,13 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     id,
     state,
     seen,
+    writtenAt,
     unsent,
     base,
     sent,
     serverRevision,
     serverFormat,
+    serverChange,
     form,
     sourceRef,
     naturalKey,
@@ -31042,11 +31128,13 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
           other.id == this.id &&
           other.state == this.state &&
           other.seen == this.seen &&
+          other.writtenAt == this.writtenAt &&
           other.unsent == this.unsent &&
           other.base == this.base &&
           other.sent == this.sent &&
           other.serverRevision == this.serverRevision &&
           other.serverFormat == this.serverFormat &&
+          other.serverChange == this.serverChange &&
           other.form == this.form &&
           other.sourceRef == this.sourceRef &&
           other.naturalKey == this.naturalKey &&
@@ -31063,11 +31151,13 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
   final Value<String> id;
   final Value<String> state;
   final Value<bool> seen;
+  final Value<int?> writtenAt;
   final Value<bool> unsent;
   final Value<String?> base;
   final Value<String?> sent;
   final Value<int?> serverRevision;
   final Value<int?> serverFormat;
+  final Value<int?> serverChange;
   final Value<String?> form;
   final Value<String?> sourceRef;
   final Value<String?> naturalKey;
@@ -31083,11 +31173,13 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     this.id = const Value.absent(),
     this.state = const Value.absent(),
     this.seen = const Value.absent(),
+    this.writtenAt = const Value.absent(),
     this.unsent = const Value.absent(),
     this.base = const Value.absent(),
     this.sent = const Value.absent(),
     this.serverRevision = const Value.absent(),
     this.serverFormat = const Value.absent(),
+    this.serverChange = const Value.absent(),
     this.form = const Value.absent(),
     this.sourceRef = const Value.absent(),
     this.naturalKey = const Value.absent(),
@@ -31104,11 +31196,13 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     required String id,
     required String state,
     required bool seen,
+    this.writtenAt = const Value.absent(),
     required bool unsent,
     this.base = const Value.absent(),
     this.sent = const Value.absent(),
     this.serverRevision = const Value.absent(),
     this.serverFormat = const Value.absent(),
+    this.serverChange = const Value.absent(),
     this.form = const Value.absent(),
     this.sourceRef = const Value.absent(),
     this.naturalKey = const Value.absent(),
@@ -31129,11 +31223,13 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     Expression<String>? id,
     Expression<String>? state,
     Expression<bool>? seen,
+    Expression<int>? writtenAt,
     Expression<bool>? unsent,
     Expression<String>? base,
     Expression<String>? sent,
     Expression<int>? serverRevision,
     Expression<int>? serverFormat,
+    Expression<int>? serverChange,
     Expression<String>? form,
     Expression<String>? sourceRef,
     Expression<String>? naturalKey,
@@ -31150,11 +31246,13 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
       if (id != null) 'id': id,
       if (state != null) 'state': state,
       if (seen != null) 'seen': seen,
+      if (writtenAt != null) 'written_at': writtenAt,
       if (unsent != null) 'unsent': unsent,
       if (base != null) 'base': base,
       if (sent != null) 'sent': sent,
       if (serverRevision != null) 'server_revision': serverRevision,
       if (serverFormat != null) 'server_format': serverFormat,
+      if (serverChange != null) 'server_change': serverChange,
       if (form != null) 'form': form,
       if (sourceRef != null) 'source_ref': sourceRef,
       if (naturalKey != null) 'natural_key': naturalKey,
@@ -31173,11 +31271,13 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     Value<String>? id,
     Value<String>? state,
     Value<bool>? seen,
+    Value<int?>? writtenAt,
     Value<bool>? unsent,
     Value<String?>? base,
     Value<String?>? sent,
     Value<int?>? serverRevision,
     Value<int?>? serverFormat,
+    Value<int?>? serverChange,
     Value<String?>? form,
     Value<String?>? sourceRef,
     Value<String?>? naturalKey,
@@ -31194,11 +31294,13 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
       id: id ?? this.id,
       state: state ?? this.state,
       seen: seen ?? this.seen,
+      writtenAt: writtenAt ?? this.writtenAt,
       unsent: unsent ?? this.unsent,
       base: base ?? this.base,
       sent: sent ?? this.sent,
       serverRevision: serverRevision ?? this.serverRevision,
       serverFormat: serverFormat ?? this.serverFormat,
+      serverChange: serverChange ?? this.serverChange,
       form: form ?? this.form,
       sourceRef: sourceRef ?? this.sourceRef,
       naturalKey: naturalKey ?? this.naturalKey,
@@ -31227,6 +31329,9 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     if (seen.present) {
       map['seen'] = Variable<bool>(seen.value);
     }
+    if (writtenAt.present) {
+      map['written_at'] = Variable<int>(writtenAt.value);
+    }
     if (unsent.present) {
       map['unsent'] = Variable<bool>(unsent.value);
     }
@@ -31241,6 +31346,9 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     }
     if (serverFormat.present) {
       map['server_format'] = Variable<int>(serverFormat.value);
+    }
+    if (serverChange.present) {
+      map['server_change'] = Variable<int>(serverChange.value);
     }
     if (form.present) {
       map['form'] = Variable<String>(form.value);
@@ -31282,11 +31390,13 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
           ..write('id: $id, ')
           ..write('state: $state, ')
           ..write('seen: $seen, ')
+          ..write('writtenAt: $writtenAt, ')
           ..write('unsent: $unsent, ')
           ..write('base: $base, ')
           ..write('sent: $sent, ')
           ..write('serverRevision: $serverRevision, ')
           ..write('serverFormat: $serverFormat, ')
+          ..write('serverChange: $serverChange, ')
           ..write('form: $form, ')
           ..write('sourceRef: $sourceRef, ')
           ..write('naturalKey: $naturalKey, ')
@@ -50706,11 +50816,13 @@ typedef $$RecordSyncTableCreateCompanionBuilder =
       required String id,
       required String state,
       required bool seen,
+      Value<int?> writtenAt,
       required bool unsent,
       Value<String?> base,
       Value<String?> sent,
       Value<int?> serverRevision,
       Value<int?> serverFormat,
+      Value<int?> serverChange,
       Value<String?> form,
       Value<String?> sourceRef,
       Value<String?> naturalKey,
@@ -50728,11 +50840,13 @@ typedef $$RecordSyncTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> state,
       Value<bool> seen,
+      Value<int?> writtenAt,
       Value<bool> unsent,
       Value<String?> base,
       Value<String?> sent,
       Value<int?> serverRevision,
       Value<int?> serverFormat,
+      Value<int?> serverChange,
       Value<String?> form,
       Value<String?> sourceRef,
       Value<String?> naturalKey,
@@ -50774,6 +50888,11 @@ class $$RecordSyncTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get writtenAt => $composableBuilder(
+    column: $table.writtenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get unsent => $composableBuilder(
     column: $table.unsent,
     builder: (column) => ColumnFilters(column),
@@ -50796,6 +50915,11 @@ class $$RecordSyncTableFilterComposer
 
   ColumnFilters<int> get serverFormat => $composableBuilder(
     column: $table.serverFormat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverChange => $composableBuilder(
+    column: $table.serverChange,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -50874,6 +50998,11 @@ class $$RecordSyncTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get writtenAt => $composableBuilder(
+    column: $table.writtenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get unsent => $composableBuilder(
     column: $table.unsent,
     builder: (column) => ColumnOrderings(column),
@@ -50896,6 +51025,11 @@ class $$RecordSyncTableOrderingComposer
 
   ColumnOrderings<int> get serverFormat => $composableBuilder(
     column: $table.serverFormat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverChange => $composableBuilder(
+    column: $table.serverChange,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -50966,6 +51100,9 @@ class $$RecordSyncTableAnnotationComposer
   GeneratedColumn<bool> get seen =>
       $composableBuilder(column: $table.seen, builder: (column) => column);
 
+  GeneratedColumn<int> get writtenAt =>
+      $composableBuilder(column: $table.writtenAt, builder: (column) => column);
+
   GeneratedColumn<bool> get unsent =>
       $composableBuilder(column: $table.unsent, builder: (column) => column);
 
@@ -50982,6 +51119,11 @@ class $$RecordSyncTableAnnotationComposer
 
   GeneratedColumn<int> get serverFormat => $composableBuilder(
     column: $table.serverFormat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get serverChange => $composableBuilder(
+    column: $table.serverChange,
     builder: (column) => column,
   );
 
@@ -51054,11 +51196,13 @@ class $$RecordSyncTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> state = const Value.absent(),
                 Value<bool> seen = const Value.absent(),
+                Value<int?> writtenAt = const Value.absent(),
                 Value<bool> unsent = const Value.absent(),
                 Value<String?> base = const Value.absent(),
                 Value<String?> sent = const Value.absent(),
                 Value<int?> serverRevision = const Value.absent(),
                 Value<int?> serverFormat = const Value.absent(),
+                Value<int?> serverChange = const Value.absent(),
                 Value<String?> form = const Value.absent(),
                 Value<String?> sourceRef = const Value.absent(),
                 Value<String?> naturalKey = const Value.absent(),
@@ -51074,11 +51218,13 @@ class $$RecordSyncTableTableManager
                 id: id,
                 state: state,
                 seen: seen,
+                writtenAt: writtenAt,
                 unsent: unsent,
                 base: base,
                 sent: sent,
                 serverRevision: serverRevision,
                 serverFormat: serverFormat,
+                serverChange: serverChange,
                 form: form,
                 sourceRef: sourceRef,
                 naturalKey: naturalKey,
@@ -51096,11 +51242,13 @@ class $$RecordSyncTableTableManager
                 required String id,
                 required String state,
                 required bool seen,
+                Value<int?> writtenAt = const Value.absent(),
                 required bool unsent,
                 Value<String?> base = const Value.absent(),
                 Value<String?> sent = const Value.absent(),
                 Value<int?> serverRevision = const Value.absent(),
                 Value<int?> serverFormat = const Value.absent(),
+                Value<int?> serverChange = const Value.absent(),
                 Value<String?> form = const Value.absent(),
                 Value<String?> sourceRef = const Value.absent(),
                 Value<String?> naturalKey = const Value.absent(),
@@ -51116,11 +51264,13 @@ class $$RecordSyncTableTableManager
                 id: id,
                 state: state,
                 seen: seen,
+                writtenAt: writtenAt,
                 unsent: unsent,
                 base: base,
                 sent: sent,
                 serverRevision: serverRevision,
                 serverFormat: serverFormat,
+                serverChange: serverChange,
                 form: form,
                 sourceRef: sourceRef,
                 naturalKey: naturalKey,
