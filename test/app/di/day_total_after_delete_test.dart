@@ -9,7 +9,7 @@
 //  - the day's spending is the sum of the standing movements of the ways that
 //    count there ([_Way.counts]). A row of a statement and an entry of the
 //    money form are listed and were never part of it.
-import 'package:drift/drift.dart' show StringExpressionOperators, Value;
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +22,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_import_run_store.dart';
 import 'package:lifeos/data/repositories/write/finance_write_repository_impl.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
@@ -48,6 +49,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/money_entries_handover.dart';
 import 'story_binding_harness.dart';
 
 enum _Way {
@@ -85,6 +87,12 @@ List<List<_Way>> _mixes(int longest) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The same demands of both stores (L2-229).
+  group('old stores', () => _demands(records: false));
+  group('records', () => _demands(records: true));
+}
+
+void _demands({required bool records}) {
   final h = StoryBindingHarness();
   late BrainDatabase brain;
   late BrainStore store;
@@ -94,6 +102,7 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await h.setUp();
+    if (records) await moneyEntriesMoved(h.db, ['acct:user-a', 'guest']);
     RecordErasureHook.locker = recordEraseLocker;
     brain = BrainDatabase(NativeDatabase.memory());
     store = BrainStore(
@@ -111,6 +120,7 @@ void main() {
   });
   tearDown(() async {
     c.dispose();
+    if (records) await oldMoneyStoresEmpty(h.db);
     RecordErasureHook.locker = null;
     await store.close();
     await brain.close();
@@ -140,12 +150,9 @@ void main() {
   SavedMoneyChange money() => c.read(savedMoneyChangeProvider);
 
   Future<Map<String, double>> movements(DateTime day) async => {
-    for (final t
-        in await (h.db.select(h.db.financeTransactions)
-              ..where((t) => t.date.like('${_dayKey(day)}%'))
-              ..where((t) => t.ownerRef.equals(currentCaptureOwnerRef()))
-              ..where((t) => t.deletedAt.isNull()))
-            .get())
+    for (final t in await MoneyEntryRows(
+      h.db,
+    ).movements(currentCaptureOwnerRef(), from: _dayKey(day), to: _dayKey(day)))
       t.id: t.amount,
   };
 
@@ -290,8 +297,12 @@ void main() {
     Future<void> look(String step) async {
       final list = c.read(financeRepoProvider);
       await list.ensureBoxOpen();
+      // The first reading of a day by its list runs beside.
+      if (c.exists(financeEntriesProvider(day))) {
+        await c.read(financeEntriesProvider(day).notifier).ready;
+      }
       final listed = {
-        for (final e in list.listEntriesByDate(day)) e.id: e.amount,
+        for (final e in await list.entriesOn(day)) e.id: e.amount,
       };
       final cell = await store.session.repository.cellById(
         'spending:${currentCaptureOwnerRef()}:${_dayKey(day)}',

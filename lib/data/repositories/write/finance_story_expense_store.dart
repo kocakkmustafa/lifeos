@@ -198,6 +198,12 @@ final class FinanceStoryExpenseStore {
     return null;
   }
 
+  /// The standing story movement [txId] of [ownerRef], or null.
+  Future<FinanceTransaction?> standing(String ownerRef, String txId) async {
+    final row = await _money.standing(ownerRef, txId);
+    return row == null ? null : FinanceTransactionMapper.fromData(row);
+  }
+
   /// Story movements of [ownerRef] on [day] marked deleted (L2-080).
   Future<Set<String>> deletedOn(String ownerRef, String day) async {
     final rows = await _money.movements(

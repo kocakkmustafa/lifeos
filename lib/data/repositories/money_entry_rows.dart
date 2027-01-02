@@ -110,6 +110,34 @@ class MoneyEntryRows {
     return query.get();
   }
 
+  /// The ids of the movements of [owner] that begin with [idPrefix]: the
+  /// standing ones, or only the [deleted] ones.
+  Future<Set<String>> movementIds(
+    String owner, {
+    required String idPrefix,
+    bool deleted = false,
+  }) async {
+    if (await holds(owner)) {
+      return {
+        for (final r in await movements(
+          owner,
+          idPrefix: idPrefix,
+          onlyDeleted: deleted,
+        ))
+          r.id,
+      };
+    }
+    final t = _db.financeTransactions;
+    final rows = _db.selectOnly(t)
+      ..addColumns([t.id])
+      ..where(
+        t.ownerRef.equals(owner) &
+            (deleted ? t.deletedAt.isNotNull() : t.deletedAt.isNull()) &
+            t.id.substr(1, idPrefix.length).equals(idPrefix),
+      );
+    return {for (final r in await rows.get()) ?r.read(t.id)};
+  }
+
   /// The movement [id] of [owner], deleted or not.
   Future<FinanceTransactionData?> movement(String owner, String id) async {
     if (!await holds(owner)) {

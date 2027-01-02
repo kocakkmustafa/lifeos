@@ -1715,7 +1715,8 @@ void main() {
         if (e.outcome == LegacyOutcome.mapped) e,
     ];
 
-    test('the sixteen daily Drift sources are mapped to version 2', () {
+    test('the sixteen daily Drift sources are mapped to version 2, the money '
+        'entries to version 3', () {
       expect(
         {for (final e in mapped) '${e.store.name}/${e.name}'},
         {
@@ -1731,7 +1732,11 @@ void main() {
         },
       );
       for (final e in mapped) {
-        expect(e.kindVersion, 2, reason: e.name);
+        expect(
+          e.kindVersion,
+          e.name == 'FinanceTransactions' ? 3 : 2,
+          reason: e.name,
+        );
       }
     });
 

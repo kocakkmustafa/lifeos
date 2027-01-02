@@ -9,11 +9,7 @@ import 'dart:async' show Completer, unawaited;
 import 'dart:math' show Random;
 
 import 'package:drift/drift.dart'
-    show
-        ApplyInterceptor,
-        QueryExecutor,
-        QueryInterceptor,
-        StringExpressionOperators;
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +20,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_write_repository_impl.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/compute/import_model.dart';
@@ -56,6 +53,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../support/money_entries_handover.dart';
 import 'story_binding_harness.dart';
 
 class _Gone implements Exception {}
@@ -117,7 +115,7 @@ class _Journal extends FinanceBridgeJournal {
 }
 
 class _Repo extends FinanceRepository {
-  _Repo(this._cut);
+  _Repo(this._cut, AppDatabase db) : super(money: MoneyEntryRows(db));
   final _Cut _cut;
   @override
   Future<DailyFinanceEntry> addEntryAs(
@@ -212,6 +210,12 @@ String _key(DateTime d) => d.toIso8601String().substring(0, 10);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The same demands of both stores (L2-229).
+  group('old stores', () => _demands(records: false));
+  group('records', () => _demands(records: true));
+}
+
+void _demands({required bool records}) {
   final h = StoryBindingHarness();
   final cut = _Cut();
   late BrainDatabase brain;
@@ -228,7 +232,7 @@ void main() {
         appDatabaseProvider.overrideWithValue(h.db),
         brainStoreProvider.overrideWithValue(store),
         financeBridgeJournalProvider.overrideWithValue(_Journal(cut)),
-        financeRepoProvider.overrideWith((ref) => _Repo(cut)),
+        financeRepoProvider.overrideWith((ref) => _Repo(cut, h.db)),
         financeWriteRepositoryProvider.overrideWith(
           (ref) => _Writer(h.db, cut, ref.watch(financeRepoProvider)),
         ),
@@ -239,6 +243,9 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await h.setUp();
+    if (records) {
+      await moneyEntriesMoved(h.db, ['acct:user-a', 'acct:user-b', 'guest']);
+    }
     RecordErasureHook.locker = recordEraseLocker;
     brain = BrainDatabase(NativeDatabase.memory().interceptWith(_Brain(cut)));
     store = BrainStore(
@@ -262,6 +269,7 @@ void main() {
     cut.revive();
     await quiet();
     c.dispose();
+    if (records) await oldMoneyStoresEmpty(h.db);
     AccountSwitchBarrier.onSwitched = null;
     RecordErasureHook.locker = null;
     await store.close();
@@ -289,11 +297,15 @@ void main() {
   }
 
   Future<List<FinanceTransactionData>> movements(DateTime day) =>
-      (h.db.select(h.db.financeTransactions)
-            ..where((t) => t.date.like('${_key(day)}%'))
-            ..where((t) => t.ownerRef.equals(currentCaptureOwnerRef()))
-            ..where((t) => t.deletedAt.isNull()))
-          .get();
+      MoneyEntryRows(
+        h.db,
+      ).movements(currentCaptureOwnerRef(), from: _key(day), to: _key(day));
+
+  /// Every movement of every account, deleted ones too.
+  Future<List<FinanceTransactionData>> everyones() async => [
+    for (final o in const ['acct:user-a', 'acct:user-b', 'guest'])
+      ...await MoneyEntryRows(h.db).movements(o, deletedToo: true),
+  ];
 
   Future<Cell?> cell(DateTime day) => store.session.repository.cellById(
     'spending:${currentCaptureOwnerRef()}:${_key(day)}',
@@ -308,7 +320,7 @@ void main() {
       final standing = await movements(day);
       final all = {for (final t in standing) t.id: t.amount};
       final listed = {
-        for (final e in c.read(financeRepoProvider).listEntriesByDate(day))
+        for (final e in await c.read(financeRepoProvider).entriesOn(day))
           e.id: e.amount,
       };
       final due = standing
@@ -765,7 +777,7 @@ void main() {
   /// Every movement of the two days, whoever it belongs to, by its owner.
   Future<Map<String, List<double>>> byOwner(List<DateTime> on) async {
     final out = <String, List<double>>{};
-    for (final t in await h.db.select(h.db.financeTransactions).get()) {
+    for (final t in await everyones()) {
       if (on.any((d) => t.date.startsWith(_key(d)))) {
         (out[t.ownerRef] ??= []).add(t.amount);
       }
@@ -942,7 +954,7 @@ void main() {
               }
               final rows = [
                 for (final e
-                    in c.read(financeRepoProvider).listEntriesByDate(day))
+                    in await c.read(financeRepoProvider).entriesOn(day))
                   e.amount,
               ]..sort();
               if ('$rows' != '${model().rows(i)}') {
@@ -953,12 +965,11 @@ void main() {
           }
 
           // Whoever they belong to: the comparison of the others finds them.
-          Future<bool> stands(_Run run) async =>
-              (await h.db.select(h.db.financeTransactions).get()).any(
-                (t) =>
-                    financeImportBatchOf(t.id) == run.plan.batchId &&
-                    t.deletedAt == null,
-              );
+          Future<bool> stands(_Run run) async => (await everyones()).any(
+            (t) =>
+                financeImportBatchOf(t.id) == run.plan.batchId &&
+                t.deletedAt == null,
+          );
 
           Future<void> apply(_Run run) => c
               .read(importApplyServiceProvider)

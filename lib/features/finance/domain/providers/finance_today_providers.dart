@@ -64,8 +64,11 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
     this.importMirror,
     this.storyExpense,
   }) : super(_repo.listEntriesByDate(_date)) {
-    _init();
+    ready = _init();
   }
+
+  /// Ends when the first reading is over, with what it brought in line.
+  late final Future<void> ready;
 
   /// L2-043: brings the movements of imported rows in line with the stored
   /// rows of this day before the list is read (cut between the two stores).

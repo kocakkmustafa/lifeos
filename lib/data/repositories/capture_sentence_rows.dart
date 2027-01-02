@@ -59,18 +59,13 @@ class CaptureSentenceRows {
       );
     final money = await MoneyEntryRows(
       _db,
-    ).movements(owner, idPrefix: 'cap-', onlyDeleted: true);
-    return {
-      for (final r in await entries.get()) ?r.read(j.recordId),
-      for (final r in money) r.id,
-    };
+    ).movementIds(owner, idPrefix: 'cap-', deleted: true);
+    return {for (final r in await entries.get()) ?r.read(j.recordId), ...money};
   }
 
   /// Ids of the captured movements of [owner] that stand.
-  Future<Set<String>> standingMovements(String owner) async {
-    final rows = await MoneyEntryRows(_db).movements(owner, idPrefix: 'cap-');
-    return {for (final r in rows) r.id};
-  }
+  Future<Set<String>> standingMovements(String owner) =>
+      MoneyEntryRows(_db).movementIds(owner, idPrefix: 'cap-');
 
   /// Whether a movement [id] stands, of any owner.
   Future<bool> movementStands(String id) {
