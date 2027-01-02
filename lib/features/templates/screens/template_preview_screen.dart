@@ -12,6 +12,7 @@ import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/templates/preview/:id` — şablonun detaylı önizlemesi.
 ///
@@ -436,11 +437,13 @@ class TemplatePreviewScreen extends ConsumerWidget {
           context,
           appFailureFrom(e, st),
           backgroundColor: failureColor,
+          matter: (Matter.templateAdd, t.id),
         ),
       );
       return;
     }
 
+    messenger.settle((Matter.templateAdd, t.id));
     messenger.showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,

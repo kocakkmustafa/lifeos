@@ -13665,6 +13665,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get coursesDeleteConfirmTitle => '講座を削除しますか？';
 
   @override
+  String get coursesDeleteAlso => '学習記録と週間目標も削除されます。';
+
+  @override
   String get coursesDeleteConfirmBody => 'この操作は取り消せません。';
 
   @override
@@ -20115,6 +20118,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncKeysSignedOut => 'このスマートフォンでは、このアカウントの暗号化同期はオンになっていません。';
 
   @override
+  String get syncKeysStartRowSub => 'このスマートフォンではオフです。ここから開始できます';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'このスマートフォンでは暗号化同期がオフになっています。復元コードを作成すると、ここで自動的に始まります。同期されるデータは、暗号化されてこのスマートフォンから送信されます。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'このスマートフォンでは暗号化同期がオフになっています。このスマートフォンが承認されるか、復元コードでデータが開くと、ここで自動的に始まります。';
+
+  @override
   String get syncKeysSignInAgain => '安全のため、アカウントにもう一度ログインしてから、再度お試しください。';
 
   @override
@@ -20505,4 +20519,24 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'ファイルの選択画面またはファイルを開けませんでした。何も変更されていません。もう一度試すか、別のファイルを選んでください。';
+
+  @override
+  String get confirmSwitchTitle => '保存前に確認する';
+
+  @override
+  String get confirmSwitchSub =>
+      'オフにすると、チャットに書いた明確な新しい支出はすぐに保存され、「確認せずに保存しました」と表示されます。元に戻すこともできます。それ以外はこれまでどおり確認します。';
+
+  @override
+  String get confirmSwitchCardOff => '明確な支出は確認せずに保存';
+
+  @override
+  String get confirmSwitchCardOn => '保存前にまた確認する';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'これからは、明確な新しい支出を確認せずに保存します。元に戻すことができ、それ以外は引き続き確認します。設定を戻すには「保存前に確認して」と書いてください。';
+
+  @override
+  String get confirmSwitchSaidOn => '保存前に確認します。';
 }

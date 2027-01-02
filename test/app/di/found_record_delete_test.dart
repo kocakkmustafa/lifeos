@@ -31,7 +31,10 @@ import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/app/di/found_record_delete.dart';
+import 'package:lifeos/app/di/legacy_copy_runtime.dart';
+import 'package:lifeos/app/di/legacy_hold_erasure_binding.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
+import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/search/search_index.dart';
@@ -51,6 +54,7 @@ import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -78,6 +82,7 @@ import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/data/repositories/write/program_writes.dart';
 import 'package:lifeos/data/repositories/write/task_story_writes.dart'
@@ -98,6 +103,7 @@ import 'package:lifeos/features/search/records/search_hit_place.dart';
 
 import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/search/record_search.dart';
+import 'legacy_copy_living.dart';
 import 'story_binding_harness.dart';
 import '../../helpers/health_value_gate_fake.dart';
 
@@ -2206,6 +2212,17 @@ void main() {
     expect(kinds.difference(found), isEmpty, reason: 'made and not found');
     expect(found.difference(kinds), isEmpty, reason: 'found and not known');
 
+    // The protected copy of the old store holds all of them.
+    final old = BrainPersistenceOwner(brain, BrainStorageMode.encrypted, null);
+    LegacyLiveValues.brain = () => old;
+    addTearDown(() => LegacyLiveValues.brain = null);
+    await LegacyCopier(
+      h.db,
+      moneyOf: legacyCopyMoney,
+    ).run(await legacyCopySources(h.db, brain: () => old));
+    final copied = await heldValues(h.db);
+    expect(copied, hasLength(greaterThan(refs.length ~/ 2)));
+
     // A record that takes others with it goes after them.
     const last = [
       'table:long_term_goals:',
@@ -2239,6 +2256,14 @@ void main() {
       ),
       isEmpty,
     );
+
+    // Once the undo time is over the copy holds none of them either.
+    for (var n = 0; n < 2; n++) {
+      await pastBy(h.db, const Duration(days: 31));
+      WriteGateRuntime.resetForTest();
+      await startWriteGateRuntime(h.db, diag: (_) {});
+    }
+    expect(await strayCopies(h.db, old), isEmpty);
   });
 
   test('a ref that names no record offers no delete', () async {

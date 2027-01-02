@@ -232,7 +232,7 @@ class OldTablesSearchSource implements SearchRecordSource {
         if (row != null) out.add(row);
       }
     }
-    return [...out, ...journal, ...trackers, ...plans];
+    return [..._withCourses(out), ...journal, ...trackers, ...plans];
   }
 
   /// A row of [e] as its record: every carried value that is text or a
@@ -297,6 +297,60 @@ class OldTablesSearchSource implements SearchRecordSource {
           'note': p,
       },
     );
+  }
+
+  /// L2-094: a study session says the name of its course, as its screens do;
+  /// a course whose name another course also has says its studied time, so
+  /// that the two hits can be told apart. A course that is not among [rows]
+  /// gives its sessions no name.
+  List<RecordRow> _withCourses(List<RecordRow> rows) {
+    const course = '${kOldTableRefPrefix}courses:';
+    const session = '${kOldTableRefPrefix}study_daily_logs:';
+    Map<String, Object?> said(RecordRow r) =>
+        jsonDecode(r.payload) as Map<String, Object?>;
+    String same(String name) => name.trim().toLowerCase();
+
+    final names = <String, String>{
+      for (final r in rows)
+        if (r.id.startsWith(course))
+          r.id.substring(course.length): said(r)['title']! as String,
+    };
+    final alike = <String, int>{};
+    for (final name in names.values) {
+      alike.update(same(name), (n) => n + 1, ifAbsent: () => 1);
+    }
+    final studied = <Object?, num>{};
+    for (final r in rows) {
+      if (!r.id.startsWith(session)) continue;
+      final p = said(r);
+      if (p['durationMinutes'] case final num minutes) {
+        studied.update(
+          p['courseId'],
+          (sum) => sum + minutes,
+          ifAbsent: () => minutes,
+        );
+      }
+    }
+    return [
+      for (final r in rows)
+        if (r.id.startsWith(session) && names[said(r)['courseId']] != null)
+          r.copyWith(
+            payload: jsonEncode({
+              ...said(r),
+              'title': names[said(r)['courseId']],
+            }),
+          )
+        else if (r.id.startsWith(course) &&
+            alike[same(said(r)['title']! as String)]! > 1)
+          r.copyWith(
+            payload: jsonEncode({
+              ...said(r),
+              'durationMinutes': studied[r.id.substring(course.length)] ?? 0,
+            }),
+          )
+        else
+          r,
+    ];
   }
 
   /// The journal of the signed-in owner: each entry with words, its title

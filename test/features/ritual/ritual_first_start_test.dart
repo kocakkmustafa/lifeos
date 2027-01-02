@@ -193,17 +193,28 @@ void main() {
 
   test('an erase also forgets a choice that could not be written', () async {
     await start();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
     final c = ProviderContainer(
-      overrides: [ritualClockProvider.overrideWithValue(() => morning)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        ritualClockProvider.overrideWithValue(() => morning),
+      ],
     );
-    addTearDown(c.dispose);
+    addTearDown(() async {
+      c.dispose();
+      await db.close();
+    });
     c.listen(ritualDueProvider, (_, _) {});
+    // The reading opens stores: none of it may still run when the test ends,
+    // or a store opens while the folder of this test is taken away.
+    await c.read(ritualDueProvider.future);
     final broken = PersonalMetaRitualLedger(
       write: (data, {String? scope}) async => throw StateError('disk'),
     );
     await expectLater(broken.setOff('guest', true), throwsStateError);
     expect(await ledger.isOff('guest'), isTrue);
     await BackupLifecycle.wipe(HiveService.clearAllUserData);
+    await c.read(ritualDueProvider.future);
     expect(await ledger.isOff('guest'), isFalse);
   });
 

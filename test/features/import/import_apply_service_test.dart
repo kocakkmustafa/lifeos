@@ -2,6 +2,7 @@
 // mükerrer-koruması (mood HARİÇ), noTarget sayaçları, gün-normalize tarih.
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import '../../helpers/health_value_gate_fake.dart';
@@ -72,6 +73,15 @@ class _FakeSinks implements ImportSinks {
       'done': done,
       'note': note,
     });
+  }
+}
+
+/// The account changes right after the first row.
+class _SwitchingSinks extends _FakeSinks {
+  @override
+  Future<void> setMood(int mood, DateTime date, {String? note}) async {
+    await super.setMood(mood, date, note: note);
+    ScopeService.setCurrentUserId('someone-else');
   }
 }
 
@@ -289,6 +299,17 @@ void main() {
     await service.apply(plan);
 
     expect(sinks.moodCalls.single['note'], 'güzel bir gün');
+  });
+
+  test('a change of account leaves out the rest of the file', () async {
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    final changing = _SwitchingSinks();
+    final plan = await service.planImport([moodRow(), moodRow(), moodRow()]);
+    await expectLater(
+      ImportApplyService(changing, _FakeDedup()).apply(plan),
+      throwsA(isA<ImportAccountChanged>()),
+    );
+    expect(changing.moodCalls, hasLength(1));
   });
 
   test('mood: not yoksa null taşınır (uydurma yok)', () async {

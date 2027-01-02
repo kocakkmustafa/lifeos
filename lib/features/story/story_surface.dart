@@ -50,7 +50,22 @@ abstract final class StorySurface {
   /// Set once at start (L2-096 memory commands, with their switch); null =
   /// every sentence goes the old way. One call in the chat, before a sent
   /// sentence becomes a draft, after the crisis check.
-  static SurfaceCommandHook? onCommand;
+  static SurfaceCommandHook? get onCommand {
+    final own = _onCommand, first = onSwitchCommand;
+    if (first == null) return own;
+    return (context, text) async {
+      final run = await first(context, text);
+      if (run != null || own == null || !context.mounted) return run;
+      return own(context, text);
+    };
+  }
+
+  static set onCommand(SurfaceCommandHook? hook) => _onCommand = hook;
+  static SurfaceCommandHook? _onCommand;
+
+  /// The spoken confirm switch, asked before [onCommand]'s own hook. Set at
+  /// start beside the strip's sources (`story_strip_binding.dart`).
+  static SurfaceCommandHook? onSwitchCommand;
 
   /// Set by the strip (L2-054) at start; read only while the story slice is
   /// on (one call in each surface, right after routeMessage).

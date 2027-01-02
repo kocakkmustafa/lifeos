@@ -5972,6 +5972,7 @@
   },
   "coursesCertificateOpen": "Zertifikat öffnen",
   "coursesDeleteConfirmTitle": "Kurs löschen?",
+  "coursesDeleteAlso": "Dabei werden auch die Lerneinträge und das Wochenziel gelöscht.",
   "coursesDeleteConfirmBody": "Dies lässt sich nicht rückgängig machen.",
   "coursesDeleteConfirmConfirm": "Löschen",
   "coursesDeleteConfirmCancel": "Abbrechen",
@@ -7939,6 +7940,9 @@
   "syncKeysRowSub": "Wiederherstellungscode, deine Telefone, der Weg zurück",
   "syncKeysTitle": "Verschlüsselte Synchronisierung",
   "syncKeysSignedOut": "Die verschlüsselte Synchronisierung ist für dieses Konto auf diesem Telefon nicht aktiv.",
+  "syncKeysStartRowSub": "Auf diesem Telefon aus. Hier startest du sie",
+  "syncKeysStartsWithCode": "Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald du deinen Wiederherstellungscode erstellt hast. Was synchronisiert wird, verlässt dieses Telefon verschlüsselt.",
+  "syncKeysStartsWithPairing": "Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald dieses Telefon bestätigt ist oder dein Wiederherstellungscode deine Daten öffnet.",
   "syncKeysSignInAgain": "Melde dich zu deiner Sicherheit erneut bei deinem Konto an und versuche es dann noch einmal.",
   "syncKeysFailed": "Das hat nicht geklappt. Prüfe deine Verbindung und versuche es erneut.",
   "syncKeysTryAgain": "Erneut versuchen",
@@ -8049,5 +8053,11 @@
   "healthStoreNeedsUpdate": "{source} ist nicht installiert oder braucht ein Update. Erledige das zuerst und versuche es dann erneut.",
   "healthStoreGet": "Store öffnen",
   "healthSheetFailed": "Der Berechtigungsbildschirm von {source} wurde nicht geöffnet. Es wurde nichts gelesen.",
-  "importPickerFailed": "Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei."
+  "importPickerFailed": "Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei.",
+  "confirmSwitchTitle": "Vor dem Speichern fragen",
+  "confirmSwitchSub": "Wenn aus, wird eine eindeutige neue Ausgabe, die du im Chat schreibst, sofort gespeichert, als „Ohne Nachfrage gespeichert“ markiert und lässt sich rückgängig machen. Bei allem anderen wird weiter gefragt.",
+  "confirmSwitchCardOff": "Eindeutige Ausgaben ohne Nachfrage speichern",
+  "confirmSwitchCardOn": "Vor dem Speichern wieder fragen",
+  "confirmSwitchSaidOff": "Ab jetzt speichere ich eine eindeutige neue Ausgabe ohne Nachfrage. Du kannst sie rückgängig machen, bei allem anderen frage ich weiter. Zum Zurückstellen schreibe „frag vor dem Speichern“.",
+  "confirmSwitchSaidOn": "Ich frage vor dem Speichern."
 }

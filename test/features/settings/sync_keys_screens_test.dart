@@ -108,9 +108,16 @@ class _Phone {
       ),
       wrappers: account.wrappers,
       signIn: signIn,
-      turnOn: () async => turnedOn++,
+      mayTurnOn: () => syncOff,
+      turnOn: () async {
+        turnedOn++;
+        syncOff = false;
+      },
     );
   }
+
+  /// The sync of this phone is not on yet.
+  bool syncOff = true;
 
   /// How often the keys of this phone were seen as set up.
   int turnedOn = 0;
@@ -246,6 +253,31 @@ void main() {
     await _tap(tester, l.syncKeysOpen);
     await _until(tester, find.text(l.syncKeysOpened));
     expect(second.store.keys.keys, [1]);
+  });
+
+  testWidgets('the screen says that the sync is not on yet, on the first '
+      'phone and on the next one, and no more once it is', (tester) async {
+    final off = find.byKey(const ValueKey('sync-keys-starts-here'));
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: first.actions),
+    );
+    await _until(tester, find.byKey(const ValueKey('sync-keys-needs-code')));
+    expect(tester.widget<Text>(off).data, _l(tester).syncKeysStartsWithCode);
+    await _firstCode(tester, first);
+    expect(off, findsNothing);
+
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: second.actions),
+    );
+    await _until(tester, find.text(_l(tester).syncNeedsPairing));
+    expect(tester.widget<Text>(off).data, _l(tester).syncKeysStartsWithPairing);
+
+    second.syncOff = false;
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: second.actions),
+    );
+    await _until(tester, find.text(_l(tester).syncNeedsPairing));
+    expect(off, findsNothing);
   });
 
   testWidgets('the sync starts on a phone only once its keys are set up: '
@@ -760,15 +792,8 @@ void main() {
     });
   }
 
-  test('the Settings row and the route: the row only while the encrypted '
-      'sync is on, and the route leads to the screen', () {
-    final settings = File(
-      'lib/features/settings/settings_screen.dart',
-    ).readAsStringSync();
-    final guard = RegExp(
-      r'if \(SyncService\.isEnabled && EncryptedSyncFlags\.isEnabled\)\s*_r\(\s*l10n\.syncKeysRowTitle,\s*l10n\.syncKeysRowSub,\s*\(\) => context\.push\(kSyncKeysPath\)',
-    );
-    expect(guard.hasMatch(settings), isTrue);
+  // The row itself: sync_start_row_test.dart.
+  test('the route of the Settings row leads to the screen', () {
     final routes = buildSettingsRoutes().whereType<GoRoute>();
     expect(routes.where((r) => r.path == kSyncKeysPath), hasLength(1));
   });

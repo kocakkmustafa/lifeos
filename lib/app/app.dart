@@ -39,6 +39,8 @@ import 'package:lifeos/core/error/global_error_notifier.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/features/system/presentation/safe_recovery_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 class LifeOSApp extends ConsumerStatefulWidget {
   const LifeOSApp({super.key});
@@ -53,8 +55,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   StreamSubscription<void>? _recoverySub;
   late final VoidCallback _onDataChanged;
   late final HealthValueGate _healthConsent;
-  final _authMessengerKey = GlobalKey<ScaffoldMessengerState>();
+  final _authMessengerKey = GlobalKey<AppMessengerState>();
   AuthFailureKind? _pendingAuthFailure;
+  String? _messagesFor;
   Object? _lastAuthError;
   bool _authFeedbackScheduled = false;
   final _sessionEnded = SessionEndedNotice(router);
@@ -95,7 +98,10 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       }
       _pendingAuthFailure = null;
       messenger.showSnackBar(
-        SnackBar(content: Text(authFailureMessage(loc, failure))),
+        stayingSnackBar(
+          authFailureMessage(loc, failure),
+          matter: Matter.signIn,
+        ),
       );
     });
   }
@@ -116,6 +122,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     SyncService.setOnDataChanged(_onDataChanged);
     HiveService.setOnDataChanged(_onDataChanged);
     final authService = ref.read(authServiceProvider);
+    _messagesFor = authService.currentUser?.id;
     // YENİ-66a: açılışta süren silme yok → eşzamanlı uygulanır.
     _afterSwitch(
       AccountSwitchBarrier.switchTo(authService.currentUser?.id),
@@ -146,7 +153,17 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
           initialUserId: authService.currentUser?.id,
         );
     _authSub = authService.onAuthStateChange.listen((user) {
-      if (!mounted || BackupLifecycle.isWiping) return;
+      if (!mounted) return;
+      // A message that stays does not stand over another account. Also while
+      // the phone is erased, which can sign out.
+      if (user?.id != _messagesFor) {
+        _messagesFor = user?.id;
+        _authMessengerKey.currentState?.dropStaying(
+          signedOut: user == null,
+          keep: _sessionEnded.bar,
+        );
+      }
+      if (BackupLifecycle.isWiping) return;
       if (user != null) {
         if (_pendingAuthFailure == AuthFailureKind.sessionEnded) {
           _pendingAuthFailure = null;
@@ -177,7 +194,11 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       if (!mounted || BackupLifecycle.isWiping) return;
       _pendingAuthFailure = null;
       _lastAuthError = null;
-      _authMessengerKey.currentState?.hideCurrentSnackBar();
+      // The link's page starts clean: what stayed goes, and as before the
+      // message shown now.
+      _authMessengerKey.currentState
+        ?..dropStaying(signedOut: false)
+        ..hideCurrentSnackBar();
       router.go('/reset-password');
     }, onError: _handleAuthError);
     // IAP akışını boot'ta başlat: purchase-stream listener'ı paywall hiç
@@ -275,7 +296,6 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                 locale: locale,
                 localeListResolutionCallback: AppLocale.resolve,
                 debugShowCheckedModeBanner: false,
-                scaffoldMessengerKey: _authMessengerKey,
                 routerConfig: router,
                 themeMode: appearance.themeMode,
                 theme: buildAppTheme(),
@@ -296,10 +316,13 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                   ).toLanguageTag();
                   // L2-026: base status bar style for every screen; a top
                   // strip sets its own while it shows.
-                  return StatusBarBase(
-                    child: BootScreen(
-                      child: AppLockGate(
-                        child: child ?? const SizedBox.shrink(),
+                  return AppMessenger(
+                    key: _authMessengerKey,
+                    child: StatusBarBase(
+                      child: BootScreen(
+                        child: AppLockGate(
+                          child: child ?? const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                   );

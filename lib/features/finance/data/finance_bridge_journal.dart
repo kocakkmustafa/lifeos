@@ -1,6 +1,8 @@
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_guard.dart'
+    show FinanceOwnerMutationDenied;
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// L2-080: the changed movement [id] of [day], and which derived rows held it
@@ -103,20 +105,32 @@ class FinanceBridgeJournal {
 
   /// L2-080: written before a saved movement is changed from its list, taken
   /// away when the rows derived from it follow ([FinanceFollowMark]).
-  Future<void> markFollow(FinanceFollowMark mark, FinanceOwner owner) async {
-    final box = await _box();
-    owner.check();
-    await box.put(
-      '$_followPrefix${mark.id}',
-      FinanceOwnerEnvelope.stamp({
+  Future<void> markFollow(FinanceFollowMark mark, FinanceOwner owner) =>
+      _mark('$_followPrefix${mark.id}', {
         'kind': 'follow',
         'record': mark.id,
         'day': mark.day.toIso8601String(),
         'inList': mark.inList,
         'inBrain': mark.inBrain,
-      }, owner.ref),
-    );
+      }, owner);
+
+  /// The one way a mark of work to finish is written: for [owner] or not at
+  /// all, never over the mark of another owner, and on the disk before the
+  /// work it names begins.
+  Future<void> _mark(
+    String key,
+    Map<String, Object?> row,
+    FinanceOwner owner,
+  ) async {
+    final box = await _box();
+    final there = box.get(key);
+    if (there != null && !FinanceOwnerEnvelope.owns(there, owner.ref)) {
+      throw const FinanceOwnerMutationDenied();
+    }
+    owner.check();
+    await box.put(key, FinanceOwnerEnvelope.stamp(row, owner.ref));
     await box.flush();
+    owner.check();
   }
 
   Future<void> clearFollow(String id, FinanceOwner owner) =>
@@ -140,6 +154,35 @@ class FinanceBridgeJournal {
   }
 
   static const _followPrefix = 'follow:';
+
+  /// Written before the first row of the import run [batchId], taken away
+  /// after its last amount ([openImports]). It names the run, no amount.
+  /// A run that another owner has not finished yet keeps its mark.
+  Future<void> beginImport(String batchId, FinanceOwner owner) =>
+      _mark('$_importPrefix$batchId', {
+        'kind': 'import',
+        'batch': batchId,
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      }, owner);
+
+  Future<void> endImport(String batchId, FinanceOwner owner) =>
+      remove('$_importPrefix$batchId', owner);
+
+  /// This owner's import runs that are not finished, with their begin.
+  Future<Map<String, DateTime>> openImports(FinanceOwner owner) async {
+    // Asked at every start: a box that is not there is not made for it.
+    if (!Hive.isBoxOpen(boxName) && !await Hive.boxExists(boxName)) return {};
+    return {
+      for (final row in (await _box()).values)
+        if (row['kind'] == 'import' &&
+            FinanceOwnerEnvelope.owns(row, owner.ref))
+          row['batch'] as String: DateTime.fromMillisecondsSinceEpoch(
+            (row['ts'] as num).toInt(),
+          ),
+    };
+  }
+
+  static const _importPrefix = 'import:';
 
   /// L2-043: time (journal `ts`) up to which this owner's story expenses
   /// were settled; 0 when never. Moved forward only after a finished settle.
