@@ -348,7 +348,7 @@ void main() {
   });
 
   group('schema 28 (L2-045): the progress table of the copy', () {
-    test('30 is the target', () => expect(appSchemaVersion, 30));
+    test('31 is the target', () => expect(appSchemaVersion, 31));
 
     // A 27 file: the fixture of 26 taken to the target, then the one table of
     // 28 and the one column of 29 (L2-094) removed and the version set back.
@@ -362,6 +362,12 @@ void main() {
       await _open(file);
       final db = raw.sqlite3.open(file.path);
       db.execute('DROP TABLE legacy_copy_runs');
+      for (final change in ['insert', 'update', 'delete']) {
+        db.execute('DROP TRIGGER record_sync_on_$change');
+      }
+      for (final table in ['', '_names', '_places']) {
+        db.execute('DROP TABLE record_sync$table');
+      }
       db.execute('ALTER TABLE study_daily_logs DROP COLUMN note');
       db.execute('PRAGMA user_version = 27');
       db.execute(
@@ -384,7 +390,7 @@ void main() {
         await _open(file);
         final after = raw.sqlite3.open(file.path);
         addTearDown(after.close);
-        expect(after.select('PRAGMA user_version').single.values.single, 30);
+        expect(after.select('PRAGMA user_version').single.values.single, 31);
         expect(_rows(after, cols), rows);
         expect(after.select('SELECT * FROM legacy_copy_runs'), isEmpty);
         expect(after.select('SELECT id FROM legacy_holds').single.values, [
@@ -412,7 +418,7 @@ void main() {
       await _open(file);
       final after = raw.sqlite3.open(file.path);
       addTearDown(after.close);
-      expect(after.select('PRAGMA user_version').single.values.single, 30);
+      expect(after.select('PRAGMA user_version').single.values.single, 31);
       expect(after.select('SELECT id FROM legacy_copy_runs').single.values, [
         'x',
       ]);
@@ -445,6 +451,10 @@ void main() {
         }
         expect(cols28.keys.toSet().difference(cols27.keys.toSet()), {
           'legacy_copy_runs',
+          // The step to 31 (L2-132): schema_v31_upgrade_test.dart.
+          'record_sync',
+          'record_sync_names',
+          'record_sync_places',
         });
       },
     );

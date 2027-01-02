@@ -19,6 +19,7 @@ import 'package:lifeos/data/database/tables/alignment_tables.dart';
 import 'package:lifeos/data/database/tables/capture_tables.dart';
 import 'package:lifeos/data/database/tables/write_journal_tables.dart';
 import 'package:lifeos/data/database/tables/record_store_tables.dart';
+import 'package:lifeos/data/database/tables/record_sync_tables.dart';
 import 'package:lifeos/domain/registry/record_forms.dart';
 
 part 'app_database.g.dart';
@@ -75,6 +76,9 @@ part 'app_database.g.dart';
     RecordOutbox,
     LegacyHolds,
     LegacyCopyRuns,
+    RecordSync,
+    RecordSyncNames,
+    RecordSyncPlaces,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -269,6 +273,33 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  Future<void> _addRecordSyncV31(Migrator m) => transaction(() async {
+    final had = {
+      for (final r in await customSelect(
+        "SELECT name FROM sqlite_master WHERE type IN ('table', 'index')",
+      ).get())
+        r.read<String>('name'),
+    };
+    for (final table in <TableInfo>[
+      recordSync,
+      recordSyncNames,
+      recordSyncPlaces,
+    ]) {
+      if (!had.contains(table.actualTableName)) await m.createTable(table);
+    }
+    for (final index in [
+      idxRecordSyncWork,
+      idxRecordSyncSource,
+      idxRecordSyncKey,
+      idxRecordSyncNamesId,
+    ]) {
+      if (!had.contains(index.entityName)) await m.createIndex(index);
+    }
+    for (final trigger in recordSyncTriggers) {
+      await customStatement(trigger);
+    }
+  });
+
   Future<void> _rebuildRecordStoreV30(Migrator m) async {
     Future<Map<String, bool>> columnsOf(String table) async => {
       for (final c in await customSelect('PRAGMA table_info("$table")').get())
@@ -384,6 +415,9 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(
         'CREATE INDEX IF NOT EXISTS today_card_configs_pos_idx ON today_card_configs (position)',
       );
+      for (final trigger in recordSyncTriggers) {
+        await customStatement(trigger);
+      }
     },
     onUpgrade: (m, from, to) async {
       // v1 → v2: Finance schema expansion
@@ -734,6 +768,9 @@ class AppDatabase extends _$AppDatabase {
       // v29 → v30: records of an owner by owner and id, with their form
       // (L2-229).
       if (from < 30) await _migrateRecordStoreV30(m);
+      // v30 → v31: what this phone knows of the sync of a record (L2-132).
+      // Only adds empty tables and triggers; repeats safely after a cut.
+      if (from < 31) await _addRecordSyncV31(m);
     },
     beforeOpen: (details) async {
       // Enable foreign key enforcement on every connection.

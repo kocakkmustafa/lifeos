@@ -172,6 +172,11 @@ class FullExportService {
     'legacy_copy_runs':
         'local only: progress of the copy of the old store (counts and '
         'digests); the holds it counts are exported from legacy_holds',
+    'record_sync':
+        'local only: what this phone knows of the sync of a record; the '
+        'record itself is exported from records',
+    'record_sync_names': 'local only: index of record_sync, no content',
+    'record_sync_places': 'local only: how far the sync has read',
   };
 
   /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken

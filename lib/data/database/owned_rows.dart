@@ -36,6 +36,9 @@ abstract final class OwnedRows {
     'record_outbox': null,
     'legacy_holds': 'source_ref',
     'legacy_copy_runs': null,
+    'record_sync': null,
+    'record_sync_names': null,
+    'record_sync_places': null,
   };
 
   /// Roots of schema 27 (the outbox a root of its own since 30: a record id
@@ -47,6 +50,9 @@ abstract final class OwnedRows {
     'record_outbox',
     'legacy_holds',
     'legacy_copy_runs',
+    'record_sync',
+    'record_sync_names',
+    'record_sync_places',
   };
 
   /// Child table → its parent's id column and the parent table.

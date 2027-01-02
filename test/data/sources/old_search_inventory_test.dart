@@ -265,6 +265,9 @@ const Map<String, String> kNotSearched = {
   'drift/RecordOutbox': _exempt,
   'drift/LegacyHolds': _exempt,
   'drift/LegacyCopyRuns': _exempt,
+  'drift/RecordSync': _exempt,
+  'drift/RecordSyncNames': _exempt,
+  'drift/RecordSyncPlaces': _exempt,
   'drift/Vectors': _exempt,
   // ---- Hive boxes and their parts
   'box/app_meta#scopes.userProfile': _setting,

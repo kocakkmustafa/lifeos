@@ -30269,6 +30269,1806 @@ class LegacyCopyRunsCompanion extends UpdateCompanion<LegacyCopyRunRow> {
   }
 }
 
+class $RecordSyncTable extends RecordSync
+    with TableInfo<$RecordSyncTable, RecordSyncLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecordSyncTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seenMeta = const VerificationMeta('seen');
+  @override
+  late final GeneratedColumn<bool> seen = GeneratedColumn<bool>(
+    'seen',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("seen" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _unsentMeta = const VerificationMeta('unsent');
+  @override
+  late final GeneratedColumn<bool> unsent = GeneratedColumn<bool>(
+    'unsent',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("unsent" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _baseMeta = const VerificationMeta('base');
+  @override
+  late final GeneratedColumn<String> base = GeneratedColumn<String>(
+    'base',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sentMeta = const VerificationMeta('sent');
+  @override
+  late final GeneratedColumn<String> sent = GeneratedColumn<String>(
+    'sent',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serverRevisionMeta = const VerificationMeta(
+    'serverRevision',
+  );
+  @override
+  late final GeneratedColumn<int> serverRevision = GeneratedColumn<int>(
+    'server_revision',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _serverFormatMeta = const VerificationMeta(
+    'serverFormat',
+  );
+  @override
+  late final GeneratedColumn<int> serverFormat = GeneratedColumn<int>(
+    'server_format',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _formMeta = const VerificationMeta('form');
+  @override
+  late final GeneratedColumn<String> form = GeneratedColumn<String>(
+    'form',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceRefMeta = const VerificationMeta(
+    'sourceRef',
+  );
+  @override
+  late final GeneratedColumn<String> sourceRef = GeneratedColumn<String>(
+    'source_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _naturalKeyMeta = const VerificationMeta(
+    'naturalKey',
+  );
+  @override
+  late final GeneratedColumn<String> naturalKey = GeneratedColumn<String>(
+    'natural_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mergedIntoMeta = const VerificationMeta(
+    'mergedInto',
+  );
+  @override
+  late final GeneratedColumn<String> mergedInto = GeneratedColumn<String>(
+    'merged_into',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _openMeta = const VerificationMeta('open');
+  @override
+  late final GeneratedColumn<bool> open = GeneratedColumn<bool>(
+    'open',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("open" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _waitReasonMeta = const VerificationMeta(
+    'waitReason',
+  );
+  @override
+  late final GeneratedColumn<String> waitReason = GeneratedColumn<String>(
+    'wait_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _waitTriesMeta = const VerificationMeta(
+    'waitTries',
+  );
+  @override
+  late final GeneratedColumn<int> waitTries = GeneratedColumn<int>(
+    'wait_tries',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _nextTryAtMeta = const VerificationMeta(
+    'nextTryAt',
+  );
+  @override
+  late final GeneratedColumn<int> nextTryAt = GeneratedColumn<int>(
+    'next_try_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ownerRef,
+    id,
+    state,
+    seen,
+    unsent,
+    base,
+    sent,
+    serverRevision,
+    serverFormat,
+    form,
+    sourceRef,
+    naturalKey,
+    mergedInto,
+    open,
+    waitReason,
+    waitTries,
+    nextTryAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'record_sync';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecordSyncLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerRefMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('seen')) {
+      context.handle(
+        _seenMeta,
+        seen.isAcceptableOrUnknown(data['seen']!, _seenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seenMeta);
+    }
+    if (data.containsKey('unsent')) {
+      context.handle(
+        _unsentMeta,
+        unsent.isAcceptableOrUnknown(data['unsent']!, _unsentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unsentMeta);
+    }
+    if (data.containsKey('base')) {
+      context.handle(
+        _baseMeta,
+        base.isAcceptableOrUnknown(data['base']!, _baseMeta),
+      );
+    }
+    if (data.containsKey('sent')) {
+      context.handle(
+        _sentMeta,
+        sent.isAcceptableOrUnknown(data['sent']!, _sentMeta),
+      );
+    }
+    if (data.containsKey('server_revision')) {
+      context.handle(
+        _serverRevisionMeta,
+        serverRevision.isAcceptableOrUnknown(
+          data['server_revision']!,
+          _serverRevisionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('server_format')) {
+      context.handle(
+        _serverFormatMeta,
+        serverFormat.isAcceptableOrUnknown(
+          data['server_format']!,
+          _serverFormatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('form')) {
+      context.handle(
+        _formMeta,
+        form.isAcceptableOrUnknown(data['form']!, _formMeta),
+      );
+    }
+    if (data.containsKey('source_ref')) {
+      context.handle(
+        _sourceRefMeta,
+        sourceRef.isAcceptableOrUnknown(data['source_ref']!, _sourceRefMeta),
+      );
+    }
+    if (data.containsKey('natural_key')) {
+      context.handle(
+        _naturalKeyMeta,
+        naturalKey.isAcceptableOrUnknown(data['natural_key']!, _naturalKeyMeta),
+      );
+    }
+    if (data.containsKey('merged_into')) {
+      context.handle(
+        _mergedIntoMeta,
+        mergedInto.isAcceptableOrUnknown(data['merged_into']!, _mergedIntoMeta),
+      );
+    }
+    if (data.containsKey('open')) {
+      context.handle(
+        _openMeta,
+        open.isAcceptableOrUnknown(data['open']!, _openMeta),
+      );
+    }
+    if (data.containsKey('wait_reason')) {
+      context.handle(
+        _waitReasonMeta,
+        waitReason.isAcceptableOrUnknown(data['wait_reason']!, _waitReasonMeta),
+      );
+    }
+    if (data.containsKey('wait_tries')) {
+      context.handle(
+        _waitTriesMeta,
+        waitTries.isAcceptableOrUnknown(data['wait_tries']!, _waitTriesMeta),
+      );
+    }
+    if (data.containsKey('next_try_at')) {
+      context.handle(
+        _nextTryAtMeta,
+        nextTryAt.isAcceptableOrUnknown(data['next_try_at']!, _nextTryAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerRef, id};
+  @override
+  RecordSyncLine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecordSyncLine(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      seen: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}seen'],
+      )!,
+      unsent: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}unsent'],
+      )!,
+      base: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base'],
+      ),
+      sent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sent'],
+      ),
+      serverRevision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_revision'],
+      ),
+      serverFormat: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_format'],
+      ),
+      form: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}form'],
+      ),
+      sourceRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_ref'],
+      ),
+      naturalKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}natural_key'],
+      ),
+      mergedInto: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}merged_into'],
+      ),
+      open: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}open'],
+      )!,
+      waitReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wait_reason'],
+      ),
+      waitTries: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}wait_tries'],
+      )!,
+      nextTryAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}next_try_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RecordSyncTable createAlias(String alias) {
+    return $RecordSyncTable(attachedDatabase, alias);
+  }
+}
+
+class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
+  final String ownerRef;
+  final String id;
+
+  /// The record as the rules see it, JSON text: a living version with what it
+  /// has behind it, a deletion, or `{}` for a record erased for good.
+  final String state;
+
+  /// Whether [state] says what the row of `records` says. The triggers of
+  /// [recordSyncTriggers] take it away with every change of that row, whoever
+  /// makes it.
+  final bool seen;
+
+  /// A change the server does not have.
+  final bool unsent;
+
+  /// The state the unsent change was made from, as the server had it.
+  final String? base;
+
+  /// What went out over the server's version and was not answered, in the
+  /// order it went: a JSON list. Written before the request.
+  final String? sent;
+
+  /// The version and the format of the server's row; null: none is known.
+  final int? serverRevision;
+  final int? serverFormat;
+
+  /// Of a living record its form; null for a deletion.
+  final String? form;
+
+  /// The old record it was made from; null when it was born in this store.
+  final String? sourceRef;
+
+  /// Of a living record: see `naturalKeyOf`.
+  final String? naturalKey;
+
+  /// Of a deletion: the record this one became part of.
+  final String? mergedInto;
+
+  /// The record has two values that wait for the person.
+  final bool open;
+
+  /// Why it waits (`SyncSendReason`), how often it was tried and when it is
+  /// tried again (UTC epoch ms).
+  final String? waitReason;
+  final int waitTries;
+  final int nextTryAt;
+  const RecordSyncLine({
+    required this.ownerRef,
+    required this.id,
+    required this.state,
+    required this.seen,
+    required this.unsent,
+    this.base,
+    this.sent,
+    this.serverRevision,
+    this.serverFormat,
+    this.form,
+    this.sourceRef,
+    this.naturalKey,
+    this.mergedInto,
+    required this.open,
+    this.waitReason,
+    required this.waitTries,
+    required this.nextTryAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
+    map['id'] = Variable<String>(id);
+    map['state'] = Variable<String>(state);
+    map['seen'] = Variable<bool>(seen);
+    map['unsent'] = Variable<bool>(unsent);
+    if (!nullToAbsent || base != null) {
+      map['base'] = Variable<String>(base);
+    }
+    if (!nullToAbsent || sent != null) {
+      map['sent'] = Variable<String>(sent);
+    }
+    if (!nullToAbsent || serverRevision != null) {
+      map['server_revision'] = Variable<int>(serverRevision);
+    }
+    if (!nullToAbsent || serverFormat != null) {
+      map['server_format'] = Variable<int>(serverFormat);
+    }
+    if (!nullToAbsent || form != null) {
+      map['form'] = Variable<String>(form);
+    }
+    if (!nullToAbsent || sourceRef != null) {
+      map['source_ref'] = Variable<String>(sourceRef);
+    }
+    if (!nullToAbsent || naturalKey != null) {
+      map['natural_key'] = Variable<String>(naturalKey);
+    }
+    if (!nullToAbsent || mergedInto != null) {
+      map['merged_into'] = Variable<String>(mergedInto);
+    }
+    map['open'] = Variable<bool>(open);
+    if (!nullToAbsent || waitReason != null) {
+      map['wait_reason'] = Variable<String>(waitReason);
+    }
+    map['wait_tries'] = Variable<int>(waitTries);
+    map['next_try_at'] = Variable<int>(nextTryAt);
+    return map;
+  }
+
+  RecordSyncCompanion toCompanion(bool nullToAbsent) {
+    return RecordSyncCompanion(
+      ownerRef: Value(ownerRef),
+      id: Value(id),
+      state: Value(state),
+      seen: Value(seen),
+      unsent: Value(unsent),
+      base: base == null && nullToAbsent ? const Value.absent() : Value(base),
+      sent: sent == null && nullToAbsent ? const Value.absent() : Value(sent),
+      serverRevision: serverRevision == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverRevision),
+      serverFormat: serverFormat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverFormat),
+      form: form == null && nullToAbsent ? const Value.absent() : Value(form),
+      sourceRef: sourceRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceRef),
+      naturalKey: naturalKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(naturalKey),
+      mergedInto: mergedInto == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mergedInto),
+      open: Value(open),
+      waitReason: waitReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(waitReason),
+      waitTries: Value(waitTries),
+      nextTryAt: Value(nextTryAt),
+    );
+  }
+
+  factory RecordSyncLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecordSyncLine(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
+      id: serializer.fromJson<String>(json['id']),
+      state: serializer.fromJson<String>(json['state']),
+      seen: serializer.fromJson<bool>(json['seen']),
+      unsent: serializer.fromJson<bool>(json['unsent']),
+      base: serializer.fromJson<String?>(json['base']),
+      sent: serializer.fromJson<String?>(json['sent']),
+      serverRevision: serializer.fromJson<int?>(json['serverRevision']),
+      serverFormat: serializer.fromJson<int?>(json['serverFormat']),
+      form: serializer.fromJson<String?>(json['form']),
+      sourceRef: serializer.fromJson<String?>(json['sourceRef']),
+      naturalKey: serializer.fromJson<String?>(json['naturalKey']),
+      mergedInto: serializer.fromJson<String?>(json['mergedInto']),
+      open: serializer.fromJson<bool>(json['open']),
+      waitReason: serializer.fromJson<String?>(json['waitReason']),
+      waitTries: serializer.fromJson<int>(json['waitTries']),
+      nextTryAt: serializer.fromJson<int>(json['nextTryAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
+      'id': serializer.toJson<String>(id),
+      'state': serializer.toJson<String>(state),
+      'seen': serializer.toJson<bool>(seen),
+      'unsent': serializer.toJson<bool>(unsent),
+      'base': serializer.toJson<String?>(base),
+      'sent': serializer.toJson<String?>(sent),
+      'serverRevision': serializer.toJson<int?>(serverRevision),
+      'serverFormat': serializer.toJson<int?>(serverFormat),
+      'form': serializer.toJson<String?>(form),
+      'sourceRef': serializer.toJson<String?>(sourceRef),
+      'naturalKey': serializer.toJson<String?>(naturalKey),
+      'mergedInto': serializer.toJson<String?>(mergedInto),
+      'open': serializer.toJson<bool>(open),
+      'waitReason': serializer.toJson<String?>(waitReason),
+      'waitTries': serializer.toJson<int>(waitTries),
+      'nextTryAt': serializer.toJson<int>(nextTryAt),
+    };
+  }
+
+  RecordSyncLine copyWith({
+    String? ownerRef,
+    String? id,
+    String? state,
+    bool? seen,
+    bool? unsent,
+    Value<String?> base = const Value.absent(),
+    Value<String?> sent = const Value.absent(),
+    Value<int?> serverRevision = const Value.absent(),
+    Value<int?> serverFormat = const Value.absent(),
+    Value<String?> form = const Value.absent(),
+    Value<String?> sourceRef = const Value.absent(),
+    Value<String?> naturalKey = const Value.absent(),
+    Value<String?> mergedInto = const Value.absent(),
+    bool? open,
+    Value<String?> waitReason = const Value.absent(),
+    int? waitTries,
+    int? nextTryAt,
+  }) => RecordSyncLine(
+    ownerRef: ownerRef ?? this.ownerRef,
+    id: id ?? this.id,
+    state: state ?? this.state,
+    seen: seen ?? this.seen,
+    unsent: unsent ?? this.unsent,
+    base: base.present ? base.value : this.base,
+    sent: sent.present ? sent.value : this.sent,
+    serverRevision: serverRevision.present
+        ? serverRevision.value
+        : this.serverRevision,
+    serverFormat: serverFormat.present ? serverFormat.value : this.serverFormat,
+    form: form.present ? form.value : this.form,
+    sourceRef: sourceRef.present ? sourceRef.value : this.sourceRef,
+    naturalKey: naturalKey.present ? naturalKey.value : this.naturalKey,
+    mergedInto: mergedInto.present ? mergedInto.value : this.mergedInto,
+    open: open ?? this.open,
+    waitReason: waitReason.present ? waitReason.value : this.waitReason,
+    waitTries: waitTries ?? this.waitTries,
+    nextTryAt: nextTryAt ?? this.nextTryAt,
+  );
+  RecordSyncLine copyWithCompanion(RecordSyncCompanion data) {
+    return RecordSyncLine(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
+      id: data.id.present ? data.id.value : this.id,
+      state: data.state.present ? data.state.value : this.state,
+      seen: data.seen.present ? data.seen.value : this.seen,
+      unsent: data.unsent.present ? data.unsent.value : this.unsent,
+      base: data.base.present ? data.base.value : this.base,
+      sent: data.sent.present ? data.sent.value : this.sent,
+      serverRevision: data.serverRevision.present
+          ? data.serverRevision.value
+          : this.serverRevision,
+      serverFormat: data.serverFormat.present
+          ? data.serverFormat.value
+          : this.serverFormat,
+      form: data.form.present ? data.form.value : this.form,
+      sourceRef: data.sourceRef.present ? data.sourceRef.value : this.sourceRef,
+      naturalKey: data.naturalKey.present
+          ? data.naturalKey.value
+          : this.naturalKey,
+      mergedInto: data.mergedInto.present
+          ? data.mergedInto.value
+          : this.mergedInto,
+      open: data.open.present ? data.open.value : this.open,
+      waitReason: data.waitReason.present
+          ? data.waitReason.value
+          : this.waitReason,
+      waitTries: data.waitTries.present ? data.waitTries.value : this.waitTries,
+      nextTryAt: data.nextTryAt.present ? data.nextTryAt.value : this.nextTryAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordSyncLine(')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('id: $id, ')
+          ..write('state: $state, ')
+          ..write('seen: $seen, ')
+          ..write('unsent: $unsent, ')
+          ..write('base: $base, ')
+          ..write('sent: $sent, ')
+          ..write('serverRevision: $serverRevision, ')
+          ..write('serverFormat: $serverFormat, ')
+          ..write('form: $form, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('naturalKey: $naturalKey, ')
+          ..write('mergedInto: $mergedInto, ')
+          ..write('open: $open, ')
+          ..write('waitReason: $waitReason, ')
+          ..write('waitTries: $waitTries, ')
+          ..write('nextTryAt: $nextTryAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    ownerRef,
+    id,
+    state,
+    seen,
+    unsent,
+    base,
+    sent,
+    serverRevision,
+    serverFormat,
+    form,
+    sourceRef,
+    naturalKey,
+    mergedInto,
+    open,
+    waitReason,
+    waitTries,
+    nextTryAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecordSyncLine &&
+          other.ownerRef == this.ownerRef &&
+          other.id == this.id &&
+          other.state == this.state &&
+          other.seen == this.seen &&
+          other.unsent == this.unsent &&
+          other.base == this.base &&
+          other.sent == this.sent &&
+          other.serverRevision == this.serverRevision &&
+          other.serverFormat == this.serverFormat &&
+          other.form == this.form &&
+          other.sourceRef == this.sourceRef &&
+          other.naturalKey == this.naturalKey &&
+          other.mergedInto == this.mergedInto &&
+          other.open == this.open &&
+          other.waitReason == this.waitReason &&
+          other.waitTries == this.waitTries &&
+          other.nextTryAt == this.nextTryAt);
+}
+
+class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
+  final Value<String> ownerRef;
+  final Value<String> id;
+  final Value<String> state;
+  final Value<bool> seen;
+  final Value<bool> unsent;
+  final Value<String?> base;
+  final Value<String?> sent;
+  final Value<int?> serverRevision;
+  final Value<int?> serverFormat;
+  final Value<String?> form;
+  final Value<String?> sourceRef;
+  final Value<String?> naturalKey;
+  final Value<String?> mergedInto;
+  final Value<bool> open;
+  final Value<String?> waitReason;
+  final Value<int> waitTries;
+  final Value<int> nextTryAt;
+  final Value<int> rowid;
+  const RecordSyncCompanion({
+    this.ownerRef = const Value.absent(),
+    this.id = const Value.absent(),
+    this.state = const Value.absent(),
+    this.seen = const Value.absent(),
+    this.unsent = const Value.absent(),
+    this.base = const Value.absent(),
+    this.sent = const Value.absent(),
+    this.serverRevision = const Value.absent(),
+    this.serverFormat = const Value.absent(),
+    this.form = const Value.absent(),
+    this.sourceRef = const Value.absent(),
+    this.naturalKey = const Value.absent(),
+    this.mergedInto = const Value.absent(),
+    this.open = const Value.absent(),
+    this.waitReason = const Value.absent(),
+    this.waitTries = const Value.absent(),
+    this.nextTryAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecordSyncCompanion.insert({
+    required String ownerRef,
+    required String id,
+    required String state,
+    required bool seen,
+    required bool unsent,
+    this.base = const Value.absent(),
+    this.sent = const Value.absent(),
+    this.serverRevision = const Value.absent(),
+    this.serverFormat = const Value.absent(),
+    this.form = const Value.absent(),
+    this.sourceRef = const Value.absent(),
+    this.naturalKey = const Value.absent(),
+    this.mergedInto = const Value.absent(),
+    this.open = const Value.absent(),
+    this.waitReason = const Value.absent(),
+    this.waitTries = const Value.absent(),
+    this.nextTryAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : ownerRef = Value(ownerRef),
+       id = Value(id),
+       state = Value(state),
+       seen = Value(seen),
+       unsent = Value(unsent);
+  static Insertable<RecordSyncLine> custom({
+    Expression<String>? ownerRef,
+    Expression<String>? id,
+    Expression<String>? state,
+    Expression<bool>? seen,
+    Expression<bool>? unsent,
+    Expression<String>? base,
+    Expression<String>? sent,
+    Expression<int>? serverRevision,
+    Expression<int>? serverFormat,
+    Expression<String>? form,
+    Expression<String>? sourceRef,
+    Expression<String>? naturalKey,
+    Expression<String>? mergedInto,
+    Expression<bool>? open,
+    Expression<String>? waitReason,
+    Expression<int>? waitTries,
+    Expression<int>? nextTryAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
+      if (id != null) 'id': id,
+      if (state != null) 'state': state,
+      if (seen != null) 'seen': seen,
+      if (unsent != null) 'unsent': unsent,
+      if (base != null) 'base': base,
+      if (sent != null) 'sent': sent,
+      if (serverRevision != null) 'server_revision': serverRevision,
+      if (serverFormat != null) 'server_format': serverFormat,
+      if (form != null) 'form': form,
+      if (sourceRef != null) 'source_ref': sourceRef,
+      if (naturalKey != null) 'natural_key': naturalKey,
+      if (mergedInto != null) 'merged_into': mergedInto,
+      if (open != null) 'open': open,
+      if (waitReason != null) 'wait_reason': waitReason,
+      if (waitTries != null) 'wait_tries': waitTries,
+      if (nextTryAt != null) 'next_try_at': nextTryAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecordSyncCompanion copyWith({
+    Value<String>? ownerRef,
+    Value<String>? id,
+    Value<String>? state,
+    Value<bool>? seen,
+    Value<bool>? unsent,
+    Value<String?>? base,
+    Value<String?>? sent,
+    Value<int?>? serverRevision,
+    Value<int?>? serverFormat,
+    Value<String?>? form,
+    Value<String?>? sourceRef,
+    Value<String?>? naturalKey,
+    Value<String?>? mergedInto,
+    Value<bool>? open,
+    Value<String?>? waitReason,
+    Value<int>? waitTries,
+    Value<int>? nextTryAt,
+    Value<int>? rowid,
+  }) {
+    return RecordSyncCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
+      id: id ?? this.id,
+      state: state ?? this.state,
+      seen: seen ?? this.seen,
+      unsent: unsent ?? this.unsent,
+      base: base ?? this.base,
+      sent: sent ?? this.sent,
+      serverRevision: serverRevision ?? this.serverRevision,
+      serverFormat: serverFormat ?? this.serverFormat,
+      form: form ?? this.form,
+      sourceRef: sourceRef ?? this.sourceRef,
+      naturalKey: naturalKey ?? this.naturalKey,
+      mergedInto: mergedInto ?? this.mergedInto,
+      open: open ?? this.open,
+      waitReason: waitReason ?? this.waitReason,
+      waitTries: waitTries ?? this.waitTries,
+      nextTryAt: nextTryAt ?? this.nextTryAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (seen.present) {
+      map['seen'] = Variable<bool>(seen.value);
+    }
+    if (unsent.present) {
+      map['unsent'] = Variable<bool>(unsent.value);
+    }
+    if (base.present) {
+      map['base'] = Variable<String>(base.value);
+    }
+    if (sent.present) {
+      map['sent'] = Variable<String>(sent.value);
+    }
+    if (serverRevision.present) {
+      map['server_revision'] = Variable<int>(serverRevision.value);
+    }
+    if (serverFormat.present) {
+      map['server_format'] = Variable<int>(serverFormat.value);
+    }
+    if (form.present) {
+      map['form'] = Variable<String>(form.value);
+    }
+    if (sourceRef.present) {
+      map['source_ref'] = Variable<String>(sourceRef.value);
+    }
+    if (naturalKey.present) {
+      map['natural_key'] = Variable<String>(naturalKey.value);
+    }
+    if (mergedInto.present) {
+      map['merged_into'] = Variable<String>(mergedInto.value);
+    }
+    if (open.present) {
+      map['open'] = Variable<bool>(open.value);
+    }
+    if (waitReason.present) {
+      map['wait_reason'] = Variable<String>(waitReason.value);
+    }
+    if (waitTries.present) {
+      map['wait_tries'] = Variable<int>(waitTries.value);
+    }
+    if (nextTryAt.present) {
+      map['next_try_at'] = Variable<int>(nextTryAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordSyncCompanion(')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('id: $id, ')
+          ..write('state: $state, ')
+          ..write('seen: $seen, ')
+          ..write('unsent: $unsent, ')
+          ..write('base: $base, ')
+          ..write('sent: $sent, ')
+          ..write('serverRevision: $serverRevision, ')
+          ..write('serverFormat: $serverFormat, ')
+          ..write('form: $form, ')
+          ..write('sourceRef: $sourceRef, ')
+          ..write('naturalKey: $naturalKey, ')
+          ..write('mergedInto: $mergedInto, ')
+          ..write('open: $open, ')
+          ..write('waitReason: $waitReason, ')
+          ..write('waitTries: $waitTries, ')
+          ..write('nextTryAt: $nextTryAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecordSyncNamesTable extends RecordSyncNames
+    with TableInfo<$RecordSyncNamesTable, RecordSyncName> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecordSyncNamesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<int> number = GeneratedColumn<int>(
+    'number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _goneMeta = const VerificationMeta('gone');
+  @override
+  late final GeneratedColumn<bool> gone = GeneratedColumn<bool>(
+    'gone',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("gone" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ownerRef, name, id, number, gone];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'record_sync_names';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecordSyncName> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerRefMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_numberMeta);
+    }
+    if (data.containsKey('gone')) {
+      context.handle(
+        _goneMeta,
+        gone.isAcceptableOrUnknown(data['gone']!, _goneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_goneMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerRef, name, id};
+  @override
+  RecordSyncName map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecordSyncName(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}number'],
+      )!,
+      gone: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}gone'],
+      )!,
+    );
+  }
+
+  @override
+  $RecordSyncNamesTable createAlias(String alias) {
+    return $RecordSyncNamesTable(attachedDatabase, alias);
+  }
+}
+
+class RecordSyncName extends DataClass implements Insertable<RecordSyncName> {
+  final String ownerRef;
+  final String name;
+  final String id;
+
+  /// The number of the last writing under [name].
+  final int number;
+
+  /// Of a deletion: a writing it deleted. Else one the record is made of.
+  final bool gone;
+  const RecordSyncName({
+    required this.ownerRef,
+    required this.name,
+    required this.id,
+    required this.number,
+    required this.gone,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
+    map['name'] = Variable<String>(name);
+    map['id'] = Variable<String>(id);
+    map['number'] = Variable<int>(number);
+    map['gone'] = Variable<bool>(gone);
+    return map;
+  }
+
+  RecordSyncNamesCompanion toCompanion(bool nullToAbsent) {
+    return RecordSyncNamesCompanion(
+      ownerRef: Value(ownerRef),
+      name: Value(name),
+      id: Value(id),
+      number: Value(number),
+      gone: Value(gone),
+    );
+  }
+
+  factory RecordSyncName.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecordSyncName(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
+      name: serializer.fromJson<String>(json['name']),
+      id: serializer.fromJson<String>(json['id']),
+      number: serializer.fromJson<int>(json['number']),
+      gone: serializer.fromJson<bool>(json['gone']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
+      'name': serializer.toJson<String>(name),
+      'id': serializer.toJson<String>(id),
+      'number': serializer.toJson<int>(number),
+      'gone': serializer.toJson<bool>(gone),
+    };
+  }
+
+  RecordSyncName copyWith({
+    String? ownerRef,
+    String? name,
+    String? id,
+    int? number,
+    bool? gone,
+  }) => RecordSyncName(
+    ownerRef: ownerRef ?? this.ownerRef,
+    name: name ?? this.name,
+    id: id ?? this.id,
+    number: number ?? this.number,
+    gone: gone ?? this.gone,
+  );
+  RecordSyncName copyWithCompanion(RecordSyncNamesCompanion data) {
+    return RecordSyncName(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
+      name: data.name.present ? data.name.value : this.name,
+      id: data.id.present ? data.id.value : this.id,
+      number: data.number.present ? data.number.value : this.number,
+      gone: data.gone.present ? data.gone.value : this.gone,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordSyncName(')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('name: $name, ')
+          ..write('id: $id, ')
+          ..write('number: $number, ')
+          ..write('gone: $gone')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ownerRef, name, id, number, gone);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecordSyncName &&
+          other.ownerRef == this.ownerRef &&
+          other.name == this.name &&
+          other.id == this.id &&
+          other.number == this.number &&
+          other.gone == this.gone);
+}
+
+class RecordSyncNamesCompanion extends UpdateCompanion<RecordSyncName> {
+  final Value<String> ownerRef;
+  final Value<String> name;
+  final Value<String> id;
+  final Value<int> number;
+  final Value<bool> gone;
+  final Value<int> rowid;
+  const RecordSyncNamesCompanion({
+    this.ownerRef = const Value.absent(),
+    this.name = const Value.absent(),
+    this.id = const Value.absent(),
+    this.number = const Value.absent(),
+    this.gone = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecordSyncNamesCompanion.insert({
+    required String ownerRef,
+    required String name,
+    required String id,
+    required int number,
+    required bool gone,
+    this.rowid = const Value.absent(),
+  }) : ownerRef = Value(ownerRef),
+       name = Value(name),
+       id = Value(id),
+       number = Value(number),
+       gone = Value(gone);
+  static Insertable<RecordSyncName> custom({
+    Expression<String>? ownerRef,
+    Expression<String>? name,
+    Expression<String>? id,
+    Expression<int>? number,
+    Expression<bool>? gone,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
+      if (name != null) 'name': name,
+      if (id != null) 'id': id,
+      if (number != null) 'number': number,
+      if (gone != null) 'gone': gone,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecordSyncNamesCompanion copyWith({
+    Value<String>? ownerRef,
+    Value<String>? name,
+    Value<String>? id,
+    Value<int>? number,
+    Value<bool>? gone,
+    Value<int>? rowid,
+  }) {
+    return RecordSyncNamesCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
+      name: name ?? this.name,
+      id: id ?? this.id,
+      number: number ?? this.number,
+      gone: gone ?? this.gone,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<int>(number.value);
+    }
+    if (gone.present) {
+      map['gone'] = Variable<bool>(gone.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordSyncNamesCompanion(')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('name: $name, ')
+          ..write('id: $id, ')
+          ..write('number: $number, ')
+          ..write('gone: $gone, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecordSyncPlacesTable extends RecordSyncPlaces
+    with TableInfo<$RecordSyncPlacesTable, RecordSyncPlace> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecordSyncPlacesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _readUpToMeta = const VerificationMeta(
+    'readUpTo',
+  );
+  @override
+  late final GeneratedColumn<int> readUpTo = GeneratedColumn<int>(
+    'read_up_to',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _allReadAtMeta = const VerificationMeta(
+    'allReadAt',
+  );
+  @override
+  late final GeneratedColumn<int> allReadAt = GeneratedColumn<int>(
+    'all_read_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _ranAtMeta = const VerificationMeta('ranAt');
+  @override
+  late final GeneratedColumn<int> ranAt = GeneratedColumn<int>(
+    'ran_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _formsMeta = const VerificationMeta('forms');
+  @override
+  late final GeneratedColumn<String> forms = GeneratedColumn<String>(
+    'forms',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    ownerRef,
+    deviceId,
+    phone,
+    readUpTo,
+    allReadAt,
+    ranAt,
+    forms,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'record_sync_places';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecordSyncPlace> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerRefMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_phoneMeta);
+    }
+    if (data.containsKey('read_up_to')) {
+      context.handle(
+        _readUpToMeta,
+        readUpTo.isAcceptableOrUnknown(data['read_up_to']!, _readUpToMeta),
+      );
+    }
+    if (data.containsKey('all_read_at')) {
+      context.handle(
+        _allReadAtMeta,
+        allReadAt.isAcceptableOrUnknown(data['all_read_at']!, _allReadAtMeta),
+      );
+    }
+    if (data.containsKey('ran_at')) {
+      context.handle(
+        _ranAtMeta,
+        ranAt.isAcceptableOrUnknown(data['ran_at']!, _ranAtMeta),
+      );
+    }
+    if (data.containsKey('forms')) {
+      context.handle(
+        _formsMeta,
+        forms.isAcceptableOrUnknown(data['forms']!, _formsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {ownerRef};
+  @override
+  RecordSyncPlace map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecordSyncPlace(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      )!,
+      readUpTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}read_up_to'],
+      )!,
+      allReadAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}all_read_at'],
+      )!,
+      ranAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ran_at'],
+      )!,
+      forms: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}forms'],
+      )!,
+    );
+  }
+
+  @override
+  $RecordSyncPlacesTable createAlias(String alias) {
+    return $RecordSyncPlacesTable(attachedDatabase, alias);
+  }
+}
+
+class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
+  final String ownerRef;
+
+  /// The name under which this phone writes. It belongs to one line of
+  /// history: a phone that was set back gets another one.
+  final String deviceId;
+
+  /// The phone that [deviceId] was made for.
+  final String phone;
+
+  /// The server's number up to which every row was dealt with.
+  final int readUpTo;
+
+  /// UTC epoch ms at which all rows were last compared, and of the last
+  /// complete run.
+  final int allReadAt;
+  final int ranAt;
+
+  /// The forms this phone took part with, and what it could read.
+  final String forms;
+  const RecordSyncPlace({
+    required this.ownerRef,
+    required this.deviceId,
+    required this.phone,
+    required this.readUpTo,
+    required this.allReadAt,
+    required this.ranAt,
+    required this.forms,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
+    map['device_id'] = Variable<String>(deviceId);
+    map['phone'] = Variable<String>(phone);
+    map['read_up_to'] = Variable<int>(readUpTo);
+    map['all_read_at'] = Variable<int>(allReadAt);
+    map['ran_at'] = Variable<int>(ranAt);
+    map['forms'] = Variable<String>(forms);
+    return map;
+  }
+
+  RecordSyncPlacesCompanion toCompanion(bool nullToAbsent) {
+    return RecordSyncPlacesCompanion(
+      ownerRef: Value(ownerRef),
+      deviceId: Value(deviceId),
+      phone: Value(phone),
+      readUpTo: Value(readUpTo),
+      allReadAt: Value(allReadAt),
+      ranAt: Value(ranAt),
+      forms: Value(forms),
+    );
+  }
+
+  factory RecordSyncPlace.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecordSyncPlace(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      phone: serializer.fromJson<String>(json['phone']),
+      readUpTo: serializer.fromJson<int>(json['readUpTo']),
+      allReadAt: serializer.fromJson<int>(json['allReadAt']),
+      ranAt: serializer.fromJson<int>(json['ranAt']),
+      forms: serializer.fromJson<String>(json['forms']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
+      'deviceId': serializer.toJson<String>(deviceId),
+      'phone': serializer.toJson<String>(phone),
+      'readUpTo': serializer.toJson<int>(readUpTo),
+      'allReadAt': serializer.toJson<int>(allReadAt),
+      'ranAt': serializer.toJson<int>(ranAt),
+      'forms': serializer.toJson<String>(forms),
+    };
+  }
+
+  RecordSyncPlace copyWith({
+    String? ownerRef,
+    String? deviceId,
+    String? phone,
+    int? readUpTo,
+    int? allReadAt,
+    int? ranAt,
+    String? forms,
+  }) => RecordSyncPlace(
+    ownerRef: ownerRef ?? this.ownerRef,
+    deviceId: deviceId ?? this.deviceId,
+    phone: phone ?? this.phone,
+    readUpTo: readUpTo ?? this.readUpTo,
+    allReadAt: allReadAt ?? this.allReadAt,
+    ranAt: ranAt ?? this.ranAt,
+    forms: forms ?? this.forms,
+  );
+  RecordSyncPlace copyWithCompanion(RecordSyncPlacesCompanion data) {
+    return RecordSyncPlace(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      readUpTo: data.readUpTo.present ? data.readUpTo.value : this.readUpTo,
+      allReadAt: data.allReadAt.present ? data.allReadAt.value : this.allReadAt,
+      ranAt: data.ranAt.present ? data.ranAt.value : this.ranAt,
+      forms: data.forms.present ? data.forms.value : this.forms,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordSyncPlace(')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('phone: $phone, ')
+          ..write('readUpTo: $readUpTo, ')
+          ..write('allReadAt: $allReadAt, ')
+          ..write('ranAt: $ranAt, ')
+          ..write('forms: $forms')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(ownerRef, deviceId, phone, readUpTo, allReadAt, ranAt, forms);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecordSyncPlace &&
+          other.ownerRef == this.ownerRef &&
+          other.deviceId == this.deviceId &&
+          other.phone == this.phone &&
+          other.readUpTo == this.readUpTo &&
+          other.allReadAt == this.allReadAt &&
+          other.ranAt == this.ranAt &&
+          other.forms == this.forms);
+}
+
+class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
+  final Value<String> ownerRef;
+  final Value<String> deviceId;
+  final Value<String> phone;
+  final Value<int> readUpTo;
+  final Value<int> allReadAt;
+  final Value<int> ranAt;
+  final Value<String> forms;
+  final Value<int> rowid;
+  const RecordSyncPlacesCompanion({
+    this.ownerRef = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.readUpTo = const Value.absent(),
+    this.allReadAt = const Value.absent(),
+    this.ranAt = const Value.absent(),
+    this.forms = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecordSyncPlacesCompanion.insert({
+    required String ownerRef,
+    required String deviceId,
+    required String phone,
+    this.readUpTo = const Value.absent(),
+    this.allReadAt = const Value.absent(),
+    this.ranAt = const Value.absent(),
+    this.forms = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : ownerRef = Value(ownerRef),
+       deviceId = Value(deviceId),
+       phone = Value(phone);
+  static Insertable<RecordSyncPlace> custom({
+    Expression<String>? ownerRef,
+    Expression<String>? deviceId,
+    Expression<String>? phone,
+    Expression<int>? readUpTo,
+    Expression<int>? allReadAt,
+    Expression<int>? ranAt,
+    Expression<String>? forms,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
+      if (deviceId != null) 'device_id': deviceId,
+      if (phone != null) 'phone': phone,
+      if (readUpTo != null) 'read_up_to': readUpTo,
+      if (allReadAt != null) 'all_read_at': allReadAt,
+      if (ranAt != null) 'ran_at': ranAt,
+      if (forms != null) 'forms': forms,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecordSyncPlacesCompanion copyWith({
+    Value<String>? ownerRef,
+    Value<String>? deviceId,
+    Value<String>? phone,
+    Value<int>? readUpTo,
+    Value<int>? allReadAt,
+    Value<int>? ranAt,
+    Value<String>? forms,
+    Value<int>? rowid,
+  }) {
+    return RecordSyncPlacesCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
+      deviceId: deviceId ?? this.deviceId,
+      phone: phone ?? this.phone,
+      readUpTo: readUpTo ?? this.readUpTo,
+      allReadAt: allReadAt ?? this.allReadAt,
+      ranAt: ranAt ?? this.ranAt,
+      forms: forms ?? this.forms,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (readUpTo.present) {
+      map['read_up_to'] = Variable<int>(readUpTo.value);
+    }
+    if (allReadAt.present) {
+      map['all_read_at'] = Variable<int>(allReadAt.value);
+    }
+    if (ranAt.present) {
+      map['ran_at'] = Variable<int>(ranAt.value);
+    }
+    if (forms.present) {
+      map['forms'] = Variable<String>(forms.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecordSyncPlacesCompanion(')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('phone: $phone, ')
+          ..write('readUpTo: $readUpTo, ')
+          ..write('allReadAt: $allReadAt, ')
+          ..write('ranAt: $ranAt, ')
+          ..write('forms: $forms, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -30355,6 +32155,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RecordOutboxTable recordOutbox = $RecordOutboxTable(this);
   late final $LegacyHoldsTable legacyHolds = $LegacyHoldsTable(this);
   late final $LegacyCopyRunsTable legacyCopyRuns = $LegacyCopyRunsTable(this);
+  late final $RecordSyncTable recordSync = $RecordSyncTable(this);
+  late final $RecordSyncNamesTable recordSyncNames = $RecordSyncNamesTable(
+    this,
+  );
+  late final $RecordSyncPlacesTable recordSyncPlaces = $RecordSyncPlacesTable(
+    this,
+  );
   late final Index idxWriteJournalsStatus = Index(
     'idx_write_journals_status',
     'CREATE INDEX idx_write_journals_status ON write_journals (status)',
@@ -30370,6 +32177,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index idxRecordsOwnerForm = Index(
     'idx_records_owner_form',
     'CREATE INDEX idx_records_owner_form ON records (owner_ref, form)',
+  );
+  late final Index idxRecordSyncWork = Index(
+    'idx_record_sync_work',
+    'CREATE INDEX idx_record_sync_work ON record_sync (owner_ref, seen, unsent)',
+  );
+  late final Index idxRecordSyncSource = Index(
+    'idx_record_sync_source',
+    'CREATE INDEX idx_record_sync_source ON record_sync (owner_ref, source_ref)',
+  );
+  late final Index idxRecordSyncKey = Index(
+    'idx_record_sync_key',
+    'CREATE INDEX idx_record_sync_key ON record_sync (owner_ref, natural_key)',
+  );
+  late final Index idxRecordSyncNamesId = Index(
+    'idx_record_sync_names_id',
+    'CREATE INDEX idx_record_sync_names_id ON record_sync_names (owner_ref, id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -30426,10 +32249,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     recordOutbox,
     legacyHolds,
     legacyCopyRuns,
+    recordSync,
+    recordSyncNames,
+    recordSyncPlaces,
     idxWriteJournalsStatus,
     idxWriteJournalsOwnerRecord,
     idxRecordsOwnerKind,
     idxRecordsOwnerForm,
+    idxRecordSyncWork,
+    idxRecordSyncSource,
+    idxRecordSyncKey,
+    idxRecordSyncNamesId,
   ];
 }
 
@@ -48752,6 +50582,921 @@ typedef $$LegacyCopyRunsTableProcessedTableManager =
       LegacyCopyRunRow,
       PrefetchHooks Function()
     >;
+typedef $$RecordSyncTableCreateCompanionBuilder =
+    RecordSyncCompanion Function({
+      required String ownerRef,
+      required String id,
+      required String state,
+      required bool seen,
+      required bool unsent,
+      Value<String?> base,
+      Value<String?> sent,
+      Value<int?> serverRevision,
+      Value<int?> serverFormat,
+      Value<String?> form,
+      Value<String?> sourceRef,
+      Value<String?> naturalKey,
+      Value<String?> mergedInto,
+      Value<bool> open,
+      Value<String?> waitReason,
+      Value<int> waitTries,
+      Value<int> nextTryAt,
+      Value<int> rowid,
+    });
+typedef $$RecordSyncTableUpdateCompanionBuilder =
+    RecordSyncCompanion Function({
+      Value<String> ownerRef,
+      Value<String> id,
+      Value<String> state,
+      Value<bool> seen,
+      Value<bool> unsent,
+      Value<String?> base,
+      Value<String?> sent,
+      Value<int?> serverRevision,
+      Value<int?> serverFormat,
+      Value<String?> form,
+      Value<String?> sourceRef,
+      Value<String?> naturalKey,
+      Value<String?> mergedInto,
+      Value<bool> open,
+      Value<String?> waitReason,
+      Value<int> waitTries,
+      Value<int> nextTryAt,
+      Value<int> rowid,
+    });
+
+class $$RecordSyncTableFilterComposer
+    extends Composer<_$AppDatabase, $RecordSyncTable> {
+  $$RecordSyncTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get seen => $composableBuilder(
+    column: $table.seen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get unsent => $composableBuilder(
+    column: $table.unsent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get base => $composableBuilder(
+    column: $table.base,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sent => $composableBuilder(
+    column: $table.sent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverRevision => $composableBuilder(
+    column: $table.serverRevision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverFormat => $composableBuilder(
+    column: $table.serverFormat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get form => $composableBuilder(
+    column: $table.form,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get naturalKey => $composableBuilder(
+    column: $table.naturalKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mergedInto => $composableBuilder(
+    column: $table.mergedInto,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get open => $composableBuilder(
+    column: $table.open,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get waitReason => $composableBuilder(
+    column: $table.waitReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get waitTries => $composableBuilder(
+    column: $table.waitTries,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get nextTryAt => $composableBuilder(
+    column: $table.nextTryAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecordSyncTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecordSyncTable> {
+  $$RecordSyncTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get seen => $composableBuilder(
+    column: $table.seen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get unsent => $composableBuilder(
+    column: $table.unsent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get base => $composableBuilder(
+    column: $table.base,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sent => $composableBuilder(
+    column: $table.sent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverRevision => $composableBuilder(
+    column: $table.serverRevision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverFormat => $composableBuilder(
+    column: $table.serverFormat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get form => $composableBuilder(
+    column: $table.form,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceRef => $composableBuilder(
+    column: $table.sourceRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get naturalKey => $composableBuilder(
+    column: $table.naturalKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mergedInto => $composableBuilder(
+    column: $table.mergedInto,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get open => $composableBuilder(
+    column: $table.open,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get waitReason => $composableBuilder(
+    column: $table.waitReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get waitTries => $composableBuilder(
+    column: $table.waitTries,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get nextTryAt => $composableBuilder(
+    column: $table.nextTryAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecordSyncTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecordSyncTable> {
+  $$RecordSyncTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<bool> get seen =>
+      $composableBuilder(column: $table.seen, builder: (column) => column);
+
+  GeneratedColumn<bool> get unsent =>
+      $composableBuilder(column: $table.unsent, builder: (column) => column);
+
+  GeneratedColumn<String> get base =>
+      $composableBuilder(column: $table.base, builder: (column) => column);
+
+  GeneratedColumn<String> get sent =>
+      $composableBuilder(column: $table.sent, builder: (column) => column);
+
+  GeneratedColumn<int> get serverRevision => $composableBuilder(
+    column: $table.serverRevision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get serverFormat => $composableBuilder(
+    column: $table.serverFormat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get form =>
+      $composableBuilder(column: $table.form, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceRef =>
+      $composableBuilder(column: $table.sourceRef, builder: (column) => column);
+
+  GeneratedColumn<String> get naturalKey => $composableBuilder(
+    column: $table.naturalKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mergedInto => $composableBuilder(
+    column: $table.mergedInto,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get open =>
+      $composableBuilder(column: $table.open, builder: (column) => column);
+
+  GeneratedColumn<String> get waitReason => $composableBuilder(
+    column: $table.waitReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get waitTries =>
+      $composableBuilder(column: $table.waitTries, builder: (column) => column);
+
+  GeneratedColumn<int> get nextTryAt =>
+      $composableBuilder(column: $table.nextTryAt, builder: (column) => column);
+}
+
+class $$RecordSyncTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecordSyncTable,
+          RecordSyncLine,
+          $$RecordSyncTableFilterComposer,
+          $$RecordSyncTableOrderingComposer,
+          $$RecordSyncTableAnnotationComposer,
+          $$RecordSyncTableCreateCompanionBuilder,
+          $$RecordSyncTableUpdateCompanionBuilder,
+          (
+            RecordSyncLine,
+            BaseReferences<_$AppDatabase, $RecordSyncTable, RecordSyncLine>,
+          ),
+          RecordSyncLine,
+          PrefetchHooks Function()
+        > {
+  $$RecordSyncTableTableManager(_$AppDatabase db, $RecordSyncTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecordSyncTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecordSyncTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecordSyncTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerRef = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<bool> seen = const Value.absent(),
+                Value<bool> unsent = const Value.absent(),
+                Value<String?> base = const Value.absent(),
+                Value<String?> sent = const Value.absent(),
+                Value<int?> serverRevision = const Value.absent(),
+                Value<int?> serverFormat = const Value.absent(),
+                Value<String?> form = const Value.absent(),
+                Value<String?> sourceRef = const Value.absent(),
+                Value<String?> naturalKey = const Value.absent(),
+                Value<String?> mergedInto = const Value.absent(),
+                Value<bool> open = const Value.absent(),
+                Value<String?> waitReason = const Value.absent(),
+                Value<int> waitTries = const Value.absent(),
+                Value<int> nextTryAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordSyncCompanion(
+                ownerRef: ownerRef,
+                id: id,
+                state: state,
+                seen: seen,
+                unsent: unsent,
+                base: base,
+                sent: sent,
+                serverRevision: serverRevision,
+                serverFormat: serverFormat,
+                form: form,
+                sourceRef: sourceRef,
+                naturalKey: naturalKey,
+                mergedInto: mergedInto,
+                open: open,
+                waitReason: waitReason,
+                waitTries: waitTries,
+                nextTryAt: nextTryAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerRef,
+                required String id,
+                required String state,
+                required bool seen,
+                required bool unsent,
+                Value<String?> base = const Value.absent(),
+                Value<String?> sent = const Value.absent(),
+                Value<int?> serverRevision = const Value.absent(),
+                Value<int?> serverFormat = const Value.absent(),
+                Value<String?> form = const Value.absent(),
+                Value<String?> sourceRef = const Value.absent(),
+                Value<String?> naturalKey = const Value.absent(),
+                Value<String?> mergedInto = const Value.absent(),
+                Value<bool> open = const Value.absent(),
+                Value<String?> waitReason = const Value.absent(),
+                Value<int> waitTries = const Value.absent(),
+                Value<int> nextTryAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordSyncCompanion.insert(
+                ownerRef: ownerRef,
+                id: id,
+                state: state,
+                seen: seen,
+                unsent: unsent,
+                base: base,
+                sent: sent,
+                serverRevision: serverRevision,
+                serverFormat: serverFormat,
+                form: form,
+                sourceRef: sourceRef,
+                naturalKey: naturalKey,
+                mergedInto: mergedInto,
+                open: open,
+                waitReason: waitReason,
+                waitTries: waitTries,
+                nextTryAt: nextTryAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecordSyncTable, RecordSyncLine>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RecordSyncTable,
+                    RecordSyncLine
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecordSyncTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecordSyncTable,
+      RecordSyncLine,
+      $$RecordSyncTableFilterComposer,
+      $$RecordSyncTableOrderingComposer,
+      $$RecordSyncTableAnnotationComposer,
+      $$RecordSyncTableCreateCompanionBuilder,
+      $$RecordSyncTableUpdateCompanionBuilder,
+      (
+        RecordSyncLine,
+        BaseReferences<_$AppDatabase, $RecordSyncTable, RecordSyncLine>,
+      ),
+      RecordSyncLine,
+      PrefetchHooks Function()
+    >;
+typedef $$RecordSyncNamesTableCreateCompanionBuilder =
+    RecordSyncNamesCompanion Function({
+      required String ownerRef,
+      required String name,
+      required String id,
+      required int number,
+      required bool gone,
+      Value<int> rowid,
+    });
+typedef $$RecordSyncNamesTableUpdateCompanionBuilder =
+    RecordSyncNamesCompanion Function({
+      Value<String> ownerRef,
+      Value<String> name,
+      Value<String> id,
+      Value<int> number,
+      Value<bool> gone,
+      Value<int> rowid,
+    });
+
+class $$RecordSyncNamesTableFilterComposer
+    extends Composer<_$AppDatabase, $RecordSyncNamesTable> {
+  $$RecordSyncNamesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get gone => $composableBuilder(
+    column: $table.gone,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecordSyncNamesTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecordSyncNamesTable> {
+  $$RecordSyncNamesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get gone => $composableBuilder(
+    column: $table.gone,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecordSyncNamesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecordSyncNamesTable> {
+  $$RecordSyncNamesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<bool> get gone =>
+      $composableBuilder(column: $table.gone, builder: (column) => column);
+}
+
+class $$RecordSyncNamesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecordSyncNamesTable,
+          RecordSyncName,
+          $$RecordSyncNamesTableFilterComposer,
+          $$RecordSyncNamesTableOrderingComposer,
+          $$RecordSyncNamesTableAnnotationComposer,
+          $$RecordSyncNamesTableCreateCompanionBuilder,
+          $$RecordSyncNamesTableUpdateCompanionBuilder,
+          (
+            RecordSyncName,
+            BaseReferences<
+              _$AppDatabase,
+              $RecordSyncNamesTable,
+              RecordSyncName
+            >,
+          ),
+          RecordSyncName,
+          PrefetchHooks Function()
+        > {
+  $$RecordSyncNamesTableTableManager(
+    _$AppDatabase db,
+    $RecordSyncNamesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecordSyncNamesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecordSyncNamesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecordSyncNamesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerRef = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<int> number = const Value.absent(),
+                Value<bool> gone = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordSyncNamesCompanion(
+                ownerRef: ownerRef,
+                name: name,
+                id: id,
+                number: number,
+                gone: gone,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerRef,
+                required String name,
+                required String id,
+                required int number,
+                required bool gone,
+                Value<int> rowid = const Value.absent(),
+              }) => RecordSyncNamesCompanion.insert(
+                ownerRef: ownerRef,
+                name: name,
+                id: id,
+                number: number,
+                gone: gone,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecordSyncNamesTable, RecordSyncName>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RecordSyncNamesTable,
+                    RecordSyncName
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecordSyncNamesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecordSyncNamesTable,
+      RecordSyncName,
+      $$RecordSyncNamesTableFilterComposer,
+      $$RecordSyncNamesTableOrderingComposer,
+      $$RecordSyncNamesTableAnnotationComposer,
+      $$RecordSyncNamesTableCreateCompanionBuilder,
+      $$RecordSyncNamesTableUpdateCompanionBuilder,
+      (
+        RecordSyncName,
+        BaseReferences<_$AppDatabase, $RecordSyncNamesTable, RecordSyncName>,
+      ),
+      RecordSyncName,
+      PrefetchHooks Function()
+    >;
+typedef $$RecordSyncPlacesTableCreateCompanionBuilder =
+    RecordSyncPlacesCompanion Function({
+      required String ownerRef,
+      required String deviceId,
+      required String phone,
+      Value<int> readUpTo,
+      Value<int> allReadAt,
+      Value<int> ranAt,
+      Value<String> forms,
+      Value<int> rowid,
+    });
+typedef $$RecordSyncPlacesTableUpdateCompanionBuilder =
+    RecordSyncPlacesCompanion Function({
+      Value<String> ownerRef,
+      Value<String> deviceId,
+      Value<String> phone,
+      Value<int> readUpTo,
+      Value<int> allReadAt,
+      Value<int> ranAt,
+      Value<String> forms,
+      Value<int> rowid,
+    });
+
+class $$RecordSyncPlacesTableFilterComposer
+    extends Composer<_$AppDatabase, $RecordSyncPlacesTable> {
+  $$RecordSyncPlacesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get readUpTo => $composableBuilder(
+    column: $table.readUpTo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get allReadAt => $composableBuilder(
+    column: $table.allReadAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get ranAt => $composableBuilder(
+    column: $table.ranAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get forms => $composableBuilder(
+    column: $table.forms,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecordSyncPlacesTableOrderingComposer
+    extends Composer<_$AppDatabase, $RecordSyncPlacesTable> {
+  $$RecordSyncPlacesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get readUpTo => $composableBuilder(
+    column: $table.readUpTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get allReadAt => $composableBuilder(
+    column: $table.allReadAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get ranAt => $composableBuilder(
+    column: $table.ranAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get forms => $composableBuilder(
+    column: $table.forms,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecordSyncPlacesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RecordSyncPlacesTable> {
+  $$RecordSyncPlacesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<int> get readUpTo =>
+      $composableBuilder(column: $table.readUpTo, builder: (column) => column);
+
+  GeneratedColumn<int> get allReadAt =>
+      $composableBuilder(column: $table.allReadAt, builder: (column) => column);
+
+  GeneratedColumn<int> get ranAt =>
+      $composableBuilder(column: $table.ranAt, builder: (column) => column);
+
+  GeneratedColumn<String> get forms =>
+      $composableBuilder(column: $table.forms, builder: (column) => column);
+}
+
+class $$RecordSyncPlacesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RecordSyncPlacesTable,
+          RecordSyncPlace,
+          $$RecordSyncPlacesTableFilterComposer,
+          $$RecordSyncPlacesTableOrderingComposer,
+          $$RecordSyncPlacesTableAnnotationComposer,
+          $$RecordSyncPlacesTableCreateCompanionBuilder,
+          $$RecordSyncPlacesTableUpdateCompanionBuilder,
+          (
+            RecordSyncPlace,
+            BaseReferences<
+              _$AppDatabase,
+              $RecordSyncPlacesTable,
+              RecordSyncPlace
+            >,
+          ),
+          RecordSyncPlace,
+          PrefetchHooks Function()
+        > {
+  $$RecordSyncPlacesTableTableManager(
+    _$AppDatabase db,
+    $RecordSyncPlacesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecordSyncPlacesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecordSyncPlacesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecordSyncPlacesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ownerRef = const Value.absent(),
+                Value<String> deviceId = const Value.absent(),
+                Value<String> phone = const Value.absent(),
+                Value<int> readUpTo = const Value.absent(),
+                Value<int> allReadAt = const Value.absent(),
+                Value<int> ranAt = const Value.absent(),
+                Value<String> forms = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordSyncPlacesCompanion(
+                ownerRef: ownerRef,
+                deviceId: deviceId,
+                phone: phone,
+                readUpTo: readUpTo,
+                allReadAt: allReadAt,
+                ranAt: ranAt,
+                forms: forms,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ownerRef,
+                required String deviceId,
+                required String phone,
+                Value<int> readUpTo = const Value.absent(),
+                Value<int> allReadAt = const Value.absent(),
+                Value<int> ranAt = const Value.absent(),
+                Value<String> forms = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecordSyncPlacesCompanion.insert(
+                ownerRef: ownerRef,
+                deviceId: deviceId,
+                phone: phone,
+                readUpTo: readUpTo,
+                allReadAt: allReadAt,
+                ranAt: ranAt,
+                forms: forms,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecordSyncPlacesTable, RecordSyncPlace>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $RecordSyncPlacesTable,
+                    RecordSyncPlace
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecordSyncPlacesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RecordSyncPlacesTable,
+      RecordSyncPlace,
+      $$RecordSyncPlacesTableFilterComposer,
+      $$RecordSyncPlacesTableOrderingComposer,
+      $$RecordSyncPlacesTableAnnotationComposer,
+      $$RecordSyncPlacesTableCreateCompanionBuilder,
+      $$RecordSyncPlacesTableUpdateCompanionBuilder,
+      (
+        RecordSyncPlace,
+        BaseReferences<_$AppDatabase, $RecordSyncPlacesTable, RecordSyncPlace>,
+      ),
+      RecordSyncPlace,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -48862,4 +51607,10 @@ class $AppDatabaseManager {
       $$LegacyHoldsTableTableManager(_db, _db.legacyHolds);
   $$LegacyCopyRunsTableTableManager get legacyCopyRuns =>
       $$LegacyCopyRunsTableTableManager(_db, _db.legacyCopyRuns);
+  $$RecordSyncTableTableManager get recordSync =>
+      $$RecordSyncTableTableManager(_db, _db.recordSync);
+  $$RecordSyncNamesTableTableManager get recordSyncNames =>
+      $$RecordSyncNamesTableTableManager(_db, _db.recordSyncNames);
+  $$RecordSyncPlacesTableTableManager get recordSyncPlaces =>
+      $$RecordSyncPlacesTableTableManager(_db, _db.recordSyncPlaces);
 }

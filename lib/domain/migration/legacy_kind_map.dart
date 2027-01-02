@@ -729,6 +729,24 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     'progress of the copy (schema 28): counts and digests, no content',
     _column,
   ),
+  LegacyKindEntry.exempt(
+    _d,
+    'RecordSync',
+    'sync state of the new store; its records are in Records',
+    _column,
+  ),
+  LegacyKindEntry.exempt(
+    _d,
+    'RecordSyncNames',
+    'index of RecordSync, no content',
+    _column,
+  ),
+  LegacyKindEntry.exempt(
+    _d,
+    'RecordSyncPlaces',
+    'how far the sync of the new store has read, no content',
+    _column,
+  ),
 
   // ---- Drift: BrainDatabase ----
   LegacyKindEntry.split(

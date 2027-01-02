@@ -99,6 +99,11 @@ const Map<String, Decision> _mainTables = {
   // L2-045: progress of the copy (counts and digests, no value of a person);
   // local only, like the journal.
   'LegacyCopyRuns': _viaTransfer,
+  // L2-132: the sync state of the records; local only. The phone that gets a
+  // copied file writes under a name of its own (`RecordSyncPlaces.phone`).
+  'RecordSync': _viaTransfer,
+  'RecordSyncNames': _viaTransfer,
+  'RecordSyncPlaces': _viaTransfer,
 };
 
 /// Yalnız yerel günlük tabloları: dışa aktarım/eşitleme dışı olmak ZORUNDA.
@@ -107,6 +112,9 @@ const Set<String> _localOnlyTables = {
   'write_journal_steps',
   'record_outbox',
   'legacy_copy_runs',
+  'record_sync',
+  'record_sync_names',
+  'record_sync_places',
 };
 
 /// BrainDatabase (brain.sqlite) tabloları.

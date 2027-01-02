@@ -2340,6 +2340,10 @@ void main() {
       'legacy_holds',
       // Schema 28 (L2-045): progress of the copy, counts only, per owner.
       'legacy_copy_runs',
+      // Schema 31 (L2-132): what the phone knows of the sync, per owner.
+      'record_sync',
+      'record_sync_names',
+      'record_sync_places',
     };
     // No owner column and the schema may not change, so erasure empties the
     // whole table (the local database belongs to the device's single user).

@@ -179,7 +179,14 @@ void main() {
     // Schema 28 (L2-045): progress of the copy per owner, counts only.
     expect(
       OwnedRows.roots.keys,
-      unorderedEquals([...tables, 'legacy_copy_runs']),
+      unorderedEquals([
+        ...tables,
+        'legacy_copy_runs',
+        // Schema 31 (L2-132): the sync state of the records, per owner.
+        'record_sync',
+        'record_sync_names',
+        'record_sync_places',
+      ]),
     );
     expect(OwnedRows.children.keys, unorderedEquals(childTables));
   });
