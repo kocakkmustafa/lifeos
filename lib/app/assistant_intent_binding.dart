@@ -32,7 +32,6 @@ import 'package:lifeos/core/services/home_widget_service.dart'
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/assistant/assistant_permission_store.dart';
-import 'package:lifeos/domain/memory/memory_chat_switch.dart';
 import 'package:lifeos/domain/memory/memory_command.dart';
 import 'package:lifeos/domain/quick_intent/quick_intent_switch.dart';
 import 'package:lifeos/features/search/presentation/assistant_question.dart';

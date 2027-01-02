@@ -9,7 +9,7 @@ import 'package:lifeos/application/memory/memory_chat_control.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
-import 'package:lifeos/domain/memory/memory_chat_switch.dart';
+import 'package:lifeos/domain/memory/memory_command.dart';
 import 'package:lifeos/features/settings/memory_chat_turn.dart';
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/features/settings/memory_control_port.dart';
