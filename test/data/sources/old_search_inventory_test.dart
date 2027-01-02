@@ -358,6 +358,7 @@ const Map<String, String> kNotSearched = {
       'never a word',
   // ---- keys of the secure settings, secure storage and preferences
   'setting/chat_pending_notes_v1': _draft,
+  'setting/chat_raw_drafts_v1': _draft,
   'setting/consent.records.v1': _proof,
   'setting/consent.records.v1.unreadable': _proof,
   'setting/on_device_llm_opt_in': _proof,
@@ -396,6 +397,7 @@ const Map<String, String> kNotSearched = {
   'setting/lifeos_hive_encryption_key': _exempt,
   'setting/lifeos_set_aside_erase_pending': _exempt,
   'setting/lifeos_temp_erase_before_ms': _exempt,
+  'setting/lifeos_temp_photos_left': _exempt,
   'setting/lifeos.provider_credential.v1.<suffix>': _exempt,
   'setting/lifeos.sync_recovery.device_key.v1.<binding>': _exempt,
   'setting/mcp.key.<tokenId>': _exempt,

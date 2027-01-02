@@ -217,6 +217,8 @@ const Map<String, String> _dynamicKeys = {
   'core/transfer/transfer_keys.dart:name': 'lifeos_db_key_<id>',
   'data/sources/secure_source_row_keys.dart:name':
       'lifeos_source_row_key.<owner>',
+  // L2-056: reads the drafts of each scope for the photo names they hold.
+  'core/storage/kept_chat_photos.dart:key': 'chat_raw_drafts_v1',
   'core/storage/gratitude_journal_store.dart:key': 'gratitude_<day>_l<n>',
   // L2-225: the place an owner mark names, read only behind the same prefix.
   'core/storage/gratitude_journal_store.dart:place': 'gratitude_<day>_l<n>',
@@ -337,6 +339,7 @@ const Map<String, int> _unresolvedCounts = {
   'features/settings/domain/mcp_connect_service.dart:_key': 3,
   'core/privacy/consent_store.dart:key': 2,
   'core/services/guest_only_proof.dart:key': 1,
+  'core/storage/kept_chat_photos.dart:key': 1,
   'core/storage/hive_service.dart:key': 1,
 };
 
@@ -1581,6 +1584,9 @@ void main() {
       expect(readOwnerRef(chat, 'chat_pending_notes_v1::u1'), 'acct:u1');
       expect(readOwnerRef(chat, 'chat_pending_notes_v1::guest'), 'guest');
       expect(readOwnerRef(chat, 'chat_pending_notes_v1'), '');
+      final raw = at(LegacyStore.setting, 'chat_raw_drafts_v1');
+      expect(readOwnerRef(raw, 'chat_raw_drafts_v1::u1'), 'acct:u1');
+      expect(readOwnerRef(raw, 'chat_raw_drafts_v1::guest'), 'guest');
       // The old reading (scope first) would have named the base key.
       expect(
         readOwnerRef(LegacyOwnerSource.scopeKey, 'chat_pending_notes_v1::u1'),

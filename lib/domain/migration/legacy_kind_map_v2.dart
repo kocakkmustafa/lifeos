@@ -15,6 +15,14 @@ const List<LegacyKindEntry> _kLegacyMapEnd = [
     'the person\'s choice to show sensitive records in the day stream',
     _suffix,
   ),
+  LegacyKindEntry.protect(
+    _s,
+    'chat_raw_drafts_v1',
+    'raw chat drafts not worked off yet (<base>::<scope>)',
+    _suffix,
+  ),
+  // L2-056: kept chat photos an erase still has to look at.
+  LegacyKindEntry.exempt(_s, 'lifeos_temp_photos_left', _marker),
 ];
 
 const List<Map<String, Object?>> _kLegacyDriftV2 = [
