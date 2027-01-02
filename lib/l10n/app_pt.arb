@@ -7936,7 +7936,7 @@
   "syncKeysStartsWithCode": "A sincronização criptografada está desativada neste celular. Ela começa aqui sozinha assim que você criar seu código de recuperação. O que é sincronizado sai deste celular criptografado.",
   "syncKeysStartsWithPairing": "A sincronização criptografada está desativada neste celular. Ela começa aqui sozinha assim que este celular for aprovado ou seu código de recuperação abrir seus dados.",
   "syncKeysRestRowSub": "A sincronização está desativada neste celular. Você a reativa aqui",
-  "syncKeysRests": "A sincronização criptografada está desativada neste celular. Seus registros neste celular continuam aqui. O que você mudar enquanto isso será sincronizado quando você a reativar.",
+  "syncKeysRests": "A sincronização criptografada está desativada neste celular. Seus registros neste celular continuam aqui. Quando você a reativar, a sincronização continua de onde parou.",
   "syncKeysGoOn": "Reativar a sincronização",
   "syncKeysTurnOff": "Desativar a sincronização neste celular",
   "syncKeysTurnOffBody": "Este celular para de enviar seus registros e de receber os dos seus outros celulares. Os registros neste celular continuam aqui. Seus outros celulares continuam sincronizando. A cópia criptografada no servidor também continua: só seus celulares, ou seu código de recuperação junto com sua conta, podem abri-la. Ela é excluída quando você exclui sua conta.",

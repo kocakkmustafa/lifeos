@@ -19894,8 +19894,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncKeysRestRowSub => '这台手机上已关闭同步。可在这里重新开启';
 
   @override
-  String get syncKeysRests =>
-      '这台手机上已关闭加密同步。你在这台手机上的记录会保留。在此期间你更改的内容，会在重新开启后同步。';
+  String get syncKeysRests => '这台手机上已关闭加密同步。你在这台手机上的记录会保留。重新开启后，同步会从上次停下的地方继续。';
 
   @override
   String get syncKeysGoOn => '重新开启同步';
@@ -40191,8 +40190,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get syncKeysRestRowSub => '这台手机上已关闭同步。可在这里重新开启';
 
   @override
-  String get syncKeysRests =>
-      '这台手机上已关闭加密同步。你在这台手机上的记录会保留。在此期间你更改的内容，会在重新开启后同步。';
+  String get syncKeysRests => '这台手机上已关闭加密同步。你在这台手机上的记录会保留。重新开启后，同步会从上次停下的地方继续。';
 
   @override
   String get syncKeysGoOn => '重新开启同步';

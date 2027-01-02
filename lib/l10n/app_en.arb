@@ -11012,7 +11012,7 @@
   "@syncKeysStartsWithPairing": {"description": "L2-228: the encrypted sync starts on the keys screen."},
   "syncKeysRestRowSub": "Sync is off on this phone. You turn it on again here",
   "@syncKeysRestRowSub": {"description": "L2-228: the encrypted sync is turned off and on again on this phone."},
-  "syncKeysRests": "Encrypted sync is off on this phone. Your records on this phone stay. What you change in the meantime is synced once you turn it on again.",
+  "syncKeysRests": "Encrypted sync is off on this phone. Your records on this phone stay. When you turn it on again, sync goes on where it left off.",
   "@syncKeysRests": {"description": "L2-228: the encrypted sync is turned off and on again on this phone."},
   "syncKeysGoOn": "Turn sync on again",
   "@syncKeysGoOn": {"description": "L2-228: the encrypted sync is turned off and on again on this phone."},

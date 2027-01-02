@@ -34517,7 +34517,7 @@ abstract class AppLocalizations {
   /// L2-228: the encrypted sync is turned off and on again on this phone.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted sync is off on this phone. Your records on this phone stay. What you change in the meantime is synced once you turn it on again.'**
+  /// **'Encrypted sync is off on this phone. Your records on this phone stay. When you turn it on again, sync goes on where it left off.'**
   String get syncKeysRests;
 
   /// L2-228: the encrypted sync is turned off and on again on this phone.

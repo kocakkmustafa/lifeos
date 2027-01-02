@@ -20674,7 +20674,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'Şifreli eşitleme bu telefonda kapalı. Bu telefondaki kayıtların yerinde duruyor. Bu arada değiştirdiklerin, eşitlemeyi yeniden açtığında eşitlenir.';
+      'Şifreli eşitleme bu telefonda kapalı. Bu telefondaki kayıtların yerinde duruyor. Yeniden açtığında eşitleme kaldığı yerden devam eder.';
 
   @override
   String get syncKeysGoOn => 'Eşitlemeyi yeniden aç';

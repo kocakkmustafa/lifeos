@@ -20824,7 +20824,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'Sinkronisasi terenkripsi nonaktif di ponsel ini. Catatan Anda di ponsel ini tetap ada. Apa yang Anda ubah sementara itu akan disinkronkan setelah Anda mengaktifkannya lagi.';
+      'Sinkronisasi terenkripsi nonaktif di ponsel ini. Catatan Anda di ponsel ini tetap ada. Saat Anda mengaktifkannya lagi, sinkronisasi berlanjut dari titik terakhir.';
 
   @override
   String get syncKeysGoOn => 'Aktifkan lagi sinkronisasi';

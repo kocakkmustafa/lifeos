@@ -21184,7 +21184,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Twoje wpisy na tym telefonie zostają. To, co w tym czasie zmienisz, zsynchronizuje się, gdy włączysz ją ponownie.';
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Twoje wpisy na tym telefonie zostają. Gdy włączysz ją ponownie, synchronizacja będzie kontynuowana od miejsca, w którym się zatrzymała.';
 
   @override
   String get syncKeysGoOn => 'Włącz synchronizację ponownie';

@@ -20722,7 +20722,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'Encrypted sync is off on this phone. Your records on this phone stay. What you change in the meantime is synced once you turn it on again.';
+      'Encrypted sync is off on this phone. Your records on this phone stay. When you turn it on again, sync goes on where it left off.';
 
   @override
   String get syncKeysGoOn => 'Turn sync on again';

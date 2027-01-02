@@ -20939,7 +20939,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'La sincronizzazione cifrata è disattivata su questo telefono. Le tue registrazioni su questo telefono restano. Ciò che modifichi nel frattempo viene sincronizzato quando la riattivi.';
+      'La sincronizzazione cifrata è disattivata su questo telefono. Le tue registrazioni su questo telefono restano. Quando la riattivi, la sincronizzazione riprende da dove si era interrotta.';
 
   @override
   String get syncKeysGoOn => 'Riattiva la sincronizzazione';

@@ -20905,7 +20905,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'La sincronización cifrada está desactivada en este teléfono. Tus registros de este teléfono se conservan. Lo que cambies mientras tanto se sincroniza cuando la vuelvas a activar.';
+      'La sincronización cifrada está desactivada en este teléfono. Tus registros de este teléfono se conservan. Cuando la vuelvas a activar, la sincronización continúa donde se quedó.';
 
   @override
   String get syncKeysGoOn => 'Volver a activar la sincronización';
@@ -42255,7 +42255,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get syncKeysRests =>
-      'La sincronización cifrada está desactivada en este teléfono. Tus registros de este teléfono se conservan. Lo que cambies mientras tanto se sincroniza cuando la vuelvas a activar.';
+      'La sincronización cifrada está desactivada en este teléfono. Tus registros de este teléfono se conservan. Cuando la vuelvas a activar, la sincronización continúa donde se quedó.';
 
   @override
   String get syncKeysGoOn => 'Volver a activar la sincronización';

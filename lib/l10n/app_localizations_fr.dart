@@ -20992,7 +20992,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'La synchronisation chiffrée est désactivée sur ce téléphone. Vos enregistrements sur ce téléphone restent. Ce que vous modifiez entre-temps est synchronisé dès que vous la réactivez.';
+      'La synchronisation chiffrée est désactivée sur ce téléphone. Vos enregistrements sur ce téléphone restent. Quand vous la réactivez, la synchronisation reprend là où elle s’était arrêtée.';
 
   @override
   String get syncKeysGoOn => 'Réactiver la synchronisation';

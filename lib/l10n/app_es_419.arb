@@ -7936,7 +7936,7 @@
   "syncKeysStartsWithCode": "La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto hayas creado tu código de recuperación. Lo que se sincroniza sale de este teléfono cifrado.",
   "syncKeysStartsWithPairing": "La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.",
   "syncKeysRestRowSub": "La sincronización está desactivada en este teléfono. Aquí la vuelves a activar",
-  "syncKeysRests": "La sincronización cifrada está desactivada en este teléfono. Tus registros de este teléfono se conservan. Lo que cambies mientras tanto se sincroniza cuando la vuelvas a activar.",
+  "syncKeysRests": "La sincronización cifrada está desactivada en este teléfono. Tus registros de este teléfono se conservan. Cuando la vuelvas a activar, la sincronización continúa donde se quedó.",
   "syncKeysGoOn": "Volver a activar la sincronización",
   "syncKeysTurnOff": "Desactivar la sincronización en este teléfono",
   "syncKeysTurnOffBody": "Este teléfono deja de enviar tus registros y de recibir los de tus demás teléfonos. Los registros de este teléfono se conservan. Tus demás teléfonos siguen sincronizándose. La copia cifrada del servidor también se conserva: solo tus teléfonos, o tu código de recuperación junto con tu cuenta, pueden abrirla. Se elimina cuando eliminas tu cuenta.",

@@ -7804,7 +7804,7 @@
   "syncKeysStartsWithCode": "Şifreli eşitleme bu telefonda kapalı. Kurtarma kodunu oluşturduğunda burada kendiliğinden başlar. Eşitlenenler bu telefondan şifreli çıkar.",
   "syncKeysStartsWithPairing": "Şifreli eşitleme bu telefonda kapalı. Bu telefon onaylandığında ya da kurtarma kodun verilerini açtığında burada kendiliğinden başlar.",
   "syncKeysRestRowSub": "Eşitleme bu telefonda kapalı. Buradan yeniden açarsın",
-  "syncKeysRests": "Şifreli eşitleme bu telefonda kapalı. Bu telefondaki kayıtların yerinde duruyor. Bu arada değiştirdiklerin, eşitlemeyi yeniden açtığında eşitlenir.",
+  "syncKeysRests": "Şifreli eşitleme bu telefonda kapalı. Bu telefondaki kayıtların yerinde duruyor. Yeniden açtığında eşitleme kaldığı yerden devam eder.",
   "syncKeysGoOn": "Eşitlemeyi yeniden aç",
   "syncKeysTurnOff": "Bu telefonda eşitlemeyi kapat",
   "syncKeysTurnOffBody": "Bu telefon kayıtlarını göndermeyi ve diğer telefonlarındaki kayıtları almayı bırakır. Bu telefondaki kayıtların kalır. Diğer telefonların eşitlemeye devam eder. Sunucudaki şifreli kopya da kalır: onu yalnızca telefonların ya da hesabınla birlikte kurtarma kodun açabilir. Hesabını sildiğinde o kopya da silinir.",

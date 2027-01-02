@@ -20107,7 +20107,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'このスマートフォンでは暗号化同期がオフになっています。このスマートフォンの記録は残ります。その間に変更した内容は、もう一度オンにすると同期されます。';
+      'このスマートフォンでは暗号化同期がオフになっています。このスマートフォンの記録は残ります。もう一度オンにすると、同期は止まったところから再開します。';
 
   @override
   String get syncKeysGoOn => '同期をもう一度オンにする';

@@ -20921,7 +20921,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'A sincronização criptografada está desativada neste celular. Seus registros neste celular continuam aqui. O que você mudar enquanto isso será sincronizado quando você a reativar.';
+      'A sincronização criptografada está desativada neste celular. Seus registros neste celular continuam aqui. Quando você a reativar, a sincronização continua de onde parou.';
 
   @override
   String get syncKeysGoOn => 'Reativar a sincronização';
@@ -42288,7 +42288,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get syncKeysRests =>
-      'A sincronização criptografada está desativada neste celular. Seus registros neste celular continuam aqui. O que você mudar enquanto isso será sincronizado quando você a reativar.';
+      'A sincronização criptografada está desativada neste celular. Seus registros neste celular continuam aqui. Quando você a reativar, a sincronização continua de onde parou.';
 
   @override
   String get syncKeysGoOn => 'Reativar a sincronização';

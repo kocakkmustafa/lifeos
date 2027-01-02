@@ -20177,7 +20177,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      '이 휴대폰에서는 암호화 동기화가 꺼져 있습니다. 이 휴대폰의 기록은 그대로 남습니다. 그동안 변경한 내용은 동기화를 다시 켜면 동기화됩니다.';
+      '이 휴대폰에서는 암호화 동기화가 꺼져 있습니다. 이 휴대폰의 기록은 그대로 남습니다. 다시 켜면 동기화가 멈춘 지점부터 이어집니다.';
 
   @override
   String get syncKeysGoOn => '동기화 다시 켜기';

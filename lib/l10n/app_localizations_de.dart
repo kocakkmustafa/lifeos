@@ -20921,7 +20921,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncKeysRests =>
-      'Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Deine Einträge auf diesem Telefon bleiben. Was du in der Zwischenzeit änderst, wird synchronisiert, sobald du sie wieder einschaltest.';
+      'Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Deine Einträge auf diesem Telefon bleiben. Wenn du sie wieder einschaltest, macht die Synchronisierung dort weiter, wo sie aufgehört hat.';
 
   @override
   String get syncKeysGoOn => 'Synchronisierung wieder einschalten';

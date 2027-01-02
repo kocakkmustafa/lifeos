@@ -7936,7 +7936,7 @@
   "syncKeysStartsWithCode": "Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald du deinen Wiederherstellungscode erstellt hast. Was synchronisiert wird, verlässt dieses Telefon verschlüsselt.",
   "syncKeysStartsWithPairing": "Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald dieses Telefon bestätigt ist oder dein Wiederherstellungscode deine Daten öffnet.",
   "syncKeysRestRowSub": "Synchronisierung ist auf diesem Telefon aus. Hier schaltest du sie wieder ein",
-  "syncKeysRests": "Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Deine Einträge auf diesem Telefon bleiben. Was du in der Zwischenzeit änderst, wird synchronisiert, sobald du sie wieder einschaltest.",
+  "syncKeysRests": "Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Deine Einträge auf diesem Telefon bleiben. Wenn du sie wieder einschaltest, macht die Synchronisierung dort weiter, wo sie aufgehört hat.",
   "syncKeysGoOn": "Synchronisierung wieder einschalten",
   "syncKeysTurnOff": "Synchronisierung auf diesem Telefon ausschalten",
   "syncKeysTurnOffBody": "Dieses Telefon sendet deine Einträge nicht mehr und empfängt keine mehr von deinen anderen Telefonen. Die Einträge auf diesem Telefon bleiben. Deine anderen Telefone synchronisieren weiter. Auch die verschlüsselte Kopie auf dem Server bleibt: Nur deine Telefone oder dein Wiederherstellungscode zusammen mit deinem Konto können sie öffnen. Sie wird gelöscht, wenn du dein Konto löschst.",
