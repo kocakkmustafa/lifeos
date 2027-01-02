@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/owner_traces.dart';
+import 'package:lifeos/core/sync/record_sync_hook.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
@@ -241,6 +242,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   MeasureEntryPorts.current = null;
   RoutineStoryPorts.current = null;
   TaskStoryPorts.current = null;
+  RecordSyncHook.database = null;
   unbindStudyStoryPort();
   unbindHealthStoryPort();
   unbindBodyStoryPort();
@@ -275,6 +277,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
   bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log
   bindJournalEntryPort(); // L2-156: a source's journal entry
+  RecordSyncHook.database = () => db; // L2-132: its records may be synced
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.

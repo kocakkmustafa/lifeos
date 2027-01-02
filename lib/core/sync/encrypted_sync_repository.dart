@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
+import 'package:lifeos/core/sync/record_sync_switch.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
 
 const String kEncryptedSyncTable = 'encrypted_sync_records';
@@ -629,11 +630,16 @@ class EncryptedSyncRepository {
       checkCurrent?.call();
       // change_seq is unique within one account. A server may cap below our
       // requested limit, so only an empty page proves exhaustion.
-      final rows = await _client
+      var query = _client
           .from(kEncryptedSyncTable)
           .select()
           .eq('user_id', userId)
-          .gt('change_seq', lastChange)
+          .gt('change_seq', lastChange);
+      // L2-132: rows of the record store have a reader of their own.
+      if (RecordSyncSwitch.isOn) {
+        query = query.lt('schema_version', SyncRecordFormat.recordFormat);
+      }
+      final rows = await query
           .order('change_seq', ascending: true)
           .limit(_pullPageSize)
           .timeout(_requestTimeout);

@@ -288,9 +288,12 @@ class AppDatabase extends _$AppDatabase {
       if (!had.contains(table.actualTableName)) await m.createTable(table);
     }
     for (final index in [
-      idxRecordSyncWork,
+      idxRecordSyncUnseen,
+      idxRecordSyncUnsent,
+      idxRecordSyncMeet,
       idxRecordSyncSource,
       idxRecordSyncKey,
+      idxRecordSyncMerged,
       idxRecordSyncNamesId,
     ]) {
       if (!had.contains(index.entityName)) await m.createIndex(index);

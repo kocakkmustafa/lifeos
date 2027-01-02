@@ -30410,6 +30410,16 @@ class $RecordSyncTable extends RecordSync
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _meetMeta = const VerificationMeta('meet');
+  @override
+  late final GeneratedColumn<int> meet = GeneratedColumn<int>(
+    'meet',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _openMeta = const VerificationMeta('open');
   @override
   late final GeneratedColumn<bool> open = GeneratedColumn<bool>(
@@ -30473,6 +30483,7 @@ class $RecordSyncTable extends RecordSync
     sourceRef,
     naturalKey,
     mergedInto,
+    meet,
     open,
     waitReason,
     waitTries,
@@ -30581,6 +30592,12 @@ class $RecordSyncTable extends RecordSync
         mergedInto.isAcceptableOrUnknown(data['merged_into']!, _mergedIntoMeta),
       );
     }
+    if (data.containsKey('meet')) {
+      context.handle(
+        _meetMeta,
+        meet.isAcceptableOrUnknown(data['meet']!, _meetMeta),
+      );
+    }
     if (data.containsKey('open')) {
       context.handle(
         _openMeta,
@@ -30666,6 +30683,10 @@ class $RecordSyncTable extends RecordSync
         DriftSqlType.string,
         data['${effectivePrefix}merged_into'],
       ),
+      meet: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}meet'],
+      )!,
       open: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}open'],
@@ -30696,7 +30717,8 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
   final String id;
 
   /// The record as the rules see it, JSON text: a living version with what it
-  /// has behind it, a deletion, or `{}` for a record erased for good.
+  /// has behind it or a deletion; `{}` for a record erased for good. Empty:
+  /// the sync has not looked at the row yet.
   final String state;
 
   /// Whether [state] says what the row of `records` says. The triggers of
@@ -30718,7 +30740,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
   final int? serverRevision;
   final int? serverFormat;
 
-  /// Of a living record its form; null for a deletion.
+  /// Its form, where it is known: a deletion from another phone names none.
   final String? form;
 
   /// The old record it was made from; null when it was born in this store.
@@ -30729,6 +30751,12 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
 
   /// Of a deletion: the record this one became part of.
   final String? mergedInto;
+
+  /// 1: it still has to be held against the records that may be the same
+  /// thing, and its references have to follow ids that were joined. 2: and the
+  /// row of `records` waits for that, because another row names the same old
+  /// record. 0: neither.
+  final int meet;
 
   /// The record has two values that wait for the person.
   final bool open;
@@ -30752,6 +30780,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     this.sourceRef,
     this.naturalKey,
     this.mergedInto,
+    required this.meet,
     required this.open,
     this.waitReason,
     required this.waitTries,
@@ -30789,6 +30818,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     if (!nullToAbsent || mergedInto != null) {
       map['merged_into'] = Variable<String>(mergedInto);
     }
+    map['meet'] = Variable<int>(meet);
     map['open'] = Variable<bool>(open);
     if (!nullToAbsent || waitReason != null) {
       map['wait_reason'] = Variable<String>(waitReason);
@@ -30823,6 +30853,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       mergedInto: mergedInto == null && nullToAbsent
           ? const Value.absent()
           : Value(mergedInto),
+      meet: Value(meet),
       open: Value(open),
       waitReason: waitReason == null && nullToAbsent
           ? const Value.absent()
@@ -30851,6 +30882,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       sourceRef: serializer.fromJson<String?>(json['sourceRef']),
       naturalKey: serializer.fromJson<String?>(json['naturalKey']),
       mergedInto: serializer.fromJson<String?>(json['mergedInto']),
+      meet: serializer.fromJson<int>(json['meet']),
       open: serializer.fromJson<bool>(json['open']),
       waitReason: serializer.fromJson<String?>(json['waitReason']),
       waitTries: serializer.fromJson<int>(json['waitTries']),
@@ -30874,6 +30906,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       'sourceRef': serializer.toJson<String?>(sourceRef),
       'naturalKey': serializer.toJson<String?>(naturalKey),
       'mergedInto': serializer.toJson<String?>(mergedInto),
+      'meet': serializer.toJson<int>(meet),
       'open': serializer.toJson<bool>(open),
       'waitReason': serializer.toJson<String?>(waitReason),
       'waitTries': serializer.toJson<int>(waitTries),
@@ -30895,6 +30928,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     Value<String?> sourceRef = const Value.absent(),
     Value<String?> naturalKey = const Value.absent(),
     Value<String?> mergedInto = const Value.absent(),
+    int? meet,
     bool? open,
     Value<String?> waitReason = const Value.absent(),
     int? waitTries,
@@ -30915,6 +30949,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     sourceRef: sourceRef.present ? sourceRef.value : this.sourceRef,
     naturalKey: naturalKey.present ? naturalKey.value : this.naturalKey,
     mergedInto: mergedInto.present ? mergedInto.value : this.mergedInto,
+    meet: meet ?? this.meet,
     open: open ?? this.open,
     waitReason: waitReason.present ? waitReason.value : this.waitReason,
     waitTries: waitTries ?? this.waitTries,
@@ -30943,6 +30978,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
       mergedInto: data.mergedInto.present
           ? data.mergedInto.value
           : this.mergedInto,
+      meet: data.meet.present ? data.meet.value : this.meet,
       open: data.open.present ? data.open.value : this.open,
       waitReason: data.waitReason.present
           ? data.waitReason.value
@@ -30968,6 +31004,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
           ..write('sourceRef: $sourceRef, ')
           ..write('naturalKey: $naturalKey, ')
           ..write('mergedInto: $mergedInto, ')
+          ..write('meet: $meet, ')
           ..write('open: $open, ')
           ..write('waitReason: $waitReason, ')
           ..write('waitTries: $waitTries, ')
@@ -30991,6 +31028,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
     sourceRef,
     naturalKey,
     mergedInto,
+    meet,
     open,
     waitReason,
     waitTries,
@@ -31013,6 +31051,7 @@ class RecordSyncLine extends DataClass implements Insertable<RecordSyncLine> {
           other.sourceRef == this.sourceRef &&
           other.naturalKey == this.naturalKey &&
           other.mergedInto == this.mergedInto &&
+          other.meet == this.meet &&
           other.open == this.open &&
           other.waitReason == this.waitReason &&
           other.waitTries == this.waitTries &&
@@ -31033,6 +31072,7 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
   final Value<String?> sourceRef;
   final Value<String?> naturalKey;
   final Value<String?> mergedInto;
+  final Value<int> meet;
   final Value<bool> open;
   final Value<String?> waitReason;
   final Value<int> waitTries;
@@ -31052,6 +31092,7 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     this.sourceRef = const Value.absent(),
     this.naturalKey = const Value.absent(),
     this.mergedInto = const Value.absent(),
+    this.meet = const Value.absent(),
     this.open = const Value.absent(),
     this.waitReason = const Value.absent(),
     this.waitTries = const Value.absent(),
@@ -31072,6 +31113,7 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     this.sourceRef = const Value.absent(),
     this.naturalKey = const Value.absent(),
     this.mergedInto = const Value.absent(),
+    this.meet = const Value.absent(),
     this.open = const Value.absent(),
     this.waitReason = const Value.absent(),
     this.waitTries = const Value.absent(),
@@ -31096,6 +31138,7 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     Expression<String>? sourceRef,
     Expression<String>? naturalKey,
     Expression<String>? mergedInto,
+    Expression<int>? meet,
     Expression<bool>? open,
     Expression<String>? waitReason,
     Expression<int>? waitTries,
@@ -31116,6 +31159,7 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
       if (sourceRef != null) 'source_ref': sourceRef,
       if (naturalKey != null) 'natural_key': naturalKey,
       if (mergedInto != null) 'merged_into': mergedInto,
+      if (meet != null) 'meet': meet,
       if (open != null) 'open': open,
       if (waitReason != null) 'wait_reason': waitReason,
       if (waitTries != null) 'wait_tries': waitTries,
@@ -31138,6 +31182,7 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     Value<String?>? sourceRef,
     Value<String?>? naturalKey,
     Value<String?>? mergedInto,
+    Value<int>? meet,
     Value<bool>? open,
     Value<String?>? waitReason,
     Value<int>? waitTries,
@@ -31158,6 +31203,7 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
       sourceRef: sourceRef ?? this.sourceRef,
       naturalKey: naturalKey ?? this.naturalKey,
       mergedInto: mergedInto ?? this.mergedInto,
+      meet: meet ?? this.meet,
       open: open ?? this.open,
       waitReason: waitReason ?? this.waitReason,
       waitTries: waitTries ?? this.waitTries,
@@ -31208,6 +31254,9 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
     if (mergedInto.present) {
       map['merged_into'] = Variable<String>(mergedInto.value);
     }
+    if (meet.present) {
+      map['meet'] = Variable<int>(meet.value);
+    }
     if (open.present) {
       map['open'] = Variable<bool>(open.value);
     }
@@ -31242,6 +31291,7 @@ class RecordSyncCompanion extends UpdateCompanion<RecordSyncLine> {
           ..write('sourceRef: $sourceRef, ')
           ..write('naturalKey: $naturalKey, ')
           ..write('mergedInto: $mergedInto, ')
+          ..write('meet: $meet, ')
           ..write('open: $open, ')
           ..write('waitReason: $waitReason, ')
           ..write('waitTries: $waitTries, ')
@@ -31680,6 +31730,16 @@ class $RecordSyncPlacesTable extends RecordSyncPlaces
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _newerMeta = const VerificationMeta('newer');
+  @override
+  late final GeneratedColumn<int> newer = GeneratedColumn<int>(
+    'newer',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _formsMeta = const VerificationMeta('forms');
   @override
   late final GeneratedColumn<String> forms = GeneratedColumn<String>(
@@ -31698,6 +31758,7 @@ class $RecordSyncPlacesTable extends RecordSyncPlaces
     readUpTo,
     allReadAt,
     ranAt,
+    newer,
     forms,
   ];
   @override
@@ -31754,6 +31815,12 @@ class $RecordSyncPlacesTable extends RecordSyncPlaces
         ranAt.isAcceptableOrUnknown(data['ran_at']!, _ranAtMeta),
       );
     }
+    if (data.containsKey('newer')) {
+      context.handle(
+        _newerMeta,
+        newer.isAcceptableOrUnknown(data['newer']!, _newerMeta),
+      );
+    }
     if (data.containsKey('forms')) {
       context.handle(
         _formsMeta,
@@ -31793,6 +31860,10 @@ class $RecordSyncPlacesTable extends RecordSyncPlaces
         DriftSqlType.int,
         data['${effectivePrefix}ran_at'],
       )!,
+      newer: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}newer'],
+      )!,
       forms: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}forms'],
@@ -31824,6 +31895,9 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
   final int allReadAt;
   final int ranAt;
 
+  /// How many rows of a newer app were passed over since everything was read.
+  final int newer;
+
   /// The forms this phone took part with, and what it could read.
   final String forms;
   const RecordSyncPlace({
@@ -31833,6 +31907,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
     required this.readUpTo,
     required this.allReadAt,
     required this.ranAt,
+    required this.newer,
     required this.forms,
   });
   @override
@@ -31844,6 +31919,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
     map['read_up_to'] = Variable<int>(readUpTo);
     map['all_read_at'] = Variable<int>(allReadAt);
     map['ran_at'] = Variable<int>(ranAt);
+    map['newer'] = Variable<int>(newer);
     map['forms'] = Variable<String>(forms);
     return map;
   }
@@ -31856,6 +31932,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
       readUpTo: Value(readUpTo),
       allReadAt: Value(allReadAt),
       ranAt: Value(ranAt),
+      newer: Value(newer),
       forms: Value(forms),
     );
   }
@@ -31872,6 +31949,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
       readUpTo: serializer.fromJson<int>(json['readUpTo']),
       allReadAt: serializer.fromJson<int>(json['allReadAt']),
       ranAt: serializer.fromJson<int>(json['ranAt']),
+      newer: serializer.fromJson<int>(json['newer']),
       forms: serializer.fromJson<String>(json['forms']),
     );
   }
@@ -31885,6 +31963,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
       'readUpTo': serializer.toJson<int>(readUpTo),
       'allReadAt': serializer.toJson<int>(allReadAt),
       'ranAt': serializer.toJson<int>(ranAt),
+      'newer': serializer.toJson<int>(newer),
       'forms': serializer.toJson<String>(forms),
     };
   }
@@ -31896,6 +31975,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
     int? readUpTo,
     int? allReadAt,
     int? ranAt,
+    int? newer,
     String? forms,
   }) => RecordSyncPlace(
     ownerRef: ownerRef ?? this.ownerRef,
@@ -31904,6 +31984,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
     readUpTo: readUpTo ?? this.readUpTo,
     allReadAt: allReadAt ?? this.allReadAt,
     ranAt: ranAt ?? this.ranAt,
+    newer: newer ?? this.newer,
     forms: forms ?? this.forms,
   );
   RecordSyncPlace copyWithCompanion(RecordSyncPlacesCompanion data) {
@@ -31914,6 +31995,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
       readUpTo: data.readUpTo.present ? data.readUpTo.value : this.readUpTo,
       allReadAt: data.allReadAt.present ? data.allReadAt.value : this.allReadAt,
       ranAt: data.ranAt.present ? data.ranAt.value : this.ranAt,
+      newer: data.newer.present ? data.newer.value : this.newer,
       forms: data.forms.present ? data.forms.value : this.forms,
     );
   }
@@ -31927,14 +32009,23 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
           ..write('readUpTo: $readUpTo, ')
           ..write('allReadAt: $allReadAt, ')
           ..write('ranAt: $ranAt, ')
+          ..write('newer: $newer, ')
           ..write('forms: $forms')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(ownerRef, deviceId, phone, readUpTo, allReadAt, ranAt, forms);
+  int get hashCode => Object.hash(
+    ownerRef,
+    deviceId,
+    phone,
+    readUpTo,
+    allReadAt,
+    ranAt,
+    newer,
+    forms,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -31945,6 +32036,7 @@ class RecordSyncPlace extends DataClass implements Insertable<RecordSyncPlace> {
           other.readUpTo == this.readUpTo &&
           other.allReadAt == this.allReadAt &&
           other.ranAt == this.ranAt &&
+          other.newer == this.newer &&
           other.forms == this.forms);
 }
 
@@ -31955,6 +32047,7 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
   final Value<int> readUpTo;
   final Value<int> allReadAt;
   final Value<int> ranAt;
+  final Value<int> newer;
   final Value<String> forms;
   final Value<int> rowid;
   const RecordSyncPlacesCompanion({
@@ -31964,6 +32057,7 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
     this.readUpTo = const Value.absent(),
     this.allReadAt = const Value.absent(),
     this.ranAt = const Value.absent(),
+    this.newer = const Value.absent(),
     this.forms = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -31974,6 +32068,7 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
     this.readUpTo = const Value.absent(),
     this.allReadAt = const Value.absent(),
     this.ranAt = const Value.absent(),
+    this.newer = const Value.absent(),
     this.forms = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : ownerRef = Value(ownerRef),
@@ -31986,6 +32081,7 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
     Expression<int>? readUpTo,
     Expression<int>? allReadAt,
     Expression<int>? ranAt,
+    Expression<int>? newer,
     Expression<String>? forms,
     Expression<int>? rowid,
   }) {
@@ -31996,6 +32092,7 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
       if (readUpTo != null) 'read_up_to': readUpTo,
       if (allReadAt != null) 'all_read_at': allReadAt,
       if (ranAt != null) 'ran_at': ranAt,
+      if (newer != null) 'newer': newer,
       if (forms != null) 'forms': forms,
       if (rowid != null) 'rowid': rowid,
     });
@@ -32008,6 +32105,7 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
     Value<int>? readUpTo,
     Value<int>? allReadAt,
     Value<int>? ranAt,
+    Value<int>? newer,
     Value<String>? forms,
     Value<int>? rowid,
   }) {
@@ -32018,6 +32116,7 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
       readUpTo: readUpTo ?? this.readUpTo,
       allReadAt: allReadAt ?? this.allReadAt,
       ranAt: ranAt ?? this.ranAt,
+      newer: newer ?? this.newer,
       forms: forms ?? this.forms,
       rowid: rowid ?? this.rowid,
     );
@@ -32044,6 +32143,9 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
     if (ranAt.present) {
       map['ran_at'] = Variable<int>(ranAt.value);
     }
+    if (newer.present) {
+      map['newer'] = Variable<int>(newer.value);
+    }
     if (forms.present) {
       map['forms'] = Variable<String>(forms.value);
     }
@@ -32062,6 +32164,7 @@ class RecordSyncPlacesCompanion extends UpdateCompanion<RecordSyncPlace> {
           ..write('readUpTo: $readUpTo, ')
           ..write('allReadAt: $allReadAt, ')
           ..write('ranAt: $ranAt, ')
+          ..write('newer: $newer, ')
           ..write('forms: $forms, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -32178,17 +32281,29 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'idx_records_owner_form',
     'CREATE INDEX idx_records_owner_form ON records (owner_ref, form)',
   );
-  late final Index idxRecordSyncWork = Index(
-    'idx_record_sync_work',
-    'CREATE INDEX idx_record_sync_work ON record_sync (owner_ref, seen, unsent)',
+  late final Index idxRecordSyncUnseen = Index(
+    'idx_record_sync_unseen',
+    'CREATE INDEX idx_record_sync_unseen ON record_sync (owner_ref, form, id) WHERE seen = 0',
+  );
+  late final Index idxRecordSyncUnsent = Index(
+    'idx_record_sync_unsent',
+    'CREATE INDEX idx_record_sync_unsent ON record_sync (owner_ref, id) WHERE unsent = 1',
+  );
+  late final Index idxRecordSyncMeet = Index(
+    'idx_record_sync_meet',
+    'CREATE INDEX idx_record_sync_meet ON record_sync (owner_ref, id) WHERE meet > 0',
   );
   late final Index idxRecordSyncSource = Index(
     'idx_record_sync_source',
-    'CREATE INDEX idx_record_sync_source ON record_sync (owner_ref, source_ref)',
+    'CREATE INDEX idx_record_sync_source ON record_sync (owner_ref, source_ref) WHERE source_ref IS NOT NULL',
   );
   late final Index idxRecordSyncKey = Index(
     'idx_record_sync_key',
-    'CREATE INDEX idx_record_sync_key ON record_sync (owner_ref, natural_key)',
+    'CREATE INDEX idx_record_sync_key ON record_sync (owner_ref, natural_key, form) WHERE natural_key IS NOT NULL',
+  );
+  late final Index idxRecordSyncMerged = Index(
+    'idx_record_sync_merged',
+    'CREATE INDEX idx_record_sync_merged ON record_sync (owner_ref, merged_into) WHERE merged_into IS NOT NULL',
   );
   late final Index idxRecordSyncNamesId = Index(
     'idx_record_sync_names_id',
@@ -32256,9 +32371,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     idxWriteJournalsOwnerRecord,
     idxRecordsOwnerKind,
     idxRecordsOwnerForm,
-    idxRecordSyncWork,
+    idxRecordSyncUnseen,
+    idxRecordSyncUnsent,
+    idxRecordSyncMeet,
     idxRecordSyncSource,
     idxRecordSyncKey,
+    idxRecordSyncMerged,
     idxRecordSyncNamesId,
   ];
 }
@@ -50597,6 +50715,7 @@ typedef $$RecordSyncTableCreateCompanionBuilder =
       Value<String?> sourceRef,
       Value<String?> naturalKey,
       Value<String?> mergedInto,
+      Value<int> meet,
       Value<bool> open,
       Value<String?> waitReason,
       Value<int> waitTries,
@@ -50618,6 +50737,7 @@ typedef $$RecordSyncTableUpdateCompanionBuilder =
       Value<String?> sourceRef,
       Value<String?> naturalKey,
       Value<String?> mergedInto,
+      Value<int> meet,
       Value<bool> open,
       Value<String?> waitReason,
       Value<int> waitTries,
@@ -50696,6 +50816,11 @@ class $$RecordSyncTableFilterComposer
 
   ColumnFilters<String> get mergedInto => $composableBuilder(
     column: $table.mergedInto,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get meet => $composableBuilder(
+    column: $table.meet,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -50794,6 +50919,11 @@ class $$RecordSyncTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get meet => $composableBuilder(
+    column: $table.meet,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get open => $composableBuilder(
     column: $table.open,
     builder: (column) => ColumnOrderings(column),
@@ -50871,6 +51001,9 @@ class $$RecordSyncTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get meet =>
+      $composableBuilder(column: $table.meet, builder: (column) => column);
+
   GeneratedColumn<bool> get open =>
       $composableBuilder(column: $table.open, builder: (column) => column);
 
@@ -50930,6 +51063,7 @@ class $$RecordSyncTableTableManager
                 Value<String?> sourceRef = const Value.absent(),
                 Value<String?> naturalKey = const Value.absent(),
                 Value<String?> mergedInto = const Value.absent(),
+                Value<int> meet = const Value.absent(),
                 Value<bool> open = const Value.absent(),
                 Value<String?> waitReason = const Value.absent(),
                 Value<int> waitTries = const Value.absent(),
@@ -50949,6 +51083,7 @@ class $$RecordSyncTableTableManager
                 sourceRef: sourceRef,
                 naturalKey: naturalKey,
                 mergedInto: mergedInto,
+                meet: meet,
                 open: open,
                 waitReason: waitReason,
                 waitTries: waitTries,
@@ -50970,6 +51105,7 @@ class $$RecordSyncTableTableManager
                 Value<String?> sourceRef = const Value.absent(),
                 Value<String?> naturalKey = const Value.absent(),
                 Value<String?> mergedInto = const Value.absent(),
+                Value<int> meet = const Value.absent(),
                 Value<bool> open = const Value.absent(),
                 Value<String?> waitReason = const Value.absent(),
                 Value<int> waitTries = const Value.absent(),
@@ -50989,6 +51125,7 @@ class $$RecordSyncTableTableManager
                 sourceRef: sourceRef,
                 naturalKey: naturalKey,
                 mergedInto: mergedInto,
+                meet: meet,
                 open: open,
                 waitReason: waitReason,
                 waitTries: waitTries,
@@ -51252,6 +51389,7 @@ typedef $$RecordSyncPlacesTableCreateCompanionBuilder =
       Value<int> readUpTo,
       Value<int> allReadAt,
       Value<int> ranAt,
+      Value<int> newer,
       Value<String> forms,
       Value<int> rowid,
     });
@@ -51263,6 +51401,7 @@ typedef $$RecordSyncPlacesTableUpdateCompanionBuilder =
       Value<int> readUpTo,
       Value<int> allReadAt,
       Value<int> ranAt,
+      Value<int> newer,
       Value<String> forms,
       Value<int> rowid,
     });
@@ -51303,6 +51442,11 @@ class $$RecordSyncPlacesTableFilterComposer
 
   ColumnFilters<int> get ranAt => $composableBuilder(
     column: $table.ranAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newer => $composableBuilder(
+    column: $table.newer,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -51351,6 +51495,11 @@ class $$RecordSyncPlacesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get newer => $composableBuilder(
+    column: $table.newer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get forms => $composableBuilder(
     column: $table.forms,
     builder: (column) => ColumnOrderings(column),
@@ -51383,6 +51532,9 @@ class $$RecordSyncPlacesTableAnnotationComposer
 
   GeneratedColumn<int> get ranAt =>
       $composableBuilder(column: $table.ranAt, builder: (column) => column);
+
+  GeneratedColumn<int> get newer =>
+      $composableBuilder(column: $table.newer, builder: (column) => column);
 
   GeneratedColumn<String> get forms =>
       $composableBuilder(column: $table.forms, builder: (column) => column);
@@ -51431,6 +51583,7 @@ class $$RecordSyncPlacesTableTableManager
                 Value<int> readUpTo = const Value.absent(),
                 Value<int> allReadAt = const Value.absent(),
                 Value<int> ranAt = const Value.absent(),
+                Value<int> newer = const Value.absent(),
                 Value<String> forms = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecordSyncPlacesCompanion(
@@ -51440,6 +51593,7 @@ class $$RecordSyncPlacesTableTableManager
                 readUpTo: readUpTo,
                 allReadAt: allReadAt,
                 ranAt: ranAt,
+                newer: newer,
                 forms: forms,
                 rowid: rowid,
               ),
@@ -51451,6 +51605,7 @@ class $$RecordSyncPlacesTableTableManager
                 Value<int> readUpTo = const Value.absent(),
                 Value<int> allReadAt = const Value.absent(),
                 Value<int> ranAt = const Value.absent(),
+                Value<int> newer = const Value.absent(),
                 Value<String> forms = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecordSyncPlacesCompanion.insert(
@@ -51460,6 +51615,7 @@ class $$RecordSyncPlacesTableTableManager
                 readUpTo: readUpTo,
                 allReadAt: allReadAt,
                 ranAt: ranAt,
+                newer: newer,
                 forms: forms,
                 rowid: rowid,
               ),

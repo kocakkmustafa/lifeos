@@ -635,6 +635,27 @@ RecordVersion writtenNow(RecordVersion v, Writings known) {
   }, known);
 }
 
+/// Whether [state] holds something [deviceId] wrote that is not in [known]: a
+/// phone that finds this about itself was set back to an earlier day and may
+/// not write under that name again.
+bool wroteUnknown(RecordState state, String deviceId, Writings known) {
+  final there = knownOf(state);
+  final by = switch (state) {
+    RecordVersion(:final deviceId) ||
+    DeletedRecord(:final deviceId) => deviceId,
+    ErasedRecord() => null,
+  };
+  if (by == deviceId && !hasAll(known, there)) return true;
+  final begun = beginningsIn(there).keys.toList()..sort();
+  return [
+    begun,
+    for (final one in begun) [one],
+  ].any((names) {
+    final writer = _nameOf([state.id, deviceId, names]);
+    return (there[writer] ?? -1) > (known[writer] ?? -1);
+  });
+}
+
 /// [v] as a new beginning on the deletion [was], made by a person who had
 /// [known] in view.
 RecordVersion begunNow(

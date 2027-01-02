@@ -26,6 +26,7 @@ import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/encrypted_sync_sender.dart';
 import 'package:lifeos/core/sync/old_copy_versions.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
+import 'package:lifeos/core/sync/record_sync_hook.dart';
 import 'package:lifeos/core/sync/resync_local_records.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_pull_snapshot.dart';
@@ -543,6 +544,7 @@ class SyncService {
       }
     }
     await _steps(lifetime).retireOldRecoveryCodes(userId);
+    final records = await RecordSyncHook.run(lifetime.client, sender);
     // Display windows never authorize deleting the persisted history.
     final maxSeen = pullMax > pushMax ? pullMax : pushMax;
     return _SyncResult(
@@ -552,6 +554,7 @@ class SyncService {
       hadSkippedEncryptedWrite: hadSkippedEncryptedWrite,
       observed: observed,
       sender: sender,
+      records: records,
     );
   }
 
@@ -618,13 +621,14 @@ class SyncService {
     });
     // Everything else is done, but a refused record is still only here: that
     // is no success. A newer format is no fault either: it waits for an update.
-    final code = queue.errorCode;
+    final code = queue.errorCode ?? result.records.errorCode;
     final status = code == kSyncQuotaMessage
         ? kSyncStatusQuotaExceeded
         : code != null
         ? 'error'
         : queue.has(SyncSendReason.newerFormat) ||
-              result.observed.waitsForUpdate
+              result.observed.waitsForUpdate ||
+              result.records.waitsForUpdate
         ? kSyncStatusUpdateApp
         : 'success';
     await lifetime.local(() => _setStatus(status, code));
@@ -1470,6 +1474,7 @@ class _SyncResult {
   final bool hadSkippedEncryptedWrite;
   final SyncPullSnapshot observed;
   final EncryptedSyncSender sender;
+  final RecordSyncResult records;
 
   const _SyncResult(
     this.maxSeen,
@@ -1478,6 +1483,7 @@ class _SyncResult {
     required this.hadSkippedEncryptedWrite,
     required this.observed,
     required this.sender,
+    required this.records,
   });
 }
 

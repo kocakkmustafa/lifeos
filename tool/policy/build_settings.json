@@ -74,6 +74,11 @@
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
       "why": "Sync between phones; its screen stays reachable and says that it is off."
     },
+    "ENABLE_RECORD_SYNC": {
+      "type": "switch", "read_as": "kRecordSyncAvailable", "file": "lib/core/config/runtime_flags.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Records of the new store travel with the encrypted sync; counts only with ENABLE_CLOUD_SYNC."
+    },
     "ENABLE_NEHIR": {
       "type": "switch", "read_as": "kNehirPrototype", "file": "lib/core/config/runtime_flags.dart", "routes": ["/nehir"],
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",

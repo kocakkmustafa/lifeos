@@ -17,6 +17,12 @@ const bool kUnlinkedScreens = !kReleaseMode;
 /// güncellemesi ister: `--dart-define=ENABLE_CLOUD_SYNC=true`.
 const bool kCloudSyncAvailable = bool.fromEnvironment('ENABLE_CLOUD_SYNC');
 
+/// L2-132: rows of the record store (tasks, budgets, goals …) travel with the
+/// encrypted sync. Off in every build; counts only with `ENABLE_CLOUD_SYNC`.
+/// Off, no record is read for it, written down or sent. To try it:
+/// `--dart-define=ENABLE_CLOUD_SYNC=true --dart-define=ENABLE_RECORD_SYNC=true`.
+const bool kRecordSyncAvailable = bool.fromEnvironment('ENABLE_RECORD_SYNC');
+
 /// LIFE-UX-04: "Gün Nehri" etkileşimli prototipi (ADR-D01). Varsayılan KAPALI:
 /// kapalıyken `/nehir` rotası yoktur ve mevcut rota/açılış davranışı değişmez.
 /// Açmak: `--dart-define=ENABLE_NEHIR=true`.

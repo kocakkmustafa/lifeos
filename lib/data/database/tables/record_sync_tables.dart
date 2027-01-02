@@ -8,15 +8,38 @@ import 'package:drift/drift.dart';
 /// A record is the row of `records`; this line keeps beside it what the rules
 /// of `record_conflicts.dart` need and a screen does not.
 @DataClassName('RecordSyncLine')
-@TableIndex(name: 'idx_record_sync_work', columns: {#ownerRef, #seen, #unsent})
-@TableIndex(name: 'idx_record_sync_source', columns: {#ownerRef, #sourceRef})
-@TableIndex(name: 'idx_record_sync_key', columns: {#ownerRef, #naturalKey})
+@TableIndex.sql(
+  'CREATE INDEX idx_record_sync_unseen ON record_sync (owner_ref, form, id) '
+  'WHERE seen = 0',
+)
+@TableIndex.sql(
+  'CREATE INDEX idx_record_sync_unsent ON record_sync (owner_ref, id) '
+  'WHERE unsent = 1',
+)
+@TableIndex.sql(
+  'CREATE INDEX idx_record_sync_meet ON record_sync (owner_ref, id) '
+  'WHERE meet > 0',
+)
+@TableIndex.sql(
+  'CREATE INDEX idx_record_sync_source ON record_sync (owner_ref, source_ref) '
+  'WHERE source_ref IS NOT NULL',
+)
+@TableIndex.sql(
+  'CREATE INDEX idx_record_sync_key '
+  'ON record_sync (owner_ref, natural_key, form) '
+  'WHERE natural_key IS NOT NULL',
+)
+@TableIndex.sql(
+  'CREATE INDEX idx_record_sync_merged ON record_sync (owner_ref, merged_into) '
+  'WHERE merged_into IS NOT NULL',
+)
 class RecordSync extends Table {
   TextColumn get ownerRef => text()();
   TextColumn get id => text()();
 
   /// The record as the rules see it, JSON text: a living version with what it
-  /// has behind it, a deletion, or `{}` for a record erased for good.
+  /// has behind it or a deletion; `{}` for a record erased for good. Empty:
+  /// the sync has not looked at the row yet.
   TextColumn get state => text()();
 
   /// Whether [state] says what the row of `records` says. The triggers of
@@ -38,7 +61,7 @@ class RecordSync extends Table {
   IntColumn get serverRevision => integer().nullable()();
   IntColumn get serverFormat => integer().nullable()();
 
-  /// Of a living record its form; null for a deletion.
+  /// Its form, where it is known: a deletion from another phone names none.
   TextColumn get form => text().nullable()();
 
   /// The old record it was made from; null when it was born in this store.
@@ -49,6 +72,12 @@ class RecordSync extends Table {
 
   /// Of a deletion: the record this one became part of.
   TextColumn get mergedInto => text().nullable()();
+
+  /// 1: it still has to be held against the records that may be the same
+  /// thing, and its references have to follow ids that were joined. 2: and the
+  /// row of `records` waits for that, because another row names the same old
+  /// record. 0: neither.
+  IntColumn get meet => integer().withDefault(const Constant(0))();
 
   /// The record has two values that wait for the person.
   BoolColumn get open => boolean().withDefault(const Constant(false))();
@@ -102,6 +131,9 @@ class RecordSyncPlaces extends Table {
   IntColumn get allReadAt => integer().withDefault(const Constant(0))();
   IntColumn get ranAt => integer().withDefault(const Constant(0))();
 
+  /// How many rows of a newer app were passed over since everything was read.
+  IntColumn get newer => integer().withDefault(const Constant(0))();
+
   /// The forms this phone took part with, and what it could read.
   TextColumn get forms => text().withDefault(const Constant(''))();
 
@@ -109,18 +141,30 @@ class RecordSyncPlaces extends Table {
   Set<Column> get primaryKey => {ownerRef};
 }
 
-/// Takes `seen` away from the line of a record whose row was written. Without
-/// a line, as everywhere while records are not synced, they do nothing. A
-/// later step that rebuilds `records` has to make them again.
+/// Takes `seen` away from the line of a record whose row was written. Once the
+/// sync has begun for an owner a new row gets a line too; until then, as
+/// everywhere while records are not synced, they write nothing. A later step
+/// that rebuilds `records` has to make them again.
 const List<String> recordSyncTriggers = [
   'CREATE TRIGGER IF NOT EXISTS record_sync_on_insert AFTER INSERT ON records '
       'BEGIN UPDATE record_sync SET seen = 0 '
-      'WHERE owner_ref = NEW.owner_ref AND id = NEW.id; END',
+      'WHERE owner_ref = NEW.owner_ref AND id = NEW.id; '
+      '$_newLine END',
   'CREATE TRIGGER IF NOT EXISTS record_sync_on_update AFTER UPDATE ON records '
       'BEGIN UPDATE record_sync SET seen = 0 '
       'WHERE (owner_ref = NEW.owner_ref AND id = NEW.id) '
-      'OR (owner_ref = OLD.owner_ref AND id = OLD.id); END',
+      'OR (owner_ref = OLD.owner_ref AND id = OLD.id); '
+      '$_newLine END',
   'CREATE TRIGGER IF NOT EXISTS record_sync_on_delete AFTER DELETE ON records '
       'BEGIN UPDATE record_sync SET seen = 0 '
       'WHERE owner_ref = OLD.owner_ref AND id = OLD.id; END',
 ];
+
+// No `OR IGNORE`: the write that fires the trigger would replace that word.
+const _newLine =
+    'INSERT INTO record_sync (owner_ref, id, state, seen, unsent, form) '
+    "SELECT NEW.owner_ref, NEW.id, '', 0, 0, NEW.form "
+    'WHERE EXISTS (SELECT 1 FROM record_sync_places '
+    'WHERE owner_ref = NEW.owner_ref) '
+    'AND NOT EXISTS (SELECT 1 FROM record_sync '
+    'WHERE owner_ref = NEW.owner_ref AND id = NEW.id);';

@@ -177,5 +177,24 @@ void main() {
     expect(unseen(), ['acct:a later']);
     db.execute("UPDATE records SET owner_ref = 'acct:b' WHERE id = 't1'");
     expect(unseen(), ['acct:a t1', 'acct:b t1']);
+
+    // Once the sync has begun for an owner, a new row of theirs gets a line.
+    db.execute(
+      'INSERT INTO record_sync_places (owner_ref, device_id, phone) '
+      "VALUES ('acct:a', 'd', 'p')",
+    );
+    record(db, 'n2');
+    record(db, 'n3', owner: 'acct:b');
+    expect(unseen(), ['acct:a n2']);
+    db.execute('INSERT OR REPLACE INTO records SELECT * FROM records');
+    expect(unseen(), containsAll(['acct:a n2', 'acct:a t3']));
+    expect(
+      db
+          .select("SELECT state FROM record_sync WHERE id = 'later'")
+          .single
+          .values,
+      ['{}'],
+      reason: 'a line that was there keeps what it says',
+    );
   });
 }
