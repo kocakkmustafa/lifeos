@@ -387,12 +387,36 @@ void main() {
     expect(
       find.text(
         l.syncKeysCompareBody(
-          second.actions.deviceLabel,
           request.comparisonCode!,
+          second.actions.deviceLabel,
         ),
       ),
       findsOneWidget,
       reason: 'both phones show the same code',
+    );
+    // Both places by the words around them: a name is letters, a code digits.
+    final asks = '“${second.actions.deviceLabel}” asks to open';
+    final same = 'shows the same code: ${request.comparisonCode!}';
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            (widget.data ?? '').startsWith(asks) &&
+            widget.data!.endsWith(same),
+      ),
+      findsOneWidget,
+      reason: 'the phone is named as the one that asks, the code as the code',
+    );
+    final spoken = request.comparisonCode!.replaceAll(' ', '').split('');
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            (widget.properties.label ?? '').startsWith(asks) &&
+            widget.properties.label!.endsWith('code: ${spoken.join(' ')}'),
+      ),
+      findsOneWidget,
+      reason: 'read out the same way, the code digit by digit',
     );
     await _tap(tester, l.syncKeysNotSame);
     expect(
@@ -1205,8 +1229,8 @@ void main() {
     expect(
       find.text(
         l.syncKeysCompareBody(
-          second.actions.deviceLabel,
           request.comparisonCode!,
+          second.actions.deviceLabel,
         ),
       ),
       findsOneWidget,

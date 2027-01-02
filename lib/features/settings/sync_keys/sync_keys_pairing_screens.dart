@@ -429,14 +429,14 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
             container: true,
             liveRegion: true,
             label: l.syncKeysCompareBody(
-              offer.requesterDeviceId,
               _spoken(offer.comparisonCode!),
+              offer.requesterDeviceId,
             ),
             excludeSemantics: true,
             child: Text(
               l.syncKeysCompareBody(
-                offer.requesterDeviceId,
                 offer.comparisonCode!,
+                offer.requesterDeviceId,
               ),
               style: theme.textTheme.bodyLarge,
             ),
