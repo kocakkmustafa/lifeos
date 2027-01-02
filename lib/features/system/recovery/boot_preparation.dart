@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/age_lock.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/kept_chat_photos.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
@@ -116,6 +117,9 @@ abstract final class BootPreparation {
     if (await SecureWipeService.checkAndResumeWipe()) {
       await HiveService.init();
     }
+    // L2-056: kept chat photos an earlier erase left; the drafts that name
+    // those of the others can be read only now (never throws).
+    await KeptChatPhotos.finishAtStart();
     await AgeLock.restoreAfterErase();
     await MigrationRunner.run();
     // Owner rule 2026-10-23: crash reporting (incl. native handlers)

@@ -43,6 +43,9 @@ class _Drafts {
   /// A resume was asked for while one ran (an account switch).
   bool resumeAgain = false;
 
+  /// A resume was asked for while data was being erased: done after it.
+  bool resumeAfterErase = false;
+
   /// Words of the field came from dictation.
   bool voice = false;
 
@@ -210,8 +213,20 @@ extension _ChatDrafts on _ChatPageState {
   /// The page closes: a waiting keep of the field is done now.
   void _closeDrafts() {
     _flushComposer();
-    _deletePhotos();
+    _deletePhotos(stored: _closedByErase);
     if (_drafts.temporary) _leaveTemporary(closing: true);
+  }
+
+  /// The page closes because data is being erased, not by the person: what
+  /// the erase does not take is shown when they open the chat again.
+  bool get _closedByErase =>
+      BackupLifecycle.isWiping || AccountErasureUi.state.value.busy;
+
+  /// An erase is over: what it left is worked off now.
+  void _resumeAfterErase() {
+    if (!_drafts.resumeAfterErase || BackupLifecycle.isWiping) return;
+    _drafts.resumeAfterErase = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _resumeDrafts());
   }
 
   /// Takes the note's mark and the draft's lock before a card writes.
@@ -376,7 +391,11 @@ extension _ChatDrafts on _ChatPageState {
   /// of the field, the chosen photos, the strip, then each sent text once.
   Future<void> _resumeDrafts() async {
     // L2-057: the normal chat's drafts wait until the temporary chat ends.
-    if (!mounted || BackupLifecycle.isWiping || _drafts.temporary) return;
+    if (!mounted || _drafts.temporary) return;
+    if (BackupLifecycle.isWiping) {
+      _drafts.resumeAfterErase = true;
+      return;
+    }
     if (_drafts.resuming) {
       _drafts.resumeAgain = true;
       return;
@@ -523,9 +542,15 @@ extension _ChatDrafts on _ChatPageState {
 
   /// Bu konuşmada gösterilen fotoğraf kopyaları; sohbet kapanınca silinir
   /// (L2-056: kopya ve taslağı birlikte). [stored]: photos kept as a draft
-  /// stay stored, the page only lets go of them.
+  /// stay stored, the page only lets go of them; those of an account that is
+  /// being erased go in any case.
   void _deletePhotos({bool stored = false}) {
-    if (stored) _photos.removeWhere(_drafts.photos.containsKey);
+    if (stored) {
+      _photos.removeWhere((path) {
+        final kept = _drafts.photos[path];
+        return kept != null && !BackupLifecycle.erases(kept.$2);
+      });
+    }
     for (final path in _photos) {
       final kept = _drafts.photos.remove(path);
       unawaited(() async {
@@ -565,13 +590,16 @@ extension _ChatDrafts on _ChatPageState {
                 .firstOrNull;
       // The conversation ended while the photo was being kept (another
       // account, a temporary chat): it stays a draft of the account it was
-      // given in and is shown when that chat is back. Erased or closed
-      // meanwhile, it goes.
-      if (d != null && epoch != _epoch && !BackupLifecycle.isWiping) {
+      // given in and is shown when that chat is back. Erased or closed by
+      // the person meanwhile, it goes.
+      if (d != null &&
+          (epoch != _epoch || _closedByErase) &&
+          !BackupLifecycle.erases(mark!.$2)) {
         if (mounted &&
+            !BackupLifecycle.isWiping &&
             owner == currentCaptureOwnerRef() &&
             !_drafts.temporary) {
-          await _resumePhoto(d, mark!.$2);
+          await _resumePhoto(d, mark.$2);
         }
         return;
       }

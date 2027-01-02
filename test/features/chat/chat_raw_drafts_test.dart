@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
@@ -724,6 +725,102 @@ void main() {
       expect(shown, findsNothing);
       await account(t, d, null);
       await account(t, d, 'acct-a');
+      expect(shown, findsNothing);
+      expect(d.values, isEmpty);
+    });
+
+    testWidgets('another account is erased while the guest shows a photo: it '
+        'stays and is shown once again', (t) async {
+      addTearDown(BackupLifecycle.debugResetForTesting);
+      final d = _Device();
+      await pickFromGallery(t, d, picked().path);
+      final draft = d.state.drafts.single;
+      final end = Completer<void>();
+      final erased = BackupLifecycle.wipe(() => end.future, scope: 'acct-a');
+      await settle(t);
+      expect(held(draft.file).existsSync(), isTrue);
+      end.complete();
+      await erased;
+      await settle(t);
+      expect(held(draft.file).existsSync(), isTrue);
+      expect(d.state.drafts.map((x) => x.id), [draft.id]);
+      expect(shown, findsOneWidget);
+      expect(find.textContaining('saklanamadı'), findsNothing);
+    });
+
+    for (final closes in ['before', 'during']) {
+      testWidgets('the erase of another account closes the chat $closes its '
+          'work: the photo shown stays and is shown once when the chat is '
+          'opened again', (t) async {
+        addTearDown(BackupLifecycle.debugResetForTesting);
+        addTearDown(AccountErasureUi.resetForTesting);
+        final d = _Device();
+        await pickFromGallery(t, d, picked().path);
+        final draft = d.state.drafts.single;
+        final end = Completer<void>();
+        Future<void> erase() =>
+            BackupLifecycle.wipe(() => end.future, scope: 'acct-a');
+        AccountErasureUi.begin(() async {});
+        final Future<void> erased;
+        if (closes == 'before') {
+          await t.pumpWidget(const SizedBox());
+          await settle(t);
+          erased = erase();
+        } else {
+          erased = erase();
+          await t.pumpWidget(const SizedBox());
+        }
+        await settle(t);
+        end.complete();
+        await erased;
+        AccountErasureUi.finish(true);
+        await settle(t);
+        expect(held(draft.file).existsSync(), isTrue);
+        expect(d.state.drafts.map((x) => x.id), [draft.id]);
+        await _pump(t, d);
+        await settle(t);
+        expect(shown, findsOneWidget);
+        expect(find.textContaining('saklanamadı'), findsNothing);
+      });
+    }
+
+    testWidgets('a photo being kept while another account is erased stays and '
+        'is shown once', (t) async {
+      addTearDown(BackupLifecycle.debugResetForTesting);
+      final d = _Device();
+      final f = picked();
+      paths.hold = Completer<void>();
+      await pickFromGallery(t, d, f.path);
+      final end = Completer<void>();
+      final erased = BackupLifecycle.wipe(() => end.future, scope: 'acct-a');
+      await settle(t);
+      paths.hold!.complete();
+      paths.hold = null;
+      await settle(t, until: () => !f.existsSync());
+      end.complete();
+      await erased;
+      await settle(t);
+      expect(held(d.state.drafts.single.file).existsSync(), isTrue);
+      expect(shown, findsOneWidget);
+      expect(find.textContaining('saklanamadı'), findsNothing);
+    });
+
+    testWidgets('the erase of the account that shows a photo takes it', (
+      t,
+    ) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      addTearDown(BackupLifecycle.debugResetForTesting);
+      final d = _Device();
+      await account(t, d, 'acct-a');
+      await pickFromGallery(t, d, picked().path);
+      final draft = d.state.drafts.single;
+      final erased = BackupLifecycle.wipe(
+        () async => d.values.clear(),
+        scope: 'acct-a',
+      );
+      await settle(t, until: () => !held(draft.file).existsSync());
+      await erased;
+      expect(held(draft.file).existsSync(), isFalse);
       expect(shown, findsNothing);
       expect(d.values, isEmpty);
     });

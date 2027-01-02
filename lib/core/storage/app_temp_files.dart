@@ -26,6 +26,11 @@ abstract final class AppTempFiles {
   /// eski paylaşım kopyaları açılışta süre beklenmeden yeniden denenir.
   static const String _eraseBeforeKey = 'lifeos_temp_erase_before_ms';
 
+  /// L2-056: kept chat photos an erase still has to look at. There: the files
+  /// no draft names go as soon as the drafts can be read, the files named
+  /// here in any case (random names, nothing about a person).
+  static const String _photosLeftKey = 'lifeos_temp_photos_left';
+
   /// Android'de share_plus ve printing paylaşım kopyalarını buraya yazar.
   static const Set<String> _sharedFolders = {'share_plus', 'share'};
 
@@ -64,7 +69,8 @@ abstract final class AppTempFiles {
 
   /// L2-056: a photo chosen in the chat is kept here until the chat let it
   /// go, so a cut of the app does not lose it. Not swept at start (the next
-  /// start shows it once more); account deletion and a full wipe erase it.
+  /// start shows it once more). A full wipe empties it; the erase of one
+  /// person takes their own photos only (`KeptChatPhotos`).
   static const String chatDraftFolder = 'lifeos_sohbet_taslak';
 
   static bool _isHeld(String name, {required bool folder}) =>
@@ -134,6 +140,11 @@ abstract final class AppTempFiles {
       if (ms != null) eraseBefore = DateTime.fromMillisecondsSinceEpoch(ms);
     } catch (_) {}
     var clean = true;
+    // An erase that did not finish: the kept chat photos wait until the
+    // drafts that name them can be read (`KeptChatPhotos.finishAtStart`).
+    if (scratch && eraseBefore != null) {
+      clean = await rememberChatPhotos(await chatPhotosLeft() ?? const {});
+    }
     for (final root in roots) {
       for (final entity in _children(root)) {
         final name = p.basename(entity.path);
@@ -146,11 +157,6 @@ abstract final class AppTempFiles {
             if (_expired(file, at, eraseBefore)) clean &= _delete(file);
           }
         } else if (scratch && _isScratch(name, folder: folder)) {
-          clean &= _delete(entity);
-        } else if (scratch &&
-            eraseBefore != null &&
-            _isHeld(name, folder: folder)) {
-          // An erase that did not finish: kept chat photos go too.
           clean &= _delete(entity);
         }
       }
@@ -212,13 +218,68 @@ abstract final class AppTempFiles {
   /// Hesap silme: yalnız listedeki dosyalar, süre beklenmeden. Dosyanın hangi
   /// hesaba ait olduğu bilinmez; hiçbiri uygulamanın kayıtlı verisi değildir
   /// (fotoğraf ve ses kopyası yalnız onu üreten ekranda kullanılır).
-  static Future<void> eraseListed({Directory? cacheDir}) => _erase(
+  ///
+  /// [chatPhotos] false: the kept chat photos are left to `KeptChatPhotos`,
+  /// which knows whose they are.
+  static Future<void> eraseListed({
+    Directory? cacheDir,
+    bool chatPhotos = true,
+  }) => _erase(
     cacheDir,
     (name, {required folder}) =>
         _isShared(name, folder: folder) ||
         _isScratch(name, folder: folder) ||
-        _isHeld(name, folder: folder),
+        (chatPhotos && _isHeld(name, folder: folder)),
   );
+
+  /// Deletes the kept chat photos whose file name [goes] selects. Returns the
+  /// names it selected that are still there, null when the folder could not
+  /// be read.
+  static Future<Set<String>?> deleteChatPhotos(
+    bool Function(String name) goes, {
+    Directory? cacheDir,
+  }) async {
+    final stays = <String>{};
+    try {
+      final cache = cacheDir ?? await getTemporaryDirectory();
+      for (final root in [cache, ?iosTmp(cache)]) {
+        final dir = Directory(p.join(root.path, chatDraftFolder));
+        if (!dir.existsSync()) continue;
+        for (final entity in dir.listSync(followLinks: false)) {
+          final name = p.basename(entity.path);
+          if (goes(name) && !_delete(entity)) stays.add(name);
+        }
+      }
+    } catch (_) {
+      return null;
+    }
+    if (stays.isNotEmpty) {
+      debugPrint('[Wipe] Kept chat photos left: ${stays.length}');
+    }
+    return stays;
+  }
+
+  /// See [_photosLeftKey]; null when no erase left anything to look at.
+  static Future<Set<String>?> chatPhotosLeft() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getStringList(_photosLeftKey)?.toSet();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Remembers [names] for the next start, null forgets; true when stored.
+  static Future<bool> rememberChatPhotos(Set<String>? names) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return names == null
+          ? await prefs.remove(_photosLeftKey)
+          : await prefs.setStringList(_photosLeftKey, [...names]);
+    } catch (_) {
+      return false;
+    }
+  }
 
   static Future<void> _erase(
     Directory? cacheDir,
