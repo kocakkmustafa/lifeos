@@ -135,15 +135,10 @@ final cashflowHistoryEntriesProvider =
       final now = ref.watch(clockProvider).now();
       final today = DateTime(now.year, now.month, now.day);
       await repo.ensureBoxOpen();
-      final out = <DailyFinanceEntry>[];
-      for (var i = 1; i <= kCashflowHistoryDays; i++) {
-        out.addAll(
-          repo.listEntriesByDate(
-            DateTime(today.year, today.month, today.day - i),
-          ),
-        );
-      }
-      return out;
+      return repo.entriesBetween(
+        DateTime(today.year, today.month, today.day - kCashflowHistoryDays),
+        DateTime(today.year, today.month, today.day - 1),
+      );
     });
 
 Future<CashflowScenarioResult> _build(Ref ref, int horizon) async {

@@ -34,6 +34,7 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/data/repositories/write/health_day_writes.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
@@ -122,12 +123,12 @@ class _RiverpodSinks implements KeyedQuickCaptureSinks {
         brain,
       ).ingest(CaptureType.expense, value, day, mutationId: id),
       movement: (id) async {
-        final db = _ref.read(appDatabaseProvider);
-        final query = db.select(db.financeTransactions)
-          ..where((t) => t.id.equals(id));
-        final rows = await query.get();
-        if (rows.isEmpty) return CaptureMovement.none;
-        return rows.any((r) => r.deletedAt == null)
+        final there = await MoneyEntryRows(
+          _ref.read(appDatabaseProvider),
+        ).taken(FinanceOwner.capture().ref, id);
+        if (there == null) return CaptureMovement.none;
+        // Another owner's entry is as little this capture's as a live one.
+        return there.row?.deletedAt == null
             ? CaptureMovement.live
             : CaptureMovement.erased;
       },
@@ -282,7 +283,7 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   Future<List<DailyFinanceEntry>> financeEntries(DateTime day) async {
     final repo = _ref.read(financeRepoProvider);
     await repo.ensureBoxOpen();
-    return repo.listEntriesByDate(day);
+    return repo.entriesOn(day);
   }
 
   @override
@@ -313,10 +314,7 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   Future<double?> financeAmount(String id) async {
     final owner = FinanceOwner.capture().ref;
     final db = _ref.read(appDatabaseProvider);
-    final query = db.select(db.financeTransactions)
-      ..where((t) => t.id.equals(id))
-      ..where((t) => t.ownerRef.equals(owner));
-    return (await query.getSingleOrNull())?.amount;
+    return (await MoneyEntryRows(db).movement(owner, id))?.amount;
   }
 
   @override

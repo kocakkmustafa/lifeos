@@ -19,6 +19,7 @@ import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/domain/story/currency_digits.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -43,28 +44,39 @@ class SavedMovementsOn {
     final own = FinanceOwnerRefs.forScope(scope) == ownerRef
         ? OwnedRows.condition('finance_transactions', scope)
         : 'owner_ref = ${_quoted(ownerRef)}';
-    final rows = await _db
-        .customSelect(
-          'SELECT id, type, amount FROM finance_transactions '
-          'WHERE $own AND deleted_at IS NULL '
-          'AND substr(date, 1, 10) = ? ORDER BY id',
-          variables: [Variable.withString(day)],
-          readsFrom: {_db.financeTransactions},
-        )
-        .get();
+    final money = MoneyEntryRows(_db);
+    final moved = await money.holds(ownerRef);
+    final rows = [
+      for (final r
+          in await _db
+              .customSelect(
+                'SELECT id, type, amount FROM finance_transactions '
+                'WHERE $own AND deleted_at IS NULL '
+                // The named rows of a handed-over owner are records (L2-229).
+                "${moved ? "AND owner_ref = '' " : ''}"
+                'AND substr(date, 1, 10) = ?',
+                variables: [Variable.withString(day)],
+                readsFrom: {_db.financeTransactions},
+              )
+              .get())
+        (
+          id: r.read<String>('id'),
+          type: r.read<String>('type'),
+          amount: r.read<double>('amount'),
+        ),
+      if (moved)
+        for (final r in await money.movements(ownerRef, from: day, to: day))
+          (id: r.id, type: r.type, amount: r.amount),
+    ]..sort((a, b) => a.id.compareTo(b.id));
     final out = <ExistingRecord>[];
     for (final r in rows) {
-      final minor = savedMinor(r.read<double>('amount').abs(), code);
+      final minor = savedMinor(r.amount.abs(), code);
       if (minor == null || minor == 0) continue;
       out.add(
         ExistingRecord(
-          recordId: r.read<String>('id'),
+          recordId: r.id,
           kindId: ExpenseKind.kindId,
-          summary: movementSummary(
-            r.read<String>('type') == 'income',
-            Money(minor, code),
-            day,
-          ),
+          summary: movementSummary(r.type == 'income', Money(minor, code), day),
         ),
       );
     }

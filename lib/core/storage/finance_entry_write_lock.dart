@@ -27,6 +27,10 @@ abstract final class FinanceEntryWriteLock {
   static final _tails = <String, Future<void>>{};
   static final Object _zoneKey = Object();
 
+  /// Whether a write of any entry is under way or waits. The handover of the
+  /// money entries (L2-229) asks it before it reads the old stores.
+  static bool get anyHeld => _tails.isNotEmpty;
+
   static Future<T> run<T>(
     String id,
     Future<T> Function(FinanceEntryWriteToken token) action,

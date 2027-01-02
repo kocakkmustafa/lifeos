@@ -388,6 +388,9 @@ const Map<String, Map<int, KindSpec>> kKindRegistry = {
         PayloadField('sourceRowKey', _t, required: false),
         PayloadField('subscriptionId', _t, required: false),
         PayloadField('dueDay', _t, required: false),
+        // `day` or `movements`: an entry of an old build that stood in only
+        // one of the two lists, and is shown in that one alone.
+        PayloadField('onlyIn', _t, required: false),
       ],
     ),
   },

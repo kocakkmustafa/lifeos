@@ -568,7 +568,8 @@
             "source": { "type": "string" },
             "sourceRowKey": { "type": "string" },
             "subscriptionId": { "type": "string" },
-            "dueDay": { "type": "string" }
+            "dueDay": { "type": "string" },
+            "onlyIn": { "type": "string" }
           },
           "required": [],
           "additionalProperties": false

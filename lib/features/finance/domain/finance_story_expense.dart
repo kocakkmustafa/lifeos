@@ -190,7 +190,7 @@ final class FinanceStoryExpense {
     };
     owner.check();
     final shownRows = {
-      for (final e in _repo.listEntriesByDate(date))
+      for (final e in await _repo.entriesOn(date))
         if (financeStoryDayOf(e.id) == day) e.id: e,
     };
     final shown = shownRows.keys.toSet();

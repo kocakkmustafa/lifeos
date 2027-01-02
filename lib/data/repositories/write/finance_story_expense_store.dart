@@ -13,6 +13,7 @@ import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/finance/finance_mappers.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/write_families/families_043.dart';
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -56,6 +57,7 @@ final class FinanceStoryConflict implements Exception {
 final class FinanceStoryExpenseStore {
   FinanceStoryExpenseStore(this._db);
   final AppDatabase _db;
+  late final _money = MoneyEntryRows(_db);
 
   /// Writes [tx] (its id from [financeStoryTxId]) for [ownerRef] as ONE
   /// journaled write of kind `finance_tx` through [gate], keyed by [key].
@@ -84,13 +86,10 @@ final class FinanceStoryExpenseStore {
         idempotencyKey: key,
       ),
       () async {
-        final existing = await (_db.select(
-          _db.financeTransactions,
-        )..where((t) => t.id.equals(tx.id))).getSingleOrNull();
-        if (existing != null) throw const FinanceStoryConflict();
-        await _db
-            .into(_db.financeTransactions)
-            .insert(tx.toCompanion().copyWith(ownerRef: Value(ownerRef)));
+        if (await _money.taken(ownerRef, tx.id) != null) {
+          throw const FinanceStoryConflict();
+        }
+        await _money.insert(ownerRef, tx.toCompanion());
       },
     );
   }
@@ -125,14 +124,16 @@ final class FinanceStoryExpenseStore {
         idempotencyKey: key,
       ),
       () async {
-        final n = await _standing(ownerRef, txId).write(
+        final changed = await _money.change(
+          ownerRef,
+          txId,
           FinanceTransactionsCompanion(
             amount: Value(amount),
             note: Value(note),
             updatedAt: Value(DateTime.now()),
           ),
         );
-        if (n != 1) throw const FinanceStoryConflict();
+        if (!changed) throw const FinanceStoryConflict();
       },
     );
   }
@@ -164,7 +165,9 @@ final class FinanceStoryExpenseStore {
       ),
       () async {
         final now = DateTime.now();
-        final n = await _standing(ownerRef, txId).write(
+        final changed = await _money.change(
+          ownerRef,
+          txId,
           FinanceTransactionsCompanion(
             // The words leave the row with the delete; an undo brings
             // them back from the sealed journal.
@@ -173,34 +176,19 @@ final class FinanceStoryExpenseStore {
             updatedAt: Value(now),
           ),
         );
-        if (n != 1) throw const FinanceStoryConflict();
+        if (!changed) throw const FinanceStoryConflict();
       },
     );
   }
-
-  UpdateStatement<$FinanceTransactionsTable, FinanceTransactionData> _standing(
-    String ownerRef,
-    String txId,
-  ) => _db.update(_db.financeTransactions)
-    ..where(
-      (t) =>
-          t.id.equals(txId) &
-          t.ownerRef.equals(ownerRef) &
-          t.deletedAt.isNull(),
-    );
 
   /// L2-080 — the standing story movement of [ownerRef] saved under the
   /// story key [key] (id `stx-<day>:<key>`), or null (gone, deleted, another
   /// owner's).
   Future<FinanceTransaction?> byKey(String ownerRef, String key) async {
-    final rows =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.ownerRef.equals(ownerRef))
-              ..where((t) => t.deletedAt.isNull())
-              ..where((t) => t.id.like('$financeStoryIdPrefix%'))
-              // 'stx-' + 'yyyy-mm-dd' + ':' = 15 characters before the key.
-              ..where((t) => t.id.substr(16).equals(key)))
-            .get();
+    final rows = await _money.movements(
+      ownerRef,
+      idPrefix: financeStoryIdPrefix,
+    );
     for (final r in rows) {
       final day = financeStoryDayOf(r.id);
       if (day != null && r.id == financeStoryTxId(day, key)) {
@@ -212,12 +200,11 @@ final class FinanceStoryExpenseStore {
 
   /// Story movements of [ownerRef] on [day] marked deleted (L2-080).
   Future<Set<String>> deletedOn(String ownerRef, String day) async {
-    final rows =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.ownerRef.equals(ownerRef))
-              ..where((t) => t.deletedAt.isNotNull())
-              ..where((t) => t.id.like('$financeStoryIdPrefix$day:%')))
-            .get();
+    final rows = await _money.movements(
+      ownerRef,
+      idPrefix: '$financeStoryIdPrefix$day:',
+      onlyDeleted: true,
+    );
     return {
       for (final r in rows)
         if (financeStoryDayOf(r.id) == day) r.id,
@@ -226,13 +213,12 @@ final class FinanceStoryExpenseStore {
 
   /// Story movements of [ownerRef] on [day] that stand (not deleted).
   Future<List<FinanceTransaction>> storedOn(String ownerRef, String day) async {
-    final rows =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.ownerRef.equals(ownerRef))
-              ..where((t) => t.deletedAt.isNull())
-              ..where((t) => t.date.equals(day))
-              ..where((t) => t.id.like('$financeStoryIdPrefix$day:%')))
-            .get();
+    final rows = await _money.movements(
+      ownerRef,
+      from: day,
+      to: day,
+      idPrefix: '$financeStoryIdPrefix$day:',
+    );
     return [
       for (final r in rows)
         if (financeStoryDayOf(r.id) == day)
@@ -247,22 +233,27 @@ final class FinanceStoryExpenseStore {
         .customSelect(
           'SELECT DISTINCT j.record_id AS id FROM write_journals j '
           'JOIN write_journals u ON u.undo_of = j.journal_id '
-          'WHERE j.owner_ref = ?1 AND j.kind = ?2 AND j.record_id LIKE ?3 '
-          'AND NOT EXISTS (SELECT 1 FROM finance_transactions t '
-          'WHERE t.id = j.record_id AND t.owner_ref = ?1 '
-          'AND t.deleted_at IS NULL)',
+          'WHERE j.owner_ref = ?1 AND j.kind = ?2 AND j.record_id LIKE ?3',
           variables: [
             Variable.withString(ownerRef),
             Variable.withString(FinanceKinds.transaction),
             Variable.withString('$financeStoryIdPrefix$day:%'),
           ],
-          readsFrom: {_db.writeJournals, _db.financeTransactions},
+          readsFrom: {_db.writeJournals},
         )
         .get();
+    final standing = {
+      for (final t in await _money.movements(
+        ownerRef,
+        idPrefix: '$financeStoryIdPrefix$day:',
+      ))
+        t.id,
+    };
     return {
       for (final r in rows)
         if (financeStoryDayOf(r.read<String>('id')) == day)
-          r.read<String>('id'),
+          if (r.read<String>('id') case final id when !standing.contains(id))
+            id,
     };
   }
 

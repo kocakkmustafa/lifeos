@@ -2,6 +2,7 @@ import 'package:lifeos/domain/repositories/read/finance_read_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/mappers/finance/finance_mappers.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/models/finance/finance_profile.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
@@ -50,12 +51,9 @@ class FinanceReadRepositoryImpl implements FinanceReadRepository {
   Future<List<FinanceTransaction>> getTransactionsForDate(String date) async {
     final owner = FinanceOwner.tryCapture();
     if (owner == null) return const [];
-    final data =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.ownerRef.equals(owner.ref))
-              ..where((t) => t.date.equals(date))
-              ..where((t) => t.deletedAt.isNull()))
-            .get();
+    final data = await MoneyEntryRows(
+      _db,
+    ).movements(owner.ref, from: date, to: date);
     owner.check();
     return data
         .map<FinanceTransaction>(FinanceTransactionMapper.fromData)

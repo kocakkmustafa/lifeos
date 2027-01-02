@@ -76,6 +76,7 @@ final class ManualFinanceIntent {
       note: entry.note ?? '',
       createdAt: entry.createdAt,
       updatedAt: entry.createdAt,
+      targetAssetId: entry.targetAssetId,
     );
   }
 
