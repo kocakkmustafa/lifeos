@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/application/sources/health_source_connect.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
-import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/sources/source_switch.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/sources/health_source_connect_screen.dart';
@@ -238,9 +237,7 @@ class HealthConnectCard extends ConsumerWidget {
     if (error == HealthSyncNotifier.consentRequiredError) {
       // Read live: after the sign-in or the consent the sentence is over.
       final account = ref.watch(consentAccountIdProvider);
-      if (ref
-          .watch(consentSnapshotProvider)
-          .isGranted(ConsentPurpose.health, accountId: account)) {
+      if (ref.watch(consentSnapshotProvider).healthPlatformGranted(account)) {
         return const [];
       }
       final (label, location) = account == null

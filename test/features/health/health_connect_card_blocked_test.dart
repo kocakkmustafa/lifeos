@@ -168,4 +168,10 @@ void main() {
     expect(find.text(_en.healthConnectDenied), findsNothing);
     expect(find.text(_en.srcStateError), findsOneWidget);
   });
+  testWidgets('a guest who gave the health consent for typed values: Connect '
+      'still leads to the sign-in', (t) async {
+    await tapConnect(t, account: null, granted: {ConsentPurpose.health});
+    expect(platform.asked, 0);
+    expect(find.text(_en.healthNeedsSignIn), findsOneWidget);
+  });
 }

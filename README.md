@@ -231,7 +231,8 @@ flutter build ios --release --no-codesign --dart-define=BUILD_ENV=smoke
 
 A new switch goes into the list in the same change:
 `python3 -I tool/build_settings.py source` fails when the list and the code
-differ. The macOS project has no such stop; only its CI command is checked.
+differ. A switch that stays off in the store also gets an entry in `store_off`:
+what holds it, why, until when. The macOS project has no such stop; only its CI command is checked.
 
 ### Test
 
