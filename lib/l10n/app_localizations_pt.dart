@@ -21328,6 +21328,26 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
+
+  @override
+  String get confirmSwitchTitle => 'Perguntar antes de salvar';
+
+  @override
+  String get confirmSwitchSub =>
+      'Quando desativado, um gasto novo e claro que você escreve no chat é salvo na hora, marcado como “Salvo sem perguntar”, e você pode desfazer. Todo o resto continua sendo perguntado.';
+
+  @override
+  String get confirmSwitchCardOff => 'Salvar gastos claros sem perguntar';
+
+  @override
+  String get confirmSwitchCardOn => 'Voltar a perguntar antes de salvar';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'A partir de agora salvo um gasto novo e claro sem perguntar. Você pode desfazer, e todo o resto eu continuo perguntando. Para voltar atrás, escreva “pergunte antes de salvar”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Eu pergunto antes de salvar.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -42654,4 +42674,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get importPickerFailed =>
       'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
+
+  @override
+  String get confirmSwitchTitle => 'Perguntar antes de salvar';
+
+  @override
+  String get confirmSwitchSub =>
+      'Quando desativado, um gasto novo e claro que você escreve no chat é salvo na hora, marcado como “Salvo sem perguntar”, e você pode desfazer. Todo o resto continua sendo perguntado.';
+
+  @override
+  String get confirmSwitchCardOff => 'Salvar gastos claros sem perguntar';
+
+  @override
+  String get confirmSwitchCardOn => 'Voltar a perguntar antes de salvar';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'A partir de agora salvo um gasto novo e claro sem perguntar. Você pode desfazer, e todo o resto eu continuo perguntando. Para voltar atrás, escreva “pergunte antes de salvar”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Eu pergunto antes de salvar.';
 }

@@ -21122,4 +21122,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.';
+
+  @override
+  String get confirmSwitchTitle => 'Ask before saving';
+
+  @override
+  String get confirmSwitchSub =>
+      'When off, a clear new expense you write in the chat is saved right away, marked “Saved without asking”, and you can undo it. Everything else still asks.';
+
+  @override
+  String get confirmSwitchCardOff => 'Save clear expenses without asking';
+
+  @override
+  String get confirmSwitchCardOn => 'Ask before saving again';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'From now on I save a clear new expense without asking. You can undo it, and everything else still asks. To change this back, write “ask before saving”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'I ask before saving.';
 }

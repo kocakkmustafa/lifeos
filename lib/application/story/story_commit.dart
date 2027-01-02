@@ -147,11 +147,13 @@ class StoryCommit {
     // restart cannot rebuild their choices); an entry of an earlier write of
     // this key stays. Any answer without a record takes it back.
     final planned = storyJournalId(writeKey);
+    final withoutAsking = origin == WriteOrigin.unconfirmed;
     final entry = await _remember(
       owner,
       item.copyWith(journalId: planned),
       recordId: recordId,
       onlyIfMissing: true,
+      withoutAsking: withoutAsking,
     );
     Future<void> takeBack() async {
       if (entry == _Entry.added) await _forget(owner, planned);
@@ -201,6 +203,7 @@ class StoryCommit {
             saved,
             recordId: r.recordId ?? recordId,
             onlyIfMissing: true,
+            withoutAsking: withoutAsking,
           );
         }
         if (jid != planned) await takeBack();
@@ -263,6 +266,7 @@ class StoryCommit {
     StripItem item, {
     String? recordId,
     bool onlyIfMissing = false,
+    bool withoutAsking = false,
   }) async {
     final store = _origins(), jid = item.journalId;
     if (store == null || jid == null) return _Entry.missing;
@@ -277,7 +281,12 @@ class StoryCommit {
       await store.put(
         owner,
         jid,
-        originRefOf(item, entity: _linkOf(item.proposal), recordId: recordId),
+        originRefOf(
+          item,
+          entity: _linkOf(item.proposal),
+          recordId: recordId,
+          withoutAsking: withoutAsking,
+        ),
       );
       return _Entry.added;
     } on Object {

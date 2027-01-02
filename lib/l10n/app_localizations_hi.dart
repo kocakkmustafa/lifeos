@@ -21175,4 +21175,24 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'फ़ाइल विंडो या फ़ाइल नहीं खुल सकी। कुछ भी नहीं बदला गया। दोबारा कोशिश करें या कोई दूसरी फ़ाइल चुनें।';
+
+  @override
+  String get confirmSwitchTitle => 'सहेजने से पहले पूछें';
+
+  @override
+  String get confirmSwitchSub =>
+      'बंद होने पर, चैट में लिखा गया स्पष्ट नया ख़र्च तुरंत सहेजा जाता है, उस पर “बिना पूछे सहेजा गया” लिखा होता है और उसे पूर्ववत किया जा सकता है। बाकी सब कुछ पहले की तरह पूछा जाता है।';
+
+  @override
+  String get confirmSwitchCardOff => 'स्पष्ट ख़र्च बिना पूछे सहेजें';
+
+  @override
+  String get confirmSwitchCardOn => 'सहेजने से पहले फिर से पूछें';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'अब से स्पष्ट नया ख़र्च बिना पूछे सहेजा जाएगा। आप उसे पूर्ववत कर सकते हैं, और बाकी सब कुछ पूछा जाएगा। वापस बदलने के लिए लिखें “सहेजने से पहले पूछें”।';
+
+  @override
+  String get confirmSwitchSaidOn => 'सहेजने से पहले पूछा जाएगा।';
 }
