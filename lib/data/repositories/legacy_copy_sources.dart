@@ -5,11 +5,15 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/write_gate_startup.dart'
+    show kInverseRetention;
 import 'package:lifeos/data/repositories/legacy_erasure_log.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 
 /// Turns a stored Hive value into one the codec holds: typed objects become
 /// [LegacyTyped] with every field by its adapter's index.
@@ -19,7 +23,7 @@ typedef LegacyHiveValue = Object? Function(Object? value);
 /// (`s:<text>` / `i:<int>`), so the cursor is stable across starts.
 class HiveBoxCopySource implements LegacyCopySource {
   HiveBoxCopySource(Box<dynamic> box, {LegacyHiveValue? plain})
-    : this._(box.name, () => box.keys, box.containsKey, box.get, plain, null);
+    : this._(box.name, () => box.keys, box.containsKey, box.get, plain);
 
   /// A box read once and closed again (one the app opens late): its keys
   /// and stored values as they were at the read.
@@ -33,7 +37,10 @@ class HiveBoxCopySource implements LegacyCopySource {
          entries.containsKey,
          (k) => entries[k],
          plain,
-         LegacyErasureLog.mark,
+         (
+           mark: LegacyErasureLog.mark,
+           at: DateTime.now().toUtc().millisecondsSinceEpoch,
+         ),
        );
 
   HiveBoxCopySource._(
@@ -41,13 +48,13 @@ class HiveBoxCopySource implements LegacyCopySource {
     this._keys,
     this._has,
     this._get,
-    LegacyHiveValue? plain,
-    this.readMark,
-  ) : _plain = plain ?? legacyHivePlain;
+    LegacyHiveValue? plain, [
+    this.snapshotRead,
+  ]) : _plain = plain ?? legacyHivePlain;
 
-  /// Where [LegacyErasureLog] ended when a snapshot was taken; null for an
-  /// open box, which is read anew with every page.
-  final int? readMark;
+  /// Where [LegacyErasureLog] ended, and the time, when a snapshot was taken;
+  /// null for an open box, which is read anew with every page.
+  final ({int mark, int at})? snapshotRead;
 
   final Iterable<dynamic> Function() _keys;
   final bool Function(Object key) _has;
@@ -304,8 +311,19 @@ class _RecordingWriter implements BinaryWriter {
 /// One table of a Drift database, read by `rowid`. The owner comes from
 /// `owner_ref` of a root table, from the parent row of a child table, and is
 /// `''` for an archive table (OwnedRows).
+///
+/// [withoutOver]: a row that is only marked as deleted (`deleted_at`) is not
+/// given any more once nothing can bring it back: its journal row has no undo
+/// data left. A row of an unknown owner is always given.
 class DriftTableCopySource implements LegacyCopySource {
-  DriftTableCopySource(this.db, this.table, this.entry);
+  DriftTableCopySource(
+    this.db,
+    this.table,
+    this.entry, {
+    this.withoutOver = false,
+  });
+
+  final bool withoutOver;
 
   final GeneratedDatabase db;
   final String table;
@@ -321,21 +339,24 @@ class DriftTableCopySource implements LegacyCopySource {
   Future<LegacyCopyPage> read({String? after, required int limit}) =>
       _read(after: after, limit: limit);
 
-  /// The row the table holds now under the ref of its one-column key [id];
-  /// null when it is gone.
-  Future<LegacyCopyValue?> rowOf(String id) async =>
+  /// The row the table holds now under the ref of its key [id] (one value
+  /// per column of the key); null when it is gone.
+  Future<LegacyCopyValue?> rowOf(List<Object?> id) async =>
       (await _read(limit: 1, id: id)).values.firstOrNull;
 
   Future<LegacyCopyPage> _read({
     String? after,
     required int limit,
-    String? id,
+    List<Object?>? id,
   }) async {
     final pk = [
       for (final c
           in await db.customSelect('PRAGMA table_info("$table")').get())
         if (c.read<int>('pk') > 0) (c.read<int>('pk'), c.read<String>('name')),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
+    if (id != null && id.length != pk.length) {
+      throw StateError('The key of a row of $table does not fit');
+    }
     final child = OwnedRows.children[table];
     // The row's own owner column wins wherever the table has one (also
     // tables that are not OwnedRows roots, e.g. finance_transactions).
@@ -350,17 +371,20 @@ class DriftTableCopySource implements LegacyCopySource {
         .customSelect(
           'SELECT t.rowid AS "__rowid", $ownerSql AS "__owner", t.* '
           'FROM "$table" t ${after == null ? '' : 'WHERE t.rowid > ? '}'
-          '${id == null ? '' : 'WHERE t."${pk.single.$2}" = ? '}'
+          '${id == null ? '' : 'WHERE ${pk.map((c) => 't."${c.$2}" = ?').join(' AND ')} '}'
           'ORDER BY t.rowid LIMIT ?',
           variables: [
             if (after != null) Variable.withInt(_rowidOf(after)),
-            if (id != null) Variable.withString(id),
+            if (id != null)
+              for (final v in id) Variable(v),
             Variable.withInt(limit),
           ],
         )
         .get();
     final values = <LegacyCopyValue>[];
+    final over = withoutOver ? await _overIn(rows) : const <QueryRow>{};
     for (final r in rows) {
+      if (over.contains(r)) continue;
       final data = Map<String, Object?>.of(r.data)
         ..remove('__rowid')
         ..remove('__owner');
@@ -386,6 +410,66 @@ class DriftTableCopySource implements LegacyCopySource {
       done: rows.length < limit,
     );
   }
+
+  /// The write that marked a row has its undo data for as long as it can be
+  /// undone. A money row is named by it; elsewhere it may name only the record
+  /// the row went with, so a write of the same moment counts too.
+  static const _sameWriteMs = 60000;
+
+  Future<Set<QueryRow>> _overIn(List<QueryRow> rows) async {
+    final marked = [
+      for (final r in rows)
+        if (r.data['deleted_at'] != null &&
+            isClaimedOwnerRef('${r.data['__owner'] ?? ''}'))
+          r,
+    ];
+    if (marked.isEmpty) return const {};
+    final rowsOf = [
+      for (final j
+          in await db
+              .customSelect(
+                "SELECT owner_ref, record_id, ts, length(inverse_enc) > 0 AS "
+                "undoable FROM write_journals WHERE length(inverse_enc) > 0 "
+                "OR op = 'delete' AND status = 'applied'",
+              )
+              .get())
+        (
+          owner: j.read<String>('owner_ref'),
+          records: recordIdsOfJournal(j.read<String>('record_id')),
+          ts: j.read<int>('ts'),
+          undoable: j.read<bool>('undoable'),
+        ),
+    ];
+    // A mark of which the journal knows no deletion waits as long as one that
+    // can be undone, counted from the mark.
+    final long = DateTime.now().subtract(kInverseRetention);
+    final named = financeRollbackTables.contains(table);
+    return {
+      for (final r in marked)
+        if (_timeOf(r.data['deleted_at']) case final at?)
+          if ([
+                for (final j in rowsOf)
+                  if (j.owner.isEmpty || j.owner == r.data['__owner'])
+                    // Erased for good, the row of a deletion names nobody.
+                    if (j.records.contains('${r.data['id']}') ||
+                        (!named || j.records.contains('')) &&
+                            (j.ts - at).abs() <= _sameWriteMs)
+                      j,
+              ]
+              case final mine
+              when !mine.any((j) => j.undoable) &&
+                  (at < long.millisecondsSinceEpoch ||
+                      mine.any((j) => j.ts >= at - _sameWriteMs)))
+            r,
+    };
+  }
+
+  /// Epoch ms of a stored `deleted_at`; null when it is not a time.
+  static int? _timeOf(Object? stored) => switch (stored) {
+    final int s => s * 1000,
+    final String s => DateTime.tryParse(s)?.millisecondsSinceEpoch,
+    _ => null,
+  };
 
   Future<bool> _hasOwnerColumn(String table) async =>
       (await db.customSelect('PRAGMA table_info("$table")').get()).any(
@@ -421,6 +505,24 @@ class SettingsCopySource implements LegacyCopySource {
   @override
   String get name => label;
 
+  /// The value a hold under [sourceRef] is of, null when its key is gone.
+  Future<LegacyCopyValue?> valueOf(String sourceRef) async {
+    final key = sourceRef.substring('setting/$label/'.length);
+    return (await _keys()).contains(key) ? _valueAt(key) : null;
+  }
+
+  Future<LegacyCopyValue> _valueAt(String k) async {
+    final e = legacySettingEntry(area, k);
+    final read =
+        e.outcome != LegacyOutcome.exempt && e.name != kLegacySecretLikeKey;
+    return LegacyCopyValue(
+      sourceRef: 'setting/$label/$k',
+      entry: e,
+      ownerRef: legacyOwnerOf(e, k, null),
+      value: read ? await _value(k) : null,
+    );
+  }
+
   @override
   Future<LegacyCopyPage> read({String? after, required int limit}) async {
     final keys = (await _keys()).toList()..sort();
@@ -430,17 +532,7 @@ class SettingsCopySource implements LegacyCopySource {
     final slice = rest.take(limit).toList();
     final values = <LegacyCopyValue>[];
     for (final k in slice) {
-      final e = legacySettingEntry(area, k);
-      final read =
-          e.outcome != LegacyOutcome.exempt && e.name != kLegacySecretLikeKey;
-      values.add(
-        LegacyCopyValue(
-          sourceRef: 'setting/$label/$k',
-          entry: e,
-          ownerRef: legacyOwnerOf(e, k, null),
-          value: read ? await _value(k) : null,
-        ),
-      );
+      values.add(await _valueAt(k));
     }
     return LegacyCopyPage(
       values,

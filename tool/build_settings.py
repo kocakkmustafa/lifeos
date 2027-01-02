@@ -391,7 +391,12 @@ def check_source(policy, root):
         # `Class.method`: the class name marks the call. A bare name is unique in the code.
         users = [p for p, t in dart.items()
                  if count(call, [t]) > (0 if '.' in call or p != d['file'] else 1)]
-        errors += [f'{p}: uses {call}, which must stay unused' for p in users]
+        # `only_in`: the one file that may call it, once. Every other use stays refused.
+        allowed = d.get('only_in')
+        if allowed and count(call, [dart.get(allowed, '')]) != 1:
+            errors.append(f'{allowed}: must use {call} exactly once')
+        errors += [f'{p}: uses {call}, which must stay unused' + (f' outside {allowed}' if allowed else '')
+                   for p in users if p != allowed]
 
     # 3. routes
     hidden = {r for d in list(defines.values()) + list(policy['derived'].values()) for r in d['routes']}

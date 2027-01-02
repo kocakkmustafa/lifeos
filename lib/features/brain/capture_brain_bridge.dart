@@ -54,16 +54,22 @@ class CaptureBrainBridge {
   /// recorded as that mutation's contribution, so replaying the same
   /// mutation after a crash/retry never counts it twice; two different
   /// mutations of the same amount stay two contributions.
+  ///
+  /// The spending is written for [owner], fixed by the caller, else for the
+  /// one who is active at this call; never for another after a wait.
   Future<void> ingest(
     CaptureType type,
     double amount,
     DateTime date, {
     String? mutationId,
+    FinanceOwner? owner,
   }) {
     Future<void> run() => _spendingHeld(
       type,
       date,
-      () => _ingest(type, amount, date, mutationId: mutationId),
+      owner,
+      (owner) =>
+          _ingest(type, amount, date, mutationId: mutationId, owner: owner),
     );
     // L2-100, L2-156: the days of these measures are also settled from the
     // story entries; one reader-and-writer of the cell at a time (a caller
@@ -87,12 +93,15 @@ class CaptureBrainBridge {
   static Future<void> _spendingHeld(
     CaptureType type,
     DateTime date,
-    Future<void> Function() body,
-  ) async => type == CaptureType.expense
-      ? RecordErasureHook.guard<void>([
-          'cell:${_spendingId(FinanceOwner.capture(), date)}',
-        ], body)
-      : body();
+    FinanceOwner? owner,
+    Future<void> Function(FinanceOwner? owner) body,
+  ) async {
+    if (type != CaptureType.expense) return body(null);
+    final fixed = owner ?? FinanceOwner.capture();
+    await RecordErasureHook.guard<void>([
+      'cell:${_spendingId(fixed, date)}',
+    ], () => body(fixed));
+  }
 
   static String _spendingId(FinanceOwner owner, DateTime date) =>
       '${kindFor(CaptureType.expense)}:${owner.ref}:${_dayKey(date)}';
@@ -105,6 +114,7 @@ class CaptureBrainBridge {
     double amount,
     DateTime date, {
     String? mutationId,
+    FinanceOwner? owner,
   }) async {
     final kind = kindFor(type);
     if (kind == null) return;
@@ -115,7 +125,6 @@ class CaptureBrainBridge {
     // owner-qualified, so two owners' same-day totals never share an ID; the
     // brain session stamps and filters the owner on every read and write.
     final finance = type == CaptureType.expense;
-    final FinanceOwner? owner = finance ? FinanceOwner.capture() : null;
     final id = finance ? _spendingId(owner!, day) : '$kind:$dayKey';
 
     var value = amount;
@@ -192,19 +201,24 @@ class CaptureBrainBridge {
   /// out of the day cell of an additive [type]. Nothing happens when it is
   /// not there, so a repeat after a cut is safe.
   Future<void> withdraw(CaptureType type, DateTime date, String mutationId) =>
-      _spendingHeld(type, date, () => _withdraw(type, date, mutationId));
+      _spendingHeld(
+        type,
+        date,
+        null,
+        (owner) => _withdraw(type, date, mutationId, owner),
+      );
 
   Future<void> _withdraw(
     CaptureType type,
     DateTime date,
     String mutationId,
+    FinanceOwner? owner,
   ) async {
     final kind = kindFor(type);
     if (kind == null || !_additive.contains(type)) return;
     final day = DateTime(date.year, date.month, date.day);
     final dayKey = _dayKey(day);
     final finance = type == CaptureType.expense;
-    final FinanceOwner? owner = finance ? FinanceOwner.capture() : null;
     final id = finance ? _spendingId(owner!, day) : '$kind:$dayKey';
     final existing = await _repo.cellById(id);
     final raw = existing?.data['contributions'];

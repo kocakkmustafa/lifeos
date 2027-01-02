@@ -15,8 +15,17 @@ import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_kind_support.dart'
     show readsAsWritten, storyDay;
+import 'package:lifeos/domain/capture/capture_candidate.dart'
+    show CandidateKind;
+import 'package:lifeos/domain/capture/capture_candidate_days.dart'
+    show captureAmountSure;
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart'
+    show parseCaptureCandidates;
+import 'package:lifeos/domain/compute/quick_capture_claim.dart'
+    show capturePayerOpen;
 import 'package:lifeos/domain/sources/source_duplicates.dart'
     show DuplicateVerdict;
+import 'package:lifeos/domain/story/clear_expense.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -61,6 +70,15 @@ enum AutoSaveStop {
   /// (the profile currency, a fix, a day no word names).
   notInWords,
 
+  /// The quick entry, reading the whole message, does not hold this record
+  /// for sure (who paid, how much): what it asks is asked here too.
+  quickEntryAsks,
+
+  /// The message holds a word that no closed shape of a clear expense
+  /// explains (`clear_expense.dart`): do not save it, ask me, every day,
+  /// another clause, or anything else nobody thought of.
+  notWholeSentence,
+
   /// More records from one input than [kAutoSaveMostPerInput].
   bulk,
 
@@ -99,16 +117,18 @@ class AutoSaveKind {
   final bool Function(Proposal p) reading;
 }
 
-/// The list. A kind that is not here asks, always. Both kinds are not ready
-/// yet: the expense port drops the origin and reads no saved twins
-/// (`movementsOn` is empty), the measure kind has no twin reader and no port
-/// in the app. A kind is made ready in the same change that gives it both.
+/// The list. A kind that is not here asks, always. The expense is ready: its
+/// port carries the origin into the journal row and `movementsOn` reads the
+/// saved movements of the day. The measure is not: its store takes no origin
+/// and its twin reader does not know water or sleep. A kind is made ready in
+/// the same change that gives it both.
 final Map<String, AutoSaveKind> kAutoSaveKinds = Map.unmodifiable({
   ExpenseKind.kindId: AutoSaveKind(
     version: 1,
     required: const {'amount', 'day'},
     optional: const {'note'},
     reading: (p) => p is ExpenseProposal && !p.income,
+    ready: true,
   ),
   MeasureKind.kindId: AutoSaveKind(
     version: 1,
@@ -143,6 +163,13 @@ enum StoryReading {
 
   /// A model answer: always asks.
   model,
+}
+
+/// The confirm switch concerns [p]: its kind is on [kAutoSaveKinds], ready,
+/// in a reading the list allows. The card offers the switch only there.
+bool confirmSwitchConcerns(Proposal p) {
+  final entry = kAutoSaveKinds[p.kindId];
+  return entry != null && entry.ready && entry.reading(p);
 }
 
 /// The reasons [item] is not saved without asking; empty = it may be.
@@ -211,11 +238,55 @@ Set<AutoSaveStop> autoSaveStops(
       break;
     }
   }
+  if (p is ExpenseProposal && !_wholeSentence(p, item.input)) {
+    stops.add(AutoSaveStop.notWholeSentence);
+  }
+  if (p is ExpenseProposal && !_quickEntrySure(p, item.input)) {
+    stops.add(AutoSaveStop.quickEntryAsks);
+  }
   if (itemsOfInput < 1 || itemsOfInput > kAutoSaveMostPerInput) {
     stops.add(AutoSaveStop.bulk);
   }
   if (entry != null && !entry.ready) stops.add(AutoSaveStop.notReady);
   return stops;
+}
+
+/// Every word of the message is explained, and its amount, read as a whole, is
+/// the one the kind found: a reader may have taken a part of the digits.
+bool _wholeSentence(ExpenseProposal p, StoryInput input) {
+  final sum = clearExpenseAmount(input.text);
+  final money = p.money;
+  return sum != null &&
+      money != null &&
+      sum == fromMinor(money.minor, money.currency);
+}
+
+/// The quick entry reads the whole message, the kind only its part: a clause
+/// beside the sum can leave open who paid. True when the whole message gives
+/// the same spend once, and surely.
+bool _quickEntrySure(ExpenseProposal p, StoryInput input) {
+  final money = p.money;
+  if (money == null ||
+      capturePayerOpen(input.text, languageCode: input.appLanguage)) {
+    return false;
+  }
+  final amount = fromMinor(money.minor, money.currency);
+  final same = [
+    for (final c in parseCaptureCandidates(
+      input.text,
+      now: input.writtenAt,
+      dayFirst: input.dayFirst,
+      languageCode: input.appLanguage,
+    ))
+      if (c.amount == amount) c,
+  ];
+  return same.length == 1 &&
+      same.single.kind == CandidateKind.expense &&
+      captureAmountSure(
+        same.single,
+        languageCode: input.appLanguage,
+        now: input.writtenAt,
+      );
 }
 
 /// A value points at words of the input, and a number is the number of

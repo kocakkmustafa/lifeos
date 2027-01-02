@@ -199,6 +199,41 @@ class SleepScoreService {
     );
   }
 
+  // ─── One night ──────────────────────────────────────────────────────────────
+
+  /// The score (0-100) of ONE night by itself: how long it was and, when the
+  /// night has it, the share of the time in bed that was slept. No other night
+  /// is needed and none counts in. Null when the night has no usable length.
+  ///
+  /// [efficiencyPercent] (0-100) wins over [inBedMinutes]; a value that cannot
+  /// be (time in bed shorter than the sleep, a share outside 0-100) is left
+  /// out instead of guessed.
+  static int? scoreNight({
+    required double asleepMinutes,
+    double? inBedMinutes,
+    double? efficiencyPercent,
+  }) {
+    if (!asleepMinutes.isFinite ||
+        asleepMinutes <= 0 ||
+        asleepMinutes > 24 * 60) {
+      return null;
+    }
+    double? efficiency;
+    if (efficiencyPercent != null &&
+        efficiencyPercent > 0 &&
+        efficiencyPercent <= 100) {
+      efficiency = efficiencyPercent / 100;
+    } else if (inBedMinutes != null &&
+        inBedMinutes.isFinite &&
+        inBedMinutes >= asleepMinutes) {
+      efficiency = asleepMinutes / inBedMinutes;
+    }
+    return computeComposite(
+      sleepDurationsHours: [asleepMinutes / 60],
+      sleepEfficiency: efficiency,
+    ).score;
+  }
+
   // ─── Legacy API (backward-compatible) ───────────────────────────────────────
 
   /// Compute sleep/recovery subscore (legacy API).

@@ -7,6 +7,7 @@ import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
 import 'package:lifeos/features/settings/notice_controls.dart';
 import 'package:lifeos/features/settings/streak_controls.dart';
+import 'package:lifeos/features/story/confirm_switch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,7 +28,6 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
-import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
 import 'package:lifeos/features/settings/sync_review_screen.dart';
@@ -46,9 +46,12 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/app_lock_providers.dart';
+import 'package:lifeos/app/di/sync_keys_binding.dart';
 import 'package:lifeos/core/security/app_lock.dart';
-import 'package:lifeos/features/ritual/ritual_providers.dart' show ritualOn;
+import 'package:lifeos/features/ritual/ritual_providers.dart'
+    show ritualOn, ritualOwnerProvider;
 import 'package:lifeos/features/ritual/ritual_today_card.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/settings` — Ben hub'ı, Gümüş Erik (tuval Ben / Ben1).
 ///
@@ -84,6 +87,7 @@ class SettingsScreen extends ConsumerWidget {
         authUserAsync.value ?? ref.watch(authServiceProvider).currentUser;
     final signedIn = currentUser != null;
     final userEmail = currentUser?.email;
+    final keysRow = syncKeysRowFor(currentUser);
     return LifeScreenScaffold(
       title: s.aSettingsTitle,
       showBack: false,
@@ -246,34 +250,44 @@ class SettingsScreen extends ConsumerWidget {
                   if (context.mounted) {
                     // The row about conflicts follows the run at once.
                     ref.read(appRefreshProvider.notifier).bump();
-                    messenger.showSnackBar(
-                      paused
-                          ? SnackBar(
-                              content: Text(l10n.settingsSyncPausedSnack),
-                              duration: const Duration(seconds: 6),
-                            )
-                          : failed && !quotaFull
-                          ? syncFailureSnackBar(context, err)
-                          : SnackBar(
-                              content: Text(
-                                quotaFull
-                                    ? l10n.settingsSyncQuotaSnack
-                                    : updateApp
-                                    ? l10n.syncUpdateAppSnack
-                                    : l10n.settingsSyncDoneSnack,
-                              ),
-                              duration: Duration(seconds: quotaFull ? 10 : 4),
+                    messenger.settle(Matter.sync);
+                    final bar = paused
+                        ? stayingSnackBar(
+                            l10n.settingsSyncPausedSnack,
+                            matter: Matter.sync,
+                          )
+                        : failed && !quotaFull
+                        ? syncFailureSnackBar(context, err)
+                        : quotaFull
+                        ? stayingSnackBar(
+                            l10n.settingsSyncQuotaSnack,
+                            matter: Matter.sync,
+                          )
+                        : SnackBar(
+                            content: Text(
+                              updateApp
+                                  ? l10n.syncUpdateAppSnack
+                                  : l10n.settingsSyncDoneSnack,
                             ),
-                    );
+                          );
+                    messenger.showSnackBar(bar);
                   }
                 },
               ),
-            // L2-125: the keys of the encrypted sync, only while it is on.
-            if (SyncService.isEnabled && EncryptedSyncFlags.isEnabled)
+            // L2-125, L2-228: the keys; before the sync is on, its start.
+            if (keysRow != SyncKeysRow.none)
               _r(
-                l10n.syncKeysRowTitle,
-                l10n.syncKeysRowSub,
-                () => context.push(kSyncKeysPath),
+                keysRow == SyncKeysRow.start
+                    ? l10n.syncKeysTitle
+                    : l10n.syncKeysRowTitle,
+                keysRow == SyncKeysRow.start
+                    ? l10n.syncKeysStartRowSub
+                    : l10n.syncKeysRowSub,
+                () async {
+                  await context.push(kSyncKeysPath);
+                  if (!context.mounted) return;
+                  ref.read(appRefreshProvider.notifier).bump();
+                },
               ),
             // L2-132: two devices changed the same record, or rows of the
             // account could not be shown here.
@@ -381,6 +395,13 @@ class SettingsScreen extends ConsumerWidget {
               () => context.push('/settings/your-data'),
             ),
             (d) => _AppLockRow(divider: d),
+            // L2-055: ask before every record of the chat, on until the
+            // person turns it off; only while the chat saves through the strip.
+            if (ConfirmSwitch.offered)
+              (d) => ConfirmSwitchRow(
+                ownerRefNow: ref.read(ritualOwnerProvider),
+                divider: d,
+              ),
             // L2-164: Siri's two permissions, each off until turned on.
             if (showAssistantPermissions) ...[
               (d) => AssistantPermissionRow(
@@ -522,10 +543,7 @@ class SettingsScreen extends ConsumerWidget {
       final meta = HiveService.readScopedMeta();
       if (meta['syncStatus'] == kSyncStatusServicePaused) {
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(l10n.settingsSyncPausedSnack),
-            duration: const Duration(seconds: 6),
-          ),
+          stayingSnackBar(l10n.settingsSyncPausedSnack, matter: Matter.sync),
         );
       } else if (meta['syncStatus'] == 'error') {
         final err = (meta['lastSyncError'] as String?) ?? '';
@@ -534,14 +552,12 @@ class SettingsScreen extends ConsumerWidget {
       return;
     }
     messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.settingsSyncResyncDone(
-            result.discardedTombstoned,
-            result.requeued,
-          ),
+      stayingSnackBar(
+        l10n.settingsSyncResyncDone(
+          result.discardedTombstoned,
+          result.requeued,
         ),
-        duration: const Duration(seconds: 6),
+        matter: Matter.sync,
       ),
     );
   }
@@ -802,9 +818,10 @@ class _AppLockRowState extends ConsumerState<_AppLockRow> {
         // izin ver ki ayar takılı kalmasın. Açmaya izin verme.
         if (!next) {
           await ref.read(appLockEnabledProvider.notifier).setEnabled(false);
+          messenger.settle(Matter.appLock);
         } else {
           messenger.showSnackBar(
-            SnackBar(content: Text(l10n.appLockUnavailable)),
+            stayingSnackBar(l10n.appLockUnavailable, matter: Matter.appLock),
           );
         }
         if (mounted) setState(() => _available = false);
@@ -812,6 +829,7 @@ class _AppLockRowState extends ConsumerState<_AppLockRow> {
       }
       if (outcome != AppLockOutcome.success) return;
       await ref.read(appLockEnabledProvider.notifier).setEnabled(next);
+      messenger.settle(Matter.appLock);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -971,12 +989,21 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
                             bytes: bytes,
                             filename: 'lifeos-health-report.pdf',
                           );
-                          if (ctx.mounted) Navigator.of(ctx).pop();
+                          if (ctx.mounted) {
+                            ScaffoldMessenger.of(
+                              ctx,
+                            ).settle(Matter.healthReport);
+                            Navigator.of(ctx).pop();
+                          }
                         } catch (e, st) {
                           if (!ctx.mounted) return;
                           setSheet(() => generating = false);
                           ScaffoldMessenger.of(ctx).showSnackBar(
-                            failureSnackBar(ctx, appFailureFrom(e, st)),
+                            failureSnackBar(
+                              ctx,
+                              appFailureFrom(e, st),
+                              matter: Matter.healthReport,
+                            ),
                           );
                         }
                       },

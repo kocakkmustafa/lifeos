@@ -36,6 +36,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'syncOldCopiesTimed',
     'syncPullRefusals',
     'trackerErasurePending',
+    'trackerErasureReadPlace',
     'lastBackupPath',
     'lastBackupAtEpochMs',
     'legacyBackupKeep',
@@ -91,6 +92,8 @@ const Map<String, List<String>> kLegacyPartKeys = {
     // L2-102: kişinin sabah ve akşam ritüeli günleri ve kapatma seçimi.
     'ritual_days',
     'own_marks',
+    'nutrition_targets',
+    'sick_day_answer',
   ],
   'app_meta#device_marks': [
     'schemaVersion',
@@ -110,6 +113,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'entitlementAdoptedBy',
     'guestDataClaim',
     'guestDataClaimedAt',
+    'accountSeenBehindLock',
     'brainLegacyClaim',
     'memoryLegacyClaim',
     'journalScopeAdopted',

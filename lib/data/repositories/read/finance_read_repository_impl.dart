@@ -2,6 +2,7 @@ import 'package:lifeos/domain/repositories/read/finance_read_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/mappers/finance/finance_mappers.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/models/finance/finance_profile.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
@@ -33,11 +34,14 @@ class FinanceReadRepositoryImpl implements FinanceReadRepository {
   Future<List<Asset>> getAssets() async {
     final owner = FinanceOwner.tryCapture();
     if (owner == null) return const [];
-    final data =
-        await (_db.select(_db.assets)
-              ..where((t) => t.ownerRef.equals(owner.ref))
-              ..where((t) => t.deletedAt.isNull()))
-            .get();
+    // L2-229: an owner whose rows are records is read from there.
+    final records = SingleStoreRows(_db, _db.assets);
+    final data = await records.holds(owner.ref)
+        ? await records.active(owner.ref)
+        : await (_db.select(_db.assets)
+                ..where((t) => t.ownerRef.equals(owner.ref))
+                ..where((t) => t.deletedAt.isNull()))
+              .get();
     owner.check();
     return data.map<Asset>(AssetMapper.fromData).toList();
   }

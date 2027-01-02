@@ -3,8 +3,12 @@ name: ios-screen-tests
 # Screen tests on an iPhone simulator: the XCTests of ios/RunnerTests, then the
 # app itself (integration_test/device_trial_test.dart, driven by
 # integration_test/ios_device_trial.py). Not a required check. It uses no key and no secret.
-# It runs only when files it covers change (macOS runners are few).
+# It runs when files it covers change, and at night by the clock (macOS runners are few).
 on:
+  # Nightly test round by the clock; it touches nothing live.
+  schedule:
+    - cron: "11 0 * * 0,2,4,6"
+  workflow_dispatch:
   push:
     branches: ["main"]
     paths: &covered
@@ -17,6 +21,11 @@ on:
       - "integration_test/ios_record_search_trial.py"
       - "integration_test/helpers/record_search_*"
       - "integration_test/helpers/enter_text_with_focus.dart"
+      - "integration_test/crash_report_trial_test.dart"
+      - "integration_test/ios_crash_trial.py"
+      - "integration_test/helpers/ios_crash.dart"
+      - "lib/core/services/crash_reporting_runtime.dart"
+      - "lib/core/services/sentry_privacy_gate.dart"
       - "lib/core/search/**"
       - "lib/features/search/**"
       - "integration_test/*manage_holder*"
@@ -30,6 +39,10 @@ on:
   pull_request:
     branches: ["main"]
     paths: *covered
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref == 'refs/heads/main' && 'main') || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
 permissions:
   contents: read
@@ -130,6 +143,30 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-screen-tests
+          path: build/trial
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The app ends with a real crash and is opened again; what it would send is
+  # read on the simulator (the address leads nowhere).
+  ios-crash-report:
+    name: ios-crash-report
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *flutter
+      - *packages
+      - *rust
+      - *boot
+      - name: Crash reports, allowed, never allowed and taken back
+        run: python3 integration_test/ios_crash_trial.py "${{ steps.simulator.outputs.udid }}" build/trial
+
+      - name: Keep the reports and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-crash-report
           path: build/trial
           if-no-files-found: ignore
           retention-days: 7
