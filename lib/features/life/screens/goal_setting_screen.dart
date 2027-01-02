@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/services/story_writes.dart';
+import 'package:lifeos/core/sync/record_arrivals.dart';
+import 'package:lifeos/data/repositories/record_choice_service.dart';
 import 'package:lifeos/domain/models/life/goal_progress.dart';
 import 'package:lifeos/domain/models/life/long_term_goal.dart';
 import 'package:lifeos/features/life/screens/goal_plan_screen.dart';
@@ -27,6 +29,7 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
   List<LongTermGoal> get _goals => _saved ?? const [];
 
   /// L2-084: the newest kept progress step of each goal.
+  List<GoalProgress> _steps = const [];
   Map<String, GoalProgress> _newest = const {};
   int _reads = 0;
 
@@ -36,11 +39,13 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
     _loadGoals();
     // A save or an undo in the chat pushed over this screen.
     storyWrites.addListener(_loadGoals);
+    recordArrivals.addListener(_loadGoals);
   }
 
   @override
   void dispose() {
     storyWrites.removeListener(_loadGoals);
+    recordArrivals.removeListener(_loadGoals);
     super.dispose();
   }
 
@@ -56,7 +61,7 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
       // A failed read of the steps leaves the goals on the screen.
       final steps = await repo.getGoalProgress();
       if (!mounted || read != _reads) return;
-      setState(() => _newest = {for (final p in steps.reversed) p.goalId: p});
+      setState(() => _steps = steps);
     } catch (_) {
       // okuma başarısız: boş liste
     }
@@ -73,6 +78,14 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // A step that waits for a choice, without a common value, is not the
+    // newest state of anything yet.
+    final leftOut = (ref.watch(openChoicesProvider).value ?? OpenChoices.none)
+        .leftOut('goal_progress');
+    _newest = {
+      for (final p in _steps.reversed)
+        if (!leftOut.contains(p.id)) p.goalId: p,
+    };
     final s = LifeStrings.of(context);
     return LifeScreenScaffold(
       title: s.goalIntroTitle,

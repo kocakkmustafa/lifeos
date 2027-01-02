@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/data/repositories/record_choice_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
@@ -13,6 +14,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_varlik_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/open_choice_of.dart';
 
 /// `/assets/:id` — Gümüş Erik Varlık ayrıntısı (LIFE-UI-05, tuval Varlik1).
 ///
@@ -67,6 +69,8 @@ class AssetDetailScreen extends ConsumerWidget {
     AssetDetailView detail,
   ) {
     final asset = detail.asset;
+    final open = ref.watch(openChoicesProvider).value ?? OpenChoices.none;
+    final waits = open.withoutCommon('thing', asset.id);
     final dueItems = (ref.watch(assetDueItemsProvider).value ?? const [])
         .where((d) => d.assetId == asset.id)
         .toList();
@@ -74,7 +78,7 @@ class AssetDetailScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       children: [
-        _header(context, l10n, s, asset, dueItems),
+        _header(context, l10n, s, asset, dueItems, waits: waits),
         const SizedBox(height: LifeTokens.space4),
         LifeCard(
           title: s.assetsDetailUpcoming,
@@ -85,9 +89,10 @@ class AssetDetailScreen extends ConsumerWidget {
         const SizedBox(height: LifeTokens.space4),
         LifeCard(
           title: s.assetsDetailRecords,
-          child: Column(children: _records(context, l10n, s, detail)),
+          child: Column(children: _records(context, l10n, s, detail, open)),
         ),
-        ..._info(context, l10n, s, asset, _savedSign(detail.currency)),
+        if (!waits)
+          ..._info(context, l10n, s, asset, _savedSign(detail.currency)),
         const SizedBox(height: LifeTokens.space4),
         LifeChatLink(label: s.chatAsk),
       ],
@@ -101,8 +106,9 @@ class AssetDetailScreen extends ConsumerWidget {
     AppLocalizations l10n,
     LifeStrings s,
     PhysicalAssetData asset,
-    List<AssetDueItem> dueItems,
-  ) {
+    List<AssetDueItem> dueItems, {
+    required bool waits,
+  }) {
     final p = LifePalette.of(context);
     final parts = <String>[
       _kindLabel(l10n, asset.kind),
@@ -114,7 +120,7 @@ class AssetDetailScreen extends ConsumerWidget {
       for (final d in dueItems)
         if (d.kmRemaining != null) d.kmRemaining!,
     ]..sort();
-    final showKm = asset.kind == 'vehicle' && asset.mileageKm != null;
+    final showKm = asset.kind == 'vehicle' && asset.mileageKm != null && !waits;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -135,6 +141,7 @@ class AssetDetailScreen extends ConsumerWidget {
                 : l10n.assetsKmRemaining(nextKm.first.round()),
           ),
         ],
+        OpenChoiceOf(form: 'thing', rowId: asset.id),
       ],
     );
   }
@@ -230,6 +237,7 @@ class AssetDetailScreen extends ConsumerWidget {
     AppLocalizations l10n,
     LifeStrings s,
     AssetDetailView detail,
+    OpenChoices open,
   ) {
     final records = detail.records, costs = detail.costs;
     final symbol = _savedSign(detail.currency);
@@ -249,7 +257,15 @@ class AssetDetailScreen extends ConsumerWidget {
       ];
     }
     final rows =
-        <({String date, String title, String subtitle, String? value})>[
+        <
+          ({
+            String date,
+            String title,
+            String subtitle,
+            String? value,
+            String? record,
+          })
+        >[
           for (final r in records)
             (
               date: r.date,
@@ -260,7 +276,11 @@ class AssetDetailScreen extends ConsumerWidget {
                 if (r.odometerKm != null)
                   '${lifeGrouped(r.odometerKm!.round())} km',
               ].join(' · '),
-              value: r.amount == null ? null : _money(-r.amount!.abs(), symbol),
+              value:
+                  r.amount == null || open.withoutCommon('thing_service', r.id)
+                  ? null
+                  : _money(-r.amount!.abs(), symbol),
+              record: r.id,
             ),
           for (final c in costs)
             (
@@ -271,18 +291,26 @@ class AssetDetailScreen extends ConsumerWidget {
                 if (c.note.isNotEmpty) s.assetsInFinance,
               ].join(' · '),
               value: _money(-c.amount, told),
+              record: null,
             ),
         ];
     // Both come newest first: one list by day, the order of a day kept.
     mergeSort(rows, compare: (a, b) => b.date.compareTo(a.date));
     return [
-      for (final (i, r) in rows.indexed)
+      for (final (i, r) in rows.indexed) ...[
         _DetailRow(
           title: r.title,
           subtitle: r.subtitle,
           value: r.value,
           divider: i < rows.length - 1,
         ),
+        if (r.record case final id?)
+          OpenChoiceOf(
+            form: 'thing_service',
+            rowId: id,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+          ),
+      ],
     ];
   }
 

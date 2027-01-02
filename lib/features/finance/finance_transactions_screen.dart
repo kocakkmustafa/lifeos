@@ -284,7 +284,8 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
         date != null && date.year == now.year && date.month == now.month;
     if (tx.type == 'expense' && sameMonth) {
       for (final b in budgets) {
-        if (financeCategoryKey(b.category) == financeCategoryKey(tx.category)) {
+        if (b.counted &&
+            financeCategoryKey(b.category) == financeCategoryKey(tx.category)) {
           budget = b;
         }
       }

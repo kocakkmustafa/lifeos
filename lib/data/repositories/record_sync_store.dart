@@ -390,6 +390,9 @@ final class RecordSyncStore {
       r.read<String>('id'),
   ];
 
+  /// Records with an open choice.
+  Future<List<String>> openIds() => _ids('open = 1 ORDER BY id', const []);
+
   static String _marks(int n) => List.filled(n, '?').join(', ');
 
   static List<Variable> _texts(Iterable<String> all) => [

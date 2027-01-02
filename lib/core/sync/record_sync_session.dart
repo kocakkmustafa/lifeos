@@ -19,6 +19,7 @@ import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/record_sync_store.dart';
+import 'package:lifeos/domain/write_gate/record_choices.dart';
 import 'package:lifeos/domain/write_gate/record_conflicts.dart';
 import 'package:lifeos/domain/write_gate/record_rules.dart';
 import 'package:lifeos/domain/write_gate/record_version.dart';
@@ -62,6 +63,9 @@ final class RecordSyncSession {
 
   /// Something here was erased for good.
   bool erasedSomething = false;
+
+  /// A row the screens show was written.
+  bool rowsChanged = false;
 
   RecordStamp get _stamp => RecordStamp(nowMs: nowMs, deviceId: deviceId);
 
@@ -232,6 +236,18 @@ final class RecordSyncSession {
       open: before?.open ?? const {},
       unknown: before?.unknown ?? const {},
     );
+  }
+
+  /// The person took value [index] of the open choice [shown]. False when it
+  /// is no longer the one that was shown.
+  Future<bool> choose(RecordChoice shown, int index) async {
+    final slot = await of(shown.recordId);
+    if (slot.resting || slot.erased) return false;
+    final next = pickValue(slot.local, shown, index, _stamp);
+    if (next == null) return false;
+    _write(slot, next);
+    slot.rowChanged = true;
+    return true;
   }
 
   /// A change of the person, or one the rules ask for.
@@ -612,6 +628,7 @@ final class RecordSyncSession {
       for (final s in _slots.values)
         if (s.rowChanged && !s.resting) s,
     ];
+    if (changed.isNotEmpty) rowsChanged = true;
     for (final s in changed) {
       s.row = await store.rowOf(s.id);
     }

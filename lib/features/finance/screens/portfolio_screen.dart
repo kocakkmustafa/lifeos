@@ -10,6 +10,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_finans_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/open_choice_of.dart';
 
 /// `/finance/portfolio` — Gümüş Erik Portföy (tuval Finans4). Değerler
 /// kullanıcının girdiği `Assets` kayıtlarından gelir; canlı fiyat yoktur.
@@ -56,9 +57,13 @@ class _Content extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = LifeStrings.of(context);
     final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
-    final total = assets.fold<double>(0, (a, b) => a + b.value);
+    final counted = [
+      for (final a in assets)
+        if (a.counted) a,
+    ];
+    final total = counted.fold<double>(0, (a, b) => a + b.value);
     final byType = <String, double>{};
-    for (final a in assets) {
+    for (final a in counted) {
       byType[a.assetType] = (byType[a.assetType] ?? 0) + a.value;
     }
     final types = byType.entries.toList()
@@ -71,6 +76,7 @@ class _Content extends ConsumerWidget {
           value: formatFinanceMoney(total, symbol: symbol),
           caption: s.finAssetsCount(assets.length),
         ),
+        const OpenChoiceTotalNote(form: 'finance_holding'),
         FinSection(s.finAllocation),
         FinRows(
           rows: [
@@ -93,16 +99,24 @@ class _Content extends ConsumerWidget {
               FinRow(
                 title: assets[i].assetName,
                 subtitle: assets[i].assetType,
-                value: formatFinanceMoney(assets[i].value, symbol: symbol),
-                divider: i != assets.length - 1,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => PortfolioAssetDetailScreen(
-                      asset: assets[i],
-                      portfolioTotal: total,
-                    ),
-                  ),
+                value: assets[i].counted
+                    ? formatFinanceMoney(assets[i].value, symbol: symbol)
+                    : null,
+                extra: OpenChoiceOf(
+                  form: 'finance_holding',
+                  rowId: assets[i].id,
                 ),
+                divider: i != assets.length - 1,
+                onTap: !assets[i].counted
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PortfolioAssetDetailScreen(
+                            asset: assets[i],
+                            portfolioTotal: total,
+                          ),
+                        ),
+                      ),
               ),
           ],
         ),

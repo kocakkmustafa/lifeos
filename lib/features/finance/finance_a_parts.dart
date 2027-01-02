@@ -117,6 +117,7 @@ class FinRow extends StatelessWidget {
     this.captionColor,
     this.onTap,
     this.divider = true,
+    this.extra,
   });
 
   final String title;
@@ -130,6 +131,9 @@ class FinRow extends StatelessWidget {
   final Color? captionColor;
   final VoidCallback? onTap;
   final bool divider;
+
+  /// Stands under everything else of the row.
+  final Widget? extra;
 
   @override
   Widget build(BuildContext context) {
@@ -198,6 +202,7 @@ class FinRow extends StatelessWidget {
                           ).copyWith(color: captionColor),
                         ),
                       ],
+                      ?extra,
                     ],
                   ),
                 ),

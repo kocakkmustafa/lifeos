@@ -24,6 +24,12 @@ abstract final class RecordSyncSwitch {
     SingleStoreFamily.lifePlans,
   };
 
+  /// The forms whose screens can show a record with an open choice.
+  static Set<String> get formsWithChoices => {
+    ...alwaysRecords,
+    for (final f in families) ...f.forms,
+  };
+
   /// Tasks are records from the start and have no family.
   static const Set<String> alwaysRecords = {'task'};
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/data/repositories/record_choice_service.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
@@ -46,7 +47,12 @@ final financeDashboardVMProvider = FutureProvider<FinanceDashboardVM>((
   // Recompute for every finance owner; never keep the previous owner's VM.
   ref.watch(financeOwnerEpochProvider);
   final repo = ref.watch(financeReadRepositoryProvider);
-  final assets = await repo.getAssets();
+  // Without those whose value waits for a choice and had no common one.
+  final open = await leftOutOf(ref, 'finance_holding');
+  final assets = [
+    for (final a in await repo.getAssets())
+      if (!open.contains(a.id)) a,
+  ];
   final profile = await repo.getFinanceProfile(_kLocalUserId);
 
   final symbol = CurrencyService.symbol(profile?.currency ?? 'USD');

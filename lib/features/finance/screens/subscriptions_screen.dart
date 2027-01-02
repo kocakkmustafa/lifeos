@@ -10,6 +10,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_finans_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/open_choice_of.dart';
 
 String _kind(LifeStrings s, String kind) => finKindLabel(
   kind,
@@ -72,7 +73,10 @@ class _Content extends StatelessWidget {
       for (final x in subs)
         if (x.txType != 'income') x,
     ];
-    final monthly = paying.fold<double>(0, (a, b) => a + b.monthly);
+    final monthly = paying.fold<double>(
+      0,
+      (a, b) => b.counted ? a + b.monthly : a,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -88,6 +92,10 @@ class _Content extends StatelessWidget {
                   formatFinanceMoney(monthly * 12, symbol: symbol),
                 )
               : s.finSubsList,
+        ),
+        OpenChoiceTotalNote(
+          form: 'recurring_payment',
+          only: {for (final x in paying) x.id},
         ),
         FinSection(s.finSubsList),
         FinRows(
@@ -138,8 +146,10 @@ class _Content extends StatelessWidget {
         _kind(s, sub.kind),
         if (next != null) s.finNextCharge(finDayMonth(context, next)),
       ].join(' · '),
-      value:
-          '${formatFinanceMoney(sub.amount, symbol: symbol, signed: income)}$per',
+      value: sub.counted
+          ? '${formatFinanceMoney(sub.amount, symbol: symbol, signed: income)}$per'
+          : null,
+      extra: OpenChoiceOf(form: 'recurring_payment', rowId: sub.id),
       valueColor: income ? p.success : null,
       caption: _isDue(sub) ? '↑ ${s.finDueBadge}' : null,
       captionColor: _isDue(sub) ? p.danger : null,
@@ -181,7 +191,10 @@ class UpcomingPaymentsScreen extends ConsumerWidget {
             }
             final thisKey = DateTime(now.year, now.month);
             final leftThisMonth = [...due, ...?groups[thisKey]];
-            final total = leftThisMonth.fold<double>(0, (a, b) => a + b.amount);
+            final total = leftThisMonth.fold<double>(
+              0,
+              (a, b) => b.counted ? a + b.amount : a,
+            );
             Widget group(String label, List<SubscriptionView> items) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -202,9 +215,15 @@ class UpcomingPaymentsScreen extends ConsumerWidget {
                           )!.isAfter(today))
                             s.finDueToday,
                         ].join(' · '),
-                        value: formatFinanceMoney(
-                          items[i].amount,
-                          symbol: symbol,
+                        value: items[i].counted
+                            ? formatFinanceMoney(
+                                items[i].amount,
+                                symbol: symbol,
+                              )
+                            : null,
+                        extra: OpenChoiceOf(
+                          form: 'recurring_payment',
+                          rowId: items[i].id,
                         ),
                         divider: i != items.length - 1,
                       ),
@@ -220,6 +239,10 @@ class UpcomingPaymentsScreen extends ConsumerWidget {
                   label: s.finRemainingPayments(finMonthName(context, now)),
                   value: formatFinanceMoney(total, symbol: symbol),
                   caption: s.finPaymentsCount(leftThisMonth.length),
+                ),
+                OpenChoiceTotalNote(
+                  form: 'recurring_payment',
+                  only: {for (final x in leftThisMonth) x.id},
                 ),
                 if (due.isNotEmpty) group(s.finDueGroup, due),
                 for (final k in keys)

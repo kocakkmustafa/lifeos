@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/application/providers/app_day_provider.dart';
+import 'package:lifeos/core/storage/owned_records_provider.dart';
+import 'package:lifeos/data/repositories/record_choice_service.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
@@ -491,6 +493,8 @@ final financePlanningRepoProvider = Provider<FinancePlanningRepository>((ref) {
   // New finance owner (account/guest switch, A -> B -> A, wipe) => every
   // dependent view recomputes; an old owner's values are never reused.
   ref.watch(financeOwnerEpochProvider);
+  // Another phone's rows came, or a choice was settled.
+  ref.watch(ownedRecordsProvider);
   return FinancePlanningRepository(ref.watch(appDatabaseProvider));
 });
 
@@ -503,9 +507,14 @@ class BudgetRow {
     required this.limit,
     required this.actual,
     required this.currency,
+    this.counted = true,
   });
 
   final String id;
+
+  /// False: its values wait for a choice and there was no common one, so no
+  /// total holds it (L2-230). The same in the views below.
+  final bool counted;
   final String category;
   final double limit;
   final double actual;
@@ -525,6 +534,7 @@ final budgetsProvider = FutureProvider.autoDispose<List<BudgetRow>>((
   final ym =
       '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
   final actuals = foldUntoldCategories(await repo.monthlyCategoryActuals(ym));
+  final open = await leftOutOf(ref, 'finance_budget');
   return budgets
       .map(
         (b) => BudgetRow(
@@ -533,6 +543,7 @@ final budgetsProvider = FutureProvider.autoDispose<List<BudgetRow>>((
           limit: b.monthlyLimit,
           actual: actuals[financeCategoryKey(b.category)] ?? 0,
           currency: b.currency,
+          counted: !open.contains(b.id),
         ),
       )
       .toList();
@@ -552,8 +563,10 @@ class AssetView {
     required this.assetName,
     required this.assetType,
     required this.value,
+    this.counted = true,
   });
   final String id;
+  final bool counted;
   final String assetName;
   final String assetType;
   final double value;
@@ -568,8 +581,10 @@ class GoalView {
     required this.monthlyContribution,
     required this.currency,
     this.targetDate,
+    this.counted = true,
   });
   final String id;
+  final bool counted;
 
   /// Told in a story, with its currency; the form of older versions stored
   /// dollars for every goal without asking.
@@ -593,8 +608,10 @@ class SubscriptionView {
     this.nextChargeDate,
     this.kind = 'subscription',
     this.txType = 'expense',
+    this.counted = true,
   });
   final String id;
+  final bool counted;
   final String title;
   final double amount;
   final String period;
@@ -621,6 +638,7 @@ class SubscriptionView {
 
 final goalsProvider = FutureProvider.autoDispose<List<GoalView>>((ref) async {
   final goals = await ref.watch(financePlanningRepoProvider).getGoals();
+  final open = await leftOutOf(ref, 'finance_goal');
   return goals
       .map(
         (g) => GoalView(
@@ -631,6 +649,7 @@ final goalsProvider = FutureProvider.autoDispose<List<GoalView>>((ref) async {
           monthlyContribution: g.monthlyContribution,
           currency: g.currency,
           targetDate: g.targetDate,
+          counted: !open.contains(g.id),
         ),
       )
       .toList();
@@ -638,6 +657,7 @@ final goalsProvider = FutureProvider.autoDispose<List<GoalView>>((ref) async {
 
 final assetsProvider = FutureProvider.autoDispose<List<AssetView>>((ref) async {
   final assets = await ref.watch(financePlanningRepoProvider).getAssets();
+  final open = await leftOutOf(ref, 'finance_holding');
   return assets
       .map(
         (a) => AssetView(
@@ -645,6 +665,7 @@ final assetsProvider = FutureProvider.autoDispose<List<AssetView>>((ref) async {
           assetName: a.assetName,
           assetType: a.assetType,
           value: assetValueOf(a),
+          counted: !open.contains(a.id),
         ),
       )
       .toList();
@@ -655,6 +676,7 @@ final subscriptionsProvider =
       final subs = await ref
           .watch(financePlanningRepoProvider)
           .getSubscriptions();
+      final open = await leftOutOf(ref, 'recurring_payment');
       return subs
           .map(
             (s) => SubscriptionView(
@@ -667,6 +689,7 @@ final subscriptionsProvider =
               nextChargeDate: s.nextChargeDate,
               kind: s.kind,
               txType: s.txType,
+              counted: !open.contains(s.id),
             ),
           )
           .toList();
@@ -684,7 +707,10 @@ final dueSubscriptionsProvider =
       final subs = await ref
           .watch(financePlanningRepoProvider)
           .getDueSubscriptions(today);
+      // Its amount waits for a choice: first that, then the payment.
+      final open = await leftOutOf(ref, 'recurring_payment');
       return subs
+          .where((s) => !open.contains(s.id))
           .map(
             (s) => SubscriptionView(
               id: s.id,
@@ -721,7 +747,10 @@ final currencySymbolProvider = FutureProvider.autoDispose<String>((ref) async {
 /// Net worth = sum of all (non-deleted) asset values.
 final netWorthProvider = FutureProvider.autoDispose<double>((ref) async {
   final assets = await ref.watch(financePlanningRepoProvider).getAssets();
-  return assets.fold<double>(0, (s, a) => s + assetValueOf(a));
+  final open = await leftOutOf(ref, 'finance_holding');
+  return assets
+      .where((a) => !open.contains(a.id))
+      .fold<double>(0, (s, a) => s + assetValueOf(a));
 });
 
 /// v2 L4.4 — bütçe metodolojisi seçimi (finance_prefs, cihaz-içi).

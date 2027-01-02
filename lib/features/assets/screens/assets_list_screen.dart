@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/data/repositories/record_choice_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
@@ -11,6 +12,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_varlik_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/open_choice_of.dart';
 
 /// `/assets` — Gümüş Erik Varlıklar (LIFE-UI-05, tuval Varlik1).
 ///
@@ -27,6 +29,7 @@ class AssetsListScreen extends ConsumerWidget {
     final p = LifePalette.of(context);
     final assetsAsync = ref.watch(assetsListProvider);
     final dueItems = ref.watch(assetDueItemsProvider).value ?? const [];
+    final open = ref.watch(openChoicesProvider).value ?? OpenChoices.none;
 
     return LifeScreenScaffold(
       title: l10n.assetsTitle,
@@ -57,7 +60,7 @@ class AssetsListScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   children: [
-                    for (var i = 0; i < assets.length; i++)
+                    for (var i = 0; i < assets.length; i++) ...[
                       _assetRow(
                         context,
                         l10n,
@@ -65,7 +68,14 @@ class AssetsListScreen extends ConsumerWidget {
                         assets[i],
                         dueItems.where((d) => d.assetId == assets[i].id).length,
                         divider: i < assets.length - 1,
+                        waits: open.withoutCommon('thing', assets[i].id),
                       ),
+                      OpenChoiceOf(
+                        form: 'thing',
+                        rowId: assets[i].id,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -108,11 +118,12 @@ class AssetsListScreen extends ConsumerWidget {
     PhysicalAssetData asset,
     int dueCount, {
     required bool divider,
+    required bool waits,
   }) {
     final p = LifePalette.of(context);
     final parts = <String>[
       _kindLabel(l10n, asset.kind),
-      if (asset.kind == 'vehicle' && asset.mileageKm != null)
+      if (asset.kind == 'vehicle' && asset.mileageKm != null && !waits)
         s.assetsMileageLine(lifeGrouped(asset.mileageKm!.round())),
     ];
     return LifeRow(

@@ -17,6 +17,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_finans_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/open_choice_of.dart';
 
 /// `/finance` — Gümüş Erik Finans ana (tuval Finans). Ekran gösterir, sohbet
 /// yazar: işlem ekleme formu yok; "Bugün" listesi Drift `financeTransactions`
@@ -201,7 +202,10 @@ class _UpcomingCard extends ConsumerWidget {
             finParseDate(sub.nextChargeDate)!.year == now.year)
           sub,
     ];
-    final total = upcoming.fold<double>(0, (a, b) => a + b.amount);
+    final total = upcoming.fold<double>(
+      0,
+      (a, b) => b.counted ? a + b.amount : a,
+    );
     void openAll() => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const UpcomingPaymentsScreen()),
     );
@@ -225,12 +229,18 @@ class _UpcomingCard extends ConsumerWidget {
                     context,
                     finParseDate(sub.nextChargeDate)!,
                   ),
-                  value: formatFinanceMoney(sub.amount, symbol: symbol),
+                  value: sub.counted
+                      ? formatFinanceMoney(sub.amount, symbol: symbol)
+                      : null,
                   onTap: openAll,
                 ),
               FinRow(title: s.finSeeAll, onTap: openAll, divider: false),
             ],
           ),
+        OpenChoiceTotalNote(
+          form: 'recurring_payment',
+          only: {for (final x in upcoming) x.id},
+        ),
       ],
     );
   }
@@ -288,10 +298,12 @@ class _GoalsCard extends ConsumerWidget {
             : s.finEtaAt(finMonthYear(context, eta));
         return FinRow(
           title: g.name,
-          value:
-              '${formatFinanceMoney(g.currentAmount, symbol: symbol)} / ${formatFinanceMoney(g.targetAmount, symbol: symbol)}',
-          bar: ratio,
-          caption: text,
+          value: g.counted
+              ? '${formatFinanceMoney(g.currentAmount, symbol: symbol)} / ${formatFinanceMoney(g.targetAmount, symbol: symbol)}'
+              : null,
+          bar: g.counted ? ratio : null,
+          caption: g.counted ? text : null,
+          extra: OpenChoiceOf(form: 'finance_goal', rowId: g.id),
           divider: !last,
           onTap: () => context.push('/finance/goals'),
         );

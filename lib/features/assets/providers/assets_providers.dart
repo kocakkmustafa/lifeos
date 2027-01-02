@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/data/repositories/record_choice_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/thing_rows.dart';
 import 'package:lifeos/data/repositories/write/asset_writes.dart';
@@ -437,6 +438,8 @@ final assetDueItemsProvider = FutureProvider.autoDispose<List<AssetDueItem>>((
   final repo = ref.watch(assetsRepositoryProvider);
   final assets = await repo.getAssets();
   final reminders = await repo.getAllActiveReminders();
+  // Its distance waits for a choice: nothing is due by it until then.
+  final open = await leftOutOf(ref, 'thing');
 
   final snapshots = assets
       .map(
@@ -445,7 +448,7 @@ final assetDueItemsProvider = FutureProvider.autoDispose<List<AssetDueItem>>((
           name: a.name,
           kind: a.kind,
           fuelType: a.fuelType,
-          mileageKm: a.mileageKm,
+          mileageKm: open.contains(a.id) ? null : a.mileageKm,
           warrantyUntil: a.warrantyUntil != null
               ? DateTime.tryParse(a.warrantyUntil!)
               : null,

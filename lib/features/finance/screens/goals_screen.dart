@@ -10,6 +10,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_finans_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/open_choice_of.dart';
 
 String _etaText(BuildContext context, LifeStrings s, GoalView g) {
   if (g.targetAmount - g.currentAmount <= 0) return s.finEtaDone;
@@ -51,21 +52,38 @@ class _Content extends StatelessWidget {
   const _Content({required this.goals});
   final List<GoalView> goals;
 
+  static String _value(GoalView g) {
+    final symbol = CurrencyService.symbol(g.currency);
+    return '${formatFinanceMoney(g.currentAmount, symbol: symbol)} / ${formatFinanceMoney(g.targetAmount, symbol: symbol)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = LifeStrings.of(context);
-    final same = goals.every((g) => g.currency == goals.first.currency);
-    final symbol = CurrencyService.symbol(goals.first.currency);
-    final cur = goals.fold<double>(0, (a, g) => a + g.currentAmount);
-    final tgt = goals.fold<double>(0, (a, g) => a + g.targetAmount);
-    final monthly = goals.fold<double>(0, (a, g) => a + g.monthlyContribution);
-    final avg =
-        goals.fold<double>(
-          0,
-          (a, g) =>
-              a + (g.targetAmount <= 0 ? 0 : g.currentAmount / g.targetAmount),
-        ) /
-        goals.length;
+    final counted = [
+      for (final g in goals)
+        if (g.counted) g,
+    ];
+    final first = (counted.isEmpty ? goals : counted).first;
+    final same = counted.every((g) => g.currency == first.currency);
+    final symbol = CurrencyService.symbol(first.currency);
+    final cur = counted.fold<double>(0, (a, g) => a + g.currentAmount);
+    final tgt = counted.fold<double>(0, (a, g) => a + g.targetAmount);
+    final monthly = counted.fold<double>(
+      0,
+      (a, g) => a + g.monthlyContribution,
+    );
+    final avg = counted.isEmpty
+        ? 0.0
+        : counted.fold<double>(
+                0,
+                (a, g) =>
+                    a +
+                    (g.targetAmount <= 0
+                        ? 0
+                        : g.currentAmount / g.targetAmount),
+              ) /
+              counted.length;
     final ratio = same ? (tgt <= 0 ? 0.0 : cur / tgt) : avg;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,24 +99,31 @@ class _Content extends StatelessWidget {
               : s.finGoalsAvg(goals.length),
           progress: ratio,
         ),
+        const OpenChoiceTotalNote(form: 'finance_goal'),
         FinSection(s.finYourGoals),
         FinRows(
           rows: [
             for (var i = 0; i < goals.length; i++)
               FinRow(
                 title: goals[i].name,
-                value:
-                    '${formatFinanceMoney(goals[i].currentAmount, symbol: CurrencyService.symbol(goals[i].currency))} / ${formatFinanceMoney(goals[i].targetAmount, symbol: CurrencyService.symbol(goals[i].currency))}',
-                bar: goals[i].targetAmount <= 0
+                value: goals[i].counted ? _value(goals[i]) : null,
+                extra: OpenChoiceOf(form: 'finance_goal', rowId: goals[i].id),
+                bar: !goals[i].counted
+                    ? null
+                    : goals[i].targetAmount <= 0
                     ? 0
                     : goals[i].currentAmount / goals[i].targetAmount,
-                caption: _etaText(context, s, goals[i]),
+                caption: goals[i].counted
+                    ? _etaText(context, s, goals[i])
+                    : null,
                 divider: i != goals.length - 1,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => GoalDetailScreen(goal: goals[i]),
-                  ),
-                ),
+                onTap: !goals[i].counted
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => GoalDetailScreen(goal: goals[i]),
+                        ),
+                      ),
               ),
           ],
         ),

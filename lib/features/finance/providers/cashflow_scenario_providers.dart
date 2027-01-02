@@ -147,7 +147,13 @@ final cashflowHistoryEntriesProvider =
     });
 
 Future<CashflowScenarioResult> _build(Ref ref, int horizon) async {
-  final subs = await ref.watch(subscriptionsProvider.future);
+  final all = await ref.watch(subscriptionsProvider.future);
+  // An amount that waits for a choice, without a common one, is told like
+  // one the projection cannot place.
+  final subs = [
+    for (final s in all)
+      if (s.counted) s,
+  ];
   final entries = await ref.watch(cashflowHistoryEntriesProvider.future);
   final currency = await ref.watch(currencyCodeProvider.future);
   final clock = ref.watch(clockProvider);
@@ -166,7 +172,11 @@ Future<CashflowScenarioResult> _build(Ref ref, int horizon) async {
   );
   return CashflowScenarioResult(
     scenario: scenario,
-    unmappedIds: mapping.skippedIds,
+    unmappedIds: [
+      ...mapping.skippedIds,
+      for (final s in all)
+        if (!s.counted) s.id,
+    ],
   );
 }
 

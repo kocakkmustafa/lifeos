@@ -15,6 +15,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_finans_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/open_choice_of.dart';
 
 /// `/finance/budget` — Gümüş Erik Bütçe (tuval Finans2). Limitler Drift
 /// `FinanceBudgets`'ten, gerçekleşenler `financeTransactions` gider
@@ -65,13 +66,17 @@ class _Content extends ConsumerWidget {
     final p = LifePalette.of(context);
     final symbol = CurrencyService.symbol(rows.first.currency);
     final now = DateTime.now();
+    final counted = [
+      for (final r in rows)
+        if (r.counted) r,
+    ];
     final spent = rows.fold<double>(0, (a, r) => a + r.actual);
-    final limit = rows.fold<double>(0, (a, r) => a + r.limit);
+    final limit = counted.fold<double>(0, (a, r) => a + r.limit);
     final ratio = limit <= 0 ? 0.0 : spent / limit;
     final days = financeDaysIn(financeMonthStart(now));
     final dayPct = (now.day / days * 100).round();
     final over = [
-      for (final r in rows)
+      for (final r in counted)
         if (r.actual > r.limit) r,
     ];
     return Column(
@@ -85,6 +90,7 @@ class _Content extends ConsumerWidget {
               '${s.finBudgetSpentPct((ratio * 100).round(), now.day, dayPct)}',
           progress: ratio,
         ),
+        const OpenChoiceTotalNote(form: 'finance_budget'),
         _Methodology(rows: rows),
         FinSection(s.finBudgetCategories),
         FinRows(
@@ -92,10 +98,14 @@ class _Content extends ConsumerWidget {
             for (var i = 0; i < rows.length; i++)
               FinRow(
                 title: finCategory(context, rows[i].category),
-                value:
-                    '${formatFinanceMoney(rows[i].actual, symbol: symbol)} / ${formatFinanceMoney(rows[i].limit, symbol: symbol)}',
-                bar: rows[i].ratio.clamp(0.0, 1.0),
-                caption: rows[i].actual > rows[i].limit
+                value: rows[i].counted
+                    ? '${formatFinanceMoney(rows[i].actual, symbol: symbol)} / ${formatFinanceMoney(rows[i].limit, symbol: symbol)}'
+                    : formatFinanceMoney(rows[i].actual, symbol: symbol),
+                bar: rows[i].counted ? rows[i].ratio.clamp(0.0, 1.0) : null,
+                extra: OpenChoiceOf(form: 'finance_budget', rowId: rows[i].id),
+                caption: !rows[i].counted
+                    ? null
+                    : rows[i].actual > rows[i].limit
                     ? s.finOverPctLine(
                         (rows[i].ratio * 100).round(),
                         formatFinanceMoney(
@@ -104,13 +114,18 @@ class _Content extends ConsumerWidget {
                         ),
                       )
                     : s.finPctLine((rows[i].ratio * 100).round()),
-                captionColor: rows[i].actual > rows[i].limit ? p.danger : null,
+                captionColor: rows[i].counted && rows[i].actual > rows[i].limit
+                    ? p.danger
+                    : null,
                 divider: i != rows.length - 1,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => BudgetCategoryDetailScreen(row: rows[i]),
-                  ),
-                ),
+                onTap: !rows[i].counted
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              BudgetCategoryDetailScreen(row: rows[i]),
+                        ),
+                      ),
               ),
           ],
         ),
@@ -176,14 +191,15 @@ class _Methodology extends ConsumerWidget {
           totalIncome: income,
           envelopes: [
             for (final r in rows)
-              EnvelopeState(
-                id: r.id,
-                name: r.category,
-                allocatedAmount: r.limit,
-                spentAmount: r.actual,
-                rolloverAmount: 0,
-                allowRollover: false,
-              ),
+              if (r.counted)
+                EnvelopeState(
+                  id: r.id,
+                  name: r.category,
+                  allocatedAmount: r.limit,
+                  spentAmount: r.actual,
+                  rolloverAmount: 0,
+                  allowRollover: false,
+                ),
           ],
         );
         final text = unassigned.abs() < .01

@@ -4,12 +4,15 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/services/story_writes.dart';
+import 'package:lifeos/core/sync/record_arrivals.dart';
+import 'package:lifeos/data/repositories/record_choice_service.dart';
 import 'package:lifeos/domain/models/life/goal_progress.dart';
 import 'package:lifeos/domain/models/life/long_term_goal.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/open_choice_of.dart';
 
 String _locale(BuildContext context) =>
     Localizations.localeOf(context).toString();
@@ -44,11 +47,13 @@ class _GoalPlanScreenState extends ConsumerState<GoalPlanScreen> {
     super.initState();
     _load();
     storyWrites.addListener(_load);
+    recordArrivals.addListener(_load);
   }
 
   @override
   void dispose() {
     storyWrites.removeListener(_load);
+    recordArrivals.removeListener(_load);
     super.dispose();
   }
 
@@ -73,6 +78,7 @@ class _GoalPlanScreenState extends ConsumerState<GoalPlanScreen> {
     final l10n = AppLocalizations.of(context)!;
     final goal = widget.goal;
     final steps = _steps;
+    final open = ref.watch(openChoicesProvider).value ?? OpenChoices.none;
     final about = [
       if (goal.measurableTarget case final t? when t.trim().isNotEmpty) t,
       if (goal.description.trim().isNotEmpty) goal.description,
@@ -103,12 +109,20 @@ class _GoalPlanScreenState extends ConsumerState<GoalPlanScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
-                  for (var i = 0; i < steps.length; i++)
+                  for (var i = 0; i < steps.length; i++) ...[
                     LifeRow(
                       title: goalDay(context, steps[i]),
-                      value: goalPercent(context, steps[i]),
+                      value: open.withoutCommon('goal_progress', steps[i].id)
+                          ? null
+                          : goalPercent(context, steps[i]),
                       divider: i < steps.length - 1,
                     ),
+                    OpenChoiceOf(
+                      form: 'goal_progress',
+                      rowId: steps[i].id,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                    ),
+                  ],
                 ],
               ),
             ),

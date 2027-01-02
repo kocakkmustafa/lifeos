@@ -9,6 +9,7 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/encrypted_sync_sender.dart';
+import 'package:lifeos/core/sync/record_arrivals.dart';
 import 'package:lifeos/core/sync/record_sync_engine.dart';
 import 'package:lifeos/core/sync/record_sync_server.dart';
 import 'package:lifeos/core/sync/record_sync_switch.dart';
@@ -39,9 +40,10 @@ abstract final class RecordSyncHook {
       return const RecordSyncResult();
     }
     final owner = FinanceOwnerRefs.forScope(of.userId);
+    RecordSyncEngine? engine;
     try {
       final store = open(owner);
-      return await RecordSyncEngine(
+      engine = RecordSyncEngine(
         store: store,
         phone: of.deviceId,
         forms: await store.takingPart(),
@@ -58,7 +60,8 @@ abstract final class RecordSyncHook {
         local: of.runLocal,
         manual: of.manual,
         nowMs: debugNowMs,
-      ).run();
+      );
+      return await engine.run();
     } on Exception catch (error) {
       of.checkCurrent();
       if (error is BackupOperationCancelled ||
@@ -68,6 +71,8 @@ abstract final class RecordSyncHook {
         rethrow;
       }
       return RecordSyncResult(errorCode: classifySyncError(error));
+    } finally {
+      if (engine?.rowsChanged ?? false) recordArrivals.value++;
     }
   }
 }

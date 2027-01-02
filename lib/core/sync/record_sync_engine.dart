@@ -75,9 +75,12 @@ final class RecordSyncEngine {
   /// Rows of a newer app that were passed over since everything was read.
   int _newer = 0;
 
+  /// Rows the screens show were written by this run.
+  bool rowsChanged = false;
+
   Future<T> _step<T>(Future<T> Function(RecordSyncSession s) action) =>
       local(() async {
-        var erased = false;
+        var erased = false, changed = false;
         final result = await store.db.transaction(() async {
           final place = await store.openPlace(phone);
           final s = RecordSyncSession(
@@ -89,8 +92,10 @@ final class RecordSyncEngine {
           final result = await action(s);
           await s.finish();
           erased = s.erasedSomething;
+          changed = s.rowsChanged;
           return result;
         });
+        if (changed) rowsChanged = true;
         if (erased) await ErasedRecordCopies.purge();
         return result;
       });
