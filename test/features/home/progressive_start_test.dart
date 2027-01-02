@@ -15,7 +15,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:lifeos/data/database/app_database.dart' show PhysicalAssetData;
 import 'package:lifeos/domain/discover/discover_lens.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';

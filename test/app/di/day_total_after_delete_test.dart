@@ -298,7 +298,7 @@ void _demands({required bool records}) {
       final list = c.read(financeRepoProvider);
       await list.ensureBoxOpen();
       // The first reading of a day by its list runs beside.
-      if (c.exists(financeEntriesProvider(day))) {
+      if (c.read(financeEntriesProvider(day).exist)) {
         await c.read(financeEntriesProvider(day).notifier).ready;
       }
       final listed = {
