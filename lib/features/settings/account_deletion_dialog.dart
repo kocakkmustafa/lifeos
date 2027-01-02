@@ -38,7 +38,7 @@ Future<void> showAccountDeletion(
     ],
     // Deleting the account does not end a store subscription: its page is
     // one tap away, before anything is deleted.
-    manageSubscription: () async => true,
+    manageSubscription: openSubscriptions ?? openStoreSubscriptions,
     warning: l10n.settingsDeleteDialogBulletIrreversible,
     button: l10n.settingsDeleteAccountButton,
   );
