@@ -922,6 +922,7 @@ Future<UndoResult> undoPlanned(
       return const UndoResult(UndoStatus.interfered);
     }
     var steps = <WriteStep>[];
+    final out = <String>{};
     for (var i = entries.length - 1; i >= 0; i--) {
       if (states[i] != _TargetState.written) continue;
       final e = entries[i];
@@ -938,6 +939,12 @@ Future<UndoResult> undoPlanned(
         }
         prior = _revertItems(e, now);
         written = now;
+        final field = e['items']! as String;
+        final stay = _itemsById(prior, field);
+        out.addAll([
+          for (final id in _itemsById(now, field).keys)
+            if (!stay.containsKey(id)) '$id',
+        ]);
       } else {
         prior = e['prior'] as Map<String, Object?>?;
         written = e['written'] as Map<String, Object?>?;
@@ -994,6 +1001,9 @@ Future<UndoResult> undoPlanned(
       journal: journal,
       idempotencyKey: undoKey,
     );
+    if (out.isNotEmpty) {
+      await ItemListUndo.takingOut?.call(out, row.ownerRef, undoId);
+    }
     final WriteResult r;
     try {
       // The state was checked above under the same locks.

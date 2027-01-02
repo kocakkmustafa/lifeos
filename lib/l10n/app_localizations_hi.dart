@@ -14104,6 +14104,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'पाठ्यक्रम मिटाएँ?';
 
   @override
+  String get coursesDeleteAlso =>
+      'इससे पढ़ाई के रिकॉर्ड और साप्ताहिक लक्ष्य भी मिट जाएँगे।';
+
+  @override
   String get coursesDeleteConfirmBody => 'यह वापस नहीं लिया जा सकता।';
 
   @override
@@ -20753,6 +20757,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस फ़ोन पर इस खाते के लिए एन्क्रिप्टेड सिंक चालू नहीं है।';
 
   @override
+  String get syncKeysStartRowSub => 'इस फ़ोन पर बंद है। इसे यहीं से शुरू करें';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'इस फ़ोन पर एन्क्रिप्टेड सिंक बंद है। जैसे ही आप अपना रिकवरी कोड बना लेंगे, यह यहाँ अपने आप शुरू हो जाएगा। सिंक होने वाला डेटा इस फ़ोन से एन्क्रिप्ट होकर ही बाहर जाता है।';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'इस फ़ोन पर एन्क्रिप्टेड सिंक बंद है। जैसे ही इस फ़ोन को मंज़ूरी मिलेगी या आपका रिकवरी कोड आपका डेटा खोलेगा, यह यहाँ अपने आप शुरू हो जाएगा।';
+
+  @override
   String get syncKeysSignInAgain =>
       'आपकी सुरक्षा के लिए, अपने खाते में फिर से साइन इन करें, फिर एक बार और कोशिश करें।';
 
@@ -21160,4 +21175,24 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'फ़ाइल विंडो या फ़ाइल नहीं खुल सकी। कुछ भी नहीं बदला गया। दोबारा कोशिश करें या कोई दूसरी फ़ाइल चुनें।';
+
+  @override
+  String get confirmSwitchTitle => 'सहेजने से पहले पूछें';
+
+  @override
+  String get confirmSwitchSub =>
+      'बंद होने पर, चैट में लिखा गया स्पष्ट नया ख़र्च तुरंत सहेजा जाता है, उस पर “बिना पूछे सहेजा गया” लिखा होता है और उसे पूर्ववत किया जा सकता है। बाकी सब कुछ पहले की तरह पूछा जाता है।';
+
+  @override
+  String get confirmSwitchCardOff => 'स्पष्ट ख़र्च बिना पूछे सहेजें';
+
+  @override
+  String get confirmSwitchCardOn => 'सहेजने से पहले फिर से पूछें';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'अब से स्पष्ट नया ख़र्च बिना पूछे सहेजा जाएगा। आप उसे पूर्ववत कर सकते हैं, और बाकी सब कुछ पूछा जाएगा। वापस बदलने के लिए लिखें “सहेजने से पहले पूछें”।';
+
+  @override
+  String get confirmSwitchSaidOn => 'सहेजने से पहले पूछा जाएगा।';
 }

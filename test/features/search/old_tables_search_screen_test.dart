@@ -200,6 +200,38 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('the question before a course is deleted names its study '
+      'records and its weekly goal; another record has its own', (
+    tester,
+  ) async {
+    await db.customStatement(
+      'INSERT INTO courses (owner_ref, id, name, type, start_date, '
+      'created_at, updated_at) '
+      "VALUES ('acct:a', 'c-1', 'Fizik', 'school', '2026-12-01', $_t, $_t)",
+    );
+    bindOldRecordSearch();
+    await pumpApp(tester);
+    const also = 'Bu, çalışma kayıtlarını ve haftalık hedefi de siler.';
+    for (final (word, ref, says) in [
+      ('fizik', 'table:courses:c-1', findsOneWidget),
+      ('netflix', 'table:subscriptions:s-1', findsNothing),
+    ]) {
+      await type(tester, word);
+      await tester.tap(find.byKey(ValueKey('record-hit-$ref')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('record-delete')));
+      await settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.textContaining(also), says);
+      expect(find.textContaining(RegExp('[Gg]eri alınamaz')), findsOneWidget);
+      await tester.tap(find.text('İptal'));
+      await settle(tester);
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('without it they are not found', (tester) async {
     unbindOldRecordSearch();
     await pumpApp(tester);

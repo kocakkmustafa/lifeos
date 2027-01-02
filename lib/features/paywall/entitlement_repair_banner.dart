@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/paywall/restore_refusal_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// Tells a paying user that their purchase was never attributed to their
 /// account, and offers to repair it.
@@ -74,12 +75,14 @@ class _EntitlementRepairBannerState
     _asked = false;
     _refusal = null;
     // Repaired by another purchase of the same restore: nothing to explain.
-    if (!ref.read(premiumServiceProvider).needsEntitlementRepair) return;
+    if (!ref.read(premiumServiceProvider).needsEntitlementRepair) {
+      ScaffoldMessenger.of(context).settle(Matter.purchase);
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          restoreRefusalText(AppLocalizations.of(context)!, refusal),
-        ),
+      stayingSnackBar(
+        restoreRefusalText(AppLocalizations.of(context)!, refusal),
+        matter: Matter.purchase,
       ),
     );
   }

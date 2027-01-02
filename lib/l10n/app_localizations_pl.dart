@@ -14369,6 +14369,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Usunąć kurs?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Usunie to również zapisy nauki i cel tygodniowy.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Tej operacji nie można cofnąć.';
 
   @override
@@ -21163,6 +21167,18 @@ class AppLocalizationsPl extends AppLocalizations {
       'Szyfrowana synchronizacja nie jest włączona dla tego konta na tym telefonie.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Wyłączona na tym telefonie. Tutaj ją uruchomisz';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko utworzysz swój kod odzyskiwania. Synchronizowane dane opuszczają ten telefon w postaci zaszyfrowanej.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko ten telefon zostanie zatwierdzony albo Twój kod odzyskiwania otworzy Twoje dane.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Dla bezpieczeństwa zaloguj się ponownie na swoje konto, a potem spróbuj jeszcze raz.';
 
@@ -21580,4 +21596,24 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Nie udało się otworzyć okna plików lub samego pliku. Niczego nie zmieniono. Spróbuj ponownie lub wybierz inny plik.';
+
+  @override
+  String get confirmSwitchTitle => 'Pytaj przed zapisaniem';
+
+  @override
+  String get confirmSwitchSub =>
+      'Gdy wyłączone, jasny nowy wydatek wpisany na czacie jest zapisywany od razu, z oznaczeniem „Zapisano bez pytania”, i można go cofnąć. O wszystko inne aplikacja nadal pyta.';
+
+  @override
+  String get confirmSwitchCardOff => 'Zapisuj jasne wydatki bez pytania';
+
+  @override
+  String get confirmSwitchCardOn => 'Znów pytaj przed zapisaniem';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Od teraz zapisuję jasny nowy wydatek bez pytania. Możesz go cofnąć, a o wszystko inne nadal pytam. Aby to zmienić, napisz „pytaj przed zapisaniem”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Pytam przed zapisaniem.';
 }

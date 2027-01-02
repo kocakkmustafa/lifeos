@@ -6,7 +6,9 @@ library;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/legacy_erasure_debts.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
@@ -36,6 +38,22 @@ final class JournalTrace {
   /// The write has not ended yet.
   final bool open;
   final bool deletes;
+}
+
+/// L2-045: a journal row that an erasure writes is not newer than the note of
+/// that erasure, which moves on with it in the same transaction.
+Future<void> noteErasureRow(
+  AppDatabase db,
+  String recordId,
+  String ownerRef,
+  int ts,
+) async {
+  final own = {
+    for (final id in recordIdsOfJournal(recordId))
+      if (RecordErasureHook.belongsToErasure(id, ownerRef)) id,
+  };
+  if (own.isEmpty) return;
+  await LegacyErasureDebts(db).cutFollows(own, ownerRef, ts);
 }
 
 class DriftWriteJournalStore {
@@ -83,6 +101,8 @@ class DriftWriteJournalStore {
                 : Value(e.undoOf),
           ),
         );
+    if (existing != null) return;
+    await noteErasureRow(_db, e.recordId, e.ownerRef, e.ts);
   });
 
   Future<JournalEntry?> getJournal(String journalId) async {
@@ -140,8 +160,46 @@ class DriftWriteJournalStore {
   /// başarısız satırların `inverseEnc` baytı boşaltılır. Satır meta (kimlik,
   /// durum, zaman) KALIR: denetim izi sürer, yalnız önceki değer gider.
   /// `intent`/`compensating` satırlarına dokunulmaz. Boşaltılan satır sayısı.
+  ///
+  /// L2-045: a deletion that could be undone until now is over with it; the
+  /// copy of the old store is told in the same step.
   Future<int> purgeInverseOlderThan(Duration maxAge, {required DateTime now}) {
     final cutoff = now.millisecondsSinceEpoch - maxAge.inMilliseconds;
+    return _db.transaction(() async {
+      final debts = LegacyErasureDebts(_db);
+      if (await debts.wanted) {
+        for (final e in (await _overAt(cutoff)).entries) {
+          await debts.note(LegacyDebtSort.over, e.value, e.key);
+        }
+      }
+      return _purge(cutoff);
+    });
+  }
+
+  /// The deletions whose undo data ends with [cutoff], by owner. Whether one
+  /// is still the last thing known about its record is asked when the note is
+  /// settled ([LegacyErasureDebts.proofOf]).
+  Future<Map<String, Set<String>>> _overAt(int cutoff) async {
+    final j = _db.writeJournals;
+    final q = _db.selectOnly(j, distinct: true)
+      ..addColumns([j.recordId, j.ownerRef])
+      ..where(
+        j.ts.isSmallerThanValue(cutoff) &
+            j.status.equals(JournalStatus.applied.name) &
+            j.op.equals(WriteOp.delete.name) &
+            j.recordId.equals('').not() &
+            j.inverseEnc.equals(Uint8List(0)).not(),
+      );
+    final out = <String, Set<String>>{};
+    for (final r in await q.get()) {
+      (out[r.read<String>(j.ownerRef)!] ??= {}).addAll(
+        recordIdsOfJournal(r.read(j.recordId)!),
+      );
+    }
+    return out;
+  }
+
+  Future<int> _purge(int cutoff) {
     return (_db.update(_db.writeJournals)..where(
           (t) =>
               t.ts.isSmallerThanValue(cutoff) &

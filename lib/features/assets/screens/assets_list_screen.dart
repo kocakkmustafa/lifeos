@@ -120,20 +120,29 @@ class AssetsListScreen extends ConsumerWidget {
       subtitle: parts.join(' · '),
       divider: divider,
       onTap: () => context.push('/assets/${asset.id}'),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (dueCount > 0) ...[
-            Text(
-              s.assetsDueCount(dueCount),
-              style: LifeType.caption(
-                context,
-              ).copyWith(color: p.danger, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(width: 4),
+      // The count has words: at large text it wraps inside its part of the
+      // row instead of pushing the row wider than the screen.
+      trailing: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (dueCount > 0) ...[
+              Flexible(
+                child: Text(
+                  s.assetsDueCount(dueCount),
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: p.danger, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: 4),
+            ],
+            Icon(Icons.chevron_right_rounded, size: 20, color: p.inkSecondary),
           ],
-          Icon(Icons.chevron_right_rounded, size: 20, color: p.inkSecondary),
-        ],
+        ),
       ),
     );
   }

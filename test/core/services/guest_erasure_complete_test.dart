@@ -16,9 +16,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/legacy_copy_runtime.dart';
+import 'package:lifeos/app/di/legacy_hold_erasure_binding.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
@@ -54,11 +57,13 @@ import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 import 'package:lifeos/domain/capture/surface_key.dart';
 import 'package:lifeos/domain/consent/consent.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
@@ -207,6 +212,24 @@ class _Unreadable extends FlutterSecureStoragePlatform {
   @override
   Future<void> deleteAll({required Map<String, String> options}) =>
       _real.deleteAll(options: options);
+}
+
+class _AfterRead implements LegacyCopySource {
+  _AfterRead(this._s, this._then);
+  final LegacyCopySource _s;
+  Future<void> Function()? _then;
+  @override
+  String get store => _s.store;
+  @override
+  String get name => _s.name;
+  @override
+  Future<LegacyCopyPage> read({String? after, required int limit}) async {
+    final page = await _s.read(after: after, limit: limit);
+    final then = _then;
+    _then = null;
+    if (then != null) await then();
+    return page;
+  }
 }
 
 void main() {
@@ -863,6 +886,232 @@ void main() {
       financePrefsBoxName,
       'brain',
     };
+
+    // L2-045: whatever the erase took, the protected copy lets go of too.
+    group('the protected copy', () {
+      BrainPersistenceOwner? brainNow() {
+        final o = container.read(brainPersistenceOwnerProvider)!;
+        return BrainPersistenceOwner(
+          o.database,
+          BrainStorageMode.encrypted,
+          null,
+        );
+      }
+
+      Future<void> start([Duration later = Duration.zero]) async {
+        WriteGateRuntime.resetForTest();
+        BrainStore.bound = container.read(brainStoreProvider);
+        LegacyLiveValues.brain = brainNow;
+        await startWriteGateRuntime(
+          db(),
+          diag: (_) {},
+          clock: () => DateTime.now().add(later),
+        );
+      }
+
+      tearDown(() {
+        LegacyLiveValues.brain = null;
+        BrainStore.bound = null;
+        WriteGateRuntime.resetForTest();
+      });
+
+      Future<Object?> copy([String? at, Future<void> Function()? then]) async {
+        final sources = await legacyCopySources(db(), brain: brainNow);
+        if (at != null) {
+          expect(sources.map((s) => '${s.store}/${s.name}'), contains(at));
+        }
+        return startLegacyCopyRuntime(
+          db(),
+          enabled: true,
+          brain: brainNow,
+          sources: [
+            for (final s in sources)
+              '${s.store}/${s.name}' == at ? _AfterRead(s, then) : s,
+          ],
+        );
+      }
+
+      Future<List<String>> holds() async => [
+        for (final r
+            in await db()
+                .customSelect(
+                  'SELECT owner_ref, source_ref, payload FROM legacy_holds '
+                  "WHERE source_ref || payload LIKE '%$old%' "
+                  "OR source_ref || payload LIKE '%$_mark%' ORDER BY 1, 2",
+                )
+                .get())
+          "'${r.read<String>('owner_ref')}' ${r.read<String>('source_ref')}",
+      ];
+
+      /// Copies of nothing that stands, or of something it is no more.
+      Future<List<String>> strays() async {
+        final live = LegacyLiveValues(db(), closed: {});
+        final out = <String>[];
+        for (final r
+            in await db()
+                .customSelect(
+                  'SELECT owner_ref, source_ref, payload FROM legacy_holds',
+                )
+                .get()) {
+          final ref = r.read<String>('source_ref');
+          final now = (await live.read(ref))?.value;
+          if (now == null ||
+              LegacyCopyPlan.holdOf(now).payload != r.read<String>('payload')) {
+            out.add("'${r.read<String>('owner_ref')}' $ref");
+          }
+        }
+        return out..sort();
+      }
+
+      Future<void> seedAll(String? scope) async {
+        if (scope == null) await seedOld();
+        final who = scope ?? ScopeService.guestScope;
+        await seedBoxes(who);
+        await addCell(who);
+        await seedWithoutOwner();
+      }
+
+      Future<void> eraseOf(String? scope) async {
+        if (scope == null) {
+          await erase();
+          return;
+        }
+        auth.userId = scope;
+        ScopeService.setCurrentUserId(scope);
+        await container
+            .read(accountDeletionServiceProvider)
+            .wipeLocalDevice(userId: scope, documentsDir: dir);
+        auth.userId = null;
+        ScopeService.setCurrentUserId(null);
+      }
+
+      Future<int> open() async =>
+          (await db()
+                  .customSelect(
+                    "SELECT 1 FROM legacy_copy_runs WHERE run_id = 'wipe'",
+                  )
+                  .get())
+              .length;
+
+      for (final who in [null, 'user-a']) {
+        for (final shared in [false, true]) {
+          final name = '${who ?? 'guest'}${shared ? ', with others' : ''}';
+          Future<void> seed() async {
+            await seedAll(who);
+            if (shared) {
+              await seedAll('user-b');
+              if (who != null) await seedAll(null);
+            }
+            await start();
+          }
+
+          test('$name: nothing of an erase stays in the copy', () async {
+            await seed();
+            await copy();
+            final all = await strays();
+            expect(all, isEmpty, reason: 'before');
+            final before = await holds();
+            await eraseOf(who);
+            expect(await strays(), isEmpty);
+            expect(await open(), 0);
+            final after = await holds();
+            printOnFailure('$before');
+            expect(after.length, lessThan(before.length));
+            final others = [
+              for (final h in before)
+                if (h.contains('user-b')) h,
+            ];
+            expect([
+              for (final h in after)
+                if (h.contains('user-b')) h,
+            ], others);
+            if (!shared && who == null) expect(after, isEmpty);
+            for (final later in [1, 40]) {
+              await start(Duration(days: later));
+              await copy();
+              expect(await strays(), isEmpty);
+            }
+          });
+
+          for (final at in [
+            'drift/assets',
+            'drift/subscriptions',
+            'hive/${FinanceRepository.entriesBoxName}',
+            'hive/today_focus',
+            'hive/lifeos',
+            'setting/preferences',
+          ]) {
+            test('$name: erased while the copy reads $at', () async {
+              await seed();
+              var ran = false;
+              await copy(at, () async {
+                await eraseOf(who);
+                ran = true;
+              });
+              expect(ran, isTrue);
+              expect(await strays(), isEmpty);
+            });
+          }
+        }
+      }
+
+      test('a copy of something already missing stays when it names nobody, '
+          'and goes when it names the person', () async {
+        await seedAll('user-a');
+        await seedOld();
+        await start();
+        await copy();
+        await db().customStatement('DELETE FROM finance_goals');
+        await Hive.box<dynamic>(TodayFocusBox.boxName).delete('user-a');
+        final lost = await strays();
+        expect(lost, hasLength(2));
+        await eraseOf('user-a');
+        expect(await strays(), [contains('drift/finance_goals/')]);
+        await erase();
+        expect(await strays(), [contains('drift/finance_goals/')]);
+      });
+
+      test('only a guest: what was already missing goes too', () async {
+        await seedAll(null);
+        await start();
+        await copy();
+        await db().customStatement('DELETE FROM finance_goals');
+        expect(await strays(), hasLength(1));
+        await erase();
+        expect(await strays(), isEmpty);
+      });
+
+      test('the app stops before the copy is settled: the next start does '
+          'it', () async {
+        await seedAll('user-a');
+        await start();
+        await copy();
+        final bound = OwnerTraces.copiesOfErase!;
+        OwnerTraces.copiesOfErase = (scope) async {
+          await bound(scope);
+          return ({required whole}) async {};
+        };
+        await eraseOf('user-a');
+        expect(await strays(), isNotEmpty);
+        expect(await open(), 1);
+        await start();
+        expect(await strays(), isEmpty);
+        expect(await open(), 0);
+      });
+
+      test('a store that cannot be read is asked again', () async {
+        await seedAll(null);
+        await start();
+        await copy();
+        LegacyLiveValues.brain = () => null;
+        await erase();
+        expect(await open(), 1);
+        expect(await strays(), ["'' brain/cells/spending:$old"]);
+        await start();
+        expect(await strays(), isEmpty);
+        expect(await open(), 0);
+      });
+    });
 
     test('only a guest ever used the phone: they go', () async {
       await seedOld();

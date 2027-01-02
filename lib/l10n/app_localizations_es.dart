@@ -14202,6 +14202,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get coursesDeleteConfirmTitle => '¿Eliminar curso?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Esto también elimina los registros de estudio y la meta semanal.';
+
+  @override
   String get coursesDeleteConfirmBody => 'No se puede deshacer.';
 
   @override
@@ -20884,6 +20888,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'La sincronización cifrada no está activada para esta cuenta en este teléfono.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Desactivada en este teléfono. Aquí la inicias';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto hayas creado tu código de recuperación. Lo que se sincroniza sale de este teléfono cifrado.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Por tu seguridad, vuelve a iniciar sesión en tu cuenta y luego inténtalo otra vez.';
 
@@ -21295,6 +21311,26 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'No se pudo abrir la ventana de archivos o el archivo. No se cambió nada. Vuelve a intentarlo o elige otro archivo.';
+
+  @override
+  String get confirmSwitchTitle => 'Preguntar antes de guardar';
+
+  @override
+  String get confirmSwitchSub =>
+      'Si está desactivado, un gasto nuevo y claro que escribas en el chat se guarda al momento, marcado como «Guardado sin preguntar», y puedes deshacerlo. Todo lo demás se sigue preguntando.';
+
+  @override
+  String get confirmSwitchCardOff => 'Guardar gastos claros sin preguntar';
+
+  @override
+  String get confirmSwitchCardOn => 'Volver a preguntar antes de guardar';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Desde ahora guardo un gasto nuevo y claro sin preguntar. Puedes deshacerlo, y todo lo demás lo sigo preguntando. Para volver atrás, escribe «pregunta antes de guardar».';
+
+  @override
+  String get confirmSwitchSaidOn => 'Pregunto antes de guardar.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -35495,6 +35531,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get coursesDeleteConfirmTitle => '¿Eliminar curso?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Esto también elimina los registros de estudio y la meta semanal.';
+
+  @override
   String get coursesDeleteConfirmBody => 'No se puede deshacer.';
 
   @override
@@ -42177,6 +42217,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'La sincronización cifrada no está activada para esta cuenta en este teléfono.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Desactivada en este teléfono. Aquí la inicias';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto hayas creado tu código de recuperación. Lo que se sincroniza sale de este teléfono cifrado.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronización cifrada está desactivada en este teléfono. Se inicia aquí por sí sola en cuanto se apruebe este teléfono o tu código de recuperación abra tus datos.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Por tu seguridad, vuelve a iniciar sesión en tu cuenta y luego inténtalo otra vez.';
 
@@ -42588,4 +42640,24 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get importPickerFailed =>
       'No se pudo abrir la ventana de archivos o el archivo. No se cambió nada. Vuelve a intentarlo o elige otro archivo.';
+
+  @override
+  String get confirmSwitchTitle => 'Preguntar antes de guardar';
+
+  @override
+  String get confirmSwitchSub =>
+      'Si está desactivado, un gasto nuevo y claro que escribas en el chat se guarda al momento, marcado como «Guardado sin preguntar», y puedes deshacerlo. Todo lo demás se sigue preguntando.';
+
+  @override
+  String get confirmSwitchCardOff => 'Guardar gastos claros sin preguntar';
+
+  @override
+  String get confirmSwitchCardOn => 'Volver a preguntar antes de guardar';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Desde ahora guardo un gasto nuevo y claro sin preguntar. Puedes deshacerlo, y todo lo demás lo sigo preguntando. Para volver atrás, escribe «pregunta antes de guardar».';
+
+  @override
+  String get confirmSwitchSaidOn => 'Pregunto antes de guardar.';
 }
