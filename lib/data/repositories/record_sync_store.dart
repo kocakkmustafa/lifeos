@@ -336,7 +336,9 @@ final class RecordSyncStore {
           localDay: v.localDay,
           utcOffsetMinutes: v.utcOffsetMinutes,
           source: v.source,
-          revision: Value((was?.revision ?? 0) + 1),
+          // Never 1: that is an untouched copy of this phone's old table,
+          // which the way back of a family may drop.
+          revision: Value((was?.revision ?? 1) + 1),
           deleted: const Value(false),
           payload: jsonEncode(v.payload),
           form: Value(v.form),

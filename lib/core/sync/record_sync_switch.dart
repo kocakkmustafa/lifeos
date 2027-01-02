@@ -16,7 +16,13 @@ abstract final class RecordSyncSwitch {
   /// Forms of the released families. Each needs its two-phone test
   /// (`record_sync_kinds_test.dart`) before it stands here; a form that is
   /// missing stays on the phone.
-  static const Set<SingleStoreFamily> families = {};
+  static const Set<SingleStoreFamily> families = {
+    SingleStoreFamily.moneyPlans,
+    SingleStoreFamily.recurringPayments,
+    SingleStoreFamily.holdings,
+    SingleStoreFamily.things,
+    SingleStoreFamily.lifePlans,
+  };
 
   /// Tasks are records from the start and have no family.
   static const Set<String> alwaysRecords = {'task'};
