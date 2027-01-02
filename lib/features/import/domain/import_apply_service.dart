@@ -427,6 +427,8 @@ class ImportApplyService {
           (i) => plan.items[i].row.kind == ImportRowKind.mood && selected(i),
         ) ||
         await HealthValueConsent.given();
+    // The question stays open as long as the person likes.
+    sameAccount();
 
     // L2-043: with a batch sink every selected finance row is written FIRST,
     // as one unit; a cut before or inside it writes no finance row at all.

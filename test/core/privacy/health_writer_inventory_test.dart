@@ -166,7 +166,7 @@ const _writers = <String, (int, String)>{
   'lib/app/di/found_record_delete.dart': (5, 'deletions, see _exempt'),
   'lib/app/di/found_day_total.dart': (2, 'a deletion, its undo, see _exempt'),
   'lib/features/today/domain/capture_record_eraser.dart': (
-    8,
+    5,
     'deletions and their undo, see _exempt',
   ),
   'lib/features/brain/story_day_cells.dart': (1, 'follows, see _exempt'),
@@ -254,7 +254,11 @@ const _boxes = <String, (int, String)>{
   'lib/core/storage/user_profile_store.dart': (1, 'the store: asks'),
   'lib/data/repositories/write/body_record_writes.dart': (1, 'target name'),
   'lib/data/repositories/write/health_entry_writes.dart': (1, 'target name'),
-  'lib/data/repositories/legacy_hold_erasure.dart': (1, 'reads'),
+  'lib/data/repositories/legacy_entry_lists.dart': (1, 'names only'),
+  'lib/data/repositories/legacy_hold_erasure.dart': (
+    3,
+    'names only, tells the kinds of records apart, and reads',
+  ),
   'lib/data/sources/old_entries_search_source.dart': (2, 'reads'),
   'lib/domain/migration/legacy_kind_map.dart': (9, 'names only'),
   'lib/features/today/data/repositories/daily_entry_repository.dart': (
