@@ -9,6 +9,7 @@ import 'package:meta/meta.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
@@ -417,6 +418,19 @@ class FullExportService {
 
     for (final name in userBoxes) {
       try {
+        if (name == 'finance_daily_entries' && await _moneyMoved(ownerRef)) {
+          // L2-229: the day's list reads the records now. They are in the
+          // file of their table and of `records`, never a second time here.
+          add('boxes/$name.json', '[]');
+          files.add({
+            'path': 'boxes/$name.json',
+            'type': 'hive_box',
+            'source': 'hive',
+            'rows': 0,
+            'read_from': 'records',
+          });
+          continue;
+        }
         final scoped = _financeBoxes.contains(name);
         final dump = await _dumpBox(name, scoped ? scope : null, accountScope);
         add('boxes/$name.json', dump.json);
@@ -472,6 +486,14 @@ class FullExportService {
     add('README.txt', errors.isEmpty ? body : '$incompleteNote$body');
 
     return Uint8List.fromList(ZipEncoder().encode(archive));
+  }
+
+  /// Whether the money entries of [ownerRef] are records now.
+  Future<bool> _moneyMoved(String? ownerRef) async {
+    final db = databases['app_database'];
+    return db is AppDatabase &&
+        ownerRef != null &&
+        await MoneyEntryRows.holdsIn(db, ownerRef);
   }
 
   /// The rows of [table] of an owner whose screens read them from the record

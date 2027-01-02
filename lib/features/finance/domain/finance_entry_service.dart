@@ -18,6 +18,8 @@ import 'package:lifeos/features/finance/domain/providers/finance_today_providers
 /// zaman çizelgesi, bütçe gerçekleşeni ve geçmiş Drift okuyordu — kullanıcının
 /// elle girdiği kayıt hub'da HİÇ görünmüyordu. Bu servis her manuel/onaylı
 /// kaydı iki yüzeye birden, AYNI id ile yazar; tek karar noktası burasıdır.
+/// L2-229: kayıtları tek listeye geçmiş bir sahipte iki yüzey yoktur; kutu
+/// yazımı boş geçer ve kaydı Drift tarafının yazarı bir kez, tek işlemde yazar.
 /// Yeni finans yazımı ekleyen HER akış (quick-entry, L3 capture, L4
 /// tekrarlayan-onay) buradan geçmek zorunda — doğrudan Hive/Drift yazma.
 ///
@@ -328,6 +330,7 @@ class FinanceEntryService {
         note: note ?? '',
         createdAt: entry.createdAt,
         updatedAt: entry.createdAt,
+        targetAssetId: targetAssetId,
       ),
     );
     checkOwner();

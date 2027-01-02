@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/features/finance/domain/providers/money_days_provider.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
@@ -471,8 +472,12 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     // satırlarının kendi serisiyle karışmaz.
     final prefs = ref.watch(streakPreferencesProvider).value;
     String? caption;
-    if (prefs != null && prefs.enabled) {
+    final money = prefs != null && prefs.enabled
+        ? ref.watch(moneyDaysProvider)
+        : null;
+    if (prefs != null && money != null && (money.hasValue || money.hasError)) {
       final streak = StreakService.computeOverallStreak(
+        moneyDays: money.hasError ? const {} : money.value?.days,
         softGap: true,
         pausedSince: prefs.pausedSince,
         pausedRanges: prefs.pausedRanges,

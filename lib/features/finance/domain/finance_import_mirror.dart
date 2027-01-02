@@ -15,8 +15,22 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 /// the import path (`imp-` ids and keyed `imr-` ids) of the owner captured at the start are
 /// touched; a manual or older entry is never added or removed, and a switch
 /// of account in between stops the mirror before its next write.
+///
+/// L2-229: for an owner whose entries are records there is one list and
+/// nothing to mirror. Only the spending of a day still has to hear of a run
+/// that was taken back.
 final class FinanceImportMirror {
-  FinanceImportMirror(this._repo, this._writer, {this._takenBack});
+  FinanceImportMirror(
+    this._repo,
+    this._writer, {
+    this._takenBack,
+    this._unmade,
+  });
+
+  /// Takes the amount of an entry of an undone run, of which only the id is
+  /// left, out of the spending of its day.
+  final Future<void> Function(String id, DateTime day, FinanceOwner owner)?
+  _unmade;
 
   final FinanceRepository _repo;
   final FinanceImportBatchWriter _writer;
@@ -37,6 +51,18 @@ final class FinanceImportMirror {
   Future<int> mirrorDay(DateTime date) =>
       _mirror(date, FinanceOwner.capture(), remove: true);
 
+  Future<void> _forgetUnmade(DateTime day, FinanceOwner owner) async {
+    final gone = {
+      for (final id in await _repo.unmadeOn(day, owner))
+        if (isFinanceImportTxId(id)) id,
+    };
+    if (gone.isEmpty) return;
+    for (final id in await _writer.importIdsTakenBack(gone)) {
+      owner.check();
+      await _unmade?.call(id, day, owner);
+    }
+  }
+
   Future<int> _mirror(
     DateTime date,
     FinanceOwner owner, {
@@ -46,11 +72,16 @@ final class FinanceImportMirror {
     owner.check();
     await _repo.ensureBoxOpen();
     owner.check();
+    if (await _repo.entriesAreRecords()) {
+      if (remove) await _forgetUnmade(day, owner);
+      return 0;
+    }
+    owner.check();
     final stored = await _writer.importedOn(_day(day));
     owner.check();
     final storedIds = {for (final t in stored) t.id};
     final listed = {
-      for (final e in _repo.listEntriesByDate(day))
+      for (final e in await _repo.entriesOn(day))
         if (isFinanceImportTxId(e.id)) e.id: e,
     };
     final shown = listed.keys.toSet();

@@ -4,12 +4,12 @@
 /// link stays where the story keeps it and the money stays one movement.
 library;
 
-import 'package:drift/drift.dart';
 
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
@@ -69,12 +69,9 @@ class ThingCostsSource {
           if (ref.recordId case final record?) ?storyKeyOfRecord(record),
     };
     if (keys.isEmpty) return const [];
-    final rows =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.ownerRef.equals(owner))
-              ..where((t) => t.deletedAt.isNull())
-              ..where((t) => t.id.like('$financeStoryIdPrefix%')))
-            .get();
+    final rows = await MoneyEntryRows(
+      _db,
+    ).movements(owner, idPrefix: financeStoryIdPrefix);
     return [
       for (final r in rows)
         // `stx-<day>:<key>`

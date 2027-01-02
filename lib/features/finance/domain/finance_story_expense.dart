@@ -1,3 +1,4 @@
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show CaptureType;
@@ -190,51 +191,66 @@ final class FinanceStoryExpense {
     };
     owner.check();
     final shownRows = {
-      for (final e in _repo.listEntriesByDate(date))
+      for (final e in await _repo.entriesOn(date))
         if (financeStoryDayOf(e.id) == day) e.id: e,
     };
-    final shown = shownRows.keys.toSet();
-    for (final t in stored) {
-      // L2-080: a corrected movement (or one whose correction was undone)
-      // replaces its derived row and its brain contribution.
-      final row = shownRows[t.id];
-      if (row != null &&
-          (row.amount != t.amount || (row.note ?? '') != t.note)) {
-        await _repo.deleteEntryAs(t.id, owner);
+    for (final id in {for (final t in stored) t.id, ...takenBack}) {
+      // A change of this movement holds its lock until the list and the
+      // spending followed: what was read above may be from before it.
+      await RecordErasureHook.guard([id], () async {
         owner.check();
-        shown.remove(t.id);
-      }
-      if (!shown.contains(t.id)) {
-        await _repo.addEntryAs(
-          DailyFinanceEntry(
-            id: t.id,
-            date: date,
-            type: t.type,
-            amount: t.amount,
-            category: t.category,
-            note: t.note.isEmpty ? null : t.note,
-            createdAt: t.createdAt,
-          ),
-          owner,
-        );
+        final t = await _store.standing(owner.ref, id);
         owner.check();
-      }
-      // The brain cell keeps the first amount of an id: its contribution is
-      // taken back and added again from the movement as it stands, so a
-      // correction (or its undo) settled elsewhere is never left behind.
-      await _brain.remove(date, t.id);
-      owner.check();
-      await _brain.add(t.amount, date, t.id);
+        if (t == null) {
+          if (!takenBack.contains(id)) return;
+          if (shownRows.containsKey(id)) {
+            await _repo.deleteEntryAs(id, owner);
+            owner.check();
+          }
+          await _brain.remove(date, id);
+        } else {
+          await _settleOne(t, shownRows[id], date, owner);
+        }
+        owner.check();
+      });
+    }
+  }
+
+  Future<void> _settleOne(
+    FinanceTransaction t,
+    DailyFinanceEntry? row,
+    DateTime date,
+    FinanceOwner owner,
+  ) async {
+    // L2-080: a corrected movement (or one whose correction was undone)
+    // replaces its derived row and its brain contribution.
+    final differs =
+        row != null && (row.amount != t.amount || (row.note ?? '') != t.note);
+    if (differs) {
+      await _repo.deleteEntryAs(t.id, owner);
       owner.check();
     }
-    for (final id in takenBack) {
-      if (shown.contains(id)) {
-        await _repo.deleteEntryAs(id, owner);
-        owner.check();
-      }
-      await _brain.remove(date, id);
+    if (row == null || differs) {
+      await _repo.addEntryAs(
+        DailyFinanceEntry(
+          id: t.id,
+          date: date,
+          type: t.type,
+          amount: t.amount,
+          category: t.category,
+          note: t.note.isEmpty ? null : t.note,
+          createdAt: t.createdAt,
+        ),
+        owner,
+      );
       owner.check();
     }
+    // The brain cell keeps the first amount of an id: its contribution is
+    // taken back and added again from the movement as it stands, so a
+    // correction (or its undo) settled elsewhere is never left behind.
+    await _brain.remove(date, t.id);
+    owner.check();
+    await _brain.add(t.amount, date, t.id);
   }
 
   /// Settles every day of [ownerRef] with a story journal row newer than

@@ -10,7 +10,8 @@ final _storeAccess = RegExp(
   r"financeGoals|subscriptions)\b|_?db\.assets\b|"
   r"'finance_(daily_entries|portfolio_assets|portfolio_snapshots|rules|prefs|"
   r"bridge_journal)'|"
-  r'financeRulesBox\(|financePrefsBoxName',
+  // L2-229: the money entries, in whichever store counts for the owner named.
+  r'financeRulesBox\(|financePrefsBoxName|\bMoneyEntryRows(?:\.over)?\(',
 );
 
 /// Every file allowed to touch a finance store, and the owner marker it must
@@ -35,7 +36,7 @@ const _ownerAware = {
   'lib/features/today/domain/ai_entry_apply_service.dart': 'ownerRef',
   // L2-021: yalnız okur; sorgunun kendisi geçerli finans sahibine bağlıdır.
   'lib/features/today/domain/quick_capture_providers.dart':
-      't.ownerRef.equals(owner)',
+      'MoneyEntryRows(db).movement(owner, id)',
   // L2-037: pure inventory, opens no store; names the finance boxes only to
   // hold their values with the owner read from the key and stamp.
   'lib/domain/migration/legacy_kind_map.dart': 'readQualifiedKeyOwner(',
@@ -48,20 +49,33 @@ const _ownerAware = {
   'lib/data/write_families/families_043.dart': 'kTxOwnerField',
   // L2-043: the expense of a story; every write and read binds its owner.
   'lib/data/repositories/write/finance_story_expense_store.dart':
-      't.ownerRef.equals(ownerRef)',
+      '_money.taken(ownerRef, tx.id)',
   // L2-080: one saved movement corrected or deleted by its id; the read and
   // the write name the owner.
   // L2-080: reads which captured movements of ONE owner are deleted.
   'lib/data/repositories/capture_sentence_rows.dart':
-      't.ownerRef.equals(owner) & t.deletedAt.isNotNull()',
+      "movementIds(owner, idPrefix: 'cap-', deleted: true)",
   'lib/data/repositories/write/finance_saved_movement_store.dart':
-      't.ownerRef.equals(ownerRef)',
+      '_money.change(ownerRef, id, row)',
   // L2-043: the keyed import run; writes and lookups bind the owner.
   'lib/data/repositories/write/finance_import_run_store.dart':
-      'financeTransactions.ownerRef.equals(ownerRef)',
+      '_money.taken(owner.ref, id)',
   // L2-044: one new money row; the caller names the owner, the row is written
   // with it and the gate checks it.
-  'lib/data/repositories/write/day_writes.dart': 'ownerRef: Value(ownerRef)',
+  'lib/data/repositories/write/day_writes.dart': '.insert(ownerRef, build(id)',
+  // L2-229: every question and write names the owner; the handover reads the
+  // two old stores of one owner.
+  'lib/data/repositories/money_entry_rows.dart': 't.ownerRef.equals(owner)',
+  'lib/data/repositories/money_entry_handover.dart':
+      'if (v.ownerRef != owner) continue;',
+  // L2-229: the day list asks for the owner it captures; the days of the
+  // series are those of the active owner.
+  'lib/features/finance/domain/providers/finance_today_providers.dart':
+      'FinanceRepository(',
+  'lib/app/di/expense_port_binding.dart':
+      'FinanceRepository(money: MoneyEntryRows(db))',
+  'lib/features/finance/domain/providers/money_days_provider.dart':
+      'money.entryDays(owner)',
   // L2-062: opens no store; asks the port for the subscriptions of one owner.
   'lib/application/story/kinds/subscription_kind.dart':
       'Future<List<SubscriptionRecord>> subscriptions(String ownerRef)',

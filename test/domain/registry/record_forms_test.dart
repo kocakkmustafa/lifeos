@@ -79,7 +79,7 @@ void main() {
         expect(f.forms, contains(recordFormOfTable(t)!.form));
       }
     }
-    expect(SingleStoreFamily.ofTable('finance_transactions'), isNull);
+    expect(SingleStoreFamily.ofTable('health_daily_logs'), isNull);
   });
 
   test('the source ref of a row is the one the search reads', () {

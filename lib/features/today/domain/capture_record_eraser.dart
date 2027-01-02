@@ -446,6 +446,15 @@ class CaptureRecordEraser {
     return counted is Map && counted.containsKey(id);
   }
 
+  /// The amount the spending of [day] holds under [id]; null when it names
+  /// none.
+  Future<double?> countedSpending(DateTime day, String id) async {
+    final c = await _s.brainCell(_s.spendingCellId(_d(day)));
+    final counted = c?.data['contributions'];
+    final amount = counted is Map ? counted[id] : null;
+    return amount is num ? amount.toDouble() : null;
+  }
+
   /// L2-080: the spending of [day] holds at least [amount] that no entry names,
   /// as an amount read from a file is counted, and that was not taken out.
   Future<bool> holdsUnnamed(DateTime day, double amount) async {

@@ -463,6 +463,7 @@ pub static KINDS: &[KindSpec] = &[
             opt("sourceRowKey", FieldType::Text),
             opt("subscriptionId", FieldType::Text),
             opt("dueDay", FieldType::Text),
+            opt("onlyIn", FieldType::Text),
         ],
     },
     KindSpec {

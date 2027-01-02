@@ -44,7 +44,10 @@ final _strip = RegExp(
 );
 final _drift = RegExp(
   r'\b_?\w*(?:[dD]b|[dD]atabase)\w*\s*\.\s*'
-  r'(?:into|update|delete|customUpdate|customStatement|customInsert|batch)\s*\(',
+  r'(?:into|update|delete|customUpdate|customStatement|customInsert|batch)\s*\(|'
+  // The money entries, in whichever store counts for their owner (L2-229).
+  r'\b(?:_?money|MoneyEntryRows\(\s*_?db,?\s*\))\s*\.\s*'
+  r'(?:insert|put|change|unmake|restore|eraseOldRow)\s*\(',
 );
 final _hive = RegExp(
   r'\b_?\w*(?:[bB]ox|_entries|_assets|_snapshots)\w*\s*\.\s*'

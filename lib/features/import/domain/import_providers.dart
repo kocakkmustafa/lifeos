@@ -7,6 +7,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/thing_rows.dart';
 import 'package:lifeos/data/repositories/write/asset_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart'
@@ -205,18 +206,14 @@ class DriftImportDedupSource implements ImportDedupSource, ImportDeletedMoods {
     final owner = FinanceOwner.tryCapture();
     if (owner == null) return 0;
     final dayStr = _iso(day);
-    final rows =
-        await (_db.select(_db.financeTransactions)
-              ..where((t) => t.ownerRef.equals(owner.ref))
-              ..where((t) => t.date.equals(dayStr))
-              ..where((t) => t.type.equals(isExpense ? 'expense' : 'income'))
-              ..where(
-                (t) => t.amount.isBetweenValues(
-                  amount - _amountTolerance,
-                  amount + _amountTolerance,
-                ),
-              ))
-            .get();
+    final rows = await MoneyEntryRows(_db).movements(
+      owner.ref,
+      from: dayStr,
+      to: dayStr,
+      type: isExpense ? 'expense' : 'income',
+      amount: (amount - _amountTolerance, amount + _amountTolerance),
+      deletedToo: true,
+    );
     owner.check();
     return rows
         .where((t) => t.deletedAt == null || isFinanceImportTxId(t.id))

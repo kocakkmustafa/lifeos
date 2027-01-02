@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/features/finance/domain/providers/money_days_provider.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/features/life/life_dashboard_screen.dart';
 import 'package:lifeos/features/life/presentation/screens/habits_screen.dart';
@@ -39,6 +40,8 @@ Future<void> _pump(WidgetTester t, Widget home, {required bool enabled}) async {
   await t.pumpWidget(
     ProviderScope(
       overrides: [
+        // The entries of this test stand in the day's box.
+        moneyDaysProvider.overrideWith((ref) async => (days: null)),
         streakPrefsOverride(enabled: enabled),
         todayDateProvider.overrideWith((ref) => _date),
         habitProvider.overrideWith(_Habits.new),
@@ -93,6 +96,8 @@ void main() {
     await t.pumpWidget(
       ProviderScope(
         overrides: [
+          // The entries of this test stand in the day's box.
+          moneyDaysProvider.overrideWith((ref) async => (days: null)),
           streakPrefsOverride(enabled: true, pausedSince: '2026-11-10'),
           todayDateProvider.overrideWith((ref) => _date),
           habitProvider.overrideWith(_Habits.new),

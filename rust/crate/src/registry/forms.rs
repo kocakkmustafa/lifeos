@@ -52,7 +52,7 @@ pub const RECORD_FORMS: &[RecordForm] = &[
     form(
         "finance_entry",
         "movement",
-        2,
+        3,
         &[],
         &[
             key(&["source", "sourceRowKey"], None),

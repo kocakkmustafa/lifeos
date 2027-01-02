@@ -655,6 +655,9 @@ const _explicitOwner = {
   // owner of the write it runs or undoes, never for the active account.
   'lib/data/repositories/write/task_story_writes.dart',
   'lib/data/repositories/single_store_rows.dart',
+  // L2-229: every question names the owner; the one without asks whether an id
+  // stands for anybody and answers only that.
+  'lib/data/repositories/money_entry_rows.dart',
   // L2-229: the owner of the hit, checked against the active owner first.
   'lib/app/di/found_record_delete.dart',
 };

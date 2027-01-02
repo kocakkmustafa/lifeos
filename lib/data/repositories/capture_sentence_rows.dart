@@ -4,6 +4,7 @@ library;
 
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -56,37 +57,18 @@ class CaptureSentenceRows {
                 ),
             ),
       );
-    final t = _db.financeTransactions;
-    final money = _db.selectOnly(t)
-      ..addColumns([t.id])
-      ..where(
-        t.ownerRef.equals(owner) & t.deletedAt.isNotNull() & t.id.like('cap-%'),
-      );
-    return {
-      for (final r in await entries.get()) ?r.read(j.recordId),
-      for (final r in await money.get()) ?r.read(t.id),
-    };
+    final money = await MoneyEntryRows(
+      _db,
+    ).movementIds(owner, idPrefix: 'cap-', deleted: true);
+    return {for (final r in await entries.get()) ?r.read(j.recordId), ...money};
   }
 
   /// Ids of the captured movements of [owner] that stand.
-  Future<Set<String>> standingMovements(String owner) async {
-    final t = _db.financeTransactions;
-    final rows = _db.selectOnly(t)
-      ..addColumns([t.id])
-      ..where(
-        t.ownerRef.equals(owner) & t.deletedAt.isNull() & t.id.like('cap-%'),
-      );
-    return {for (final r in await rows.get()) ?r.read(t.id)};
-  }
+  Future<Set<String>> standingMovements(String owner) =>
+      MoneyEntryRows(_db).movementIds(owner, idPrefix: 'cap-');
 
   /// Whether a movement [id] stands, of any owner.
-  Future<bool> movementStands(String id) async {
-    final t = _db.financeTransactions;
-    final row =
-        await (_db.select(t)
-              ..where((x) => x.id.equals(id))
-              ..where((x) => x.deletedAt.isNull()))
-            .getSingleOrNull();
-    return row != null;
+  Future<bool> movementStands(String id) {
+    return MoneyEntryRows(_db).standsForAnyone(id);
   }
 }

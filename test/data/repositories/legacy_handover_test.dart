@@ -259,7 +259,7 @@ void main() {
     // Values as the record holds them.
     final tx = mine.first;
     expect(tx['id'], _u1);
-    expect((tx['kind'], tx['kind_version']), ('movement', 2));
+    expect((tx['kind'], tx['kind_version']), ('movement', 3));
     expect(tx['local_day'], '2026-01-02');
     expect(tx['recorded_at'], 1700000000000);
     expect(jsonDecode(tx['payload']! as String), {

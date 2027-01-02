@@ -6,6 +6,10 @@ import 'package:lifeos/features/finance/data/repositories/finance_repository.dar
 import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 
 /// New manual quick-entry only. No automatic startup replay or legacy scan.
+///
+/// L2-229: for an owner whose entries are records there is one write in one
+/// transaction and so no intent: a save that failed left nothing, and is
+/// repeated from the handle of the caller.
 final class ManualFinanceCoordinator {
   ManualFinanceCoordinator(
     this.repository,
@@ -27,6 +31,15 @@ final class ManualFinanceCoordinator {
     final create = intent.claimInitialAttempt();
     return FinanceEntryWriteLock.run(intent.id, (token) async {
       intent.checkCurrent();
+      if (await repository.entriesAreRecords()) {
+        token.check(intent.id);
+        // Repeated safely: the same entry again is found as it stands.
+        await writer.ensureNewTransaction(intent.transaction, token);
+        onLocalChanged?.call(intent.entry.date);
+        token.check(intent.id);
+        return intent.id;
+      }
+      token.check(intent.id);
       if (create) await repository.prepareManual(intent, token);
       token.check(intent.id);
       if (create) onLocalChanged?.call(intent.entry.date);
@@ -43,6 +56,15 @@ final class ManualFinanceCoordinator {
     FinanceEntryWriteToken token, {
     String? expected,
   }) async {
+    token.check(id);
+    if (await repository.entriesAreRecords()) {
+      // Written whole or not at all: there is nothing to go on with.
+      if (!await repository.recordStands(id)) {
+        throw const ManualFinanceConflict();
+      }
+      token.check(id);
+      return id;
+    }
     token.check(id);
     final row = await repository.readManual(id, token);
     token.check(id);

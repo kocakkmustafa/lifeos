@@ -13,13 +13,16 @@ import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/finance_write_repository_impl.dart';
 import 'package:lifeos/data/sources/thing_costs_source.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/assets/screens/asset_detail_screen.dart';
+import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 
+import '../../support/money_entries_handover.dart';
 import 'story_binding_harness.dart';
 
 void main() {
@@ -57,11 +60,18 @@ void main() {
           .singleWhere((t) => t.name.toLowerCase().contains(name))
           .id;
 
-  for (final (who, user, owner) in [
-    ('a guest', null, 'guest'),
-    ('an account', 'user-a', storyBindingOwnerA),
+  for (final (who, user, owner, records) in [
+    ('a guest', null, 'guest', false),
+    ('an account', 'user-a', storyBindingOwnerA, false),
+    // The same demands once the money entries are records (L2-229).
+    ('a guest, records', null, 'guest', true),
+    ('an account, records', 'user-a', storyBindingOwnerA, true),
   ]) {
     test('$who: the cost is at its thing only, undo takes it away', () async {
+      if (records) {
+        await FinanceRepository().ensureBoxOpen();
+        await moneyEntriesMoved(h.db, [owner]);
+      }
       ScopeService.setCurrentUserId(user);
       await tell('I bought a fridge', owner, 'in-1');
       await tell('I bought a washing machine', owner, 'in-2');
@@ -99,10 +109,9 @@ void main() {
       // One that was deleted stays kept as a marked row, and is not listed.
       await tell('I paid 12 USD to service the fridge', owner, 'in-5');
       final id = (await costs.of(fridge)).single.id;
-      await (h.db.update(h.db.financeTransactions)
-            ..where((t) => t.id.equals(id)))
-          .write(FinanceTransactionsCompanion(deletedAt: Value(h.now)));
+      await FinanceWriteRepositoryImpl(h.db).softDeleteTransaction(id);
       expect(await costs.of(fridge), isEmpty);
+      if (records) await oldMoneyStoresEmpty(h.db);
     });
   }
 
