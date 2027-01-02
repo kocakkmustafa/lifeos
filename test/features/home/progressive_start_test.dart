@@ -210,6 +210,30 @@ void main() {
       },
     );
 
+    test('a database that cannot be read does not hold the end of the setup: '
+        'the check fails at once, and the former start stays', () async {
+      SharedPreferences.setMockInitialValues({});
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await db.customStatement('DROP TABLE legacy_copy_runs');
+      addTearDown(db.close);
+      final c = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          habitRepositoryProvider.overrideWithValue(_Habits(0)),
+          assetsRepositoryProvider.overrideWithValue(_Assets(0)),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c
+          .read(startNewPersonMarkProvider)(
+            setupFinished: false,
+            setupLoggedWater: false,
+          )
+          .timeout(const Duration(seconds: 1));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey(StartScreenStore.key), isFalse);
+    });
+
     test("record days: the setup's own water of today alone is no data; "
         'any other day or area is', () {
       const today = '2026-12-25';

@@ -76,6 +76,10 @@ typedef StartOwnDataCheck =
 
 final startOwnDataCheckProvider = Provider<StartOwnDataCheck>(
   (ref) => ({required bool setupLoggedWater}) async {
+    // The habits' box before the database: in doubt the answer comes at once.
+    if ((await ref.read(habitRepositoryProvider).getHabits()).isNotEmpty) {
+      return true;
+    }
     // Every day, not only the last year: data of a restore may be old.
     final days = StreakService.recordDayKeysByModule(
       maxDaysBack: kStartOwnDataDaysBack,
@@ -86,9 +90,6 @@ final startOwnDataCheckProvider = Provider<StartOwnDataCheck>(
       setupLoggedWater: setupLoggedWater,
       today: dateKeyFromDate(DateTime.now()),
     )) {
-      return true;
-    }
-    if ((await ref.read(habitRepositoryProvider).getHabits()).isNotEmpty) {
       return true;
     }
     return (await ref.read(assetsRepositoryProvider).getAssets()).isNotEmpty;
