@@ -83,9 +83,10 @@ const _allowed = <String, (int, int, String)>{
   // Whole-account erasure: out of the gate's scope (contract section 0),
   // a direct path under the record lock.
   'lib/features/finance/data/finance_owner_purge.dart': (
-    3,
     1,
-    'erasure of one owner (clearScopeData class), locked',
+    1,
+    'erasure of one owner, or of the rows without one (clearScopeData class), '
+        'locked; one statement for every table',
   ),
   // Device store of the movements list (Hive). Same ids as the main
   // database rows; a manual entry is kept by its durable intent, an import
@@ -100,9 +101,10 @@ const _allowed = <String, (int, int, String)>{
     0,
     5,
     'local bridge journal of the correlation cell, the per-owner mark up '
-        'to which story expenses were settled (a time, not a record), and the '
+        'to which story expenses were settled (a time, not a record), the '
         'mark of a changed movement whose day has still to follow (id and '
-        'day, no amount)',
+        'day, no amount), and the mark of an import run that is not finished '
+        '(its name and a time, no amount)',
   ),
   // Settings (currency, methodology): not a record (contract section 0).
   'lib/features/finance/data/finance_prefs_store.dart': (

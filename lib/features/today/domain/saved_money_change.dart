@@ -21,7 +21,7 @@ import 'package:lifeos/data/database/app_database.dart'
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
-    show financeImportIdPrefix;
+    show financeImportIdPrefix, isFinanceImportUnnamed;
 import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -34,6 +34,7 @@ import 'package:lifeos/features/finance/domain/finance_story_expense.dart'
     show storyRecordIdOfTx;
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/capture_sentences.dart';
+import 'package:lifeos/features/today/domain/import_spending.dart';
 import 'package:lifeos/features/today/domain/story_words.dart';
 import 'package:uuid/uuid.dart';
 
@@ -42,6 +43,7 @@ class SavedMoneyChange {
     required this._store,
     required this._repo,
     required this._journal,
+    required this._imports,
     required this._eraser,
     required this._sentences,
     required this._spend,
@@ -51,11 +53,12 @@ class SavedMoneyChange {
   final FinanceSavedMovementStore _store;
   final FinanceRepository _repo;
   final FinanceBridgeJournal _journal;
+  final ImportSpending _imports;
   final CaptureRecordEraser _eraser;
   final CaptureSentences _sentences;
 
   /// Adds one contribution to the spending of a day, once per id.
-  final SpendingBrainIngest _spend;
+  final OwnedSpendingIngest _spend;
 
   /// Told after a change of [day] stands, so that open screens read again.
   final void Function(DateTime day) _changed;
@@ -69,11 +72,11 @@ class SavedMoneyChange {
   static bool covers(String id, String type) =>
       FinanceSavedMovementStore.covers(id, type);
 
-  /// True for a movement whose amount the day's spending holds without its
-  /// id: one of the ordinary import. A row of a statement run is listed and
-  /// was never added there, so nothing of it can be taken out.
-  static bool _countedUnnamed(String id) =>
-      id.startsWith(financeImportIdPrefix);
+  /// True for a movement of the ordinary import. The day's spending holds its
+  /// amount under its id, or without one when it was imported before the ids
+  /// were kept. A row of a statement run is listed and was never added there,
+  /// so nothing of it can be taken out.
+  static bool _ofFile(String id) => id.startsWith(financeImportIdPrefix);
 
   /// True for a record that can be deleted, also one of a file.
   static bool deletes(String type) => FinanceSavedMovementStore.deletes(type);
@@ -125,8 +128,11 @@ class SavedMoneyChange {
     final ref = FinanceOwner.tryCapture()?.ref;
     const no = RecordChangeAnswer.notDone();
     if (ref == null) return Future.value(no);
-    return AccountSwitchBarrier.hold(
-      () => RecordErasureHook.guard([id], () async {
+    return AccountSwitchBarrier.hold(() async {
+      // Before the lock of the record: the day of a cut import is brought to
+      // the movements first, then this one is taken out of it.
+      if (_ofFile(id)) await _imports.finishPending();
+      return RecordErasureHook.guard([id], () async {
         final gate = JournaledWriters.current;
         final owner = FinanceOwner.tryCapture();
         if (gate == null || owner == null || owner.ref != ref) return no;
@@ -142,10 +148,11 @@ class SavedMoneyChange {
           id: id,
           day: day,
           inList: await _row(id, day) != null,
-          inBrain: _countedUnnamed(id)
-              ? tx.type == 'expense' &&
-                    await _eraser.holdsUnnamed(day, tx.amount)
-              : await _eraser.countsSpending(day, id),
+          inBrain:
+              await _eraser.countsSpending(day, id) ||
+              isFinanceImportUnnamed(id) &&
+                  tx.type == 'expense' &&
+                  await _eraser.holdsUnnamed(day, tx.amount),
         );
         await _journal.markFollow(mark, owner);
         final r = await write(gate, owner, 'list-money-${_uuid.v4()}');
@@ -163,8 +170,8 @@ class SavedMoneyChange {
           RecordChange.done,
           undo: () => _undo(mark, jid, ref, said, story),
         );
-      }),
-    );
+      });
+    });
   }
 
   Future<RecordChange> _undo(
@@ -220,6 +227,7 @@ class SavedMoneyChange {
   /// Finishes the changes of this owner that were cut before the day's list
   /// and spending followed. Looked for once per owner; never throws.
   Future<void> finishPending() async {
+    await _imports.finishPending();
     final owner = FinanceOwner.tryCapture();
     if (owner == null || !_looked.add(owner.ref)) return;
     try {
@@ -238,6 +246,7 @@ class SavedMoneyChange {
   /// The save of [id] itself was cut and is not finished yet: the repair of
   /// that save would write the first amount again.
   Future<bool> _unfinished(String id, FinanceOwner owner) async {
+    if (await _imports.owes(id, owner)) return true;
     final row = await _journal.row(id);
     if (row != null &&
         FinanceOwnerEnvelope.owns(row, owner.ref) &&
@@ -280,19 +289,22 @@ class SavedMoneyChange {
           owner,
         );
       }
-      if (m.inBrain && _countedUnnamed(m.id)) {
-        // The day counts an amount of a file without naming it: taken out by
-        // an entry of its own, which goes when the movement stands again.
+      if (m.inBrain && _ofFile(m.id)) {
+        // An amount of a file stays where it is, for a day that held one is
+        // not the person's alone: taken out by an entry of its own, which
+        // goes when the movement stands again.
         final out = 'file:${m.id}';
         final amount = await _store.amountOf(owner.ref, m.id);
         if (tx != null) {
+          owner.check();
           await _eraser.dropSpending(m.day, out);
         } else if (amount != null) {
-          await _spend(-amount, m.day, out);
+          await _spend(-amount, m.day, out, owner);
         }
       } else if (m.inBrain) {
+        owner.check();
         await _eraser.dropSpending(m.day, m.id);
-        if (tx != null) await _spend(tx.amount, m.day, m.id);
+        if (tx != null) await _spend(tx.amount, m.day, m.id, owner);
       }
       // The sentence of a story goes with its movement.
       if (storyRecordIdOfTx(m.id) case final String record when tx == null) {

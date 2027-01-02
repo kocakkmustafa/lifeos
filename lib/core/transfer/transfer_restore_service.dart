@@ -163,6 +163,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'guestDataClaim',
     // L2-225: when that happened; lives with it (`GuestDataClaim.claimedAtKey`).
     'guestDataClaimedAt',
+    // L2-225: an account was here behind the age lock; names nobody
+    // (`GuestDataClaim.behindLockKey`).
+    'accountSeenBehindLock',
     // YENI-78: beyin eski-hücre sahiplik kararı; aynı gerekçe (kurulumu
     // anlatır, silmede korunur: `GuestDataClaim.installMetaKeys`).
     'brainLegacyClaim',
@@ -253,6 +256,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // L2-102: kişinin sabah ve akşam ritüeli günleri ve kapatma seçimi.
     'ritual_days',
     'own_marks',
+    'nutrition_targets',
+    'sick_day_answer',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması
@@ -276,6 +281,7 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'lastBackupPath',
     'lastBackupAtEpochMs',
     'trackerErasurePending',
+    'trackerErasureReadPlace',
     'uncategorizedCategoryId',
     // LIFE-230 birleşmesi: main'e özgü yazıcıların kapsam anahtarları. Hepsi
     // hesabın kullanımını anlatır (eşitleme kota bekletmesi, bugün odağı

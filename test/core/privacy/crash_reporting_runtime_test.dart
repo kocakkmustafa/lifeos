@@ -82,7 +82,7 @@ void main() {
     expect(CrashReportingRuntime.isRunning, isFalse);
   });
 
-  group("Android's own handler follows the switch (L2-198)", () {
+  group("the platform's own handler follows the switch (L2-198)", () {
     late List<String> steps;
     late List<Map<Object?, Object?>> asked;
 

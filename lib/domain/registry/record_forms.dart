@@ -257,6 +257,9 @@ enum SingleStoreFamily {
   /// Subscriptions, bills, rents and a recurring income.
   recurringPayments({'subscriptions'}),
 
+  /// What a person holds: a fund, a metal, an account and the like.
+  holdings({'assets'}),
+
   /// The things of a person with their services and reminders. The rows of
   /// the last two belong to the owner of their thing.
   things({

@@ -19,6 +19,7 @@ import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/app/di/health_read_port_binding.dart';
 import 'package:lifeos/app/di/legacy_copy_runtime.dart';
+import 'package:lifeos/app/di/legacy_hold_erasure_binding.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
@@ -187,6 +188,9 @@ class _BootScreenState extends ConsumerState<BootScreen>
     }
 
     final db = ref.read(appDatabaseProvider);
+    // L2-045: an erasure that goes on before the gate is up (a cut one, an
+    // account's) reaches the copy of the old store too. Reads nothing yet.
+    bindLegacyHoldErasure(db);
     final status = await DbOpenGuard.open(db);
 
     if (status == DbBootStatus.success) {

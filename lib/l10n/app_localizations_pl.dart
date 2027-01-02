@@ -2488,6 +2488,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saglikStringsSleepInBed => 'W łóżku';
 
   @override
+  String get saglikStringsSleepScore => 'Ocena snu';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Jak długo trwał sen i, jeśli to wiadomo, jaką część czasu w łóżku zajął. Każda noc liczy się osobno.';
+
+  @override
   String get saglikStringsSleepAwake => 'Czuwanie';
 
   @override
@@ -11678,6 +11685,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get searchNoResultsMessage => 'Spróbuj innego wyszukiwania.';
 
   @override
+  String get searchAreasOffNote =>
+      'Wpisy z wyłączonych kategorii pamięci nie są przeszukiwane.';
+
+  @override
+  String get searchAreasOffOpen => 'Otwórz ustawienia pamięci';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Wyświetlane ostatnie elementy: $count (zawęź wyszukiwanie, aby zobaczyć więcej)';
   }
@@ -14353,6 +14367,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => 'Usunąć kurs?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'Usunie to również zapisy nauki i cel tygodniowy.';
 
   @override
   String get coursesDeleteConfirmBody => 'Tej operacji nie można cofnąć.';
@@ -18468,6 +18486,21 @@ class AppLocalizationsPl extends AppLocalizations {
       'Teraz zalogowane jest inne konto, więc usuwanie nie było kontynuowane.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Twoje konto zostało usunięte z naszego serwera. Usuwanie Twoich wpisów z tego telefonu nie zostało jednak ukończone; być może jednego z nich nie da się odczytać. Najpierw spróbuj ponownie. Jeśli znów się zatrzyma, możesz usunąć wszystko, co aplikacja ma na tym telefonie.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Usuń wszystko z tego telefonu';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Wszystko, co aplikacja przechowuje na tym telefonie, zostanie usunięte, a aplikacja zacznie od konfiguracji. Nic innego na telefonie nie zostanie naruszone.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Dotyczy to także obszaru gościa i wpisów innych kont używanych na tym telefonie, jeśli takie są. Wpisów, które są tylko na tym telefonie, nie da się przywrócić.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Subskrypcja: $name · $amount / $period';
   }
@@ -18782,6 +18815,39 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Zapisano jeszcze jeden szczegół';
+
+  @override
+  String get sickDayMark => 'Dziś choruję';
+
+  @override
+  String get sickDayMarked =>
+      'Dzisiejszy dzień jest oznaczony jako dzień choroby.';
+
+  @override
+  String get sickDayUnmark => 'Usuń oznaczenie';
+
+  @override
+  String get sickDayAsk =>
+      'Chcesz coś z tego odłożyć? Bez twojej odpowiedzi nic się nie zmieni.';
+
+  @override
+  String get sickDayHow =>
+      'Zadania i programy przechodzą na jutro. Rutyny są pomijane tylko dzisiaj.';
+
+  @override
+  String get sickDayPutOff => 'Odłóż zaznaczone';
+
+  @override
+  String get sickDayKeep => 'Zostaw wszystko';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Odłożone dzisiaj: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Nie wszystko udało się odłożyć. Reszta nadal jest tutaj.';
 
   @override
   String get storyTasksOpen => 'Do zrobienia';
@@ -20160,6 +20226,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get srcStatementSignPlus => 'Wydatki mają plus albo nie mają znaku';
 
   @override
+  String get srcStatementSignAllIn => 'Brak wydatków, same wpływy';
+
+  @override
   String get srcStatementDayFirst => 'Najpierw dzień';
 
   @override
@@ -21098,6 +21167,18 @@ class AppLocalizationsPl extends AppLocalizations {
       'Szyfrowana synchronizacja nie jest włączona dla tego konta na tym telefonie.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Wyłączona na tym telefonie. Tutaj ją uruchomisz';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko utworzysz swój kod odzyskiwania. Synchronizowane dane opuszczają ten telefon w postaci zaszyfrowanej.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Szyfrowana synchronizacja jest wyłączona na tym telefonie. Uruchomi się tutaj sama, gdy tylko ten telefon zostanie zatwierdzony albo Twój kod odzyskiwania otworzy Twoje dane.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Dla bezpieczeństwa zaloguj się ponownie na swoje konto, a potem spróbuj jeszcze raz.';
 
@@ -21515,4 +21596,24 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Nie udało się otworzyć okna plików lub samego pliku. Niczego nie zmieniono. Spróbuj ponownie lub wybierz inny plik.';
+
+  @override
+  String get confirmSwitchTitle => 'Pytaj przed zapisaniem';
+
+  @override
+  String get confirmSwitchSub =>
+      'Gdy wyłączone, jasny nowy wydatek wpisany na czacie jest zapisywany od razu, z oznaczeniem „Zapisano bez pytania”, i można go cofnąć. O wszystko inne aplikacja nadal pyta.';
+
+  @override
+  String get confirmSwitchCardOff => 'Zapisuj jasne wydatki bez pytania';
+
+  @override
+  String get confirmSwitchCardOn => 'Znów pytaj przed zapisaniem';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Od teraz zapisuję jasny nowy wydatek bez pytania. Możesz go cofnąć, a o wszystko inne nadal pytam. Aby to zmienić, napisz „pytaj przed zapisaniem”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Pytam przed zapisaniem.';
 }

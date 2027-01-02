@@ -16,8 +16,9 @@ import 'package:lifeos/features/settings/sync_keys/sync_keys_pairing_screens.dar
 import 'package:lifeos/features/settings/sync_recovery_code_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
-/// Route of [SyncKeysScreen]; its row in Settings shows only while the
-/// encrypted sync is switched on.
+/// Route of [SyncKeysScreen]; its row in Settings (`syncKeysRowFor`) shows
+/// only in a build with the sync, to a person who is signed in. Setting up the
+/// keys there is what switches the encrypted sync on.
 const String kSyncKeysPath = '/settings/sync-keys';
 
 /// The plain sentence for a failed step: never the text of an error.
@@ -85,7 +86,7 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
   Future<SyncKeysView> _look(SyncKeysActions actions) {
     if (!identical(actions, _actionsSeen) || _view == null) {
       _actionsSeen = actions;
-      _view = actions.look();
+      _view = actions.lookAndStart();
     }
     return _view!;
   }
@@ -300,6 +301,20 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
         ),
       );
       children.add(const SizedBox(height: 8));
+    }
+
+    // Before the first step: the sync is not on, and it starts here.
+    if (view.saysStart) {
+      children.add(
+        Text(
+          view.situation == SyncKeysSituation.needsPairing
+              ? l.syncKeysStartsWithPairing
+              : l.syncKeysStartsWithCode,
+          key: const ValueKey('sync-keys-starts-here'),
+          style: theme.textTheme.titleMedium,
+        ),
+      );
+      children.add(const SizedBox(height: 12));
     }
 
     switch (view.situation) {

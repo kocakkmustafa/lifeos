@@ -2354,6 +2354,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get saglikStringsSleepInBed => '就床時間';
 
   @override
+  String get saglikStringsSleepScore => '睡眠スコア';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '眠った長さと、わかる場合は寝床にいた時間のうち眠っていた割合から出します。どの夜もその夜だけで数えます。';
+
+  @override
   String get saglikStringsSleepAwake => '覚醒';
 
   @override
@@ -11150,6 +11157,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchNoResultsMessage => '別の言葉で検索してください。';
 
   @override
+  String get searchAreasOffNote => 'オフになっているメモリーのカテゴリの記録は検索されません。';
+
+  @override
+  String get searchAreasOffOpen => 'メモリーの設定を開く';
+
+  @override
   String searchShowingLatest(int count) {
     return '最新$count件を表示中（条件を絞ると、ほかの結果も確認できます）';
   }
@@ -13650,6 +13663,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => '講座を削除しますか？';
+
+  @override
+  String get coursesDeleteAlso => '学習記録と週間目標も削除されます。';
 
   @override
   String get coursesDeleteConfirmBody => 'この操作は取り消せません。';
@@ -17539,6 +17555,21 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在は別のアカウントでログインしているため、削除は続行されませんでした。';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'アカウントはサーバーから削除されました。ただし、このスマートフォンの記録の消去は完了していません。読み取れない記録がある可能性があります。まずもう一度お試しください。それでも止まる場合は、このスマートフォンにあるアプリのデータをすべて消去できます。';
+
+  @override
+  String get settingsEraseEverythingButton => 'このスマートフォンのすべてを消去';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'アプリがこのスマートフォンに保存しているものがすべて消去され、アプリはセットアップからやり直しになります。スマートフォンのほかのものには影響しません。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• ゲスト領域と、このスマートフォンで使われているほかのアカウントの記録がある場合は、それらも消去されます。このスマートフォンにしかない記録は元に戻せません。';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'サブスクリプション：$name · $amount / $period';
   }
@@ -17830,6 +17861,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'ほかにも保存された項目があります';
+
+  @override
+  String get sickDayMark => '今日は体調が悪い';
+
+  @override
+  String get sickDayMarked => '今日を体調不良の日にしました。';
+
+  @override
+  String get sickDayUnmark => '印を外す';
+
+  @override
+  String get sickDayAsk => 'この中で延期したいものはありますか？ あなたが答えるまで何も動きません。';
+
+  @override
+  String get sickDayHow => 'タスクとプログラムは明日に移ります。ルーティンは今日だけお休みします。';
+
+  @override
+  String get sickDayPutOff => '選んだものを延期';
+
+  @override
+  String get sickDayKeep => 'すべてそのまま';
+
+  @override
+  String sickDayCount(int count) {
+    return '今日延期した数：$count';
+  }
+
+  @override
+  String get sickDayNotAll => 'すべては延期できませんでした。残りはここに表示されています。';
 
   @override
   String get storyTasksOpen => 'やること';
@@ -19132,6 +19192,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get srcStatementSignPlus => '出金にプラスが付いている、または記号がない';
 
   @override
+  String get srcStatementSignAllIn => '出金はなく、すべて入金';
+
+  @override
   String get srcStatementDayFirst => '日が先';
 
   @override
@@ -20029,6 +20092,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncKeysSignedOut => 'このスマートフォンでは、このアカウントの暗号化同期はオンになっていません。';
 
   @override
+  String get syncKeysStartRowSub => 'このスマートフォンではオフです。ここから開始できます';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'このスマートフォンでは暗号化同期がオフになっています。復元コードを作成すると、ここで自動的に始まります。同期されるデータは、暗号化されてこのスマートフォンから送信されます。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'このスマートフォンでは暗号化同期がオフになっています。このスマートフォンが承認されるか、復元コードでデータが開くと、ここで自動的に始まります。';
+
+  @override
   String get syncKeysSignInAgain => '安全のため、アカウントにもう一度ログインしてから、再度お試しください。';
 
   @override
@@ -20419,4 +20493,24 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'ファイルの選択画面またはファイルを開けませんでした。何も変更されていません。もう一度試すか、別のファイルを選んでください。';
+
+  @override
+  String get confirmSwitchTitle => '保存前に確認する';
+
+  @override
+  String get confirmSwitchSub =>
+      'オフにすると、チャットに書いた明確な新しい支出はすぐに保存され、「確認せずに保存しました」と表示されます。元に戻すこともできます。それ以外はこれまでどおり確認します。';
+
+  @override
+  String get confirmSwitchCardOff => '明確な支出は確認せずに保存';
+
+  @override
+  String get confirmSwitchCardOn => '保存前にまた確認する';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'これからは、明確な新しい支出を確認せずに保存します。元に戻すことができ、それ以外は引き続き確認します。設定を戻すには「保存前に確認して」と書いてください。';
+
+  @override
+  String get confirmSwitchSaidOn => '保存前に確認します。';
 }

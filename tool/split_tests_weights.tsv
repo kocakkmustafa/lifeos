@@ -8,6 +8,13 @@
 98	test/a11y/every_route_text_scale_rtl_test.dart
 90	test/features/legal/subscription_terms_draft_test.dart
 76	test/core/sync/sync_history_continuity_test.dart
+70	test/layout/records_screens_dates_layout_test.dart
+70	test/layout/records_screens_insights_layout_test.dart
+70	test/layout/records_screens_learning_layout_test.dart
+70	test/layout/records_screens_money_layout_test.dart
+70	test/layout/records_screens_today_layout_test.dart
+70	test/layout/records_screens_water_layout_test.dart
+70	test/layout/records_screens_week_layout_test.dart
 62	test/features/onboarding/onboarding_notification_consent_test.dart
 62	test/shared/widgets/correction_learning_screens_test.dart
 61	test/core/sync/sync_send_queue_test.dart

@@ -3,8 +3,12 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/application/sources/health_source_connect.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/sources/source_switch.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/sources/health_source_connect_screen.dart';
@@ -24,7 +28,8 @@ import 'package:lifeos/shared/widgets/failure_detail.dart';
 ///  - Bağlı değil → değer önerisi + Bağlan (connect() → izin + ilk senkron)
 ///  - Apple isteği tamamlandı → okuma izni iddiası olmadan kaynak + açıklama
 ///  - Android bağlı → kaynak adı + bugünkü adım + Şimdi senkronla
-///  - İzin reddi/hata → Ayarlar yönlendirmesi (akış kesilmez)
+///  - Misafir / LifeOS sağlık izni yok → giriş ya da izin ekranı
+///  - Sistem reddetti → Ayarlar yönlendirmesi (akış kesilmez)
 class HealthConnectCard extends ConsumerWidget {
   const HealthConnectCard({
     super.key,
@@ -152,15 +157,8 @@ class HealthConnectCard extends ConsumerWidget {
                 context,
               ).copyWith(fontSize: 12, color: LifePalette.of(context).warning),
             ),
-          ] else if (state.error != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.healthConnectDenied,
-              style: LifeType.caption(
-                context,
-              ).copyWith(fontSize: 12, color: LifePalette.of(context).warning),
-            ),
-          ],
+          ] else if (state.error != null)
+            ..._stopped(context, ref, l10n, source, state.error!),
           const SizedBox(height: 14),
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 40),
@@ -224,5 +222,52 @@ class HealthConnectCard extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Why Connect went no further. The phone's settings are named only when
+  /// the system itself refused; what LifeOS lacks comes with its way on.
+  List<Widget> _stopped(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+    String source,
+    String error,
+  ) {
+    final String text;
+    Widget? way;
+    if (error == HealthSyncNotifier.consentRequiredError) {
+      // Read live: after the sign-in or the consent the sentence is over.
+      final account = ref.watch(consentAccountIdProvider);
+      if (ref
+          .watch(consentSnapshotProvider)
+          .isGranted(ConsentPurpose.health, accountId: account)) {
+        return const [];
+      }
+      final (label, location) = account == null
+          ? (l10n.authSignIn, '/auth')
+          : (l10n.consentCardOpen, '$consentCenterPath?missing=health');
+      text = account == null
+          ? l10n.healthNeedsSignIn
+          : l10n.healthNeedsPermission(source);
+      way = TextButton(
+        key: const ValueKey('health-card-way-on'),
+        onPressed: () => context.push(location),
+        child: Text(label),
+      );
+    } else {
+      text = error == HealthSyncNotifier.permissionsDeniedError
+          ? l10n.healthConnectDenied
+          : l10n.srcStateError;
+    }
+    return [
+      const SizedBox(height: 8),
+      Text(
+        text,
+        style: LifeType.caption(
+          context,
+        ).copyWith(fontSize: 12, color: LifePalette.of(context).warning),
+      ),
+      ?way,
+    ];
   }
 }

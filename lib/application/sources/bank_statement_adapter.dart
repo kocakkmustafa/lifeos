@@ -42,7 +42,7 @@ const kBankMovement = 'movement';
 
 /// Options a screen puts into [SourceFile.options] after asking the person.
 abstract final class BankOption {
-  static const sign = 'sign'; // 'negative_out' | 'positive_out'
+  static const sign = 'sign'; // 'negative_out' | 'positive_out' | 'all_in'
   static const currency = 'currency'; // ISO code
   static const decimal = 'decimal'; // 'dot' | 'comma'
   static const monthFirst = 'month_first'; // 'true'
@@ -519,6 +519,7 @@ BankStatementOptions optionsOf(Map<String, String> o) => BankStatementOptions(
   sign: switch (o[BankOption.sign]) {
     'negative_out' => BankSignRule.negativeIsOut,
     'positive_out' => BankSignRule.positiveIsOut,
+    'all_in' => BankSignRule.allIn,
     _ => null,
   },
   currency: o[BankOption.currency],
