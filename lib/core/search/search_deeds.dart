@@ -178,9 +178,10 @@ String _code(String? language) =>
     language?.split(RegExp('[-_]')).first.toLowerCase() ?? '';
 
 /// The steps are asked only with "how many steps": every verb of walking has
-/// other meanings ("did not work", "what I went through").
-Deed _walked(String words, List<String> asked) =>
-    Deed(words, asked: asked, metrics: const ['steps']);
+/// other meanings ("did not work", "what I went through"). [counts] are the
+/// words of such a phrase that stay beside them ("nombre de pas").
+Deed _walked(String words, List<String> asked, {String counts = ''}) =>
+    Deed(words, asked: asked, counts: counts, metrics: const ['steps']);
 
 const List<String> _studied = ['study', 'study_minutes'];
 
@@ -225,7 +226,10 @@ final Map<String, List<Deed>> kDeeds = {
     Deed('leí leído', needs: 'páginas', names: 'leí lectura'),
   ],
   'fr': [
-    _walked('pas marché', ['combien de pas']),
+    _walked('pas marché', [
+      'combien de pas',
+      'nombre de pas',
+    ], counts: 'nombre'),
     _ate('mangé'),
     Deed('étudié', metrics: _studied),
     _ran('couru', 'course'),

@@ -45,6 +45,18 @@ Found, of the questions asked (wrong answers in brackets):
 6. Stored values such as `water_ml` are found by the word the screens show, in the language of the app.
 7. When the words as written find nothing, water, sleep, weight, training and money that went out are also found by what a person says of them ("drank", "slept", "how much do I weigh", "worked out", "spent"), a list per language (`SearchLanguage.water`, `.sleep`, `.weight`, `.training`, `.spent`). Beside such a word the words that only say how it is counted ("hours", "glasses", "on average") are left out; without one they are asked for ("how many hours did I work" finds nothing). "Last night" is yesterday and today, asked only when the words as written find nothing. Written by us with an AI; nobody whose mother tongue it is has checked it.
 
+## Measured again after the other-languages change (2027-01-02)
+
+The same question sets, asked on `main` (`1fb33128`) and on the commit before the change that added whole questions about money, drink and things taken in every language (`02c5fd57`).
+
+| set | asked | before | on `main` |
+|---|---|---|---|
+| v1, words only | 357 | 356 found, 0 wrong | 356 found, 0 wrong |
+| v2, words only | 357 | 335 found, 3 wrong | 338 found, 3 wrong |
+| everyday questions | 658 | 245 right, 24 wrong | 658 right, 0 wrong |
+
+No group of any language is worse on `main`. The 357 are the 340 of the table above and one changed source per language. The everyday set was written together with the word lists, so its number on `main` is not a fair measure; the set written without sight of the code is not kept here and was not asked again.
+
 ## Everyday questions
 
 How a person asks about water, sleep, spending, training and weight, in the 14 languages of the app, over one made-up person's records with others beside them (`test/core/search/search_question_test.dart`). A question is right when only records of what was asked for come, or nothing where nothing answers.

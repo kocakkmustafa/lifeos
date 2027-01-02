@@ -194,6 +194,8 @@ void main() {
       'combien de pas',
       'combien de pas hier',
       "combien de pas n'ai-je fait hier",
+      'nombre de pas',
+      'mon nombre de pas',
     ]) {
       expect(await refs(words, 'fr'), ['health:steps-1'], reason: words);
     }
