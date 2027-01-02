@@ -19,6 +19,7 @@ import 'package:lifeos/domain/compute/quick_capture_claim.dart';
 import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
 import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
+import 'package:lifeos/domain/compute/quick_capture_received.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 import 'package:lifeos/domain/compute/quick_capture_told.dart';
 
@@ -1093,6 +1094,7 @@ CapturedEntry _parseSegment(
   // "bugün 20 dün 30 lira": ikinci miktar sessizce kaybolmaz, sorulur.
   final lost =
       spelled.unclear ||
+      (money && captureAmountBroken(e.amount, source)) ||
       (scan.conflict && _numbers.allMatches(text).length > 1) ||
       (e.type != CaptureType.unknown &&
           e.type != CaptureType.mood &&
@@ -1110,7 +1112,7 @@ CapturedEntry _parseSegment(
       unit: e.unit,
       // L2-059: ağırlık sözü yoksa "45 pounds" sterlindir (yukarıda ağırlık
       // sözü olan metin para sayılmadı).
-      confident: e.confident,
+      confident: e.confident && !(money && captureSizeOpen(source)),
     ),
     text,
   );
@@ -1132,7 +1134,7 @@ CapturedEntry _judged(
   if (e.type == CaptureType.unknown) return e;
   final money = e.type == CaptureType.expense || e.type == CaptureType.income;
   // Only a whole text that tells it, see [captureTold].
-  final told = money ? captureTold : null;
+  final told = money ? captureToldIn(source) : null;
   final claim = told == CaptureTold.cameIn
       ? CaptureClaim.made
       : captureClaimOf(source, languageCode: languageCode);
@@ -1174,7 +1176,9 @@ CapturedEntry _judged(
     if (meaning == MoneyMeaning.ask) sure = false;
     if (meaning == MoneyMeaning.income) type = CaptureType.income;
   }
-  if (sure && type == CaptureType.expense && captureSomeoneElsePaid(plain)) {
+  if (sure &&
+      type == CaptureType.expense &&
+      (captureSomeoneElsePaid(plain) || captureReceives(source))) {
     sure = false;
   }
   if (type == CaptureType.caffeine && sure) sure = _caffeineSure(plain);

@@ -184,7 +184,9 @@ List<CaptureCandidate> _parseCandidates(
               entry.type == CaptureType.expense &&
               (captureRepeats(seg, bareRenewal: false) ||
                   captureClearRenewal(input))) ||
-          (money && i > 0 && captureOldPrice(segments[i - 1], seg)) ||
+          (money &&
+              (i > 0 && captureOldPrice(segments[i - 1], seg) ||
+                  captureSureOnlyAlone(seg))) ||
           (entry.type == CaptureType.caffeine &&
               captureCupsApart(seg, [
                 ...segments.take(i),

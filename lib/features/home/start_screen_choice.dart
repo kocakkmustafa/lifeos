@@ -10,7 +10,7 @@ import 'package:lifeos/features/life/providers/habit_provider.dart';
 
 /// L2-088: the progressive start screen. Off: `/home` is exactly the former
 /// start screen (Discover with all five areas) and nothing is stored.
-const bool kProgressiveStart = false;
+const bool kProgressiveStart = true;
 
 /// Which start screen `/home` shows. Routes, links and names stay the same
 /// in both; only what `/home` shows first differs.

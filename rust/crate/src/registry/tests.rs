@@ -19,8 +19,8 @@ const VECTORS_JSON: &str = include_str!("../../../../test/fixtures/registry/vect
 const CAPTURE_JSON: &str = include_str!("../../../../test/fixtures/registry/capture_meaning.json");
 const SCHEMA_JSON: &str = include_str!("../../../../assets/registry/kinds.schema.json");
 
-const EXPECTED_VALID: usize = 46;
-const EXPECTED_INVALID: usize = 109;
+const EXPECTED_VALID: usize = 47;
+const EXPECTED_INVALID: usize = 115;
 const EXPECTED_TRANSITIONS: usize = 11;
 
 fn vectors() -> &'static Value {
@@ -483,6 +483,16 @@ const REQUIRED_KEYS: [&str; 11] = [
     "payload",
 ];
 
+/// The newest version the registry knows for a kind; it differs from kind to kind.
+fn newest_version(kind: &str) -> i64 {
+    KINDS
+        .iter()
+        .filter(|k| k.kind == kind)
+        .map(|k| k.version)
+        .max()
+        .unwrap()
+}
+
 /// Geçerli zarfa TEK alan bozulması uygular; beklenen tek ihlali döner.
 fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) -> Violation {
     let small = n.rem_euclid(1000);
@@ -538,8 +548,8 @@ fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) ->
             Violation::InvalidPayload
         }
         10 => {
-            // Version 2 exists for five kinds (L2-047); 3 and up for none.
-            env.insert("kindVersion".into(), json!(3 + small));
+            let newest = newest_version(env["kind"].as_str().unwrap());
+            env.insert("kindVersion".into(), json!(newest + 1 + small));
             Violation::UnknownKindVersion
         }
         11 => {
@@ -549,6 +559,37 @@ fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) ->
         _ => {
             env.insert("kind".into(), json!(format!("x_{s}")));
             Violation::UnknownKind
+        }
+    }
+}
+
+fn assert_corruption_is_seen(idx: usize, which: u8, n: i64, s: &str, ws: &str) {
+    let mut env = valid_envelopes()[idx].clone();
+    let want = mutate(&mut env, which, n, s, ws);
+    let got = validate_json(&Value::Object(env), now_ms());
+    assert_eq!(
+        code_set(&got),
+        BTreeSet::from([want.as_str()]),
+        "idx={idx} which={which} n={n}"
+    );
+}
+
+/// The input that once failed: a steps reading moved to the version after 2,
+/// which `measurement` has known since version 3 was added.
+#[test]
+fn the_version_after_the_newest_is_unknown_for_a_steps_reading() {
+    assert_corruption_is_seen(15, 62, -96_825_358_771_371_000, "a", "");
+}
+
+/// Every envelope with every corruption, so a stale assumption in `mutate`
+/// fails on each run and not only when the random draw meets it.
+#[test]
+fn every_corruption_is_seen_on_every_envelope() {
+    for idx in 0..EXPECTED_VALID {
+        for which in 0..13 {
+            for n in 0..(2 * REQUIRED_KEYS.len() as i64) {
+                assert_corruption_is_seen(idx, which, n, "a", "");
+            }
         }
     }
 }

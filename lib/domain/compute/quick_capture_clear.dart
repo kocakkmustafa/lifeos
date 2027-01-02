@@ -15,6 +15,8 @@ import 'package:lifeos/domain/compute/quick_capture_in_words.dart';
 import 'package:lifeos/domain/compute/quick_capture_others_pay.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
+import 'package:lifeos/domain/compute/quick_capture_received.dart';
+import 'package:lifeos/domain/compute/quick_capture_sizes.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
 import 'package:lifeos/domain/compute/quick_capture_told.dart';
@@ -31,10 +33,13 @@ T captureReadWhole<T>(String text, T Function() read) =>
         zoneValues: {
           _key: (
             shape: _isShape(text),
-            told: captureToldOf(text),
+            told: _toldOf(text),
             read: text.trim().isNotEmpty,
             across: captureOthersPayAcross(text) && captureOneSum(text),
+            cutOff: captureReceivesAcross(text),
             inWords: captureSumInWordsOf(text),
+            sized: captureSizeShape(text),
+            leftOver: CaptureLeftOver(text),
           ),
         },
       );
@@ -44,13 +49,34 @@ typedef _Decided = ({
   CaptureTold? told,
   bool read,
   bool across,
+  bool cutOff,
   CaptureSumInWords? inWords,
+  bool sized,
+  CaptureLeftOver leftOver,
 });
 _Decided? get _decided => Zone.current[_key] as _Decided?;
 bool get _on => _decided?.shape ?? false;
 
+CaptureTold? _toldOf(String text) =>
+    captureToldOf(text) ??
+    (captureReceivedShape(text) ? CaptureTold.cameIn : null);
+
 /// Who paid, when the whole text is one of the sentences that tell it.
 CaptureTold? get captureTold => _decided?.told;
+
+/// The same for [part], where no whole text is being read: then it stands
+/// for itself ("recebi 300 euros ontem", looked at once more).
+CaptureTold? captureToldIn(String part) =>
+    _decided == null && captureReceivedShape(part)
+    ? CaptureTold.cameIn
+    : captureTold;
+
+/// [part] would be sure if it stood alone, but the whole text says more.
+bool captureSureOnlyAlone(String part) =>
+    _decided != null &&
+    (_decided!.cutOff ||
+        captureSizeShape(part) && captureSizeOpen(part) ||
+        captureTold == null && captureReceivedShape(part));
 
 /// The whole text, when it is one closed sentence with its sum in words.
 CaptureSumInWords? get captureSumInWords => _decided?.inWords;
@@ -63,6 +89,26 @@ bool captureSomeoneElsePaid(String part) =>
     _decided != null &&
     _decided!.read &&
     (_decided!.across || captureOthersPay(part));
+
+/// [amount] is only a piece of a longer number in the whole text of the person,
+/// however that was cut into parts, or in the [part] it was read from: never a
+/// sure sum.
+bool captureAmountBroken(double? amount, String part) {
+  final decided = _decided;
+  if (amount == null || decided == null) return false;
+  return decided.leftOver.has(amount) ||
+      part.trim() != decided.leftOver.whole.trim() &&
+          CaptureLeftOver(
+            captureListItem(part, decided.leftOver.whole),
+          ).has(amount);
+}
+
+/// The sum of [part] is written with a size ("25 mil euros") and the whole text
+/// is none of the sentences that make it sure.
+bool captureSizeOpen(String part) =>
+    captureHasSize(part) &&
+    !(_decided?.sized ?? captureSizeShape(part)) &&
+    captureToldIn(part) != CaptureTold.cameIn;
 
 const _when =
     '(?:today|yesterday|tonight|last night|earlier today|'
