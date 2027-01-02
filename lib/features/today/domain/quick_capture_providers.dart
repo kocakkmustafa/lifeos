@@ -37,6 +37,7 @@ import 'package:lifeos/features/today/domain/capture_sentences.dart';
 import 'package:lifeos/data/repositories/write/finance_saved_movement_store.dart';
 import 'package:lifeos/data/repositories/write/health_day_writes.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
+import 'package:lifeos/features/today/domain/import_spending.dart';
 import 'package:lifeos/features/today/domain/saved_day_entry_change.dart';
 import 'package:lifeos/features/today/domain/saved_money_change.dart';
 import 'package:lifeos/features/today/domain/saved_mood_change.dart';
@@ -362,6 +363,7 @@ class _RiverpodEraseStores implements CaptureEraseStores {
 
   @override
   Future<void> removeCandidate(String id, String ownerRef) async {
+    await RecordErasureHook.erasing([id], ownerRef: ownerRef);
     await _ref
         .read(captureCandidateStoreProvider)
         .remove(id, ownerRef: ownerRef);
@@ -419,18 +421,40 @@ final savedMoodChangeProvider = Provider<SavedMoodChange>(
   ),
 );
 
+/// The spending of the days of a file import, finished when it was cut.
+final Provider<ImportSpending> importSpendingProvider = Provider((ref) {
+  final brain = ref.watch(brainServiceProvider);
+  return ImportSpending(
+    store: FinanceSavedMovementStore(ref.watch(appDatabaseProvider)),
+    journal: ref.watch(financeBridgeJournalProvider),
+    eraser: ref.watch(captureRecordEraserProvider),
+    list: (day, owner) async =>
+        ref.read(financeImportMirrorProvider)?.addMissing(day, owner),
+    unlist: (id, owner) =>
+        ref.read(financeRepoProvider).deleteEntryAs(id, owner),
+    spend: (value, day, id, owner) => CaptureBrainBridge.fromService(
+      brain,
+    ).ingest(CaptureType.expense, value, day, mutationId: id, owner: owner),
+  );
+});
+
+final financeBridgeJournalProvider = Provider<FinanceBridgeJournal>(
+  (ref) => FinanceBridgeJournal(),
+);
+
 /// L2-080: corrects or deletes one saved expense or income from its list.
 final savedMoneyChangeProvider = Provider<SavedMoneyChange>((ref) {
   final brain = ref.watch(brainServiceProvider);
   return SavedMoneyChange(
     store: FinanceSavedMovementStore(ref.watch(appDatabaseProvider)),
     repo: ref.watch(financeRepoProvider),
-    journal: FinanceBridgeJournal(),
+    journal: ref.watch(financeBridgeJournalProvider),
+    imports: ref.watch(importSpendingProvider),
     eraser: ref.watch(captureRecordEraserProvider),
     sentences: ref.watch(captureSentencesProvider),
-    spend: (value, day, id) => CaptureBrainBridge.fromService(
+    spend: (value, day, id, owner) => CaptureBrainBridge.fromService(
       brain,
-    ).ingest(CaptureType.expense, value, day, mutationId: id),
+    ).ingest(CaptureType.expense, value, day, mutationId: id, owner: owner),
     changed: (day) {
       // An undo may come after the screens of the change are gone.
       if (!ref.mounted) return;

@@ -20,6 +20,7 @@ import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/usage_counting.dart' show UsageStateStore;
+import 'package:lifeos/core/services/guest_only_proof.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
@@ -627,6 +628,49 @@ class AccountDeletionService {
     return others;
   }
 
+  /// Every trace that decides whether only the guest ever used this phone.
+  /// Asked before the first deletion, beside the question who has records here
+  /// ([_othersHaveData]): an account that is known here but left no record may
+  /// be the one old records without an owner are of.
+  @visibleForTesting
+  Map<String, TraceReader> get guestOnlyTraces {
+    TraceAnswer read(bool whole) =>
+        whole ? TraceAnswer.nothing : TraceAnswer.unreadable;
+    return {
+      ...GuestOnlyProof.marks,
+      ...GuestOnlyProof.consents,
+      // Also what was decided and could not be stored yet.
+      'accounts of the consent store': () =>
+          switch (_container.read(consentStoreProvider).knownAccounts()) {
+            null => TraceAnswer.unreadable,
+            final accounts when accounts.isEmpty => TraceAnswer.nothing,
+            _ => TraceAnswer.something,
+          },
+      'boxes with one entry per person': () async =>
+          read(!await OnePerPersonBoxes.anyUnread()),
+      'owners in the finance boxes': () async =>
+          read(await FinanceOwnerPurge.boxesNameOnly(FinanceOwnerRefs.guest)),
+      'owners of the brain cells': () async => read(
+        await _container
+            .read(brainStoreProvider)
+            .namesOnly(FinanceOwnerRefs.guest),
+      ),
+    };
+  }
+
+  /// L2-225: money records that carry no owner go with the guest when nobody
+  /// else ever used the phone ([guestOnlyTraces]); otherwise they stay.
+  Future<int> _eraseUnownedMoney() async {
+    final db = _container.read(appDatabaseProvider);
+    final rows = await FinanceOwnerPurge(db).purgeUnowned();
+    // Once more: the profile such a record hangs on had stayed for it.
+    final own = await OwnedRows.deleteOf(db, ScopeService.guestScope);
+    final cells = await _container
+        .read(brainStoreProvider)
+        .purgeUnownedFinance(FinanceOwnerRefs.guest);
+    return rows + own + cells;
+  }
+
   /// L2-225: what the guest leaves in places that name no owner: gratitude
   /// lines, personal choices, the rest of the undo history, and that the first
   /// setup was done. The app then begins as on its first start. The age
@@ -732,9 +776,9 @@ class AccountDeletionService {
         final rows = await db
             .customSelect(
               // '*' is the cursor row of the copy's progress (L2-045),
-              // never a person.
-              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN (?, ?, \'*\') '
-              'LIMIT 1',
+              // never a person; in any other table it is an unknown owner.
+              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN '
+              '(?, ?${table == 'legacy_copy_runs' ? ", '*'" : ''}) LIMIT 1',
               variables: [
                 Variable.withString(plan.financeOwnerRef),
                 Variable.withString(FinanceOwnerRefs.unclaimed),
@@ -770,6 +814,26 @@ class AccountDeletionService {
     bool sharedPhone = false,
   }) => BackupLifecycle.wipe(() async {
     plan.checkStillGuest(_container);
+    final copies = await OwnerTraces.copiesOfErase?.call(plan.scope);
+    var whole = false;
+    try {
+      final done = await _purgeRecords(
+        plan,
+        documentsDir,
+        sharedPhone: sharedPhone,
+      );
+      whole = done.whole;
+      return (removed: done.removed, rollbackPointFailed: done.failed);
+    } finally {
+      await copies?.call(whole: whole);
+    }
+  });
+
+  Future<({int removed, bool failed, bool whole})> _purgeRecords(
+    _OwnerPurgePlan plan,
+    Directory? documentsDir, {
+    required bool sharedPhone,
+  }) async {
     // L2-190: the consent record goes with the records below; the deletion
     // the outside meaning service owes for it is kept and asked for after.
     await MeaningForgetDebts.noteOwner(plan.scope);
@@ -779,6 +843,9 @@ class AccountDeletionService {
       database: () => _container.read(appDatabaseProvider),
     );
     await OnePerPersonBoxes.open();
+    // While every trace is still there; no deletion may answer for one.
+    final guestOnly =
+        plan.userId == null && await GuestOnlyProof.holds(guestOnlyTraces);
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
     removed += await OwnerTraces.erasePlaces(
       plan.scope,
@@ -796,10 +863,13 @@ class AccountDeletionService {
       documentsDir,
       sharedPhone: sharedPhone,
     );
-    if (userId == null && !others) await _eraseGuestTraces();
+    if (userId == null && !others) {
+      if (guestOnly) removed += await _eraseUnownedMoney();
+      await _eraseGuestTraces();
+    }
     final failed = await _dropStaleRollbackPoint(documentsDir);
-    return (removed: removed, rollbackPointFailed: failed);
-  });
+    return (removed: removed, failed: failed, whole: guestOnly && !others);
+  }
 
   /// Erases EVERY local datum of the device (LIFE-DEL-02) through the single
   /// recovery wipe. [SecureWipeService.wipeAllData] owns the lifecycle wipe
@@ -1003,13 +1073,20 @@ class AccountDeletionService {
   /// another account or the guest area owns anything here (or that cannot
   /// be read), only this account's records go; otherwise the whole device
   /// is wiped as before.
+  ///
+  /// [everything]: the person chose to erase the whole phone, whoever has
+  /// records here. [onRecordsStay]: this account's records could not be erased
+  /// on their own, for example because one of them cannot be read.
   Future<LocalWipeReceipt> _eraseAccountLocally(
     _OwnerPurgePlan plan,
     Directory? documentsDir,
-    List<ProviderDeletionReceipt> providerCredentials,
-  ) async {
+    List<ProviderDeletionReceipt> providerCredentials, {
+    required bool everything,
+    required void Function() onRecordsStay,
+  }) async {
     final others = _othersHaveDataOverride;
-    if (!await (others == null ? _othersHaveData(plan) : others())) {
+    if (everything ||
+        !await (others == null ? _othersHaveData(plan) : others())) {
       final files = await _wipeDevice(plan, documentsDir: documentsDir);
       return LocalWipeReceipt(
         databaseFilesDeleted: files,
@@ -1023,7 +1100,13 @@ class AccountDeletionService {
     // reminders are scheduled again when the scope follows the sign-out
     // (account_rows_follow rehydrates them).
     await _clearOutsideApp();
-    final purged = await _purgeLocal(plan, documentsDir, sharedPhone: true);
+    final ({int removed, bool rollbackPointFailed}) purged;
+    try {
+      purged = await _purgeLocal(plan, documentsDir, sharedPhone: true);
+    } catch (_) {
+      onRecordsStay();
+      rethrow;
+    }
     try {
       await _setWipeMarker(_wipeMarkerCompleted);
     } catch (_) {
@@ -1117,11 +1200,16 @@ class AccountDeletionService {
       AccountErasureUi.recordRemoteDeletionResult(succeeded: true);
       LocalWipeReceipt? local;
       var signedOut = false;
+      // The person's choice; from then on a retry erases the whole phone too.
+      var everything = false;
+      late Future<void> Function() eraseAll;
       Future<void> completeRemaining() async {
         local ??= await _eraseAccountLocally(
           plan,
           documentsDir,
           providerCredentials,
+          everything: everything,
+          onRecordsStay: () => AccountErasureUi.offerEraseAll(eraseAll),
         );
         if (!signedOut) {
           // Only the deleted account is signed out, never another one.
@@ -1145,6 +1233,11 @@ class AccountDeletionService {
           retryPending = null;
         }
       }();
+      eraseAll = () {
+        // A retry that runs already is not turned into something larger.
+        if (retryPending == null) everything = true;
+        return retry();
+      };
 
       AccountErasureUi.begin(retry);
       var ok = false;

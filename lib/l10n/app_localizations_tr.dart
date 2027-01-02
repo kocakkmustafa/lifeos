@@ -2413,6 +2413,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Yatakta';
 
   @override
+  String get saglikStringsSleepScore => 'Uyku puanı';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Ne kadar uyuduğun ve biliniyorsa yatakta geçen sürenin ne kadarında uyuduğun. Her gece tek başına sayılır.';
+
+  @override
   String get saglikStringsSleepAwake => 'Uyanık';
 
   @override
@@ -11412,6 +11419,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchNoResultsMessage => 'Başka bir arama dene.';
 
   @override
+  String get searchAreasOffNote =>
+      'Kapalı hafıza kategorilerindeki kayıtlar aranmaz.';
+
+  @override
+  String get searchAreasOffOpen => 'Hafıza ayarlarını aç';
+
+  @override
   String searchShowingLatest(int count) {
     return 'En son $count gösteriliyor (daha fazlası için aramayı daralt)';
   }
@@ -14007,6 +14021,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => 'Kurs silinsin mi?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'Bu, çalışma kayıtlarını ve haftalık hedefi de siler.';
 
   @override
   String get coursesDeleteConfirmBody => 'Bu işlem geri alınamaz.';
@@ -18030,6 +18048,21 @@ class AppLocalizationsTr extends AppLocalizations {
       'Artık başka bir hesapla oturum açık; bu yüzden silme devam etmedi.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Hesabın sunucumuzdan silindi. Bu telefondaki kayıtlarının silinmesi ise tamamlanamadı; içlerinden biri okunamıyor olabilir. Önce yeniden dene. Yine takılırsa uygulamanın bu telefondaki her şeyini silebilirsin.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Bu telefondaki her şeyi sil';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Uygulamanın bu telefonda tuttuğu her şey silinir ve uygulama kurulumdan yeniden başlar. Telefondaki başka hiçbir şeye dokunulmaz.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Varsa misafir alanının ve bu telefonda kullanılan diğer hesapların kayıtları da silinir. Yalnız bu telefonda duran kayıtlar geri getirilemez.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Abonelik: $name · $amount / $period';
   }
@@ -18340,6 +18373,37 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Bir ayrıntı daha kayıtlı';
+
+  @override
+  String get sickDayMark => 'Bugün hastayım';
+
+  @override
+  String get sickDayMarked => 'Bugünü hasta günü olarak işaretledin.';
+
+  @override
+  String get sickDayUnmark => 'İşareti kaldır';
+
+  @override
+  String get sickDayAsk =>
+      'Bunlardan ertelemek istediğin var mı? Sen söylemeden hiçbir şey ertelenmez.';
+
+  @override
+  String get sickDayHow =>
+      'Görevler ve programlar yarına kalır. Rutinler yalnız bugün atlanır.';
+
+  @override
+  String get sickDayPutOff => 'Seçilenleri ertele';
+
+  @override
+  String get sickDayKeep => 'Hepsi kalsın';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Bugün ertelenen: $count';
+  }
+
+  @override
+  String get sickDayNotAll => 'Hepsi ertelenemedi. Kalanlar hâlâ burada.';
 
   @override
   String get storyTasksOpen => 'Yapılacak';
@@ -19665,6 +19729,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get srcStatementSignPlus => 'Çıkan parada artı var ya da işaret yok';
 
   @override
+  String get srcStatementSignAllIn => 'Çıkan para yok, hepsi gelen para';
+
+  @override
   String get srcStatementDayFirst => 'Önce gün';
 
   @override
@@ -20591,6 +20658,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu telefonda bu hesap için şifreli eşitleme açık değil.';
 
   @override
+  String get syncKeysStartRowSub => 'Bu telefonda kapalı. Buradan başlatırsın';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Şifreli eşitleme bu telefonda kapalı. Kurtarma kodunu oluşturduğunda burada kendiliğinden başlar. Eşitlenenler bu telefondan şifreli çıkar.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Şifreli eşitleme bu telefonda kapalı. Bu telefon onaylandığında ya da kurtarma kodun verilerini açtığında burada kendiliğinden başlar.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Güvenliğin için hesabına yeniden giriş yap, sonra bir kez daha dene.';
 
@@ -20999,4 +21077,24 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Dosya penceresi ya da dosya açılamadı. Hiçbir şey değişmedi. Yeniden dene ya da başka bir dosya seç.';
+
+  @override
+  String get confirmSwitchTitle => 'Kaydetmeden önce sor';
+
+  @override
+  String get confirmSwitchSub =>
+      'Kapalıyken sohbete yazdığın açık ve yeni bir harcama hemen kaydedilir, “Onay sorulmadan kaydedildi” diye işaretlenir ve geri alınabilir. Geri kalan her şey yine sorulur.';
+
+  @override
+  String get confirmSwitchCardOff => 'Açık harcamaları sormadan kaydet';
+
+  @override
+  String get confirmSwitchCardOn => 'Kaydetmeden önce yine sor';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Bundan sonra açık ve yeni bir harcamayı sormadan kaydederim. Geri alabilirsin; geri kalan her şeyi yine sorarım. Eski hâline döndürmek için “kaydetmeden önce sor” yaz.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Kaydetmeden önce sorarım.';
 }

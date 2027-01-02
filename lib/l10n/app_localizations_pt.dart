@@ -2436,6 +2436,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Na cama';
 
   @override
+  String get saglikStringsSleepScore => 'Pontuação do sono';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Quanto você dormiu e, quando se sabe, que parte do tempo na cama passou dormindo. Cada noite conta por si só.';
+
+  @override
   String get saglikStringsSleepAwake => 'Acordado';
 
   @override
@@ -11535,6 +11542,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchNoResultsMessage => 'Tente outra busca.';
 
   @override
+  String get searchAreasOffNote =>
+      'Os registros das categorias de memória desativadas não entram na busca.';
+
+  @override
+  String get searchAreasOffOpen => 'Abrir configurações da memória';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Mostrando os $count mais recentes (refine para ver mais)';
   }
@@ -14169,6 +14183,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => 'Excluir curso?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'Isso também exclui os registros de estudo e a meta semanal.';
 
   @override
   String get coursesDeleteConfirmBody => 'Isso não pode ser desfeito.';
@@ -18239,6 +18257,21 @@ class AppLocalizationsPt extends AppLocalizations {
       'Agora outra conta está conectada, por isso a exclusão não continuou.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Sua conta foi excluída do nosso servidor. Mas a exclusão dos seus registros neste celular não terminou; talvez um deles não possa ser lido. Primeiro, tente de novo. Se parar outra vez, você pode apagar tudo o que o app tem neste celular.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Apagar tudo neste celular';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tudo o que o app guarda neste celular é apagado, e o app recomeça pela configuração. Nada mais no celular é alterado.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Isso inclui a área de convidado e os registros de outras contas usadas neste celular, se houver. Registros que estão só neste celular não podem ser recuperados.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Assinatura: $name · $amount / $period';
   }
@@ -18551,6 +18584,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Há mais um detalhe salvo';
+
+  @override
+  String get sickDayMark => 'Estou doente hoje';
+
+  @override
+  String get sickDayMarked => 'Você marcou hoje como dia de doença.';
+
+  @override
+  String get sickDayUnmark => 'Remover a marcação';
+
+  @override
+  String get sickDayAsk =>
+      'Quer adiar algo disto? Nada muda sem a sua resposta.';
+
+  @override
+  String get sickDayHow =>
+      'Tarefas e programas passam para amanhã. As rotinas são puladas só hoje.';
+
+  @override
+  String get sickDayPutOff => 'Adiar os marcados';
+
+  @override
+  String get sickDayKeep => 'Manter tudo';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Adiados hoje: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Não foi possível adiar tudo. O que falta continua aqui.';
 
   @override
   String get storyTasksOpen => 'A fazer';
@@ -19902,6 +19967,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O dinheiro que sai tem um mais ou nenhum sinal';
 
   @override
+  String get srcStatementSignAllIn =>
+      'Não sai dinheiro, tudo é dinheiro que entra';
+
+  @override
   String get srcStatementDayFirst => 'Dia primeiro';
 
   @override
@@ -20835,6 +20904,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'A sincronização criptografada não está ativada para esta conta neste celular.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Desativada neste celular. Você a inicia aqui';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'A sincronização criptografada está desativada neste celular. Ela começa aqui sozinha assim que você criar seu código de recuperação. O que é sincronizado sai deste celular criptografado.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'A sincronização criptografada está desativada neste celular. Ela começa aqui sozinha assim que este celular for aprovado ou seu código de recuperação abrir seus dados.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Para sua segurança, entre na sua conta de novo e tente mais uma vez.';
 
@@ -21247,6 +21328,26 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
+
+  @override
+  String get confirmSwitchTitle => 'Perguntar antes de salvar';
+
+  @override
+  String get confirmSwitchSub =>
+      'Quando desativado, um gasto novo e claro que você escreve no chat é salvo na hora, marcado como “Salvo sem perguntar”, e você pode desfazer. Todo o resto continua sendo perguntado.';
+
+  @override
+  String get confirmSwitchCardOff => 'Salvar gastos claros sem perguntar';
+
+  @override
+  String get confirmSwitchCardOn => 'Voltar a perguntar antes de salvar';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'A partir de agora salvo um gasto novo e claro sem perguntar. Você pode desfazer, e todo o resto eu continuo perguntando. Para voltar atrás, escreva “pergunte antes de salvar”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Eu pergunto antes de salvar.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -23681,6 +23782,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get saglikStringsSleepInBed => 'Na cama';
 
   @override
+  String get saglikStringsSleepScore => 'Pontuação do sono';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Quanto você dormiu e, quando se sabe, que parte do tempo na cama passou dormindo. Cada noite conta por si só.';
+
+  @override
   String get saglikStringsSleepAwake => 'Acordado';
 
   @override
@@ -32780,6 +32888,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get searchNoResultsMessage => 'Tente outra busca.';
 
   @override
+  String get searchAreasOffNote =>
+      'Os registros das categorias de memória desativadas não entram na busca.';
+
+  @override
+  String get searchAreasOffOpen => 'Abrir configurações da memória';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Mostrando os $count mais recentes (refine para ver mais)';
   }
@@ -35414,6 +35529,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get coursesDeleteConfirmTitle => 'Excluir curso?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'Isso também exclui os registros de estudo e a meta semanal.';
 
   @override
   String get coursesDeleteConfirmBody => 'Isso não pode ser desfeito.';
@@ -39484,6 +39603,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Agora outra conta está conectada, por isso a exclusão não continuou.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Sua conta foi excluída do nosso servidor. Mas a exclusão dos seus registros neste celular não terminou; talvez um deles não possa ser lido. Primeiro, tente de novo. Se parar outra vez, você pode apagar tudo o que o app tem neste celular.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Apagar tudo neste celular';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tudo o que o app guarda neste celular é apagado, e o app recomeça pela configuração. Nada mais no celular é alterado.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Isso inclui a área de convidado e os registros de outras contas usadas neste celular, se houver. Registros que estão só neste celular não podem ser recuperados.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Assinatura: $name · $amount / $period';
   }
@@ -39796,6 +39930,38 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyHistoryValueOther => 'Há mais um detalhe salvo';
+
+  @override
+  String get sickDayMark => 'Estou doente hoje';
+
+  @override
+  String get sickDayMarked => 'Você marcou hoje como dia de doença.';
+
+  @override
+  String get sickDayUnmark => 'Remover a marcação';
+
+  @override
+  String get sickDayAsk =>
+      'Quer adiar algo disto? Nada muda sem a sua resposta.';
+
+  @override
+  String get sickDayHow =>
+      'Tarefas e programas passam para amanhã. As rotinas são puladas só hoje.';
+
+  @override
+  String get sickDayPutOff => 'Adiar os marcados';
+
+  @override
+  String get sickDayKeep => 'Manter tudo';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Adiados hoje: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Não foi possível adiar tudo. O que falta continua aqui.';
 
   @override
   String get storyTasksOpen => 'A fazer';
@@ -41147,6 +41313,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'O dinheiro que sai tem um mais ou nenhum sinal';
 
   @override
+  String get srcStatementSignAllIn =>
+      'Não sai dinheiro, tudo é dinheiro que entra';
+
+  @override
   String get srcStatementDayFirst => 'Dia primeiro';
 
   @override
@@ -42080,6 +42250,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'A sincronização criptografada não está ativada para esta conta neste celular.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Desativada neste celular. Você a inicia aqui';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'A sincronização criptografada está desativada neste celular. Ela começa aqui sozinha assim que você criar seu código de recuperação. O que é sincronizado sai deste celular criptografado.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'A sincronização criptografada está desativada neste celular. Ela começa aqui sozinha assim que este celular for aprovado ou seu código de recuperação abrir seus dados.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Para sua segurança, entre na sua conta de novo e tente mais uma vez.';
 
@@ -42492,4 +42674,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get importPickerFailed =>
       'Não foi possível abrir a janela de arquivos ou o arquivo. Nada foi alterado. Tente de novo ou escolha outro arquivo.';
+
+  @override
+  String get confirmSwitchTitle => 'Perguntar antes de salvar';
+
+  @override
+  String get confirmSwitchSub =>
+      'Quando desativado, um gasto novo e claro que você escreve no chat é salvo na hora, marcado como “Salvo sem perguntar”, e você pode desfazer. Todo o resto continua sendo perguntado.';
+
+  @override
+  String get confirmSwitchCardOff => 'Salvar gastos claros sem perguntar';
+
+  @override
+  String get confirmSwitchCardOn => 'Voltar a perguntar antes de salvar';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'A partir de agora salvo um gasto novo e claro sem perguntar. Você pode desfazer, e todo o resto eu continuo perguntando. Para voltar atrás, escreva “pergunte antes de salvar”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Eu pergunto antes de salvar.';
 }

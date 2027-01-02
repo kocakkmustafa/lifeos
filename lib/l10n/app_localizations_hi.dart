@@ -2423,6 +2423,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get saglikStringsSleepInBed => 'बिस्तर पर';
 
   @override
+  String get saglikStringsSleepScore => 'नींद का स्कोर';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'आप कितनी देर सोए और, जहाँ पता हो, बिस्तर पर बिताए समय का कितना हिस्सा सोए। हर रात अपने आप में गिनी जाती है।';
+
+  @override
   String get saglikStringsSleepAwake => 'जागते हुए';
 
   @override
@@ -11476,6 +11483,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchNoResultsMessage => 'कुछ और खोजें।';
 
   @override
+  String get searchAreasOffNote =>
+      'मेमोरी की बंद श्रेणियों के रिकॉर्ड खोजे नहीं जाते।';
+
+  @override
+  String get searchAreasOffOpen => 'मेमोरी सेटिंग खोलें';
+
+  @override
   String searchShowingLatest(int count) {
     return 'नवीनतम $count दिखा रहे हैं (और देखने के लिए खोज सटीक करें)';
   }
@@ -14088,6 +14102,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => 'पाठ्यक्रम मिटाएँ?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'इससे पढ़ाई के रिकॉर्ड और साप्ताहिक लक्ष्य भी मिट जाएँगे।';
 
   @override
   String get coursesDeleteConfirmBody => 'यह वापस नहीं लिया जा सकता।';
@@ -18125,6 +18143,21 @@ class AppLocalizationsHi extends AppLocalizations {
       'अब किसी दूसरे खाते से साइन इन है, इसलिए हटाना जारी नहीं रहा।';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'आपका खाता हमारे सर्वर से हटा दिया गया है। लेकिन इस फ़ोन पर आपके रिकॉर्ड मिटाना पूरा नहीं हुआ; हो सकता है कि उनमें से कोई एक पढ़ा न जा सके। पहले फिर से कोशिश करें। अगर यह फिर रुक जाए, तो आप इस फ़ोन पर ऐप का सब कुछ मिटा सकते हैं।';
+
+  @override
+  String get settingsEraseEverythingButton => 'इस फ़ोन पर सब कुछ मिटाएँ';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'इस फ़ोन पर ऐप का रखा सब कुछ मिटा दिया जाता है और ऐप सेटअप से फिर शुरू होता है। फ़ोन की किसी और चीज़ को नहीं छुआ जाता।';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• इसमें अतिथि क्षेत्र और इस फ़ोन पर इस्तेमाल हुए अन्य खातों के रिकॉर्ड भी शामिल हैं, अगर वे हों। जो रिकॉर्ड केवल इस फ़ोन पर हैं, उन्हें वापस नहीं लाया जा सकता।';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'सदस्यता: $name · $amount / $period';
   }
@@ -18437,6 +18470,37 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'एक और विवरण सहेजा गया है';
+
+  @override
+  String get sickDayMark => 'मैं आज बीमार हूँ';
+
+  @override
+  String get sickDayMarked => 'आपने आज को बीमारी का दिन चिह्नित किया है।';
+
+  @override
+  String get sickDayUnmark => 'चिह्न हटाएँ';
+
+  @override
+  String get sickDayAsk =>
+      'क्या आप इनमें से कुछ टालना चाहते हैं? आपके जवाब के बिना कुछ नहीं बदलेगा।';
+
+  @override
+  String get sickDayHow =>
+      'काम और प्रोग्राम कल पर चले जाते हैं। रूटीन सिर्फ़ आज के लिए छोड़े जाते हैं।';
+
+  @override
+  String get sickDayPutOff => 'चुने हुए टालें';
+
+  @override
+  String get sickDayKeep => 'सब वैसे ही रखें';
+
+  @override
+  String sickDayCount(int count) {
+    return 'आज टाले गए: $count';
+  }
+
+  @override
+  String get sickDayNotAll => 'सब कुछ टाला नहीं जा सका। बाकी अभी भी यहाँ है।';
 
   @override
   String get storyTasksOpen => 'करना है';
@@ -19766,6 +19830,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'जाने वाले पैसे पर प्लस है या कोई चिह्न नहीं';
 
   @override
+  String get srcStatementSignAllIn =>
+      'कोई पैसा बाहर नहीं गया, सारा पैसा आया है';
+
+  @override
   String get srcStatementDayFirst => 'पहले दिन';
 
   @override
@@ -20689,6 +20757,17 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस फ़ोन पर इस खाते के लिए एन्क्रिप्टेड सिंक चालू नहीं है।';
 
   @override
+  String get syncKeysStartRowSub => 'इस फ़ोन पर बंद है। इसे यहीं से शुरू करें';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'इस फ़ोन पर एन्क्रिप्टेड सिंक बंद है। जैसे ही आप अपना रिकवरी कोड बना लेंगे, यह यहाँ अपने आप शुरू हो जाएगा। सिंक होने वाला डेटा इस फ़ोन से एन्क्रिप्ट होकर ही बाहर जाता है।';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'इस फ़ोन पर एन्क्रिप्टेड सिंक बंद है। जैसे ही इस फ़ोन को मंज़ूरी मिलेगी या आपका रिकवरी कोड आपका डेटा खोलेगा, यह यहाँ अपने आप शुरू हो जाएगा।';
+
+  @override
   String get syncKeysSignInAgain =>
       'आपकी सुरक्षा के लिए, अपने खाते में फिर से साइन इन करें, फिर एक बार और कोशिश करें।';
 
@@ -21096,4 +21175,24 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'फ़ाइल विंडो या फ़ाइल नहीं खुल सकी। कुछ भी नहीं बदला गया। दोबारा कोशिश करें या कोई दूसरी फ़ाइल चुनें।';
+
+  @override
+  String get confirmSwitchTitle => 'सहेजने से पहले पूछें';
+
+  @override
+  String get confirmSwitchSub =>
+      'बंद होने पर, चैट में लिखा गया स्पष्ट नया ख़र्च तुरंत सहेजा जाता है, उस पर “बिना पूछे सहेजा गया” लिखा होता है और उसे पूर्ववत किया जा सकता है। बाकी सब कुछ पहले की तरह पूछा जाता है।';
+
+  @override
+  String get confirmSwitchCardOff => 'स्पष्ट ख़र्च बिना पूछे सहेजें';
+
+  @override
+  String get confirmSwitchCardOn => 'सहेजने से पहले फिर से पूछें';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'अब से स्पष्ट नया ख़र्च बिना पूछे सहेजा जाएगा। आप उसे पूर्ववत कर सकते हैं, और बाकी सब कुछ पूछा जाएगा। वापस बदलने के लिए लिखें “सहेजने से पहले पूछें”।';
+
+  @override
+  String get confirmSwitchSaidOn => 'सहेजने से पहले पूछा जाएगा।';
 }

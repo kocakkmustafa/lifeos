@@ -33,6 +33,7 @@ final class SyncKeysView {
     required this.hasCode,
     required this.signIn,
     this.holdsOlderRoot = false,
+    this.startsSync = false,
   });
 
   final SyncKeysSituation situation;
@@ -53,11 +54,24 @@ final class SyncKeysView {
   /// back ([SyncKeysActions.takeBack]).
   final bool holdsOlderRoot;
 
+  /// The encrypted sync was not on when this was read, and it starts on this
+  /// device once its keys are set up.
+  final bool startsSync;
+
   /// A new code is asked for first, before anything else.
   bool get needsCode =>
       situation == SyncKeysSituation.noRootYet ||
       (situation == SyncKeysSituation.holdsRoot &&
           (owedRoot != null || !hasCode));
+
+  /// The keys of this device are set up: it holds the newest root, and a
+  /// recovery code opens it.
+  bool get isReady => situation == SyncKeysSituation.holdsRoot && !needsCode;
+
+  /// The screen says that the sync is not on yet: before the last step that
+  /// starts it, and not beside a conflict, which has its own words.
+  bool get saysStart =>
+      startsSync && !isReady && situation != SyncKeysSituation.conflict;
 }
 
 /// How far a recovery code opened the data.
@@ -84,6 +98,8 @@ final class SyncKeysActions {
     required this.pairing,
     required this.wrappers,
     required this.signIn,
+    this.mayTurnOn,
+    this.turnOn,
   });
 
   /// The name this device gives itself in a pairing request: a word for the
@@ -121,6 +137,22 @@ final class SyncKeysActions {
   final SyncRecoveryWrapperServer wrappers;
   final SyncKeysSignIn signIn;
 
+  /// Whether [turnOn] would turn the sync on now.
+  final bool Function()? mayTurnOn;
+
+  /// Turns the encrypted sync of this account on when it is not on yet; does
+  /// nothing in a build without the sync.
+  final Future<void> Function()? turnOn;
+
+  /// [look], and once the keys are set up the encrypted sync is turned on:
+  /// after the first code, a pairing or a typed code the screen looks again.
+  /// When that did not go through, the next look does it.
+  Future<SyncKeysView> lookAndStart() async {
+    final view = await look();
+    if (view.isReady) await turnOn?.call();
+    return view;
+  }
+
   /// Reads where this device stands. Makes no root and writes no claim: an
   /// account without a root is told so ([SyncKeysSituation.noRootYet]).
   Future<SyncKeysView> look() async {
@@ -154,6 +186,7 @@ final class SyncKeysActions {
       hasCode: await _hasCodeFor(newest, held),
       signIn: signIn,
       holdsOlderRoot: olderHeld,
+      startsSync: mayTurnOn?.call() ?? false,
     );
   }
 

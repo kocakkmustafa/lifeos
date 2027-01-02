@@ -7,6 +7,7 @@ import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -168,6 +169,7 @@ class FinanceRepository {
     }
     token.check(entry.id);
     await _entries.put(entry.id, row);
+    await RecordErasureHook.back('hive/${_entries.name}', entry.id, owner.ref);
     if (row.containsKey(ManualFinanceIntent.metadataKey)) {
       token.check(entry.id);
       await _entries.flush();
@@ -407,6 +409,9 @@ class FinanceRepository {
     // Yarım kalmış bir silme satırı bellekten kaldırmış ama basmamış olabilir.
     if (_ownedOrNull(id, owner) == null) return _entries.flush();
     await _cancelManualLocked(id, token, owner);
+    token.check(id);
+    owner.check();
+    await RecordErasureHook.left('hive/${_entries.name}', id, owner.ref);
     token.check(id);
     owner.check();
     await _entries.delete(id);

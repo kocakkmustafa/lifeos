@@ -1,6 +1,6 @@
 # L2-048 — every writer past the write gate, with its permission. Read by tool/architecture_rules.py (GATE-LIST).
 # Format: KIND<TAB>file (relative to lib/)<TAB>reason · row (L2-nnn or LIFE-…) or a named follow-up
-#   GATE-HIVE / GATE-DRIFT  a row of tool/architecture_baseline.tsv; every such row stands here, and every line here
+#   GATE-HIVE / GATE-DRIFT / GATE-BOX  a row of tool/architecture_baseline.tsv; every such row stands here, and every line here
 #                           has its row in the baseline (a writer that is gone leaves this list in the same change)
 #   RECORDS                 a file outside lib/domain/write_gate/ that writes the `records` table of the new store
 #   UNCOUNTED               a writer the count rules cannot see (its own box, no HiveService call); the file exists
@@ -15,4 +15,67 @@ RECORDS	data/database/owned_rows.dart	account deletion: every row of ONE owner r
 RECORDS	data/repositories/legacy_handover.dart	records fill of the handover (L2-047, L2-229): one owner's copies of old rows, in one transaction with the double read, undone when one value differs, the removal of untouched copies on the way back, and the records a guest made before the phone had an account given to the first one; the handover itself is switched off (LIFEOS_LEGACY_HANDOVER) · L2-047
 RECORDS	data/repositories/single_store_rows.dart	the rows of a family whose screens read the record store (L2-229): called only inside the apply step and the undo of a journaled gate write by the family's own writers; reached only for an owner with a handover mark (LIFEOS_LEGACY_HANDOVER, off) · L2-229
 RECORDS	data/repositories/write/task_story_writes.dart	tasks told in a story: one row of kind 'task' created or closed only inside the apply step of a journaled gate write (TaskRecordFamily reads and restores it for undo); switched off with the task kind · L2-081
-UNCOUNTED	core/storage/bloodwork_entry_store.dart	bloodwork rows put straight into their owned box by the health write repository; no gate kind for bloodwork yet · follow-up: a bloodwork gate kind (named by L2-044)
+GATE-BOX	app/di/found_record_delete.dart	deletes a found record straight from its owned box · follow-up: through the gate
+GATE-BOX	application/sources/import_run_undo.dart	notes kept beside the records, through a store interface; no box here · L2-062
+GATE-BOX	application/story/correction_learning.dart	learned corrections, through a store interface; no box here · L2-062
+GATE-BOX	application/story/kinds/budget_kind.dart	the apply step of a journaled gate write, through a store interface; no box here · L2-062
+GATE-BOX	application/story/kinds/finance_goal_kind.dart	the apply step of a journaled gate write, through a store interface; no box here · L2-062
+GATE-BOX	application/story/kinds/finance_rule_kind.dart	the apply step of a journaled gate write, through a store interface; no box here · L2-062
+GATE-BOX	application/story/kinds/portfolio_kind.dart	the apply step of a journaled gate write, through a store interface; no box here · L2-062
+GATE-BOX	application/story/kinds/subscription_kind.dart	the apply step of a journaled gate write, through a store interface; no box here · L2-062
+GATE-BOX	application/story/story_commit.dart	notes kept beside the records, through a store interface; no box here · L2-062
+GATE-BOX	application/story/story_history.dart	notes kept beside the records, through a store interface; no box here · L2-062
+GATE-BOX	core/event_bridge/event_bridge_service.dart	the bridge's own consent store, not a box · L2-048
+GATE-BOX	core/privacy/consent_service.dart	the consent note on the server side, not a box · L2-048
+GATE-BOX	core/security/encrypted_box_opener.dart	box encryption: the registry and the verified copy into the encrypted box; no record written · L2-048
+GATE-BOX	core/services/finance_rules_service.dart	category rules in their own box, written by the service itself · follow-up: through the gate
+GATE-BOX	core/services/memory_facts_service.dart	memory cards in their own box, written by the service itself · follow-up: through the gate
+GATE-BOX	core/services/provider_credential_service.dart	a key binding in the personal settings box, a setting · L2-018
+GATE-BOX	core/storage/bloodwork_entry_store.dart	bloodwork rows put straight into their owned box by the health write repository; no gate kind for bloodwork yet · follow-up: a bloodwork gate kind (named by L2-044)
+GATE-BOX	core/storage/capture_erase_intents.dart	ids of an erasure still to finish; no record content · L2-048
+GATE-BOX	core/storage/conflict_audit_log.dart	versions kept after a merge of two devices; a log beside the records · L2-126
+GATE-BOX	core/storage/guest_data_claim.dart	guest records move to the first account and the owner is noted; a move, no new record · LIFE-247
+GATE-BOX	core/storage/guest_memory_job.dart	the answer about taking over guest memory · L2-022
+GATE-BOX	core/storage/hive_service_tracker_scoped.dart	part of HiveService: the raw tracker writes the gate's own executor calls · LIFE-099c2b3
+GATE-BOX	core/storage/journal_store.dart	erasure of one owner's journal key · LIFE-249
+GATE-BOX	core/storage/legacy_plain_migration.dart	marker of the box encryption pass · L2-048
+GATE-BOX	core/storage/own_marks.dart	removes an empty owner mark; no record · L2-225
+GATE-BOX	core/storage/owned_box.dart	the owned box itself: writes under the owner's key and moves of bare keys · L2-018
+GATE-BOX	core/storage/owned_view.dart	the view of the owned box: passes a write on to it · L2-018
+GATE-BOX	core/storage/people_card_keys.dart	people cards moved to the owner's key, and their erasure · L2-083
+GATE-BOX	core/storage/personal_boxes.dart	compaction step of the box encryption pass · L2-048
+GATE-BOX	core/storage/personal_meta_box.dart	personal settings in their own box: migration and erasure · L2-018
+GATE-BOX	core/storage/resync_backup_store.dart	backup copies taken before a new sync · L2-048
+GATE-BOX	core/storage/saved_value_change.dart	corrects, deletes and takes back one saved record straight in its box · follow-up: through the gate
+GATE-BOX	core/storage/scope_key_move.dart	lossless move of one key to another; no new record · LIFE-245
+GATE-BOX	core/storage/today_focus_box.dart	a preference of the Today screen · L2-048
+GATE-BOX	core/storage/user_profile_store.dart	the profile, a setting of the account · L2-048
+GATE-BOX	features/brain/brain_service.dart	brain database rows and vectors, not a box · L2-044
+GATE-BOX	features/brain/data/brain_session_writes.dart	goes to the gate first; the old write only where no gate is bound, not a box · L2-044
+GATE-BOX	features/brain/data/drift_brain_repository.dart	brain database rows and vectors, not a box · L2-044
+GATE-BOX	features/brain/data/drift_semantic_index.dart	brain database rows and vectors, not a box · L2-044
+GATE-BOX	features/brain/data/hidden_insights_store.dart	what the person hid or was asked, settings · L2-018
+GATE-BOX	features/brain/presentation/ai_report_sheet.dart	the person's note on an answer, kept in its owned box · follow-up: through the gate
+GATE-BOX	features/education/data/repositories/daily_task_progress_repository.dart	study progress saved straight from the screens · follow-up: through the gate
+GATE-BOX	features/education/data/repositories/education_plan_repository.dart	day plans saved straight to their box · follow-up: through the gate
+GATE-BOX	features/education/data/repositories/education_settings_repository.dart	study settings, no record · L2-048
+GATE-BOX	features/education/data/repositories/education_task_entity_repository.dart	study tasks saved straight to their box · follow-up: through the gate
+GATE-BOX	features/education/data/repositories/education_task_repository.dart	study tasks saved straight from the screens · follow-up: through the gate
+GATE-BOX	features/education/data/repositories/education_tracker_repository.dart	study trackers saved straight to their box · follow-up: through the gate
+GATE-BOX	features/education/data/repositories/routine_template_repository.dart	routine templates saved straight to their box · follow-up: through the gate
+GATE-BOX	features/finance/data/finance_bridge_journal.dart	repair journal of the money bridge, written before its sinks · L2-080
+GATE-BOX	features/finance/data/finance_owner_purge.dart	account deletion: one owner's finance rows removed; no record written · L2-038
+GATE-BOX	features/finance/data/finance_prefs_store.dart	finance preferences, settings and no record · L2-048
+GATE-BOX	features/finance/data/repositories/finance_repository.dart	money entries, assets and snapshots saved straight from the screens · follow-up: through the gate
+GATE-BOX	features/health/data/repositories/health_repository_v2.dart	health records saved straight to their owned box · follow-up: through the gate
+GATE-BOX	features/health/data/repositories/meds_management_repository.dart	health records saved straight to their owned box · follow-up: through the gate
+GATE-BOX	features/health/data/repositories/nutrition_management_repository.dart	health records saved straight to their owned box · follow-up: through the gate
+GATE-BOX	features/health/data/repositories/pss10_repository.dart	health records saved straight to their owned box · follow-up: through the gate
+GATE-BOX	features/health/data/repositories/routine_management_repository.dart	health records saved straight to their owned box · follow-up: through the gate
+GATE-BOX	features/health/data/repositories/training_management_repository.dart	health records saved straight to their owned box · follow-up: through the gate
+GATE-BOX	features/life/data/repositories/habit_repository.dart	habits and their logs saved straight to their owned boxes · follow-up: through the gate
+GATE-BOX	features/life/data/repositories/quarterly_plan_repository.dart	quarterly plans saved straight to their owned box · follow-up: through the gate
+GATE-BOX	features/lifecenter/data/repositories/lifecenter_repository.dart	life centre entries and snapshots saved straight to their owned boxes · follow-up: through the gate
+GATE-BOX	features/today/data/capture_event_store.dart	a log of quick captures beside the records · L2-048
+GATE-BOX	features/today/data/repositories/daily_entry_repository.dart	the health write goes to the gate first; the box write is used only where no gate is installed · L2-044
+GATE-BOX	features/today/domain/story_words.dart	puts a record's own words back through a store interface; no box here · L2-062

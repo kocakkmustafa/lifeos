@@ -4,6 +4,8 @@
 /// İşleyici yoksa (test, erken açılış) sessiz geçer; hata silmeyi düşürmez.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/services/account_switch_barrier.dart';
@@ -103,6 +105,98 @@ abstract final class RecordErasureHook {
   /// Bound by the composition root: takes an erased record out of the
   /// protected copy of the old store (L2-045).
   static RecordOwnedErasureHandler? copyHandler;
+
+  /// Bound by the composition root with [copyHandler]: writes down that the
+  /// copy will have to lose these records of an owner.
+  static Future<void> Function(Iterable<String> ids, String ownerRef)? copyNote;
+
+  /// Called right BEFORE a record goes for good, so that an erasure cut
+  /// between the record and its copy is finished at the next start. A record
+  /// that stands then, or was written or deleted since, keeps its copy.
+  /// [ownerRef] as in [erased]. Never throws.
+  static Future<void> erasing(Iterable<String> ids, {String? ownerRef}) async {
+    try {
+      await copyNote?.call(ids, ownerRef ?? currentOwnerRef());
+    } catch (e) {
+      debugPrint('record_copy_note: ${e.runtimeType}');
+    }
+  }
+
+  static const _erasure = #recordErasure;
+
+  /// [erasing], then [write], which takes the record out of its store or puts
+  /// there what stands without the erased part (an earlier mood, the rest of
+  /// a day). The journal rows [write] makes of [ids] belong to the erasure:
+  /// they are no later write of the person. [erased] or [forgotten] follow.
+  static Future<T> duringErasure<T>(
+    Iterable<String> ids,
+    Future<T> Function() write, {
+    String? ownerRef,
+  }) async {
+    final owner = ownerRef ?? currentOwnerRef();
+    await erasing(ids, ownerRef: owner);
+    return runZoned(
+      write,
+      zoneValues: {
+        _erasure: {
+          if (Zone.current[_erasure] case final Set<String> outer) ...outer,
+          for (final id in ids) '$owner|$id',
+        },
+      },
+    );
+  }
+
+  /// Whether the running write is part of the erasure of [id].
+  static bool belongsToErasure(String id, String ownerRef) =>
+      switch (Zone.current[_erasure]) {
+        final Set<String> ids => ids.contains('$ownerRef|$id'),
+        _ => false,
+      };
+
+  /// Bound by the composition root, for a list whose journal rows name the
+  /// list and not its entry: the write [journalId] took the entry [id] out,
+  /// and can still be undone. Without it the copy keeps the entry.
+  static Future<void> Function(String id, String ownerRef, String journalId)?
+  takenNote;
+
+  /// Bound with [takenNote]: these entries are (about to be) in the list again.
+  static Future<void> Function(Set<String> ids, String ownerRef)? standsNote;
+
+  /// [takenNote]; never throws.
+  static Future<void> taken(String id, String ownerRef, String journalId) =>
+      _told(() async => takenNote?.call(id, ownerRef, journalId));
+
+  /// [standsNote]; never throws.
+  static Future<void> stands(Set<String> ids, String ownerRef) =>
+      _told(() async => standsNote?.call(ids, ownerRef));
+
+  /// Bound by the composition root, for a store that deletes past the gate:
+  /// no journal row tells of it. [place]: `hive/<box>` or `drift/<table>`.
+  static Future<void> Function(String place, String id, String ownerRef)?
+  leftNote;
+
+  /// Bound with [leftNote]: the record is there again.
+  static Future<void> Function(String place, String id, String ownerRef)?
+  backNote;
+
+  /// Called right BEFORE the person's ordinary deletion takes the record [id]
+  /// out of such a store. Its copy waits for the undo time like every other.
+  /// Not for a move, a repair or a restore: what these miss is lost, not
+  /// deleted, and its copy stays. Never throws.
+  static Future<void> left(String place, String id, String ownerRef) =>
+      _told(() async => leftNote?.call(place, id, ownerRef));
+
+  /// Called after the record [id] was written there. Never throws.
+  static Future<void> back(String place, String id, String ownerRef) =>
+      _told(() async => backNote?.call(place, id, ownerRef));
+
+  static Future<void> _told(Future<void> Function() body) async {
+    try {
+      await body();
+    } catch (e) {
+      debugPrint('record_copy_note: ${e.runtimeType}');
+    }
+  }
 
   /// For what is erased for good without undo data of its own (the sentence a
   /// record was told in, a remembered fact): only the copy is cleaned.

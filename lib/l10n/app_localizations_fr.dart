@@ -2442,6 +2442,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Au lit';
 
   @override
+  String get saglikStringsSleepScore => 'Score de sommeil';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'La durée de votre sommeil et, si elle est connue, la part du temps passé au lit où vous dormiez. Chaque nuit compte à elle seule.';
+
+  @override
   String get saglikStringsSleepAwake => 'Éveillé';
 
   @override
@@ -11588,6 +11595,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchNoResultsMessage => 'Essayez une autre recherche.';
 
   @override
+  String get searchAreasOffNote =>
+      'Les enregistrements des catégories de mémoire désactivées ne sont pas inclus dans la recherche.';
+
+  @override
+  String get searchAreasOffOpen => 'Ouvrir les réglages de la mémoire';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Les $count plus récents sont affichés (affinez pour en voir davantage)';
   }
@@ -14236,6 +14250,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => 'Supprimer le cours ?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'Cela supprime aussi les études enregistrées et l’objectif hebdomadaire.';
 
   @override
   String get coursesDeleteConfirmBody => 'Cette action est irréversible.';
@@ -18318,6 +18336,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Un autre compte est maintenant connecté, la suppression n’a donc pas continué.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Votre compte a été supprimé de notre serveur. L\'effacement de vos données sur ce téléphone n\'est pas terminé ; l\'une d\'elles est peut-être illisible. Réessayez d\'abord. Si l\'effacement s\'arrête encore, vous pouvez effacer tout ce que l\'app conserve sur ce téléphone.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Tout effacer sur ce téléphone';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Tout ce que l\'app conserve sur ce téléphone est effacé et l\'app redémarre à la configuration. Rien d\'autre sur le téléphone n\'est touché.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Cela comprend l\'espace invité et les données des autres comptes utilisés sur ce téléphone, s\'il y en a. Les données qui ne sont que sur ce téléphone ne peuvent pas être récupérées.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Abonnement : $name · $amount / $period';
   }
@@ -18633,6 +18666,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyHistoryValueOther => 'Un autre détail est enregistré';
+
+  @override
+  String get sickDayMark => 'Je suis malade aujourd’hui';
+
+  @override
+  String get sickDayMarked =>
+      'Vous avez noté aujourd’hui comme jour de maladie.';
+
+  @override
+  String get sickDayUnmark => 'Retirer la mention';
+
+  @override
+  String get sickDayAsk =>
+      'Voulez-vous reporter certains de ces éléments ? Rien ne bouge sans votre réponse.';
+
+  @override
+  String get sickDayHow =>
+      'Les tâches et les programmes passent à demain. Les routines sont ignorées aujourd’hui seulement.';
+
+  @override
+  String get sickDayPutOff => 'Reporter les éléments cochés';
+
+  @override
+  String get sickDayKeep => 'Tout garder';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Reportés aujourd’hui : $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Tout n’a pas pu être reporté. Le reste est toujours affiché ici.';
 
   @override
   String get storyTasksOpen => 'À faire';
@@ -19971,6 +20037,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get srcStatementSignPlus => 'Les sorties ont un plus ou aucun signe';
 
   @override
+  String get srcStatementSignAllIn =>
+      'Aucune sortie, tout est de l\'argent reçu';
+
+  @override
   String get srcStatementDayFirst => 'Jour en premier';
 
   @override
@@ -20905,6 +20975,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'La synchronisation chiffrée n’est pas activée pour ce compte sur ce téléphone.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Désactivée sur ce téléphone. Vous la démarrez ici';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La synchronisation chiffrée est désactivée sur ce téléphone. Elle démarre ici d’elle-même dès que vous avez créé votre code de récupération. Ce qui est synchronisé quitte ce téléphone chiffré.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La synchronisation chiffrée est désactivée sur ce téléphone. Elle démarre ici d’elle-même dès que ce téléphone est approuvé ou que votre code de récupération ouvre vos données.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Pour votre sécurité, reconnectez-vous à votre compte, puis réessayez.';
 
@@ -21318,4 +21400,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'La fenêtre des fichiers ou le fichier n\'a pas pu être ouvert. Rien n\'a été modifié. Réessayez ou choisissez un autre fichier.';
+
+  @override
+  String get confirmSwitchTitle => 'Demander avant d’enregistrer';
+
+  @override
+  String get confirmSwitchSub =>
+      'Si désactivé, une nouvelle dépense claire écrite dans le chat est enregistrée aussitôt, marquée « Enregistré sans demander », et tu peux l’annuler. Pour tout le reste, la question est toujours posée.';
+
+  @override
+  String get confirmSwitchCardOff =>
+      'Enregistrer les dépenses claires sans demander';
+
+  @override
+  String get confirmSwitchCardOn => 'Redemander avant d’enregistrer';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Désormais, j’enregistre une nouvelle dépense claire sans demander. Tu peux l’annuler, et je demande toujours pour tout le reste. Pour revenir en arrière, écris « demande avant d’enregistrer ».';
+
+  @override
+  String get confirmSwitchSaidOn => 'Je demande avant d’enregistrer.';
 }

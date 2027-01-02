@@ -68,17 +68,23 @@ class _Server {
         : row;
   }
 
-  static String? idOf(http.Request r) {
-    if (r.url.pathSegments.last != kEncryptedSyncTable) return null;
-    if (r.method == 'POST') return '${(jsonDecode(r.body) as Map)['id']}';
+  /// The records [r] names one by one.
+  static Set<String> idsOf(http.Request r) {
+    if (r.url.pathSegments.last != kEncryptedSyncTable) return const {};
+    if (newRowsOf(r) case final rows?) {
+      return {for (final row in rows) '${row['id']}'};
+    }
+    if (r.method == 'POST') return {'${(jsonDecode(r.body) as Map)['id']}'};
     final id = r.url.queryParameters['id'];
-    return id != null && id.startsWith('eq.') ? id.substring(3) : null;
+    return {if (id != null && id.startsWith('eq.')) id.substring(3)};
   }
+
+  static bool names(http.Request r, String id) => idsOf(r).contains(id);
 
   /// Methods of the requests that name record [id].
   List<String> about(String id) => [
     for (final r in requests)
-      if (idOf(r) == id) r.method,
+      if (names(r, id)) r.method,
   ];
 
   static http.Response reply(http.Request r, Object? body, [int status = 200]) {
@@ -129,6 +135,14 @@ class _Server {
         final one = (r.headers['accept'] ?? '').contains('pgrst.object');
         return reply(r, one ? found.firstOrNull : found);
       case 'POST':
+        if (newRowsOf(r) case final rows?) {
+          final result = storeNewRows(
+            rows,
+            into: stored,
+            put: (row) => put(table, row),
+          );
+          return reply(r, result.stored, 201);
+        }
         final row = Map<String, dynamic>.from(jsonDecode(r.body) as Map);
         if (stored.containsKey(row['id'])) return refuse(r, '23505', 409);
         put(table, row);
@@ -268,7 +282,7 @@ void main() {
   Future<http.Response?> refuseOldId(
     http.Request r,
     Future<http.Response> Function() store,
-  ) async => _Server.idOf(r) == _oldId ? _Server.refuse(r, '22P02', 400) : null;
+  ) async => _Server.names(r, _oldId) ? _Server.refuse(r, '22P02', 400) : null;
 
   setUp(() async {
     now = DateTime.now();
@@ -321,7 +335,7 @@ void main() {
       await writeEntry(1);
       var lost = 0;
       server.answer = (r, store) async {
-        if (r.method == 'GET' || _Server.idOf(r) != _id(1) || lost > 0) {
+        if (r.method == 'GET' || !_Server.names(r, _id(1)) || lost > 0) {
           return null;
         }
         lost++;
@@ -389,7 +403,7 @@ void main() {
       await writeEntry(4);
       var edited = false;
       server.answer = (r, store) async {
-        if (edited || r.method != 'POST' || _Server.idOf(r) != _id(4)) {
+        if (edited || r.method != 'POST' || !_Server.names(r, _id(4))) {
           return null;
         }
         edited = true;
@@ -413,7 +427,7 @@ void main() {
     server.requests.clear();
     await SyncService.syncNow();
     expect(meta()['syncStatus'], 'success');
-    expect(server.requests.map(_Server.idOf).nonNulls, isEmpty);
+    expect(server.requests.expand(_Server.idsOf), isEmpty);
   });
 
   group('a refused record', () {
@@ -521,7 +535,7 @@ void main() {
     }
     final known = (await row(entry(20))).keys.toSet()..add('revision');
     for (final r in server.requests.where((r) => r.method == 'POST')) {
-      if (_Server.idOf(r) == null) continue;
+      if (_Server.idsOf(r).isEmpty) continue;
       expect(known, containsAll((jsonDecode(r.body) as Map).keys));
     }
   });
@@ -531,7 +545,7 @@ void main() {
     await writeEntry(30);
     var arrived = false;
     server.answer = (r, store) async {
-      if (!arrived && _Server.idOf(r) == _id(30)) {
+      if (!arrived && _Server.names(r, _id(30))) {
         arrived = true;
         server.put(
           kEncryptedSyncTable,
@@ -560,7 +574,7 @@ void main() {
       if (reason == 'unreadable') there['nonce_b64'] = 'AAAAAAAAAAAAAAAA';
       var arrived = false;
       server.answer = (r, store) async {
-        if (!arrived && _Server.idOf(r) == _id(31)) {
+        if (!arrived && _Server.names(r, _id(31))) {
           arrived = true;
           server.rows.remove(_id(31));
           server.put(kEncryptedSyncTable, there);
@@ -663,7 +677,7 @@ void main() {
         kResurrectionHeldMetaKey: {_id(31): long, _id(33): -long},
       });
       await writeTracker(_id(31), ago: Duration.zero);
-      server.answer = (r, store) async => _Server.idOf(r) == _id(33)
+      server.answer = (r, store) async => _Server.names(r, _id(33))
           ? throw http.ClientException('synthetic network fault')
           : null;
       await SyncService.syncNow(manual: true);
@@ -680,7 +694,7 @@ void main() {
       await SyncService.syncNow();
       await waits('unreadable');
       await writeTracker(_id(32), ago: Duration.zero);
-      server.answer = (r, store) async => _Server.idOf(r) == _id(32)
+      server.answer = (r, store) async => _Server.names(r, _id(32))
           ? throw http.ClientException('synthetic network fault')
           : null;
       await SyncService.syncNow(manual: true);
@@ -698,7 +712,7 @@ void main() {
       'goes with the next run', () async {
     var made = false;
     server.answer = (r, store) async {
-      if (!made && r.method == 'POST' && _Server.idOf(r) == _tracker) {
+      if (!made && r.method == 'POST' && _Server.names(r, _tracker)) {
         made = true;
         await writeTracker(_id(40), ago: Duration.zero);
       }
@@ -717,7 +731,7 @@ void main() {
       'it', () async {
     await writeEntry(50);
     server.answer = (r, store) async {
-      if (r.method == 'POST' && _Server.idOf(r) == _tracker) await authAs(_b);
+      if (r.method == 'POST' && _Server.names(r, _tracker)) await authAs(_b);
       return null;
     };
     await SyncService.syncNow();
@@ -733,7 +747,7 @@ void main() {
     await writeEntry(60);
     var hung = false;
     server.answer = (r, store) async {
-      if (hung || r.method != 'POST' || _Server.idOf(r) != _id(60)) return null;
+      if (hung || r.method != 'POST' || !_Server.names(r, _id(60))) return null;
       hung = true;
       return Completer<http.Response>().future;
     };

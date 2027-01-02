@@ -84,6 +84,7 @@ abstract final class OwnMarks {
         if (mapEquals(before, next)) return;
         if (next.isEmpty) {
           // An empty entry would count as records of [scope].
+          await PersonalMetaBox.store.leaving(scope, key);
           await PersonalMetaBox.store.openBox.delete(OwnedBox.key(scope, key));
           return;
         }

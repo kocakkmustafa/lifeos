@@ -8,9 +8,13 @@ import 'package:lifeos/core/storage/conflict_audit_log.dart';
 import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/sync_pull_refusals.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/domain/write_gate/record_rules.dart';
+import 'package:lifeos/domain/write_gate/record_version.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/record_value_words.dart';
 
 const String kSyncReviewPath = '/settings/sync-review';
 
@@ -175,7 +179,7 @@ class _ConflictCard extends StatelessWidget {
           _side(context, remote: remoteCounts, counts: true),
           const SizedBox(height: 12),
           _side(context, remote: !remoteCounts, counts: false),
-          if (syncVersionsDifferUnseen(audit)) ...[
+          if (syncVersionsDifferUnseen(audit) || _readAlike(audit, l10n)) ...[
             const SizedBox(height: 12),
             Text(l10n.syncReviewMore, style: LifeType.caption(context)),
           ],
@@ -192,6 +196,18 @@ class _ConflictCard extends StatelessWidget {
     );
   }
 
+  /// Two versions of a record that differ only in something not shown.
+  bool _readAlike(Map<String, dynamic> audit, AppLocalizations l10n) {
+    final local = audit['localSnapshot'];
+    final remote = audit['remoteSnapshot'];
+    return local is Map &&
+        remote is Map &&
+        local['form'] is String &&
+        remote['form'] is String &&
+        syncVersionText(local, l10n, other: remote) ==
+            syncVersionText(remote, l10n, other: local);
+  }
+
   Widget _side(
     BuildContext context, {
     required bool remote,
@@ -205,7 +221,8 @@ class _ConflictCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final deleted =
         version.containsKey('deletedAtEpochMs') || version['isDeleted'] == true;
-    final content = deleted ? '' : syncVersionText(version, l10n);
+    final other = audit[remote ? 'localSnapshot' : 'remoteSnapshot'];
+    final content = deleted ? '' : syncVersionText(version, l10n, other: other);
     return MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +255,14 @@ class _ConflictCard extends StatelessWidget {
 
 /// What a person wrote in [version], one item per line; an entry begins with
 /// its tracker and its day.
-String syncVersionText(Map<dynamic, dynamic> version, AppLocalizations l10n) {
+String syncVersionText(
+  Map<dynamic, dynamic> version,
+  AppLocalizations l10n, {
+  Object? other,
+}) {
+  if (version case {'form': String(), 'payload': final Map payload}) {
+    return _recordText(version, payload, other, l10n);
+  }
   final locale = l10n.localeName;
   final value = version['valueNum'] ?? version['value'];
   final yes = version['valueBool'];
@@ -264,6 +288,77 @@ String syncVersionText(Map<dynamic, dynamic> version, AppLocalizations l10n) {
     version['note'],
     if (_tagsOf(version) case final List<dynamic> tags) tags.join(', '),
   ].whereType<String>().where((line) => line.trim().isNotEmpty).join('\n');
+}
+
+/// Payload fields that are what the person wrote; shown without a name.
+const _written = ['title', 'name', 'content', 'body', 'note'];
+
+/// A kept version of a sealed record: its day, what the person wrote, every
+/// value of its form, and whatever else differs from [other], the version it
+/// is shown beside. Ids and times of writing are not for reading.
+String _recordText(
+  Map<dynamic, dynamic> version,
+  Map<dynamic, dynamic> payload,
+  Object? other,
+  AppLocalizations l10n,
+) {
+  final locale = l10n.localeName;
+  final fields =
+      recordSyncFormOf('${version['form']}')?.fields ?? const <String>[];
+  final beside = other is Map && other['payload'] is Map
+      ? other['payload'] as Map
+      : null;
+  bool there(Object? x) => x != null && x != '';
+  // Also what only the other version has: here it then reads as nothing.
+  bool either(String key) => there(payload[key]) || there(beside?[key]);
+  bool hidden(String key) =>
+      _written.contains(key) ||
+      fields.contains(key) ||
+      kLocalFields.contains(key) ||
+      key == 'id' ||
+      key.endsWith('Id') ||
+      key == 'updatedAt' ||
+      key == 'createdAt';
+  final values = <String, Object?>{
+    for (final field in fields)
+      if (field != 'localDay' && either(field)) field: payload[field],
+    for (final key in {...payload.keys, ...?beside?.keys})
+      if (!hidden('$key') &&
+          either('$key') &&
+          (beside == null ||
+              canonicalText(payload[key]) != canonicalText(beside[key])))
+        '$key': payload[key],
+  };
+  String written(String key) {
+    final text = payload[key];
+    if (text is String && text.isNotEmpty) return text;
+    if (there(text)) {
+      return recordValuesText(
+        {key: text},
+        locale: locale,
+        name: (field) => recordFieldName(l10n, field),
+        word: (value) => recordValueWord(l10n, value),
+      );
+    }
+    final name = recordFieldName(l10n, key);
+    final none = l10n.importColumnNone;
+    return name == null ? none : '$name: $none';
+  }
+
+  final day = version['localDay'];
+  final at = day is String ? DateTime.tryParse(day) : null;
+  return [
+    if (at != null) DateFormat.yMMMd(locale).format(at),
+    for (final key in _written)
+      if (either(key)) written(key),
+    recordValuesText(
+      values,
+      locale: locale,
+      name: (field) => recordFieldName(l10n, field),
+      word: (value) => recordValueWord(l10n, value),
+      separator: '\n',
+    ),
+  ].where((line) => line.trim().isNotEmpty).join('\n');
 }
 
 Object? _tagsOf(Object? version) {

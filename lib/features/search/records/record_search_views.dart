@@ -124,7 +124,9 @@ class RecordSearchTab extends ConsumerWidget {
             // A failed search shows no detail: it could carry record words.
             error: (_, _) => [note(l10n.searchNoResultsMessage)],
             data: (items) {
-              if (items.isEmpty) return [note(l10n.searchNoResultsMessage)];
+              if (items.isEmpty) {
+                return [note(l10n.searchNoResultsMessage), const _AreasOff()];
+              }
               final found = foundHits(items);
               final related = [
                 for (final hit in items)
@@ -186,6 +188,45 @@ class RecordSearchTab extends ConsumerWidget {
     divider: divider,
     onTap: () => context.push(recordSearchPath(hit.ref)),
   );
+}
+
+/// LIFEOS-M07: under "nothing found" while a memory category is off: says so
+/// and leads to the switches, and turns none on. It reads only the switches,
+/// never a record, so it tells nothing of what a closed category holds.
+class _AreasOff extends ConsumerWidget {
+  const _AreasOff();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(searchAreasOnProvider).asData?.value;
+    if (on == null || on == SearchSensitive.all) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: LifeCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.searchAreasOffNote,
+              key: const ValueKey('record-areas-off'),
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).inkSecondary),
+            ),
+            const SizedBox(height: 12),
+            LifeChip(
+              key: const ValueKey('record-areas-off-open'),
+              label: l10n.searchAreasOffOpen,
+              icon: Icons.tune,
+              selected: false,
+              onTap: () => context.push('/settings/ai-memory'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The record a hit opens, read again from the records now. Gone, of another
@@ -348,7 +389,11 @@ class _DeleteRecordState extends ConsumerState<_DeleteRecord> {
         builder: (d) => AlertDialog(
           title: Text(l10n.financeDeleteConfirmTitle),
           content: Text(
-            more ? l10n.assetsDeleteConfirmBody : l10n.financeDeleteConfirmBody,
+            hit.ref.startsWith('table:courses:')
+                ? '${l10n.coursesDeleteAlso} ${l10n.coursesDeleteConfirmBody}'
+                : more
+                ? l10n.assetsDeleteConfirmBody
+                : l10n.financeDeleteConfirmBody,
           ),
           actions: [
             TextButton(

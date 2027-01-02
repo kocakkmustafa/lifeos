@@ -3979,6 +3979,18 @@ abstract class AppLocalizations {
   /// **'In bed'**
   String get saglikStringsSleepInBed;
 
+  /// Sleep screen: heading of the score of each night.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep score'**
+  String get saglikStringsSleepScore;
+
+  /// Sleep screen: how the score of a night is made; no medical claim.
+  ///
+  /// In en, this message translates to:
+  /// **'How long you slept and, where it is known, how much of your time in bed you were asleep. Each night counts by itself.'**
+  String get saglikStringsSleepScoreHow;
+
   /// Sleep screen: awake time label.
   ///
   /// In en, this message translates to:
@@ -19579,6 +19591,18 @@ abstract class AppLocalizations {
   /// **'Try another search.'**
   String get searchNoResultsMessage;
 
+  /// Search screen, records tab: under "nothing found" while a memory category is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Records in memory categories that are off are not searched.'**
+  String get searchAreasOffNote;
+
+  /// Search screen, records tab: button that opens the memory category switches.
+  ///
+  /// In en, this message translates to:
+  /// **'Open memory settings'**
+  String get searchAreasOffOpen;
+
   /// No description provided for @searchShowingLatest.
   ///
   /// In en, this message translates to:
@@ -23953,6 +23977,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete course?'**
   String get coursesDeleteConfirmTitle;
+
+  /// Question before a course is deleted: what goes with it. Stands before coursesDeleteConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This also deletes its study records and its weekly goal.'**
+  String get coursesDeleteAlso;
 
   /// No description provided for @coursesDeleteConfirmBody.
   ///
@@ -30416,6 +30446,30 @@ abstract class AppLocalizations {
   /// **'Another account is signed in now, so the deletion did not continue.'**
   String get settingsDeleteOtherAccountNow;
 
+  /// Shown when an account is deleted on the server but its records on this phone could not be erased; offers a retry and the button settingsEraseEverythingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted from our server. Erasing your records on this phone did not finish; one of them may be unreadable. Try again first. If it stops again, you can erase everything the app has on this phone.'**
+  String get settingsDeleteStoppedBody;
+
+  /// Button and dialog title: erases all data of the app on this phone, after the typed word.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase everything on this phone'**
+  String get settingsEraseEverythingButton;
+
+  /// First line of the confirmation dialog of settingsEraseEverythingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything the app keeps on this phone is erased, and the app starts again from setup. Nothing else on the phone is touched.'**
+  String get settingsEraseEverythingIntro;
+
+  /// Second line of that dialog: other people's records on the phone go too.
+  ///
+  /// In en, this message translates to:
+  /// **'• This includes the guest area and the records of other accounts used on this phone, if there are any. Records kept only on this phone cannot be brought back.'**
+  String get settingsEraseEverythingOthers;
+
   /// L2-073: confirm strip item of a subscription from chat: its name, amount (with currency, already formatted) and period (already a word).
   ///
   /// In en, this message translates to:
@@ -30931,6 +30985,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One more detail is saved'**
   String get storyHistoryValueOther;
+
+  /// Today: button, the person marks today as a sick day.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m sick today'**
+  String get sickDayMark;
+
+  /// Today: the mark stands.
+  ///
+  /// In en, this message translates to:
+  /// **'You marked today as a sick day.'**
+  String get sickDayMarked;
+
+  /// Today: button, takes the sick day mark back.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the mark'**
+  String get sickDayUnmark;
+
+  /// Today: the question on a sick day; nothing moves without an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to put any of these off? Nothing moves unless you say so.'**
+  String get sickDayAsk;
+
+  /// Today: what putting off does to dated plans and to routines.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and programmes move to tomorrow. Routines are skipped for today only.'**
+  String get sickDayHow;
+
+  /// Today: button, puts the ticked plans off.
+  ///
+  /// In en, this message translates to:
+  /// **'Put off the ticked ones'**
+  String get sickDayPutOff;
+
+  /// Today: button, everything stays where it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep everything'**
+  String get sickDayKeep;
+
+  /// Today: how many plans were put off on the sick day.
+  ///
+  /// In en, this message translates to:
+  /// **'Put off today: {count}'**
+  String sickDayCount(int count);
+
+  /// Today: some of the ticked plans were not moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything could be put off. What is left is still listed here.'**
+  String get sickDayNotAll;
 
   /// Today screen: heading of tasks told in the chat that are still open.
   ///
@@ -32858,6 +32966,12 @@ abstract class AppLocalizations {
   /// **'Money out has a plus or no sign'**
   String get srcStatementSignPlus;
 
+  /// No description provided for @srcStatementSignAllIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No money out, all of it came in'**
+  String get srcStatementSignAllIn;
+
   /// No description provided for @srcStatementDayFirst.
   ///
   /// In en, this message translates to:
@@ -34376,6 +34490,24 @@ abstract class AppLocalizations {
   /// **'Encrypted sync is not on for this account on this phone.'**
   String get syncKeysSignedOut;
 
+  /// L2-228: the encrypted sync starts on the keys screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Off on this phone. You start it here'**
+  String get syncKeysStartRowSub;
+
+  /// L2-228: the encrypted sync starts on the keys screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync is off on this phone. It starts here by itself as soon as you have made your recovery code. What is synced leaves this phone encrypted.'**
+  String get syncKeysStartsWithCode;
+
+  /// L2-228: the encrypted sync starts on the keys screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync is off on this phone. It starts here by itself as soon as this phone is approved or your recovery code opens your data.'**
+  String get syncKeysStartsWithPairing;
+
   /// L2-125: encrypted sync keys screens.
   ///
   /// In en, this message translates to:
@@ -35041,6 +35173,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.'**
   String get importPickerFailed;
+
+  /// Settings row: the switch that makes the app ask before it saves a record written in the chat. On at the start.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before saving'**
+  String get confirmSwitchTitle;
+
+  /// Under the switch: what happens when it is off. The quoted words are stripSavedWithoutAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, a clear new expense you write in the chat is saved right away, marked “Saved without asking”, and you can undo it. Everything else still asks.'**
+  String get confirmSwitchSub;
+
+  /// Button on a saved expense card in the chat: turns asking off.
+  ///
+  /// In en, this message translates to:
+  /// **'Save clear expenses without asking'**
+  String get confirmSwitchCardOff;
+
+  /// Button on a saved expense card in the chat while asking is off: turns asking on again.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before saving again'**
+  String get confirmSwitchCardOn;
+
+  /// Answer in the chat, and notice after the card button: asking is off now.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on I save a clear new expense without asking. You can undo it, and everything else still asks. To change this back, write “ask before saving”.'**
+  String get confirmSwitchSaidOff;
+
+  /// Answer in the chat, and notice after the card button: asking is on.
+  ///
+  /// In en, this message translates to:
+  /// **'I ask before saving.'**
+  String get confirmSwitchSaidOn;
 }
 
 class _AppLocalizationsDelegate
