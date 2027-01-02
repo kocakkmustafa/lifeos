@@ -472,8 +472,10 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     // satırlarının kendi serisiyle karışmaz.
     final prefs = ref.watch(streakPreferencesProvider).value;
     String? caption;
-    final money = ref.watch(moneyDaysProvider);
-    if (prefs != null && prefs.enabled && (money.hasValue || money.hasError)) {
+    final money = prefs != null && prefs.enabled
+        ? ref.watch(moneyDaysProvider)
+        : null;
+    if (prefs != null && money != null && (money.hasValue || money.hasError)) {
       final streak = StreakService.computeOverallStreak(
         moneyDays: money.hasError ? const {} : money.value?.days,
         softGap: true,

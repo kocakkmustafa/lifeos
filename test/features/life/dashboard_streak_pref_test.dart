@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/features/finance/domain/providers/money_days_provider.dart';
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
@@ -49,6 +50,8 @@ Future<void> _pump(
   await t.pumpWidget(
     ProviderScope(
       overrides: [
+        // The entries of this test stand in the day's box.
+        moneyDaysProvider.overrideWith((ref) async => (days: null)),
         streakPrefsOverride(enabled: enabled, pausedSince: pausedSince),
         todayDateProvider.overrideWith((ref) => _date),
         habitProvider.overrideWith(_Habits.new),
