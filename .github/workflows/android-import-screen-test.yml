@@ -1,0 +1,201 @@
+name: android-import-screen-test
+
+# Screen test on an Android emulator of the imports from files
+# (integration_test/import_trial_android_test.dart, driven by
+# integration_test/android_import_trial.py). An invented Daylio export is
+# chosen in Android's own file window, previewed, saved, chosen again, undone
+# and looked at after a new start. Not a required check. It uses no key and no
+# secret, and only the Android SDK's own tools. It runs when files it covers
+# change.
+on:
+  push:
+    branches: ["main"]
+    paths: &covered
+      - ".github/workflows/android-import-screen-test.yml"
+      - "integration_test/import_trial_android_test.dart"
+      - "integration_test/android_import_trial.py"
+      - "integration_test/android_device_trial.py"
+      - "integration_test/helpers/pump_app.dart"
+      - "android/**"
+      - "pubspec.lock"
+      - "lib/main.dart"
+      - "lib/app/router.dart"
+      - "lib/app/routes/settings_routes.dart"
+      - "lib/app/di/source_file_import_binding.dart"
+      - "lib/app/di/import_undo_resume.dart"
+      - "lib/app/di/write_gate_runtime.dart"
+      - "lib/application/sources/**"
+      - "lib/application/story/**"
+      - "lib/domain/sources/**"
+      - "lib/domain/story/**"
+      - "lib/features/import/**"
+      - "lib/features/brain/data/**"
+      - "lib/features/brain/mood_brain_controller.dart"
+      - "lib/features/today/presentation/screens/mood_*"
+      - "lib/core/storage/**"
+  pull_request:
+    branches: ["main"]
+    paths: *covered
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  android-import-screen-test:
+    name: android-import-screen-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+          sudo docker image prune --all --force 2>/dev/null || true
+          df -h /
+
+      - id: flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: zulu
+          java-version: '25'
+
+      # A missing tool stops the job here or in the step that needs it, by name.
+      - name: Check the tools of the runner
+        run: |
+          missing() { echo "::error::missing on this runner: $1"; exit 1; }
+          [ -n "${ANDROID_SDK_ROOT:-}" ] || missing 'ANDROID_SDK_ROOT'
+          for tool in sdkmanager avdmanager; do
+            [ -x "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/$tool" ] || missing "$tool"
+          done
+          for tool in flutter java rustup python3; do
+            command -v "$tool" > /dev/null || missing "$tool"
+          done
+
+      # platform-tools (adb) is not on the runner's PATH by itself.
+      - name: Install pinned Android SDK packages
+        run: |
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            'platforms;android-37.0' 'build-tools;37.0.0' \
+            'ndk;30.0.16248370' 'cmake;3.22.1' 'platform-tools' 'emulator'
+          for tool in platform-tools/adb emulator/emulator; do
+            [ -x "$ANDROID_SDK_ROOT/$tool" ] ||
+              { echo "::error::missing after the SDK install: $tool"; exit 1; }
+          done
+          echo "$ANDROID_SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+      - run: flutter pub get --enforce-lockfile
+
+      - name: Restore Gradle dependency cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-debug-${{ runner.os }}-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-release-${{ runner.os }}-
+            gradle-debug-${{ runner.os }}-
+
+      - name: Rust toolchain for the build hook
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
+
+      # The story slice, the source strip, the Daylio file source and the
+      # measure kind are off in the source and stay off there: only this job's
+      # copy turns them on. A line that no longer matches stops the job here.
+      - name: Turn the switches on, in this copy only
+        run: |
+          sed -i 's/^const bool kStorySlice = false;$/const bool kStorySlice = true;/' \
+            lib/domain/story/story_switch.dart
+          sed -i 's/^const bool kSourceStrip = false;$/const bool kSourceStrip = true;/' \
+            lib/domain/sources/source_switch.dart
+          sed -i 's/^  DaylioAdapter(),$/  DaylioAdapter(release: KindRelease.on),/' \
+            lib/application/sources/adapters/adapters_156.dart
+          sed -i "s/^import 'package:lifeos\/domain\/sources\/source_adapter.dart';$/&\nimport 'package:lifeos\/domain\/story\/story_types.dart';/" \
+            lib/application/sources/adapters/adapters_156.dart
+          sed -i 's/this\.release = KindRelease\.off,$/this.release = KindRelease.on,/' \
+            lib/application/story/kinds/measure_kind.dart
+          grep -qx 'const bool kStorySlice = true;' lib/domain/story/story_switch.dart ||
+            { echo "::error::kStorySlice could not be turned on: its line has changed"; exit 1; }
+          grep -qx 'const bool kSourceStrip = true;' lib/domain/sources/source_switch.dart ||
+            { echo "::error::kSourceStrip could not be turned on: its line has changed"; exit 1; }
+          grep -qx '  DaylioAdapter(release: KindRelease.on),' lib/application/sources/adapters/adapters_156.dart ||
+            { echo "::error::the Daylio source could not be released: its line has changed"; exit 1; }
+          [ "$(grep -c 'this\.release = KindRelease\.on,' lib/application/story/kinds/measure_kind.dart)" = 1 ] ||
+            { echo "::error::the measure kind could not be released: its line has changed"; exit 1; }
+          git diff --stat
+
+      - name: Build the app with the screen test as its entry point
+        run: flutter build apk --debug --no-pub -t integration_test/import_trial_android_test.dart
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          [ -w /dev/kvm ] || { echo "::error::/dev/kvm is not usable on this runner"; exit 1; }
+
+      # The newest system image that starts on this runner; at least Android 14.
+      - name: Start an Android emulator
+        run: |
+          sdk="$ANDROID_SDK_ROOT"
+          tools="$sdk/cmdline-tools/latest/bin"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME" build/trial
+          command -v adb > /dev/null || { echo "::error::adb is not on the PATH"; exit 1; }
+          adb start-server
+          for api in 37.2 37.0 36; do
+            image="system-images;android-$api;google_apis;x86_64"
+            "$tools/sdkmanager" "$image" > /dev/null ||
+              { echo "::warning::$image could not be installed"; continue; }
+            echo no | "$tools/avdmanager" create avd --force -n trial -k "$image" -d pixel_6 ||
+              { echo "::warning::no virtual device for $image"; continue; }
+            nohup "$sdk/emulator/emulator" -avd trial -no-window -no-audio -no-boot-anim \
+              -no-snapshot -gpu swiftshader_indirect -memory 4096 > build/trial/emulator.log 2>&1 &
+            pid=$!
+            for _ in $(seq 1 100); do
+              # Until the device is there, adb answers with an error: expected.
+              booted="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+              if [ "$booted" = "1" ]; then
+                echo "$image" | tee build/trial/emulator-image.txt
+                exit 0
+              fi
+              kill -0 "$pid" 2>/dev/null || break
+              sleep 3
+            done
+            echo "::warning::$image did not start; the end of its log:"
+            tail -n 30 build/trial/emulator.log
+            adb devices
+            kill "$pid" 2>/dev/null || true
+            sleep 10
+          done
+          echo "::error::no Android emulator started"
+          exit 1
+
+      - name: File chosen, saved, chosen again, undone
+        run: |
+          python3 integration_test/android_import_trial.py \
+            build/app/outputs/flutter-apk/app-debug.apk build/trial
+
+      - name: Keep the pictures and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-import-screen-test
+          path: build/trial
+          if-no-files-found: ignore
+          retention-days: 7
