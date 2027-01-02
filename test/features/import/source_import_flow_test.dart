@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/story_writes.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/application/sources/bank_statement_adapter.dart'
     show kBankPdfSourceId;
@@ -252,9 +253,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(imp.calls.last, 'undo');
     expect(find.text(_en.srcImportUndone(2)), findsOneWidget);
+    final before = storyWrites.value;
     await tester.tap(find.byKey(const ValueKey('src-close')));
     await tester.pumpAndSettle();
     expect(find.byType(SourceImportFlow), findsNothing);
+    // The area lists are read again once the flow is left.
+    expect(storyWrites.value, greaterThan(before));
   });
 
   testWidgets('cancel on the preview saves nothing', (tester) async {

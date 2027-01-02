@@ -116,9 +116,13 @@ class RoutedMessage {
 // ── Splitting ─────────────────────────────────────────────────────────
 
 /// Hard ends: a sentence end followed by space, CJK and Arabic sentence ends,
-/// a line end. A decimal point ("1.5") is not an end.
+/// a line end. A decimal point ("1.5") is not an end, and neither is the point
+/// of a shortened thousand or million inside a sum ("2 tys. 500 zł",
+/// "25 Tsd. Euro").
 final _sentenceEnd = RegExp(
-  r'(?<=[.!?…])\s+(?=\S)|(?<=[。！？؟])|\n+|(?=[¿¡])',
+  r'(?<=[.!?…])(?!(?<=\d\s?(?:[Tt]ys|[Tt]sd|[Mm]io|[Mm]ln|[Jj]t|[Rr]b)\.)\s+'
+  r'(?:(?:i|und|dan|e)\s+)?(?:\d|[€$£]|zł|PLN|Euro|EUR|Franken|CHF|Dollar|USD|'
+  r'euro|rupiah|IDR))\s+(?=\S)|(?<=[。！？؟])|\n+|(?=[¿¡])',
   unicode: true,
 );
 

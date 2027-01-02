@@ -14,6 +14,8 @@ int _now() => kTestNowMs;
 /// Tek alanı bozar; sonuç MUTLAKA geçersiz olmalıdır.
 typedef _Mutation = RegistryEnvelope Function(RegistryEnvelope e, Random r);
 
+int _newestVersion(String kind) => kKindRegistry[kind]!.keys.reduce(max);
+
 final Map<String, _Mutation> _mutations = {
   'id bozuk': (e, r) => e.copyWith(id: 'not-a-uuid'),
   'ownerRef boş': (e, r) => e.copyWith(ownerRef: ''),
@@ -25,8 +27,9 @@ final Map<String, _Mutation> _mutations = {
   'recordedAt eksi': (e, r) => e.copyWith(recordedAt: -1 - r.nextInt(1000)),
   'deletedAt eksi': (e, r) => e.copyWith(deletedAt: -1 - r.nextInt(1000)),
   'bilinmeyen kind': (e, r) => e.copyWith(kind: 'unknown_kind'),
-  // Sürüm 2 bazı türlerde bilinir (L2-047); 3 ve üstü hiçbirinde yok.
-  'bilinmeyen sürüm': (e, r) => e.copyWith(kindVersion: 4 + r.nextInt(50)),
+  // Read from the registry: the newest version differs from kind to kind.
+  'bilinmeyen sürüm': (e, r) =>
+      e.copyWith(kindVersion: _newestVersion(e.kind) + 1 + r.nextInt(50)),
   'sürüm 0': (e, r) => e.copyWith(kindVersion: 0),
   'revision 0': (e, r) => e.copyWith(revision: -r.nextInt(5)),
   'recordedAt gelecekte': (e, r) =>

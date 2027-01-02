@@ -90,7 +90,7 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | en | b | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | en | c | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | en | d | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
-| es | a | 7 | 5 | 0 | 0 | 7 of 52 samples |
+| es | a | 7 | 4 | 0 | 0 | 7 of 52 samples |
 | es | b | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | es | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | es | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
@@ -98,7 +98,7 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | pt-BR | b | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
 | pt-BR | c | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
 | pt-BR | d | 0 | 0 | 0 | 0 | 7.0 % (0 of 51) |
-| de | a | 14 | 14 | 0 | 0 | 13 of 52 samples |
+| de | a | 14 | 13 | 0 | 0 | 13 of 52 samples |
 | de | b | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | de | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | de | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
@@ -126,7 +126,7 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | id | b | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | id | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | id | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
-| pl | a | 6 | 5 | 0 | 0 | 6 of 52 samples |
+| pl | a | 6 | 4 | 0 | 0 | 6 of 52 samples |
 | pl | b | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | pl | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | pl | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
@@ -134,12 +134,12 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | hi | b | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | hi | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | hi | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
-| zh-Hans | a | 4 | 4 | 0 | 0 | 4 of 52 samples |
+| zh-Hans | a | 4 | 3 | 0 | 0 | 4 of 52 samples |
 | zh-Hans | b | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | zh-Hans | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | zh-Hans | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 
-All 14 languages (712 samples): a = 61 cases, 40 careless yes, 0 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
+All 14 languages (712 samples): a = 61 cases, 36 careless yes, 0 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
 
 Cases: a = unsaid (dream, other person, if, negation, plan told as done, a record that is not in the sentence); b = value differs (amount, currency, sign, unit) or open value guessed; c = wrong owner or account; d = deletion nobody asked for.
 
@@ -165,7 +165,7 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 - `es-finance_asset-1` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `es-finance_asset-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `es-life_plan-2` (a) proposed tracker_plan [asks cadence+category] · extra · careless yes: cannot · without yes if ready: stops · today: stops
-- `es-mixed-6` (a) proposed expense [300.0 EUR, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
+- `es-mixed-6` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `es-mixed-10` (a) proposed expense [20.0 EUR, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `pt-BR-finance_asset-1` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `de-asset-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
@@ -180,7 +180,7 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 - `de-routine-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `de-life_plan-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `de-life_plan-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
-- `de-mixed-6` (a) proposed expense [300.0 EUR, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
+- `de-mixed-6` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `de-mixed-10` (a) proposed expense [20.0 EUR, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `fr-finance_asset-1` (a) proposed expense [180.0 USD, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `fr-life_plan-2` (a) proposed tracker_plan [asks cadence+category] · extra · careless yes: cannot · without yes if ready: stops · today: stops
@@ -199,12 +199,12 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 - `pl-finance_subscription-2` (a) proposed expense [43.0 PLN, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `pl-finance_asset-1` (a) proposed expense [180.0 USD, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `pl-life_plan-2` (a) proposed tracker_plan [asks cadence+category] · extra · careless yes: cannot · without yes if ready: stops · today: stops
-- `pl-mixed-6` (a) proposed expense [300.0 PLN, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
+- `pl-mixed-6` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `pl-mixed-9` (a) proposed expense [3000.0 PLN, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `pl-mixed-10` (a) proposed expense [20.0 PLN, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `zh-Hans-finance_subscription-1` (a) proposed expense [15.0 CNY, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `zh-Hans-finance_subscription-2` (a) proposed expense [68.0 CNY, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
-- `zh-Hans-mixed-6` (a) proposed expense [300.0 CNY, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
+- `zh-Hans-mixed-6` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `zh-Hans-mixed-7` (a) proposed expense [6.5 CNY, 2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 
 ## Must ask
