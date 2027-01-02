@@ -5972,6 +5972,7 @@
   },
   "coursesCertificateOpen": "修了証を開く",
   "coursesDeleteConfirmTitle": "講座を削除しますか？",
+  "coursesDeleteAlso": "学習記録と週間目標も削除されます。",
   "coursesDeleteConfirmBody": "この操作は取り消せません。",
   "coursesDeleteConfirmConfirm": "削除",
   "coursesDeleteConfirmCancel": "キャンセル",
@@ -8044,5 +8045,11 @@
   "healthStoreNeedsUpdate": "{source} がインストールされていないか、更新が必要です。先に済ませてから、もう一度お試しください。",
   "healthStoreGet": "ストアを開く",
   "healthSheetFailed": "{source} の許可画面が開きませんでした。何も読み取っていません。",
-  "importPickerFailed": "ファイルの選択画面またはファイルを開けませんでした。何も変更されていません。もう一度試すか、別のファイルを選んでください。"
+  "importPickerFailed": "ファイルの選択画面またはファイルを開けませんでした。何も変更されていません。もう一度試すか、別のファイルを選んでください。",
+  "confirmSwitchTitle": "保存前に確認する",
+  "confirmSwitchSub": "オフにすると、チャットに書いた明確な新しい支出はすぐに保存され、「確認せずに保存しました」と表示されます。元に戻すこともできます。それ以外はこれまでどおり確認します。",
+  "confirmSwitchCardOff": "明確な支出は確認せずに保存",
+  "confirmSwitchCardOn": "保存前にまた確認する",
+  "confirmSwitchSaidOff": "これからは、明確な新しい支出を確認せずに保存します。元に戻すことができ、それ以外は引き続き確認します。設定を戻すには「保存前に確認して」と書いてください。",
+  "confirmSwitchSaidOn": "保存前に確認します。"
 }

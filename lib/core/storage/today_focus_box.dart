@@ -4,6 +4,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 
 /// YENİ-10 dilim 5: "Bugün odak alanları" tercihi düz `app_meta`
 /// (`scopes[<sahip>].todayFocusAreas`) yerine kendi ŞİFRELİ kutusunda yaşar.
@@ -54,10 +55,13 @@ class TodayFocusBox {
       throw StateError('Today focus box is not encrypted; nothing written.');
     }
     final scope = ScopeService.currentScope();
+    final owner = RecordErasureHook.ownerRefOfScope(scope);
     if (ids.isEmpty) {
+      await RecordErasureHook.left('hive/$boxName', scope, owner);
       await box.delete(scope);
     } else {
       await box.put(scope, ids);
+      await RecordErasureHook.back('hive/$boxName', scope, owner);
     }
     await box.flush();
     // Eski kopya (göç ertelenmişse) geri dirilmesin.

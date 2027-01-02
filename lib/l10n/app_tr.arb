@@ -5880,6 +5880,7 @@
   },
   "coursesCertificateOpen": "Sertifikayı aç",
   "coursesDeleteConfirmTitle": "Kurs silinsin mi?",
+  "coursesDeleteAlso": "Bu, çalışma kayıtlarını ve haftalık hedefi de siler.",
   "coursesDeleteConfirmBody": "Bu işlem geri alınamaz.",
   "coursesDeleteConfirmConfirm": "Sil",
   "coursesDeleteConfirmCancel": "Vazgeç",
@@ -7912,5 +7913,11 @@
   "healthStoreNeedsUpdate": "{source} yüklü değil ya da güncellenmesi gerekiyor. Önce bunu yap, sonra yeniden dene.",
   "healthStoreGet": "Mağazayı aç",
   "healthSheetFailed": "{source} izin ekranı açılmadı. Hiçbir şey okunmadı.",
-  "importPickerFailed": "Dosya penceresi ya da dosya açılamadı. Hiçbir şey değişmedi. Yeniden dene ya da başka bir dosya seç."
+  "importPickerFailed": "Dosya penceresi ya da dosya açılamadı. Hiçbir şey değişmedi. Yeniden dene ya da başka bir dosya seç.",
+  "confirmSwitchTitle": "Kaydetmeden önce sor",
+  "confirmSwitchSub": "Kapalıyken sohbete yazdığın açık ve yeni bir harcama hemen kaydedilir, “Onay sorulmadan kaydedildi” diye işaretlenir ve geri alınabilir. Geri kalan her şey yine sorulur.",
+  "confirmSwitchCardOff": "Açık harcamaları sormadan kaydet",
+  "confirmSwitchCardOn": "Kaydetmeden önce yine sor",
+  "confirmSwitchSaidOff": "Bundan sonra açık ve yeni bir harcamayı sormadan kaydederim. Geri alabilirsin; geri kalan her şeyi yine sorarım. Eski hâline döndürmek için “kaydetmeden önce sor” yaz.",
+  "confirmSwitchSaidOn": "Kaydetmeden önce sorarım."
 }

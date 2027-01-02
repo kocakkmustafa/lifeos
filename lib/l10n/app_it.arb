@@ -5972,6 +5972,7 @@
   },
   "coursesCertificateOpen": "Apri certificato",
   "coursesDeleteConfirmTitle": "Eliminare il corso?",
+  "coursesDeleteAlso": "Verranno eliminati anche le registrazioni di studio e l'obiettivo settimanale.",
   "coursesDeleteConfirmBody": "L'operazione non può essere annullata.",
   "coursesDeleteConfirmConfirm": "Elimina",
   "coursesDeleteConfirmCancel": "Annulla",
@@ -8044,5 +8045,11 @@
   "healthStoreNeedsUpdate": "{source} non è installato o deve essere aggiornato. Fallo prima, poi riprova.",
   "healthStoreGet": "Apri lo store",
   "healthSheetFailed": "La schermata delle autorizzazioni di {source} non si è aperta. Non è stato letto nulla.",
-  "importPickerFailed": "Non è stato possibile aprire la finestra dei file o il file. Non è stato modificato nulla. Riprova o scegli un altro file."
+  "importPickerFailed": "Non è stato possibile aprire la finestra dei file o il file. Non è stato modificato nulla. Riprova o scegli un altro file.",
+  "confirmSwitchTitle": "Chiedi prima di salvare",
+  "confirmSwitchSub": "Se disattivato, una nuova spesa chiara che scrivi in chat viene salvata subito, segnata come “Salvato senza chiedere”, e puoi annullarla. Per tutto il resto la domanda resta.",
+  "confirmSwitchCardOff": "Salva le spese chiare senza chiedere",
+  "confirmSwitchCardOn": "Chiedi di nuovo prima di salvare",
+  "confirmSwitchSaidOff": "D’ora in poi salvo una nuova spesa chiara senza chiedere. Puoi annullarla, e per tutto il resto chiedo ancora. Per tornare indietro scrivi “chiedi prima di salvare”.",
+  "confirmSwitchSaidOn": "Chiedo prima di salvare."
 }

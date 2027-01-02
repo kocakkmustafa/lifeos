@@ -6028,6 +6028,7 @@
   "coursesProgressPct": "{pct}%",
   "coursesCertificateOpen": "打开证书",
   "coursesDeleteConfirmTitle": "删除课程？",
+  "coursesDeleteAlso": "学习记录和每周目标也将一并删除。",
   "coursesDeleteConfirmBody": "此操作无法撤销。",
   "coursesDeleteConfirmConfirm": "删除",
   "coursesDeleteConfirmCancel": "取消",
@@ -8044,5 +8045,11 @@
   "healthStoreNeedsUpdate": "{source} 未安装或需要更新。请先完成，然后重试。",
   "healthStoreGet": "打开应用商店",
   "healthSheetFailed": "{source} 的权限页面没有打开。没有读取任何内容。",
-  "importPickerFailed": "无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。"
+  "importPickerFailed": "无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。",
+  "confirmSwitchTitle": "保存前询问",
+  "confirmSwitchSub": "关闭后，你在聊天中写下的明确的新支出会立即保存，标记为“已保存，未询问”，并且可以撤销。其他内容仍会询问。",
+  "confirmSwitchCardOff": "明确的支出直接保存，不询问",
+  "confirmSwitchCardOn": "保存前重新询问",
+  "confirmSwitchSaidOff": "从现在起，明确的新支出会直接保存，不再询问。你可以撤销，其他内容仍会询问。要改回来，请写“保存前询问”。",
+  "confirmSwitchSaidOn": "保存前会先询问。"
 }

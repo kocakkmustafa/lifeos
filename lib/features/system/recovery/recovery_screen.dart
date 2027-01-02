@@ -11,6 +11,7 @@ import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// Production recovery screen when DB boot fails. Retry or reset local data.
 class RecoveryScreen extends StatefulWidget {
@@ -157,6 +158,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         try {
           await SecureWipeService.wipeAllData();
           if (mounted) {
+            ScaffoldMessenger.of(context).settle(Matter.dataReset);
             widget.onRetry();
           }
         } catch (e, st) {
@@ -167,9 +169,13 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               // Silmeden duran sıfırlamada veri yerindedir; ekran değişmez.
               _deletedHere |= SecureWipeService.deletionsStarted != deletions;
             });
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(failureSnackBar(context, appFailureFrom(e, st)));
+            ScaffoldMessenger.of(context).showSnackBar(
+              failureSnackBar(
+                context,
+                appFailureFrom(e, st),
+                matter: Matter.dataReset,
+              ),
+            );
           }
         } finally {
           if (mounted) setState(() => _isWiping = false);

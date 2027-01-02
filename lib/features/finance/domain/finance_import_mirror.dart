@@ -16,28 +16,45 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 /// touched; a manual or older entry is never added or removed, and a switch
 /// of account in between stops the mirror before its next write.
 final class FinanceImportMirror {
-  FinanceImportMirror(this._repo, this._writer);
+  FinanceImportMirror(this._repo, this._writer, {this._takenBack});
 
   final FinanceRepository _repo;
   final FinanceImportBatchWriter _writer;
 
+  /// Takes a movement of an undone run out of the spending of its day and out
+  /// of the list. Answers false when it stands again by now and was left.
+  final Future<bool> Function(DailyFinanceEntry entry, FinanceOwner owner)?
+  _takenBack;
+
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+  /// Adds the missing movements of [owner] on [date] and removes none.
+  Future<void> addMissing(DateTime date, FinanceOwner owner) =>
+      _mirror(date, owner, remove: false);
+
   /// Returns how many movements were added or removed.
-  Future<int> mirrorDay(DateTime date) async {
+  Future<int> mirrorDay(DateTime date) =>
+      _mirror(date, FinanceOwner.capture(), remove: true);
+
+  Future<int> _mirror(
+    DateTime date,
+    FinanceOwner owner, {
+    required bool remove,
+  }) async {
     final day = DateTime(date.year, date.month, date.day);
-    final owner = FinanceOwner.capture();
+    owner.check();
     await _repo.ensureBoxOpen();
     owner.check();
     final stored = await _writer.importedOn(_day(day));
     owner.check();
     final storedIds = {for (final t in stored) t.id};
-    final shown = {
+    final listed = {
       for (final e in _repo.listEntriesByDate(day))
-        if (isFinanceImportTxId(e.id)) e.id,
+        if (isFinanceImportTxId(e.id)) e.id: e,
     };
-    final takenBack = await _writer.importIdsTakenBack(shown);
+    final shown = listed.keys.toSet();
+    final undone = await _writer.importIdsTakenBack(shown);
     owner.check();
     var changed = 0;
     for (final t in stored) {
@@ -57,12 +74,18 @@ final class FinanceImportMirror {
       owner.check();
       changed++;
     }
+    if (!remove) return changed;
     for (final id in shown) {
       // Only a movement of a run taken back by undo is removed.
-      if (storedIds.contains(id) || !takenBack.contains(id)) continue;
-      await _repo.deleteEntryAs(id, owner);
+      if (storedIds.contains(id) || !undone.contains(id)) continue;
+      final takeBack = _takenBack;
+      if (takeBack == null) {
+        await _repo.deleteEntryAs(id, owner);
+        changed++;
+      } else if (await takeBack(listed[id]!, owner)) {
+        changed++;
+      }
       owner.check();
-      changed++;
     }
     return changed;
   }

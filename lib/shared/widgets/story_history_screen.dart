@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/domain/story/story_origin.dart' show RecordOrigin;
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -379,6 +380,10 @@ class _RecordCard extends StatelessWidget {
             [state, ...values].join(' · '),
             style: LifeType.caption(context),
           ),
+          // L2-055: the person was not asked; said as long as it stands.
+          if (record.origin.origin == RecordOrigin.unconfirmed &&
+              record.state != HistoryState.deleted)
+            Text(s.storyOriginUnconfirmed, style: LifeType.caption(context)),
           if (record.canCorrect || record.canDelete)
             Wrap(
               spacing: LifeTokens.space2,

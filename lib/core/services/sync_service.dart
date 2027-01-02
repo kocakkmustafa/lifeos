@@ -465,7 +465,10 @@ class SyncService {
     }
     final deviceId = await lifetime.local(DeviceIdService.getOrCreateDeviceId);
     lifetime.checkCurrent();
-    if (!await TrackerErasureService.synchronizeForSync(lifetime.client)) {
+    if (!await TrackerErasureService.synchronizeForSync(
+      lifetime.client,
+      readAll: manual,
+    )) {
       throw StateError('Remote erasure verification pending');
     }
     lifetime.checkCurrent();

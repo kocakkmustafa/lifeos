@@ -13,6 +13,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/drift_write_journal_store.dart'
+    show noteErasureRow;
 import 'package:lifeos/domain/write_gate/confirmed_entry_hook.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
@@ -200,12 +202,13 @@ class DriftJournaledWriter implements JournaledWriter {
         schemaVersion: kJournalSchemaVersion,
       );
     }
+    final ts = _clock().toUtc().millisecondsSinceEpoch;
     await _db
         .into(_db.writeJournals)
         .insert(
           WriteJournalsCompanion.insert(
             journalId: journalId,
-            ts: _clock().toUtc().millisecondsSinceEpoch,
+            ts: ts,
             source: w.source.name,
             origin: w.origin.name,
             kind: w.kind,
@@ -220,6 +223,7 @@ class DriftJournaledWriter implements JournaledWriter {
             undoOf: Value(undoOf),
           ),
         );
+    await noteErasureRow(_db, w.recordId, w.ownerRef, ts);
   }
 
   Future<void> _enqueue(String recordId, String ownerRef, String journalId) =>
