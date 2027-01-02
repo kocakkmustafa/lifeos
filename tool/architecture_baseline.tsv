@@ -32,7 +32,6 @@ GATE-BOX	application/story/kinds/portfolio_kind.dart	1
 GATE-BOX	application/story/kinds/subscription_kind.dart	1
 GATE-BOX	application/story/story_commit.dart	1
 GATE-BOX	application/story/story_history.dart	1
-GATE-BOX	core/event_bridge/event_bridge_service.dart	1
 GATE-BOX	core/privacy/consent_service.dart	1
 GATE-BOX	core/security/encrypted_box_opener.dart	13
 GATE-BOX	core/services/finance_rules_service.dart	4

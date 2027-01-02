@@ -344,8 +344,8 @@ class Source(unittest.TestCase):
         self.policy(lambda d: d['constants'].update(kOld={'file': 'x', 'value': False}), 'kOld is in the list, but not')
         self.policy(lambda d: d['environment'].update(OLD_NAME='x'), 'OLD_NAME is in the list, but no')
         self.policy(lambda d: d['stored'].update(oldHook={'file': 'x', 'value': False}), 'oldHook is in the list')
-        self.broken('lib/core/event_bridge/event_bridge_service.dart',
-                    lambda t: t.replace('kEventBridgeEnabled', 'false'), 'nobody uses kEventBridgeEnabled')
+        self.broken('lib/app/di/ai_gateway_providers.dart',
+                    lambda t: t.replace('AiConfig.gatewayEnabled', 'false'), 'nobody uses AiConfig.gatewayEnabled')
 
     def test_value_in_code_differs(self):
         premium = 'lib/core/services/premium_service.dart'
@@ -353,7 +353,8 @@ class Source(unittest.TestCase):
         self.broken(premium, lambda t: t.replace('kPremiumGatingEnabled = true', 'kPremiumGatingEnabled = false'),
                     'kPremiumGatingEnabled differs')
         flags = 'lib/core/config/runtime_flags.dart'
-        self.broken(flags, lambda t: t.replace('defaultValue: false', 'defaultValue: true'), 'must be off when')
+        self.broken('lib/core/config/ai_config.dart',
+                    lambda t: t.replace('defaultValue: false', 'defaultValue: true'), 'must be off when')
         self.broken(flags, lambda t: t.replace('= !kReleaseMode', '= true'), 'kUnlinkedScreens')
         self.broken('lib/main.dart', lambda t: t + '\nvoid x() => HiveService.writeDebugPremiumOverride(true);\n',
                     'must stay unused')

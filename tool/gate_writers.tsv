@@ -25,7 +25,6 @@ GATE-BOX	application/story/kinds/portfolio_kind.dart	the apply step of a journal
 GATE-BOX	application/story/kinds/subscription_kind.dart	the apply step of a journaled gate write, through a store interface; no box here · L2-062
 GATE-BOX	application/story/story_commit.dart	notes kept beside the records, through a store interface; no box here · L2-062
 GATE-BOX	application/story/story_history.dart	notes kept beside the records, through a store interface; no box here · L2-062
-GATE-BOX	core/event_bridge/event_bridge_service.dart	the bridge's own consent store, not a box · L2-048
 GATE-BOX	core/privacy/consent_service.dart	the consent note on the server side, not a box · L2-048
 GATE-BOX	core/security/encrypted_box_opener.dart	box encryption: the registry and the verified copy into the encrypted box; no record written · L2-048
 GATE-BOX	core/services/finance_rules_service.dart	category rules in their own box, written by the service itself · follow-up: through the gate

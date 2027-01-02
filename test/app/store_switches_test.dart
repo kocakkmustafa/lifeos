@@ -54,7 +54,6 @@ const _store = <String, bool>{
   'E2E': false,
   'ENABLE_AI_GATEWAY': false,
   'ENABLE_CLOUD_SYNC': false,
-  'ENABLE_EVENT_BRIDGE': false,
   'ENABLE_MCP': false,
   'ENABLE_NEHIR': false,
   'ENABLE_USAGE_COUNTING': false,

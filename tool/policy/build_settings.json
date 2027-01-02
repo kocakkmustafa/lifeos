@@ -94,11 +94,6 @@
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
       "why": "Mail links of the earlier form (code) are answered with 'expired' and a new mail is offered; off until every mail carries the present form and no earlier one can still be valid."
     },
-    "ENABLE_EVENT_BRIDGE": {
-      "type": "switch", "read_as": "kEventBridgeEnabled", "file": "lib/core/config/runtime_flags.dart", "routes": [],
-      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
-      "why": "Local event bridge; no screen."
-    },
     "ENABLE_USAGE_COUNTING": {
       "type": "switch", "read_as": "kUsageCounting", "file": "lib/core/privacy/usage_counting_switch.dart", "routes": [],
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
@@ -169,7 +164,6 @@
       "LIFEOS_LEGACY_COPY": {"held_by": "on sale", "reason": "Touches the stored data of people who update from the version on sale.", "until": "the open points of the copy are settled with tests", "moment": "before LIFEOS_LEGACY_HANDOVER, after an update from the version on sale was tried"},
       "LIFEOS_LEGACY_HANDOVER": {"held_by": "on sale", "reason": "Moves people who update to the new store; the screens of every family read that store first.", "until": "every family is read from and written to the new store", "moment": "in the same release as those screens, after LIFEOS_LEGACY_COPY"},
       "ENABLE_NEHIR": {"held_by": "outside condition", "reason": "The day river as a start screen stays, switched off.", "until": "a later decision opens it", "moment": "none planned"},
-      "ENABLE_EVENT_BRIDGE": {"held_by": "given up", "reason": "No screen and nothing for the person.", "until": "never; to be removed", "moment": "when the code is removed"},
       "kStorySlice": {"held_by": "not finished", "reason": "Parts that belong to it are not merged yet: the question for typed health values, the texts of the confirm choice, and the amounts and names of the chat kinds. Every chat kind also has its own release, off for the same reason.", "until": "those parts are merged; then each kind is released by itself", "moment": "in the change that releases the first chat kinds"},
       "kSourceStrip": {"held_by": "not finished", "reason": "Works only with the story slice, and its pause and forget have a part still to build. Every source has its own release, off for the same reason.", "until": "kStorySlice is on and pause and forget are complete", "moment": "after kStorySlice"},
       "kRitual": {"held_by": "not finished", "reason": "Works only with the story slice.", "until": "kStorySlice is on and its screen test is merged", "moment": "with or after kStorySlice"},

@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-const _bridge = 'local event bridge, built and switched off';
 const _sync = 'sync and key recovery, not wired yet';
 const _stored = 'describes a stored format of earlier versions';
 const _twin = 'Dart side of the record rules the native library mirrors';
@@ -20,15 +19,6 @@ const _kept = <String, String>{
   'lib/core/sync/sync_recovery_audit.dart': _sync,
   'lib/core/sync/sync_recovery_state_machine.dart': _sync,
   'lib/core/database/encrypted_db_migrator.dart': 'migration reader',
-  'lib/core/event_bridge/event_bridge_audit.dart': _bridge,
-  'lib/core/event_bridge/event_bridge_config.dart': _bridge,
-  'lib/core/event_bridge/event_bridge_provider.dart': _bridge,
-  'lib/core/event_bridge/event_bridge_service.dart': _bridge,
-  'lib/core/event_bridge/event_consent.dart': _bridge,
-  'lib/core/event_bridge/event_reason.dart': _bridge,
-  'lib/core/event_bridge/event_stores.dart': _bridge,
-  'lib/core/event_bridge/permitted_event.dart': _bridge,
-  'lib/core/event_bridge/permitted_event_validator.dart': _bridge,
   'lib/core/sync/record_seal.dart': _versions,
   'lib/domain/write_gate/record_conflicts.dart': _versions,
   'lib/domain/write_gate/record_merge.dart': _versions,
