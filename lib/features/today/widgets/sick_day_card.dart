@@ -91,8 +91,7 @@ class _SickDayCardState extends ConsumerState<SickDayCard> {
       );
     }
     final chosen = [
-      for (final p in state.plans)
-        if (!_left.contains(p.id)) p,
+      for (final p in state.plans) p,
     ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
