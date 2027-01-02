@@ -48,6 +48,7 @@ abstract final class LifestyleGateWriter {
   static Future<void> erase(String id) {
     final scope = HiveService.currentScope();
     return RecordErasureHook.guard<void>([id], () async {
+      await RecordErasureHook.erasing([id]);
       await HiveService.deleteTrackerRecordInScope(_box, scope, id);
       await RecordErasureHook.erased(id);
     });

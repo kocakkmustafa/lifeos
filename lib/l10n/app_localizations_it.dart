@@ -14225,6 +14225,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Eliminare il corso?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Verranno eliminati anche le registrazioni di studio e l\'obiettivo settimanale.';
+
+  @override
   String get coursesDeleteConfirmBody =>
       'L\'operazione non può essere annullata.';
 
@@ -20948,6 +20952,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'La sincronizzazione cifrata non è attiva per questo account su questo telefono.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Non attiva su questo telefono. La avvii qui';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'La sincronizzazione cifrata non è attiva su questo telefono. Si avvia qui da sola appena hai creato il tuo codice di recupero. Ciò che viene sincronizzato lascia questo telefono cifrato.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'La sincronizzazione cifrata non è attiva su questo telefono. Si avvia qui da sola appena questo telefono viene approvato o il tuo codice di recupero apre i tuoi dati.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Per la tua sicurezza, accedi di nuovo al tuo account, poi riprova.';
 
@@ -21360,4 +21376,24 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Non è stato possibile aprire la finestra dei file o il file. Non è stato modificato nulla. Riprova o scegli un altro file.';
+
+  @override
+  String get confirmSwitchTitle => 'Chiedi prima di salvare';
+
+  @override
+  String get confirmSwitchSub =>
+      'Se disattivato, una nuova spesa chiara che scrivi in chat viene salvata subito, segnata come “Salvato senza chiedere”, e puoi annullarla. Per tutto il resto la domanda resta.';
+
+  @override
+  String get confirmSwitchCardOff => 'Salva le spese chiare senza chiedere';
+
+  @override
+  String get confirmSwitchCardOn => 'Chiedi di nuovo prima di salvare';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'D’ora in poi salvo una nuova spesa chiara senza chiedere. Puoi annullarla, e per tutto il resto chiedo ancora. Per tornare indietro scrivi “chiedi prima di salvare”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Chiedo prima di salvare.';
 }

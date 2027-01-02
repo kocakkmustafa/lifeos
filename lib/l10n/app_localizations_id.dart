@@ -14130,6 +14130,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Hapus mata pelajaran?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Ini juga menghapus catatan belajar dan target mingguan.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Tindakan ini tidak dapat dibatalkan.';
 
   @override
@@ -20831,6 +20835,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Sinkronisasi terenkripsi belum aktif untuk akun ini di ponsel ini.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Belum aktif di ponsel ini. Anda memulainya di sini';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Sinkronisasi terenkripsi belum aktif di ponsel ini. Sinkronisasi dimulai sendiri di sini segera setelah Anda membuat kode pemulihan. Data yang disinkronkan keluar dari ponsel ini dalam keadaan terenkripsi.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Sinkronisasi terenkripsi belum aktif di ponsel ini. Sinkronisasi dimulai sendiri di sini segera setelah ponsel ini disetujui atau kode pemulihan Anda membuka data Anda.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Demi keamanan Anda, masuk lagi ke akun Anda, lalu coba sekali lagi.';
 
@@ -21242,4 +21258,25 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Jendela file atau filenya tidak dapat dibuka. Tidak ada yang diubah. Coba lagi atau pilih file lain.';
+
+  @override
+  String get confirmSwitchTitle => 'Tanya sebelum menyimpan';
+
+  @override
+  String get confirmSwitchSub =>
+      'Jika mati, pengeluaran baru yang jelas yang kamu tulis di chat langsung disimpan, ditandai “Disimpan tanpa bertanya”, dan bisa diurungkan. Hal lainnya tetap ditanyakan.';
+
+  @override
+  String get confirmSwitchCardOff =>
+      'Simpan pengeluaran yang jelas tanpa bertanya';
+
+  @override
+  String get confirmSwitchCardOn => 'Tanya lagi sebelum menyimpan';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Mulai sekarang aku menyimpan pengeluaran baru yang jelas tanpa bertanya. Kamu bisa mengurungkannya, dan hal lainnya tetap kutanyakan. Untuk mengembalikannya, tulis “tanya sebelum menyimpan”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Aku bertanya sebelum menyimpan.';
 }

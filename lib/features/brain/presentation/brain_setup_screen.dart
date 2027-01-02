@@ -16,6 +16,7 @@ import 'package:lifeos/features/brain/domain/identity_brain_seeder.dart';
 import 'package:lifeos/features/brain/domain/onboarding_seeder.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/brain/setup` — "Beyin Kurulumu" (ilk açılış anketi) — LifeOS v2 beyni.
 ///
@@ -98,10 +99,14 @@ class _BrainSetupScreenState extends ConsumerState<_BrainSetupBody>
     // Hiç bilgi yoksa → nazikçe uyar, beyne dokunma.
     if (answers.isEmpty) {
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.brainSetupNeedAtLeastOne)),
+        stayingSnackBar(
+          l10n.brainSetupNeedAtLeastOne,
+          matter: Matter.brainSetup,
+        ),
       );
       return;
     }
+    messenger.settle(Matter.brainSetup);
 
     setState(() {
       _seeding = true;
@@ -148,16 +153,18 @@ class _BrainSetupScreenState extends ConsumerState<_BrainSetupBody>
     // kaybolur. Kullanıcı bunu ekranda öğrenmeli.
     final degraded =
         ref.read(brainStorageModeProvider) == BrainStorageMode.inMemoryFallback;
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          degraded
-              ? l10n.brainStorageFallbackWarning
-              : l10n.brainSetupBuiltSnack(count),
+    if (degraded) {
+      messenger.showSnackBar(
+        stayingSnackBar(
+          l10n.brainStorageFallbackWarning,
+          matter: Matter.brainSetup,
         ),
-        duration: Duration(seconds: degraded ? 8 : 4),
-      ),
-    );
+      );
+    } else {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.brainSetupBuiltSnack(count))),
+      );
+    }
 
     // Kısa bir başarı anı sonrası ana sayfaya geç (uyarı okunabilsin diye
     // düşüş kipinde daha uzun beklenir).

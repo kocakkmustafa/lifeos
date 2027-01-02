@@ -16,6 +16,9 @@ name: CI
 # gate) runs on main pushes, `v*` tags and manual dispatch — not on PRs.
 
 on:
+  # Nightly test round by the clock; it touches nothing live.
+  schedule:
+    - cron: "41 1 * * 0,2,4,6"
   push:
     branches: [main]
     tags: ['v*']
@@ -41,7 +44,7 @@ concurrency:
 
 jobs:
   # LIFE-CI-03: eski tek "Analyze + Test" işi (47-49 dk) bölündü:
-  #   analyze (hızlı) · test (7 parça, dosya başına, paralel) · apk_smoke (paralel) · coverage (birleştirme)
+  #   analyze (hızlı) · test (8 parça, dosya başına, paralel) · apk_smoke (paralel) · coverage (birleştirme)
   # `analyze_test` kimliği ve "Analyze + Test" adı KAPI olarak korunur: branch
   # protection zorunlu kontrol adı ve `needs: analyze_test` bağımlılıkları kırılmasın.
   analyze:
@@ -91,6 +94,7 @@ jobs:
           - { shard: 5, label: shard 5/6 }
           - { shard: 6, label: shard 6/6 }
           - { shard: 7, label: extra part }
+          - { shard: 8, label: extra part 2 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
@@ -375,7 +379,7 @@ jobs:
     # on main pushes, `v*` tags and manual dispatch instead of on every PR; run
     # the workflow manually (workflow_dispatch) on a PR branch when a change
     # touches native/Android packaging.
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Free disk space
@@ -445,12 +449,12 @@ jobs:
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 1
 
-  # macOS + iOS jobs cost 10× Linux. Gate behind release tags or manual dispatch.
+  # macOS + iOS jobs cost 10× Linux. Gate behind release tags, manual dispatch or the night run.
   macos_build:
     name: macOS release build
     runs-on: macos-latest
     timeout-minutes: 60
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true') || github.event_name == 'schedule'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
@@ -475,7 +479,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     needs: analyze_test
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.build_apple == 'true') || github.event_name == 'schedule'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0

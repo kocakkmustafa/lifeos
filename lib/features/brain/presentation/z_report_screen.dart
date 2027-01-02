@@ -26,6 +26,7 @@ import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart' show kLifeTouchTarget;
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// `/brain/z-report` — akşam "günü kapat" yakalama ekranı (LifeOS v2 beyni).
 ///
@@ -443,10 +444,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     if (!mounted) return;
     if (!aiAvailable) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
-          ),
+        stayingSnackBar(
+          aiGatewayMessage(AppLocalizations.of(context)!, 'unavailable'),
+          matter: Matter.aiCapture,
         ),
       );
       return;
@@ -499,6 +499,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       if (!mounted) return;
       if (!brainIsCurrent) return;
       setState(() => _ingesting = false);
+      ScaffoldMessenger.of(context).settle(Matter.aiCapture);
       if (e.code == 'entitlement_required') {
         await showPaywall(
           context,
@@ -509,10 +510,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       if (await showConsentCardIfNeeded(context, e)) return;
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            aiGatewayMessage(AppLocalizations.of(context)!, e.code),
-          ),
+        stayingSnackBar(
+          aiGatewayMessage(AppLocalizations.of(context)!, e.code),
+          matter: Matter.aiCapture,
         ),
       );
       return; // Preserve the editable transcript; quota/network failure saved nothing.
@@ -520,7 +520,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       // Beyin patlamaz: hata = boş sonuç (model yok / çıkarım başarısız).
       result = const ZReportResult(cells: [], needsConfirmation: []);
     }
-    if (!brainIsCurrent) return;
+    if (!mounted || !brainIsCurrent) return;
+    ScaffoldMessenger.of(context).settle(Matter.aiCapture);
     setState(() {
       _ingesting = false;
       _result = result;

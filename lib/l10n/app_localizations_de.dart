@@ -14197,6 +14197,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Kurs löschen?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Dabei werden auch die Lerneinträge und das Wochenziel gelöscht.';
+
+  @override
   String get coursesDeleteConfirmBody =>
       'Dies lässt sich nicht rückgängig machen.';
 
@@ -20929,6 +20933,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die verschlüsselte Synchronisierung ist für dieses Konto auf diesem Telefon nicht aktiv.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'Auf diesem Telefon aus. Hier startest du sie';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald du deinen Wiederherstellungscode erstellt hast. Was synchronisiert wird, verlässt dieses Telefon verschlüsselt.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Die verschlüsselte Synchronisierung ist auf diesem Telefon aus. Sie startet hier von selbst, sobald dieses Telefon bestätigt ist oder dein Wiederherstellungscode deine Daten öffnet.';
+
+  @override
   String get syncKeysSignInAgain =>
       'Melde dich zu deiner Sicherheit erneut bei deinem Konto an und versuche es dann noch einmal.';
 
@@ -21340,4 +21356,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei.';
+
+  @override
+  String get confirmSwitchTitle => 'Vor dem Speichern fragen';
+
+  @override
+  String get confirmSwitchSub =>
+      'Wenn aus, wird eine eindeutige neue Ausgabe, die du im Chat schreibst, sofort gespeichert, als „Ohne Nachfrage gespeichert“ markiert und lässt sich rückgängig machen. Bei allem anderen wird weiter gefragt.';
+
+  @override
+  String get confirmSwitchCardOff =>
+      'Eindeutige Ausgaben ohne Nachfrage speichern';
+
+  @override
+  String get confirmSwitchCardOn => 'Vor dem Speichern wieder fragen';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Ab jetzt speichere ich eine eindeutige neue Ausgabe ohne Nachfrage. Du kannst sie rückgängig machen, bei allem anderen frage ich weiter. Zum Zurückstellen schreibe „frag vor dem Speichern“.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Ich frage vor dem Speichern.';
 }

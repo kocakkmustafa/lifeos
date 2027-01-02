@@ -44,6 +44,30 @@ final class FinanceSavedMovementStore {
     return row == null ? null : FinanceTransactionMapper.fromData(row);
   }
 
+  /// The standing expenses of the import run [batchId] of [ownerRef].
+  Future<List<FinanceTransaction>> expensesOfImport(
+    String ownerRef,
+    String batchId,
+  ) async {
+    final rows =
+        await (_db.select(_db.financeTransactions)
+              ..where((t) => t.ownerRef.equals(ownerRef))
+              ..where((t) => t.deletedAt.isNull())
+              ..where((t) => t.type.equals('expense'))
+              // Every id that goes on after the run's name: '.' follows '-'.
+              ..where(
+                (t) =>
+                    t.id.isBiggerThanValue('$financeImportIdPrefix$batchId-') &
+                    t.id.isSmallerThanValue('$financeImportIdPrefix$batchId.'),
+              ))
+            .get();
+    return [
+      for (final r in rows)
+        if (financeImportBatchOf(r.id) == batchId)
+          FinanceTransactionMapper.fromData(r),
+    ];
+  }
+
   /// The amount of [id] of [ownerRef], also of a deleted one; null when the
   /// row is gone or another owner's.
   Future<double?> amountOf(String ownerRef, String id) async =>

@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/tracker_erasure_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/erasure_read_place.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -935,6 +936,71 @@ void main() {
       }
     },
   );
+
+  group('the place up to which rows were looked through', () {
+    Object? place() => HiveService.readScopedMeta()[kErasureReadPlaceMetaKey];
+    Future<bool> later() => TrackerErasureService.synchronize(readAll: false);
+    Iterable<Map<String, String>> looks() => collectionPages
+        .where((p) => p.table == kEncryptedSyncTable)
+        .map((p) => p.query)
+        .where((q) => q['select'] != 'change_seq');
+
+    test('belongs to one account', () async {
+      await localContent();
+      await encryptedChild(encryptedEntry, retained);
+      await TrackerErasureService.deleteArchived([root]);
+      final mine = place();
+      expect(mine, isNotNull);
+
+      // The same record is erased in the other account: the same digest.
+      ScopeService.setCurrentUserId(other);
+      await authAs(other);
+      expect(place(), isNull);
+      await HiveService.writePermanentErasures({
+        for (final mark in tables['tracker_erasure_markers']!)
+          mark['id'] as String: mark['entity_type'] as String,
+      });
+      for (final mark in [...tables['tracker_erasure_markers']!]) {
+        tables['tracker_erasure_markers']!.add({...mark, 'user_id': other});
+      }
+      collectionPages.clear();
+      expect(await later(), isTrue);
+      expect(looks(), isNotEmpty);
+      expect(looks().where((q) => q.containsKey('change_seq')), isEmpty);
+      expect(place(), isNotNull);
+
+      ScopeService.setCurrentUserId(owner);
+      await authAs(owner);
+      expect(place(), mine);
+      collectionPages.clear();
+      expect(await later(), isTrue);
+      expect(looks().where((q) => !q.containsKey('change_seq')), isEmpty);
+    });
+
+    test('is not kept when the account changes during the look', () async {
+      await localContent();
+      await encryptedChild(encryptedEntry, retained);
+      var asked = false;
+      intercept = (r) async {
+        if (!asked && r.url.queryParameters['select'] == 'change_seq') {
+          asked = true;
+          ScopeService.setCurrentUserId(other);
+        }
+        return null;
+      };
+      await expectLater(
+        TrackerErasureService.deleteArchived([root]),
+        throwsA(isA<BackupOperationCancelled>()),
+      );
+      expect(asked, isTrue);
+      expect(place(), isNull);
+      ScopeService.setCurrentUserId(owner);
+      expect(place(), isNull);
+      expect(TrackerErasureService.isPending, isTrue);
+      expect(await later(), isTrue);
+      expect(place(), isNotNull);
+    });
+  });
 
   test(
     'guest erasure never borrows a signed-in account for remote deletion',

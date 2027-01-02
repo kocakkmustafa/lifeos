@@ -23,7 +23,10 @@ class _NoIndex implements StoryHistoryIndex {
       const {};
 }
 
-HistoryRecord record({HistoryState state = HistoryState.saved}) {
+HistoryRecord record({
+  HistoryState state = HistoryState.saved,
+  RecordOrigin origin = RecordOrigin.said,
+}) {
   SourcedField f(String key, FieldSpec spec, Object value) => SourcedField(
     key: key,
     spec: spec,
@@ -37,7 +40,7 @@ HistoryRecord record({HistoryState state = HistoryState.saved}) {
       inputId: 'in-1',
       itemId: 'it-1',
       kindId: ExpenseKind.kindId,
-      origin: RecordOrigin.said,
+      origin: origin,
       story: words,
       start: 0,
       end: words.length,
@@ -188,6 +191,33 @@ void main() {
     expect(find.textContaining(words), findsOneWidget);
     expect(find.textContaining('Saved ·'), findsOneWidget);
     expect(find.textContaining(r'$250.00'), findsOneWidget);
+  });
+
+  testWidgets('a record saved without asking says so, until it is deleted', (
+    t,
+  ) async {
+    const label = 'Saved without asking';
+    Future<void> show(HistoryRecord r) async {
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(
+        app(
+          StoryHistoryScreen(
+            history: _FakeHistory([r]),
+            activeOwner: () => owner,
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    await show(record(origin: RecordOrigin.unconfirmed));
+    expect(find.textContaining(label), findsOneWidget);
+    await show(record());
+    expect(find.textContaining(label), findsNothing);
+    await show(
+      record(origin: RecordOrigin.unconfirmed, state: HistoryState.deleted),
+    );
+    expect(find.textContaining(label), findsNothing);
   });
 
   testWidgets('an empty history says so', (t) async {

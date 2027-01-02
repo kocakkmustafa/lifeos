@@ -309,8 +309,18 @@ final class BrainStore {
     bool Function(Cell cell)? eligible,
   }) => _exclusive(from, to, () async {
     if (_repository case final BrainOwnerMoveStorage storage) {
+      final planner = _planner(from, to, pendingErase, eligible);
+      if (pendingErase != null) {
+        final plan = planner(await _repository.queryCells(), const []);
+        // One joined with the day of [to] goes on there and keeps its copy.
+        final goOn = {for (final c in plan.cells.values) c.id};
+        await RecordErasureHook.erasing([
+          for (final id in plan.erasedCells.values)
+            if (!goOn.contains(BrainIdScope.scoped(to, id))) id,
+        ], ownerRef: from);
+      }
       final done = await storage.applyOwnerMove(
-        _planner(from, to, pendingErase, eligible),
+        planner,
         onApplied: (plan) {
           if (_index case final InMemorySemanticIndex index) {
             index.applyOwnerMove({
@@ -811,6 +821,7 @@ final class _SessionRepository
           for (final e in await _repo.edgesOf(cell.id)) {
             edges.add(BrainIdScope.logical(_owner, e.id));
           }
+          await RecordErasureHook.erasing([id, ...edges], ownerRef: _owner);
           await _repo.removeCell(cell.id);
           removed = true;
           // Same lease as the delete: the vector is derived from this

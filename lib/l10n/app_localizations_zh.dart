@@ -13531,6 +13531,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get coursesDeleteConfirmTitle => '删除课程？';
 
   @override
+  String get coursesDeleteAlso => '学习记录和每周目标也将一并删除。';
+
+  @override
   String get coursesDeleteConfirmBody => '此操作无法撤销。';
 
   @override
@@ -19903,6 +19906,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncKeysSignedOut => '这台手机上未为此账户开启加密同步。';
 
   @override
+  String get syncKeysStartRowSub => '这台手机上未开启。可在这里开始';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      '这台手机上未开启加密同步。创建恢复代码后，它会在这里自动开始。同步的数据会以加密形式离开这台手机。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      '这台手机上未开启加密同步。这台手机获得批准，或你的恢复代码打开你的数据后，它会在这里自动开始。';
+
+  @override
   String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';
 
   @override
@@ -20271,6 +20285,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
+
+  @override
+  String get confirmSwitchTitle => '保存前询问';
+
+  @override
+  String get confirmSwitchSub =>
+      '关闭后，你在聊天中写下的明确的新支出会立即保存，标记为“已保存，未询问”，并且可以撤销。其他内容仍会询问。';
+
+  @override
+  String get confirmSwitchCardOff => '明确的支出直接保存，不询问';
+
+  @override
+  String get confirmSwitchCardOn => '保存前重新询问';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      '从现在起，明确的新支出会直接保存，不再询问。你可以撤销，其他内容仍会询问。要改回来，请写“保存前询问”。';
+
+  @override
+  String get confirmSwitchSaidOn => '保存前会先询问。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33800,6 +33834,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get coursesDeleteConfirmTitle => '删除课程？';
 
   @override
+  String get coursesDeleteAlso => '学习记录和每周目标也将一并删除。';
+
+  @override
   String get coursesDeleteConfirmBody => '此操作无法撤销。';
 
   @override
@@ -40172,6 +40209,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get syncKeysSignedOut => '这台手机上未为此账户开启加密同步。';
 
   @override
+  String get syncKeysStartRowSub => '这台手机上未开启。可在这里开始';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      '这台手机上未开启加密同步。创建恢复代码后，它会在这里自动开始。同步的数据会以加密形式离开这台手机。';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      '这台手机上未开启加密同步。这台手机获得批准，或你的恢复代码打开你的数据后，它会在这里自动开始。';
+
+  @override
   String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';
 
   @override
@@ -40540,4 +40588,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
+
+  @override
+  String get confirmSwitchTitle => '保存前询问';
+
+  @override
+  String get confirmSwitchSub =>
+      '关闭后，你在聊天中写下的明确的新支出会立即保存，标记为“已保存，未询问”，并且可以撤销。其他内容仍会询问。';
+
+  @override
+  String get confirmSwitchCardOff => '明确的支出直接保存，不询问';
+
+  @override
+  String get confirmSwitchCardOn => '保存前重新询问';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      '从现在起，明确的新支出会直接保存，不再询问。你可以撤销，其他内容仍会询问。要改回来，请写“保存前询问”。';
+
+  @override
+  String get confirmSwitchSaidOn => '保存前会先询问。';
 }

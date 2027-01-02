@@ -14472,6 +14472,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'هل تريد حذف الدورة؟';
 
   @override
+  String get coursesDeleteAlso =>
+      'سيؤدي ذلك أيضًا إلى حذف سجلات الدراسة والهدف الأسبوعي.';
+
+  @override
   String get coursesDeleteConfirmBody => 'لا يمكن التراجع عن ذلك.';
 
   @override
@@ -21299,6 +21303,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'المزامنة المشفّرة غير مفعّلة لهذا الحساب على هذا الهاتف.';
 
   @override
+  String get syncKeysStartRowSub =>
+      'غير مفعّلة على هذا الهاتف. يمكنك بدؤها من هنا';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'المزامنة المشفّرة غير مفعّلة على هذا الهاتف. تبدأ هنا تلقائيًا بمجرد أن تنشئ رمز الاسترداد. ما تتم مزامنته يغادر هذا الهاتف مشفّرًا.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'المزامنة المشفّرة غير مفعّلة على هذا الهاتف. تبدأ هنا تلقائيًا بمجرد الموافقة على هذا الهاتف أو عندما يفتح رمز الاسترداد بياناتك.';
+
+  @override
   String get syncKeysSignInAgain =>
       'لأمانك، سجّل الدخول إلى حسابك مرة أخرى، ثم حاول مجددًا.';
 
@@ -21707,4 +21723,24 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'تعذّر فتح نافذة الملفات أو الملف. لم يتغيّر شيء. حاول مرة أخرى أو اختر ملفًا آخر.';
+
+  @override
+  String get confirmSwitchTitle => 'السؤال قبل الحفظ';
+
+  @override
+  String get confirmSwitchSub =>
+      'عند الإيقاف، يُحفظ فورًا كل مصروف جديد وواضح تكتبه في الدردشة، مع علامة «تم الحفظ دون سؤال»، ويمكنك التراجع عنه. وكل ما عداه يبقى السؤال عنه.';
+
+  @override
+  String get confirmSwitchCardOff => 'حفظ المصروفات الواضحة دون سؤال';
+
+  @override
+  String get confirmSwitchCardOn => 'العودة إلى السؤال قبل الحفظ';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'من الآن أحفظ المصروف الجديد الواضح دون سؤال. يمكنك التراجع عنه، وأستمر في السؤال عن كل ما عداه. للعودة اكتب «اسأل قبل الحفظ».';
+
+  @override
+  String get confirmSwitchSaidOn => 'أسأل قبل الحفظ.';
 }

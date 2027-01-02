@@ -13706,6 +13706,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get coursesDeleteConfirmTitle => '강의를 삭제할까요?';
 
   @override
+  String get coursesDeleteAlso => '학습 기록과 주간 목표도 삭제됩니다.';
+
+  @override
   String get coursesDeleteConfirmBody => '되돌릴 수 없습니다.';
 
   @override
@@ -20186,6 +20189,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncKeysSignedOut => '이 휴대폰에서는 이 계정의 암호화 동기화가 켜져 있지 않습니다.';
 
   @override
+  String get syncKeysStartRowSub => '이 휴대폰에서는 꺼져 있습니다. 여기에서 시작합니다';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      '이 휴대폰에서는 암호화 동기화가 꺼져 있습니다. 복구 코드를 만들면 여기에서 자동으로 시작됩니다. 동기화되는 데이터는 암호화된 상태로 이 휴대폰에서 전송됩니다.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      '이 휴대폰에서는 암호화 동기화가 꺼져 있습니다. 이 휴대폰이 승인되거나 복구 코드로 데이터가 열리면 여기에서 자동으로 시작됩니다.';
+
+  @override
   String get syncKeysSignInAgain => '보안을 위해 계정에 다시 로그인한 다음 한 번 더 시도하세요.';
 
   @override
@@ -20573,4 +20587,24 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get importPickerFailed =>
       '파일 창이나 파일을 열 수 없었습니다. 아무것도 변경되지 않았습니다. 다시 시도하거나 다른 파일을 선택하세요.';
+
+  @override
+  String get confirmSwitchTitle => '저장하기 전에 묻기';
+
+  @override
+  String get confirmSwitchSub =>
+      '끄면 채팅에 쓴 명확한 새 지출이 바로 저장되고 “묻지 않고 저장됨”으로 표시되며, 실행 취소할 수 있습니다. 나머지는 계속 묻습니다.';
+
+  @override
+  String get confirmSwitchCardOff => '명확한 지출은 묻지 않고 저장';
+
+  @override
+  String get confirmSwitchCardOn => '저장하기 전에 다시 묻기';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      '이제부터 명확한 새 지출은 묻지 않고 저장합니다. 실행 취소할 수 있고, 나머지는 계속 묻습니다. 되돌리려면 “저장하기 전에 물어봐”라고 쓰세요.';
+
+  @override
+  String get confirmSwitchSaidOn => '저장하기 전에 묻습니다.';
 }

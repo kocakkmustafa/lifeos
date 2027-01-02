@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
+    show isFinanceImportTxId;
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
 
@@ -144,11 +146,17 @@ bool _notFromPerson(Cell c) =>
 
 /// L2-175: a day of spending is a sum. It is the person's own only when each
 /// amount in it is known by the entry it came from: an amount added without
-/// one (a file, a day from before the list was kept) cannot be told apart.
+/// one (a file, a day from before the list was kept) cannot be told apart,
+/// and one under the id of a file's movement is the file's, also after that
+/// movement was deleted (`file:`).
 bool _everyAmountKnown(Cell c) {
   final parts = c.data['contributions'];
   final base = c.data['base'];
-  return parts is Map && (base == null || base == 0);
+  return parts is Map &&
+      (base == null || base == 0) &&
+      !parts.keys.any(
+        (id) => '$id'.startsWith('file:') || isFinanceImportTxId('$id'),
+      );
 }
 
 /// L2-167: the kinds whose source chain holds a health platform, so they give

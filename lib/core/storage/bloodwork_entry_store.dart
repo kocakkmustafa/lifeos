@@ -55,6 +55,7 @@ class BloodworkEntryStore {
       ].where(box.containsKey).toList();
       if (keys.isEmpty) return null;
       final row = box.get(keys.first);
+      await store.leaving(scope, id);
       await box.deleteAll(keys);
       return row;
     });

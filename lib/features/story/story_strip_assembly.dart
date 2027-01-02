@@ -12,6 +12,7 @@ import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart' show StripItem;
 import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/shared/widgets/story_history_screen.dart'
     show storyHistoryNow;
 
@@ -22,6 +23,10 @@ abstract final class StoryStripSources {
 
   /// The stored "ask before every write" switch of an owner.
   static Future<bool> Function(String ownerRef)? askFirst;
+
+  /// Stores the switch of an owner; throws when it could not be kept or that
+  /// owner is no longer the active one (`ConfirmSwitch.set` calls it).
+  static Future<void> Function(String ownerRef, bool askFirst)? setAskFirst;
 
   /// L2-154: the items of the daily health suggestion of an owner (empty
   /// when there is nothing to offer, after the first ask of a day, or while
@@ -54,6 +59,8 @@ abstract final class StoryStripSources {
   static void clear() {
     isUndone = null;
     askFirst = null;
+    setAskFirst = null;
+    StorySurface.onSwitchCommand = null;
     dailyHealth = null;
   }
 }

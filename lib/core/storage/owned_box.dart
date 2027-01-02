@@ -5,6 +5,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/owned_view.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 
 /// L2-018: a box whose records keep their owner.
@@ -151,14 +152,27 @@ class OwnedBox<E> {
         guestKey,
     ];
     await box.put(k, value);
+    if (RecordErasureHook.backNote != null) {
+      await RecordErasureHook.back('hive/$name', id, _ownerRef(scope));
+    }
     if (replaced.isEmpty) return;
     await box.flush();
     await box.deleteAll(replaced);
   }
 
+  static String _ownerRef(String scope) =>
+      RecordErasureHook.ownerRefOfScope(scope);
+
+  /// Right before the person's deletion of the record [id] of [scope].
+  Future<void> leaving(String scope, String id) async {
+    if (RecordErasureHook.leftNote == null || get(scope, id) == null) return;
+    await RecordErasureHook.left('hive/$name', id, _ownerRef(scope));
+  }
+
   /// Removes the record [id] of [scope] with its other version; the box is
   /// open. The source of a running move goes too, or it would come back.
   Future<void> remove(String scope, String id) async {
+    await leaving(scope, id);
     final box = openBox;
     final k = key(scope, id);
     final guestKey = key(ScopeService.guestScope, id);

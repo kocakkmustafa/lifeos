@@ -14063,6 +14063,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Delete course?';
 
   @override
+  String get coursesDeleteAlso =>
+      'This also deletes its study records and its weekly goal.';
+
+  @override
   String get coursesDeleteConfirmBody => 'This cannot be undone.';
 
   @override
@@ -20730,6 +20734,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Encrypted sync is not on for this account on this phone.';
 
   @override
+  String get syncKeysStartRowSub => 'Off on this phone. You start it here';
+
+  @override
+  String get syncKeysStartsWithCode =>
+      'Encrypted sync is off on this phone. It starts here by itself as soon as you have made your recovery code. What is synced leaves this phone encrypted.';
+
+  @override
+  String get syncKeysStartsWithPairing =>
+      'Encrypted sync is off on this phone. It starts here by itself as soon as this phone is approved or your recovery code opens your data.';
+
+  @override
   String get syncKeysSignInAgain =>
       'For your security, sign in to your account again, then try once more.';
 
@@ -21135,4 +21150,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.';
+
+  @override
+  String get confirmSwitchTitle => 'Ask before saving';
+
+  @override
+  String get confirmSwitchSub =>
+      'When off, a clear new expense you write in the chat is saved right away, marked “Saved without asking”, and you can undo it. Everything else still asks.';
+
+  @override
+  String get confirmSwitchCardOff => 'Save clear expenses without asking';
+
+  @override
+  String get confirmSwitchCardOn => 'Ask before saving again';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'From now on I save a clear new expense without asking. You can undo it, and everything else still asks. To change this back, write “ask before saving”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'I ask before saving.';
 }
