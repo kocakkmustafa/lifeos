@@ -15,6 +15,7 @@ import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
 import 'package:lifeos/features/today/domain/today_focus_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/in_memory_today_focus_store.dart';
 
@@ -87,6 +88,7 @@ void main() {
   late AppDatabase db;
   late OnboardingRepository repo;
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     repo = OnboardingRepository(db);
   });
