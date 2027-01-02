@@ -63,16 +63,47 @@ void main() {
     expect(home.kept, isEmpty, reason: 'nobody was in the way');
   });
 
+  for (final form in ['task', 'finance_goal']) {
+    test('$form: brought back on two phones offline, the text written later '
+        'counts, whoever comes online first', () async {
+      Map<String, Object?> named(String title) =>
+          form == 'task' ? {'title': title} : goal(1, title: title);
+      await a.add(_id, form, named('one'));
+      await home.settle();
+      await a.delete(_id);
+      await home.settle();
+      home.now += 3600000;
+      await a.restore(_id);
+      await a.edit(_id, {'title': 'earlier'});
+      home.now += 3600000;
+      await b.restore(_id);
+      await b.edit(_id, {'title': 'later'});
+      await b.sync();
+      home.now += 3600000;
+      await home.settle();
+      for (final p in [a, b]) {
+        expect((await p.payload(_id))['title'], 'later', reason: p.name);
+      }
+    });
+  }
+
   test('no word and no amount of a record leaves the phone readable', () async {
     await a.add(_id, 'task', {'title': 'plantation'});
     await a.add(_id2, 'finance_goal', goal(713579, title: 'sailing'));
     await home.settle();
     await b.edit(_id2, {'currentAmount': 724680});
     await home.settle();
+    // Three letters turn up by chance in sealed text, a word of its own not.
+    final currency = RegExp('(?<![A-Za-z0-9+/_-])TRY(?![A-Za-z0-9+/_=-])');
+    final plain = jsonEncode(goal(1));
+    expect(plain, contains(currency));
+    expect(jsonEncode({'sealed': plain}), contains(currency));
     for (final r in home.server.requests) {
-      for (final word in ['plantation', 'sailing', '713579', '724680', 'TRY']) {
-        expect('${r.url} ${r.body}', isNot(contains(word)));
+      final said = '${r.url} ${r.body}';
+      for (final word in ['plantation', 'sailing', '713579', '724680']) {
+        expect(said, isNot(contains(word)));
       }
+      expect(said, isNot(contains(currency)));
     }
     expect(home.server.rows, hasLength(2));
   });

@@ -140,17 +140,9 @@ final class RecordSyncSession {
           // Nothing another phone would see; the file's place may be new.
           slot.local = withLocalFields(v, localFieldsOf(next));
         } else {
-          final at = row!.updatedAt ?? 0;
           _write(
             slot,
-            editedVersion(
-              v,
-              next,
-              RecordStamp(
-                nowMs: at > v.updatedAt ? at : _writtenAt(slot, v.updatedAt),
-                deviceId: deviceId,
-              ),
-            ),
+            editedVersion(v, next, _stampOf(slot, row!, v.updatedAt)),
           );
         }
       case final RecordVersion v:
@@ -171,7 +163,7 @@ final class RecordSyncSession {
           slot.unsent = false;
         }
       case final DeletedRecord d when next != null:
-        await _back(slot, d, next);
+        await _back(slot, row!, d, next);
       default:
         break;
     }
@@ -185,10 +177,25 @@ final class RecordSyncSession {
     _ => nowMs,
   };
 
+  /// The time a [row] was given its content, which came after [after]: the one
+  /// its writer named, or else the one of the writing itself.
+  RecordStamp _stampOf(RecordSlot slot, RecordRow row, int after) {
+    final at = row.updatedAt ?? 0;
+    return RecordStamp(
+      nowMs: at > after ? at : _writtenAt(slot, after),
+      deviceId: deviceId,
+    );
+  }
+
   /// The person brought a deleted record back.
-  Future<void> _back(RecordSlot slot, DeletedRecord d, RecordVersion v) async {
+  Future<void> _back(
+    RecordSlot slot,
+    RecordRow row,
+    DeletedRecord d,
+    RecordVersion v,
+  ) async {
     if (d.mergedInto == null) {
-      _write(slot, restoredVersion(d, v, _stamp));
+      _write(slot, restoredVersion(d, v, _stampOf(slot, row, d.deletedAt)));
       return;
     }
     // It lives on under another id, or is deleted there.
@@ -197,7 +204,7 @@ final class RecordSyncSession {
     final was = end.local;
     if (end.resting || end.erased || was == null) return;
     if (was is DeletedRecord) {
-      _write(end, restoredVersion(was, v, _stamp));
+      _write(end, restoredVersion(was, v, _stampOf(slot, row, was.deletedAt)));
       end.rowChanged = true;
     } else if (was is RecordVersion && contentTextOf(was) != contentTextOf(v)) {
       _kept.add((end.id, KeptVersion(kWholeRecord, v.toMap())));

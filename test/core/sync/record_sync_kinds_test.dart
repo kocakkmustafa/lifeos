@@ -7,6 +7,7 @@
 // (`supabase/local/lifeos-local-stack.sh records`).
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/record_sync_switch.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
@@ -569,6 +570,63 @@ void main() {
         await a.handOver(SingleStoreFamily.moneyPlans);
         await home.settle();
         await bothSee(k, {id: k.row});
+      });
+    }
+  }
+
+  for (final what in ['erased', 'erased, cut after the mark', 'undone']) {
+    for (final between in [true, false]) {
+      test('a record $what offline goes from the server too when its family '
+          'goes back ${between ? 'after' : 'before'} the next run', () async {
+        final k = _kindOf('finance_goals');
+        final row = a.whole(k, _uuid);
+        await a.db.customStatement(
+          'INSERT INTO ${k.table} (${row.keys.join(', ')}) '
+          'VALUES (${List.filled(row.length, '?').join(', ')})',
+          [...row.values],
+        );
+        await a.handOver();
+        await b.handOver();
+        final made = what == 'undone';
+        if (made) await tick(() => a.make(k, _word));
+        await home.settle();
+        expect(await home.there(), hasLength(made ? 2 : 1));
+        final id = !made
+            ? _uuid
+            : (await a.db
+                      .customSelect(
+                        "SELECT id FROM records WHERE substr(source_ref, 1, 4) = 'new/'",
+                      )
+                      .getSingle())
+                  .read<String>('id');
+        switch (what) {
+          case 'erased':
+            await a.engine().erase(id);
+          case 'undone':
+            // The undo of a creation takes the row away.
+            await a.db.customStatement('DELETE FROM records WHERE id = ?', [
+              id,
+            ]);
+          default:
+            await HiveService.writePermanentErasures({id: 'record'});
+        }
+        if (between) await a.sync();
+        final back = await LegacyHandover(
+          a.db,
+          enabled: true,
+        ).rollback(kPhonesOwner, 'asked', family: SingleStoreFamily.moneyPlans);
+        expect(back.step, LegacyHandoverStep.rolledBack);
+        home.now += 60000;
+        await a.engine(forms: {kTaskKind}).run();
+        await a.handOver(SingleStoreFamily.moneyPlans);
+        // This phone alone: the two share the list of what was erased here.
+        for (var i = 0; i < 2; i++) {
+          home.now += 8 * 86400000;
+          await a.sync();
+        }
+        if (!made) expect(await home.there(), isEmpty);
+        await home.settle();
+        await bothSee(k, {if (made) _uuid: k.row});
       });
     }
   }

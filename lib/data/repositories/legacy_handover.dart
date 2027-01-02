@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/earlier_guest.dart';
@@ -825,26 +826,46 @@ class LegacyHandover {
       return _refused('new writes since the handover: no blind return');
     }
     if (family != null) {
+      await _forgetCopies(owner, ofFamily, forms);
       await db.customUpdate(
         'DELETE FROM records WHERE owner_ref = ? $ofFamily',
         variables: variables,
         updates: {db.records},
         updateKind: UpdateKind.delete,
       );
-      // What the sync knew of them goes too, or it would read their absence as
-      // a deletion by the person. Nobody wrote any of them, so nothing is lost.
-      await db.customStatement(
-        'DELETE FROM record_sync_names WHERE owner_ref = ?1 AND id IN '
-        '(SELECT id FROM record_sync WHERE owner_ref = ?1 $ofFamily)',
-        [owner, ...forms],
-      );
-      await db.customStatement(
-        'DELETE FROM record_sync WHERE owner_ref = ? $ofFamily',
-        [owner, ...forms],
-      );
     }
     await _mark(owner, false, reason, family);
     return LegacyHandoverOutcome(LegacyHandoverStep.rolledBack, reason);
+  }
+
+  /// What the sync knows of the untouched copies goes with them, or it would
+  /// read their absence as a deletion by the person. The line of a record the
+  /// person did take away (erased for good, or its creation undone) stays: the
+  /// server has to hear of it once the family is handed over again.
+  Future<void> _forgetCopies(
+    String owner,
+    String ofFamily,
+    List<String> forms,
+  ) async {
+    final copies = await db
+        .customSelect(
+          'SELECT id FROM record_sync WHERE owner_ref = ? $ofFamily'
+          'AND id IN (SELECT id FROM records WHERE owner_ref = ?)',
+          variables: [
+            for (final s in [owner, ...forms, owner]) Variable.withString(s),
+          ],
+        )
+        .get();
+    for (final r in copies) {
+      final id = r.read<String>('id');
+      if (HiveService.isPermanentlyErased(id)) continue;
+      for (final table in ['record_sync_names', 'record_sync']) {
+        await db.customStatement(
+          'DELETE FROM $table WHERE owner_ref = ? AND id = ?',
+          [owner, id],
+        );
+      }
+    }
   }
 }
 
