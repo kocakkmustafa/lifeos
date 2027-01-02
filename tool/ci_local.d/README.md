@@ -36,6 +36,7 @@
 | `gate-extras.yml:osv` | `osv` | Aynı betik; yerelde araç ya da ağ yoksa UNRUN. |
 | `gate-extras.yml:license` | `license` `pubget` | Aynı betik; `rust/` pub get yerelde `pubget` adımındadır. |
 | `android-screen-tests.yml:android-screen-tests` | YOK | L2-156: Android emülatöründe uygulamanın ekran testi (`integration_test/android_device_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; kapsadığı dosyalar değişince ve gece saatle koşar. |
+| `android-wellbeing-screen-test.yml:android-wellbeing-screen-test` | YOK | L2-103: Android emülatöründe tek gecelik uyku puanı, hasta günü sorusu ve kendi besin hedefi ekran testi (`integration_test/android_wellbeing_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
 | `android-update-screen-tests.yml:android-update-screen-tests` | YOK | L2-018, L2-051: Android emülatöründe kurulu 1.6.1 üstüne güncelleme, iki hesap ve misafirle, Docker'sız yerel stack ile (`integration_test/android_update_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; kapsadığı dosyalar değişince ve gece saatle koşar. |
 | `ios-screen-tests.yml:ios-screen-tests` | YOK | L2-026: iPhone simülatöründe RunnerTests ve ekran testi (`integration_test/ios_device_trial.py`). macOS ve simülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince ve gece saatle koşar. |
 | `ios-screen-tests.yml:ios-crash-report` | YOK | L2-198: iPhone simülatöründe gerçek bir çökmeden sonra raporun içeriği (`integration_test/ios_crash_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
@@ -52,6 +53,7 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 |---|---|---|---|
 | `test/architecture_test.dart` | 1 | 2 | Bilinçli tekrar: `arch_test` erken düşer, `test` adımı da koşar. |
 | `rust/test/*_test.dart` | 0 | 0 | AÇIK: hiçbir iş `dart test` çağırmıyor; testler macOS kitaplık yolunu (`.dylib`) bekliyor. |
+| `integration_test/wellbeing_trial_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-wellbeing-screen-test` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/device_trial_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/app_update_test.dart` | 0 | 0 | `flutter test` ile değil, `android-update-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/device_trial_test.dart` | 0 | 0 | `flutter test` ile değil, `ios-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
