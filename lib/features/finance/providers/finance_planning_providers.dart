@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_planning_writes.dart';
 import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
@@ -32,6 +33,7 @@ class FinancePlanningRepository {
   FinancePlanningRepository(this._db) : _writes = FinancePlanningWrites(_db);
 
   final AppDatabase _db;
+  late final _money = MoneyEntryRows(_db);
   final FinancePlanningWrites _writes;
   final _uuid = const Uuid();
 
@@ -418,28 +420,37 @@ class FinancePlanningRepository {
   // ── Transactions (real, for the hub timeline) ────────────
   Future<List<FinanceTransactionData>> getTransactionsForDate(String date) =>
       _ownedRead(
-        (owner) =>
-            (_db.select(_db.financeTransactions)
-                  ..where((t) => t.ownerRef.equals(owner))
-                  ..where((t) => t.deletedAt.isNull())
-                  ..where((t) => t.date.equals(date))
-                  ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-                .get(),
+        // By creation; a sort of Dart's list keeps equal ones in their order
+        // only for short lists, so the place decides then.
+        (owner) async {
+          final rows = await _money.movements(owner, from: date, to: date);
+          final place = {for (final (i, r) in rows.indexed) r.id: i};
+          return rows..sort((a, b) {
+            final c = a.createdAt.compareTo(b.createdAt);
+            return c != 0 ? c : place[a.id]!.compareTo(place[b.id]!);
+          });
+        },
       );
+
+  /// The movements of [type] in [yearMonth] ('yyyy-MM').
+  Future<List<FinanceTransactionData>> _ofMonth(
+    String owner,
+    String yearMonth,
+    String type,
+  ) => _money.movements(
+    owner,
+    from: '$yearMonth-',
+    to: '$yearMonth-~',
+    type: type,
+  );
 
   // ── Actuals (computed from real transactions) ────────────
   /// Sum of `expense` transactions grouped by category for [yearMonth]
   /// ('yyyy-MM'). Reads the Drift transaction store (written by the AI journal
-  /// + finance entry). Note: legacy Hive-only entries are not yet unified here.
+  /// + finance entry). An old entry only the day's list has is not in it.
   Future<Map<String, double>> monthlyCategoryActuals(String yearMonth) async {
     final rows = await _ownedRead(
-      (owner) =>
-          (_db.select(_db.financeTransactions)
-                ..where((t) => t.ownerRef.equals(owner))
-                ..where((t) => t.deletedAt.isNull())
-                ..where((t) => t.date.like('$yearMonth-%'))
-                ..where((t) => t.type.equals('expense')))
-              .get(),
+      (owner) => _ofMonth(owner, yearMonth, 'expense'),
     );
     final out = <String, double>{};
     for (final r in rows) {
@@ -453,13 +464,7 @@ class FinancePlanningRepository {
   /// varsayım uydurulmaz.
   Future<double> monthlyIncomeTotal(String yearMonth) async {
     final rows = await _ownedRead(
-      (owner) =>
-          (_db.select(_db.financeTransactions)
-                ..where((t) => t.ownerRef.equals(owner))
-                ..where((t) => t.deletedAt.isNull())
-                ..where((t) => t.date.like('$yearMonth-%'))
-                ..where((t) => t.type.equals('income')))
-              .get(),
+      (owner) => _ofMonth(owner, yearMonth, 'income'),
     );
     return rows.fold<double>(0, (s, r) => s + r.amount);
   }
@@ -472,12 +477,7 @@ class FinancePlanningRepository {
   ) async {
     final rows = await _ownedRead(
       (owner) =>
-          (_db.select(_db.financeTransactions)
-                ..where((t) => t.ownerRef.equals(owner))
-                ..where((t) => t.deletedAt.isNull())
-                ..where((t) => t.date.isBetweenValues(fromIso, toIso))
-                ..where((t) => t.type.equals('expense')))
-              .get(),
+          _money.movements(owner, from: fromIso, to: toIso, type: 'expense'),
     );
     final out = <String, double>{};
     for (final r in rows) {

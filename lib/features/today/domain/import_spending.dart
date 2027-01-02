@@ -194,6 +194,27 @@ class ImportSpending {
     await _journal.endImport(batchId, owner);
   }
 
+  /// The entry [id] of a run that was undone as a whole, of which only the id
+  /// is left (L2-229): what its [day] holds under that id, or without a name
+  /// for a run from before the names, goes out of the spending. Waits for the run as [takeBack] does.
+  Future<void> takeBackUnmade(
+    String id,
+    DateTime day,
+    FinanceOwner owner,
+  ) async {
+    final batchId = financeImportBatchOf(id);
+    if (batchId == null) return;
+    await _held(batchId, () async {
+      final amount =
+          await _eraser.countedSpending(day, id) ??
+          // A run from before the names is from before the records too.
+          (isFinanceImportUnnamed(id)
+              ? await _store.expenseBeforeRecords(owner.ref, id)
+              : null);
+      if (amount != null) await _settle(owner, id, amount, day);
+    });
+  }
+
   /// Takes the movement [e] of a run that was undone as a whole out of its
   /// day, the spending and the list. Waits for the run, which may be adding
   /// the amount now or may be applied again: then the movement stands and is

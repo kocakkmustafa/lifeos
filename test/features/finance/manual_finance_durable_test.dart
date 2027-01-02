@@ -188,9 +188,9 @@ final class _RefreshObservedEntries extends FinanceEntriesNotifier {
   int refreshes = 0;
 
   @override
-  void refresh() {
+  Future<void> refresh() {
     refreshes++;
-    super.refresh();
+    return super.refresh();
   }
 }
 

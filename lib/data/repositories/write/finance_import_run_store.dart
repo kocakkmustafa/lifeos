@@ -16,6 +16,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/finance/finance_mappers.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart'
     show txJournalId;
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -29,6 +30,7 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
   FinanceImportRunStore(this._db, this._capture);
   final AppDatabase _db;
   final FinanceOwnerCapture _capture;
+  late final _money = MoneyEntryRows(_db);
 
   @override
   Future<ImportRunResult> recordImportRun(
@@ -93,20 +95,14 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
           for (final r in rows) {
             if (have.contains(r.rowId)) continue;
             final id = FinanceImportRuns.txId(batchId, r.rowId);
-            final existing = await (_db.select(
-              _db.financeTransactions,
-            )..where((t) => t.id.equals(id))).getSingleOrNull();
+            final existing = await _money.taken(owner.ref, id);
             // Held rows of this owner were skipped above; any other row
             // under this id is another owner's: nothing of the run is kept.
             if (existing != null) throw const FinanceTransactionConflict();
-            await _db
-                .into(_db.financeTransactions)
-                .insert(
-                  r.transaction.toCompanion().copyWith(
-                    id: Value(id),
-                    ownerRef: Value(owner.ref),
-                  ),
-                );
+            await _money.insert(
+              owner.ref,
+              r.transaction.toCompanion().copyWith(id: Value(id)),
+            );
             out.add(r.rowId);
           }
           owner.check();
@@ -183,21 +179,14 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
   /// Which of [rowIds] stand (also deleted by the person) in a keyed run of
   /// [ownerRef].
   Future<Set<String>> _held(String ownerRef, Set<String> rowIds) async {
-    final ids =
-        await (_db.selectOnly(_db.financeTransactions)
-              ..addColumns([_db.financeTransactions.id])
-              ..where(_db.financeTransactions.ownerRef.equals(ownerRef))
-              ..where(
-                _db.financeTransactions.id.like(
-                  '${FinanceImportRuns.idPrefix}%',
-                ),
-              ))
-            .get();
+    final rows = await _money.movements(
+      ownerRef,
+      idPrefix: FinanceImportRuns.idPrefix,
+      deletedToo: true,
+    );
     final out = <String>{};
-    for (final r in ids) {
-      final parsed = FinanceImportRuns.parseTxId(
-        r.read(_db.financeTransactions.id)!,
-      );
+    for (final r in rows) {
+      final parsed = FinanceImportRuns.parseTxId(r.id);
       if (parsed != null && rowIds.contains(parsed.$2)) out.add(parsed.$2);
     }
     return out;

@@ -10,6 +10,7 @@ import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
@@ -36,6 +37,9 @@ class FinanceWriteRepositoryImpl
   /// tazeliğine hiç girmiyordu (mimari tutarlılık: health/education ile aynı).
   final DomainEventBus? domainEventBus;
   final _uuid = const Uuid();
+
+  /// The money entries of the owner, in the store that counts (L2-229).
+  late final _money = MoneyEntryRows(db);
 
   FinanceWriteRepositoryImpl(
     this.db, {
@@ -134,6 +138,11 @@ class FinanceWriteRepositoryImpl
           owner.check();
         },
         ownerRef: owner.ref,
+        put: () => _money.put(
+          owner.ref,
+          prepared,
+          targetAssetId: transaction.targetAssetId,
+        ),
       );
       token.check(transaction.id);
 
@@ -154,6 +163,7 @@ class FinanceWriteRepositoryImpl
   /// when that row already belongs to [ownerRef]. Any other existing row
   /// (other owner, unclaimed legacy) is denied with the same public result.
   /// L2-229: for an owner whose rows are records the row is one of those.
+  /// [put] writes it instead, in the store that counts.
   Future<void> _upsertOwned<T extends Table, D>(
     String kind,
     TableInfo<T, D> table,
@@ -161,6 +171,7 @@ class FinanceWriteRepositoryImpl
     Insertable<D> row, {
     required void Function() check,
     required String ownerRef,
+    Future<void> Function()? put,
   }) async {
     final idColumn = table.columnsByName['id']! as GeneratedColumn<String>;
     final ownerColumn =
@@ -202,7 +213,9 @@ class FinanceWriteRepositoryImpl
           if (existing != null && existing != ownerRef) {
             throw const FinanceOwnerMutationDenied();
           }
-          if (await moved.holds(ownerRef)) {
+          if (put != null) {
+            await put();
+          } else if (await moved.holds(ownerRef)) {
             await moved.replace(ownerRef, row);
           } else if (existing == null) {
             await db.into(table).insert(row);
@@ -240,15 +253,14 @@ class FinanceWriteRepositoryImpl
         ownerRef: owner.ref,
         body: () => db.transaction(() async {
           token.check(transaction.id);
-          final query = db.select(db.financeTransactions)
-            ..where((row) => row.id.equals(transaction.id));
-          final existing = await query.getSingleOrNull();
+          final there = await _money.taken(owner.ref, transaction.id);
+          final existing = there?.row;
           token.check(transaction.id);
           owner.check();
-          if (existing != null) {
+          if (there != null) {
             // Compare business payload; updatedAt may be a later sink timestamp.
             // Another owner's or an unclaimed row is a conflict, never a replay.
-            if (existing.ownerRef != owner.ref ||
+            if (existing == null ||
                 existing.deletedAt != null ||
                 existing.date != transaction.date ||
                 existing.type != transaction.type ||
@@ -265,11 +277,11 @@ class FinanceWriteRepositoryImpl
           }
           token.check(transaction.id);
           // No REPLACE / conflict-update: an existing edit/tombstone must survive.
-          await db
-              .into(db.financeTransactions)
-              .insert(
-                transaction.toCompanion().copyWith(ownerRef: Value(owner.ref)),
-              );
+          await _money.insert(
+            owner.ref,
+            transaction.toCompanion(),
+            targetAssetId: transaction.targetAssetId,
+          );
           token.check(transaction.id);
           inserted = true;
         }),
@@ -338,21 +350,21 @@ class FinanceWriteRepositoryImpl
           ownerRef: owner.ref,
           body: () async {
             token.check(id);
-            final n =
-                await (db.update(db.financeTransactions)..where(
-                      (t) => t.id.equals(id) & t.ownerRef.equals(owner.ref),
-                    ))
-                    .write(
-                      FinanceTransactionsCompanion(
-                        // The words leave the row with the delete; an undo
-                        // brings them back from the sealed journal.
-                        note: const Value(''),
-                        deletedAt: Value(now),
-                        updatedAt: Value(now),
-                      ),
-                    );
+            final changed = await _money.change(
+              owner.ref,
+              id,
+              FinanceTransactionsCompanion(
+                // The words leave the row with the delete; an undo
+                // brings them back from the sealed journal.
+                note: const Value(''),
+                deletedAt: Value(now),
+                updatedAt: Value(now),
+              ),
+              deletedToo: true,
+              dayToo: true,
+            );
             // Missing, foreign or unclaimed: no change and no journal row.
-            if (n == 0) throw const _AlreadyStored();
+            if (!changed) throw const _AlreadyStored();
           },
         );
       } on _AlreadyStored {
@@ -394,11 +406,10 @@ class FinanceWriteRepositoryImpl
           owner.check();
           var inserted = 0;
           for (final t in rows) {
-            final existing = await (db.select(
-              db.financeTransactions,
-            )..where((r) => r.id.equals(t.id))).getSingleOrNull();
-            if (existing != null) {
-              if (existing.ownerRef != owner.ref ||
+            final there = await _money.taken(owner.ref, t.id);
+            if (there != null) {
+              final existing = there.row;
+              if (existing == null ||
                   existing.deletedAt != null ||
                   existing.amount != t.amount ||
                   existing.type != t.type ||
@@ -407,9 +418,7 @@ class FinanceWriteRepositoryImpl
               }
               continue;
             }
-            await db
-                .into(db.financeTransactions)
-                .insert(t.toCompanion().copyWith(ownerRef: Value(owner.ref)));
+            await _money.insert(owner.ref, t.toCompanion());
             inserted++;
           }
           owner.check();
@@ -439,17 +448,7 @@ class FinanceWriteRepositoryImpl
   Future<List<FinanceTransaction>> importedOn(String day) async {
     final owner = FinanceOwner.tryCapture();
     if (owner == null) return const [];
-    final rows =
-        await (db.select(db.financeTransactions)
-              ..where((t) => t.ownerRef.equals(owner.ref))
-              ..where((t) => t.deletedAt.isNull())
-              ..where((t) => t.date.equals(day))
-              ..where(
-                (t) =>
-                    t.id.like('$financeImportIdPrefix%') |
-                    t.id.like('${FinanceImportRuns.idPrefix}%'),
-              ))
-            .get();
+    final rows = await _money.movements(owner.ref, from: day, to: day);
     owner.check();
     return [
       for (final r in rows)
@@ -461,16 +460,11 @@ class FinanceWriteRepositoryImpl
   Future<Set<String>> importIdsTakenBack(Set<String> ids) async {
     if (ids.isEmpty) return const {};
     final owner = FinanceOwner.capture();
-    final present =
-        await (db.selectOnly(db.financeTransactions)
-              ..addColumns([db.financeTransactions.id])
-              ..where(db.financeTransactions.id.isIn(ids))
-              ..where(db.financeTransactions.ownerRef.equals(owner.ref)))
-            .get();
-    owner.check();
     final stored = {
-      for (final r in present) r.read(db.financeTransactions.id)!,
+      for (final id in ids)
+        if (await _money.movement(owner.ref, id) != null) id,
     };
+    owner.check();
     final out = <String>{};
     final undone = <String, bool>{};
     final runUndone = <String, bool>{};

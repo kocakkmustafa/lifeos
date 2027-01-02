@@ -31,6 +31,8 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart'
     show legacyDriftEntry;
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart'
+    show legacyHiveKeyRef;
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 import 'package:lifeos/domain/registry/record_forms.dart';
@@ -124,6 +126,12 @@ class SingleStoreRows<T extends Table, D> {
 
   static const _uuid = Uuid();
 
+  /// Finds the records of one day among many of a form. Made with the first
+  /// handover that needs it: a phone without one keeps its file as it is.
+  static const dayIndex =
+      'CREATE INDEX IF NOT EXISTS idx_records_owner_form_day '
+      'ON records (owner_ref, form, local_day)';
+
   String get _name => _table.actualTableName;
 
   /// Whether [owner]'s rows are records now.
@@ -140,7 +148,24 @@ class SingleStoreRows<T extends Table, D> {
   static List<String> sourceRefsOf(String table, String rowId) => [
     legacyDriftSourceRef(table, rowId),
     'new/$rowId',
+    if (kLegacyBoxOfTable[table] case final box?)
+      '$box${legacyHiveKeyRef(rowId)}',
   ];
+
+  /// The sources of every row of [table] whose id begins with [prefix], each
+  /// as a range `from <= ref < to` of the key owner and source. [prefix] is
+  /// plain text that JSON writes as it is.
+  static List<(String, String)> _sourceRangesOf(String table, String prefix) {
+    final whole = legacyDriftSourceRef(table, prefix);
+    return [
+      for (final from in [
+        whole.substring(0, whole.length - 2),
+        'new/$prefix',
+        if (kLegacyBoxOfTable[table] case final box?) '${box}s:$prefix',
+      ])
+        (from, '$from\u{10FFFF}'),
+    ];
+  }
 
   Future<RecordRow?> _record(String owner, String rowId) =>
       (_of(owner)..where((r) => r.sourceRef.isIn(sourceRefsOf(_name, rowId))))
@@ -219,6 +244,57 @@ class SingleStoreRows<T extends Table, D> {
       for (final r in await query.get())
         if (!_empty(r)) await _table.map(_rowOf(r)),
     ];
+  }
+
+  /// The rows of [owner] with the payload fields no column carries, in the
+  /// order the records were written: only days [from] to [to] (both with),
+  /// only ids that begin with [idPrefix], only what [where] accepts; deleted
+  /// ones too with [deletedToo].
+  Future<List<(D, Map<String, Object?>)>> whole(
+    String owner, {
+    String? from,
+    String? to,
+    String? idPrefix,
+    Expression<bool> Function($RecordsTable r)? where,
+    bool deletedToo = false,
+  }) async {
+    final query = _of(owner)
+      ..orderBy([(r) => OrderingTerm(expression: r.rowId)]);
+    if (!deletedToo) query.where((r) => r.deleted.not());
+    if (from != null) query.where((r) => r.localDay.isBiggerOrEqualValue(from));
+    if (to != null) query.where((r) => r.localDay.isSmallerOrEqualValue(to));
+    if (where != null) query.where(where);
+    if (idPrefix != null) {
+      query.where(
+        (r) => Expression.or([
+          for (final (a, b) in _sourceRangesOf(_name, idPrefix))
+            r.sourceRef.isBiggerOrEqualValue(a) &
+                r.sourceRef.isSmallerThanValue(b),
+        ]),
+      );
+    }
+    return [
+      for (final r in await query.get())
+        if (!_empty(r)) (await _table.map(_rowOf(r)), _beside(r)),
+    ];
+  }
+
+  /// What the record [r] holds beside the columns.
+  Map<String, Object?> _beside(RecordRow r) => {
+    for (final f in (jsonDecode(r.payload) as Map).entries)
+      if (!_carried.contains(f.key)) '${f.key}': f.value,
+  };
+
+  /// The row [rowId] of [owner], deleted or not, with the payload fields no
+  /// column carries.
+  Future<(D, Map<String, Object?>)?> wholeById(
+    String owner,
+    String rowId,
+  ) async {
+    final r = await _record(owner, rowId);
+    return r == null || _empty(r)
+        ? null
+        : (await _table.map(_rowOf(r)), _beside(r));
   }
 
   /// The place in the record that carries the table's [column].
@@ -367,18 +443,33 @@ class SingleStoreRows<T extends Table, D> {
   }
 
   /// Adds [row] as [owner]'s new record. Columns [row] leaves out take the
-  /// table's own defaults.
-  Future<void> insert(String owner, Insertable<D> row) =>
-      _write(owner, _whole(row), was: null, create: true);
+  /// table's own defaults. [beside]: payload fields no column carries.
+  Future<void> insert(
+    String owner,
+    Insertable<D> row, {
+    Map<String, Object?> beside = const {},
+  }) => _write(owner, _whole(row), was: null, create: true, beside: beside);
 
   /// Writes [row] over [owner]'s row of the same id, deleted or not; adds it
   /// when there is none. Columns [row] leaves out take the table's defaults.
-  Future<void> replace(String owner, Insertable<D> row) async {
+  /// [beside]: payload fields no column carries; null takes one away, one
+  /// that is not named stays.
+  Future<void> replace(
+    String owner,
+    Insertable<D> row, {
+    Map<String, Object?> beside = const {},
+  }) async {
     final values = _whole(row);
     final id = values['id'];
     final r = id is String ? await _record(owner, id) : null;
     final stands = r != null && !_empty(r);
-    await _write(owner, values, was: stands ? r : null, create: !stands);
+    await _write(
+      owner,
+      values,
+      was: stands ? r : null,
+      create: !stands,
+      beside: beside,
+    );
   }
 
   Map<String, Object?> _whole(Insertable<D> row) {
@@ -453,6 +544,7 @@ class SingleStoreRows<T extends Table, D> {
     Map<String, Object?> values, {
     required RecordRow? was,
     bool create = false,
+    Map<String, Object?> beside = const {},
   }) async {
     final rowId = values['id'];
     if (rowId is! String || rowId.isEmpty) {
@@ -483,11 +575,10 @@ class SingleStoreRows<T extends Table, D> {
     if (record == null) throw SingleStoreRefused(made.held!);
     final payload = {
       // Fields this version does not know stay with the record.
-      if (old != null)
-        for (final f in (jsonDecode(old.payload) as Map).entries)
-          if (!_carried.contains(f.key)) '${f.key}': f.value,
+      if (old != null) ..._beside(old),
+      ...beside,
       ...record.payload,
-    };
+    }..removeWhere((k, v) => v == null && beside.containsKey(k));
     final key = naturalKeyOf(
       form,
       localDay: record.localDay,

@@ -48,14 +48,14 @@ LegacyConversion _conv(
 ]) => legacyRecordOf(e, owner, row, nowMs: _now);
 
 void main() {
-  test('every mapped source: a full row becomes a valid v2 record and '
-      'comes back equal', () {
+  test('every mapped source: a full row becomes a valid record of its '
+      'version and comes back equal', () {
     expect(_mapped, hasLength(16));
     for (final e in _mapped) {
       final c = _conv(e, _row(e));
       expect(c.held, isNull, reason: e.name);
       final r = c.record!;
-      expect((r.kind, r.kindVersion), (e.kind, 2), reason: e.name);
+      expect((r.kind, r.kindVersion), (e.kind, e.kindVersion), reason: e.name);
       expect(r.ownerRef, _owner);
       expect(r.recordedAt, 1700000000 * 1000, reason: e.name);
       expect(r.payload['updatedAt'], 1700000500 * 1000, reason: e.name);

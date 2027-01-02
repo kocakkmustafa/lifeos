@@ -75,6 +75,8 @@ const List<Map<String, Object?>> _kLegacyDriftV2 = [
   {
     'name': 'FinanceTransactions',
     'kind': 'movement',
+    // Version 3 holds what only the day's list kept of an entry (L2-229).
+    'kindVersion': 3,
     'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',

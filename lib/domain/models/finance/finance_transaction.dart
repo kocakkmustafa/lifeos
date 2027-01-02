@@ -9,6 +9,10 @@ class FinanceTransaction {
   final DateTime updatedAt;
   final DateTime? deletedAt;
 
+  /// What a new entry names beside the columns of the table: the holding it
+  /// was told for. Only the writer of a new entry reads it.
+  final String? targetAssetId;
+
   const FinanceTransaction({
     required this.id,
     required this.date,
@@ -19,5 +23,6 @@ class FinanceTransaction {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.targetAssetId,
   });
 }

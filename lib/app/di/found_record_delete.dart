@@ -283,6 +283,7 @@ class FoundRecordDelete {
           // Written anew while the question stood: not what the person saw.
           if (now.body != hit.body) return FoundDeleteResult.notDone;
           final run = await _deleter(hit);
+          final moved = await _movedMoneyId(hit.ref);
           // The account may have changed while it was read.
           if (run == null || !ownerNow()) return FoundDeleteResult.notDone;
           FoundDeleteResult? out;
@@ -301,11 +302,15 @@ class FoundRecordDelete {
           // An unfinished delete is finished later, by the entry alone.
           if (out != FoundDeleteResult.notDone && ownerNow()) {
             final at = _split(hit.ref);
-            if (at != null &&
-                const {'health', 'money', 'moneyday'}.contains(at.$1)) {
+            final entry = at == null
+                ? moved
+                : const {'health', 'money', 'moneyday'}.contains(at.$1)
+                ? at.$2
+                : null;
+            if (entry != null) {
               await _ref
                   .read(captureSentencesProvider)
-                  .takeAfterDelete(owner, at.$2, forGood: true);
+                  .takeAfterDelete(owner, entry, forGood: true);
             }
           }
           return out;
@@ -357,7 +362,6 @@ class FoundRecordDelete {
   /// answers the outcome when it knows it itself, else null: read again.
   Future<_Delete?> _deleter(SearchHit hit) async {
     final colon = hit.ref.indexOf(':');
-    if (colon <= 0) return _movedRow(hit.ref);
     final rest = hit.ref.substring(colon + 1);
     if (rest.isEmpty) return null;
     final day = _date(hit.day);
@@ -375,23 +379,26 @@ class FoundRecordDelete {
       await body();
       return null;
     };
+    _Delete money(String id) => erase(() async {
+      final counted = await CaptureRecordEraser.countsAsSpending(
+        _ref.read(captureEraseStoresProvider),
+        id,
+        day,
+      );
+      return CaptureRecordSpec(
+        kind: counted ? EraseKind.expense : EraseKind.income,
+        day: day,
+        entryId: id,
+        ownerRef: hit.ownerNow,
+        candidateId: await _captureOf(id),
+      );
+    });
+
+    if (colon <= 0) return _movedRow(hit.ref, money);
 
     switch (hit.ref.substring(0, colon)) {
       case 'money' || 'moneyday':
-        return erase(() async {
-          final counted = await CaptureRecordEraser.countsAsSpending(
-            _ref.read(captureEraseStoresProvider),
-            rest,
-            day,
-          );
-          return CaptureRecordSpec(
-            kind: counted ? EraseKind.expense : EraseKind.income,
-            day: day,
-            entryId: rest,
-            ownerRef: hit.ownerNow,
-            candidateId: await _captureOf(rest),
-          );
-        });
+        return money(rest);
       case 'health':
         if (rest.startsWith('log:')) {
           return _dayNumber(rest.substring('log:'.length), plain);
@@ -846,15 +853,13 @@ class FoundRecordDelete {
 
   /// The delete of a record whose rows the screens read from the record
   /// store (L2-229): the same delete as of the row it stands for.
-  Future<_Delete?> _movedRow(String recordId) async {
+  Future<_Delete?> _movedRow(
+    String recordId,
+    _Delete Function(String id) money,
+  ) async {
     final db = _ref.read(appDatabaseProvider);
     final owner = OwnerAtWrite.now();
-    final row =
-        await (db.select(db.records)
-              ..where((r) => r.ownerRef.equals(owner.ownerRef))
-              ..where((r) => r.id.equals(recordId))
-              ..where((r) => r.deleted.equals(false)))
-            .getSingleOrNull();
+    final row = await _record(recordId);
     final table = recordFormNamed(row?.form ?? '')?.table;
     final family = table == null ? null : SingleStoreFamily.ofTable(table);
     if (row == null ||
@@ -863,6 +868,9 @@ class FoundRecordDelete {
       return null;
     }
     final rowId = rowIdOfSource(table!, row.sourceRef);
+    if (table == 'finance_transactions') {
+      return rowId == null ? null : money(rowId);
+    }
     final delete = rowId == null
         ? null
         : _table(table, rowId) ?? await _storyRow(table, rowId);
@@ -872,6 +880,26 @@ class FoundRecordDelete {
             await delete();
             return null;
           };
+  }
+
+  /// The standing record [id] of the current owner.
+  Future<RecordRow?> _record(String id) {
+    final db = _ref.read(appDatabaseProvider);
+    return (db.select(db.records)
+          ..where((r) => r.ownerRef.equals(OwnerAtWrite.now().ownerRef))
+          ..where((r) => r.id.equals(id))
+          ..where((r) => r.deleted.equals(false)))
+        .getSingleOrNull();
+  }
+
+  /// The id the screens know of the money entry whose record is [ref]; null
+  /// for every other record and for a hit of another store.
+  Future<String?> _movedMoneyId(String ref) async {
+    const table = 'finance_transactions';
+    final row = ref.contains(':') ? null : await _record(ref);
+    return row == null || row.form != recordFormOfTable(table)!.form
+        ? null
+        : rowIdOfSource(table, row.sourceRef);
   }
 
   Future<void> Function()? _table(String table, String id) => switch (table) {

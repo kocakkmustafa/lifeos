@@ -56,21 +56,28 @@ Future<Set<RitualArea>> ritualAreasInUse(Ref ref, DateTime now) async {
   final education = safe(
     () => inWindow(HiveService.readRecentEducationEntries(kRitualAreaReadDays)),
   );
-  final finance = safe(() {
-    final repo = ref.read(financeRepoProvider);
-    if (repo.listAssets().isNotEmpty) return true;
-    for (var i = 0; i <= kRitualAreaDays; i++) {
+  Future<bool> money() async {
+    try {
+      final repo = ref.read(financeRepoProvider);
+      if (repo.listAssets().isNotEmpty) return true;
       // Calendar days, not 24 hours: a clock change keeps every date.
-      final day = DateTime(today.year, today.month, today.day - i);
-      if (repo.listEntriesByDate(day).isNotEmpty) return true;
+      final entries = await repo.entriesBetween(
+        DateTime(today.year, today.month, today.day - kRitualAreaDays),
+        today,
+      );
+      return entries.isNotEmpty;
+    } on Object {
+      return false;
     }
-    return false;
-  });
+  }
+
+  final moneyInUse = money();
   final journal = safe(
     () => HiveService.readJournalEntryDateKeys().any(
       (k) => k.compareTo(cutoff) >= 0,
     ),
   );
+  final finance = await moneyInUse;
   final life = await routines || journal;
   final vehicle = await vehicles;
   return {

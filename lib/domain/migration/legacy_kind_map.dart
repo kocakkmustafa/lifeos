@@ -473,8 +473,7 @@ const List<String> _personalMetaParts = [
   'app_meta_personal#other',
 ];
 
-/// The entries of [_kLegacyDriftV2]: mapped, kind version 2, owned by their
-/// `parent` row if named; any other field is refused (never left out).
+/// The entries of [_kLegacyDriftV2]; any other field is refused, not left out.
 List<LegacyKindEntry> _legacyDriftV2(List<Map<String, Object?>> rows) => [
   for (final r in rows)
     if (!r.keys.every(_kindsV2RowFields.contains))
@@ -486,7 +485,7 @@ List<LegacyKindEntry> _legacyDriftV2(List<Map<String, Object?>> rows) => [
         r['kind']! as String,
         carries: r['carries']! as Map<String, String>,
         parent: parent,
-        kindVersion: 2,
+        kindVersion: (r['kindVersion'] as int?) ?? 2,
         sets: (r['sets'] as Map<String, String>?) ?? const {},
         note: _kindsV2Note,
       )
@@ -496,7 +495,7 @@ List<LegacyKindEntry> _legacyDriftV2(List<Map<String, Object?>> rows) => [
         r['name']! as String,
         r['kind']! as String,
         carries: r['carries']! as Map<String, String>,
-        kindVersion: 2,
+        kindVersion: (r['kindVersion'] as int?) ?? 2,
         sets: (r['sets'] as Map<String, String>?) ?? const {},
         note: _kindsV2Note,
       ),
@@ -505,6 +504,7 @@ List<LegacyKindEntry> _legacyDriftV2(List<Map<String, Object?>> rows) => [
 const Set<String> _kindsV2RowFields = {
   'name',
   'kind',
+  'kindVersion',
   'parent',
   'sets',
   'carries',

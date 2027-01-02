@@ -15,6 +15,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/write_families/families_042.dart';
@@ -93,11 +94,9 @@ class DayWrites {
       recordId: id,
       ownerRef: ownerRef,
       body: () async {
-        await _db
-            .into(_db.financeTransactions)
-            .insert(
-              build(id).copyWith(id: Value(id), ownerRef: Value(ownerRef)),
-            );
+        await MoneyEntryRows(
+          _db,
+        ).insert(ownerRef, build(id).copyWith(id: Value(id)));
       },
     );
     return id;

@@ -17,6 +17,8 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/data/repositories/legacy_entry_lists.dart';
+import 'package:lifeos/data/repositories/money_entry_handover.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
@@ -57,11 +59,52 @@ class LegacyDoubleRead {
   /// the records, so every row has to become one: a row whose id is no uuid
   /// gets a new uuid as record id (the old id stays in the source ref).
   /// Without it every mapped table is read and such a row stays a hold.
-  LegacyDoubleRead(this.db, {int Function()? nowMs, this.family})
-    : nowMs = nowMs ?? (() => DateTime.now().toUtc().millisecondsSinceEpoch);
+  ///
+  /// [moneyDays]: the day's list beside the money entries; the handover of
+  /// that family reads it.
+  LegacyDoubleRead(
+    this.db, {
+    int Function()? nowMs,
+    this.family,
+    this.moneyDays,
+  }) : nowMs = nowMs ?? (() => DateTime.now().toUtc().millisecondsSinceEpoch);
 
   final AppDatabase db;
   final SingleStoreFamily? family;
+  final MoneyDayList? moneyDays;
+
+  /// What the record of the row [rowId] holds beside the columns: from the
+  /// day's list of the money entries. Without that list (a read that is not
+  /// their handover) what [had], the record that stands for it, holds.
+  Map<String, Object?> _beside(String table, Object? rowId, QueryRow? had) {
+    if (table != 'finance_transactions') return const {};
+    final days = moneyDays;
+    if (days != null) return days.besideOf('$rowId');
+    if (had == null) return const {};
+    try {
+      final payload = jsonDecode(had.read<String>('payload'));
+      return {
+        if (payload is Map)
+          for (final f in const [
+            MoneyEntryRows.onlyInField,
+            MoneyEntryRows.targetAssetField,
+          ])
+            f: ?payload[f],
+      };
+    } on FormatException {
+      return const {};
+    }
+  }
+
+  /// The old rows of [owner] the records of [table] stand for.
+  Future<List<LegacyCopyValue>> _rowsOf(
+    String table,
+    LegacyKindEntry e,
+    String owner,
+  ) async => [
+    ...await _oldRows(table, e, owner),
+    if (table == 'finance_transactions') ...?moneyDays?.alone,
+  ];
 
   List<LegacyKindEntry> get _entries => [
     for (final e in legacyMappedDriftEntries)
@@ -173,21 +216,25 @@ class LegacyDoubleRead {
           ).rowOf(['${row['id']}']) ==
           null;
 
-  Future<Map<String, QueryRow>> _records(String table, String owner) async {
-    final prefix = 'drift/$table/';
-    final rows = await db
-        .customSelect(
-          'SELECT * FROM records WHERE owner_ref = ? '
-          'AND substr(source_ref, 1, ?) = ?',
-          variables: [
-            Variable.withString(owner),
-            Variable.withInt(prefix.length),
-            Variable.withString(prefix),
-          ],
-        )
-        .get();
-    return {for (final r in rows) r.read<String>('source_ref'): r};
-  }
+  Future<Map<String, QueryRow>> _records(String table, String owner) async => {
+    for (final prefix in [
+      'drift/$table/',
+      if (moneyDays != null) ?kLegacyBoxOfTable[table],
+    ])
+      for (final r
+          in await db
+              .customSelect(
+                'SELECT * FROM records WHERE owner_ref = ? '
+                'AND substr(source_ref, 1, ?) = ?',
+                variables: [
+                  Variable.withString(owner),
+                  Variable.withInt(prefix.length),
+                  Variable.withString(prefix),
+                ],
+              )
+              .get())
+        r.read<String>('source_ref'): r,
+  };
 
   /// Writes the record of every convertible old row of [owner]. A record of
   /// the same (owner, source) is replaced only while it is an untouched copy
@@ -198,7 +245,7 @@ class LegacyDoubleRead {
       final table = legacyColumnOf(e.name);
       final form = recordFormOfTable(table)!;
       final existing = await _records(table, owner);
-      for (final v in await _oldRows(table, e, owner)) {
+      for (final v in await _rowsOf(table, e, owner)) {
         if (v.ownerRef != owner) continue;
         final row = v.value;
         if (row is! Map<String, Object?>) continue;
@@ -248,7 +295,7 @@ class LegacyDoubleRead {
             r.utcOffsetMinutes,
             r.source.name,
             r.deletedAt == null ? 0 : 1,
-            jsonEncode(r.payload),
+            jsonEncode({...r.payload, ..._beside(table, row['id'], had)}),
             form.form,
             naturalKeyOf(form, localDay: r.localDay, payload: r.payload),
             r.payload['updatedAt'],
@@ -267,7 +314,7 @@ class LegacyDoubleRead {
       final table = legacyColumnOf(e.name);
       final t = LegacyTableCheck(table);
       final records = await _records(table, owner);
-      for (final v in await _oldRows(table, e, owner)) {
+      for (final v in await _rowsOf(table, e, owner)) {
         if (v.ownerRef.isEmpty) t.unclaimed++;
         if (v.ownerRef != owner) continue;
         final rec = records.remove(v.sourceRef);
@@ -319,6 +366,7 @@ class LegacyDoubleRead {
           c.record!,
           rec,
           rowId: family == null ? null : row['id'] as String?,
+          beside: _beside(table, row['id'], rec),
         );
         if (what == null) {
           t.equal++;
@@ -341,6 +389,7 @@ class LegacyDoubleRead {
     RegistryEnvelope want,
     QueryRow rec, {
     String? rowId,
+    Map<String, Object?> beside = const {},
   }) {
     if (rec.read<String>('id') != want.id) return 'id differs';
     if (rec.read<String>('kind') != want.kind ||
@@ -390,7 +439,9 @@ class LegacyDoubleRead {
         recordFormOfTable(legacyColumnOf(e.name))!.form) {
       return 'form differs';
     }
-    if (!legacyDeepEquals(payload, want.payload)) return 'payload differs';
+    if (!legacyDeepEquals(payload, {...want.payload, ...beside})) {
+      return 'payload differs';
+    }
     return null;
   }
 }
@@ -555,8 +606,8 @@ class LegacyHandover {
         .get();
     // A cut run continued later is not fresh (contract Changes 02:20).
     if (open.isNotEmpty) return _refused('a cut copy run is still open');
-    final read = LegacyDoubleRead(db, nowMs: nowMs, family: family);
-    await read.nameUnnamed(owner);
+    final first = LegacyDoubleRead(db, nowMs: nowMs, family: family);
+    await first.nameUnnamed(owner);
     final startedUs = DateTime.now().toUtc().microsecondsSinceEpoch;
     final run = await LegacyCopier(
       db,
@@ -578,6 +629,21 @@ class LegacyHandover {
     }
     try {
       return await db.transaction(() async {
+        var read = first;
+        if (family == SingleStoreFamily.moneyEntries) {
+          // The first statement: from here on a writer waits for the mark.
+          if (await isOn(owner, family: family)) {
+            return _refused('already handed over');
+          }
+          read = LegacyDoubleRead(
+            db,
+            nowMs: nowMs,
+            family: family,
+            moneyDays: await MoneyDayList.read(db, owner, sources),
+          );
+          // The day's list asks for one day of many entries.
+          await db.customStatement(SingleStoreRows.dayIndex);
+        }
         await read.fill(owner);
         final checks = await read.check(owner);
         final bad = [
@@ -599,18 +665,18 @@ class LegacyHandover {
         // A guest of a phone without an account writes unnamed rows; one
         // that has named ones all the same (written while nobody could tell)
         // is not handed over: the two must not mix.
-        final first =
+        final noAccount =
             owner == FinanceOwnerRefs.guest &&
             (family?.showsUnnamed ?? false) &&
             OwnedBox.ownsBare(ScopeService.guestScope);
-        if (first && checks.any((c) => c.equal > 0)) {
+        if (noAccount && checks.any((c) => c.equal > 0)) {
           throw _NotEqual(checks, 'unclaimed rows wait beside named ones');
         }
         final held = checks.fold<int>(0, (n, c) => n + c.held.length);
         await _mark(
           owner,
           true,
-          '${first ? SingleStoreMarks.beforeFirstAccount : ''}'
+          '${noAccount ? SingleStoreMarks.beforeFirstAccount : ''}'
           'equal; rows kept as holds: $held',
           family,
         );
@@ -620,6 +686,8 @@ class LegacyHandover {
           checks,
         );
       });
+    } on MoneyEntriesWait catch (e) {
+      return _refused('money entries wait: ${e.reason}');
     } on _NotEqual catch (e) {
       return _refused(
         e.first.startsWith('unclaimed')

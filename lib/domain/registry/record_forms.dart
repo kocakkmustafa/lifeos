@@ -67,7 +67,7 @@ const List<RecordForm> kRecordForms = [
   RecordForm(
     'finance_entry',
     kKindMovement,
-    2,
+    3,
     table: 'finance_transactions',
     // Fields of movement 3: a row of a bank file, a due payment.
     otherKeys: [
@@ -259,6 +259,11 @@ enum SingleStoreFamily {
 
   /// What a person holds: a fund, a metal, an account and the like.
   holdings({'assets'}),
+
+  /// Income, expenses, savings and investments. An entry stood in the table
+  /// and in the box of the day's list under one id (`kLegacyBoxOfTable`); it
+  /// is one record. Money without a named owner was never shown to anybody.
+  moneyEntries({'finance_transactions'}),
 
   /// The things of a person with their services and reminders. The rows of
   /// the last two belong to the owner of their thing.

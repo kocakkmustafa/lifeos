@@ -9,6 +9,7 @@ import 'package:lifeos/application/story/kinds/finance_story_words.dart'
     show activeFinanceOwner;
 import 'package:lifeos/core/services/finance_rules_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/sources/saved_movements.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart' as rules;
@@ -107,7 +108,7 @@ void bindExpensePort(AppDatabase db, {SpendingBrainCell? brain}) {
   ExpenseMovementPorts.current = _ProfileCurrencyExpensePort(
     FinanceStoryExpense(
       FinanceStoryExpenseStore(db),
-      FinanceRepository(),
+      FinanceRepository(money: MoneyEntryRows(db)),
       brain ?? const _NoBrainCell(),
       FinanceBridgeJournal(),
       categoryOf: financeRuleCategory,

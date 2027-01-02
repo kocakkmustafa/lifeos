@@ -506,6 +506,11 @@ class LegacyCopier {
     );
   }
 
+  /// A note of work under way, no record of a person: its store takes it out
+  /// when the work is done, and the copy of it has nothing to keep then.
+  static bool _finishedWork(String sourceRef) =>
+      sourceRef.startsWith('hive/finance_bridge_journal/');
+
   /// Step 3: per owner, count, digest, money and every value (to the
   /// microsecond) of the old store equal to its holds. A difference is
   /// written to the owner's row; no old value or hold is changed.
@@ -538,6 +543,12 @@ class LegacyCopier {
       await Future<void>.delayed(Duration.zero);
     }
     final prefix = '${s.store}/${s.name}/';
+    // Taken out by the person's own deletion: the copy waits for its undo
+    // time and is then let go ([LegacyDebtSort.left]), nothing was lost.
+    final deleted = {
+      for (final d in await LegacyErasureDebts(db).open())
+        if (d.sort == LegacyDebtSort.left) (d.ownerRef, d.id),
+    };
     final holds = await db
         .customSelect(
           'SELECT id, owner_ref, source_ref, payload FROM legacy_holds '
@@ -614,7 +625,15 @@ class LegacyCopier {
         if (now == '' && claimedOf[r]?.$1 == owner) continue;
         if (now != null && now != owner) {
           moved++;
-        } else {
+        } else if (_finishedWork(r)) {
+          await db.customStatement(
+            'DELETE FROM legacy_holds WHERE owner_ref = ? AND source_ref = ?',
+            [owner, r],
+          );
+        } else if (!deleted.contains((
+          owner,
+          '$prefix${legacyRecordIdOf(r)}',
+        ))) {
           extra++;
         }
       }

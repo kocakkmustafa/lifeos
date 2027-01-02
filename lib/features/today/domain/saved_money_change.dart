@@ -262,7 +262,7 @@ class SavedMoneyChange {
 
   Future<DailyFinanceEntry?> _row(String id, DateTime day) async {
     await _repo.ensureBoxOpen();
-    return _repo.listEntriesByDate(day).where((e) => e.id == id).firstOrNull;
+    return (await _repo.entriesOn(day)).where((e) => e.id == id).firstOrNull;
   }
 
   /// Brings the day's list and spending to the movement as it stands now.

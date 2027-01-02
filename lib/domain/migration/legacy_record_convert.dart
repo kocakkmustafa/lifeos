@@ -38,10 +38,20 @@ const Set<String> _secondsTargets = {'recordedAt', 'deletedAt', 'updatedAt'};
 String legacyDriftSourceRef(String table, String id) =>
     'drift/$table/${legacyEncode([id])}';
 
+/// Boxes that held rows of a table under the same id, as source ref prefix
+/// (L2-229). An entry only the box had is a record with that source.
+const Map<String, String> kLegacyBoxOfTable = {
+  'finance_transactions': 'hive/finance_daily_entries/',
+};
+
 /// Id of the row of [table] a record with [sourceRef] stands for: the id of
 /// the old row, or what stands behind `new/`. Null: not a source of [table].
 String? rowIdOfSource(String table, String sourceRef) {
   if (sourceRef.startsWith('new/')) return sourceRef.substring(4);
+  final box = kLegacyBoxOfTable[table];
+  if (box != null && sourceRef.startsWith('${box}s:')) {
+    return sourceRef.substring(box.length + 2);
+  }
   final prefix = 'drift/$table/';
   if (!sourceRef.startsWith(prefix)) return null;
   try {

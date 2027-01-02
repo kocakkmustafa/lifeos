@@ -5,7 +5,6 @@
 /// put back by its family on undo.
 library;
 
-import 'package:drift/drift.dart';
 
 import 'package:lifeos/application/story/kinds/finance_rule_kind.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart'
@@ -13,6 +12,7 @@ import 'package:lifeos/application/story/kinds/finance_story_words.dart'
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 
 class HiveFinanceRuleStore implements FinanceRuleStore {
@@ -74,11 +74,7 @@ class DriftRulePreviewRows implements FinanceRulePreviewRows {
   Future<List<RulePreviewRow>> of(String ownerRef) async {
     final o = OwnerAtWrite(_scope());
     if (o.ownerRef != ownerRef) throw const RuleRowsForeignOwner();
-    final rows =
-        await (selectOf(_db, o, _db.financeTransactions)..where(
-              (t) => t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef),
-            ))
-            .get();
+    final rows = await MoneyEntryRows(_db).movements(o.ownerRef);
     return [for (final r in rows) RulePreviewRow(r.id, r.note, r.category)];
   }
 }

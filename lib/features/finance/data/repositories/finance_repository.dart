@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:lifeos/core/storage/finance_entry_write_lock.dart';
 import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -19,7 +20,45 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 /// Rows without this owner's envelope (legacy unclaimed archive, other
 /// owners) are never listed, summed, edited or deleted here. Mutating a known
 /// ID of another owner is denied; deleting one is a silent no-op.
+///
+/// L2-229: once an owner's money entries were handed over ([MoneyEntryRows])
+/// each is one record, which the writer of the movement writes in one
+/// transaction. From then on the entries box of that owner is neither read
+/// nor written here: the day's list reads the records, adding and deleting
+/// an entry here does nothing, and a manual entry needs no intent.
 class FinanceRepository {
+  /// [money]: the entries in the store that counts. Without it only the box
+  /// is known; the app always gives it.
+  FinanceRepository({this._money});
+
+  final MoneyEntryRows? _money;
+
+  /// What [_holds] last said of the current owner; null = not asked yet.
+  bool? _held;
+
+  /// Whether [ownerRef]'s entries are records now. A writer asks it while it
+  /// has the lock of its entry: the handover waits for that lock, and a
+  /// writer that took it later gets its answer after the handover.
+  Future<bool> _holds(String ownerRef) async {
+    final money = _money;
+    return _held = money != null && await money.holds(ownerRef);
+  }
+
+  /// Whether the entries of the current owner are records now.
+  Future<bool> entriesAreRecords() => _holds(_owner().ref);
+
+  /// Whether the entry [id] of the current owner, a handed-over one, stands.
+  Future<bool> recordStands(String id) async {
+    final row = await _money!.standing(_owner().ref, id);
+    return row != null;
+  }
+
+  /// The entries of [date] of a handed-over owner that an undo took back.
+  Future<Set<String>> unmadeOn(DateTime date, FinanceOwner owner) async =>
+      await _holds(owner.ref)
+      ? await _money!.unmadeOn(owner.ref, _dayKey(date))
+      : const {};
+
   final _lifetime = PrivateDataLifetime();
   static const String entriesBoxName = 'finance_daily_entries';
   static const String assetsBoxName = 'finance_portfolio_assets';
@@ -61,7 +100,60 @@ class FinanceRepository {
     _snapshotsBox ??= Hive.isBoxOpen(snapshotsBoxName)
         ? Hive.box<Map>(snapshotsBoxName)
         : await EncryptedBoxOpener.open<Map>(snapshotsBoxName);
+    _lifetime.checkCurrent();
+    final owner = _held == null ? FinanceOwner.tryCapture() : null;
+    if (owner != null) await _holds(owner.ref);
   }
+
+  /// The entries of [date], in the order of their ids: the day's list of the
+  /// current owner, from the store that counts.
+  Future<List<DailyFinanceEntry>> entriesOn(DateTime date) =>
+      entriesBetween(date, date);
+
+  /// The entries of the days [from] to [to] (both with), day by day.
+  Future<List<DailyFinanceEntry>> entriesBetween(
+    DateTime from,
+    DateTime to,
+  ) async {
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return const [];
+    if (await _holds(owner.ref)) {
+      final rows = await _money!.dayList(owner.ref, _dayKey(from), _dayKey(to));
+      owner.check();
+      final out = [
+        for (final (:row, :targetAssetId) in rows)
+          DailyFinanceEntry(
+            id: row.id,
+            date: DateTime.parse(row.date),
+            type: row.type,
+            amount: row.amount,
+            category: row.category.isEmpty ? null : row.category,
+            targetAssetId: targetAssetId,
+            note: row.note.isEmpty ? null : row.note,
+            createdAt: row.createdAt,
+          ),
+      ];
+      final place = {for (final (i, e) in out.indexed) e.id: i};
+      return out..sort((a, b) {
+        final c = a.date.compareTo(b.date);
+        return c != 0 ? c : place[a.id]!.compareTo(place[b.id]!);
+      });
+    }
+    owner.check();
+    return [
+      for (
+        var day = DateTime(from.year, from.month, from.day);
+        !day.isAfter(to);
+        day = DateTime(day.year, day.month, day.day + 1)
+      )
+        ...listEntriesByDate(day),
+    ];
+  }
+
+  static String _dayKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 
   bool get isReady =>
       _lifetime.isCurrent &&
@@ -146,6 +238,8 @@ class FinanceRepository {
     DailyFinanceEntry entry,
     FinanceOwner? owner,
   ) => _entryWrite(entry.id, owner: owner, (token, owner) async {
+    if (await _holds(owner.ref)) return entry;
+    token.check(entry.id);
     final previous = _entries.get(entry.id);
     // A known ID of another owner or of the unclaimed archive is never
     // overwritten; the denial does not reveal which of them it was.
@@ -264,6 +358,8 @@ class FinanceRepository {
     FinanceTransaction tx,
     FinanceEntryWriteToken token,
   ) => _entryWrite(tx.id, (held, owner) async {
+    if (await _holds(owner.ref)) return false;
+    held.check(tx.id);
     final raw = _entries.get(tx.id);
     if (raw == null || !raw.containsKey(ManualFinanceIntent.metadataKey)) {
       return false;
@@ -324,6 +420,8 @@ class FinanceRepository {
     FinanceEntryWriteToken token,
     FinanceOwner owner,
   ) async {
+    if (await _holds(owner.ref)) return;
+    token.check(id);
     // Missing, legacy and foreign rows: the same no-op, nothing is touched.
     final previous = _ownedOrNull(id, owner);
     if (previous == null ||
@@ -354,6 +452,7 @@ class FinanceRepository {
       throw const BackupOperationCancelled();
     }
     final ownerRef = FinanceOwnerRefs.forScope(scope);
+    if (await _holds(ownerRef)) return const [];
     final pending = <ManualFinanceIntent>[];
     for (final raw in _entries.values) {
       if (!FinanceOwnerEnvelope.owns(raw, ownerRef)) continue;
@@ -370,8 +469,11 @@ class FinanceRepository {
     return pending;
   });
 
+  /// The day's list as the box has it, for a first picture before
+  /// [entriesOn] answers; empty when the entries are known to be records or
+  /// nobody asked yet.
   List<DailyFinanceEntry> listEntriesByDate(DateTime date) {
-    if (!isReady) return [];
+    if (!isReady || _money != null && _held != false) return [];
     final owner = FinanceOwner.tryCapture();
     if (owner == null) return [];
     final ownerRef = owner.ref;
@@ -403,8 +505,12 @@ class FinanceRepository {
 
   Future<void> _deleteEntry(
     String id,
-    FinanceOwner? owner,
-  ) => _entryWrite(id, owner: owner, (token, owner) async {
+    FinanceOwner? owner, {
+    bool old = false,
+  }) => _entryWrite(id, owner: owner, (token, owner) async {
+    if (await _holds(owner.ref) != old) return;
+    if (old) await _money!.eraseOldRow(owner.ref, id);
+    token.check(id);
     // Missing, legacy and foreign IDs: the same no-op; nothing is deleted.
     // Yarım kalmış bir silme satırı bellekten kaldırmış ama basmamış olabilir.
     if (_ownedOrNull(id, owner) == null) return _entries.flush();
@@ -418,6 +524,10 @@ class FinanceRepository {
     // L2-021: silinen satır, silme niyetinden önce kalıcı olmalı.
     await _entries.flush();
   });
+
+  /// Takes what the entry [id] of a handed-over owner left in the old stores.
+  /// Only for an erasure for good; for every other owner nothing happens.
+  Future<void> eraseOldEntry(String id) => _deleteEntry(id, null, old: true);
 
   // ── PORTFOLIO ASSETS ───────────────────────────────────────────
 

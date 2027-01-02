@@ -6,6 +6,8 @@ import 'package:lifeos/app/di/repository_providers.dart'
 import 'package:lifeos/application/providers/app_day_provider.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/finance_import_mirror.dart';
@@ -21,7 +23,9 @@ final financeRepoProvider = Provider<FinanceRepository>((ref) {
   // Owner change => fresh repository, entry/portfolio notifiers and summary:
   // a previous owner's list is never kept as the new owner's state.
   ref.watch(financeOwnerEpochProvider);
-  return FinanceRepository();
+  return FinanceRepository(
+    money: MoneyEntryRows.over(() => ref.read(appDatabaseProvider)),
+  );
 });
 
 /// L2-043 — mirror of imported finance rows into the movements list; null
@@ -36,6 +40,8 @@ final Provider<FinanceImportMirror?> financeImportMirrorProvider = Provider((
           writer as FinanceImportBatchWriter,
           takenBack: (e, owner) =>
               ref.read(importSpendingProvider).takeBack(e, owner),
+          unmade: (id, day, owner) =>
+              ref.read(importSpendingProvider).takeBackUnmade(id, day, owner),
         )
       : null;
 });
@@ -58,8 +64,11 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
     this.importMirror,
     this.storyExpense,
   }) : super(_repo.listEntriesByDate(_date)) {
-    _init();
+    ready = _init();
   }
+
+  /// Ends when the first reading is over, with what it brought in line.
+  late final Future<void> ready;
 
   /// L2-043: brings the movements of imported rows in line with the stored
   /// rows of this day before the list is read (cut between the two stores).
@@ -90,24 +99,37 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
         // The list is shown anyway; the next reading tries again.
         debugPrint('FinanceEntriesNotifier: story settle skipped: $e');
       }
-      if (!mounted) return;
-      state = _repo.listEntriesByDate(_date);
+      await _read();
     } catch (e) {
       debugPrint('FinanceEntriesNotifier: init error: $e');
     }
   }
 
-  void refresh() => state = _repo.listEntriesByDate(_date);
+  int _reads = 0;
+
+  /// Reads the day's list again.
+  Future<void> refresh() => _read();
+
+  /// Of two reads the one begun last counts.
+  Future<void> _read() async {
+    final read = ++_reads;
+    try {
+      final now = await _repo.entriesOn(_date);
+      if (mounted && read == _reads) state = now;
+    } catch (e) {
+      debugPrint('FinanceEntriesNotifier: not read: ${e.runtimeType}');
+    }
+  }
 
   Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) async {
     final saved = await _repo.addEntry(entry);
-    state = _repo.listEntriesByDate(_date);
+    await refresh();
     return saved;
   }
 
   Future<void> deleteEntry(String id) async {
     await _repo.deleteEntry(id);
-    state = _repo.listEntriesByDate(_date);
+    await refresh();
   }
 }
 
