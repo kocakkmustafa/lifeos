@@ -118,6 +118,13 @@ def step(phase, out, name=None):
     """One start of the app; returns what it said when it passed."""
     name = name or phase
     adb("shell", "am", "force-stop", PACKAGE)
+    tell(phase)
+    adb("shell", "am", "start", "-W", "-n", ACTIVITY)
+    return answer(out, name)
+
+
+def tell(phase):
+    """Writes what the next start of the app has to do."""
     as_app(
         f"mkdir -p {DOCUMENTS} && rm -f {DOCUMENTS}/trial_result "
         f"&& echo {phase} > {DOCUMENTS}/trial_phase"
@@ -125,7 +132,10 @@ def step(phase, out, name=None):
     if as_app(f"cat {DOCUMENTS}/trial_phase") != phase:
         raise Failed("could not write into the app's folder")
     adb("logcat", "-c", check=False)
-    adb("shell", "am", "start", "-W", "-n", ACTIVITY)
+
+
+def answer(out, name):
+    """Waits until the started app has done its phase; returns what it said."""
     deadline = time.monotonic() + STEP_TIMEOUT
     result = ""
     try:
@@ -392,6 +402,10 @@ def swipe_and_tap(ids, places, out):
     if not before.listed():
         raise Failed("no list holds anything: the reading of the lists is wrong")
     x, y = places[0]
+    # The tap starts the app: tell that start what to do, so that it says
+    # when it is up. The lists are emptied during the start, which takes far
+    # longer than the window takes to come to the front.
+    tell("open")
     adb("shell", "input", "tap", str(x), str(y))
     for _ in range(30):
         time.sleep(1)
@@ -401,7 +415,7 @@ def swipe_and_tap(ids, places, out):
     else:
         screenshot(out, "3-not-opened")
         raise Failed("a tap on the reminder did not open the app")
-    time.sleep(8)
+    answer(out, "open-by-tap")
     screenshot(out, "3-opened-by-tap")
     print("ok   a tap on the reminder opens the app")
 
