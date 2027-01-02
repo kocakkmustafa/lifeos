@@ -169,10 +169,26 @@ void main() {
     }
   });
 
+  group('the whole text is one sum received: a sure income', () {
+    for (final (text, amount) in const [
+      ('recebi 1.250 reais', 1250.0),
+      (r'recebi R$ 1.250,75', 1250.75),
+    ]) {
+      test(text, () {
+        final card = _cards(text).single;
+        expect(card.money, Money(toMinor(amount, 'BRL')!, 'BRL'));
+        expect(card.income, isTrue);
+        final entry = _quick(text).single;
+        expect(entry.type, CaptureType.income);
+        expect(entry.amount, amount);
+        expect(entry.confident, isTrue);
+        expect(captureExplicitCurrencyCode(entry.raw), 'BRL');
+      });
+    }
+  });
+
   group('nothing: money that came, somebody else, a plan, a denial', () {
     for (final text in const [
-      'recebi 1.250 reais',
-      r'recebi R$ 1.250,75',
       'devolveram 25 reais',
       'vendi a bicicleta por 300 reais',
       'minha irmã gastou 25 reais',
