@@ -329,6 +329,11 @@ def wait_for_reminders(ids, out):
     raise Failed(f"only {len(posted(ids))} of {len(ids)} reminders came")
 
 
+def one_line(text):
+    """The system's list writes a line break of a text as a space."""
+    return " ".join(text.split())
+
+
 def check_shown(ids, out):
     """The system's list and the screen hold only the fixed texts."""
     wanted = texts("en")
@@ -346,11 +351,11 @@ def check_shown(ids, out):
             r"android\.text=\w+ \((.*?)\)\n(?=\s+android\.|\s+\})", block, re.S
         )
         title = title and title.group(1)
-        body = body and body.group(1)
+        body = body and one_line(body.group(1))
         print(f"     in the system's list: {title!r} / {body!r}")
-        if title != wanted["title"] or body not in wanted["bodies"]:
+        if title != wanted["title"] or body not in map(one_line, wanted["bodies"]):
             noted_fault(f"not the neutral text in the system's list: {block}")
-        noted += wanted["note"] in body
+        noted += one_line(wanted["note"]) in (body or "")
     if noted != 1:
         noted_fault(f"the mentor's note is in {noted} notices, not 1")
     open_shade()
@@ -367,7 +372,9 @@ def check_shown(ids, out):
 def swipe_and_tap(ids, places, out):
     title = texts("en")["title"]
     x, y = places[0]
-    adb("shell", "input", "swipe", str(x), str(y), "1060", str(y), "250")
+    # Across nearly the whole width, slowly enough for a software emulator to
+    # see every step: the distance alone then takes the notice away.
+    adb("shell", "input", "swipe", "90", str(y), "1075", str(y), "600")
     time.sleep(4)
     left = posted(ids)
     if len(left) != len(ids) - 1:
