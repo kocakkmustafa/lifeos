@@ -135,6 +135,13 @@ const _gated = {
   'lib/data/repositories/write/finance_write_repository_impl.dart',
 };
 
+/// Writes beyond one per gate call, where not one: `_upsertOwned` is the body
+/// of one gate call with three ways to write its row: update, insert and, for a
+/// movement, into the store that counts for its owner (L2-229).
+const _sameGate = {
+  'lib/data/repositories/write/finance_write_repository_impl.dart': 2,
+};
+
 String _code(File f) => f.readAsStringSync().replaceAllMapped(
   _strip,
   (m) => m[0]!.startsWith('//') || m[0]!.startsWith('/*') ? '' : "''",
@@ -160,7 +167,7 @@ void main() {
       final code = _code(File(path));
       expect(
         _gate.allMatches(code).length,
-        greaterThanOrEqualTo(_allowed[path]!.$1 - 1),
+        greaterThanOrEqualTo(_allowed[path]!.$1 - (_sameGate[path] ?? 1)),
         reason: path,
       );
     }
