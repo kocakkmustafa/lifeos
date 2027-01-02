@@ -52,7 +52,11 @@ final class MoneyDayList {
       )..where((t) => t.ownerRef.equals(owner))).get())
         r.id: r,
     };
-    for (final v in await _valuesOf(journalBox, sources)) {
+    for (final v in await _valuesOf(
+      journalBox,
+      Hive.isBoxOpen(journalBox) ? Hive.box<Map>(journalBox) : null,
+      sources,
+    )) {
       if (v.ownerRef != owner) continue;
       final row = v.value;
       if (row is! Map) throw MoneyEntriesWait('${v.sourceRef}: not readable');
@@ -67,7 +71,11 @@ final class MoneyDayList {
     final besides = <String, Map<String, Object?>>{};
     final alone = <LegacyCopyValue>[];
     final listed = <String>{};
-    for (final v in await _valuesOf(entriesBox, sources)) {
+    for (final v in await _valuesOf(
+      entriesBox,
+      Hive.isBoxOpen(entriesBox) ? Hive.box<Map>(entriesBox) : null,
+      sources,
+    )) {
       if (v.ownerRef != owner) continue;
       Never wait(String why) => throw MoneyEntriesWait('${v.sourceRef}: $why');
       final e = v.value;
@@ -177,16 +185,14 @@ final class MoneyDayList {
   /// the copy of this handover read it.
   static Future<List<LegacyCopyValue>> _valuesOf(
     String name,
+    Box<Map>? open,
     List<LegacyCopySource> sources,
   ) async {
-    final LegacyCopySource? source;
-    if (Hive.isBoxOpen(name)) {
-      source = HiveBoxCopySource(Hive.box<Map>(name));
-    } else {
-      source = sources
-          .where((s) => s.store == 'hive' && s.name == name)
-          .firstOrNull;
-    }
+    final source = open != null
+        ? HiveBoxCopySource(open)
+        : sources
+              .where((s) => s.store == 'hive' && s.name == name)
+              .firstOrNull;
     if (source == null) return const [];
     final out = <LegacyCopyValue>[];
     String? after;

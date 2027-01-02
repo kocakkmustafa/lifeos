@@ -18,6 +18,7 @@ List<File> _familyFiles() => [
       .whereType<File>()
       .where((f) => f.uri.pathSegments.last.startsWith('finance_')),
   File('lib/data/write_families/families_043.dart'),
+  File('lib/data/repositories/money_entry_rows.dart'),
 ];
 
 final _strip = RegExp(
@@ -28,7 +29,10 @@ final _strip = RegExp(
 );
 final _drift = RegExp(
   r'\b_?\w*(?:[dD]b|[dD]atabase)\w*\s*\.\s*'
-  r'(?:into|update|delete|customUpdate|customStatement|customInsert|batch)\s*\(',
+  r'(?:into|update|delete|customUpdate|customStatement|customInsert|batch)\s*\(|'
+  // The money entries, in whichever store counts for their owner (L2-229).
+  r'\b(?:_?money!?|MoneyEntryRows\(\s*_?db,?\s*\))\s*\.\s*'
+  r'(?:insert|put|change|unmake|restore|eraseOldRow)\s*\(',
 );
 final _hive = RegExp(
   r'\b_?\w*(?:[bB]ox|_entries|_assets|_snapshots)\w*\s*\.\s*'
@@ -46,7 +50,7 @@ const _allowed = <String, (int, int, String)>{
         'recurring items',
   ),
   'lib/data/repositories/write/finance_write_repository_impl.dart': (
-    6,
+    7,
     0,
     'gate: profile, transaction insert/edit/soft delete, asset, import run',
   ),
@@ -55,7 +59,7 @@ const _allowed = <String, (int, int, String)>{
   // L2-080: the correction and the deletion from the history share one
   // update (`_standing`), run only inside their own `gate.run`.
   'lib/data/repositories/write/finance_story_expense_store.dart': (
-    2,
+    3,
     0,
     'gate: one journaled movement of a story, its correction and deletion, '
         'each inside gate.run',
@@ -75,10 +79,19 @@ const _allowed = <String, (int, int, String)>{
   // The gate's own families: restore is called only by the gate's undo,
   // inside its transaction.
   'lib/data/write_families/families_043.dart': (
-    8,
+    6,
     0,
     'family restore for undo (inside the gate transaction): delete and put '
         'back for a row, the profile, an import batch, an import run',
+  ),
+  // The one place that writes a movement into the store that counts for its
+  // owner (L2-229): called only by the writers and families of this list and by
+  // `day_writes.dart`, each inside its gate call; and the old row of an entry
+  // erased for good.
+  'lib/data/repositories/money_entry_rows.dart': (
+    7,
+    0,
+    'both stores of one entry, behind its callers',
   ),
   // Whole-account erasure: out of the gate's scope (contract section 0),
   // a direct path under the record lock.
@@ -92,9 +105,10 @@ const _allowed = <String, (int, int, String)>{
   // database rows; a manual entry is kept by its durable intent, an import
   // by FinanceImportMirror. Moves to the new store with the switch-over.
   'lib/features/finance/data/repositories/finance_repository.dart': (
-    0,
+    1,
     10,
-    'movements device store: entries, holdings, snapshots',
+    'movements device store: entries, holdings, snapshots; the old row of an '
+        'entry erased for good',
   ),
   // Undo journal of the bridged finance cell (its own box, local only).
   'lib/features/finance/data/finance_bridge_journal.dart': (
