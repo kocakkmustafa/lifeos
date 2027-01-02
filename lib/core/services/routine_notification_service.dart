@@ -438,7 +438,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         content: NotificationContent(
           id: id,
           channelKey: _channelKey,
-          title: routine.name,
+          title: l10n.routineReminderTitle,
           body: mentorNote == null
               ? _personaBody(l10n)
               : '${_personaBody(l10n)}\n$mentorNote',
