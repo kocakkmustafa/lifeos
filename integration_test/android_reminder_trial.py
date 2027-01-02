@@ -420,7 +420,14 @@ def trial(out):
     home()
     wait_for_reminders(ids, out)
     noting(nothing_secret, Stored(out, "arrived"), "reminders arrived")
-    places = check_shown(ids, out)
+    check_shown(ids, out)
+    # With the app running, the package hands a swipe straight to it and
+    # stores nothing; closed, the swipe goes into the list that is looked at.
+    close_app()
+    open_shade()
+    places, _ = titles_on_screen(texts("en")["title"])
+    if len(places) != len(ids):
+        raise Failed(f"{len(places)} reminders on the screen, not {len(ids)}")
     swipe_and_tap(ids, places, out)
 
     opened = Stored(out, "opened")
