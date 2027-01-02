@@ -167,6 +167,22 @@ class MoneyEntryRows {
     ]..sort((a, b) => a.row.id.compareTo(b.row.id));
   }
 
+  /// The days the day's list of [owner], a handed-over one, has an entry on.
+  Future<Set<String>> entryDays(String owner) async {
+    final day = _db.records.localDay;
+    final rows =
+        await (_db.selectOnly(_db.records, distinct: true)
+              ..addColumns([day])
+              ..where(
+                _db.records.ownerRef.equals(owner) &
+                    _db.records.form.equals(_records.form.form) &
+                    _db.records.deleted.not() &
+                    _shown(_db.records, onlyMovements),
+              ))
+            .get();
+    return {for (final r in rows) ?r.read(day)};
+  }
+
   /// Ids of the entries of [day] of [owner], a handed-over one, whose writing
   /// was taken back by an undo: nothing but their id and day is left.
   Future<Set<String>> unmadeOn(String owner, String day) async => {
@@ -278,6 +294,16 @@ class MoneyEntryRows {
       await _records.put(owner, id, null);
       return;
     }
+    await (_db.delete(
+      _db.financeTransactions,
+    )..where((t) => t.id.equals(id) & t.ownerRef.equals(owner))).go();
+  }
+
+  /// Takes the row an entry of [owner], a handed-over one, left in the old
+  /// table, with its words. Only for an erasure for good: nothing else writes
+  /// that table for such an owner.
+  Future<void> eraseOldRow(String owner, String id) async {
+    if (!await holds(owner)) return;
     await (_db.delete(
       _db.financeTransactions,
     )..where((t) => t.id.equals(id) & t.ownerRef.equals(owner))).go();

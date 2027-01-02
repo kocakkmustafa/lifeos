@@ -251,6 +251,7 @@ class StreakService {
   /// A day counts as active if ANY module had activity.
   static StreakResult computeOverallStreak({
     int maxDaysBack = 365,
+    Set<String>? moneyDays,
     DateTime? now,
     bool softGap = false,
     String? pausedSince,
@@ -258,7 +259,9 @@ class StreakService {
   }) {
     final allDateKeys = <String>{};
     for (final module in ['health', 'education', 'finance', 'journal']) {
-      allDateKeys.addAll(_getModuleDateKeys(module, maxDaysBack));
+      allDateKeys.addAll(
+        _getModuleDateKeys(module, maxDaysBack, moneyDays: moneyDays),
+      );
     }
 
     final activities = allDateKeys
@@ -445,12 +448,23 @@ class StreakService {
   /// [computeOverallStreak] (health, education, finance, journal).
   static Map<String, Set<String>> recordDayKeysByModule({
     int maxDaysBack = 365,
+    Set<String>? moneyDays,
   }) => {
     for (final module in ['health', 'education', 'finance', 'journal'])
-      module: _getModuleDateKeys(module, maxDaysBack).toSet(),
+      module: _getModuleDateKeys(
+        module,
+        maxDaysBack,
+        moneyDays: moneyDays,
+      ).toSet(),
   };
 
-  static List<String> _getModuleDateKeys(String module, int days) {
+  /// [moneyDays]: the days with a money entry of an owner whose entries are
+  /// records (L2-229); null: the day's box is read.
+  static List<String> _getModuleDateKeys(
+    String module,
+    int days, {
+    Set<String>? moneyDays,
+  }) {
     try {
       switch (module) {
         case 'health':
@@ -466,6 +480,15 @@ class StreakService {
               .toSet()
               .toList();
         case 'finance':
+          if (moneyDays != null) {
+            final from = dateKeyFromDate(
+              DateTime.now().subtract(Duration(days: days)),
+            );
+            return [
+              for (final d in moneyDays)
+                if (d.compareTo(from) >= 0) d,
+            ];
+          }
           return HiveService.readRecentFinanceEntries(days)
               .map((e) => e['dateKey'] as String? ?? '')
               .where((k) => k.isNotEmpty)

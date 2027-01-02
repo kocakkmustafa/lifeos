@@ -505,9 +505,11 @@ class FinanceRepository {
 
   Future<void> _deleteEntry(
     String id,
-    FinanceOwner? owner,
-  ) => _entryWrite(id, owner: owner, (token, owner) async {
-    if (await _holds(owner.ref)) return;
+    FinanceOwner? owner, {
+    bool old = false,
+  }) => _entryWrite(id, owner: owner, (token, owner) async {
+    if (await _holds(owner.ref) != old) return;
+    if (old) await _money!.eraseOldRow(owner.ref, id);
     token.check(id);
     // Missing, legacy and foreign IDs: the same no-op; nothing is deleted.
     // Yarım kalmış bir silme satırı bellekten kaldırmış ama basmamış olabilir.
@@ -522,6 +524,10 @@ class FinanceRepository {
     // L2-021: silinen satır, silme niyetinden önce kalıcı olmalı.
     await _entries.flush();
   });
+
+  /// Takes what the entry [id] of a handed-over owner left in the old stores.
+  /// Only for an erasure for good; for every other owner nothing happens.
+  Future<void> eraseOldEntry(String id) => _deleteEntry(id, null, old: true);
 
   // ── PORTFOLIO ASSETS ───────────────────────────────────────────
 

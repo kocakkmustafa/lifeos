@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
+import 'package:lifeos/features/finance/domain/providers/money_days_provider.dart';
 import 'package:lifeos/features/finance/providers/cashflow_scenario_providers.dart';
 import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -16,6 +17,7 @@ List<ProviderOrFamily> get financeProvidersToRefresh => [
   cashflowScenario90Provider,
   financeMonthSummaryProvider,
   financeMonthTransactionsProvider,
+  moneyDaysProvider,
 ];
 
 void invalidateFinanceProviders(void Function(ProviderOrFamily) invalidate) {

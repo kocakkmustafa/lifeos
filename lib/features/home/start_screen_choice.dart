@@ -6,6 +6,7 @@ import 'package:lifeos/core/storage/owned_records_provider.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/finance/domain/providers/money_days_provider.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 
 /// L2-088: the progressive start screen. Off: `/home` is exactly the former
@@ -78,6 +79,7 @@ final startOwnDataCheckProvider = Provider<StartOwnDataCheck>(
     // Every day, not only the last year: data of a restore may be old.
     final days = StreakService.recordDayKeysByModule(
       maxDaysBack: kStartOwnDataDaysBack,
+      moneyDays: (await ref.read(moneyDaysProvider.future)).days,
     );
     if (startDaysHoldOwnData(
       days,
@@ -198,5 +200,9 @@ final startRecordDaysProvider = Provider.autoDispose<Map<String, Set<String>>>((
 ) {
   // Another person's records: what they used is read again (L2-018).
   ref.watch(ownedRecordsProvider);
-  return StreakService.recordDayKeysByModule();
+  // Not read yet, or not readable: no day of money is claimed.
+  final money = ref.watch(moneyDaysProvider).value;
+  return StreakService.recordDayKeysByModule(
+    moneyDays: money == null ? const {} : money.days,
+  );
 });

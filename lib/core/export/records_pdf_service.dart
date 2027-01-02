@@ -10,8 +10,10 @@ import 'package:lifeos/core/export/doctor_report_service.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/records_pdf_kinds.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart'
+    show legacyHiveKeyRef;
 import 'package:lifeos/domain/migration/legacy_record_convert.dart'
-    show rowIdOfSource;
+    show kLegacyBoxOfTable, rowIdOfSource;
 import 'package:lifeos/domain/registry/record_forms.dart';
 
 /// L2-049 · Words of the PDF; the screen fills them from the app language.
@@ -382,8 +384,13 @@ class RecordsPdfService {
       // Also one no record holds: it is printed with its table.
       for (final table in asRecords)
         for (final r in rowsByKind[table] ?? const [])
-          for (final store in const ['drift', 'import'])
-            '$store/$table/${legacyEncode([r['id']])}',
+          for (final ref in [
+            for (final store in const ['drift', 'import'])
+              '$store/$table/${legacyEncode([r['id']])}',
+            if (kLegacyBoxOfTable[table] case final box?)
+              '$box${legacyHiveKeyRef(r['id'])}',
+          ])
+            ref,
     };
     // The copy of the old row kept in the protected area: its record stands
     // for it now, and the person may have changed it since.

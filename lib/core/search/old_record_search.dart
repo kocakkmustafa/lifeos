@@ -15,6 +15,9 @@ import 'dart:convert';
 
 import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart'
@@ -67,7 +70,8 @@ class WithOldRecords implements SearchRecordSource {
   @override
   Future<List<RecordRow>> recordsOf(String owner) async {
     final records = _withParents([
-      for (final r in await _records.recordsOf(owner)) searchedRecord(r),
+      for (final r in _standing(owner, await _records.recordsOf(owner)))
+        searchedRecord(r),
     ]);
     final old = _old();
     if (old == null) return withPlanNames(records);
@@ -83,6 +87,28 @@ class WithOldRecords implements SearchRecordSource {
       for (final row in rows)
         if (row.ownerRef == owner && !filled.contains(row.sourceRef)) row,
     ]);
+  }
+
+  static final String _moneyForm = recordFormOfTable(
+    'finance_transactions',
+  )!.form;
+
+  /// [records] of [owner] without the money entries whose erasure began: the
+  /// old rows are left out the same way. Not to be known: none is shown.
+  static Iterable<RecordRow> _standing(String owner, List<RecordRow> records) {
+    if (!records.any((r) => r.form == _moneyForm)) return records;
+    final scope = ScopeService.currentScope();
+    if (RecordErasureHook.ownerRefOfScope(scope) != owner) return records;
+    final erasing = CaptureEraseIntents.pendingNow(scope);
+    final ids = {
+      for (final x in erasing ?? const <CaptureEraseIntent>[]) ?x.entryId,
+    };
+    return records.where(
+      (r) =>
+          r.form != _moneyForm ||
+          erasing != null &&
+              !ids.contains(rowIdOfSource('finance_transactions', r.sourceRef)),
+    );
   }
 
   /// [records] without the rows of a thing that is gone: the old tables are

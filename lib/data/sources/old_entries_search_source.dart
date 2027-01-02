@@ -9,6 +9,9 @@
 /// moved, adopted or deleted, and no box is opened that is not open.
 library;
 
+import 'package:lifeos/data/repositories/money_entry_rows.dart';
+import 'package:lifeos/data/repositories/single_store_rows.dart'
+    show SingleStoreRefused;
 import 'dart:async';
 import 'dart:convert';
 
@@ -162,7 +165,9 @@ class OldEntriesSearchSource implements SearchRecordSource {
     final health = _healthOf(owner);
     final financeDays = _financeDays(owner);
     final logs = _dayLogCondition(owner);
-    final money = await _moneyOf(owner, financeDays);
+    final money = await _moneyMoved(owner)
+        ? const <RecordRow>[]
+        : await _moneyOf(owner, financeDays);
     final days = logs == null
         ? const <RecordRow>[]
         : await _dayLogsOf(owner, logs);
@@ -179,18 +184,32 @@ class OldEntriesSearchSource implements SearchRecordSource {
   Future<String> stampOf(String owner) async {
     if (owner.isEmpty) return 'old|-';
     final health = _healthStamp(owner);
-    final financeDays = _financeDayStamp(owner);
+    final dayStamp = _financeDayStamp(owner);
     final erasing = _erasing(owner)?.toList()?..sort();
     final logs = _dayLogCondition(owner);
-    final money = await _tableStamp('finance_transactions', 'owner_ref = ?', [
-      Variable.withString(owner),
-    ]);
+    final moved = await _moneyMoved(owner);
+    final money = moved
+        ? 'records'
+        : await _tableStamp('finance_transactions', 'owner_ref = ?', [
+            Variable.withString(owner),
+          ]);
     final days = logs == null
         ? '-'
         : await _tableStamp('health_daily_logs', logs, const []);
     final changes = oldTableChanges(_db, kOldSearchedTables);
-    return 'old|$changes|$money|$financeDays|$days|$health|'
+    return 'old|$changes|$money|${moved ? '-' : dayStamp}|$days|$health|'
         '${erasing?.join(',') ?? '?'}';
+  }
+
+  /// Whether [owner]'s money entries are records now: the record search finds
+  /// each once, and what still stands in the two old stores is read by no
+  /// screen. Not to be known: nothing of them is shown.
+  Future<bool> _moneyMoved(String owner) async {
+    try {
+      return await MoneyEntryRows.holdsIn(_db, owner);
+    } on SingleStoreRefused {
+      return true;
+    }
   }
 
   /// The finance day rows of [owner], hashed over the fields their document

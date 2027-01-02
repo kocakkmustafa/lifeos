@@ -300,6 +300,8 @@ class _RiverpodEraseStores implements CaptureEraseStores {
     beforeWrite?.call();
     await _ref.read(financeEntriesProvider(day).notifier).deleteEntry(id);
     beforeWrite?.call();
+    await _ref.read(financeRepoProvider).eraseOldEntry(id);
+    beforeWrite?.call();
     await FinanceBridgeJournal().remove(id, FinanceOwner.capture());
   }
 
