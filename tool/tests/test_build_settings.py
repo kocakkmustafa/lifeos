@@ -383,7 +383,7 @@ class Source(unittest.TestCase):
         self.assertEqual(set(POLICY['store_off']['switches']), off)
         self.assertEqual(on, {
             'ENABLE_CASHFLOW_FORECAST', 'kMemoryChatCommands', 'kProgressiveStart', 'kPremiumGatingEnabled',
-            'captureFillsPastWeekday'})
+            'captureFillsPastWeekday', 'kExperiment'})
         # Held by a law or a contract: turned on here only together with that condition.
         law = {n for n, h in POLICY['store_off']['switches'].items() if h['held_by'] == 'outside condition'}
         self.assertLessEqual({'ENABLE_AI_GATEWAY', 'ENABLE_MCP', 'ENABLE_CLOUD_SYNC', 'kMeaningRemote',
