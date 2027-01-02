@@ -662,6 +662,9 @@ const _explicitOwner = {
   // owner of the write it runs or undoes, never for the active account.
   'lib/data/repositories/write/task_story_writes.dart',
   'lib/data/repositories/single_store_rows.dart',
+  // L2-132: the sync of records is made for one owner key, and every
+  // statement of it names that owner.
+  'lib/data/repositories/record_sync_store.dart',
   // L2-229: the owner of the hit, checked against the active owner first.
   'lib/app/di/found_record_delete.dart',
 };
