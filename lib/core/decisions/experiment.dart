@@ -24,6 +24,29 @@ final List<String> kExperimentMetrics = [
 /// The most full days an experiment looks back from yesterday.
 const int kExperimentMaxDays = 56;
 
+/// Metrics whose entries of one day add up (three glasses of water): one
+/// side says the average of the days' totals. Of any other (sleep, mood,
+/// weight) it says the average of the entries.
+const Set<String> kExperimentDayTotals = {
+  'water',
+  'caffeine',
+  'workout',
+  'screen_time',
+  'meditation',
+  'reading',
+};
+
+/// One side of an experiment: the number said and what it was computed from.
+class ExperimentSide {
+  const ExperimentSide({required this.value, required this.figure});
+
+  final num value;
+
+  /// The proved figure behind [value] (the sum of the entries for
+  /// [kExperimentDayTotals], else their average), with its records.
+  final AffordFigure figure;
+}
+
 /// What the person chose and agreed to. Only names of
 /// [kExperimentMetrics], two different ones, and a start day.
 class ExperimentPlan {
@@ -97,10 +120,10 @@ class ExperimentView {
 
   /// The average of the outcome on the days with a record of the
   /// condition, proved from its records; null when there is none to show.
-  final AffordFigure? withCondition;
+  final ExperimentSide? withCondition;
 
   /// The same for the days without.
-  final AffordFigure? withoutCondition;
+  final ExperimentSide? withoutCondition;
 
   bool get started => fromDay <= toDay;
 }
@@ -181,19 +204,24 @@ Future<ExperimentView> buildExperiment(
     (conditionDays.contains(dayOf[ref]) ? withRefs : withoutRefs).add(ref);
   }
 
-  AffordFigure? average(List<String> refs) {
+  final dayTotals = kExperimentDayTotals.contains(plan.outcome);
+  final op = dayTotals ? AnswerOp.sum : AnswerOp.average;
+  ExperimentSide? average(List<String> refs) {
     if (refs.isEmpty) return null;
     final proved = proveAnswer(
       AnswerDraft(
         refs: refs,
-        figures: [
-          AnswerFigure(op: AnswerOp.average, field: 'value', refs: refs),
-        ],
+        figures: [AnswerFigure(op: op, field: 'value', refs: refs)],
       ),
       opened,
     );
     if (proved == null) return null;
-    return AffordFigure(proved: proved.figures.single, sources: proved.sources);
+    final figure = proved.figures.single;
+    final days = {for (final ref in refs) dayOf[ref]}.length;
+    return ExperimentSide(
+      value: dayTotals ? figure.value / days : figure.value,
+      figure: AffordFigure(proved: figure, sources: proved.sources),
+    );
   }
 
   final withFigure = average(withRefs);

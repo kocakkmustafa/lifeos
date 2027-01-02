@@ -12,4 +12,4 @@ const bool kWeeklySupport = false;
 /// L2-224a: a personal experiment, with consent, on the insights screen (the
 /// outcome of the days with a recorded thing beside the days without, from
 /// the person's own records; no cause is claimed).
-const bool kExperiment = false;
+const bool kExperiment = true;

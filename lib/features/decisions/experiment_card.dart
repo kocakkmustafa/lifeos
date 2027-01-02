@@ -233,12 +233,12 @@ class _Sides extends StatelessWidget {
   static (String, AffordFigure)? _line(
     AppLocalizations l,
     String label,
-    AffordFigure? f,
+    ExperimentSide? side,
   ) {
-    if (f == null) return null;
+    if (side == null) return null;
     return (
-      l.periodAiAverage(label, numberText(f.proved.value, l.localeName)),
-      f,
+      l.periodAiAverage(label, numberText(side.value, l.localeName)),
+      side.figure,
     );
   }
 }

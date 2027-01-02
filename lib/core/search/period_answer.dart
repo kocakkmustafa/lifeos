@@ -50,6 +50,19 @@ const Set<String> kPeriodMetrics = {
   'energy',
 };
 
+/// The names the day entries of the chat and the screens carry for a metric
+/// of [kPeriodMetrics].
+const Map<String, String> _metricOfEntry = {
+  'water_ml': 'water',
+  'sleep_hours': 'sleep',
+  'caffeine_count': 'caffeine',
+  'workout_minutes': 'workout',
+};
+
+/// The metric of [kPeriodMetrics] a record's `metric` stands for; any other
+/// name as it is.
+Object? periodMetricOf(Object? stored) => _metricOfEntry[stored] ?? stored;
+
 const Map<String, String> _txTypeOfDirection = {
   'out': 'expense',
   'in': 'income',
@@ -67,7 +80,7 @@ final RegExp _plainName = RegExp(r'^[A-Za-z][A-Za-z_]{0,31}$');
   if (p == null) return null;
   switch (o.hit.kind) {
     case 'measurement':
-      final metric = p['metric'];
+      final metric = periodMetricOf(p['metric']);
       final unit = p['unit'];
       if (metric is! String || !kPeriodMetrics.contains(metric)) return null;
       if (unit != null && (unit is! String || !_plainName.hasMatch(unit))) {

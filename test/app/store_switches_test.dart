@@ -12,14 +12,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/decision_providers.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/decisions/experiment.dart';
+import 'package:lifeos/core/search/period_answer.dart' show periodDayKey;
 import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
 import 'package:lifeos/domain/memory/memory_command.dart';
+import 'package:lifeos/features/decisions/decision_switches.dart';
+import 'package:lifeos/features/decisions/experiment_card.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/finance/providers/cashflow_scenario_providers.dart';
 import 'package:lifeos/features/health/health_analysis_switch.dart';
@@ -28,6 +35,7 @@ import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/presentation/screens/health_analytics_screen.dart';
 import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/l10n/app_localizations_en.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
@@ -39,6 +47,7 @@ import 'di/story_binding_harness.dart';
 const _store = <String, bool>{
   'ENABLE_CASHFLOW_FORECAST': true,
   'captureFillsPastWeekday': true,
+  'kExperiment': true,
   'kMemoryChatCommands': true,
   'kPremiumGatingEnabled': true,
   'kProgressiveStart': true,
@@ -56,7 +65,6 @@ const _store = <String, bool>{
   'kChatEntryContext': false,
   'kCorrectionLearning': false,
   'kDevMode': false,
-  'kExperiment': false,
   'kHealthAnalysis': false,
   'kImageTextReading': false,
   'kImageTextReadingAndroid': false,
@@ -110,6 +118,7 @@ void main() {
   test('the code of the switches that are on says the same', () {
     expect(kMemoryChatCommands, isTrue);
     expect(kProgressiveStart, isTrue);
+    expect(kExperiment, isTrue);
     expect(kHealthAnalysis, isFalse);
     // Built with the settings file of the store, the setting itself is on.
     if (const String.fromEnvironment('BUILD_ENV') == 'production') {
@@ -248,6 +257,68 @@ void main() {
         expect(find.text(_en.startShowRiver), findsNothing);
         await tap(t, find.text(_en.startShowFormer));
         expect(find.text(_en.startSimpleIntro), findsNothing);
+      },
+    );
+
+    opens(
+      'a personal experiment over entries saved by the chat, from the consent '
+          'to the stop',
+      '/brain/insights',
+      (t) async {
+        final today = DateTime.now();
+        DateTime ago(int days) =>
+            DateTime(today.year, today.month, today.day - days, 9);
+        Future<void> say(CaptureType type, double amount, int daysAgo) =>
+            container.read(quickCaptureApplyProvider).apply([
+              CapturedEntry(type: type, amount: amount, raw: 'x'),
+            ], ago(daysAgo));
+        await t.runAsync(() async {
+          // Two days with water, each drunk in two parts, two without.
+          for (final (day, sleep) in [(5, 8.0), (4, 5.0), (3, 6.0), (2, 7.0)]) {
+            await say(CaptureType.sleep, sleep, day);
+          }
+          for (final day in [5, 3]) {
+            await say(CaptureType.water, 500, day);
+            await say(CaptureType.water, 1500, day);
+          }
+        });
+        // Before the consent nothing is read or shown.
+        expect(find.byKey(const ValueKey('experiment-none')), findsOneWidget);
+        expect(find.textContaining('on average'), findsNothing);
+
+        Future<void> started(String condition, String outcome) async {
+          await t.runAsync(
+            () => container
+                .read(experimentStoreProvider)
+                .start(
+                  ExperimentPlan(
+                    condition: condition,
+                    outcome: outcome,
+                    startDay: periodDayKey(ago(6)),
+                  ),
+                  scope: ScopeService.currentScope(),
+                ),
+          );
+          container.invalidate(experimentPlanProvider);
+          await settle(t);
+        }
+
+        await started('water', 'sleep');
+        expect(find.text('Sleep: 7 on average'), findsOneWidget);
+        expect(find.text('Sleep: 6 on average'), findsOneWidget);
+        // What adds up over a day is the average of the days, not of the
+        // single entries.
+        await started('sleep', 'water');
+        expect(find.text('Water: 2,000 on average'), findsOneWidget);
+
+        await tap(t, find.byKey(const ValueKey('experiment-stop')));
+        expect(find.byKey(const ValueKey('experiment-none')), findsOneWidget);
+        expect(
+          container
+              .read(experimentStoreProvider)
+              .current(scope: ScopeService.currentScope()),
+          isNull,
+        );
       },
     );
 

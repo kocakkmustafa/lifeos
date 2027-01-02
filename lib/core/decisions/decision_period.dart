@@ -89,7 +89,8 @@ Future<DecisionPeriod> readDecisionPeriod(
 
 /// Whether [o] is a measurement of [metric].
 bool isMetricRecord(OpenedRecord o, String metric) =>
-    o.hit.kind == 'measurement' && o.payload?['metric'] == metric;
+    o.hit.kind == 'measurement' &&
+    periodMetricOf(o.payload?['metric']) == metric;
 
 /// Whether [o] is money in or out of a currency the app knows ([direction]
 /// and [currency] when given). Savings and other moves of money that are

@@ -155,9 +155,9 @@ void main() {
     }
   });
 
-  test('the switch is off and the store is the personal meta one', () {
-    expect(kExperiment, isFalse);
-    expect(const BrainInsightsScreen().experiment, isFalse);
+  test('the switch is on and the store is the personal meta one', () {
+    expect(kExperiment, isTrue);
+    expect(const BrainInsightsScreen().experiment, isTrue);
     final c = ProviderContainer();
     addTearDown(c.dispose);
     expect(c.read(experimentStoreProvider), isA<ExperimentStore>());
@@ -314,6 +314,39 @@ void main() {
     await shows(tester, _plan);
     expect(find.byKey(const ValueKey('experiment-not-whole')), findsOneWidget);
     expect(find.textContaining('on average'), findsNothing);
+  });
+
+  for (final (outcome, entry, unit) in const [
+    ('water', 'water_ml', 'ml'),
+    ('caffeine', 'caffeine_count', 'count'),
+  ]) {
+    testWidgets('$outcome by the name of a day entry: days of their totals', (
+      tester,
+    ) async {
+      // With: Dec 8 (3 and 5) and Dec 10 (4). Without: Dec 9 (2).
+      await put('e1', entry, 3, unit: unit, day: '2026-12-08');
+      await put('e2', entry, 5, unit: unit, day: '2026-12-08');
+      await put('e3', entry, 4, unit: unit, day: '2026-12-10');
+      await put('e4', entry, 2, unit: unit, day: '2026-12-09');
+      await shows(
+        tester,
+        ExperimentPlan(
+          condition: 'workout',
+          outcome: outcome,
+          startDay: 20261207,
+        ),
+      );
+      expect(find.textContaining(': 6 on average'), findsOneWidget);
+      expect(find.textContaining(': 2 on average'), findsOneWidget);
+    });
+  }
+
+  testWidgets('a workout entry puts its day on the side with', (tester) async {
+    await put('w4', 'workout_minutes', 20, day: '2026-12-09');
+    await shows(tester, _plan);
+    // With: Dec 8, 9, 10 (6, 5, 8). Without: Dec 15 (7).
+    expect(find.text('Sleep: 6.33 on average'), findsOneWidget);
+    expect(find.text('Sleep: 7 on average'), findsOneWidget);
   });
 
   testWidgets('an old start: only the last $kExperimentMaxDays full days', (
