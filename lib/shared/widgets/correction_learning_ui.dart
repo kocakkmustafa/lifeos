@@ -20,6 +20,7 @@ import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 import 'package:lifeos/shared/widgets/story_history_screen.dart'
     show storyHistoryNow;
 import 'package:lifeos/shared/widgets/correction_value_words.dart';
@@ -602,7 +603,12 @@ class _CorrectionRulesScreenState extends State<CorrectionRulesScreen> {
     if (note != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(note)));
+        ..showSnackBar(
+          // With the records left named below it, it is long.
+          note.contains('\n')
+              ? stayingSnackBar(note, matter: Matter.correctionRules)
+              : SnackBar(content: Text(note)),
+        );
     }
   }
 

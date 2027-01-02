@@ -8,6 +8,16 @@ import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 typedef SpendingBrainIngest =
     Future<void> Function(double amount, DateTime day, String mutationId);
 
+/// The same for a caller that fixed the [FinanceOwner] before: into that
+/// owner's day or, after a change of account, refused.
+typedef OwnedSpendingIngest =
+    Future<void> Function(
+      double amount,
+      DateTime day,
+      String mutationId,
+      FinanceOwner owner,
+    );
+
 final class FanoutRepairReport {
   const FanoutRepairReport({this.repaired = 0, this.abandoned = 0});
   final int repaired;

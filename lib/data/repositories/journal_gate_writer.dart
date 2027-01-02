@@ -64,6 +64,10 @@ abstract final class JournalGateWriter {
     final id = recordIdFor(scope);
     final erasuresBefore = _erasures[id] ?? 0;
     Map<String, dynamic> stored() => {'entries': edit(_current(scope))};
+    await RecordErasureHook.stands({
+      for (final e in edit(_current(scope)))
+        if (e['id'] case final String entry) entry,
+    }, ownerRefForScope(scope));
     final exists = readJournalListInScope(scope) != null;
     try {
       await TrackerEntryGateWriter.commitRecord(
@@ -113,6 +117,9 @@ abstract final class JournalGateWriter {
     final id = recordIdFor(scope);
     final erasuresBefore = _erasures[id] ?? 0;
     Map<String, dynamic> stored() => {'entries': edit(_current(scope))};
+    if (entry['id'] case final String added) {
+      await RecordErasureHook.stands({added}, ownerRefForScope(scope));
+    }
     final exists = readJournalListInScope(scope) != null;
     // No old way here: an entry without its journal row could never be
     // undone, so a gate that refuses or fails writes nothing.
@@ -198,6 +205,13 @@ abstract final class JournalGateWriter {
         source: source,
       );
       if (gone) return refused;
+      if (edit == null && r.ok && r.journalId != null && !r.duplicate) {
+        await RecordErasureHook.taken(
+          entryId,
+          ownerRefForScope(scope),
+          r.journalId!,
+        );
+      }
       return direct
           ? const WriteResult(status: WriteStatus.failed, error: 'gate_refused')
           : r;
@@ -231,6 +245,11 @@ abstract final class JournalGateWriter {
       final removed = current.length - kept.length;
       if (removed == 0) return 0;
       _erasures[id] = (_erasures[id] ?? 0) + 1;
+      await RecordErasureHook.erasing([
+        id,
+        for (final e in current)
+          if (e['id'] case final String entry when !kept.contains(e)) entry,
+      ], ownerRef: ownerRefForScope(scope));
       await putJournalListInScope(scope, kept);
       await RecordErasureHook.erased(id);
       // An earlier copy can hold the entry in another list (a guest's).

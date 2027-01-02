@@ -164,6 +164,19 @@ void main() {
     expect(await metrics(), isEmpty);
   });
 
+  for (final id in ['imp-b1-0', 'imr-b1-r1', 'file:imp-b1-0']) {
+    test('an amount of a file that is named ($id): still not', () async {
+      await spend(4321, id);
+      expect(await metrics(), isNot(contains('spending')));
+      await spend(1, 'e1');
+      expect(await metrics(), isNot(contains('spending')));
+      expect(
+        (await c.read(mcpPreviewProvider)({McpCategory.finance}, 7)).withheld,
+        1,
+      );
+    });
+  }
+
   test('a mood from a file is marked as such', () async {
     await import(
       ImportRow(

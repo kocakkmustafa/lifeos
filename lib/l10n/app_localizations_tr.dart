@@ -14023,6 +14023,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Kurs silinsin mi?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Bu, çalışma kayıtlarını ve haftalık hedefi de siler.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Bu işlem geri alınamaz.';
 
   @override
@@ -21073,4 +21077,24 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Dosya penceresi ya da dosya açılamadı. Hiçbir şey değişmedi. Yeniden dene ya da başka bir dosya seç.';
+
+  @override
+  String get confirmSwitchTitle => 'Kaydetmeden önce sor';
+
+  @override
+  String get confirmSwitchSub =>
+      'Kapalıyken sohbete yazdığın açık ve yeni bir harcama hemen kaydedilir, “Onay sorulmadan kaydedildi” diye işaretlenir ve geri alınabilir. Geri kalan her şey yine sorulur.';
+
+  @override
+  String get confirmSwitchCardOff => 'Açık harcamaları sormadan kaydet';
+
+  @override
+  String get confirmSwitchCardOn => 'Kaydetmeden önce yine sor';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Bundan sonra açık ve yeni bir harcamayı sormadan kaydederim. Geri alabilirsin; geri kalan her şeyi yine sorarım. Eski hâline döndürmek için “kaydetmeden önce sor” yaz.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Kaydetmeden önce sorarım.';
 }

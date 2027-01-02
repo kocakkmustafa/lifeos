@@ -14130,6 +14130,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get coursesDeleteConfirmTitle => 'Hapus mata pelajaran?';
 
   @override
+  String get coursesDeleteAlso =>
+      'Ini juga menghapus catatan belajar dan target mingguan.';
+
+  @override
   String get coursesDeleteConfirmBody => 'Tindakan ini tidak dapat dibatalkan.';
 
   @override
@@ -21226,4 +21230,25 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Jendela file atau filenya tidak dapat dibuka. Tidak ada yang diubah. Coba lagi atau pilih file lain.';
+
+  @override
+  String get confirmSwitchTitle => 'Tanya sebelum menyimpan';
+
+  @override
+  String get confirmSwitchSub =>
+      'Jika mati, pengeluaran baru yang jelas yang kamu tulis di chat langsung disimpan, ditandai “Disimpan tanpa bertanya”, dan bisa diurungkan. Hal lainnya tetap ditanyakan.';
+
+  @override
+  String get confirmSwitchCardOff =>
+      'Simpan pengeluaran yang jelas tanpa bertanya';
+
+  @override
+  String get confirmSwitchCardOn => 'Tanya lagi sebelum menyimpan';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Mulai sekarang aku menyimpan pengeluaran baru yang jelas tanpa bertanya. Kamu bisa mengurungkannya, dan hal lainnya tetap kutanyakan. Untuk mengembalikannya, tulis “tanya sebelum menyimpan”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Aku bertanya sebelum menyimpan.';
 }

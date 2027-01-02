@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// LIFE-177 dilim 3: the one place a failure is shown to the user. Mapper text
 /// (what happened / is the data safe / what to do) first; the raw cause only
@@ -71,13 +72,20 @@ SnackBar failureSnackBar(
   AppFailure failure, {
   Color? backgroundColor,
   String? message,
+  Object? matter,
 }) {
   final l10n = AppLocalizations.of(context)!;
   final detail = failure.detail;
   return SnackBar(
     behavior: SnackBarBehavior.floating,
     backgroundColor: backgroundColor,
-    content: Text(message ?? appFailureMessage(l10n, failure).toString()),
+    content: StayingContent(
+      message ?? appFailureMessage(l10n, failure).toString(),
+      matter: matter,
+    ),
+    // What happened, whether the data is safe and what to do: too long to be
+    // read in four seconds.
+    persist: true,
     action: detail.isEmpty
         ? null
         : SnackBarAction(

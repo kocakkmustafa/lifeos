@@ -5972,6 +5972,7 @@
   },
   "coursesCertificateOpen": "Buka sertifikat",
   "coursesDeleteConfirmTitle": "Hapus mata pelajaran?",
+  "coursesDeleteAlso": "Ini juga menghapus catatan belajar dan target mingguan.",
   "coursesDeleteConfirmBody": "Tindakan ini tidak dapat dibatalkan.",
   "coursesDeleteConfirmConfirm": "Hapus",
   "coursesDeleteConfirmCancel": "Batal",
@@ -8044,5 +8045,11 @@
   "healthStoreNeedsUpdate": "{source} belum terpasang atau perlu diperbarui. Lakukan itu dulu, lalu coba lagi.",
   "healthStoreGet": "Buka toko aplikasi",
   "healthSheetFailed": "Layar izin {source} tidak terbuka. Tidak ada yang dibaca.",
-  "importPickerFailed": "Jendela file atau filenya tidak dapat dibuka. Tidak ada yang diubah. Coba lagi atau pilih file lain."
+  "importPickerFailed": "Jendela file atau filenya tidak dapat dibuka. Tidak ada yang diubah. Coba lagi atau pilih file lain.",
+  "confirmSwitchTitle": "Tanya sebelum menyimpan",
+  "confirmSwitchSub": "Jika mati, pengeluaran baru yang jelas yang kamu tulis di chat langsung disimpan, ditandai “Disimpan tanpa bertanya”, dan bisa diurungkan. Hal lainnya tetap ditanyakan.",
+  "confirmSwitchCardOff": "Simpan pengeluaran yang jelas tanpa bertanya",
+  "confirmSwitchCardOn": "Tanya lagi sebelum menyimpan",
+  "confirmSwitchSaidOff": "Mulai sekarang aku menyimpan pengeluaran baru yang jelas tanpa bertanya. Kamu bisa mengurungkannya, dan hal lainnya tetap kutanyakan. Untuk mengembalikannya, tulis “tanya sebelum menyimpan”.",
+  "confirmSwitchSaidOn": "Aku bertanya sebelum menyimpan."
 }

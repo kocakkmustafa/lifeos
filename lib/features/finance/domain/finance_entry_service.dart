@@ -159,12 +159,16 @@ class FinanceEntryService {
   /// unit leaves both untouched. Ids are fixed by [batchId] and the row's
   /// place: calling this again for the same run stores nothing twice.
   ///
+  /// [beforeWrite] runs right before the unit is written, so that the caller
+  /// can note the run first.
+  ///
   /// Without a batch writer (tests, injected services) each row is written
-  /// the old way through [record].
+  /// the old way through [record], and [beforeWrite] is not called.
   Future<List<String>> recordImportBatch(
     String batchId,
-    List<ImportFinanceRow> rows,
-  ) async {
+    List<ImportFinanceRow> rows, {
+    Future<void> Function()? beforeWrite,
+  }) async {
     final writer = _importWriter;
     if (writer == null) {
       return [
@@ -214,6 +218,11 @@ class FinanceEntryService {
           createdAt: createdAt,
         ),
     ];
+    if (beforeWrite != null) {
+      await beforeWrite();
+      checkOwner();
+      owner.check();
+    }
     await writer.insertImportBatch(batchId, [
       for (final e in entries)
         FinanceTransaction(

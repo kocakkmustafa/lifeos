@@ -16,6 +16,7 @@ import 'package:lifeos/data/database/earlier_guest.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
+import 'package:lifeos/data/repositories/legacy_entry_lists.dart';
 import 'package:lifeos/data/repositories/single_store_rows.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
@@ -157,6 +158,21 @@ class LegacyDoubleRead {
     }
   }
 
+  /// A row only marked as deleted that nothing brings back: the copy let it go.
+  Future<bool> _over(
+    String table,
+    LegacyKindEntry e,
+    Map<String, Object?> row,
+  ) async =>
+      row['deleted_at'] != null &&
+      await DriftTableCopySource(
+            db,
+            table,
+            e,
+            withoutOver: true,
+          ).rowOf(['${row['id']}']) ==
+          null;
+
   Future<Map<String, QueryRow>> _records(String table, String owner) async {
     final prefix = 'drift/$table/';
     final rows = await db
@@ -274,9 +290,18 @@ class LegacyDoubleRead {
                   ],
                 )
                 .getSingleOrNull();
-            if (hold == null) {
+            if (hold == null && await _over(table, e, row)) {
+              t.held[v.sourceRef] = c.held!;
+            } else if (hold == null) {
               t.differences[v.sourceRef] = 'held row not in the protected area';
-            } else if (hold.read<String>('payload') != legacyEncode(row)) {
+            } else if (hold.read<String>('payload') !=
+                legacyEncode(
+                  LegacyEntryLists.heldOf(
+                    v.sourceRef,
+                    row,
+                    legacyDecode(hold.read<String>('payload')),
+                  ),
+                )) {
               t.differences[v.sourceRef] = 'held row changed since the copy';
             } else {
               t.held[v.sourceRef] = c.held!;

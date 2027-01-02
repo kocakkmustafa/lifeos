@@ -101,9 +101,10 @@ const _allowed = <String, (int, int, String)>{
     0,
     5,
     'local bridge journal of the correlation cell, the per-owner mark up '
-        'to which story expenses were settled (a time, not a record), and the '
+        'to which story expenses were settled (a time, not a record), the '
         'mark of a changed movement whose day has still to follow (id and '
-        'day, no amount)',
+        'day, no amount), and the mark of an import run that is not finished '
+        '(its name and a time, no amount)',
   ),
   // Settings (currency, methodology): not a record (contract section 0).
   'lib/features/finance/data/finance_prefs_store.dart': (
