@@ -684,19 +684,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         ),
       ),
     const SizedBox(height: 12),
-    SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: OutlinedButton(
-        onPressed: () => Navigator.of(context).maybePop(),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: LifePalette.of(context).inkPrimary,
-          side: BorderSide(color: LifePalette.of(context).line),
-          shape: const StadiumBorder(),
-        ),
-        child: Text(l10n.close),
-      ),
-    ),
+    _closeButton(l10n),
   ];
 
   /// Another step begins: the answers told before go, a late one to an earlier
