@@ -37,6 +37,7 @@
 | `gate-extras.yml:license` | `license` `pubget` | Aynı betik; `rust/` pub get yerelde `pubget` adımındadır. |
 | `android-screen-tests.yml:android-screen-tests` | YOK | L2-156: Android emülatöründe uygulamanın ekran testi (`integration_test/android_device_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; kapsadığı dosyalar değişince ve gece saatle koşar. |
 | `android-update-screen-tests.yml:android-update-screen-tests` | YOK | L2-018, L2-051: Android emülatöründe kurulu 1.6.1 üstüne güncelleme, iki hesap ve misafirle, Docker'sız yerel stack ile (`integration_test/android_update_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; kapsadığı dosyalar değişince ve gece saatle koşar. |
+| `android-language-walk.yml:android-language-walk` | YOK | L2-194, L2-195: Android emülatöründe ana ekranların her dilde, en büyük yazı boyutuyla ekran testi (`integration_test/android_language_walk.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
 | `ios-screen-tests.yml:ios-screen-tests` | YOK | L2-026: iPhone simülatöründe RunnerTests ve ekran testi (`integration_test/ios_device_trial.py`). macOS ve simülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince ve gece saatle koşar. |
 | `ios-screen-tests.yml:ios-crash-report` | YOK | L2-198: iPhone simülatöründe gerçek bir çökmeden sonra raporun içeriği (`integration_test/ios_crash_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
 | `ios-screen-tests.yml:ios-record-search` | YOK | L2-093: iPhone simülatöründe kayıt aramasının ekran testi (`integration_test/ios_record_search_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
@@ -61,6 +62,7 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 | `integration_test/crash_report_trial_test.dart` | 0 | 0 | `ios-screen-tests` işinde `ios_crash_trial.py` derleyip koşar. |
 | `integration_test/record_search_trial_test.dart` | 0 | 0 | `ios-screen-tests` işinde `ios_record_search_trial.py` derleyip koşar. |
 | `integration_test/two_phones_test.dart` | 0 | 0 | `ios-screen-tests` işinde `ios_two_phones_trial.py` derleyip koşar. |
+| `integration_test/language_walk_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-language-walk` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/*_test.dart` | 0 | 0 | Cihaz ya da simülatör ister; elle koşulur. |
 | `tool/test_ai_gateway_sql.py` | 0 | 0 | Elle: tek kullanımlık PostgreSQL (`--pg-bin`, `--migration`) ister. |
 | `supabase/drafts/*_contract.sql` | 0 | 0 | Taslak; uygulanmamış göçün sözleşmesi. |
