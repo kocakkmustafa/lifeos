@@ -1,6 +1,6 @@
 # LifeOS - Hizmet Şartları
 
-**Son Güncelleme: 5 Nisan 2026**
+**Son Güncelleme: 2 Ocak 2027**
 
 ## 1. Tanımlar ve Genel Koşullar
 
@@ -8,7 +8,7 @@ Aşağıda yer alan Hizmet Şartları ("Şartlar"), LifeOS mobil uygulaması ("U
 
 ### 1.1 Taraflar
 
-- **Sağlayıcı/Geliştirici:** Mustafa Kaan Koçak (kocakmkaan@gmail.com)
+- **Sağlayıcı/Geliştirici:** Mustafa Kaan Koçak (support@yulalab.com)
 - **Kullanıcı:** Uygulamayı indiren ve kullanan kişi
 - **Platform Sağlayıcıları:** Apple Inc. (iOS) ve Google LLC (Android)
 
@@ -33,16 +33,16 @@ LifeOS, kişisel yaşam yönetimi, günlük yazma, sağlık takibi ve hedef taki
 - Kişisel günlük yazma ve not alma
 - Sağlık ve fitness verilerinin takibi
 - Hedef ve görev yönetimi
-- Duygu ve ruh hali analizi (isteğe bağlı AI destekli)
+- Duygu ve ruh hali takibi
 - Cihaz üzerinde şifreleme ve veri saklama
 
 ### 2.2 İsteğe Bağlı Özellikler
 
 Aşağıdaki özellikler isteğe bağlıdır ve kapatılabilir:
 
-- **Cihaz-İçi AI (Gemma):** Günlük/Z-rapor analizi cihaz üzerinde yapılır; bulut AI bu sürümde kapalıdır
+- **Yapay zekâ:** Bu sürümde cihaz üzerinde çalışan bir yapay zekâ modeli yoktur; çevrim içi yapay zekâ özellikleri kapalıdır
 - **Sağlık Entegrasyonu:** Apple HealthKit (iOS) ve Google Health Connect (Android)
-- **Cloud Sync:** Supabase aracılığıyla veri senkronizasyonu (v1.0'da devre dışı)
+- **Cihazlar arası eşitleme:** Bu sürümde sunulmaz
 
 ### 2.3 Platform Üzerinde Çalışma
 
@@ -69,9 +69,8 @@ Uygulamayı:
 
 ### 3.4 Veri Yönetimi
 
-- Verilerinizi düzenli olarak yedeklemelisiniz (uygulamada sağlanan yedekleme özelliğini kullanın)
+- Uygulama bulut yedeği sunmaz. Uygulamadaki dışa aktarma seçenekleriyle düzenli olarak kopya alın; okunabilir dışa aktarma dosyası uygulamaya geri yüklenemez
 - Cihazınızı kaybederseniz, verileri kurtarmak sizin sorumluluğunuzdur
-- İsteğe bağlı cloud sync'i kullanıyorsanız, bunun için güvenli bir şifre kullanmalısınız
 
 ### 3.5 Yasak Davranışlar
 
@@ -96,15 +95,15 @@ Aşağıdaki davranışları yapamazsınız:
 
 - **Sahiplik:** Uygulamaya girdiğiniz tüm içerik (günlük yazıları, notlar, hedefler) sizin mülkiyetiniz
 - **İzin:** Uygulama işlevselliğini sağlamak amacıyla bu içeriği depolama ve işleme izni verirsiniz
-- **Silme:** İçeriği istediği zaman silebilir, kalıcı olarak silinecektir
+- **Silme:** İçeriğinizi istediğiniz zaman silebilirsiniz. Bazı silmeler kısa bir süre geri alınabilir
 
 ### 4.3 Açık Kaynak Lisansları
 
 LifeOS, aşağıdaki açık kaynak yazılımları kullanır:
 
-- **Flutter Framework:** Dart Foundation tarafından yönetilir (BSD Lisansı)
-- **SQLCipher:** Şifreleme için (BSD Lisansı)
-- **Hive:** Yerel veri saklama için (Apache License 2.0)
+- **Flutter:** Google ve Flutter katkıcıları (BSD Lisansı)
+- **SQLite3 Multiple Ciphers:** Şifreleme için (MIT Lisansı)
+- **Hive CE:** Yerel veri saklama için (BSD-3-Clause ve Apache 2.0)
 - Diğer yazılımlar: ilgili projelerinin lisansları geçerlidir
 
 Bu yazılımlar kendi lisansları tarafından korunur ve bu Şartlar'a tabi değildir.
@@ -168,7 +167,6 @@ Sağlayıcı yalnızca bir hata yapması durumunda **sorumludur; ancak aşağıd
 Eğer:
 - Cihazınız kaybedilirse/çalınırsa
 - Yazılım hatası nedeniyle veri silinirse
-- Cloud sync başarısız olursa
 
 Sağlayıcı **sorumlu değildir**. Siz, düzenli yedekleme yapmalısınız.
 
@@ -185,8 +183,7 @@ Uygulamanın gizlilik uygulamaları, **Gizlilik Politikası'nda** açıklanmış
 ### 8.1 Kullanıcı Tarafından Sona Erişme
 
 - Uygulamayı istediğiniz zaman silip çıkabilirsiniz
-- Silme sırasında, verileriniz cihazdan kalıcı olarak silinecektir
-- Geri kurtarma hakkınız yoktur
+- Uygulamayı silmek telefondaki kayıtları siler; hesabınızı silmez ve mağaza aboneliğinizi iptal etmez. Telefonunuzun kendi yedeğinde bir kopya kalabilir
 
 ### 8.2 Sağlayıcı Tarafından Askıya Alınma
 
@@ -264,7 +261,7 @@ Uyuşmazlıklar, aşağıdaki sırayla çözülür:
 Bu Hizmet Şartları, **Türkiye Cumhuriyet Hükümeti'nin** mevzuatı ile yönetilir:
 
 - **İçişleri Mevzuatı:** Türk Medeni Kanunu
-- **Elektronik Ticaret:** Elektronik Ticaretin Düzenlenmesi Hakkında Kanun (2004)
+- **Elektronik Ticaret:** Elektronik Ticaretin Düzenlenmesi Hakkında Kanun (6563, 2014)
 - **Telif Hakları:** Fikri ve Sinai Mülkiyet Kanunları
 - **Kişisel Veriler:** Kişisel Verileri Koruma Kanunu (KVKK)
 
@@ -352,4 +349,4 @@ Eğer herhangi bir hükme katılmıyorsanız, lütfen uygulamayı kullanmayını
 
 Bu belge, LifeOS uygulaması için yasal koruma sağlamak amacıyla hazırlanmıştır.
 
-**Son Güncelleme: 5 Nisan 2026**
+**Son Güncelleme: 2 Ocak 2027**
