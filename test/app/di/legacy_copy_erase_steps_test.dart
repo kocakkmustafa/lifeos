@@ -64,6 +64,13 @@ class _Reminders extends Fake implements RoutineNotificationService {
   Future<void> rehydrateAll() async {}
 }
 
+/// Whether [value] holds [marker]. A number counts only when it stands for
+/// itself: the digits of a time the run wrote (`createdAt`, microseconds or an
+/// epoch) are not it.
+bool _holds(String value, String marker) => num.tryParse(marker) == null
+    ? value.contains(marker)
+    : RegExp('(?<![0-9.])${RegExp.escape(marker)}(?![0-9])').hasMatch(value);
+
 Cell _cell(String id, String label) => Cell(
   id: id,
   family: CellFamily.measurement,
@@ -483,8 +490,29 @@ void main() {
   /// What the copy holds of records that stand, and of those that do not.
   Future<List<String>> wrong(List<String> gone) async => [
     for (final e in (await held()).entries)
-      if (['Gone words', ...gone].any(e.value.contains)) e.key,
+      if (['Gone words', ...gone].any((m) => _holds(e.value, m))) e.key,
   ];
+
+  test('an erased number is found where it stands, not inside a time', () {
+    const kept = '{"amount":{"\$dbl":"30.0"},';
+    for (final time in [
+      '"createdAt":"2027-01-02T00:09:28.071807"}',
+      '"createdAt":"2027-01-02T00:09:28.807"}',
+      'created_at: 1798848807123}',
+    ]) {
+      expect(_holds('$kept$time', '807'), isFalse, reason: time);
+    }
+    for (final held in [
+      '{"amount":{"\$dbl":"807.0"}}',
+      '{value: 807.0, base: 0.0}',
+      '{"value":807}',
+      'spent 807 today',
+    ]) {
+      expect(_holds(held, '807'), isTrue, reason: held);
+    }
+    expect(_holds('"at":"2026-12-01T09:00:15.551000"', '5.55'), isFalse);
+    expect(_holds('{value: 5.55}', '5.55'), isTrue);
+  });
 
   for (final MapEntry(key: name, value: (:write, :erase, :gone))
       in erasures.entries) {
@@ -556,9 +584,9 @@ void main() {
             (c) => key.endsWith(c.key.split(RegExp(r'acct-a:')).last),
           );
           for (final word in ['Gone words', ...gone]) {
-            if (!value.contains(word)) continue;
+            if (!_holds(value, word)) continue;
             expect(
-              live.any((c) => c.value.contains(word)),
+              live.any((c) => _holds(c.value, word)),
               isTrue,
               reason: '$name, step $at: $key',
             );
