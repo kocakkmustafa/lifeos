@@ -438,9 +438,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       const SizedBox(height: 22),
 
       // ── CTA yığını — "Ücretsiz devam et" EŞİT görünür ──
-      SizedBox(
-        width: double.infinity,
-        height: 48,
+      ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: double.infinity,
+          minHeight: 48,
+        ),
         child: FilledButton(
           key: const ValueKey('premium-purchase-button'),
           // Zaten-abone koruması: etkin yetki varken satın alma başlatılmaz.
@@ -476,9 +478,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         ),
       ],
       const SizedBox(height: 12),
-      SizedBox(
-        width: double.infinity,
-        height: 48,
+      ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: double.infinity,
+          minHeight: 48,
+        ),
         child: OutlinedButton(
           onPressed: () => Navigator.of(context).maybePop(),
           style: OutlinedButton.styleFrom(
@@ -959,8 +963,7 @@ class _ComparisonTable extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 price,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: LifeType.caption(context).copyWith(fontSize: 12),
               ),
             ],

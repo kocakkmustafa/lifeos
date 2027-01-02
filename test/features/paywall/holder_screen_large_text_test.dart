@@ -1,6 +1,6 @@
-// L2-181: whoever already has a plan reads the whole screen at the largest
-// text size, in Turkish and in Arabic. The same screen is looked at with the
-// phone's own fonts by integration_test/manage_holder_test.dart.
+// L2-181: with or without a plan, the whole screen reads at the largest
+// text size, in Turkish and in Arabic. The holder screen is also looked at with
+// the phone's own fonts by integration_test/manage_holder_test.dart.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,8 +26,12 @@ class _Holder extends PremiumService {
 
 void main() {
   for (final language in ['tr', 'ar']) {
-    for (final tier in [PremiumTier.plus, PremiumTier.pro]) {
-      testWidgets('nothing is cut: $language, ${tier.name}', (tester) async {
+    for (final (tier, price) in [
+      for (final tier in PremiumTier.values) (tier, null),
+      (PremiumTier.free, '₺149,99'),
+    ]) {
+      final name = '$language, ${tier.name}${price == null ? '' : ', priced'}';
+      testWidgets('nothing is cut: $name', (tester) async {
         tester.view.physicalSize = const Size(393, 852);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -36,7 +40,23 @@ void main() {
             overrides: [
               aiAvailableProvider.overrideWith((ref) async => false),
               subscriptionProductsProvider.overrideWith(
-                (ref) async => const [],
+                (ref) async => [
+                  if (price != null)
+                    for (final tier in [
+                      SubscriptionTier.plus,
+                      SubscriptionTier.pro,
+                    ])
+                      SubscriptionProduct(
+                        id: tier.name,
+                        tier: tier,
+                        period: SubscriptionPeriod.monthly,
+                        title: '',
+                        description: '',
+                        price: price,
+                        currencyCode: 'TRY',
+                        rawPrice: 149.99,
+                      ),
+                ],
               ),
               premiumServiceProvider.overrideWithValue(_Holder(tier)),
             ],
