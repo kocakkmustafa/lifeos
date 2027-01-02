@@ -10,6 +10,7 @@ import 'package:lifeos/app/di/provider_credential_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/models/conflict_audit.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/sync_review_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -138,6 +139,39 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text(en.syncReviewRowSub(0)), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('a deleted record that counts reads as deleted, beside what was '
+      'written', (tester) async {
+    await begin(tester);
+    await tester.runAsync(
+      () => HiveService.appendConflictAudit(
+        ConflictAudit(
+          entityType: 'record',
+          entityId: _t,
+          detectedAtIso: '2026-09-13T10:00:00.000',
+          localUpdatedAtIso: '2026-09-13T09:00:00.000',
+          remoteUpdatedAtIso: '2026-09-13T09:30:00.000',
+          strategyUsed: 'record_rules',
+          fieldDiffs: const [],
+          chosenSide: 'remote',
+          localSnapshot: const {
+            'form': 'finance_goal',
+            'localDay': '2026-09-13',
+            'payload': {'name': 'boat', 'currentAmount': 50, 'currency': 'TRY'},
+          },
+          remoteSnapshot: const {
+            'form': 'finance_goal',
+            'deletedAtEpochMs': 1789288200000,
+          },
+          needsReview: true,
+        ).toMap(),
+      ),
+    );
+    await pump(tester, kSyncReviewPath);
+    expect(find.text(en.syncReviewDeleted), findsOneWidget);
+    expect(find.textContaining('boat'), findsOneWidget);
     await end(tester);
   });
 
