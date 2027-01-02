@@ -327,6 +327,16 @@ class MoneyEntryRows {
     )..where((t) => t.id.equals(id) & t.ownerRef.equals(owner))).go();
   }
 
+  /// The expense [id] as the old table of [owner] last held it, for the
+  /// spending of its day; null when it was none or was never there.
+  Future<double?> expenseBeforeRecords(String owner, String id) async {
+    final row =
+        await (_db.select(_db.financeTransactions)
+              ..where((t) => t.id.equals(id) & t.ownerRef.equals(owner)))
+            .getSingleOrNull();
+    return row?.type == 'expense' ? row!.amount : null;
+  }
+
   /// Takes the row an entry of [owner], a handed-over one, left in the old
   /// table, with its words. Only for an erasure for good: nothing else writes
   /// that table for such an owner.
@@ -343,8 +353,8 @@ class MoneyEntryRows {
       await _records.put(owner, row.id, row);
       return;
     }
-    await _db
-        .into(_db.financeTransactions)
-        .insert(row, mode: InsertMode.insertOrReplace);
+    // Never over a row of somebody else with the same id: that is an error.
+    await unmake(owner, row.id);
+    await _db.into(_db.financeTransactions).insert(row);
   }
 }

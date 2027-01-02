@@ -27,6 +27,10 @@ final class FinanceSavedMovementStore {
   final AppDatabase _db;
   MoneyEntryRows get _money => MoneyEntryRows(_db);
 
+  /// [MoneyEntryRows.expenseBeforeRecords].
+  Future<double?> expenseBeforeRecords(String ownerRef, String id) =>
+      _money.expenseBeforeRecords(ownerRef, id);
+
   /// True for a movement whose amount may be corrected.
   static bool covers(String id, String type) =>
       deletes(type) && !isFinanceImportTxId(id);

@@ -5,6 +5,9 @@
 // off `/home` is the former start screen.
 import 'dart:async';
 
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -188,9 +191,12 @@ void main() {
     test(
       'the own-data check: habits and assets count, nothing is none',
       () async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
         Future<bool> check({int habits = 0, int assets = 0}) async {
           final c = ProviderContainer(
             overrides: [
+              appDatabaseProvider.overrideWithValue(db),
               habitRepositoryProvider.overrideWithValue(_Habits(habits)),
               assetsRepositoryProvider.overrideWithValue(_Assets(assets)),
             ],

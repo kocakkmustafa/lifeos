@@ -20,6 +20,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/data/repositories/money_entry_rows.dart';
 import 'package:lifeos/data/repositories/write/finance_write_repository_impl.dart';
 import 'package:lifeos/domain/capture/saved_record_change.dart';
@@ -27,6 +28,7 @@ import 'package:lifeos/domain/compute/import_model.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show CaptureType, CapturedEntry;
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
+import 'package:lifeos/domain/registry/record_forms.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -223,6 +225,7 @@ void _demands({required bool records}) {
   late ProviderContainer c;
   var used = 0;
   var made = 0;
+  var oldStoresUsed = false;
 
   /// The next start of the app: new providers, the same stores.
   void start() {
@@ -255,6 +258,7 @@ void _demands({required bool records}) {
       legacyClaimant: (o) => o,
     );
     used = made = 0;
+    oldStoresUsed = false;
     start();
   });
 
@@ -269,7 +273,7 @@ void _demands({required bool records}) {
     cut.revive();
     await quiet();
     c.dispose();
-    if (records) await oldMoneyStoresEmpty(h.db);
+    if (records && !oldStoresUsed) await oldMoneyStoresEmpty(h.db);
     AccountSwitchBarrier.onSwitched = null;
     RecordErasureHook.locker = null;
     await store.close();
@@ -572,9 +576,12 @@ void _demands({required bool records}) {
 
   /// Undoes the run read last as a whole. The list and the spending of its
   /// days follow when a day is read.
-  Future<void> undoLastRun() async {
+  Future<void> undoLastRun([String batch = '']) async {
     final run = (await h.db.select(h.db.writeJournals).get()).lastWhere(
-      (j) => j.kind == 'finance_import' && j.undoOf == null,
+      (j) =>
+          j.kind == 'finance_import' &&
+          j.undoOf == null &&
+          RegExp('$batch(\\D|\$)').hasMatch(j.recordId),
     );
     final undo = await JournaledWriters.current!.undo(
       run.journalId,
@@ -662,19 +669,56 @@ void _demands({required bool records}) {
     }
   }
 
-  test('a run from before the ids taken back, cut at every step', () async {
+  if (records) {
     for (final before in _Before.values) {
-      for (var at = 0, gone = true; gone; at++) {
-        final on = days();
-        await prepare(before, on.first, 85);
-        await readOld(on.first, 85);
-        await undoLastRun();
-        gone = await followCutAt(at, on);
-        await boot();
-        expect(await look('${before.name}, cut at $at', on), isEmpty);
-      }
+      test('a run from before the ids, handed over, then taken back, cut at '
+          'every step, before: ${before.name}', () async {
+        // Such a run is from before the records: nothing was written yet, so
+        // the way back is open.
+        final back = await LegacyHandover(h.db, enabled: true).rollback(
+          'acct:user-a',
+          'test',
+          family: SingleStoreFamily.moneyEntries,
+        );
+        expect(back.step, LegacyHandoverStep.rolledBack);
+        oldStoresUsed = true;
+        final old = <(String, List<DateTime>)>[];
+        for (var i = 0; i < 12; i++) {
+          final on = days();
+          await prepare(before, on.first, 85);
+          await readOld(on.first, 85);
+          old.add(('old${made - 1}', on));
+        }
+        await moneyEntriesMoved(h.db, ['acct:user-a']);
+        var gone = true;
+        for (final (at, (batch, on)) in old.indexed) {
+          expect(await look('handed over', on), isEmpty);
+          await undoLastRun(batch);
+          gone = await followCutAt(at, on);
+          await boot();
+          expect(await look('cut at $at', on), isEmpty);
+          expect(await look('cut at $at, read again', on), isEmpty);
+        }
+        expect(gone, isFalse, reason: 'every step was cut');
+      });
     }
-  });
+  }
+  // Without records, as it always was.
+  if (!records) {
+    test('a run from before the ids taken back, cut at every step', () async {
+      for (final before in _Before.values) {
+        for (var at = 0, gone = true; gone; at++) {
+          final on = days();
+          await prepare(before, on.first, 85);
+          await readOld(on.first, 85);
+          await undoLastRun();
+          gone = await followCutAt(at, on);
+          await boot();
+          expect(await look('${before.name}, cut at $at', on), isEmpty);
+        }
+      }
+    });
+  }
 
   test('a run taken back and the same plan applied again', () async {
     for (final before in _Before.values) {

@@ -99,7 +99,7 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
         // The list is shown anyway; the next reading tries again.
         debugPrint('FinanceEntriesNotifier: story settle skipped: $e');
       }
-      await refresh();
+      await _read();
     } catch (e) {
       debugPrint('FinanceEntriesNotifier: init error: $e');
     }
@@ -107,8 +107,11 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
 
   int _reads = 0;
 
-  /// Reads the day's list again. Of two reads the one begun last counts.
-  Future<void> refresh() async {
+  /// Reads the day's list again.
+  Future<void> refresh() => _read();
+
+  /// Of two reads the one begun last counts.
+  Future<void> _read() async {
     final read = ++_reads;
     try {
       final now = await _repo.entriesOn(_date);
