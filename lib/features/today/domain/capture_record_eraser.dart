@@ -454,8 +454,10 @@ class CaptureRecordEraser {
     final parts = c.data['contributions'];
     if (parts is! Map) return _val(c) - storyShareOf(c) >= amount - 1e-6;
     var left = (c.data['base'] as num?)?.toDouble() ?? 0;
-    for (final v in parts.values) {
-      if (v is num && v < 0) left += v;
+    for (final MapEntry(:key, value: v) in parts.entries) {
+      // One that stands against a named amount takes nothing of the others.
+      final of = '$key'.startsWith('file:') ? '$key'.substring(5) : null;
+      if (v is num && v < 0 && !parts.containsKey(of)) left += v;
     }
     return left >= amount - 1e-6;
   }
@@ -1205,7 +1207,9 @@ class CaptureRecordEraser {
       if (!raw.containsKey(entryId)) return;
       final contrib = <String, double>{
         for (final e in raw.entries)
-          if ('${e.key}' != entryId) '${e.key}': (e.value as num).toDouble(),
+          // With what a delete from its list set against it.
+          if ('${e.key}' != entryId && '${e.key}' != 'file:$entryId')
+            '${e.key}': (e.value as num).toDouble(),
       };
       final base = (c.data['base'] as num?)?.toDouble() ?? 0;
       final total = base + contrib.values.fold<double>(0, (s, v) => s + v);
