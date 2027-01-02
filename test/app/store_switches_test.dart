@@ -45,6 +45,7 @@ const _store = <String, bool>{
   'ENABLE_EVENT_BRIDGE': false,
   'ENABLE_MCP': false,
   'ENABLE_NEHIR': false,
+  'ENABLE_RECORD_SYNC': false,
   'ENABLE_USAGE_COUNTING': false,
   'CLOSE_OLD_AUTH_LINKS': false,
   'LIFEOS_LEGACY_COPY': false,
