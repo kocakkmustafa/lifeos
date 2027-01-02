@@ -12,6 +12,7 @@ import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/home/home_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<GoRouter> _pumpHome(
   WidgetTester tester, {
@@ -58,6 +59,8 @@ Future<GoRouter> _pumpHome(
     ),
   );
   await tester.pump(const Duration(milliseconds: 300));
+  // The stored start screen is read first; the areas' numbers come after.
+  await tester.pump();
   return router;
 }
 
@@ -82,6 +85,9 @@ class _Offers implements HealthSourceConnect {
 }
 
 void main() {
+  // As on a phone that updated: no start screen chosen, so all five areas.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('L2-152: a person the old sync connected', () {
     late _Connected sync;
     tearDown(() => HealthSourceConnects.current = null);

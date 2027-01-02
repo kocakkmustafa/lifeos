@@ -408,16 +408,20 @@ void main() {
     expect(find.byKey(const ValueKey('start-hidden-areas')), findsNothing);
   });
 
-  testWidgets('release switch off: a stored simple choice is not used', (
-    t,
-  ) async {
+  testWidgets('release switch on: a stored simple choice is used', (t) async {
     SharedPreferences.setMockInitialValues({StartScreenStore.key: 'simple'});
-    // The real notifier reads kProgressiveStart (off): former start screen.
+    // The real notifier reads kProgressiveStart (on).
     await _pump(t, progressive: true);
-    expect(find.text(_en.startSimpleIntro), findsNothing);
+    expect(find.text(_en.startSimpleIntro), findsOneWidget);
     for (final lens in discoverLenses) {
-      expect(_row(lens.route), findsOneWidget);
+      expect(_row(lens.route), findsNothing);
     }
+  });
+
+  test('switch off: a stored simple choice is not used', () async {
+    SharedPreferences.setMockInitialValues({StartScreenStore.key: 'simple'});
+    final p = await SharedPreferences.getInstance();
+    expect(StartScreenStore.read(p, on: false), StartScreenChoice.former);
   });
 
   testWidgets('the way back through the real store', (t) async {

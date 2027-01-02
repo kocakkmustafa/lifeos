@@ -31,6 +31,7 @@
 library;
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_sizes.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
 
@@ -277,6 +278,7 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
     countryCode: ctx.country,
     monthNames: ctx.months,
   );
+  final left = CaptureLeftOver(text); // "25 mil euros" is no 25
   final folded = _fold(text);
   final picture = ctx.kind == SourceKind.picture;
   // The act (paid, earned, drank) is the person's only in their own words: a
@@ -317,7 +319,7 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
 
     for (final v in row.values) {
       final m = _match(v, tokens, entries, used: used, readUsed: readUsed);
-      if (m.conversion != null) {
+      if (m.conversion != null && !(row.money && left.has(v.value))) {
         conv[(r, v.key)] = m.conversion!;
         final seg = m.segment;
         if (m.token != null) {

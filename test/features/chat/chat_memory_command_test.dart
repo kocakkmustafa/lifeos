@@ -151,7 +151,7 @@ Future<_Env> _pump(
     ],
   );
   addTearDown(container.dispose);
-  // The REAL binding, with its switch given on (it is off in release).
+  // The REAL binding, with its switch given on.
   bindMemoryChatCommands(
     on: bind,
     ownerNow: () => env.scope,
@@ -372,8 +372,12 @@ void main() {
     expect(find.text(tr.memoryChatKnowsNothing), findsOne);
   });
 
-  test('the switch is off in release: the binding hands nothing over', () {
+  test('the switch is on in release: the binding hands sentences over; off, '
+      'nothing', () {
+    addTearDown(() => StorySurface.onCommand = null);
     bindMemoryChatCommands();
+    expect(StorySurface.onCommand, isNotNull);
+    bindMemoryChatCommands(on: false);
     expect(StorySurface.onCommand, isNull);
   });
 }
