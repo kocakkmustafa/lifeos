@@ -5,8 +5,12 @@ name: android-screen-tests
 # integration_test/android_device_trial.py). A mood is checked in, said in the
 # chat, replaced, deleted, brought back and looked at after a new start.
 # Not a required check. It uses no key and no secret, and only the Android
-# SDK's own tools. It runs when files it covers change.
+# SDK's own tools. It runs when files it covers change, and at night by the clock.
 on:
+  # Nightly test round by the clock; it touches nothing live.
+  schedule:
+    - cron: "11 0 * * 0,2,4,6"
+  workflow_dispatch:
   push:
     branches: ["main"]
     paths: &covered

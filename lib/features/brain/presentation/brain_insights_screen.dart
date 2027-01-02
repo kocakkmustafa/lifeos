@@ -958,23 +958,30 @@ class _InsightRowState extends State<_InsightRow> {
                   const SizedBox(width: 10),
                   // n < 14: güç/hüküm gösterilmez (güçlü iddia yok).
                   if (!ins.insufficientData)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(conf, style: LifeType.numCaption(context)),
-                        // Güven etiketi = motorun hükmü (strong/candidate) —
-                        // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
-                        Text(
-                          ins.isStrong
-                              ? AppLocalizations.of(context)!.brainVerdictStrong
-                              : AppLocalizations.of(
-                                  context,
-                                )!.brainVerdictCandidate,
-                          style: LifeType.sectionLabel(
-                            context,
-                          ).copyWith(fontSize: 12),
-                        ),
-                      ],
+                    // The verdict is a word: at large text it wraps inside
+                    // its part instead of pushing the row off the screen.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.sizeOf(context).width * 0.4,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(conf, style: LifeType.numCaption(context)),
+                          // Güven etiketi = motorun hükmü (strong/candidate) —
+                          // UI kendi eşiğini uydurmaz, hüküm sözcüğünü lokalize eder.
+                          Text(
+                            ins.isStrong
+                                ? AppLocalizations.of(context)!.brainVerdictStrong
+                                : AppLocalizations.of(
+                                    context,
+                                  )!.brainVerdictCandidate,
+                            style: LifeType.sectionLabel(
+                              context,
+                            ).copyWith(fontSize: 12),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),

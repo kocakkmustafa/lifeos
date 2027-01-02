@@ -2429,6 +2429,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get saglikStringsSleepInBed => 'Di tempat tidur';
 
   @override
+  String get saglikStringsSleepScore => 'Skor tidur';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'Berapa lama Anda tidur dan, jika diketahui, berapa bagian waktu di tempat tidur yang benar-benar tidur. Setiap malam dihitung sendiri.';
+
+  @override
   String get saglikStringsSleepAwake => 'Terjaga';
 
   @override
@@ -11493,6 +11500,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchNoResultsMessage => 'Coba pencarian lain.';
 
   @override
+  String get searchAreasOffNote =>
+      'Catatan dalam kategori memori yang nonaktif tidak ikut dicari.';
+
+  @override
+  String get searchAreasOffOpen => 'Buka setelan memori';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Menampilkan $count terbaru (persempit pencarian untuk melihat lebih banyak)';
   }
@@ -14114,6 +14128,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => 'Hapus mata pelajaran?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'Ini juga menghapus catatan belajar dan target mingguan.';
 
   @override
   String get coursesDeleteConfirmBody => 'Tindakan ini tidak dapat dibatalkan.';
@@ -18157,6 +18175,21 @@ class AppLocalizationsId extends AppLocalizations {
       'Sekarang akun lain yang masuk, jadi penghapusan tidak dilanjutkan.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Akun Anda sudah dihapus dari server kami. Penghapusan catatan Anda di ponsel ini belum selesai; mungkin salah satunya tidak dapat dibaca. Coba lagi dulu. Jika terhenti lagi, Anda dapat menghapus semua yang disimpan aplikasi di ponsel ini.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Hapus semuanya di ponsel ini';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Semua yang disimpan aplikasi di ponsel ini dihapus dan aplikasi mulai lagi dari penyiapan. Hal lain di ponsel tidak disentuh.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• Ini termasuk area tamu dan catatan akun lain yang dipakai di ponsel ini, jika ada. Catatan yang hanya ada di ponsel ini tidak dapat dikembalikan.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Langganan: $name · $amount / $period';
   }
@@ -18471,10 +18504,45 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyHistoryValueOther => 'Ada satu detail lain yang tersimpan';
 
   @override
+  String get sickDayMark => 'Saya sakit hari ini';
+
+  @override
+  String get sickDayMarked => 'Anda menandai hari ini sebagai hari sakit.';
+
+  @override
+  String get sickDayUnmark => 'Hapus tanda';
+
+  @override
+  String get sickDayAsk =>
+      'Ada yang ingin Anda tunda? Tidak ada yang dipindahkan tanpa jawaban Anda.';
+
+  @override
+  String get sickDayHow =>
+      'Tugas dan program pindah ke besok. Rutinitas hanya dilewati hari ini.';
+
+  @override
+  String get sickDayPutOff => 'Tunda yang dicentang';
+
+  @override
+  String get sickDayKeep => 'Biarkan semuanya';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Ditunda hari ini: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Tidak semuanya bisa ditunda. Sisanya masih ada di sini.';
+
+  @override
   String get storyTasksOpen => 'Akan dikerjakan';
 
   @override
   String get storyTasksDone => 'Selesai hari ini';
+
+  @override
+  String get storyTasksLater => 'Nanti';
 
   @override
   String get assistantSaveSettingTitle => 'Siri boleh menyimpan';
@@ -19804,6 +19872,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get srcStatementSignPlus =>
       'Uang keluar memakai tanda plus atau tanpa tanda';
+
+  @override
+  String get srcStatementSignAllIn =>
+      'Tidak ada uang keluar, semuanya uang masuk';
 
   @override
   String get srcStatementDayFirst => 'Hari dulu';
@@ -21179,4 +21251,25 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'Jendela file atau filenya tidak dapat dibuka. Tidak ada yang diubah. Coba lagi atau pilih file lain.';
+
+  @override
+  String get confirmSwitchTitle => 'Tanya sebelum menyimpan';
+
+  @override
+  String get confirmSwitchSub =>
+      'Jika mati, pengeluaran baru yang jelas yang kamu tulis di chat langsung disimpan, ditandai “Disimpan tanpa bertanya”, dan bisa diurungkan. Hal lainnya tetap ditanyakan.';
+
+  @override
+  String get confirmSwitchCardOff =>
+      'Simpan pengeluaran yang jelas tanpa bertanya';
+
+  @override
+  String get confirmSwitchCardOn => 'Tanya lagi sebelum menyimpan';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'Mulai sekarang aku menyimpan pengeluaran baru yang jelas tanpa bertanya. Kamu bisa mengurungkannya, dan hal lainnya tetap kutanyakan. Untuk mengembalikannya, tulis “tanya sebelum menyimpan”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'Aku bertanya sebelum menyimpan.';
 }

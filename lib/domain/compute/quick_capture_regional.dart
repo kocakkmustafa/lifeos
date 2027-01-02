@@ -358,7 +358,9 @@ CapturedEntry _brazilJudged(CapturedEntry e, String text) {
       .replaceAllMapped(_brazilTwice, (m) => m[1]!);
   if (e.type != CaptureType.expense && e.type != CaptureType.income ||
       !_brazilWritten.hasMatch(words) ||
-      !_explicitCurrencyCodes(text).contains('BRL')) {
+      !_explicitCurrencyCodes(text).contains('BRL') ||
+      // "recebi 1.250 reais": money that came in has its own closed sentence.
+      captureToldIn(e.raw) == CaptureTold.cameIn) {
     return e;
   }
   if (e.type == CaptureType.expense && _brazilClear.hasMatch(words)) return e;

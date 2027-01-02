@@ -24,8 +24,8 @@ enum RecordOrigin {
   /// Made by the app from other records (no story writer produces it).
   computed,
 
-  /// Written without the person's confirmation (no story writer produces it:
-  /// the slice writes only what the person chose).
+  /// Written without the person's confirmation: the confirm switch is off and
+  /// the rule of L2-055 let the item through.
   unconfirmed,
 }
 
@@ -154,6 +154,7 @@ StoryOriginRef originRefOf(
   StripItem item, {
   EntityRef? entity,
   String? recordId,
+  bool withoutAsking = false,
 }) {
   // L2-057: a record saved out of a temporary chat stays (the person chose
   // it), but its origin points to no words.
@@ -170,7 +171,7 @@ StoryOriginRef originRefOf(
     inputId: item.input.inputId,
     itemId: item.itemId,
     kindId: item.proposal.kindId,
-    origin: originOf(item),
+    origin: withoutAsking ? RecordOrigin.unconfirmed : originOf(item),
     story: story,
     start: start,
     end: end,

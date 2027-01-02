@@ -2416,6 +2416,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saglikStringsSleepInBed => 'In bed';
 
   @override
+  String get saglikStringsSleepScore => 'Sleep score';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      'How long you slept and, where it is known, how much of your time in bed you were asleep. Each night counts by itself.';
+
+  @override
   String get saglikStringsSleepAwake => 'Awake';
 
   @override
@@ -11441,6 +11448,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchNoResultsMessage => 'Try another search.';
 
   @override
+  String get searchAreasOffNote =>
+      'Records in memory categories that are off are not searched.';
+
+  @override
+  String get searchAreasOffOpen => 'Open memory settings';
+
+  @override
   String searchShowingLatest(int count) {
     return 'Showing latest $count (refine to see more)';
   }
@@ -14047,6 +14061,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => 'Delete course?';
+
+  @override
+  String get coursesDeleteAlso =>
+      'This also deletes its study records and its weekly goal.';
 
   @override
   String get coursesDeleteConfirmBody => 'This cannot be undone.';
@@ -18080,6 +18098,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another account is signed in now, so the deletion did not continue.';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      'Your account has been deleted from our server. Erasing your records on this phone did not finish; one of them may be unreadable. Try again first. If it stops again, you can erase everything the app has on this phone.';
+
+  @override
+  String get settingsEraseEverythingButton => 'Erase everything on this phone';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      'Everything the app keeps on this phone is erased, and the app starts again from setup. Nothing else on the phone is touched.';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• This includes the guest area and the records of other accounts used on this phone, if there are any. Records kept only on this phone cannot be brought back.';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return 'Subscription: $name · $amount / $period';
   }
@@ -18393,10 +18426,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyHistoryValueOther => 'One more detail is saved';
 
   @override
+  String get sickDayMark => 'I\'m sick today';
+
+  @override
+  String get sickDayMarked => 'You marked today as a sick day.';
+
+  @override
+  String get sickDayUnmark => 'Remove the mark';
+
+  @override
+  String get sickDayAsk =>
+      'Would you like to put any of these off? Nothing moves unless you say so.';
+
+  @override
+  String get sickDayHow =>
+      'Tasks and programmes move to tomorrow. Routines are skipped for today only.';
+
+  @override
+  String get sickDayPutOff => 'Put off the ticked ones';
+
+  @override
+  String get sickDayKeep => 'Keep everything';
+
+  @override
+  String sickDayCount(int count) {
+    return 'Put off today: $count';
+  }
+
+  @override
+  String get sickDayNotAll =>
+      'Not everything could be put off. What is left is still listed here.';
+
+  @override
   String get storyTasksOpen => 'To do';
 
   @override
   String get storyTasksDone => 'Done today';
+
+  @override
+  String get storyTasksLater => 'Later';
 
   @override
   String get assistantSaveSettingTitle => 'Siri can save';
@@ -19708,6 +19776,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => 'Money out has a plus or no sign';
+
+  @override
+  String get srcStatementSignAllIn => 'No money out, all of it came in';
 
   @override
   String get srcStatementDayFirst => 'Day first';
@@ -21072,4 +21143,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importPickerFailed =>
       'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.';
+
+  @override
+  String get confirmSwitchTitle => 'Ask before saving';
+
+  @override
+  String get confirmSwitchSub =>
+      'When off, a clear new expense you write in the chat is saved right away, marked “Saved without asking”, and you can undo it. Everything else still asks.';
+
+  @override
+  String get confirmSwitchCardOff => 'Save clear expenses without asking';
+
+  @override
+  String get confirmSwitchCardOn => 'Ask before saving again';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      'From now on I save a clear new expense without asking. You can undo it, and everything else still asks. To change this back, write “ask before saving”.';
+
+  @override
+  String get confirmSwitchSaidOn => 'I ask before saving.';
 }

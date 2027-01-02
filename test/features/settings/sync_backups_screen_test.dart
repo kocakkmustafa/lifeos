@@ -12,6 +12,7 @@ import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
 import 'package:lifeos/features/settings/sync_backups_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/app_messenger.dart';
 
 const _rawRestoreError = 'RAW_RESTORE_BOOM_7731_internal';
 
@@ -25,6 +26,16 @@ Widget _appWithRestore(
     GlobalWidgetsLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
   ],
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: SyncBackupsScreen(restore: r),
+);
+
+Widget _appWithMessenger(
+  Future<ResyncRestoreResult> Function(ResyncBackupRun) r,
+) => MaterialApp(
+  builder: (_, child) => AppMessenger(child: child!),
+  locale: const Locale('tr'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: SyncBackupsScreen(restore: r),
 );
@@ -176,4 +187,55 @@ void main() {
     expect(find.byKey(const Key('syncBackupRestoreConfirm')), findsNothing);
     expect(HiveService.readTracker('tr1'), isNull);
   });
+
+  for (final secondFails in [false, true]) {
+    testWidgets('a restore that failed, then '
+        '${secondFails ? 'failed again' : 'done'}: one message, the newest', (
+      t,
+    ) async {
+      await t.binding.setSurfaceSize(const Size(800, 1600));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.runAsync(
+        () => HiveService.updateScopedMeta({
+          kResyncBackupMetaKey: {
+            'run-1': {
+              'at': 1700000000000,
+              'records': {
+                'tr1': {
+                  'kind': 'tracker',
+                  'record': {'id': 'tr1', 'title': 'Su içme'},
+                },
+              },
+            },
+          },
+        }),
+      );
+      var calls = 0;
+      await t.pumpWidget(
+        _appWithMessenger((_) async {
+          if (++calls == 1 || secondFails) throw StateError('synthetic');
+          return const ResyncRestoreResult(restored: 1, skipped: 0);
+        }),
+      );
+      await t.pump();
+      Future<void> restore() async {
+        await t.tap(find.byKey(const Key('syncBackupRestore_run-1')));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const Key('syncBackupRestoreConfirm')));
+        await t.pumpAndSettle();
+      }
+
+      await restore();
+      expect(find.byType(SnackBar), findsOneWidget);
+      final l = AppLocalizations.of(t.element(find.byType(SnackBar)))!;
+      final restored = find.text(l.syncBackupsRestored(1, 0));
+      await restore();
+      expect(restored, secondFails ? findsNothing : findsOneWidget);
+      await t.tap(find.byKey(const Key('stayingSnackBarClose')));
+      await t.pumpAndSettle();
+      await t.pump(const Duration(seconds: 10));
+      await t.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing, reason: 'nothing returns');
+    });
+  }
 }

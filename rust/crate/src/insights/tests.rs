@@ -331,3 +331,52 @@ fn rho_one_edge_and_insufficient() {
     assert!(r[0].rho.is_none() && r[0].p.is_none() && r[0].q.is_none());
     assert_eq!(r[0].level, Confidence::Insufficient);
 }
+
+/// Whole scans through the function Dart calls, held to what the Dart code answers.
+#[test]
+fn family_vectors_match_dart() {
+    let doc: Value = serde_json::from_str(include_str!(
+        "../../../../test/fixtures/insights/family_vectors.json"
+    ))
+    .unwrap();
+    let families = doc["families"].as_array().unwrap();
+    assert_eq!(families.len(), 24);
+    for f in families {
+        let (mut lengths, mut days, mut values) = (vec![], vec![], vec![]);
+        for s in f["series"].as_array().unwrap() {
+            let s = series(s);
+            lengths.push(s.len() as i32);
+            days.extend(s.keys().map(|k| day_number(k).unwrap() as i32));
+            values.extend(s.values());
+        }
+        let got =
+            crate::api::insights::insight_family(lengths, days, values, INSIGHT_LAGS.to_vec())
+                .unwrap();
+        let want = |column: &str| f["expected"][column].as_array().unwrap();
+        assert_eq!(got.n.len(), want("n").len());
+        for (i, n) in got.n.iter().enumerate() {
+            let what = format!("{}[{i}]", f["name"]);
+            assert_eq!(i64::from(*n), want("n")[i].as_i64().unwrap(), "{what} n");
+            let status = ["ok", "insufficient_days", "constant_series"][got.status[i] as usize];
+            assert_eq!(status, want("status")[i], "{what} status");
+            let level =
+                ["insufficient", "uncertain", "low", "medium", "high"][got.level[i] as usize];
+            assert_eq!(level, want("level")[i], "{what} level");
+            assert_eq!(
+                got.sign_conflict[i] == 1,
+                want("sign_conflict")[i],
+                "{what} sign_conflict"
+            );
+            for (name, v) in [("rho", got.rho[i]), ("p", got.p[i]), ("q", got.q[i])] {
+                let v = (!v.is_nan()).then_some(v);
+                close_rel(&want(name)[i], v, tol(), &format!("{what} {name}"));
+            }
+        }
+    }
+}
+
+#[test]
+fn series_keep_finite_values_in_day_order() {
+    let s = DaySeries::from_days([(3, 1.0), (1, f64::NAN), (2, f64::INFINITY), (0, 4.0)]);
+    assert_eq!(s, DaySeries::from_days([(0, 4.0), (3, 1.0)]));
+}

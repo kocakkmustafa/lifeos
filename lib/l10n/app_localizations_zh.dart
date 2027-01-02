@@ -2323,6 +2323,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saglikStringsSleepInBed => '在床时间';
 
   @override
+  String get saglikStringsSleepScore => '睡眠评分';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '根据你睡了多久，以及在已知时，躺在床上的时间里有多少在睡觉。每一晚单独计算。';
+
+  @override
   String get saglikStringsSleepAwake => '清醒';
 
   @override
@@ -11036,6 +11043,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchNoResultsMessage => '请尝试其他搜索词。';
 
   @override
+  String get searchAreasOffNote => '已关闭的记忆类别中的记录不会被搜索。';
+
+  @override
+  String get searchAreasOffOpen => '打开记忆设置';
+
+  @override
   String searchShowingLatest(int count) {
     return '显示最近 $count 条（细化搜索可查看更多）';
   }
@@ -13516,6 +13529,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get coursesDeleteConfirmTitle => '删除课程？';
+
+  @override
+  String get coursesDeleteAlso => '学习记录和每周目标也将一并删除。';
 
   @override
   String get coursesDeleteConfirmBody => '此操作无法撤销。';
@@ -17342,6 +17358,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      '你的账户已从我们的服务器删除。但此手机上的记录没有全部清除；其中可能有一条无法读取。请先重试。如果仍然停止，你可以清除应用在此手机上的所有内容。';
+
+  @override
+  String get settingsEraseEverythingButton => '清除此手机上的所有内容';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      '应用保存在此手机上的所有内容都会被清除，应用将从设置重新开始。手机上的其他内容不受影响。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• 如果有访客区域和在此手机上使用过的其他账户的记录，也会一并清除。仅保存在此手机上的记录无法恢复。';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return '订阅：$name · $amount / $period';
   }
@@ -17634,10 +17665,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyHistoryValueOther => '还保存了一项其他内容';
 
   @override
+  String get sickDayMark => '我今天生病了';
+
+  @override
+  String get sickDayMarked => '你把今天标记为生病日。';
+
+  @override
+  String get sickDayUnmark => '取消标记';
+
+  @override
+  String get sickDayAsk => '想推迟其中的哪些吗？你不回答，什么都不会变动。';
+
+  @override
+  String get sickDayHow => '任务和计划移到明天。日常习惯只跳过今天。';
+
+  @override
+  String get sickDayPutOff => '推迟选中的';
+
+  @override
+  String get sickDayKeep => '全部保留';
+
+  @override
+  String sickDayCount(int count) {
+    return '今天已推迟：$count';
+  }
+
+  @override
+  String get sickDayNotAll => '未能全部推迟。剩下的仍在这里。';
+
+  @override
   String get storyTasksOpen => '待办';
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get storyTasksLater => '以后';
 
   @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
@@ -18920,6 +18983,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srcStatementSignPlus => '支出带加号或没有符号';
+
+  @override
+  String get srcStatementSignAllIn => '没有支出，全部是收入';
 
   @override
   String get srcStatementDayFirst => '日在前';
@@ -20213,6 +20279,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
+
+  @override
+  String get confirmSwitchTitle => '保存前询问';
+
+  @override
+  String get confirmSwitchSub =>
+      '关闭后，你在聊天中写下的明确的新支出会立即保存，标记为“已保存，未询问”，并且可以撤销。其他内容仍会询问。';
+
+  @override
+  String get confirmSwitchCardOff => '明确的支出直接保存，不询问';
+
+  @override
+  String get confirmSwitchCardOn => '保存前重新询问';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      '从现在起，明确的新支出会直接保存，不再询问。你可以撤销，其他内容仍会询问。要改回来，请写“保存前询问”。';
+
+  @override
+  String get confirmSwitchSaidOn => '保存前会先询问。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22534,6 +22620,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get saglikStringsSleepInBed => '在床时间';
 
   @override
+  String get saglikStringsSleepScore => '睡眠评分';
+
+  @override
+  String get saglikStringsSleepScoreHow =>
+      '根据你睡了多久，以及在已知时，躺在床上的时间里有多少在睡觉。每一晚单独计算。';
+
+  @override
   String get saglikStringsSleepAwake => '清醒';
 
   @override
@@ -31247,6 +31340,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get searchNoResultsMessage => '请尝试其他搜索词。';
 
   @override
+  String get searchAreasOffNote => '已关闭的记忆类别中的记录不会被搜索。';
+
+  @override
+  String get searchAreasOffOpen => '打开记忆设置';
+
+  @override
   String searchShowingLatest(int count) {
     return '显示最近 $count 条（细化搜索可查看更多）';
   }
@@ -33727,6 +33826,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get coursesDeleteConfirmTitle => '删除课程？';
+
+  @override
+  String get coursesDeleteAlso => '学习记录和每周目标也将一并删除。';
 
   @override
   String get coursesDeleteConfirmBody => '此操作无法撤销。';
@@ -37553,6 +37655,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 
   @override
+  String get settingsDeleteStoppedBody =>
+      '你的账户已从我们的服务器删除。但此手机上的记录没有全部清除；其中可能有一条无法读取。请先重试。如果仍然停止，你可以清除应用在此手机上的所有内容。';
+
+  @override
+  String get settingsEraseEverythingButton => '清除此手机上的所有内容';
+
+  @override
+  String get settingsEraseEverythingIntro =>
+      '应用保存在此手机上的所有内容都会被清除，应用将从设置重新开始。手机上的其他内容不受影响。';
+
+  @override
+  String get settingsEraseEverythingOthers =>
+      '• 如果有访客区域和在此手机上使用过的其他账户的记录，也会一并清除。仅保存在此手机上的记录无法恢复。';
+
+  @override
   String storySubscriptionTitle(String name, String amount, String period) {
     return '订阅：$name · $amount / $period';
   }
@@ -37845,10 +37962,42 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storyHistoryValueOther => '还保存了一项其他内容';
 
   @override
+  String get sickDayMark => '我今天生病了';
+
+  @override
+  String get sickDayMarked => '你把今天标记为生病日。';
+
+  @override
+  String get sickDayUnmark => '取消标记';
+
+  @override
+  String get sickDayAsk => '想推迟其中的哪些吗？你不回答，什么都不会变动。';
+
+  @override
+  String get sickDayHow => '任务和计划移到明天。日常习惯只跳过今天。';
+
+  @override
+  String get sickDayPutOff => '推迟选中的';
+
+  @override
+  String get sickDayKeep => '全部保留';
+
+  @override
+  String sickDayCount(int count) {
+    return '今天已推迟：$count';
+  }
+
+  @override
+  String get sickDayNotAll => '未能全部推迟。剩下的仍在这里。';
+
+  @override
   String get storyTasksOpen => '待办';
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get storyTasksLater => '以后';
 
   @override
   String get assistantSaveSettingTitle => '允许 Siri 保存';
@@ -39131,6 +39280,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get srcStatementSignPlus => '支出带加号或没有符号';
+
+  @override
+  String get srcStatementSignAllIn => '没有支出，全部是收入';
 
   @override
   String get srcStatementDayFirst => '日在前';
@@ -40424,4 +40576,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get importPickerFailed => '无法打开文件窗口或该文件。没有更改任何内容。请重试或选择其他文件。';
+
+  @override
+  String get confirmSwitchTitle => '保存前询问';
+
+  @override
+  String get confirmSwitchSub =>
+      '关闭后，你在聊天中写下的明确的新支出会立即保存，标记为“已保存，未询问”，并且可以撤销。其他内容仍会询问。';
+
+  @override
+  String get confirmSwitchCardOff => '明确的支出直接保存，不询问';
+
+  @override
+  String get confirmSwitchCardOn => '保存前重新询问';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      '从现在起，明确的新支出会直接保存，不再询问。你可以撤销，其他内容仍会询问。要改回来，请写“保存前询问”。';
+
+  @override
+  String get confirmSwitchSaidOn => '保存前会先询问。';
 }

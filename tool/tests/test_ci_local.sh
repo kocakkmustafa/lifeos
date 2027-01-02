@@ -101,6 +101,28 @@ out="$(PATH=/usr/bin:/bin bash "$ROOT/tool/ci_local_extra.sh" secrets 2>&1)"; rc
 { [ "$rc" -eq 77 ] && echo "$out" | tail -n 1 | grep -qx 'UNRUN(gitleaks yok)'; } && ok "extra secrets: gitleaks yok → UNRUN(gitleaks yok)" || bad "extra secrets: rc=$rc"
 out="$(PATH=/usr/bin:/bin bash "$ROOT/tool/ci_local_extra.sh" osv 2>&1)"; rc=$?
 { [ "$rc" -eq 77 ] && echo "$out" | tail -n 1 | grep -qx 'UNRUN(osv-scanner yok)'; } && ok "extra osv: araç yok → UNRUN" || bad "extra osv: rc=$rc"
+# Edge Function kilitleri: kendiliğinden bulunur; okunamayan kilitte tarama başlamaz, kırmızı.
+O="$TMP/osv"; mkdir -p "$O/bin" "$O/repo/tool" "$O/repo/supabase/functions/eski" "$O/repo/supabase/functions/bos"
+cp "$ROOT/tool/deno_lock_packages.py" "$O/repo/tool/"
+printf '#!/bin/sh\nexit 0\n' > "$O/bin/curl"
+printf '#!/bin/sh\necho "$*"\nfor a in "$@"; do case "$a" in osv-scanner:*) cat "${a#osv-scanner:}";; esac; done\n' > "$O/bin/osv-scanner"
+chmod +x "$O/bin/curl" "$O/bin/osv-scanner"
+osv() { PATH="$O/bin:$PATH" CI_LOCAL_ROOT="$O/repo" CI_LOCAL_OUT="$O/out" bash "$ROOT/tool/ci_local_extra.sh" osv 2>&1; }
+echo '{"version":"5","specifiers":{"npm:@s/a@1":"1.2.3"},"npm":{"@s/a@1.2.3_b@4.5.6":{},"b@4.5.6":{}}}' > "$O/repo/supabase/functions/eski/deno.lock"
+echo '{"version":"5"}' > "$O/repo/supabase/functions/bos/deno.lock"
+out="$(osv)"; rc=$?
+{ [ "$rc" -eq 0 ] && grep -q 'scan source -L pubspec.lock -L osv-scanner:.*/eski.json$' <<<"$out" && grep -q 'bos uzak paket kullanmıyor' <<<"$out" \
+  && grep -qF '{"name": "@s/a", "version": "1.2.3", "ecosystem": "npm"}' <<<"$out" && grep -qF '{"name": "b", "version": "4.5.6", "ecosystem": "npm"}' <<<"$out"; } \
+  && ok "extra osv: deno.lock paketleri taranır, paketsiz fonksiyon adıyla söylenir" || bad "extra osv deno.lock: rc=$rc $out"
+mkdir -p "$O/repo/supabase/functions/yeni"; cp "$O/repo/supabase/functions/eski/deno.lock" "$O/repo/supabase/functions/yeni/"
+osv | grep -q -- '-L osv-scanner:.*/yeni.json' && ok "extra osv: yeni fonksiyon kendiliğinden taranır" || bad "extra osv: yeni fonksiyon"
+for bad_lock in '{' '{"version":"6"}' '{"version":"5","npm":{"adsiz":{}}}' '{"version":"5","jsr":{"@a/b@1.0.0":{}}}' '{"version":"5","remote":{"https://x/y.ts":"0"}}' '{"version":"5","specifiers":{"npm:b@4":"4.5.6"}}' ''; do
+  if [ -n "$bad_lock" ]; then echo "$bad_lock" > "$O/repo/supabase/functions/yeni/deno.lock"; else
+    mv "$O/repo/supabase/functions/yeni/deno.lock" "$O/repo/supabase/functions/yeni/index.ts"; fi
+  out="$(osv)"; rc=$?
+  { [ "$rc" -eq 1 ] && grep -q '❌ yeni/deno.lock' <<<"$out" && ! grep -q 'scan source' <<<"$out"; } \
+    && ok "extra osv: '${bad_lock:-kilit yok}' kırmızı" || bad "extra osv: '${bad_lock:-kilit yok}' rc=$rc $out"
+done
 mkdir -p "$TMP/psqlbin"; printf '#!/bin/sh\nexit 2\n' > "$TMP/psqlbin/psql"; chmod +x "$TMP/psqlbin/psql"
 out="$(PATH="$TMP/psqlbin:/usr/bin:/bin" bash "$ROOT/tool/ci_local_extra.sh" sql 2>&1)"; rc=$?
 { [ "$rc" -eq 77 ] && echo "$out" | tail -n 1 | grep -qx 'UNRUN(stack yok)'; } && ok "extra sql: stack yok → UNRUN(stack yok)" || bad "extra sql: rc=$rc"

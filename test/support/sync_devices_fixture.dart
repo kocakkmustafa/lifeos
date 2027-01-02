@@ -148,6 +148,15 @@ class SyncMemoryServer {
         final one = (r.headers['accept'] ?? '').contains('pgrst.object');
         return reply(r, one ? page.firstOrNull : page);
       case 'POST':
+        if (newRowsOf(r) case final rows?) {
+          final (:stored, :refusal) = storeNewRows(
+            rows,
+            into: tables[table]!,
+            put: (row) => put(row, table: table),
+            refuse: (row) => _noRoom(r, null, row),
+          );
+          return refusal ?? reply(r, stored, 201);
+        }
         final row = Json.from(jsonDecode(r.body) as Map);
         if (stored.containsKey(row['id'])) return refuse(r, '23505', 409);
         if (table == kEncryptedSyncTable) {

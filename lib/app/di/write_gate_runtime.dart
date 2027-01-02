@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/services/owner_traces.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
@@ -111,7 +112,14 @@ class WriteGateRuntime {
     RecordErasureHook.handler = null;
     RecordErasureHook.ownedHandler = null;
     RecordErasureHook.copyHandler = null;
+    RecordErasureHook.copyNote = null;
+    RecordErasureHook.takenNote = null;
+    RecordErasureHook.standsNote = null;
+    RecordErasureHook.leftNote = null;
+    RecordErasureHook.backNote = null;
     guestCellsWent = null;
+    OwnerTraces.earlierCopies = null;
+    OwnerTraces.copiesOfErase = null;
     RecordErasureHook.pendingFilter = null;
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
@@ -216,7 +224,14 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.handler = null;
   RecordErasureHook.ownedHandler = null;
   RecordErasureHook.copyHandler = null;
+  RecordErasureHook.copyNote = null;
+  RecordErasureHook.takenNote = null;
+  RecordErasureHook.standsNote = null;
+  RecordErasureHook.leftNote = null;
+  RecordErasureHook.backNote = null;
   guestCellsWent = null;
+  OwnerTraces.earlierCopies = null;
+  OwnerTraces.copiesOfErase = null;
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;
@@ -346,6 +361,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
       '${r.skipTypes.isEmpty ? '' : ' (${r.skipTypes.join(',')})'} '
       'purgeFailed=${r.purgeFailed}',
     );
+    // L2-045: what was noted for the copy of the old store (never throws).
+    await finishLegacyHoldErasures(now: (clock ?? DateTime.now)());
     // L2-080: the sentences of records deleted without them (never throws).
     await CaptureSentences(db).sweep();
     // L2-161: an import undo that was cut goes on (never throws).

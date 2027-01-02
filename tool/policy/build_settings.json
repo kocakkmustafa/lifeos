@@ -89,6 +89,11 @@
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
       "why": "Access for an outside assistant."
     },
+    "CLOSE_OLD_AUTH_LINKS": {
+      "type": "switch", "read_as": "kOldAuthLinksClosed", "file": "lib/core/config/runtime_flags.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Mail links of the earlier form (code) are answered with 'expired' and a new mail is offered; off until every mail carries the present form and no earlier one can still be valid."
+    },
     "ENABLE_EVENT_BRIDGE": {
       "type": "switch", "read_as": "kEventBridgeEnabled", "file": "lib/core/config/runtime_flags.dart", "routes": [],
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",

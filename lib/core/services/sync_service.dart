@@ -475,6 +475,7 @@ class SyncService {
     if (!await TrackerErasureService.synchronizeForSync(
       lifetime.client,
       checkRun: lifetime.checkCurrent,
+      readAll: manual,
     )) {
       throw StateError('Remote erasure verification pending');
     }

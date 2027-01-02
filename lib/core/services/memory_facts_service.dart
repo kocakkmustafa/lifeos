@@ -513,6 +513,10 @@ class MemoryFactsService {
         }
       }
     }
+    await RecordErasureHook.erasing([
+      for (final fact in toMark) fact.id,
+      ...toRemove,
+    ], ownerRef: RecordErasureHook.ownerRefOfScope(scope));
     for (final fact in toMark) {
       await box.put(
         _rowKey(box, scope, fact.id),

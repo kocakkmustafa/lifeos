@@ -167,6 +167,30 @@ void main() {
     expect(log, ['Rust call failed, Dart result used (FormatException)']);
   });
 
+  test('running: only a core that is ready', () async {
+    final failed = RustCore(
+      library: 'x',
+      preload: _ok,
+      connect: (_) async => throw StateError('x'),
+    );
+    await failed.start();
+    expect(RustCore.running, isNot(same(failed)));
+
+    final ready = RustCore(library: 'x', preload: _ok, connect: _ok);
+    final started = ready.start();
+    expect(RustCore.running, isNot(same(ready)));
+    await started;
+    expect(RustCore.running, same(ready));
+    expect(ready.library, 'x');
+  });
+
+  test('a helper that cannot open the library says so', () async {
+    final core = RustCore.inHelper('/no-such-dir/x.so', log: log.add);
+    expect(await core.start(), RustCoreState.notLoaded);
+    expect(answer(core), 'dart');
+    expect(log, hasLength(1));
+  });
+
   group('provider', () {
     late Directory dir;
     late ProviderContainer container;

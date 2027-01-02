@@ -7,6 +7,7 @@ import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// Senkron yedekleri (LIFE-P1-05k-D): "Yeniden eşitle" öncesi cihazda saklanan
 /// son yedekler. Kullanıcı bir çalıştırmanın kayıtlarını geri yükleyebilir;
@@ -54,15 +55,20 @@ class _SyncBackupsScreenState extends State<SyncBackupsScreen> {
     try {
       final result = await widget.restore(run);
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.syncBackupsRestored(result.restored, result.skipped),
-          ),
+        stayingSnackBar(
+          l10n.syncBackupsRestored(result.restored, result.skipped),
+          matter: Matter.syncBackups,
         ),
       );
     } catch (e, st) {
       if (mounted) {
-        messenger.showSnackBar(failureSnackBar(context, appFailureFrom(e, st)));
+        messenger.showSnackBar(
+          failureSnackBar(
+            context,
+            appFailureFrom(e, st),
+            matter: Matter.syncBackups,
+          ),
+        );
       }
     } finally {
       if (mounted) {

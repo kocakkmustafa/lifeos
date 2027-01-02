@@ -14,6 +14,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings_ben_d.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 class BackupRestoreScreen extends ConsumerStatefulWidget {
   const BackupRestoreScreen({super.key});
@@ -179,6 +180,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                         final updated = ref
                             .read(backupRestoreControllerProvider)
                             .maybeWhen(data: (v) => v, orElse: () => null);
+                        ScaffoldMessenger.of(
+                          context,
+                        ).settle(Matter.backupRestore);
                         if (updated?.error != null) {
                           // LIFE-177d: ana ileti yedeğe özel; ham neden yalnız
                           // "Ayrıntılar" altında kalır.
@@ -187,6 +191,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                               context,
                               updated!.error!,
                               message: _fileMessage(context, updated),
+                              matter: Matter.backupRestore,
                             ),
                           );
                         }
@@ -338,6 +343,7 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
     final updated = ref
         .read(backupRestoreControllerProvider)
         .maybeWhen(data: (v) => v, orElse: () => null);
+    ScaffoldMessenger.of(context).settle(Matter.backupRestore);
     if (updated?.error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -345,9 +351,9 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(failureSnackBar(context, updated!.error!));
+      ScaffoldMessenger.of(context).showSnackBar(
+        failureSnackBar(context, updated!.error!, matter: Matter.backupRestore),
+      );
     }
   }
 }

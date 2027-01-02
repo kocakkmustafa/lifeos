@@ -13,6 +13,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/staying_snack_bar.dart';
 
 /// LIFE-036 · `/age-gate` — 18+ erişim kapısı.
 ///
@@ -144,12 +145,16 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
         : await context.push<bool>('/auth') == true;
     final userId = auth.currentUser?.id;
     if (!signedIn || userId == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
     await showAccountDeletion(context, ref, openSignIn: open);
     if (await _deletionUnsettled(userId)) return;
     if (auth.currentUser?.id != userId) return;
+    // This sign-out is the lock's own: why the account is still there stays.
+    messenger.keepThroughSignOut(Matter.accountDeletion);
     try {
       await auth.signOut();
     } catch (_) {
+      messenger.keepThroughSignOut(null);
       // Still signed in: the lock goes on offering the deletion.
     }
   }
