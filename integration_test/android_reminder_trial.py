@@ -300,18 +300,20 @@ def close_shade():
     time.sleep(2)
 
 
-def titles_on_screen(title):
+def titles_on_screen(title, count=2):
     """Where the reminder's title stands; a closed group is opened first."""
     dump, found = screen()
     places = [(x, y) for text, x, y, _ in found if text == title]
-    if len(places) < 2:
+    # Only while some are missing: with all of them in sight, a tap on a
+    # button of the list leads somewhere else.
+    if len(places) < count:
         for text, x, y, node in found:
             if node.get("resource-id", "").endswith("expand_button"):
                 adb("shell", "input", "tap", str(x), str(y))
                 time.sleep(2)
                 dump, found = screen()
                 places = [(x, y) for text, x, y, _ in found if text == title]
-                if len(places) >= 2:
+                if len(places) >= count:
                     break
     return places, dump
 
@@ -380,7 +382,7 @@ def swipe_and_tap(ids, places, out):
     if len(left) != len(ids) - 1:
         raise Failed(f"after the swipe the system holds {len(left)} reminders")
     print("ok   one reminder swiped away")
-    places, _ = titles_on_screen(title)
+    places, _ = titles_on_screen(title, 1)
     screenshot(out, "2-one-swiped")
     if len(places) != 1:
         raise Failed(f"after the swipe {len(places)} reminders on the screen")
