@@ -210,6 +210,14 @@
       "openedAt": "2026-01-05T21:21:00.123456+00:00",
       "closedAt": "2026-01-05T22:21:00+00:00",
       "count": 51
+    },
+    {
+      "kind": "first_paid",
+      "subject": "subscription",
+      "phase": "start",
+      "openedAt": "2026-01-05T21:22:00.123456+00:00",
+      "closedAt": null,
+      "count": 1
     }
   ],
   "open": [

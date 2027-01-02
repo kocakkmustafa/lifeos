@@ -735,7 +735,9 @@ class Alarms(unittest.TestCase):
         self.assertEqual(shape(taken), shape(sample))
         listed = {(n["kind"], n["subject"]) for n in sample["notices"]}
         rules = {tuple(r.split("|")) for r in self.sql("select kind, subject from ops_private.rules").split("\n")}
-        self.assertEqual(listed, rules, "the sample has every alarm once")
+        # News comes without a rule (20270102120000, tried in test_first_paid_notice.py).
+        self.assertEqual(listed, rules | {("first_paid", "subscription")}, "the sample has every alarm once")
+        self.assertEqual(len(sample["notices"]), len(listed) + 1, "only the changed rights come a second time")
 
     def test_no_client_and_no_job_role_reaches_the_tables(self):
         for role in ("anon", "authenticated", "service_role"):

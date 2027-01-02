@@ -82,6 +82,7 @@ function ops_private.daily_due(timestamp with time zone,timestamp with time zone
 function ops_private.encrypted_sync_count_usage() owner-rights
 function ops_private.encrypted_sync_recount() caller-rights
 function ops_private.encrypted_sync_usage_add(uuid,bigint,bigint,bigint,bigint,bigint,bigint) caller-rights
+function ops_private.first_paid_notice() owner-rights
 function ops_private.measure(ops_private.rules) owner-rights
 function ops_private.plain_sync_remove(bigint,uuid,interval) caller-rights
 function ops_private.plain_sync_state() caller-rights
@@ -295,6 +296,7 @@ table ops_private.backup_state
 table ops_private.budget_days
 table ops_private.encrypted_sync_quota
 table ops_private.encrypted_sync_usage
+table ops_private.first_paid
 table ops_private.notices
 table ops_private.refused_calls
 table ops_private.rules

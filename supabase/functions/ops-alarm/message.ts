@@ -32,6 +32,14 @@ const KINDS: Record<string, [string, string]> = {
   check_failed: ["Denetimin kendisi hata verdi", "kural çalışmadı"],
 };
 
+/** News, no fault: said once, with a word of its own and without an end. */
+const NEWS: Record<string, [string, string]> = {
+  first_paid: [
+    "İlk ücretli plan aboneliği geldi (mağaza denemesi de olabilir)",
+    "abonelik",
+  ],
+};
+
 const SUBJECTS: Record<string, string> = {
   "redrive-failed-subscription-writes": "abonelik yazımlarını yineleme",
   "purge-sync-pairing-sessions": "eski eşleştirme kayıtlarını silme",
@@ -51,6 +59,7 @@ const SUBJECTS: Record<string, string> = {
   "month-100": "aylık tutarın tamamı",
   "stopped": "yeni istek alınmıyor",
   "mail": "posta",
+  "subscription": "mağaza aboneliği",
 };
 
 export const UNKNOWN = "bilinmeyen";
@@ -71,15 +80,16 @@ function clock(iso: string | null | undefined): string {
 }
 
 function entry(e: Entry): string {
+  const news = known(NEWS, e.kind);
   const stopped = e.kind === "budget_used" && e.subject === "stopped";
   const [what, unit] = stopped
     ? ["Yapay zekâ kapısı durdu", "kapı"]
-    : known(KINDS, e.kind) ?? [UNKNOWN, ""];
+    : news ?? known(KINDS, e.kind) ?? [UNKNOWN, ""];
   const where = known(SUBJECTS, e.subject) ?? UNKNOWN;
   const over = e.phase === "end";
   const word = over ? "BİTTİ" : e.phase === "again" ? "YENİDEN" : "ALARM";
-  const lines = [`${word}: ${what} · ${where}`];
-  lines.push(`  Başladı: ${clock(e.openedAt)}`);
+  const lines = [`${news ? "HABER" : word}: ${what} · ${where}`];
+  lines.push(`  ${news ? "Görüldü" : "Başladı"}: ${clock(e.openedAt)}`);
   if (over) lines.push(`  Bitti: ${clock(e.closedAt)}`);
   const count = Number.isSafeInteger(e.count) ? String(e.count) : UNKNOWN;
   lines.push(`  Sayı: ${count} ${unit}`.trimEnd());
@@ -89,9 +99,12 @@ function entry(e: Entry): string {
 export function buildMail(taken: Taken): Mail {
   const ended = taken.notices.filter((n) => n.phase === "end").length;
   const again = taken.notices.filter((n) => n.phase === "again").length;
-  const started = taken.notices.length - ended - again;
+  const news =
+    taken.notices.filter((n) => known(NEWS, n.kind) !== undefined).length;
+  const started = taken.notices.length - ended - again - news;
   const parts = [
     started > 0 ? `${started} yeni alarm` : "",
+    news > 0 ? `${news} haber` : "",
     again > 0 ? `${again} alarmda yeni değişiklik` : "",
     ended > 0 ? `${ended} alarm bitti` : "",
     taken.notices.length === 0

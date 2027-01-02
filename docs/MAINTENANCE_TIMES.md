@@ -44,6 +44,7 @@ a day the limit has to be raised to 26 hours, otherwise it fires every day:
 | `budget_used` | 70, 90 or 100 percent of the amount for the day or the month (UTC) is spent or reserved for AI | percent |
 | `budget_used`, place `stopped` | the gateway itself takes no more requests: it stopped, or one of its own limits (day, month, total) is used up | 1 |
 | `mail_failing` | a notice waits for more than 30 min, or the daily mail did not go | waiting notices |
+| `first_paid` | news, no fault: the first paid subscription is there. Said once ever, never open, without an end | subscriptions |
 | `check_failed` | one of the rules itself broke; the others still ran | rules |
 
 Each alarm writes one notice when it starts and one when it is over. Over means
@@ -52,7 +53,9 @@ Each alarm writes one notice when it starts and one when it is over. Over means
 the changes or the broken rules are not the same as before: a second one must
 not hide behind the first. The amounts
 for `budget_used` are set with `watch_budget()` and warn only, they stop nothing;
-without them the rule breaks and becomes `check_failed`. The cost is read from the
+without them the rule breaks and becomes `check_failed`. `first_paid` counts the
+rows of the store's real environment that were neither refunded nor revoked; a
+free first period given by the store looks the same there and counts too. The cost is read from the
 gateway's running total: a reservation of an earlier day that is given back today
 makes today look smaller by that much. A message holds
 kind, place, start, end and the number, in words of

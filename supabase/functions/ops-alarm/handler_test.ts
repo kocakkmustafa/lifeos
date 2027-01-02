@@ -177,7 +177,7 @@ Deno.test("every alarm of the database has words, a place, both clocks and a num
   assert(!text.includes(UNKNOWN) && !text.includes("undefined"), text);
   assert(
     subject ===
-      "LifeOS: 13 yeni alarm, 1 alarmda yeni değişiklik, 12 alarm bitti",
+      "LifeOS: 13 yeni alarm, 1 haber, 1 alarmda yeni değişiklik, 12 alarm bitti",
     subject,
   );
   assert(text.includes("YENİDEN: Erişim hakları değişti · veritabanı"), text);
@@ -191,6 +191,27 @@ Deno.test("every alarm of the database has words, a place, both clocks and a num
   assert(text.includes("Sayı: 30 dakikadır"));
   assert(text.includes("2 bildirim daha var"));
   assert(text.includes("Günlük durum: bekçi çalışıyor. Açık alarmlar:"));
+});
+
+Deno.test("the first paid subscription is news, no alarm", async () => {
+  const taken = await sample();
+  const notices = taken.notices.filter((n) => n.kind === "first_paid");
+  const { subject, text } = buildMail({
+    ...taken,
+    daily: false,
+    more: 0,
+    notices,
+  });
+  assert(subject === "LifeOS: 1 haber", subject);
+  assert(
+    text.startsWith(
+      "HABER: İlk ücretli plan aboneliği geldi (mağaza denemesi de olabilir) · mağaza aboneliği\n" +
+        "  Görüldü: 2026-01-06 00:22 (UTC 2026-01-05 21:22)\n" +
+        "  Sayı: 1 abonelik",
+    ),
+    text,
+  );
+  assert(!/ALARM|Başladı|Bitti/.test(text), text);
 });
 
 Deno.test("the daily mail says that all is well, and what its absence means", async () => {

@@ -304,6 +304,8 @@ python3 -I "$ROOT/tool/tests/test_encrypted_sync_record_type.py"
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_usage_quota.py"
 # L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.
 python3 -I "$ROOT/tool/tests/test_server_record_retention_alarm.py"
+# L2-231: the first paid subscription is said once, tests and refunds never; its way back.
+python3 -I "$ROOT/tool/tests/test_first_paid_notice.py"
 # L2-006: an older form of the tracker tables and a fresh build end alike, no row lost.
 python3 -I "$ROOT/tool/tests/test_tracker_forms.py"
 # L2-220a: marks of the first month only with consent, gone with it; the way back; each protection counts.
