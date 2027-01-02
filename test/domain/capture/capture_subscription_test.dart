@@ -8,6 +8,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/compute/quick_capture_subscription.dart';
 
+import '../../support/amount_measurement.dart';
+
 CaptureSubscription? _read(String lang, String text, {String? home}) =>
     captureSubscriptionOf(text, languageCode: lang, profileCurrency: home);
 
@@ -216,5 +218,31 @@ void main() {
     expect(set.map((e) => e['lang']).toSet(), hasLength(14));
     // Floor of 2027-01-02: 55 of 112. The rest stays what it was before.
     expect(offered.values.fold(0, (a, b) => a + b), greaterThanOrEqualTo(55));
+  });
+
+  test('a payment with a rhythm that names no clear subscription is asked, '
+      'never one sure expense', () {
+    for (final (lang, text) in const [
+      ('de', 'Zeitungsabo kostet mich monatlich 29 Euro'),
+      ('fr', "l'appli de musique me coûte 11,99 euros par mois"),
+      ('es', 'la cuota del gimnasio son 32 euros al mes'),
+      ('it', "rinnovato l'antivirus, 40 euro all'anno"),
+      ('pt', 'tenho a assinatura do Público por 60 € ao ano'),
+      ('pl', 'siłownia, mój karnet, 129 zł na miesiąc'),
+      ('id', 'iuran member gym aku Rp 250000 sebulan'),
+      ('zh', '健身房月卡自动续费，每个月299元'),
+      ('ar', 'عضوية النادي الرياضي تنسحب مني 30 € كل شهر'),
+    ]) {
+      final got = amountsOfQuickEntry(text, lang);
+      expect(got.records, isEmpty, reason: text);
+      expect(got.asked, ['expense'], reason: text);
+    }
+    // No rhythm, or no subscription at all: as before.
+    for (final (lang, text, record) in const [
+      ('de', 'Mittagessen 12 Euro', 'expense 12 EUR'),
+      ('es', 'taxi 9 euros', 'expense 9 EUR'),
+    ]) {
+      expect(amountsOfQuickEntry(text, lang).records, [record]);
+    }
   });
 }

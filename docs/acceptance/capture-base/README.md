@@ -338,6 +338,55 @@ entry now has 118 of 118 and 134 of 135 right and asks about 36 of 188 and 32
 of 200. "Üyeliğimi yeniledim, 480 lira ödedim" stays one expense: the base set
 labels such a sentence as an expense, set 2 as a subscription.
 
+### A subscription in the quick entry, and a fourth set in 14 languages
+
+The quick entry now offers a subscription when a sentence tells its name, one
+sum with its currency and its rhythm, and it asks about money that came in
+instead of booking it as spent. Measured on the frozen rules `0048fe133`:
+
+| quick entry | right of made | wrong and offered | clear ones asked | missed |
+|---|---|---|---|---|
+| set 1, before | 118 of 118 | 0 | 36 of 188 (19.1 %) | 34 |
+| set 1, after | 126 of 126 | 0 | 28 of 188 (14.9 %) | 34 |
+| set 2, before | 134 of 135 | 1 | 32 of 200 (16.0 %) | 33 |
+| set 2, after | 140 of 141 (99.3 %) | 1 | 26 of 200 (13.0 %) | 33 |
+| set 3, before | 80 of 84 | 4 | 25 of 191 (13.1 %) | 84 |
+| set 3, after, unread | 84 of 88 (95.5 %) | 4 | 21 of 191 (11.0 %) | 84 |
+| set 4, before | 47 of 69 (68.1 %) | 22 | 12 of 206 (5.8 %) | 129 |
+| **set 4, after, unread** | **52 of 70 (74.3 %)** | 18 | 11 of 206 (5.3 %) | 129 (62.6 %) |
+
+The story card did not change on any set; set 4 there: 53 of 68 right (77.9 %),
+18 of 206 asked, 123 missed.
+
+`test/fixtures/capture/amount_measurement_4.json`: 232 sentences (Turkish and
+English 20 each, the other twelve languages 16 each; 206 records), written and
+labelled by a helper that opened no file of the project, an AI session of ours.
+No second reader and no native speaker checked the labels. It was saved before
+the rules were changed and run once after it.
+
+**The goal (98 % right, at most 12 % asked) is not reached**: on set 3 the
+questions are low enough, the right ones are not; set 4 is far from it. Set 4 by
+language, quick entry, right of made / missed of said: tr 13 of 13 / 3 of 19,
+en 9 of 10 / 8 of 19, de 5 of 8 / 7, fr 3 of 4 / 9, es 3 of 6 / 7, it 4 of 6 / 8,
+pt 3 of 3 / 11, pl 4 of 4 / 8, id 2 of 2 / 12, ja 1 of 1 / 13, ko 1 of 1 / 13,
+zh 4 of 6 / 7, hi 0 of 0 / 14, ar 0 of 6 / 9 (each of 14).
+
+Causes on set 4, by size:
+
+1. Missed, 72 records: sport, coffee, weight, sleep, water and steps outside
+   Turkish and English; the rules hold words for money there and little else.
+2. Missed, 54 records: money, 26 spent, 16 received, 12 subscriptions, mostly
+   in Japanese, Korean, Hindi and Indonesian (the sign or the word of the sum
+   is known, the word beside it or the grouping of digits is not).
+3. Wrong, 7: a payment that comes back offered as one expense. Repaired after
+   the measurement: a named month or year is asked in every language.
+4. Wrong, 5: the currency of a sum left open (Saudi riyal, Emirati dirham,
+   Mexican peso).
+5. Wrong, 6: an open "who paid whom", another person's purchase, a sale, a
+   price taken for a number of cups.
+
+With repair 3 the set, now a known one, has 52 of 63 right and 18 of 206 asked.
+
 ## A sum in words and the same sum in digits
 
 "Paid my invoice six hundred dollars" and "paid my invoice 600 dollars" are the

@@ -409,6 +409,18 @@ CaptureSubscription? captureSubscriptionOf(
   );
 }
 
+/// A payment whose words name a month or a year as its rhythm, in any language
+/// of the app, and no rent, loan, bill or end: it comes back, so it is no sure
+/// single expense ("kostet mich monatlich 29 Euro").
+bool captureNamesRhythm(String raw) {
+  final f = captureFold(joinedCircumflex(raw));
+  return !_notAName.hasMatch(f) &&
+      [
+        ..._periods['monthly']!,
+        ..._periods['yearly']!,
+      ].any((r) => r.hasMatch(f));
+}
+
 /// The next time [day] of the month comes, on or after [today]; null when the
 /// month that is meant has no such day.
 DateTime? captureNextMonthDay(int day, DateTime today) {

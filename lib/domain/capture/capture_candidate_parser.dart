@@ -4,6 +4,7 @@ import 'package:lifeos/domain/compute/quick_capture_clear.dart';
 import 'package:lifeos/domain/compute/quick_capture_in_words.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
+import 'package:lifeos/domain/compute/quick_capture_subscription.dart';
 import 'package:lifeos/domain/text/circumflex_mark.dart';
 
 /// LIFE-P0-03 — çok alanlı doğal dilden aday kayıtlar (TR + EN). Saf Dart,
@@ -119,6 +120,11 @@ List<CaptureCandidate> _asInDigits(
   return out;
 }
 
+/// The words of [captureRepeats] are Turkish and English.
+bool _readsNoRepeats(String? languageCode) =>
+    languageCode != null &&
+    !RegExp('^(?:tr|en)').hasMatch(languageCode.toLowerCase());
+
 List<CaptureCandidate> _parseCandidates(
   String input, {
   required DateTime now,
@@ -201,6 +207,7 @@ List<CaptureCandidate> _parseCandidates(
           (askRepeats &&
               entry.type == CaptureType.expense &&
               (captureRepeats(seg, bareRenewal: false) ||
+                  _readsNoRepeats(languageCode) && captureNamesRhythm(seg) ||
                   captureClearRenewal(input))) ||
           (money &&
               (i > 0 && captureOldPrice(segments[i - 1], seg) ||
