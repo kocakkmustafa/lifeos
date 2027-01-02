@@ -79,6 +79,13 @@ abstract final class BackupLifecycle {
 
   static bool get isWiping => _pendingWipes != 0;
 
+  /// The scope of every pending wipe; null erases the whole phone.
+  static final _wipedScopes = <String?>[];
+
+  /// Whether a pending wipe takes the data of [scope]: its own, or all.
+  static bool erases(String scope) =>
+      _wipedScopes.any((wiped) => wiped == null || wiped == scope);
+
   static var _restores = 0;
   static var _restoreRevision = 0;
 
@@ -114,6 +121,7 @@ abstract final class BackupLifecycle {
   static void debugResetForTesting() {
     _active.clear();
     _pendingWipes = 0;
+    _wipedScopes.clear();
     _restores = 0;
     _wipeTail = Future<void>.value();
   }
@@ -141,10 +149,12 @@ abstract final class BackupLifecycle {
     }
   }
 
-  static Future<T> wipe<T>(Future<T> Function() action) {
+  /// [scope]: only the data of this account (or of the guest area) goes.
+  static Future<T> wipe<T>(Future<T> Function() action, {String? scope}) {
     _listenToScope();
     // Synchronous, including guest -> guest and two queued wipe requests.
     _pendingWipes++;
+    _wipedScopes.add(scope);
     _erasureChanges.value++;
     _invalidate();
     final previous = _wipeTail;
@@ -156,6 +166,7 @@ abstract final class BackupLifecycle {
         return await action();
       } finally {
         _pendingWipes--;
+        _wipedScopes.remove(scope);
         _erasureChanges.value++;
         _changes.value++;
       }

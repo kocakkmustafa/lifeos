@@ -17,6 +17,7 @@ import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/chat/chat_draft.dart';
@@ -223,7 +224,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _ownerChanged() {
     final revision = BackupLifecycle.revision;
-    if (!mounted || revision == _ownerRevision) return;
+    if (!mounted) return;
+    _resumeAfterErase();
+    if (revision == _ownerRevision) return;
     _ownerRevision = revision;
     // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz;
     // konuşma da sıfırlanır (L2-057: geçici sohbet de biter).

@@ -34,6 +34,7 @@ import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/kept_chat_photos.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/one_per_person_boxes.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
@@ -614,7 +615,9 @@ class AccountDeletionService {
           documentsDir: documentsDir,
           supportDir: support,
         );
-    await AppTempFiles.eraseListed(cacheDir: _tempDirFor(documentsDir));
+    final cache = _tempDirFor(documentsDir);
+    await AppTempFiles.eraseListed(cacheDir: cache, chatPhotos: false);
+    await KeptChatPhotos.finish(cacheDir: cache);
     await SetAsideFolders.eraseForOwner(
       documentsDir: documentsDir,
       supportDir: support,
@@ -812,7 +815,7 @@ class AccountDeletionService {
     _OwnerPurgePlan plan,
     Directory? documentsDir, {
     bool sharedPhone = false,
-  }) => BackupLifecycle.wipe(() async {
+  }) => BackupLifecycle.wipe(scope: plan.scope, () async {
     plan.checkStillGuest(_container);
     final copies = await OwnerTraces.copiesOfErase?.call(plan.scope);
     var whole = false;
@@ -847,6 +850,11 @@ class AccountDeletionService {
     final guestOnly =
         plan.userId == null && await GuestOnlyProof.holds(guestOnlyTraces);
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
+    // L2-056: while this person's drafts still name their photos.
+    await KeptChatPhotos.eraseOf(
+      plan.scope,
+      cacheDir: _tempDirFor(documentsDir),
+    );
     removed += await OwnerTraces.erasePlaces(
       plan.scope,
       () => _purgeScopeData(plan.scope),
