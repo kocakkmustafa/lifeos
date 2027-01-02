@@ -146,6 +146,7 @@ void main() {
       ('tr', "Ayşe'nin Netflix aboneliği aylık 229 TL"),
     ],
     'no subscription at all': [
+      ('en', 'membership fee got paid monthly 900 dollars'),
       ('tr', 'kira aylık 20000 TL'),
       ('en', r'salary $3000 a month'),
       ('en', r'dinner $15 a month'),

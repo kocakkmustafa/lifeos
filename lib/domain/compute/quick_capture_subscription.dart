@@ -223,7 +223,7 @@ final _notAName = _glued(
   'affitto|assicurazione|bolletta|stipendio|aluguel|aluguer|renda|fatura|salário|'
   r'czynsz|kredyt|ubezpieczeni\p{L}*|rachunek|pensja|sewa|asuransi|tagihan|gaji|'
   'किराया|बीमा|बिल|वेतन|إيجار|الإيجار|تأمين|فاتورة|راتب|'
-  'twice|once(?! a )|two|three|four|six|iki|uc|dort|alti|zwei|drei|deux|trois|dos|tres|'
+  'got paid|twice|once(?! a )|two|three|four|six|iki|uc|dort|alti|zwei|drei|deux|trois|dos|tres|'
   'due|tre|dwa|trzy|dua|tiga|'
   r"no (?:longer|more|need)|not|never|without|cancel\p{L}*|refund\p{L}*|stopped|quit|cheaper|cheap|"
   r'if|when|would|should|want|maybe|new|free|sold|gift|iptal\p{L}*|iade|yok|degil|'

@@ -536,7 +536,8 @@ void main() {
       reason: 'the deletion no longer follows the yes of the person',
     );
     // Who gives an order to a kind: the commit (create or update, below), the
-    // history, and one kind that passes on the order it was given.
+    // history, one kind that passes on the order it was given, and the quick
+    // entry for a subscription.
     expect(
       {
         for (final f
@@ -553,7 +554,14 @@ void main() {
         'lib/application/story/story_commit.dart',
         'lib/application/story/story_history.dart',
         'lib/application/story/kinds/asset_kind.dart',
+        // The subscription of the quick entry, after a yes: a create only.
+        'lib/features/nehir/nehir_abonelik.dart',
       },
+    );
+    expect(
+      File('lib/features/nehir/nehir_abonelik.dart').readAsStringSync(),
+      isNot(matches(RegExp(r'WriteOp\b|\bop:|replaces:|correction:'))),
+      reason: 'the quick entry creates; it changes and deletes nothing',
     );
     expect(
       story['lib/application/story/kinds/asset_kind.dart'],
