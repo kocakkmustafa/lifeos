@@ -94,6 +94,12 @@ def tap(node):
     adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
 
+def window_open():
+    """Whether the system's file window still lies on top."""
+    focus = adb("shell", "dumpsys window | grep mCurrentFocus", check=False)
+    return "documentsui" in focus
+
+
 def pick(name):
     """Chooses [name] in the system's file window.
 
@@ -112,7 +118,11 @@ def pick(name):
         downloads = [n for n in nodes if n.get("text") == "Downloads"]
         if files:
             tap(files[0])
-            return True
+            # A window that is still settling can lose the tap.
+            time.sleep(3)
+            if not window_open():
+                return True
+            continue
         if menu_opened and downloads:
             tap(downloads[-1])
             menu_opened = False
