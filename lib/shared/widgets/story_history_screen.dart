@@ -130,8 +130,17 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
       ..pop();
   }
 
+  static List<HistoryRecord> _trialKept = const [];
+
   Future<List<HistoryRecord>> _read() async {
-    final all = await widget.history.list(widget.activeOwner());
+    final listed = await widget.history.list(widget.activeOwner());
+    final ids = {for (final r in listed) r.recordId};
+    final all = [
+      ...listed,
+      for (final r in _trialKept)
+        if (!ids.contains(r.recordId)) r,
+    ];
+    _trialKept = all;
     return [
       for (final r in all)
         if (widget.only == null || r.recordId == widget.only) r,

@@ -41,6 +41,7 @@
 | `ios-screen-tests.yml:ios-crash-report` | YOK | L2-198: iPhone simülatöründe gerçek bir çökmeden sonra raporun içeriği (`integration_test/ios_crash_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
 | `ios-screen-tests.yml:ios-record-search` | YOK | L2-093: iPhone simülatöründe kayıt aramasının ekran testi (`integration_test/ios_record_search_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
 | `ios-screen-tests.yml:ios-two-phones` | YOK | L2-150: aynı anda iki iPhone simülatöründe eşleştirme ve kurtarma kodu, Docker'sız yerel stack ile; giden isteklerde ve günlüklerde açık içerik aranır (`integration_test/ios_two_phones_trial.py`). macOS ve simülatör ister. Zorunlu denetim değil. |
+| `android-history-screen-test.yml:android-history-screen-test` | YOK | L2-080: Android emülatöründe kayıt geçmişinin ekran testi, misafir ve yerel stack'teki uydurma hesapla (`integration_test/android_history_trial.py`). Emülatör ister; yerel kapıda karşılığı yok. Zorunlu denetim değil; yalnız kapsadığı dosyalar değişince koşar. |
 | `harici:Supabase Preview` | YOK | Supabase GitHub uygulamasının denetimi; iş akışı bu depoda değil, ne zaman koştuğu buradan doğrulanamaz. En yakın yerel kanıt `sql` adımıdır (çalışan yerel stack ister). |
 
 Yalnız yerelde olan: `arch_test` (`test/architecture_test.dart` erken koşusu).
@@ -54,6 +55,7 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 | `test/architecture_test.dart` | 1 | 2 | Bilinçli tekrar: `arch_test` erken düşer, `test` adımı da koşar. |
 | `rust/test/*_test.dart` | 0 | 0 | AÇIK: hiçbir iş `dart test` çağırmıyor; testler macOS kitaplık yolunu (`.dylib`) bekliyor. |
 | `integration_test/device_trial_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
+| `integration_test/history_trial_android_test.dart` | 0 | 0 | `flutter test` ile değil, `android-history-screen-test` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/app_update_test.dart` | 0 | 0 | `flutter test` ile değil, `android-update-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/device_trial_test.dart` | 0 | 0 | `flutter test` ile değil, `ios-screen-tests` işinde uygulamanın giriş noktası olarak derlenip koşar. |
 | `integration_test/crash_report_trial_test.dart` | 0 | 0 | `ios-screen-tests` işinde `ios_crash_trial.py` derleyip koşar. |
