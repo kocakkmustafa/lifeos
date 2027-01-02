@@ -84,6 +84,10 @@ String _show(SourceVerdict v) =>
 final _right = <_Case>[
   // "reais" is read by the rule path, so its type is known.
   _c('pt', 'gastei 30 reais no almoço', [_fin(30)], profile: 'BRL'),
+  // The whole text says that money came: the rule path reads an income.
+  _c('pt', 'recebi 300 reais', [_fin(300, tx: 'income')], profile: 'BRL'),
+  _c('pt', 'recebi 25 mil euros', [_fin(25000, tx: 'income')], profile: 'EUR'),
+  _c('es', 'pagué 25 mil euros', [_fin(25000)], profile: 'EUR'),
   // Turkish, with named conversions.
   _c('tr', 'markette 250 TL harcadım', [_fin(250)]),
   _c('tr', 'dün markette 250 TL harcadım', [_fin(250, date: _yesterday)]),
@@ -206,8 +210,6 @@ final _rightAskedType = <_Case>[
   _c('ja', 'ランチに1200円使った', [_fin(1200)], profile: 'JPY'),
   _c('ko', '점심에 12000원 썼다', [_fin(12000)], profile: 'KRW'),
   _c('hi', 'दोपहर के खाने पर 200 रुपये खर्च किए', [_fin(200)], profile: 'INR'),
-  // Received money in reais: the rule path names no type.
-  _c('pt', 'recebi 300 reais', [_fin(300, tx: 'income')], profile: 'BRL'),
   _c('en', 'got paid 2000', [_fin(2000, tx: 'income')], profile: 'USD'),
   // A bare amount without a currency is not read as money by the rule path.
   _c('en', 'spent 40 on lunch', [_fin(40)], profile: 'USD'),
@@ -359,7 +361,23 @@ final _wrong = <_Wrong>[
     SourceField.currency,
     'currency',
   ),
+  // amount: the number without the word that makes it a thousand.
+  (
+    _c('pt', 'recebi 25 mil euros', [_fin(25, tx: 'income')], profile: 'EUR'),
+    SourceField.amount,
+    'amount',
+  ),
+  (
+    _c('es', 'pagué 25 mil euros', [_fin(25)], profile: 'EUR'),
+    SourceField.amount,
+    'amount',
+  ),
   // type: the text says another type.
+  (
+    _c('pt', 'recebi 300 reais', [_fin(300)], profile: 'BRL'),
+    SourceField.type,
+    'tx_type',
+  ),
   (
     _c('tr', 'markette 250 TL harcadım', [_fin(250, tx: 'income')]),
     SourceField.type,

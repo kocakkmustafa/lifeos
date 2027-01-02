@@ -25,6 +25,10 @@ const String _han = r'一-鿿';
 const String _num = r'[+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)';
 
 final _numbers = RegExp(_num);
+
+/// The marks that end a clause, beside the point: for a character class.
+const captureClauseMarks = ',;:!?，、；،؛؟';
+
 // Cümle sonu/ara noktalaması: . ! ? 。 、 ， ！ ？ । ॥ ، ؛ ؟ ۔
 final _filler = RegExp('[\\s.!?。、，！？।॥،؛؟۔]');
 
