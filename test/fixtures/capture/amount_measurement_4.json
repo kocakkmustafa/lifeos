@@ -1,0 +1,2382 @@
+[
+ {
+  "text": "bugün markete 640 lira verdim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 640,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "dün akşam taksiye 215 tuttu ödedim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 215,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "eczaneden ilaç aldım üç yüz elli lira",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 350,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "maaş yattı 52.000 TL",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 52000,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "eski bisikleti sattım elime 3500 geçti",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 3500,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "müzik uygulaması aboneliği aylık 59,99 lira",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 59.99,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "bulut depolama için her ay 39 lira çekiliyor",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 39,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "spor salonu yıllık üyeliğini yeniledim 9600 TL",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 9600,
+    "unit": "TRY"
+   }
+  ]
+ },
+ {
+  "text": "sabah 45 dakika yürüyüş bandında koştum",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 45,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "bir buçuk saat pilates yaptım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 90,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "dün gece 6 buçuk saat uyumuşum",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 6.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "bugün üç fincan kahve içtim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 3,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "yarım litre su içtim az önce",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "bugün 11.240 adım atmışım",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 11240,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "sabah tartıldım 72,4 kilo",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 72.4,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "öğle yemeği 280 lira, üstüne de 2 bardak çay içtim",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 280,
+    "unit": "TRY"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "akşam 30 dk yüzdüm sonra 8 saat deliksiz uyudum",
+  "lang": "tr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   },
+   {
+    "kind": "sleep",
+    "amount": 8,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "arkadaşla hesapta 500 lira döndü ama kim kime verdi hatırlamıyorum",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "tamirciye para ödedim, 800 müydü 1200 müydü bilmiyorum",
+  "lang": "tr",
+  "want": "ask"
+ },
+ {
+  "text": "haftaya 5 km koşmayı düşünüyorum",
+  "lang": "tr",
+  "want": "none"
+ },
+ {
+  "text": "spent 23.50 on lunch today",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 23.5,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "filled up the car, fifty two dollars",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 52,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "picked up a birthday present for 35 bucks yesterday",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 35,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "paid £18 for the cinema ticket",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 18,
+    "unit": "GBP"
+   }
+  ]
+ },
+ {
+  "text": "paycheck landed, 2,850 dollars",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 2850,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "sold my old desk and got 60 for it",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 60,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "music app is 10.99 a month",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 10.99,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "got charged the yearly cloud storage fee again, 99 dollars",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 99,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "did 40 minutes on the rowing machine",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 40,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "yoga class this evening, an hour and a quarter",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 75,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "slept seven and a half hours last night",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 7.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "two cups of coffee before noon",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "drank 750 ml of water at my desk",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 750,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "walked 8,300 steps today",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 8300,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "weighed in at 168 pounds this morning",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 168,
+    "unit": "lb"
+   }
+  ]
+ },
+ {
+  "text": "grabbed a sandwich for 7.80 and had a double espresso, just the one cup",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 7.8,
+    "unit": "USD"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 1,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "got 200 from a freelance gig and spent 45 of it on groceries",
+  "lang": "en",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 200,
+    "unit": "USD"
+   },
+   {
+    "kind": "expense",
+    "amount": 45,
+    "unit": "USD"
+   }
+  ]
+ },
+ {
+  "text": "paid for parking, somewhere around 12 or 15 dollars",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "sent my roommate money for the electric bill, no idea how much",
+  "lang": "en",
+  "want": "ask"
+ },
+ {
+  "text": "thinking about getting a standing desk, maybe 250 dollars",
+  "lang": "en",
+  "want": "none"
+ },
+ {
+  "text": "heute 34,90 Euro im Supermarkt ausgegeben",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 34.9,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "für die Fahrradreparatur 65 Euro bezahlt",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 65,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "gestern beim Bäcker 7 Euro gelassen",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 7,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "Gehalt ist da, 2400 Euro",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 2400,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "Zeitungsabo kostet mich monatlich 29 Euro",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 29,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "Jahresbeitrag fürs Fitnessstudio abgebucht, 360 Euro",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 360,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "eine halbe Stunde joggen gewesen",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "letzte Nacht nur fünf Stunden geschlafen",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "heute schon vier Tassen Kaffee getrunken",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 4,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "zwei Liter Wasser geschafft",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 2000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "Waage sagt 81 Kilo",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 81,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "neue Schuhe für 89 Franken gekauft",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 89,
+    "unit": "CHF"
+   }
+  ]
+ },
+ {
+  "text": "12 Euro fürs Mittagessen und danach 6000 Schritte gelaufen",
+  "lang": "de",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 12,
+    "unit": "EUR"
+   },
+   {
+    "kind": "steps",
+    "amount": 6000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "Handwerker bezahlt, waren so 150 oder 180 Euro",
+  "lang": "de",
+  "want": "ask"
+ },
+ {
+  "text": "zwischen mir und meinem Bruder sind 40 Euro geflossen, weiß nicht mehr von wem an wen",
+  "lang": "de",
+  "want": "ask"
+ },
+ {
+  "text": "nächsten Monat will ich mir ein Rad für 600 Euro kaufen",
+  "lang": "de",
+  "want": "none"
+ },
+ {
+  "text": "j'ai payé 42 euros au restaurant hier soir",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 42,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "courses de la semaine, 87,30 €",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 87.3,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "on m'a remboursé 25 euros par la mutuelle",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 25,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "l'appli de musique me coûte 11,99 euros par mois",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 11.99,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "abonnement annuel au journal renouvelé, 120 euros",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 120,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "une heure de natation ce matin",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 60,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "j'ai dormi 8 heures et quart",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 8.25,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "trois cafés aujourd'hui",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 3,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "bu un litre et demi d'eau",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "12 500 pas au compteur",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 12500,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "je pèse 64 kilos ce matin",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 64,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "pris de l'essence pour soixante euros",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 60,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "20 minutes de vélo puis deux tasses de thé",
+  "lang": "fr",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 20,
+    "unit": "min"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "payé le coiffeur mais je ne sais plus combien",
+  "lang": "fr",
+  "want": "ask"
+ },
+ {
+  "text": "le cadeau commun c'était 30 ou 50 euros, à vérifier",
+  "lang": "fr",
+  "want": "ask"
+ },
+ {
+  "text": "est-ce que 900 euros c'est cher pour un canapé ?",
+  "lang": "fr",
+  "want": "none"
+ },
+ {
+  "text": "hoy gasté 18 euros en la farmacia",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 18,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "pagué 250 pesos mexicanos por el taxi",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 250,
+    "unit": "MXN"
+   }
+  ]
+ },
+ {
+  "text": "la cena de anoche salió por 36 euros y la pagué yo",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 36,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "me ingresaron la nómina, 1650 euros",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 1650,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "la cuota del gimnasio son 32 euros al mes",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 32,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "pago 2,99 euros cada mes por el almacenamiento en la nube",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 2.99,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "45 minutos de pesas",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 45,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "anoche dormí seis horas",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 6,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "me he tomado dos cafés",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "600 ml de agua después de correr",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 600,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "peso 70,5 kg",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 70.5,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "cobré 80 euros por dar unas clases particulares",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 80,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "compré pan por 3 euros y caminé 4000 pasos",
+  "lang": "es",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 3,
+    "unit": "EUR"
+   },
+   {
+    "kind": "steps",
+    "amount": 4000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "pagué la luz, creo que 60 o 70 euros",
+  "lang": "es",
+  "want": "ask"
+ },
+ {
+  "text": "le di dinero a mi vecina por el paquete, no me acuerdo cuánto",
+  "lang": "es",
+  "want": "ask"
+ },
+ {
+  "text": "mi hermano se ha comprado una tele de 500 euros",
+  "lang": "es",
+  "want": "none"
+ },
+ {
+  "text": "ho speso 27 euro al supermercato",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 27,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "pagato il meccanico, 180 euro",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 180,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "colazione al bar 4,50 euro",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 4.5,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "mi è arrivato lo stipendio di 1800 euro",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 1800,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "l'abbonamento al servizio di film è di 8,99 euro al mese",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 8.99,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "rinnovato l'antivirus, 40 euro all'anno",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 40,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "un'ora e mezza di tennis",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 90,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "stanotte ho dormito sette ore",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 7,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "oggi solo un caffè",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 1,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "bevuti due litri e mezzo d'acqua",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 2500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "stamattina la bilancia segnava 58 chili",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 58,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "comprato un libro per quindici euro",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 15,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "ho venduto il telefono vecchio a 90 euro e ne ho spesi 22 in pizza",
+  "lang": "it",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 90,
+    "unit": "EUR"
+   },
+   {
+    "kind": "expense",
+    "amount": 22,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "ho pagato la palestra ma non ricordo quanto",
+  "lang": "it",
+  "want": "ask"
+ },
+ {
+  "text": "con Marco ci siamo passati 20 euro, boh chi doveva a chi",
+  "lang": "it",
+  "want": "ask"
+ },
+ {
+  "text": "domani vorrei correre per 40 minuti",
+  "lang": "it",
+  "want": "none"
+ },
+ {
+  "text": "gastei 54 reais na feira hoje",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 54,
+    "unit": "BRL"
+   }
+  ]
+ },
+ {
+  "text": "a mensalidade da internet é 120 reais",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 120,
+    "unit": "BRL"
+   }
+  ]
+ },
+ {
+  "text": "almoço 32 reais",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 32,
+    "unit": "BRL"
+   }
+  ]
+ },
+ {
+  "text": "abasteci o carro, duzentos reais",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 200,
+    "unit": "BRL"
+   }
+  ]
+ },
+ {
+  "text": "recebi 3200 reais de salário",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 3200,
+    "unit": "BRL"
+   }
+  ]
+ },
+ {
+  "text": "o app de música cobra 21,90 reais por mês",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 21.9,
+    "unit": "BRL"
+   }
+  ]
+ },
+ {
+  "text": "caminhei 50 minutos no parque",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 50,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "dormi só quatro horas e meia",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 4.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "tomei 3 xícaras de café",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 3,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "bebi 300 ml de água agora",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 300,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "pesei 92 quilos hoje",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 92,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "comprei uma camisa por 25 euros",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 25,
+    "unit": "EUR"
+   }
+  ]
+ },
+ {
+  "text": "fiz 30 minutos de bicicleta e depois dei 7000 passos",
+  "lang": "pt",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   },
+   {
+    "kind": "steps",
+    "amount": 7000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "paguei o encanador, foi uns 150 ou 200 reais",
+  "lang": "pt",
+  "want": "ask"
+ },
+ {
+  "text": "transferi dinheiro pro meu primo mas não lembro o valor",
+  "lang": "pt",
+  "want": "ask"
+ },
+ {
+  "text": "não comprei o tênis de 400 reais, desisti",
+  "lang": "pt",
+  "want": "none"
+ },
+ {
+  "text": "wydałam dziś 76 zł w sklepie",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 76,
+    "unit": "PLN"
+   }
+  ]
+ },
+ {
+  "text": "zapłaciłem 45 złotych za bilety",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 45,
+    "unit": "PLN"
+   }
+  ]
+ },
+ {
+  "text": "obiad na mieście 38 zł",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 38,
+    "unit": "PLN"
+   }
+  ]
+ },
+ {
+  "text": "wpłynęła wypłata 6200 zł",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 6200,
+    "unit": "PLN"
+   }
+  ]
+ },
+ {
+  "text": "abonament na muzykę to 23,99 zł miesięcznie",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 23.99,
+    "unit": "PLN"
+   }
+  ]
+ },
+ {
+  "text": "opłaciłem roczną prenumeratę gazety, 199 złotych",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 199,
+    "unit": "PLN"
+   }
+  ]
+ },
+ {
+  "text": "godzina na siłowni",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 60,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "spałem dziewięć godzin",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 9,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "dwie kawy od rana",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "wypiłam litr wody",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "waga pokazała 67,8 kg",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 67.8,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "dostałem 150 zł zwrotu za kurtkę",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 150,
+    "unit": "PLN"
+   }
+  ]
+ },
+ {
+  "text": "kawa i ciastko 19 zł, to była moja jedyna filiżanka dzisiaj",
+  "lang": "pl",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 19,
+    "unit": "PLN"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 1,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "zapłaciłam za prąd, jakieś 200 albo 250 zł",
+  "lang": "pl",
+  "want": "ask"
+ },
+ {
+  "text": "oddałem coś koledze za paliwo, nie pamiętam ile",
+  "lang": "pl",
+  "want": "ask"
+ },
+ {
+  "text": "czy karnet na basen za 120 zł się opłaca?",
+  "lang": "pl",
+  "want": "none"
+ },
+ {
+  "text": "tadi beli makan siang 35 ribu rupiah",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 35000,
+    "unit": "IDR"
+   }
+  ]
+ },
+ {
+  "text": "bayar ojek 18.000 rupiah",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 18000,
+    "unit": "IDR"
+   }
+  ]
+ },
+ {
+  "text": "belanja bulanan habis 750 ribu rupiah",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 750000,
+    "unit": "IDR"
+   }
+  ]
+ },
+ {
+  "text": "gajian masuk 6 juta rupiah",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 6000000,
+    "unit": "IDR"
+   }
+  ]
+ },
+ {
+  "text": "langganan aplikasi musik 55 ribu rupiah per bulan",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 55000,
+    "unit": "IDR"
+   }
+  ]
+ },
+ {
+  "text": "iuran gym tahunan 2,4 juta rupiah sudah dibayar",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 2400000,
+    "unit": "IDR"
+   }
+  ]
+ },
+ {
+  "text": "lari pagi 25 menit",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 25,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "semalam tidur 7 jam",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 7,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "sudah minum kopi dua gelas hari ini",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "minum air putih 1,5 liter",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "berat badan sekarang 55 kg",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 55,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "jualan kue dapat 200 ribu rupiah",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 200000,
+    "unit": "IDR"
+   }
+  ]
+ },
+ {
+  "text": "jalan 9000 langkah terus tidur siang satu jam",
+  "lang": "id",
+  "want": [
+   {
+    "kind": "steps",
+    "amount": 9000,
+    "unit": "steps"
+   },
+   {
+    "kind": "sleep",
+    "amount": 1,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "sudah bayar servis motor, kira-kira 100 atau 150 ribu rupiah",
+  "lang": "id",
+  "want": "ask"
+ },
+ {
+  "text": "patungan sama teman 50 ribu rupiah, lupa siapa yang bayar ke siapa",
+  "lang": "id",
+  "want": "ask"
+ },
+ {
+  "text": "pengen beli sepatu harga 500 ribu rupiah bulan depan",
+  "lang": "id",
+  "want": "none"
+ },
+ {
+  "text": "今日スーパーで2480円使った",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 2480,
+    "unit": "JPY"
+   }
+  ]
+ },
+ {
+  "text": "昨日の飲み会、自分の分4000円払った",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 4000,
+    "unit": "JPY"
+   }
+  ]
+ },
+ {
+  "text": "病院で診察代1500円支払い",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 1500,
+    "unit": "JPY"
+   }
+  ]
+ },
+ {
+  "text": "給料が23万円振り込まれた",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 230000,
+    "unit": "JPY"
+   }
+  ]
+ },
+ {
+  "text": "音楽アプリの月額980円",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 980,
+    "unit": "JPY"
+   }
+  ]
+ },
+ {
+  "text": "クラウド保存の年会費13000円が引き落とされた",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 13000,
+    "unit": "JPY"
+   }
+  ]
+ },
+ {
+  "text": "30分ジョギングした",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "昨夜は6時間半寝た",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 6.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "コーヒー3杯飲んだ",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 3,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "水を500ミリリットル飲んだ",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "体重は61.2キロだった",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 61.2,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "本を一冊買って1650円",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 1650,
+    "unit": "JPY"
+   }
+  ]
+ },
+ {
+  "text": "ランチに900円使って、帰りは8000歩歩いた",
+  "lang": "ja",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 900,
+    "unit": "JPY"
+   },
+   {
+    "kind": "steps",
+    "amount": 8000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "電気代払ったけど5000円か6000円くらいだったかな",
+  "lang": "ja",
+  "want": "ask"
+ },
+ {
+  "text": "友達にお金を渡したけど金額は覚えてない",
+  "lang": "ja",
+  "want": "ask"
+ },
+ {
+  "text": "3万円のイヤホンが欲しいなあ",
+  "lang": "ja",
+  "want": "none"
+ },
+ {
+  "text": "오늘 편의점에서 8500원 썼어",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 8500,
+    "unit": "KRW"
+   }
+  ]
+ },
+ {
+  "text": "택시비 12000원 냈음",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 12000,
+    "unit": "KRW"
+   }
+  ]
+ },
+ {
+  "text": "어제 미용실에서 3만 원 결제",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 30000,
+    "unit": "KRW"
+   }
+  ]
+ },
+ {
+  "text": "월급 280만 원 들어왔어",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 2800000,
+    "unit": "KRW"
+   }
+  ]
+ },
+ {
+  "text": "음악 앱 구독료 매달 10900원",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 10900,
+    "unit": "KRW"
+   }
+  ]
+ },
+ {
+  "text": "헬스장 연간 회원권 48만 원 갱신했어",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 480000,
+    "unit": "KRW"
+   }
+  ]
+ },
+ {
+  "text": "40분 동안 수영했다",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 40,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "어젯밤에 다섯 시간 잤어",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "커피 두 잔 마심",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "물 2리터 마셨어",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 2000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "아침에 몸무게 74킬로",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 74,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "중고로 의자 팔아서 2만 원 받았어",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 20000,
+    "unit": "KRW"
+   }
+  ]
+ },
+ {
+  "text": "점심값 9천 원 쓰고 만 보 걸었어",
+  "lang": "ko",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 9000,
+    "unit": "KRW"
+   },
+   {
+    "kind": "steps",
+    "amount": 10000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "관리비 냈는데 10만 원인지 15만 원인지 모르겠어",
+  "lang": "ko",
+  "want": "ask"
+ },
+ {
+  "text": "동생이랑 5만 원 주고받았는데 누가 누구한테 준 건지 헷갈려",
+  "lang": "ko",
+  "want": "ask"
+ },
+ {
+  "text": "친구가 차 사는 데 2천만 원 썼대",
+  "lang": "ko",
+  "want": "none"
+ },
+ {
+  "text": "今天买菜花了56元",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 56,
+    "unit": "CNY"
+   }
+  ]
+ },
+ {
+  "text": "打车付了23块钱",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 23,
+    "unit": "CNY"
+   }
+  ]
+ },
+ {
+  "text": "昨天看电影花了八十元",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 80,
+    "unit": "CNY"
+   }
+  ]
+ },
+ {
+  "text": "工资到账9500元",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 9500,
+    "unit": "CNY"
+   }
+  ]
+ },
+ {
+  "text": "视频会员每个月25元",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 25,
+    "unit": "CNY"
+   }
+  ]
+ },
+ {
+  "text": "云盘年费续了198元",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 198,
+    "unit": "CNY"
+   }
+  ]
+ },
+ {
+  "text": "跑步跑了35分钟",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 35,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "昨晚睡了7个半小时",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 7.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "今天喝了两杯咖啡",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "喝了800毫升水",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 800,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "早上称体重63公斤",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 63,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "卖旧书收入40元",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 40,
+    "unit": "CNY"
+   }
+  ]
+ },
+ {
+  "text": "午饭花了28元，下午喝了一杯咖啡",
+  "lang": "zh",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 28,
+    "unit": "CNY"
+   },
+   {
+    "kind": "caffeine",
+    "amount": 1,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "交了水电费，大概两百还是三百元记不清了",
+  "lang": "zh",
+  "want": "ask"
+ },
+ {
+  "text": "给同事转了钱，多少忘了",
+  "lang": "zh",
+  "want": "ask"
+ },
+ {
+  "text": "打算下个月花3000元换手机",
+  "lang": "zh",
+  "want": "none"
+ },
+ {
+  "text": "आज सब्ज़ी पर 240 रुपये खर्च हुए",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 240,
+    "unit": "INR"
+   }
+  ]
+ },
+ {
+  "text": "ऑटो का किराया 80 रुपये दिया",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 80,
+    "unit": "INR"
+   }
+  ]
+ },
+ {
+  "text": "कल दवाई ली, 560 रुपये लगे",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 560,
+    "unit": "INR"
+   }
+  ]
+ },
+ {
+  "text": "सैलरी आ गई 45000 रुपये",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 45000,
+    "unit": "INR"
+   }
+  ]
+ },
+ {
+  "text": "म्यूज़िक ऐप का हर महीने 119 रुपये कटता है",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 119,
+    "unit": "INR"
+   }
+  ]
+ },
+ {
+  "text": "अख़बार का महीने का बिल 210 रुपये है",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 210,
+    "unit": "INR"
+   }
+  ]
+ },
+ {
+  "text": "आधा घंटा योग किया",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "रात को आठ घंटे सोया",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 8,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "दो कप चाय पी",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 2,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "डेढ़ लीटर पानी पिया",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1500,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "मेरा वज़न 68 किलो निकला",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 68,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "पुराना कूलर बेचकर 1200 रुपये मिले",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 1200,
+    "unit": "INR"
+   }
+  ]
+ },
+ {
+  "text": "दूध के 66 रुपये दिए और 5000 कदम चला",
+  "lang": "hi",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 66,
+    "unit": "INR"
+   },
+   {
+    "kind": "steps",
+    "amount": 5000,
+    "unit": "steps"
+   }
+  ]
+ },
+ {
+  "text": "बिजली का बिल भरा, शायद 900 या 1100 रुपये था",
+  "lang": "hi",
+  "want": "ask"
+ },
+ {
+  "text": "दोस्त के साथ 500 रुपये का लेन-देन हुआ, याद नहीं किसने किसको दिए",
+  "lang": "hi",
+  "want": "ask"
+ },
+ {
+  "text": "क्या 2000 रुपये में अच्छे जूते मिल जाएंगे?",
+  "lang": "hi",
+  "want": "none"
+ },
+ {
+  "text": "صرفت اليوم 85 ريال سعودي في البقالة",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 85,
+    "unit": "SAR"
+   }
+  ]
+ },
+ {
+  "text": "دفعت 40 درهم إماراتي أجرة التاكسي",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 40,
+    "unit": "AED"
+   }
+  ]
+ },
+ {
+  "text": "أمس اشتريت دواء بمبلغ 120 جنيه مصري",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 120,
+    "unit": "EGP"
+   }
+  ]
+ },
+ {
+  "text": "نزل الراتب 9000 ريال سعودي",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 9000,
+    "unit": "SAR"
+   }
+  ]
+ },
+ {
+  "text": "اشتراك تطبيق الموسيقى 22 ريال سعودي كل شهر",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 22,
+    "unit": "SAR"
+   }
+  ]
+ },
+ {
+  "text": "جددت اشتراك النادي السنوي بـ 1800 درهم إماراتي",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "subscription",
+    "amount": 1800,
+    "unit": "AED"
+   }
+  ]
+ },
+ {
+  "text": "مشيت على جهاز المشي 20 دقيقة",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "workout",
+    "amount": 20,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "نمت ست ساعات ونصف",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "sleep",
+    "amount": 6.5,
+    "unit": "h"
+   }
+  ]
+ },
+ {
+  "text": "شربت ثلاثة فناجين قهوة",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "caffeine",
+    "amount": 3,
+    "unit": "count"
+   }
+  ]
+ },
+ {
+  "text": "شربت لتر ماء",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "water",
+    "amount": 1000,
+    "unit": "ml"
+   }
+  ]
+ },
+ {
+  "text": "وزني اليوم 79 كيلو",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "weight",
+    "amount": 79,
+    "unit": "kg"
+   }
+  ]
+ },
+ {
+  "text": "بعت الطاولة القديمة وأخذت 300 جنيه مصري",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "income",
+    "amount": 300,
+    "unit": "EGP"
+   }
+  ]
+ },
+ {
+  "text": "تغديت بـ 35 ريال سعودي وبعدها تمرنت نصف ساعة",
+  "lang": "ar",
+  "want": [
+   {
+    "kind": "expense",
+    "amount": 35,
+    "unit": "SAR"
+   },
+   {
+    "kind": "workout",
+    "amount": 30,
+    "unit": "min"
+   }
+  ]
+ },
+ {
+  "text": "دفعت للسباك تقريبا 100 أو 150 ريال سعودي",
+  "lang": "ar",
+  "want": "ask"
+ },
+ {
+  "text": "حولت فلوس لأخي بس ما أذكر كم",
+  "lang": "ar",
+  "want": "ask"
+ },
+ {
+  "text": "ناوي أشتري ثلاجة بـ 2000 ريال سعودي الشهر الجاي",
+  "lang": "ar",
+  "want": "none"
+ }
+]
