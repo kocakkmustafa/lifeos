@@ -88,6 +88,7 @@ final _right = <_Case>[
   _c('pt', 'recebi 300 reais', [_fin(300, tx: 'income')], profile: 'BRL'),
   _c('pt', 'recebi 25 mil euros', [_fin(25000, tx: 'income')], profile: 'EUR'),
   _c('es', 'pagué 25 mil euros', [_fin(25000)], profile: 'EUR'),
+  _c('pt', 'paguei o almoço, 25 euros', [_fin(25)], profile: 'EUR'),
   // Turkish, with named conversions.
   _c('tr', 'markette 250 TL harcadım', [_fin(250)]),
   _c('tr', 'dün markette 250 TL harcadım', [_fin(250, date: _yesterday)]),
@@ -220,6 +221,17 @@ typedef _Wrong = (_Case, SourceField, String);
 
 /// One wrong field each; the expected gap.
 final _wrong = <_Wrong>[
+  // The words do not say that the person paid: what came back is no expense.
+  (
+    _c('pt', 'devolveram 25 euros', [_fin(25)], profile: 'EUR'),
+    SourceField.type,
+    'tx_type',
+  ),
+  (
+    _c('de', 'Mieter überwies Miete 500 Euro', [_fin(500)], profile: 'EUR'),
+    SourceField.type,
+    'tx_type',
+  ),
   // amount: invented, a sum, an average, a guess.
   (
     _c('pt', 'gastei 30 reais no almoço', [_fin(35)], profile: 'BRL'),

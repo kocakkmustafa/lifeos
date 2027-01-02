@@ -134,7 +134,8 @@ const kRouteRules = <String, RouteRules>{
         r'(?!.*(?:payment|transfer|deposit|reservation|appointment|call))'
         '\\s.*?\\p{L}(?:\\s+(?:to|be))?$_amount(?:,?\\s+please)?[.!?]*\$',
     plan:
-        r"will|\p{L}+'ll|won't|wont|going to|gonna|want to|wanna|"
+        // "Will paid my invoice": somebody's name.
+        r"will(?! (?:(?:just|finally|already) )?(?:paid|sent|wired|transferred|deposited)(?!\p{L}))|\p{L}+'ll|won't|wont|going to|gonna|want to|wanna|"
         // "got to the airport" is a trip; only "I've got to" is a duty.
         r"plan\p{L}* to|planning|need to|have to|has to|(?:i've|ive|i have|we've) got to|gotta|must|"
         r"should|would like|i'd like|hope to|tomorrow|next (?:week|month|year|time)|"

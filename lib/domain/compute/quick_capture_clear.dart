@@ -35,7 +35,9 @@ T captureReadWhole<T>(String text, T Function() read) =>
             shape: _isShape(text),
             told: _toldOf(text),
             read: text.trim().isNotEmpty,
-            across: captureOthersPayAcross(text) && captureOneSum(text),
+            across:
+                captureOthersPayAcross(text) && captureOneSum(text) ||
+                captureCameBehindComma(text),
             cutOff: captureReceivesAcross(text),
             inWords: captureSumInWordsOf(text),
             sized: captureSizeShape(text),
@@ -76,7 +78,9 @@ bool captureSureOnlyAlone(String part) =>
     _decided != null &&
     (_decided!.cutOff ||
         captureSizeShape(part) && captureSizeOpen(part) ||
-        captureTold == null && captureReceivedShape(part));
+        captureTold == null &&
+            (captureReceivedShape(part) ||
+                captureToldOf(part) == CaptureTold.open));
 
 /// The whole text, when it is one closed sentence with its sum in words.
 CaptureSumInWords? get captureSumInWords => _decided?.inWords;

@@ -31,6 +31,7 @@
 library;
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_received.dart';
 import 'package:lifeos/domain/compute/quick_capture_sizes.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
@@ -288,7 +289,7 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
   final quoted = printed ? const <int>{} : _quotedSegments(text, segments);
   final acts = [
     for (final (i, e) in entries.indexed)
-      if (!printed && !quoted.contains(i)) e,
+      if (!printed && !quoted.contains(i) && !captureMayBeTheirs(e)) e,
   ];
   // A written number is used once: one "100 TL" or one "30 dk" is not two
   // records. [readUsed]: parts whose rule-path reading was used.

@@ -388,6 +388,19 @@ final _incomeContext = RegExp(
   caseSensitive: false,
 );
 
+// "paguei a renda de maio", "recebi a renda": the rent, and which way it went.
+final _rentMoved = RegExp(
+  '(?<![$_lt])(?:paguei|pagamos|pagámos|pagou|pagaram|transferi|transferiu|'
+  'depositou|recebi|recebemos|caiu|entrou)(?![$_lt])(?=.*(?<![$_lt])renda'
+  '(?![$_lt]))|(?<![$_lt])renda(?![$_lt])(?=.*(?<![$_lt])(?:paguei|paga|pagou)'
+  '(?![$_lt]))',
+  caseSensitive: false,
+);
+
+/// [raw] tells of a rent that was paid or received ("renda" in Portugal): no
+/// income word then, and a question instead of nothing.
+bool quickCaptureRentMoved(String raw) => _rentMoved.hasMatch(raw);
+
 /// 3b gelir adımı: bir gelir sözcüğü, TEK düz sayı ve (isteğe bağlı) para
 /// birimi dışında hiçbir şey yoksa tutar; aksi hâlde null (unknown).
 double? quickCaptureIncomeAmount(String raw) {

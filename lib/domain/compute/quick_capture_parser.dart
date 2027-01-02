@@ -1373,7 +1373,13 @@ CapturedEntry _parseUndated(String raw) {
       !quickCaptureWaterWords.hasMatch(raw)) {
     final income = quickCaptureIncomeAmount(raw);
     if (income == null) {
-      return CapturedEntry(type: CaptureType.unknown, raw: raw);
+      final rent = hasCurrency && n != null && quickCaptureRentMoved(raw);
+      return CapturedEntry(
+        type: rent ? CaptureType.expense : CaptureType.unknown,
+        amount: rent ? n : null,
+        raw: raw,
+        confident: !rent,
+      );
     }
     return CapturedEntry(
       type: CaptureType.income,

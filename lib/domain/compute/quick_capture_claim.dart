@@ -207,10 +207,19 @@ String _foldFor(String raw, String? languageCode) {
   return (f: _foldFor(read, languageCode), raw: read);
 }
 
+// "Will paid my invoice 300 dollars": a name, because no plan is told with
+// "paid". Somebody else's own money ("Will paid his rent") is none of it.
+final _namedWill = RegExp(
+  r'^\s*will (?:(?:just|finally|already) )?'
+  r'(?:paid|sent|wired|transferred|deposited) (?!.*(?<!\p{L})(?:his|her|their)(?!\p{L}))',
+  unicode: true,
+);
+
 /// Kayıt mı, plan / olumsuz / başkasınınki mi?
 CaptureClaim captureClaimOf(String raw, {String? languageCode}) {
   final f = _foldFor(raw, languageCode);
   final who = _forPayer(raw, languageCode);
+  if (_namedWill.hasMatch(f) && !_question.hasMatch(f)) return CaptureClaim.ask;
   if (_question.hasMatch(f) ||
       // "they already paid my invoice": the money is one's own.
       (_otherEn.hasMatch(f) &&
@@ -376,8 +385,9 @@ final _clearlyPaid = _re(
   r'spent|bought|(?<!(?:got|been|was|get) )paid(?! (?:me|off|out))',
 );
 final _refund = _re(r'iade\p{L}*|refund\p{L}*');
+// "iade edip yerine 1400 liraya başkasını aldım": bought with that sum.
 final _refundCame = _re(
-  r'iade\p{L}*(?=.*(?:geldi|yatti|aldim))|(?:received|got)(?=.*refund)|'
+  r'iade\p{L}*(?=.*(?:geldi|yatti|(?<!(?:lira|tl|dolar|euro)y?[ae] .*)aldim))|(?:received|got)(?=.*refund)|'
   r'refund\p{L}*(?=.*(?:came|landed|arrived|hit))',
 );
 // "deterjan şampuan falan 390₺": sayılan şeylerin sonu, tutarın değil.
@@ -795,7 +805,9 @@ final _billSettled = _re(
 /// "has to be paid", "not paid yet": fatura hâlâ bekliyor.
 bool capturePaid(String raw) {
   final f = captureFold(raw);
-  return _billPaid.hasMatch(f) && !_plan.hasMatch(f) && !_negated.hasMatch(f);
+  return _billPaid.hasMatch(f) &&
+      !_plan.hasMatch(f.replaceFirst(_namedWill, '')) &&
+      !_negated.hasMatch(f);
 }
 
 /// Olmuş bir toplantı/randevu ("90 dakika toplantı yaptım", "the meeting

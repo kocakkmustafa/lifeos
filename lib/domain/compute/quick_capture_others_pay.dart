@@ -9,6 +9,8 @@ library;
 
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureFold;
+import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
+    show readSpelledNumbers;
 
 RegExp _re(String alts) =>
     RegExp('(?<![\\p{L}\\p{M}])(?:$alts)(?![\\p{L}\\p{M}])', unicode: true);
@@ -99,7 +101,9 @@ final _tongues = [
         r'abonó|pagaron|enviaron|mandaron|transfirieron|depositaron|'
         r'ingresaron|abonaron|'
         '(?:ha|han|había) $_few'
-        r'(?:pagado|enviado|mandado|transferido|depositado|ingresado|abonado))',
+        r'(?:pagado|enviado|mandado|transferido|depositado|ingresado|abonado)|'
+        '(?:acaba|acaban|acababa) de (?:pagar|enviar|mandar|transferir|'
+        'depositar|ingresar|abonar))',
     who:
         r'(?<!(?<!\p{L})(?:a|al|de|del|para|por|con)(?: (?:el|la|los|las|mis?|'
         r'nuestr[oa]s?|un|una))? )(?:inquilin[oa]s?|arrendatari[oa]s?|'
@@ -115,7 +119,9 @@ final _tongues = [
     ended:
         '(?<!(?<!\\p{L})(?:on|l\'on|qu\'on)(?: (?:m\'|nous |lui |leur ))? ?)'
         '(?:a|ont|avait) $_few(?:pay[eé]|vers[eé]|vir[eé]|envoy[eé]|r[eé]gl[eé]|'
-        'transf[eé]r[eé]|d[eé]pos[eé]|acquitt[eé])',
+        'transf[eé]r[eé]|d[eé]pos[eé]|acquitt[eé])|'
+        '(?<!(?<!\\p{L})(?:on|l\'on|qu\'on) )(?:vient|viennent|venait) (?:juste |tout juste )?de '
+        '(?:payer|verser|virer|envoyer|r[eé]gler|transf[eé]rer|d[eé]poser)',
     who:
         r"(?<!(?<!\p{L})(?:au|aux|du|des|pour|de|à|avec)(?: (?:le|la|les|mon|"
         r"ma|mes|un|une|notre|nos))? )(?:(?:co)?locataires?|client(?:e|s|es)?)",
@@ -144,7 +150,8 @@ final _tongues = [
     ended:
         r'(?<!(?<!\p{L})(?:a gente|se)(?: (?:já|me|só))? )(?:pagou|pagaram|'
         r'transferiu|transferiram|enviou|enviaram|depositou|depositaram|mandou|'
-        r'mandaram|quitou|quitaram)',
+        r'mandaram|quitou|quitaram|(?:acabou|acabaram|acaba) de '
+        r'(?:pagar|transferir|enviar|depositar|mandar|quitar))',
     who:
         r'(?<!(?<!\p{L})(?:ao|à|aos|às|do|da|de|para|por|com|pro|pra)'
         r'(?: (?:o|a|os|as|meu|minha|um|uma))? )(?:inquilin[oa]s?|'
@@ -165,7 +172,7 @@ final _tongues = [
   _Tongue(
     owed: 'sewa(?:nya)?|uang sewa|tagihan|faktur|deposit',
     who:
-        r'(?<!(?<!\p{L})(?:ke|kepada|untuk|dari|dengan|buat) )'
+        r'(?<!(?<!\p{L})(?:ke|kepada|untuk|dari|dengan|buat|tagihan|faktur) )'
         r'(?:penyewa|klien|pelanggan)(?:nya|ku|saya)?',
     verb:
         '(?:mem)?bayar(?:kan)?|(?:men)?transfer|(?:mengirim|kirim)(?:kan)?|'
@@ -194,7 +201,10 @@ final _tongues = [
     owed: '房租|租金|账单|賬單|帳單|发票|發票|押金',
     who: '(?<![给給向替帮幫])(?:租客|租户|租戶|房客|承租人|客户|客戶|顾客|顧客)',
     verb: '付|交|转|轉|汇|匯|打',
-    own: '我(?!的|们的|們的)[^，,]*(?:付|交|转|轉|汇|匯)',
+    own:
+        '我(?!的|们的|們的)[^，,]*(?:付|交|转|轉|汇|匯)|'
+        // "付了客户的账单": what belongs to the client was paid by oneself.
+        '(?:付|交|付清)(?:了|掉)?(?:客户|客戶|顾客|顧客)的',
   ),
   // Hindi, Arabic
   _Tongue(
@@ -242,5 +252,15 @@ bool captureOthersPayAcross(String text) {
   final f = _plain(text);
   return !f.contains(RegExp('[;.!?] ')) &&
       _starts.hasMatch(f) &&
-      [_english, ..._tongues].any((t) => t.owed.hasMatch(f) && t.named(f));
+      (_sentByThem.hasMatch(_plain(readSpelledNumbers(text).text)) ||
+          [_english, ..._tongues].any((t) => t.owed.hasMatch(f) && t.named(f)));
 }
+
+// "my client, maria, sent 400 dollars for the logo": no word of a rent, but
+// what is sent without "to" came from the client.
+final _sentByThem = RegExp(
+  r',\s*(?:(?:has|have|had|just|finally|already) )*'
+  r'(?:sent|wired|transferred|deposited) (?!.* (?:to|back) )'
+  r'(?:[₺$€£] ?\d|\d[\d.,]* ?(?:[₺$€£]|\p{L}+))',
+  unicode: true,
+);

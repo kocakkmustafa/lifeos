@@ -11,8 +11,10 @@
 /// words.
 library;
 
+import 'package:lifeos/domain/compute/quick_capture_came.dart';
+import 'package:lifeos/domain/compute/quick_capture_others_pay.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureFold, captureMoneySpans;
+    show CaptureType, CapturedEntry, captureFold, captureMoneySpans;
 import 'package:lifeos/domain/compute/quick_capture_sizes.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart'
     show readSpelledNumbers;
@@ -281,6 +283,7 @@ String _around(String text) {
 bool captureReceives(String clause) {
   final quick = captureFold(clause);
   final f = _around(readSizeWords(clause).text)
+      .replaceAllMapped(_giftBeside, (m) => m[1]!)
       .replaceAll(_goodsCame, '')
       .replaceAll(_forMyself, '')
       .trim()
@@ -295,10 +298,26 @@ bool captureReceives(String clause) {
             ),
           ) ||
       _recuFrom.hasMatch(clause) ||
+      captureCameOtherwise(f) ||
       _got.hasMatch(f) &&
           !(one && _paidBeside.hasMatch(f)) &&
           !_gotThing.hasMatch(f);
 }
+
+// "Ein Buch für 20 Euro gekauft (Geschenk bekommen)": bought, and a gift came
+// with it. Only behind a sum and a word of buying, in either order, because a
+// gift may be the money itself ("regalo de 50 euros").
+const _bought =
+    'gekauft|compré|comprei|comprato|preso|acheté|kupił[ea]m|beli|bought|aldi[mk]';
+const _gift =
+    'geschenk|gratisprobe|regalo|regalito|cadeau|petit cadeau|presente|'
+    'presentinho|brinde|omaggio|prezent|gratis|hadiah|bonus|gift|freebie|hediye';
+final _giftBeside = _re(
+  '^((?=.*¤)(?=.*$_b(?:$_bought)$_e)[^(]*¤[^(]*?)'
+  '[(,] ?(?:(?:e|y|und|et|i|and|ve|dan|con|com|avec|mit|z) )?(?:\\p{L}+ ){0,3}(?:$_gift)$_e'
+  '(?: (?:bekommen|erhalten|dazu|recibido|ricevuto|recu|recebido|gratis|'
+  'dostał[ea]m|geldi))?\\)?\$',
+);
 
 // "reçu de Paul 300 euros": from a person, or the receipt of a shop.
 final _recuFrom = RegExp(r"^[Rr]eçu (?:de |d['’])\p{Lu}", unicode: true);
@@ -326,3 +345,23 @@ bool captureReceivesAcross(String text) {
   final s = captureAroundSum(text);
   return s != null && _cutOff.hasMatch(s);
 }
+
+/// The whole [text] says that money came and names the sum behind a comma
+/// ("Kaution ist wieder da, ganze 900 €"): no sure expense. An income that is
+/// told apart already stays one.
+bool captureCameBehindComma(String text) {
+  final s = captureAroundSum(text);
+  return s != null &&
+      captureCameAcross(
+        s,
+        (clause) =>
+            captureCameOtherwise(clause) ||
+            _got.hasMatch(clause.replaceAll(_goodsCame, '')),
+      );
+}
+
+/// [e] was read as an expense, but its words leave open whether the money came
+/// in ("devolveram 25 euros"): the text does not bear out that it was paid.
+bool captureMayBeTheirs(CapturedEntry e) =>
+    e.type == CaptureType.expense &&
+    (captureReceives(e.raw) || captureOthersPay(captureFold(e.raw)));
