@@ -135,13 +135,42 @@ def reminder(trial):
     print("ok   the reminder is held in:", ", ".join(held))
 
 
+def done(trial):
+    """"Done" pressed on a reminder while the app is closed is logged."""
+    uitest = ["xcodebuild", "-workspace", "ios/Runner.xcworkspace"]
+    uitest += ["-scheme", "RunnerUITests", "-configuration", "Debug"]
+    uitest += ["-destination", f"id={trial.udid}"]
+    uitest += ["-derivedDataPath", str(trial.out / "derived")]
+    subprocess.run([*uitest, "build-for-testing", "-quiet"], check=True)
+    trial.app = next((trial.out / "derived").glob("Build/Products/*/Runner.app"))
+    trial.fresh_install()
+    documents = trial.data() / "Documents"
+    documents.mkdir(parents=True, exist_ok=True)
+    (documents / "trial_phase").write_text("done-plan")
+    result = trial.out / "done.xcresult"
+    press = subprocess.run(
+        [*uitest, "test-without-building", "-resultBundlePath", str(result)]
+    )
+    subprocess.run(
+        ["xcrun", "xcresulttool", "export", "attachments", "--path", str(result),
+         "--output-path", str(trial.out / "done-pictures")],
+        check=False,
+    )
+    planned = trial.data() / "Documents" / "trial_result"
+    print("planning:", planned.read_text() if planned.exists() else "no result")
+    if press.returncode:
+        raise Failed("the reminder could not be pressed")
+    trial.step("7-done-logged", "done-check", "-AppleLanguages", "(en)")
+
+
 def main():
     udid, app, out = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
     trial = Trial(udid, app, out.resolve())
     failures = []
     # Both parts always run, so one run shows every fault.
-    for part in (banner, reminder):
+    parts = (done,) if sys.argv[4:] == ["done"] else (banner, reminder)
+    for part in parts:
         try:
             part(trial)
         except (Failed, subprocess.CalledProcessError) as error:

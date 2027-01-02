@@ -63,6 +63,13 @@ void main() {
         case 'reminder':
           await _planReminder(tester);
           await _picture(tester, documents, 'reminder-planned');
+        case 'done-plan':
+          // The system asks; ios/RunnerUITests answers, closes the app and
+          // presses "Done" on the reminder when it comes.
+          await _planSoonReminder(tester);
+        case 'done-check':
+          await _checkDoneLogged(tester);
+          await _picture(tester, documents, 'done-logged');
         default:
           fail('unknown phase $phase');
       }
@@ -163,6 +170,46 @@ Future<void> _planReminder(WidgetTester tester) async {
   );
   // Let the system write its preferences before the app is closed.
   await pumpFor(tester, const Duration(seconds: 10));
+}
+
+/// A reminder one to two minutes ahead, with the permission a person gives.
+Future<void> _planSoonReminder(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(LifeDock)),
+  );
+  final service = container.read(routineNotificationServiceProvider);
+  expect(await service.init(), isTrue);
+  final repository = container.read(routineRepositoryProvider);
+  final soon = DateTime.now().add(const Duration(minutes: 2));
+  final id = await repository.createCustom(
+    name: _routineName,
+    moduleType: 'health',
+    frequency: 'daily',
+    metadata: {
+      'reminderTime':
+          '${soon.hour.toString().padLeft(2, '0')}:'
+          '${soon.minute.toString().padLeft(2, '0')}',
+    },
+  );
+  expect(await service.schedule((await repository.byId(id))!), isTrue);
+  await pumpFor(tester, const Duration(seconds: 5));
+}
+
+/// The press made while the app was closed is the routine's log by now.
+Future<void> _checkDoneLogged(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(LifeDock)),
+  );
+  final repository = container.read(routineRepositoryProvider);
+  final routine = (await repository.listActive()).singleWhere(
+    (r) => r.name == _routineName,
+  );
+  for (var i = 0; i < 150; i++) {
+    final logs = await repository.logsForRoutine(routine.id, days: 2);
+    if (logs.any((l) => l.completed)) return;
+    await pumpFor(tester, const Duration(milliseconds: 200));
+  }
+  fail('the press on "Done" is not in the log');
 }
 
 bool _absent(Key key) => find.byKey(key).evaluate().isEmpty;

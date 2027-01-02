@@ -146,6 +146,36 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # "Done" pressed on a reminder while the app is closed (ios/RunnerUITests).
+  ios-reminder-done:
+    name: ios-reminder-done
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *flutter
+      - *packages
+      - *rust
+      - *boot
+      - name: Build the app with the screen test as its entry point
+        run: flutter build ios --simulator --debug --no-pub -t integration_test/device_trial_test.dart
+
+      - name: Press "Done" with the app closed
+        run: |
+          python3 integration_test/ios_device_trial.py "${{ steps.simulator.outputs.udid }}" \
+            build/ios/iphonesimulator/Runner.app build/trial done
+
+      - name: Keep the pictures and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-reminder-done
+          path: |
+            build/trial
+            !build/trial/derived
+          if-no-files-found: ignore
+          retention-days: 7
+
   # The app ends with a real crash and is opened again; what it would send is
   # read on the simulator (the address leads nowhere).
   ios-crash-report:
