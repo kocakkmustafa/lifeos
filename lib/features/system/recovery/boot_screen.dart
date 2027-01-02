@@ -5,6 +5,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
@@ -78,6 +79,9 @@ class _BootScreenState extends ConsumerState<BootScreen>
 
   bool _didRefreshRouter = false;
 
+  /// Is the app's own screen, and with it the router, in the tree?
+  bool _routerShown = false;
+
   /// LIFE-142 PR3: yarım kalmış taşıma geri yüklemesi kapısı. `proceed` dışında
   /// normal açılış YOKTUR.
   TransferGateOutcome _transferGate = TransferGateOutcome.proceed;
@@ -101,6 +105,21 @@ class _BootScreenState extends ConsumerState<BootScreen>
   @override
   Future<bool> didPopRoute() async =>
       await _recoveryNavigator.currentState?.maybePop() ?? false;
+
+  /// L2-118: the router listens for links only while it is in the tree. iOS
+  /// hands over the link that starts the app after the first frame, often while
+  /// this screen still opens the storage: the router keeps it until it appears.
+  /// Every other address goes on as before.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation information) async {
+    final uri = information.uri;
+    if (_routerShown ||
+        (!isMcpAuthorizeLink(uri) && authLinkRedirect(uri) == null)) {
+      return false;
+    }
+    app_router.router.go(uri.toString());
+    return true;
+  }
 
   Future<void> _initializeApp() async {
     StartupTracker.mark('T1.5: BootScreen initialization started');
@@ -337,6 +356,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    _routerShown = false;
     if (_transferGate == TransferGateOutcome.restartRequired) {
       return const TransferRestartScreen();
     }
@@ -360,6 +380,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
           }
         });
       }
+      _routerShown = true;
       return widget.child;
     }
 

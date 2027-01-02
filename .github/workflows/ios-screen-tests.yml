@@ -31,6 +31,7 @@ on:
       - "integration_test/*mail_link*"
       - "lib/core/auth/**"
       - "lib/features/auth/**"
+      - "lib/features/system/recovery/boot_screen.dart"
       - "pubspec.lock"
       - "lib/main.dart"
       - "lib/app/shell/**"
