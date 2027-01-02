@@ -43,7 +43,6 @@ void main() {
     ('en', 'my icloud plan renewed for 2.99 dollars'),
     ('en', 'renewed my gym membership, 40 dollars'),
     ('tr', 'icloud aboneliğine 39,99 ₺ gitti yine'),
-    ('tr', 'Adobe yıllık üyelik yenilendi, 5.499 TL tek çekim'),
     ('en', 'Freelance invoice finally cleared: \$1,675.50'),
     // A cost that goes on, money put aside, a fee named beside a sale.
     ('en', 'my gym membership is costing me 60 dollars'),
@@ -178,6 +177,14 @@ void main() {
       never('tr', 'arabaya 500 lira benzin koydum, şaka', 'expense');
     });
 
+    test('a renewal that names its rhythm is the subscription', () {
+      final got = amountsOfQuickEntry(
+        'Adobe yıllık üyelik yenilendi, 5.499 TL tek çekim',
+        'tr',
+      );
+      expect(got.records, ['subscription 5499 TRY']);
+    });
+
     test('a thing named beside a renewal is one payment', () {
       final got = amountsOfQuickEntry(
         'gym membership renewed, lunch 20 dollars',
@@ -212,7 +219,6 @@ void main() {
         'benzin koydum 500 lira',
         'telefon sattım toplam 5000 lira',
         '3 elbise sattım toplam 720 lira',
-        'Adobe yıllık üyelik yenilendi, 5.499 TL tek çekim',
         'icloud aboneliğine 39,99 ₺ gitti yine',
       ],
     };
@@ -247,7 +253,11 @@ void main() {
 
     for (final lang in shapes.keys) {
       test('[$lang] beside another clause it changes nothing', () {
-        for (final shape in shapes[lang]!) {
+        for (final shape in [
+          ...shapes[lang]!,
+          // Alone it is a subscription in both readers, shape or not.
+          if (lang == 'tr') 'Adobe yıllık üyelik yenilendi, 5.499 TL tek çekim',
+        ]) {
           for (final other in beside[lang]!) {
             for (final join in joins[lang]!) {
               for (final text in ['$shape$join$other', '$other$join$shape']) {

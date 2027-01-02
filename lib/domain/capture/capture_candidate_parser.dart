@@ -250,7 +250,8 @@ bool _isMoneyKind(CandidateKind k) =>
     k == CandidateKind.expense ||
     k == CandidateKind.income ||
     k == CandidateKind.bill ||
-    k == CandidateKind.receipt;
+    k == CandidateKind.receipt ||
+    k == CandidateKind.subscription;
 
 // ── Belge türü anahtar sözcükleri (katlanmış metin üzerinde) ─────────────────
 const _b = r'(?<![a-z])';

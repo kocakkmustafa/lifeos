@@ -106,7 +106,7 @@ const _measureKinds = {
 }
 
 /// What the quick entry offers as ready, in the same words. It knows no
-/// weight, and it asks about a subscription.
+/// weight.
 ({List<String> records, List<String> asked}) amountsOfQuickEntry(
   String text,
   String lang,

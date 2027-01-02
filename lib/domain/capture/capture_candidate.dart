@@ -38,6 +38,11 @@ enum CandidateKind {
   appointment,
   warranty,
   receipt,
+
+  /// A cost that comes back, with its name and its rhythm (L2-058, M20). Only
+  /// the quick entry offers it; it is written into the subscriptions table,
+  /// never into the capture store.
+  subscription,
   unknown;
 
   /// Tutarı/miktarı zorunlu olan türler. `bill` ve `receipt` için tutar
@@ -51,7 +56,8 @@ enum CandidateKind {
       this == caffeine ||
       this == workout ||
       this == steps ||
-      this == mood;
+      this == mood ||
+      this == subscription;
 
   /// Tarihi zorunlu olan türler (tarih belirsizse sorulur/işaretlenir).
   bool get requiresDate =>

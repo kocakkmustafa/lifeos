@@ -12,6 +12,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
 import 'package:lifeos/domain/memory/memory_query.dart';
 import 'package:lifeos/domain/memory/memory_question_parser.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/features/nehir/nehir_abonelik.dart';
 
 enum NehirNiyet {
   /// Hafıza sorusu: yalnız onaylı kayıtlardan yanıtlanır.
@@ -179,7 +180,9 @@ NehirAyrim _ayir(
   }
   return NehirAyrim(
     yol: yol,
-    adaylar: adaylar,
+    adaylar: soru != null
+        ? adaylar
+        : nehirAbonelikOner(text, adaylar, now: now, dil: yol.recordLanguage),
     soru: soru,
     soruMetni: soruMetni,
   );

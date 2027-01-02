@@ -23,6 +23,7 @@ String nehirKindLabel(AppLocalizations l, CandidateKind k) => switch (k) {
   CandidateKind.appointment => l.nehirKindAppointment,
   CandidateKind.warranty => l.nehirKindWarranty,
   CandidateKind.receipt => l.nehirKindReceipt,
+  CandidateKind.subscription => l.stripKindSubscription,
   CandidateKind.unknown => l.nehirKindUnknown,
 };
 

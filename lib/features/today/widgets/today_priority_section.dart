@@ -107,6 +107,7 @@ String priorityReasonText(AppLocalizations l10n, TodayPriorityCard card) {
 
 String priorityKindLabel(AppLocalizations l10n, CandidateKind k) => switch (k) {
   CandidateKind.bill => l10n.captureTypeBill,
+  CandidateKind.subscription => l10n.stripKindSubscription,
   CandidateKind.appointment => l10n.captureTypeAppointment,
   CandidateKind.warranty => l10n.captureTypeWarranty,
   CandidateKind.expense => l10n.captureTypeExpense,

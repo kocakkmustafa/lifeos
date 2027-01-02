@@ -16,6 +16,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/application/memory/memory_query_service.dart';
+import 'package:lifeos/features/nehir/nehir_abonelik.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 
 /// Kullanıcı bir gün söyledi ama hangi gün olduğu belli değil. İz adayın
@@ -168,7 +169,7 @@ class NehirTaslak {
   /// Kullanıcının düzeltmeleri (gün sorusu izi hariç).
   List<EditRecord> get _duzeltmeler => [
     for (final e in aday.provenance.editHistory)
-      if (e.field != kNehirGunSor) e,
+      if (e.field != kNehirGunSor && !kNehirAbonelikIzleri.contains(e.field)) e,
   ];
 
   /// Yazılacak onaylı aday; onaylanamazsa null. Tarihi seçili güne öneri

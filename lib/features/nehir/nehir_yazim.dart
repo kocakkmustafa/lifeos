@@ -11,6 +11,7 @@
 // kartın gösterdiği gündür; `todayDateProvider`'a dokunulmaz.
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/features/nehir/nehir_abonelik.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
@@ -28,6 +29,9 @@ enum NehirYazimSonucu {
   /// Onaylanamadı ya da yüzey değeri reddetti; hiçbir şey kalmadı.
   reddedildi,
 
+  /// Bu adla bir abonelik zaten kayıtlı; yazılmadı.
+  zatenVar,
+
   /// Profil para birimiyle uyuşmuyor; yazılmadı.
   paraBirimi,
 
@@ -38,7 +42,9 @@ enum NehirYazimSonucu {
 /// Gerçekleşen kayıt (ölçüm/finans/fiş) gelecek güne yazılamaz; tarihli
 /// belgeler (randevu/fatura/garanti) plandır ve yazılabilir.
 bool nehirGelecekKayit(CandidateKind tur, DateTime gun, DateTime simdi) =>
-    !tur.requiresDate && gun.isAfter(nehirGunu(simdi));
+    !tur.requiresDate &&
+    tur != CandidateKind.subscription &&
+    gun.isAfter(nehirGunu(simdi));
 
 Future<NehirYazimSonucu> nehirYaz({
   required CaptureCommitService commit,
@@ -56,6 +62,30 @@ Future<NehirYazimSonucu> nehirYaz({
   // düğmeyi pasif tutar; burası ikinci kilittir.
   if (nehirGelecekKayit(taslak.aday.kind, gun, simdi ?? DateTime.now())) {
     return NehirYazimSonucu.reddedildi;
+  }
+  if (c.kind == CandidateKind.subscription) {
+    try {
+      final r = await nehirAbonelikYaz(
+        // The words' name and rhythm; [c] holds only the corrections.
+        taslak.aday,
+        ownerRef: ownerRef,
+        anahtar:
+            taslak.kaliciId ??
+            'session-${taslak.aday.provenance.createdAt.microsecondsSinceEpoch}'
+                '-${taslak.id}',
+        paraBirimi: await paraBirimi(),
+        simdi: simdi ?? DateTime.now(),
+      );
+      return switch (r) {
+        NehirAbonelikSonucu.yazildi => NehirYazimSonucu.yazildi,
+        NehirAbonelikSonucu.tekrar => NehirYazimSonucu.tekrar,
+        NehirAbonelikSonucu.zatenVar => NehirYazimSonucu.zatenVar,
+        NehirAbonelikSonucu.paraBirimi => NehirYazimSonucu.paraBirimi,
+        NehirAbonelikSonucu.hata => NehirYazimSonucu.hata,
+      };
+    } on Object {
+      return NehirYazimSonucu.hata;
+    }
   }
   try {
     final kod = captureCandidateNeedsCurrencyContext(c)

@@ -18,6 +18,7 @@ import 'package:lifeos/domain/memory/memory_query.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/nehir/nehir_abonelik.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/nehir/nehir_duzeltme.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
@@ -547,6 +548,8 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
               ),
             ),
           );
+        case NehirYazimSonucu.zatenVar:
+          bekleyen.mesaj(t.id, b.twinTitle);
         case NehirYazimSonucu.ikiz:
           bekleyen.ikiz(t.id);
         case NehirYazimSonucu.reddedildi:
@@ -608,6 +611,13 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     final gun = t.yazimGunu;
     final bugun = ref.watch(appDayProvider);
     final c = t.aday;
+    final abonelik = c.kind == CandidateKind.subscription;
+    final donem = switch (c.abonelikDonemi) {
+      'weekly' => l10n.categoriesCadenceWeekly,
+      'monthly' => l10n.categoriesCadenceMonthly,
+      'yearly' => l10n.categoriesCadenceYearly,
+      _ => null,
+    };
     final gelecek =
         gun != null && nehirGelecekKayit(c.kind, gun, DateTime.now());
     Widget alan(String ad, String deger, {Key? key}) => Padding(
@@ -644,14 +654,38 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
             ),
             Text(b.understood, style: LifeType.sectionLabel(context)),
             alan(b.fieldKind, b.kindLabel(c.kind)),
-            if (c.amount != null) alan(b.fieldAmount, NehirB.amountText(c)),
-            alan(
-              b.fieldDate,
-              gun == null
-                  ? b.dateMissing
-                  : [s.dateTitle(gun), ...notlar].join(' '),
-              key: ValueKey('nehir-onay-tarih-${t.id}'),
-            ),
+            if (abonelik)
+              alan(
+                l10n.stripFieldName,
+                c.abonelikAdi ?? '',
+                key: ValueKey('nehir-onay-ad-${t.id}'),
+              ),
+            if (c.amount != null)
+              alan(
+                b.fieldAmount,
+                donem == null
+                    ? NehirB.amountText(c)
+                    : '${NehirB.amountText(c)} / $donem',
+                key: ValueKey('nehir-onay-tutar-${t.id}'),
+              ),
+            if (abonelik)
+              Text(
+                c.date == null
+                    ? l10n.storySubscriptionNoDay
+                    : '${l10n.stripFieldNextCharge}: ${s.dateTitle(c.date!)}',
+                key: ValueKey('nehir-onay-sonraki-${t.id}'),
+                style: LifeType.caption(
+                  context,
+                ).copyWith(color: p.inkSecondary),
+              )
+            else
+              alan(
+                b.fieldDate,
+                gun == null
+                    ? b.dateMissing
+                    : [s.dateTitle(gun), ...notlar].join(' '),
+                key: ValueKey('nehir-onay-tarih-${t.id}'),
+              ),
             if (gun == null)
               Text(
                 b.dateAskHint,
@@ -659,6 +693,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
               ),
             // Gün dönümünden önce başlanmış kayıt da gününü açıkça söyler.
             if (gun != null &&
+                !abonelik &&
                 !gelecek &&
                 (widget.secili != bugun || (t.tarihOneri && gun != bugun)))
               Text(

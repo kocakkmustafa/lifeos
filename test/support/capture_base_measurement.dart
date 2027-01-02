@@ -53,7 +53,7 @@ List<BaseExample> loadBaseExamples(String path) => [
     BaseExample((j as Map).cast<String, Object?>()),
 ];
 
-const _money = {'expense', 'income', 'bill', 'receipt'};
+const _money = {'expense', 'income', 'bill', 'receipt', 'subscription'};
 
 String describeRecord(
   String kind,
