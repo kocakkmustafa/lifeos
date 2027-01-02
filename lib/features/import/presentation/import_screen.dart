@@ -50,6 +50,8 @@ import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
+part 'import_screen_rows.dart';
+
 enum _ImportStage {
   pickFile,
   genericMapping,
@@ -1292,7 +1294,6 @@ class ImportPreviewSection extends StatelessWidget {
       ImportRowDecision.apply => l10n.importDecisionApply,
       ImportRowDecision.duplicate => l10n.importDecisionDuplicate,
       ImportRowDecision.noTarget => l10n.importDecisionNoTarget,
-      // The reason (`item.reason`) has no words of its own yet.
       ImportRowDecision.notTaken => l10n.nehirStatusSkipped,
     };
     final badgeColor = switch (item.decision) {
@@ -1301,193 +1302,89 @@ class ImportPreviewSection extends StatelessWidget {
       ImportRowDecision.noTarget => LifePalette.of(context).inkTertiary,
       ImportRowDecision.notTaken => LifePalette.of(context).warning,
     };
+    final reason = _notTakenReason(l10n, item);
+    final date = Text(_fmtDate(row.date), style: LifeType.numCaption(context));
+    final kind = Text(
+      _kindNoun(l10n, row.kind),
+      style: LifeType.body(context).copyWith(fontSize: 13),
+    );
+    final value = Text(
+      _rowValue(row),
+      style: LifeType.numInline(context).copyWith(fontSize: 13),
+    );
+    final badge = Text(
+      badgeLabel,
+      style: LifeType.caption(context).copyWith(
+        fontSize: LifeType.minSize,
+        color: badgeColor,
+        fontWeight: FontWeight.w600,
+      ),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: LifePalette.of(context).line)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 88,
-            child: Text(
-              _fmtDate(row.date),
-              style: LifeType.numCaption(context),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              _kindNoun(l10n, row.kind),
-              style: LifeType.body(context).copyWith(fontSize: 13),
-            ),
-          ),
-          Text(
-            _rowValue(row),
-            style: LifeType.numInline(context).copyWith(fontSize: 13),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            badgeLabel,
-            style: LifeType.caption(context).copyWith(
-              fontSize: LifeType.minSize,
-              color: badgeColor,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          // Satır bazlı "yine de ekle": yalnız mükerrer satırlarda.
-          // Dokunma alanı ≥44dp (48x48) + ekran okuyucu için satırı
-          // tanımlayan etiket (tarih · tür · değer — ekranda görünen metin).
-          SizedBox(
-            width: 48,
-            height: item.decision == ImportRowDecision.duplicate ? 48 : null,
-            child: item.decision == ImportRowDecision.duplicate
-                ? MergeSemantics(
-                    child: Semantics(
-                      label:
-                          '${_fmtDate(row.date)}, ${_kindNoun(l10n, row.kind)}, '
-                          '${_rowValue(row)}, $badgeLabel',
-                      checked: includedDuplicates.contains(index),
-                      child: Checkbox(
-                        key: ValueKey('importDupInclude$index'),
-                        value: includedDuplicates.contains(index),
-                        onChanged: (v) => onDuplicateToggled(index, v ?? false),
-                      ),
+          LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                // On a narrow screen or at large text the four texts do not
+                // fit side by side.
+                if (box.maxWidth < MediaQuery.textScalerOf(context).scale(320))
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [date, kind, value, badge],
                     ),
                   )
-                : null,
+                else ...[
+                  SizedBox(width: 88, child: date),
+                  Expanded(child: kind),
+                  value,
+                  const SizedBox(width: 8),
+                  badge,
+                ],
+                // Satır bazlı "yine de ekle": yalnız mükerrer satırlarda.
+                // Dokunma alanı ≥44dp (48x48) + ekran okuyucu için satırı
+                // tanımlayan etiket (tarih · tür · değer — ekranda görünen metin).
+                SizedBox(
+                  width: 48,
+                  height: item.decision == ImportRowDecision.duplicate
+                      ? 48
+                      : null,
+                  child: item.decision == ImportRowDecision.duplicate
+                      ? MergeSemantics(
+                          child: Semantics(
+                            label:
+                                '${_fmtDate(row.date)}, ${_kindNoun(l10n, row.kind)}, '
+                                '${_rowValue(row)}, $badgeLabel',
+                            checked: includedDuplicates.contains(index),
+                            child: Checkbox(
+                              key: ValueKey('importDupInclude$index'),
+                              value: includedDuplicates.contains(index),
+                              onChanged: (v) =>
+                                  onDuplicateToggled(index, v ?? false),
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+              ],
+            ),
           ),
+          if (reason != null)
+            Text(
+              reason,
+              style: LifeType.caption(
+                context,
+              ).copyWith(fontSize: 13, color: badgeColor),
+            ),
         ],
       ),
     );
   }
-}
-
-/// L2-229 — the rows of a finished import the app cannot show; they are kept
-/// in the old store. The words name no reason yet.
-class ImportNotTaken extends StatelessWidget {
-  const ImportNotTaken({super.key, required this.items});
-  final List<ImportPlanItem> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final item in items)
-          Padding(
-            padding: const EdgeInsets.only(top: LifeTokens.space2),
-            child: Text(
-              [
-                _fmtDate(item.row.date),
-                _kindNoun(l10n, item.row.kind),
-                _rowValue(item.row),
-                l10n.nehirStatusSkipped,
-              ].where((t) => t.isNotEmpty).join(' · '),
-              style: LifeType.caption(
-                context,
-              ).copyWith(fontSize: 13, color: LifePalette.of(context).warning),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// L2-156 — the rows of a file that could not be read, so were not saved:
-/// each reason with its count, on the result as in the preview.
-class ImportUnreadReasons extends StatelessWidget {
-  const ImportUnreadReasons({super.key, required this.report});
-  final ImportParseReport report;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final byReason = <String, int>{};
-    for (final e in report.errors) {
-      byReason[e.reason] = (byReason[e.reason] ?? 0) + 1;
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final MapEntry(key: reason, value: n) in byReason.entries)
-          Padding(
-            padding: const EdgeInsets.only(top: LifeTokens.space2),
-            child: Text(
-              '$n · ${_reasonLabel(l10n, reason)}',
-              style: LifeType.caption(context).copyWith(fontSize: 13),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-// ── Paylaşılan yardımcılar ───────────────────────────────────────────────
-
-String _reasonLabel(AppLocalizations l10n, String reason) => switch (reason) {
-  'badDate' => l10n.importReasonBadDate,
-  'badNumber' => l10n.importReasonBadNumber,
-  'missingField' => l10n.importReasonMissingField,
-  'unknownMood' => l10n.importReasonUnknownMood,
-  'emptyRow' => l10n.importReasonEmptyRow,
-  'tooFewColumns' => l10n.importReasonTooFewColumns,
-  'ambiguousNumber' => l10n.importReasonAmbiguousNumber,
-  _ => reason,
-};
-
-String _formatLabel(AppLocalizations l10n, String format) => switch (format) {
-  'fuelio' => l10n.importFormatFuelio,
-  'daylio' => l10n.importFormatDaylio,
-  'loopHabits' => l10n.importFormatLoopHabits,
-  'genericFinance' => l10n.importFormatGenericFinance,
-  'drivvo' => l10n.importFormatDrivvo,
-  _ => format,
-};
-
-String _kindNoun(AppLocalizations l10n, ImportRowKind kind) => switch (kind) {
-  ImportRowKind.financeExpense => l10n.importKindFinanceExpense,
-  ImportRowKind.financeIncome => l10n.importKindFinanceIncome,
-  ImportRowKind.mood => l10n.importKindMood,
-  ImportRowKind.fuelRecord => l10n.importKindFuelRecord,
-  ImportRowKind.costRecord => l10n.importKindCostRecord,
-  ImportRowKind.habitCheck => l10n.importKindHabitCheck,
-};
-
-String _fmtDate(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-String _rowValue(ImportRow row) {
-  if (row.amount != null) return row.amount!.toStringAsFixed(2);
-  // v2 L-037 — eskiden hardcoded İngilizce 'mood N' basılıyordu (10 dilde
-  // aynı). Satırın türü zaten yandaki sütunda lokalize yazıyor; değer
-  // sütununda dilden bağımsız ölçek gösterimi yeter.
-  if (row.mood != null) return '${row.mood}/5';
-  if (row.habitDone != null) return row.habitDone! ? '✓' : '×';
-  return '—';
-}
-
-/// The picked file as this screen reads it: the picker's copy, or its bytes
-/// already in memory (the sources' way in read them and removed the copy).
-class _Picked {
-  _Picked.file(XFile f)
-    : name = f.name,
-      path = f.path,
-      _file = f,
-      _bytes = null;
-  _Picked.memory(this.name, Uint8List bytes)
-    : path = null,
-      _file = null,
-      _bytes = bytes;
-
-  final String name;
-
-  /// The picker's copy on disk; null once only the bytes are left.
-  final String? path;
-  final XFile? _file;
-  final Uint8List? _bytes;
-
-  Future<int> length() async => _bytes?.length ?? await _file!.length();
-
-  Future<Uint8List> readAsBytes() async => _bytes ?? await _file!.readAsBytes();
 }

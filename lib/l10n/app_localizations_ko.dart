@@ -13627,6 +13627,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importReasonAmbiguousNumber => '숫자가 모호합니다. 소수점 구분 기호를 선택하세요';
 
   @override
+  String get importReasonBefore1970 => '가져오지 않음: 날짜가 1970년 이전입니다';
+
+  @override
   String get importWarnMultiMood => '일부 날짜에 기분 기록이 여러 개 있어 파일의 마지막 기록만 유지했습니다.';
 
   @override

@@ -13982,6 +13982,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ambiguous number — choose a decimal separator';
 
   @override
+  String get importReasonBefore1970 => 'Not taken over: the day is before 1970';
+
+  @override
   String get importWarnMultiMood =>
       'Some days had more than one mood entry — only the last one in the file was kept.';
 

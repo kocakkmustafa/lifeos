@@ -14116,6 +14116,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mehrdeutige Zahl — wähle ein Dezimaltrennzeichen';
 
   @override
+  String get importReasonBefore1970 =>
+      'Nicht übernommen: Der Tag liegt vor 1970';
+
+  @override
   String get importWarnMultiMood =>
       'Einige Tage enthielten mehrere Stimmungseinträge — nur der letzte Eintrag in der Datei wurde behalten.';
 

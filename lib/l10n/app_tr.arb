@@ -5841,6 +5841,7 @@
   "importDecimalSepDot": "Nokta (1234.56)",
   "importDecimalSepComma": "Virgül (1234,56)",
   "importReasonAmbiguousNumber": "Belirsiz sayı — ondalık ayracı seç",
+  "importReasonBefore1970": "Alınmadı: gün 1970'ten önce",
   "importWarnMultiMood": "Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.",
   "@importErrorRead": {
     "placeholders": {

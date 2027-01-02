@@ -13453,6 +13453,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importReasonAmbiguousNumber => '数字含义不明确，请选择小数分隔符';
 
   @override
+  String get importReasonBefore1970 => '未转入：日期早于 1970 年';
+
+  @override
   String get importWarnMultiMood => '部分日期有多条心情记录，仅保留了文件中最后一条。';
 
   @override
@@ -33728,6 +33731,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get importReasonAmbiguousNumber => '数字含义不明确，请选择小数分隔符';
+
+  @override
+  String get importReasonBefore1970 => '未转入：日期早于 1970 年';
 
   @override
   String get importWarnMultiMood => '部分日期有多条心情记录，仅保留了文件中最后一条。';

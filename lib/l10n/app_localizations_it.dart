@@ -14143,6 +14143,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Numero ambiguo: scegli un separatore decimale';
 
   @override
+  String get importReasonBefore1970 =>
+      'Non trasferito: il giorno è precedente al 1970';
+
+  @override
   String get importWarnMultiMood =>
       'Alcuni giorni contenevano più registrazioni dell\'umore: è stata conservata solo l\'ultima nel file.';
 

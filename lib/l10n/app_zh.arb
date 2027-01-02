@@ -6003,6 +6003,7 @@
   "importDecimalSepDot": "点号（1234.56）",
   "importDecimalSepComma": "逗号（1234,56）",
   "importReasonAmbiguousNumber": "数字含义不明确，请选择小数分隔符",
+  "importReasonBefore1970": "未转入：日期早于 1970 年",
   "importWarnMultiMood": "部分日期有多条心情记录，仅保留了文件中最后一条。",
   "coursesTitle": "课程",
   "coursesEmpty": "暂无课程。添加第一项，可以是学校课程、在线课程或正在研读的书籍。",

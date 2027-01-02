@@ -6007,6 +6007,7 @@
   "importDecimalSepDot": "Kropka (1234.56)",
   "importDecimalSepComma": "Przecinek (1234,56)",
   "importReasonAmbiguousNumber": "Niejednoznaczna liczba — wybierz separator dziesiętny",
+  "importReasonBefore1970": "Nie przeniesiono: data sprzed 1970 roku",
   "importWarnMultiMood": "W niektóre dni było więcej niż jeden wpis nastroju — zachowano tylko ostatni w pliku.",
   "coursesTitle": "Kursy",
   "coursesEmpty": "Nie ma jeszcze kursów. Dodaj pierwszy — szkolny, internetowy lub książkę, z której się uczysz.",

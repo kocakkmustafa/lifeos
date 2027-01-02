@@ -5933,6 +5933,7 @@
   "importDecimalSepDot": "نقطة (1234.56)",
   "importDecimalSepComma": "فاصلة (1234,56)",
   "importReasonAmbiguousNumber": "رقم ملتبس — اختر فاصلًا عشريًا",
+  "importReasonBefore1970": "لم يُنقل: التاريخ قبل 1970",
   "importWarnMultiMood": "احتوت بعض الأيام على أكثر من سجل مزاج؛ فاحتُفظ بآخر سجل منها في الملف فقط.",
   "@importErrorRead": {
     "placeholders": {

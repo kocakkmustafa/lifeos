@@ -5933,6 +5933,7 @@
   "importDecimalSepDot": "Punto (1234.56)",
   "importDecimalSepComma": "Coma (1234,56)",
   "importReasonAmbiguousNumber": "Número ambiguo: elige un separador decimal",
+  "importReasonBefore1970": "No transferido: el día es anterior a 1970",
   "importWarnMultiMood": "Algunos días tenían más de un registro de ánimo: solo se conservó el último del archivo.",
   "@importErrorRead": {
     "placeholders": {

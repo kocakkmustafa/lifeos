@@ -14023,6 +14023,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'संख्या अस्पष्ट है — दशमलव विभाजक चुनें';
 
   @override
+  String get importReasonBefore1970 =>
+      'शामिल नहीं किया गया: तारीख 1970 से पहले की है';
+
+  @override
   String get importWarnMultiMood =>
       'कुछ दिनों में मनोदशा की एक से अधिक प्रविष्टियाँ थीं — फ़ाइल की केवल अंतिम प्रविष्टि रखी गई।';
 

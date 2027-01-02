@@ -23828,6 +23828,12 @@ abstract class AppLocalizations {
   /// **'Ambiguous number — choose a decimal separator'**
   String get importReasonAmbiguousNumber;
 
+  /// Import: why a row dated before 1970 was not taken over.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken over: the day is before 1970'**
+  String get importReasonBefore1970;
+
   /// No description provided for @importWarnMultiMood.
   ///
   /// In en, this message translates to:

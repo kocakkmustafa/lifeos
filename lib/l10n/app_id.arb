@@ -5933,6 +5933,7 @@
   "importDecimalSepDot": "Titik (1234.56)",
   "importDecimalSepComma": "Koma (1234,56)",
   "importReasonAmbiguousNumber": "Angka ambigu — pilih pemisah desimal",
+  "importReasonBefore1970": "Tidak dipindahkan: tanggalnya sebelum 1970",
   "importWarnMultiMood": "Beberapa hari memiliki lebih dari satu entri suasana hati — hanya yang terakhir dalam file yang dipertahankan.",
   "@importErrorRead": {
     "placeholders": {

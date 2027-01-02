@@ -14104,6 +14104,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Número ambíguo — escolha um separador decimal';
 
   @override
+  String get importReasonBefore1970 =>
+      'Não transferido: o dia é anterior a 1970';
+
+  @override
   String get importWarnMultiMood =>
       'Alguns dias tinham mais de um registro de humor — apenas o último do arquivo foi mantido.';
 
@@ -35448,6 +35452,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get importReasonAmbiguousNumber =>
       'Número ambíguo — escolha um separador decimal';
+
+  @override
+  String get importReasonBefore1970 =>
+      'Não transferido: o dia é anterior a 1970';
 
   @override
   String get importWarnMultiMood =>

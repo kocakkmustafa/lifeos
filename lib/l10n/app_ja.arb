@@ -5933,6 +5933,7 @@
   "importDecimalSepDot": "ドット（1234.56）",
   "importDecimalSepComma": "カンマ（1234,56）",
   "importReasonAmbiguousNumber": "数値があいまいです。小数点の区切りを選んでください",
+  "importReasonBefore1970": "引き継がれませんでした：日付が1970年より前です",
   "importWarnMultiMood": "同じ日に複数の気分の記録がある場合、ファイル内の最後の記録だけを保持しました。",
   "@importErrorRead": {
     "placeholders": {

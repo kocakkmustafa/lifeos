@@ -14049,6 +14049,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Angka ambigu — pilih pemisah desimal';
 
   @override
+  String get importReasonBefore1970 =>
+      'Tidak dipindahkan: tanggalnya sebelum 1970';
+
+  @override
   String get importWarnMultiMood =>
       'Beberapa hari memiliki lebih dari satu entri suasana hati — hanya yang terakhir dalam file yang dipertahankan.';
 

@@ -5929,6 +5929,7 @@
   "importDecimalSepDot": "बिंदु (1234.56)",
   "importDecimalSepComma": "अल्पविराम (1234,56)",
   "importReasonAmbiguousNumber": "संख्या अस्पष्ट है — दशमलव विभाजक चुनें",
+  "importReasonBefore1970": "शामिल नहीं किया गया: तारीख 1970 से पहले की है",
   "importWarnMultiMood": "कुछ दिनों में मनोदशा की एक से अधिक प्रविष्टियाँ थीं — फ़ाइल की केवल अंतिम प्रविष्टि रखी गई।",
   "@importErrorRead": {
     "placeholders": {

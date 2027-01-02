@@ -39,6 +39,83 @@ Future<void> _pumpBare(WidgetTester tester, Widget child) async {
   await _pumpScreen(tester, Scaffold(body: child));
 }
 
+ImportPlanItem _row(DateTime date, ImportRowDecision decision, String? why) =>
+    ImportPlanItem(
+      row: ImportRow(
+        kind: ImportRowKind.costRecord,
+        date: date,
+        sourceLine: 2,
+        amount: 7.5,
+      ),
+      decision: decision,
+      reason: why,
+    );
+
+/// The list before the import and, below it, what a finished import lists.
+Future<void> _pumpRows(
+  WidgetTester tester,
+  Locale locale,
+  List<ImportPlanItem> items, {
+  Size size = const Size(1170, 3200),
+  double textScale = 1,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ImportPreviewSection(
+                report: ImportParseReport(
+                  format: 'fuelio',
+                  rows: [for (final i in items) i.row],
+                  errors: const [],
+                ),
+                plan: ImportPlan(items),
+                needsVehicleTarget: false,
+                vehicles: const [],
+                targetAssetId: null,
+                onTargetAssetChanged: (_) {},
+                onGoToAssets: () {},
+                habitNames: const [],
+                routines: const [],
+                routineIdByHabit: const {},
+                onHabitRoutineChanged: (_, _) {},
+                includedDuplicates: const {},
+                onDuplicateToggled: (_, _) {},
+                onIncludeAllDuplicatesChanged: (_) {},
+                saving: false,
+                onApply: () {},
+              ),
+              ImportNotTaken(
+                items: [
+                  for (final i in items)
+                    if (i.decision == ImportRowDecision.notTaken) i,
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
     'Aşama A: başlık + dosya-seç butonu + desteklenen format listesi render olur',
@@ -228,6 +305,59 @@ void main() {
     await tester.tap(find.text('İçe aktar'));
     expect(applied, 1);
   });
+
+  for (final (locale, sentence, skipped, apply) in [
+    ('tr', "Alınmadı: gün 1970'ten önce", 'Atlandı', 'Uygula'),
+    ('en', 'Not taken over: the day is before 1970', 'Skipped', 'Apply'),
+  ]) {
+    testWidgets('a row before 1970 says why, in the list and in the result; '
+        'other rows do not ($locale)', (tester) async {
+      await _pumpRows(tester, Locale(locale), [
+        _row(DateTime(1969, 7, 8), ImportRowDecision.notTaken, 'before1970'),
+        _row(DateTime.now(), ImportRowDecision.apply, null),
+        _row(DateTime(2026, 7, 8), ImportRowDecision.notTaken, 'noRecord'),
+      ]);
+      // Once in the list before the import, once in the result.
+      expect(find.text(sentence), findsNWidgets(2));
+      expect(find.text(apply), findsOneWidget);
+      // The two rows that were left out keep the word they had.
+      expect(find.text(skipped), findsNWidgets(2));
+      expect(find.textContaining(' · $skipped'), findsNWidgets(2));
+    });
+  }
+
+  testWidgets(
+    'the reason fits every language at large text on a small screen',
+    (tester) async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        for (final scale in [1.0, 1.3, 2.0, 3.0]) {
+          await _pumpRows(
+            tester,
+            locale,
+            [
+              _row(
+                DateTime(1969, 7, 8),
+                ImportRowDecision.notTaken,
+                'before1970',
+              ),
+              _row(DateTime(2026, 7, 8), ImportRowDecision.duplicate, null),
+            ],
+            size: const Size(320, 640),
+            textScale: scale,
+          );
+          final l10n = AppLocalizations.of(
+            tester.element(find.byType(ImportNotTaken)),
+          )!;
+          expect(
+            find.text(l10n.importReasonBefore1970),
+            findsNWidgets(2),
+            reason: '$locale $scale',
+          );
+          expect(tester.takeException(), isNull, reason: '$locale $scale');
+        }
+      }
+    },
+  );
 
   testWidgets(
     'ImportPreviewSection (LIFE-P1-01c): mükerrer satır onay kutusu yalnız o '

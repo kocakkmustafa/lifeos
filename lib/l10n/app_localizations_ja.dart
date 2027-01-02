@@ -13587,6 +13587,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importReasonAmbiguousNumber => '数値があいまいです。小数点の区切りを選んでください';
 
   @override
+  String get importReasonBefore1970 => '引き継がれませんでした：日付が1970年より前です';
+
+  @override
   String get importWarnMultiMood => '同じ日に複数の気分の記録がある場合、ファイル内の最後の記録だけを保持しました。';
 
   @override

@@ -14391,6 +14391,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importReasonAmbiguousNumber => 'رقم ملتبس — اختر فاصلًا عشريًا';
 
   @override
+  String get importReasonBefore1970 => 'لم يُنقل: التاريخ قبل 1970';
+
+  @override
   String get importWarnMultiMood =>
       'احتوت بعض الأيام على أكثر من سجل مزاج؛ فاحتُفظ بآخر سجل منها في الملف فقط.';
 

@@ -5933,6 +5933,7 @@
   "importDecimalSepDot": "Punkt (1234.56)",
   "importDecimalSepComma": "Komma (1234,56)",
   "importReasonAmbiguousNumber": "Mehrdeutige Zahl — wähle ein Dezimaltrennzeichen",
+  "importReasonBefore1970": "Nicht übernommen: Der Tag liegt vor 1970",
   "importWarnMultiMood": "Einige Tage enthielten mehrere Stimmungseinträge — nur der letzte Eintrag in der Datei wurde behalten.",
   "@importErrorRead": {
     "placeholders": {

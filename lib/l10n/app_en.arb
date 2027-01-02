@@ -6494,6 +6494,8 @@
   "importDecimalSepDot": "Dot (1234.56)",
   "importDecimalSepComma": "Comma (1234,56)",
   "importReasonAmbiguousNumber": "Ambiguous number — choose a decimal separator",
+  "importReasonBefore1970": "Not taken over: the day is before 1970",
+  "@importReasonBefore1970": {"description": "Import: why a row dated before 1970 was not taken over."},
   "importWarnMultiMood": "Some days had more than one mood entry — only the last one in the file was kept.",
   "@importErrorRead": {
     "placeholders": {

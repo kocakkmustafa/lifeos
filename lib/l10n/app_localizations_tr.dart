@@ -13942,6 +13942,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Belirsiz sayı — ondalık ayracı seç';
 
   @override
+  String get importReasonBefore1970 => 'Alınmadı: gün 1970\'ten önce';
+
+  @override
   String get importWarnMultiMood =>
       'Bazı günlerde birden fazla ruh hâli kaydı vardı — yalnız dosyada en son görünen tutuldu.';
 

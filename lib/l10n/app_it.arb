@@ -5933,6 +5933,7 @@
   "importDecimalSepDot": "Punto (1234.56)",
   "importDecimalSepComma": "Virgola (1234,56)",
   "importReasonAmbiguousNumber": "Numero ambiguo: scegli un separatore decimale",
+  "importReasonBefore1970": "Non trasferito: il giorno è precedente al 1970",
   "importWarnMultiMood": "Alcuni giorni contenevano più registrazioni dell'umore: è stata conservata solo l'ultima nel file.",
   "@importErrorRead": {
     "placeholders": {

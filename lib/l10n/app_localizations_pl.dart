@@ -14288,6 +14288,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Niejednoznaczna liczba — wybierz separator dziesiętny';
 
   @override
+  String get importReasonBefore1970 =>
+      'Nie przeniesiono: data sprzed 1970 roku';
+
+  @override
   String get importWarnMultiMood =>
       'W niektóre dni było więcej niż jeden wpis nastroju — zachowano tylko ostatni w pliku.';
 

@@ -5933,6 +5933,7 @@
   "importDecimalSepDot": "점(1234.56)",
   "importDecimalSepComma": "쉼표(1234,56)",
   "importReasonAmbiguousNumber": "숫자가 모호합니다. 소수점 구분 기호를 선택하세요",
+  "importReasonBefore1970": "가져오지 않음: 날짜가 1970년 이전입니다",
   "importWarnMultiMood": "일부 날짜에 기분 기록이 여러 개 있어 파일의 마지막 기록만 유지했습니다.",
   "@importErrorRead": {
     "placeholders": {

@@ -14171,6 +14171,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nombre ambigu — choisissez un séparateur décimal';
 
   @override
+  String get importReasonBefore1970 =>
+      'Non repris : le jour est antérieur à 1970';
+
+  @override
   String get importWarnMultiMood =>
       'Certains jours comportaient plusieurs humeurs : seule la dernière du fichier a été conservée.';
 
