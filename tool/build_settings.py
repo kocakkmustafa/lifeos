@@ -423,6 +423,7 @@ def check_source(policy, root):
 
     # 3. routes
     hidden = {r for d in list(defines.values()) + list(policy['derived'].values()) for r in d['routes']}
+    hidden |= {r for c in policy['constants'].values() for r in c.get('routes', [])}
     route_files = [p for p in dart if p.startswith('lib/app/routes/') or p == 'lib/app/router.dart']
     built, named = set(), {}
     for p in route_files:

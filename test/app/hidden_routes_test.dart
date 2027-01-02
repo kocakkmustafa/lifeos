@@ -23,6 +23,7 @@ GoRouter _hepsiAcik() => buildAppRouter(
   cashflowForecastEnabled: true,
   mcpEnabled: true,
   unlinkedScreens: true,
+  healthAnalysis: true,
 );
 
 Set<String> _yollar(List<RouteBase> rotalar) => {
@@ -39,6 +40,10 @@ Set<String> _gizliListe() {
       for (final kayit in (liste[bolum] as Map<String, dynamic>).values)
         if ((kayit as Map<String, dynamic>)['store'] != 'on')
           ...(kayit['routes'] as List).cast<String>(),
+    // A constant that is off closes its addresses too.
+    for (final kayit in (liste['constants'] as Map<String, dynamic>).values)
+      if ((kayit as Map<String, dynamic>)['value'] == false)
+        ...(kayit['routes'] as List? ?? const []).cast<String>(),
   };
 }
 
@@ -63,7 +68,10 @@ void main() {
       acik.configuration.routes,
     ).difference(_yollar(magaza.configuration.routes));
     expect(gizli, _gizliListe());
-    expect(gizli, containsAll(['/nehir', '/settings/mcp']));
+    expect(
+      gizli,
+      containsAll(['/nehir', '/settings/mcp', '/health/analytics']),
+    );
   });
 
   testWidgets('mağaza tablosunda gizli yol hiçbir bağlantı biçimiyle açılmaz', (

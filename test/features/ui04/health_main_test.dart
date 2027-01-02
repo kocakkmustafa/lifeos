@@ -81,7 +81,7 @@ Future<GoRouter> _pump(
 void main() {
   group('Sağlık ana', () {
     testWidgets('kahraman ve on iki alan satırı, hepsi >= 56 dp', (t) async {
-      await _pump(t, const HealthScreen());
+      await _pump(t, const HealthScreen(analysis: true));
       expect(find.text('HAZIRLIK SKORU · BUGÜN'), findsOneWidget);
       for (final r in _routes) {
         final row = find.byKey(ValueKey('health-row:$r'));
@@ -104,7 +104,7 @@ void main() {
     // LIFE-148: iki öksüz rota (R14) Sağlık ekranından açılır.
     for (final r in const ['/today/health/hydration', '/health/analytics']) {
       testWidgets('$r satırı kendi rotasına gider', (t) async {
-        final router = await _pump(t, const HealthScreen());
+        final router = await _pump(t, const HealthScreen(analysis: true));
         final row = find.byKey(ValueKey('health-row:$r'));
         await t.ensureVisible(row);
         await t.pumpAndSettle();
@@ -137,7 +137,12 @@ void main() {
       await t.scrollUntilVisible(link, 200);
       expect(link, findsOneWidget);
       expect(t.getSize(link).height, greaterThanOrEqualTo(48));
-      expect(find.text('Bu bir tıbbi tavsiye değildir.'), findsOneWidget);
+      await t.scrollUntilVisible(
+        find.text('Bu bir tıbbi tavsiye değildir.'),
+        100,
+      );
+      await t.ensureVisible(link);
+      await t.pumpAndSettle();
       await t.tap(link);
       await t.pumpAndSettle();
       expect(

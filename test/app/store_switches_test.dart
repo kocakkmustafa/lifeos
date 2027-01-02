@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/router.dart';
+import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
@@ -21,8 +22,10 @@ import 'package:lifeos/domain/discover/discover_lens.dart';
 import 'package:lifeos/domain/memory/memory_command.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/finance/providers/cashflow_scenario_providers.dart';
+import 'package:lifeos/features/health/health_analysis_switch.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/health/presentation/screens/health_analytics_screen.dart';
 import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -54,6 +57,7 @@ const _store = <String, bool>{
   'kCorrectionLearning': false,
   'kDevMode': false,
   'kExperiment': false,
+  'kHealthAnalysis': false,
   'kImageTextReading': false,
   'kImageTextReadingAndroid': false,
   'kMcpHealthOpen': false,
@@ -106,6 +110,7 @@ void main() {
   test('the code of the switches that are on says the same', () {
     expect(kMemoryChatCommands, isTrue);
     expect(kProgressiveStart, isTrue);
+    expect(kHealthAnalysis, isFalse);
     // Built with the settings file of the store, the setting itself is on.
     if (const String.fromEnvironment('BUILD_ENV') == 'production') {
       expect(kCashflowForecast, isTrue);
@@ -245,6 +250,48 @@ void main() {
         expect(find.text(_en.startSimpleIntro), findsNothing);
       },
     );
+
+    opens('the health analysis cannot be reached', '/health', (t) async {
+      // The screen is there with its other rows, this one is not offered.
+      expect(
+        find.byKey(const ValueKey('health-row:/health/timeline')),
+        findsOneWidget,
+      );
+      expect(find.text(_en.healthStringsAreaHealthAnalytics), findsNothing);
+      // Typed, kept from an earlier version, or from a link.
+      for (final address in [
+        '/health/analytics',
+        '/health/analytics/',
+        '/health/analytics?from=link',
+        'lifeos://app/health/analytics',
+      ]) {
+        router.go(address);
+        await settle(t, 10);
+        expect(
+          router.routerDelegate.currentConfiguration.isError,
+          isTrue,
+          reason: address,
+        );
+        expect(find.byType(HealthAnalyticsScreen), findsNothing);
+        expect(
+          find.text(_en.paywallLabelHealthAnalytics),
+          findsNothing,
+          reason: address,
+        );
+      }
+      // A web link is refused like every foreign one.
+      router.go('https://lifeos.app/health/analytics');
+      await settle(t, 10);
+      expect(
+        router.routerDelegate.currentConfiguration.last.matchedLocation,
+        kAuthLinkRefusedPath,
+      );
+      expect(find.byType(HealthAnalyticsScreen), findsNothing);
+      // The screen that holds no such warnings still opens.
+      router.go('/health/biology');
+      await settle(t, 10);
+      expect(router.routerDelegate.currentConfiguration.isError, isFalse);
+    });
 
     opens('a memory command in the chat is answered there', '/chat', (t) async {
       await t.enterText(

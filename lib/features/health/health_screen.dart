@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
+import 'package:lifeos/features/health/health_analysis_switch.dart';
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -16,11 +17,14 @@ import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/health` — Sağlık (Gümüş Erik, LIFE-UI-04): hazırlık skoru kahramanı ve on
-/// iki alan satırı (LIFE-148: su ve premium sağlık analitiği girişleri geri
-/// geldi; ikisi de R14 dürüstlük kapısının koruduğu rotalar). Yalnız gösterir; kayıt, ölçüm ve stres girdileri sohbette.
+/// bir alan satırı; [analysis] açıksa on ikincisi, premium sağlık analitiği
+/// (LIFE-148; su ile birlikte R14 dürüstlük kapısının koruduğu rotalar). Yalnız gösterir; kayıt, ölçüm ve stres girdileri sohbette.
 /// Satır anahtarları `health-row:<rota>` gezinme sözleşmesinin parçasıdır.
 class HealthScreen extends ConsumerWidget {
-  const HealthScreen({super.key});
+  const HealthScreen({super.key, this.analysis = kHealthAnalysis});
+
+  /// The row of the health analysis, only together with its address.
+  final bool analysis;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -115,11 +119,12 @@ class HealthScreen extends ConsumerWidget {
       route: '/health/timeline',
     ),
     // Premium: rota PremiumFeatureGate ile kapılıdır; satır vaadi görünür kılar.
-    (
-      title: s.areaHealthAnalytics,
-      subtitle: s.areaHealthAnalyticsSub,
-      route: '/health/analytics',
-    ),
+    if (analysis)
+      (
+        title: s.areaHealthAnalytics,
+        subtitle: s.areaHealthAnalyticsSub,
+        route: '/health/analytics',
+      ),
   ];
 
   /// Alan başına tek gerçek ölçüt; veri yoksa değer yok (uydurma sayı yok).

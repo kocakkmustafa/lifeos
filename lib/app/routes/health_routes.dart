@@ -3,6 +3,7 @@ import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/premium_feature_gate.dart';
+import 'package:lifeos/features/health/health_analysis_switch.dart';
 import 'package:lifeos/features/health/health_screen.dart';
 import 'package:lifeos/features/health/screens/fitness_detail_screen.dart';
 import 'package:lifeos/features/health/screens/diet_detail_screen.dart';
@@ -30,8 +31,10 @@ import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 final List<RouteBase> healthRoutes = buildHealthRoutes();
 
 /// [unlinkedScreens] yayın derlemesinde kapalıdır: `/health/pss10` tanımsız olur.
+/// While [healthAnalysis] is off, `/health/analytics` is no address of the app.
 List<RouteBase> buildHealthRoutes({
   bool unlinkedScreens = kUnlinkedScreens,
+  bool healthAnalysis = kHealthAnalysis,
 }) => [
   // ── Domain dashboards ──────────────────────────────────
   GoRoute(path: '/health', builder: (_, _) => const HealthScreen()),
@@ -84,14 +87,15 @@ List<RouteBase> buildHealthRoutes({
   ),
 
   // ── Health Analytics ───────────────────────────────
-  GoRoute(
-    path: '/health/analytics',
-    builder: (context, _) => PremiumFeatureGate(
-      feature: PremiumFeature.advancedAnalytics,
-      label: AppLocalizations.of(context)!.paywallLabelHealthAnalytics,
-      child: const HealthAnalyticsScreen(),
+  if (healthAnalysis)
+    GoRoute(
+      path: '/health/analytics',
+      builder: (context, _) => PremiumFeatureGate(
+        feature: PremiumFeature.advancedAnalytics,
+        label: AppLocalizations.of(context)!.paywallLabelHealthAnalytics,
+        child: const HealthAnalyticsScreen(),
+      ),
     ),
-  ),
 
   // ── Health management screens (deep settings/management) ─
   GoRoute(

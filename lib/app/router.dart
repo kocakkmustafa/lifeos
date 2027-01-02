@@ -57,6 +57,7 @@ import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/routine_detail_screen.dart';
+import 'package:lifeos/features/health/health_analysis_switch.dart';
 import 'package:lifeos/features/programs/programs_list_screen.dart';
 import 'package:lifeos/features/programs/program_detail_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
@@ -80,6 +81,7 @@ GoRouter buildAppRouter({
   bool cashflowForecastEnabled = kCashflowForecast,
   bool mcpEnabled = McpConfig.enabled,
   bool unlinkedScreens = kUnlinkedScreens,
+  bool healthAnalysis = kHealthAnalysis,
   bool oldLinksClosed = kOldAuthLinksClosed,
   bool? ritualEnabled,
   AuthLinkInbox? linkInbox,
@@ -258,7 +260,10 @@ GoRouter buildAppRouter({
         GoRoute(path: '/journal', redirect: (_, _) => '/today'),
 
         // ── Imported route groups ──────────────────────────────
-        ...buildHealthRoutes(unlinkedScreens: unlinkedScreens),
+        ...buildHealthRoutes(
+          unlinkedScreens: unlinkedScreens,
+          healthAnalysis: healthAnalysis,
+        ),
         ...buildFinanceRoutes(cashflowForecastEnabled: cashflowForecastEnabled),
         ...educationRoutes,
         ...lifeRoutes,
