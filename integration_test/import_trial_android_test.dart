@@ -271,6 +271,8 @@ class _Trial {
   Future<void> expectNoDays(String name) async {
     unawaited(router.push('/today/mood'));
     await pumpFor(tester, const Duration(seconds: 2));
+    // The mood screen still offers its list only while it holds a mood.
+    expect(find.byKey(const ValueKey('mood-list-open')), findsNothing);
     final navigator = router.routerDelegate.navigatorKey.currentState!;
     unawaited(
       navigator.push<void>(

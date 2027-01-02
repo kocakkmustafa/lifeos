@@ -19,6 +19,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/features/chat/chat_story_refresh.dart';
 import 'package:lifeos/application/sources/dayone_adapter.dart'
     show kDayOneSourceId;
 import 'package:lifeos/application/sources/source_file_import.dart';
@@ -371,8 +373,15 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         ),
       ),
     );
-    // Movements a statement saved or took back show in today's list at once.
-    if (mounted) ref.invalidate(todayTransactionsProvider);
+    // What the flow saved or took back shows at once: today's movements and
+    // the lists of every area it writes to.
+    if (mounted) {
+      ref.invalidate(todayTransactionsProvider);
+      refreshStoryAreas(
+        ref.invalidate,
+        () => ref.read(appRefreshProvider.notifier).bump(),
+      );
+    }
     if (handled ?? true) return null;
     if (mounted) setState(() => _loading = true);
     return rest;
