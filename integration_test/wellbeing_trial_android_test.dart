@@ -194,7 +194,7 @@ class _Trial {
   }
 
   ProviderContainer _container() =>
-      ProviderScope.containerOf(tester.element(find.byType(LifeDock).first));
+      ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first));
 
   // ── Account ─────────────────────────────────────────────────────────
 
@@ -280,10 +280,12 @@ class _Trial {
       '"$words" asks to be approved',
       () => approve.evaluate().length > before,
     );
+    final saved = find.text('1 record saved.');
+    final savedBefore = saved.evaluate().length;
     await _tap(approve.last);
     await until(
       '"$words" is saved',
-      () => _there(find.text('1 record saved.')),
+      () => saved.evaluate().length > savedBefore,
     );
     _say('told "$words"');
     await _leave();
