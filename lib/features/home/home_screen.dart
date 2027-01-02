@@ -39,7 +39,7 @@ class HomeScreen extends ConsumerWidget {
   /// old sync connected: its button opens the strip's connect screen.
   final bool sourceStrip;
 
-  /// L2-088: the progressive start (off in release). Off: exactly the former
+  /// L2-088: the progressive start (on in release). Off: exactly the former
   /// start screen. On: the stored choice decides; the simple start shows the
   /// chat first and only the areas in use, all of them after
   /// [kStartAllAfterRecordDays] record days; one row switches either way.

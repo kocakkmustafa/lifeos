@@ -29,6 +29,7 @@ import 'package:lifeos/features/today/today_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/tokens.dart' show LifeDomain;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _App {
   _App(this.container, this.router);
@@ -78,6 +79,8 @@ Future<_App> _pump(WidgetTester t, {String start = '/today'}) async {
   );
   router.go(start);
   await t.pump(const Duration(milliseconds: 400));
+  // The start screen reads its stored choice first; the lists come after.
+  await t.pump();
   return _App(container, router);
 }
 
@@ -117,6 +120,7 @@ void main() {
   late List<ChatEntryRequest> entries;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     entries = debugChatEntries = [];
     debugChatEntryContextOn = true;
   });
