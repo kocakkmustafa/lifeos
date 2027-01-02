@@ -156,7 +156,10 @@ void main() {
           field: {'2': 20},
         });
         expect(one, isNot(two));
-        expect(_said({field: <String, Object?>{}}), 'None');
+        expect(
+          _said({field: <String, Object?>{}}),
+          '${recordFieldName(_l, field)}: None',
+        );
       }
     });
 

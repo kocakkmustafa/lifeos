@@ -69,6 +69,49 @@ String? recordFieldName(AppLocalizations l, String field) => switch (field) {
   'progressPercent' => l.courseFormFieldProgress,
   'alignmentScore' => l.lifePillAlignment,
   'weight' => l.weight,
+  'direction' => l.recordFieldDirection,
+  'txType' => l.recordFieldTxType,
+  'avgPrice' => l.recordFieldAvgPrice,
+  'odometerKm' => l.recordFieldOdometerKm,
+  'energyKwh' => l.recordFieldEnergyKwh,
+  'sets' => l.recordFieldSets,
+  'reps' => l.recordFieldReps,
+  'avgHeartRate' => l.recordFieldAvgHeartRate,
+  'maxHeartRate' => l.recordFieldMaxHeartRate,
+  'hrZoneMinutes' => l.recordFieldHrZoneMinutes,
+  'distanceKm' => l.recordFieldDistanceKm,
+  'zoneMinutes' => l.recordFieldZoneMinutes,
+  'sodiumMg' => l.recordFieldSodiumMg,
+  'potassiumMg' => l.recordFieldPotassiumMg,
+  'magnesiumMg' => l.recordFieldMagnesiumMg,
+  'omega3G' => l.recordFieldOmega3G,
+  'ironMg' => l.recordFieldIronMg,
+  'vitB12Mcg' => l.recordFieldVitB12Mcg,
+  'vitDIu' => l.recordFieldVitDIu,
+  'zincMg' => l.recordFieldZincMg,
+  'glycemicLoad' => l.recordFieldGlycemicLoad,
+  'portionGrams' => l.recordFieldPortionGrams,
+  'leftArmCm' => l.recordFieldLeftArmCm,
+  'rightArmCm' => l.recordFieldRightArmCm,
+  'leftThighCm' => l.recordFieldLeftThighCm,
+  'rightThighCm' => l.recordFieldRightThighCm,
+  'leftCalfCm' => l.recordFieldLeftCalfCm,
+  'rightCalfCm' => l.recordFieldRightCalfCm,
+  'shouldersCm' => l.recordFieldShouldersCm,
+  'labName' => l.recordFieldLabName,
+  'burnoutScore' => l.recordFieldBurnoutScore,
+  'mentalClarity' => l.recordFieldMentalClarity,
+  'deepWorkHours' => l.recordFieldDeepWorkHours,
+  'breathworkMinutes' => l.recordFieldBreathworkMinutes,
+  'intakeTiming' => l.recordFieldIntakeTiming,
+  'scheduledTimes' => l.recordFieldScheduledTimes,
+  'isCyclic' => l.recordFieldIsCyclic,
+  'cycleDaysOn' => l.recordFieldCycleDaysOn,
+  'cycleDaysOff' => l.recordFieldCycleDaysOff,
+  'scheduledTime' => l.recordFieldScheduledTime,
+  'isTaken' => l.recordFieldIsTaken,
+  'completedDaysJson' => l.recordFieldCompletedDaysJson,
+  'score' => l.recordFieldScore,
   _ => null,
 };
 
@@ -83,6 +126,38 @@ String? recordValueWord(AppLocalizations l, Object? value) => switch (value) {
   _ => null,
 };
 
+/// The word for [value] of a [field] that holds one of the app's own codes;
+/// null: no code of it, so it is what the person wrote.
+String? recordCodeWord(AppLocalizations l, String field, String value) =>
+    switch ((field, value)) {
+      ('direction', 'in') => l.affordMoneyIn,
+      ('direction', 'out') => l.affordMoneyOut,
+      ('txType', 'income') => l.captureTypeIncome,
+      ('txType', 'expense') => l.captureTypeExpense,
+      ('txType', 'transfer') => l.financeQuickSegmentTransfer,
+      ('txType', 'saving') => l.financeEntryNounSavings,
+      ('txType', 'invest') => l.aiSummaryTxInvest,
+      ('txType', 'withdraw') => l.aiSummaryTxWithdraw,
+      ('assetType', 'stock') => l.searchWordAssetStock,
+      ('assetType', 'crypto') => l.searchWordAssetCrypto,
+      ('assetType', 'gold') => l.searchWordAssetGold,
+      ('assetType', 'cash') => l.searchWordAssetCash,
+      ('metricKey', final key) => switch (key) {
+        'water' => l.brainMetricWater,
+        'sleep_hours' => l.brainMetricSleep,
+        'steps' => l.brainMetricSteps,
+        'calories' => l.healthStringsCalories,
+        'weight' => l.storyBodyWeight,
+        'body_fat' => l.storyBodyFat,
+        'heart_rate' => l.storyVitalsPulse,
+        'resting_hr' => l.storyVitalsRestingPulse,
+        'caffeine' => l.brainMetricCaffeine,
+        'energy' => l.brainMetricEnergy,
+        _ => null,
+      },
+      _ => null,
+    };
+
 /// [values] (field → value) as one text, [separator] between the fields.
 /// A field without a name stands with its value alone.
 String recordValuesText(
@@ -90,6 +165,7 @@ String recordValuesText(
   required String locale,
   required String? Function(String field) name,
   required String? Function(Object? value) word,
+  String? Function(String field, String value)? code,
   String separator = ' · ',
 }) {
   final currency = values['currency'];
@@ -110,7 +186,8 @@ String recordValuesText(
       return nested ? '($all)' : all;
     }
 
-    final own = word(value);
+    final own =
+        (value is String ? code?.call(field, value) : null) ?? word(value);
     if (own != null) return own;
     if (field == 'localDay' || field == 'timestamp') {
       final at = value is int

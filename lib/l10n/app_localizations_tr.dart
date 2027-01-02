@@ -21097,4 +21097,169 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => 'Kaydetmeden önce sorarım.';
+
+  @override
+  String get openChoiceTitle => 'Bir seçim bekliyor';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return 'Son ortak değer: $value';
+  }
+
+  @override
+  String get openChoiceNoCommon => 'Henüz ortak değer yok';
+
+  @override
+  String get openChoiceKeepBoth => 'İkisini de tut';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 kayıtta seçim bekliyor; toplam son ortak değeri kullanıyor';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 kayıt toplama katılmadı: ortak değer yok';
+  }
+
+  @override
+  String get recordFieldDirection => 'Yön';
+
+  @override
+  String get recordFieldTxType => 'İşlem türü';
+
+  @override
+  String get recordFieldAvgPrice => 'Ortalama fiyat';
+
+  @override
+  String get recordFieldOdometerKm => 'Kilometre sayacı (km)';
+
+  @override
+  String get recordFieldEnergyKwh => 'Enerji (kWh)';
+
+  @override
+  String get recordFieldSets => 'Setler';
+
+  @override
+  String get recordFieldReps => 'Tekrar';
+
+  @override
+  String get recordFieldAvgHeartRate => 'Ortalama nabız';
+
+  @override
+  String get recordFieldMaxHeartRate => 'En yüksek nabız';
+
+  @override
+  String get recordFieldHrZoneMinutes => 'Nabız bölgesi dakikaları';
+
+  @override
+  String get recordFieldDistanceKm => 'Mesafe (km)';
+
+  @override
+  String get recordFieldZoneMinutes => 'Bölge dakikaları';
+
+  @override
+  String get recordFieldSodiumMg => 'Sodyum (mg)';
+
+  @override
+  String get recordFieldPotassiumMg => 'Potasyum (mg)';
+
+  @override
+  String get recordFieldMagnesiumMg => 'Magnezyum (mg)';
+
+  @override
+  String get recordFieldOmega3G => 'Omega-3 (g)';
+
+  @override
+  String get recordFieldIronMg => 'Demir (mg)';
+
+  @override
+  String get recordFieldVitB12Mcg => 'B12 vitamini (µg)';
+
+  @override
+  String get recordFieldVitDIu => 'D vitamini (IU)';
+
+  @override
+  String get recordFieldZincMg => 'Çinko (mg)';
+
+  @override
+  String get recordFieldGlycemicLoad => 'Glisemik yük';
+
+  @override
+  String get recordFieldPortionGrams => 'Porsiyon (g)';
+
+  @override
+  String get recordFieldLeftArmCm => 'Sol kol (cm)';
+
+  @override
+  String get recordFieldRightArmCm => 'Sağ kol (cm)';
+
+  @override
+  String get recordFieldLeftThighCm => 'Sol uyluk (cm)';
+
+  @override
+  String get recordFieldRightThighCm => 'Sağ uyluk (cm)';
+
+  @override
+  String get recordFieldLeftCalfCm => 'Sol baldır (cm)';
+
+  @override
+  String get recordFieldRightCalfCm => 'Sağ baldır (cm)';
+
+  @override
+  String get recordFieldShouldersCm => 'Omuz (cm)';
+
+  @override
+  String get recordFieldLabName => 'Laboratuvar';
+
+  @override
+  String get recordFieldBurnoutScore => 'Tükenmişlik puanı';
+
+  @override
+  String get recordFieldMentalClarity => 'Zihin açıklığı';
+
+  @override
+  String get recordFieldDeepWorkHours => 'Derin çalışma (saat)';
+
+  @override
+  String get recordFieldBreathworkMinutes => 'Nefes çalışması (dk)';
+
+  @override
+  String get recordFieldIntakeTiming => 'Alma zamanı';
+
+  @override
+  String get recordFieldScheduledTimes => 'Planlanan saatler';
+
+  @override
+  String get recordFieldIsCyclic => 'Dönemli kullanım';
+
+  @override
+  String get recordFieldCycleDaysOn => 'Kullanılan gün';
+
+  @override
+  String get recordFieldCycleDaysOff => 'Ara verilen gün';
+
+  @override
+  String get recordFieldScheduledTime => 'Planlanan saat';
+
+  @override
+  String get recordFieldIsTaken => 'Alındı';
+
+  @override
+  String get recordFieldCompletedDaysJson => 'Tamamlanan günler';
+
+  @override
+  String get recordFieldScore => 'Puan';
 }

@@ -20580,4 +20580,169 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => '저장하기 전에 묻습니다.';
+
+  @override
+  String get openChoiceTitle => '선택할 항목이 있습니다';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return '마지막 공통 값: $value';
+  }
+
+  @override
+  String get openChoiceNoCommon => '아직 공통 값이 없습니다';
+
+  @override
+  String get openChoiceKeepBoth => '둘 다 유지';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '기록 $_temp0개에 선택이 남아 있습니다. 합계에는 마지막 공통 값을 사용합니다';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '기록 $_temp0개는 합계에 포함되지 않았습니다: 공통 값 없음';
+  }
+
+  @override
+  String get recordFieldDirection => '방향';
+
+  @override
+  String get recordFieldTxType => '거래 유형';
+
+  @override
+  String get recordFieldAvgPrice => '평균 가격';
+
+  @override
+  String get recordFieldOdometerKm => '주행 거리계(km)';
+
+  @override
+  String get recordFieldEnergyKwh => '전력량(kWh)';
+
+  @override
+  String get recordFieldSets => '세트';
+
+  @override
+  String get recordFieldReps => '반복 횟수';
+
+  @override
+  String get recordFieldAvgHeartRate => '평균 심박수';
+
+  @override
+  String get recordFieldMaxHeartRate => '최고 심박수';
+
+  @override
+  String get recordFieldHrZoneMinutes => '심박 구간별 시간(분)';
+
+  @override
+  String get recordFieldDistanceKm => '거리(km)';
+
+  @override
+  String get recordFieldZoneMinutes => '구간별 시간(분)';
+
+  @override
+  String get recordFieldSodiumMg => '나트륨(mg)';
+
+  @override
+  String get recordFieldPotassiumMg => '칼륨(mg)';
+
+  @override
+  String get recordFieldMagnesiumMg => '마그네슘(mg)';
+
+  @override
+  String get recordFieldOmega3G => '오메가-3(g)';
+
+  @override
+  String get recordFieldIronMg => '철분(mg)';
+
+  @override
+  String get recordFieldVitB12Mcg => '비타민 B12(µg)';
+
+  @override
+  String get recordFieldVitDIu => '비타민 D(IU)';
+
+  @override
+  String get recordFieldZincMg => '아연(mg)';
+
+  @override
+  String get recordFieldGlycemicLoad => '혈당 부하';
+
+  @override
+  String get recordFieldPortionGrams => '1회 분량(g)';
+
+  @override
+  String get recordFieldLeftArmCm => '왼팔(cm)';
+
+  @override
+  String get recordFieldRightArmCm => '오른팔(cm)';
+
+  @override
+  String get recordFieldLeftThighCm => '왼쪽 허벅지(cm)';
+
+  @override
+  String get recordFieldRightThighCm => '오른쪽 허벅지(cm)';
+
+  @override
+  String get recordFieldLeftCalfCm => '왼쪽 종아리(cm)';
+
+  @override
+  String get recordFieldRightCalfCm => '오른쪽 종아리(cm)';
+
+  @override
+  String get recordFieldShouldersCm => '어깨(cm)';
+
+  @override
+  String get recordFieldLabName => '검사실';
+
+  @override
+  String get recordFieldBurnoutScore => '번아웃 점수';
+
+  @override
+  String get recordFieldMentalClarity => '정신적 명료함';
+
+  @override
+  String get recordFieldDeepWorkHours => '몰입 작업(시간)';
+
+  @override
+  String get recordFieldBreathworkMinutes => '호흡 운동(분)';
+
+  @override
+  String get recordFieldIntakeTiming => '복용 시점';
+
+  @override
+  String get recordFieldScheduledTimes => '예정 시각 목록';
+
+  @override
+  String get recordFieldIsCyclic => '주기적 복용';
+
+  @override
+  String get recordFieldCycleDaysOn => '복용일 수';
+
+  @override
+  String get recordFieldCycleDaysOff => '쉬는 날 수';
+
+  @override
+  String get recordFieldScheduledTime => '예정 시각';
+
+  @override
+  String get recordFieldIsTaken => '복용함';
+
+  @override
+  String get recordFieldCompletedDaysJson => '완료한 날';
+
+  @override
+  String get recordFieldScore => '점수';
 }

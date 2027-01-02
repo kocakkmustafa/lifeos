@@ -1212,6 +1212,9 @@
      "pt",
      "pt_BR"
     ],
+    "Distance (km)": [
+     "fr"
+    ],
     "Dose": [
      "fr",
      "it",
@@ -1391,6 +1394,10 @@
     "M": [
      "de"
     ],
+    "Magnesium (mg)": [
+     "de",
+     "id"
+    ],
     "Marker": [
      "de"
     ],
@@ -1489,6 +1496,18 @@
      "pt",
      "pt_BR"
     ],
+    "Odometer (km)": [
+     "id"
+    ],
+    "Omega-3 (g)": [
+     "de",
+     "es",
+     "es_419",
+     "id",
+     "it",
+     "pl",
+     "tr"
+    ],
     "Online": [
      "de",
      "it",
@@ -1551,6 +1570,13 @@
     "Portfolio": [
      "de"
     ],
+    "Portion (g)": [
+     "de",
+     "fr"
+    ],
+    "Potassium (mg)": [
+     "fr"
+    ],
     "Privacy": [
      "it"
     ],
@@ -1600,6 +1626,9 @@
      "de",
      "it"
     ],
+    "Score": [
+     "fr"
+    ],
     "September": [
      "de",
      "id"
@@ -1617,6 +1646,9 @@
     ],
     "Snack": [
      "de"
+    ],
+    "Sodium (mg)": [
+     "fr"
     ],
     "Source": [
      "fr"
@@ -1735,6 +1767,18 @@
     "Vitamin": [
      "id",
      "tr"
+    ],
+    "Vitamin B12 (µg)": [
+     "de",
+     "id"
+    ],
+    "Vitamin D (IU)": [
+     "id"
+    ],
+    "Zinc (mg)": [
+     "es",
+     "es_419",
+     "fr"
     ],
     "description": [
      "fr"

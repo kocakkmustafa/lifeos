@@ -21715,4 +21715,177 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => 'أسأل قبل الحفظ.';
+
+  @override
+  String get openChoiceTitle => 'هناك خيار ينتظر';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return 'آخر قيمة مشتركة: $value';
+  }
+
+  @override
+  String get openChoiceNoCommon => 'لا توجد قيمة مشتركة بعد';
+
+  @override
+  String get openChoiceKeepBoth => 'الاحتفاظ بالاثنين';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'السجلات التي تنتظر خيارًا: $_temp0؛ يستخدم المجموع آخر قيمة مشتركة';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      many: '$count',
+      few: '$count',
+      two: '$count',
+      one: '$count',
+      zero: '$count',
+    );
+    return 'السجلات غير المحسوبة في المجموع: $_temp0، لعدم وجود قيمة مشتركة';
+  }
+
+  @override
+  String get recordFieldDirection => 'الاتجاه';
+
+  @override
+  String get recordFieldTxType => 'نوع المعاملة';
+
+  @override
+  String get recordFieldAvgPrice => 'متوسط السعر';
+
+  @override
+  String get recordFieldOdometerKm => 'عداد المسافة (كم)';
+
+  @override
+  String get recordFieldEnergyKwh => 'الطاقة (كيلوواط ساعة)';
+
+  @override
+  String get recordFieldSets => 'المجموعات';
+
+  @override
+  String get recordFieldReps => 'التكرارات';
+
+  @override
+  String get recordFieldAvgHeartRate => 'متوسط النبض';
+
+  @override
+  String get recordFieldMaxHeartRate => 'أعلى نبض';
+
+  @override
+  String get recordFieldHrZoneMinutes => 'دقائق مناطق النبض';
+
+  @override
+  String get recordFieldDistanceKm => 'المسافة (كم)';
+
+  @override
+  String get recordFieldZoneMinutes => 'دقائق المناطق';
+
+  @override
+  String get recordFieldSodiumMg => 'الصوديوم (ملغ)';
+
+  @override
+  String get recordFieldPotassiumMg => 'البوتاسيوم (ملغ)';
+
+  @override
+  String get recordFieldMagnesiumMg => 'المغنيسيوم (ملغ)';
+
+  @override
+  String get recordFieldOmega3G => 'أوميغا 3 (غ)';
+
+  @override
+  String get recordFieldIronMg => 'الحديد (ملغ)';
+
+  @override
+  String get recordFieldVitB12Mcg => 'فيتامين ب12 (ميكروغرام)';
+
+  @override
+  String get recordFieldVitDIu => 'فيتامين د (وحدة دولية)';
+
+  @override
+  String get recordFieldZincMg => 'الزنك (ملغ)';
+
+  @override
+  String get recordFieldGlycemicLoad => 'الحمل الجلايسيمي';
+
+  @override
+  String get recordFieldPortionGrams => 'الحصة (غ)';
+
+  @override
+  String get recordFieldLeftArmCm => 'الذراع اليسرى (سم)';
+
+  @override
+  String get recordFieldRightArmCm => 'الذراع اليمنى (سم)';
+
+  @override
+  String get recordFieldLeftThighCm => 'الفخذ الأيسر (سم)';
+
+  @override
+  String get recordFieldRightThighCm => 'الفخذ الأيمن (سم)';
+
+  @override
+  String get recordFieldLeftCalfCm => 'الساق اليسرى (سم)';
+
+  @override
+  String get recordFieldRightCalfCm => 'الساق اليمنى (سم)';
+
+  @override
+  String get recordFieldShouldersCm => 'الكتفان (سم)';
+
+  @override
+  String get recordFieldLabName => 'المختبر';
+
+  @override
+  String get recordFieldBurnoutScore => 'درجة الإرهاق';
+
+  @override
+  String get recordFieldMentalClarity => 'صفاء الذهن';
+
+  @override
+  String get recordFieldDeepWorkHours => 'العمل العميق (ساعات)';
+
+  @override
+  String get recordFieldBreathworkMinutes => 'تمارين التنفس (دقيقة)';
+
+  @override
+  String get recordFieldIntakeTiming => 'وقت التناول';
+
+  @override
+  String get recordFieldScheduledTimes => 'الأوقات المحددة';
+
+  @override
+  String get recordFieldIsCyclic => 'يؤخذ على دورات';
+
+  @override
+  String get recordFieldCycleDaysOn => 'أيام التناول';
+
+  @override
+  String get recordFieldCycleDaysOff => 'أيام التوقف';
+
+  @override
+  String get recordFieldScheduledTime => 'الوقت المحدد';
+
+  @override
+  String get recordFieldIsTaken => 'تم التناول';
+
+  @override
+  String get recordFieldCompletedDaysJson => 'الأيام المكتملة';
+
+  @override
+  String get recordFieldScore => 'الدرجة';
 }

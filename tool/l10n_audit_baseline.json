@@ -11,28 +11,28 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 161,
+   "arb-same-as-en": 165,
    "arb-same-neutral": 15
   },
   "es": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 110,
+   "arb-same-as-en": 112,
    "arb-same-neutral": 17
   },
   "es_419": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 110,
+   "arb-same-as-en": 112,
    "arb-same-neutral": 17
   },
   "fr": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 201,
+   "arb-same-as-en": 206,
    "arb-same-neutral": 13
   },
   "hi": {
@@ -46,14 +46,14 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 131,
+   "arb-same-as-en": 136,
    "arb-same-neutral": 26
   },
   "it": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 126,
+   "arb-same-as-en": 127,
    "arb-same-neutral": 22
   },
   "ja": {
@@ -74,7 +74,7 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 89,
+   "arb-same-as-en": 90,
    "arb-same-neutral": 19
   },
   "pt": {
@@ -95,7 +95,7 @@
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 6,
-   "arb-same-as-en": 75,
+   "arb-same-as-en": 76,
    "arb-same-neutral": 14
   },
   "zh": {
@@ -157,7 +157,7 @@
   "arb-missing": 0,
   "arb-placeholder": 0,
   "arb-plural": 6,
-  "arb-same-as-en": 1429,
+  "arb-same-as-en": 1450,
   "code-bilingual": 0,
   "code-lang-branch": 8,
   "code-lang-table": 6,

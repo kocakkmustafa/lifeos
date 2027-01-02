@@ -21251,4 +21251,169 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => 'Aku bertanya sebelum menyimpan.';
+
+  @override
+  String get openChoiceTitle => 'Ada pilihan yang menunggu';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return 'Nilai bersama terakhir: $value';
+  }
+
+  @override
+  String get openChoiceNoCommon => 'Belum ada nilai bersama';
+
+  @override
+  String get openChoiceKeepBoth => 'Simpan keduanya';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return 'Pilihan menunggu pada $_temp0 catatan; total memakai nilai bersama terakhir';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 catatan tidak masuk total: tidak ada nilai bersama';
+  }
+
+  @override
+  String get recordFieldDirection => 'Arah';
+
+  @override
+  String get recordFieldTxType => 'Jenis transaksi';
+
+  @override
+  String get recordFieldAvgPrice => 'Harga rata-rata';
+
+  @override
+  String get recordFieldOdometerKm => 'Odometer (km)';
+
+  @override
+  String get recordFieldEnergyKwh => 'Energi (kWh)';
+
+  @override
+  String get recordFieldSets => 'Set';
+
+  @override
+  String get recordFieldReps => 'Repetisi';
+
+  @override
+  String get recordFieldAvgHeartRate => 'Detak jantung rata-rata';
+
+  @override
+  String get recordFieldMaxHeartRate => 'Detak jantung tertinggi';
+
+  @override
+  String get recordFieldHrZoneMinutes => 'Menit per zona detak jantung';
+
+  @override
+  String get recordFieldDistanceKm => 'Jarak (km)';
+
+  @override
+  String get recordFieldZoneMinutes => 'Menit per zona';
+
+  @override
+  String get recordFieldSodiumMg => 'Natrium (mg)';
+
+  @override
+  String get recordFieldPotassiumMg => 'Kalium (mg)';
+
+  @override
+  String get recordFieldMagnesiumMg => 'Magnesium (mg)';
+
+  @override
+  String get recordFieldOmega3G => 'Omega-3 (g)';
+
+  @override
+  String get recordFieldIronMg => 'Zat besi (mg)';
+
+  @override
+  String get recordFieldVitB12Mcg => 'Vitamin B12 (µg)';
+
+  @override
+  String get recordFieldVitDIu => 'Vitamin D (IU)';
+
+  @override
+  String get recordFieldZincMg => 'Seng (mg)';
+
+  @override
+  String get recordFieldGlycemicLoad => 'Beban glikemik';
+
+  @override
+  String get recordFieldPortionGrams => 'Porsi (g)';
+
+  @override
+  String get recordFieldLeftArmCm => 'Lengan kiri (cm)';
+
+  @override
+  String get recordFieldRightArmCm => 'Lengan kanan (cm)';
+
+  @override
+  String get recordFieldLeftThighCm => 'Paha kiri (cm)';
+
+  @override
+  String get recordFieldRightThighCm => 'Paha kanan (cm)';
+
+  @override
+  String get recordFieldLeftCalfCm => 'Betis kiri (cm)';
+
+  @override
+  String get recordFieldRightCalfCm => 'Betis kanan (cm)';
+
+  @override
+  String get recordFieldShouldersCm => 'Bahu (cm)';
+
+  @override
+  String get recordFieldLabName => 'Laboratorium';
+
+  @override
+  String get recordFieldBurnoutScore => 'Skor burnout';
+
+  @override
+  String get recordFieldMentalClarity => 'Kejernihan pikiran';
+
+  @override
+  String get recordFieldDeepWorkHours => 'Kerja mendalam (jam)';
+
+  @override
+  String get recordFieldBreathworkMinutes => 'Latihan napas (mnt)';
+
+  @override
+  String get recordFieldIntakeTiming => 'Waktu minum';
+
+  @override
+  String get recordFieldScheduledTimes => 'Jam terjadwal';
+
+  @override
+  String get recordFieldIsCyclic => 'Diminum bersiklus';
+
+  @override
+  String get recordFieldCycleDaysOn => 'Hari minum';
+
+  @override
+  String get recordFieldCycleDaysOff => 'Hari jeda';
+
+  @override
+  String get recordFieldScheduledTime => 'Waktu terjadwal';
+
+  @override
+  String get recordFieldIsTaken => 'Sudah diminum';
+
+  @override
+  String get recordFieldCompletedDaysJson => 'Hari selesai';
+
+  @override
+  String get recordFieldScore => 'Skor';
 }

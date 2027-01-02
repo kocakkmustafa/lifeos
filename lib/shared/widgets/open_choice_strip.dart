@@ -6,6 +6,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:lifeos/domain/write_gate/record_choices.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/record_value_words.dart';
 
@@ -16,7 +17,18 @@ class OpenChoiceTexts {
     required this.noCommon,
     required this.field,
     required this.word,
+    this.code,
   });
+
+  /// The app's own words.
+  factory OpenChoiceTexts.of(AppLocalizations l) => OpenChoiceTexts(
+    title: l.openChoiceTitle,
+    lastCommon: l.openChoiceLastCommon,
+    noCommon: l.openChoiceNoCommon,
+    field: (f) => recordFieldName(l, f),
+    word: (v) => recordValueWord(l, v),
+    code: (f, v) => recordCodeWord(l, f, v),
+  );
 
   final String title;
 
@@ -31,6 +43,9 @@ class OpenChoiceTexts {
 
   /// The word for a stored value ([recordValueWord]).
   final String? Function(Object? value) word;
+
+  /// The word for a code of the app in a field ([recordCodeWord]).
+  final String? Function(String field, String value)? code;
 }
 
 class OpenChoiceStrip extends StatelessWidget {
@@ -89,6 +104,7 @@ class OpenChoiceStrip extends StatelessWidget {
       locale: locale,
       name: texts.field,
       word: texts.word,
+      code: texts.code,
     );
     // No button is ever empty.
     return text.isEmpty ? texts.word(null)! : text;

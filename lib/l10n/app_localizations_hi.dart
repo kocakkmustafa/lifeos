@@ -21195,4 +21195,169 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => 'सहेजने से पहले पूछा जाएगा।';
+
+  @override
+  String get openChoiceTitle => 'एक चुनाव बाकी है';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return 'आखिरी साझा मान: $value';
+  }
+
+  @override
+  String get openChoiceNoCommon => 'अभी कोई साझा मान नहीं';
+
+  @override
+  String get openChoiceKeepBoth => 'दोनों रखें';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 रिकॉर्ड में चुनाव बाकी है; कुल में आखिरी साझा मान लिया गया है';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 रिकॉर्ड कुल में शामिल नहीं: कोई साझा मान नहीं';
+  }
+
+  @override
+  String get recordFieldDirection => 'दिशा';
+
+  @override
+  String get recordFieldTxType => 'लेनदेन का प्रकार';
+
+  @override
+  String get recordFieldAvgPrice => 'औसत कीमत';
+
+  @override
+  String get recordFieldOdometerKm => 'ओडोमीटर (किमी)';
+
+  @override
+  String get recordFieldEnergyKwh => 'ऊर्जा (kWh)';
+
+  @override
+  String get recordFieldSets => 'सेट';
+
+  @override
+  String get recordFieldReps => 'दोहराव';
+
+  @override
+  String get recordFieldAvgHeartRate => 'औसत हृदय गति';
+
+  @override
+  String get recordFieldMaxHeartRate => 'अधिकतम हृदय गति';
+
+  @override
+  String get recordFieldHrZoneMinutes => 'हृदय गति क्षेत्र के मिनट';
+
+  @override
+  String get recordFieldDistanceKm => 'दूरी (किमी)';
+
+  @override
+  String get recordFieldZoneMinutes => 'क्षेत्र के मिनट';
+
+  @override
+  String get recordFieldSodiumMg => 'सोडियम (मिग्रा)';
+
+  @override
+  String get recordFieldPotassiumMg => 'पोटैशियम (मिग्रा)';
+
+  @override
+  String get recordFieldMagnesiumMg => 'मैग्नीशियम (मिग्रा)';
+
+  @override
+  String get recordFieldOmega3G => 'ओमेगा-3 (ग्रा)';
+
+  @override
+  String get recordFieldIronMg => 'आयरन (मिग्रा)';
+
+  @override
+  String get recordFieldVitB12Mcg => 'विटामिन B12 (µg)';
+
+  @override
+  String get recordFieldVitDIu => 'विटामिन D (IU)';
+
+  @override
+  String get recordFieldZincMg => 'ज़िंक (मिग्रा)';
+
+  @override
+  String get recordFieldGlycemicLoad => 'ग्लाइसेमिक लोड';
+
+  @override
+  String get recordFieldPortionGrams => 'मात्रा (ग्रा)';
+
+  @override
+  String get recordFieldLeftArmCm => 'बायाँ हाथ (सेमी)';
+
+  @override
+  String get recordFieldRightArmCm => 'दायाँ हाथ (सेमी)';
+
+  @override
+  String get recordFieldLeftThighCm => 'बाईं जाँघ (सेमी)';
+
+  @override
+  String get recordFieldRightThighCm => 'दाईं जाँघ (सेमी)';
+
+  @override
+  String get recordFieldLeftCalfCm => 'बाईं पिंडली (सेमी)';
+
+  @override
+  String get recordFieldRightCalfCm => 'दाईं पिंडली (सेमी)';
+
+  @override
+  String get recordFieldShouldersCm => 'कंधे (सेमी)';
+
+  @override
+  String get recordFieldLabName => 'प्रयोगशाला';
+
+  @override
+  String get recordFieldBurnoutScore => 'बर्नआउट स्कोर';
+
+  @override
+  String get recordFieldMentalClarity => 'मानसिक स्पष्टता';
+
+  @override
+  String get recordFieldDeepWorkHours => 'गहन काम (घंटे)';
+
+  @override
+  String get recordFieldBreathworkMinutes => 'श्वास अभ्यास (मिनट)';
+
+  @override
+  String get recordFieldIntakeTiming => 'लेने का समय';
+
+  @override
+  String get recordFieldScheduledTimes => 'निर्धारित समय';
+
+  @override
+  String get recordFieldIsCyclic => 'चक्रों में लिया जाता है';
+
+  @override
+  String get recordFieldCycleDaysOn => 'लेने के दिन';
+
+  @override
+  String get recordFieldCycleDaysOff => 'विराम के दिन';
+
+  @override
+  String get recordFieldScheduledTime => 'तय समय';
+
+  @override
+  String get recordFieldIsTaken => 'लिया गया';
+
+  @override
+  String get recordFieldCompletedDaysJson => 'पूरे किए गए दिन';
+
+  @override
+  String get recordFieldScore => 'स्कोर';
 }

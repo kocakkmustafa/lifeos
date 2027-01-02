@@ -20513,4 +20513,169 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => '保存前に確認します。';
+
+  @override
+  String get openChoiceTitle => '選択が残っています';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return '最後の共通の値：$value';
+  }
+
+  @override
+  String get openChoiceNoCommon => '共通の値はまだありません';
+
+  @override
+  String get openChoiceKeepBoth => '両方残す';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の記録で選択が残っています。合計には最後の共通の値を使っています';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0件の記録は合計に入っていません：共通の値がありません';
+  }
+
+  @override
+  String get recordFieldDirection => '方向';
+
+  @override
+  String get recordFieldTxType => '取引の種類';
+
+  @override
+  String get recordFieldAvgPrice => '平均価格';
+
+  @override
+  String get recordFieldOdometerKm => '走行距離計（km）';
+
+  @override
+  String get recordFieldEnergyKwh => '電力量（kWh）';
+
+  @override
+  String get recordFieldSets => 'セット';
+
+  @override
+  String get recordFieldReps => '回数';
+
+  @override
+  String get recordFieldAvgHeartRate => '平均心拍数';
+
+  @override
+  String get recordFieldMaxHeartRate => '最大心拍数';
+
+  @override
+  String get recordFieldHrZoneMinutes => '心拍ゾーンの時間（分）';
+
+  @override
+  String get recordFieldDistanceKm => '距離（km）';
+
+  @override
+  String get recordFieldZoneMinutes => 'ゾーンの時間（分）';
+
+  @override
+  String get recordFieldSodiumMg => 'ナトリウム（mg）';
+
+  @override
+  String get recordFieldPotassiumMg => 'カリウム（mg）';
+
+  @override
+  String get recordFieldMagnesiumMg => 'マグネシウム（mg）';
+
+  @override
+  String get recordFieldOmega3G => 'オメガ3（g）';
+
+  @override
+  String get recordFieldIronMg => '鉄（mg）';
+
+  @override
+  String get recordFieldVitB12Mcg => 'ビタミンB12（µg）';
+
+  @override
+  String get recordFieldVitDIu => 'ビタミンD（IU）';
+
+  @override
+  String get recordFieldZincMg => '亜鉛（mg）';
+
+  @override
+  String get recordFieldGlycemicLoad => 'グリセミック負荷';
+
+  @override
+  String get recordFieldPortionGrams => '分量（g）';
+
+  @override
+  String get recordFieldLeftArmCm => '左腕（cm）';
+
+  @override
+  String get recordFieldRightArmCm => '右腕（cm）';
+
+  @override
+  String get recordFieldLeftThighCm => '左太もも（cm）';
+
+  @override
+  String get recordFieldRightThighCm => '右太もも（cm）';
+
+  @override
+  String get recordFieldLeftCalfCm => '左ふくらはぎ（cm）';
+
+  @override
+  String get recordFieldRightCalfCm => '右ふくらはぎ（cm）';
+
+  @override
+  String get recordFieldShouldersCm => '肩（cm）';
+
+  @override
+  String get recordFieldLabName => '検査機関';
+
+  @override
+  String get recordFieldBurnoutScore => '燃え尽きスコア';
+
+  @override
+  String get recordFieldMentalClarity => '頭のさえ';
+
+  @override
+  String get recordFieldDeepWorkHours => '集中作業（時間）';
+
+  @override
+  String get recordFieldBreathworkMinutes => '呼吸法（分）';
+
+  @override
+  String get recordFieldIntakeTiming => '服用のタイミング';
+
+  @override
+  String get recordFieldScheduledTimes => '予定時刻（複数）';
+
+  @override
+  String get recordFieldIsCyclic => '周期的に服用';
+
+  @override
+  String get recordFieldCycleDaysOn => '服用する日数';
+
+  @override
+  String get recordFieldCycleDaysOff => '休む日数';
+
+  @override
+  String get recordFieldScheduledTime => '予定時刻';
+
+  @override
+  String get recordFieldIsTaken => '服用済み';
+
+  @override
+  String get recordFieldCompletedDaysJson => '完了した日';
+
+  @override
+  String get recordFieldScore => 'スコア';
 }

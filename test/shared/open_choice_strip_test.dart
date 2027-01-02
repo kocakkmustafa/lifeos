@@ -59,52 +59,9 @@ Widget _app(String code, Widget child) => MaterialApp(
   ),
 );
 
-const _waitingForAName = <String>{
-  'dosage',
-  'anxietyScore',
-  'direction',
-  'txType',
-  'avgPrice',
-  'odometerKm',
-  'energyKwh',
-  'sets',
-  'avgHeartRate',
-  'maxHeartRate',
-  'hrZoneMinutes',
-  'distanceKm',
-  'zoneMinutes',
-  'sodiumMg',
-  'potassiumMg',
-  'magnesiumMg',
-  'omega3G',
-  'ironMg',
-  'vitB12Mcg',
-  'vitDIu',
-  'zincMg',
-  'glycemicLoad',
-  'portionGrams',
-  'leftArmCm',
-  'rightArmCm',
-  'leftThighCm',
-  'rightThighCm',
-  'leftCalfCm',
-  'rightCalfCm',
-  'shouldersCm',
-  'labName',
-  'burnoutScore',
-  'mentalClarity',
-  'deepWorkHours',
-  'breathworkMinutes',
-  'intakeTiming',
-  'scheduledTimes',
-  'isCyclic',
-  'cycleDaysOn',
-  'cycleDaysOff',
-  'scheduledTime',
-  'isTaken',
-  'completedDaysJson',
-  'score',
-};
+/// Each stands beside a field of the same form that has the existing word; a
+/// name of its own waits for its text.
+const _waitingForAName = {'dosage', 'anxietyScore'};
 
 RecordVersion _thing({int mileage = 95000}) {
   Map<String, Object?> side(String currency, int km, int at) => {
@@ -233,18 +190,58 @@ void main() {
           {'reps': 8, 'weight': 60},
         ],
       }),
-      '(reps: 8, ${l.weight}: 60)',
+      'Sets: (Reps: 8, ${l.weight}: 60)',
     );
   });
 
-  test('every value field has a name, or stands in the list of names that '
-      'are not in the language files yet', () {
-    final l = lookupAppLocalizations(const Locale('en'));
-    final unnamed = {
-      for (final form in kRecordSyncForms)
-        for (final f in form.fields)
-          if (recordFieldName(l, f) == null) f,
-    };
-    expect(unnamed, _waitingForAName);
+  test('every value field has a name of its own in every language', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l = lookupAppLocalizations(locale);
+      for (final form in kRecordSyncForms) {
+        final names = <String, String>{};
+        for (final f in [...form.fields, if (form.form == 'workout') 'reps']) {
+          final name = recordFieldName(l, f);
+          if (_waitingForAName.contains(f)) {
+            expect(name, isNull, reason: 'has its text now: take it out');
+            continue;
+          }
+          expect(name, isNotNull, reason: '$locale ${form.form}.$f');
+          if (f == 'amountMinor') continue;
+          expect(
+            names.putIfAbsent(name!, () => f),
+            f,
+            reason: '$locale ${form.form}: "$name" twice',
+          );
+        }
+      }
+    }
+  });
+
+  test("the app's own codes read as words, what a person wrote as it is", () {
+    final texts = OpenChoiceTexts.of(
+      lookupAppLocalizations(const Locale('tr')),
+    );
+    String said(Map<String, Object?> values) => recordValuesText(
+      values,
+      locale: 'tr',
+      name: texts.field,
+      word: texts.word,
+      code: texts.code,
+    );
+    expect(
+      said({'direction': 'in', 'txType': 'saving'}),
+      'Yön: Gelen para · İşlem türü: Tasarruf',
+    );
+    expect(said({'assetType': 'gold'}), isNot(contains('gold')));
+    expect(said({'assetType': 'my fund'}), contains('my fund'));
+    expect(said({'category': 'gold'}), contains('gold'));
+    expect(
+      said({
+        'sets': [
+          {'reps': 8, 'weight': 60},
+        ],
+      }),
+      'Setler: (Tekrar: 8, Kilo: 60)',
+    );
   });
 }

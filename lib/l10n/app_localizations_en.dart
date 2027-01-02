@@ -21142,4 +21142,171 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => 'I ask before saving.';
+
+  @override
+  String get openChoiceTitle => 'A choice is waiting';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return 'Last shared value: $value';
+  }
+
+  @override
+  String get openChoiceNoCommon => 'No shared value yet';
+
+  @override
+  String get openChoiceKeepBoth => 'Keep both';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'A choice is waiting on $count records; the total uses the last shared value',
+      one:
+          'A choice is waiting on $count record; the total uses the last shared value',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records are not in the total: no shared value',
+      one: '$count record is not in the total: no shared value',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordFieldDirection => 'Direction';
+
+  @override
+  String get recordFieldTxType => 'Type';
+
+  @override
+  String get recordFieldAvgPrice => 'Average price';
+
+  @override
+  String get recordFieldOdometerKm => 'Odometer (km)';
+
+  @override
+  String get recordFieldEnergyKwh => 'Energy (kWh)';
+
+  @override
+  String get recordFieldSets => 'Sets';
+
+  @override
+  String get recordFieldReps => 'Reps';
+
+  @override
+  String get recordFieldAvgHeartRate => 'Average heart rate';
+
+  @override
+  String get recordFieldMaxHeartRate => 'Max heart rate';
+
+  @override
+  String get recordFieldHrZoneMinutes => 'Heart rate zone minutes';
+
+  @override
+  String get recordFieldDistanceKm => 'Distance (km)';
+
+  @override
+  String get recordFieldZoneMinutes => 'Zone minutes';
+
+  @override
+  String get recordFieldSodiumMg => 'Sodium (mg)';
+
+  @override
+  String get recordFieldPotassiumMg => 'Potassium (mg)';
+
+  @override
+  String get recordFieldMagnesiumMg => 'Magnesium (mg)';
+
+  @override
+  String get recordFieldOmega3G => 'Omega-3 (g)';
+
+  @override
+  String get recordFieldIronMg => 'Iron (mg)';
+
+  @override
+  String get recordFieldVitB12Mcg => 'Vitamin B12 (µg)';
+
+  @override
+  String get recordFieldVitDIu => 'Vitamin D (IU)';
+
+  @override
+  String get recordFieldZincMg => 'Zinc (mg)';
+
+  @override
+  String get recordFieldGlycemicLoad => 'Glycemic load';
+
+  @override
+  String get recordFieldPortionGrams => 'Portion (g)';
+
+  @override
+  String get recordFieldLeftArmCm => 'Left arm (cm)';
+
+  @override
+  String get recordFieldRightArmCm => 'Right arm (cm)';
+
+  @override
+  String get recordFieldLeftThighCm => 'Left thigh (cm)';
+
+  @override
+  String get recordFieldRightThighCm => 'Right thigh (cm)';
+
+  @override
+  String get recordFieldLeftCalfCm => 'Left calf (cm)';
+
+  @override
+  String get recordFieldRightCalfCm => 'Right calf (cm)';
+
+  @override
+  String get recordFieldShouldersCm => 'Shoulders (cm)';
+
+  @override
+  String get recordFieldLabName => 'Lab';
+
+  @override
+  String get recordFieldBurnoutScore => 'Burnout score';
+
+  @override
+  String get recordFieldMentalClarity => 'Mental clarity';
+
+  @override
+  String get recordFieldDeepWorkHours => 'Deep work (hours)';
+
+  @override
+  String get recordFieldBreathworkMinutes => 'Breathwork (min)';
+
+  @override
+  String get recordFieldIntakeTiming => 'Intake timing';
+
+  @override
+  String get recordFieldScheduledTimes => 'Scheduled times';
+
+  @override
+  String get recordFieldIsCyclic => 'Taken in cycles';
+
+  @override
+  String get recordFieldCycleDaysOn => 'Days on';
+
+  @override
+  String get recordFieldCycleDaysOff => 'Days off';
+
+  @override
+  String get recordFieldScheduledTime => 'Scheduled time';
+
+  @override
+  String get recordFieldIsTaken => 'Taken';
+
+  @override
+  String get recordFieldCompletedDaysJson => 'Completed days';
+
+  @override
+  String get recordFieldScore => 'Score';
 }

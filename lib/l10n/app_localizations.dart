@@ -35209,6 +35209,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I ask before saving.'**
   String get confirmSwitchSaidOn;
+
+  /// Strip of a record with several values: nothing was chosen yet.
+  ///
+  /// In en, this message translates to:
+  /// **'A choice is waiting'**
+  String get openChoiceTitle;
+
+  /// Under the values: the value before they parted.
+  ///
+  /// In en, this message translates to:
+  /// **'Last shared value: {value}'**
+  String openChoiceLastCommon(String value);
+
+  /// Under the values: there was no value before they parted.
+  ///
+  /// In en, this message translates to:
+  /// **'No shared value yet'**
+  String get openChoiceNoCommon;
+
+  /// Button: both journal entries stay, the other one as an entry of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get openChoiceKeepBoth;
+
+  /// Under a total: records of it wait for a choice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{A choice is waiting on {count} record; the total uses the last shared value} other{A choice is waiting on {count} records; the total uses the last shared value}}'**
+  String openChoiceTotalUses(int count);
+
+  /// Under a total: records it leaves out until a value is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} record is not in the total: no shared value} other{{count} records are not in the total: no shared value}}'**
+  String openChoiceTotalWithout(int count);
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get recordFieldDirection;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get recordFieldTxType;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Average price'**
+  String get recordFieldAvgPrice;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Odometer (km)'**
+  String get recordFieldOdometerKm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy (kWh)'**
+  String get recordFieldEnergyKwh;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get recordFieldSets;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get recordFieldReps;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Average heart rate'**
+  String get recordFieldAvgHeartRate;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Max heart rate'**
+  String get recordFieldMaxHeartRate;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate zone minutes'**
+  String get recordFieldHrZoneMinutes;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (km)'**
+  String get recordFieldDistanceKm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone minutes'**
+  String get recordFieldZoneMinutes;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Sodium (mg)'**
+  String get recordFieldSodiumMg;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Potassium (mg)'**
+  String get recordFieldPotassiumMg;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Magnesium (mg)'**
+  String get recordFieldMagnesiumMg;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Omega-3 (g)'**
+  String get recordFieldOmega3G;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Iron (mg)'**
+  String get recordFieldIronMg;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin B12 (µg)'**
+  String get recordFieldVitB12Mcg;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamin D (IU)'**
+  String get recordFieldVitDIu;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Zinc (mg)'**
+  String get recordFieldZincMg;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Glycemic load'**
+  String get recordFieldGlycemicLoad;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Portion (g)'**
+  String get recordFieldPortionGrams;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Left arm (cm)'**
+  String get recordFieldLeftArmCm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Right arm (cm)'**
+  String get recordFieldRightArmCm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Left thigh (cm)'**
+  String get recordFieldLeftThighCm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Right thigh (cm)'**
+  String get recordFieldRightThighCm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Left calf (cm)'**
+  String get recordFieldLeftCalfCm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Right calf (cm)'**
+  String get recordFieldRightCalfCm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders (cm)'**
+  String get recordFieldShouldersCm;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab'**
+  String get recordFieldLabName;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Burnout score'**
+  String get recordFieldBurnoutScore;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Mental clarity'**
+  String get recordFieldMentalClarity;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep work (hours)'**
+  String get recordFieldDeepWorkHours;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathwork (min)'**
+  String get recordFieldBreathworkMinutes;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake timing'**
+  String get recordFieldIntakeTiming;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled times'**
+  String get recordFieldScheduledTimes;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken in cycles'**
+  String get recordFieldIsCyclic;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Days on'**
+  String get recordFieldCycleDaysOn;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Days off'**
+  String get recordFieldCycleDaysOff;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled time'**
+  String get recordFieldScheduledTime;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get recordFieldIsTaken;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed days'**
+  String get recordFieldCompletedDaysJson;
+
+  /// Name of a field in a list of the values of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get recordFieldScore;
 }
 
 class _AppLocalizationsDelegate

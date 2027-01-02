@@ -338,6 +338,7 @@ String _recordText(
         locale: locale,
         name: (field) => recordFieldName(l10n, field),
         word: (value) => recordValueWord(l10n, value),
+        code: (field, value) => recordCodeWord(l10n, field, value),
       );
     }
     final name = recordFieldName(l10n, key);
@@ -356,6 +357,7 @@ String _recordText(
       locale: locale,
       name: (field) => recordFieldName(l10n, field),
       word: (value) => recordValueWord(l10n, value),
+      code: (field, value) => recordCodeWord(l10n, field, value),
       separator: '\n',
     ),
   ].where((line) => line.trim().isNotEmpty).join('\n');

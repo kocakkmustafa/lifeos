@@ -21331,6 +21331,171 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => 'Pregunto antes de guardar.';
+
+  @override
+  String get openChoiceTitle => 'Hay una elección pendiente';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return 'Último valor común: $value';
+  }
+
+  @override
+  String get openChoiceNoCommon => 'Aún no hay un valor común';
+
+  @override
+  String get openChoiceKeepBoth => 'Conservar ambos';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay una elección pendiente en $count registros',
+      one: 'Hay una elección pendiente en $count registro',
+    );
+    return '$_temp0; el total usa el último valor común';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros no están en el total',
+      one: '$count registro no está en el total',
+    );
+    return '$_temp0: no hay valor común';
+  }
+
+  @override
+  String get recordFieldDirection => 'Dirección';
+
+  @override
+  String get recordFieldTxType => 'Tipo de movimiento';
+
+  @override
+  String get recordFieldAvgPrice => 'Precio medio';
+
+  @override
+  String get recordFieldOdometerKm => 'Cuentakilómetros (km)';
+
+  @override
+  String get recordFieldEnergyKwh => 'Energía (kWh)';
+
+  @override
+  String get recordFieldSets => 'Series';
+
+  @override
+  String get recordFieldReps => 'Repeticiones';
+
+  @override
+  String get recordFieldAvgHeartRate => 'Pulso medio';
+
+  @override
+  String get recordFieldMaxHeartRate => 'Pulso máximo';
+
+  @override
+  String get recordFieldHrZoneMinutes => 'Minutos por zona de pulso';
+
+  @override
+  String get recordFieldDistanceKm => 'Distancia (km)';
+
+  @override
+  String get recordFieldZoneMinutes => 'Minutos por zona';
+
+  @override
+  String get recordFieldSodiumMg => 'Sodio (mg)';
+
+  @override
+  String get recordFieldPotassiumMg => 'Potasio (mg)';
+
+  @override
+  String get recordFieldMagnesiumMg => 'Magnesio (mg)';
+
+  @override
+  String get recordFieldOmega3G => 'Omega-3 (g)';
+
+  @override
+  String get recordFieldIronMg => 'Hierro (mg)';
+
+  @override
+  String get recordFieldVitB12Mcg => 'Vitamina B12 (µg)';
+
+  @override
+  String get recordFieldVitDIu => 'Vitamina D (UI)';
+
+  @override
+  String get recordFieldZincMg => 'Zinc (mg)';
+
+  @override
+  String get recordFieldGlycemicLoad => 'Carga glucémica';
+
+  @override
+  String get recordFieldPortionGrams => 'Porción (g)';
+
+  @override
+  String get recordFieldLeftArmCm => 'Brazo izquierdo (cm)';
+
+  @override
+  String get recordFieldRightArmCm => 'Brazo derecho (cm)';
+
+  @override
+  String get recordFieldLeftThighCm => 'Muslo izquierdo (cm)';
+
+  @override
+  String get recordFieldRightThighCm => 'Muslo derecho (cm)';
+
+  @override
+  String get recordFieldLeftCalfCm => 'Pantorrilla izquierda (cm)';
+
+  @override
+  String get recordFieldRightCalfCm => 'Pantorrilla derecha (cm)';
+
+  @override
+  String get recordFieldShouldersCm => 'Hombros (cm)';
+
+  @override
+  String get recordFieldLabName => 'Laboratorio';
+
+  @override
+  String get recordFieldBurnoutScore => 'Puntuación de agotamiento';
+
+  @override
+  String get recordFieldMentalClarity => 'Claridad mental';
+
+  @override
+  String get recordFieldDeepWorkHours => 'Trabajo profundo (horas)';
+
+  @override
+  String get recordFieldBreathworkMinutes => 'Respiración (min)';
+
+  @override
+  String get recordFieldIntakeTiming => 'Momento de la toma';
+
+  @override
+  String get recordFieldScheduledTimes => 'Horas previstas';
+
+  @override
+  String get recordFieldIsCyclic => 'Se toma por ciclos';
+
+  @override
+  String get recordFieldCycleDaysOn => 'Días de toma';
+
+  @override
+  String get recordFieldCycleDaysOff => 'Días de descanso';
+
+  @override
+  String get recordFieldScheduledTime => 'Hora prevista';
+
+  @override
+  String get recordFieldIsTaken => 'Tomado';
+
+  @override
+  String get recordFieldCompletedDaysJson => 'Días completados';
+
+  @override
+  String get recordFieldScore => 'Puntuación';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -42660,4 +42825,169 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get confirmSwitchSaidOn => 'Pregunto antes de guardar.';
+
+  @override
+  String get openChoiceTitle => 'Hay una elección pendiente';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return 'Último valor común: $value';
+  }
+
+  @override
+  String get openChoiceNoCommon => 'Aún no hay un valor común';
+
+  @override
+  String get openChoiceKeepBoth => 'Conservar ambos';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hay una elección pendiente en $count registros',
+      one: 'Hay una elección pendiente en $count registro',
+    );
+    return '$_temp0; el total usa el último valor común';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros no están en el total',
+      one: '$count registro no está en el total',
+    );
+    return '$_temp0: no hay valor común';
+  }
+
+  @override
+  String get recordFieldDirection => 'Dirección';
+
+  @override
+  String get recordFieldTxType => 'Tipo de movimiento';
+
+  @override
+  String get recordFieldAvgPrice => 'Precio medio';
+
+  @override
+  String get recordFieldOdometerKm => 'Cuentakilómetros (km)';
+
+  @override
+  String get recordFieldEnergyKwh => 'Energía (kWh)';
+
+  @override
+  String get recordFieldSets => 'Series';
+
+  @override
+  String get recordFieldReps => 'Repeticiones';
+
+  @override
+  String get recordFieldAvgHeartRate => 'Pulso medio';
+
+  @override
+  String get recordFieldMaxHeartRate => 'Pulso máximo';
+
+  @override
+  String get recordFieldHrZoneMinutes => 'Minutos por zona de pulso';
+
+  @override
+  String get recordFieldDistanceKm => 'Distancia (km)';
+
+  @override
+  String get recordFieldZoneMinutes => 'Minutos por zona';
+
+  @override
+  String get recordFieldSodiumMg => 'Sodio (mg)';
+
+  @override
+  String get recordFieldPotassiumMg => 'Potasio (mg)';
+
+  @override
+  String get recordFieldMagnesiumMg => 'Magnesio (mg)';
+
+  @override
+  String get recordFieldOmega3G => 'Omega-3 (g)';
+
+  @override
+  String get recordFieldIronMg => 'Hierro (mg)';
+
+  @override
+  String get recordFieldVitB12Mcg => 'Vitamina B12 (µg)';
+
+  @override
+  String get recordFieldVitDIu => 'Vitamina D (UI)';
+
+  @override
+  String get recordFieldZincMg => 'Zinc (mg)';
+
+  @override
+  String get recordFieldGlycemicLoad => 'Carga glucémica';
+
+  @override
+  String get recordFieldPortionGrams => 'Porción (g)';
+
+  @override
+  String get recordFieldLeftArmCm => 'Brazo izquierdo (cm)';
+
+  @override
+  String get recordFieldRightArmCm => 'Brazo derecho (cm)';
+
+  @override
+  String get recordFieldLeftThighCm => 'Muslo izquierdo (cm)';
+
+  @override
+  String get recordFieldRightThighCm => 'Muslo derecho (cm)';
+
+  @override
+  String get recordFieldLeftCalfCm => 'Pantorrilla izquierda (cm)';
+
+  @override
+  String get recordFieldRightCalfCm => 'Pantorrilla derecha (cm)';
+
+  @override
+  String get recordFieldShouldersCm => 'Hombros (cm)';
+
+  @override
+  String get recordFieldLabName => 'Laboratorio';
+
+  @override
+  String get recordFieldBurnoutScore => 'Puntuación de agotamiento';
+
+  @override
+  String get recordFieldMentalClarity => 'Claridad mental';
+
+  @override
+  String get recordFieldDeepWorkHours => 'Trabajo profundo (horas)';
+
+  @override
+  String get recordFieldBreathworkMinutes => 'Respiración (min)';
+
+  @override
+  String get recordFieldIntakeTiming => 'Momento de la toma';
+
+  @override
+  String get recordFieldScheduledTimes => 'Horas previstas';
+
+  @override
+  String get recordFieldIsCyclic => 'Se toma por ciclos';
+
+  @override
+  String get recordFieldCycleDaysOn => 'Días de toma';
+
+  @override
+  String get recordFieldCycleDaysOff => 'Días de descanso';
+
+  @override
+  String get recordFieldScheduledTime => 'Hora prevista';
+
+  @override
+  String get recordFieldIsTaken => 'Tomado';
+
+  @override
+  String get recordFieldCompletedDaysJson => 'Días completados';
+
+  @override
+  String get recordFieldScore => 'Puntuación';
 }

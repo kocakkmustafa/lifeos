@@ -20279,6 +20279,171 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get confirmSwitchSaidOn => '保存前会先询问。';
+
+  @override
+  String get openChoiceTitle => '有一项选择待定';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return '上一个共同的值：$value';
+  }
+
+  @override
+  String get openChoiceNoCommon => '还没有共同的值';
+
+  @override
+  String get openChoiceKeepBoth => '两个都保留';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 条记录有待选择；总计使用上一个共同的值';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 条记录未计入总计：没有共同的值';
+  }
+
+  @override
+  String get recordFieldDirection => '方向';
+
+  @override
+  String get recordFieldTxType => '交易类型';
+
+  @override
+  String get recordFieldAvgPrice => '平均价格';
+
+  @override
+  String get recordFieldOdometerKm => '里程表（公里）';
+
+  @override
+  String get recordFieldEnergyKwh => '电量（千瓦时）';
+
+  @override
+  String get recordFieldSets => '组数';
+
+  @override
+  String get recordFieldReps => '次数';
+
+  @override
+  String get recordFieldAvgHeartRate => '平均心率';
+
+  @override
+  String get recordFieldMaxHeartRate => '最高心率';
+
+  @override
+  String get recordFieldHrZoneMinutes => '心率区间分钟数';
+
+  @override
+  String get recordFieldDistanceKm => '距离（公里）';
+
+  @override
+  String get recordFieldZoneMinutes => '区间分钟数';
+
+  @override
+  String get recordFieldSodiumMg => '钠（毫克）';
+
+  @override
+  String get recordFieldPotassiumMg => '钾（毫克）';
+
+  @override
+  String get recordFieldMagnesiumMg => '镁（毫克）';
+
+  @override
+  String get recordFieldOmega3G => '欧米伽-3（克）';
+
+  @override
+  String get recordFieldIronMg => '铁（毫克）';
+
+  @override
+  String get recordFieldVitB12Mcg => '维生素 B12（微克）';
+
+  @override
+  String get recordFieldVitDIu => '维生素 D（国际单位）';
+
+  @override
+  String get recordFieldZincMg => '锌（毫克）';
+
+  @override
+  String get recordFieldGlycemicLoad => '血糖负荷';
+
+  @override
+  String get recordFieldPortionGrams => '份量（克）';
+
+  @override
+  String get recordFieldLeftArmCm => '左臂（厘米）';
+
+  @override
+  String get recordFieldRightArmCm => '右臂（厘米）';
+
+  @override
+  String get recordFieldLeftThighCm => '左大腿（厘米）';
+
+  @override
+  String get recordFieldRightThighCm => '右大腿（厘米）';
+
+  @override
+  String get recordFieldLeftCalfCm => '左小腿（厘米）';
+
+  @override
+  String get recordFieldRightCalfCm => '右小腿（厘米）';
+
+  @override
+  String get recordFieldShouldersCm => '肩部（厘米）';
+
+  @override
+  String get recordFieldLabName => '化验机构';
+
+  @override
+  String get recordFieldBurnoutScore => '倦怠评分';
+
+  @override
+  String get recordFieldMentalClarity => '思维清晰度';
+
+  @override
+  String get recordFieldDeepWorkHours => '深度工作（小时）';
+
+  @override
+  String get recordFieldBreathworkMinutes => '呼吸练习（分钟）';
+
+  @override
+  String get recordFieldIntakeTiming => '服用时机';
+
+  @override
+  String get recordFieldScheduledTimes => '计划时间（多个）';
+
+  @override
+  String get recordFieldIsCyclic => '按周期服用';
+
+  @override
+  String get recordFieldCycleDaysOn => '服用天数';
+
+  @override
+  String get recordFieldCycleDaysOff => '停用天数';
+
+  @override
+  String get recordFieldScheduledTime => '计划时间';
+
+  @override
+  String get recordFieldIsTaken => '已服用';
+
+  @override
+  String get recordFieldCompletedDaysJson => '已完成的天数';
+
+  @override
+  String get recordFieldScore => '分数';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -40556,4 +40721,169 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get confirmSwitchSaidOn => '保存前会先询问。';
+
+  @override
+  String get openChoiceTitle => '有一项选择待定';
+
+  @override
+  String openChoiceLastCommon(String value) {
+    return '上一个共同的值：$value';
+  }
+
+  @override
+  String get openChoiceNoCommon => '还没有共同的值';
+
+  @override
+  String get openChoiceKeepBoth => '两个都保留';
+
+  @override
+  String openChoiceTotalUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 条记录有待选择；总计使用上一个共同的值';
+  }
+
+  @override
+  String openChoiceTotalWithout(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count',
+      one: '$count',
+    );
+    return '$_temp0 条记录未计入总计：没有共同的值';
+  }
+
+  @override
+  String get recordFieldDirection => '方向';
+
+  @override
+  String get recordFieldTxType => '交易类型';
+
+  @override
+  String get recordFieldAvgPrice => '平均价格';
+
+  @override
+  String get recordFieldOdometerKm => '里程表（公里）';
+
+  @override
+  String get recordFieldEnergyKwh => '电量（千瓦时）';
+
+  @override
+  String get recordFieldSets => '组数';
+
+  @override
+  String get recordFieldReps => '次数';
+
+  @override
+  String get recordFieldAvgHeartRate => '平均心率';
+
+  @override
+  String get recordFieldMaxHeartRate => '最高心率';
+
+  @override
+  String get recordFieldHrZoneMinutes => '心率区间分钟数';
+
+  @override
+  String get recordFieldDistanceKm => '距离（公里）';
+
+  @override
+  String get recordFieldZoneMinutes => '区间分钟数';
+
+  @override
+  String get recordFieldSodiumMg => '钠（毫克）';
+
+  @override
+  String get recordFieldPotassiumMg => '钾（毫克）';
+
+  @override
+  String get recordFieldMagnesiumMg => '镁（毫克）';
+
+  @override
+  String get recordFieldOmega3G => '欧米伽-3（克）';
+
+  @override
+  String get recordFieldIronMg => '铁（毫克）';
+
+  @override
+  String get recordFieldVitB12Mcg => '维生素 B12（微克）';
+
+  @override
+  String get recordFieldVitDIu => '维生素 D（国际单位）';
+
+  @override
+  String get recordFieldZincMg => '锌（毫克）';
+
+  @override
+  String get recordFieldGlycemicLoad => '血糖负荷';
+
+  @override
+  String get recordFieldPortionGrams => '份量（克）';
+
+  @override
+  String get recordFieldLeftArmCm => '左臂（厘米）';
+
+  @override
+  String get recordFieldRightArmCm => '右臂（厘米）';
+
+  @override
+  String get recordFieldLeftThighCm => '左大腿（厘米）';
+
+  @override
+  String get recordFieldRightThighCm => '右大腿（厘米）';
+
+  @override
+  String get recordFieldLeftCalfCm => '左小腿（厘米）';
+
+  @override
+  String get recordFieldRightCalfCm => '右小腿（厘米）';
+
+  @override
+  String get recordFieldShouldersCm => '肩部（厘米）';
+
+  @override
+  String get recordFieldLabName => '化验机构';
+
+  @override
+  String get recordFieldBurnoutScore => '倦怠评分';
+
+  @override
+  String get recordFieldMentalClarity => '思维清晰度';
+
+  @override
+  String get recordFieldDeepWorkHours => '深度工作（小时）';
+
+  @override
+  String get recordFieldBreathworkMinutes => '呼吸练习（分钟）';
+
+  @override
+  String get recordFieldIntakeTiming => '服用时机';
+
+  @override
+  String get recordFieldScheduledTimes => '计划时间（多个）';
+
+  @override
+  String get recordFieldIsCyclic => '按周期服用';
+
+  @override
+  String get recordFieldCycleDaysOn => '服用天数';
+
+  @override
+  String get recordFieldCycleDaysOff => '停用天数';
+
+  @override
+  String get recordFieldScheduledTime => '计划时间';
+
+  @override
+  String get recordFieldIsTaken => '已服用';
+
+  @override
+  String get recordFieldCompletedDaysJson => '已完成的天数';
+
+  @override
+  String get recordFieldScore => '分数';
 }

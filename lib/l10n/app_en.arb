@@ -11237,5 +11237,216 @@
   "confirmSwitchSaidOff": "From now on I save a clear new expense without asking. You can undo it, and everything else still asks. To change this back, write “ask before saving”.",
   "@confirmSwitchSaidOff": {"description": "Answer in the chat, and notice after the card button: asking is off now."},
   "confirmSwitchSaidOn": "I ask before saving.",
-  "@confirmSwitchSaidOn": {"description": "Answer in the chat, and notice after the card button: asking is on."}
+  "@confirmSwitchSaidOn": {"description": "Answer in the chat, and notice after the card button: asking is on."},
+  "openChoiceTitle": "A choice is waiting",
+  "@openChoiceTitle": {
+    "description": "Strip of a record with several values: nothing was chosen yet."
+  },
+  "openChoiceLastCommon": "Last shared value: {value}",
+  "@openChoiceLastCommon": {
+    "description": "Under the values: the value before they parted.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "openChoiceNoCommon": "No shared value yet",
+  "@openChoiceNoCommon": {
+    "description": "Under the values: there was no value before they parted."
+  },
+  "openChoiceKeepBoth": "Keep both",
+  "@openChoiceKeepBoth": {
+    "description": "Button: both journal entries stay, the other one as an entry of its own."
+  },
+  "openChoiceTotalUses": "{count, plural, =1{A choice is waiting on {count} record; the total uses the last shared value} other{A choice is waiting on {count} records; the total uses the last shared value}}",
+  "@openChoiceTotalUses": {
+    "description": "Under a total: records of it wait for a choice.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openChoiceTotalWithout": "{count, plural, =1{{count} record is not in the total: no shared value} other{{count} records are not in the total: no shared value}}",
+  "@openChoiceTotalWithout": {
+    "description": "Under a total: records it leaves out until a value is chosen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordFieldDirection": "Direction",
+  "@recordFieldDirection": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldTxType": "Type",
+  "@recordFieldTxType": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldAvgPrice": "Average price",
+  "@recordFieldAvgPrice": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldOdometerKm": "Odometer (km)",
+  "@recordFieldOdometerKm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldEnergyKwh": "Energy (kWh)",
+  "@recordFieldEnergyKwh": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldSets": "Sets",
+  "@recordFieldSets": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldReps": "Reps",
+  "@recordFieldReps": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldAvgHeartRate": "Average heart rate",
+  "@recordFieldAvgHeartRate": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldMaxHeartRate": "Max heart rate",
+  "@recordFieldMaxHeartRate": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldHrZoneMinutes": "Heart rate zone minutes",
+  "@recordFieldHrZoneMinutes": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldDistanceKm": "Distance (km)",
+  "@recordFieldDistanceKm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldZoneMinutes": "Zone minutes",
+  "@recordFieldZoneMinutes": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldSodiumMg": "Sodium (mg)",
+  "@recordFieldSodiumMg": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldPotassiumMg": "Potassium (mg)",
+  "@recordFieldPotassiumMg": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldMagnesiumMg": "Magnesium (mg)",
+  "@recordFieldMagnesiumMg": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldOmega3G": "Omega-3 (g)",
+  "@recordFieldOmega3G": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldIronMg": "Iron (mg)",
+  "@recordFieldIronMg": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldVitB12Mcg": "Vitamin B12 (µg)",
+  "@recordFieldVitB12Mcg": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldVitDIu": "Vitamin D (IU)",
+  "@recordFieldVitDIu": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldZincMg": "Zinc (mg)",
+  "@recordFieldZincMg": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldGlycemicLoad": "Glycemic load",
+  "@recordFieldGlycemicLoad": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldPortionGrams": "Portion (g)",
+  "@recordFieldPortionGrams": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldLeftArmCm": "Left arm (cm)",
+  "@recordFieldLeftArmCm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldRightArmCm": "Right arm (cm)",
+  "@recordFieldRightArmCm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldLeftThighCm": "Left thigh (cm)",
+  "@recordFieldLeftThighCm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldRightThighCm": "Right thigh (cm)",
+  "@recordFieldRightThighCm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldLeftCalfCm": "Left calf (cm)",
+  "@recordFieldLeftCalfCm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldRightCalfCm": "Right calf (cm)",
+  "@recordFieldRightCalfCm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldShouldersCm": "Shoulders (cm)",
+  "@recordFieldShouldersCm": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldLabName": "Lab",
+  "@recordFieldLabName": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldBurnoutScore": "Burnout score",
+  "@recordFieldBurnoutScore": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldMentalClarity": "Mental clarity",
+  "@recordFieldMentalClarity": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldDeepWorkHours": "Deep work (hours)",
+  "@recordFieldDeepWorkHours": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldBreathworkMinutes": "Breathwork (min)",
+  "@recordFieldBreathworkMinutes": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldIntakeTiming": "Intake timing",
+  "@recordFieldIntakeTiming": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldScheduledTimes": "Scheduled times",
+  "@recordFieldScheduledTimes": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldIsCyclic": "Taken in cycles",
+  "@recordFieldIsCyclic": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldCycleDaysOn": "Days on",
+  "@recordFieldCycleDaysOn": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldCycleDaysOff": "Days off",
+  "@recordFieldCycleDaysOff": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldScheduledTime": "Scheduled time",
+  "@recordFieldScheduledTime": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldIsTaken": "Taken",
+  "@recordFieldIsTaken": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldCompletedDaysJson": "Completed days",
+  "@recordFieldCompletedDaysJson": {
+    "description": "Name of a field in a list of the values of a record."
+  },
+  "recordFieldScore": "Score",
+  "@recordFieldScore": {
+    "description": "Name of a field in a list of the values of a record."
+  }
 }
