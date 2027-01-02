@@ -18,7 +18,7 @@ import android_device_trial as trial
 # The largest step of Android's own font size setting (Android 14 and later).
 LARGEST_FONT = "2.0"
 # The same count as _starts in language_walk_android_test.dart.
-STARTS = 5
+STARTS = 3
 
 
 def main():

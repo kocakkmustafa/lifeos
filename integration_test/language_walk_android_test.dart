@@ -54,8 +54,8 @@ const _screens = <(String, String, Type)>[
 
 /// The languages of one start; android_language_walk.py has the same count of
 /// starts.
-const _perStart = 3;
-const _starts = 5;
+const _perStart = 5;
+const _starts = 3;
 
 /// A placeholder that was never filled in, or a key shown instead of words.
 final _bracket = RegExp(r'\{[^{}\n]*\}|\[[^\[\]\n]*\]');
@@ -213,7 +213,7 @@ class _Walk {
           if (position.pixels >= position.maxScrollExtent) break;
           position.jumpTo(
             math.min(
-              position.pixels + position.viewportDimension * 0.7,
+              position.pixels + position.viewportDimension * 0.85,
               position.maxScrollExtent,
             ),
           );
