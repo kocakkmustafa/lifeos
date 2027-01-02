@@ -6,6 +6,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show currencyDigits;
+import 'package:lifeos/application/story/no_confirm.dart'
+    show confirmSwitchConcerns;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show captureExplicitCurrencyCode;
 import 'package:lifeos/domain/sources/source_types.dart';
@@ -13,6 +15,7 @@ import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/confirm_switch.dart';
 import 'package:lifeos/features/story/strip_words.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -57,6 +60,17 @@ class ConfirmStripView extends StatelessWidget {
           ? const <SourceStatus>[]
           : strip.header;
       if (items.isEmpty && header.isEmpty) return const SizedBox.shrink();
+      // One card carries the confirm switch: the last saved one it concerns.
+      final switchOn = items
+          .where(
+            (i) =>
+                i.state == StripItemState.saved &&
+                i.source == null &&
+                !i.input.temporary &&
+                confirmSwitchConcerns(i.proposal),
+          )
+          .lastOrNull
+          ?.itemId;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -70,6 +84,7 @@ class ConfirmStripView extends StatelessWidget {
               ownerRefNow: ownerRefNow,
               label: label,
               optionLabel: optionLabel,
+              withSwitch: i.itemId == switchOn,
             ),
         ],
       );
@@ -85,7 +100,11 @@ class StripItemCard extends StatelessWidget {
     required this.ownerRefNow,
     this.label,
     this.optionLabel,
+    this.withSwitch = false,
   });
+
+  /// The card offers to turn asking off or on again.
+  final bool withSwitch;
 
   final StripItem item;
   final ConfirmStrip strip;
@@ -304,6 +323,7 @@ class StripItemCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (withSwitch) ConfirmSwitchCardAction(ownerRefNow: ownerRefNow),
             ],
           ),
         ),

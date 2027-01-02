@@ -35173,6 +35173,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The file window or the file could not be opened. Nothing was changed. Try again or choose another file.'**
   String get importPickerFailed;
+
+  /// Settings row: the switch that makes the app ask before it saves a record written in the chat. On at the start.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before saving'**
+  String get confirmSwitchTitle;
+
+  /// Under the switch: what happens when it is off. The quoted words are stripSavedWithoutAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, a clear new expense you write in the chat is saved right away, marked “Saved without asking”, and you can undo it. Everything else still asks.'**
+  String get confirmSwitchSub;
+
+  /// Button on a saved expense card in the chat: turns asking off.
+  ///
+  /// In en, this message translates to:
+  /// **'Save clear expenses without asking'**
+  String get confirmSwitchCardOff;
+
+  /// Button on a saved expense card in the chat while asking is off: turns asking on again.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before saving again'**
+  String get confirmSwitchCardOn;
+
+  /// Answer in the chat, and notice after the card button: asking is off now.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on I save a clear new expense without asking. You can undo it, and everything else still asks. To change this back, write “ask before saving”.'**
+  String get confirmSwitchSaidOff;
+
+  /// Answer in the chat, and notice after the card button: asking is on.
+  ///
+  /// In en, this message translates to:
+  /// **'I ask before saving.'**
+  String get confirmSwitchSaidOn;
 }
 
 class _AppLocalizationsDelegate

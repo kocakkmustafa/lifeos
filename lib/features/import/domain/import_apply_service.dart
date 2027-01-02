@@ -1,6 +1,9 @@
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/domain/compute/import_model.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
+    show financeImportNamedRun;
 
 /// v2 L6 WP2 — onaylı import uygulaması.
 ///
@@ -65,6 +68,8 @@ abstract class ImportSinks {
 /// sink. Bütçe toplamları ile hareket listesi, kesilen bir içe aktarımda da
 /// ayrışmaz: ya hepsi ya hiçbiri (bkz. FinanceEntryService.recordImportBatch).
 /// Aynı [batchId] ikinci kez gelirse yeni satır yazılmaz.
+/// It also brings the expenses into the spending of their days, each under
+/// the id of its row; the rows of a run cut before that are finished later.
 abstract interface class ImportFinanceBatchSink {
   Future<void> addFinanceBatch(String batchId, List<ImportFinanceLine> lines);
 }
@@ -190,7 +195,7 @@ class ImportPlan {
     this.targetAssetId,
     this.routineIdByHabit = const {},
     String? batchId,
-  }) : batchId = batchId ?? const Uuid().v4();
+  }) : batchId = batchId ?? '$financeImportNamedRun${const Uuid().v4()}';
 
   final List<ImportPlanItem> items;
 
@@ -221,6 +226,11 @@ class ImportApplyResult {
   /// Rows kept in the old store because the app cannot show them, in the
   /// order of the plan; not counted as written.
   final List<ImportPlanItem> notTaken;
+}
+
+/// The account changed while a file was written; the rest was left out.
+class ImportAccountChanged implements Exception {
+  const ImportAccountChanged();
 }
 
 class ImportApplyService {
@@ -381,11 +391,19 @@ class ImportApplyService {
   /// UI bunu "emin misin" diliyle sunar (expense cell'leri gün toplamına
   /// İKİNCİ kez eklenir, bilerek). Mükerrer olmayan satırlar hep yazılır;
   /// `noTarget` hiçbir zaman yazılmaz.
+  ///
+  /// The account is fixed when this is called: after a change of account the
+  /// rest of the file is not written ([ImportAccountChanged]).
   Future<ImportApplyResult> apply(
     ImportPlan plan, {
     bool includeDuplicates = false,
     Set<int> includeDuplicateIndexes = const {},
   }) async {
+    final begun = ScopeService.generation;
+    void sameAccount() {
+      if (ScopeService.generation != begun) throw const ImportAccountChanged();
+    }
+
     var written = 0;
     var skippedDuplicates = 0;
     var skippedNoTarget = 0;
@@ -437,6 +455,7 @@ class ImportApplyService {
 
       final row = item.row;
       final day = _bucket(row.date);
+      sameAccount();
 
       switch (row.kind) {
         case ImportRowKind.financeExpense:
@@ -448,8 +467,9 @@ class ImportApplyService {
               row.note,
               day,
             );
+            sameAccount();
+            await _sinks.financeCell(row.amount!, day);
           }
-          await _sinks.financeCell(row.amount!, day);
 
         case ImportRowKind.financeIncome:
           if (batch == null) {

@@ -8045,5 +8045,11 @@
   "healthStoreNeedsUpdate": "{source} ist nicht installiert oder braucht ein Update. Erledige das zuerst und versuche es dann erneut.",
   "healthStoreGet": "Store öffnen",
   "healthSheetFailed": "Der Berechtigungsbildschirm von {source} wurde nicht geöffnet. Es wurde nichts gelesen.",
-  "importPickerFailed": "Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei."
+  "importPickerFailed": "Das Dateifenster oder die Datei konnte nicht geöffnet werden. Es wurde nichts geändert. Versuche es erneut oder wähle eine andere Datei.",
+  "confirmSwitchTitle": "Vor dem Speichern fragen",
+  "confirmSwitchSub": "Wenn aus, wird eine eindeutige neue Ausgabe, die du im Chat schreibst, sofort gespeichert, als „Ohne Nachfrage gespeichert“ markiert und lässt sich rückgängig machen. Bei allem anderen wird weiter gefragt.",
+  "confirmSwitchCardOff": "Eindeutige Ausgaben ohne Nachfrage speichern",
+  "confirmSwitchCardOn": "Vor dem Speichern wieder fragen",
+  "confirmSwitchSaidOff": "Ab jetzt speichere ich eine eindeutige neue Ausgabe ohne Nachfrage. Du kannst sie rückgängig machen, bei allem anderen frage ich weiter. Zum Zurückstellen schreibe „frag vor dem Speichern“.",
+  "confirmSwitchSaidOn": "Ich frage vor dem Speichern."
 }

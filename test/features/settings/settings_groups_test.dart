@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -150,6 +152,31 @@ List<List<String>> _expected(AppLocalizations l, {required bool aiOn}) => [
 ];
 
 void main() {
+  testWidgets('L2-055: the confirm switch stands under privacy, only while '
+      'the chat saves through the strip', (tester) async {
+    const row = ValueKey('confirm-switch-row');
+    await _pump(tester, lang: 'en', aiOn: false);
+    expect(find.byKey(row), findsNothing);
+    StoryStripSources.debugKinds = StoryKinds.forTest([]);
+    StoryStripSources.askFirst = (_) async => true;
+    StoryStripSources.setAskFirst = (_, _) async {};
+    addTearDown(() {
+      StoryStripSources.debugKinds = null;
+      StoryStripSources.clear();
+    });
+    await tester.pumpWidget(const SizedBox());
+    final l10n = await _pump(tester, lang: 'en', aiOn: false);
+    expect(tester.widget<SwitchListTile>(find.byKey(row)).value, isTrue);
+    final labels = _labels(
+      tester.element(find.byType(SettingsScreen)),
+      l10n,
+      'en',
+    );
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    expect(y(find.byKey(row)), greaterThan(y(find.text(labels[2]))));
+    expect(y(find.byKey(row)), lessThan(y(find.text(labels[3]))));
+  });
+
   for (final lang in ['tr', 'en']) {
     testWidgets('exactly 5 section labels in order ($lang)', (tester) async {
       final l = await _pump(tester, lang: lang, aiOn: true);

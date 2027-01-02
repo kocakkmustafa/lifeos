@@ -20560,4 +20560,24 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get importPickerFailed =>
       '파일 창이나 파일을 열 수 없었습니다. 아무것도 변경되지 않았습니다. 다시 시도하거나 다른 파일을 선택하세요.';
+
+  @override
+  String get confirmSwitchTitle => '저장하기 전에 묻기';
+
+  @override
+  String get confirmSwitchSub =>
+      '끄면 채팅에 쓴 명확한 새 지출이 바로 저장되고 “묻지 않고 저장됨”으로 표시되며, 실행 취소할 수 있습니다. 나머지는 계속 묻습니다.';
+
+  @override
+  String get confirmSwitchCardOff => '명확한 지출은 묻지 않고 저장';
+
+  @override
+  String get confirmSwitchCardOn => '저장하기 전에 다시 묻기';
+
+  @override
+  String get confirmSwitchSaidOff =>
+      '이제부터 명확한 새 지출은 묻지 않고 저장합니다. 실행 취소할 수 있고, 나머지는 계속 묻습니다. 되돌리려면 “저장하기 전에 물어봐”라고 쓰세요.';
+
+  @override
+  String get confirmSwitchSaidOn => '저장하기 전에 묻습니다.';
 }

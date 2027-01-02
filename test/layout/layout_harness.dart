@@ -22,9 +22,10 @@ Widget layoutApp({
   required Brightness brightness,
   Widget? home,
   RouterConfig<Object>? router,
+  TextScaler textScaler = largeText,
 }) {
   Widget large(BuildContext context, Widget? child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(textScaler: largeText),
+    data: MediaQuery.of(context).copyWith(textScaler: textScaler),
     child: child!,
   );
   final theme = buildAppTheme(brightness: brightness);
