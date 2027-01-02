@@ -44,7 +44,7 @@ concurrency:
 
 jobs:
   # LIFE-CI-03: eski tek "Analyze + Test" işi (47-49 dk) bölündü:
-  #   analyze (hızlı) · test (7 parça, dosya başına, paralel) · apk_smoke (paralel) · coverage (birleştirme)
+  #   analyze (hızlı) · test (8 parça, dosya başına, paralel) · apk_smoke (paralel) · coverage (birleştirme)
   # `analyze_test` kimliği ve "Analyze + Test" adı KAPI olarak korunur: branch
   # protection zorunlu kontrol adı ve `needs: analyze_test` bağımlılıkları kırılmasın.
   analyze:
@@ -94,6 +94,7 @@ jobs:
           - { shard: 5, label: shard 5/6 }
           - { shard: 6, label: shard 6/6 }
           - { shard: 7, label: extra part }
+          - { shard: 8, label: extra part 2 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
