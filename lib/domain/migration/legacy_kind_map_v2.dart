@@ -8,6 +8,25 @@ part of 'legacy_kind_map.dart';
 /// [_kLegacyMapTail] and the settings entries that stand here because the
 /// main file is at its size limit.
 const List<LegacyKindEntry> _kLegacyMapEnd = [
+  // Schema 31: the sync of the new store.
+  LegacyKindEntry.exempt(
+    _d,
+    'RecordSync',
+    'sync state of the new store; its records are in Records',
+    _column,
+  ),
+  LegacyKindEntry.exempt(
+    _d,
+    'RecordSyncNames',
+    'index of RecordSync, no content',
+    _column,
+  ),
+  LegacyKindEntry.exempt(
+    _d,
+    'RecordSyncPlaces',
+    'how far the sync of the new store has read, no content',
+    _column,
+  ),
   ..._kLegacyMapTail,
   LegacyKindEntry.protect(
     _s,

@@ -10,7 +10,6 @@ const _sync = 'sync and key recovery, not wired yet';
 const _stored = 'describes a stored format of earlier versions';
 const _twin = 'Dart side of the record rules the native library mirrors';
 const _proof = 'used by tests of stored data of each account';
-const _versions = 'record versions and conflicts, not wired yet';
 const _choice = 'open choice strip and its rules, not wired yet';
 
 const _education = 'lib/features/education';
@@ -29,9 +28,6 @@ const _kept = <String, String>{
   'lib/core/event_bridge/event_stores.dart': _bridge,
   'lib/core/event_bridge/permitted_event.dart': _bridge,
   'lib/core/event_bridge/permitted_event_validator.dart': _bridge,
-  'lib/core/sync/record_seal.dart': _versions,
-  'lib/domain/write_gate/record_conflicts.dart': _versions,
-  'lib/domain/write_gate/record_merge.dart': _versions,
   'lib/domain/write_gate/record_choices.dart': _choice,
   'lib/shared/widgets/open_choice_strip.dart': _choice,
   'lib/domain/registry/effective_visibility.dart': _twin,
