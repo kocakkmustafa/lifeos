@@ -388,7 +388,7 @@ class _Trial {
     for (final r in person.records) {
       await _expectCard(l, r, _State.saved, r.before);
     }
-    _expectOnly(person);
+    await _expectOnly(person);
     await picture('$step-history');
 
     for (final r in person.records.take(_inFirstStart)) {
@@ -409,7 +409,7 @@ class _Trial {
 
     await _deleteImportedAndUndo(person, '$step-file');
     await openHistory();
-    _expectOnly(person);
+    await _expectOnly(person);
     await _closeHistory();
   }
 
@@ -457,7 +457,7 @@ class _Trial {
         _State.deleted => null,
       });
     }
-    _expectOnly(person);
+    await _expectOnly(person);
     await picture(name);
     await _closeHistory();
     await _openTransactions();
@@ -692,13 +692,36 @@ class _Trial {
             .replaceAll(RegExp(r' of \d+'), ''),
       );
 
-  /// The history holds [person]'s records and no other.
-  void _expectOnly(_Person person) {
-    final other = person == _guest ? _account : _guest;
-    // Each card of the person was found before; none of the other's words.
-    for (final r in other.records) {
-      expect(find.text('"${r.words}"'), findsNothing, reason: r.words);
+  /// The history holds [person]'s records, each once, and no other. A long
+  /// list builds only the cards near the view, so all of it is walked.
+  Future<void> _expectOnly(_Person person) async {
+    await until(
+      'the history is read',
+      () => !_there(find.byType(CircularProgressIndicator)) && _there(_cards()),
+    );
+    final seen = <Key, String>{};
+    _list().jumpTo(0);
+    for (var i = 0; ; i++) {
+      await pumpFor(tester, const Duration(milliseconds: 300));
+      for (final card in _cards().evaluate()) {
+        final texts = find.descendant(
+          of: find.byWidget(card.widget),
+          matching: find.byType(Text),
+        );
+        // The first text of a card is the words of its record.
+        seen[card.widget.key!] = tester.widget<Text>(texts.first).data ?? '';
+      }
+      final at = _list();
+      if (at.pixels >= at.maxScrollExtent) break;
+      if (i >= 100) fail('the end of the history is not reached');
+      at.jumpTo(math.min(at.pixels + 200, at.maxScrollExtent));
     }
+    expect(
+      seen.values,
+      unorderedEquals([for (final r in person.records) '"${r.words}"']),
+      reason: 'the history of ${person.name}',
+    );
+    _say('${person.name}: the history holds ${seen.length} records, no other');
   }
 
   Future<void> _tapOnCard(_Record r, String prefix) async {
